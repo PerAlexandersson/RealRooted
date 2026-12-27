@@ -128,24 +128,19 @@ theorem countP_roots_eq_signVariations_of_splits {p : ℝ[X]} (hp : p.Splits) :
 theorem coeff_multiset_prod_X_sub_C_pos {s : Multiset ℝ} (hs : ∀ b ∈ s, b < 0) {k : ℕ}
     (hk : k ≤ Multiset.card s) : 0 < (s.map (fun b => X - C b)).prod.coeff k := by
   induction s using Multiset.induction_on generalizing k with
-  | empty =>
-    rw [Multiset.card_zero, Nat.le_zero] at hk
-    simp [hk]
+  | empty => simp_all
   | cons a s ih =>
-    have ha : a < 0 := hs a (Multiset.mem_cons_self a s)
-    have hs' : ∀ b ∈ s, b < 0 := fun b hb => hs b (Multiset.mem_cons_of_mem hb)
+    obtain ⟨ha, hs'⟩ := Multiset.forall_mem_cons.mp hs
     rw [Multiset.card_cons] at hk
     rw [Multiset.map_cons, Multiset.prod_cons, mul_comm]
     rcases k with _ | k
-    · rw [mul_coeff_zero, coeff_sub, coeff_X_zero, coeff_C_zero, zero_sub]
-      exact mul_pos (ih hs' (Nat.zero_le _)) (neg_pos.mpr ha)
+    · simpa [mul_coeff_zero] using mul_pos (ih hs' (Nat.zero_le _)) (neg_pos.mpr ha)
     · rw [coeff_mul_X_sub_C]
-      have h1 := ih hs' (k := k) (by lia)
       rcases Nat.lt_or_ge (Multiset.card s) (k + 1) with h | h
       · rw [coeff_eq_zero_of_natDegree_lt (n := k + 1)
           (by rwa [natDegree_multiset_prod_X_sub_C_eq_card])]
-        linarith
-      · nlinarith [ih hs' h]
+        linarith [ih hs' (k := k) (by lia)]
+      · nlinarith [ih hs' h, ih hs' (k := k) (by lia)]
 
 /-- A nonzero real polynomial with only (real) negative roots has all its coefficients of the
 sign of the leading coefficient, up to the degree. -/

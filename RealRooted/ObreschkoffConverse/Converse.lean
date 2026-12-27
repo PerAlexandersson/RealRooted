@@ -99,20 +99,13 @@ private theorem consecutive_eval_mul_neg_of_interlaces {f g F : ℝ[X]}
       f.roots.sort (· ≤ ·) = pre ++ r₁ :: r₂ :: rest →
       F.eval r₁ * F.eval r₂ < 0 := by
   intro pre r₁ r₂ rest hEq
-  have hr₁_root : f.IsRoot r₁ := by
+  have hroot (r : ℝ) (hr : r ∈ pre ++ r₁ :: r₂ :: rest) : f.IsRoot r := by
     apply (mem_roots hgf.1.1).mp
-    rw [← Multiset.sort_eq (s := f.roots) (r := (· ≤ ·)), hEq]
-    simp
-  have hr₂_root : f.IsRoot r₂ := by
-    apply (mem_roots hgf.1.1).mp
-    rw [← Multiset.sort_eq (s := f.roots) (r := (· ≤ ·)), hEq]
-    simp
-  have hFg₁ := hroot_sign r₁ hr₁_root
-  have hFg₂ := hroot_sign r₂ hr₂_root
-  have hgg :=
-    ObreschkoffConverse.eval_mul_eval_neg_of_interlaces_consecutive_of_no_common
-      hgf hno pre hEq
-  exact mul_neg_of_mul_neg_of_mul_neg hFg₁ hFg₂ hgg
+    rwa [← Multiset.mem_sort (· ≤ ·), hEq]
+  exact mul_neg_of_mul_neg_of_mul_neg (hroot_sign r₁ (hroot r₁ (by simp)))
+    (hroot_sign r₂ (hroot r₂ (by simp)))
+    (ObreschkoffConverse.eval_mul_eval_neg_of_interlaces_consecutive_of_no_common
+      hgf hno pre hEq)
 
 /-- Negative leading coefficient supplies the missing root left of an interlacing pair. -/
 private theorem exists_left_outer_root_of_neg_leadingCoeff {f g F : ℝ[X]}

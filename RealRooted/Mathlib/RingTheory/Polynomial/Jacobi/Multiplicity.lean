@@ -40,15 +40,9 @@ theorem choose_add_nat_eq_zero_iff (n : ℕ) (α : ℝ) :
   rw [hform, mul_eq_zero, inv_eq_zero]
   simp only [Nat.cast_eq_zero, Nat.factorial_ne_zero, false_or,
     ascPochhammer_eval_eq_zero_iff]
-  constructor
-  · rintro ⟨k, hk, hα⟩
-    refine ⟨k + 1, by lia, by lia, ?_⟩
-    push_cast
-    linarith
-  · rintro ⟨m, hm, hmn, rfl⟩
-    refine ⟨m - 1, by lia, ?_⟩
-    rw [Nat.cast_sub hm]
-    ring
+  exact ⟨fun ⟨k, hk, hα⟩ => ⟨k + 1, by lia, by lia,
+      by linear_combination hα + Nat.cast_succ (R := ℝ) k⟩,
+    fun ⟨m, hm, hmn, hα⟩ => ⟨m - 1, by lia, by linear_combination hα + Nat.cast_pred (R := ℝ) hm⟩⟩
 
 /-- Zero is a Jacobi root exactly at the negative integer left endpoint parameters. -/
 theorem isRoot_zero_shiftedJacobi_iff (n : ℕ) (α β : ℝ) :

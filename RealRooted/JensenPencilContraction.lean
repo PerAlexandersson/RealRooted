@@ -83,15 +83,10 @@ private theorem continuous_coeff_jensenTranslateCombination
     split
     · exact ((f.continuous_coeff_comp_X_add_C k).mul
         (p.continuous_coeff_comp_X_add_C k)).div_const _
-    · change Continuous (fun _ : ℝ ↦ (0 : ℝ))
-      exact continuous_const
-  simp only [jensenTranslateCombination, coeff_add, coeff_C_mul]
-  apply Continuous.add (Continuous.const_mul (hschur A i) a)
-  cases i with
-  | zero =>
-      simpa using (continuous_const : Continuous (fun _ : ℝ ↦ (0 : ℝ)))
-  | succ i =>
-      simpa [coeff_X_mul] using Continuous.const_mul (hschur B i) b
+    · exact continuous_const
+  rcases i with _ | i <;>
+    simp only [jensenTranslateCombination, coeff_add, coeff_C_mul, coeff_X_mul, mul_coeff_zero,
+      coeff_X_zero, zero_mul, mul_zero, add_zero] <;> fun_prop
 
 /-- A positive threshold lies strictly above every root of a PF polynomial. -/
 theorem IsPFPolynomial.rootCountAtOrAbove_eq_zero_of_pos

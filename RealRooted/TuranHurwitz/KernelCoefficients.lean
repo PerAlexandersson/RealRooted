@@ -23,22 +23,11 @@ namespace RealRooted.TuranHurwitz
 theorem coeff_hyperbolicKernel_step (d : ℝ) (k : ℕ) :
     C ((k + 1 : ℝ) * (k + 2 : ℝ)) * PowerSeries.coeff (k + 2) (hyperbolicKernel d) =
       X * intervalOperator d (PowerSeries.coeff k (hyperbolicKernel d)) := by
-  have hA : (4 * PowerSeries.C (X : ℝ[X]) ^ 2 * (1 + PowerSeries.C X)) =
-      PowerSeries.C (4 * X ^ 2 * (1 + X)) := by
-    simp only [map_mul, map_add, map_pow, map_ofNat, map_one]
-  have hB : PowerSeries.C (X : ℝ[X]) *
-      (4 + PowerSeries.C (C (4 * d + 6)) * PowerSeries.C X) =
-      PowerSeries.C (X * (4 + C (4 * d + 6) * X)) := by
-    simp only [map_mul, map_add, map_ofNat]
-  have hC : PowerSeries.C (C (2 * d)) * PowerSeries.C (X : ℝ[X]) =
-      PowerSeries.C (C (2 * d) * X) := by simp only [map_mul]
   have h := congrArg (PowerSeries.coeff k) (hyperbolicKernel_pde d)
-  rw [hA, hB, hC, PowerSeries.coeff_derivative, PowerSeries.coeff_derivative] at h
-  rw [(PowerSeries.coeff k).map_add, (PowerSeries.coeff k).map_add,
-    PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul] at h
-  simp only [parameterDerivative, PowerSeries.coeff_mapDerivation,
+  simp only [← map_ofNat (PowerSeries.C (R := ℝ[X])) 4, ← map_pow, ← map_add, ← map_mul,
+    ← map_one (PowerSeries.C (R := ℝ[X])), PowerSeries.coeff_derivative] at h
+  simp only [map_add, PowerSeries.coeff_C_mul, parameterDerivative, PowerSeries.coeff_mapDerivation,
     Polynomial.derivative'_apply, Nat.cast_add, Nat.cast_one] at h
-  rw [show k + 1 + 1 = k + 2 by lia] at h
   simp only [intervalOperator, map_mul, map_add, map_natCast, map_one, map_ofNat] at h ⊢
   linear_combination h
 

@@ -87,21 +87,10 @@ private lemma coeff_imaginaryCentralDifference_top {p : ℝ[X]}
     (imaginaryCentralDifference h p).coeff (p.natDegree - 1) =
       (p.natDegree : ℝ) * p.leadingCoeff := by
   rw [imaginaryCentralDifference, finsetSum_coeff, Finset.sum_eq_single 0]
-  · norm_num
-    rw [coeff_derivative, Nat.sub_add_cancel hp, coeff_natDegree]
-    rw [show ((p.natDegree - 1 : ℕ) : ℝ) + 1 = p.natDegree by
-      exact_mod_cast Nat.sub_add_cancel hp]
-    ring
+  · simp [coeff_derivative, Nat.sub_add_cancel hp, coeff_natDegree, Nat.cast_sub hp, mul_comm]
   · intro k hk hk0
-    have hkpos : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr hk0
-    have hindex : p.natDegree < p.natDegree - 1 + (2 * k + 1) := by
-      rw [show p.natDegree - 1 + (2 * k + 1) = p.natDegree + 2 * k by lia]
-      lia
-    have hcoeff : p.coeff (p.natDegree - 1 + (2 * k + 1)) = 0 :=
-      coeff_eq_zero_of_natDegree_lt hindex
-    change (C ((-1) ^ k * h ^ (2 * k)) * hasseDeriv (2 * k + 1) p).coeff
-      (p.natDegree - 1) = 0
-    rw [coeff_C_mul, hasseDeriv_coeff, hcoeff, mul_zero, mul_zero]
+    simp only [coeff_C_mul, hasseDeriv_coeff, mul_zero,
+      coeff_eq_zero_of_natDegree_lt (p := p) (n := p.natDegree - 1 + (2 * k + 1)) (by lia)]
   · simp
 
 /-- A nonconstant input loses exactly one degree under the imaginary central difference. -/

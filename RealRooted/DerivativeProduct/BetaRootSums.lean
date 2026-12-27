@@ -107,22 +107,17 @@ private theorem coeff_betaTransform_pred {β : ℝ} (hβ : 0 < β) {p : ℝ[X]} 
     2 * (betaTransform β p).coeff n =
       (ascPochhammer ℝ n).eval β *
         (2 * p.coeff n + (n : ℝ) * ((n : ℝ) + 1) * p.coeff (n + 1)) := by
-  rw [betaTransform, coeff_basisTransform,
-    p.sum_over_range' (f := fun k a => a * (generalizedGeometricPolynomial β k).coeff n)
-      (fun _ => zero_mul _) (n + 2) (by lia),
-    Finset.sum_range_succ, Finset.sum_range_succ]
-  have hz : (∑ k ∈ Finset.range n,
-      p.coeff k * (generalizedGeometricPolynomial β k).coeff n) = 0 := by
-    apply Finset.sum_eq_zero
-    intro k hk
-    rw [coeff_eq_zero_of_natDegree_lt (p := generalizedGeometricPolynomial β k) (by
-      rw [(geometric_degree_leadingCoeff hβ k).1]
-      exact Finset.mem_range.mp hk), mul_zero]
   have htop : (generalizedGeometricPolynomial β n).coeff n = (ascPochhammer ℝ n).eval β := by
     simpa only [leadingCoeff, (geometric_degree_leadingCoeff hβ n).1] using
       (geometric_degree_leadingCoeff hβ n).2
-  rw [hz, zero_add, htop]
-  linear_combination p.coeff (n + 1) * coeff_geometric_pred hβ n
+  rw [betaTransform, coeff_basisTransform,
+    p.sum_over_range' (f := fun k a => a * (generalizedGeometricPolynomial β k).coeff n)
+      (fun _ => zero_mul _) (n + 2) (by lia),
+    Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_eq_zero, zero_add, htop]
+  · linear_combination p.coeff (n + 1) * coeff_geometric_pred hβ n
+  intro k hk
+  rw [coeff_eq_zero_of_natDegree_lt (p := generalizedGeometricPolynomial β k)
+    (by simpa [(geometric_degree_leadingCoeff hβ k).1] using hk), mul_zero]
 
 private theorem nextCoeff_betaTransform {β : ℝ} (hβ : 0 < β) {p : ℝ[X]} (hp : p ≠ 0) :
     2 * (β + p.natDegree - 1) * (betaTransform β p).nextCoeff * p.leadingCoeff =

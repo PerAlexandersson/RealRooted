@@ -473,20 +473,15 @@ private theorem continuousLinearMap_ext_of_eq_on_span {q N : ℕ} {ι : Type*}
     (F G : MorrisDegreeCoords q N →L[ℝ] MorrisDegreeCoords q N)
     (hFG : ∀ i, F (morrisDegreeEquiv q N ⟨b i, hb i⟩) =
       G (morrisDegreeEquiv q N ⟨b i, hb i⟩)) : F = G := by
-  let b' : ι → MorrisDegreeSpace q N := fun i => ⟨b i, hb i⟩
-  have htop : Submodule.span ℝ (Set.range b') = ⊤ := by
-    simpa [b'] using span_degreeSubtype_eq_top b hb hspan
-  apply ContinuousLinearMap.ext
-  intro z
-  obtain ⟨x, rfl⟩ := (morrisDegreeEquiv q N).surjective z
-  have hx : x ∈ Submodule.span ℝ (Set.range b') := by rw [htop]; trivial
-  induction hx using Submodule.span_induction with
-  | mem x hx =>
-      obtain ⟨i, rfl⟩ := hx
-      exact hFG i
-  | zero => simp
-  | add x y _ _ hx hy => simpa only [map_add] using congrArg₂ (· + ·) hx hy
-  | smul r x _ hx => simpa only [map_smul] using congrArg (r • ·) hx
+  have h : (F : MorrisDegreeCoords q N →ₗ[ℝ] MorrisDegreeCoords q N) ∘ₗ
+      (morrisDegreeEquiv q N).toLinearMap =
+      (G : MorrisDegreeCoords q N →ₗ[ℝ] MorrisDegreeCoords q N) ∘ₗ
+        (morrisDegreeEquiv q N).toLinearMap :=
+    LinearMap.ext_on (span_degreeSubtype_eq_top b hb hspan) (by
+      rintro _ ⟨i, rfl⟩
+      exact hFG i)
+  exact ContinuousLinearMap.coe_injective
+    ((LinearMap.cancel_right (morrisDegreeEquiv q N).surjective).mp h)
 
 theorem exp_neg_morrisAContinuous_eq_flow (q N : ℕ) (t : ℝ) :
     NormedSpace.exp ((-t) • morrisAContinuous q N) =

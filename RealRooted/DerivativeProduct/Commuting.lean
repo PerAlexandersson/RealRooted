@@ -463,19 +463,14 @@ theorem commuting_tfae (d : ℕ) (q : ℕ → ℝ[X])
       MapsRealRootedIn (Veronese.differentialSum d q) 2 univ univ,
       ∃ v : ℝ[X], IsRealRootedIn (Icc (-1) 0) v ∧
         Veronese.differentialSum d q = normalForm 0 v] := by
-  obtain ⟨⟨c, v⟩, hcv, _⟩ := existsUnique_normalForm_of_commute d q hA
-  change Veronese.differentialSum d q = normalForm c v at hcv
-  have hv : v ≠ 0 := by
-    exact fun hz => hnonscalar ⟨c, hcv.trans ((normalForm_eq_smul_id_iff c c v).mpr ⟨rfl, hz⟩)⟩
+  obtain ⟨⟨c, v⟩, hcv, -⟩ := existsUnique_normalForm_of_commute d q hA
+  rw [show Veronese.differentialSum d q = normalForm c v from hcv] at hnonscalar ⊢
+  have hv : v ≠ 0 := fun hz => hnonscalar ⟨c, (normalForm_eq_smul_id_iff _ _ _).2 ⟨rfl, hz⟩⟩
   tfae_have 1 → 2 := fun h => h 2
   tfae_have 2 → 3 := fun h => by
-    rw [hcv] at h
-    have hc := scalar_eq_zero_of_mapsRealRootedIn hv h
-    subst c
-    exact ⟨v, isRealRootedIn_of_mapsRealRootedIn_normalForm hv h, hcv⟩
-  tfae_have 3 → 1 := fun ⟨v, hv, heq⟩ => by
-    rw [heq]
-    exact mapsRealRootedIn_normalForm hv
+    obtain rfl := scalar_eq_zero_of_mapsRealRootedIn hv h
+    exact ⟨v, isRealRootedIn_of_mapsRealRootedIn_normalForm hv h, rfl⟩
+  tfae_have 3 → 1 := fun ⟨v, hv, heq⟩ => heq ▸ mapsRealRootedIn_normalForm hv
   tfae_finish
 
 /-- Passing zero-scalar normal forms preserve the closed interval `[-1,0]`. -/

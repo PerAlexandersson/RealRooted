@@ -48,23 +48,16 @@ private theorem constant_linear_geometry {c b d : ℝ} (hc : 0 < c) (hb : 0 < b)
     (C b + C d * X : ℝ[X]).natDegree = 1 ∧ HasPosLeadingCoeff (C b + C d * X : ℝ[X]) ∧
       (∀ r ∈ (C b + C d * X : ℝ[X]).roots, r < 0) ∧
       StrictInterl (C c) (C b + C d * X : ℝ[X]) := by
-  have hfactor : (C b + C d * X : ℝ[X]) = C d * (X - C (-b / d)) := by
-    rw [mul_sub, ← C_mul, show d * (-b / d) = -b by field_simp, C_neg]
-    ring
-  have hroots : (C b + C d * X : ℝ[X]).roots = {-b / d} := by
-    rw [hfactor, roots_C_mul _ hd.ne', roots_X_sub_C]
-  have hdegree : (C b + C d * X : ℝ[X]).natDegree = 1 := by
-    rw [hfactor, natDegree_C_mul hd.ne', natDegree_X_sub_C]
-  refine ⟨hdegree, ?_, ?_, ?_⟩
-  · rw [hfactor]
-    exact hasPosLeadingCoeff_C_mul hd (hasPosLeadingCoeff_of_monic (monic_X_sub_C _))
-  · intro r hr
-    rw [hroots, Multiset.mem_singleton] at hr
-    rw [hr]
-    exact div_neg_of_neg_of_pos (neg_neg_of_pos hb) hd
+  rw [add_comm]
+  have hdegree := natDegree_linear (b := b) hd.ne'
+  have hroots := roots_C_mul_X_add_C b hd.ne'
+  refine ⟨hdegree, by simpa only [HasPosLeadingCoeff, leadingCoeff_linear hd.ne'] using hd,
+    fun r hr => ?_, ?_⟩
+  · rw [hroots, Multiset.mem_singleton] at hr
+    exact hr ▸ neg_neg_of_pos (by positivity)
   · refine ⟨⟨C_ne_zero.mpr hc.ne', Splits.C c⟩,
       ⟨fun hz => by simp [hz] at hdegree, Splits.of_natDegree_eq_one hdegree⟩,
-      [], [-b / d], by simp, by simp, by simp, by simp [hroots], Or.inl ⟨by simp, trivial⟩⟩
+      [], [-(d⁻¹ * b)], by simp, by simp, by simp, by simp [hroots], Or.inl ⟨by simp, trivial⟩⟩
 
 /-- Exact compressions in the boundary case `N = 1`, `ℓ = 0`. -/
 private theorem compression_boundary (a : ℝ) (p : ℝ[X]) :

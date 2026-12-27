@@ -229,14 +229,9 @@ private lemma compatible_affine_columns_of_blocks {m n : ℕ}
   have hscaled := scaled_pair_isOrderedPF ha hb hf hg hfg
   have hout := hblock i k j l hik hjl _ _ hscaled.1 hscaled.2.1 hscaled.2.2
   have hpencil := hout.2.2.isPFPolynomial_affine hout.1 hout.2.1 hs ht
-  have heq :
-      C a * ((C s * X + C t) * M i j f + M k j f) +
-          C b * ((C s * X + C t) * M i l g + M k l g) =
-        (C s * X + C t) * (M i j (C a * f) + M i l (C b * g)) +
-          (M k j (C a * f) + M k l (C b * g)) := by
-    simp only [map_C_mul]
-    ring
-  rwa [heq]
+  convert hpencil using 1
+  simp only [map_C_mul]
+  ring
 
 /-- For at least two rows and columns, ordered-PF preservation is equivalent to preservation by
 every ordered two-by-two block, including nonadjacent blocks. -/

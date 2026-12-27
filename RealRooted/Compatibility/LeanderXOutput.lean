@@ -130,13 +130,8 @@ theorem compatible_X_mul_leanderTransform {n : ℕ} (f : Fin n → ℝ[X])
     {i j : Fin n} (hij : i ≤ j) :
     Compatible (X * leanderTransform f i) (leanderTransform f j) := by
   intro a b ha hb
-  by_cases habzero : a = 0 ∧ b = 0
-  · rcases habzero with ⟨rfl, rfl⟩
-    simp
-  have hab : a ≠ 0 ∨ b ≠ 0 := by
-    by_cases ha0 : a = 0
-    · exact Or.inr fun hb0 => habzero ⟨ha0, hb0⟩
-    · exact Or.inl ha0
+  obtain ⟨rfl, rfl⟩ | hab := (em (a = 0 ∧ b = 0)).imp_right not_and_or.mp
+  · simp
   simpa using weightedSum_leanderXOutputRegion f hij a b ▸
     weightedSum_ofFn_eq_zero_or_splits (leanderXOutputWeight i j a b)
       (leanderXOutputRegion_ne_zero_and_splits f i j hab hrr)
