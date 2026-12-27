@@ -41,23 +41,12 @@ theorem cofactor_roots_spec {s p : ℝ} (hp : p < 0) :
 theorem abs_cofactor_roots_lt {x y s p R : ℝ} (hx : 0 < x) (hy : y < 0)
     (hs : x + y = -s) (hp : x * y = p) (hR : 0 < R)
     (hJ : |s| * R < R ^ 2 + p) : |x| < R ∧ |y| < R := by
-  have hsumR := congrArg (fun v : ℝ ↦ R * v) hs
-  have hplus : 0 < (R - x) * (R - y) := by
-    have hbound := mul_le_mul_of_nonneg_right (neg_abs_le s) hR.le
-    nlinarith [hsumR, hp]
-  have hminus : 0 < (R + x) * (R + y) := by
-    have hbound := mul_le_mul_of_nonneg_right (le_abs_self s) hR.le
-    nlinarith [hsumR, hp]
-  have hxR : x < R := by
-    rcases mul_pos_iff.mp hplus with hh | hh
-    · linarith [hh.1]
-    · linarith [hh.2]
-  have hyR : -R < y := by
-    rcases mul_pos_iff.mp hminus with hh | hh
-    · linarith [hh.2]
-    · linarith [hh.1]
+  have h₁ : 0 < (R - x) * (R - y) := by
+    nlinarith [mul_le_mul_of_nonneg_right (neg_abs_le s) hR.le, congrArg (R * ·) hs]
+  have h₂ : 0 < (R + x) * (R + y) := by
+    nlinarith [mul_le_mul_of_nonneg_right (le_abs_self s) hR.le, congrArg (R * ·) hs]
   rw [abs_of_pos hx, abs_of_neg hy]
-  exact ⟨hxR, by linarith⟩
+  constructor <;> nlinarith
 
 /-- The squared version of the Jury conditions implies the unsquared inequality. -/
 theorem jury_of_sq {s p R : ℝ} (h₁ : 0 < R ^ 2 + p)

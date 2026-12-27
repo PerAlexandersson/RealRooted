@@ -273,22 +273,16 @@ theorem tetradiagonalPolynomial_eq_charpoly (d s t : ℕ → ℝ) (n : ℕ) :
   induction n using Nat.strong_induction_on with
   | ind n ih =>
       match n with
-      | 0 =>
-          rw [tetradiagonalPolynomial, Matrix.charpoly,
-            tetradiagonalMatrix_charmatrix]
-          simp [Matrix.bandedLowerHessenberg]
-      | 1 =>
-          rw [tetradiagonalPolynomial, Matrix.charpoly,
-            tetradiagonalMatrix_charmatrix]
+      | 0 | 1 =>
+          rw [tetradiagonalPolynomial, Matrix.charpoly, tetradiagonalMatrix_charmatrix]
           simp [Matrix.bandedLowerHessenberg]
       | 2 =>
-          rw [tetradiagonalPolynomial, Matrix.charpoly,
-            tetradiagonalMatrix_charmatrix]
+          rw [tetradiagonalPolynomial, Matrix.charpoly, tetradiagonalMatrix_charmatrix]
           simp [Matrix.bandedLowerHessenberg, Matrix.det_fin_two]
           ring
       | n + 3 =>
-          rw [tetradiagonalPolynomial, tetradiagonalMatrix_charpoly_add_three]
-          rw [ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
+          rw [tetradiagonalPolynomial, tetradiagonalMatrix_charpoly_add_three,
+            ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
 
 /-- A positive second-subdiagonal entry after a zero canonical pivot is
 rejected. -/

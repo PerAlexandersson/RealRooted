@@ -442,21 +442,12 @@ theorem affineLevel_isRoot_mem_Icc {α lam h r : ℝ} {n : ℕ}
     (hn : n ≠ 0) (hα : α ≠ 0) (hlam : 0 < lam)
     (hh : h ∈ Icc (-1 : ℝ) 1) (hr : (affineLevel α lam h n).IsRoot r) :
     r ∈ Icc (-2 / lam) 0 := by
-  rw [affineLevel, Polynomial.IsRoot.def, Polynomial.eval_mul,
-    Polynomial.eval_C, mul_eq_zero] at hr
-  have hlevel := hr.resolve_left hα
-  simp only [Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_one,
-    Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X] at hlevel
   have hT : (T ℝ n).eval (1 + lam * r) = h := by
-    rwa [Polynomial.eval_sub, Polynomial.eval_C, sub_eq_zero] at hlevel
-  have hxabs : |1 + lam * r| ≤ 1 :=
-    (abs_eval_T_real_le_one_iff (n := (n : ℤ)) (by exact_mod_cast hn) _).mpr (by
-      rw [hT]
-      exact abs_le.mpr hh)
-  have hx := abs_le.mp hxabs
+    simpa [affineLevel, hα, sub_eq_zero] using hr
+  have hx := abs_le.mp ((abs_eval_T_real_le_one_iff (n := (n : ℤ)) (by exact_mod_cast hn) _).mpr
+    (hT ▸ abs_le.mpr hh))
   constructor
-  · apply (div_le_iff₀ hlam).2
-    nlinarith [hx.1]
+  · exact (div_le_iff₀ hlam).2 (by linarith [hx.1])
   · nlinarith [hx.2]
 
 /-- Positive affine Chebyshev levels at admissible heights are PF polynomials. -/

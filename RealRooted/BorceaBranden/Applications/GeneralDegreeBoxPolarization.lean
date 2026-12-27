@@ -585,18 +585,12 @@ theorem specializeLeft_mem_sourceDegreeBox
       MvPolynomial.degreeOfLE σ ℂ κ := by
   rw [MvPolynomial.mem_degreeOfLE]
   intro r hr i
-  have hcoeff : MvPolynomial.eval x (sourceCoefficientGeneral P r) ≠ 0 := by
-    rw [← coeff_specializeLeft_eq_eval_sourceCoefficientGeneral]
-    exact MvPolynomial.mem_support_iff.mp hr
-  have hsource : sourceCoefficientGeneral P r ≠ 0 := fun hzero => by
-    simp [hzero] at hcoeff
-  obtain ⟨u, hu⟩ := MvPolynomial.exists_coeff_ne_zero hsource
-  have horig : P.coeff (u.sumElim r) ≠ 0 := by simpa only
-    [coeff_sourceCoefficientGeneral] using hu
-  have hmonomial : (u.sumElim r) (Sum.inr i) ≤ P.degreeOf (Sum.inr i) :=
-    MvPolynomial.monomial_le_degreeOf (Sum.inr i)
-      (MvPolynomial.mem_support_iff.mpr horig)
-  exact hmonomial.trans (hdeg i)
+  rw [MvPolynomial.mem_support_iff,
+    coeff_specializeLeft_eq_eval_sourceCoefficientGeneral] at hr
+  obtain ⟨u, hu⟩ := MvPolynomial.exists_coeff_ne_zero
+    (p := sourceCoefficientGeneral P r) fun hzero => hr (by simp [hzero])
+  exact (MvPolynomial.monomial_le_degreeOf (Sum.inr i) (MvPolynomial.mem_support_iff.mpr
+    (by simpa only [coeff_sourceCoefficientGeneral] using hu))).trans (hdeg i)
 
 /-- General source-block polarization as a complex-linear map. -/
 noncomputable def sourceBlockwisePolarizationGeneralLinearMap

@@ -28,17 +28,11 @@ theorem _root_.RealRooted.Compatible.leanderTransform_ordered {n : ℕ}
       Compatible (leanderTransform f i) (leanderTransform f j)) ∧
     (∀ ⦃i j⦄, i ≤ j →
       Compatible (X * leanderTransform f i) (leanderTransform f j)) := by
-  have hrr : ∀ h, f h ≠ 0 ∧ (f h).Splits := fun h =>
-    (hff le_rfl).isRealRooted_left (hpos h)
-  constructor
-  · intro i j hij
-    exact compatible_leanderTransform f hrr hpos
-      (fun {_ _} hlt => hff (le_of_lt hlt))
-      (fun {_ _} hlt => hXf (le_of_lt hlt)) hij
-  · intro i j hij
-    exact compatible_X_mul_leanderTransform f hrr hpos
-      (fun {_ _} hlt => hff (le_of_lt hlt))
-      (fun {_ _} hlt => hXf (le_of_lt hlt)) hij
+  have hrr : ∀ h, f h ≠ 0 ∧ (f h).Splits := fun h => (hff le_rfl).isRealRooted_left (hpos h)
+  have h1 := fun ⦃i j : Fin n⦄ (h : i < j) => hff h.le
+  have h2 := fun ⦃i j : Fin n⦄ (h : i < j) => hXf h.le
+  exact ⟨fun _ _ => compatible_leanderTransform f hrr hpos h1 h2,
+    fun _ _ => compatible_X_mul_leanderTransform f hrr hpos h1 h2⟩
 
 /-- The two-coordinate endpoint of Leander's transform: `[f₀, f₁]` is sent
 to `[f₁, X * f₀]`, and both ordered compatibility conditions are preserved. -/

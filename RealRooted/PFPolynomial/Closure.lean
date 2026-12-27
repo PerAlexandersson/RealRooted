@@ -70,20 +70,9 @@ theorem Polynomial.tendsto_eval_of_coeff_tendsto_of_natDegree_le
     (hcoeff : ∀ i, Tendsto (fun k => (p k).coeff i) atTop (𝓝 (p₀.coeff i)))
     (z : ℂ) :
     Tendsto (fun k => (p k).eval z) atTop (𝓝 (p₀.eval z)) := by
-  have hsum : Tendsto
-      (fun k => ∑ i ∈ Finset.range (N + 1), (p k).coeff i * z ^ i)
-      atTop
-      (𝓝 (∑ i ∈ Finset.range (N + 1), p₀.coeff i * z ^ i)) := by
-    refine tendsto_finsetSum _ fun i _ => ?_
-    exact (hcoeff i).mul_const (z ^ i)
-  rw [show (fun k => (p k).eval z) =
-      fun k => ∑ i ∈ Finset.range (N + 1), (p k).coeff i * z ^ i by
-    funext k
-    exact Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le (hdeg k)) z]
-  rw [show p₀.eval z =
-      ∑ i ∈ Finset.range (N + 1), p₀.coeff i * z ^ i by
-    exact Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hdeg₀) z]
-  exact hsum
+  rw [funext fun k => Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le (hdeg k)) z,
+    Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hdeg₀) z]
+  exact tendsto_finsetSum _ fun i _ => (hcoeff i).mul_const (z ^ i)
 
 /-- A nonzero bounded-degree evaluation limit of upper-half-plane-stable-or-zero
 polynomials is upper-half-plane stable. -/

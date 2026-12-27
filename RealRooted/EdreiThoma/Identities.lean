@@ -532,17 +532,13 @@ private lemma Sinf_succ_eq_mul {a : ℕ → ℝ} (hA : ∀ n m, A a n m ≠ 0)
   cases k with
   | zero =>
     rw [add_mul, one_mul, coeff_add, coeff_CXmul_zero, add_zero]
-    refine tendsto_nhds_unique (hT (n + 1) 0) ?_
-    rw [show (fun m => (S a m (n + 1)).coeff 0) =
-      fun m => (S a (m + 1) n).coeff 0 from funext fun m => coeff_S_succ_zero_eq hA m n]
-    exact (hT n 0).comp (tendsto_add_atTop_nat 1)
+    exact tendsto_nhds_unique (hT (n + 1) 0) (((hT n 0).comp (tendsto_add_atTop_nat 1)).congr
+      fun m => (coeff_S_succ_zero_eq hA m n).symm)
   | succ k =>
     rw [add_mul, one_mul, coeff_add, coeff_CXmul_succ]
-    refine tendsto_nhds_unique (hT (n + 1) (k + 1)) ?_
-    rw [show (fun m => (S a m (n + 1)).coeff (k + 1)) = fun m =>
-      (S a (m + 1) n).coeff (k + 1) + rr a m n * (S a m n).coeff k from
-        funext fun m => coeff_S_succ_eq hA m n k]
-    exact ((hT n (k + 1)).comp (tendsto_add_atTop_nat 1)).add ((hβ n).mul (hT n k))
+    exact tendsto_nhds_unique (hT (n + 1) (k + 1))
+      ((((hT n (k + 1)).comp (tendsto_add_atTop_nat 1)).add ((hβ n).mul (hT n k))).congr
+        fun m => (coeff_S_succ_eq hA m n k).symm)
 
 /-- Assertions (ii)--(v) (monotone limits and `∑ β ≤ a₁`). For a Pólya frequency sequence
 with

@@ -110,20 +110,9 @@ private theorem stablePencil_im_ratio_nonneg
     (h : IsUpperHalfPlaneStablePencil g f)
     {z : ℂ} (hz : 0 < z.im) :
     0 ≤ ((complexify g).eval z / (complexify f).eval z).im := by
-  let F := (complexify f).eval z
-  let G := (complexify g).eval z
-  have hF : F ≠ 0 :=
-    eval_complexify_ne_zero_of_splits_of_im_pos hfs hf0 hz
-  by_contra hnonneg
-  have hneg : (G / F).im < 0 := lt_of_not_ge hnonneg
-  let w : ℂ := -(G / F)
-  have hw : 0 < w.im := by
-    dsimp [w]
-    linarith
-  have hne := h z w hz hw
-  change G + w * F ≠ 0 at hne
-  apply hne
-  dsimp [w]
+  have hF := eval_complexify_ne_zero_of_splits_of_im_pos hfs hf0 hz
+  by_contra! hneg
+  refine h z (-((complexify g).eval z / (complexify f).eval z)) hz (by simpa using hneg) ?_
   field_simp [hF]
   ring
 
@@ -149,21 +138,11 @@ private theorem stablePencil_X_sub_C_mul_self
   intro z w hz hw
   have hP : (complexify p).eval z ≠ 0 :=
     eval_complexify_ne_zero_of_splits_of_im_pos hps hp0 hz
-  have hfactor : z - (α : ℂ) + w ≠ 0 := by
-    intro hzero
+  have hfactor : z - (α : ℂ) + w ≠ 0 := fun hzero => by
     have him := congrArg Complex.im hzero
-    simp only [Complex.add_im, Complex.sub_im, Complex.ofReal_im,
-      Complex.zero_im] at him
+    simp at him
     linarith
-  have hmap : complexify ((X - C α) * p) =
-      (X - C (α : ℂ)) * complexify p := by
-    simp [complexify]
-  rw [hmap, eval_mul, eval_sub, eval_X, eval_C]
-  have heq : (z - (α : ℂ)) * (complexify p).eval z +
-      w * (complexify p).eval z =
-      (z - (α : ℂ) + w) * (complexify p).eval z := by ring
-  rw [heq]
-  exact mul_ne_zero hfactor hP
+  simpa [complexify, add_mul, sub_mul] using mul_ne_zero hfactor hP
 
 private theorem stablePencil_self {p : ℝ[X]} (hp0 : p ≠ 0) (hps : p.Splits) :
     IsUpperHalfPlaneStablePencil p p := by
