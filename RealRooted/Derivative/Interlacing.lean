@@ -249,15 +249,11 @@ theorem exists_derivative_root_eval_nonneg_of_four_le_natDegree
     derivative_interlaces_of_natDegree_ne_zero hp (by lia)
   have hss_length : ss.length = p.derivative.natDegree := by
     rw [← Polynomial.splits_iff_card_roots.mp hpd.2, ← hss_eq, Multiset.coe_card]
-  have hss_two : 2 ≤ ss.length := by
-    rw [hss_length, p.natDegree_derivative]
-    lia
+  have hder := p.natDegree_derivative
   obtain ⟨c, hc, hcprod⟩ := exists_penultimate_listInterlaces_prod_nonneg
-    hss_sorted hint hss_two
-  have hc_roots : c ∈ p.derivative.roots := by simpa [← hss_eq] using hc
-  refine ⟨c, hc_roots, ?_⟩
-  rw [hp.eval_eq_prod_roots c, ← hrs_eq]
-  exact mul_nonneg hp_pos.le hcprod
+    hss_sorted hint (by lia)
+  refine ⟨c, by simpa [← hss_eq] using hc, ?_⟩
+  simpa [hp.eval_eq_prod_roots c, ← hrs_eq] using mul_nonneg hp_pos.le hcprod
 
 /-- The derivative of any nonconstant positive-leading real-rooted polynomial
 interlaces the original polynomial, including the degree-one boundary case. -/

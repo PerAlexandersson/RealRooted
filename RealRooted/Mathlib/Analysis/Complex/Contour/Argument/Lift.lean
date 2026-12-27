@@ -324,19 +324,14 @@ private theorem exists_monotone_partition_mesh_lt {a b δ : ℝ} (hab : a ≤ b)
       (∀ j ≤ N, s j ∈ Icc a b) ∧ ∀ j, s (j + 1) - s j < δ := by
   have hδ2 : (0 : ℝ) < δ / 2 := half_pos hδ
   obtain ⟨m, hm⟩ := Set.Icc.addNSMul_eq_right hab hδ2
-  refine ⟨m + 1, fun j => ↑(Set.Icc.addNSMul hab (δ / 2) j), m.succ_pos, ?_, ?_,
+  refine ⟨m + 1, fun j => ↑(Set.Icc.addNSMul hab (δ / 2) j), m.succ_pos,
+    Set.Icc.addNSMul_zero hab, hm (m + 1) (Nat.le_succ m),
     fun i j hij => Subtype.coe_le_coe.mpr (Set.Icc.monotone_addNSMul hab hδ2.le hij),
     fun j _ => (Set.Icc.addNSMul hab (δ / 2) j).2, fun j => ?_⟩
-  · exact Set.Icc.addNSMul_zero hab
-  · exact hm (m + 1) (Nat.le_succ m)
-  · -- The fixed step gives `≤ δ / 2` by `abs_sub_addNSMul_le`, and `δ / 2 < δ`.
-    have hle : (Set.Icc.addNSMul hab (δ / 2) j : ℝ) ≤ Set.Icc.addNSMul hab (δ / 2) (j + 1) :=
-      Subtype.coe_le_coe.mpr (Set.Icc.monotone_addNSMul hab hδ2.le (Nat.le_succ j))
-    have hbd := Set.Icc.abs_sub_addNSMul_le hab hδ2.le
-      (t := Set.Icc.addNSMul hab (δ / 2) (j + 1)) j
-      ⟨Set.Icc.monotone_addNSMul hab hδ2.le (Nat.le_succ j), le_refl _⟩
-    rw [abs_of_nonneg (by linarith)] at hbd
-    linarith
+  -- The fixed step gives `≤ δ / 2` by `abs_sub_addNSMul_le`, and `δ / 2 < δ`.
+  exact (le_abs_self _).trans_lt ((Set.Icc.abs_sub_addNSMul_le hab hδ2.le
+    (t := Set.Icc.addNSMul hab (δ / 2) (j + 1)) j
+    ⟨Set.Icc.monotone_addNSMul hab hδ2.le (Nat.le_succ j), le_refl _⟩).trans_lt (half_lt_self hδ))
 
 /-- **The polar form at a point, from the partition data alone.** For a monotone `s` sending no
 node `s j` with `j < N` to `w`, any `t` between `s 0` and `s N` satisfies

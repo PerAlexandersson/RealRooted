@@ -136,16 +136,11 @@ private theorem exists_cubic_tie_zero (γ : ℝ) :
   have hx : x.im ≠ 0 := by simp [x]
   refine ⟨x, hx, (constantTermCubic_not_hasUniqueSimpleDominantRoot_iff_vieta hx).mpr
     ⟨a, b, hab, hn, ?_, ?_, ?_⟩⟩
-  · simp only [Complex.ofReal_zero, zero_add, hs, hp, Complex.ofReal_one, one_mul]
-    ring
-  · simp only [Complex.ofReal_zero, zero_add, hs, hp, Complex.ofReal_one, one_mul,
-      Complex.I_sq]
-    dsimp [x]
-    ring
-  · have he : ‖a‖ = ‖Complex.I‖ := by
-      rw [Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq] at ha
-      nlinarith [norm_nonneg a, norm_nonneg Complex.I]
-    simp only [Complex.ofReal_zero, zero_add, hs, he, le_refl]
+  · simp [hs, hp]
+  · simp [hs, hp, x]
+  · simp [hs]
+    rw [Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq, Complex.norm_I] at ha
+    nlinarith [norm_nonneg a]
 
 /-- Every nonreal specialization of the constant-term cubic has a unique
 simple dominant root exactly in the stated closed coefficient region. -/

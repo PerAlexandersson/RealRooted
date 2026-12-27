@@ -190,20 +190,13 @@ theorem eval_weightNewtonPolynomial_eq_sum_newtonExpansionTerm
     {m j : ℕ} (hjm : j ≤ m) (δ s : ℝ) :
     (weightNewtonPolynomial m δ s).eval (eigenvalue s j) =
       ∑ k ∈ Finset.range (j + 1), newtonExpansionTerm m δ s j k := by
-  rw [weightNewtonPolynomial, eval_finsetSum]
-  have hsubset : Finset.range (j + 1) ⊆ Finset.range (m + 1) :=
-    Finset.range_mono (by lia)
-  rw [← Finset.sum_subset hsubset]
-  · apply Finset.sum_congr rfl
-    intro k hk
-    rw [eval_mul, eval_C, eval_newtonPolynomial]
-    simp only [newtonExpansionTerm, risingFactorial]
+  rw [weightNewtonPolynomial, eval_finsetSum,
+    ← Finset.sum_subset (Finset.range_mono (by lia : j + 1 ≤ m + 1))]
+  · refine Finset.sum_congr rfl fun k _ => ?_
+    simp only [eval_mul, eval_C, eval_newtonPolynomial, newtonExpansionTerm, risingFactorial]
     ring
-  · intro k hkm hkj
-    have hjk : j < k :=
-      Nat.lt_of_not_ge (by
-        simpa only [Finset.mem_range, Nat.lt_add_one_iff] using hkj)
-    rw [eval_mul, eval_C, eval_newtonPolynomial_eq_zero hjk, mul_zero]
+  · intro k _ hkj
+    rw [eval_mul, eval_C, eval_newtonPolynomial_eq_zero (by simpa using hkj), mul_zero]
 
 /-- The empty-product endpoint of the Newton expansion. -/
 theorem eval_weightNewtonPolynomial_eigenvalue_zero

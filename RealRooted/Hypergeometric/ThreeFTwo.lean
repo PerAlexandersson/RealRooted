@@ -205,15 +205,10 @@ theorem eval_threeFTwo_pos_of_nonpos {a₁ a₂ b₁ b₂ x : ℝ}
   have hterm (k : ℕ) (hk : k ∈ range (n + 1)) :
       0 ≤ threeFTwoCoeff a₁ a₂ b₁ b₂ n k * x ^ k := by
     have hcoeff := (threeFTwoCoeff_alternating_pos ha₁ ha₂ hb₁ hb₂
-      (show k ≤ n from Nat.le_of_lt_succ (mem_range.mp hk))).le
-    have hpow : 0 ≤ (-x) ^ k := pow_nonneg (neg_nonneg.mpr hx) k
-    have heq : threeFTwoCoeff a₁ a₂ b₁ b₂ n k * x ^ k =
-        ((-1 : ℝ) ^ k * threeFTwoCoeff a₁ a₂ b₁ b₂ n k) * (-x) ^ k := by
-      rw [neg_pow]
-      have hs : (-1 : ℝ) ^ k * (-1) ^ k = 1 := by rw [← mul_pow]; simp
-      linear_combination -(threeFTwoCoeff a₁ a₂ b₁ b₂ n k * x ^ k) * hs
-    rw [heq]
-    exact mul_nonneg hcoeff hpow
+      (Nat.le_of_lt_succ (mem_range.mp hk))).le
+    rw [show x ^ k = (-1) ^ k * (-x) ^ k by rw [← mul_pow]; simp, ← mul_assoc,
+      mul_comm _ ((-1 : ℝ) ^ k)]
+    exact mul_nonneg hcoeff (pow_nonneg (neg_nonneg.mpr hx) k)
   simp only [threeFTwo, eval_finsetSum, eval_monomial]
   apply sum_pos' hterm
   exact ⟨0, mem_range.mpr (by lia), by simp [threeFTwoCoeff]⟩

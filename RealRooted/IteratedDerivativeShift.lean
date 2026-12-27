@@ -868,14 +868,8 @@ theorem exists_root_near_derivative_iterateTDeriv
         ‖a - b‖ <
           ((((derivative^[k]) p).natDegree + 1) * ε) ^
             ((((derivative^[k]) p).natDegree : ℝ)⁻¹) * max ‖a‖ 1 := by
-  obtain ⟨δ, hδ, hnear⟩ :=
-    exists_root_near_iterateTDeriv
-      (n := n) (p := (derivative^[k]) p) ha hp_ne hp_splits hε
-  refine ⟨δ, hδ, ?_⟩
-  intro eps heps_pos heps_small
-  obtain ⟨b, hb_root, hb_dist⟩ := hnear heps_pos heps_small
-  refine ⟨b, ?_, hb_dist⟩
-  simpa [iterate_derivative_iterateTDeriv] using hb_root
+  simpa [iterate_derivative_iterateTDeriv] using
+    exists_root_near_iterateTDeriv (n := n) (p := (derivative^[k]) p) ha hp_ne hp_splits hε
 
 /-- Root-multiplicity wrapper for the iterated-derivative nearby-root theorem.
 If `k < rootMultiplicity a p`, then the `k`-th derivative already vanishes at

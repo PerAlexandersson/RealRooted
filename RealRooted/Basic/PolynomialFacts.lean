@@ -64,21 +64,10 @@ lemma coeff_X_sub_C_mul (r : ℝ) (q : ℝ[X]) (n : ℕ) :
 lemma exists_rightmost_root_of_isRealRooted
     {p : ℝ[X]} (hp_ne : p ≠ 0) (hp_splits : p.Splits) (hdeg : 1 ≤ p.natDegree) :
     ∃ r, p.IsRoot r ∧ ∀ s ∈ p.roots, s ≤ r := by
-  let rs := p.roots.sort (· ≤ ·)
-  have hrs_eq : (↑rs : Multiset ℝ) = p.roots := Multiset.sort_eq ..
-  have hrs_sorted : rs.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
-  have hrs_len : rs.length = p.natDegree := by
-    simp [rs, Polynomial.splits_iff_card_roots.mp hp_splits]
-  have hrs_ne : rs ≠ [] := by grind
-  refine ⟨rs.getLast hrs_ne, ?_, ?_⟩
-  · have hr_mem : rs.getLast hrs_ne ∈ rs := List.getLast_mem hrs_ne
-    have : rs.getLast hrs_ne ∈ p.roots := by simp [← hrs_eq]
-    simp_all
-  · intro s hs
-    have hs_mem : s ∈ rs := by
-      apply Multiset.mem_coe.mp
-      lia
-    exact hrs_sorted.rel_getLast hs_mem
+  obtain ⟨r, hr, hmax⟩ := Finset.exists_max_image p.roots.toFinset id
+    (Multiset.toFinset_nonempty.2 (hp_splits.roots_ne_zero (by lia)))
+  exact ⟨r, (mem_roots hp_ne).1 (Multiset.mem_toFinset.1 hr),
+    fun s hs => hmax s (Multiset.mem_toFinset.2 hs)⟩
 
 
 

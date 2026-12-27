@@ -60,22 +60,16 @@ namespace Complex.Contour.Cycle
 /-- An open set containing the trace of a nonzero cycle contains a point outside that trace. -/
 private theorem exists_mem_not_mem_trace {C : Cycle} {U : Set ℂ} (hU : IsOpen U)
     (hCU : IsIn C U) (hC : C ≠ 0) : ∃ w ∈ U, w ∉ trace C := by
-  have hsupp : (FreeAbelianGroup.support C).Nonempty := by
-    by_contra h
-    rw [Finset.not_nonempty_iff_eq_empty, FreeAbelianGroup.support_eq_empty] at h
-    exact hC h
-  obtain ⟨γ, hγ⟩ := hsupp
+  obtain ⟨γ, hγ⟩ : (FreeAbelianGroup.support C).Nonempty :=
+    Finset.nonempty_iff_ne_empty.2 (mt FreeAbelianGroup.support_eq_empty.1 hC)
   have htrace_ne : (trace C).Nonempty :=
     ⟨γ γ.a, mem_trace_iff.mpr ⟨γ, hγ, γ.a, left_mem_uIcc, rfl⟩⟩
-  have htrace_compact : IsCompact (trace C) := isCompact_trace C
   by_contra h
   push Not at h
   have hCU' := isIn_iff.mp hCU
-  have heq : trace C = U := hCU'.antisymm h
-  have hcompactU : IsCompact U := heq ▸ htrace_compact
-  have huniv : U = Set.univ :=
-    IsClopen.eq_univ ⟨hcompactU.isClosed, hU⟩ ⟨htrace_ne.some, hCU' htrace_ne.some_mem⟩
-  exact noncompact_univ ℂ (huniv ▸ hcompactU)
+  have hcompactU : IsCompact U := (hCU'.antisymm h) ▸ isCompact_trace C
+  exact noncompact_univ ℂ (IsClopen.eq_univ ⟨hcompactU.isClosed, hU⟩
+    ⟨htrace_ne.some, hCU' htrace_ne.some_mem⟩ ▸ hcompactU)
 
 /-- Dixon's first auxiliary function, additively extended over the support of a cycle. -/
 private def cycleDixonH1 (f : ℂ → ℂ) (C : Cycle) (w : ℂ) : ℂ :=

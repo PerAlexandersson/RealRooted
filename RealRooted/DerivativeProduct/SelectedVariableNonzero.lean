@@ -35,13 +35,8 @@ private theorem exists_eq_hermiteBiehlerPolynomial (p : ℂ[X]) :
     ring
   | monomial n a =>
     refine ⟨monomial n a.re, monomial n a.im, ?_⟩
-    ext k
-    by_cases hk : n = k
-    · subst k
-      simp only [hermiteBiehlerPolynomial, complexify, coeff_add, coeff_C_mul, coeff_map,
-        coeff_monomial]
-      apply Complex.ext <;> simp
-    · simp [hermiteBiehlerPolynomial, complexify, coeff_monomial, hk]
+    simp [hermiteBiehlerPolynomial, complexify, C_mul_monomial, ← map_add,
+      mul_comm Complex.I]
 
 private theorem hermiteBiehlerPolynomial_eq_zero_iff (f h : ℝ[X]) :
     hermiteBiehlerPolynomial f h = 0 ↔ f = 0 ∧ h = 0 := by

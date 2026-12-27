@@ -671,15 +671,11 @@ theorem exceptionalEulerInverse_topCoeff_ratio
       (exceptionalBaseCoeff m ε m /
           exceptionalBaseCoeff m ε (m - 1)) *
         (γ + (m : ℝ) - 1) / (γ + m) := by
-  rw [coeff_exceptionalEulerInverse, ite_eq_left le_rfl,
-    coeff_exceptionalEulerInverse, ite_eq_left (by lia)]
-  have hbasePrev := exceptionalBaseCoeff_ne_zero_of_le
-    m ε (m - 1) (by lia)
-  have hγm : γ + (m : ℝ) ≠ 0 := by positivity
-  have hγprev : γ + (m : ℝ) - 1 ≠ 0 := by
-    have hmCast : (1 : ℝ) ≤ m := by exact_mod_cast hm
-    linarith
-  rw [Nat.cast_sub (by lia : 1 ≤ m)]
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by lia⟩
+  rw [coeff_exceptionalEulerInverse, ite_eq_left le_rfl, coeff_exceptionalEulerInverse,
+    ite_eq_left (by lia), Nat.add_sub_cancel]
+  have hb := exceptionalBaseCoeff_ne_zero_of_le (n + 1) ε n (by lia)
+  push_cast
   field_simp
   ring
 

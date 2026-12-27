@@ -64,22 +64,12 @@ theorem matchingDerivativeMap_eq_sum {a : ℝ} (ha : a ≠ 0) (b : ℝ) (p : ℝ
 /-- The matching-map test polynomials are backward-heat images of monomials. -/
 theorem evenDerivativeTest_eq_gaussianHeat (c : ℝ) (n : ℕ) :
     evenDerivativeTest (fun k => c ^ k / k.factorial) n = gaussianHeat (-c) (X ^ n) := by
-  rw [gaussianHeat_eq_sum_even, natDegree_X_pow]
-  calc
-    _ = ∑ k ∈ range (n / 2 + 1), C ((-c) ^ k / k.factorial) *
-        (derivative^[2 * k]) (X ^ n) := by
-      rw [evenDerivativeTest]
-      apply sum_congr rfl
-      intro k _
-      rw [iterate_derivative_X_pow_eq_C_mul]
-      have hs : (-c) ^ k / (k.factorial : ℝ) =
-          (-1 : ℝ) ^ k * (c ^ k / k.factorial) := by rw [neg_pow]; ring
-      rw [hs, ← mul_assoc, ← C_mul]
-    _ = _ := by
-      apply sum_subset (range_mono (by lia : n / 2 + 1 ≤ n + 1))
-      intro k _ hk
-      have hnk : n < 2 * k := by simp only [mem_range, not_lt] at hk; lia
-      rw [iterate_derivative_eq_zero (by rwa [natDegree_X_pow]), mul_zero]
+  rw [gaussianHeat_eq_sum_even, natDegree_X_pow, evenDerivativeTest]
+  refine (sum_congr rfl fun k _ => ?_).trans
+    (sum_subset (range_mono (by lia : n / 2 + 1 ≤ n + 1)) fun k hk hk' => ?_)
+  · rw [iterate_derivative_X_pow_eq_C_mul, ← mul_assoc, ← C_mul, neg_pow c, mul_div_assoc]
+  · simp only [mem_range, not_lt] at hk'
+    rw [iterate_derivative_eq_zero (by rw [natDegree_X_pow]; lia), mul_zero]
 
 /-- All matching-map tests split when the quadratic coefficient is nonnegative. -/
 theorem splits_evenDerivativeTest_exp {c : ℝ} (hc : 0 ≤ c) (n : ℕ) :

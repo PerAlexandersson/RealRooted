@@ -575,41 +575,31 @@ theorem Board.rowPart_eraseCell (B : Board ρ κ) {e : ρ × κ} {h : ρ} (he : 
 theorem Board.sum_rowPart_eraseCell (B : Board ρ κ) (h : ρ) (a : κ → ℕ) (j : ℕ) :
     ∑ e ∈ B.rowCells h, (B.eraseCell e).rowPart h a j =
       (#(B.rowCells h) - j) • B.rowPart h a j := by
-  have h1 : ∀ e ∈ B.rowCells h, (B.eraseCell e).rowPart h a j =
-      ∑ T ∈ (B.rowCells h).powerset with #T = j, if e ∉ T then
-        C (∏ f ∈ T, B.cellWeight f) * (B.eraseRow h).poly (a + colSize T) else 0 := by
-    intro e he
-    rw [Board.rowPart_eraseCell B (mem_filter.1 he).2, ← sum_filter]
-    refine sum_congr ?_ fun _ _ => rfl
-    ext T
-    simp only [mem_filter, mem_powerset, subset_erase]
-    tauto
-  rw [sum_congr rfl h1, sum_comm]
+  rw [sum_congr rfl fun e (he : e ∈ B.rowCells h) => B.rowPart_eraseCell (mem_filter.1 he).2 a j]
   unfold Board.rowPart
-  rw [smul_sum]
-  refine sum_congr rfl fun T hT => ?_
-  rw [mem_filter, mem_powerset] at hT
-  rw [← sum_filter, sum_const, ← sdiff_eq_filter, card_sdiff_of_subset hT.1, hT.2]
+  rw [smul_sum, sum_comm' (s' := fun T => B.rowCells h \ T)
+    (t' := (B.rowCells h).powerset.filter (#· = j)) ?_]
+  · refine sum_congr rfl fun T hT => ?_
+    rw [mem_filter, mem_powerset] at hT
+    rw [sum_const, card_sdiff_of_subset hT.1, hT.2]
+  · intro e T
+    simp only [mem_filter, mem_powerset, subset_erase, Finset.mem_sdiff]
+    tauto
 
 /-- **Splitting a row part by one cell** `e`: either `e` is unused, or it is used. -/
 theorem Board.rowPart_succ_eq (B : Board ρ κ) {h : ρ} {e : ρ × κ} (he : e ∈ B.rowCells h)
     (a : κ → ℕ) (j : ℕ) :
     B.rowPart h a (j + 1) = (B.eraseCell e).rowPart h a (j + 1) +
       C (B.cellWeight e) * (B.eraseCell e).rowPart h (a + Pi.single e.2 1) j := by
-  have he1 : e.1 = h := (mem_filter.1 he).2
   have hnot : e ∉ (B.rowCells h).erase e := notMem_erase e _
-  rw [Board.rowPart_eraseCell B he1, Board.rowPart_eraseCell B he1, mul_sum]
-  unfold Board.rowPart
-  conv_lhs => rw [sum_filter, ← insert_erase he, sum_powerset_insert hnot]
-  rw [sum_filter, sum_filter]
+  simp only [Board.rowPart_eraseCell B (mem_filter.1 he).2, mul_sum]
+  simp only [Board.rowPart, sum_filter]
+  conv_lhs => rw [← insert_erase he, sum_powerset_insert hnot]
   congr 1
   refine sum_congr rfl fun T hT => ?_
   have heT : e ∉ T := fun h' => hnot (mem_powerset.1 hT h')
-  rw [card_insert_of_notMem heT, colSize_insert_eq heT, prod_insert heT]
-  simp only [Nat.add_right_cancel_iff]
-  split_ifs
-  · rw [← add_assoc, add_right_comm, C_mul, mul_assoc]
-  · simp
+  simp [card_insert_of_notMem heT, colSize_insert_eq heT, prod_insert heT, C_mul, mul_assoc,
+    add_assoc, add_comm (colSize T)]
 
 variable [Nonempty κ]
 
