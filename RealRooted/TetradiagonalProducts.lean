@@ -62,23 +62,15 @@ theorem lowerTwoBandMatrix_mul_upper (ell m u : ℕ → ℝ) (hm : m 0 = 0) (n :
         (fun i => if i = 0 then u 0 else u i + ell (i - 1))
         (fun i => ell (i - 1) * u (i - 1) + m (i - 1))
         (fun i => m (i - 1) * u (i - 2)) n := by
-  ext i j
-  rcases j with ⟨j, hj⟩
-  cases j with
-  | zero =>
-      cases n with
-      | zero => exact Fin.elim0 i
-      | succ n =>
-          simp only [Fin.mk_zero]
-          rw [lowerTwoBandMatrix_mul_upper_zero]
-          simp only [lowerTwoBandMatrix, tetradiagonalMatrix,
-            Matrix.bandedLowerHessenberg_apply, Fin.val_zero]
-          split_ifs <;> grind
-  | succ j =>
-      rw [lowerTwoBandMatrix_mul_upper_succ ell m u hj]
-      simp only [lowerTwoBandMatrix, tetradiagonalMatrix,
-        Matrix.bandedLowerHessenberg_apply]
-      split_ifs <;> grind
+  ext i ⟨j, hj⟩
+  rcases j with _ | j
+  · obtain ⟨n, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by lia⟩
+    refine (lowerTwoBandMatrix_mul_upper_zero ell m u n i).trans ?_
+    simp only [lowerTwoBandMatrix, tetradiagonalMatrix, Matrix.bandedLowerHessenberg_apply]
+    split_ifs <;> grind
+  · rw [lowerTwoBandMatrix_mul_upper_succ ell m u hj]
+    simp only [lowerTwoBandMatrix, tetradiagonalMatrix, Matrix.bandedLowerHessenberg_apply]
+    split_ifs <;> grind
 
 /-- The finite coefficient equations imply `H = B U`; only coefficients visible
 in the section are required. The index-zero second-band value is the LU convention. -/

@@ -77,24 +77,11 @@ theorem jacobiDifferentialOperator_X_pow_mul
     jacobiDifferentialOperator (1 - (p : ℝ)) c (X ^ p * R) + C D * (X ^ p * R) =
       X ^ p * (jacobiDifferentialOperator ((p : ℝ) + 1) (c + 2 * p) R +
         C (D - p * (p + c - 1)) * R) := by
-  cases p with
-  | zero => simp [jacobiDifferentialOperator]
-  | succ p =>
-      cases p with
-      | zero =>
-          simp only [jacobiDifferentialOperator, Nat.cast_one, pow_one, derivative_mul,
-            derivative_X, map_add, map_sub, map_mul,
-            map_one, zero_add, one_mul]
-          simp only [map_ofNat]
-          ring
-      | succ p =>
-          simp only [jacobiDifferentialOperator, derivative_mul, derivative_pow,
-            derivative_X, derivative_C, map_add, map_sub, map_mul, map_one, zero_mul,
-            zero_add, mul_one, Nat.succ_sub_one]
-          push_cast
-          simp only [map_add, map_one, map_ofNat]
-          rw [pow_succ X (p + 1), pow_succ X p]
-          ring
+  rcases p with _ | _ | p <;>
+  simp only [jacobiDifferentialOperator, derivative_mul, derivative_pow, derivative_X,
+    derivative_one, derivative_natCast, map_add, map_sub, map_mul, map_one, map_zero,
+    map_natCast, map_ofNat, Nat.succ_sub_one, Nat.cast_one, Nat.cast_add, pow_zero] <;>
+  ring
 
 /-- Conjugation by a right endpoint power changes a negative parameter to a positive one. -/
 theorem jacobiDifferentialOperator_one_sub_X_pow_mul

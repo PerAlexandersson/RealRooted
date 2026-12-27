@@ -68,12 +68,7 @@ theorem isRealRootedIn_derivProductPowMap_of_eval_eq_zero (ha : 0 < a)
     (fun q _ hq _ ↦ (hd hq).1) (N := p.natDegree * g.natDegree)
     (fun q _ hq hqd ↦ by rw [(hd hq).2, hqd]) hpos
     (fun q hqm hq hqd ↦ ?_) hpm hp rfl hpc
-  have hcJ : c ∈ J := hp.mem_of_isRoot hpc
-  have hqJ := hq.mono (show ({c} : Set ℝ) ⊆ J by
-    intro r hr
-    rw [mem_singleton_iff.mp hr]
-    exact hcJ)
   exact (isRealRootedIn_derivProductPowMap_singleton_even ha hw hA hg hq hqm (hqd ▸ he)
-    (hT q hqd hqJ)).mono hWS
+    (hT q hqd (hq.mono (singleton_subset_iff.2 (hp.mem_of_isRoot hpc))))).mono hWS
 
 end RealRooted

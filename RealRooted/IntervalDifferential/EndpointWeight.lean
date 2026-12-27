@@ -290,23 +290,18 @@ theorem intervalQuadraticFactor_shift_eval_mul_neg (c a b u s : ℝ) (F : ℝ[X]
     (hpair : (a - u) ^ 2 + b ^ 2 < intervalInsertionThreshold c F.natDegree u)
     (hG : (intervalLinearFactor c u F).eval s = 0) :
     F.eval s * (intervalQuadraticFactor c a b F).eval s < 0 := by
-  have hl := interval_laguerre_lower_bound F hF hi s hFs
   have hd : 0 < (F.natDegree : ℝ) + c := by positivity
-  have he := intervalQuadraticFactor_eval_identity c a b u s F hG
   have ha : u * s ≤ |u| * |s| := by simpa only [abs_mul] using le_abs_self (u * s)
-  have ham := mul_le_mul_of_nonneg_left ha hd.le
   have hdiv := div_mul_cancel₀ (((F.natDegree : ℝ) + |u|) ^ 2) hd.ne'
   unfold intervalInsertionThreshold at hpair
-  have hgap := mul_pos hd (sub_pos.mpr hpair)
   have hcoef : 0 < (F.natDegree : ℝ) * (1 - |s|) ^ 2 +
       c + c * s ^ 2 - 2 * u * s - ((a - u) ^ 2 + b ^ 2) := by
-    have hsq := sq_nonneg (((F.natDegree : ℝ) + c) * |s| - (F.natDegree + |u|))
     rw [← sq_abs s]
-    by_contra hn
-    have hmul := mul_nonpos_of_nonneg_of_nonpos hd.le (le_of_not_gt hn)
-    nlinarith [hdiv, hgap, ham]
-  have hp := mul_pos hcoef (sq_pos_of_ne_zero hFs)
-  nlinarith [he, hl]
+    refine (mul_pos_iff_of_pos_left hd).mp ?_
+    nlinarith [sq_nonneg (((F.natDegree : ℝ) + c) * |s| - (F.natDegree + |u|)),
+      mul_pos hd (sub_pos.mpr hpair), mul_le_mul_of_nonneg_left ha hd.le]
+  nlinarith [intervalQuadraticFactor_eval_identity c a b u s F hG,
+    interval_laguerre_lower_bound F hF hi s hFs, mul_pos hcoef (sq_pos_of_ne_zero hFs)]
 
 /-- Shifted linear test points give a reusable quadratic insertion criterion. -/
 theorem intervalQuadraticFactor_shift_roots (c a b u : ℝ) (F : ℝ[X]) (hc : 0 < c)

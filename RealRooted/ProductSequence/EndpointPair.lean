@@ -165,6 +165,17 @@ theorem isRealRooted_of_endpoint_X_then_sum_pair_sequence
     strictInterl_endpoint_X_then_sum_pair_sequence
       hbase hA0_nonneg hB0_nonneg hstepB hstepA
 
+/-- Even and odd rows of endpoint-power lifts of two real-rooted sequences are real-rooted. -/
+private theorem isRealRooted_of_even_odd_endpoint_lift
+    {P U V : Nat → ℝ[X]} {t : ℝ} {mU mV : Nat → Nat}
+    (hU : ∀ n : Nat, U n ≠ 0 ∧ (U n).Splits) (hV : ∀ n : Nat, V n ≠ 0 ∧ (V n).Splits)
+    (hrowU : ∀ n : Nat, P (2 * n) = (X + C t) ^ (mU n) * U n)
+    (hrowV : ∀ n : Nat, P (2 * n + 1) = (X + C t) ^ (mV n) * V n) :
+    ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits :=
+  isRealRooted_of_even_odd_sequence
+    (isRealRooted_of_X_add_C_pow_lift_sequence (P := fun n => P (2 * n)) hU hrowU)
+    (isRealRooted_of_X_add_C_pow_lift_sequence (P := fun n => P (2 * n + 1)) hV hrowV)
+
 /-- Endpoint quotient plus endpoint-power lift for a single row sequence.
 
 The even rows are endpoint powers times `A_n`, while the odd rows are endpoint
@@ -179,19 +190,11 @@ theorem isRealRooted_of_endpoint_sum_then_X_pair_lift_sequence
     (hrowA : ∀ n : Nat, P (2 * n) = (X + C t) ^ (mA n) * A n)
     (hrowB : ∀ n : Nat, P (2 * n + 1) = (X + C t) ^ (mB n) * B n) :
     ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits := by
-  have hquot :
-      ∀ n : Nat, (A n ≠ 0 ∧ (A n).Splits) ∧ (B n ≠ 0 ∧ (B n).Splits) :=
-    isRealRooted_of_endpoint_sum_then_X_pair_sequence
-      hbase hA0_nonneg hB0_nonneg hstepA hstepB
-  have heven : ∀ n : Nat, P (2 * n) ≠ 0 ∧ (P (2 * n)).Splits :=
-    isRealRooted_of_X_add_C_pow_lift_sequence
-      (P := fun n => P (2 * n)) (Q := A) (t := t) (m := mA)
-      (left_isRealRooted_of_isRealRooted_pair_sequence hquot) hrowA
-  have hodd : ∀ n : Nat, P (2 * n + 1) ≠ 0 ∧ (P (2 * n + 1)).Splits :=
-    isRealRooted_of_X_add_C_pow_lift_sequence
-      (P := fun n => P (2 * n + 1)) (Q := B) (t := t) (m := mB)
-      (right_isRealRooted_of_isRealRooted_pair_sequence hquot) hrowB
-  exact isRealRooted_of_even_odd_sequence heven hodd
+  have hquot := isRealRooted_of_endpoint_sum_then_X_pair_sequence
+    hbase hA0_nonneg hB0_nonneg hstepA hstepB
+  exact isRealRooted_of_even_odd_endpoint_lift
+    (left_isRealRooted_of_isRealRooted_pair_sequence hquot)
+    (right_isRealRooted_of_isRealRooted_pair_sequence hquot) hrowA hrowB
 
 /-- Endpoint quotient plus endpoint-power lift for the reversed quotient
 parity. -/
@@ -205,19 +208,11 @@ theorem isRealRooted_of_endpoint_X_then_sum_pair_lift_sequence
     (hrowA : ∀ n : Nat, P (2 * n) = (X + C t) ^ (mA n) * A n)
     (hrowB : ∀ n : Nat, P (2 * n + 1) = (X + C t) ^ (mB n) * B n) :
     ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits := by
-  have hquot :
-      ∀ n : Nat, (A n ≠ 0 ∧ (A n).Splits) ∧ (B n ≠ 0 ∧ (B n).Splits) :=
-    isRealRooted_of_endpoint_X_then_sum_pair_sequence
-      hbase hA0_nonneg hB0_nonneg hstepB hstepA
-  have heven : ∀ n : Nat, P (2 * n) ≠ 0 ∧ (P (2 * n)).Splits :=
-    isRealRooted_of_X_add_C_pow_lift_sequence
-      (P := fun n => P (2 * n)) (Q := A) (t := t) (m := mA)
-      (left_isRealRooted_of_isRealRooted_pair_sequence hquot) hrowA
-  have hodd : ∀ n : Nat, P (2 * n + 1) ≠ 0 ∧ (P (2 * n + 1)).Splits :=
-    isRealRooted_of_X_add_C_pow_lift_sequence
-      (P := fun n => P (2 * n + 1)) (Q := B) (t := t) (m := mB)
-      (right_isRealRooted_of_isRealRooted_pair_sequence hquot) hrowB
-  exact isRealRooted_of_even_odd_sequence heven hodd
+  have hquot := isRealRooted_of_endpoint_X_then_sum_pair_sequence
+    hbase hA0_nonneg hB0_nonneg hstepB hstepA
+  exact isRealRooted_of_even_odd_endpoint_lift
+    (left_isRealRooted_of_isRealRooted_pair_sequence hquot)
+    (right_isRealRooted_of_isRealRooted_pair_sequence hquot) hrowA hrowB
 
 /-- Endpoint quotient plus endpoint-power lift for the reversed quotient
 parity, with the single row sequence using the opposite even/odd assignment.
@@ -236,18 +231,10 @@ theorem isRealRooted_of_endpoint_X_then_sum_pair_lift_swapped_sequence
     (hrowB : ∀ n : Nat, P (2 * n) = (X + C t) ^ (mB n) * B n)
     (hrowA : ∀ n : Nat, P (2 * n + 1) = (X + C t) ^ (mA n) * A n) :
     ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits := by
-  have hquot :
-      ∀ n : Nat, (A n ≠ 0 ∧ (A n).Splits) ∧ (B n ≠ 0 ∧ (B n).Splits) :=
-    isRealRooted_of_endpoint_X_then_sum_pair_sequence
-      hbase hA0_nonneg hB0_nonneg hstepB hstepA
-  have heven : ∀ n : Nat, P (2 * n) ≠ 0 ∧ (P (2 * n)).Splits :=
-    isRealRooted_of_X_add_C_pow_lift_sequence
-      (P := fun n => P (2 * n)) (Q := B) (t := t) (m := mB)
-      (right_isRealRooted_of_isRealRooted_pair_sequence hquot) hrowB
-  have hodd : ∀ n : Nat, P (2 * n + 1) ≠ 0 ∧ (P (2 * n + 1)).Splits :=
-    isRealRooted_of_X_add_C_pow_lift_sequence
-      (P := fun n => P (2 * n + 1)) (Q := A) (t := t) (m := mA)
-      (left_isRealRooted_of_isRealRooted_pair_sequence hquot) hrowA
-  exact isRealRooted_of_even_odd_sequence heven hodd
+  have hquot := isRealRooted_of_endpoint_X_then_sum_pair_sequence
+    hbase hA0_nonneg hB0_nonneg hstepB hstepA
+  exact isRealRooted_of_even_odd_endpoint_lift
+    (right_isRealRooted_of_isRealRooted_pair_sequence hquot)
+    (left_isRealRooted_of_isRealRooted_pair_sequence hquot) hrowB hrowA
 
 end RealRooted

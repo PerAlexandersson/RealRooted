@@ -34,21 +34,16 @@ theorem isRealRootedIn_derivProductPowMap_of_admissible_levels
       IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p))
     {p : ℝ[X]} (hp : IsRealRootedIn J p) :
     IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p) := by
-  have h : ∀ q : ℝ[X], IsRealRootedIn K q → IsRealRootedIn univ
-      (derivProductPowMap w (assocCoeff a (w.coeff 2)) g (p * q)) := by
-    refine IsRealRootedIn.induction_on_X_sub_C (P := fun f ↦
-      ∀ q : ℝ[X], IsRealRootedIn K q → IsRealRootedIn univ
-        (derivProductPowMap w (assocCoeff a (w.coeff 2)) g (f * q))) ?_ ?_ hp
-    · intro b hb q hq
-      rw [linearMap_C_mul]
-      exact (hrest q hq).C_mul hb
-    · intro r hr p _ ih q hq
-      by_cases hrK : r ∈ K
-      · rw [mul_assoc, mul_left_comm (X - C r) p q]
-        exact ih _ ((IsRealRootedIn.X_sub_C hrK).mul hq)
-      · rw [mul_assoc, derivProductPowMap_X_sub_C_mul (assocCoeff_zero _ _)]
-        exact assocProduct_isRealRootedIn_univ ha hw hA (hgood r hr hrK) (ih q hq)
-  simpa only [mul_one] using h 1 IsRealRootedIn.one
+  rw [← mul_one p]
+  refine IsRealRootedIn.induction_on_X_sub_C (P := fun f ↦ ∀ q : ℝ[X], IsRealRootedIn K q →
+    IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g (f * q)))
+    ?_ ?_ hp 1 IsRealRootedIn.one
+  · exact fun b hb q hq => by simpa only [linearMap_C_mul] using (hrest q hq).C_mul hb
+  · intro r hr p _ ih q hq
+    by_cases hrK : r ∈ K
+    · simpa only [mul_assoc, mul_left_comm (X - C r) p q] using ih _ (.mul (.X_sub_C hrK) hq)
+    · rw [mul_assoc, derivProductPowMap_X_sub_C_mul (assocCoeff_zero _ _)]
+      exact assocProduct_isRealRootedIn_univ ha hw hA (hgood r hr hrK) (ih q hq)
 
 /-- Two remaining source classes suffice for degree-two tests after adjoining any number
 of individually admissible levels. -/

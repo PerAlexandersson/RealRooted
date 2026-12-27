@@ -147,22 +147,17 @@ theorem insertionRow_no_common_root_quartic_square {β γ c : ℝ}
       (C (γ + c * β ^ 2) * X ^ 2 + C (2 * c * β) * X ^ 3 + C c * X ^ 4)
     ∀ t, ¬ ((insertionRow w n).IsRoot t ∧ (insertionRow w (n + 1)).IsRoot t) := by
   dsimp only
-  intro t ht
-  have hne := (insertionRow_isRealRooted_quartic_of_nonneg
-    (add_nonneg hγ (by positivity : 0 ≤ c * β ^ 2))
-    (show 0 ≤ 2 * c * β by positivity) hc.le n).1
-  have htneg := roots_insertionRow_quartic_neg (add_nonneg hγ (by positivity))
-    (show 0 ≤ 2 * c * β by positivity) hc.le n t ((mem_roots hne).mpr ht.1)
-  have hκ : 0 < 1 - β * (γ * t) :=
-    sub_pos.mpr (lt_of_le_of_lt (mul_nonpos_of_nonneg_of_nonpos hβ.le
-      (mul_nonpos_of_nonneg_of_nonpos hγ htneg.le)) zero_lt_one)
+  rintro t ⟨h1, h2⟩
+  have htneg := roots_insertionRow_quartic_neg (by positivity) (by positivity) hc.le n t
+    ((mem_roots (insertionRow_isRealRooted_quartic_of_nonneg (by positivity) (by positivity)
+      hc.le n).1).mpr h1)
+  have hκ : 0 < 1 - β * (γ * t) := by nlinarith [mul_nonneg hβ.le hγ, htneg]
   have hs := hermiteHomogeneous_strictInterl_affine hκ hβ n
   have hn := hasNonnegCoeffs_hermiteHomogeneous_affine hκ.le hβ.le
-  apply gaussianEval_comp_ne_zero_of_strictInterl
-    ((hn (n + 1)).pos_leadingCoeff hs.1.2.1.1) ((hn n).pos_leadingCoeff hs.1.1.1)
-    hs.1 hs.2 (neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos hc.le htneg.le)) (γ * t)
+  apply gaussianEval_comp_ne_zero_of_strictInterl ((hn (n + 1)).pos_leadingCoeff hs.1.2.1.1)
+    ((hn n).pos_leadingCoeff hs.1.1.1) hs.1 hs.2 (show 0 ≤ -(c * t) by nlinarith) (γ * t)
   rw [← Complex.ofReal_neg, neg_neg, gaussianEval_affine_eq_insertionRow,
-    gaussianEval_affine_eq_insertionRow, ht.1.eq_zero, ht.2.eq_zero]
+    gaussianEval_affine_eq_insertionRow, h1.eq_zero, h2.eq_zero]
   simp
 
 /-- Adjacent positive quartic rows in the discriminant-complement regime have no common root. -/

@@ -127,23 +127,15 @@ identities. -/
 theorem isSignedRemainderChain_signedRemainderSequence (p q : K[X]) :
     IsSignedRemainderChain (signedRemainderSequence p q) := by
   by_cases hq : q = 0
-  · subst q
-    simp [IsSignedRemainderChain]
-  · rw [signedRemainderSequence_ne_zero_right p hq]
+  · simp [hq, IsSignedRemainderChain]
+  · have hrec := isSignedRemainderChain_signedRemainderSequence q (-(p % q))
+    rw [signedRemainderSequence_ne_zero_right p hq]
     by_cases hr : -(p % q) = 0
     · rw [hr, signedRemainderSequence_zero_right]
       simp [IsSignedRemainderChain]
-    · have htail :=
-        signedRemainderSequence_ne_zero_right q hr
-      rw [htail]
-      obtain ⟨t, ht⟩ := exists_tail_signedRemainderSequence
-        (-(p % q)) (-(q % (-(p % q))))
-      rw [ht]
-      change (∃ s : K[X], p = s * q - (-(p % q))) ∧
-        IsSignedRemainderChain (q :: -(p % q) :: t)
-      refine ⟨⟨p / q, div_mul_sub_neg_mod p q⟩, ?_⟩
-      have hrec := isSignedRemainderChain_signedRemainderSequence q (-(p % q))
-      rwa [htail, ht] at hrec
+    · obtain ⟨t, ht⟩ := exists_tail_signedRemainderSequence (-(p % q)) (-(q % (-(p % q))))
+      rw [signedRemainderSequence_ne_zero_right q hr, ht] at hrec ⊢
+      exact ⟨⟨p / q, div_mul_sub_neg_mod p q⟩, hrec⟩
 termination_by q.degree
 decreasing_by
   simpa only [degree_neg] using degree_mod_lt p hq

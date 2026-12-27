@@ -66,24 +66,13 @@ private theorem hessenberg_normalized_factorization {ι : Type*} (Q : ℂ[X])
     (hf : Q - C t * X = C a * Lagrange.nodal s w) :
     C c⁻¹ * Q.comp (C c * X) - C t * X =
       C (c⁻¹ * a * c ^ s.card) * Lagrange.nodal s (fun i => w i / c) := by
-  have hlin (i : ι) : (C c * X - C (w i) : ℂ[X]) =
-      C c * (X - C (w i / c)) := by
+  have hcc : C c⁻¹ * C c = 1 := by rw [← map_mul, inv_mul_cancel₀ hc, map_one]
+  obtain rfl : Q = C t * X + C a * Lagrange.nodal s w := by linear_combination hf
+  have hlin (i : ι) : (C c * X - C (w i) : ℂ[X]) = C c * (X - C (w i / c)) := by
     rw [mul_sub, ← map_mul, mul_div_cancel₀ _ hc]
-  have he := congrArg (fun p : ℂ[X] => C c⁻¹ * p.comp (C c * X)) hf
-  simp only [sub_comp, mul_comp, C_comp, X_comp, Lagrange.nodal, prod_comp] at he
-  simp_rw [hlin] at he
-  rw [Finset.prod_mul_distrib, Finset.prod_const, ← map_pow] at he
-  calc
-    C c⁻¹ * Q.comp (C c * X) - C t * X =
-        C c⁻¹ * (Q.comp (C c * X) - C t * (C c * X)) := by
-      have hcancel : C c⁻¹ * (C t * (C c * X)) = (C t * X : ℂ[X]) := by
-        calc
-          _ = C (c⁻¹ * t * c) * X := by simp only [map_mul]; ring
-          _ = _ := by congr 1; field_simp
-      rw [mul_sub, hcancel]
-    _ = _ := by
-      rw [he]
-      simp only [map_mul, mul_assoc, Lagrange.nodal]
+  simp only [add_comp, mul_comp, C_comp, X_comp, Lagrange.nodal, prod_comp, sub_comp, hlin,
+    Finset.prod_mul_distrib, Finset.prod_const, map_mul, map_pow]
+  linear_combination (C t * X) * hcc
 
 /-- Normalizing the constant coefficient of `Q` preserves polynomial degree. -/
 private theorem hessenberg_normalized_data (Q : ℂ[X]) (hQ : Q.coeff 0 ≠ 0) :

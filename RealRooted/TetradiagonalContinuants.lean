@@ -229,15 +229,10 @@ theorem lowerContinuant_leading_zero_trap :
     | one => rfl
     | more k ih ih' =>
         rw [lowerContinuant_add_two]
-        cases k with
-        | zero => norm_num [lowerContinuant]
-        | succ k => rw [ih (by lia)]; ring
+        rcases k with _ | k <;> simp [ih]
   · intro h
-    have hK := ((exists_nonnegativeLowerSplit_iff_continuants
-      (ell := fun _ => 0) (m := fun n => if n = 2 then 1 else 0)
-      (by intro n; split_ifs <;> norm_num)).mp
-        ((canonicalLowerSplitSucceeds_iff
-          (by intro n; split_ifs <;> norm_num)).mp h)) 1 2
+    have hK := (exists_nonnegativeLowerSplit_iff_continuants (fun n => by positivity)).mp
+      ((canonicalLowerSplitSucceeds_iff (fun n => by positivity)).mp h) 1 2
     norm_num [lowerContinuant] at hK
 
 end RealRooted

@@ -279,24 +279,18 @@ private lemma joukowski_term_identity
     (2 : ℂ) ^ n * z ^ n *
         ((a : ℂ) / 4 ^ j * ((z + z⁻¹) / 2) ^ (n - 2 * j)) =
       (a : ℂ) * z ^ (2 * j) * (1 + z ^ 2) ^ (n - 2 * j) := by
-  have hj' := Finset.mem_Icc.mp hj
-  have hn : n = 2 * j + (n - 2 * j) := by lia
-  have hfour : (4 : ℂ) ^ j = (2 : ℂ) ^ (2 * j) := by
-    calc
-      _ = ((2 : ℂ) ^ 2) ^ j := by norm_num
-      _ = _ := (pow_mul (2 : ℂ) 2 j).symm
+  obtain ⟨k, rfl⟩ : ∃ k, n = 2 * j + k := by
+    have := Finset.mem_Icc.mp hj
+    exact ⟨n - 2 * j, by lia⟩
   have hzw : (2 : ℂ) * z * ((z + z⁻¹) / 2) = 1 + z ^ 2 := by
     field_simp
     ring
-  rw [hn, pow_add, pow_add, hfour, ← hzw]
+  have hfour : (4 : ℂ) ^ j = (2 : ℂ) ^ (2 * j) := by
+    rw [pow_mul]
+    norm_num
+  rw [Nat.add_sub_cancel_left, ← hzw, mul_pow, mul_pow, hfour]
   field_simp
-  simp only [Nat.add_sub_cancel_left]
-  have hcancel : (2 : ℂ) * z * ((z ^ 2 + 1) / (z * 2)) = z ^ 2 + 1 := by field_simp
-  calc
-    _ = (a : ℂ) * ((2 : ℂ) * z * ((z ^ 2 + 1) / (z * 2))) ^ (n - 2 * j) := by
-      rw [mul_pow, mul_pow]
-      ring
-    _ = _ := by rw [hcancel]
+  ring
 
 private theorem eval_joukowski_binomialPerturbationFamily
     (n : ℕ) (a : ℕ → ℝ) {z : ℂ} (hz : z ≠ 0) :

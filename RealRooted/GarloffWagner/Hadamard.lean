@@ -158,19 +158,12 @@ theorem hadamardProduct_interl_of_kreinSummandExpansion_left
     (hg0 : g ≠ 0) (hq0 : q ≠ 0) :
     Interl (hadamardProduct f p) (hadamardProduct g q) := by
   rw [hf, hadamardProduct_weightedSum_left]
-  apply interl_weightedSum_right_of_nonneg
-  · intro ap hap
-    rcases List.mem_map.mp hap with ⟨ap0, hap0, rfl⟩
-    exact hnonneg ap0 hap0
-  · intro ap hap
-    rcases List.mem_map.mp hap with ⟨ap0, hap0, rfl⟩
-    exact (hsummand ap0 hap0).interl_hadamardProduct_of_both
-      hp hg hq hg0 hq0
-  · intro ap hap
-    rcases List.mem_map.mp hap with ⟨ap0, hap0, rfl⟩
-    exact
-      (IsPFPolynomial.hadamardProduct ((hsummand ap0 hap0).isPFPolynomial hg)
-        (hp.isPFPolynomial hq)).hasNonnegCoeffs
+  exact interl_weightedSum_right_of_nonneg _ _ (List.forall_mem_map.2 hnonneg)
+    (List.forall_mem_map.2 fun ap hap =>
+      (hsummand ap hap).interl_hadamardProduct_of_both hp hg hq hg0 hq0)
+    (List.forall_mem_map.2 fun ap hap =>
+      (IsPFPolynomial.hadamardProduct ((hsummand ap hap).isPFPolynomial hg)
+        (hp.isPFPolynomial hq)).hasNonnegCoeffs)
 
 /-- Two Krein expansions assemble the ordinary-Hadamard two-pair theorem. -/
 theorem hadamardProduct_interl_of_kreinSummandExpansions

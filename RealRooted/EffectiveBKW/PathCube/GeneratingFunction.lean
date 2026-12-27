@@ -58,13 +58,8 @@ theorem generating_function (t : ℝ) :
     ring
   | n + 4 =>
     have h := congrArg (Polynomial.eval t) (row_add_four n)
-    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_sub,
-      Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_ofNat] at h
-    have h₁ : 1 ≤ n + 4 := by lia
-    have h₂ : 2 ≤ n + 4 := by lia
-    have h₃ : 3 ≤ n + 4 := by lia
-    have h₄ : 4 ≤ n + 4 := by lia
-    simp [h₁, h₂, h₃, h₄]
+    simp at h
+    simp [show 1 ≤ n + 4 by lia, show 2 ≤ n + 4 by lia, show 3 ≤ n + 4 by lia]
     linear_combination h
 
 end RealRooted.EffectiveBKW.PathCube

@@ -252,18 +252,13 @@ private lemma interl_hz_affine_add_one_add_X_middleQuadratic
   · exact hzMiddleQuadratic_splits hs ht
   · exact hzMiddleQuadratic_posLeadingCoeff hs
   · intro r hr
-    have hroot0 : t + (1 + (r + s * r)) = 0 := by
-      simpa [Polynomial.IsRoot.def, eval_add, eval_mul, eval_C, eval_X,
-        add_assoc, add_comm, add_left_comm] using hr
-    have hroot : (s + 1) * r + (t + 1) = 0 := by nlinarith
+    simp only [IsRoot.def, eval_add, eval_mul, eval_C, eval_X, eval_one] at hr
+    have hroot : (s + 1) * r + (t + 1) = 0 := by linarith
     rw [eval_hzMiddleQuadratic]
     have hscaled : (s + 1) ^ 2 * (s * r ^ 2 + (s + t + 1) * r + t) =
         -s ^ 2 + s * t - s - t ^ 2 - t - 1 := by
       linear_combination ((s ^ 2 + s) * r + s ^ 2 + s + t + 1) * hroot
-    have hscale_pos : 0 < (s + 1) ^ 2 := by positivity
-    have hnonpos : -s ^ 2 + s * t - s - t ^ 2 - t - 1 ≤ 0 := by
-      nlinarith [sq_nonneg (s - t), hs, ht]
-    nlinarith
+    nlinarith [mul_pos hs ht, sq_nonneg (s - t), (by positivity : 0 < (s + 1) ^ 2)]
 
 private lemma interl_hz_affine_add_X_middleQuadratic
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :

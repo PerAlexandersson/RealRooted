@@ -435,20 +435,14 @@ theorem extendOrientation_sinkCount_of_fullCut_of_hasSink {m : ℕ}
     (a.extendOrientation O cut).sinkCount = O.sinkCount := by
   classical
   obtain ⟨x, hxK, hxSink⟩ := hhasSink
-  rw [a.extendOrientation_sinkCount_of_fullCut O cut hfull,
-    Graph.Orientation.sinkCount]
   have hxmem : x ∈ O.sinks := by simpa only [Graph.Orientation.mem_sinks] using hxSink
-  rw [show O.sinks.filter (fun y ↦ y ∉ a.lastEarlierNeighbors) =
-      O.sinks.erase x by
+  have hfil : O.sinks.filter (fun y ↦ y ∉ a.lastEarlierNeighbors) = O.sinks.erase x := by
     ext y
     simp only [Finset.mem_filter, Graph.Orientation.mem_sinks, Finset.mem_erase]
-    constructor
-    · rintro ⟨hySink, hyK⟩
-      exact ⟨fun hyx ↦ hyK (hyx.symm ▸ hxK), hySink⟩
-    · rintro ⟨hyx, hySink⟩
-      refine ⟨hySink, fun hyK ↦ hyx ?_⟩
-      exact a.isSink_eq_of_mem_lastEarlierNeighbors O
-        hyK hxK hySink hxSink]
+    refine ⟨fun ⟨hySink, hyK⟩ ↦ ⟨fun hyx ↦ hyK (hyx.symm ▸ hxK), hySink⟩,
+      fun ⟨hyx, hySink⟩ ↦ ⟨hySink, fun hyK ↦ hyx ?_⟩⟩
+    exact a.isSink_eq_of_mem_lastEarlierNeighbors O hyK hxK hySink hxSink
+  rw [a.extendOrientation_sinkCount_of_fullCut O cut hfull, Graph.Orientation.sinkCount, hfil]
   exact Finset.card_erase_add_one hxmem
 
 /-- The full-cut correction above one prefix orientation. -/

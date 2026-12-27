@@ -344,24 +344,18 @@ theorem hasSimpleRoots_binaryRunPolynomial_divX
     HasSimpleRoots (binaryRunPolynomial n m).divX := by
   induction m using Nat.strong_induction_on with
   | ind m ih =>
-      by_cases hm1 : m = 1
-      · subst m
-        rw [binaryRunPolynomial_one n (by lia)]
-        have hdiv : (X : ℝ[X]).divX = 1 := by simpa using (Polynomial.divX_X_pow (R := ℝ) (n := 1))
-        rw [hdiv]
-        simp [HasSimpleRoots]
-      · let j := m - 1
-        have hj0 : 0 < j := by simp [j]; lia
-        have hjmid : 2 * j < n := by simp [j]; lia
-        have hjsimple : HasSimpleRoots (binaryRunPolynomial n j).divX :=
-          ih j (by simp [j]; lia) hj0 (by simp [j]; lia)
-        have hstrict := strictInterl_binaryRunPolynomial_divX_succ
-          n j hj0 hjmid
-        have hno := noCommonRoot_binaryRunPolynomial_divX_succ_of_simple
-          n j hj0 hjmid hjsimple
-        have hsimple := hstrict.hasSimpleRoots_of_no_common_root hno
-        have hj : j + 1 = m := by simp [j, Nat.sub_add_cancel (by lia : 1 ≤ m)]
-        simpa [hj] using hsimple.2
+    obtain rfl | hm1 := eq_or_ne m 1
+    · have hdiv : (X : ℝ[X]).divX = 1 := by
+        simpa using (Polynomial.divX_X_pow (R := ℝ) (n := 1))
+      rw [binaryRunPolynomial_one n (by lia), hdiv]
+      simp [HasSimpleRoots]
+    · obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by lia⟩
+      have hj0 : 0 < j := by lia
+      have hjmid : 2 * j < n := by lia
+      have hstrict := strictInterl_binaryRunPolynomial_divX_succ n j hj0 hjmid
+      exact (hstrict.hasSimpleRoots_of_no_common_root
+        (noCommonRoot_binaryRunPolynomial_divX_succ_of_simple n j hj0 hjmid
+          (ih j (by lia) hj0 (by lia)))).2
 
 /-- Every root of a reduced forward-half basis image is strictly negative. -/
 theorem roots_neg_binaryRunPolynomial_divX

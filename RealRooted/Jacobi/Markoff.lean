@@ -218,23 +218,12 @@ private theorem intervalIntegral_pos_of_continuousAt_pos {f : ℝ → ℝ}
     {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) (hfx : 0 < f x)
     (hfcont : ContinuousAt f x) :
     0 < ∫ y : ℝ in 0..1, f y := by
-  obtain ⟨a, b, hxab, hab⟩ := (hfcont.eventually_ne hfx.ne').exists_Ioo_subset
-  let a' := max a 0
-  let b' := min b 1
-  have ha'x : a' < x := max_lt hxab.1 hx.1
-  have hxb' : x < b' := lt_min hxab.2 hx.2
-  have hsubset : Set.Ioo a' b' ⊆ Function.support f ∩ Set.Ioc 0 1 := by
-    intro y hy
-    refine ⟨Function.mem_support.mpr (hab ⟨?_, ?_⟩), ?_⟩
-    · exact (le_max_left a 0).trans_lt hy.1
-    · exact hy.2.trans_le (min_le_left b 1)
-    · exact ⟨(le_max_right a 0).trans_lt hy.1,
-        (hy.2.trans_le (min_le_right b 1)).le⟩
-  apply (intervalIntegral.integral_pos_iff_support_of_nonneg_ae'
-    hf_nonneg hfInt).mpr
-  refine ⟨zero_lt_one, ((MeasureTheory.Measure.measure_Ioo_pos _).mpr ?_).trans_le
-    (MeasureTheory.measure_mono hsubset)⟩
-  exact ha'x.trans hxb'
+  obtain ⟨a, b, hxab, hab⟩ :=
+    ((hfcont.eventually_ne hfx.ne').and (Ioo_mem_nhds hx.1 hx.2)).exists_Ioo_subset
+  refine (intervalIntegral.integral_pos_iff_support_of_nonneg_ae' hf_nonneg hfInt).mpr
+    ⟨zero_lt_one, ((MeasureTheory.Measure.measure_Ioo_pos _).mpr
+      (hxab.1.trans hxab.2)).trans_le (MeasureTheory.measure_mono fun y hy => ?_)⟩
+  exact ⟨(hab hy).1, (hab hy).2.1, (hab hy).2.2.le⟩
 
 /-- Strict Markoff sign for a root factor and a nonzero quotient polynomial. -/
 theorem jacobiBetaOneLogFunctional_X_sub_C_mul_sq_pos {α r : ℝ}

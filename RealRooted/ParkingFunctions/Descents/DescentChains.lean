@@ -60,27 +60,8 @@ theorem isChain_of_mem_descentChains {n : ℕ} (S : Finset (Fin n))
 
 private theorem infix_adjacent_positions {n : ℕ} (k : Fin n) :
     [k.castSucc, k.succ] <:+: List.ofFn (id : Fin (n + 1) → Fin (n + 1)) := by
-  apply List.infix_iff_getElem?.mpr
-  refine ⟨k.val, by simp; lia, ?_⟩
-  intro i hi
-  cases i with
-  | zero =>
-      rw [List.getElem?_ofFn]
-      split
-      · congr 1
-        apply Fin.ext
-        simp
-      · exact False.elim (by lia)
-  | succ i =>
-      cases i with
-      | zero =>
-          rw [List.getElem?_ofFn]
-          split
-          · congr 1
-            apply Fin.ext
-            simp [Nat.add_comm]
-          · exact False.elim (by lia)
-      | succ i => simp at hi
+  refine List.infix_iff_getElem?.mpr ⟨k.val, by simp; lia, fun i hi => ?_⟩
+  obtain _ | _ | i := i <;> simp [-List.ofFn_succ, Fin.ext_iff, Nat.add_comm] at hi ⊢
 
 private theorem isDescentStep_castSucc_succ {n : ℕ} (S : Finset (Fin n))
     {k : Fin n} (hk : k ∈ S) :

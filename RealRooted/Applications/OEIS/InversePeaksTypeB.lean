@@ -94,22 +94,17 @@ theorem inversePeakTypeB_recurrence (n : ℕ) :
       (C 2 * X + C (-2) * X ^ 2) * (inversePeakTypeB (n + 1)).derivative +
         (C 1 + C ((2 * n : ℕ) + 5 : ℝ) * X) * inversePeakTypeB (n + 1) +
           C 4 * X * inversePeakTypeB n := by
-  rw [inversePeakTypeB, scaledInversePeakGamma_recurrence,
-    gammaTransform_add, gammaTransform_add, gammaTransform_C_mul,
-    gammaTransform_C_mul, gammaTransform_C_mul]
-  rw [← gammaEulerianStep_gammaTransform (n + 2)
-    (scaledInversePeakGamma (n + 1)) (by rw [scaledInversePeakGamma_natDegree])]
-  rw [gammaTransform_pad_one (d := n + 2)
-      (γ := scaledInversePeakGamma (n + 1))
+  rw [inversePeakTypeB, scaledInversePeakGamma_recurrence, gammaTransform_add,
+    gammaTransform_add, gammaTransform_C_mul, gammaTransform_C_mul, gammaTransform_C_mul,
+    ← gammaEulerianStep_gammaTransform (n + 2)
+      (scaledInversePeakGamma (n + 1)) (by rw [scaledInversePeakGamma_natDegree]),
+    gammaTransform_pad_one (d := n + 2) (γ := scaledInversePeakGamma (n + 1))
       (by rw [scaledInversePeakGamma_natDegree]),
-    gammaTransform_X_mul_two]
-  have hcur :
-      gammaTransform (n + 2) (scaledInversePeakGamma (n + 1)) =
-        inversePeakTypeB (n + 1) := rfl
-  have hprev : gammaTransform (n + 1) (scaledInversePeakGamma n) =
-      inversePeakTypeB n := rfl
-  rw [hcur, hprev, gammaEulerianStep_apply]
-  push_cast
+    gammaTransform_X_mul_two,
+    show gammaTransform (n + 2) (scaledInversePeakGamma (n + 1)) =
+      inversePeakTypeB (n + 1) from rfl,
+    show gammaTransform (n + 1) (scaledInversePeakGamma n) = inversePeakTypeB n from rfl,
+    gammaEulerianStep_apply]
   norm_num [map_ofNat, map_add, map_mul, map_natCast]
   ring
 

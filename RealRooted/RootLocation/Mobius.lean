@@ -162,22 +162,17 @@ theorem isRealRootedIn_Ioc_iff_cayleyTransform {p : ℝ[X]} {D : ℕ} (hp : p.na
   constructor
   · intro h
     have hI := h.mono Ioc_subset_Icc_self
-    refine ⟨(isRealRootedIn_Icc_iff_cayleyTransform hp).1 hI, ?_⟩
-    have h0 : p.rootMultiplicity (-1) = 0 :=
-      rootMultiplicity_eq_zero fun hr => by simpa using h.mem_of_isRoot hr
-    rw [natDegree_cayleyTransform_of_isRealRootedIn hp hI, h0, Nat.sub_zero]
+    exact ⟨(isRealRootedIn_Icc_iff_cayleyTransform hp).1 hI, by
+      rw [natDegree_cayleyTransform_of_isRealRootedIn hp hI,
+        rootMultiplicity_eq_zero fun hr => by simpa using h.mem_of_isRoot hr, Nat.sub_zero]⟩
   · rintro ⟨hJ, hd⟩
     have hI := (isRealRootedIn_Icc_iff_cayleyTransform hp).2 hJ
     rw [natDegree_cayleyTransform_of_isRealRootedIn hp hI] at hd
-    refine ⟨hI.ne_zero, hI.splits, fun r hr => ?_⟩
-    have hrI := hI.mem_of_mem_roots hr
-    refine ⟨lt_of_le_of_ne hrI.1 ?_, hrI.2⟩
+    refine ⟨hI.ne_zero, hI.splits, fun r hr =>
+      ⟨lt_of_le_of_ne (hI.mem_of_mem_roots hr).1 ?_, (hI.mem_of_mem_roots hr).2⟩⟩
     rintro rfl
-    have hpos : 0 < p.rootMultiplicity (-1) := (rootMultiplicity_pos hI.ne_zero).2
-      ((mem_roots hI.ne_zero).1 hr)
-    have hle : p.rootMultiplicity (-1) ≤ D := by
-      rw [← count_roots, ← hp]
-      exact (Multiset.count_le_card _ _).trans (card_roots' p)
+    have := (rootMultiplicity_pos hI.ne_zero).2 ((mem_roots hI.ne_zero).1 hr)
+    have := p.rootMultiplicity_le_natDegree (-1)
     lia
 
 /-- Conjugation of a linear map `T` on polynomials by the Bernstein/Cayley change of variable in

@@ -123,21 +123,15 @@ theorem isFinitePFMultiplierSequence_symmetric_quadratic_le_one_iff
       0 ≤ a := by
   constructor
   · intro h
-    have hp := h IsPFPolynomial.one (by simp)
-    have hc := hp.hasNonnegCoeffs 0
-    simpa using hc
+    simpa using (h IsPFPolynomial.one (by simp)).hasNonnegCoeffs 0
   · intro ha p hp hdeg
     have heq : diagonalOperator (fun k => a + b * (k : ℝ) * ((d : ℝ) - k)) p =
         C a * p := by
       ext k
+      simp only [coeff_diagonalOperator, coeff_C_mul]
       by_cases hk : k ≤ d
-      · have hzero : (k : ℝ) * ((d : ℝ) - k) = 0 := by
-          have : k = 0 ∨ k = d := by lia
-          rcases this with rfl | rfl <;> simp
-        simp only [coeff_diagonalOperator, coeff_C_mul]
-        rw [mul_assoc b, hzero, mul_zero, add_zero]
-      · have hc := coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hdeg (by lia : d < k))
-        simp [hc]
+      · rcases (by lia : k = 0 ∨ k = d) with rfl | rfl <;> simp
+      · simp [coeff_eq_zero_of_natDegree_lt (hdeg.trans_lt (not_le.mp hk))]
     rw [heq]
     exact (IsPFPolynomial.of_C_nonneg ha).mul hp
 

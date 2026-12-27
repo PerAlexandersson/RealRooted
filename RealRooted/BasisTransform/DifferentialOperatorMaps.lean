@@ -312,22 +312,12 @@ private theorem intervalRawStep_strictInterl
     StrictInterl p (intervalRawStep a b k L U p) := by
   have hpack := intervalRawStep_degree_eq_and_leadingCoeff_pos
     (b := b) (L := L) (U := U) htop hp
-  apply MaWang.strictInterl_derivative_of_nonpos_of_splits hs
-  · change p.natDegree ≤ (intervalRawStep a b k L U p).natDegree
-    rw [hpack.1]
-    lia
-  · change (intervalRawStep a b k L U p).natDegree ≤ p.natDegree + 1
-    rw [hpack.1]
-  · change HasPosLeadingCoeff (intervalRawStep a b k L U p)
-    exact hpack.2
-  · exact hp
-  · intro r hr
-    have hrmem : r ∈ p.roots := (mem_roots hp.ne_zero).mpr hr
-    have hrange := hroots r hrmem
-    simp only [eval_mul, eval_C, eval_sub, eval_X]
-    exact mul_nonpos_of_nonneg_of_nonpos
-      (mul_nonneg hk.le (sub_nonneg.mpr hrange.1))
-      (sub_nonpos.mpr hrange.2)
+  refine MaWang.strictInterl_derivative_of_nonpos_of_splits hs
+    ((Nat.le_succ _).trans_eq hpack.1.symm) hpack.1.le hpack.2 hp fun r hr => ?_
+  have hrange := hroots r ((mem_roots hp.ne_zero).mpr hr)
+  simp only [eval_mul, eval_C, eval_sub, eval_X]
+  exact mul_nonpos_of_nonneg_of_nonpos
+    (mul_nonneg hk.le (sub_nonneg.mpr hrange.1)) (sub_nonpos.mpr hrange.2)
 
 private lemma intervalRawStep_endpoint_factorization
     (a b k e o : ℝ) (p q : ℝ[X]) (m : ℕ)
