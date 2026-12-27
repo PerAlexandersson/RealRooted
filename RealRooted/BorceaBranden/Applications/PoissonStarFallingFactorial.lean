@@ -311,20 +311,16 @@ theorem fallingFactorialTransform_starC (c : ℝ) (f g : ℝ[X]) :
       fallingFactorialTransform c f * fallingFactorialTransform c g := by
   induction f using Polynomial.induction_on generalizing g with
   | C a =>
-      rw [← mul_one (C a), starC_C_mul_left, starC_one_left,
-        fallingFactorialTransform_C_mul, fallingFactorialTransform_C_mul,
-        fallingFactorialTransform_one, mul_one]
+      rw [← mul_one (C a), starC_C_mul_left, starC_one_left, fallingFactorialTransform_C_mul,
+        fallingFactorialTransform_C_mul, fallingFactorialTransform_one, mul_one]
   | add p q hp hq =>
-      rw [starC_add_left, fallingFactorialTransform_add, fallingFactorialTransform_add,
-        hp, hq, add_mul]
+      simp only [starC_add_left, fallingFactorialTransform_add, hp, hq, add_mul]
   | monomial n a ih =>
-      have hXf' : X * (C a * X ^ n).derivative = C (n : ℝ) * (C a * X ^ n) := by
-        rw [derivative_C_mul, derivative_X_pow]
-        cases n with
-        | zero => simp
-        | succ n => rw [Nat.add_sub_cancel]; ring
       rw [show C a * X ^ (n + 1) = X * (C a * X ^ n) by ring]
-      exact fallingFactorialTransform_starC_X_mul c n hXf' ih g
+      refine fallingFactorialTransform_starC_X_mul c n ?_ ih g
+      rw [derivative_C_mul, derivative_X_pow]
+      cases n <;> simp [pow_succ]
+      ring
 
 /-- Associativity of `starC`, by injectivity of the falling-factorial transform. -/
 theorem starC_assoc (c : ℝ) (f g h : ℝ[X]) :

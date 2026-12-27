@@ -47,19 +47,14 @@ private theorem exhaust_negative_roots {p : ℝ[X]} {d : ℕ} {r : Fin d → ℝ
     (root : ∀ i, p.IsRoot (r i)) (count : (p.roots.filter (· < 0)).card = d)
     {y : ℝ} (hy : y < 0) (ey : p.IsRoot y) : ∃ j, r j = y := by
   classical
-  let points := (univ : Finset (Fin d)).map ⟨r, inj⟩
-  let negatives := (p.roots.filter (· < 0)).toFinset
-  have incl : points ⊆ negatives := by
-    intro x hx
-    obtain ⟨j, _, rfl⟩ := mem_map.mp hx
-    exact Multiset.mem_toFinset.mpr (Multiset.mem_filter.mpr
-      ⟨(mem_roots hp).mpr (root j), negative j⟩)
-  have size : points.card = d := by simp [points]
-  have eq : points = negatives := eq_of_subset_of_card_le incl
-    (((Multiset.toFinset_card_le _).trans_eq count).trans_eq size.symm)
-  have mem : y ∈ negatives := Multiset.mem_toFinset.mpr (Multiset.mem_filter.mpr
-    ⟨(mem_roots hp).mpr ey, hy⟩)
-  obtain ⟨j, _, h⟩ := mem_map.mp (eq.symm ▸ mem : y ∈ points)
+  have eq : (univ : Finset (Fin d)).map ⟨r, inj⟩ = (p.roots.filter (· < 0)).toFinset :=
+    eq_of_subset_of_card_le (fun x hx => by
+      obtain ⟨j, _, rfl⟩ := mem_map.mp hx
+      simpa [hp, negative j] using root j)
+      (((Multiset.toFinset_card_le _).trans_eq count).trans_eq (by simp))
+  have mem : y ∈ (p.roots.filter (· < 0)).toFinset := by simp [hp, hy, ey.eq_zero]
+  rw [← eq] at mem
+  obtain ⟨j, _, h⟩ := mem_map.mp mem
   exact ⟨j, h⟩
 
 private theorem grid_signed_eval {p : ℝ[X]} (hp : p.Splits) (hlc : 0 < p.leadingCoeff)

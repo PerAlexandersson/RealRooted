@@ -597,22 +597,14 @@ in the open right half-plane.  This is the elementary fact powering the
 degenerate (`p = 0` or `q = 0`) cases of the converse conformal substitution. -/
 theorem exists_rightHalfPlane_sqrt_of_im_pos {w : ℂ} (hw : 0 < w.im) :
     ∃ z : ℂ, 0 < z.re ∧ z ^ 2 = w := by
-  obtain ⟨z₀, hz₀⟩ : ∃ z : ℂ, z ^ 2 = w := by
-    obtain ⟨z, hz⟩ := Complex.exists_root (f := X ^ 2 - C w)
-      (by rw [Polynomial.degree_X_pow_sub_C (by norm_num)]; norm_num)
-    have hz' : z ^ 2 - w = 0 := by
-      simpa [Polynomial.IsRoot, eval_sub, eval_pow, eval_X, eval_C] using hz
-    exact ⟨z, sub_eq_zero.mp hz'⟩
+  obtain ⟨z₀, hz₀⟩ := IsAlgClosed.exists_pow_nat_eq w (n := 2) (by norm_num)
   have hre : z₀.re ≠ 0 := by
     intro h0
     have him : (z₀ ^ 2).im = 0 := by simp [pow_two, Complex.mul_im, h0]
     rw [hz₀] at him
     linarith
   rcases lt_or_gt_of_ne hre with h | h
-  · refine ⟨-z₀, ?_, ?_⟩
-    · simp only [Complex.neg_re]
-      linarith
-    · simpa using hz₀
+  · exact ⟨-z₀, by simpa using h, by simpa using hz₀⟩
   · exact ⟨z₀, h, hz₀⟩
 
 /-- Degenerate (`p = 0`) case of the converse conformal substitution. -/

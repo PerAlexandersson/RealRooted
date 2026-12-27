@@ -55,16 +55,12 @@ lemma exists_root_ge_of_derivative_root
   have hrs_len : rs.length = p.natDegree := by
     rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hp_rr.2]
   have hrs_ne : rs ≠ [] := by grind
-  have hc_mem : c ∈ ss := by
-    apply Multiset.mem_coe.mp
-    simp_all
-  refine ⟨rs.getLast hrs_ne, ?_, ?_⟩
-  · have hr_mem : rs.getLast hrs_ne ∈ rs := List.getLast_mem hrs_ne
-    have : rs.getLast hrs_ne ∈ p.roots := by
-      rw [← hrs_eq]
-      simp
-    simp_all
-  · exact listInterlaces_all_le_getLast hrs_ne hrs_sorted hint c hc_mem
+  have hc_mem : c ∈ ss := Multiset.mem_coe.mp (by simp_all)
+  refine ⟨rs.getLast hrs_ne, ?_, listInterlaces_all_le_getLast hrs_ne hrs_sorted hint c hc_mem⟩
+  have : rs.getLast hrs_ne ∈ p.roots := by
+    rw [← hrs_eq]
+    simp
+  simp_all
 
 /-- Exact degree bookkeeping for iterated derivatives. We use this in the
 degree-gap reduction to show that differentiating the smaller polynomial down to

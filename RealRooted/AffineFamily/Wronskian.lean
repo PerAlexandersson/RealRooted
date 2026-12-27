@@ -107,16 +107,9 @@ private lemma false_of_localExtr_neg_eval_div_eval_pos_of_add_left_family_of_no_
     (hpos : 0 < -(g.eval x / f.eval x)) :
     False := by
   have hf_eval_ne : f.eval x ≠ 0 := by grind
-  have hopp : g.eval x * f.eval x < 0 := by
-    have hsq_pos : 0 < (f.eval x) ^ 2 := sq_pos_of_ne_zero hf_eval_ne
-    have hcalc :
-        (-(g.eval x / f.eval x)) * (f.eval x) ^ 2 = -(g.eval x * f.eval x) := by
-      grind
-    have hnum_pos : 0 < -(g.eval x * f.eval x) := by simpa [hcalc] using mul_pos hpos hsq_pos
-    linarith
-  have hW_zero : f.derivative.eval x * g.eval x - f.eval x * g.derivative.eval x = 0 :=
-    wronskian_eq_zero_of_localExtr_neg_eval_div_eval (f := f) (g := g) hlocal hf_eval_ne
-  exact (wronskian_eval_ne_zero_of_add_left_family_of_no_common hfamily hno hopp) hW_zero
+  exact wronskian_eval_ne_zero_of_add_left_family_of_no_common hfamily hno
+    (mul_neg_iff.2 (div_neg_iff.1 (neg_pos.1 hpos)))
+    (wronskian_eq_zero_of_localExtr_neg_eval_div_eval hlocal hf_eval_ne)
 private lemma consecNoRoots_tail {p : ℝ[X]} {a : ℝ} {l : List ℝ} :
     ConsecNoRoots p (a :: l) → ConsecNoRoots p l := by
   cases l with

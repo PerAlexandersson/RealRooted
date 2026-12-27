@@ -100,19 +100,14 @@ theorem exists_ordered_minor_ne_zero_of_le_rank
     ∃ rows : Fin q → Fin n, ∃ cols : Fin q → Fin m,
       StrictMono rows ∧ StrictMono cols ∧
         (A.submatrix rows cols).det ≠ 0 := by
-  obtain ⟨rows, cols, hrows, hcols, hminor⟩ :=
-    A.exists_ordered_minor_ne_zero_of_rank_eq rfl
-  let M : Matrix (Fin A.rank) (Fin A.rank) R := A.submatrix rows cols
-  have hMunit : IsUnit M := by rwa [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-  let selected : Fin q → Fin A.rank := Fin.castLE hq
-  have hselected : StrictMono selected := Fin.strictMono_castLE hq
+  obtain ⟨rows, cols, hrows, hcols, hminor⟩ := A.exists_ordered_minor_ne_zero_of_rank_eq rfl
   obtain ⟨rows', hrows', hminor'⟩ :=
-    Matrix.exists_ordered_minor_ne_zero_of_mulVec_injective M
-      (Matrix.mulVec_injective_iff_isUnit.mpr hMunit)
-      selected hselected
-  refine ⟨rows ∘ rows', cols ∘ selected,
-    hrows.comp hrows', hcols.comp hselected, ?_⟩
-  simpa only [M, Matrix.submatrix_submatrix, Function.comp_def] using hminor'
+    Matrix.exists_ordered_minor_ne_zero_of_mulVec_injective (A.submatrix rows cols)
+      (Matrix.mulVec_injective_iff_isUnit.mpr
+        (by rwa [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]))
+      (Fin.castLE hq) (Fin.strictMono_castLE hq)
+  exact ⟨rows ∘ rows', cols ∘ Fin.castLE hq, hrows.comp hrows',
+    hcols.comp (Fin.strictMono_castLE hq), by simpa [Function.comp_def] using hminor'⟩
 
 /-- Every compound above the rank of a matrix is zero. -/
 theorem compound_eq_zero_of_rank_lt

@@ -172,19 +172,12 @@ theorem exists_positive_eigenvector_of_irreducible [Nonempty n]
       0 < r ∧ (∀ i, 0 < v i) ∧ A *ᵥ v = r • v := by
   let B : Matrix n n ℝ := 1 + A
   have hB_nonneg : ∀ i j, 0 ≤ B i j := fun i j => Matrix.one_add_apply_nonneg hA_irred.nonneg i j
-  have hB_diag_pos : ∀ i, 0 < B i i := fun i =>
-    Matrix.one_add_diag_pos (fun j => hA_irred.nonneg j j) i
-  have hB_irred : (1 + A).IsIrreducible := Irreducible.add_one (A := A) hA_irred
-  have hB_prim : B.IsPrimitive :=
-    IsPrimitive.of_irreducible_pos_diagonal B hB_nonneg hB_irred hB_diag_pos
-  obtain ⟨rB, v, hrB_pos, hv_pos, h_eig_B⟩ :=
-    exists_positive_eigenvector_of_primitive (A := B) hB_prim hB_nonneg
-  have h_eig_A : A *ᵥ v = (rB - 1) • v := by
-    simpa [B] using mulVec_eq_sub_one_smul_of_one_add_mulVec h_eig_B
-  have hrB_gt_one : 1 < rB := by
-    simpa [B] using one_lt_eigenvalue_one_add_of_irreducible hA_irred hv_pos h_eig_B
-  have hrA_pos : 0 < rB - 1 := sub_pos.mpr hrB_gt_one
-  exact ⟨rB - 1, v, hrA_pos, hv_pos, h_eig_A⟩
+  obtain ⟨rB, v, -, hv_pos, h_eig_B⟩ := exists_positive_eigenvector_of_primitive (A := B)
+    (IsPrimitive.of_irreducible_pos_diagonal B hB_nonneg (Irreducible.add_one (A := A) hA_irred)
+      fun i => Matrix.one_add_diag_pos (fun j => hA_irred.nonneg j j) i) hB_nonneg
+  exact ⟨rB - 1, v, sub_pos.mpr (by simpa [B] using
+    one_lt_eigenvalue_one_add_of_irreducible hA_irred hv_pos h_eig_B), hv_pos,
+    by simpa [B] using mulVec_eq_sub_one_smul_of_one_add_mulVec h_eig_B⟩
 
 /-! A non-zero, non-negative eigenvector of an irreducible matrix is in fact **strictly**
 positive. -/

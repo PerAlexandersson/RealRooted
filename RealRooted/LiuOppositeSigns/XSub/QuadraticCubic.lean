@@ -54,12 +54,8 @@ lemma exists_roots_order_of_positiveSplitRootCountPair_two_three
     exists_roots_pair_of_splits_natDegree_two h.left_splits hfdeg
   obtain ⟨c, d, e, hcd, hde, hgroots, hgfac⟩ :=
     exists_roots_triple_of_splits_natDegree_three h.right_splits hgdeg
-  obtain ⟨hca, hdb, hae⟩ :=
-    roots_order_of_positiveSplitRootCountPair_two_three
-      h hab hcd hde hfroots hgroots
-  exact
-    ⟨a, b, c, d, e, hab, hcd, hde, hfroots, hgroots, hffac, hgfac,
-      hca, hdb, hae⟩
+  exact ⟨a, b, c, d, e, hab, hcd, hde, hfroots, hgroots, hffac, hgfac,
+    roots_order_of_positiveSplitRootCountPair_two_three h hab hcd hde hfroots hgroots⟩
 
 /-- The normalized quadratic/cubic x-subtraction polynomial. -/
 noncomputable def xSubQuadraticCubic (a b c d e μ : ℝ) : ℝ[X] :=

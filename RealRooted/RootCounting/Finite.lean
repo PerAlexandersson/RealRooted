@@ -104,18 +104,11 @@ theorem exists_root_family {p : ℝ[X]} {ι : Type*} (s : Finset ι)
       ∀ x ∈ S, ∃ i ∈ s, P i x := by
   classical
   choose! f hf hroot using hex
-  refine ⟨s.image f, ?_, ?_, ?_⟩
-  · refine Finset.card_image_of_injOn ?_
-    intro a ha b hb hab
-    by_contra hne
-    exact hdisj a (by simpa using ha) b (by simpa using hb) hne (f a) (f b)
-      (hf a (by simpa using ha)) (hf b (by simpa using hb)) hab
-  · intro x hx
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
-    exact hroot i hi
-  · intro x hx
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
-    exact ⟨i, hi, hf i hi⟩
+  refine ⟨s.image f, Finset.card_image_of_injOn fun a ha b hb hab => ?_, ?_, ?_⟩
+  · by_contra hne
+    exact hdisj a ha b hb hne (f a) (f b) (hf a ha) (hf b hb) hab
+  · simpa using hroot
+  · simpa using fun i hi => ⟨i, hi, hf i hi⟩
 
 /-- **The anchor, packaged.**  The cardinality count, the index arithmetic and
 the overlap combine into the exact index identification. -/
