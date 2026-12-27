@@ -183,21 +183,15 @@ theorem eval_coordinateWronskian_rename_nonneg
     (f : σ → τ) (hf : Function.Injective f) (P Q : MvPolynomial σ R)
     (h : ∀ i x, 0 ≤ eval x (coordinateWronskian P Q i)) :
     ∀ j y, 0 ≤ eval y (coordinateWronskian (rename f P) (rename f Q) j) := by
-  classical
   intro j y
   by_cases hj : j ∈ Set.range f
   · obtain ⟨i, rfl⟩ := hj
     rw [coordinateWronskian_rename f hf, eval_rename]
     exact h i (y ∘ f)
-  · have hjP : j ∉ (rename f P).vars := by
-      intro hjVars
-      obtain ⟨i, _, hi⟩ := mem_vars_rename f P hjVars
+  · have key (S : MvPolynomial σ R) : j ∉ (rename f S).vars := fun hv => by
+      obtain ⟨i, _, hi⟩ := mem_vars_rename f S hv
       exact hj ⟨i, hi⟩
-    have hjQ : j ∉ (rename f Q).vars := by
-      intro hjVars
-      obtain ⟨i, _, hi⟩ := mem_vars_rename f Q hjVars
-      exact hj ⟨i, hi⟩
-    rw [coordinateWronskian_eq_zero_of_notMem_vars hjP hjQ, map_zero]
+    rw [coordinateWronskian_eq_zero_of_notMem_vars (key P) (key Q), map_zero]
 
 /-- Coordinate Wronskians are additive in their left argument. -/
 theorem coordinateWronskian_add_left {R σ : Type*} [CommRing R]

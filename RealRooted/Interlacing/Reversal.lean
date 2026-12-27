@@ -201,17 +201,12 @@ theorem eq_reflect_of_threeTerm {P R a b a' b' : ℕ → ℝ[X]} {D₀ : ℕ}
     (h1 : P 1 = reflect (D₀ + 1) (R 1)) :
     ∀ n, P n = reflect (D₀ + n) (R n) := by
   suffices h : ∀ n, P n = reflect (D₀ + 1 * n) (R n) by simpa using h
-  apply eq_reflect_of_linearRecurrence (k := 2) (c := 1)
+  refine eq_reflect_of_linearRecurrence (k := 2) (c := 1)
     (a := fun n i => if i = 0 then b n else a n)
-  · simpa [Finset.sum_range_succ, add_comm] using hP
-  · simpa [Finset.sum_range_succ, ha', hb', add_comm] using hR
-  · intro n i hi
-    interval_cases i <;> simp_all
-  · simpa using hRdeg
-  · intro i hi
-    interval_cases i
-    · simpa using h0
-    · simpa using h1
+    (by simpa [Finset.sum_range_succ, add_comm] using hP)
+    (by simpa [Finset.sum_range_succ, ha', hb', add_comm] using hR)
+    (fun n i hi => by interval_cases i <;> simp_all) (by simpa using hRdeg)
+    fun i hi => by interval_cases i <;> simp [h0, h1]
 
 /-- Interlacing of rows `P n` of degree `D₀ + n` with positive leading coefficients from the
 interlacing of their reversals `R n`, of degree `D₀ + n` with nonnegative coefficients. -/

@@ -70,21 +70,15 @@ private theorem eval_add_monomial_mul_pos {p : ℝ[X]} {n : ℕ} {b : ℝ} (hb :
     (hcrit : ∀ c ∈ Ioo (-1 : ℝ) 1, p.derivative.eval c = 0 → |b * c ^ n| < |p.eval c|)
     {c : ℝ} (hc : c = -1 ∨ c = 1 ∨ (c ∈ Ioo (-1 : ℝ) 1 ∧ p.derivative.eval c = 0)) :
     0 < (p + C b * X ^ n).eval c * p.eval c := by
-  have hev : (p + C b * X ^ n).eval c = p.eval c + b * c ^ n := by simp
-  rw [hev]
+  rw [eval_add, eval_mul, eval_C, eval_pow, eval_X]
   rcases hc with rfl | rfl | ⟨hmem, hcr⟩
-  · have hsq : ((-1 : ℝ) ^ n) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
-    rw [hmone, show ((-1 : ℝ) ^ n + b * (-1) ^ n) * (-1) ^ n = (1 + b) * ((-1 : ℝ) ^ n) ^ 2 by
-      ring, hsq]
-    linarith
+  · rcases neg_one_pow_eq_or ℝ n with h | h <;> rw [hmone, h] <;> linarith
   · rw [hone, one_pow]
     linarith
   · have hlt := hcrit _ hmem hcr
-    have h1 : -(|b * c ^ n| * |p.eval c|) ≤ b * c ^ n * p.eval c := by
-      rw [← abs_mul]
-      exact neg_abs_le _
-    have h2 : |p.eval c| * |p.eval c| = p.eval c * p.eval c := abs_mul_abs_self _
-    nlinarith [mul_pos ((abs_nonneg _).trans_lt hlt) (sub_pos.mpr hlt)]
+    have h1 := neg_abs_le (b * c ^ n * p.eval c)
+    rw [abs_mul] at h1
+    nlinarith [abs_mul_abs_self (p.eval c), mul_pos ((abs_nonneg _).trans_lt hlt) (sub_pos.mpr hlt)]
 
 /-- Monomial perturbation of one centered Euler step.  Let `p` have degree `n > 0`, positive
 leading coefficient, simple roots in `(-1, 1)`, `p 1 = 1` and `p (-1) = (-1) ^ n`, and let

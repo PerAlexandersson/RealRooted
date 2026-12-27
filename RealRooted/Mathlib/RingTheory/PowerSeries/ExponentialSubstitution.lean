@@ -26,23 +26,16 @@ variable {R : Type*} [CommRing R] [IsDomain R] [CharZero R]
 theorem eq_of_derivative_eq_mul {f g h : PowerSeries R}
     (hf : derivative f = f * h) (hg : derivative g = g * h)
     (hzero : constantCoeff f = constantCoeff g) : f = g := by
-  ext n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    cases n with
-    | zero => simpa [coeff_zero_eq_constantCoeff_apply] using hzero
-    | succ n =>
-      have hfc := congrArg (coeff n) hf
-      have hgc := congrArg (coeff n) hg
-      rw [coeff_derivative, coeff_mul] at hfc hgc
-      have hsum :
-          (∑ q ∈ Finset.HasAntidiagonal.antidiagonal n, coeff q.1 f * coeff q.2 h) =
-            ∑ q ∈ Finset.HasAntidiagonal.antidiagonal n, coeff q.1 g * coeff q.2 h := by
-        apply Finset.sum_congr rfl
-        intro q hq
-        rw [ih q.1 (Finset.Nat.antidiagonal.fst_lt hq)]
-      rw [hsum] at hfc
-      exact mul_right_cancel₀ (by exact_mod_cast Nat.succ_ne_zero n) (hfc.trans hgc.symm)
+  refine PowerSeries.ext fun n => Nat.strong_induction_on n fun n ih => ?_
+  rcases n with _ | n
+  · simpa [coeff_zero_eq_constantCoeff_apply] using hzero
+  · have hfc := congrArg (coeff n) hf
+    have hgc := congrArg (coeff n) hg
+    rw [coeff_derivative, coeff_mul] at hfc hgc
+    refine mul_right_cancel₀ (by exact_mod_cast Nat.succ_ne_zero n)
+      (hfc.trans (Eq.trans ?_ hgc.symm))
+    exact Finset.sum_congr rfl fun q hq => by
+      rw [ih q.1 (Finset.Nat.antidiagonal.fst_lt hq)]
 
 /-- Formal exponentiation turns a sum of series with zero constant
 coefficient into the product of their exponentials. -/

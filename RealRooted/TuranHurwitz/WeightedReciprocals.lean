@@ -32,21 +32,13 @@ theorem eq_centerMass_of_sum_div_eq_zero {ι : Type*} (s : Finset ι) (r : ι �
     (hz : ∀ i ∈ s, z ≠ r i) (heq : ∑ i ∈ s, (rho i : ℂ) / (z - r i) = 0) :
     z = s.centerMass (fun i => rho i / ‖z - r i‖ ^ 2) r := by
   have hsum : ∑ i ∈ s, (rho i / ‖z - r i‖ ^ 2) • (z - r i) = 0 := by
-    calc
-      _ = conj (∑ i ∈ s, (rho i : ℂ) / (z - r i)) := by
-        rw [map_sum]
-        refine Finset.sum_congr rfl fun i hi => ?_
-        have hne : z - r i ≠ 0 := sub_ne_zero.mpr (hz i hi)
-        simp [← Complex.conj_mul', field]
-      _ = 0 := by rw [heq, map_zero]
-  calc
-    z = s.centerMass (fun i => rho i / ‖z - r i‖ ^ 2) (fun _ => z) := by
-      rw [Finset.centerMass, ← Finset.sum_smul, inv_smul_smul₀ hpos.ne']
-    _ = s.centerMass (fun i => rho i / ‖z - r i‖ ^ 2) (fun i => z - r i) +
-        s.centerMass (fun i => rho i / ‖z - r i‖ ^ 2) r := by
-      simp only [Finset.centerMass, ← smul_add, ← Finset.sum_add_distrib, sub_add_cancel]
-    _ = s.centerMass (fun i => rho i / ‖z - r i‖ ^ 2) r := by
-      simp only [Finset.centerMass, hsum, smul_zero, zero_add]
+    refine Eq.trans ?_ (map_zero conj)
+    rw [← heq, map_sum]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    have hne : z - r i ≠ 0 := sub_ne_zero.mpr (hz i hi)
+    simp [← Complex.conj_mul', field]
+  simp only [smul_sub, Finset.sum_sub_distrib, sub_eq_zero, ← Finset.sum_smul] at hsum
+  rw [Finset.centerMass, ← hsum, inv_smul_smul₀ hpos.ne']
 
 /-- A zero nonnegative reciprocal sum lies in the convex hull of its poles. -/
 theorem mem_convexHull_of_sum_div_eq_zero {ι : Type*} (s : Finset ι) (r : ι → ℂ)

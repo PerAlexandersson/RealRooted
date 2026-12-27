@@ -248,19 +248,14 @@ theorem eval_ne_zero_of_tendsto_atBot (hy : y ≠ 0) (hgh : g * h = a * j)
     (hlim : Tendsto (fun t => (g * cross a b y).eval t / h.eval t) atBot (𝓝 0)) :
     ∀ x ≤ L, y.eval x ≠ 0 := by
   intro r hrL hr
-  have ha0 : a ≠ 0 := by
-    rintro rfl
-    simpa using ha L le_rfl
-  have hmono := monotoneOn_cross_div (D := Iic L) (convex_Iic L) ha0 hgh hR hT hh hj hΔ
-  have hE0 : ∀ x ≤ L, 0 ≤ (g * cross a b y).eval x / h.eval x := fun x hx =>
-    le_of_tendsto hlim (by
-      filter_upwards [eventually_le_atBot x] with t ht
-      exact hmono (ht.trans hx) hx ht)
+  have hmono := monotoneOn_cross_div (D := Iic L) (convex_Iic L)
+    (by rintro rfl; simpa using ha L le_rfl) hgh hR hT hh hj hΔ
   obtain ⟨d, hd, hdE⟩ := exists_pos_hasDerivAt_of_eval_eq_zero a b c y g h j hy hgh hR hT hr
     (ha r hrL) (hh r hrL) (hj r hrL)
   exact not_eventually_nonneg_nhdsLT hdE hd (by simp [cross, hr]) (by
     filter_upwards [self_mem_nhdsWithin] with t ht
-    exact hE0 t ((le_of_lt ht).trans hrL))
+    exact le_of_tendsto hlim ((eventually_le_atBot t).mono fun s hs =>
+      hmono (hs.trans (ht.le.trans hrL)) (ht.le.trans hrL) hs))
 
 /-- Mirror image of `eval_ne_zero_of_tendsto_atBot` on the half-line `[L, ∞)`. -/
 theorem eval_ne_zero_of_tendsto_atTop (hy : y ≠ 0) (hgh : g * h = a * j)
@@ -270,19 +265,14 @@ theorem eval_ne_zero_of_tendsto_atTop (hy : y ≠ 0) (hgh : g * h = a * j)
     (hlim : Tendsto (fun t => (g * cross a b y).eval t / h.eval t) atTop (𝓝 0)) :
     ∀ x ≥ L, y.eval x ≠ 0 := by
   intro r hrL hr
-  have ha0 : a ≠ 0 := by
-    rintro rfl
-    simpa using ha L le_rfl
-  have hmono := monotoneOn_cross_div (D := Ici L) (convex_Ici L) ha0 hgh hR hT hh hj hΔ
-  have hE0 : ∀ x ≥ L, (g * cross a b y).eval x / h.eval x ≤ 0 := fun x hx =>
-    ge_of_tendsto hlim (by
-      filter_upwards [eventually_ge_atTop x] with t ht
-      exact hmono hx (hx.trans ht) ht)
+  have hmono := monotoneOn_cross_div (D := Ici L) (convex_Ici L)
+    (by rintro rfl; simpa using ha L le_rfl) hgh hR hT hh hj hΔ
   obtain ⟨d, hd, hdE⟩ := exists_pos_hasDerivAt_of_eval_eq_zero a b c y g h j hy hgh hR hT hr
     (ha r hrL) (hh r hrL) (hj r hrL)
   exact not_eventually_nonpos_nhdsGT hdE hd (by simp [cross, hr]) (by
     filter_upwards [self_mem_nhdsWithin] with t ht
-    exact hE0 t (hrL.trans (le_of_lt ht)))
+    exact ge_of_tendsto hlim ((eventually_ge_atTop t).mono fun s hs =>
+      hmono (hrL.trans ht.le) (hrL.trans (ht.le.trans hs)) hs))
 
 /-- Finite-interval variant: if `g K / h` is nonnegative at `L`, then `y` has no root in
 `(L, U]` under the sign hypotheses on `[L, U]`. -/

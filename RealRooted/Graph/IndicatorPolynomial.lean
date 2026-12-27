@@ -164,20 +164,15 @@ theorem exists_bernoulli_factors {p : ℝ[X]} (hp : p.Splits)
     ∃ θ : Multiset ℝ, (∀ t ∈ θ, t ∈ Set.Ioc 0 1) ∧
       p = (θ.map fun t => C (1 - t) + C t * X).prod := by
   have hp0 : p ≠ 0 := by
-    intro h
-    simp [h] at h1
-  refine ⟨p.roots.map (fun a => (1 - a)⁻¹), ?_, ?_⟩
-  · intro t ht
-    obtain ⟨a, ha, rfl⟩ := Multiset.mem_map.mp ht
-    have ha0 := roots_nonpos_of_coeff_nonneg hnn ha
-    exact ⟨inv_pos.mpr (by linarith), (inv_le_one₀ (by linarith : 0 < 1 - a)).mpr
-      (by linarith)⟩
-  · apply Polynomial.map_injective (algebraMap ℝ ℂ) (algebraMap ℝ ℂ).injective
-    apply Polynomial.funext
-    intro z
-    have h := aeval_div_eval_one_eq_prod hp hnn hp0 z
+    rintro rfl
+    simp at h1
+  refine ⟨p.roots.map (fun a => (1 - a)⁻¹), Multiset.forall_mem_map_iff.2 fun a ha => ?_, ?_⟩
+  · have ha0 := roots_nonpos_of_coeff_nonneg hnn ha
+    exact ⟨inv_pos.2 (by linarith), inv_le_one_of_one_le₀ (by linarith)⟩
+  · refine Polynomial.map_injective (algebraMap ℝ ℂ) (algebraMap ℝ ℂ).injective
+      (Polynomial.funext fun z => ?_)
     simpa only [h1, Complex.ofReal_one, div_one, eval_map_algebraMap,
       Multiset.map_map, map_multiset_prod, Function.comp_def, map_add, map_mul,
-      aeval_C, aeval_X, Complex.coe_algebraMap] using h
+      aeval_C, aeval_X, Complex.coe_algebraMap] using aeval_div_eval_one_eq_prod hp hnn hp0 z
 
 end RealRooted.Graph

@@ -47,22 +47,8 @@ theorem eval_one_ferrersColumnPolynomial {n : Nat}
     (A : Matrix (Fin n) (Fin n) Real) :
     MvPolynomial.eval (fun _ => 1) (ferrersColumnPolynomial A) =
       n.factorial := by
-  classical
   unfold ferrersColumnPolynomial Matrix.permanent
-  simp only [map_sum, map_prod]
-  calc
-    ∑ pi : Equiv.Perm (Fin n),
-        ∏ i, MvPolynomial.eval (fun _ => 1)
-          (MvPolynomial.C (A (pi i) i) * MvPolynomial.X i +
-            MvPolynomial.C (1 - A (pi i) i)) =
-        ∑ _pi : Equiv.Perm (Fin n), (1 : Real) := by
-      apply Finset.sum_congr rfl
-      intro pi hpi
-      simp
-    _ = n.factorial := by
-      rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm,
-        Fintype.card_fin]
-      simp
+  simp [Fintype.card_perm]
 
 /-- The one-alphabet Ferrers polynomial is nonzero. -/
 theorem ferrersColumnPolynomial_ne_zero {n : Nat}

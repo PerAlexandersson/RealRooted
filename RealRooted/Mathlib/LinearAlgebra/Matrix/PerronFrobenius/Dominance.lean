@@ -273,22 +273,14 @@ theorem eigenvalue_abs_le_perron_root
     {A : Matrix n n ℝ} (_ : A.IsIrreducible) (hA_nonneg : ∀ i j, 0 ≤ A i j)
     {μ : ℂ} (h_is_eigenvalue : μ ∈ spectrum ℂ (A.map (algebraMap ℝ ℂ))) :
     ‖μ‖ ≤ perronRoot A := by
-  let B := A.map (algebraMap ℝ ℂ)
-  have h_spec : μ ∈ spectrum ℂ (toLin' B) := by rwa [Matrix.spectrum_toLin']
-  obtain ⟨x, hx_eig_lin, hx_ne_zero⟩ :=
-    (Module.End.hasEigenvalue_iff_mem_spectrum.mpr h_spec).exists_hasEigenvector
-  have hx_eig : B *ᵥ x = μ • x := by
-    simpa only [toLin'_apply] using Module.End.mem_eigenspace_iff.mp hx_eig_lin
-  let x_abs := fun i => ‖x i‖
-  have hx_abs_nonneg : ∀ i, 0 ≤ x_abs i := fun i => norm_nonneg _
-  have hx_abs_ne_zero : x_abs ≠ 0 := normFun_complex_ne_zero_of_ne_zero hx_ne_zero
-  have h_subinv : (‖μ‖ : ℝ) • x_abs ≤ A *ᵥ x_abs :=
-    eigenvalue_abs_subinvariant hA_nonneg hx_eig
-  have h_le_collatz : (‖μ‖ : ℝ) ≤ collatzWielandtFn A x_abs :=
-    le_of_subinvariant hA_nonneg hx_abs_nonneg hx_abs_ne_zero h_subinv
-  have h_le_perron : collatzWielandtFn A x_abs ≤ perronRoot A :=
-    collatzWielandtFn_le_perronRoot hA_nonneg hx_abs_nonneg hx_abs_ne_zero
-  exact le_trans h_le_collatz h_le_perron
+  obtain ⟨x, hx_lin, hx0⟩ := (Module.End.hasEigenvalue_iff_mem_spectrum.mpr
+    (by rwa [Matrix.spectrum_toLin'] :
+      μ ∈ spectrum ℂ (toLin' (A.map (algebraMap ℝ ℂ))))).exists_hasEigenvector
+  have hx0' := normFun_complex_ne_zero_of_ne_zero hx0
+  have hn : ∀ i, 0 ≤ ‖x i‖ := fun i => norm_nonneg _
+  exact (le_of_subinvariant hA_nonneg hn hx0' (eigenvalue_abs_subinvariant hA_nonneg
+    (by simpa only [toLin'_apply] using Module.End.mem_eigenspace_iff.mp hx_lin))).trans
+    (collatzWielandtFn_le_perronRoot hA_nonneg hn hx0')
 
 omit [DecidableEq n] in
 open scoped Classical in
