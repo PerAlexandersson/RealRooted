@@ -565,21 +565,13 @@ private lemma endpointPositiveBase_isCoprime (r : ℕ) (hr : 0 < r) :
 private lemma endpointNegativeBase_isCoprime (r : ℕ) (hr : 0 < r) :
     IsCoprime (endpointNegativeBinomial r)
       (C (1 + RatFunc.X) * endpointNegativeBinomial r ^ r - C RatFunc.X) := by
-  let A := endpointNegativeBinomial r
-  let x : RatFunc ℝ := RatFunc.X
-  let u : RatFunc ℝ := 1 + x
-  have hx : x ≠ 0 := RatFunc.X_ne_zero
-  have hrform : r - 1 + 1 = r := Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hr.ne')
-  refine ⟨C (x⁻¹ * u) * A ^ (r - 1), -C x⁻¹, ?_⟩
-  change (C (x⁻¹ * u) * A ^ (r - 1)) * A +
-      (-C x⁻¹) * (C u * A ^ r - C x) = 1
-  rw [mul_assoc, ← pow_succ, hrform]
-  calc
-    C (x⁻¹ * u) * A ^ r + -C x⁻¹ * (C u * A ^ r - C x) =
-        C (x⁻¹ * x) := by
-      simp only [map_mul]
-      ring
-    _ = 1 := by simp [inv_mul_cancel₀ hx]
+  have h : C (RatFunc.X : RatFunc ℝ)⁻¹ * C RatFunc.X = 1 := by
+    rw [← C_mul, inv_mul_cancel₀ RatFunc.X_ne_zero, C_1]
+  refine ⟨C (RatFunc.X⁻¹ * (1 + RatFunc.X)) * endpointNegativeBinomial r ^ (r - 1),
+    -C RatFunc.X⁻¹, ?_⟩
+  rw [mul_assoc, ← pow_succ, Nat.sub_add_cancel hr]
+  simp only [map_mul, map_add, map_one]
+  linear_combination h
 
 /-- The positive-slope numerator and denominator are reduced over `ℝ(x)`. -/
 theorem endpointPositiveRational_isCoprime (r s k : ℕ) (hr : 0 < r) :

@@ -62,14 +62,10 @@ theorem eq_of_jacobi_equation_of_coeff_eq
       C (n * (n + α + β + 1)) * q = 0)
     (hc : p.coeff n = q.coeff n) : p = q := by
   by_contra hne
-  have hsub : p - q ≠ 0 := sub_ne_zero.mpr hne
-  have hode : jacobiDifferentialOperator (α + 1) (α + β + 2) (p - q) +
-      C (n * (n + α + β + 1)) * (p - q) = 0 := by
+  have hdeg := natDegree_eq_of_jacobi_equation n α β hsecond (sub_ne_zero.2 hne) (by
     simp only [sub_eq_add_neg, jacobiDifferentialOperator_add, jacobiDifferentialOperator_neg]
-    linear_combination hp - hq
-  have hdeg := natDegree_eq_of_jacobi_equation n α β hsecond hsub hode
-  exact (leadingCoeff_ne_zero.mpr hsub) (by
-    rw [leadingCoeff, hdeg, coeff_sub, hc, sub_self])
+    linear_combination hp - hq)
+  exact leadingCoeff_ne_zero.2 (sub_ne_zero.2 hne) (by simp [leadingCoeff, hdeg, hc])
 
 /-- Conjugation by a left endpoint power changes a negative parameter to a positive one. -/
 theorem jacobiDifferentialOperator_X_pow_mul

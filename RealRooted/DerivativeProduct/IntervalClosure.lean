@@ -33,18 +33,13 @@ private theorem eval_derivProduct_ne_zero_of_roots_lt {w : ℝ[X]} {c : ℕ → 
     (hw : 0 ≤ w.eval x) : (derivProduct w c f g).eval x ≠ 0 := by
   have hf' := hf.mono (Iio_subset_Iic_self)
   have hg' := hg.mono (Iio_subset_Iic_self)
-  have hfx : f.eval x ≠ 0 := fun h ↦ (lt_irrefl x) (hf.mem_of_isRoot h)
-  have hgx : g.eval x ≠ 0 := fun h ↦ (lt_irrefl x) (hg.mem_of_isRoot h)
+  have hpos {q : ℝ[X]} (hq : IsRealRootedIn (Iio x) q) : 0 < q.leadingCoeff * q.eval x :=
+    ((hq.mono Iio_subset_Iic_self).leadingCoeff_mul_eval_iterate_derivative_nonneg 0).lt_of_ne'
+      (mul_ne_zero (leadingCoeff_ne_zero.mpr hq.ne_zero) fun h ↦ lt_irrefl x (hq.mem_of_isRoot h))
   refine eval_derivProduct_ne_zero hc0 hc hw (s := f.leadingCoeff * g.leadingCoeff) (fun k ↦ ?_) ?_
-  · have h1 := hf'.leadingCoeff_mul_eval_iterate_derivative_nonneg k
-    have h2 := hg'.leadingCoeff_mul_eval_iterate_derivative_nonneg k
-    nlinarith [mul_nonneg h1 h2]
-  · have h1 := hf'.leadingCoeff_mul_eval_iterate_derivative_nonneg 0
-    have h2 := hg'.leadingCoeff_mul_eval_iterate_derivative_nonneg 0
-    simp only [Function.iterate_zero, id] at h1 h2
-    have h1' := lt_of_le_of_ne h1 (mul_ne_zero (leadingCoeff_ne_zero.mpr hf.ne_zero) hfx).symm
-    have h2' := lt_of_le_of_ne h2 (mul_ne_zero (leadingCoeff_ne_zero.mpr hg.ne_zero) hgx).symm
-    nlinarith [mul_pos h1' h2']
+  · nlinarith [mul_nonneg (hf'.leadingCoeff_mul_eval_iterate_derivative_nonneg k)
+      (hg'.leadingCoeff_mul_eval_iterate_derivative_nonneg k)]
+  · nlinarith [mul_pos (hpos hf) (hpos hg)]
 
 /-- Coherent derivative signs exclude zeros to the left of the roots of both inputs. -/
 private theorem eval_derivProduct_ne_zero_of_roots_gt {w : ℝ[X]} {c : ℕ → ℝ}

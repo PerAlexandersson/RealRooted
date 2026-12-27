@@ -179,16 +179,11 @@ theorem eqCheck_of_polynomial_eq {p q : IntPoly} (h : polynomial p = polynomial 
     cases q with
     | nil => exact all_zero_of_polynomial_eq_zero h
     | cons b q =>
-      have hab : a = b := by
-        have hc := congrArg (fun f : ℝ[X] => f.coeff 0) h
-        exact_mod_cast (show (a : ℝ) = b by
-        simpa only [polynomial, ofList_cons, coeff_add, coeff_C_zero,
-          coeff_X_mul_zero, add_zero, coeff_zero] using hc)
-      have hp : polynomial p = polynomial q := by
-        apply mul_left_cancel₀ (X_ne_zero : (X : ℝ[X]) ≠ 0)
-        apply add_left_cancel (a := C (b : ℝ))
-        simpa only [polynomial, ofList_cons, hab] using h
-      simp only [eqCheck, hab, beq_self_eq_true, Bool.true_and, ih hp]
+      have hab : (a : ℝ) = b := by
+        simpa [polynomial, ofList_cons] using congrArg (fun f : ℝ[X] => f.coeff 0) h
+      have hp : polynomial p = polynomial q := mul_left_cancel₀ X_ne_zero <|
+        add_left_cancel (a := C (b : ℝ)) (by simpa only [polynomial, ofList_cons, hab] using h)
+      simp [eqCheck, Int.cast_inj.mp hab, ih hp]
 
 
 end IntPoly

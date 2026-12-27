@@ -37,17 +37,13 @@ theorem dom_of_amplitude_lt {ι : Type*} (s : Finset ι) {S : Set ℝ}
     (hamp : ∀ t ∈ S, ∑ j ∈ s, ‖C j t‖ < 2 * ‖h.amplitude t‖)
     (hS : S ⊆ J) : h.Dom S 0 := by
   intro n _ t ht
-  unfold Dominates
-  rw [hr n t ht]
-  calc
-    _ ≤ ∑ j ∈ s, ‖C j t‖ * ‖μ j t‖ ^ n :=
-      abs_sum_re_mul_pow_le s (fun j ↦ C j t) (fun j ↦ μ j t) n
-    _ ≤ ∑ j ∈ s, ‖C j t‖ * ‖h.lam t‖ ^ n := by
-      exact Finset.sum_le_sum fun j hj ↦ mul_le_mul_of_nonneg_left
-        (pow_le_pow_left₀ (norm_nonneg _) (hgap t ht j hj) n) (norm_nonneg _)
-    _ = (∑ j ∈ s, ‖C j t‖) * ‖h.lam t‖ ^ n := by rw [Finset.sum_mul]
-    _ < _ := mul_lt_mul_of_pos_right (hamp t ht)
-      (pow_pos (norm_pos_iff.mpr (h.lam_ne_zero (hS ht))) n)
+  rw [Dominates, hr n t ht]
+  refine lt_of_le_of_lt ((abs_sum_re_mul_pow_le s _ _ n).trans ?_)
+    (mul_lt_mul_of_pos_right (hamp t ht)
+      (pow_pos (norm_pos_iff.mpr (h.lam_ne_zero (hS ht))) n))
+  rw [Finset.sum_mul]
+  gcongr with j hj
+  exact hgap t ht j hj
 
 /-- Weak amplitude dominance with a strict spectral gap works at every positive index.
 The positive-index restriction is essential when the amplitudes are equal. -/

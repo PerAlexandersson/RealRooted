@@ -228,20 +228,12 @@ lemma eigPoly_eq_prod_sorted (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) :
     ∃ z : Fin (m - 2) → ℝ, StrictMono z ∧ (∀ i, 0 < z i ∧ z i < 1) ∧
       eigPoly n m = X * (X - C 1) * ∏ i, (X - C (z i)) := by
   obtain ⟨z₀, hinj, hz01, hG⟩ := eigPoly_eq_prod n m hm hmn
-  set s := Finset.univ.image z₀ with hs
-  have hsc : s.card = m - 2 := by
-    rw [hs, Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_fin]
-  set e := s.orderIsoOfFin hsc
-  refine ⟨fun i => (e i : ℝ), fun a b hab => e.strictMono hab, fun i => ?_, ?_⟩
-  · obtain ⟨l, -, hl⟩ := Finset.mem_image.mp (e i).2
-    change 0 < (e i : ℝ) ∧ (e i : ℝ) < 1
-    rw [← hl]; exact hz01 l
-  · rw [hG]
-    congr 1
-    change _ = ∏ i, (X - C ((e i : ℝ)))
-    rw [← Finset.prod_image (f := fun a => X - C a) (s := Finset.univ) (g := z₀)
-      (fun a _ b _ h => hinj h), ← hs, ← Finset.prod_coe_sort s]
-    exact (Fintype.prod_equiv e.toEquiv _ _ (fun _ => rfl)).symm
+  refine ⟨z₀ ∘ Tuple.sort z₀,
+    (Tuple.monotone_sort z₀).strictMono_of_injective (hinj.comp (Equiv.injective _)),
+    fun i => hz01 _, ?_⟩
+  rw [hG]
+  congr 1
+  exact (Equiv.prod_comp (Tuple.sort z₀) fun j => X - C (z₀ j)).symm
 
 /-- `X (X - 1) ∏ (X - z_i)` with increasing `z_i ∈ (0,1)` has `k` strict sign changes in
 `(0,1)`. -/

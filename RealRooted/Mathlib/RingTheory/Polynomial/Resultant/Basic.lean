@@ -27,22 +27,16 @@ variable {K : Type*} [Field K] {f : K[X]}
 /-- Over a field, a polynomial of positive degree has nonzero discriminant if and only if it
 is separable. -/
 theorem discr_ne_zero_iff_separable (hf : f.natDegree ≠ 0) : f.discr ≠ 0 ↔ f.Separable := by
-  have hf0 : f ≠ 0 := by
-    rintro rfl
-    exact hf natDegree_zero
+  have hpos := Nat.pos_of_ne_zero hf
+  have hf0 : f ≠ 0 := ne_zero_of_natDegree_gt hpos
   have hlc : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hf0
   obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le (natDegree_derivative_le f)
-  have hres := resultant_deriv (natDegree_pos_iff_degree_pos.mp (Nat.pos_of_ne_zero hf))
+  have hres := resultant_deriv (natDegree_pos_iff_degree_pos.mp hpos)
   rw [hk, resultant_add_right_deg (k := k) (hg := le_rfl), coeff_natDegree] at hres
-  have hiff : f.discr = 0 ↔ f.resultant f.derivative = 0 := by
-    constructor
-    · intro h
-      rw [h, mul_zero] at hres
-      simpa [hlc] using hres
-    · intro h
-      rw [h, mul_zero] at hres
-      simpa [hlc] using hres.symm
-  rw [separable_def, ne_eq, hiff, resultant_eq_zero_iff]
+  have hiff : f.resultant f.derivative = 0 ↔ f.discr = 0 := by
+    rw [← mul_eq_zero_iff_left (pow_ne_zero k hlc), hres]
+    simp [hlc]
+  rw [separable_def, ne_eq, ← hiff, resultant_eq_zero_iff]
   simp [hf0]
 
 /-- A polynomial of positive degree with nonzero discriminant is separable. -/

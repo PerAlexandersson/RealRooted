@@ -221,22 +221,15 @@ theorem summable_inv_pow_add_int (p : ℕ) (hp : 2 ≤ p) (z : ℂ) :
 /-- A nonzero point of the radius-`π` disk scales to the integer complement. -/
 theorem div_pi_mem_integerComplement {z : ℂ} (hz : z ≠ 0) (hznorm : ‖z‖ < Real.pi) :
     z / (Real.pi : ℂ) ∈ integerComplement := by
-  have hnorm : ‖z / (Real.pi : ℂ)‖ < 1 := by
-    rw [norm_div, norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos,
-      div_lt_one Real.pi_pos]
-    exact hznorm
   rintro ⟨n, hn⟩
-  by_cases hn₀ : n = 0
-  · subst n
-    have hdiv : z / (Real.pi : ℂ) = 0 := by simpa only [Int.cast_zero] using hn.symm
-    rcases div_eq_zero_iff.mp hdiv with h | h
-    · exact hz h
-    · exact Real.pi_ne_zero (ofReal_eq_zero.mp h)
-  · have hlarge : (1 : ℝ) ≤ |(n : ℝ)| := by
-      rw [← Int.cast_abs]
-      exact_mod_cast Int.one_le_abs hn₀
-    rw [← hn, norm_intCast] at hnorm
-    linarith
+  have h : ‖(n : ℂ)‖ * Real.pi = ‖z‖ := by
+    rw [hn, norm_div, norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos,
+      div_mul_cancel₀ _ Real.pi_pos.ne']
+  rw [norm_intCast] at h
+  rcases eq_or_ne n 0 with rfl | hn₀
+  · exact hz (by simpa [eq_comm] using h)
+  · have : (1 : ℝ) ≤ |(n : ℝ)| := by exact_mod_cast Int.one_le_abs hn₀
+    nlinarith [Real.pi_pos]
 
 /-- The cosecant-square partial fractions at every nonzero complex point of norm less than `π`.
 In particular this includes the real arguments required by Cao--Fu, Lemma 3.2. -/

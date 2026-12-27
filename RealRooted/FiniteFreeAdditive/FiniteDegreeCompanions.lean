@@ -282,17 +282,11 @@ theorem differentialTest_multishiftDifferentialSymbol
   have h := congrArg (reflect N)
     (jensenDifferentialTest_multishiftDifferentialSymbol s hrN)
   rw [jensenDifferentialTest, Polynomial.reflect_reflect] at h
-  rw [h]
-  calc
-    reflect N (multishiftJensenPolynomial s) =
-        reflect (r + (N - r)) (multishiftJensenPolynomial s * 1) := by
-      rw [Nat.add_sub_of_le hrN, mul_one]
-    _ = reflect r (multishiftJensenPolynomial s) * reflect (N - r) 1 := by
-      rw [Polynomial.reflect_mul _ _
-        (natDegree_multishiftJensenPolynomial_le s) (by simp)]
-    _ = X ^ (N - r) * ∏ i, (X + C (s i)) := by
-      rw [reflect_multishiftJensenPolynomial, Polynomial.reflect_one]
-      ring
+  have hm := Polynomial.reflect_mul (multishiftJensenPolynomial s) 1
+    (natDegree_multishiftJensenPolynomial_le s) (by simp : (1 : ℝ[X]).natDegree ≤ N - r)
+  rw [mul_one, Nat.add_sub_of_le hrN, reflect_multishiftJensenPolynomial,
+    Polynomial.reflect_one] at hm
+  rw [h, hm, mul_comm]
 
 /-- A multishift Jensen polynomial with nonnegative shifts is PF. -/
 theorem isPFPolynomial_multishiftJensenPolynomial

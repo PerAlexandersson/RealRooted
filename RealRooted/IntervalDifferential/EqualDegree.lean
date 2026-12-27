@@ -133,16 +133,11 @@ private theorem endpoint_cofactor_eval_mul_neg (c a d b s r : ℝ) {F : ℝ[X]}
     (intervalLinearFactor d b ((X - 1) * (F /ₘ (X - C r)))).eval s * F.eval s < 0 := by
   have hid := endpoint_cofactor_diagonal_identity c a d b s r hFr
   rw [hT, mul_zero, zero_add] at hid
-  have hk := equal_degree_kernel_pos hs hr hw
   have hneg := mul_neg_of_neg_of_pos
-    (mul_neg_of_pos_of_neg (sq_pos_of_ne_zero hFs) (show s - 1 < 0 by linarith)) hk
-  have heq : (s - r) ^ 2 *
-      ((intervalLinearFactor d b ((X - 1) * (F /ₘ (X - C r)))).eval s * F.eval s) =
-      F.eval s ^ 2 * (s - 1) *
-        ((1 + s) * (1 - r) - (c * s - a - (d * s - b)) * (s - r)) := by
-    linear_combination F.eval s * hid
-  rw [← heq] at hneg
-  exact neg_of_mul_neg_right hneg (sq_nonneg (s - r))
+    (mul_neg_of_pos_of_neg (sq_pos_of_ne_zero hFs) (show s - 1 < 0 by linarith))
+    (equal_degree_kernel_pos hs hr hw)
+  by_contra h
+  nlinarith [mul_nonneg (sq_nonneg (s - r)) (not_lt.1 h), congrArg (F.eval s * ·) hid]
 
 /-- The endpoint interpolation weights are strictly positive for a coprime ordered pair. -/
 private theorem endpoint_residue_pos {F E : ℝ[X]} (hFE : StrictInterl F E)

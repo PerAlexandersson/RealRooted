@@ -166,20 +166,10 @@ private theorem dividedDifference_rootsProduct_eq_one_of_length_eq
     (k : ℕ) (v : Fin (k + 1) → ℝ) (hv : Function.Injective v)
     (roots : List ℝ) (hroots : roots.length = k) :
     Polynomial.dividedDifference k v (rootsProduct roots) = 1 := by
-  subst k
-  have hprod : rootsProduct roots =
-      ∏ i : Fin roots.length, (X - C (roots.get i)) := by
-    calc
-      rootsProduct roots = (roots.map fun r => X - C r).prod :=
-        rootsProduct_eq_map_prod roots
-      _ = ((List.ofFn roots.get).map fun r => X - C r).prod := by
-        rw [List.ofFn_get]
-      _ = (List.ofFn fun i : Fin roots.length => X - C (roots.get i)).prod := by
-        rw [List.map_ofFn]
-        rfl
-      _ = ∏ i : Fin roots.length, (X - C (roots.get i)) := List.prod_ofFn
-  rw [hprod]
-  exact Polynomial.dividedDifference_prod_X_sub_C_eq_one _ _ hv
+  rw [rootsProduct_eq_map_prod, ← List.ofFn_get roots, List.map_ofFn, List.prod_ofFn]
+  subst hroots
+  exact Polynomial.dividedDifference_prod_X_sub_C_eq_one
+    (fun i : Fin roots.length => roots.get i) v hv
 
 private theorem eval_rootsProduct_eq_zero_of_mem (x : ℝ) :
     ∀ {roots : List ℝ}, x ∈ roots → (rootsProduct roots).eval x = 0 := by

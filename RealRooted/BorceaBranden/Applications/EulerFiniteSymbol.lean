@@ -200,21 +200,9 @@ operator certified by `eulerAffineBidiagonalSymbol_stable`. -/
 theorem eulerBidiagonalStep_eq_bidiagonalOperator (d : ℕ) (p : ℝ[X]) :
     eulerBidiagonalStep d p =
       bidiagonalOperator eulerAlpha (eulerBeta d) p := by
-  have hform : eulerBidiagonalStep d p =
-      p + C ((d : ℝ) + 1) * (X * p) + X * p.derivative -
-        X ^ 2 * p.derivative := by
-    simp [eulerBidiagonalStep]
-    ring
-  rw [hform]
-  ext k
-  cases k with
-  | zero => simp [bidiagonalOperator, eulerAlpha]
-  | succ k =>
-      cases k <;>
-        simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul,
-          coeff_X_pow_mul', coeff_derivative,
-          coeff_bidiagonalOperator_succ] <;>
-        simp [eulerAlpha, eulerBeta] <;> ring
+  rw [eulerBidiagonalStep_eq_stepWithConstant_one,
+    eulerBidiagonalStepWithConstant_eq_bidiagonalOperator]
+  exact congrArg (fun α ↦ bidiagonalOperator α (eulerBeta d) p) (funext fun k ↦ add_comm _ _)
 
 theorem eulerBidiagonalStepWithConstant_eq_zero_or_splits
     {c : ℝ} (hc : 1 ≤ c) {d : ℕ} (hd : 1 ≤ d) {p : ℝ[X]}

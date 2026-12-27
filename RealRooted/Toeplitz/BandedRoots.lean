@@ -91,13 +91,9 @@ theorem eq_prod_one_add_of_factorization {K : Type*} [Field K] {N : ℕ}
     simp only [neg_mul_neg, mul_inv_cancel₀ (hz i), map_one, one_mul, map_neg]
     ring
   have he : a * ∏ i, -z i = p.coeff 0 := by
-    rw [coeff_zero_eq_eval_zero, hf, eval_mul, eval_C, eval_prod]
-    simp only [eval_sub, eval_X, eval_C, zero_sub]
-  calc
-    p = C a * ∏ i, (C (-z i) * (1 + C (-(z i)⁻¹) * X)) := by
-      rw [hf]
-      congr 1
-      exact Finset.prod_congr rfl fun i _ => hlin i
-    _ = _ := by rw [Finset.prod_mul_distrib, ← map_prod, ← mul_assoc, ← map_mul, he]
+    simp [coeff_zero_eq_eval_zero, hf, eval_prod]
+  refine hf.trans ?_
+  rw [Finset.prod_congr rfl fun i _ => hlin i, Finset.prod_mul_distrib, ← map_prod, ← mul_assoc,
+    ← map_mul, he]
 
 end RealRooted.Toeplitz
