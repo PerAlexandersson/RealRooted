@@ -321,18 +321,11 @@ theorem succDegreeRootCountAbove_of_strictInterl
       ((g.roots.filter (x < ·)).card : ℤ) - (f.roots.filter (x < ·)).card ≤ 1 := by
   obtain ⟨ss, rs, _hss_len, _hrs_len, hlen, _, _, hss_eq, hrs_eq, hinter⟩ :=
     hstrictInterl.exists_interleaves_of_succDegree hdeg
-  have hint : ListInterlaces ss rs :=
-    listInterlaces_of_interleaves_of_length hlen hinter
+  have hint := listInterlaces_of_interleaves_of_length hlen hinter
   intro x
   have B1 := listInterlaces_filter_lt_le (x := x) hint hlen
   have B2 := listInterlaces_filter_lt_le_succ (x := x) hint hlen
-  have hfcard : (f.roots.filter (x < ·)).card =
-      (ss.filter (fun y => decide (x < y))).length := by
-    rw [← hss_eq, Multiset.filter_coe, Multiset.coe_card]
-  have hgcard : (g.roots.filter (x < ·)).card =
-      (rs.filter (fun y => decide (x < y))).length := by
-    rw [← hrs_eq, Multiset.filter_coe, Multiset.coe_card]
-  rw [hfcard, hgcard]
+  simp only [← hss_eq, ← hrs_eq, Multiset.filter_coe, Multiset.coe_card]
   constructor <;> lia
 
 /-- Rolle root-count bound in upper-threshold form.
@@ -396,17 +389,10 @@ theorem succDegreeRootCountLowerOriented_of_strictInterl
         (p.roots.filter (· ≤ x)).card + 1 := by
   obtain ⟨ss, rs, _hss_len, _hrs_len, hlen, _, _, hss_eq, hrs_eq, hinter⟩ :=
     hstrictInterl.exists_interleaves_of_succDegree hdeg
-  have hint : ListInterlaces ss rs :=
-    listInterlaces_of_interleaves_of_length hlen hinter
   intro x
-  obtain ⟨B1, B2⟩ := interlaces_filter_le_length_bounds ss rs x hlen hint
-  have hpcard : (p.roots.filter (· ≤ x)).card =
-      (ss.filter (fun y => decide (y ≤ x))).length := by
-    rw [← hss_eq, Multiset.filter_coe, Multiset.coe_card]
-  have hqcard : (q.roots.filter (· ≤ x)).card =
-      (rs.filter (fun y => decide (y ≤ x))).length := by
-    rw [← hrs_eq, Multiset.filter_coe, Multiset.coe_card]
-  rw [hpcard, hqcard]
+  obtain ⟨B1, B2⟩ := interlaces_filter_le_length_bounds ss rs x hlen
+    (listInterlaces_of_interleaves_of_length hlen hinter)
+  simp only [← hss_eq, ← hrs_eq, Multiset.filter_coe, Multiset.coe_card]
   constructor <;> lia
 
 /-- Tight oriented upper-threshold `StrictInterl`-to-root-count bridge for the

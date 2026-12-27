@@ -158,17 +158,12 @@ theorem strictInterl_odd_of_sqrt (c₀ a c : ℝ) (hc : 0 < c)
     HasSimpleRoots
       (row (Finsupp.single 0 c₀ + Finsupp.single 1 a - Finsupp.single 3 c) (n + 1)) := by
   have ha : 0 < a := lt_of_lt_of_le (Real.sqrt_pos.mpr (by positivity)) h
-  have ha2 : 12 * c ≤ a ^ 2 := (Real.sqrt_le_iff).mp h |>.2
-  let R := Real.sqrt (2 / a)
-  have hR : 0 < R := Real.sqrt_pos.mpr (div_pos (by norm_num) ha)
-  have hR2 : R ^ 2 = 2 / a := Real.sq_sqrt (by positivity)
-  have hid : a * R ^ 2 = 2 := by rw [hR2]; field_simp
-  have hbarrier : 1 ≤ a * R ^ 2 - 3 * c * R ^ 4 := by
-    have heq : a ^ 2 * R ^ 4 = 4 := by nlinarith [sq_nonneg (a * R ^ 2 - 2)]
-    have := mul_nonneg (sub_nonneg.mpr ha2) (by positivity : 0 ≤ R ^ 4)
-    nlinarith
-  exact strictInterl_of_circleNonneg _ R hR
-    (circleNonneg_odd_of_radius c₀ a c R hc.le hR hbarrier) n
+  obtain ⟨R, hR, hid⟩ : ∃ R : ℝ, 0 < R ∧ a * R ^ 2 = 2 :=
+    ⟨Real.sqrt (2 / a), Real.sqrt_pos.mpr (by positivity), by
+      rw [Real.sq_sqrt (by positivity), mul_div_cancel₀ _ ha.ne']⟩
+  exact strictInterl_of_circleNonneg _ R hR (circleNonneg_odd_of_radius c₀ a c R hc.le hR
+    (by nlinarith [mul_nonneg (sub_nonneg.mpr ((Real.sqrt_le_iff).mp h).2)
+          (by positivity : 0 ≤ R ^ 4)])) n
 
 /-- The first uniform perturbation inequality alone implies the circle condition.
 The constant coefficient translates roots and is unrestricted. -/

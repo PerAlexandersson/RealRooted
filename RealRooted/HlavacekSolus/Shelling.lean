@@ -70,18 +70,13 @@ private lemma sumCompatibleLeft_of_isInterlacingSeq
   induction tail with
   | nil => exact (htail rfl).elim
   | cons p tail ih =>
-      have hpair : (head :: p :: tail).Pairwise StrictInterl :=
-        isInterlacingSeq_iff_pairwise.mp hseq
-      have hhead : StrictInterl head p := (List.pairwise_cons.mp hpair).1 p (by simp)
-      have hpos_p : HasPosLeadingCoeff p := hpos p (by simp)
-      by_cases htail_nil : tail = []
-      · subst tail
-        exact SumCompatibleLeft.singleton hhead hpos_p
-      · have hseq_tail : IsInterlacingSeq (head :: tail) := by
-          rw [isInterlacingSeq_iff_pairwise]
-          grind
-        exact SumCompatibleLeft.cons hhead hpos_p
-          (ih hseq_tail (fun q hq => hpos q (by simp only [List.mem_cons]; grind)) htail_nil)
+    have hpair := isInterlacingSeq_iff_pairwise.mp hseq
+    have hhead : StrictInterl head p := (List.pairwise_cons.mp hpair).1 p (by simp)
+    have hp := hpos p (by simp)
+    rcases eq_or_ne tail [] with rfl | htail_nil
+    · exact SumCompatibleLeft.singleton hhead hp
+    · exact SumCompatibleLeft.cons hhead hp (ih (isInterlacingSeq_iff_pairwise.mpr (by grind))
+        (fun q hq => hpos q (by grind)) htail_nil)
 
 /-- The paper-facing aggregation lemma for a strict interlacing sequence.
 

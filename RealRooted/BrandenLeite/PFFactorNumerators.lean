@@ -116,17 +116,10 @@ private theorem strictLowerPart_finiteToeplitz_mul
               (PowerSeries.mk g * PowerSeries.mk h)))) N := by
   rw [finiteToeplitz_mul]
   ext i j
-  by_cases hji : j < i
-  · rw [Matrix.strictLowerPart_apply_of_lt _ hji,
-      finiteToeplitz_apply, finiteToeplitz_apply, ite_eq_left hji.le]
-    rw [coeff_positivePartSeries_of_pos _
-      (Nat.sub_pos_of_lt (Fin.mk_lt_mk.mp hji)), ite_eq_left hji.le]
-  · rw [Matrix.strictLowerPart_apply_of_not_lt _ hji, finiteToeplitz_apply]
-    by_cases hle : j ≤ i
-    · have hij : i = j := le_antisymm (le_of_not_gt hji) hle
-      subst j
-      simp
-    · simp [hle]
+  simp only [Matrix.strictLowerPart, finiteToeplitz_apply, coeff_positivePartSeries,
+    Fin.lt_def, Fin.le_def]
+  split_ifs <;> simp_all
+  lia
 
 /-- The root interval in the chain-polynomial theorem after undoing a
 positive constant-diagonal normalization. -/

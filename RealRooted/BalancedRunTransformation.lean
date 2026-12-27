@@ -271,23 +271,14 @@ theorem strictInterl_balancedRunPolynomial_succ_of_two_mul_add_one_le
     (n m : ℕ) (hmid : 2 * m + 1 ≤ n) :
     StrictInterl (balancedRunPolynomial n m)
       (balancedRunPolynomial n (m + 1)) := by
-  by_cases hstrict : 2 * m + 1 < n
-  · exact strictInterl_balancedRunPolynomial_succ n m hstrict
-  have heq : 2 * m + 1 = n := by lia
-  have hcentral :
-      balancedRunPolynomial n (m + 1) = balancedRunPolynomial n m := by
-    subst n
-    exact balancedRunPolynomial_odd_central m
-  rw [hcentral]
-  have hne : balancedRunPolynomial n m ≠ 0 :=
-    balancedRunPolynomial_ne_zero n m (by lia)
-  have hsplits : (balancedRunPolynomial n m).Splits := by
-    by_cases hm0 : m = 0
-    · subst m
-      simp
-    have hprev := strictInterl_balancedRunPolynomial_succ n (m - 1) (by lia)
-    simpa [Nat.sub_add_cancel (by lia : 1 ≤ m)] using hprev.2.1.2
-  exact StrictInterl.refl hne hsplits
+  rcases hmid.lt_or_eq with h | rfl
+  · exact strictInterl_balancedRunPolynomial_succ n m h
+  rw [balancedRunPolynomial_odd_central m]
+  refine StrictInterl.refl (balancedRunPolynomial_ne_zero _ m (by lia)) ?_
+  rcases m.eq_zero_or_pos with rfl | hm
+  · simp
+  simpa [Nat.sub_add_cancel hm] using
+    (strictInterl_balancedRunPolynomial_succ _ (m - 1) (by lia)).2.1.2
 
 /-- The fixed-rank balanced run basis transform. -/
 def balancedRunTransform (n : ℕ) (p : ℝ[X]) : ℝ[X] :=

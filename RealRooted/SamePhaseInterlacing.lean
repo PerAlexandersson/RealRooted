@@ -88,21 +88,7 @@ theorem strictInterl_add_X_mul_of_strictInterl
     (hApos : HasPosLeadingCoeff A)
     (hDpos : HasPosLeadingCoeff D) :
     StrictInterl A (A + X * D) := by
-  have hXDpos : HasPosLeadingCoeff (X * D) := hDpos.X_mul
-  have hsum : StrictInterl A ([A, X * D].sum) := by
-    apply StrictInterl.sum_left_of_common_left_signed
-    · intro p hp
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl
-      · exact StrictInterl.refl hAD.1.1 hAD.1.2
-      · exact hAD
-    · intro p hp
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl
-      · exact hApos
-      · exact hXDpos
-    · simp
-  simpa using hsum
+  exact StrictInterl.add_of_left (StrictInterl.refl hAD.1.1 hAD.1.2) hAD hApos hDpos.X_mul
 
 /-- A positive common-phase restriction of a multiaffine real stable
 polynomial's distinguished derivative strictly interlaces the zero-specialized

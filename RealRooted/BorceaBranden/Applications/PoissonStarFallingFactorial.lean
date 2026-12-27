@@ -255,24 +255,19 @@ private theorem shift_coeff (c : ℝ) (k : ℕ) :
 theorem starC_X_mul_left (c : ℝ) (f g : ℝ[X]) :
     starC c (X * f) g = X * starC c f g + C c * X * starC c f g.derivative := by
   obtain ⟨M, hM⟩ : ∃ M, M = f.natDegree + 1 := ⟨_, rfl⟩
-  have hXf : (X * f).natDegree < M + 1 :=
-    natDegree_mul_le.trans_lt (by rw [natDegree_X]; lia)
-  rw [starC_eq_sum_range hXf, starC_eq_sum_range (N := M + 1) (by lia),
-    starC_eq_sum_range (N := M) (by lia), Finset.mul_sum, Finset.mul_sum,
-    Finset.sum_range_succ', Finset.sum_range_succ', add_right_comm,
-    ← Finset.sum_add_distrib]
+  rw [starC_eq_sum_range (f := X * f) (N := M + 1)
+      (natDegree_mul_le.trans_lt (by rw [natDegree_X]; lia)),
+    starC_eq_sum_range (N := M + 1) (by lia), starC_eq_sum_range (N := M) (by lia),
+    Finset.mul_sum, Finset.mul_sum, Finset.sum_range_succ', Finset.sum_range_succ',
+    add_right_comm, ← Finset.sum_add_distrib]
   congr 1
-  · apply Finset.sum_congr rfl
-    intro k _
-    rw [mul_comm X f, iterate_derivative_mul_X, nsmul_eq_mul,
-      Nat.add_sub_cancel, ← map_natCast C (k + 1)]
+  · refine Finset.sum_congr rfl fun k _ => ?_
+    rw [mul_comm X f, iterate_derivative_mul_X, nsmul_eq_mul, Nat.add_sub_cancel,
+      ← map_natCast C (k + 1)]
     simp only [Function.iterate_succ_apply]
-    have h := shift_coeff c k
-    linear_combination (X ^ (k + 1) * (derivative^[k]) f *
-      (derivative^[k]) (derivative g)) * h
-  · simp only [pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, map_one,
-      Function.iterate_zero_apply]
-    ring
+    linear_combination (X ^ (k + 1) * (derivative^[k]) f * (derivative^[k]) (derivative g)) *
+      shift_coeff c k
+  · simp [mul_assoc]
 
 /-- Derivative of a Poisson product. -/
 theorem derivative_starC (c : ℝ) (f g : ℝ[X]) :

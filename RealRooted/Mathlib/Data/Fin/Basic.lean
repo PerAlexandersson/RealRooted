@@ -78,23 +78,9 @@ theorem succAbove_succ_castSucc
     {n : ℕ} (k : Fin (n + 1)) (i : Fin n) :
     k.succ.castSucc.succAbove i.succ.castSucc =
       (k.succAbove i).succ.castSucc := by
-  by_cases h : i.castSucc < k
-  · have h' : i.succ.castSucc.castSucc < k.succ.castSucc := by
-      change (i : ℕ) + 1 < (k : ℕ) + 1
-      exact Nat.succ_lt_succ h
-    rw [Fin.succAbove_of_castSucc_lt _ _ h',
-      Fin.succAbove_of_castSucc_lt _ _ h]
-    exact Fin.ext rfl
-  · have hki : k ≤ i.castSucc := by
-      change (k : ℕ) ≤ (i : ℕ)
-      change ¬(i : ℕ) < (k : ℕ) at h
-      exact Nat.le_of_not_gt h
-    have h' : k.succ.castSucc ≤ i.succ.castSucc.castSucc := by
-      change (k : ℕ) + 1 ≤ (i : ℕ) + 1
-      exact Nat.succ_le_succ hki
-    rw [Fin.succAbove_of_le_castSucc _ _ h',
-      Fin.succAbove_of_le_castSucc _ _ hki]
-    exact Fin.ext rfl
+  simp only [Fin.succAbove]
+  split_ifs <;> simp_all [Fin.ext_iff, Fin.lt_def]
+  lia
 
 /-- Deleting an interior coordinate preserves the first coordinate. -/
 theorem succAbove_zero_of_interior

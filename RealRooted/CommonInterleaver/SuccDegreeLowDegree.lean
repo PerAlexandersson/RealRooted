@@ -190,21 +190,12 @@ theorem succDegreeRootCount_of_natDegree_eq_zero
     (hdeg : g.natDegree = f.natDegree + 1) (hfdeg : f.natDegree = 0) (x : ℝ) :
       ((f.roots.filter (· ≤ x)).card : ℤ) - (g.roots.filter (· ≤ x)).card ≤ 0 ∧
       ((g.roots.filter (· ≤ x)).card : ℤ) - (f.roots.filter (· ≤ x)).card ≤ 2 := by
-  have hfcard_nat : (f.roots.filter (· ≤ x)).card = 0 := by
-    apply Nat.eq_zero_of_le_zero
-    calc
-      (f.roots.filter (· ≤ x)).card ≤ f.roots.card :=
-        Multiset.card_le_card (Multiset.filter_le _ _)
-      _ = 0 := by rw [Polynomial.splits_iff_card_roots.mp hf, hfdeg]
-  have hgcard_nat : (g.roots.filter (· ≤ x)).card ≤ 1 := by
-    calc
-      (g.roots.filter (· ≤ x)).card ≤ g.roots.card :=
-        Multiset.card_le_card (Multiset.filter_le _ _)
-      _ = 1 := by rw [Polynomial.splits_iff_card_roots.mp hg, hdeg, hfdeg]
-  have hfcard : ((f.roots.filter (· ≤ x)).card : ℤ) = 0 := by exact_mod_cast hfcard_nat
-  have hgcard : ((g.roots.filter (· ≤ x)).card : ℤ) ≤ 1 := by exact_mod_cast hgcard_nat
-  have hgnonneg : (0 : ℤ) ≤ (g.roots.filter (· ≤ x)).card := by
-    exact_mod_cast Nat.zero_le (g.roots.filter (· ≤ x)).card
+  have hf0 : (f.roots.filter (· ≤ x)).card ≤ 0 :=
+    (Multiset.card_le_card (Multiset.filter_le _ _)).trans
+      (by rw [Polynomial.splits_iff_card_roots.mp hf, hfdeg])
+  have hg1 : (g.roots.filter (· ≤ x)).card ≤ 1 :=
+    (Multiset.card_le_card (Multiset.filter_le _ _)).trans
+      (by rw [Polynomial.splits_iff_card_roots.mp hg, hdeg, hfdeg])
   constructor <;> lia
 
 /-- Degree-zero base case for the upper-threshold succ-degree root-count

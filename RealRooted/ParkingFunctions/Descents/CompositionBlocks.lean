@@ -136,21 +136,9 @@ theorem strictCompositionBlockEnumerator_eq_prod_esymm {N : ℕ}
       ∏ i : Fin c.length,
         MvPolynomial.esymm (Fin m) ℤ (c.blocksFun i) := by
   unfold strictCompositionBlockEnumerator
-  calc
-    (∑ w : BlockwiseStrictWord c m,
-        MvPolynomial.monomial (wordExponent w.1) (1 : ℤ)) =
-        ∑ v : ((i : Fin c.length) →
-            StrictDecreasingWord (c.blocksFun i) m),
-          ∏ i : Fin c.length,
-            MvPolynomial.monomial (wordExponent (v i).1) (1 : ℤ) :=
-      sum_monomial_blockwiseStrictWord_eq_sum_product c
-    _ = ∏ i : Fin c.length,
-        strictDecreasingWordEnumerator (c.blocksFun i) m :=
-      sum_product_strictDecreasingWord_eq_prod_enumerator c
-    _ = ∏ i : Fin c.length,
-        MvPolynomial.esymm (Fin m) ℤ (c.blocksFun i) := by
-      apply Finset.prod_congr rfl
-      exact fun i _ => strictDecreasingWordEnumerator_eq_esymm (c.blocksFun i) m
+  rw [sum_monomial_blockwiseStrictWord_eq_sum_product c,
+    sum_product_strictDecreasingWord_eq_prod_enumerator c]
+  exact Finset.prod_congr rfl fun i _ => strictDecreasingWordEnumerator_eq_esymm (c.blocksFun i) m
 
 @[simp]
 theorem strictCompositionBlockEnumerator_single (N m : ℕ) (hN : 0 < N) :
