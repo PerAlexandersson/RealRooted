@@ -281,19 +281,11 @@ private theorem sum_sq_neg_inv_roots_eq {p : ℝ[X]} (hp : IsPFPolynomial p) (h0
     {ε : ℝ} (hε : 2 * p.coeff 2 = ε * p.coeff 1 ^ 2) :
     ((p.roots.map fun r => -r⁻¹).map fun x => x ^ 2).sum = (1 - ε) * p.coeff 1 ^ 2 := by
   have h0' : 0 < p.coeff 0 := by rw [h0]; exact one_pos
-  have hs := hp.splits
-  have hp0 : p ≠ 0 := fun h' => by simp [h'] at h0'
-  have hneg := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hp.hasNonnegCoeffs h0'.ne'
-  have hvieta := RootVieta.poly_sum_sq p hs.natDegree_eq_card_roots.symm
-    (leadingCoeff_ne_zero.2 hp0) fun r hr => (hneg r hr).ne
-  have hQ : ((p.roots.map fun r => -r⁻¹).map fun x => x ^ 2).sum =
-      (p.roots.map fun ξ => (1 / ξ) ^ 2).sum := by
-    simp
-  have hS : (p.roots.map fun ξ => -(1 / ξ)).sum = p.coeff 1 := by
-    rw [← sum_neg_inv_roots_eq hp h0]
-    simp
-  rw [hS, h0, div_one] at hvieta
-  rw [hQ]
+  have hvieta := RootVieta.poly_sum_sq p hp.splits.natDegree_eq_card_roots.symm
+    (leadingCoeff_ne_zero.2 fun h' => by simp [h'] at h0')
+    fun r hr => (roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hp.hasNonnegCoeffs h0'.ne' r hr).ne
+  simp only [one_div, neg_sq, Multiset.map_map, Function.comp_def] at hvieta ⊢
+  rw [sum_neg_inv_roots_eq hp h0, h0, div_one] at hvieta
   linarith
 
 /-- **Largest root and its multiplicity.**  Under the hypotheses of

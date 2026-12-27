@@ -55,19 +55,13 @@ private lemma sum_sum_eq_sum_sum_lt {m : ℕ} (F : Fin m → Fin m → ℝ) :
       ∑ k, ∑ ℓ, (if k < ℓ then F k ℓ + F ℓ k else 0) + ∑ k, F k k := by
   have hpt : ∀ k ℓ, F k ℓ = (if k < ℓ then F k ℓ else 0) + (if ℓ < k then F k ℓ else 0) +
       (if k = ℓ then F k ℓ else 0) := fun k ℓ => by
-    rcases lt_trichotomy k ℓ with h | h | h
-    · simp [h, h.ne, not_lt.mpr h.le]
-    · simp [h]
-    · simp [h, h.ne', not_lt.mpr h.le]
-  have h1 : ∑ k, ∑ ℓ, F k ℓ = ∑ k, ∑ ℓ, (if k < ℓ then F k ℓ else 0) +
-      ∑ k, ∑ ℓ, (if ℓ < k then F k ℓ else 0) + ∑ k, ∑ ℓ, (if k = ℓ then F k ℓ else 0) := by
-    simp only [← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun ℓ _ => hpt k ℓ
-  have h2 : ∑ k, ∑ ℓ, (if ℓ < k then F k ℓ else 0) = ∑ k, ∑ ℓ, (if k < ℓ then F ℓ k else 0) :=
-    Finset.sum_comm
-  rw [h1, h2]
-  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true, ← Finset.sum_add_distrib,
-    ite_add_ite, add_zero]
+    rcases lt_trichotomy k ℓ with h | rfl | h <;> simp_all [lt_asymm, ne_of_lt, ne_of_gt]
+  conv_lhs =>
+    enter [2, k, 2, ℓ]
+    rw [hpt k ℓ]
+  simp only [Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  rw [Finset.sum_comm (f := fun k ℓ => if ℓ < k then F k ℓ else 0)]
+  simp only [← Finset.sum_add_distrib, ite_add_ite, add_zero]
 
 /-- **Cauchy–Binet for the Wronskian.** For two linear combinations of a family `h` with real
 coefficients `a`, `b`, the value of their Wronskian at `x` is at least any single `2 × 2`-minor term

@@ -116,15 +116,10 @@ theorem sum_degree_sq_div_le {fs : List ℝ[X]} {D : ℕ}
       (D : ℝ) / (fs.map natDegree).sum := by
   have hb : (fs.map fun f => (f.natDegree : ℝ) ^ 2).sum ≤
       D * ((fs.map natDegree).sum : ℝ) := by
-    clear hN
-    induction fs with
-    | nil => simp
-    | cons f fs ih =>
-      have ht := ih (fun g hg => hD g (List.mem_cons_of_mem _ hg))
-      have hd : (f.natDegree : ℝ) ≤ D := by exact_mod_cast hD f (by simp)
-      have hm := mul_le_mul_of_nonneg_right hd (Nat.cast_nonneg (α := ℝ) f.natDegree)
-      simp only [List.map_cons, List.sum_cons, Nat.cast_add]
-      nlinarith
+    rw [Nat.cast_list_sum, List.map_map, ← List.sum_map_mul_left]
+    refine List.sum_le_sum fun f hf => ?_
+    rw [sq]
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hD f hf) (Nat.cast_nonneg _)
   have hp : (0 : ℝ) < (fs.map natDegree).sum := by exact_mod_cast Nat.pos_of_ne_zero hN
   rw [div_le_div_iff₀ (sq_pos_of_pos hp) hp]
   nlinarith

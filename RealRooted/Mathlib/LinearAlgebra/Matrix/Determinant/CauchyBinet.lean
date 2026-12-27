@@ -163,19 +163,8 @@ private theorem sum_function_eq_sum_embedding_of_zero_noninjective
     (g : (Fin q → I) → M)
     (hzero : ∀ f, ¬ Function.Injective f → g f = 0) :
     ∑ f : Fin q → I, g f = ∑ e : Fin q ↪ I, g e := by
-  classical
-  calc
-    ∑ f : Fin q → I, g f =
-        (∑ f : {f : Fin q → I // Function.Injective f}, g f) +
-          ∑ f : {f : Fin q → I // ¬ Function.Injective f}, g f :=
-      (Fintype.sum_subtype_add_sum_subtype Function.Injective g).symm
-    _ = ∑ f : {f : Fin q → I // Function.Injective f}, g f := by
-      rw [show (∑ f : {f : Fin q → I // ¬ Function.Injective f}, g f) = 0 by
-        apply Finset.sum_eq_zero
-        exact fun f _ => hzero f f.property, add_zero]
-    _ = ∑ f : Fin q ↪ I, g f :=
-      Fintype.sum_equiv
-        (Equiv.subtypeInjectiveEquivEmbedding (Fin q) I) _ _ fun _ => rfl
+  exact (Fintype.sum_of_injective (fun e : Fin q ↪ I => (e : Fin q → I)) DFunLike.coe_injective
+    _ g (fun f hf => hzero f fun hinj => hf ⟨⟨f, hinj⟩, rfl⟩) fun _ => rfl).symm
 
 private theorem sum_perm_det_submatrix_comp_mul_prod_eq
     {R : Type*} [CommRing R] {l n m q : ℕ}

@@ -159,22 +159,17 @@ lemma coeff_qf_eq (n : ℕ) :
 /-- `∑_{n=1}^{K} |q_n| ≤ 1`. -/
 lemma sum_abs_coeff_qS_le (K : ℕ) :
     ∑ n ∈ Finset.range K, |coeff (n + 1) qS| ≤ 1 := by
-  have key : ∀ K, ∑ n ∈ Finset.range (K + 1), |coeff (n + 1) qS| = 1 - ic K - ic (K + 1) := by
-    intro K
+  have key (K : ℕ) :
+      ∑ n ∈ Finset.range (K + 1), |coeff (n + 1) qS| = 1 - ic K - ic (K + 1) := by
     induction K with
     | zero => simp [ic_zero, ic_one, coeff_qS_eq]
     | succ K ih =>
-      rw [Finset.sum_range_succ, ih, coeff_qS_eq]
-      simp only [show 2 ≤ K + 1 + 1 by lia, ite_true, show K + 1 + 1 - 2 = K by lia]
-      have := (ic_props K).2
-      rw [abs_of_nonpos (by linarith)]
+      rw [Finset.sum_range_succ, ih, coeff_qS_eq, ite_eq_left (by lia),
+        show K + 1 + 1 - 2 = K by lia, abs_of_nonpos (by linarith [(ic_props K).2])]
       ring
-  have h1 : ∑ n ∈ Finset.range K, |coeff (n + 1) qS| ≤
-      ∑ n ∈ Finset.range (K + 1), |coeff (n + 1) qS| :=
-    Finset.sum_le_sum_of_subset_of_nonneg (by simp) (fun _ _ _ => abs_nonneg _)
-  rw [key] at h1
-  have := (ic_props K).1; have := (ic_props (K + 1)).1
-  linarith
+  cases K with
+  | zero => simp
+  | succ K => linarith [key K, (ic_props K).1, (ic_props (K + 1)).1]
 
 /-- `∑_{n=2}^{K+1} |(qf)_n| ≤ 1`. -/
 lemma sum_abs_coeff_qf_le (K : ℕ) :

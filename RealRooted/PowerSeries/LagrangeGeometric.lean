@@ -48,18 +48,12 @@ theorem succ_mul_coeff_subst_of_lagrange [CharZero A] (φ T H : PowerSeries A)
     (n + 1 : A) * coeff (n + 1) (subst T H) =
       coeff n (derivative H * φ ^ (n + 1)) := by
   have hs : HasSubst T := HasSubst.of_constantCoeff_zero' hT0
-  obtain ⟨u, hu⟩ := hφ
-  let ρ : PowerSeries A := ↑u⁻¹
-  have hρ : ρ * φ = 1 := by rw [← hu]; simp [ρ]
-  apply succ_mul_coeff_succ_subst ρ φ T H hρ hT0 _ n
+  obtain ⟨ρ, hρ⟩ := hφ.exists_left_inv
+  have h1 : subst T ρ * subst T φ = 1 := by
+    rw [← subst_mul hs, hρ, ← coe_substAlgHom hs, map_one]
+  refine succ_mul_coeff_succ_subst ρ φ T H hρ hT0 ?_ n
   rw [subst_mul hs, subst_X hs]
-  calc
-    T * subst T ρ = X * (subst T φ * subst T ρ) := by
-      conv_lhs => lhs; rw [hT]
-      ring
-    _ = X := by
-      rw [mul_comm (subst T φ), ← subst_mul hs, hρ, ← coe_substAlgHom hs,
-        map_one, mul_one]
+  linear_combination subst T ρ * hT + X * h1
 
 /-- Lagrange inversion after differentiating a composite, with an arbitrary weight. -/
 theorem coeff_derivative_mul_subst_of_lagrange (φ T B : PowerSeries A)

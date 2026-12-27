@@ -229,18 +229,13 @@ theorem swapSum_finsetMonomial
     (A : Finset σ) (x y : σ) (hxy : x ≠ y) :
     swapSum x y (finsetMonomial A : MvPolynomial σ R) =
       finsetMonomial (A \ {x, y}) * swapKernel x y A := by
-  by_cases hx : x ∈ A
-  · by_cases hy : y ∈ A
-    · rw [swapSum_finsetMonomial_of_mem_mem A x y hxy hx hy,
-        swapKernel, ite_eq_left hx, ite_eq_left hy]
-      simp only [mul_assoc, mul_left_comm, mul_comm]
-    · rw [swapSum_finsetMonomial_of_mem_not_mem A x y hxy hx hy,
-        swapKernel, ite_eq_left hx, ite_eq_right hy]
-  · by_cases hy : y ∈ A
-    · rw [swapSum_finsetMonomial_of_not_mem_mem A x y hxy hx hy,
-        swapKernel, ite_eq_right hx, ite_eq_left hy]
-    · rw [swapSum_finsetMonomial_of_not_mem_not_mem A x y hx hy,
-        swapKernel, ite_eq_right hx, ite_eq_right hy]
-      simp only [mul_comm]
+  unfold swapKernel
+  split_ifs with hx hy hy
+  · rw [swapSum_finsetMonomial_of_mem_mem A x y hxy hx hy]
+    simp only [mul_assoc, mul_left_comm, mul_comm]
+  · rw [swapSum_finsetMonomial_of_mem_not_mem A x y hxy hx hy, mul_comm]
+  · rw [swapSum_finsetMonomial_of_not_mem_mem A x y hxy hx hy, mul_comm]
+  · rw [swapSum_finsetMonomial_of_not_mem_not_mem A x y hx hy]
+    simp only [mul_comm]
 
 end MvPolynomial

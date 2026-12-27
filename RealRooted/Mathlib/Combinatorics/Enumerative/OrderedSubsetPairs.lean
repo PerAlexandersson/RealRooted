@@ -434,18 +434,13 @@ private theorem tailExchangeAt_firstPrefixViolation_mem_badPrefixSubsetPairs
     (hB : B ⊆ range n) (hBcard : B.card = k + 1)
     (hbad : ¬ prefixDominates A B) :
     tailExchangeAt (firstPrefixViolation A B hbad) A B ∈ badPrefixSubsetPairs n k := by
+  have h1 := card_tailExchangeAt_fst_of_prefix_succ hBcard
+    (firstPrefixViolation_prefix_succ hbad)
+  have h2 := card_tailExchangeAt_snd_of_prefix_succ hAcard
+    (firstPrefixViolation_prefix_succ hbad)
   rw [mem_badPrefixSubsetPairs]
-  have hfst : (tailExchangeAt (firstPrefixViolation A B hbad) A B).1.card = k := by
-    have h := card_tailExchangeAt_fst_of_prefix_succ hBcard
-      (firstPrefixViolation_prefix_succ hbad)
-    lia
-  have hsnd : (tailExchangeAt (firstPrefixViolation A B hbad) A B).2.card = k := by
-    have h := card_tailExchangeAt_snd_of_prefix_succ hAcard
-      (firstPrefixViolation_prefix_succ hbad)
-    lia
-  exact ⟨tailExchangeAt_fst_subset_range hA hB, hfst,
-    tailExchangeAt_snd_subset_range hA hB, hsnd,
-    not_prefixDominates_tailExchangeAt_firstPrefixViolation hbad⟩
+  exact ⟨tailExchangeAt_fst_subset_range hA hB, by lia, tailExchangeAt_snd_subset_range hA hB,
+    by lia, not_prefixDominates_tailExchangeAt_firstPrefixViolation hbad⟩
 
 private noncomputable def badToReflected (AB : Finset ℕ × Finset ℕ)
     (hAB : AB ∈ badPrefixSubsetPairs n k) : Finset ℕ × Finset ℕ :=

@@ -41,22 +41,16 @@ variable {R : Type*} [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
 /-- A finite alternating sum of a nonnegative antitone sequence is nonnegative. -/
 theorem sum_range_neg_one_pow_mul_nonneg_of_antitone (N : ℕ) {T : ℕ → R} (hT : Antitone T)
     (h0 : ∀ i, 0 ≤ T i) : 0 ≤ ∑ i ∈ range N, (-1 : R) ^ i * T i := by
-  induction N using Nat.strong_induction_on generalizing T with
-  | _ N ih =>
-    match N with
-    | 0 => simp
-    | 1 => simpa using h0 0
-    | n + 2 =>
-      have hsplit : ∑ i ∈ range (n + 2), (-1 : R) ^ i * T i
-          = (∑ i ∈ range n, (-1 : R) ^ i * T (i + 2)) + (T 0 - T 1) := by
-        rw [sum_range_succ', sum_range_succ']
-        simp only [pow_zero, one_mul, pow_succ]
-        ring_nf
-      rw [hsplit]
-      have := ih n (by lia) (T := fun i => T (i + 2)) (fun i j hij => hT (by lia))
-        (fun i => h0 (i + 2))
-      have := hT (Nat.zero_le 1)
-      linarith
+  induction N using Nat.twoStepInduction generalizing T with
+  | zero => simp
+  | one => simpa using h0 0
+  | more n ih _ =>
+    have hsplit : ∑ i ∈ range (n + 2), (-1 : R) ^ i * T i
+        = (∑ i ∈ range n, (-1 : R) ^ i * T (i + 2)) + (T 0 - T 1) := by
+      simp [sum_range_succ', pow_succ]
+      ring
+    have := ih (T := fun i => T (i + 2)) (fun i j hij => hT (by lia)) (fun i => h0 (i + 2))
+    linarith [hsplit, hT (Nat.zero_le 1)]
 
 /-- A finite alternating sum of a nonnegative antitone sequence is at most its first term. -/
 theorem sum_range_neg_one_pow_mul_le_of_antitone {N : ℕ} (hN : N ≠ 0) {T : ℕ → R}

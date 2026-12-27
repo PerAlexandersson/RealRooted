@@ -91,20 +91,11 @@ theorem summand_pos (m : ℕ) (δ c d U V : ℝ) (i j : ℕ)
     (hbase : 0 < (m : ℝ) + c + d - 1 + δ)
     (hc : 0 < c) (hd : 0 < d) (hU : 0 < U) (hV : 0 < V) :
     0 < summand m δ c d U V i j := by
-  have hfac (n : ℕ) : 0 < (n.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos n
-  have hden :
-      0 < ((m - i - j).factorial : ℝ) * i.factorial * j.factorial :=
-    mul_pos (mul_pos (hfac _) (hfac _)) (hfac _)
-  have hrise : 0 < risingFactorial ((m : ℝ) + c + d - 1 + δ) (i + j) :=
-    risingFactorial_pos _ hbase
-  have hcd : 0 < risingFactorial c i * risingFactorial d j :=
-    mul_pos (risingFactorial_pos _ hc) (risingFactorial_pos _ hd)
+  have := risingFactorial_pos (i + j) hbase
+  have := risingFactorial_pos i hc
+  have := risingFactorial_pos j hd
   unfold summand
-  exact mul_pos
-    (mul_pos
-      (mul_pos (div_pos (hfac _) hden) (div_pos hrise hcd))
-      (pow_pos hU _))
-    (pow_pos hV _)
+  positivity
 
 /-- In the positive parameter range, every in-range coefficient is positive. -/
 theorem coeff_polynomial_pos {m k : ℕ} {δ c d U V : ℝ} (hk : k ≤ m)

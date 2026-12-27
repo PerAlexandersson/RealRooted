@@ -120,21 +120,17 @@ private lemma conflictGraph_shift_adj (a : ℕ) (e f : PathSquareEdge) :
 private lemma support_map_shift (a n : ℕ) :
     (support 0 n).map (shift a) = support a n := by
   ext e
-  constructor
-  · intro he
-    obtain ⟨f, hf, rfl⟩ := mem_map.mp he
-    cases f <;>
-      simp only [shift, Function.Embedding.coeFn_mk, short_mem_support,
-        long_mem_support] at hf ⊢ <;> lia
-  · intro he
-    let unshift : PathSquareEdge → PathSquareEdge
-      | short i => short (i - a)
-      | long i => long (i - a)
-    refine mem_map.mpr ⟨unshift e, ?_, ?_⟩
-    · cases e <;> simp only [unshift, short_mem_support, long_mem_support] at he ⊢ <;> lia
-    · cases e <;>
-        simp only [short_mem_support, long_mem_support] at he <;>
-        simp only [unshift, shift, Function.Embedding.coeFn_mk, Nat.sub_add_cancel he.1]
+  refine ⟨fun he => ?_, fun he => ?_⟩
+  · obtain ⟨f, hf, rfl⟩ := mem_map.mp he
+    cases f <;> simp only [shift, Function.Embedding.coeFn_mk, short_mem_support,
+      long_mem_support] at hf ⊢ <;> lia
+  · cases e with
+    | short i =>
+      rw [short_mem_support] at he
+      exact mem_map.mpr ⟨short (i - a), short_mem_support.mpr (by lia), by simp [shift, he.1]⟩
+    | long i =>
+      rw [long_mem_support] at he
+      exact mem_map.mpr ⟨long (i - a), long_mem_support.mpr (by lia), by simp [shift, he.1]⟩
 
 private theorem weightedIndepPolyOn_map_embedding
     {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
