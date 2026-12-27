@@ -305,20 +305,11 @@ theorem realStabilityOnDegreeBox_iff_rankTwo_or_stable_symbol
       HasStableRankTwoRepresentation κ T ∨
         MvRealStable (MvPolynomial.algebraicSymbol κ T) ∨
         MvRealStable (MvPolynomial.algebraicSymbolNegRight κ T) := by
-  constructor
-  · intro hT
-    rcases forall_realStableOrZero_or_symbol_or_negRight_of_preserves hT with
-      hRange | hSymbol | hNegRight
-    · exact Or.inl
-        (hasStableRankTwoRepresentation_of_forall_realStableOrZero hRange)
-    · exact Or.inr (Or.inl hSymbol)
-    · exact Or.inr (Or.inr hNegRight)
-  · rintro (hRank | hSymbol | hNegRight)
-    · exact hRank.preservesRealStabilityOnDegreeBox
-    · exact preservesRealStabilityOnDegreeBox_of_algebraicSymbol_realStable hSymbol
-    · exact
-        preservesRealStabilityOnDegreeBox_of_algebraicSymbolNegRight_realStable
-          hNegRight
+  exact ⟨fun hT => (forall_realStableOrZero_or_symbol_or_negRight_of_preserves hT).imp_left
+      hasStableRankTwoRepresentation_of_forall_realStableOrZero,
+    fun h => h.elim (·.preservesRealStabilityOnDegreeBox) fun h => h.elim
+      preservesRealStabilityOnDegreeBox_of_algebraicSymbol_realStable
+      preservesRealStabilityOnDegreeBox_of_algebraicSymbolNegRight_realStable⟩
 
 end BorceaBranden
 end RealRooted

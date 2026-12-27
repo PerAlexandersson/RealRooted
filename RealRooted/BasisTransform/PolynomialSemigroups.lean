@@ -375,15 +375,10 @@ theorem raySemigroupTransform_firstOrderStep (a b kappa t c : ℝ)
             (raySemigroupTransform a b t p).derivative +
         C (b * t * (b * t + kappa)) * X *
           (raySemigroupTransform a b t p).derivative.derivative := by
-  rw [raySemigroupTransform_add]
-  rw [show (X + C c) * p = X * p + C c * p by ring,
-    raySemigroupTransform_add]
-  rw [show C c * p = c • p by rw [Polynomial.smul_eq_C_mul],
-    raySemigroupTransform_smul]
-  rw [show C kappa * X * p.derivative = kappa • (X * p.derivative) by
-    rw [Polynomial.smul_eq_C_mul]
-    ring, raySemigroupTransform_smul]
-  rw [raySemigroupTransform_X_mul_eq, raySemigroupTransform_X_mul_derivative]
+  rw [add_mul, mul_assoc (C kappa), ← Polynomial.smul_eq_C_mul (a := c),
+    ← Polynomial.smul_eq_C_mul (a := kappa), raySemigroupTransform_add, raySemigroupTransform_add,
+    raySemigroupTransform_smul, raySemigroupTransform_smul, raySemigroupTransform_X_mul_eq,
+    raySemigroupTransform_X_mul_derivative]
   simp only [map_mul, map_add, map_pow, map_ofNat]
   ring
 

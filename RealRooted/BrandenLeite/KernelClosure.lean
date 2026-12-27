@@ -59,17 +59,11 @@ theorem regularizedKernelRow_isPFPolynomial
     (hGdiag : ∀ i, G i i = g) (hHdiag : ∀ i, H i i = η)
     (i : Fin (N + 1)) :
     IsPFPolynomial (regularizedKernelRow G H i) := by
-  have hcert := sourceBorder_certificate hg hη hG hH hGlower hHlower
-    hGdiag hHdiag
-  have hchain := chainPolynomial_toLowerTriangularMatrix_isPFPolynomial
-    (mul_pos hg hη) hcert.1 hcert.2.1 hcert.2.2
+  obtain ⟨h1, h2, h3⟩ := sourceBorder_certificate hg hη hG hH hGlower hHlower hGdiag hHdiag
+  refine isPFPolynomial_of_X_mul ?_
+  rw [← chainPolynomial_sourceBorder_eq_X_mul_regularizedKernelRow (g * η) G H i]
+  exact chainPolynomial_toLowerTriangularMatrix_isPFPolynomial (mul_pos hg hη) h1 h2 h3
     (show i.val + 1 < N + 2 by lia)
-  change IsPFPolynomial
-    (chainPolynomial (sourceBorderLowerTriangularMatrix (g * η) G H)
-      (i.val + 1)) at hchain
-  rw [chainPolynomial_sourceBorder_eq_X_mul_regularizedKernelRow
-    (g * η) G H i] at hchain
-  exact isPFPolynomial_of_X_mul hchain
 
 /-- Consecutive regularized rows in a positive finite approximation are in
 zero-aware interlacing. -/

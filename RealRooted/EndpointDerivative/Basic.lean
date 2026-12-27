@@ -114,21 +114,16 @@ theorem roots_endpointDerivative_mem_Icc {f : ℝ[X]} {a b : ℝ}
     (hroots : ∀ r, f.IsRoot r → r ∈ Icc a b) :
     ∀ r ∈ (((X - C a) * (X - C b)) * f.derivative).roots,
       r ∈ Icc a b := by
-  have hder_ne : f.derivative ≠ 0 :=
-    Polynomial.derivative_ne_zero.mpr (by lia)
-  have hder_roots : ∀ r ∈ f.derivative.roots, r ∈ Icc a b := by
-    by_cases hdeg_one : f.natDegree = 1
-    · have hder_deg : f.derivative.natDegree = 0 := by rw [f.natDegree_derivative, hdeg_one]
-      rw [eq_C_of_natDegree_eq_zero hder_deg]
-      simp
-    · exact roots_derivative_mem_Icc_of_roots_mem_Icc hf (by lia)
-        (fun r hr => hroots r ((mem_roots hf_pos.ne_zero).mp hr))
   intro r hr
-  rw [roots_mul
-      (mul_ne_zero (endpointQuadratic_ne_zero a b) hder_ne)] at hr
-  rcases Multiset.mem_add.mp hr with hr | hr
-  · exact roots_endpointQuadratic_mem_Icc hab r hr
-  · exact hder_roots r hr
+  rw [roots_mul (mul_ne_zero (endpointQuadratic_ne_zero a b)
+    (Polynomial.derivative_ne_zero.mpr (by lia))), Multiset.mem_add] at hr
+  refine hr.elim (roots_endpointQuadratic_mem_Icc hab r) fun hr => ?_
+  by_cases hdeg_one : f.natDegree = 1
+  · rw [eq_C_of_natDegree_eq_zero (p := f.derivative)
+      (by rw [f.natDegree_derivative, hdeg_one])] at hr
+    simp at hr
+  · exact roots_derivative_mem_Icc_of_roots_mem_Icc hf (by lia)
+      (fun r hr => hroots r ((mem_roots hf_pos.ne_zero).mp hr)) r hr
 
 /-- If the roots of `f` lie in `[a,b]`, then the derivative of
 `(X-a)(X-b)f` is in an interlacing relation to the right of `f`. -/

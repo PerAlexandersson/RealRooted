@@ -199,19 +199,13 @@ private theorem scalar_eq_zero_of_fullRoot_dvd_deletedFactor
     c = 0 := by
   by_contra hc
   have hq0 : q ≠ 0 := by
-    intro hq0
-    apply hh0
-    rw [hfactor, hq0, mul_zero]
-  have hprod0 : (X - C u) * q ≠ 0 :=
-    mul_ne_zero (X_sub_C_ne_zero u) hq0
+    rintro rfl
+    exact hh0 (by rw [hfactor, mul_zero])
   have hcprod0 : C c * q ≠ 0 := mul_ne_zero (C_ne_zero.mpr hc) hq0
-  have hle : h.rootMultiplicity u ≤ (C c * q).rootMultiplicity u :=
-    (le_rootMultiplicity_iff hcprod0).mpr hdvd
-  have hparent : h.rootMultiplicity u = 1 + q.rootMultiplicity u := by
-    rw [hfactor, rootMultiplicity_mul hprod0, rootMultiplicity_X_sub_C_self]
-  have hscalar : (C c * q).rootMultiplicity u = q.rootMultiplicity u := by
-    rw [rootMultiplicity_mul hcprod0, rootMultiplicity_C, zero_add]
-  rw [hparent, hscalar] at hle
+  have hle := (le_rootMultiplicity_iff hcprod0).mpr hdvd
+  rw [hfactor, rootMultiplicity_mul (mul_ne_zero (X_sub_C_ne_zero u) hq0),
+    rootMultiplicity_X_sub_C_self, rootMultiplicity_mul hcprod0, rootMultiplicity_C,
+    zero_add] at hle
   lia
 
 private theorem fullRoot_dvd_distinctRootTail_erase

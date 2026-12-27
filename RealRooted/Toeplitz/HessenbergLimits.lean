@@ -66,21 +66,15 @@ private theorem roots_of_factorization {ι : Type*} (Q : ℂ[X]) (hQ : Q.coeff 0
     Q.eval (z i) = t * z i ∧ (Q - C t * X).derivative.eval (z i) ≠ 0 := by
   classical
   have ha : a ≠ 0 := by
-    intro h
-    have he := congrArg (fun p : ℂ[X] => p.coeff 0) hf
-    simp [h, hQ] at he
+    rintro rfl
+    simpa [hQ] using congrArg (fun p : ℂ[X] => p.coeff 0) hf
   have hroot : (Q - C t * X).eval (z i) = 0 := by
-    rw [hf]
-    simp only [Polynomial.eval_mul, Polynomial.eval_C, Lagrange.eval_nodal_at_node hi,
-      mul_zero]
-  constructor
-  · simpa only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C,
-      Polynomial.eval_X, sub_eq_zero] using hroot
-  · rw [hf, Polynomial.derivative_C_mul, Polynomial.eval_mul, Polynomial.eval_C]
-    apply mul_ne_zero ha
-    apply inv_eq_zero.not.mp
-    rw [← Lagrange.nodalWeight_eq_eval_derivative_nodal hi]
-    exact Lagrange.nodalWeight_ne_zero hz hi
+    simp [hf, Lagrange.eval_nodal_at_node hi]
+  refine ⟨by simpa [sub_eq_zero] using hroot, ?_⟩
+  rw [hf, Polynomial.derivative_C_mul, Polynomial.eval_mul, Polynomial.eval_C]
+  refine mul_ne_zero ha (inv_eq_zero.not.mp ?_)
+  rw [← Lagrange.nodalWeight_eq_eval_derivative_nodal hi]
+  exact Lagrange.nodalWeight_ne_zero hz hi
 
 private theorem derivative_denominator (Q : ℂ[X]) (t w : ℂ) :
     (Q - C t * X).derivative.eval w = Q.derivative.eval w - t := by

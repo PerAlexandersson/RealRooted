@@ -368,22 +368,11 @@ theorem roots_insertionOperator_mem_Ioo_of_natDegree_zero
     (ha : 0 < a) (hba : 0 < b - a) :
     ∀ r ∈ (insertionOperator a b f).roots, r ∈ Set.Ioo (0 : ℝ) 1 := by
   have hb : 0 < b := by linarith
-  have hM_ne : insertionOperator a b f ≠ 0 := by
-    rw [insertionOperator_eq_C_mul_X_sub_C_of_natDegree_zero a b hdeg hf0 hb.ne']
-    exact mul_ne_zero (C_ne_zero.mpr (mul_ne_zero (neg_ne_zero.mpr hb.ne') hf0))
-      (X_sub_C_ne_zero (a / b))
   intro r hr
-  have hr_root := (mem_roots hM_ne).mp hr
   rw [insertionOperator_eq_C_mul_X_sub_C_of_natDegree_zero a b hdeg hf0 hb.ne',
-    IsRoot.def] at hr_root
-  have hr_eq : r = a / b := by
-    have : r - a / b = 0 := by simpa [hb.ne', hf0] using hr_root
-    linarith
-  rw [hr_eq]
-  constructor
-  · exact div_pos ha hb
-  · rw [div_lt_one hb]
-    linarith
+    roots_C_mul _ (mul_ne_zero (neg_ne_zero.mpr hb.ne') hf0), roots_X_sub_C,
+    Multiset.mem_singleton] at hr
+  exact hr ▸ ⟨div_pos ha hb, (div_lt_one hb).2 (by linarith)⟩
 
 theorem insertionOperator_eval_derivative_ne_zero_of_natDegree_zero
     (a b : ℝ) {f : ℝ[X]} (hdeg : f.natDegree = 0) (hf0 : f.eval 0 ≠ 0)

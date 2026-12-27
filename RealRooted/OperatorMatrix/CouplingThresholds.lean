@@ -107,19 +107,13 @@ private theorem quadraticRaySide_of_middle
     QuadraticRaySide j₀ j₁ j₂ p₀ p₁ p₂ w := by
   intro t ht
   rcases hmiddle with hp₁ | hp₁
-  · left
-    positivity
-  by_cases hp : 0 ≤ p₀ + p₁ * t + p₂ * t ^ 2
-  · exact Or.inl hp
-  · right
-    have ht₀ : 0 ≤ t := ht.le
-    have hbound : -(p₀ + p₁ * t + p₂ * t ^ 2) ≤ -p₁ * t := by
-      nlinarith [mul_nonneg hp₂ (sq_nonneg t)]
-    have hneg : 0 ≤ -(p₀ + p₁ * t + p₂ * t ^ 2) := by linarith
-    have hright : 0 ≤ -p₁ * t := hneg.trans hbound
-    have hsq := sq_le_sq₀ hneg hright |>.mpr hbound
-    nlinarith [mul_nonneg hw (mul_nonneg ht₀ hj₀),
-      mul_nonneg hw (mul_nonneg (mul_nonneg ht₀ (sq_nonneg t)) hj₂)]
+  · exact .inl (by positivity)
+  refine (le_or_gt 0 _).imp_right fun hp => ?_
+  have hb : -(p₀ + p₁ * t + p₂ * t ^ 2) ≤ -p₁ * t := by
+    nlinarith [mul_nonneg hp₂ (sq_nonneg t)]
+  nlinarith [pow_le_pow_left₀ (by linarith : 0 ≤ -(p₀ + p₁ * t + p₂ * t ^ 2)) hb 2,
+    mul_nonneg hw (mul_nonneg ht.le hj₀),
+    mul_nonneg hw (mul_nonneg (mul_nonneg ht.le (sq_nonneg t)) hj₂)]
 
 /-- Inverting the positive parameter exchanges the constant and quadratic terms. -/
 private theorem QuadraticRaySide.reverse {j₀ j₁ j₂ p₀ p₁ p₂ w : ℝ}

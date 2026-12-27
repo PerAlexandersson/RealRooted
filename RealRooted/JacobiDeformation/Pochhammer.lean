@@ -309,17 +309,9 @@ theorem risingFactorial_pfaffSaalschutz (n : ℕ) (a b c : ℝ) :
     ← Finset.sum_range_diag_flip (n + 1) (fun k i => pfaffSaalschutzTerm a b (c - a - b) n k i),
     Finset.sum_congr rfl (fun j hj => pfaffSaalschutz_stepC n j
       (by simpa only [Finset.mem_range, Nat.lt_succ_iff] using hj) a b (c - a - b))]
-  have hfac : ∑ j ∈ Finset.range (n + 1), (n.choose j : ℝ) *
-        (risingFactorial a j * risingFactorial (c - a - b) (n - j) * risingFactorial (b + (c - a -
-            b)) n)
-      = (∑ j ∈ Finset.range (n + 1), (n.choose j : ℝ) *
-          (risingFactorial a j * risingFactorial (c - a - b) (n - j))) * risingFactorial (b + (c -
-              a - b)) n := by
-    rw [Finset.sum_mul]
-    exact Finset.sum_congr rfl fun j _ => by ring
-  rw [hfac, ← risingFactorial_add_eq_sum_range]
-  have h1 : a + (c - a - b) = c - b := by ring
-  have h2 : b + (c - a - b) = c - a := by ring
-  rw [h1, h2, mul_comm]
+  have h := risingFactorial_add_eq_sum_range a (c - a - b) n
+  rw [show a + (c - a - b) = c - b by ring] at h
+  rw [show b + (c - a - b) = c - a by ring, mul_comm, h, Finset.sum_mul]
+  exact Finset.sum_congr rfl fun j _ => by ring
 
 end RealRooted.JacobiDeformation

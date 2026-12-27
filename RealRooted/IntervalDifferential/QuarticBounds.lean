@@ -77,19 +77,11 @@ theorem quartic_discriminant_le_of_disk (k p : ℝ)
     k ^ 2 - 4 * p ≤ 4 * (13 / 3 : ℝ) ^ 2 := by
   by_cases hneg : k ^ 2 - 4 * p < 0
   · nlinarith
-  let s := Real.sqrt (k ^ 2 - 4 * p)
-  have hs : s ^ 2 = k ^ 2 - 4 * p := Real.sq_sqrt (le_of_not_gt hneg)
-  have hs0 : 0 ≤ s := Real.sqrt_nonneg _
-  let a := (-k + s) / 2
-  let b := (-k - s) / 2
-  have ha : a ^ 2 + k * a + p = 0 := by dsimp [a]; nlinarith [hs]
-  have hb : b ^ 2 + k * b + p = 0 := by dsimp [b]; nlinarith [hs]
-  have hab := quadratic_real_root_abs_le_of_quartic_disk k p a hroots ha
-  have hbb := quadratic_real_root_abs_le_of_quartic_disk k p b hroots hb
-  have has : a - b = s := by dsimp [a, b]; ring
-  have ha_le := (abs_le.mp hab).2
-  have hb_ge := (abs_le.mp hbb).1
-  have hs_le : s ≤ 2 * (13 / 3 : ℝ) := by linarith
+  obtain ⟨s, hs0, hs⟩ : ∃ s, 0 ≤ s ∧ s ^ 2 = k ^ 2 - 4 * p :=
+    ⟨_, Real.sqrt_nonneg _, Real.sq_sqrt (le_of_not_gt hneg)⟩
+  have ha := quadratic_real_root_abs_le_of_quartic_disk k p ((-k + s) / 2) hroots (by nlinarith)
+  have hb := quadratic_real_root_abs_le_of_quartic_disk k p ((-k - s) / 2) hroots (by nlinarith)
+  have hs_le : s ≤ 2 * (13 / 3 : ℝ) := by linarith [(abs_le.mp ha).2, (abs_le.mp hb).1]
   nlinarith [sq_nonneg (s - 2 * (13 / 3 : ℝ))]
 
 /-- Appendix C.3's quadratic lower bound, derived from the actual quartic disk. -/

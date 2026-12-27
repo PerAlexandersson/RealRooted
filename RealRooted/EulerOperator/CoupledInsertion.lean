@@ -56,13 +56,8 @@ theorem realEulerInsertionStep_degree_pos
         (C c + C a * X) * p + 0 := by
     simp [realEulerInsertionStep]
     ring
-  have htop :
-      ((-1 : ℝ) * p.natDegree + a) * p.leadingCoeff ≠ 0 := by
-    apply mul_ne_zero
-    · linarith
-    · exact hp.ne'
   have hpack := Polynomial.natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
-    p 0 (1 : ℝ) (-1) c a (by simp) htop
+    p 0 (1 : ℝ) (-1) c a (by simp) (mul_ne_zero (by linarith) hp.ne')
   rw [hform]
   refine ⟨hpack.1, ?_⟩
   rw [HasPosLeadingCoeff, hpack.2]

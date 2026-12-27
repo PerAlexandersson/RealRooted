@@ -166,19 +166,10 @@ theorem rootMultiplicity_betaProduct_neg_one {β : ℝ} (hβ : 0 < β) {f g : �
     (hf : IsRealRootedIn (Icc (-1) 0) f) (hg : IsRealRootedIn (Icc (-1) 0) g) :
     (betaProduct β f g).rootMultiplicity (-1) =
       max (f.rootMultiplicity (-1)) (g.rootMultiplicity (-1)) := by
-  have hF : IsRealRootedIn (Iic 0) (f.comp (C (-1) * X + C (-1))) :=
-    (hf.comp_C_mul_X_add_C (-1) (by norm_num)).mono (by
-      intro r hr
-      change (-1 : ℝ) * r + -1 ∈ Set.Icc (-1) 0 at hr
-      change r ≤ 0
-      linarith [hr.1])
-  have hG : IsRealRootedIn (Iic 0) (g.comp (C (-1) * X + C (-1))) :=
-    (hg.comp_C_mul_X_add_C (-1) (by norm_num)).mono (by
-      intro r hr
-      change (-1 : ℝ) * r + -1 ∈ Set.Icc (-1) 0 at hr
-      change r ≤ 0
-      linarith [hr.1])
-  have h := rootMultiplicity_betaProduct_zero hβ hF hG
+  have key {p : ℝ[X]} (hp : IsRealRootedIn (Icc (-1) 0) p) :
+      IsRealRootedIn (Iic 0) (p.comp (C (-1) * X + C (-1))) :=
+    (hp.comp_C_mul_X_add_C (-1) (by norm_num)).mono fun r hr => Set.mem_Iic.2 (by linarith [hr.1])
+  have h := rootMultiplicity_betaProduct_zero hβ (key hf) (key hg)
   rw [← betaProduct_comp_neg_X_sub_one] at h
   simpa only [rootMultiplicity_comp_C_mul_X_add_C _ _ _ _
       (isUnit_iff_ne_zero.mpr (by norm_num : (-1 : ℝ) ≠ 0)),
