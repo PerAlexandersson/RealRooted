@@ -112,8 +112,7 @@ private theorem polynomial_degree_pos (n : ℕ) :
     (polynomial (n + 2)).natDegree = n + 2 ∧
       HasPosLeadingCoeff (polynomial (n + 2)) := by
   have ha : 0 < (3 * ((n : ℝ) + 2) - 2) / (4 * ((n : ℝ) + 2) - 2) := by
-    have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    exact div_pos (by linarith) (by linarith)
+    apply div_pos <;> linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
   have hpos := hasPosLeadingCoeff_C_mul ha (legendre_posLeadingCoeff (n + 2))
   have hdeg :
       (C ((3 * ((n : ℝ) + 2) - 2) / (4 * ((n : ℝ) + 2) - 2)) *
@@ -121,14 +120,10 @@ private theorem polynomial_degree_pos (n : ℕ) :
     rw [natDegree_C_mul ha.ne', legendre_natDegree]
   rw [polynomial, Nat.add_sub_cancel]
   push_cast
-  have hlt :
-      (C (((n : ℝ) + 2) / (4 * ((n : ℝ) + 2) - 2)) * legendre n).natDegree <
-        (C ((3 * ((n : ℝ) + 2) - 2) / (4 * ((n : ℝ) + 2) - 2)) *
-          legendre (n + 2)).natDegree := by
-    rw [hdeg]
-    exact (natDegree_C_mul_le _ _).trans_lt (by rw [legendre_natDegree]; lia)
-  exact ⟨(natDegree_add_eq_left_of_natDegree_lt hlt).trans hdeg,
-    hasPosLeadingCoeff_add_of_natDegree_lt_left hlt hpos⟩
+  refine ⟨(natDegree_add_eq_left_of_natDegree_lt ?hlt).trans hdeg,
+    hasPosLeadingCoeff_add_of_natDegree_lt_left ?hlt hpos⟩
+  rw [hdeg]
+  exact (natDegree_C_mul_le _ _).trans_lt (by rw [legendre_natDegree]; lia)
 
 @[simp] theorem polynomial_natDegree (n : ℕ) :
     (polynomial (n + 2)).natDegree = n + 2 := by

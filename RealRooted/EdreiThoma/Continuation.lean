@@ -380,25 +380,20 @@ private lemma pn_succ_le (n k : ℕ) :
 include hpf hP hS0 hSlim in
 private lemma pc_le_pn {μ n k : ℕ} (hk : k ≤ μ) :
     pc a μ n k ≤ cp a ((Sinf n).comp (-X)) k := by
-  have hA : ∀ n m, A a n m ≠ 0 := fun n m => (hP n m).ne'
   cases n with
   | zero => rw [pc_zero, pn_zero hS0]
   | succ n =>
-    set g : ℕ → ℝ := fun i => pc a (i + k) (n + 1) k with hg
-    have hmono : Monotone g := by
+    have hmono : Monotone fun i => pc a (i + k) (n + 1) k := by
       refine monotone_nat_of_le_succ fun i => ?_
-      simp only [hg, show i + 1 + k = (i + k) + 1 by ring]
+      simp only [show i + 1 + k = (i + k) + 1 by ring]
       cases k with
-      | zero => simp only [add_zero]; rw [pc_succ_sub_zero a hA]
+      | zero => rw [add_zero, pc_succ_sub_zero a fun n m => (hP n m).ne']
       | succ k =>
-        have h1 := pc_succ_sub a hA (i + (k + 1)) n k
-        have h2 := mul_nonneg (gam_pos_of_A_pos hP (i + (k + 1)) n).le
-          (pc_nonneg hpf hP (m := i + (k + 1)) (n := n) (k := k) (by lia))
-        linarith
-    have ht : Tendsto g atTop (𝓝 (cp a ((Sinf (n + 1)).comp (-X)) k)) :=
-      (tendsto_add_atTop_iff_nat k).2 (pc_tendsto hSlim (n + 1) k)
-    have := hmono.ge_of_tendsto ht (μ - k)
-    simpa [hg, Nat.sub_add_cancel hk] using this
+        linarith [pc_succ_sub a (fun n m => (hP n m).ne') (i + (k + 1)) n k,
+          mul_nonneg (gam_pos_of_A_pos hP (i + (k + 1)) n).le
+            (pc_nonneg hpf hP (m := i + (k + 1)) (n := n) (k := k) (by lia))]
+    simpa [Nat.sub_add_cancel hk] using hmono.ge_of_tendsto
+      ((tendsto_add_atTop_iff_nat k).2 (pc_tendsto hSlim (n + 1) k)) (μ - k)
 
 include hP in
 private lemma pc_telescope (n k : ℕ) : ∀ M, k ≤ M →

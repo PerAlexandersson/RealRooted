@@ -102,17 +102,8 @@ theorem parity_of_dominant {p : K[X]} {s : K} (hs : 0 < s)
   have h₁ := sign_eval_neg hcard hlc hns
   have h₂ := sign_of_dominant hs hdeg hj hpj hdom
   rcases neg_one_pow_eq_or K (Multiset.card (rootsAbove p s)) with hA | hA <;>
-    rcases neg_one_pow_eq_or K j with hB | hB
-  · rw [hA, hB]
-  · rw [hA] at h₁
-    rw [hB] at h₂
-    exfalso
-    linarith [h₁, h₂]
-  · rw [hA] at h₁
-    rw [hB] at h₂
-    exfalso
-    linarith [h₁, h₂]
-  · rw [hA, hB]
+    rcases neg_one_pow_eq_or K j with hB | hB <;>
+    simp only [hA, hB] at h₁ h₂ ⊢ <;> linarith
 
 /-- Different count parities force a strict increase of the root count. -/
 theorem card_lt_of_parity_ne {p : K[X]} {s s' : K} (hss : s ≤ s')

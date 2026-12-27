@@ -33,24 +33,15 @@ theorem sub_mul_exp_le {b : ℝ} (h0 : 0 ≤ b) (h1 : b ≤ 1) :
 /-- The `[1/1]` Padé bound `1 - exp (-b) ≤ 2b / (2 + b)` for `b ≥ 0`. -/
 theorem one_sub_exp_neg_le {b : ℝ} (hb : 0 ≤ b) :
     1 - Real.exp (-b) ≤ 2 * b / (2 + b) := by
-  have h2b : (0 : ℝ) < 2 + b := by linarith
-  have hE : (0 : ℝ) < Real.exp (-b) := Real.exp_pos _
+  have hE := Real.exp_pos (-b)
   have key : 2 - b ≤ (2 + b) * Real.exp (-b) := by
-    rcases le_or_gt 2 b with hcase | hcase
-    · nlinarith [hE]
-    rcases le_or_gt 1 b with hcase1 | hcase1
-    · have h1 : 2 - b ≤ Real.exp 1 * Real.exp (-b) := by
-        have h := Real.add_one_le_exp (1 - b)
-        rw [show (1 : ℝ) - b = 1 + -b by ring, Real.exp_add] at h
-        linarith
-      have he : Real.exp 1 < 3 := lt_trans Real.exp_one_lt_d9 (by norm_num)
-      nlinarith [hE, h1, he]
-    · have hpade := sub_mul_exp_le hb (le_of_lt hcase1)
-      have hEE : Real.exp b * Real.exp (-b) = 1 := by
-        rw [← Real.exp_add]
-        simp
-      nlinarith [hE, hpade, hEE, Real.exp_pos b]
-  rw [le_div_iff₀ h2b]
+    rcases le_or_gt 1 b with h1 | h1
+    · have h := Real.add_one_le_exp (1 - b)
+      rw [show (1 : ℝ) - b = 1 + -b by ring, Real.exp_add] at h
+      nlinarith [Real.exp_one_lt_d9, mul_nonneg (sub_nonneg.2 h1) hE.le]
+    · rw [Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀ (Real.exp_pos b)]
+      linarith [sub_mul_exp_le hb h1.le]
+  rw [le_div_iff₀ (by linarith)]
   linarith [key]
 
 /-! ### The criterion -/

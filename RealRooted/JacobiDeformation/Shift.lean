@@ -99,20 +99,7 @@ theorem polynomial_shift (m : ℕ) (δ c d U V : ℝ)
         (C ((m : ℝ) + c + d - 1 + δ + m) *
           polynomial m δ c d U V -
             X * (polynomial m δ c d U V).derivative) := by
-  rw [← polynomial_shift_cleared]
-  symm
-  calc
-    C (((m : ℝ) + c + d - 1 + δ)⁻¹) *
-          (C ((m : ℝ) + c + d - 1 + δ) * polynomial m (δ + 1) c d U V) =
-        (C (((m : ℝ) + c + d - 1 + δ)⁻¹) *
-          C ((m : ℝ) + c + d - 1 + δ)) * polynomial m (δ + 1) c d U V := by
-      rw [mul_assoc]
-    _ = C (((m : ℝ) + c + d - 1 + δ)⁻¹ *
-          ((m : ℝ) + c + d - 1 + δ)) * polynomial m (δ + 1) c d U V := by
-      rw [C_mul]
-    _ = polynomial m (δ + 1) c d U V := by
-      rw [inv_mul_cancel₀ hb]
-      simp
+  rw [← polynomial_shift_cleared, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hb, C_1, one_mul]
 
 /-! ## Preservation along integral shifts -/
 

@@ -63,22 +63,13 @@ private theorem parameters_no_gaps {n : ℕ} (h : Fin n → ℕ) (hh : IsFerrers
     (hlo : ∃ i, (h i : ℤ) - (i : ℕ) ≤ c)
     (hhi : ∃ i, c ≤ (h i : ℤ) - (i : ℕ)) :
     c ∈ parameters h := by
-  let first : Fin n := ⟨0, Nat.pos_of_ne_zero hn⟩
-  let last : Fin n := ⟨n - 1, by lia⟩
   by_cases hc : c ≤ 0
   · obtain ⟨i, hi⟩ := hlo
-    exact parameter_crossing h hh.1 first i
-      (by change (0 : ℕ) ≤ (i : ℕ); exact Nat.zero_le _) c
-      (by dsimp [first]; simp only [sub_zero]; lia) hi
+    exact parameter_crossing h hh.1 ⟨0, by lia⟩ i (Nat.zero_le _) c (by simp; lia) hi
   · obtain ⟨i, hi⟩ := hhi
-    apply parameter_crossing h hh.1 i last (by dsimp [last]; exact_mod_cast (by lia)) c hi
-    have hh_last := hh.2 last
-    have hc' : 1 ≤ c := by lia
-    dsimp [last] at hh_last ⊢
-    exact_mod_cast (show (h ⟨n - 1, by lia⟩ : ℤ) - (n - 1 : ℕ) ≤ c by
-      have hh' : (h ⟨n - 1, by lia⟩ : ℤ) ≤ (n : ℤ) := by exact_mod_cast hh_last
-      have hn' : ((n - 1 : ℕ) : ℤ) = (n : ℤ) - 1 := by lia
-      lia)
+    have hh_last : (h ⟨n - 1, by lia⟩ : ℤ) ≤ n := mod_cast hh.2 ⟨n - 1, by lia⟩
+    exact parameter_crossing h hh.1 i ⟨n - 1, by lia⟩ (Nat.le_pred_of_lt i.isLt) c hi
+      (by simp only [Nat.cast_sub (by lia : 1 ≤ n)]; push_cast; lia)
 
 private theorem integerFactorInterval_nodup (m b : ℕ) :
     (integerFactorInterval m b).Nodup := by

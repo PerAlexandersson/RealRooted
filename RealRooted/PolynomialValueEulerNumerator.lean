@@ -116,17 +116,7 @@ theorem polynomialValueSeq_causalFwdDiff_iter (p : ℝ[X]) :
         (polynomialValueSeq p)) = (polynomialValueEulerNumerator p : PowerSeries ℝ) := by
     rw [PowerSeries.mk_causalFwdDiff_iter,
       polynomialValueSeries_eq_eulerNumerator_mul_invOneSubPow,
-      ← PowerSeries.invOneSubPow_inv_eq_one_sub_pow]
-    calc
-      (PowerSeries.invOneSubPow ℝ (p.natDegree + 1)).inv *
-          ((polynomialValueEulerNumerator p : PowerSeries ℝ) *
-            (PowerSeries.invOneSubPow ℝ (p.natDegree + 1)).val) =
-          (polynomialValueEulerNumerator p : PowerSeries ℝ) *
-            ((PowerSeries.invOneSubPow ℝ (p.natDegree + 1)).inv *
-              (PowerSeries.invOneSubPow ℝ (p.natDegree + 1)).val) := by
-        ring
-      _ = (polynomialValueEulerNumerator p : PowerSeries ℝ) := by
-        rw [Units.inv_val, mul_one]
+      ← PowerSeries.invOneSubPow_inv_eq_one_sub_pow, mul_left_comm, Units.inv_val, mul_one]
   funext n
   simpa using congrArg (PowerSeries.coeff n) hseries
 

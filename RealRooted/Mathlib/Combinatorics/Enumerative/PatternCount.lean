@@ -78,21 +78,9 @@ theorem patternCount_map_of_strictAnti [LinearOrder α] [LinearOrder β]
     (l.map f).patternCount (p.map g) = l.patternCount p := by
   unfold patternCount
   simp only [List.length_map]
-  rw [sublistsLen_map, List.filter_map]
-  have hfilter :
-      List.filter
-          ((fun s => decide (s.SameOrderType (p.map g))) ∘
-            List.map f) (l.sublistsLen p.length) =
-        List.filter (fun s => decide (s.SameOrderType p))
-          (l.sublistsLen p.length) := by
-    apply List.filter_congr
-    intro s hs
-    simp only [Function.comp_apply]
-    apply Bool.eq_iff_iff.mpr
-    rw [decide_eq_true_eq, decide_eq_true_eq]
-    exact (sameOrderType_map_of_strictAnti_iff hf hg).symm
-  rw [hfilter]
-  simp only [List.length_map]
+  rw [sublistsLen_map, List.filter_map, List.length_map]
+  refine congrArg _ (List.filter_congr fun s _ => ?_)
+  simpa using (sameOrderType_map_of_strictAnti_iff hf hg).symm
 
 private theorem sublistsLen_append_one_perm (n : ℕ) (l : List α) (a : α) :
     (List.sublistsLen n (l ++ [a])).Perm
