@@ -59,26 +59,19 @@ differentiable on `U` and both `c, w ∈ U` (so the segment `[c, w] ⊆ U`), the
 theorem dslope_eq_integral_deriv {U : Set ℂ} (hU : Convex ℝ U) (hU_open : IsOpen U)
     (hf : DifferentiableOn ℂ f U) {c w : ℂ} (hc : c ∈ U) (hw : w ∈ U) :
     dslope f c w = ∫ t in (0 : ℝ)..1, deriv f (c + t • (w - c)) := by
-  have h_seg : ∀ t ∈ Icc (0 : ℝ) 1, c + t • (w - c) ∈ U := fun t ht ↦ by
-    rw [show c + t • (w - c) = (1 - t) • c + t • w by module]
-    exact hU hc hw (by linarith [ht.2]) ht.1 (by linarith)
+  have h_seg : ∀ t ∈ Icc (0 : ℝ) 1, c + t • (w - c) ∈ U := fun t ht ↦
+    hU.add_smul_sub_mem hc hw ht
   have h_deriv : ∀ t ∈ Icc (0 : ℝ) 1,
       HasDerivAt f (deriv f (c + t • (w - c))) (c + t • (w - c)) := fun t ht ↦
-    ((hf (c + t • (w - c)) (h_seg t ht)).differentiableAt
-      (hU_open.mem_nhds (h_seg t ht))).hasDerivAt
-  have h_deriv_contU : ContinuousOn (deriv f) U :=
-    (hf.analyticOnNhd hU_open).deriv.continuousOn
+    ((hf _ (h_seg t ht)).differentiableAt (hU_open.mem_nhds (h_seg t ht))).hasDerivAt
   have h_cont : ContinuousOn (fun t : ℝ ↦ deriv f (c + t • (w - c))) (Icc (0 : ℝ) 1) :=
-    h_deriv_contU.comp (by continuity : Continuous _).continuousOn h_seg
+    (hf.analyticOnNhd hU_open).deriv.continuousOn.comp
+      (by fun_prop : Continuous fun t : ℝ ↦ c + t • (w - c)).continuousOn h_seg
   have h_int := integral_unitInterval_deriv_eq_sub h_cont h_deriv
-  rw [show c + (w - c) = w by ring] at h_int
-  by_cases hwc : w = c
-  · subst hwc; simp
-  · have hne : w - c ≠ 0 := sub_ne_zero.mpr hwc
-    have h_mul : (w - c) * ∫ t in (0 : ℝ)..1, deriv f (c + t • (w - c)) = f w - f c := by
-      rwa [← smul_eq_mul]
-    rw [dslope_of_ne f hwc, slope_def_module, smul_eq_mul, ← h_mul, ← mul_assoc,
-      inv_mul_cancel₀ hne, one_mul]
+  rw [add_sub_cancel] at h_int
+  rcases eq_or_ne w c with rfl | hwc
+  · simp
+  · rw [dslope_of_ne f hwc, slope_def_module, ← h_int, inv_smul_smul₀ (sub_ne_zero.2 hwc)]
 
 private theorem exists_compact_tube_prod {U : Set ℂ} (hU : Convex ℝ U) (hU_open : IsOpen U)
     {c₀ w₀ : ℂ} (hc₀ : c₀ ∈ U) (hw₀ : w₀ ∈ U) :

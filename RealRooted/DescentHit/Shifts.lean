@@ -228,21 +228,10 @@ theorem erase_max_gapFree {D : List ℕ} {M : ℕ} (hD : D.toFinset = Finset.Icc
   by_cases hM2 : M ∈ D.erase M
   · refine ⟨M, ?_, Or.inl rfl⟩
     ext v
-    rw [List.mem_toFinset, Finset.mem_Icc]
-    by_cases hv : v = M
-    · subst hv
-      simp only [hM2, true_iff]
-      lia
-    · rw [List.mem_erase_of_ne hv, hmem]
+    by_cases hv : v = M <;> simp_all [List.mem_erase_of_ne, Nat.one_le_iff_ne_zero]
   · refine ⟨M - 1, ?_, Or.inr (by lia)⟩
     ext v
-    rw [List.mem_toFinset, Finset.mem_Icc]
-    by_cases hv : v = M
-    · subst hv
-      simp only [hM2, false_iff]
-      lia
-    · rw [List.mem_erase_of_ne hv, hmem]
-      lia
+    by_cases hv : v = M <;> simp_all [List.mem_erase_of_ne] <;> lia
 
 private theorem chain_split_getElem {a : List ℕ}
     (h : List.IsChain (fun x y : ℕ => y = x ∨ y = x + 1) a) (h1 : a.head? = some 1)

@@ -182,17 +182,12 @@ theorem eq_reflect_of_linearRecurrence {S : Type*} [Semiring S]
   have hr := reflect_linearRecurrence hR
     (fun n i hi => natDegree_reflect_le.trans (max_le le_rfl (ha n i hi))) hdeg
   simp only [reflect_reflect] at hr
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    by_cases hn : n < k
-    · exact hinit n hn
-    · have hkn : k ≤ n := Nat.le_of_not_gt hn
-      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hkn
-      rw [Nat.add_comm k m, hP m, hr m]
-      apply Finset.sum_congr rfl
-      intro i hi
-      rw [ih (m + i) (by have := Finset.mem_range.mp hi; lia)]
+  refine fun n => Nat.strong_induction_on n fun n ih => ?_
+  rcases lt_or_ge n k with hn | hkn
+  · exact hinit n hn
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hkn
+  rw [hP m, hr m]
+  exact Finset.sum_congr rfl fun i hi => congrArg (a m i * ·) (ih _ (by simpa using hi))
 
 /-- Reversed rows of a three-term recurrence: if `P (n + 2) = a n P (n + 1) + b n P n` with
 `a n`, `b n` of degree at most one and two, and `R` satisfies the recurrence with multipliers

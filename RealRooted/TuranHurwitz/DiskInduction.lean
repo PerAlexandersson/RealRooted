@@ -29,20 +29,11 @@ theorem diskStep_natDegree_and_leadingCoeff {a : ℝ} (ha : 0 < a) (eta : ℂ)
       (diskStep a eta p).leadingCoeff =
         (1 + (p.natDegree : ℂ) / (a : ℂ)) * p.leadingCoeff := by
   have haC : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha.ne'
-  have hsum : (a : ℂ) + (p.natDegree : ℂ) ≠ 0 := by
-    have hreal : a + (p.natDegree : ℝ) ≠ 0 :=
-      (add_pos_of_pos_of_nonneg ha (Nat.cast_nonneg _)).ne'
-    exact_mod_cast hreal
-  have htop : ((a : ℂ) + 1 * (p.natDegree : ℂ)) * p.leadingCoeff ≠ 0 := by
-    simpa only [one_mul] using mul_ne_zero hsum (leadingCoeff_ne_zero.mpr hp)
   have hstep := natDegree_and_leadingCoeff_C_mul_add_affine_mul_derivative
-    p (a : ℂ) (-eta) 1 htop
-  have hpoly : C (a : ℂ) * p + (C (-eta) + C (1 : ℂ) * X) * p.derivative =
-      C (a : ℂ) * p + (X - C eta) * p.derivative := by
-    simp only [map_neg, map_one]
-    ring
-  rw [hpoly] at hstep
-  constructor
+    p (a : ℂ) (-eta) 1 (mul_ne_zero (by exact_mod_cast (by positivity : a + 1 * p.natDegree ≠ 0))
+      (leadingCoeff_ne_zero.mpr hp))
+  simp only [map_neg, map_one, one_mul, neg_add_eq_sub] at hstep
+  refine ⟨?_, ?_⟩
   · rw [diskStep, natDegree_C_mul (inv_ne_zero haC), hstep.1]
   · rw [diskStep, leadingCoeff_mul, leadingCoeff_C, hstep.2]
     field_simp

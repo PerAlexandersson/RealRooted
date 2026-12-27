@@ -557,26 +557,14 @@ theorem endpointNegativeRational_natDegrees (r s k : ℕ) (hr : 0 < r) :
 private lemma endpointPositiveBase_isCoprime (r : ℕ) (hr : 0 < r) :
     IsCoprime (endpointPositiveBinomial r)
       (1 - C RatFunc.X * (endpointPositiveBinomial r ^ r - 1)) := by
-  let A := endpointPositiveBinomial r
-  let x : RatFunc ℝ := RatFunc.X
-  let u : RatFunc ℝ := 1 + x
-  have hu : u ≠ 0 := one_add_ratFuncX_ne_zero
-  have hrform : r - 1 + 1 = r := Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hr.ne')
-  refine ⟨C (x * u⁻¹) * A ^ (r - 1), C u⁻¹, ?_⟩
-  change (C (x * u⁻¹) * A ^ (r - 1)) * A +
-      C u⁻¹ * (1 - C x * (A ^ r - 1)) = 1
-  rw [mul_assoc, ← pow_succ, hrform]
-  rw [show (1 - C x * (A ^ r - 1) : (RatFunc ℝ)[X]) =
-      C u - C x * A ^ r by
-    dsimp [u]
-    rw [map_add, map_one]
-    ring]
-  calc
-    C (x * u⁻¹) * A ^ r + C u⁻¹ * (C u - C x * A ^ r) =
-        C (u⁻¹ * u) := by
-      simp only [map_mul]
-      ring
-    _ = 1 := by simp [inv_mul_cancel₀ hu]
+  obtain ⟨r, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hr.ne'
+  have hu : (1 + RatFunc.X : RatFunc ℝ) ≠ 0 := one_add_ratFuncX_ne_zero
+  have h : C (1 + RatFunc.X : RatFunc ℝ)⁻¹ * C (1 + RatFunc.X : RatFunc ℝ) = 1 := by
+    rw [← C_mul, inv_mul_cancel₀ hu, C_1]
+  refine ⟨C (RatFunc.X * (1 + RatFunc.X)⁻¹) * endpointPositiveBinomial (r + 1) ^ r,
+    C (1 + RatFunc.X)⁻¹, ?_⟩
+  simp only [map_mul, map_add, map_one] at h ⊢
+  linear_combination h
 
 /-- The negative binomial and its unpowered denominator are coprime over
 `ℝ(x)`. -/

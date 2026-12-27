@@ -101,23 +101,18 @@ theorem eval_derivative_modifiedLaguerre_ne_zero {n : ℕ} (hn : 1 ≤ n) {s r :
     (hroot : (modifiedLaguerre n s).eval r = 0) :
     (modifiedLaguerre n s).derivative.eval r ≠ 0 := by
   intro hderiv
-  have htheta0 : (theta (modifiedLaguerre n s)).eval 0 = 0 := by
-    simp only [theta, eval_mul, eval_X, zero_mul]
-  have hthetar : (theta (modifiedLaguerre n s)).eval r = 0 := by
-    simp only [theta, eval_mul, eval_X, hderiv, mul_zero]
-  have hnonpos := integral_eval_mul_fractionalEuler_nonpos hr htheta0 hthetar hs hs2
+  have hnonpos := integral_eval_mul_fractionalEuler_nonpos hr
+    (show (theta (modifiedLaguerre n s)).eval 0 = 0 by simp [theta])
+    (show (theta (modifiedLaguerre n s)).eval r = 0 by simp [theta, hderiv]) hs hs2
   rw [integral_theta_modifiedLaguerre_eq hroot] at hnonpos
-  have htheta : 0 ≤ ∫ x in 0..r, (theta (modifiedLaguerre n s)).eval x ^ 2 :=
-    intervalIntegral.integral_nonneg hr.le fun _ _ => sq_nonneg _
   have hpos : 0 < ∫ x in 0..r, (modifiedLaguerre n s).eval x ^ 2 := by
     apply intervalIntegral.integral_pos hr
       ((modifiedLaguerre n s).continuous.pow 2).continuousOn
       (fun _ _ => sq_nonneg _)
-    refine ⟨0, ⟨le_rfl, hr.le⟩, ?_⟩
-    change 0 < (modifiedLaguerre n s).eval 0 ^ 2
-    rw [modifiedLaguerre_eval_zero]
-    norm_num
+    exact ⟨0, ⟨le_rfl, hr.le⟩, by simp [modifiedLaguerre_eval_zero]⟩
   have hnpos : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by lia)
+  have htheta : 0 ≤ ∫ x in 0..r, (theta (modifiedLaguerre n s)).eval x ^ 2 :=
+    intervalIntegral.integral_nonneg hr.le fun _ _ => sq_nonneg _
   nlinarith
 
 /-- The Laguerre case used to start the continuation in Kabluchko–Marynych

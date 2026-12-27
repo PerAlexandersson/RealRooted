@@ -101,25 +101,11 @@ theorem eval_signedParityLift {n : ℕ} {p : ℝ[X]}
     (hp : p.natDegree ≤ n / 2) {r : ℝ} (hr : r ≠ 0) :
     (signedParityLift n p).eval r =
       r ^ n * p.eval (-(r ^ 2)⁻¹) := by
-  change (Polynomial.aeval r) (signedParityLift n p) =
-    r ^ n * (Polynomial.aeval (-(r ^ 2)⁻¹)) p
-  rw [signedParityLift, map_sum,
-    Polynomial.aeval_eq_sum_range' (n := n / 2 + 1) (by lia),
-    Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  simp only [Finset.mem_range] at hk
-  have hpow : r ^ n = r ^ (n - 2 * k) * r ^ (2 * k) := by
-    rw [← pow_add]
-    congr 1
-    lia
-  have hinv : ((r ^ 2)⁻¹) ^ k = (r ^ (2 * k))⁻¹ := by rw [inv_pow, ← pow_mul]
-  have hneg : (-(r ^ 2)⁻¹) ^ k =
-      (-1) ^ k * (r ^ (2 * k))⁻¹ := by
-    rw [neg_pow, hinv]
-  rw [map_mul, Polynomial.aeval_C, map_pow, Polynomial.aeval_X, hneg, hpow]
-  simp only [Algebra.smul_def, map_mul, map_pow, map_neg, map_one]
-  field_simp
+  have e (x : ℝ) (q : ℝ[X]) : Polynomial.aeval (x : ℂ) q = ((q.eval x : ℝ) : ℂ) :=
+    Polynomial.eval₂_at_apply (algebraMap ℝ ℂ) x
+  have h := aeval_signedParityLift hp (z := (r : ℂ)) (mod_cast hr)
+  rw [show -((r : ℂ) ^ 2)⁻¹ = ((-(r ^ 2)⁻¹ : ℝ) : ℂ) by simp, e, e] at h
+  exact_mod_cast h
 
 /-- Euler identity for the signed parity lift. At a nonzero root of `p`, it
 turns the derivative of the lift into the lift of `X p'`. -/

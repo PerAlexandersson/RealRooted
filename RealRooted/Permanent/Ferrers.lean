@@ -645,22 +645,14 @@ private theorem entry_eq_one_of_columnHeight_le {n : ℕ}
     A i k = 1 := by
   by_contra hik
   have hik0 : A i k = 0 := (hzeroOne i k).resolve_right hik
-  have hsub :
-      (Finset.univ.filter fun r => A r k = 1) ⊂
-        (Finset.univ.filter fun r => A r j = 1) := by
-    rw [Finset.ssubset_iff_of_subset]
-    · exact ⟨i, by simp [hij], by simp [hik0]⟩
-    · intro r hr
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hr ⊢
-      rcases le_or_gt i r with h | h
-      · have hle := hcols k i r h
-        linarith
-      · have hle := hcols j r i h.le
-        rcases hzeroOne r j with h0 | h1
-        · linarith
-        · exact h1
-  have hcard := Finset.card_lt_card hsub
-  unfold columnHeight at hjk; lia
+  refine hjk.not_gt (Finset.card_lt_card ?_)
+  rw [Finset.ssubset_iff_of_subset]
+  · exact ⟨i, by simp [hij], by simp [hik0]⟩
+  · intro r hr
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hr ⊢
+    rcases le_or_gt i r with h | h
+    · linarith [hcols k i r h]
+    · exact (hzeroOne r j).resolve_left fun h0 => by linarith [hcols j r i h.le]
 
 /-- Permuting decreasing zero-one columns by their heights produces a Ferrers
 matrix. Its formal proof was contributed by Aristotle
