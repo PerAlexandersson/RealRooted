@@ -283,14 +283,9 @@ theorem not_exists_pureLag_of_full_coprime_mul_generatingSeries_eq
   obtain ⟨M, hMdeg, hQgen⟩ :=
     exists_natDegree_lt_and_mul_generatingSeries_eq_of_pureLag
       P Q q hq hQ0 hQdeg hrec
-  have hQeq : Q.natDegree = q := by
-    apply le_antisymm hQdeg
-    rw [← hDdeg]
-    exact natDegree_le_of_coprime_mul_generatingSeries_eq
-      P D N Q M hcoprime hQ0 hDgen hQgen
-  have hMdegQ : M.natDegree < Q.natDegree := by rwa [hQeq]
-  have hlt := natDegree_lt_of_full_coprime_mul_generatingSeries_eq
-    P D N Q M q hcoprime hD0 hQ0 hDdeg hNdeg hMdegQ hDgen hQgen
-  exact (Nat.not_lt_of_ge hQdeg) hlt
+  have hQeq : Q.natDegree = q := hQdeg.antisymm (hDdeg ▸
+    natDegree_le_of_coprime_mul_generatingSeries_eq P D N Q M hcoprime hQ0 hDgen hQgen)
+  exact hQdeg.not_gt (natDegree_lt_of_full_coprime_mul_generatingSeries_eq
+    P D N Q M q hcoprime hD0 hQ0 hDdeg hNdeg (by rwa [hQeq]) hDgen hQgen)
 
 end RealRooted

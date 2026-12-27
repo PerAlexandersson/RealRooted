@@ -39,15 +39,8 @@ theorem mul_sum_le_max_of_sq_sum_ge {v : Multiset ℝ}
     intro x hx
     nlinarith [hpos x hx, hmax x hx]
   rw [Multiset.sum_map_mul_left, Multiset.map_id'] at hsquare
-  have hsum : 0 < v.sum := by
-    have hmpos : 0 < m := hpos m hm
-    have hrest : 0 ≤ (v.erase m).sum :=
-      Multiset.sum_nonneg fun x hx =>
-        (hpos x (Multiset.mem_of_mem_erase hx)).le
-    have hsplit : v.sum = m + (v.erase m).sum := by
-      conv_lhs => rw [← Multiset.cons_erase hm]
-      rw [Multiset.sum_cons]
-    linarith
+  have hsum : 0 < v.sum :=
+    (hpos m hm).trans_le (Multiset.single_le_sum (fun x hx => (hpos x hx).le) m hm)
   nlinarith
 
 /-- Negative roots have positive negated reciprocals, maximized at a root of least magnitude. -/

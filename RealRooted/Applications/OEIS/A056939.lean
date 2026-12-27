@@ -139,22 +139,16 @@ private lemma modelCoeff_pred_factor {n k : ℕ} (hk₀ : 1 ≤ k) (hk₁ : k �
       (k : ℝ) * ((k : ℝ) + 1) * ((k : ℝ) + 2) *
         ((n : ℝ) + 4 - k) * ((n : ℝ) + 3 - k) * ((n : ℝ) + 2 - k) *
           commonFactor n k := by
-  rw [modelCoeff, commonFactor]
-  simp only [show k - 1 + 1 = k by lia,
-    show k - 1 + 2 = k + 1 by lia,
-    show n - (k - 1) = n + 1 - k by lia,
-    show n + 1 - (k - 1) = n + 2 - k by lia,
-    show n + 2 - (k - 1) = n + 3 - k by lia]
-  rw [show k + 1 = (k - 1) + 1 + 1 by lia,
-    show k + 2 = (k - 1) + 1 + 1 + 1 by lia,
-    show n + 2 - k = (n + 1 - k) + 1 by lia,
-    show n + 3 - k = (n + 1 - k) + 1 + 1 by lia,
-    show n + 4 - k = (n + 1 - k) + 1 + 1 + 1 by lia]
-  simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
+  obtain ⟨m, rfl⟩ : ∃ m, n = j + 1 + m := ⟨n - (j + 1), by lia⟩
+  simp only [modelCoeff, commonFactor, Nat.add_sub_cancel, Nat.factorial_succ,
+    show j + 1 + m - j = m + 1 by lia, show j + 1 + m + 1 - j = m + 2 by lia,
+    show j + 1 + m + 2 - j = m + 3 by lia,
+    show j + 1 + m + 2 - (j + 1) = m + 2 by lia,
+    show j + 1 + m + 3 - (j + 1) = m + 3 by lia, show j + 1 + m + 4 - (j + 1) = m + 4 by lia]
+  push_cast
   field_simp
-  rw [Nat.cast_sub (by assumption : 1 ≤ k),
-    Nat.cast_sub (by lia : k ≤ n + 1)]
-  grind
+  ring
 
 private lemma modelCoeff_pred_pred_factor {n k : ℕ} (hk : 2 ≤ k) :
     modelCoeff n (k - 2) =

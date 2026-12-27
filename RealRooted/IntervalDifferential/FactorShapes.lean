@@ -34,20 +34,14 @@ theorem monic_parity_cubic_shape {q : ℝ[X]} (hq : q.Monic)
   have hlead : q.coeff 3 = 1 := by simpa [hdeg] using hq.coeff_natDegree
   rcases hparity with heven | hodd
   · have h := congrArg (fun f : ℝ[X] => f.coeff 3) heven
-    rw [coeff_comp_neg_X] at h
-    norm_num [hlead] at h
-  · have hzero := congrArg (fun f : ℝ[X] => f.coeff 0) hodd
-    have htwo := congrArg (fun f : ℝ[X] => f.coeff 2) hodd
-    rw [coeff_comp_neg_X, coeff_neg] at hzero htwo
-    have hz : q.coeff 0 = 0 := by norm_num at hzero; linarith
-    have ht : q.coeff 2 = 0 := by norm_num at htwo; linarith
+    norm_num [coeff_comp_neg_X, hlead] at h
+  · have h0 := congrArg (fun f : ℝ[X] => f.coeff 0) hodd
+    have h2 := congrArg (fun f : ℝ[X] => f.coeff 2) hodd
+    norm_num [coeff_comp_neg_X, self_eq_neg] at h0 h2
     refine ⟨q.coeff 1, ?_⟩
-    calc
-      q = ∑ i ∈ Finset.range 4, C (q.coeff i) * X ^ i := by
-        simpa [hdeg] using q.as_sum_range_C_mul_X_pow
-      _ = X ^ 3 + C (q.coeff 1) * X := by
-        simp [Finset.sum_range_succ, hlead, hz, ht]
-        ring
+    conv_lhs => rw [q.as_sum_range_C_mul_X_pow, hdeg]
+    simp [Finset.sum_range_succ, hlead, h0, h2]
+    ring
 
 /-- A complex root disk passes from a polynomial to every divisor. -/
 theorem root_normSq_le_of_dvd {P Q : ℝ[X]} {radius : ℝ} (hPQ : P ∣ Q)

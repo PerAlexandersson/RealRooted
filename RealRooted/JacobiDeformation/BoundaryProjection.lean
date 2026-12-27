@@ -186,15 +186,7 @@ theorem normalizedJacobiFunctional_pairwise_orthogonal
   have horth := shiftedJacobi_pairwise_orthogonal
     (α := c - 1) (β := d - 1) (by linarith) (by linarith) hjk
   unfold normalizedJacobiFunctional normalizedShiftedJacobi
-  rw [show
-      (C (Ring.choose ((j : ℝ) + c - 1) j)⁻¹ * shiftedJacobi j (c - 1) (d - 1)) *
-          (C (Ring.choose ((k : ℝ) + c - 1) k)⁻¹ *
-            shiftedJacobi k (c - 1) (d - 1)) =
-        C ((Ring.choose ((j : ℝ) + c - 1) j)⁻¹ *
-          (Ring.choose ((k : ℝ) + c - 1) k)⁻¹) *
-            (shiftedJacobi j (c - 1) (d - 1) *
-              shiftedJacobi k (c - 1) (d - 1)) by rw [C_mul]; ring]
-  rw [shiftedJacobiFunctional_C_mul]
+  rw [mul_mul_mul_comm, ← C_mul, shiftedJacobiFunctional_C_mul]
   change _ * shiftedJacobiInner (c - 1) (d - 1)
     (shiftedJacobi j (c - 1) (d - 1))
     (shiftedJacobi k (c - 1) (d - 1)) / _ = 0

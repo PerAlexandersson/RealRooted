@@ -210,23 +210,11 @@ lemma of_comp_X_add_C {f g : ℝ[X]} (r : ℝ)
     (hcompat : Compatible (f.comp (X + C r)) (g.comp (X + C r))) :
     Compatible f g := by
   intro α β hα hβ
-  have htranslate :
-      C α * f.comp (X + C r) + C β * g.comp (X + C r) =
-        (C α * f + C β * g).comp (X + C r) := by
-    simp
-  rcases hcompat α β hα hβ with hzero | hrr
-  · left
-    by_contra hne
-    have hcomp_ne : (C α * f + C β * g).comp (X + C r) ≠ 0 :=
-      (Polynomial.comp_X_add_C_ne_zero_iff).2 hne
-    exact hcomp_ne (htranslate ▸ hzero)
-  · right
-    refine ⟨?_, ?_⟩
-    · intro hzero
-      have hcomp_zero : (C α * f + C β * g).comp (X + C r) = 0 := by
-        simpa using congrArg (fun p : ℝ[X] => p.comp (X + C r)) hzero
-      exact hrr.1 (htranslate.symm ▸ hcomp_zero)
-    · exact splits_of_comp_X_add_C_splits r (htranslate ▸ hrr.2)
+  have h : C α * f.comp (X + C r) + C β * g.comp (X + C r) =
+      (C α * f + C β * g).comp (X + C r) := by simp
+  have := hcompat α β hα hβ
+  simp only [h, comp_X_add_C_eq_zero_iff, ne_eq] at this
+  exact this.imp_right fun h => ⟨h.1, splits_of_comp_X_add_C_splits r h.2⟩
 
 /-- A one-parameter positive right pencil, together with split endpoints,
 gives full nonnegative compatibility by scaling the left coefficient to `1`. -/

@@ -82,24 +82,16 @@ raises the natural degree by one. -/
 theorem natDegree_quadraticPFOperator {p : ℝ[X]} (hp0 : p ≠ 0)
     {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) :
     (quadraticPFOperator a b c p).natDegree = p.natDegree + 1 := by
-  let g := affineDerivative a p
-  let h := affineDerivative b g
+  have step {q : ℝ[X]} (hq : q ≠ 0) {a : ℝ} (ha : 0 < a) : affineDerivative a q ≠ 0 :=
+    leadingCoeff_ne_zero.mp ((affineDerivative_degree_and_leadingCoeff hq ha.ne').2.trans_ne
+      (mul_ne_zero ha.ne' (leadingCoeff_ne_zero.mpr hq)))
   have hg := affineDerivative_degree_and_leadingCoeff hp0 ha.ne'
-  have hg0 : g ≠ 0 := by
-    apply leadingCoeff_ne_zero.mp
-    rw [show g.leadingCoeff = a * p.leadingCoeff by simpa [g] using hg.2]
-    exact mul_ne_zero ha.ne' (leadingCoeff_ne_zero.mpr hp0)
-  have hh := affineDerivative_degree_and_leadingCoeff hg0 hb.ne'
-  have hh0 : h ≠ 0 := by
-    apply leadingCoeff_ne_zero.mp
-    rw [show h.leadingCoeff = b * g.leadingCoeff by simpa [h] using hh.2]
-    exact mul_ne_zero hb.ne' (leadingCoeff_ne_zero.mpr hg0)
-  have hsmall : (C c * p).natDegree < (X * h).natDegree := by
-    rw [natDegree_mul X_ne_zero hh0, natDegree_X, hh.1, hg.1]
-    exact (natDegree_C_mul_le c p).trans_lt (by lia)
-  rw [quadraticPFOperator_eq, natDegree_add_eq_left_of_natDegree_lt hsmall,
-    natDegree_mul X_ne_zero hh0, natDegree_X, hh.1, hg.1]
-  simp [Nat.add_comm]
+  have hh := affineDerivative_degree_and_leadingCoeff (step hp0 ha) hb.ne'
+  have hdeg : (X * affineDerivative b (affineDerivative a p)).natDegree = p.natDegree + 1 := by
+    rw [natDegree_mul X_ne_zero (step (step hp0 ha) hb), natDegree_X, hh.1, hg.1]
+    lia
+  rw [quadraticPFOperator_eq, natDegree_add_eq_left_of_natDegree_lt
+    (hdeg ▸ (natDegree_C_mul_le c p).trans_lt (Nat.lt_succ_self _)), hdeg]
 
 /-- Positive affine derivatives followed by multiplication by `X`, with a
 nonnegative copy of the input added, preserve PF polynomials.  This is the

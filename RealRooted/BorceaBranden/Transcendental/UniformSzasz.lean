@@ -200,22 +200,12 @@ private lemma nvars_slice_lt (a : (σ →₀ ℕ) → ℂ) (i : σ)
     (hi : α₀ i ≠ 0) : nvars (fun α => if α i = 0 then a α else 0) < nvars a := by
   classical
   unfold nvars
-  apply Finset.card_lt_card
-  rw [Finset.ssubset_iff_of_subset]
-  · refine ⟨i, ?_, ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨α₀, h0, hi⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_exists, not_and]
-      intro β hβ
-      split_ifs at hβ with h
-      · exact fun h' => h' h
-      · exact absurd rfl hβ
-  · intro j hj
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
-    obtain ⟨β, hβ, hj⟩ := hj
-    split_ifs at hβ with h
-    · exact ⟨β, hβ, hj⟩
-    · exact absurd rfl hβ
+  refine Finset.card_lt_card ⟨fun j hj => ?_, fun h => ?_⟩
+  · obtain ⟨-, β, hβ, hj⟩ := Finset.mem_filter.1 hj
+    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, β, (ite_ne_right_iff.1 hβ).2, hj⟩
+  · obtain ⟨-, β, hβ, hβi⟩ :=
+      Finset.mem_filter.1 (h (Finset.mem_filter.2 ⟨Finset.mem_univ i, α₀, h0, hi⟩))
+    exact hβi (ite_ne_right_iff.1 hβ).1
 
 private lemma nvars_pderiv_le (a : (σ →₀ ℕ) → ℂ) (i : σ) :
     nvars (fun α => ((α i : ℂ) + 1) * a (α + Finsupp.single i 1)) ≤ nvars a := by

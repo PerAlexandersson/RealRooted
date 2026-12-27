@@ -111,23 +111,16 @@ private lemma natDegree_evenTop_quadratic_step {f g : ℝ[X]} (n : ℕ) (hf : f 
     (hlt : f.natDegree < n)
     (hrec : g = (1 + C (n : ℝ) * X) * f + (X * (1 - X)) * f.derivative) :
     g.natDegree = f.natDegree + 1 := by
-  have htop :
-      ((-1 : ℝ) * (f.natDegree : ℝ) + n) * f.leadingCoeff ≠ 0 := by
-    apply mul_ne_zero
-    · rw [neg_one_mul, neg_add_eq_sub]
-      exact sub_ne_zero.mpr (by exact_mod_cast (Nat.ne_of_gt hlt))
-    · exact leadingCoeff_ne_zero.mpr hf
+  have htop : ((-1 : ℝ) * (f.natDegree : ℝ) + n) * f.leadingCoeff ≠ 0 :=
+    mul_ne_zero (ne_of_gt (by linarith [(Nat.cast_lt (α := ℝ)).mpr hlt]))
+      (leadingCoeff_ne_zero.mpr hf)
   have hstep :=
     Polynomial.natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
       f 0 1 (-1) 1 (n : ℝ) (by simp) htop
-  have hform : g =
-      (C 1 * X + C (-1) * X ^ 2) * f.derivative +
-        (C 1 + C (n : ℝ) * X) * f + 0 := by
-    rw [hrec]
-    simp only [C_1, C_neg, one_mul, neg_mul, add_zero]
-    ring
-  rw [hform]
-  exact hstep.1
+  rw [hrec]
+  convert hstep.1 using 2
+  simp
+  ring
 
 private theorem evenTop_even_successor (n : ℕ) (_hn : 2 ≤ n)
     (hgood : evenTopGood n) (hdegree : 1 ≤ (evenTopDescentPolynomial n).natDegree)
