@@ -55,22 +55,14 @@ theorem det_eq_last_apply_mul_det_adjacentColumnDifference_of_lastRow_eq
     (hrow : ∀ j, A (Fin.last n) j = c) :
     A.det = c * (Matrix.of fun (i j : Fin n) =>
       A i.castSucc j.castSucc - A i.castSucc j.succ).det := by
-  calc
-    A.det = (columnDifference A).det := (det_columnDifference A).symm
-    _ = (columnDifference A).transpose.det := by rw [det_transpose]
-    _ = (columnDifference A).transpose (Fin.last n) (Fin.last n) *
-        ((columnDifference A).transpose.submatrix Fin.castSucc Fin.castSucc).det :=
-      det_eq_last_apply_mul_det_castSucc_of_above_eq_zero _ (by
-        intro i
-        simp [columnDifference, hrow])
-    _ = c * (Matrix.of fun (i j : Fin n) =>
-        A i.castSucc j.castSucc - A i.castSucc j.succ).det := by
-      have hblock : (columnDifference A).submatrix Fin.castSucc Fin.castSucc =
-          Matrix.of fun (i j : Fin n) =>
-            A i.castSucc j.castSucc - A i.castSucc j.succ := by
-        ext i j
-        simp [columnDifference]
-      rw [← det_transpose, transpose_submatrix, transpose_transpose, hblock]
-      simp [columnDifference, hrow]
+  have hblock : (columnDifference A).submatrix Fin.castSucc Fin.castSucc =
+      Matrix.of fun (i j : Fin n) => A i.castSucc j.castSucc - A i.castSucc j.succ := by
+    ext i j
+    simp [columnDifference]
+  rw [← det_columnDifference A, ← det_transpose,
+    det_eq_last_apply_mul_det_castSucc_of_above_eq_zero _
+      (fun i ↦ by simp [columnDifference, hrow]),
+    ← transpose_submatrix, det_transpose, hblock]
+  simp [columnDifference, hrow]
 
 end Matrix

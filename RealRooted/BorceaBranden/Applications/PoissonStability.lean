@@ -239,22 +239,13 @@ private theorem complexify_actionAlong {σ : Type*} (ι : Bool → σ)
   induction f using MvPolynomial.induction_on' with
   | monomial d c =>
       have hs := shiftDeriv_complexify (ι true) (d false + d true) P
-      rw [complexifyMv] at hs
-      have hm : complexifyMv (MvPolynomial.monomial d c) =
-          MvPolynomial.monomial d (Complex.ofRealHom c) := by
-        rw [complexifyMv, MvPolynomial.map_monomial]
-      rw [actionAlong, MvPolynomial.sum_monomial_eq (by simp)]
-      rw [complexifyMv, map_mul, MvPolynomial.map_rename,
-        MvPolynomial.map_monomial, hs]
-      rw [hm, actionAlong, MvPolynomial.sum_monomial_eq (by simp)]
+      simp only [complexifyMv] at hs ⊢
+      rw [actionAlong, MvPolynomial.sum_monomial_eq (by simp), map_mul, MvPolynomial.map_rename,
+        MvPolynomial.map_monomial, hs, actionAlong,
+        MvPolynomial.sum_monomial_eq (by simp)]
   | add f g hf hg =>
-      rw [complexifyMv] at hf hg ⊢
-      rw [actionAlong_add_left, map_add, hf, hg]
-      have hfg : complexifyMv (f + g) =
-          complexifyMv f + complexifyMv g := by
-        unfold complexifyMv
-        rw [map_add]
-      rw [hfg, actionAlong_add_left]
+      simp only [complexifyMv, map_add, actionAlong_add_left] at hf hg ⊢
+      rw [hf, hg]
 
 /-- Complexification commutes with Poisson action on a real right input. -/
 theorem complexify_spectatorAction {τ : Type*}

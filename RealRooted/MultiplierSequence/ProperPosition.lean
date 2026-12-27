@@ -277,24 +277,16 @@ theorem diagonalOperator_reverse_diagonalOperator_reverse
     (hdelta : delta p.natDegree ≠ 0) :
     diagonalOperator gamma (diagonalOperator delta p.reverse).reverse =
       diagonalOperator (fun k => gamma k * delta (p.natDegree - k)) p := by
-  have hp : p ≠ 0 := fun h => hp0 (by simp [h])
-  have hrev : p.reverse.natDegree = p.natDegree := by
-    rw [Polynomial.reverse_natDegree,
-      Polynomial.natTrailingDegree_eq_zero.mpr (Or.inr hp0), Nat.sub_zero]
   have hdegree : (diagonalOperator delta p.reverse).natDegree = p.natDegree :=
-    natDegree_diagonalOperator_eq_of_natDegree_eq hrev
-      (Polynomial.reverse_eq_zero.not.mpr hp) hdelta
+    natDegree_diagonalOperator_eq_of_natDegree_eq
+      (by simp [Polynomial.reverse_natDegree, Polynomial.natTrailingDegree_eq_zero.mpr (.inr hp0)])
+      (Polynomial.reverse_eq_zero.not.mpr fun h => hp0 (by simp [h])) hdelta
   ext k
-  rw [coeff_diagonalOperator, coeff_diagonalOperator, Polynomial.coeff_reverse, hdegree]
-  by_cases hk : k ≤ p.natDegree
-  · rw [Polynomial.revAt_le hk, coeff_diagonalOperator, Polynomial.coeff_reverse,
-      Polynomial.revAt_le (Nat.sub_le _ _), Nat.sub_sub_self hk]
-    ring
-  · rw [Polynomial.revAt_eq_self_of_lt (Nat.lt_of_not_ge hk), coeff_diagonalOperator,
-      Polynomial.coeff_reverse,
-      Polynomial.revAt_eq_self_of_lt (Nat.lt_of_not_ge hk),
-      coeff_eq_zero_of_natDegree_lt (Nat.lt_of_not_ge hk)]
-    ring
+  simp only [coeff_diagonalOperator, Polynomial.coeff_reverse, hdegree]
+  rcases le_or_gt k p.natDegree with hk | hk
+  · simp [Polynomial.revAt_le hk, Polynomial.revAt_le (Nat.sub_le _ _), Nat.sub_sub_self hk,
+      mul_assoc]
+  · simp [Polynomial.revAt_eq_self_of_lt hk, coeff_eq_zero_of_natDegree_lt hk]
 
 /-- Two positive multiplier sequences give a cross-rank diagonal interlacing
 preserver with weights `gamma k * delta (p.natDegree - k)`.

@@ -78,20 +78,12 @@ theorem det_eq_det_adjacentRowDiff_of_firstColumn_eq_one {n : ℕ}
   let B : Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
     fun i j => Fin.cases (A 0 j)
       (fun k => A k.succ j - A k.castSucc j) i
-  have hdet : A.det = B.det := by
-    apply det_eq_of_forall_row_eq_smul_add_pred (fun _ => 1)
-    · intro j
-      simp [B]
-    · intro i j
-      simp [B]
+  have hdet : A.det = B.det :=
+    det_eq_of_forall_row_eq_smul_add_pred (fun _ => 1) (fun j ↦ by simp [B]) fun i j ↦ by simp [B]
   rw [hdet, det_succ_column_zero, Fin.sum_univ_succ]
-  have hminor :
-      B.submatrix Fin.succ Fin.succ =
-        Matrix.of fun (i j : Fin n) =>
-          A i.succ j.succ - A i.castSucc j.succ := by
-    ext i j
-    rfl
-  simpa [B, hA] using congrArg Matrix.det hminor
+  simpa [B, hA] using congrArg Matrix.det
+    (show B.submatrix Fin.succ Fin.succ = Matrix.of fun (i j : Fin n) =>
+      A i.succ j.succ - A i.castSucc j.succ from rfl)
 
 /-- A submatrix with a noninjective column selector has zero determinant. -/
 theorem det_submatrix_eq_zero_of_not_injective_right

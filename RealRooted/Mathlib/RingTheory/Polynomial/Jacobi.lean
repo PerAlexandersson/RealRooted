@@ -614,25 +614,13 @@ theorem continuousOn_shiftedJacobiMonic_eval_alpha
     (n : ℕ) (beta x : ℝ) {a b : ℝ} (ha : -1 < a) (hbeta : -1 < beta) :
     ContinuousOn (fun t : ℝ ↦ (shiftedJacobiMonic n t beta).eval x)
       (Set.Icc a b) := by
-  cases n with
-  | zero =>
-      simpa using
-        (continuous_const : Continuous (fun _ : ℝ ↦ (1 : ℝ))).continuousOn
-  | succ n =>
-      simp only [shiftedJacobiMonic, eval_mul, eval_C]
-      apply ContinuousOn.mul
-      · apply ContinuousOn.inv₀
-        · apply Continuous.continuousOn
-          fun_prop
-        · intro t ht
-          apply mul_ne_zero (pow_ne_zero (n + 1) (by norm_num))
-          apply _root_.ne_of_gt
-          apply ring_choose_pos
-          have ht_lower : a ≤ t := ht.1
-          have hn_nonneg : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
-          norm_num only [Nat.cast_add, Nat.cast_one]
-          linarith
-      · exact (continuous_shiftedJacobi_eval_alpha (n + 1) beta x).continuousOn
+  simp only [shiftedJacobiMonic, eval_mul, eval_C]
+  refine ContinuousOn.mul (ContinuousOn.inv₀ (by fun_prop) fun t ht => ?_)
+    (continuous_shiftedJacobi_eval_alpha n beta x).continuousOn
+  rcases n.eq_zero_or_pos with rfl | hn
+  · simp
+  · have := Nat.one_le_cast (α := ℝ).2 hn
+    exact mul_ne_zero (by simp) (ring_choose_pos (by linarith [ht.1])).ne'
 
 /-- The monic shifted Jacobi polynomial of degree one. -/
 theorem shiftedJacobiMonic_one (α β : ℝ) (h : α + β + 2 ≠ 0) :

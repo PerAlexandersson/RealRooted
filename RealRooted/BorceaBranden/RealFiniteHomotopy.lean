@@ -44,20 +44,9 @@ theorem complexify_shiftedBox_parts {σ : Type*} [Fintype σ]
   classical
   unfold shiftedBoxRealPart shiftedBoxImagPart shiftedBoxPolynomial
   rw [map_sum, map_sum, Finset.smul_sum, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro m _hm
-  have hsmul (r : ℝ) :
-      complexifyDegreeBox κ
-          (r • MvPolynomial.basisDegreeOfLE (R := ℝ) κ m) =
-        (r : ℂ) • MvPolynomial.basisDegreeOfLE (R := ℂ) κ m := by
-    rw [map_smul, complexifyDegreeBox_basis]
-    rfl
-  rw [hsmul, hsmul]
-  apply Subtype.ext
-  simp only [Submodule.coe_add, Submodule.coe_smul,
-    MvPolynomial.coe_basisDegreeOfLE, MvPolynomial.smul_eq_C_mul]
-  rw [← mul_assoc, ← map_mul, ← add_mul, ← map_add]
-  congr 2
+  refine Finset.sum_congr rfl fun m _ => ?_
+  simp only [map_smul, complexifyDegreeBox_basis, ← Complex.coe_smul, smul_smul, ← add_smul]
+  congr 1
   exact Complex.ext (by simp) (by simp)
 
 /-- Polynomial-valued form of `complexify_shiftedBox_parts`. -/

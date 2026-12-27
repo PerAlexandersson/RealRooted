@@ -40,25 +40,15 @@ theorem derivative_det_one_sub_X_smul (M : Matrix ι ι R) :
     ((1 - (X : R[X]) • M.map C).det).derivative =
       -((1 - (X : R[X]) • M.map C).adjugate * M.map C).trace := by
   let A : Matrix ι ι R[X] := 1 - (X : R[X]) • M.map C
-  have h := Matrix.eval_derivative_det_add_X_smul A (-(M.map C))
-  have heq : A.map C + (X : R[X][X]) • (-(M.map C)).map C =
-      (1 - (X : R[X]) • M.map C).map
-        ((Polynomial.compRingHom (C (X : R[X]) + X)).comp (Polynomial.mapRingHom C)) := by
-    apply Matrix.ext
-    intro i j
-    by_cases hij : i = j
-    · simp [A, hij, Matrix.map_apply]
-      ring
-    · simp [A, hij, Matrix.map_apply]
-      ring
-  have hdet := (((Polynomial.compRingHom (C (X : R[X]) + X)).comp
-    (Polynomial.mapRingHom C)).map_det A).symm
-  change ((1 - (X : R[X]) • M.map C).map
-    ((Polynomial.compRingHom (C (X : R[X]) + X)).comp (Polynomial.mapRingHom C))).det =
-    ((A.det).map C).comp (C (X : R[X]) + X) at hdet
-  rw [heq, hdet] at h
+  let φ : R[X] →+* R[X][X] := (compRingHom (C (X : R[X]) + X)).comp (mapRingHom C)
+  have heq : A.map C + (X : R[X][X]) • (-(M.map C)).map C = A.map φ := by
+    refine Matrix.ext fun i j ↦ ?_
+    by_cases hij : i = j <;> simp [A, φ, hij, Matrix.map_apply] <;> ring
+  have h := eval_derivative_det_add_X_smul A (-(M.map C))
+  rw [heq, show (A.map φ).det = φ A.det from (φ.map_det A).symm] at h
   change (((A.det).map C).comp (C (X : R[X]) + X)).derivative.eval 0 = _ at h
-  rwa [eval_zero_derivative_translate, Matrix.mul_neg, Matrix.trace_neg] at h
+  rwa [eval_zero_derivative_translate, mul_neg, trace_neg] at h
+
 private def powerResolvent (M : Matrix ι ι R) : Matrix ι ι (PowerSeries R) :=
   Matrix.of fun i j => PowerSeries.mk (fun r => (M ^ r) i j)
 

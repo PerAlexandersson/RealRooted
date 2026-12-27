@@ -52,22 +52,15 @@ theorem derivProduct_isRealRootedIn_univ {γ : ℕ → ℝ} (hγ : IsPFMultiplie
     (hg : IsRealRootedIn univ g) :
     IsRealRootedIn univ (derivProduct W (fun k ↦ γ k / (k.factorial : ℝ)) f g) := by
   have hc0 : (fun k ↦ γ k / (k.factorial : ℝ)) 0 = 1 := by simp [hγ1]
-  have hc : ∀ k, 0 ≤ (fun k ↦ γ k / (k.factorial : ℝ)) k := fun k ↦ by
-    have := hγ0 k
-    positivity
+  have hc : ∀ k, 0 ≤ (fun k ↦ γ k / (k.factorial : ℝ)) k := fun k ↦
+    div_nonneg (hγ0 k).le (by positivity)
   rw [IsRealRootedIn.univ_iff] at hg ⊢
   have hne := derivProduct_ne_zero hW hA hc0 hc hf.ne_zero hg.1
   refine ⟨hne, ?_⟩
   have hout := sum_mul_iterate_derivative_eq_zero_or_splits (m := f.natDegree)
     (fun j ↦ C (γ j / ((j : ℕ).factorial : ℝ)) * W ^ (j : ℕ) * (derivative^[j]) f)
     (fun x y hx hy ↦ DerivativeProduct.sum_eval_mul_neg_pow_ne_zero hγ hγ0 hW hA hf hx hy) hg.1 hg.2
-  have hsum : ∑ j : Fin (f.natDegree + 1),
-      C (γ j / ((j : ℕ).factorial : ℝ)) * W ^ (j : ℕ) * (derivative^[j]) f *
-        (derivative^[j]) g = derivProduct W (fun k ↦ γ k / (k.factorial : ℝ)) f g := by
-    rw [derivProduct]
-    exact Fin.sum_univ_eq_sum_range (fun k ↦ C (γ k / (k.factorial : ℝ)) * W ^ k *
-      (derivative^[k]) f * (derivative^[k]) g) (f.natDegree + 1)
-  rw [hsum] at hout
+  rw [derivProduct, Finset.sum_range] at hne ⊢
   exact hout.resolve_left hne
 
 /-- The roots of the diamond weight `X * (X + 1)` where it is nonpositive form `[-1, 0]`. -/

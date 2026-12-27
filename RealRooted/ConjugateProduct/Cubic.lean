@@ -113,20 +113,14 @@ theorem constantTermCubic_not_hasUniqueSimpleDominantRoot_iff {α β γ : ℝ} {
   classical
   let f := constantTermCubic α β γ x
   have hd : f.natDegree ≠ 0 := by
-    have he : f.natDegree = 3 := by
-      simpa only [f, constantTermCubic, C_1, one_mul] using
-        (natDegree_cubic (R := ℂ) (a := 1) (b := (α : ℂ)) (c := (β : ℂ))
-          (d := (γ : ℂ) - x) one_ne_zero)
+    have : f.natDegree = 3 := by
+      unfold f constantTermCubic
+      compute_degree!
     lia
   have he : f.conjugateProduct.rootMultiplicity (↑(f.rootRadius ^ 2) : ℂ) =
       f.dominantRoots.card := by
     rw [rootMultiplicity_conjugateProduct]
-    calc
-      _ = ∑ z ∈ f.dominantRoots, (1 : ℕ) := by
-        apply Finset.sum_congr rfl
-        intro z hz
-        rw [constantTermCubic_dominant_rootMultiplicity hx hz, one_pow]
-      _ = _ := by simp
+    simp +contextual [f, constantTermCubic_dominant_rootMultiplicity hx]
   rw [not_hasUniqueSimpleDominantRoot_iff hd, he, Finset.one_lt_card]
 
 end Polynomial

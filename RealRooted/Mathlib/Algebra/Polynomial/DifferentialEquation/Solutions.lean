@@ -178,22 +178,17 @@ theorem differentialOperator_eq_zero_iff_matrix_mulVec_eq_zero
     {p : K[X]} (hp : p.natDegree ≤ N) :
     differentialOperator A d p = 0 ↔
       (odeCoefficientMatrix A d N a).mulVec (fun k => p.coeff k) = 0 := by
-  have hdeg : (differentialOperator A d p).natDegree ≤ N + a := by
-    change (∑ j ∈ Finset.range (d + 1), A j * derivative^[j] p).natDegree ≤ N + a
-    apply natDegree_sum_le_of_forall_le
-    intro j hj
-    have hder := natDegree_iterate_derivative p j
-    exact natDegree_mul_le.trans (by have := hA j hj; lia)
-  constructor
-  · intro hz
-    ext ℓ
-    rw [odeCoefficientMatrix_mulVec A d N a hp ℓ, hz, coeff_zero]
-    rfl
-  · intro hz
-    ext ℓ
+  have hdeg : (differentialOperator A d p).natDegree ≤ N + a :=
+    natDegree_sum_le_of_forall_le _ _ fun j hj ↦ natDegree_mul_le.trans
+      ((add_le_add (hA j hj) ((natDegree_iterate_derivative p j).trans
+        ((Nat.sub_le _ _).trans hp))).trans_eq (add_comm _ _))
+  refine ⟨fun hz ↦ ?_, fun hz ↦ ?_⟩
+  · ext ℓ
+    simp [odeCoefficientMatrix_mulVec A d N a hp ℓ, hz]
+  · ext ℓ
     by_cases hℓ : ℓ < N + a + 1
-    · have hc := congrFun hz ⟨ℓ, hℓ⟩
-      simpa only [odeCoefficientMatrix_mulVec A d N a hp, Pi.zero_apply, coeff_zero] using hc
+    · simpa only [odeCoefficientMatrix_mulVec A d N a hp, Pi.zero_apply, coeff_zero] using
+        congrFun hz ⟨ℓ, hℓ⟩
     · exact coeff_eq_zero_of_natDegree_lt (by lia)
 
 /-- A bound on the possible-degree set bounds every polynomial solution,
