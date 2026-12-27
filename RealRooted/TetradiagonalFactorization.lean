@@ -184,16 +184,11 @@ theorem positivePivotReconstruction_coefficients {d s t ell m u : ℕ → ℝ}
           (∀ n, s (n + 1) = ell n * u n + m n) ∧
             ∀ n, t (n + 2) = m (n + 1) * u n := by
   rcases h with ⟨hpos, hu0, hm0, hm, hell, hu⟩
-  refine ⟨hu0.symm, hm0, ?_, ?_, ?_⟩
-  · intro n
-    rw [hu n]
+  refine ⟨hu0.symm, hm0, fun n ↦ ?_, fun n ↦ ?_, fun n ↦ ?_⟩
+  · rw [hu n]
     ring
-  · intro n
-    have hmul := (eq_div_iff (hpos n).ne').mp (hell n)
-    linarith
-  · intro n
-    have hmul := (eq_div_iff (hpos n).ne').mp (hm n)
-    exact hmul.symm
+  · linarith [(eq_div_iff (hpos n).ne').mp (hell n)]
+  · exact ((eq_div_iff (hpos n).ne').mp (hm n)).symm
 
 /-- Positive-pivot reconstruction is unique whenever it exists.  Thus the
 coefficient test does not depend on guessed factor weights. -/

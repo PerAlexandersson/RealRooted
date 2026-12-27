@@ -292,17 +292,11 @@ theorem pft_primitive
     ∃! (v : RealRooted.standardSimplex ℝ n), ∃ (r : ℝ) (_ : r > 0), A *ᵥ v.val = r • v.val := by
   obtain ⟨r, v_raw, hr_pos, hv_raw_pos, hv_raw_eig⟩ :=
     exists_positive_eigenvector_of_primitive hA_prim hA_nonneg
-  let v0 : n → ℝ := (∑ i, v_raw i)⁻¹ • v_raw
-  have hv0_simplex : v0 ∈ RealRooted.standardSimplex ℝ n := by
-    simpa [v0] using inv_sum_smul_mem_stdSimplex_of_pos hv_raw_pos
-  have hv0_pos : ∀ i, 0 < v0 i := by simpa [v0] using inv_sum_smul_pos_of_pos hv_raw_pos
-  have hv0_eig : A *ᵥ v0 = r • v0 := by simpa [v0] using inv_sum_smul_eigenvector hv_raw_eig
-  refine ⟨⟨v0, hv0_simplex⟩, ?_, ?_⟩
-  · exact ⟨r, hr_pos, hv0_eig⟩
-  · intro w ⟨r', hr'_pos, hw_eig⟩
-    exact (stdSimplex_eigenvector_eq_of_primitive
-      (v := ⟨v0, hv0_simplex⟩) (w := w)
-      hA_prim hA_nonneg hr_pos hr'_pos hv0_eig hw_eig).symm
+  have hv0_simplex := inv_sum_smul_mem_stdSimplex_of_pos hv_raw_pos
+  refine ⟨⟨_, hv0_simplex⟩, ⟨r, hr_pos, inv_sum_smul_eigenvector hv_raw_eig⟩, ?_⟩
+  rintro w ⟨r', hr'_pos, hw_eig⟩
+  exact (stdSimplex_eigenvector_eq_of_primitive hA_prim hA_nonneg hr_pos hr'_pos
+    (inv_sum_smul_eigenvector hv_raw_eig) hw_eig).symm
 
 /-- Adding the identity to an irreducible nonnegative matrix makes it primitive. -/
 lemma one_add_isPrimitive_of_irreducible [Nonempty n]

@@ -42,17 +42,13 @@ theorem partialProductMatrix_isTP2 {r : ℕ → ℝ} (hr : ∀ k, 0 ≤ r k)
   by_cases hbc : (b : ℕ) < c
   · have hac : (a : ℕ) < c := lt_trans hab hbc
     have hbd : (b : ℕ) < d := lt_trans hbc hcd
-    have had : (a : ℕ) < d := lt_trans hac hcd
-    simp only [partialProductMatrix, ite_eq_left hac, ite_eq_left hbc, ite_eq_left had,
-      ite_eq_left hbd]
+    simp only [partialProductMatrix, ite_eq_left hac, ite_eq_left hbc, ite_eq_left hbd,
+      ite_eq_left (hac.trans hcd)]
     rw [← prod_Ico_consecutive r (by lia : (a : ℕ) + 1 ≤ (c : ℕ)) hcd.le,
       ← prod_Ico_consecutive r (by lia : (b : ℕ) + 1 ≤ (c : ℕ)) hcd.le]
-    ring_nf
-    exact le_rfl
-  · have hzero : partialProductMatrix r m N b c = 0 := by simp [partialProductMatrix, hbc]
-    rw [hzero, mul_zero, sub_zero]
-    exact mul_nonneg (partialProductMatrix_nonneg hr hN _ _)
-      (partialProductMatrix_nonneg hr hN _ _)
+    exact sub_nonneg.2 (le_of_eq (by ring))
+  · simpa [partialProductMatrix, hbc] using mul_nonneg (partialProductMatrix_nonneg hr hN a c)
+      (partialProductMatrix_nonneg hr hN b d)
 
 private lemma le_mul_prod_of_succ_le {r q : ℕ → ℝ}
     (hr : ∀ k, 0 ≤ r k) {m : ℕ}
@@ -98,19 +94,14 @@ theorem partialProductMatrix_row_succ (r : ℕ → ℝ) {m i : ℕ} (hi : i + 1 
     partialProductMatrix r m N ⟨i, by lia⟩ j =
       r (i + 1) * partialProductMatrix r m N ⟨i + 1, hi⟩ j +
         if (j : ℕ) = i + 1 then N else 0 := by
-  by_cases hji : (j : ℕ) ≤ i
-  · have h₁ : ¬ i < (j : ℕ) := by lia
-    have h₂ : ¬ i + 1 < (j : ℕ) := by lia
-    have h₃ : (j : ℕ) ≠ i + 1 := by lia
-    simp [partialProductMatrix, h₁, h₂, h₃]
-  · by_cases hj : (j : ℕ) = i + 1
-    · simp [partialProductMatrix, hj]
-    · have h₁ : i < (j : ℕ) := by lia
-      have h₂ : i + 1 < (j : ℕ) := by lia
-      simp only [partialProductMatrix, ite_eq_left h₁, ite_eq_left h₂, ite_eq_right hj,
-        add_zero]
-      rw [prod_eq_prod_Ico_succ_bot h₂]
+  by_cases hj : (j : ℕ) = i + 1
+  · simp [partialProductMatrix, hj]
+  · by_cases h : i + 1 < (j : ℕ)
+    · simp only [partialProductMatrix, ite_eq_left (by lia : i < (j : ℕ)), ite_eq_left h,
+        ite_eq_right hj, add_zero]
+      rw [prod_eq_prod_Ico_succ_bot h]
       ring
+    · simp [partialProductMatrix, hj, h, (by lia : ¬ i < (j : ℕ))]
 
 /-- Matrix action on adjacent auxiliary rows obeys the linear-factor recursion. -/
 theorem partialProductMatrix_action_succ (r : ℕ → ℝ) {m i : ℕ} (hi : i + 1 < m)

@@ -46,18 +46,12 @@ theorem polynomial_one_boundary {δ c d U V : ℝ}
     (polynomial 1 δ c d U V).Splits ∧
       HasSimpleRoots (polynomial 1 δ c d U V) ∧
         ∀ r : ℝ, (polynomial 1 δ c d U V).IsRoot r → r < 0 := by
-  have hdegree : (polynomial 1 δ c d U V).natDegree = 1 :=
-    natDegree_polynomial 1 δ c d U V
-  have hnonzero : polynomial 1 δ c d U V ≠ 0 :=
-    (isRealRooted_of_degree_one hdegree).1
-  refine ⟨(isRealRooted_of_degree_one hdegree).2,
-    hasSimpleRoots_of_natDegree_le_one hnonzero (by rw [hdegree]), ?_⟩
-  intro r hr
+  have hdegree := natDegree_polynomial 1 δ c d U V
+  obtain ⟨hnonzero, hsplits⟩ := isRealRooted_of_degree_one hdegree
+  refine ⟨hsplits, hasSimpleRoots_of_natDegree_le_one hnonzero hdegree.le, fun r hr => ?_⟩
   rw [polynomial_one_isRoot_iff] at hr
   rw [hr]
-  have hcd : 0 < c + d + δ := by linarith
-  have huv : 0 < U / c + V / d :=
-    add_pos (div_pos hU hc) (div_pos hV hd)
-  exact mul_neg_of_neg_of_pos (neg_neg_of_pos hcd) huv
+  exact mul_neg_of_neg_of_pos (neg_neg_of_pos (by linarith))
+    (add_pos (div_pos hU hc) (div_pos hV hd))
 
 end RealRooted.JacobiDeformation

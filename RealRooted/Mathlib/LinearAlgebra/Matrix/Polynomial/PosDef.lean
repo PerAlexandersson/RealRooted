@@ -364,18 +364,13 @@ private theorem posDef_eval_degree_bounds {n : Type*} [Finite n]
     (∀ i, (G i i).natDegree = 2 * d i) ∧
       ∀ i j, (G i j).natDegree ≤ d i + d j := by
   let d : n → ℕ := fun i ↦ (G i i).natDegree / 2
-  have hdiag_pos (i : n) (x : ℝ) : 0 < (G i i).eval x := by
-    simpa only [map_apply, coe_evalRingHom] using (hGpos x).diag_pos (i := i)
-  have hdiag_degree (i : n) : (G i i).natDegree = 2 * d i := by
-    simpa only [d] using (Nat.two_mul_div_two_of_even
-      (Polynomial.even_natDegree_of_eval_pos (hdiag_pos i))).symm
+  have hdiag_pos (i : n) (x : ℝ) : 0 < (G i i).eval x := (hGpos x).diag_pos
+  have hdiag_degree (i : n) : (G i i).natDegree = 2 * d i :=
+    (Nat.two_mul_div_two_of_even (Polynomial.even_natDegree_of_eval_pos (hdiag_pos i))).symm
   refine ⟨hdiag_degree, fun i j ↦ ?_⟩
-  have hle := Polynomial.two_mul_natDegree_le_of_sq_eval_le_mul_eval
-    (hdiag_pos i) (hdiag_pos j) fun x ↦ by
-      simpa only [map_apply, coe_evalRingHom] using
-        (hGpos x).apply_sq_le_mul_apply_diag i j
-  rw [hdiag_degree i, hdiag_degree j] at hle
-  lia
+  have := Polynomial.two_mul_natDegree_le_of_sq_eval_le_mul_eval
+    (hdiag_pos i) (hdiag_pos j) fun x ↦ (hGpos x).apply_sq_le_mul_apply_diag i j
+  lia [hdiag_degree i, hdiag_degree j]
 
 private theorem exists_congr_diagDegreeSum_lt {n : Type*} [Fintype n] [DecidableEq n]
     {G : Matrix n n ℝ[X]} (hGdet : IsUnit G.det)

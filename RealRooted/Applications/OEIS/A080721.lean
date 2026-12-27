@@ -179,13 +179,9 @@ private theorem polynomial_succ_decomposition (n : ℕ) (hn : 0 < n) :
             (2 * (n : ℝ) * ((n : ℝ) + 3))) * (1 + 2 * X) ^ 2) *
           legendre (n + 1) := by
   rw [polynomial_succ_succ (n + 1), polynomial_basis n]
-  apply Polynomial.funext
-  intro r
-  simp only [eval_add, eval_sub, eval_mul, eval_C, eval_one, eval_ofNat,
-    eval_X, eval_pow]
-  have hnreal : (n : ℝ) ≠ 0 := by positivity
-  field_simp [hnreal]
-  push_cast
+  refine Polynomial.funext fun r => ?_
+  simp
+  field_simp
   ring
 
 /-- Consecutive type-`D` quasi-Legendre rows strictly interlace. -/

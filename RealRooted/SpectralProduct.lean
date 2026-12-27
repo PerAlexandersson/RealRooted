@@ -405,16 +405,11 @@ theorem polynomialDividedDifference_adjugate_charmatrix_nonneg {N : ℕ}
     ∀ i j, 0 ≤ Matrix.polynomialDividedDifference (N - (k : ℕ))
       (spectralTailNodes (increasingEigenvalues A hA) k)
       (adjugate A.charmatrix) i j := by
-  intro i j
-  change 0 ≤ Polynomial.dividedDifference (N - (k : ℕ))
-    (spectralTailNodes (increasingEigenvalues A hA) k)
-    (adjugate A.charmatrix i j)
-  apply Matrix.dividedDifference_adjugate_charmatrix_apply_nonneg_of_principal
-    (A := A) _ hentry
-  intro d f hf a
-  simpa only [Matrix.submatrix_submatrix, Function.comp_assoc] using
-    dividedDifference_principalSubmatrix_charpoly_nonneg A hA hsimple k
-      (f ∘ a.succAbove) (hf.comp a.succAbove_right_injective)
+  exact Matrix.dividedDifference_adjugate_charmatrix_apply_nonneg_of_principal _ A hentry
+    fun f hf a => by
+      simpa only [Matrix.submatrix_submatrix, Function.comp_assoc] using
+        dividedDifference_principalSubmatrix_charpoly_nonneg A hA hsimple k
+          (f ∘ a.succAbove) (hf.comp a.succAbove_right_injective)
 
 /-- The terminal adjugate divided difference is exactly the product of the
 preceding increasing-eigenvalue factors. -/

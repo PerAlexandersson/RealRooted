@@ -151,23 +151,19 @@ theorem shiftedJacobiInner_positiveJacobiOperator_self_pos
   simpa only [LinearMap.BilinMap.toQuadraticMap_apply,
     Polynomial.momentPairingBilinForm_apply, shiftedJacobiInner] using hpos
 
+/-- The positive Jacobi operator commutes with multiplication by constants. -/
+private theorem positiveJacobiOperator_C_mul (α β c : ℝ) (p : ℝ[X]) :
+    positiveJacobiOperator α β (C c * p) = C c * positiveJacobiOperator α β p := by
+  rw [← smul_eq_C_mul, map_smul, smul_eq_C_mul]
+
 theorem positiveJacobiOperator_shiftedJacobiMonic
     (n : ℕ) (α β : ℝ) :
     positiveJacobiOperator α β (shiftedJacobiMonic n α β) =
       C (eigenvalue (α + β + 2) n) * shiftedJacobiMonic n α β := by
-  have hraw :
-      positiveJacobiOperator α β (shiftedJacobi n α β) =
-        C (eigenvalue (α + β + 2) n) * shiftedJacobi n α β := by
-    change -jacobiDifferentialOperator (α + 1) (α + β + 2)
-        (shiftedJacobi n α β) = _
-    rw [jacobiDifferentialOperator_shiftedJacobi]
-    unfold eigenvalue
-    simp only [map_neg, map_mul, neg_mul]
-    ring_nf
-  rw [shiftedJacobiMonic]
-  rw [show positiveJacobiOperator α β (C _ * shiftedJacobi n α β) =
-      C _ * positiveJacobiOperator α β (shiftedJacobi n α β) by
-    rw [← smul_eq_C_mul, map_smul, smul_eq_C_mul], hraw]
+  rw [shiftedJacobiMonic, positiveJacobiOperator_C_mul]
+  change C _ * -jacobiDifferentialOperator (α + 1) (α + β + 2) (shiftedJacobi n α β) = _
+  rw [jacobiDifferentialOperator_shiftedJacobi]
+  simp only [eigenvalue, map_neg, map_mul, map_add, map_sub, map_natCast, map_ofNat, map_one]
   ring
 
 /-- The quasi-Jacobi nodal polynomial is an eigenpolynomial up to the single
@@ -180,14 +176,8 @@ theorem positiveJacobiOperator_quasiJacobiPolynomial
         C (τ * (eigenvalue (α + β + 2) q -
           eigenvalue (α + β + 2) (q - 1))) *
             shiftedJacobiMonic (q - 1) α β := by
-  rw [quasiJacobiPolynomial, map_sub,
-    positiveJacobiOperator_shiftedJacobiMonic]
-  rw [show positiveJacobiOperator α β
-      (C τ * shiftedJacobiMonic (q - 1) α β) =
-      C τ * positiveJacobiOperator α β
-        (shiftedJacobiMonic (q - 1) α β) by
-    rw [← smul_eq_C_mul, map_smul, smul_eq_C_mul],
-    positiveJacobiOperator_shiftedJacobiMonic]
+  rw [quasiJacobiPolynomial, map_sub, positiveJacobiOperator_C_mul,
+    positiveJacobiOperator_shiftedJacobiMonic, positiveJacobiOperator_shiftedJacobiMonic]
   simp only [map_mul, map_sub]
   ring
 

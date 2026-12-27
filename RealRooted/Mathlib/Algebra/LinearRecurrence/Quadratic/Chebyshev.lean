@@ -34,19 +34,11 @@ theorem quadraticChebyshevSolution_isSolution (t e0 e1 : R) :
     (quadratic (2 * t) (-1)).IsSolution (quadraticChebyshevSolution t e0 e1) := by
   rw [quadratic_isSolution_iff]
   intro n
-  unfold quadraticChebyshevSolution
-  have hT := congrArg (fun f : R[X] ↦ f.eval t) (Chebyshev.T_add_two R (n : ℤ))
-  have hU := congrArg (fun f : R[X] ↦ f.eval t)
-    (Chebyshev.U_add_two R ((n : ℤ) - 1))
+  have hT := congrArg (eval t) (Chebyshev.T_add_two R (n : ℤ))
+  have hU := congrArg (eval t) (Chebyshev.U_add_one R (n : ℤ))
   simp only [eval_sub, eval_mul, eval_ofNat, eval_X] at hT hU
-  have hT2 : ((n + 2 : ℕ) : ℤ) = (n : ℤ) + 2 := by norm_cast
-  have hT1 : ((n + 1 : ℕ) : ℤ) = (n : ℤ) + 1 := by norm_cast
-  have hN2 : (n : ℤ) + 2 - 1 = (n : ℤ) + 1 := by ring
-  have hN1 : (n : ℤ) + 1 - 1 = (n : ℤ) := by ring
-  have hU2 : (n : ℤ) - 1 + 2 = (n : ℤ) + 1 := by ring
-  have hU1 : (n : ℤ) - 1 + 1 = (n : ℤ) := by ring
-  rw [hU2, hU1] at hU
-  rw [hT2, hT1, hN2, hN1]
+  push_cast [quadraticChebyshevSolution]
+  ring_nf at hT hU ⊢
   linear_combination e0 * hT + (e1 - e0 * t) * hU
 
 @[simp]

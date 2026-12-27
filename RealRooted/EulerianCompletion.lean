@@ -117,17 +117,10 @@ private theorem polynomialInFirstMv_loweringEulerStep_X_pow
       MvPolynomial.C ((M : ℝ) - k) * MvPolynomial.X 0 ^ k +
         MvPolynomial.C (k : ℝ) * MvPolynomial.X 0 ^ (k - 1) := by
   cases k with
-  | zero =>
-      simp [loweringEulerStep,
-        RealRooted.BorceaBranden.polynomialInFirstMv]
+  | zero => simp [loweringEulerStep, RealRooted.BorceaBranden.polynomialInFirstMv]
   | succ k =>
-      simp only [loweringEulerStep, derivative_pow, derivative_X,
-        Nat.cast_add, Nat.cast_one, map_add, map_sub, map_one,
-        RealRooted.BorceaBranden.polynomialInFirstMv,
-        Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_sub,
-        Polynomial.eval₂_C, Polynomial.eval₂_X, Polynomial.eval₂_pow]
-      simp
-      ring
+    simp [loweringEulerStep, RealRooted.BorceaBranden.polynomialInFirstMv, Polynomial.eval₂_sub]
+    ring
 
 /-- The finite algebraic symbol of the lowering Euler operator. -/
 theorem loweringEulerSymbol_eq
