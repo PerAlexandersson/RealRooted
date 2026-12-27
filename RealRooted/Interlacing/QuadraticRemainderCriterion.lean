@@ -259,13 +259,9 @@ theorem exists_ordered_quadratic_roots_iff_remainder_signs
         c * (a * B - A * b) ^ 2 < 0 ∧
       0 < (C a * X ^ 2 + C b * X + C c : ℝ[X]).eval L ∧
       (C a * X ^ 2 + C b * X + C c : ℝ[X]).derivative.eval L < 0 := by
-  constructor
-  · rintro ⟨r₁, r₂, s₁, s₂, hLr₁, hr₁s₁, hs₁r₂, hr₂s₂, hfr₁, hfr₂,
-      hgs₁, hgs₂⟩
-    exact quadratic_remainder_signs_of_ordered_roots ha hA hLr₁ hr₁s₁ hs₁r₂
-      hr₂s₂ hfr₁ hfr₂ hgs₁ hgs₂
-  · rintro ⟨hu, hN, hfL, hfL'⟩
-    exact ordered_roots_of_quadratic_remainder_signs ha hA hu hN hfL hfL'
+  exact ⟨fun ⟨_, _, _, _, hLr₁, hr₁s₁, hs₁r₂, hr₂s₂, hfr₁, hfr₂, hgs₁, hgs₂⟩ =>
+    quadratic_remainder_signs_of_ordered_roots ha hA hLr₁ hr₁s₁ hs₁r₂ hr₂s₂ hfr₁ hfr₂ hgs₁ hgs₂,
+    fun ⟨hu, hN, hfL, hfL'⟩ => ordered_roots_of_quadratic_remainder_signs ha hA hu hN hfL hfL'⟩
 
 /-- The quadratic remainder inequalities imply same-degree strict interlacing, simplicity of both
 quadratics, and absence of common roots. -/

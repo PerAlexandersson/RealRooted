@@ -360,16 +360,11 @@ theorem exists_rightmost_factor_interlaces_of_strictInterl_sameDegree
       g.IsRoot uR ∧
       (∀ r ∈ g.roots, r ≤ uR) ∧
       Interlaces q f := by
-  have hstrictInterl_keep : StrictInterl f g := hstrictInterl
-  obtain ⟨_, hg, _, _, _, _, _, _, _⟩ := hstrictInterl
   obtain ⟨uR, huR_root, huR_max⟩ :=
-    exists_rightmost_root_of_isRealRooted hg.1 hg.2 hdeg_pos
+    exists_rightmost_root_of_isRealRooted hstrictInterl.2.1.1 hstrictInterl.2.1.2 hdeg_pos
   obtain ⟨q, hq⟩ := dvd_iff_isRoot.mpr huR_root
-  exact
-    ⟨uR, q, hq, huR_root, huR_max,
-      interlaces_of_strictInterl_sameDegree_rightmost_factor
-        (f := f) (g := g) (q := q) (uR := uR)
-        hstrictInterl_keep hdeg huR_max hq⟩
+  exact ⟨uR, q, hq, huR_root, huR_max,
+    interlaces_of_strictInterl_sameDegree_rightmost_factor hstrictInterl hdeg huR_max hq⟩
 
 /-- A nonzero root of `X * f` is already a root of `f`. -/
 lemma isRoot_of_X_mul_of_ne_zero

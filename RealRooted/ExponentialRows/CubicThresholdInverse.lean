@@ -189,21 +189,12 @@ theorem exists_coeff_neg_of_cubic_inverse {s : ℝ} (hs : 0 ≤ s) (hy : 4 * s ^
     ∃ n, coeff n D < 0 := by
   let p := (9 - 4 * s ^ 2) / 27
   let d := 2 * s * (27 - 8 * s ^ 2) / 243
-  let ρ := d ^ 2 + 4 * p ^ 3 / 3
   have hp : 0 < p := by dsimp [p]; linarith
-  have hd : 0 ≤ d := by
-    have hnon : 0 ≤ 27 - 8 * s ^ 2 := by linarith
-    dsimp [d]
-    positivity
-  have hρ : d ^ 2 < ρ := by dsimp [ρ]; linarith [show 0 < 4 * p ^ 3 / 3 by positivity]
+  have hd : 0 ≤ d := div_nonneg (mul_nonneg (by positivity) (by linarith)) (by norm_num)
   by_contra! h
-  apply inverse_recurrence_not_nonnegative (u := fun n => coeff n D) hd hρ h₁ _ h
-  intro n hn
-  have hh := normalized_inverse_recurrence hD hn
-  change (9 * d ^ 2 + 12 * p ^ 3) * (n + 1) * (n + 2) * coeff (n + 2) D -
-    9 * d * (n + 1) * (2 * n + 1) * coeff (n + 1) D + (9 * (n : ℝ) ^ 2 - 1) * coeff n D = 0 at hh
-  dsimp only [ρ]
-  linear_combination hh
+  refine inverse_recurrence_not_nonnegative (u := fun n => coeff n D) (ρ := d ^ 2 + 4 * p ^ 3 / 3)
+    hd (by linarith [show 0 < 4 * p ^ 3 / 3 by positivity]) h₁ (fun n hn => ?_) h
+  linear_combination normalized_inverse_recurrence hD hn
 
 private theorem coeffs_nonneg_from_euler {E A : ℝ⟦X⟧}
     (h₀ : 0 ≤ coeff 0 E) (hA₀ : coeff 0 A = 0)

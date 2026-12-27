@@ -167,21 +167,12 @@ theorem exists_insPos (u' : Fin n → Fin N) (a : Fin N) :
   classical
   have hex : ∃ y, y ≤ n ∧ cntLt u' a ≤ y - cntEq u' a y :=
     ⟨n, le_rfl, by have := cntLt_add_cntEq_le u' a; lia⟩
-  set y0 := Nat.find hex with hy0
-  have hspec := Nat.find_spec hex
-  rw [← hy0] at hspec
-  have heq : cntLt u' a + cntEq u' a y0 = y0 := by
-    rcases Nat.eq_zero_or_eq_succ_pred y0 with h0 | h0
-    · rw [h0] at hspec ⊢
-      have := cntEq_le u' a 0
-      lia
-    · have hmin := Nat.find_min hex (show y0 - 1 < y0 by lia)
-      have h1 := cntEq_le u' a y0
-      have h2 := cntEq_le u' a (y0 - 1)
-      have h3 := cntEq_mono u' a (show y0 - 1 ≤ y0 by lia)
-      have h4 : ¬ cntLt u' a ≤ y0 - 1 - cntEq u' a (y0 - 1) := fun h => hmin ⟨by lia, h⟩
-      lia
-  exact ⟨⟨y0, by lia⟩, (isFixed_insertNth_iff u' a ⟨y0, by lia⟩).2 heq⟩
+  obtain ⟨hn, hspec⟩ := Nat.find_spec hex
+  have hmin := fun h => Nat.find_min hex (m := Nat.find hex - 1) h
+  have := cntEq_le u' a (Nat.find hex)
+  have := cntEq_le u' a (Nat.find hex - 1)
+  have := cntEq_mono u' a (Nat.sub_le (Nat.find hex) 1)
+  exact ⟨⟨Nat.find hex, by lia⟩, (isFixed_insertNth_iff u' a _).2 (by lia)⟩
 
 /-- If inserting `a` at `q < p` and at `p` both create fixed positions, the letter at `q`
 is `a`. -/

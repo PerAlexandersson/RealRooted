@@ -294,15 +294,11 @@ private theorem fallingFactorialTransform_starC_X_mul (c r : ℝ) {f : ℝ[X]}
       fallingFactorialTransform c f * fallingFactorialTransform c g) (g : ℝ[X]) :
     fallingFactorialTransform c (starC c (X * f) g) =
       fallingFactorialTransform c (X * f) * fallingFactorialTransform c g := by
-  -- `X (f ⋆ g)' = (X f') ⋆ g + X (f ⋆ g')`
-  have hkey : X * derivative (starC c f g) =
-      starC c (X * f.derivative) g + X * starC c f g.derivative := by
-    rw [derivative_starC, starC_X_mul_left]
-    ring
   have hT : fallingFactorialTransform c (X * starC c f g.derivative) =
       fallingFactorialTransform c (X * derivative (starC c f g)) -
         fallingFactorialTransform c (starC c (X * f.derivative) g) := by
-    rw [hkey, fallingFactorialTransform_add]; ring
+    rw [eq_sub_iff_add_eq, ← fallingFactorialTransform_add, derivative_starC, starC_X_mul_left]
+    ring_nf
   rw [starC_X_mul_left, fallingFactorialTransform_add, mul_assoc,
     fallingFactorialTransform_C_mul, fallingFactorialTransform_X_mul, hT,
     fallingFactorialTransform_X_mul c f, hXf', starC_C_mul_left c r f g,

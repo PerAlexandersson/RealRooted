@@ -209,21 +209,13 @@ theorem firstColumn_zero_succ
     (hunit : LowerTriangularMatrix.IsLowerUnitriangular R)
     (hR : Matrix.IsTotallyNonneg R) {n : ℕ} (hn : R n 0 = 0) :
     R (n + 1) 0 = 0 := by
-  have hnpos : 0 < n := by
-    by_contra h
-    have hnzero : n = 0 := Nat.eq_zero_of_not_pos h
-    subst n
-    simp [hunit.diagonal] at hn
-  let rows : Fin 2 → ℕ := ![n, n + 1]
-  let cols : Fin 2 → ℕ := ![0, n]
-  have hrows : StrictMono rows := by simp [rows, Fin.strictMono_iff_lt_succ]
-  have hcols : StrictMono cols := by simpa [cols, Fin.strictMono_iff_lt_succ] using hnpos
-  have hminor := hR hrows hcols
-  have hentry := hR.nonneg (n + 1) 0
+  have hnpos : 0 < n := Nat.pos_of_ne_zero fun h => by simp [h, hunit.diagonal] at hn
+  have hminor := hR (rows := ![n, n + 1]) (cols := ![0, n]) (by simp [Fin.strictMono_iff_lt_succ])
+    (by simpa [Fin.strictMono_iff_lt_succ] using hnpos)
   rw [Matrix.det_fin_two] at hminor
   change 0 ≤ R n 0 * R (n + 1) n - R n n * R (n + 1) 0 at hminor
   rw [hn, zero_mul, hunit.diagonal n, one_mul] at hminor
-  exact le_antisymm (by linarith) hentry
+  exact le_antisymm (by linarith) (hR.nonneg (n + 1) 0)
 
 theorem firstColumnRatio_mul
     {R : LowerTriangularMatrix ℝ}

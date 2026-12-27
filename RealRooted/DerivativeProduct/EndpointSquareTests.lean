@@ -77,18 +77,14 @@ theorem first_character_not_mem_of_self_tests (hc0 : c 0 = 1) (he : w.eval e = 0
       (derivProduct w c (g - C r) (g - C r)))
     (hd : ∀ r ∈ J, (derivProduct w c (g - C r) (g - C r)).natDegree ≠ 0) :
     g.eval e + c 1 * w.derivative.eval e * g.derivative.eval e ∉ J := by
-  let b := g.eval e + c 1 * w.derivative.eval e * g.derivative.eval e
   intro hb
-  have hscale0 : c 1 * w.derivative.eval e ≠ 0 := fun h ↦ by simp [h] at hscale
+  generalize hb' : g.eval e + c 1 * w.derivative.eval e * g.derivative.eval e = b at hb
   have hv : 0 < (derivProduct w c (g - C b) (g - C b)).eval e := by
     rw [eval_derivProduct_of_eval_eq_zero he, hc0, one_mul, eval_sub, eval_C]
-    apply mul_self_pos.mpr
-    dsimp [b]
-    exact fun hz => mul_ne_zero hscale0 hg (by linarith)
+    exact mul_self_pos.mpr fun hz => mul_ne_zero (right_ne_zero_of_mul hscale.ne') hg (by linarith)
   have hpos := (ht b hb).mul_eval_derivative_pos hε (hd b hb) hv
-  rw [eval_derivative_derivProduct_of_eval_eq_zero he, hc0, one_mul] at hpos
-  simp only [derivative_sub, derivative_C, sub_zero, eval_sub, eval_C] at hpos
-  dsimp [b] at hpos
+  simp only [eval_derivative_derivProduct_of_eval_eq_zero he, hc0, one_mul, derivative_sub,
+    derivative_C, sub_zero, eval_sub, eval_C, ← hb'] at hpos
   nlinarith [mul_pos hscale (sq_pos_of_ne_zero hg)]
 
 /-- With a nonzero endpoint kernel derivative, square tests already force every endpoint

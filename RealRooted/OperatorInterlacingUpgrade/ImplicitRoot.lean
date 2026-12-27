@@ -200,16 +200,12 @@ theorem finRootPolynomial_shift_deriv_nonneg_of_strictInterl
     (hregular : (T (finRootPolynomial r)).derivative.eval ρ ≠ 0) :
     0 ≤ (T (finRootPolynomial r / (X - C (r i)))).eval ρ /
       (T (finRootPolynomial r)).derivative.eval ρ := by
-  have hpnn : HasNonnegCoeffs (finRootPolynomial r) :=
-    hasNonnegCoeffs_finRootPolynomial_of_nonpos hr
-  have hqnn : HasNonnegCoeffs (finRootPolynomial r / (X - C (r i))) :=
-    hasNonnegCoeffs_finRootPolynomial_div_factor_of_nonpos i hr
-  have hprod := hinter.eval_mul_eval_derivative_nonneg
-    ((hTnn hqnn).pos_leadingCoeff hinter.1.1)
-    ((hTnn hpnn).pos_leadingCoeff hinter.2.1.1) hroot
-  rcases lt_or_gt_of_ne hregular with hder_neg | hder_pos
-  · exact div_nonneg_of_nonpos (by nlinarith) hder_neg.le
-  · exact div_nonneg (by nlinarith) hder_pos.le
+  rw [← mul_div_mul_right _ _ hregular]
+  refine div_nonneg (hinter.eval_mul_eval_derivative_nonneg ?_ ?_ hroot) (mul_self_nonneg _)
+  · exact (hTnn (hasNonnegCoeffs_finRootPolynomial_div_factor_of_nonpos i hr)).pos_leadingCoeff
+      hinter.1.1
+  · exact (hTnn (hasNonnegCoeffs_finRootPolynomial_of_nonpos hr)).pos_leadingCoeff
+      hinter.2.1.1
 
 /-- The derivative is nonnegative under the monomial-chain hypotheses. -/
 theorem finRootPolynomial_shift_deriv_nonneg_of_monomialChain

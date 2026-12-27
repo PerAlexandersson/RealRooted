@@ -82,20 +82,16 @@ theorem fPolynomial_derivativeRecurrence_step {d : ℕ} {a b q : ℝ[X]} (ha : a
     fPolynomial (d + 1) (a * q.derivative + b * q) =
       (X + 1) * fPolynomial 2 a * (fPolynomial d q).derivative +
         (fPolynomial 1 b - C (d : ℝ) * fPolynomial 2 a) * fPolynomial d q := by
-  have hq' : q.derivative.natDegree ≤ d :=
-    (natDegree_derivative_le q).trans (by lia)
-  have hbq : (b * q).natDegree ≤ d + 1 :=
-    natDegree_mul_le.trans (by lia)
-  have h1 := fPolynomial_succ_of_natDegree_le hstep
+  have hbq : (b * q).natDegree ≤ d + 1 := natDegree_mul_le.trans (by lia)
   have h2 : fPolynomial (d + 1 + 1) (a * q.derivative + b * q) =
       fPolynomial 2 a * fPolynomial d q.derivative +
         (X + 1) * (fPolynomial 1 b * fPolynomial d q) := by
-    rw [fPolynomial_add, fPolynomial_mul_deg2 ha hq',
+    rw [fPolynomial_add, fPolynomial_mul_deg2 ha ((natDegree_derivative_le q).trans (by lia)),
       fPolynomial_succ_of_natDegree_le hbq, fPolynomial_mul_deg1 hb hq]
-  have h3 := fPolynomial_derivative hq
   have hX : (X + 1 : ℝ[X]) ≠ 0 := by simpa using X_add_C_ne_zero (1 : ℝ)
   apply mul_left_cancel₀ hX
-  linear_combination -h1 + h2 - fPolynomial 2 a * h3
+  linear_combination -fPolynomial_succ_of_natDegree_le hstep + h2 -
+    fPolynomial 2 a * fPolynomial_derivative hq
 
 /-- Rows of a first-order derivative recurrence transform to rows of the transformed recurrence. -/
 theorem eq_fPolynomial_of_derivRec {P Q a b : ℕ → ℝ[X]}
