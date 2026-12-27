@@ -126,16 +126,9 @@ theorem BrandenSolus.third_equiv_of_natDegree_le
     (ha0 : a ≠ 0)
     (hb0 : b ≠ 0) :
     (StrictInterl b a ↔ StrictInterl b p) := by
-  constructor
-  · exact fun hba ↦
-      (BrandenSolus.forward_of_strictInterl_b_a hd hid ha_nonneg hb_nonneg hba).2.1
-  · intro hbp
-    have hlc : p.leadingCoeff = b.leadingCoeff := by
-      rw [hid.1]
-      exact leadingCoeff_add_X_mul_eq_of_natDegree_le ha_le hb0
-    exact
-      strictInterl_b_component_of_strictInterl_sum_of_leadingCoeff_eq
-        hid.1 ha_nonneg hb_nonneg ha0 hb0 hbp hlc
+  exact ⟨fun hba ↦ (BrandenSolus.forward_of_strictInterl_b_a hd hid ha_nonneg hb_nonneg hba).2.1,
+    fun hbp ↦ strictInterl_b_component_of_strictInterl_sum_of_leadingCoeff_eq hid.1 ha_nonneg
+      hb_nonneg ha0 hb0 hbp (hid.1 ▸ leadingCoeff_add_X_mul_eq_of_natDegree_le ha_le hb0)⟩
 
 private theorem allComboRealRooted_addend_of_strictInterl_left
     {a t p : ℝ[X]}

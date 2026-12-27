@@ -104,21 +104,7 @@ theorem validFrom_iff_get (n : Nat) (code : List Nat) :
   induction code generalizing n with
   | nil => simp [ValidFrom]
   | cons r code ih =>
-      rw [ValidFrom, ih]
-      constructor
-      · rintro ⟨hr, hcode⟩ i
-        refine Fin.cases ?_ (fun j => ?_) i
-        · simpa using hr
-        · change code.get j ≤ n + (j.1 + 1)
-          have hj := hcode j
-          lia
-      · intro h
-        constructor
-        · simpa using h ⟨0, by simp⟩
-        · intro i
-          have hi := h i.succ
-          change code.get i ≤ n + (i.1 + 1) at hi
-          lia
+    simp [ValidFrom, ih, Fin.forall_fin_succ, Nat.add_assoc, Nat.add_comm 1]
 
 /-- Every prefix of a valid insertion code is valid. -/
 theorem ValidFrom.take {n : Nat} {code : List Nat}

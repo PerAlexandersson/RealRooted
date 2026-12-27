@@ -30,15 +30,10 @@ theorem IsLaguerrePolya.of_forall_approx {f : ℂ → ℂ}
   intro ε hε
   obtain ⟨N, hN⟩ := exists_nat_one_div_lt hε
   filter_upwards [eventually_ge_atTop (max N ⌈R⌉₊)] with n hn x hx
-  have hxR : ‖x‖ ≤ n := by
-    have h1 : ‖x‖ ≤ R := mem_closedBall_zero_iff.mp (hR hx)
-    have h2 : R ≤ (⌈R⌉₊ : ℝ) := Nat.le_ceil R
-    have h3 : ((⌈R⌉₊ : ℕ) : ℝ) ≤ n := by exact_mod_cast le_of_max_le_right hn
-    linarith
+  have hxR : ‖x‖ ≤ n := (mem_closedBall_zero_iff.mp (hR hx)).trans
+    ((Nat.le_ceil R).trans (by exact_mod_cast le_of_max_le_right hn))
   have hNn : (N : ℝ) ≤ n := by exact_mod_cast le_of_max_le_left hn
-  calc dist (f x) ((P n).map Complex.ofRealHom |>.eval x) < 1 / (n + 1) := hd n x hxR
-    _ ≤ 1 / (N + 1) := by gcongr
-    _ < ε := hN
+  exact ((hd n x hxR).trans_le (by gcongr)).trans hN
 
 /-- A function in the Laguerre–Pólya class is approximated uniformly on every closed disc
 centred at `0` by real-rooted real polynomials. -/

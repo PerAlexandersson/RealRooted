@@ -53,23 +53,8 @@ private theorem widomSubset_eq_iff {N r : ℕ} (σ : Equiv.Perm (Fin N))
     (I : Finset (Fin N)) :
     widomSubset r σ = I ↔ ∀ j : Fin N, j.val < r ↔ σ j ∈ I := by
   classical
-  constructor
-  · intro h j
-    rw [← h]
-    simp only [widomSubset, mem_image, mem_filter, mem_univ, true_and]
-    constructor
-    · exact fun hj => ⟨j, hj, rfl⟩
-    · rintro ⟨i, hi, hij⟩
-      exact σ.injective hij ▸ hi
-  · intro h
-    ext i
-    simp only [widomSubset, mem_image, mem_filter, mem_univ, true_and]
-    constructor
-    · rintro ⟨j, hj, rfl⟩
-      exact (h j).mp hj
-    · intro hi
-      exact ⟨σ.symm i, (h _).mpr (by simpa only [Equiv.apply_symm_apply] using hi),
-        σ.apply_symm_apply i⟩
+  rw [Finset.ext_iff, σ.symm.forall_congr_left]
+  simp [widomSubset]
 
 /-- The chosen variables always form an `r`-element subset when `r ≤ N`. -/
 theorem card_widomSubset {N r : ℕ} (hr : r ≤ N) (σ : Equiv.Perm (Fin N)) :

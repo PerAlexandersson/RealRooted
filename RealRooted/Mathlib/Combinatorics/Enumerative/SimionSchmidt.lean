@@ -692,18 +692,13 @@ private lemma P123_ge (L : List ℕ) (t x : ℕ) (hL : L.Nodup) (l' : List ℕ)
   rw [LAvoids_cons, pairs_cons]
   constructor
   · rintro ⟨⟨ha, _⟩, hh, ht⟩
-    refine ⟨?_, ha, ht⟩
-    intro y hy hty
-    by_cases hyx : y = x
-    · simp [hyx]
-    · exact hh y (mem_perm_erase hL hl hy hyx) hxt hty
+    exact ⟨fun y hy hty => (eq_or_ne y x).elim le_of_eq fun hyx =>
+      hh y (mem_perm_erase hL hl hy hyx) hxt hty, ha, ht⟩
   · rintro ⟨hb, ha, ht⟩
-    refine ⟨⟨ha, ?_⟩, ?_, ht⟩
-    · intro b c hbc hbad
-      dsimp [R123] at hbad
-      have horder : c ≤ b := ht b c hbc (by lia) (by lia)
-      lia
-    · exact fun c hc _ htc => hb c (mem_L_of_perm_erase hl hc) htc
+    refine ⟨⟨ha, fun b c hbc hbad => ?_⟩,
+      fun c hc _ htc => hb c (mem_L_of_perm_erase hl hc) htc, ht⟩
+    dsimp [R123] at hbad
+    lia [ht b c hbc (by lia) (by lia)]
 
 private lemma P132_lt (t x : ℕ) (l' : List ℕ) (hxt : x < t) :
     P132 t (x :: l') ↔ P132 (x + 1) l' := by

@@ -70,21 +70,17 @@ theorem IsLaguerrePolya.mul {f g : ℂ → ℂ}
     IsLaguerrePolya (f * g) := by
   rcases hf with ⟨p, hp, hptend⟩
   rcases hg with ⟨q, hq, hqtend⟩
-  refine ⟨fun n => p n * q n, ?_, ?_⟩
-  · intro n
-    rcases hp n with hpzero | hpsplit
+  refine ⟨fun n => p n * q n, fun n => ?_, ?_⟩
+  · rcases hp n with hpzero | hpsplit
     · simp [hpzero]
     rcases hq n with hqzero | hqsplit
     · simp [hqzero]
     · exact Or.inr (hpsplit.mul hqsplit)
-  · let hmul := hptend.mul₀ hqtend
-        (hptend.continuous <| Filter.Frequently.of_forall fun n =>
-          Polynomial.continuous ((p n).map Complex.ofRealHom))
-        (hqtend.continuous <| Filter.Frequently.of_forall fun n =>
-          Polynomial.continuous ((q n).map Complex.ofRealHom))
-    convert hmul using 1
-    · ext n z
-      simp only [Pi.mul_apply, Polynomial.map_mul, Polynomial.eval_mul]
+  · convert hptend.mul₀ hqtend
+      (hptend.continuous <| .of_forall fun n => Polynomial.continuous _)
+      (hqtend.continuous <| .of_forall fun n => Polynomial.continuous _) using 1
+    ext n z
+    simp only [Pi.mul_apply, Polynomial.map_mul, Polynomial.eval_mul]
 
 /-- Multiplication by a real scalar preserves the zero-aware
 Laguerre--Pólya class. -/

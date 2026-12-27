@@ -43,22 +43,12 @@ private theorem IsInterlacingSeq0NonnegRealRooted.insertZero
     {left right : List ℝ[X]}
     (h : IsInterlacingSeq0NonnegRealRooted (left ++ right)) :
     IsInterlacingSeq0NonnegRealRooted (left ++ 0 :: right) := by
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [isInterlacingSeq0_iff_pairwise]
-    exact pairwise_insert_zero
-      (isInterlacingSeq0_iff_pairwise.mp h.interlacingSeq0)
-  · intro p hp
-    simp only [List.mem_append, List.mem_cons] at hp
-    rcases hp with hp | rfl | hp
-    · exact h.nonnegCoeffs p (by simp [hp])
-    · exact hasNonnegCoeffs_zero
-    · exact h.nonnegCoeffs p (by simp [hp])
-  · intro p hp hp_ne
-    simp only [List.mem_append, List.mem_cons] at hp
-    rcases hp with hp | rfl | hp
-    · exact h.realRooted p (by simp [hp]) hp_ne
-    · exact (hp_ne rfl).elim
-    · exact h.realRooted p (by simp [hp]) hp_ne
+  refine ⟨⟨isInterlacingSeq0_iff_pairwise.2 (pairwise_insert_zero
+    (isInterlacingSeq0_iff_pairwise.1 h.interlacingSeq0)), fun p hp => ?_⟩,
+    fun p hp hp_ne => h.realRooted p (by simpa [hp_ne] using hp) hp_ne⟩
+  by_cases h0 : p = 0
+  · exact h0 ▸ hasNonnegCoeffs_zero
+  · exact h.nonnegCoeffs p (by simpa [h0] using hp)
 
 namespace BrandenVecchi
 

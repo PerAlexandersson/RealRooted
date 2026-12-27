@@ -141,16 +141,11 @@ private theorem weightedHermiteMatrix_quadraticForm_sum (p g : ℝ[X])
           (∑ i : Fin p.natDegree, (b i : ℂ) * z ^ i.val) ^ 2).re := by
   classical
   rw [weightedHermiteMatrix_quadraticForm, Finset.sum_multiset_map_count]
-  simp only [Complex.re_sum, nsmul_eq_mul, Complex.mul_re, Complex.natCast_re,
-    Complex.natCast_im, zero_mul, sub_zero]
-  apply sum_conjugate_pairs _ (complexRoots_toFinset_conj p) _
-  intro z hz
-  rw [complexRoots_count_conj, conjugate_eval₂]
-  have he : (∑ i : Fin p.natDegree, (b i : ℂ) * conj z ^ i.val) =
-      conj (∑ i : Fin p.natDegree, (b i : ℂ) * z ^ i.val) := by
-    simp only [map_sum, map_mul, map_pow, Complex.conj_ofReal]
-  rw [he, ← map_pow]
-  simp only [Complex.conj_re, Complex.conj_im, neg_mul_neg]
+  simp only [Complex.re_sum, nsmul_eq_mul, ← Complex.ofReal_natCast, Complex.re_ofReal_mul]
+  refine sum_conjugate_pairs _ (complexRoots_toFinset_conj p) _ fun z _ => ?_
+  rw [complexRoots_count_conj, conjugate_eval₂,
+    ← Complex.conj_re (g.eval₂ Complex.ofRealHom z * _)]
+  simp [map_sum]
 
 private def rootCoordinateForm (p g : ℝ[X]) : QuadraticForm ℝ
     (((p.complexRoots.toFinset.filter fun z => z.im = 0) → ℝ) ×

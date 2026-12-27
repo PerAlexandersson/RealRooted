@@ -103,17 +103,13 @@ theorem Interlaces.pow_mul_of_quadratic_remainder {q R S : ℝ[X]} (m : ℕ)
   have hbase := strictInterl_quadratic_of_remainder (a := a) (b := b) (c := c)
     (p := p) (d := d) (α := α) (β := β) ha hp hα hcert
   have hstrict : StrictInterl R (q * S) := by rwa [hR, hqS, hR]
-  have hRdeg : R.natDegree = 2 := by rw [hR]; exact natDegree_quadratic ha.ne'
-  have hqSform : q * S =
-      C (a * p) * X ^ 3 + C (a * d + b * p) * X ^ 2 +
-        C (b * d + c * p + α) * X + C (c * d + β) := by
-    rw [hqS, hR]; simp only [C_mul, C_add]; ring
-  have hqSdeg : (q * S).natDegree = 3 := by
-    rw [hqSform]; exact natDegree_cubic (mul_ne_zero ha.ne' hp.ne')
-  have hdeg : R.natDegree + 1 = (q * S).natDegree := by rw [hRdeg, hqSdeg]
-  have hmul := (hstrict.toInterlaces hdeg).mul_both_of_splits (hq.pow m)
-    (pow_ne_zero m hq0)
-  simpa [pow_succ, mul_assoc] using hmul
+  have hdeg : R.natDegree + 1 = (q * S).natDegree := by
+    rw [hqS, hR, natDegree_quadratic ha.ne']
+    symm
+    compute_degree!
+    exact ⟨ha.ne', hp.ne'⟩
+  simpa [pow_succ, mul_assoc] using
+    (hstrict.toInterlaces hdeg).mul_both_of_splits (hq.pow m) (pow_ne_zero m hq0)
 
 /-- Rows `q ^ m * R` and `q ^ (m + 1) * S` interlace when `q * S` leaves a
 remainder certificate after division by the linear polynomial `R`. -/

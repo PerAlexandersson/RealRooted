@@ -347,23 +347,9 @@ theorem unshiftColumnsAfter_shiftColumnsAfter_of_forall_col_gt
     {c : ℕ} {P : Finset (ℕ × ℕ)}
     (hcol : ∀ a ∈ P, c < a.2) :
     unshiftColumnsAfter c (shiftColumnsAfter c P) = P := by
-  classical
-  ext x
-  constructor
-  · intro hx
-    rw [unshiftColumnsAfter, shiftColumnsAfter] at hx
-    rcases Finset.mem_image.mp hx with ⟨y, hy, hxy⟩
-    rcases Finset.mem_image.mp hy with ⟨a, ha, hay⟩
-    subst y
-    have hc_le : c + 1 ≤ a.2 := Nat.succ_le_of_lt (hcol a ha)
-    have hxa : x = a := by simpa [Nat.sub_add_cancel hc_le] using hxy.symm
-    simpa [hxa] using ha
-  · intro hx
-    rw [unshiftColumnsAfter, shiftColumnsAfter]
-    refine Finset.mem_image.mpr ⟨(x.1, x.2 - (c + 1)), ?_, ?_⟩
-    · exact Finset.mem_image.mpr ⟨x, hx, rfl⟩
-    · have hc_le : c + 1 ≤ x.2 := Nat.succ_le_of_lt (hcol x hx)
-      ext <;> simp [Nat.sub_add_cancel hc_le]
+  rw [unshiftColumnsAfter, shiftColumnsAfter, Finset.image_image]
+  refine (Finset.image_congr (g := id) fun a ha => ?_).trans Finset.image_id
+  exact Prod.ext rfl (Nat.sub_add_cancel (hcol a ha))
 
 /-- If a valid placement in `mu_{n-c-1,i}` is shifted back right and the
 bottom-row rook `(i,c)` is reinserted, then the result is a valid placement in
