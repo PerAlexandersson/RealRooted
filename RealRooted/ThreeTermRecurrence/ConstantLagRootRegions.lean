@@ -195,20 +195,15 @@ theorem forall_shiftedChebyshevFamily_isRoot_mem_Icc_iff (c : ℝ) :
 theorem forall_shiftedChebyshevFamily_isRoot_mem_Ioo_iff (c : ℝ) :
     (∀ n r, (shiftedChebyshevFamily c n).IsRoot r → r ∈ Set.Ioo (-4) 0) ↔
       |c| ≤ 1 := by
-  constructor
-  · intro h
-    exact (forall_shiftedChebyshevFamily_isRoot_mem_Icc_iff c).mp
-      (fun n r hr => ⟨(h n r hr).1.le, (h n r hr).2.le⟩)
-  · intro hc n r hr
-    have hupper := (forall_shiftedChebyshevFamily_isRoot_neg_iff c).mpr
-      (abs_le.mp hc).1 n r hr
-    have hreflect := constantLagFamily_eval_neg_two_mul_sub 1 2 (-c) r n
-    have hroot : (shiftedChebyshevFamily (-c) n).IsRoot (-4 - r) := by
-      change (constantLagFamily 1 2 (-c) n).eval (-4 - r) = 0
-      rw [show (-4 - r : ℝ) = -2 * 2 - r by ring, hreflect, neg_neg]
-      exact mul_eq_zero.mpr (Or.inr hr)
-    have hlower := (forall_shiftedChebyshevFamily_isRoot_neg_iff (-c)).mpr
-      (by have := (abs_le.mp hc).2; linarith) n (-4 - r) hroot
-    exact ⟨by linarith, hupper⟩
+  refine ⟨fun h => (forall_shiftedChebyshevFamily_isRoot_mem_Icc_iff c).mp
+    fun n r hr => ⟨(h n r hr).1.le, (h n r hr).2.le⟩, fun hc n r hr => ?_⟩
+  obtain ⟨h1, h2⟩ := abs_le.mp hc
+  have hroot : (shiftedChebyshevFamily (-c) n).IsRoot (-4 - r) := by
+    change (constantLagFamily 1 2 (-c) n).eval (-4 - r) = 0
+    rw [show (-4 - r : ℝ) = -2 * 2 - r by ring,
+      constantLagFamily_eval_neg_two_mul_sub 1 2 (-c) r n, neg_neg]
+    exact mul_eq_zero.mpr (Or.inr hr)
+  have hlower := (forall_shiftedChebyshevFamily_isRoot_neg_iff (-c)).mpr (by linarith) n _ hroot
+  exact ⟨by linarith, (forall_shiftedChebyshevFamily_isRoot_neg_iff c).mpr h1 n r hr⟩
 
 end RealRooted

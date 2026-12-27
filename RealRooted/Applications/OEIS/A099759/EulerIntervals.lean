@@ -37,17 +37,11 @@ theorem interiorRow_mul_eval_neg_ge {n : ℕ} (hn : 8 ≤ n)
         (1 - (4 / 25 : ℝ) * (t * (interiorRow n).coeff 0)) ≤
       t * (interiorRow n).eval (-t) := by
   obtain ⟨ha, hb, -, -⟩ := interiorRow_coefficient_bounds hn
-  have hp : IsPFPolynomial (interiorRow n) :=
-    IsPFPolynomial.of_realRooted_nonneg (interiorRow_hasNonnegCoeffs n) hs
-  have htb := mul_le_mul_of_nonneg_left hb ht
   have hsmall : t * (interiorRow n).coeff 1 ≤ (interiorRow n).coeff 0 := by
-    have hgap : 0 ≤ 1 - (4 / 25 : ℝ) * (t * (interiorRow n).coeff 0) := by linarith
-    have hprod := mul_nonneg ha.le hgap
-    nlinarith only [htb, hprod]
-  have he := hp.coeff_zero_sub_mul_coeff_one_le_eval_neg ha ht hsmall
-  have he' := mul_le_mul_of_nonneg_left he ht
-  have hb' := mul_le_mul_of_nonneg_left hb (sq_nonneg t)
-  nlinarith only [he', hb']
+    nlinarith [mul_le_mul_of_nonneg_left hb ht, mul_nonneg ha.le (sub_nonneg.2 hw)]
+  have he := (IsPFPolynomial.of_realRooted_nonneg (interiorRow_hasNonnegCoeffs n) hs
+    ).coeff_zero_sub_mul_coeff_one_le_eval_neg ha ht hsmall
+  nlinarith only [mul_le_mul_of_nonneg_left he ht, mul_le_mul_of_nonneg_left hb (sq_nonneg t)]
 
 /-- The product estimate excludes a small root of the next row. -/
 theorem interiorRow_next_eval_neg_pos {n : ℕ} (hn : 8 ≤ n)

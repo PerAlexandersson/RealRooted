@@ -249,18 +249,12 @@ theorem generalizedLaguerreFunctional_eq_favardFunctional
     generalizedLaguerreFunctional α p =
       generalizedLaguerreMoment α 0 *
         (generalizedLaguerre_satisfiesFavardRecurrence α).functional p := by
-  have hvanish : ∀ n, n ≠ 0 →
-      Polynomial.momentFunctionalLinearMap
-        (generalizedLaguerreMoment α) (generalizedLaguerre n α) = 0 := by
-    intro n hn
-    have h := generalizedLaguerreInner_eq_zero hα (n := n) 1 (by
-      simpa using Nat.pos_of_ne_zero hn)
-    simpa [generalizedLaguerreInner, generalizedLaguerreFunctional,
-      Polynomial.momentPairing] using h
-  have hmap :=
-    (generalizedLaguerre_satisfiesFavardRecurrence α).linearMap_eq_smul_functional
-      (Polynomial.momentFunctionalLinearMap (generalizedLaguerreMoment α)) hvanish
-  have hp := LinearMap.congr_fun hmap p
+  have hp := LinearMap.congr_fun
+    ((generalizedLaguerre_satisfiesFavardRecurrence α).linearMap_eq_smul_functional
+      (Polynomial.momentFunctionalLinearMap (generalizedLaguerreMoment α)) fun n hn => by
+        simpa [generalizedLaguerreInner, generalizedLaguerreFunctional,
+          Polynomial.momentPairing] using generalizedLaguerreInner_eq_zero hα (n := n) 1
+          (by simpa using Nat.pos_of_ne_zero hn)) p
   simpa [generalizedLaguerreFunctional, smul_eq_mul] using hp
 
 /-- The classical generalized Laguerre moment pairing is its total mass times

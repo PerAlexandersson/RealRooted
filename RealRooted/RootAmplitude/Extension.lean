@@ -51,22 +51,17 @@ omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- At and beyond `i = n - 1` every gap is the final gap. -/
 theorem gap_extend_of_ge (hn : 2 ≤ n) {i : ℕ} (h : n - 1 ≤ i) :
     gap (extend g n) i = lastGap g n := by
+  have key : ∀ j, n - 1 ≤ j →
+      extend g n j = g (n - 1) + ((j - (n - 1) : ℕ) : K) * lastGap g n := by
+    intro j hj
+    rcases Nat.lt_or_ge j n with hjn | hjn
+    · obtain rfl : j = n - 1 := by lia
+      simp [extend_of_lt g n hjn]
+    · exact extend_of_ge g n hjn
   unfold gap
-  rcases Nat.lt_or_ge i n with hi | hi
-  · have hieq : i = n - 1 := by lia
-    subst hieq
-    rw [extend_of_ge (g := g) (n := n) (by lia : n ≤ n - 1 + 1),
-      extend_of_lt (g := g) (n := n) (by lia : n - 1 < n)]
-    have h1 : (n - 1 + 1 - (n - 1) : ℕ) = 1 := by lia
-    rw [h1]
-    push_cast
-    ring
-  · rw [extend_of_ge (g := g) (n := n) (by lia : n ≤ i + 1),
-      extend_of_ge (g := g) (n := n) hi]
-    have h1 : (i + 1 - (n - 1) : ℕ) = (i - (n - 1)) + 1 := by lia
-    rw [h1]
-    push_cast
-    ring
+  rw [key i h, key (i + 1) (by lia), show i + 1 - (n - 1) = i - (n - 1) + 1 by lia]
+  push_cast
+  ring
 
 omit [IsStrictOrderedRing K] in
 /-- Convexity is preserved because the new gaps equal the final old gap. -/

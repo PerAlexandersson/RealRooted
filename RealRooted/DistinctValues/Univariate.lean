@@ -182,20 +182,16 @@ theorem interl_binomialStep {p : ℝ[X]} (hp : IsPFPolynomial p)
     {h : ℕ} (hd : p.natDegree ≤ h) {a : ℝ} (ha : 0 ≤ a) :
     Interl p (binomialStep h a p) := by
   have hnn := hp.hasNonnegCoeffs
-  have htheta : Interl p (theta p) :=
-    interl_mul_X_of_interl hp.derivative_interl_self hnn.derivative hnn
-  have hpolar : Interl p (X * polarTheta h p) :=
-    interl_mul_X_of_interl (interl_polarTheta_self hp hd) (hnn.polarTheta hd) hnn
   have hsum := interl_add_right_of_common_left_of_nonneg
     (interl_add_right_of_common_left_of_nonneg
-      (Interl.C_mul_right_of_nonneg hp.interl_self ha) htheta
+      (Interl.C_mul_right_of_nonneg hp.interl_self ha)
+      (interl_mul_X_of_interl hp.derivative_interl_self hnn.derivative hnn)
       (hasNonnegCoeffs_C_mul ha hnn) hnn.derivative.X_mul)
-    hpolar ((hasNonnegCoeffs_C_mul ha hnn).add hnn.derivative.X_mul)
-    (hnn.polarTheta hd).X_mul
-  have heq : C a * p + theta p + X * polarTheta h p = binomialStep h a p := by
-    simp only [binomialStep, theta, polarTheta]
-    ring
-  rwa [heq] at hsum
+    (interl_mul_X_of_interl (interl_polarTheta_self hp hd) (hnn.polarTheta hd) hnn)
+    ((hasNonnegCoeffs_C_mul ha hnn).add hnn.derivative.X_mul) (hnn.polarTheta hd).X_mul
+  convert hsum using 1
+  simp only [binomialStep, theta, polarTheta]
+  ring
 
 /-- Identifying all markers cannot increase the total degree. -/
 private theorem natDegree_diagonal_le_totalDegree {σ : Type*} (P : MvPolynomial σ ℝ) :

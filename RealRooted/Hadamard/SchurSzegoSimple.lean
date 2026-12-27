@@ -119,21 +119,13 @@ private theorem hb_prod (s : Multiset ℂ) (hs : ∀ τ ∈ s, τ.im ≤ 0) (x :
 private theorem hb_ineq {F : ℂ[X]} (hF : ∀ z : ℂ, 0 < z.im → F.eval z ≠ 0) (x : ℝ) :
     (F.derivative.eval (x : ℂ) * conj (F.eval (x : ℂ))).im ≤ 0 := by
   have hF0 : F ≠ 0 := by rintro rfl; exact hF Complex.I (by simp) (by simp)
-  have hs : F.Splits := IsAlgClosed.splits F
-  have hroots : ∀ τ ∈ F.roots, τ.im ≤ 0 := by
-    intro τ hτ; by_contra h; push Not at h; exact hF τ h ((mem_roots hF0).mp hτ)
-  have hprod := hb_prod F.roots hroots x
-  rw [hs.eq_prod_roots]
-  set G := (F.roots.map fun τ => X - C τ).prod
-  have e : (C F.leadingCoeff * G).derivative.eval (x : ℂ) *
-      conj ((C F.leadingCoeff * G).eval (x : ℂ)) =
-      (Complex.normSq F.leadingCoeff : ℂ) * (G.derivative.eval (x : ℂ) *
-        conj (G.eval (x : ℂ))) := by
-    rw [← Complex.mul_conj]
-    simp only [derivative_mul, derivative_C, zero_mul, zero_add, eval_mul, eval_C, map_mul]
-    ring
-  rw [e, Complex.im_ofReal_mul]
-  exact mul_nonpos_of_nonneg_of_nonpos (Complex.normSq_nonneg _) hprod
+  have hprod := hb_prod F.roots (fun τ hτ => not_lt.mp fun h => hF τ h ((mem_roots hF0).mp hτ)) x
+  rw [(IsAlgClosed.splits F).eq_prod_roots]
+  simp only [derivative_mul, derivative_C, zero_mul, zero_add, eval_mul, eval_C, map_mul]
+  have := mul_nonpos_of_nonneg_of_nonpos (Complex.normSq_nonneg F.leadingCoeff) hprod
+  rw [← Complex.im_ofReal_mul, ← Complex.mul_conj] at this
+  convert this using 2
+  ring
 
 end SchurSzegoAristotle
 

@@ -131,18 +131,13 @@ theorem hasUniqueSimpleDominantRoot_iff_rootMultiplicity {f : ℂ[X]}
       f.conjugateProduct.rootMultiplicity (↑(f.rootRadius ^ 2) : ℂ) = 1 := by
   classical
   rw [hasUniqueSimpleDominantRoot_iff_singleton, rootMultiplicity_conjugateProduct]
-  constructor
-  · rintro ⟨z, hs, hm⟩
-    simp only [hs, Finset.sum_singleton, hm, one_pow]
-  · intro hsum
-    obtain ⟨z, hz⟩ := dominantRoots_nonempty hd
-    have hn (w : ℂ) (hw : w ∈ f.dominantRoots) : f.rootMultiplicity w ^ 2 ≠ 0 := by
-      rw [← count_roots]
-      exact pow_ne_zero _ (Multiset.count_pos.mpr (mem_dominantRoots.mp hw).1).ne'
-    have hsingle := Finset.sum_le_one_iff.mp hsum.le
-    have hzm := (hsingle z z hz hz (hn z hz) (hn z hz)).2
-    refine ⟨z, Finset.eq_singleton_iff_unique_mem.mpr ⟨hz, ?_⟩, by nlinarith⟩
-    exact fun w hw => (hsingle w z hw hz (hn w hw) (hn z hz)).1
+  refine ⟨fun ⟨z, hs, hm⟩ => by simp [hs, hm], fun hsum => ?_⟩
+  have hcard := Finset.card_nsmul_le_sum f.dominantRoots (fun w => f.rootMultiplicity w ^ 2) 1
+    fun w hw => Nat.one_le_pow _ _
+      (rootMultiplicity_pos'.mpr (mem_roots'.mp (mem_dominantRoots.mp hw).1))
+  obtain ⟨z, hs⟩ := Finset.card_eq_one.mp (le_antisymm (by simpa [hsum] using hcard)
+    (Finset.card_pos.mpr (dominantRoots_nonempty hd)))
+  exact ⟨z, hs, by simpa [hs] using hsum⟩
 
 /-- Failure of unique simple dominance is equivalent to a repeated largest real product root. -/
 theorem not_hasUniqueSimpleDominantRoot_iff {f : ℂ[X]} (hd : f.natDegree ≠ 0) :

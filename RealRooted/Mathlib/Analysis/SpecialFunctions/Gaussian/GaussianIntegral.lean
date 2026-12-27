@@ -34,14 +34,7 @@ theorem integrable_eval_mul_exp_neg_mul_sq (p : ℝ[X]) {b : ℝ} (hb : 0 < b) :
     Integrable (fun x : ℝ => p.eval x * Real.exp (-b * x ^ 2)) := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
-      have hfun :
-          (fun x : ℝ => (p + q).eval x * Real.exp (-b * x ^ 2)) =
-            (fun x : ℝ => p.eval x * Real.exp (-b * x ^ 2)) +
-              fun x : ℝ => q.eval x * Real.exp (-b * x ^ 2) := by
-        funext x
-        simp only [Pi.add_apply, eval_add, add_mul]
-      rw [hfun]
-      exact hp.add hq
+      simpa only [eval_add, add_mul, Pi.add_def] using hp.add hq
   | monomial n a =>
       have hn : (0 : ℝ) ≤ n := by positivity
       have h := integrable_rpow_mul_exp_neg_mul_sq

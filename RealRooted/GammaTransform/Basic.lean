@@ -74,21 +74,8 @@ theorem gammaTransform_finset_sum {ι : Type*} (d : ℕ) (s : Finset ι)
 lemma gammaTransform_monomial (d n : ℕ) (a : ℝ) :
     gammaTransform d (monomial n a) =
       if n ≤ d / 2 then C a * gammaBasisTerm d n else 0 := by
-  by_cases h : n ≤ d / 2
-  · rw [ite_eq_left h]
-    unfold gammaTransform
-    rw [Finset.sum_eq_single n]
-    · simp
-    · intro k _ hkn
-      simp [coeff_monomial, hkn.symm]
-    · simp_all
-  · rw [ite_eq_right h]
-    unfold gammaTransform
-    apply Finset.sum_eq_zero
-    intro k hk
-    have hk_le : k ≤ d / 2 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-    have hnk : n ≠ k := by lia
-    simp [coeff_monomial, hnk]
+  unfold gammaTransform
+  simp [Finsupp.single_apply, apply_ite C, ite_mul]
 
 /-- A scalar monomial in the ambient gamma range maps to its basis term. -/
 theorem gammaTransform_C_mul_X_pow {D i : ℕ} (a : ℝ)

@@ -246,20 +246,11 @@ lemma gammaTransform_even_shift (m k : ℕ) (γ : ℝ[X]) (hγ : γ.natDegree �
     gammaTransform (2 * (m + k)) γ =
       (X + 1) ^ (2 * k) * gammaTransform (2 * m) γ := by
   induction k with
-  | zero =>
-      lia
+  | zero => lia
   | succ k ih =>
-      have hhalf : (2 * (m + k)) / 2 = m + k := by lia
-      have hstep : γ.natDegree ≤ (2 * (m + k)) / 2 := by lia
-      calc
-        gammaTransform (2 * (m + k.succ)) γ
-            = gammaTransform (2 * (m + k) + 2) γ := by lia
-        _ = (X + 1) ^ 2 * gammaTransform (2 * (m + k)) γ := by
-              simpa using gammaTransform_pad_two (d := 2 * (m + k)) (γ := γ) hstep
-        _ = (X + 1) ^ 2 * ((X + 1) ^ (2 * k) * gammaTransform (2 * m) γ) := by lia
-        _ = ((X + 1) ^ 2 * (X + 1) ^ (2 * k)) * gammaTransform (2 * m) γ := by grind
-        _ = (X + 1) ^ (2 + 2 * k) * gammaTransform (2 * m) γ := by grind
-        _ = (X + 1) ^ (2 * (k + 1)) * gammaTransform (2 * m) γ := by lia
+    rw [show 2 * (m + (k + 1)) = 2 * (m + k) + 2 by lia, gammaTransform_pad_two (by lia), ih,
+      show 2 * (k + 1) = 2 * k + 2 by lia, pow_add]
+    ring
 
 lemma gammaTransform_minimal_dvd {d : ℕ} {γ : ℝ[X]}
     (hγdeg : γ.natDegree ≤ d / 2) :

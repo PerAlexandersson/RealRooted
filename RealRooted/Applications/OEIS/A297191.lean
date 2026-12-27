@@ -73,18 +73,12 @@ private lemma gammaPolynomial_eq_pathPowerCliquePolynomial (n : ℕ) :
   | zero => simp [gammaPolynomial, pathPowerCliquePolynomial]
   | one => norm_num [gammaPolynomial, pathPowerCliquePolynomial, Finset.sum_range_succ]
   | more n ih ih' =>
-      have h₀ := pathPowerCliquePolynomial_add_lag 2 (2 * n) (by norm_num)
-      have h₁ := pathPowerCliquePolynomial_add_lag 2 (2 * n + 1) (by norm_num)
-      have h₂ := pathPowerCliquePolynomial_add_lag 2 (2 * n + 2) (by norm_num)
-      rw [show 2 * n + 2 - 1 = 2 * n + 1 by lia] at h₀
-      rw [show 2 * n + 1 + 2 = 2 * n + 3 by lia,
-        show 2 * n + 3 - 1 = 2 * n + 2 by lia] at h₁
-      rw [show 2 * n + 2 + 2 - 1 = 2 * n + 3 by lia] at h₂
-      rw [gammaPolynomial_add_two, ih, ih']
-      have htop : 2 * (n + 2) = 2 * n + 2 + 2 := by lia
-      have hmid : 2 * (n + 1) = 2 * n + 2 := by lia
-      rw [htop, hmid, h₂, h₁]
-      linear_combination X * h₀
+      have key (m : ℕ) : pathPowerCliquePolynomial 2 (m + 2) =
+          pathPowerCliquePolynomial 2 (m + 1) + X * pathPowerCliquePolynomial 2 m := by
+        simpa using pathPowerCliquePolynomial_add_lag 2 m (by norm_num)
+      rw [gammaPolynomial_add_two, ih, ih', show 2 * (n + 2) = 2 * n + 2 + 2 by lia,
+        show 2 * (n + 1) = 2 * n + 2 by lia]
+      linear_combination (norm := ring1!) X * key (2 * n) - key (2 * n + 2) - key (2 * n + 1)
 
 private lemma coeff_gammaPolynomial_eq_choose (n k : ℕ) :
     (gammaPolynomial n).coeff k = (Nat.choose (2 * n - k) k : ℝ) := by
