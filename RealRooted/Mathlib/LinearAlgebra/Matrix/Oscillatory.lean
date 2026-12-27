@@ -161,15 +161,11 @@ theorem IsTotallyNonneg.isIrreducible_of_det_ne_zero_of_adjacent_pos
     A.IsIrreducible := by
   cases n with
   | zero =>
-      refine ⟨hA.nonneg, ?_⟩
-      intro i j
-      rw [Fin.eq_zero i, Fin.eq_zero j]
-      have hne : A 0 0 ≠ 0 := by simpa [Matrix.det_fin_one] using hdet
       have hpos : 0 < A 0 0 :=
-        lt_of_le_of_ne (hA.nonneg 0 0) hne.symm
+        (hA.nonneg 0 0).lt_of_ne' (by simpa [Matrix.det_fin_one] using hdet)
       let : Quiver (Fin 1) := toQuiver A
-      exact ⟨(show (0 : Fin 1) ⟶ 0 from PLift.up hpos).toPath, by simp⟩
-  | succ n =>
-      exact isIrreducible_of_nonneg_of_adjacent_pos hA.nonneg hsuper hsub
+      refine ⟨hA.nonneg, fun i j => ⟨(show i ⟶ j from PLift.up ?_).toPath, by simp⟩⟩
+      rwa [Fin.eq_zero i, Fin.eq_zero j]
+  | succ n => exact isIrreducible_of_nonneg_of_adjacent_pos hA.nonneg hsuper hsub
 
 end Matrix

@@ -274,21 +274,13 @@ private theorem rescaledBasisPower_natDegree
     {P : ℕ → ℝ[X]} (hPdeg : ∀ n, (P n).natDegree = n)
     (hPmonic : ∀ n, (P n).Monic) (N m : ℕ) :
     (rescaledBasisPower P N m).natDegree = N := by
-  let s : ℝ := m + 1
-  have hs : s ≠ 0 := by positivity
-  let a : ℝ[X] := C (-(s ^ 2)) + C s * X
-  have hadeg : a.natDegree = 1 := by
-    change (C (-(s ^ 2)) + C s * X).natDegree = 1
-    rw [show C (-(s ^ 2)) + C s * X = C s * X + C (-(s ^ 2)) by ring,
-      natDegree_linear hs]
-  have hinputm : ((X + C (s ^ 2)) ^ N : ℝ[X]).Monic :=
-    (monic_X_add_C (s ^ 2)).pow N
+  have hs : ((m : ℝ) + 1) ≠ 0 := by positivity
+  have hadeg : (C (-(((m : ℝ) + 1) ^ 2)) + C ((m : ℝ) + 1) * X).natDegree = 1 := by
+    rw [add_comm, natDegree_linear hs]
   rw [rescaledBasisPower]
-  change (C ((s ^ N)⁻¹) *
-    (basisTransform P ((X + C (s ^ 2)) ^ N)).comp a).natDegree = N
-  rw [natDegree_C_mul (inv_ne_zero (pow_ne_zero N hs)), natDegree_comp,
+  rw [natDegree_C_mul (by simp [hs]), natDegree_comp,
     basisTransform_natDegree_eq hPdeg (fun n => (hPmonic n).ne_zero)
-      hinputm.ne_zero, natDegree_pow, natDegree_X_add_C, hadeg]
+      ((monic_X_add_C _).pow N).ne_zero, natDegree_pow, natDegree_X_add_C, hadeg]
   ring
 
 /-- The top coefficient of row `N` is `d₀`. -/

@@ -108,13 +108,8 @@ theorem MvRealStable.affineExtension_directionalPDeriv_zero_or
           (directionalPDeriv c P + MvPolynomial.C t * Q) +
         MvPolynomial.X none *
           MvPolynomial.rename some (directionalPDeriv c Q)) := by
-  have hweights : ∀ o : Option σ, 0 ≤ o.elim t c := by
-    intro o
-    cases o with
-    | none => exact ht
-    | some i => exact hc i
-  have hderiv := hPQ.directionalPDeriv_zero_or
-    (fun o : Option σ => o.elim t c) hweights
+  have hderiv := hPQ.directionalPDeriv_zero_or (fun o : Option σ => o.elim t c)
+    fun | none => ht | some i => hc i
   rwa [directionalPDeriv_add_X_mul_rename_some] at hderiv
 
 /-- The affine extension obtained by a nonnegative directional derivative is

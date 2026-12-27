@@ -61,20 +61,15 @@ theorem IsLaguerrePolyaTypeI.isPFMultiplierSequence_of_iteratedDeriv_zero
     (htaylor : ∀ k, (deriv^[k]) f 0 = (gamma k : ℂ)) :
     IsPFMultiplierSequence gamma := by
   rcases hf with ⟨p, hp, hlim⟩
-  apply isPFMultiplierSequence_of_tendsto
+  refine isPFMultiplierSequence_of_tendsto
     (gamma := fun n k => (k.factorial : ℝ) * (p n).coeff k)
-  · exact fun n => (hp n).isPFMultiplierSequence_factorial_mul_coeff
-  · intro k
-    have hcomplex :=
-      (tendstoLocallyUniformly_iterate_deriv_eval_map hlim k).tendstoLocallyUniformlyOn.tendsto_at
-        (Set.mem_univ (0 : ℂ))
-    have hreal := (Complex.continuous_re.tendsto _).comp hcomplex
-    convert hreal using 1
-    · funext n
-      rw [Function.comp_apply, eval_zero_map_iterate_derivative]
-      simp
-    · rw [htaylor k]
-      simp
+    (fun n => (hp n).isPFMultiplierSequence_factorial_mul_coeff) fun k => ?_
+  convert (Complex.continuous_re.tendsto _).comp
+    ((tendstoLocallyUniformly_iterate_deriv_eval_map hlim k).tendstoLocallyUniformlyOn.tendsto_at
+      (Set.mem_univ (0 : ℂ))) using 1
+  · funext n
+    rw [Function.comp_apply, eval_zero_map_iterate_derivative, Complex.ofReal_re]
+  · simp [htaylor k]
 
 private theorem iteratedDeriv_complexExpGeneratingFunction_zero
     (gamma : ℕ → ℝ) {R : NNReal} (hR : 0 < R)

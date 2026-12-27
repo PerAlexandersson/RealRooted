@@ -232,20 +232,9 @@ protected lemma CommonInterleaver.RootSlots.rootSlot_upper_bound
     (hx : x ∈ rootSlotInterval rs ⟨j, by lia⟩) :
     x ≤ rs.get ⟨j - 1, by lia⟩ := by
   by_cases hlast : j = rs.length
-  · have hx_last : x ∈ rootSlotInterval rs
-        ⟨rs.length, by simp⟩ := by
-      simp_all
-    have hlast_up : x ≤ rs.getLast hrs := mem_rootSlotInterval_last_upper (rs := rs) hrs hx_last
-    have hlast_idx :
-        rs.getLast hrs = rs.get ⟨j - 1, by lia⟩ := by
-      calc
-        rs.getLast hrs = rs.get ⟨rs.length - 1, by
-          simp_all⟩ :=
-            getLast_eq_get_lastIndex (rs := rs) hrs
-        _ = rs.get ⟨j - 1, by lia⟩ := by simp_all
-    simp_all
-  · have hj_lt : j < rs.length := lt_of_le_of_ne hj hlast
-    exact (mem_rootSlotInterval_interior_bounds (rs := rs) (j := j) hj0 hj_lt hx).2
+  · subst hlast
+    simpa [List.getLast_eq_getElem] using mem_rootSlotInterval_last_upper (rs := rs) hrs hx
+  · exact (mem_rootSlotInterval_interior_bounds (rs := rs) hj0 (lt_of_le_of_ne hj hlast) hx).2
 
 lemma get_le_get_of_pairwise_ge
     {rs : List ℝ} (hrs : rs.Pairwise (· ≥ ·))

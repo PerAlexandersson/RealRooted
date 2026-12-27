@@ -184,22 +184,18 @@ theorem IsRayleigh.C_mul {σ : Type*} {P : MvPolynomial σ ℝ}
 theorem IsRayleigh.rename {σ τ : Type*} {P : MvPolynomial σ ℝ}
     (hP : IsRayleigh P) (f : σ → τ) (hf : Function.Injective f) :
     IsRayleigh (MvPolynomial.rename f P) := by
-  classical
-  have hnotMem_of_not_range {i : τ} (hi : i ∉ Set.range f) :
-      i ∉ (MvPolynomial.rename f P).vars := by
-    exact fun hivars => hi ⟨_, (mem_vars_rename f P hivars).choose_spec.2⟩
   intro i j x
-  by_cases hi : i ∈ Set.range f
-  · obtain ⟨a, rfl⟩ := hi
-    by_cases hj : j ∈ Set.range f
-    · obtain ⟨b, rfl⟩ := hj
-      rw [rayleighDifference_rename f hf, eval_rename]
-      exact hP a b _
-    · rw [rayleighDifference_comm,
-        rayleighDifference_eq_zero_of_notMem_vars_left _ (hnotMem_of_not_range hj)]
-      simp
-  · rw [rayleighDifference_eq_zero_of_notMem_vars_left _ (hnotMem_of_not_range hi)]
-    simp
+  have hz (i j : τ) (hi : i ∉ Set.range f) :
+      0 ≤ eval x (rayleighDifference (MvPolynomial.rename f P) i j) := by
+    rw [rayleighDifference_eq_zero_of_notMem_vars_left _
+      fun hv => hi ⟨_, (mem_vars_rename f P hv).choose_spec.2⟩, map_zero]
+  by_cases h : i ∈ Set.range f ∧ j ∈ Set.range f
+  · obtain ⟨⟨a, rfl⟩, b, rfl⟩ := h
+    rw [rayleighDifference_rename f hf, eval_rename]
+    exact hP a b _
+  · refine (not_and_or.1 h).elim (hz i j) fun h => ?_
+    rw [rayleighDifference_comm]
+    exact hz j i h
 
 /-- The Rayleigh property is reflected by an injective variable renaming. -/
 theorem IsRayleigh.of_rename {σ τ : Type*} {P : MvPolynomial σ ℝ}

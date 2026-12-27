@@ -79,19 +79,13 @@ private theorem translationLahInterval_pow_sub_le
   have hv : 0 ≤ min u β := le_min hu hβ
   rw [max_eq_right hv]
   have hdist : |min u β - u| ≤ |b - β| := by
-    by_cases h : u ≤ β
-    · simp [min_eq_left h]
-    · rw [min_eq_right (le_of_not_ge h), abs_sub_comm]
-      rw [abs_of_nonneg (by linarith : 0 ≤ u - β),
-        abs_of_nonneg (by linarith : 0 ≤ b - β)]
-      linarith
-  calc
-    |min u β ^ j - u ^ j| ≤ |min u β - u| * j *
-        max |min u β| |u| ^ (j - 1) := abs_pow_sub_pow_le ..
-    _ ≤ |b - β| * j * B ^ (j - 1) := by
-      gcongr
-      · rw [abs_of_nonneg hv, abs_of_nonneg hu]
-        exact max_le ((min_le_right _ _).trans hβB) (hub.trans hbB)
+    rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.2 (min_le_left u β))]
+    rcases min_cases u β with ⟨h, -⟩ | ⟨h, -⟩ <;>
+      linarith [le_abs_self (b - β), abs_nonneg (b - β)]
+  refine (abs_pow_sub_pow_le ..).trans ?_
+  gcongr
+  rw [abs_of_nonneg hv, abs_of_nonneg hu]
+  exact max_le ((min_le_right _ _).trans hβB) (hub.trans hbB)
 
 /-- The clamping error is bounded by total mass times the endpoint error. -/
 private theorem translationLahInterval_moment_sub_le

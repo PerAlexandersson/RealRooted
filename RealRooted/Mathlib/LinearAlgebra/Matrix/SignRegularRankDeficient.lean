@@ -81,17 +81,12 @@ theorem Matrix.rank_deleteColumn_eq_of_minor_ne_zero
     (hminor :
       (A.submatrix rows (j0.succAbove ∘ cols)).det ≠ 0) :
     (A.submatrix id j0.succAbove).rank = r := by
-  let A' : Matrix (Fin n) (Fin k) R := A.submatrix id j0.succAbove
-  have hdet : (A'.submatrix rows cols).det ≠ 0 := by
-    simpa only [A', Matrix.submatrix_submatrix, Function.id_comp] using hminor
-  have hunit : IsUnit (A'.submatrix rows cols) := by
-    simpa only [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero] using hdet
-  apply le_antisymm
-  · exact hrank ▸ Matrix.rank_submatrix_le A id j0.succAbove
-  · calc
-      r = (A'.submatrix rows cols).rank :=
-        by simpa using (Matrix.rank_of_isUnit _ hunit).symm
-      _ ≤ A'.rank := Matrix.rank_submatrix_le A' rows cols
+  have hunit : IsUnit ((A.submatrix id j0.succAbove).submatrix rows cols) := by
+    simpa only [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, Matrix.submatrix_submatrix,
+      Function.id_comp] using hminor
+  refine le_antisymm (hrank ▸ Matrix.rank_submatrix_le A id j0.succAbove) ?_
+  have := Matrix.rank_submatrix_le (A.submatrix id j0.succAbove) rows cols
+  rwa [Matrix.rank_of_isUnit _ hunit, Fintype.card_fin] at this
 
 /-- Karlin's nonzero-cofactor branch for a selected singular square submatrix.
 The displayed signed cofactor vector witnesses the selected-row kernel, while
@@ -422,18 +417,14 @@ theorem Matrix.IsSignConsistentOrder.mul_of_right_isTotallyNonnegRect
     (hL : L.IsSignConsistentOrder r)
     (hA : A.IsTotallyNonnegRect) :
     (L * A).IsSignConsistentOrder r := by
-  classical
   intro rows rows' cols cols' hrows hrows' hcols hcols'
   rw [Matrix.det_submatrix_mul_eq_sum_powersetCard L A rows cols,
-    Matrix.det_submatrix_mul_eq_sum_powersetCard L A rows' cols', Finset.sum_mul]
-  refine Finset.sum_nonneg fun s _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_nonneg fun t _ => ?_
+    Matrix.det_submatrix_mul_eq_sum_powersetCard L A rows' cols', Finset.sum_mul_sum]
+  refine Finset.sum_nonneg fun s _ => Finset.sum_nonneg fun t _ => ?_
   let es : Fin r ↪o Fin n := Set.powersetCard.ofFinEmbEquiv.symm s
   let et : Fin r ↪o Fin n := Set.powersetCard.ofFinEmbEquiv.symm t
-  convert mul_nonneg (hL hrows hrows' es.strictMono et.strictMono)
-    (mul_nonneg (hA es.strictMono hcols) (hA et.strictMono hcols')) using 1
-  ring
+  exact (mul_nonneg (hL hrows hrows' es.strictMono et.strictMono)
+    (mul_nonneg (hA es.strictMono hcols) (hA et.strictMono hcols'))).trans_eq (by ring)
 
 /-- The weighted incidence matrix associated with a block map. -/
 def Matrix.weightedIncidence

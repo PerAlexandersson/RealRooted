@@ -45,20 +45,11 @@ theorem whitneyClearFirstAux_succ_apply_of_ne {N : ℕ}
     (hi : i.val ≠ N - t) :
     whitneyClearFirstAux A (t + 1) i j =
       whitneyClearFirstAux A t i j := by
-  let s : Fin N := ⟨N - (t + 1), by lia⟩
   rw [whitneyClearFirstAux, dite_eq_left ht]
-  by_cases hzero : whitneyClearFirstAux A t s.succ 0 = 0
-  · rw [ite_eq_left hzero]
-  · rw [ite_eq_right hzero]
-    have his : i ≠ s.succ := by
-      intro his
-      apply hi
-      rw [his]
-      simp [s]
-      lia
-    have his' : i ≠ (⟨N - (t + 1), by lia⟩ : Fin N).succ := by simpa only [s] using his
-    simp only [whitneyEliminateFirst, whitneyEliminateAt,
-      Matrix.updateRow_apply, his', ite_false]
+  split_ifs
+  · rfl
+  · simp [whitneyEliminateFirst, whitneyEliminateAt, Matrix.updateRow_apply, Fin.ext_iff]
+    lia
 
 theorem whitneyClearFirstAux_apply_eq_final_of_lt {N : ℕ}
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)

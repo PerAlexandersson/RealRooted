@@ -97,21 +97,17 @@ theorem IsAppellUpTo.coeff {N : ℕ} {P : ℕ → ℝ[X]} (hP : IsAppellUpTo N P
     {n : ℕ} (hn : n ≤ N) {j : ℕ} (hj : j ≤ n) :
     (P n).coeff j = (n.choose j : ℝ) * (P (n - j)).coeff 0 := by
   induction n generalizing j with
-  | zero =>
-      have hj0 : j = 0 := by lia
-      simp [hj0]
+  | zero => simp [show j = 0 by lia]
   | succ n ih =>
-      cases j with
-      | zero => simp
-      | succ j =>
-          have hder := congrArg (fun p : ℝ[X] => p.coeff j) (hP.2 n (by lia))
-          rw [coeff_derivative, coeff_C_mul, ih (by lia) (by lia)] at hder
-          have hchoose : ((n + 1).choose (j + 1) : ℝ) * ((j : ℝ) + 1) =
-              ((n : ℝ) + 1) * n.choose j := by
-            exact_mod_cast (Nat.add_one_mul_choose_eq n j).symm
-          have hjpos : (0 : ℝ) < j + 1 := by positivity
-          rw [show n + 1 - (j + 1) = n - j by lia]
-          nlinarith [congrArg (· * (P (n - j)).coeff 0) hchoose]
+    rcases j with _ | j
+    · simp
+    · have hder := congrArg (fun p : ℝ[X] => p.coeff j) (hP.2 n (by lia))
+      rw [coeff_derivative, coeff_C_mul, ih (by lia) (by lia)] at hder
+      have hchoose := congrArg (Nat.cast : ℕ → ℝ) (Nat.add_one_mul_choose_eq n j)
+      push_cast at hchoose
+      rw [show n + 1 - (j + 1) = n - j by lia]
+      refine mul_right_cancel₀ (Nat.cast_add_one_ne_zero j) ?_
+      linear_combination hder + (P (n - j)).coeff 0 * hchoose
 
 /-- Translating the variable preserves the Appell derivative recurrence. -/
 theorem IsAppellUpTo.comp_X_add_C {N : ℕ} {P : ℕ → ℝ[X]}

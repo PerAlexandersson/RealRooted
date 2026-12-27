@@ -371,21 +371,14 @@ private lemma unionList_shellingRestrictions (sub : Subdivision Base Subdivided)
     unionList (shellingRestrictions sub sh.order) = Subdivided.faces := by
   classical
   ext Q
-  constructor
-  · intro hQ
-    rcases (mem_unionList_iff.mp hQ) with ⟨R, hR, hQR⟩
-    simp only [shellingRestrictions, List.mem_map] at hR
-    rcases hR with ⟨F, hF, rfl⟩
+  simp only [mem_unionList_iff, shellingRestrictions, List.mem_map]
+  refine ⟨?_, fun hQ => ?_⟩
+  · rintro ⟨R, ⟨F, hF, rfl⟩, hQR⟩
     exact (Finset.mem_filter.mp hQR).1
-  · intro hQ
-    obtain ⟨F, hF, hfacet, hcarrier⟩ := sub.covered_by_facet hQ
-    have hfacet' := (Finset.mem_filter.mp hfacet).2
-    have horder : F ∈ sh.order :=
-      (sh.facets_mem F).mp (Finset.mem_filter.mpr ⟨hF, hfacet'⟩)
-    apply mem_unionList_iff.mpr
-    refine ⟨restrictionFaces sub F, ?_, ?_⟩
-    · exact List.mem_map.mpr ⟨F, horder, rfl⟩
-    · simp [restrictionFaces, hQ, hcarrier]
+  · obtain ⟨F, hF, hfacet, hcarrier⟩ := sub.covered_by_facet hQ
+    exact ⟨_, ⟨F, (sh.facets_mem F).mp
+      (Finset.mem_filter.mpr ⟨hF, (Finset.mem_filter.mp hfacet).2⟩), rfl⟩,
+      by simp [restrictionFaces, hQ, hcarrier]⟩
 
 /-- The relative pieces partition all faces of the subdivided complex. -/
 theorem relativePieceFaces_partition (sub : Subdivision Base Subdivided)

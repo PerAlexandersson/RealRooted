@@ -167,22 +167,11 @@ theorem descentCount_complement {n : ℕ} (σ : Perm (Fin n)) :
 private theorem val_lt_of_hasDirectSumCut {n m : ℕ} {σ : Perm (Fin n)}
     (h : HasDirectSumCut σ m) {i : Fin n} (hi : i.val < m) : (σ i).val < m := by
   by_contra hcon
-  push Not at hcon
-  let a : Fin n := ⟨m, h.2.1⟩
-  have hsub : (insert i (Finset.Ici a)).image σ ⊆ Finset.Ici a := by
-    intro v hv
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hv
-    rcases Finset.mem_insert.mp hj with rfl | hj
-    · exact Finset.mem_Ici.mpr (Fin.le_def.mpr hcon)
-    · have hj' : m ≤ j.val := Fin.le_def.mp (Finset.mem_Ici.mp hj)
-      have := h.2.2 i j hi hj'
-      exact Finset.mem_Ici.mpr (Fin.le_def.mpr (by rw [Fin.lt_def] at this; lia))
-  have hi' : i ∉ Finset.Ici a := fun hmem => by
-    have := Fin.le_def.mp (Finset.mem_Ici.mp hmem)
-    lia
-  have hcard := Finset.card_le_card hsub
-  rw [Finset.card_image_of_injective _ σ.injective, Finset.card_insert_of_notMem hi',
-    Fin.card_Ici] at hcard
+  have := Finset.card_le_card_of_injOn σ (s := Finset.Ici (⟨m, h.2.1⟩ : Fin n))
+    (t := Finset.Ioi (σ i))
+    (fun j hj => Finset.mem_Ioi.mpr (h.2.2 i j hi (by simpa [Fin.le_def] using hj)))
+    σ.injective.injOn
+  rw [Fin.card_Ici, Fin.card_Ioi] at this
   lia
 
 /-- A permutation of `Fin (m + k)` with a direct-sum cut at `m` is a direct sum of its blocks. -/

@@ -98,22 +98,15 @@ theorem CoeffUltraLogConcaveUpTo.of_le {d n : ℕ} {a : ℕ → ℝ} (hdn : d �
 theorem CoeffUltraLogConcaveUpTo.logConcave {d : ℕ} {a : ℕ → ℝ}
     (hulc : CoeffUltraLogConcaveUpTo d a) : CoeffLogConcaveUpTo d a := by
   intro k hk0 hkd
-  have hk_pos_real : (0 : ℝ) < k := Nat.cast_pos.mpr hk0
-  have hdk_pos_real : (0 : ℝ) < ((d - k : ℕ) : ℝ) :=
-    Nat.cast_pos.mpr (Nat.sub_pos_of_lt hkd)
   have hfactor_pos : 0 < (k : ℝ) * ((d - k : ℕ) : ℝ) :=
-    mul_pos hk_pos_real hdk_pos_real
+    mul_pos (Nat.cast_pos.mpr hk0) (Nat.cast_pos.mpr (Nat.sub_pos_of_lt hkd))
   have hfactor_le :
       (k : ℝ) * ((d - k : ℕ) : ℝ) ≤
         (k + 1 : ℝ) * ((d - k + 1 : ℕ) : ℝ) := by grind
-  have hulc_k := hulc k hk0 hkd
   rcases le_or_gt (a (k - 1) * a (k + 1)) 0 with hB | hB
   · nlinarith [sq_nonneg (a k)]
-  · have hcombined :
-        a (k - 1) * a (k + 1) * ((k : ℝ) * ((d - k : ℕ) : ℝ)) ≤
-          a k ^ 2 * ((k : ℝ) * ((d - k : ℕ) : ℝ)) :=
-      le_trans (mul_le_mul_of_nonneg_left hfactor_le hB.le) hulc_k
-    simp_all
+  · exact le_of_mul_le_mul_right
+      ((mul_le_mul_of_nonneg_left hfactor_le hB.le).trans (hulc k hk0 hkd)) hfactor_pos
 
 /-- If a nonnegative log-concave sequence strictly decreases at `k`, then it
 strictly decreases at the next adjacent pair, provided the middle term is

@@ -414,21 +414,13 @@ theorem IsLastChangeIndex.deleteFinal
     {w : SnakeWord} {k : ℕ} (h : w.IsLastChangeIndex k)
     (hk : k + 1 < w.deleteFinal.length) :
     w.deleteFinal.IsLastChangeIndex k := by
-  refine ⟨?_, ?_⟩
-  · rw [SnakeWord.mem_changeIndices]
-    refine ⟨by lia, ?_⟩
-    rw [getElem?_deleteFinal_of_lt (by lia),
-      h.getElem?_deleteFinal_final_eq_final hk]
+  have hfin := h.getElem?_deleteFinal_final_eq_final hk
+  refine ⟨SnakeWord.mem_changeIndices.2 ⟨by lia, ?_⟩, fun j hj => ?_⟩
+  · rw [getElem?_deleteFinal_of_lt (by lia), hfin]
     exact h.letter_ne_final
-  · intro j hj
-    rw [SnakeWord.mem_changeIndices] at hj
-    have hj_old : j ∈ w.changeIndices := by
-      rw [SnakeWord.mem_changeIndices]
-      refine ⟨lt_of_lt_of_le hj.1 (length_deleteFinal_le w), ?_⟩
-      rw [← getElem?_deleteFinal_of_lt hj.1,
-        ← h.getElem?_deleteFinal_final_eq_final hk]
-      exact hj.2
-    exact h.all_changes_le j hj_old
+  · obtain ⟨hj1, hj2⟩ := SnakeWord.mem_changeIndices.1 hj
+    refine h.2 j (SnakeWord.mem_changeIndices.2 ⟨hj1.trans_le (length_deleteFinal_le w), ?_⟩)
+    rwa [← getElem?_deleteFinal_of_lt hj1, ← hfin]
 
 /-- The prefix ending at the last-change index has length `k + 1`. -/
 theorem IsLastChangeIndex.takePrefix_succ_length {w : SnakeWord} {k : ℕ}

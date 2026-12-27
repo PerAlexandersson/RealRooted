@@ -51,20 +51,9 @@ theorem MvRealStable.morrisElementary {q N : ℕ}
     MvRealStable (RealRooted.LiuZhang.morrisElementary
       (R := ℝ) q lambda) := by
   rw [RealRooted.LiuZhang.morrisElementary, esymmPart]
-  let s := lambda.conjugate.parts
-  have hs : ∀ k ∈ s, k ≤ q := by
-    exact fun _ hk => (lambda.le_card_parts_of_mem_conjugate_parts hk).trans hlambda
-  change MvRealStable (s.map (esymm (Fin q) ℝ)).prod
-  have hprod : ∀ u : Multiset ℕ, (∀ k ∈ u, k ≤ q) →
-      MvRealStable (u.map (esymm (Fin q) ℝ)).prod := by
-    intro u hu
-    induction u using Multiset.induction_on with
-    | empty => simpa using (MvRealStable.one (sigma := Fin q))
-    | @cons k u ih =>
-        rw [Multiset.map_cons, Multiset.prod_cons]
-        exact MvRealStable.mul (MvRealStable.esymm (hu k (by simp)))
-          (ih fun l hl => hu l (by simp [hl]))
-  exact hprod s hs
+  refine Multiset.prod_induction _ _ (fun _ _ => MvRealStable.mul) MvRealStable.one fun a ha => ?_
+  obtain ⟨k, hk, rfl⟩ := Multiset.mem_map.1 ha
+  exact MvRealStable.esymm ((lambda.le_card_parts_of_mem_conjugate_parts hk).trans hlambda)
 
 /-- The coordinates in `MorrisDegreeCoords q N` of the elementary product `E_lambda`. -/
 def morrisElementaryPoint {q N : ℕ}

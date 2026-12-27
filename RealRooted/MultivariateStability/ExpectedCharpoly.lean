@@ -133,18 +133,8 @@ private lemma toPolyAt_Qmat (i : σ) (B0 : Matrix (Fin n) (Fin n) ℝ)
         (Polynomial.X : Polynomial (MvPolynomial σ ℝ)) •
           ((B i).map MvPolynomial.C).map Polynomial.C := by
   refine Matrix.ext fun a b => ?_
-  simp only [AlgHom.mapMatrix_apply, Matrix.map_apply, Qmat, Matrix.of_apply, map_add, map_sum,
-    map_mul, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-  have h1 : ∀ k, toPolyAt i (MvPolynomial.X k) * toPolyAt i (MvPolynomial.C (B k a b)) =
-      (if k = i then Polynomial.X * Polynomial.C (MvPolynomial.C (B i a b)) else 0) +
-        Polynomial.C (MvPolynomial.X k) *
-          Polynomial.C (MvPolynomial.C (Function.update B i 0 k a b)) := by
-    intro k
-    by_cases hk : k = i
-    · subst hk; simp [toPolyAt, Polynomial.algebraMap_apply]
-    · simp [toPolyAt, hk, Polynomial.algebraMap_apply]
-  rw [Finset.sum_congr rfl fun k _ => h1 k, Finset.sum_add_distrib, Finset.sum_ite_eq']
-  simp [toPolyAt, Polynomial.algebraMap_apply]
+  simp [Qmat, toPolyAt, Polynomial.algebraMap_apply, Function.update_apply, Finset.sum_ite,
+    Matrix.ite_apply, apply_ite (MvPolynomial.C (σ := σ) (R := ℝ)), Finset.filter_eq']
   ring
 
 omit [DecidableEq σ] in

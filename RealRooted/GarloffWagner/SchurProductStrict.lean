@@ -45,17 +45,10 @@ theorem IsPFPolynomial.hasSimpleRoots_factorialHadamardProduct_of_coeff_zero
     (DegreeDropReversal.splits_iff_divX_splits_of_coeff_zero hf0).mp hf
   have hdiv0 : f.divX.coeff 0 ≠ 0 := by simpa [coeff_divX] using hf1
   have hder0 : p.derivative.coeff 0 ≠ 0 := by simpa [coeff_derivative] using hp1
-  have hs := hp.derivative.hasSimpleRoots_factorialHadamardProduct hdiv hdiv0 hder0
-  have hconst : (RealRooted.factorialHadamardProduct f.divX p.derivative).coeff 0 ≠ 0 := by
-    simpa using mul_ne_zero hdiv0 hder0
-  have hfactor : RealRooted.factorialHadamardProduct f p =
-      X * RealRooted.factorialHadamardProduct f.divX p.derivative := by
-    conv_lhs => rw [DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hf0]
-    rw [factorialHadamardProduct_comm (X * f.divX) p,
-      factorialHadamardProduct_X_mul_right,
-      factorialHadamardProduct_comm p.derivative f.divX]
-  rw [hfactor]
-  exact hs.X_mul (by simpa only [IsRoot.def, ← coeff_zero_eq_eval_zero] using hconst)
+  rw [factorialHadamardProduct_comm, DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hf0,
+    factorialHadamardProduct_X_mul_right, factorialHadamardProduct_comm]
+  exact (hp.derivative.hasSimpleRoots_factorialHadamardProduct hdiv hdiv0 hder0).X_mul
+    (by simpa [IsRoot.def, ← coeff_zero_eq_eval_zero] using mul_ne_zero hdiv0 hder0)
 
 /-- A nonzero vector cannot annihilate two independent coefficient columns. -/
 private theorem coeff_zero_or_one_ne_zero_linearCombo {f g : ℝ[X]}

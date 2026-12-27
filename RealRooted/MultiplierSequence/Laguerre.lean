@@ -119,19 +119,13 @@ theorem IsLaguerrePolyaTypeI.isPFMultiplierSequence_eval_natCast {f : ℂ → �
   obtain ⟨p, hp, hlim⟩ := hf
   refine isPFMultiplierSequence_of_tendsto (gamma := fun n k => (p n).eval (k : ℝ))
     (fun n => (hp n).isPFMultiplierSequence_eval) (fun k => ?_)
-  have ht : Tendsto (fun n => ((p n).map Complex.ofRealHom).eval (k : ℂ)) atTop
-      (𝓝 (f k)) := by
+  have ht : Tendsto (fun n => ((p n).map Complex.ofRealHom).eval (k : ℂ)) atTop (𝓝 (f k)) := by
     rw [Uniform.tendsto_nhds_right]
     intro u hu
     obtain ⟨t, htk, hev⟩ := hlim u hu (k : ℂ)
     exact hev.mono fun n hn => hn _ (mem_of_mem_nhds htk)
-  have heq : ∀ n, ((p n).map Complex.ofRealHom).eval (k : ℂ) = (((p n).eval (k : ℝ) : ℝ) : ℂ) :=
-    fun n => by
-      rw [show ((k : ℂ)) = Complex.ofRealHom (k : ℝ) by simp, eval_map, eval₂_at_apply]
-      rfl
-  simp_rw [heq] at ht
-  have hre := (Complex.continuous_re.tendsto _).comp ht
-  exact hre
+  simp only [eval_natCast_map] at ht
+  exact (Complex.continuous_re.tendsto _).comp ht
 
 /-- Shifted rising factorials are PF multiplier sequences: each factor is a shifted
 Euler multiplier with nonnegative shift. This is the product case of Laguerre's theorem,

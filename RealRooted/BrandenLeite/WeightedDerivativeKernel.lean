@@ -37,8 +37,6 @@ theorem upperLacePair_fin_eq (a b : ℕ → ℝ) (n : ℕ) :
     ((lacePair b a).submatrix (Fin.val : Fin (2 * n) → ℕ)
       (Fin.val : Fin n → ℕ)).transpose.submatrix Fin.rev Fin.rev := by
   ext i j
-  have hi := i.isLt
-  have hj := j.isLt
   have hquot : (2 * n - (j.val + 1)) / 2 = n - (j.val / 2 + 1) := by lia
   have hpar : (2 * n - (j.val + 1)) % 2 = 0 ↔ j.val % 2 ≠ 0 := by lia
   have horder : n - (i.val + 1) ≤ n - (j.val / 2 + 1) ↔ j.val / 2 ≤ i.val := by lia
@@ -46,11 +44,7 @@ theorem upperLacePair_fin_eq (a b : ℕ → ℝ) (n : ℕ) :
   simp only [Matrix.submatrix_apply, Matrix.transpose_apply, Fin.val_rev,
     upperLacePair, lacePair, Matrix.of_apply, toeplitz_apply, hquot, hpar,
     horder, hdiff]
-  by_cases h : j.val / 2 ≤ i.val
-  · by_cases hp : j.val % 2 = 0
-    · simp [h, hp]
-    · simp [h, hp]
-  · simp [h]
+  by_cases h : j.val / 2 ≤ i.val <;> by_cases hp : j.val % 2 = 0 <;> simp [h, hp]
 
 /-- Total nonnegativity of the lower Lace pair controls every finite upper
 Lace block. -/

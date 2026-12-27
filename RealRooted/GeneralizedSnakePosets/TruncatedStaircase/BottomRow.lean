@@ -292,17 +292,10 @@ theorem union_nonNestingPlacementsWithoutBottomRow_withBottomRow
   ext P
   rw [Finset.mem_union, mem_nonNestingPlacementsWithoutBottomRow,
     mem_nonNestingPlacementsWithBottomRow, mem_nonNestingPlacements]
-  constructor
-  · rintro (h | h) <;> exact h.1
-  · intro hP
-    by_cases hbottom : ∃ a ∈ bottomRowCells n i, a ∈ P
-    · exact Or.inr ⟨hP, hbottom⟩
-    · left
-      refine ⟨hP, ?_⟩
-      intro c hc
-      have hcell := hP.1 hc
-      rw [bottomRow_mem_truncatedStaircase_cells] at hcell
-      exact hbottom ⟨(i, c), by simpa using hcell, hc⟩
+  refine ⟨by rintro (h | h) <;> exact h.1, fun hP ↦ ?_⟩
+  by_cases hbottom : ∃ a ∈ bottomRowCells n i, a ∈ P
+  · exact Or.inr ⟨hP, hbottom⟩
+  · exact Or.inl ⟨hP, fun c hc ↦ hbottom ⟨(i, c), by simpa using hP.1 hc, hc⟩⟩
 
 /-- The sum over all placements with a bottom-row rook is the sum of the
 fixed-bottom-row slices. -/

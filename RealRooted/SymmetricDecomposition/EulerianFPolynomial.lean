@@ -101,15 +101,11 @@ theorem Interlaces.fPolynomial_thetaPlusOne {p q : ℝ[X]} (h : Interlaces p q)
     Interlaces (fPolynomial p.natDegree (RealRooted.thetaPlusOne p))
       (fPolynomial q.natDegree (RealRooted.thetaPlusOne q)) := by
   have ht := h.thetaPlusOne
-  have hpone : ∀ r ∈ (RealRooted.thetaPlusOne p).roots, r < 1 := fun r hr =>
-    (roots_nonpos_of_hasNonnegCoeffs hp.thetaPlusOne r hr).trans_lt zero_lt_one
-  have hqone : ∀ r ∈ (RealRooted.thetaPlusOne q).roots, r < 1 := fun r hr =>
-    (roots_nonpos_of_hasNonnegCoeffs hq.thetaPlusOne r hr).trans_lt zero_lt_one
-  have hp1 : ¬ (RealRooted.thetaPlusOne p).IsRoot 1 :=
-    (eval_one_pos_of_hasNonnegCoeffs hp.thetaPlusOne ht.2.1.1).ne'
-  have hq1 : ¬ (RealRooted.thetaPlusOne q).IsRoot 1 :=
-    (eval_one_pos_of_hasNonnegCoeffs hq.thetaPlusOne ht.1.1).ne'
-  have hpos := ht.toStrictInterl.fPolynomial_natDegree_of_roots_lt_one hpone hqone
+  have hone : ∀ {r : ℝ[X]}, HasNonnegCoeffs r → ∀ x ∈ (RealRooted.thetaPlusOne r).roots, x < 1 :=
+    fun hr x hx => (roots_nonpos_of_hasNonnegCoeffs hr.thetaPlusOne x hx).trans_lt zero_lt_one
+  have hp1 := (eval_one_pos_of_hasNonnegCoeffs hp.thetaPlusOne ht.2.1.1).ne'
+  have hq1 := (eval_one_pos_of_hasNonnegCoeffs hq.thetaPlusOne ht.1.1).ne'
+  have hpos := ht.toStrictInterl.fPolynomial_natDegree_of_roots_lt_one (hone hp) (hone hq)
   have hi := hpos.toInterlaces (by
     rw [natDegree_fPolynomial_natDegree hp1, natDegree_fPolynomial_natDegree hq1]
     exact ht.2.2.1)

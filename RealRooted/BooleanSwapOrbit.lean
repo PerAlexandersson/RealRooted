@@ -130,16 +130,9 @@ theorem weightedBooleanVariableChoiceSum_hasNonnegCoeffs
       (weightedBooleanVariableChoiceSum fixed s left right
         leftWeight rightWeight) := by
   rw [weightedBooleanVariableChoiceSum_eq]
-  apply MvPolynomial.HasNonnegCoeffs.mul
-  · unfold MvPolynomial.finsetMonomial
-    apply MvPolynomial.HasNonnegCoeffs.prod
-    exact fun i hi => MvPolynomial.HasNonnegCoeffs.X i
-  · apply MvPolynomial.HasNonnegCoeffs.prod
-    intro i hi
-    exact ((MvPolynomial.HasNonnegCoeffs.C (hleft i hi)).mul
-      (MvPolynomial.HasNonnegCoeffs.X (left i))).add
-        ((MvPolynomial.HasNonnegCoeffs.C (hright i hi)).mul
-          (MvPolynomial.HasNonnegCoeffs.X (right i)))
+  exact (MvPolynomial.HasNonnegCoeffs.prod fun i _ => .X i).mul
+    (.prod fun i hi => ((MvPolynomial.HasNonnegCoeffs.C (hleft i hi)).mul (.X _)).add
+      ((MvPolynomial.HasNonnegCoeffs.C (hright i hi)).mul (.X _)))
 
 /-- Nonnegative, nontrivial independent weights preserve multivariate real
 stability of the Boolean variable-choice sum. -/
@@ -294,16 +287,11 @@ theorem weightedBooleanSwapOrbitNormalForm_mvRealStable_of_nonneg
       0 < leftWeight i ∨ 0 < rightWeight i) :
     MvRealStable (weightedBooleanSwapOrbitNormalForm inactive fixed active
       left right leftWeight rightWeight) := by
-  apply weightedBooleanSwapOrbitNormalForm_mvRealStable inactive fixed active
-    left right leftWeight rightWeight
-  · intro i hi
-    have hiunion : i ∈ inactive ∪ active := by simp [hi]
-    rcases hpos i hiunion with hli | hri
-    · exact ne_of_gt (add_pos_of_pos_of_nonneg hli (hright i hiunion))
-    · exact ne_of_gt (add_pos_of_nonneg_of_pos (hleft i hiunion) hri)
-  · exact fun i hi => hleft i (by simp [hi])
-  · exact fun i hi => hright i (by simp [hi])
-  · exact fun i hi => hpos i (by simp [hi])
+  refine weightedBooleanSwapOrbitNormalForm_mvRealStable inactive fixed active left right
+    leftWeight rightWeight (fun i hi => ?_) (fun i hi => hleft i (by simp [hi]))
+    (fun i hi => hright i (by simp [hi])) (fun i hi => hpos i (by simp [hi]))
+  have hm : i ∈ inactive ∪ active := by simp [hi]
+  exact ne_of_gt (by rcases hpos i hm with h | h <;> linarith [hleft i hm, hright i hm])
 
 /-- With nonnegative pair weights, a weighted Boolean orbit is either zero or
 multivariate real stable.  The zero case occurs when some pair has both

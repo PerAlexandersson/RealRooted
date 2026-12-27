@@ -200,24 +200,19 @@ private theorem conv_eq_sum_toep_shift (a g : ℕ → ℝ) (r n : ℕ) (hn : r +
 by the `2 × 2` Cauchy–Binet inequality for Toeplitz matrices; the absence of internal zeros is
 `Hoggar.conv_noInternalZeros`. -/
 theorem GLC.conv {a g : ℕ → ℝ} (ha : GLC a) (hg : GLC g) : GLC (Hoggar.conv a g) := by
-  refine ⟨fun r => sum_nonneg fun i _ => mul_nonneg (ha.nonneg _) (hg.nonneg _), ?_, ?_⟩
-  · intro r hr
-    have e1 := conv_eq_sum_toep a g r (r + 2) (by lia)
-    have e2 := conv_eq_sum_toep a g (r + 1) (r + 2) (by lia)
-    have e3 := conv_eq_sum_toep_shift a g r (r + 2) (by lia)
-    have e4 := conv_eq_sum_toep_shift a g (r - 1) (r + 2) (by lia)
-    rw [show r - 1 + 1 = r by lia] at e4
-    have key := cauchyBinet_tp2 (range (r + 2)) (toep g r) (toep g (r + 1))
-      (fun i => toep a i 0) (fun i => toep a i 1)
-      (fun i _ j _ hij => hg.toep_tp2 (by lia) hij)
-      (fun i _ j _ hij => by
-        have := ha.toep_tp2 (r₁ := i) (r₂ := j) (i₁ := 0) (i₂ := 1) hij (by lia)
-        linarith)
-    rw [← e1, ← e2, ← e3, ← e4] at key
-    rw [sq]
-    exact key
-  · intro i j k hij hjk hi hk
-    exact Hoggar.conv_noInternalZeros ha.nonneg hg.nonneg ha.niz hg.niz hij hjk hi hk
+  refine ⟨fun r => sum_nonneg fun i _ => mul_nonneg (ha.nonneg _) (hg.nonneg _), fun r hr => ?_,
+    fun i j k hij hjk hi hk =>
+      Hoggar.conv_noInternalZeros ha.nonneg hg.nonneg ha.niz hg.niz hij hjk hi hk⟩
+  have e4 := conv_eq_sum_toep_shift a g (r - 1) (r + 2) (by lia)
+  rw [show r - 1 + 1 = r by lia] at e4
+  have key := cauchyBinet_tp2 (range (r + 2)) (toep g r) (toep g (r + 1))
+    (fun i => toep a i 0) (fun i => toep a i 1)
+    (fun i _ j _ hij => hg.toep_tp2 (by lia) hij)
+    (fun i _ j _ hij => by
+      linarith [ha.toep_tp2 (r₁ := i) (r₂ := j) (i₁ := 0) (i₂ := 1) hij (by lia)])
+  rw [← conv_eq_sum_toep a g r (r + 2) (by lia), ← conv_eq_sum_toep a g (r + 1) (r + 2) (by lia),
+    ← conv_eq_sum_toep_shift a g r (r + 2) (by lia), ← e4] at key
+  rwa [sq]
 
 /-- The convolution of `g` with `a` in Toeplitz form, for `g` supported on `[0, D]`. -/
 theorem conv_eq_sum_toep_of_support (a g : ℕ → ℝ) (D r : ℕ) (hg : ∀ i, D < i → g i = 0) :
@@ -260,24 +255,19 @@ theorem LCNIZ.rev {d : ℕ} {a : ℕ → ℝ} (h : LCNIZ d a) : LCNIZ d (fun k =
 
 /-- The window `j ↦ b (s - j)` (zero for `j > s`) of a `GLC` sequence is `GLC`. -/
 theorem GLC.window {b : ℕ → ℝ} (h : GLC b) (s : ℕ) : GLC (fun j => toep b s j) := by
-  refine ⟨fun j => h.toep_nonneg s j, ?_, ?_⟩
-  · intro j hj
-    by_cases hjs : j + 1 ≤ s
-    · unfold toep
-      rw [ite_eq_left (by lia), ite_eq_left hjs, ite_eq_left (by lia)]
-      have := h.lc (s - j) (by lia)
+  refine ⟨h.toep_nonneg s, fun j hj => ?_, fun i j k hij hjk hi hk => ?_⟩
+  · by_cases hjs : j + 1 ≤ s
+    · have := h.lc (s - j) (by lia)
       rw [show s - j - 1 = s - (j + 1) by lia, show s - j + 1 = s - (j - 1) by lia] at this
+      simp only [toep, ite_eq_left hjs, ite_eq_left (show j ≤ s by lia),
+        ite_eq_left (show j - 1 ≤ s by lia)]
       linarith
-    · have : toep b s (j + 1) = 0 := by rw [toep, ite_eq_right hjs]
-      rw [this, mul_zero]
-      exact sq_nonneg _
-  · intro i j k hij hjk hi hk
-    unfold toep at hi hk ⊢
-    split_ifs at hk with hks
-    · rw [ite_eq_left (by lia)]
-      rw [ite_eq_left (by lia)] at hi
-      exact h.niz (s - k) (s - j) (s - i) (by lia) (by lia) hk hi
-    · exact absurd rfl hk
+    · simp only [toep, ite_eq_right hjs, mul_zero]
+      positivity
+  · have hks : k ≤ s := by_contra fun hks => hk (ite_eq_right hks)
+    simp only [toep, ite_eq_left hks, ite_eq_left (show j ≤ s by lia),
+      ite_eq_left (show i ≤ s by lia)] at hi hk ⊢
+    exact h.niz _ _ _ (by lia) (by lia) hk hi
 
 end RealRooted.LiuMao
 

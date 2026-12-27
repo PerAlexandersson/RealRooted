@@ -250,20 +250,10 @@ private lemma two_le_count_map_univ_of_eq
     2 ≤ (Finset.univ.val.map f).count (f a) := by
   classical
   rw [Multiset.count_map]
-  have hsub :
-      ({a, b} : Finset α) ⊆ Finset.univ.filter (fun x => f a = f x) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl
-    · simp
-    · simp [hfab]
   calc
     2 = ({a, b} : Finset α).card := by simp [hab]
-    _ ≤ (Finset.univ.filter (fun x => f a = f x)).card :=
-      Finset.card_le_card hsub
-    _ = (Finset.univ.val.filter fun x => f a = f x).card := by
-      rw [← Finset.filter_val]
-      rfl
+    _ ≤ _ := Finset.card_le_card (t := Finset.univ.filter fun x => f a = f x) fun x hx ↦ by
+      rcases Finset.mem_insert.1 hx with rfl | hx <;> simp_all
 
 private lemma card_prod_insert_erase_eq_of_eq
     {α M : Type*} [DecidableEq α] [CommMonoid M]
