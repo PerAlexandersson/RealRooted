@@ -307,17 +307,7 @@ theorem coordinateWronskian_quadratic_discriminant
         4 * coordinateWronskian Q B i * coordinateWronskian P A i =
       (coordinateWronskian P B i - coordinateWronskian Q A i) ^ 2 -
         4 * coordinateWronskian P Q i * coordinateWronskian A B i := by
-  calc
-    _ = (coordinateWronskian P B i + coordinateWronskian Q A i) ^ 2 -
-        4 * (coordinateWronskian P A i *
-          coordinateWronskian Q B i) := by ring
-    _ = (coordinateWronskian P B i + coordinateWronskian Q A i) ^ 2 -
-        4 * (coordinateWronskian P Q i *
-          coordinateWronskian A B i +
-            coordinateWronskian P B i *
-              coordinateWronskian Q A i) := by
-      rw [coordinateWronskian_plucker P Q A B i]
-    _ = _ := by ring
+  linear_combination (-4) * coordinateWronskian_plucker P Q A B i
 
 /-- Adding a perturbation to the right slope changes the Plücker-form
 quadratic discriminant by an explicit correction. -/

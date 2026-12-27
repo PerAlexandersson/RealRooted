@@ -104,13 +104,9 @@ theorem derivProductPowMap_realRooted_iff_equal_levels
     ∀ p : ℝ[X], IsRealRootedIn J p → p.natDegree ≤ 2 →
       IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p) := by
   classical
-  refine ⟨fun h p hp _ ↦ h p hp, fun h ↦ ?_⟩
-  apply (derivProductPowMap_realRooted_iff_Icc ha hw hA hg hJ huv hW).mpr
-  intro p hp hpd
-  have hb : (interiorEndpointValues g J u v).card ≤ 1 := by
-    unfold interiorEndpointValues
-    rw [he, Finset.pair_eq_singleton]
-    exact (Finset.card_filter_le _ _).trans (by simp only [Finset.card_singleton, le_refl])
-  exact h p hp (hpd.trans (max_le le_rfl (by lia)))
+  refine ⟨fun h p hp _ ↦ h p hp, fun h ↦
+    (derivProductPowMap_realRooted_iff_Icc ha hw hA hg hJ huv hW).mpr fun p hp hpd ↦
+      h p hp (hpd.trans (max_le le_rfl ?_))⟩
+  simp [interiorEndpointValues, he, Finset.filter_singleton, apply_ite Finset.card, ite_le_one]
 
 end RealRooted

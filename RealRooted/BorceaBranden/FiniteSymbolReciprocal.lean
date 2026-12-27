@@ -61,15 +61,8 @@ private theorem degreeOf_rightComplementMonomial_one_le
   classical
   rw [rightComplementMonomial_one m]
   intro i
-  rw [degreeOf_le_iff]
-  intro d hd
-  simp only [support_monomial, ite_eq_right one_ne_zero,
-    Finset.mem_singleton] at hd
-  subst d
-  by_cases hi : Sum.inr i ∈
-      (Finset.univ \ m.1.support).map (sumInrEmbedding tau sigma)
-  · simp [Finsupp.indicator_apply, hi]
-  · simp [Finsupp.indicator_apply, hi]
+  simp [degreeOf_le_iff, Finsupp.indicator_apply]
+  split_ifs <;> simp
 
 private theorem degreeOf_rename_inl_le_zero
     {sigma tau : Type*} (A : MvPolynomial tau ℂ) (i : sigma) :

@@ -29,15 +29,9 @@ theorem desLeCount_eq_sum_desCount (n k : ℕ) (E : Finset ℕ) :
   · refine sum_congr rfl fun D hD => ?_
     congr 1
     ext w
-    simp only [mem_filter, mem_univ, true_and]
     have hDE := mem_powerset.mp hD
-    constructor
-    · rintro ⟨⟨h1, _⟩, h3⟩
-      exact ⟨h1, h3⟩
-    · rintro ⟨h1, h3⟩
-      exact ⟨⟨h1, h3 ▸ hDE⟩, h3⟩
-  · simp only [coe_filter, mem_univ, true_and, mem_coe, mem_powerset] at hw ⊢
-    exact hw.2
+    simp +contextual [hDE]
+  · simpa using (mem_filter.mp hw).2.2
 
 /-- Möbius inversion on the Boolean lattice: if `G T = ∑ D ⊆ T, F D` for all `T ⊆ S`, then
 `F S = ∑ T ⊆ S, (-1)^|S \ T| G T`. -/

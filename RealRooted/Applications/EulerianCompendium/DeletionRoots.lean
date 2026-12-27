@@ -270,20 +270,12 @@ theorem deletionComponents_compatible (a k : ℕ) :
     Compatible (deletionFirst a k) (deletionSecond a k) := by
   induction k using Nat.strong_induction_on with
   | ind k ih =>
-    cases k with
-    | zero => exact deletionComponents_zero_compatible a
-    | succ j =>
-      have hprev : Compatible (deletionFirst a j) (deletionSecond a j) :=
-        ih j (by lia)
-      have hQpf : IsPFPolynomial (deletionPolynomial a (j + 1)) := by
-        cases j with
-        | zero => simpa using deletionPolynomial_one_pf a
-        | succ i =>
-          have hi : Compatible (deletionFirst a i) (deletionSecond a i) :=
-            ih i (by lia)
-          simpa [Nat.succ_eq_add_one] using
-            deletionPolynomial_pf_of_components a i hi
-      exact deletionComponents_next a j hprev hQpf
+    rcases k with _ | j
+    · exact deletionComponents_zero_compatible a
+    · refine deletionComponents_next a j (ih j (by lia)) ?_
+      rcases j with _ | i
+      · simpa using deletionPolynomial_one_pf a
+      · simpa using deletionPolynomial_pf_of_components a i (ih i (by lia))
 
 /-- The deletion-stable family of paper `thm:largerFamily` is PF, hence has
 only real nonpositive roots. -/

@@ -91,19 +91,10 @@ theorem derivative_affineNegativePowerRow (κ : ℝ) (Q : PowerSeries ℝ)
     Polynomial.derivative (affineNegativePowerRow κ Q n) =
       Polynomial.C κ * affineNegativePowerRow (κ + 1) Q (n - 1) := by
   rcases n with (_ | m) | m
-  · change Polynomial.derivative (affineNegativePowerRow κ Q 0) =
-      Polynomial.C κ * affineNegativePowerRow (κ + 1) Q (0 - 1)
-    rw [affineNegativePowerRow_zero κ Q hQ,
-      affineNegativePowerRow_of_neg _ Q (by lia : (0 : ℤ) - 1 < 0)]
-    simp
-  · change Polynomial.derivative (affineNegativePowerRow κ Q ((m + 1 : ℕ) : ℤ)) =
-      Polynomial.C κ * affineNegativePowerRow (κ + 1) Q (((m + 1 : ℕ) : ℤ) - 1)
-    have : ((m + 1 : ℕ) : ℤ) - 1 = (m : ℤ) := by lia
-    rw [this, affineNegativePowerRow_natCast, affineNegativePowerRow_natCast,
-      derivative_affineNegativePowerCoeff_succ κ Q hQ m]
-  · rw [affineNegativePowerRow_of_neg _ Q (by lia : Int.negSucc m < 0),
-      affineNegativePowerRow_of_neg _ Q (by lia : Int.negSucc m - 1 < 0)]
-    simp
+  · simp [affineNegativePowerRow_zero κ Q hQ, affineNegativePowerRow_of_neg]
+  · rw [Int.ofNat_eq_natCast, affineNegativePowerRow_natCast, Nat.cast_succ, add_sub_cancel_right,
+      affineNegativePowerRow_natCast, derivative_affineNegativePowerCoeff_succ κ Q hQ m]
+  · simp [affineNegativePowerRow_of_neg, Int.negSucc_lt_zero]
 
 section Evaluation
 

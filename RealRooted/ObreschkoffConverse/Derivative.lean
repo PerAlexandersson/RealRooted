@@ -37,20 +37,16 @@ theorem derivative_interl_of_strictInterl_succDegree {f g : ℝ[X]}
     (hfg : StrictInterl f g) (hdeg : f.natDegree + 1 = g.natDegree) :
     Interl f.derivative g.derivative := by
   rcases derivative_eq_zero_or_ne_zero_and_splits hfg.1.2 with hfzero | hfrr
-  · rw [hfzero]
-    exact interl_zero_left _
+  · exact hfzero ▸ interl_zero_left _
   rcases derivative_eq_zero_or_ne_zero_and_splits hfg.2.1.2 with hgzero | hgrr
   · simp_all
-  have hall : AllComboRealRooted f.derivative g.derivative :=
-    (allComboRealRooted_of_strictInterl hfg).derivative
-  have hfdeg : f.natDegree ≠ 0 := Polynomial.derivative_ne_zero.mp hfrr.1
   have hfgdeg' : f.derivative.natDegree + 1 = g.derivative.natDegree := by
+    have := Polynomial.derivative_ne_zero.mp hfrr.1
     rw [f.natDegree_derivative, g.natDegree_derivative]
     lia
-  exact
-    (StrictInterl.forward_of_orientation_of_succDegree hfgdeg'.symm
-      (strictInterl_of_allComboRealRooted hfrr.1 hfrr.2 hgrr.1 hgrr.2 hall
-        (Or.inl hfgdeg'))).toInterl
+  exact (StrictInterl.forward_of_orientation_of_succDegree hfgdeg'.symm
+    (strictInterl_of_allComboRealRooted hfrr.1 hfrr.2 hgrr.1 hgrr.2
+      (allComboRealRooted_of_strictInterl hfg).derivative (Or.inl hfgdeg'))).toInterl
 
 /-- In the same-degree case, existing Obreschkoff machinery gives the
 derivative pair in an interlacing relation up to orientation.  The remaining standard
@@ -123,20 +119,15 @@ theorem derivative_interl_of_strictInterl_sameDegree_monic {f g : ℝ[X]}
     (hf_monic : f.Monic) (hg_monic : g.Monic) (hfg : StrictInterl f g)
     (hdeg : f.natDegree = g.natDegree) (htwo : 2 ≤ f.natDegree) :
     Interl f.derivative g.derivative := by
-  have hfder_ne : f.derivative ≠ 0 :=
-    Polynomial.derivative_ne_zero.mpr (by lia)
-  have hgder_ne : g.derivative ≠ 0 :=
-    Polynomial.derivative_ne_zero.mpr (by lia)
-  have hdeg_der : f.derivative.natDegree = g.derivative.natDegree := by simp_all
+  have hfder_ne : f.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr (by lia)
+  have hgder_ne : g.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr (by lia)
   rcases derivative_interl_or_reverse_of_strictInterl_sameDegree hfg hdeg with
     hinterl | hreverse
   · grind
-  · have hrev : StrictInterl g.derivative f.derivative :=
-      hreverse.toStrictInterl_of_ne hgder_ne hfder_ne
-    have hsum_der : f.derivative.roots.sum ≤ g.derivative.roots.sum :=
-      derivative_roots_sum_le_of_strictInterl_sameDegree_monic
-        hf_monic hg_monic hfg hdeg htwo hrev.2.1.2 hrev.1.2
-    exact (hrev.of_reverse_of_roots_sum_le hdeg_der hsum_der).toInterl
+  · have hrev := hreverse.toStrictInterl_of_ne hgder_ne hfder_ne
+    exact (hrev.of_reverse_of_roots_sum_le (by simp_all)
+      (derivative_roots_sum_le_of_strictInterl_sameDegree_monic hf_monic hg_monic hfg hdeg htwo
+        hrev.2.1.2 hrev.1.2)).toInterl
 
 /-- Nonzero-leading-coefficient degree-at-least-two same-degree branch, obtained from the monic
 branch by normalizing both polynomials by their leading coefficients. -/

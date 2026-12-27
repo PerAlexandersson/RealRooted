@@ -267,19 +267,10 @@ private lemma cubeValuePolynomial_eq_C_mul_monic {d l : ℕ} (hl : l ≤ d) :
   have hfactor : C 2 * X + 1 = C 2 * (X + C (1 / 2 : ℝ)) := by
     rw [mul_add, ← C_mul]
     norm_num
-  rw [cubeValuePolynomial_def]
-  unfold cubeMonicSource
-  rw [hfactor, mul_pow, mul_pow, ← C_pow, ← C_pow]
-  calc
-    (C (2 ^ l : ℝ) * X ^ l) *
-        (C (2 ^ (d - l) : ℝ) * (X + C (1 / 2 : ℝ)) ^ (d - l)) =
-        C ((2 : ℝ) ^ l * 2 ^ (d - l)) *
-          (X ^ l * (X + C (1 / 2 : ℝ)) ^ (d - l)) := by
-            rw [C_mul]
-            ring
-    _ = C (2 ^ d : ℝ) *
-        (X ^ l * (X + C (1 / 2 : ℝ)) ^ (d - l)) := by
-          rw [← pow_add, Nat.add_sub_of_le hl]
+  have h2 : (2 ^ d : ℝ) = 2 ^ l * 2 ^ (d - l) := by rw [← pow_add, Nat.add_sub_of_le hl]
+  rw [cubeValuePolynomial_def, cubeMonicSource, hfactor, mul_pow, mul_pow, ← C_pow, ← C_pow,
+    h2, C_mul]
+  ring
 
 private lemma cubeColoredEulerian_eq_C_mul_monic {d l : ℕ} (hl : l ≤ d) :
     cubeColoredEulerian d l =
@@ -401,10 +392,6 @@ theorem cubeRelativeHRow_isInterlacingSeqNonneg (d : ℕ) :
   intro i j hij
   by_cases hd : d = 0
   · subst d
-    have hi := i.isLt
-    have hj := j.isLt
-    have hij' : i.val < j.val := hij
-    exfalso
     lia
   · exact strictInterl_chain_of_consecutive_of_endpoint
       (cubeRelativeHPolynomial d) 0 (2 * d)

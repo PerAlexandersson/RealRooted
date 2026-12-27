@@ -90,21 +90,16 @@ theorem coeff_one_logOf_translationLahEGFSeries (β : ℝ) {L : PowerSeries ℝ}
 theorem constantCoeff_translationLahEGFSeries (β : ℝ) {L : PowerSeries ℝ}
     (hL : PowerSeries.constantCoeff L = 0) :
     PowerSeries.constantCoeff (translationLahEGFSeries β L) = 1 := by
-  have hc : PowerSeries.constantCoeff ((PowerSeries.exp ℝ).subst L) = 1 := by
-    rw [PowerSeries.constantCoeff_eq,
-      PowerSeries.constantCoeff_subst_of_constantCoeff_zero hL,
-      PowerSeries.constantCoeff_exp, map_one]
+  have hm (f : PowerSeries ℝ) :
+      PowerSeries.constantCoeff (f.map C) = C (PowerSeries.constantCoeff f) :=
+    MvPowerSeries.constantCoeff_map _ _
   have hb : PowerSeries.constantCoeff
       (PowerSeries.C X * (translationLahSubstitutionSeries β).map C) = 0 := by
-    rw [map_mul, PowerSeries.constantCoeff_C, PowerSeries.constantCoeff_eq,
-      PowerSeries.map, MvPowerSeries.constantCoeff_map, ← PowerSeries.constantCoeff_eq,
-      constantCoeff_translationLahSubstitutionSeries, map_zero, mul_zero]
-  simp only [PowerSeries.map] at hb
-  rw [translationLahEGFSeries, map_mul, PowerSeries.constantCoeff_eq,
-    PowerSeries.map, MvPowerSeries.constantCoeff_map, ← PowerSeries.constantCoeff_eq, hc,
-    map_one, one_mul, PowerSeries.constantCoeff_eq,
-    PowerSeries.constantCoeff_subst_of_constantCoeff_zero hb,
-    PowerSeries.constantCoeff_exp, map_one]
+    simp [hm, constantCoeff_translationLahSubstitutionSeries]
+  rw [translationLahEGFSeries, map_mul]
+  erw [hm, PowerSeries.constantCoeff_subst_of_constantCoeff_zero hL,
+    PowerSeries.constantCoeff_subst_of_constantCoeff_zero hb]
+  simp
 
 /-- Formal logarithms of normalized polynomial-valued series are continuous
 in each of their two coefficient indices. -/
