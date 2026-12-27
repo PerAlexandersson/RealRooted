@@ -151,22 +151,17 @@ private theorem norm_one_add_eq_norm_one_sub_of_sq_neg {w : ℂ} {t : ℝ}
     (ht : 0 < t) (hw : w ^ 2 = -(t : ℂ)) :
     ‖1 + w‖ = ‖1 - w‖ := by
   have hsqre : w.re ^ 2 - w.im ^ 2 = -t := by
-    have h := congrArg Complex.re hw
-    simpa [pow_two, Complex.mul_re, sq] using h
+    simpa [pow_two] using congrArg Complex.re hw
   have hsqim : w.re * w.im = 0 := by
     have h := congrArg Complex.im hw
     simp only [pow_two, Complex.mul_im, Complex.neg_im, Complex.ofReal_im] at h
     nlinarith
   have hre : w.re = 0 := by
-    by_contra hne
-    have him : w.im = 0 := (mul_eq_zero.mp hsqim).resolve_left hne
+    refine (mul_eq_zero.mp hsqim).resolve_right fun him => ?_
     rw [him] at hsqre
     nlinarith [sq_nonneg w.re]
-  have hsq : ‖1 + w‖ ^ 2 = ‖1 - w‖ ^ 2 := by
-    rw [← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq]
-    simp [Complex.normSq_apply, Complex.add_re, Complex.add_im,
-      Complex.sub_re, Complex.sub_im, hre]
-  nlinarith [norm_nonneg (1 + w), norm_nonneg (1 - w)]
+  have hconj : 1 - w = (starRingEnd ℂ) (1 + w) := Complex.ext (by simp [hre]) (by simp)
+  rw [hconj, Complex.norm_conj]
 
 /-- A positive interior Chebyshev parameter gives equimodular quadratic roots.
 This supplies the order-two hypothesis in Sokal, CPC 13 (2004), Theorem 1.5(b). -/

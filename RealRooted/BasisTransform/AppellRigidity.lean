@@ -509,23 +509,8 @@ theorem natDegree_le_half_of_sq_eval_neg_le_affine_pow
 private theorem multiset_prod_le_sum_pow_card
     (s : Multiset ℝ) (hs : ∀ x ∈ s, 0 ≤ x) :
     s.prod ≤ s.sum ^ s.card := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | @cons a s ih =>
-      have ha : 0 ≤ a := hs a (by simp)
-      have hs' : ∀ x ∈ s, 0 ≤ x := by simp_all
-      have hsum : 0 ≤ s.sum := Multiset.sum_nonneg hs'
-      have htotal : 0 ≤ a + s.sum := by positivity
-      have hpow : s.sum ^ s.card ≤ (a + s.sum) ^ s.card :=
-        pow_le_pow_left₀ hsum (by linarith) _
-      calc
-        (a ::ₘ s).prod = a * s.prod := by simp
-        _ ≤ a * (s.sum ^ s.card) :=
-          mul_le_mul_of_nonneg_left (ih hs') ha
-        _ ≤ (a + s.sum) * ((a + s.sum) ^ s.card) :=
-          mul_le_mul (by linarith) hpow (pow_nonneg hsum _) htotal
-        _ = (a ::ₘ s).sum ^ (a ::ₘ s).card := by
-          simp [pow_succ']
+  simpa using Multiset.prod_map_le_pow_card (f := RingHom.id ℝ) (t := s) (r := s.sum) hs
+    fun x hx => Multiset.single_le_sum hs x hx
 
 /-- For a monic split polynomial of degree `k ≥ 2`, the sum of the squared roots is
 `coeff (k - 1) ^ 2 - 2 * coeff (k - 2)`. -/

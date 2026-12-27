@@ -268,16 +268,11 @@ lemma not_forall_posCombo_succDegree_noCommon_strictInterl :
       g.natDegree = f.natDegree + 1 →
       (∀ r, f.IsRoot r → ¬ g.IsRoot r) →
       StrictInterl f g :=
-  fun hsucc =>
-    xAddOne_xSq_add_fiveX_add_six_not_strictInterl
-      (hsucc
-        xAddOne_hasPosLeadingCoeff
-        xSq_add_fiveX_add_six_hasPosLeadingCoeff
-        hasNonnegCoeffs_X_add_one
-        xSq_add_fiveX_add_six_hasNonnegCoeffs
-        xAddOne_xSq_add_fiveX_add_six_posComboRealRooted
-        (by simp [xSq_add_fiveX_add_six_natDegree])
-        xAddOne_xSq_add_fiveX_add_six_noCommon)
+  fun hsucc => xAddOne_xSq_add_fiveX_add_six_not_strictInterl <|
+    hsucc xAddOne_hasPosLeadingCoeff xSq_add_fiveX_add_six_hasPosLeadingCoeff
+      hasNonnegCoeffs_X_add_one xSq_add_fiveX_add_six_hasNonnegCoeffs
+      xAddOne_xSq_add_fiveX_add_six_posComboRealRooted (by simp [xSq_add_fiveX_add_six_natDegree])
+      xAddOne_xSq_add_fiveX_add_six_noCommon
 
 /-- The negative half of the right pencil of a compatible successor-degree pair
 need not be real-rooted.  The pair `X + 1, (X + 2)(X + 3)` is compatible and has

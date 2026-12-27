@@ -123,12 +123,8 @@ theorem not_interl_repeated_cubic (t : ℝ) (ht : 0 < t) :
   have hno (r : ℝ) :
       ¬ (((X + C 2) ^ 3 : ℝ[X]).IsRoot r ∧ (C t * (X + C 1) ^ 3 : ℝ[X]).IsRoot r) := by
     rintro ⟨hrf, hrg⟩
-    have hrf' : (r + 2) ^ 3 = 0 := by
-      simpa only [IsRoot.def, eval_pow, eval_add, eval_X, eval_C] using hrf
-    have hrg' : t * (r + 1) ^ 3 = 0 := by
-      simpa only [IsRoot.def, eval_mul, eval_C, eval_pow, eval_add, eval_X] using hrg
-    have hr₂ := eq_zero_of_pow_eq_zero hrf'
-    have hr₁ := eq_zero_of_pow_eq_zero ((mul_eq_zero.mp hrg').resolve_left ht.ne')
+    simp only [IsRoot.def, eval_mul, eval_C, eval_pow, eval_add, eval_X, mul_eq_zero, ht.ne',
+      false_or, pow_eq_zero_iff, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true] at hrf hrg
     linarith
   have hs := ((h.toStrictInterl_of_ne hf hg).hasSimpleRoots_of_no_common_root hno).1
   have hroot : ((X + C 2) ^ 3 : ℝ[X]).IsRoot (-2) := by norm_num [IsRoot.def]

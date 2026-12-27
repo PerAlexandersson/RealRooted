@@ -255,16 +255,12 @@ theorem normalizedResidue_add_sq_lt {t b : ℝ} (ht : t < 0) (hb : 0 < b)
   have hpos := pointwisePlusDifference_pos ht hb hc hp
   rw [normalizedResidue_add ht hb hab, normalizedImag_sq hb hab, Complex.sq_norm,
     phaseAmplitude_normSq hb hab.le (amplitudeDenominator_ne_zero_of_pair_nonreal ht hb hab)]
-  have he : b * scalarNn t b / (scalarD t b ^ 2 * scalarHh t b) -
-      pairImaginaryNumerator t b / (b * scalarD t b ^ 2) *
-        (cofactorSumNumerator t b / (2 * scalarHh t b)) ^ 2 =
-      pointwisePlusDifference t b / (4 * b * scalarD t b ^ 2 * scalarHh t b ^ 2) := by
-    unfold pointwisePlusDifference
-    field_simp [hd.ne', hb.ne', hH.ne']
-    ring
-  have hq := div_pos hpos (show 0 < 4 * b * scalarD t b ^ 2 * scalarHh t b ^ 2 by positivity)
-  rw [← he] at hq
-  exact sub_pos.mp hq
+  rw [← sub_pos]
+  convert div_pos hpos (show 0 < 4 * b * scalarD t b ^ 2 * scalarHh t b ^ 2 by positivity)
+    using 1
+  unfold pointwisePlusDifference
+  field_simp [hd.ne', hb.ne', hH.ne']
+  ring
 
 /-- The minus sign bounds the squared difference of the actual normalized residues. -/
 theorem normalizedResidue_sub_sq_lt {t b : ℝ} (ht : t < 0) (hb : 0 < b)

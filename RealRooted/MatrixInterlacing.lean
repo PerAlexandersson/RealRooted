@@ -414,22 +414,15 @@ private lemma ne_zero_of_natDegree_eq_succ {p : ℝ[X]} {n : ℕ}
 private lemma not_interl_bad_linear_quadratic :
     ¬ Interl (X + 2 : ℝ[X]) ((X + 1) * X) := by
   intro h
-  have hstrict := h.toStrictInterl_of_ne
-    (X_add_C_ne_zero 2) (mul_ne_zero (X_add_C_ne_zero 1) X_ne_zero)
   have hreduced : StrictInterl (X + 1 : ℝ[X]) (X + 2) := by
     apply strictInterl_of_strictInterl_X_mul_of_nonneg
-    · convert hstrict using 1; ring
-    · convert hasNonnegCoeffs_affine_linear
-        (a := 1) (b := 1) (by norm_num) (by norm_num) using 1
-      simp only [C_1, one_mul]
-    · convert hasNonnegCoeffs_affine_linear
-        (a := 1) (b := 2) (by norm_num) (by norm_num) using 1
-      simp only [Polynomial.C_ofNat, C_1, one_mul]
-  have hcross := affine_cross_of_interl
-    (u := 1) (v := 1) (U := 1) (V := 2)
-    zero_lt_one zero_lt_one (by
-      convert hreduced.toInterl using 1 <;>
-      simp (failIfUnchanged := false) only [Polynomial.C_ofNat, C_1, one_mul])
+    · convert h.toStrictInterl_of_ne
+        (X_add_C_ne_zero 2) (mul_ne_zero (X_add_C_ne_zero 1) X_ne_zero) using 1
+      ring
+    · exact hasNonnegCoeffs_X_add_one
+    · simpa [Polynomial.C_ofNat] using hasNonnegCoeffs_X_add_C (a := 2) (by norm_num)
+  have hcross := affine_cross_of_interl (u := 1) (v := 1) (U := 1) (V := 2)
+    zero_lt_one zero_lt_one (by simpa [Polynomial.C_ofNat] using hreduced.toInterl)
   norm_num at hcross
 
 private lemma not_interl_bad_linear_quadratic_raw :

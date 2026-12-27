@@ -62,20 +62,13 @@ theorem mem_convexHull_pos_of_sum_div_eq_zero {ι : Type*} (s : Finset ι) (r : 
     (heq : ∑ i ∈ s, (rho i : ℂ) / (z - r i) = 0) :
     z ∈ convexHull ℝ (r '' {i | i ∈ s ∧ 0 < rho i}) := by
   classical
-  let t := s.filter (fun i => 0 < rho i)
-  have hzero (i : ι) (hi : i ∈ s) (hit : i ∉ t) : rho i = 0 := by
-    have hnot : ¬0 < rho i := fun hp => hit (Finset.mem_filter.mpr ⟨hi, hp⟩)
-    linarith [hnn i hi]
-  have hsum : ∑ i ∈ t, rho i = ∑ i ∈ s, rho i :=
-    Finset.sum_subset (Finset.filter_subset _ _) fun i hi hit => hzero i hi hit
-  have hdiv : ∑ i ∈ t, (rho i : ℂ) / (z - r i) = 0 := by
-    rw [← heq]
-    exact Finset.sum_subset (Finset.filter_subset _ _) fun i hi hit => by
-      simp [hzero i hi hit]
-  simpa only [t, Finset.coe_filter, Set.mem_ofPred_eq] using
-    mem_convexHull_of_sum_div_eq_zero t r rho z
-    (fun i hi => hnn i (Finset.mem_filter.mp hi).1) (hsum.symm ▸ hpos)
-    (fun i hi => hz i (Finset.mem_filter.mp hi).1) hdiv
+  simpa only [Finset.coe_filter, Set.mem_ofPred_eq] using
+    mem_convexHull_of_sum_div_eq_zero (s.filter fun i => 0 < rho i) r rho z
+    (fun i hi => hnn i (Finset.mem_filter.mp hi).1)
+    ((Finset.sum_filter_of_ne fun i hi h => (hnn i hi).lt_of_ne' h).symm ▸ hpos)
+    (fun i hi => hz i (Finset.mem_filter.mp hi).1)
+    ((Finset.sum_filter_of_ne fun i hi h =>
+      (hnn i hi).lt_of_ne' fun h0 => h (by simp [h0])).trans heq)
 
 /-- A positive reciprocal sum with all poles in the closed unit disk is nonzero outside it. -/
 theorem sum_div_ne_zero_of_one_lt_norm {ι : Type*} (s : Finset ι) (r : ι → ℂ)

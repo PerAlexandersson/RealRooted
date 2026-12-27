@@ -294,21 +294,17 @@ private theorem norm_wM_bound {a b p p' q q' : ℂ} {E : ℝ} (hE : 0 ≤ E)
     (hp : ‖p‖ ≤ E) (hp' : ‖p'‖ ≤ E)
     (hq : ‖q‖ ≤ E) (hq' : ‖q'‖ ≤ E) :
     ‖q * (a / 2 * p + p') - (b * q + q') * p‖ ≤ E ^ 2 * (‖a‖ + ‖b‖ + 2) := by
-  have h1 : ‖q * (a / 2 * p + p')‖ ≤ E * (‖a‖ * E + E) := by
-    rw [norm_mul]; apply mul_le_mul hq _ (norm_nonneg _) hE
-    refine (norm_add_le _ _).trans ?_; rw [norm_mul, norm_div]
-    simp only [Complex.norm_ofNat]
-    have : ‖a‖ / 2 * ‖p‖ ≤ ‖a‖ * E := by
-      have := mul_le_mul_of_nonneg_left hp (norm_nonneg a)
-      nlinarith [norm_nonneg a, norm_nonneg p]
-    linarith
-  have h2 : ‖(b * q + q') * p‖ ≤ (‖b‖ * E + E) * E := by
-    rw [norm_mul]; apply mul_le_mul _ hp (norm_nonneg _) (by positivity)
-    refine (norm_add_le _ _).trans ?_; rw [norm_mul]
-    have := mul_le_mul_of_nonneg_left hq (norm_nonneg b)
-    linarith
-  calc _ ≤ ‖q * (a / 2 * p + p')‖ + ‖(b * q + q') * p‖ := norm_sub_le _ _
-    _ ≤ E * (‖a‖ * E + E) + (‖b‖ * E + E) * E := add_le_add h1 h2
+  have h1 : ‖a / 2 * p + p'‖ ≤ ‖a‖ * E + E := by
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_mul, norm_div, Complex.norm_ofNat]
+    nlinarith [mul_le_mul_of_nonneg_left hp (norm_nonneg a), norm_nonneg a, norm_nonneg p]
+  have h2 : ‖b * q + q'‖ ≤ ‖b‖ * E + E := by
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_mul]
+    nlinarith [mul_le_mul_of_nonneg_left hq (norm_nonneg b)]
+  calc _ ≤ ‖q‖ * ‖a / 2 * p + p'‖ + ‖b * q + q'‖ * ‖p‖ := by
+        simpa only [norm_mul] using norm_sub_le (q * (a / 2 * p + p')) ((b * q + q') * p)
+    _ ≤ E * (‖a‖ * E + E) + (‖b‖ * E + E) * E := by gcongr
     _ = E ^ 2 * (‖a‖ + ‖b‖ + 2) := by ring
 
 private theorem norm_wK_bound {a b p p' q q' : ℂ} {E : ℝ} (hE : 0 ≤ E)

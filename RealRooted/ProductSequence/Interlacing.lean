@@ -53,24 +53,19 @@ theorem listInterlaces_self_orderedInsert (a : ℝ) :
 and `L` has degree one, then `f` interlaces `L * f`. -/
 theorem interlaces_self_mul_of_natDegree_eq_one {f L : ℝ[X]} (hf : f ≠ 0) (hs : f.Splits)
     (hL : L.natDegree = 1) : Interlaces f (L * f) := by
-  have hL0 : L ≠ 0 := by
-    rintro rfl
-    simp at hL
+  have hL0 : L ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (hL ▸ one_pos)
   have hLf : L * f ≠ 0 := mul_ne_zero hL0 hf
   have hLs : L.Splits := Splits.of_natDegree_le_one (by rw [hL])
-  obtain ⟨r, hr⟩ : ∃ r, L.roots = {r} := by
-    have hcard : L.roots.card = 1 := by rw [← hL]; exact (splits_iff_card_roots.mp hLs)
-    exact Multiset.card_eq_one.mp hcard
+  obtain ⟨r, hr⟩ := Multiset.card_eq_one.mp (by rw [splits_iff_card_roots.mp hLs, hL])
   set ss := f.roots.sort (· ≤ ·) with hss
   have hsorted : ss.Pairwise (· ≤ ·) := Multiset.pairwise_sort _ _
   refine ⟨⟨hLf, hLs.mul hs⟩, ⟨hf, hs⟩, ?_, ss.orderedInsert (· ≤ ·) r, ss, ?_, hsorted, ?_,
     Multiset.sort_eq _ _, listInterlaces_self_orderedInsert r hsorted⟩
   · rw [natDegree_mul hL0 hf, hL]; ring
   · exact hsorted.orderedInsert r ss
-  · rw [roots_mul hLf, hr, Multiset.singleton_add]
-    rw [show (r ::ₘ f.roots) = ((r :: ss : List ℝ) : Multiset ℝ) by
-      rw [← Multiset.cons_coe, hss, Multiset.sort_eq]]
-    exact Multiset.coe_eq_coe.mpr (List.perm_orderedInsert _ r ss)
+  · rw [roots_mul hLf, hr, Multiset.singleton_add,
+      Multiset.coe_eq_coe.mpr (List.perm_orderedInsert _ r ss), ← Multiset.cons_coe, hss,
+      Multiset.sort_eq]
 
 section Sequence
 

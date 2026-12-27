@@ -137,21 +137,15 @@ theorem of_X_sub_C_mul_factor {p q : ℝ[X]} {u : ℝ}
     IsPFPolynomial q := by
   by_cases hq0 : q = 0
   · simpa [hq0] using IsPFPolynomial.zero
-  have hp0 : p ≠ 0 := by
-    rw [hfactor]
-    exact mul_ne_zero (X_sub_C_ne_zero u) hq0
-  have hprr := hp.ne_zero_and_splits hp0
-  have hq_dvd : q ∣ p := ⟨X - C u, by rw [hfactor]; ring⟩
+  have hp0 : p ≠ 0 := hfactor ▸ mul_ne_zero (X_sub_C_ne_zero u) hq0
+  have hq_dvd : q ∣ p := Dvd.intro_left _ hfactor.symm
   have hq_splits : q.Splits :=
-    (isRealRooted_of_dvd hp0 hprr.2 hq0 hq_dvd).2
-  have hp_pos : HasPosLeadingCoeff p := hp.hasNonnegCoeffs.pos_leadingCoeff hp0
-  have hq_pos : HasPosLeadingCoeff q := by
-    apply hasPosLeadingCoeff_of_X_sub_C_mul
-    rwa [← hfactor]
-  have hqnn : HasNonnegCoeffs q :=
-    hasNonnegCoeffs_of_dvd_of_hasPosLeadingCoeff hp0
-      hp.hasNonnegCoeffs hq0 hq_splits hq_pos hq_dvd
-  exact IsPFPolynomial.of_realRooted_nonneg hqnn hq_splits
+    (isRealRooted_of_dvd hp0 (hp.ne_zero_and_splits hp0).2 hq0 hq_dvd).2
+  have hq_pos : HasPosLeadingCoeff q :=
+    hasPosLeadingCoeff_of_X_sub_C_mul (hfactor ▸ hp.hasNonnegCoeffs.pos_leadingCoeff hp0)
+  exact IsPFPolynomial.of_realRooted_nonneg
+    (hasNonnegCoeffs_of_dvd_of_hasPosLeadingCoeff hp0 hp.hasNonnegCoeffs hq0 hq_splits hq_pos
+      hq_dvd) hq_splits
 
 /-- A positive-degree PF polynomial has a nonpositive linear root factor whose
 quotient is again PF and has smaller degree. -/
