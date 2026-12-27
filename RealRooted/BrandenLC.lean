@@ -430,18 +430,14 @@ private lemma descFactorial_div_tendsto (c j : ℕ) :
   have hPm : P.Monic := (monic_descPochhammer ℝ j).comp (monic_X_add_C _)
     (by rw [natDegree_X_add_C]; norm_num)
   have hQm : Q.Monic := (monic_X_add_C _).pow j
-  have hPd : P.natDegree = j := by
-    rw [natDegree_comp, descPochhammer_natDegree, natDegree_X_add_C, mul_one]
-  have hQd : Q.natDegree = j := by rw [natDegree_pow, natDegree_X_add_C, mul_one]
-  have hdeg : P.degree = Q.degree := by
-    rw [degree_eq_natDegree hPm.ne_zero, degree_eq_natDegree hQm.ne_zero, hPd, hQd]
-  have := (Polynomial.div_tendsto_atTop_leadingCoeff_div_of_degree_eq hdeg).comp
-    tendsto_natCast_atTop_atTop
+  have := (Polynomial.div_tendsto_atTop_leadingCoeff_div_of_degree_eq (P := P) (Q := Q) (by
+    rw [degree_eq_natDegree hPm.ne_zero, degree_eq_natDegree hQm.ne_zero]
+    simp only [P, Q, natDegree_comp, descPochhammer_natDegree, natDegree_pow, natDegree_X_add_C,
+      mul_one])).comp tendsto_natCast_atTop_atTop
   rw [hPm.leadingCoeff, hQm.leadingCoeff, div_one] at this
   refine this.congr fun N => ?_
-  simp only [Function.comp_apply, P, Q, eval_comp, eval_add, eval_X, eval_C, eval_pow]
-  rw [(by push_cast; ring : (N : ℝ) + c = ((N + c : ℕ) : ℝ)),
-    descPochhammer_eval_eq_descFactorial]
+  simp only [Function.comp_apply, P, Q, eval_comp, eval_add, eval_X, eval_C, eval_pow,
+    ← Nat.cast_add, descPochhammer_eval_eq_descFactorial]
 
 private theorem HN_coeff (N j : ℕ) (h : j ≤ N) :
     (HN N).coeff j = ((N + (j + 1)).descFactorial j : ℝ) / ((N : ℝ) + 1) ^ j *

@@ -438,21 +438,16 @@ theorem mul_veroneseAdjugateCoeffs {r : ℕ} (hr : 0 < r) (p : A[X][X]) :
   apply eq_of_veroneseSectionCoeffs_eq hr
   intro i
   rw [veroneseAdjugateCoeffs, veroneseSectionCoeffs_mul_veroneseRecomposeCoeffs hr]
-  have h := congrArg (fun M : Matrix (Fin r) (Fin r) A[X][X] => M i ⟨0, hr⟩)
-    (Matrix.mul_adjugate (veroneseMatrix r p))
   have hsection :
       ((veroneseNorm r p).map (expand A r).toRingHom).veroneseSectionCoeffs r i =
         if i = ⟨0, hr⟩ then veroneseNorm r p else 0 := by
-    apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
-    intro n
-    by_cases hi : i = ⟨0, hr⟩
-    · simpa [coeff_veroneseSectionCoeffs, hi] using
-        veroneseSection_X_pow_mul_expand hr i ⟨0, hr⟩ ((veroneseNorm r p).coeff n)
-    · simpa [coeff_veroneseSectionCoeffs, hi] using
-        veroneseSection_X_pow_mul_expand hr i ⟨0, hr⟩ ((veroneseNorm r p).coeff n)
+    refine (AddMonoidAlgebra.ext ∘ Finsupp.ext) fun n => ?_
+    by_cases hi : i = ⟨0, hr⟩ <;> simpa [coeff_veroneseSectionCoeffs, hi] using
+      veroneseSection_X_pow_mul_expand hr i ⟨0, hr⟩ ((veroneseNorm r p).coeff n)
   rw [hsection]
   simpa [Matrix.mulVec, dotProduct, Matrix.mul_apply, Matrix.smul_apply,
-    Matrix.one_apply, smul_eq_mul, veroneseNorm] using h
+    Matrix.one_apply, smul_eq_mul, veroneseNorm] using
+    congr_fun₂ (Matrix.mul_adjugate (veroneseMatrix r p)) i ⟨0, hr⟩
 
 end Bivariate
 

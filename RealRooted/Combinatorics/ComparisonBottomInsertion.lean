@@ -83,21 +83,14 @@ theorem mem_comparisonBottomSupport_step_bounds {w : List Nat}
     (hbound : ∀ y ∈ comparisonBottomSupport w, y ≤ n)
     (hx : x ∈ comparisonBottomSupport (step r w)) :
     1 ≤ x ∧ x ≤ n + 1 := by
-  have hxpos : 0 < x := by
-    apply Nat.pos_of_ne_zero
-    intro hxzero
-    subst x
-    exact zero_not_mem_comparisonBottomSupport (isPositive_step r w) hx
-  constructor
-  · exact hxpos
-  · by_cases hxone : x = 1
-    · lia
-    · have hxgt : 1 < x := by lia
-      have hmem : x - 1 ∈ comparisonBottomSupport w := by
-        apply succ_mem_comparisonBottomSupport_step_imp hpos hr (by lia)
-        rwa [Nat.sub_add_cancel (by lia)]
-      have := hbound (x - 1) hmem
-      lia
+  have hxpos : 0 < x := Nat.pos_of_ne_zero fun h =>
+    zero_not_mem_comparisonBottomSupport (isPositive_step r w) (h ▸ hx)
+  refine ⟨hxpos, ?_⟩
+  by_cases hxone : x = 1
+  · lia
+  · have := hbound (x - 1) (succ_mem_comparisonBottomSupport_step_imp hpos hr (by lia)
+      (by rwa [Nat.sub_add_cancel hxpos]))
+    lia
 
 /-- Insertion in the front only shifts the old comparison bottoms. -/
 theorem comparisonBottomSupport_step_zero {w : List Nat}

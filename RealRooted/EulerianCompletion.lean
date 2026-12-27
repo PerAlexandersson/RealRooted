@@ -238,20 +238,15 @@ theorem loweringEulerStep_strictInterl
     (hpdeg : p.natDegree = D) (hqdeg : q.natDegree = D)
     (hpq : StrictInterl p q) :
     StrictInterl (loweringEulerStep M p) (loweringEulerStep M q) := by
-  have hpPos : HasPosLeadingCoeff p :=
-    hp.hasNonnegCoeffs.pos_leadingCoeff hpq.1.1
-  have hqPos : HasPosLeadingCoeff q :=
-    hq.hasNonnegCoeffs.pos_leadingCoeff hpq.2.1.1
-  have hpout := loweringEulerStep_degree_pos hM hpdeg hpPos
-  have hqout := loweringEulerStep_degree_pos hM hqdeg hqPos
-  have hStrictInterl := BorceaBranden.linearMap_strictInterl_of_finiteSymbol_stable
-    (BorceaBranden.loweringEulerSymbol_stable M D hD hM)
-    hqdeg.le hpdeg.le hpq hqPos hpPos hqout.2 hpout.2
-      (by
-        change 1 ≤ (loweringEulerStep M q).natDegree
-        rw [hqout.1]
-        exact hD)
-  simpa only [BorceaBranden.loweringEulerLinearMap_apply] using hStrictInterl
+  have hpPos := hp.hasNonnegCoeffs.pos_leadingCoeff hpq.1.1
+  have hqPos := hq.hasNonnegCoeffs.pos_leadingCoeff hpq.2.1.1
+  obtain ⟨hp1, hp2⟩ := loweringEulerStep_degree_pos hM hpdeg hpPos
+  obtain ⟨hq1, hq2⟩ := loweringEulerStep_degree_pos hM hqdeg hqPos
+  simpa only [BorceaBranden.loweringEulerLinearMap_apply] using
+    BorceaBranden.linearMap_strictInterl_of_finiteSymbol_stable
+      (BorceaBranden.loweringEulerSymbol_stable M D hD hM)
+      hqdeg.le hpdeg.le hpq hqPos hpPos hq2 hp2
+      (by simpa [BorceaBranden.loweringEulerLinearMap_apply, hq1] using hD)
 
 /-- The positive-boundary Euler insertion operator preserves an oriented PF
 interlacing pair inside a fixed degree box. -/

@@ -63,20 +63,11 @@ theorem mk_esymm_eq_prod_one_add_X (s : Multiset R) :
   induction s using Multiset.induction_on with
   | empty =>
     ext n
-    cases n with
-    | zero => simp
-    | succ n =>
-      rw [Multiset.map_zero, Multiset.prod_zero, PowerSeries.coeff_mk, PowerSeries.coeff_one,
-        ite_eq_right (Nat.succ_ne_zero n), Multiset.esymm_of_card_lt (by simp)]
+    cases n <;> simp [Multiset.esymm, Multiset.powersetCard_zero_right]
   | cons a s ih =>
     rw [Multiset.map_cons, Multiset.prod_cons, ← ih]
     ext n
-    cases n with
-    | zero => simp
-    | succ n =>
-      rw [PowerSeries.coeff_mk, Multiset.esymm_cons, add_mul, one_mul, _root_.map_add, mul_assoc,
-        PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_mk,
-        PowerSeries.coeff_mk]
+    cases n <;> simp [Multiset.esymm_cons, add_mul, mul_assoc, PowerSeries.coeff_succ_X_mul]
 
 end CommSemiring
 

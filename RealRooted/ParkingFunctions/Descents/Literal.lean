@@ -76,22 +76,9 @@ theorem literalWordDescentPolynomial_succ (m r : ℕ) :
     literalWordDescentPolynomial m (r + 1) =
       ∑ i : Fin m, literalWordDescentRefined m r i := by
   unfold literalWordDescentPolynomial Finset.genPoly literalWordDescentRefined
-  change (∑ w : Fin (r + 1) → Fin m, (X : ℝ[X]) ^ (List.ofFn w).descentCount) = _
-  rw [show (∑ w : Fin (r + 1) → Fin m, (X : ℝ[X]) ^ (List.ofFn w).descentCount) =
-      ∑ x : Fin m, ∑ w : Fin r → Fin m,
-        X ^ (List.ofFn (Fin.snoc w x)).descentCount by
-    symm
-    simpa only [Fintype.sum_prod_type] using
-      Fintype.sum_equiv (Fin.snocEquiv fun _ => Fin m)
-        (fun x => (X : ℝ[X]) ^ (List.ofFn (Fin.snoc x.2 x.1)).descentCount) _
-        (fun _ => rfl)]
-  symm
-  exact Fintype.sum_equiv Fin.revPerm
-    (fun i => ∑ w : Fin r → Fin m,
-      (X : ℝ[X]) ^ (List.ofFn (Fin.snoc w i.rev)).descentCount)
-    (fun x => ∑ w : Fin r → Fin m,
-      (X : ℝ[X]) ^ (List.ofFn (Fin.snoc w x)).descentCount)
-    (fun _ => rfl)
+  refine (sum_snoc_split fun w : Fin (r + 1) → Fin m =>
+    (X : ℝ[X]) ^ (List.ofFn w).descentCount).trans ?_
+  exact (Fintype.sum_equiv Fin.revPerm _ _ fun _ => rfl).symm
 
 end
 

@@ -56,19 +56,13 @@ theorem markedShiftKernel_apply
         optionalRiseMatrix as N i ⟨j.val + r, h⟩
       else 0 := by
   rw [markedShiftKernel, Matrix.mul_apply]
-  by_cases h : j.val + r < N + 1
-  · let k : Fin (N + 1) := ⟨j.val + r, h⟩
-    rw [dite_eq_left h, Finset.sum_eq_single k]
-    · rw [lowerShift_pow_apply, ite_eq_left (by rfl), mul_one]
-    · intro k' _ hk'
-      rw [lowerShift_pow_apply, ite_eq_right, mul_zero]
-      exact fun heq => hk' (Fin.ext heq)
+  simp only [lowerShift_pow_apply, mul_ite, mul_one, mul_zero]
+  split_ifs with h
+  · rw [Finset.sum_eq_single (⟨j.val + r, h⟩ : Fin (N + 1)) _ (by simp)]
     · simp
-  · rw [dite_eq_right h]
-    apply Finset.sum_eq_zero
-    intro k _
-    rw [lowerShift_pow_apply, ite_eq_right, mul_zero]
-    exact fun heq => h (heq ▸ k.isLt)
+    · intro k _ hk
+      exact ite_eq_right fun hk' => hk (Fin.ext hk')
+  · exact Finset.sum_eq_zero fun k _ => ite_eq_right fun hk => h (by lia)
 
 /-- Recurrence-friendly entry formula for the marked kernel, with all natural
 subtractions guarded by the displayed displacement inequality. -/

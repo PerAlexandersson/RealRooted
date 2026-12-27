@@ -52,20 +52,16 @@ private theorem lowerContinuant_succ_of_split (ell m a b : ℕ → ℝ) (r k : �
     lowerContinuant ell m r (k + 1) =
       (∏ i ∈ Finset.range (k + 1), a (r + i)) +
         b (r + k) * lowerContinuant ell m r k := by
-  revert hsum hprod
   induction k with
-  | zero =>
-      intro hsum _
-      simpa using (hsum 0 (by lia)).symm
+  | zero => simpa using (hsum 0 le_rfl).symm
   | succ k ih =>
-      intro hsum hprod
-      have he := ih (fun i hi => hsum i (by lia)) (fun i hi => hprod i (by lia))
-      have hsum' := hsum (k + 1) (by lia)
-      simp only [← Nat.add_assoc] at hsum'
-      rw [lowerContinuant_add_two, Finset.prod_range_succ]
-      simp only [← Nat.add_assoc]
-      rw [← hsum', ← hprod k (by lia), he]
-      ring
+    have he := ih (fun i hi => hsum i (by lia)) fun i hi => hprod i (by lia)
+    have h1 := hsum (k + 1) le_rfl
+    have h2 := hprod k k.lt_succ_self
+    rw [lowerContinuant_add_two, Finset.prod_range_succ]
+    simp only [← Nat.add_assoc] at h1 h2 ⊢
+    rw [← h1, ← h2, he]
+    ring
 
 /-- Under a lower split, the continuant has a subtraction-free right-end recurrence. -/
 theorem IsNonnegativeLowerSplit.lowerContinuant_succ {ell m a b : ℕ → ℝ}

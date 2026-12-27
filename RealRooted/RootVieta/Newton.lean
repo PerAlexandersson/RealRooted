@@ -204,18 +204,9 @@ theorem newtonSum_eq_monicElementaryCoeff_sub_sum {p : ℝ[X]}
           (-1 : ℝ) ^ a.1 * monicElementaryCoeff p a.1 * newtonSum p a.2 := by
   have h := Multiset.powerSum_eq_mul_esymm_sub_sum (complexRoots p) k hk
   simp_rw [esymm_complexRoots_eq_monicElementaryCoeff hp] at h
-  have hre := congrArg Complex.re h
-  have hneg_re (n : ℕ) : ((-1 : ℂ) ^ n).re = (-1 : ℝ) ^ n := by
-    induction n with
-    | zero => simp
-    | succ n ih => simp [pow_succ, ih]
-  have hneg_im (n : ℕ) : ((-1 : ℂ) ^ n).im = 0 := by
-    induction n with
-    | zero => simp
-    | succ n ih => simp [pow_succ, ih]
-  have hpower_im (n : ℕ) : ((complexRoots p).powerSum n).im = 0 :=
-    complexNewtonSum_im p n
-  simpa [complexNewtonSum, newtonSum, hneg_re, hneg_im, hpower_im] using hre
+  apply Complex.ofReal_injective
+  push_cast
+  simpa only [ofReal_newtonSum, complexNewtonSum] using h
 
 /-- Exact first-order regression for the coefficient-side Newton recurrence. -/
 theorem newtonSum_one_eq_neg_nextCoeff {p : ℝ[X]} (hp : p.Monic)

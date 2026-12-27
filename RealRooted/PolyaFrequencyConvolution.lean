@@ -153,22 +153,11 @@ lemma lowerLinearFin_apply (N : ℕ) (i j : Fin (N + 1)) :
     lowerLinearFin N i j = if j ≤ i then (i.val - j.val + 1 : ℕ) else 0 := by
   have hiN : i.val ≤ N := Nat.le_of_lt_succ i.isLt
   simp only [lowerLinearFin, prefixRowStage, Matrix.of_apply, ite_eq_left hiN, lowerOnesFin]
-  rw [Finset.sum_boole]
   have hfilter : {k ∈ Finset.Iic i | j ≤ k} = Finset.Icc j i := by
-    ext k
+    ext
     simp [and_comm]
-  rw [hfilter, Fin.card_Icc]
-  by_cases hji : j ≤ i
-  · rw [ite_eq_left hji]
-    norm_cast
-    have hval := Fin.le_def.mp hji
-    lia
-  · rw [ite_eq_right hji]
-    have hlt : i.val + 1 ≤ j.val := by
-      have := Fin.lt_def.mp (lt_of_not_ge hji)
-      lia
-    norm_num
-    exact Nat.sub_eq_zero_of_le hlt
+  rw [Finset.sum_boole, hfilter, Fin.card_Icc]
+  split_ifs <;> norm_cast <;> lia
 
 /-- The sequence constantly equal to one is Pólya-frequency. -/
 theorem constantOne_isPolyaFreqSeq :

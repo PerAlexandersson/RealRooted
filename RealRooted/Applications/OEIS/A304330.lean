@@ -145,22 +145,16 @@ private theorem mOperator_degree_pos {p : ℝ[X]}
     (hp : HasPosLeadingCoeff p) :
     (mOperator p).natDegree = p.natDegree + 1 ∧ HasPosLeadingCoeff (mOperator p) := by
   rw [mOperator_eq_bidiagonalOperator]
-  let m := p.natDegree
-  have hcoeff : (bidiagonalOperator alpha beta p).coeff (m + 1) =
-      ((4 : ℝ) * m + 6) * p.leadingCoeff := by
-    rw [coeff_bidiagonalOperator_succ]
-    have hzero : p.coeff (m + 1) = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by simp [m])
-    rw [hzero, mul_zero, zero_add, p.coeff_natDegree]
+  have hcoeff : (bidiagonalOperator alpha beta p).coeff (p.natDegree + 1) =
+      ((4 : ℝ) * p.natDegree + 6) * p.leadingCoeff := by
+    rw [coeff_bidiagonalOperator_succ, coeff_eq_zero_of_natDegree_lt (by simp), mul_zero,
+      zero_add, p.coeff_natDegree]
     simp [beta]
-  have hcoeff_pos : 0 < (bidiagonalOperator alpha beta p).coeff (m + 1) := by
-    rw [hcoeff]
-    exact mul_pos (by positivity) hp
-  have hdegree : (bidiagonalOperator alpha beta p).natDegree = m + 1 :=
-    natDegree_eq_of_le_of_coeff_ne_zero
-      (natDegree_bidiagonalOperator_le alpha beta p) hcoeff_pos.ne'
+  have hpos : 0 < ((4 : ℝ) * p.natDegree + 6) * p.leadingCoeff := mul_pos (by positivity) hp
+  have hdegree := natDegree_eq_of_le_of_coeff_ne_zero
+    (natDegree_bidiagonalOperator_le alpha beta p) (hcoeff ▸ hpos.ne')
   refine ⟨hdegree, ?_⟩
-  rwa [HasPosLeadingCoeff, leadingCoeff, hdegree]
+  rwa [HasPosLeadingCoeff, leadingCoeff, hdegree, hcoeff]
 
 private theorem mOperator_nonneg {p : ℝ[X]} (hp : HasNonnegCoeffs p) :
     HasNonnegCoeffs (mOperator p) := by

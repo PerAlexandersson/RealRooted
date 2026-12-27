@@ -173,17 +173,13 @@ theorem monicThreeFTwo_simple_interlaces_iff {a c b d : ℝ}
       IsCoprime (monicThreeFTwo a c b d n) (monicThreeFTwo a c b d (n + 1)) ∧
       HasSimpleRoots (monicThreeFTwo a c b d n) ∧
       HasSimpleRoots (monicThreeFTwo a c b d (n + 1))) ↔ a < b ∨ c < d := by
-  constructor
-  · intro hall
-    by_contra hn
-    push Not at hn
-    have hab : b = a := le_antisymm hn.1 h₁
-    have hdc : d = c := le_antisymm hn.2 h₄
-    subst b d
+  refine ⟨fun hall => ?_, fun hstrict n => ?_⟩
+  · by_contra! hn
+    obtain rfl := le_antisymm hn.1 h₁
+    obtain rfl := le_antisymm hn.2 h₄
     obtain ⟨hr₁, hr₂⟩ := isRoot_one_monicThreeFTwo_one_two ha hc
     exact (hall 1).2.1.not_isRoot_right hr₁ hr₂
-  · intro hstrict n
-    obtain ⟨hi, hcop, hs₁, hs₂, _⟩ :=
+  · obtain ⟨hi, hcop, hs₁, hs₂, -⟩ :=
       monicThreeFTwo_interlaces_and_isCoprime_of_weak ha hc hb hd h₁ h₂ h₃ h₄ hstrict n
     exact ⟨hi, hcop, hs₁, hs₂⟩
 
