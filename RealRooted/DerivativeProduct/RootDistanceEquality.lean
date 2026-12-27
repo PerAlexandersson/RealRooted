@@ -88,18 +88,14 @@ theorem rootwiseLE_poissonProductList {fs hs : List ℝ[X]}
   induction hpair with
   | nil => exact RootwiseLE.refl _
   | @cons f h fs hs hfh hpair ih =>
-    have hft := fun g hg => hf g (List.mem_cons_of_mem f hg)
-    have hht := fun g hg => hh g (List.mem_cons_of_mem h hg)
-    have hF := isRealRootedIn_poissonProductList hft
-    have hH := isRealRootedIn_poissonProductList hht
+    simp only [List.forall_mem_cons] at hf hh
+    have hF := isRealRootedIn_poissonProductList hf.2
+    have hH := isRealRootedIn_poissonProductList hh.2
     have hadm {p : ℝ[X]} (hp : IsRealRootedIn (Iic 0) p) : IsAdmissible 1 p :=
-      ⟨hp.ne_zero, hp.splits, fun r hr => by
-        simpa only [one_mul, mem_Iic] using hp.mem_of_mem_roots hr⟩
-    have hfirst := hfh.starC (hadm hF) (hf f (by simp)).ne_zero
-      (hh h (by simp)).ne_zero (hf f (by simp)).splits (hh h (by simp)).splits
+      ⟨hp.ne_zero, hp.splits, fun r hr => by simpa using hp.mem_of_mem_roots hr⟩
+    have hfirst := hfh.starC (hadm hF) hf.1.ne_zero hh.1.ne_zero hf.1.splits hh.1.splits
     rw [starC_comm 1 _ f, starC_comm 1 _ h] at hfirst
-    exact hfirst.trans ((ih hft hht).starC (hadm (hh h (by simp)))
-      hF.ne_zero hH.ne_zero hF.splits hH.splits)
+    exact hfirst.trans ((ih hf.2 hh.2).starC (hadm hh.1) hF.ne_zero hH.ne_zero hF.splits hH.splits)
 
 private theorem rootDistance_sum {fs hs : List ℝ[X]}
     (hpair : List.Forall₂ RootwiseLE fs hs) :

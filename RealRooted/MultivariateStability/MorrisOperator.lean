@@ -381,22 +381,9 @@ private theorem rename_swap_eq_self_of_not_mem_vars
     {q : ℕ} {P : MvPolynomial (Fin q) R} (i j : Fin q)
     (hi : i ∉ P.vars) (hj : j ∉ P.vars) :
     rename (Equiv.swap i j) P = P := by
-  apply MvPolynomial.hom_congr_vars
-    (f₁ := (rename (R := R) (Equiv.swap i j)).toRingHom)
-    (f₂ := RingHom.id _)
-    (p₁ := P) (p₂ := P)
-  · ext r
-    simp
-  · intro k hk _
-    rw [RingHom.id_apply]
-    calc
-      (rename (R := R) (Equiv.swap i j)).toRingHom (X k) =
-          X (Equiv.swap i j k) := rename_X _ _
-      _ = X k := by
-        rw [Equiv.swap_apply_of_ne_of_ne]
-        · exact fun hki => hi (hki ▸ hk)
-        · exact fun hkj => hj (hkj ▸ hk)
-  · rfl
+  refine MvPolynomial.hom_congr_vars (f₁ := (rename (R := R) (Equiv.swap i j)).toRingHom)
+    (f₂ := RingHom.id _) (RingHom.ext fun r => by simp) (fun k hk _ => ?_) rfl
+  simp [Equiv.swap_apply_of_ne_of_ne (ne_of_mem_of_not_mem hk hi) (ne_of_mem_of_not_mem hk hj)]
 
 /-- On a symmetric multiaffine polynomial, the difference between two
 first derivatives is controlled by the corresponding mixed derivative. -/
@@ -834,20 +821,10 @@ private theorem removedRows_pos_of_lt {N q : ℕ}
     {mu lambda : N.Partition} (hlambda : lambda.parts.card ≤ q)
     (hdom : mu < lambda) :
     0 < ∑ i ∈ range q, (lambda.part i - mu.part i) := by
-  have hstrict : ∃ k, mu.prefixSum k < lambda.prefixSum k := by
-    by_contra h
-    exact hdom.2 fun k => Nat.le_of_not_gt fun hk => h ⟨k, hk⟩
-  obtain ⟨k, hk⟩ := hstrict
-  have hrow : ∃ i ∈ range k, mu.part i < lambda.part i := by
-    by_contra h
-    exact (Nat.not_le_of_lt hk) <| sum_le_sum fun i hi =>
-      Nat.le_of_not_gt fun hil => h ⟨i, hi, hil⟩
-  obtain ⟨i, _, hi⟩ := hrow
-  have hiq : i < q := by
-    by_contra hiq
-    rw [partitionPart_eq_zero_of_card_le lambda hlambda
-      (Nat.le_of_not_gt hiq)] at hi
-    exact Nat.not_lt_zero _ hi
+  obtain ⟨k, hk⟩ := not_forall.mp hdom.2
+  obtain ⟨i, -, hi⟩ := Finset.exists_lt_of_sum_lt (not_le.mp hk)
+  have hiq : i < q := lt_of_not_ge fun hiq => by
+    simp [partitionPart_eq_zero_of_card_le lambda hlambda hiq] at hi
   exact Finset.sum_pos' (fun _ _ => Nat.zero_le _)
     ⟨i, mem_range.mpr hiq, Nat.sub_pos_of_lt hi⟩
 

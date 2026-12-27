@@ -410,21 +410,12 @@ private lemma rootMultiplicity_sub_one_le_affineDeriv
     (hg_ne : C c * f + (1 - X) * f.derivative ≠ 0) :
     f.rootMultiplicity a - 1 ≤
       (C c * f + (1 - X) * f.derivative).rootMultiplicity a := by
-  set g := C c * f + (1 - X) * f.derivative with hg_def
-  set m := f.rootMultiplicity a
-  rcases Nat.eq_zero_or_pos m with hm0 | hm_pos
-  · lia
-  have hf_ne : f ≠ 0 := by grind
-  have hdvd_f : (X - C a) ^ m ∣ f := (le_rootMultiplicity_iff hf_ne).mp le_rfl
-  have hdvd_cf : (X - C a) ^ m ∣ C c * f := dvd_mul_of_dvd_right hdvd_f _
-  have hdvd_f' : (X - C a) ^ (m - 1) ∣ f.derivative :=
-    pow_sub_one_dvd_derivative_of_pow_dvd hdvd_f
-  have hdvd_1xf' : (X - C a) ^ (m - 1) ∣ (1 - X) * f.derivative :=
-    dvd_mul_of_dvd_right hdvd_f' _
-  have hdvd_cf' : (X - C a) ^ (m - 1) ∣ C c * f :=
-    (pow_dvd_pow _ (Nat.sub_le m 1)).trans hdvd_cf
-  have hdvd_g : (X - C a) ^ (m - 1) ∣ g := dvd_add hdvd_cf' hdvd_1xf'
-  exact (le_rootMultiplicity_iff hg_ne).mpr hdvd_g
+  rcases eq_or_ne f 0 with rfl | hf_ne
+  · simp at hg_ne
+  have hd := (le_rootMultiplicity_iff (a := a) hf_ne).mp le_rfl
+  exact (le_rootMultiplicity_iff hg_ne).mpr (dvd_add
+    (((pow_dvd_pow _ (Nat.sub_le _ 1)).trans hd).mul_left _)
+    ((pow_sub_one_dvd_derivative_of_pow_dvd hd).mul_left _))
 
 /-- Adding a root inside the first gap preserves the one-unit count deficit
 at each original root; a repeated endpoint spends the existing deficit. -/

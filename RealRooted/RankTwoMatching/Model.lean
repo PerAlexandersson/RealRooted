@@ -159,21 +159,14 @@ theorem diagonal_coeff_rawFactor_prod_eq_coeff_sum
 theorem scalar_mul_normalizedFactor (g : ℝ) (hg : 0 < g) :
     embedReal (1 + g) * normalizedFactor (g / (1 + g)) (1 / (1 + g)) =
       rawFactor g := by
-  have hne : 1 + g ≠ 0 := ne_of_gt (by linarith)
-  have hga : (1 + g) * (g / (1 + g)) = g := by field_simp
-  have hgb : (1 + g) * (1 / (1 + g)) = 1 := by field_simp
-  have ha :
-      embedReal (1 + g) * embedReal (g / (1 + g)) = embedReal g := by
-    change
-      embedRealHom (1 + g) * embedRealHom (g / (1 + g)) =
-        embedRealHom g
-    rw [← map_mul, hga]
-  have hb :
-      embedReal (1 + g) * embedReal (1 / (1 + g)) = 1 := by
-    change embedRealHom (1 + g) * embedRealHom (1 / (1 + g)) = 1
-    rw [← map_mul, hgb, map_one]
+  have hne : 1 + g ≠ 0 := by positivity
+  have h (a b : ℝ) (hab : (1 + g) * a = b) :
+      embedReal (1 + g) * embedReal a = embedReal b := by
+    simp only [embedReal, ← map_mul, hab]
+  have ha := h _ _ (show (1 + g) * (g / (1 + g)) = g by field_simp)
+  have hb := h _ _ (show (1 + g) * (1 / (1 + g)) = 1 by field_simp)
   have hc : embedReal (1 + g) = 1 + embedReal g := by simp [embedReal, embedRealHom]
-  simp only [normalizedFactor, rawFactor]
+  simp only [normalizedFactor, rawFactor, embedReal, map_one] at *
   rw [mul_add, mul_add, ← mul_assoc, ha, ← mul_assoc, hb, hc]
   ring
 

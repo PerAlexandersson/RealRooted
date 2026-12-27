@@ -495,19 +495,13 @@ theorem sameDegreeRootCountOriented_of_strictInterl
     ∀ x : ℝ,
       ((q.roots.filter (· ≤ x)).card : ℤ) ≤ (p.roots.filter (· ≤ x)).card ∧
       ((p.roots.filter (· ≤ x)).card : ℤ) ≤ (q.roots.filter (· ≤ x)).card + 1 := by
-  obtain ⟨ss, rs, _hss_len, _hrs_len, hlen, hss, hrs, hss_eq, hrs_eq, hinter⟩ :=
+  obtain ⟨ss, rs, -, -, hlen, hss, hrs, hss_eq, hrs_eq, hinter⟩ :=
     hstrictInterl.exists_interleaves_of_natDegree_eq hdeg.symm
-  have halt : ListAlternates ss rs :=
-    listAlternates_of_interleaves_of_length hlen hinter
   intro x
-  obtain ⟨B1, B2⟩ := alternates_filter_le_length_bounds ss rs x hss hrs hlen halt
-  have hpcard : (p.roots.filter (· ≤ x)).card =
-      (ss.filter (fun y => decide (y ≤ x))).length := by
-    rw [← hss_eq, Multiset.filter_coe, Multiset.coe_card]
-  have hqcard : (q.roots.filter (· ≤ x)).card =
-      (rs.filter (fun y => decide (y ≤ x))).length := by
-    rw [← hrs_eq, Multiset.filter_coe, Multiset.coe_card]
-  rw [hpcard, hqcard]
+  obtain ⟨B1, B2⟩ := alternates_filter_le_length_bounds ss rs x hss hrs hlen
+    (listAlternates_of_interleaves_of_length hlen hinter)
+  rw [← hss_eq, ← hrs_eq]
+  simp only [Multiset.filter_coe, Multiset.coe_card]
   constructor <;> lia
 
 end RealRooted

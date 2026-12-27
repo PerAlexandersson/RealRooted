@@ -667,19 +667,12 @@ theorem roots_fPolynomial_eq_padding_map_of_isRealRooted_of_hasNonnegCoeffs
     (fPolynomial d p).roots =
       Multiset.replicate (d - p.natDegree) (-1) +
         p.roots.map (fun r : ℝ => r / (1 - r)) := by
-  let n := p.natDegree
-  have hpad : fPolynomial d p = (X + 1) ^ (d - n) * fPolynomial n p := by
-    simpa [n] using fPolynomial_pad_by_X_add_one_pow (m := n) (p := p) le_rfl hd
-  have hfp_rr : ((fPolynomial n p) ≠ 0 ∧ (fPolynomial n p).Splits) :=
-    isRealRooted_fPolynomial_of_isRealRooted_of_hasNonnegCoeffs le_rfl hp_ne hp_splits hpnn
-  have hpow_ne : (X + 1 : ℝ[X]) ^ (d - n) ≠ 0 :=
-    pow_ne_zero _ (by simpa [sub_eq_add_neg, add_comm] using (X_sub_C_ne_zero (-1 : ℝ)))
-  have hroots_pow : ((X + 1 : ℝ[X]) ^ (d - n)).roots = Multiset.replicate (d - n) (-1) := by
-    calc
-      ((X + 1 : ℝ[X]) ^ (d - n)).roots = ((X - C (-1) : ℝ[X]) ^ (d - n)).roots := by simp
-      _ = (d - n) • ({-1} : Multiset ℝ) := by rw [roots_pow, roots_X_sub_C]
-      _ = Multiset.replicate (d - n) (-1) := by rw [Multiset.nsmul_singleton]
-  rw [hpad, roots_mul (mul_ne_zero hpow_ne hfp_rr.1), hroots_pow,
+  have hfp_ne := (isRealRooted_fPolynomial_of_isRealRooted_of_hasNonnegCoeffs le_rfl hp_ne
+    hp_splits hpnn).1
+  rw [fPolynomial_pad_by_X_add_one_pow (m := p.natDegree) le_rfl hd,
+    show (X + 1 : ℝ[X]) = X - C (-1) by simp,
+    roots_mul (mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero _)) hfp_ne), roots_pow,
+    roots_X_sub_C, Multiset.nsmul_singleton,
     roots_fPolynomial_natDegree_eq_map_of_isRealRooted_of_hasNonnegCoeffs hp_ne hp_splits hpnn]
 
 private theorem isRealRooted_of_fPolynomial_natDegree_roots_gt_neg_one

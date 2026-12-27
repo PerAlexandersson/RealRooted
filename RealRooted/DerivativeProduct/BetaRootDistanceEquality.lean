@@ -93,14 +93,9 @@ theorem rootDistance_betaProductList_eq_of_downward {β : ℝ} (hβ : 0 < β) {f
   have hdeg := hpair.imp (fun _ _ hp => hp.2)
   have heq : fs.map natDegree = hs.map natDegree := by
     rwa [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-  have hrev : List.Forall₂ (fun h f => RootwiseLE h f ∧ h.natDegree = f.natDegree) hs fs :=
-    hpair.flip.imp (fun _ _ hp => ⟨hp.1, hp.2.symm⟩)
-  have h := rootDistance_betaProductList_eq hβ hrev hh hf (by rw [← heq]; exact hN)
+  have h := rootDistance_betaProductList_eq hβ
+    (hpair.flip.imp fun _ _ hp => ⟨hp.1, hp.2.symm⟩) hh hf (by rwa [← heq])
   rw [← heq] at h
-  calc
-    rootDistance (betaProductList β fs) (betaProductList β hs) =
-        rootDistance (betaProductList β hs) (betaProductList β fs) := rootDistance_comm _ _
-    _ = _ := h
-    _ = _ := (weighted_rootDistance_sum_comm β hdeg _).symm
+  exact (rootDistance_comm _ _).trans (h.trans (weighted_rootDistance_sum_comm β hdeg _).symm)
 
 end RealRooted

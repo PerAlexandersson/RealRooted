@@ -110,18 +110,14 @@ theorem row_strictInterl (n : ℕ) :
     simp only [monicRow_eq_perturbation]
     cases n with
     | zero =>
-        refine ⟨(interlaces_one_linear ?_).toStrictInterl, ?_⟩
+        refine ⟨(interlaces_one_linear ?_).toStrictInterl, fun r hr => ?_⟩
         · exact (perturbation_isMonicOfDegree 2 2 1 1 1).natDegree_eq
-        · intro r hr
-          simp only [perturbation, IsRoot.def, eval_one, one_ne_zero] at hr
+        · simp_all [perturbation]
     | succ n =>
         exact perturbation_strictInterl (by norm_num) (by norm_num)
           (by norm_num) (by norm_num) 1 n
-  refine ⟨(h.1.C_mul_left (by positivity)).C_mul_right (by positivity), ?_⟩
-  intro r hr hs
-  apply h.2 r
-  · exact (row_isRoot_iff n r).mp hr
-  · exact (row_isRoot_iff (n + 1) r).mp hs
+  exact ⟨(h.1.C_mul_left (by positivity)).C_mul_right (by positivity), fun r hr hs =>
+    h.2 r ((row_isRoot_iff n r).mp hr) ((row_isRoot_iff (n + 1) r).mp hs)⟩
 
 /-- All roots of the `n`th arctangent monomial image exceed `-(n + 1)`. -/
 theorem neg_index_sub_one_lt_root {n : ℕ} {r : ℝ} (hr : (row n).IsRoot r) :

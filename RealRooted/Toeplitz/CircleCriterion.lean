@@ -113,18 +113,13 @@ theorem row_isMonicOfDegree (b : ℕ →₀ ℝ) (n : ℕ) :
     cases n with
     | zero => simp
     | succ n =>
-      rw [row_succ]
-      have hlead := (Polynomial.isMonicOfDegree_X ℝ).mul (ih n (by lia))
-      have hlead' : (X * row b n).IsMonicOfDegree (n + 1) := by
-        simpa only [Nat.add_comm] using hlead
-      apply hlead'.sub
-      apply lt_of_le_of_lt (Polynomial.natDegree_sum_le_of_forall_le _ _ ?_)
-        (Nat.lt_succ_self n)
-      intro j hj
+      rw [row_succ, mul_comm X]
+      refine ((ih n (by lia)).mul (Polynomial.isMonicOfDegree_X ℝ)).sub ?_
+      refine Nat.lt_succ_of_le (Polynomial.natDegree_sum_le_of_forall_le _ _ fun j _ => ?_)
       dsimp only
       split_ifs with hjn
       · exact (Polynomial.natDegree_C_mul_le _ _).trans
-          (by rw [(ih (n - j) (by lia)).natDegree_eq]; lia)
+          ((ih (n - j) (by lia)).natDegree_eq.trans_le (by lia))
       · simp
 
 /-- The degree of the row is its index. -/

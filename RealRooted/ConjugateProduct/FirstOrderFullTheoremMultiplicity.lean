@@ -35,22 +35,16 @@ theorem rootMultiplicity_det_schurPolynomialMatrix
     {p : ℂ[X]} (hp : p ≠ 0) {r : ℂ} (hr : r ≠ 0) :
     (schurPolynomialMatrix p.coeff p.natDegree p.natDegree).det.rootMultiplicity r =
       p.conjugateProduct.rootMultiplicity r := by
-  have hc : (‖p.leadingCoeff‖ : ℂ) ^ (2 * p.natDegree) ≠ 0 := by
-    exact pow_ne_zero _ (Complex.ofReal_ne_zero.mpr
-      (norm_ne_zero_iff.mpr (leadingCoeff_ne_zero.mpr hp)))
+  have hc : (‖p.leadingCoeff‖ : ℂ) ^ (2 * p.natDegree) ≠ 0 := by simp [hp]
   have hd : (schurPolynomialMatrix p.coeff p.natDegree p.natDegree).det =
       X ^ (p.natDegree * (p.natDegree - 1) / 2) *
         (C ((‖p.leadingCoeff‖ : ℂ) ^ (2 * p.natDegree)) * p.conjugateProduct) := by
     rw [det_schurPolynomialMatrix p.coeff le_rfl,
       radialSchurMinor_eq_norm_pow_mul_conjugateProduct hp]
-  have hne : (schurPolynomialMatrix p.coeff p.natDegree p.natDegree).det ≠ 0 := by
-    rw [hd]
-    exact mul_ne_zero (pow_ne_zero _ X_ne_zero)
-      (mul_ne_zero (C_ne_zero.mpr hc) (monic_conjugateProduct p).ne_zero)
-  have hx : (X ^ (p.natDegree * (p.natDegree - 1) / 2) : ℂ[X]).rootMultiplicity r = 0 := by
-    apply rootMultiplicity_eq_zero
-    exact fun h => (pow_ne_zero _ hr) (by simpa only [IsRoot, eval_pow, eval_X] using h)
-  rw [hd, rootMultiplicity_mul (hd ▸ hne), hx, zero_add, rootMultiplicity_C_mul hc]
+  have hx : (X ^ (p.natDegree * (p.natDegree - 1) / 2) : ℂ[X]).rootMultiplicity r = 0 :=
+    rootMultiplicity_eq_zero (by simp [hr])
+  rw [hd, rootMultiplicity_mul (by simp [hp, (monic_conjugateProduct p).ne_zero]), hx,
+    zero_add, rootMultiplicity_C_mul hc]
 
 /-- A boundary root of a contained nonzero polynomial attains its root
 radius. The radius parameter is the squared root radius. -/

@@ -315,15 +315,11 @@ private lemma reflect_recurrence
       (1 + 2 * X) * reflect (n + 2) (P (n + 2)) +
         (2 * X - X ^ 2) * reflect (n + 1) (P (n + 1)) +
           X ^ 2 * reflect n (P n) := by
-  have h1 := reflect_mul (2 + X : ℝ[X]) (P (n + 2))
-    (F := 1) (G := n + 2) (by compute_degree!) (hdeg (n + 2))
-  have h2 := reflect_mul (-1 + 2 * X : ℝ[X]) (P (n + 1))
-    (F := 2) (G := n + 1) (by compute_degree!) (hdeg (n + 1))
-  have h3 := reflect_mul (X : ℝ[X]) (P n)
-    (F := 3) (G := n) (by simp) (hdeg n)
-  rw [hrec, reflect_add, reflect_add, show n + 3 = 1 + (n + 2) by lia, h1]
-  rw [show 1 + (n + 2) = 2 + (n + 1) by lia, h2, show 2 + (n + 1) = 3 + n by lia, h3]
-  rw [reflect_one_two_add_X, reflect_two_neg_one_add_two_X, reflect_three_X]
+  rw [hrec, reflect_add, reflect_add, mul_comm (2 + X), mul_comm (-1 + 2 * X), mul_comm X,
+    reflect_mul _ _ (hdeg (n + 2)) (G := 1) (by compute_degree!),
+    reflect_mul _ _ (hdeg (n + 1)) (G := 2) (by compute_degree!),
+    reflect_mul _ _ (hdeg n) (G := 3) (by simp), reflect_one_two_add_X,
+    reflect_two_neg_one_add_two_X, reflect_three_X]
   ring
 
 private lemma reflect_one_one_add_X :

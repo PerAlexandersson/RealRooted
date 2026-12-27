@@ -1224,18 +1224,10 @@ private theorem rename_blockwisePolarizationBasis_sigmaCongrRight
     MvPolynomial.rename (Equiv.Perm.sigmaCongrRight e)
         (blockwisePolarizationBasis κ m) =
       blockwisePolarizationBasis κ m := by
-  classical
-  unfold blockwisePolarizationBasis
-  simp only [map_prod, MvPolynomial.rename_rename]
-  apply Finset.prod_congr rfl
-  intro i _
-  have hcomp :
-      (Equiv.Perm.sigmaCongrRight e : PolarizedSource κ → PolarizedSource κ) ∘
-          blockEmbedding κ i =
-        blockEmbedding κ i ∘ e i := by
-    funext j
-    rfl
-  rw [hcomp, ← MvPolynomial.rename_rename,
+  simp only [blockwisePolarizationBasis, map_prod, MvPolynomial.rename_rename]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  rw [show (Equiv.Perm.sigmaCongrRight e : PolarizedSource κ → PolarizedSource κ) ∘
+      blockEmbedding κ i = blockEmbedding κ i ∘ e i from rfl, ← MvPolynomial.rename_rename,
     _root_.RealRooted.isSymmetric_polarization (κ i) (Polynomial.X ^ m.1 i) (e i)]
 
 /-- General blockwise polarization is invariant under independent

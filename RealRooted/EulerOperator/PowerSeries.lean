@@ -126,15 +126,10 @@ theorem secondOrder_differential_eq_of_square_numerator
     (hhom : D R - R + 2 * W * K = 0) :
     delta * (D^[2]) F + V * D F + W * F = -q := by
   have hKs := secondOrder_derivation_eq_zero_of_square D hsq hV hR hhom
-  have hnum :
-      delta * ((derivationShift D 4)^[2]) (H - K * s) +
-          V * derivationShift D 4 (H - K * s) + W * (H - K * s) =
-        -q * M := by
-    rw [iterate_derivationShift_sub, derivationShift_sub]
-    linear_combination hH - hKs
   apply secondOrder_differential_eq_of_shifted_numerator_eq
     D 4 hM0 (by simpa using hM) hF delta V W (-q)
-  exact hnum
+  rw [iterate_derivationShift_sub, derivationShift_sub]
+  linear_combination hH - hKs
 
 /-- The Euler operator `X d/dX` on formal power series. -/
 def powerSeriesEuler {R : Type*} [CommSemiring R]
