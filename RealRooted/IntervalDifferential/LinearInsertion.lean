@@ -163,21 +163,10 @@ private theorem signed_product_same (c u v : ℝ) (k : ℕ)
     (hc : c ≠ 0)
     (hu : 0 < c * u * (-1 : ℝ) ^ k)
     (hv : 0 < c * v * (-1 : ℝ) ^ k) : 0 < u * v := by
-  have hsquare : (((-1 : ℝ) ^ k) ^ 2) = 1 := by
-    rw [← pow_mul]
-    simp
   have hprod := mul_pos hu hv
-  have heq :
-      (c * u * (-1 : ℝ) ^ k) * (c * v * (-1 : ℝ) ^ k) =
-        c ^ 2 * (u * v) := by
-    calc
-      _ = c ^ 2 * (u * v) * (((-1 : ℝ) ^ k) ^ 2) := by ring
-      _ = _ := by rw [hsquare]; ring
-  rw [heq] at hprod
-  have hcpos : 0 < c ^ 2 := sq_pos_of_ne_zero hc
-  by_contra hn
-  have huv : u * v ≤ 0 := le_of_not_gt hn
-  linarith [mul_nonpos_of_nonneg_of_nonpos hcpos.le huv]
+  rw [show c * u * (-1 : ℝ) ^ k * (c * v * (-1 : ℝ) ^ k) =
+      c ^ 2 * (u * v) * ((-1 : ℝ) ^ (2 * k)) by ring_nf, pow_mul, neg_one_sq] at hprod
+  exact (mul_pos_iff_of_pos_left (sq_pos_of_ne_zero hc)).mp (by simpa using hprod)
 
 private theorem no_root_between_adjacent {F : ℝ[X]} {n : ℕ}
     (s : Finset ℝ) (hs : s = F.roots.toFinset) (hcard : s.card = n + 1)

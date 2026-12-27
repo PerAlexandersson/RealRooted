@@ -92,16 +92,12 @@ theorem shiftedDifferenceInterlacing_modified_middle_hasPosLeadingCoeff
           modifiedNarayanaPolynomial m) +
         X * ((C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) +
           FiniteSkewBoard.rookSum m)) := by
-  have hV_pos :=
-    auxiliaryGPencil_hasPosLeadingCoeff_of_narayanaRecurrence
-      (nu := nu) hrec2 hm hlam
-  apply hasPosLeadingCoeff_add_of_same_natDegree
-  · rw [affineModifiedNarayana_left_natDegree (nu := nu) (by lia) hlam,
-      Polynomial.natDegree_X_mul hV_pos.ne_zero,
-      auxiliaryGPencil_natDegree_of_narayanaRecurrence hrec2 hm hlam]
-    lia
-  · exact affineModifiedNarayana_left_posLeadingCoeff (by lia) hlam
-  · exact hV_pos.X_mul
+  have hV := auxiliaryGPencil_hasPosLeadingCoeff_of_narayanaRecurrence (nu := nu) hrec2 hm hlam
+  refine hasPosLeadingCoeff_add_of_same_natDegree ?_
+    (affineModifiedNarayana_left_posLeadingCoeff (by lia) hlam) hV.X_mul
+  rw [affineModifiedNarayana_left_natDegree (nu := nu) (by lia) hlam,
+    Polynomial.natDegree_X_mul hV.ne_zero,
+    auxiliaryGPencil_natDegree_of_narayanaRecurrence hrec2 hm hlam, Nat.sub_add_cancel (by lia)]
 
 /-- The auxiliary recurrence and the affine Narayana interlacing lemma imply that the auxiliary
 pencil splits,

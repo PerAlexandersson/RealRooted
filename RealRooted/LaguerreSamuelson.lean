@@ -81,18 +81,14 @@ theorem sq_sub_mean_le (t : Multiset ℝ) {r : ℝ} (hr : r ∈ t) :
   obtain ⟨s, rfl⟩ := Multiset.exists_cons_of_mem hr
   set μ := (r ::ₘ s).sum / Multiset.card (r ::ₘ s)
   have hc : ((Multiset.card (r ::ₘ s) : ℕ) : ℝ) = Multiset.card s + 1 := by simp
-  have hμ : r + s.sum = (Multiset.card s + 1) * μ := by
+  have hS : s.sum - Multiset.card s * μ = μ - r := by
     simp only [μ, hc, Multiset.sum_cons]
     field_simp
+    ring
   have hCS := sq_sum_le_card_mul_sum_sq (s.map fun x => x - μ)
-  rw [sum_map_sub_const, Multiset.card_map, Multiset.map_map] at hCS
-  have hS : s.sum - Multiset.card s * μ = μ - r := by linarith
-  rw [hS] at hCS
-  rw [hc, Multiset.map_cons, Multiset.sum_cons, add_sub_cancel_right, div_mul_eq_mul_div,
-    le_div_iff₀ (by positivity)]
-  have hQ : (Multiset.map ((fun x => x ^ 2) ∘ fun x => x - μ) s).sum =
-      (s.map fun x => (x - μ) ^ 2).sum := rfl
-  nlinarith [hCS, hQ]
+  simp only [sum_map_sub_const, Multiset.card_map, Multiset.map_map, Function.comp_def, hS] at hCS
+  rw [hc, Multiset.map_cons, Multiset.sum_cons, div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+  nlinarith [hCS]
 
 /-- **Samuelson's inequality**, standard-deviation form: with `n = card t`, mean `μ` and
 population standard deviation `σ = √(∑ (x - μ) ^ 2 / n)`, every `r ∈ t` satisfies

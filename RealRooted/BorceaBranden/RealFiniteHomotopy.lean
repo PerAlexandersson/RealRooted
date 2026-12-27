@@ -86,18 +86,9 @@ theorem shiftedBoxImagPart_conj {σ : Type*} [Fintype σ]
   classical
   unfold shiftedBoxImagPart
   rw [← Finset.sum_neg_distrib]
-  apply Finset.sum_congr rfl
-  intro m _hm
-  rw [show
-      (MvPolynomial.boxChoose κ m.1 : ℂ) *
-          ∏ i, (starRingEnd ℂ (W i)) ^ (κ i - m.1 i) =
-        starRingEnd ℂ
-          ((MvPolynomial.boxChoose κ m.1 : ℂ) *
-            ∏ i, W i ^ (κ i - m.1 i)) by
-      simp only [map_mul, map_prod, map_pow, map_natCast], Complex.conj_im]
-  exact neg_smul
-    (((MvPolynomial.boxChoose κ m.1 : ℂ) * ∏ i, W i ^ (κ i - m.1 i)).im)
-    (MvPolynomial.basisDegreeOfLE (R := ℝ) κ m)
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [← neg_smul, ← Complex.conj_im]
+  simp only [map_mul, map_prod, map_pow, map_natCast]
 
 /-- The real output part of a shifted-box fiber. -/
 def shiftedBoxOutputReal {σ : Type*} [Fintype σ]

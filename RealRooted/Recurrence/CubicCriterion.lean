@@ -60,12 +60,8 @@ private theorem signed_eval_gt (P : ℕ → ℝ[X]) (hzero : P 0 = 1)
     (hsample : (n : ℝ) * θ = k * π) :
     c < (-1 : ℝ) ^ k * (P n).eval (coordinate (parameter θ)) := by
   obtain ⟨ha, ha', hmargin⟩ := hA _ (parameter_mem hθ)
-  have hpow : 0 < radius θ ^ n := pow_pos (by linarith [(radius_mem hθ).1]) n
-  have hg := growthBound_le_radius_pow hθ hn (by
-    rw [hsample]
-    have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
-    nlinarith [pi_pos])
-  have hm := margin_mono ha ha' (growthBound_pos _) hg
+  have hm := margin_mono ha ha' (growthBound_pos _) (growthBound_le_radius_pow hθ hn (by
+    nlinarith [pi_pos, (Nat.one_le_cast.mpr hk : (1 : ℝ) ≤ k)]))
   rw [eval_at_sample P hzero hrec hθ hsample]
   rcases neg_one_pow_eq_or ℝ k with h | h <;> rw [h] <;>
     nlinarith [div_nonneg ha (sq_nonneg (radius θ ^ n))]

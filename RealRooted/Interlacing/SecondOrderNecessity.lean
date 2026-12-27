@@ -564,13 +564,9 @@ theorem secondOrderRayOperator_shifted_pow_eq_lowerPerturbedCubic
   rw [secondOrderRayOperator_shifted_pow_recentered_cubic,
     secondOrderLowerPerturbedCubic_eq_factor]
   simp only [map_add, map_sub, map_mul]
-  congr 1
-  apply Polynomial.funext
-  intro x
-  simp only [map_natCast, map_one, eval_sub, eval_add, eval_mul, eval_C,
-    eval_pow, eval_X, eval_natCast, eval_one]
-  rw [hquad, hconst]
-  linear_combination (x + r) * hlin
+  refine congrArg _ (Polynomial.funext fun x => ?_)
+  simp
+  linear_combination (x + r) ^ 2 * hquad + (x + r) * hlin - hconst
 
 /-- At the lower threshold, the shifted-power residual has the boundary
 factorization `b (y+u)^2 (y-h)`. -/
@@ -823,15 +819,11 @@ theorem secondOrderRayPreserving_iff_lower_bound_at_index
     (hlower : (m : ℝ) ^ 2 * delta + 4 * b * f * m < a ^ 2) :
     SecondOrderRayPreserving a b c d f ↔
       c ≤ a * (d + Real.sqrt (delta + 4 * b * f / m)) / (2 * b) := by
-  constructor
-  · intro hpres
-    by_contra hbound
-    exact (not_secondOrderRayPreserving_of_lower_branch
-      ha hb hd hf hdelta hdisc hm hmhi hlower (lt_of_not_ge hbound)) hpres
-  · intro hbound
-    apply secondOrderRayPreserving_of_three_branch_at_index
-      ha hb hc hd hf hdelta hdisc hm hmlo hmhi
-    exact Or.inl ⟨hlower, hbound⟩
+  refine ⟨fun hpres => le_of_not_gt fun hbound => ?_, fun hbound => ?_⟩
+  · exact not_secondOrderRayPreserving_of_lower_branch
+      ha hb hd hf hdelta hdisc hm hmhi hlower hbound hpres
+  · exact secondOrderRayPreserving_of_three_branch_at_index
+      ha hb hc hd hf hdelta hdisc hm hmlo hmhi (Or.inl ⟨hlower, hbound⟩)
 
 /-- The middle threshold is exactly the nonnegative monomial-residual
 discriminant bound. -/

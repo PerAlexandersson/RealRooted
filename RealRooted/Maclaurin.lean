@@ -115,20 +115,16 @@ theorem rpow_inv_succ_le_of_logConcave {E : ℕ → ℝ} {n : ℕ} (h0 : E 0 = 1
     (hlc : ∀ m, 0 < m → m < n → E (m - 1) * E (m + 1) ≤ E m ^ 2) {k : ℕ} (hk : 0 < k)
     (hkn : k < n) :
     E (k + 1) ^ ((1 : ℝ) / (k + 1)) ≤ E k ^ ((1 : ℝ) / k) := by
-  have hP := pow_succ_le_pow_of_logConcave h0 hnn hpos hlc k hk hkn
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
-  calc E (k + 1) ^ ((1 : ℝ) / (k + 1))
-      = (E (k + 1) ^ k) ^ ((1 : ℝ) / (k * (k + 1))) := by
-        rw [← Real.rpow_natCast, ← Real.rpow_mul (hnn _)]
-        congr 1
-        field_simp
-    _ ≤ (E k ^ (k + 1)) ^ ((1 : ℝ) / (k * (k + 1))) :=
-        Real.rpow_le_rpow (pow_nonneg (hnn _) _) hP (by positivity)
-    _ = E k ^ ((1 : ℝ) / k) := by
-        rw [← Real.rpow_natCast, ← Real.rpow_mul (hnn _)]
-        congr 1
-        push_cast
-        field_simp
+  rw [← Real.rpow_le_rpow_iff (Real.rpow_nonneg (hnn _) _) (Real.rpow_nonneg (hnn _) _)
+      (by positivity : (0 : ℝ) < k * (k + 1)),
+    ← Real.rpow_mul (hnn _), ← Real.rpow_mul (hnn _),
+    show 1 / ((k : ℝ) + 1) * (k * (k + 1)) = (k : ℕ) by field_simp,
+    show 1 / (k : ℝ) * (k * (k + 1)) = ((k + 1 : ℕ) : ℝ) by
+      push_cast
+      field_simp,
+    Real.rpow_natCast, Real.rpow_natCast]
+  exact pow_succ_le_pow_of_logConcave h0 hnn hpos hlc k hk hkn
 
 /-- **Maclaurin's inequalities.**  For a multiset `t` of `n` nonnegative reals and
 `E k = e_k(t) / (n choose k)`, the sequence `E k ^ (1 / k)` is nonincreasing for `1 ≤ k ≤ n`.

@@ -304,12 +304,8 @@ theorem splits_of_cubicDiscr_nonneg {p : ℝ[X]} (hdeg : p.natDegree = 3)
     · have hkey : cubicDiscr p
           = (q.eval r) ^ 2 * discrim (q.coeff 2) (q.coeff 1) (q.coeff 0) := by
         rw [← hfact]; exact cubicDiscr_eq_of_factor hqdeg
-      have hne : q.eval r ≠ 0 := hroot
-      have hsq : 0 < (q.eval r) ^ 2 :=
-        (sq_nonneg _).lt_of_ne (Ne.symm (pow_ne_zero 2 hne))
-      have hdisc' : 0 ≤ discrim (q.coeff 2) (q.coeff 1) (q.coeff 0) :=
-        (mul_nonneg_iff_of_pos_left hsq).mp (hkey ▸ hdisc)
-      exact splits_of_natDegree_eq_two_of_discrim_nonneg hqdeg hdisc'
+      exact splits_of_natDegree_eq_two_of_discrim_nonneg hqdeg
+        ((mul_nonneg_iff_of_pos_left (sq_pos_of_ne_zero hroot)).mp (hkey ▸ hdisc))
   rwa [← hfact, splits_X_sub_C_mul_iff]
 
 /-- If `p` has degree exactly two, then its cubic discriminant is the square of

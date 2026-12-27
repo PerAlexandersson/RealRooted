@@ -104,17 +104,13 @@ theorem shiftedJacobiInner_normalizedJacobiCardinal
     (i j : Fin q) :
     shiftedJacobiInner α β (normalizedJacobiCardinal α β x i)
         (normalizedJacobiCardinal α β x j) = if i = j then 1 else 0 := by
-  have hwi := shiftedJacobi_quadratureWeight_pos_of_roots
-    hq hα hβ x hx hroot i
-  rw [normalizedJacobiCardinal, normalizedJacobiCardinal,
-    shiftedJacobiInner_C_mul_left, shiftedJacobiInner_C_mul_right,
-    shiftedJacobiInner_lagrangeBasis hq hα hβ x hx hroot]
-  by_cases hij : i = j
-  · subst j
-    simp only [ite_true]
-    field_simp [(Real.sqrt_pos.2 hwi).ne']
-    simpa using (Real.sq_sqrt hwi.le).symm
-  · simp [hij]
+  have hwi := shiftedJacobi_quadratureWeight_pos_of_roots hq hα hβ x hx hroot i
+  rw [normalizedJacobiCardinal, normalizedJacobiCardinal, shiftedJacobiInner_C_mul_left,
+    shiftedJacobiInner_C_mul_right, shiftedJacobiInner_lagrangeBasis hq hα hβ x hx hroot]
+  split_ifs with hij
+  · subst hij
+    rw [← mul_assoc, ← mul_inv, Real.mul_self_sqrt hwi.le, inv_mul_cancel₀ hwi.ne']
+  · simp
 
 /-- The nodal derivative clears the sole quasi-Jacobi correction in the
 pairing of a cardinal polynomial with the nodal polynomial. -/

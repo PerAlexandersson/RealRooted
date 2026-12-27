@@ -121,16 +121,11 @@ theorem splits_of_card_roots_mul_comp_lt
     f.Splits := by
   by_contra hn
   have hgap := card_roots_add_two_le_natDegree_of_not_splits hn
-  have hcomp : f.comp g ≠ 0 := by
-    rw [Ne, comp_eq_zero_iff]
-    rintro (hzero | ⟨_, hconstant⟩)
-    · exact hf hzero
-    · exact hg (by rw [hconstant, natDegree_C])
+  have hcomp : f.comp g ≠ 0 := fun h0 =>
+    (comp_eq_zero_iff.mp h0).elim hf fun ⟨_, hc⟩ => hg (by rw [hc, natDegree_C])
   rw [roots_mul (mul_ne_zero hh hcomp), Multiset.card_add] at hcount
-  have hbound := card_roots_comp_le hf hg
-  have hhbound := card_roots' h
-  have hmul := Nat.mul_le_mul_left g.natDegree (hgap.trans hdeg)
-  nlinarith
+  nlinarith [card_roots_comp_le hf hg, card_roots' h,
+    Nat.mul_le_mul_left g.natDegree (hgap.trans hdeg)]
 
 /-- Sign of `prod (x - r)` over a multiset of reals, normalized by
 `(-1) ^ #{r | x < r}`, provided none of the factors vanish. -/

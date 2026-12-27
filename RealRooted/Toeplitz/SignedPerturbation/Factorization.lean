@@ -96,21 +96,14 @@ theorem scaledRowSeries_eq (lam : ℝ)
     (h1 : ρ ^ 2 - 1 + ∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * chebUPred x j = 0)
     (h2 : lam * ρ = 2 * x * ρ ^ 2 + ∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * chebU x j) :
     scaledRowSeries s c lam ρ = (cofactor s c ρ x : PowerSeries ℝ)⁻¹ * chebSeries x := by
-  have hCf : (cofactor s c ρ x : PowerSeries ℝ) * (cofactor s c ρ x : PowerSeries ℝ)⁻¹ = 1 :=
-    PowerSeries.mul_inv_cancel _ (by
-      rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, Polynomial.coeff_coe,
-        coeff_zero_cofactor s c ρ x h1]
-      exact one_ne_zero)
   have hD := scaledDenominator_mul_scaledRowSeries s c lam ρ
   rw [scaledDenominator_eq_mul_cofactor s c ρ x lam h1 h2] at hD
-  have hQ := chebQuad_mul_chebSeries x
-  calc scaledRowSeries s c lam ρ
-      = (scaledRowSeries s c lam ρ) * ((1 - PowerSeries.C (2 * x) * PowerSeries.X +
-          PowerSeries.X ^ 2) * chebSeries x) *
-        ((cofactor s c ρ x : PowerSeries ℝ) * (cofactor s c ρ x : PowerSeries ℝ)⁻¹) := by
-        rw [hQ, hCf]; ring
-    _ = _ := by
-        linear_combination ((cofactor s c ρ x : PowerSeries ℝ)⁻¹ * chebSeries x) * hD
+  rw [mul_comm, PowerSeries.eq_mul_inv_iff_mul_eq (by
+    rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, Polynomial.coeff_coe,
+      coeff_zero_cofactor s c ρ x h1]
+    exact one_ne_zero)]
+  linear_combination chebSeries x * hD -
+    scaledRowSeries s c lam ρ * (cofactor s c ρ x : PowerSeries ℝ) * chebQuad_mul_chebSeries x
 
 /-- The `k`th coefficient of the inverse of the cofactor. -/
 def cofactorInvCoeff (k : ℕ) : ℝ := PowerSeries.coeff k (cofactor s c ρ x : PowerSeries ℝ)⁻¹
