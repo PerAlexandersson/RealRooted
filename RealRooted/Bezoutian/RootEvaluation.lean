@@ -238,13 +238,9 @@ lemma StrictInterlSameDegree.interlacing_fin {n : ℕ}
       Polynomial.roots_sort_eq_of_isRoot hq.1 hq_deg r hr_roots hr_sorted] at h_interlaces
   obtain ⟨h_inter1, h_inter2⟩ :=
     RealRooted.interlaced_of_interleaves_reverse (by simp) h_interlaces
-  constructor
-  · intro k
-    simpa only [List.getElem_map, List.getElem_finRange, Fin.cast_mk] using
-      h_inter1 ⟨k.val, by simp⟩
-  · intro i j hij
-    simpa only [List.getElem_map, List.getElem_finRange, Fin.cast_mk] using
-      h_inter2 ⟨i.val, by simp⟩ ⟨j.val, by simp⟩ hij
+  refine ⟨fun k => ?_, fun i j hij => ?_⟩
+  · simpa using h_inter1 ⟨k, by simp⟩
+  · simpa using h_inter2 ⟨i, by simp⟩ ⟨j, by simp⟩ hij
 lemma StrictInterlSameDegree.roots_nodup {p q : ℝ[X]}
     (h : StrictInterlSameDegree p q) :
     p.roots.Nodup ∧ q.roots.Nodup := by

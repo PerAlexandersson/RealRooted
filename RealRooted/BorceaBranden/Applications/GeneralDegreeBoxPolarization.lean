@@ -1491,12 +1491,8 @@ theorem algebraicSymbol_sourcePolarizedOperatorGeneral_eq_sum
               (diagonalDegreeBoxIndexGeneral κ m))) *
           MvPolynomial.rightComplementMonomial
             (fun _ : PolarizedSource κ => 1) m.1 := by
-  rw [MvPolynomial.algebraicSymbol_eq_sum]
-  apply Fintype.sum_congr
-  intro m
-  rw [MvPolynomial.boxChoose_one_of_le_one m.1 m.2,
-    sourcePolarizedOperatorGeneral_basis]
-  simp
+  refine (MvPolynomial.algebraicSymbol_eq_sum _ _).trans (Fintype.sum_congr _ _ fun m => ?_)
+  simp [MvPolynomial.boxChoose_one_of_le_one m.1 m.2, sourcePolarizedOperatorGeneral_basis]
 
 private theorem
     rightComplementMonomial_one_eq_rename_complementSupportMonomial

@@ -370,19 +370,12 @@ theorem deleteFirstColumnPlacement_image_withoutFirstColumn (lam : List ℕ) :
       (ferrers (partitionSubOne lam)).nonNestingPlacements := by
   classical
   ext Q
-  constructor
-  · intro hQ
-    rcases Finset.mem_image.mp hQ with ⟨P, hP, rfl⟩
-    rw [mem_nonNestingPlacementsWithoutFirstColumn] at hP
-    exact mem_nonNestingPlacements.mpr
-      (deleteFirstColumnPlacement_isNonNestingPlacement hP.1 hP.2)
-  · intro hQ
-    have hQvalid := mem_nonNestingPlacements.mp hQ
-    refine Finset.mem_image.mpr ⟨addFirstColumnPlacement Q, ?_, ?_⟩
-    · rw [mem_nonNestingPlacementsWithoutFirstColumn]
-      exact ⟨addFirstColumnPlacement_isNonNestingPlacement hQvalid,
-        addFirstColumnPlacement_avoids_firstColumn hQvalid⟩
-    · exact deleteFirstColumnPlacement_addFirstColumnPlacement Q
+  simp only [Finset.mem_image, mem_nonNestingPlacementsWithoutFirstColumn,
+    mem_nonNestingPlacements]
+  exact ⟨fun ⟨P, ⟨h1, h2⟩, h⟩ ↦ h ▸ deleteFirstColumnPlacement_isNonNestingPlacement h1 h2,
+    fun hQ ↦ ⟨addFirstColumnPlacement Q, ⟨addFirstColumnPlacement_isNonNestingPlacement hQ,
+      addFirstColumnPlacement_avoids_firstColumn hQ⟩,
+      deleteFirstColumnPlacement_addFirstColumnPlacement Q⟩⟩
 
 /-- Deleting the first column is injective on first-column-free placements. -/
 theorem deleteFirstColumnPlacement_injOn_withoutFirstColumn (lam : List ℕ) :

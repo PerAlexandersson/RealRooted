@@ -39,19 +39,14 @@ theorem coeff_coeff_commRingEquiv (p : Polynomial (LaurentPolynomial R)) (i : â„
     ((AddMonoidAlgebra.commRingEquiv p : LaurentPolynomial (Polynomial R)).coeff j).coeff i =
       (p.coeff i).coeff j := by
   induction p using AddMonoidAlgebra.induction_linear with
-  | zero => simp
-  | add p q hp hq =>
-    simp only [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hp, hq]
   | single n a =>
     induction a using AddMonoidAlgebra.induction_linear with
-    | zero => simp
-    | add a b ha hb =>
-      simp only [AddMonoidAlgebra.single_add, map_add, AddMonoidAlgebra.coeff_add,
-        Finsupp.add_apply, ha, hb]
     | single k a =>
       rw [AddMonoidAlgebra.commRingEquiv_single_single]
       by_cases hn : n = i <;> by_cases hk : k = j <;>
         simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, hn, hk,
           ite_true, ite_false, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+    | _ => simp_all [AddMonoidAlgebra.single_add]
+  | _ => simp_all
 
 end LaurentPolynomial

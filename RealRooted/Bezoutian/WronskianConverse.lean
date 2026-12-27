@@ -333,18 +333,12 @@ lemma card_le_filter_of_inj_roots {N l : ℕ} {p : ℝ[X]} {t : Fin N → ℝ}
     (hg_root : ∀ j, p.IsRoot (g j)) (P : ℝ → Prop) [DecidablePred P]
     (hg_prop : ∀ j, P (g j)) :
     l ≤ (Finset.univ.filter (fun i ↦ P (t i))).card := by
-  have h_mem (j : Fin l) : ∃ i : Fin N, t i = g j :=
-    ht_surj (g j) (mem_roots'.mpr ⟨hp_ne, hg_root j⟩)
-  choose idx h_idx using h_mem
-  have h_idx_inj : Function.Injective idx := fun a b hab ↦
-    hg_inj ((h_idx a).symm.trans ((congr_arg t hab).trans (h_idx b)))
-  have h_sub : Finset.univ.image idx ⊆ Finset.univ.filter (fun i ↦ P (t i)) := by
-    intro x hx
-    obtain ⟨y, -, rfl⟩ := Finset.mem_image.mp hx
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (h_idx y).symm ▸ hg_prop y⟩
-  rw [← Fintype.card_fin l, ← Finset.card_univ,
-    ← Finset.card_image_of_injective _ h_idx_inj]
-  exact Finset.card_le_card h_sub
+  choose idx h_idx using fun j ↦ ht_surj (g j) (mem_roots'.mpr ⟨hp_ne, hg_root j⟩)
+  have h_inj : Function.Injective idx := .of_comp (f := t) (by
+    rwa [show t ∘ idx = g from funext h_idx])
+  simpa using Finset.card_le_card_of_injOn idx (s := Finset.univ)
+    (t := Finset.univ.filter fun i ↦ P (t i))
+    (fun j _ ↦ by simpa [h_idx j] using hg_prop j) h_inj.injOn
 
 lemma card_lt_le_of_inj_roots {N l : ℕ} {p : ℝ[X]} {t : Fin N → ℝ}
     (ht_surj : ∀ x ∈ p.roots, ∃ i, t i = x)

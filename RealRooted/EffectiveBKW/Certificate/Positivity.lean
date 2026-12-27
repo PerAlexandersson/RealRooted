@@ -77,13 +77,8 @@ private theorem bernsteinEval_pos_on_interval {p : List ℝ} (hne : p ≠ [])
   have hxu := (le_div_iff₀ hdhi).mp hx.2
   have hgap : (lo.num : ℝ) * hi.den < hi.num * lo.den := by
     exact_mod_cast (of_decide_eq_true hlt : lo.num * hi.den < hi.num * lo.den)
-  apply bernsteinEval_pos hne hp
-  · push_cast
-    nlinarith [mul_le_mul_of_nonneg_right hlx hdhi.le]
-  · push_cast
-    nlinarith [mul_le_mul_of_nonneg_right hxu hdlo.le]
-  · push_cast
-    linarith
+  apply bernsteinEval_pos hne hp <;> push_cast <;>
+    nlinarith [mul_le_mul_of_nonneg_right hlx hdhi.le, mul_le_mul_of_nonneg_right hxu hdlo.le]
 
 namespace IntPoly
 

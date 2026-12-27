@@ -28,17 +28,11 @@ theorem MvUpperHalfPlaneStable.finset_sum_C_mul_X
       (∑ i ∈ s,
         MvPolynomial.C (a i : Complex) * MvPolynomial.X (f i)) := by
   intro z hz hzero
-  simp only [map_sum, MvPolynomial.eval_mul, MvPolynomial.eval_C,
-    MvPolynomial.eval_X] at hzero
-  have him := congrArg Complex.im hzero
-  simp only [Complex.im_sum, Complex.mul_im, Complex.ofReal_re,
-    Complex.ofReal_im, zero_mul, add_zero, Complex.zero_im] at him
   obtain ⟨i, hi, hai⟩ := hpos
-  have hsum : 0 < ∑ j ∈ s, a j * (z (f j)).im := by
-    apply Finset.sum_pos'
-    · exact fun j hj => mul_nonneg (ha j hj) (hz (f j)).le
-    · exact ⟨i, hi, mul_pos hai (hz (f i))⟩
-  exact (ne_of_gt hsum) him
+  have hsum : 0 < ∑ j ∈ s, a j * (z (f j)).im :=
+    Finset.sum_pos' (fun j hj => mul_nonneg (ha j hj) (hz (f j)).le)
+      ⟨i, hi, mul_pos hai (hz (f i))⟩
+  exact hsum.ne' (by simpa [Complex.im_sum] using congrArg Complex.im hzero)
 
 /-- Real-coefficient form of stability for a finite nonnegative homogeneous
 linear form. -/

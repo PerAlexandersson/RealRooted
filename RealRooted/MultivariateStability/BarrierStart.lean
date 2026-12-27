@@ -106,18 +106,12 @@ private theorem coordinateDeterminant_derivative_eval_zero {n : ℕ}
       t ^ n * (t⁻¹ * A.trace) := by
   rw [coordinateDeterminant_factor A ht, Polynomial.derivative_mul,
     Polynomial.derivative_C, zero_mul, zero_add, Polynomial.eval_mul]
-  have hscaled :
-      (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ)) +
-          (Polynomial.C t⁻¹ * Polynomial.X) • A.map Polynomial.C =
-        (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ)) +
-          ((Polynomial.X : Polynomial ℝ) •
-            (((t⁻¹ : ℝ) • A).map Polynomial.C)) := by
-    apply Matrix.ext
-    intro r c
-    simp [Matrix.add_apply, Matrix.smul_apply, Matrix.map_apply]
-    ring
+  have hscaled : 1 + (Polynomial.C t⁻¹ * Polynomial.X) • A.map Polynomial.C =
+      1 + (Polynomial.X : Polynomial ℝ) • (t⁻¹ • A).map Polynomial.C := by
+    rw [mul_comm, mul_smul, Matrix.map_smul']
+    exact fun _ _ ↦ Polynomial.C_mul
   rw [hscaled, Matrix.derivative_det_one_add_X_smul]
-  simp only [Polynomial.eval_C, Matrix.trace_smul, smul_eq_mul]
+  simp
 
 private theorem coordinateDeterminant_eval_zero {n : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) :

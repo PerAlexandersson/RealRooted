@@ -54,16 +54,12 @@ theorem analyticAt_widomCoefficient {N : ℕ} (r : ℕ) (α : Fin N → ℂ → 
       (hM : ∀ i j, AnalyticAt ℂ (fun t => M t i j) t₀) :
       AnalyticAt ℂ (fun t => (M t).det) t₀ := by
     simp only [Matrix.det_apply']
-    exact univ.analyticAt_fun_sum fun σ _ => analyticAt_const.mul
-      (univ.analyticAt_fun_prod fun i _ => hM (σ i) i)
-  apply (hdet _ ?_).div (hdet _ ?_) (det_vandermonde_desc_ne_zero _ hinj)
-  · intro i j
-    change AnalyticAt ℂ (fun t =>
-      if (j.val < r ↔ i ∈ I) then α i t ^ (N - 1 - j.val) else 0) t₀
-    split_ifs
-    · exact (hα i).pow _
-    · exact analyticAt_const
-  · exact fun i j => (hα i).pow _
+    fun_prop
+  refine (hdet _ fun i j => ?_).div (hdet _ fun i j => ?_) (det_vandermonde_desc_ne_zero _ hinj)
+  · simp only [Matrix.of_apply]
+    split_ifs <;> fun_prop
+  · simp only [Matrix.of_apply]
+    fun_prop
 
 /-- Dominant proportional subset products would force proportional individual
 branches on an open set, by comparing a root selected by only one subset. -/

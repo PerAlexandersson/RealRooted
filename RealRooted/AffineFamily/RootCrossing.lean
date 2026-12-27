@@ -105,15 +105,11 @@ private lemma affine_companion_bounded_right_family
       ((g + C β * ((X - C r + C d) * f)) ≠ 0 ∧
         (g + C β * ((X - C r + C d) * f)).Splits) := by
   intro β hβ _
-  have hfac : C β * (X - C r + C d) = C β * X + C (β * (d - r)) := by
-    simp only [map_sub, map_mul]
-    ring
   have heq : g + C β * ((X - C r + C d) * f) =
       ((C β * X + C (β * (d - r))) * f) + g := by
-    rw [← mul_assoc, hfac]
+    simp only [map_sub, map_mul]
     ring
-  rw [heq]
-  exact haff hβ (mul_pos hβ hdr)
+  exact heq ▸ haff hβ (mul_pos hβ hdr)
 
 /-- A bounded right family remains such after a positive derivative shift iteration. -/
 private lemma iterateTDeriv_bounded_right_family

@@ -581,21 +581,9 @@ theorem toeplitz_colZeroProduct_apply_eq_hurwitz_mul (a b : ℕ → ℝ) (i j : 
     toeplitz (fun k => hurwitz a k 0 * hurwitz b k 0) i (2 * j) =
       hurwitz (fun k => a k * b k) i j := by
   rw [toeplitz_apply]
-  rcases Nat.even_or_odd i with ⟨m, hm⟩ | ⟨m, hm⟩
-  · subst hm
-    rw [show m + m = 2 * m by ring, hurwitz_even_row_apply]
-    by_cases h : j ≤ m
-    · rw [ite_eq_left (by lia), ite_eq_left h, show 2 * m - 2 * j = 2 * (m - j) by lia,
-        hurwitz_even_row_apply, hurwitz_even_row_apply]
-      simp
-    · grind
-  · subst hm
-    rw [hurwitz_odd_row_apply]
-    by_cases h : j ≤ m
-    · rw [ite_eq_left (by lia), ite_eq_left h, show 2 * m + 1 - 2 * j = 2 * (m - j) + 1 by lia,
-        hurwitz_odd_row_apply, hurwitz_odd_row_apply]
-      simp
-    · grind
+  rcases Nat.even_or_odd' i with ⟨m, rfl | rfl⟩ <;> by_cases h : j ≤ m <;>
+    simp [hurwitz_even_row_apply, hurwitz_odd_row_apply, h, ← Nat.mul_sub, Nat.sub_add_comm,
+      show 2 * j ≤ 2 * m + 1 ↔ j ≤ m by lia]
 
 /-! ### The column-`0` product sequence need not be Pólya-frequency
 

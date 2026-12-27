@@ -38,20 +38,11 @@ theorem derivative_rescale_exp (a : ℝ) :
     PowerSeries.derivative (PowerSeries.rescale a (PowerSeries.exp ℝ)) =
       PowerSeries.C a * PowerSeries.rescale a (PowerSeries.exp ℝ) := by
   ext n
-  rw [PowerSeries.coeff_derivative, PowerSeries.coeff_rescale, PowerSeries.coeff_exp,
-    PowerSeries.coeff_C_mul, PowerSeries.coeff_rescale, PowerSeries.coeff_exp]
-  have hfac : algebraMap ℚ ℝ (1 / ((n + 1).factorial : ℚ)) * (n + 1 : ℝ) =
-      algebraMap ℚ ℝ (1 / (n.factorial : ℚ)) := by
-    rw [show (n + 1 : ℝ) = algebraMap ℚ ℝ (n + 1 : ℚ) by simp, ← map_mul]
-    congr 1
-    rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-    field_simp
-  calc
-    _ = a ^ n * a *
-        (algebraMap ℚ ℝ (1 / ((n + 1).factorial : ℚ)) * (n + 1 : ℝ)) := by
-          rw [pow_succ]
-          ring
-    _ = _ := by rw [hfac]; ring
+  have h := congrArg (PowerSeries.coeff n) (PowerSeries.derivative_exp ℝ)
+  rw [PowerSeries.coeff_derivative] at h
+  rw [PowerSeries.coeff_derivative, PowerSeries.coeff_rescale, PowerSeries.coeff_C_mul,
+    PowerSeries.coeff_rescale, pow_succ, ← h]
+  ring
 
 /-- Rescaling the formal variable leaves the constant coefficient unchanged. -/
 theorem constantCoeff_rescale (a : ℝ) (f : PowerSeries ℝ) :

@@ -130,15 +130,11 @@ private theorem betaReference_distance_sum_le {β : ℝ} (hβ : 0 < β) (fs : Li
   induction fs with
   | nil => simp
   | cons f fs ih =>
-    have ht := fun g hm => hf g (List.mem_cons_of_mem f hm)
-    have hdt := fun g hm => hdeg g (List.mem_cons_of_mem f hm)
-    have hdpos : (1 : ℝ) ≤ f.natDegree := by exact_mod_cast Nat.pos_of_ne_zero (hdeg f (by simp))
-    have hpos : 0 ≤ β + f.natDegree - 1 := by linarith
-    have hd := mul_le_mul_of_nonneg_left
-      (rootDistance_le_degree (hf f (by simp))
-        (isRealRootedIn_generalizedGeometricPolynomial hβ f.natDegree)) hpos
+    simp only [List.forall_mem_cons] at hf hdeg
+    have hd := rootDistance_le_degree hf.1
+      (isRealRootedIn_generalizedGeometricPolynomial hβ f.natDegree)
     simp only [List.map_cons, List.zipWith_cons_cons, List.sum_cons]
-    linarith [ih ht hdt]
+    nlinarith [ih hf.2 hdeg.2, (Nat.one_le_cast (α := ℝ)).2 (Nat.pos_of_ne_zero hdeg.1)]
 
 /-- Finite empirical comparison with the generalized geometric reference family. Every
 factor degree and the total degree are positive, as required for empirical root measures. -/

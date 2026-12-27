@@ -39,19 +39,14 @@ lemma affineVector_monic_natDegree (M : ℕ → Matrix (Fin (n + 1)) (Fin (n + 1
   induction k generalizing i with
   | zero => simp [affineVector]
   | succ k ih =>
-    have hX : (X * affineVector M k 0).Monic := monic_X.mul (ih 0).1
     have hXdeg : (X * affineVector M k 0).natDegree = k + 1 := by
-      rw [natDegree_mul' (by simp [(ih 0).1.leadingCoeff]), natDegree_X, (ih 0).2]
-      lia
-    have hsum : (∑ j, M k i j • affineVector M k j).natDegree ≤ k :=
-      natDegree_sum_le_of_forall_le _ _ fun j _ => (natDegree_smul_le _ _).trans (ih j).2.le
+      rw [natDegree_X_mul (ih 0).1.ne_zero, (ih 0).2]
     have hlt : (∑ j, M k i j • affineVector M k j).degree < (X * affineVector M k 0).degree :=
-      degree_lt_degree (by lia)
-    have hstep : affineVector M (k + 1) i =
-        ∑ j, M k i j • affineVector M k j + X * affineVector M k 0 := by
-      simp [affineVector, tp2AffineStep]
-    rw [hstep]
-    exact ⟨hX.add_of_right hlt, by rw [natDegree_add_eq_right_of_degree_lt hlt, hXdeg]⟩
+      degree_lt_degree ((natDegree_sum_le_of_forall_le _ _ fun j _ =>
+        (natDegree_smul_le _ _).trans (ih j).2.le).trans_lt (by lia))
+    simp only [affineVector, tp2AffineStep, map_one, one_mul]
+    exact ⟨(monic_X.mul (ih 0).1).add_of_right hlt,
+      by rw [natDegree_add_eq_right_of_degree_lt hlt, hXdeg]⟩
 
 lemma affineVector_ne_zero (M : ℕ → Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (k : ℕ)
     (i : Fin (n + 1)) : affineVector M k i ≠ 0 :=

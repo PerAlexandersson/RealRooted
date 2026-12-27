@@ -118,20 +118,15 @@ theorem card_filter_Ioo_add_card_filter_ge_eq_card_filter_gt
     {α : Type*} [LinearOrder α] (s : Multiset α) {a b : α} (hab : a < b) :
     (s.filter (fun r => a < r ∧ r < b)).card + (s.filter (b ≤ ·)).card =
       (s.filter (a < ·)).card := by
-  have hIoo :
-      s.filter (fun r => a < r ∧ r < b) =
-        (s.filter (a < ·)).filter (fun r => ¬ b ≤ r) := by
-    ext r
-    by_cases har : a < r <;> by_cases hbr : b ≤ r <;>
-      simp [har, hbr, not_le, and_comm]
-  have hge :
-      s.filter (b ≤ ·) =
-        (s.filter (a < ·)).filter (fun r => b ≤ r) := by
-    ext r
+  rw [← Multiset.filter_add_not (b ≤ ·) (s.filter (a < ·)), Multiset.card_add, Nat.add_comm]
+  congr 2
+  · ext r
     by_cases hbr : b ≤ r
     · simp [hbr, lt_of_lt_of_le hab hbr]
     · simp [hbr]
-  rw [hIoo, hge, Nat.add_comm, ← Multiset.card_add, Multiset.filter_add_not]
+  · ext r
+    by_cases har : a < r <;> by_cases hbr : b ≤ r <;>
+      simp [har, hbr, not_le, and_comm]
 
 /-- The sum of open-interval counts over a strictly increasing chain of
 successive list entries is bounded by the strict-upper count above the first
@@ -407,13 +402,9 @@ theorem card_roots_filter_gt_sub_eq_add_one_of_left_least_root_no_mem_Ioc
         (g.roots.filter (b < ·)).card = k) :
     ((f.roots.filter (a < ·)).card : ℤ) -
         (g.roots.filter (a < ·)).card = k + 1 := by
-  have hunique :=
-    eq_of_isRoot_or_isRoot_Ioc_of_least_of_roots_no_mem_Ioc
-      hf hg hleast hgap_f hgap_g
-  have hshift :=
-    card_roots_filter_gt_sub_eq_one_add_of_left_unique_simple_root_Ioc
-      hf hac hcb hg_not hcount hunique
-  simpa [hb, add_comm] using hshift
+  rw [add_comm, ← hb]
+  exact card_roots_filter_gt_sub_eq_one_add_of_left_unique_simple_root_Ioc hf hac hcb hg_not
+    hcount (eq_of_isRoot_or_isRoot_Ioc_of_least_of_roots_no_mem_Ioc hf hg hleast hgap_f hgap_g)
 
 /-- One-step suffix-count transport across a least combined root owned by the
 right polynomial, with the upper endpoint chosen before the next combined root.

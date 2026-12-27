@@ -498,20 +498,14 @@ theorem card_orderedKSubsetPairs_add_card_badPrefixSubsetPairs (n k : ℕ) :
     (orderedKSubsetPairs n k).card + (badPrefixSubsetPairs n k).card =
       Nat.choose n k * Nat.choose n k := by
   classical
-  let s := ((range n).powersetCard k).product ((range n).powersetCard k)
-  let good := s.filter fun AB : Finset ℕ × Finset ℕ => prefixDominates AB.1 AB.2
-  have hgood : orderedKSubsetPairs n k = good := by
-    ext AB
-    rcases AB with ⟨A, B⟩
+  have hgood : orderedKSubsetPairs n k =
+      (((range n).powersetCard k).product ((range n).powersetCard k)).filter
+        fun AB => prefixDominates AB.1 AB.2 := by
+    ext ⟨A, B⟩
     rw [mem_orderedKSubsetPairs_iff_prefixDominates]
-    simp [good, s, and_assoc]
-  have hbad : badPrefixSubsetPairs n k =
-      s.filter fun AB : Finset ℕ × Finset ℕ => ¬ prefixDominates AB.1 AB.2 := by
-    simp [badPrefixSubsetPairs, s]
-  have hpart := card_filter_add_card_filter_not (s := s)
-    (p := fun AB : Finset ℕ × Finset ℕ => prefixDominates AB.1 AB.2)
-  rw [hgood, hbad, hpart]
-  simp [s, card_product, card_powersetCard]
+    simp [and_assoc]
+  rw [hgood, badPrefixSubsetPairs, card_filter_add_card_filter_not]
+  simp [card_product, card_powersetCard]
 
 /-- The ordered-pair count is the adjacent binomial determinant obtained by
 subtracting the reflected bad-pair count from the full product. -/

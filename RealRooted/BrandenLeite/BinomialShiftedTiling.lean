@@ -158,14 +158,9 @@ theorem binomialShiftedRecurrenceCoefficient_three
       norm_num [binomialShiftedRecurrenceCoefficient,
         twoSeedRecurrenceCoefficient, Nat.choose,
         Polynomial.C_ofNat]; ring
-  · have hj4 : 4 ≤ j := by lia
-    have hB : Nat.choose 3 j = 0 := Nat.choose_eq_zero_of_lt (by lia)
-    have hA : Nat.choose (3 - 2) (j - 2) = 0 :=
-      Nat.choose_eq_zero_of_lt (by norm_num; lia)
-    simp [binomialShiftedRecurrenceCoefficient,
-      twoSeedRecurrenceCoefficient, hB, hA, (show 2 ≤ j by lia),
-      (show j ≠ 3 by lia), (show j ≠ 2 by lia),
-      (show j ≠ 1 by lia)]
+  · obtain ⟨k, rfl⟩ : ∃ k, j = k + 4 := ⟨j - 4, by lia⟩
+    simp [binomialShiftedRecurrenceCoefficient, twoSeedRecurrenceCoefficient,
+      Nat.choose_eq_zero_of_lt]
 
 /-- Explicit positive-lag inventory for the quartic binomial client. -/
 theorem binomialShiftedRecurrenceCoefficient_four
@@ -211,16 +206,8 @@ theorem binomialShiftedRodRow_four_add_four (n : ℕ) :
           (C 2 * X + C 16) * binomialShiftedRodRow 4 (n + 1) +
             (X + C 5) * binomialShiftedRodRow 4 n := by
   have h := binomialShiftedRodRow_recurrence 4 (n + 4)
-  have htail : ∑ j ∈ Finset.range n,
-      binomialShiftedRecurrenceCoefficient 4 (4 + j + 1) *
-        binomialShiftedRodRow 4 (4 + n - (4 + j + 1)) = 0 := by
-    apply Finset.sum_eq_zero
-    intro j _
-    rw [binomialShiftedRecurrenceCoefficient_four (by lia)]
-    simp only [(show 4 + j + 1 ≠ 1 by lia), (show 4 + j + 1 ≠ 2 by lia),
-      (show 4 + j + 1 ≠ 3 by lia), (show 4 + j + 1 ≠ 4 by lia), ↓reduceIte, zero_mul]
-  rw [show n + 4 = 4 + n by lia, Finset.sum_range_add, htail] at h
-  simpa [Finset.sum_range_succ, binomialShiftedRecurrenceCoefficient_four,
+  rw [show n + 4 = 4 + n by lia, Finset.sum_range_add] at h
+  simpa +arith [Finset.sum_range_succ, binomialShiftedRecurrenceCoefficient_four,
     Nat.add_comm 4 n, add_assoc] using h
 
 end

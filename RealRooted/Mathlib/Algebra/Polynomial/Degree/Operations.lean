@@ -99,17 +99,12 @@ theorem coeff_mul_add_add_one_eq_of_natDegree_le {R : Type*} [Semiring R] {p q :
   · simp
   · rintro ⟨i, j⟩ hx hne
     rw [Finset.mem_antidiagonal] at hx
-    simp only at hx
-    by_cases hi : a + 1 < i
-    · simp [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hp hi)]
-    · by_cases hj : b + 1 < j
-      · simp [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hq hj)]
-      · exfalso
-        obtain ⟨h1, h2⟩ := hne
-        have : i = a + 1 ∨ i = a := by lia
-        rcases this with rfl | rfl <;> simp_all <;> lia
-  · intro h; exact absurd (by simp; lia) h
-  · intro h; exact absurd (by simp; lia) h
+    simp only [ne_eq, Prod.mk.injEq] at hne hx
+    rcases (by lia : a + 1 < i ∨ b + 1 < j) with h | h
+    · simp [coeff_eq_zero_of_natDegree_lt (hp.trans_lt h)]
+    · simp [coeff_eq_zero_of_natDegree_lt (hq.trans_lt h)]
+  · simp [add_right_comm]
+  · simp [← add_assoc]
 
 section Ordered
 

@@ -119,18 +119,13 @@ theorem degreeOf_sequenceMapAt_le {σ : Type*} (P : ℕ → ℝ[X]) (q r : σ) (
     (sequenceMapAt P q p).degreeOf r ≤ p.degreeOf r := by
   classical
   conv_lhs => rw [p.as_sum, map_sum]
-  apply (MvPolynomial.degreeOf_sum_le _ _ _).trans
-  apply Finset.sup_le
-  intro d hd
+  refine (MvPolynomial.degreeOf_sum_le _ _ _).trans (Finset.sup_le fun d hd ↦ ?_)
   rw [sequenceMapAt_monomial]
-  apply (MvPolynomial.degreeOf_mul_le _ _ _).trans
-  have hp := degreeOf_polynomialAt_of_ne q r h (P (d q))
-  have hm : (MvPolynomial.monomial (d.erase q) (1 : ℝ)).degreeOf r = d r := by
-    rw [MvPolynomial.degreeOf_monomial_eq _ _ one_ne_zero, Finsupp.erase_ne h]
+  refine (MvPolynomial.degreeOf_mul_le _ _ _).trans ?_
   have hc := MvPolynomial.degreeOf_C_mul_le (polynomialAt q (P (d q))) r (p.coeff d)
-  rw [hp] at hc
-  rw [hm]
   have := MvPolynomial.monomial_le_degreeOf r hd
+  rw [degreeOf_polynomialAt_of_ne q r h] at hc
+  rw [MvPolynomial.degreeOf_monomial_eq _ _ one_ne_zero, Finsupp.erase_ne h]
   lia
 
 /-- Variable renaming commutes with the embedding of a univariate polynomial. -/

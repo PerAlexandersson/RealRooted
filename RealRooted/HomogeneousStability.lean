@@ -41,17 +41,10 @@ theorem IsHomogeneous.dehomogenize_pderiv_none
     dehomogenize (pderiv none Q) =
       C (d : R) * dehomogenize Q -
         eulerOperator (dehomogenize Q) := by
-  rw [eq_sub_iff_add_eq]
+  rw [eq_sub_iff_add_eq, eulerOperator]
   have h := congrArg dehomogenize hQ.eulerOperator_eq_C_mul
-  have hC :
-      dehomogenize (C (d : R) : MvPolynomial (Option σ) R) =
-        C (d : R) := by
-    simp [dehomogenize]
   rw [eulerOperator, Fintype.sum_option, map_add, map_sum] at h
-  simp_rw [map_mul, dehomogenize_X_some,
-    dehomogenize_pderiv_some] at h
-  simp only [dehomogenize_X_none, one_mul, hC] at h
-  rwa [eulerOperator]
+  simpa [dehomogenize_pderiv_some] using h
 
 end MvPolynomial
 

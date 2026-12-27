@@ -190,17 +190,13 @@ theorem PositiveSplitRootCountPair.xSub_splits_of_roots_sort_of_right_successor_
     (hrs : p.roots.toFinset.sort (· ≤ ·) = a :: b :: xs)
     (hdeg : q.natDegree = p.natDegree + 1) (hμ : 0 < μ) :
     (X * p - C μ * q).Splits := by
-  rcases lt_trichotomy (p.leadingCoeff - μ * q.leadingCoeff) 0 with
-    hlt | heq | hgt
-  · exact
-      hpair.xSub_splits_of_roots_sort_of_right_successor_nonneg_of_top_coeff_neg
-        hp_nonneg hq_nonneg hno hrs hdeg hlt hμ
-  · exact
-      hpair.xSub_splits_of_roots_sort_of_right_successor_nonneg_of_top_coeff_zero
-        hp_nonneg hq_nonneg hno hrs hdeg heq hμ
-  · exact
-      hpair.xSub_splits_of_roots_sort_of_right_successor_nonneg_of_top_coeff_pos
-        hp_nonneg hq_nonneg hno hrs hdeg hgt hμ
+  rcases lt_trichotomy (p.leadingCoeff - μ * q.leadingCoeff) 0 with hlt | heq | hgt
+  · exact hpair.xSub_splits_of_roots_sort_of_right_successor_nonneg_of_top_coeff_neg
+      hp_nonneg hq_nonneg hno hrs hdeg hlt hμ
+  · exact hpair.xSub_splits_of_roots_sort_of_right_successor_nonneg_of_top_coeff_zero
+      hp_nonneg hq_nonneg hno hrs hdeg heq hμ
+  · exact hpair.xSub_splits_of_roots_sort_of_right_successor_nonneg_of_top_coeff_pos
+      hp_nonneg hq_nonneg hno hrs hdeg hgt hμ
 
 /-- The exterior-tail credits close the right-successor endpoint
 when the left root list has a single distinct location. -/

@@ -93,18 +93,14 @@ theorem four_mul_coeff_lt_sq {q : ℝ} (hq : 2 ≤ q) (a b : ℕ) :
 /-- For real `q ≥ 2` every row `∑ binomial(n, k) * q ^ (k * (n - k)) * X ^ k` is real-rooted. -/
 theorem bicoloredRow_splits {q : ℝ} (hq : 2 ≤ q) (n : ℕ) : (bicoloredRow q n).Splits := by
   rcases Nat.lt_or_ge n 2 with hn | hn
-  · refine Polynomial.Splits.of_natDegree_le_one ?_
-    rw [natDegree_bicoloredRow]
-    lia
-  · refine Kurtz.coefficient_criterion ?_ ?_ ?_
-    · rwa [natDegree_bicoloredRow]
-    · intro i hi
-      rw [natDegree_bicoloredRow] at hi
-      rw [coeff_bicoloredRow]
+  · exact Polynomial.Splits.of_natDegree_le_one ((natDegree_bicoloredRow ..).trans_le (by lia))
+  · refine Kurtz.coefficient_criterion (by rwa [natDegree_bicoloredRow]) (fun i hi => ?_)
+      fun i hi0 hin => ?_
+    · rw [natDegree_bicoloredRow] at hi
       have : (0 : ℝ) < n.choose i := by exact_mod_cast Nat.choose_pos hi
+      rw [coeff_bicoloredRow]
       positivity
-    · intro i hi0 hin
-      rw [natDegree_bicoloredRow] at hin
+    · rw [natDegree_bicoloredRow] at hin
       obtain ⟨a, rfl⟩ : ∃ a, i = a + 1 := ⟨i - 1, by lia⟩
       obtain ⟨b, rfl⟩ : ∃ b, n = a + b + 2 := ⟨n - a - 2, by lia⟩
       simp only [coeff_bicoloredRow, Nat.add_sub_cancel]

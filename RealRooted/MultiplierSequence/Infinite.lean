@@ -189,18 +189,10 @@ theorem IsFiniteMultiplierSequence.shift_one
     IsFiniteMultiplierSequence n (fun k => gamma (k + 1)) := by
   intro p hp hp_splits
   by_cases hp0 : p = 0
-  · subst p
-    simp
-  have hXdeg : (X * p).natDegree ≤ n + 1 := by
-    rw [Polynomial.natDegree_X_mul hp0]
-    exact Nat.add_le_add_right hp 1
-  rcases hgamma hXdeg (Polynomial.splits_X_mul.mpr hp_splits) with
-    hzero | hsplits
-  · left
-    exact (mul_eq_zero.mp (by rw [X_mul_diagonalOperator_shift_one, hzero])).resolve_left
-      X_ne_zero
-  · right
-    exact Polynomial.splits_X_mul.mp (by rwa [X_mul_diagonalOperator_shift_one])
+  · simp [hp0]
+  have := hgamma (p := X * p) (by rw [natDegree_X_mul hp0]; lia)
+    (Polynomial.splits_X_mul.mpr hp_splits)
+  simpa [← X_mul_diagonalOperator_shift_one, Polynomial.splits_X_mul] using this
 
 theorem IsMultiplierSequence.shift_one {gamma : ℕ → ℝ}
     (hgamma : IsMultiplierSequence gamma) :

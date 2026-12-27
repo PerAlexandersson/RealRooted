@@ -29,16 +29,11 @@ theorem IsRealRootedIn.of_tendsto_eval {S : Set ℝ} (hS : IsClosed S)
       atTop (𝓝 ((p₀.map Complex.ofRealHom).eval z))) : IsRealRootedIn S p₀ := by
   have hs := (eq_zero_or_splits_of_tendsto_eval_of_natDegree_le hdeg
     (fun k ↦ Or.inr (hp k).splits) heval).resolve_left hp₀
-  refine ⟨hp₀, hs, fun r hr ↦ ?_⟩
-  have hclosed : IsClosed {z : ℂ | z.re ∈ S} := hS.preimage Complex.continuous_re
-  have hz : (r : ℂ) ∈ (p₀.map Complex.ofRealHom).roots := by
-    rw [hs.roots_map Complex.ofRealHom]
-    exact Multiset.mem_map.mpr ⟨r, hr, rfl⟩
-  have h := roots_mem_of_tendsto_eval_of_natDegree_le hclosed
-    (fun k ↦ by simpa using hdeg k) (fun k z hz ↦ ?_) heval (r : ℂ) hz
-  · exact h
-  · rw [(hp k).splits.roots_map Complex.ofRealHom] at hz
-    obtain ⟨s, hs, rfl⟩ := Multiset.mem_map.mp hz
-    exact (hp k).mem_of_mem_roots hs
+  refine ⟨hp₀, hs, fun r hr ↦ roots_mem_of_tendsto_eval_of_natDegree_le
+    (hS.preimage Complex.continuous_re) (fun k ↦ by simpa using hdeg k) (fun k z hz ↦ ?_) heval
+    (r : ℂ) (hs.roots_map Complex.ofRealHom ▸ Multiset.mem_map_of_mem _ hr)⟩
+  rw [(hp k).splits.roots_map Complex.ofRealHom] at hz
+  obtain ⟨s, hs, rfl⟩ := Multiset.mem_map.mp hz
+  exact (hp k).mem_of_mem_roots hs
 
 end RealRooted

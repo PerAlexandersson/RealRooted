@@ -901,15 +901,10 @@ theorem weightedIndepPolyOn_last {m : ℕ}
           weightedIndepPolyOn P.init.graph
             (P.prefixSupport S \ P.lastEarlierNeighbors)
             (wt ∘ Fin.castSucc) := by
-  classical
   by_cases hlast : Fin.last m ∈ S
-  · rw [weightedIndepPolyOn_erase P.graph wt hlast,
-      ← P.prefixSupport_map_eq_erase_last S, P.deleteClosedNeighborSupport_last S,
-      P.weightedIndepPolyOn_prefix_map, P.weightedIndepPolyOn_prefix_map]
-    simp [hlast]
-  · simp only [hlast, ite_false, zero_mul, add_zero]
-    rw [← P.weightedIndepPolyOn_prefix_map, P.prefixSupport_map_eq_erase_last,
-      Finset.erase_eq_of_notMem hlast]
+  · simp [hlast, weightedIndepPolyOn_erase P.graph wt hlast, ← P.prefixSupport_map_eq_erase_last S,
+      P.deleteClosedNeighborSupport_last S, P.weightedIndepPolyOn_prefix_map]
+  · simp [hlast, ← P.weightedIndepPolyOn_prefix_map, P.prefixSupport_map_eq_erase_last]
 
 /-- Relabeling a prefix finset by `Fin.castSucc` commutes with intersecting a
 support, at the level of cardinality. -/

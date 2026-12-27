@@ -77,19 +77,14 @@ theorem Z_succ (n N : ℕ) :
   rw [Z_eq, Z_eq, Finset.mul_sum]
   have : (-1 : ℤ) ^ (n + 1) * (N.choose (n + 1) : ℤ) = ∑ j ∈ range (N + 1),
       (N.choose j : ℤ) * (-1) ^ j * (if j = n + 1 then 1 else 0) := by
-    simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_range]
-    split_ifs with h
-    · ring
-    · rw [Nat.choose_eq_zero_of_lt (by lia)]; simp
+    by_cases h : n < N <;> simp_all [mul_comm, Nat.choose_eq_zero_iff]
   rw [this, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ => ?_
-  by_cases h1 : j ≤ n
-  · rw [ite_eq_left (by lia), ite_eq_left h1, ite_eq_right (by lia),
-      show n + 1 - j = (n - j) + 1 by lia]
+  rcases lt_trichotomy j (n + 1) with h | rfl | h
+  · simp [h.le, h.ne, show j ≤ n by lia, show n + 1 - j = n - j + 1 by lia, pow_succ]
     ring
-  · by_cases h2 : j = n + 1
-    · subst h2; simp
-    · rw [ite_eq_right (by lia), ite_eq_right h1, ite_eq_right h2]; ring
+  · simp
+  · simp [show ¬j ≤ n by lia, show ¬j ≤ n + 1 by lia, show j ≠ n + 1 by lia]
 
 end Words
 

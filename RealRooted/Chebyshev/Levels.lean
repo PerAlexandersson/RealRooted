@@ -315,20 +315,11 @@ theorem T_sub_C_roots_mem_Icc {n : ℕ} (hn : n ≠ 0) {h : ℝ}
     (hh : h ∈ Icc (-1 : ℝ) 1) :
     ∀ r ∈ (T ℝ n - C h).roots, r ∈ Icc (-1 : ℝ) 1 := by
   intro r hr
-  have hlevel_ne : T ℝ n - C h ≠ 0 := by
-    intro hzero
-    have hdegree := natDegree_T_sub_C (n := n) h
-    rw [hzero] at hdegree
-    exact hn hdegree.symm
   have hroot : (T ℝ n).eval r = h := by
-    have hroot0 := (Polynomial.mem_roots hlevel_ne).mp hr
-    rw [Polynomial.IsRoot.def, Polynomial.eval_sub, Polynomial.eval_C,
-      sub_eq_zero] at hroot0
-    exact hroot0
-  have hhabs : |h| ≤ 1 := abs_le.mpr hh
+    simpa [sub_eq_zero] using (Polynomial.mem_roots'.mp hr).2
   exact Set.mem_Icc.mpr <| abs_le.mp <|
     (abs_eval_T_real_le_one_iff (n := (n : ℤ)) (by exact_mod_cast hn) r).mpr
-      (by simpa [hroot] using hhabs)
+      (by simpa [hroot] using abs_le.mpr hh)
 
 /-- For an interior level `h ∈ (-1, 1)`, `Tₙ - h` has simple roots, all in `(-1, 1)`. -/
 theorem isRealRootedIn_Ioo_T_sub_C_and_hasSimpleRoots {n : ℕ} (hn : n ≠ 0) {h : ℝ}

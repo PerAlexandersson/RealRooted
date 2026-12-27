@@ -71,20 +71,15 @@ theorem a275442Polynomial_hasNonnegCoeffs (n : ℕ) : HasNonnegCoeffs (a275442Po
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     match n with
-    | 0 => exact hasNonnegCoeffs_one
-    | 1 => exact hasNonnegCoeffs_one
-    | 2 => exact hasNonnegCoeffs_one
+    | 0 | 1 | 2 => exact hasNonnegCoeffs_one
     | 3 => simpa only [a275442Polynomial, map_ofNat] using
         hasNonnegCoeffs_C (by norm_num : (0 : ℝ) ≤ 2)
     | k + 4 =>
-      rw [a275442Polynomial_add_four_sum]
-      apply ((ih (k + 2) (by lia)).add (ih (k + 1) (by lia))).add
-      have hs := hasNonnegCoeffs_finsetSum (Finset.range (k + 1)) a275442Polynomial
-        (fun i hi ↦ ih i (by have := Finset.mem_range.mp hi; lia))
-      have ht : HasNonnegCoeffs (2 * X : ℝ[X]) := by
-        simpa only [map_ofNat] using
-          hasNonnegCoeffs_C_mul (by norm_num : (0 : ℝ) ≤ 2) hasNonnegCoeffs_X
-      exact ht.mul hs
+      rw [a275442Polynomial_add_four_sum, ← map_ofNat C 2]
+      exact ((ih (k + 2) (by lia)).add (ih (k + 1) (by lia))).add
+        ((hasNonnegCoeffs_C_mul (by norm_num) hasNonnegCoeffs_X).mul
+          (hasNonnegCoeffs_finsetSum _ _ fun i hi =>
+            ih i ((Finset.mem_range.mp hi).trans_le (by lia))))
 
 /-- The constant coefficient of each native row is strictly positive. -/
 theorem a275442Polynomial_coeff_zero_pos (n : ℕ) : 0 < (a275442Polynomial n).coeff 0 := by

@@ -103,18 +103,13 @@ theorem IsPFPolynomial.hasSimpleRoots_factorialHadamardProduct {f g : ℝ[X]}
     HasSimpleRoots (factorialHadamardProduct f g) := by
   let n := max f.natDegree g.natDegree
   have hcomp : (RealRooted.schurSzegoComp n g f).Splits :=
-    splits_schurSzegoComp_of_isPF n g f hg
-      (fun h => hg0 (by simp [h])) (le_max_right _ _)
+    splits_schurSzegoComp_of_isPF n g f hg (fun h => hg0 (by simp [h])) (le_max_right _ _)
       (fun h => hf0 (by simp [h])) (le_max_left _ _) hf
   have hconst : (RealRooted.schurSzegoComp n g f).coeff 0 ≠ 0 := by
-    rw [coeff_schurSzegoComp_of_le (Nat.zero_le n), Nat.choose_zero_right,
-      Nat.cast_one, div_one]
-    exact mul_ne_zero hg0 hf0
-  have h := hasSimpleRoots_fallingSchur_of_natDegree_le hcomp hconst
-    (natDegree_schurSzegoComp_le n g f)
-  rw [fallingSchur_schurSzegoComp (show g.natDegree ≤ n from le_max_right _ _),
-    factorialHadamardProduct_comm] at h
-  exact h
+    simpa [coeff_schurSzegoComp_of_le] using mul_ne_zero hg0 hf0
+  simpa only [fallingSchur_schurSzegoComp (show g.natDegree ≤ n from le_max_right _ _),
+    factorialHadamardProduct_comm] using hasSimpleRoots_fallingSchur_of_natDegree_le hcomp hconst
+      (natDegree_schurSzegoComp_le n g f)
 
 /-- The distinctness refinement of Schur's factorial product theorem.  The
 left input may have arbitrary real roots; only the right roots have one sign. -/

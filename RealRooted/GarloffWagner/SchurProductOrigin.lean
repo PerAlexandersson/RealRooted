@@ -166,19 +166,14 @@ theorem IsPFPolynomial.rootMultiplicity_factorialHadamardProduct_zero_of_pos
     (hne : factorialHadamardProduct f p ≠ 0) :
     (factorialHadamardProduct f p).rootMultiplicity 0 = f.rootMultiplicity 0 := by
   have hf : f ≠ 0 := fun h => hne (by simp only [h, factorialHadamardProduct_zero_left])
-  have hdeg : f.natTrailingDegree ≤ p.natDegree := by
-    exact Nat.le_of_not_gt ((hp.factorialHadamardProduct_eq_zero_iff_of_coeff_zero_pos
-      hp0 hf).not.mp hne)
+  have hdeg : f.natTrailingDegree ≤ p.natDegree :=
+    Nat.le_of_not_gt ((hp.factorialHadamardProduct_eq_zero_iff_of_coeff_zero_pos hp0 hf).not.mp hne)
   rw [rootMultiplicity_eq_natTrailingDegree', rootMultiplicity_eq_natTrailingDegree']
-  apply le_antisymm
-  · apply natTrailingDegree_le_of_ne_zero
-    rw [coeff_factorialHadamardProduct]
+  refine le_antisymm (natTrailingDegree_le_of_ne_zero ?_) (le_natTrailingDegree hne fun k hk ↦ ?_)
+  · rw [coeff_factorialHadamardProduct]
     exact mul_ne_zero (mul_ne_zero (by positivity) (coeff_natTrailingDegree_ne_zero.mpr hf))
       (hp.coeff_pos_of_coeff_zero_pos hp0 hdeg).ne'
-  · apply le_natTrailingDegree hne
-    intro k hk
-    rw [coeff_factorialHadamardProduct, coeff_eq_zero_of_lt_natTrailingDegree hk, mul_zero,
-      zero_mul]
+  · simp [coeff_factorialHadamardProduct, coeff_eq_zero_of_lt_natTrailingDegree hk]
 
 /-- A power of `X` does not alter root multiplicities away from zero. -/
 private theorem hasSimpleRootsExcept_X_mul {p : ℝ[X]}

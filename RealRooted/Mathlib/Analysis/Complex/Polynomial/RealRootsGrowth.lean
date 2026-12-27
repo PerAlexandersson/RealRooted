@@ -91,13 +91,8 @@ theorem Splits.sum_inv_sq_sub_roots {p : ℝ[X]} (hp : p.Splits) {x : ℝ}
     rcases hp with ⟨a, rfl⟩ | ⟨a, rfl⟩ <;> simp
   | one => simp
   | mul p q _ _ ihp ihq =>
-    have hp : p.eval x ≠ 0 := (mul_ne_zero_iff.mp (by simpa only [eval_mul] using hx)).1
-    have hq : q.eval x ≠ 0 := (mul_ne_zero_iff.mp (by simpa only [eval_mul] using hx)).2
-    have hpq : p * q ≠ 0 := by
-      intro h
-      apply hx
-      rw [h, eval_zero]
-    rw [roots_mul hpq, Multiset.map_add, Multiset.sum_add, ihp hp, ihq hq,
+    obtain ⟨hp, hq⟩ := mul_ne_zero_iff.mp (by simpa only [eval_mul] using hx)
+    rw [roots_mul (fun h => hx (by simp [h])), Multiset.map_add, Multiset.sum_add, ihp hp, ihq hq,
       eval_derivative_mul_sq_sub_div_eval hp hq]
 
 /-- A real splitting polynomial has a quadratic exponential bound determined by its

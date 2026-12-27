@@ -63,16 +63,11 @@ theorem IsStrictlyHurwitzStable.wronskian_parts_pos_of_oddShape
     (hdegreePos : 0 < odd.natDegree) (t : ℝ) :
     0 < even.derivative.eval t * odd.eval t -
       even.eval t * odd.derivative.eval t := by
-  obtain ⟨hoddnn, _⟩ :=
-    h.hasNonnegCoeffs_parts_of_oddShape hodd heven hdegree
-  have hstrictInterl := h.strictInterl_parts_of_oddShape hodd heven hdegree
-  have hstrict : StrictInterlSameDegree odd even :=
-    StrictInterlSameDegree.of_strictInterl_of_no_common hstrictInterl hdegree.symm
-      (fun r hoddRoot hevenRoot =>
-        h.noCommonRoot_parts_of_hasNonnegCoeffs hodd.ne_zero hoddnn r
-          ⟨hoddRoot, hevenRoot⟩)
-  exact wronskian_pos_of_strictInterlSameDegree hodd heven
-    (by simpa only [hdegree] using hdegreePos) hstrict t
+  exact wronskian_pos_of_strictInterlSameDegree hodd heven (by rwa [hdegree])
+    (StrictInterlSameDegree.of_strictInterl_of_no_common
+      (h.strictInterl_parts_of_oddShape hodd heven hdegree) hdegree.symm fun r ho he ↦
+        h.noCommonRoot_parts_of_hasNonnegCoeffs hodd.ne_zero
+          (h.hasNonnegCoeffs_parts_of_oddShape hodd heven hdegree).1 r ⟨ho, he⟩) t
 
 /-- The odd-shape Routh numerator gives a nonpositive-rooted `divX` interlacer. -/
 private theorem IsStrictlyHurwitzStable.routhNumerator_divX_interlacing_data

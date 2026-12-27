@@ -90,13 +90,9 @@ private theorem applyMonomialDifferentialAlong_add
   induction l generalizing P with
   | nil => rfl
   | cons i l ih =>
-      change applyMonomialDifferentialAlong l (d + e)
-          (iteratedPDerivAt i ((d + e) i) P) = _
-      rw [Finsupp.add_apply, iteratedPDerivAt_add_nat, ih]
-      change applyMonomialDifferentialAlong l d
-          (applyMonomialDifferentialAlong l e
-            (iteratedPDerivAt i (d i) (iteratedPDerivAt i (e i) P))) = _
-      rw [applyMonomialDifferentialAlong_iterated_comm]
+      change applyMonomialDifferentialAlong l (d + e) (iteratedPDerivAt i ((d + e) i) P) = _
+      rw [Finsupp.add_apply, iteratedPDerivAt_add_nat, ih,
+        applyMonomialDifferentialAlong_iterated_comm]
       rfl
 
 /-- Differential monomials compose by adding their exponent vectors. -/

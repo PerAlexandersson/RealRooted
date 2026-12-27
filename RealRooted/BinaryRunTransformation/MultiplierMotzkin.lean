@@ -149,21 +149,14 @@ theorem completeMatchingCount_succ_succ (n k : ℕ) :
 theorem coeff_completeMatchingPolynomial (n m : ℕ) :
     (completeMatchingPolynomial n).coeff m = completeMatchingCount n m := by
   induction n using Nat.twoStepInduction generalizing m with
-  | zero =>
-      rw [completeMatchingPolynomial_zero, coeff_one]
-      rcases m with _ | m
-      · simp [completeMatchingCount]
-      · simp [completeMatchingCount_eq_zero (by lia : 0 < 2 * (m + 1))]
-  | one =>
-      rw [completeMatchingPolynomial_one, coeff_one]
-      rcases m with _ | m
-      · simp [completeMatchingCount]
-      · simp [completeMatchingCount_eq_zero (by lia : 1 < 2 * (m + 1))]
+  | zero | one =>
+      rcases m with _ | m <;>
+        simp [completeMatchingPolynomial_zero, completeMatchingPolynomial_one, coeff_one,
+          completeMatchingCount, Nat.le_one_iff_eq_zero_or_eq_one]
   | more n ih0 ih1 =>
       rw [completeMatchingPolynomial_succ_succ, coeff_add, mul_assoc, coeff_C_mul]
-      rcases m with _ | k
-      · simp [ih1, completeMatchingCount_zero_right]
-      · rw [coeff_X_mul, ih1, ih0, completeMatchingCount_succ_succ]
+      rcases m with _ | k <;>
+        simp [ih0, ih1, completeMatchingCount_zero_right, completeMatchingCount_succ_succ]
 
 theorem completeMatchingPolynomial_isPFPolynomial (n : ℕ) :
     IsPFPolynomial (completeMatchingPolynomial n) := by

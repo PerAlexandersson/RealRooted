@@ -27,19 +27,14 @@ theorem coeff_finiteFreeAdditiveConvolutionAt_of_degreeOf_le
     {σ : Type*} (q : σ) (D : ℕ) (g : ℝ[X]) (p : MvPolynomial σ ℝ)
     (d : σ →₀ ℕ) (hd : p.degreeOf q ≤ d q) :
     (finiteFreeAdditiveConvolutionAt D g q p).coeff d = g.coeff D * p.coeff d := by
-  classical
   unfold finiteFreeAdditiveConvolutionAt
   simp only [MvPolynomial.coeff_sum, MvPolynomial.coeff_C_mul]
   rw [Finset.sum_eq_single (0 : Fin (D + 1))]
-  · have hfac : (D.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero D)
-    simp [iteratedPDerivAt, hfac]
+  · simp [iteratedPDerivAt, Nat.factorial_ne_zero]
   · intro i _ hi
-    have hi0 : 0 < (i : ℕ) := Nat.pos_of_ne_zero fun h => hi (Fin.ext h)
-    have hc : (iteratedPDerivAt q i p).coeff d = 0 := by
-      rw [← iteratedPDerivAt_eq_pow, pow_apply_eq_iterate]
-      apply MvPolynomial.coeff_iterate_pderiv_eq_zero_of_degreeOf_lt
-      lia
-    rw [hc, mul_zero]
+    rw [← iteratedPDerivAt_eq_pow, pow_apply_eq_iterate]
+    exact mul_eq_zero_of_right _ (MvPolynomial.coeff_iterate_pderiv_eq_zero_of_degreeOf_lt q _ p d
+      (lt_add_of_le_of_pos hd (Nat.pos_of_ne_zero (Fin.val_ne_zero_iff.2 hi))))
   · simp
 
 /-- Coordinate convolution sends zero to zero. -/

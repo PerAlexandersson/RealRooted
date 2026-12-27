@@ -86,19 +86,11 @@ theorem columnPermanent_mvRealStable_of_ferrersColumnPolynomial_stable
     (hP : MvRealStable (ferrersColumnPolynomial A)) :
     MvRealStable (columnPermanent A) := by
   intro z hz
-  have hz0 : ∀ j, z j ≠ 0 := by
-    intro j hzero
-    have hpos := hz j
-    rw [hzero] at hpos
-    simp at hpos
+  have hz0 : ∀ j, z j ≠ 0 := fun j hzero => by simpa [hzero] using hz j
   rw [eval_columnPermanent_eq_prod_mul_eval_ferrersColumnPolynomial A z hz0]
-  apply mul_ne_zero
-  · exact Finset.prod_ne_zero_iff.mpr fun j hj => hz0 j
-  · apply hP.eval_ne_zero_of_im_neg
-    intro j
-    simp only [Complex.add_im, Complex.one_im, zero_add, Complex.inv_im]
-    exact div_neg_of_neg_of_pos (neg_lt_zero.mpr (hz j))
-      (Complex.normSq_pos.mpr (hz0 j))
+  refine mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun j _ => hz0 j)
+    (hP.eval_ne_zero_of_im_neg _ fun j => ?_)
+  simpa using div_neg_of_neg_of_pos (neg_lt_zero.mpr (hz j)) (Complex.normSq_pos.mpr (hz0 j))
 
 end Permanent
 

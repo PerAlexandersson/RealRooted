@@ -68,16 +68,9 @@ theorem IsPFPolynomial.generalStep_of_natDegree_le
     (hQ : ∀ t ≤ 0, EulerBidiagonal.comparisonDefect κ a b u v t < 0)
     (hp : IsPFPolynomial p) :
     IsPFPolynomial (EulerBidiagonal.generalStep κ a b u v p) := by
-  have hT : ∀ {q : ℝ[X]}, IsNegativeSimple q ->
-      q.natDegree ≤ d ->
-      IsPFPolynomial (EulerBidiagonal.generalStepLinearMap κ a b u v q) := by
-    intro q hq hqdeg
-    have hqstep := EulerBidiagonal.isNegativeSimple_generalStep_of_natDegree
-      κ a b u v q q.natDegree hq rfl hκ ha hb
-      (fun k hk => hell k (hk.trans hqdeg)) hQ
-    simpa only [EulerBidiagonal.generalStepLinearMap_apply] using hqstep.1.isPFPolynomial
-  have h := isPFPolynomial_map_of_isNegativeSimple_of_natDegree_le
-    (EulerBidiagonal.generalStepLinearMap κ a b u v) hT hp hpdeg
-  simpa only [EulerBidiagonal.generalStepLinearMap_apply] using h
+  exact isPFPolynomial_map_of_isNegativeSimple_of_natDegree_le
+    (EulerBidiagonal.generalStepLinearMap κ a b u v)
+    (fun hq hqdeg ↦ (EulerBidiagonal.isNegativeSimple_generalStep_of_natDegree κ a b u v _ _ hq
+      rfl hκ ha hb (fun k hk ↦ hell k (hk.trans hqdeg)) hQ).1.isPFPolynomial) hp hpdeg
 
 end RealRooted

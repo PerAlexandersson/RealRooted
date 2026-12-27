@@ -98,15 +98,10 @@ theorem causalFwdDiffPolynomial_iter_ne_zero_of_le_natDegree
     simpa [hzero] using (eval_causalFwdDiffPolynomial_iter_add p k x).symm
   have hdzero : (fwdDiff 1)^[p.natDegree] p.eval = 0 := by
     rw [← Nat.sub_add_cancel hk, Function.iterate_add_apply, hkzero]
-    apply Function.iterate_fixed
-    ext x
-    simp [fwdDiff]
+    exact Function.iterate_fixed (by ext x; simp [fwdDiff]) _
   have htop := congr_fun p.fwdDiff_iter_degree_eq_factorial (0 : ℝ)
   rw [hdzero] at htop
-  have hcoeff : p.leadingCoeff * (p.natDegree.factorial : ℝ) = 0 := by
-    simpa [Pi.smul_apply, smul_eq_mul] using htop.symm
-  exact (mul_ne_zero (leadingCoeff_ne_zero.mpr hp)
-    (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _))) hcoeff
+  simp [hp, Nat.factorial_ne_zero] at htop
 
 /-- An eventual polynomial-evaluation tail remains an eventual evaluation
 tail after a fixed natural-number shift. -/

@@ -87,16 +87,11 @@ theorem complexificationDegreeBoxLinearMap_complexify
     (p : MvPolynomial.degreeOfLE σ ℝ κ) :
     complexificationDegreeBoxLinearMap κ T (complexifyDegreeBox κ p) =
       complexifyMv (T p) := by
-  let lhs : MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial σ ℂ :=
-    (complexificationDegreeBoxLinearMap κ T).restrictScalars ℝ |>.comp
-      (complexifyDegreeBox κ)
-  let rhs : MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial σ ℂ :=
-    (complexifyMvLinear σ).comp T
-  have hmaps : lhs = rhs := by
-    apply (MvPolynomial.basisDegreeOfLE (R := ℝ) κ).ext
-    intro m
-    simp only [lhs, rhs, LinearMap.comp_apply, LinearMap.coe_restrictScalars,
-      complexifyDegreeBox_basis, complexificationDegreeBoxLinearMap_basis]
+  have hmaps : ((complexificationDegreeBoxLinearMap κ T).restrictScalars ℝ).comp
+      (complexifyDegreeBox κ) = (complexifyMvLinear σ).comp T := by
+    refine (MvPolynomial.basisDegreeOfLE (R := ℝ) κ).ext fun m => ?_
+    simp only [LinearMap.comp_apply, LinearMap.coe_restrictScalars, complexifyDegreeBox_basis,
+      complexificationDegreeBoxLinearMap_basis]
     rfl
   exact LinearMap.congr_fun hmaps p
 

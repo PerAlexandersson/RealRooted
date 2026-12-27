@@ -219,18 +219,9 @@ theorem IsMultiaffine.affineEulerCore
     (e : ι → σ) (c : R) : IsMultiaffine (affineEulerCore e c P) := by
   classical
   unfold MvPolynomial.affineEulerCore
-  have hweighted : IsMultiaffine
-      (∑ i : ι, MvPolynomial.X (e i) *
-        MvPolynomial.pderiv (e i) P) := by
-    apply IsMultiaffine.sum
-    intro i hi
-    exact (hP.pderiv (e i)).X_mul_of_notMem_vars
-      (hP.notMem_vars_pderiv_self (e i))
-  have hderivs : IsMultiaffine
-      (∑ i : ι, MvPolynomial.pderiv (e i) P) := by
-    apply IsMultiaffine.sum
-    exact fun i hi => hP.pderiv (e i)
-  exact ((hP.C_mul c).sub hweighted).add hderivs
+  refine ((hP.C_mul c).sub (IsMultiaffine.sum fun i _ => ?_)).add
+    (IsMultiaffine.sum fun i _ => hP.pderiv (e i))
+  exact (hP.pderiv (e i)).X_mul_of_notMem_vars (hP.notMem_vars_pderiv_self (e i))
 
 /-- Partial differentiation lowers the affine Euler coefficient by one. -/
 theorem pderiv_affineEulerCore

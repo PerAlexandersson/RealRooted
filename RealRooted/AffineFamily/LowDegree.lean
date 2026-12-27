@@ -148,15 +148,11 @@ protected lemma AffineFamily.natDegree_cases_of_affine_family
       ∀ {s t : ℝ}, 0 < s → 0 < t →
         ((((C s * X + C t) * f) + g) ≠ 0 ∧ (((C s * X + C t) * f) + g).Splits)) :
     g.natDegree = f.natDegree ∨ g.natDegree = f.natDegree + 1 := by
-  have hdeg_right : g.natDegree ≤ f.natDegree + 1 :=
-    AffineFamily.natDegree_right_le_succ_of_affine_family hf0 hg0 hfnn hgnn haff
-  obtain ⟨hpos_pair, hg_nonneg_pair, hXf_nonneg_pair, hg_ne_pair, hXf_ne_pair, _, _⟩ :=
+  obtain ⟨hpos, hgn, hXn, hgz, hXz, -, -⟩ :=
     AffineFamily.affine_family_right_pair_data hfnn hgnn hf0 hg0 haff
-  have hdeg_pair_hi : (X * f).natDegree ≤ g.natDegree + 1 :=
-    AffineFamily.natDegree_right_le_succ_of_posComboRealRooted_nonneg
-      hpos_pair hg_ne_pair hXf_ne_pair hg_nonneg_pair hXf_nonneg_pair
-  rw [natDegree_mul X_ne_zero hf0, natDegree_X] at hdeg_pair_hi
-  lia
+  have := AffineFamily.natDegree_right_le_succ_of_posComboRealRooted_nonneg hpos hgz hXz hgn hXn
+  lia [natDegree_X_mul hf0,
+    AffineFamily.natDegree_right_le_succ_of_affine_family hf0 hg0 hfnn hgnn haff]
 
 /-- Translating a degree-one polynomial by one of its roots leaves its linear term. -/
 private lemma comp_X_add_C_eq_C_mul_X_of_natDegree_one_of_isRoot

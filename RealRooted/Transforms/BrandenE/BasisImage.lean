@@ -63,21 +63,8 @@ variable [CommSemiring R]
 theorem coeff_brandenEulerStep (r : R) (p : R[X]) (k : ℕ) :
     (brandenEulerStep r p).coeff k =
       (r + k) * p.coeff k + k * p.coeff (k - 1) := by
-  have hform : brandenEulerStep r p =
-      C r * p + X * p + X * p.derivative + X ^ 2 * p.derivative := by
-    simp [brandenEulerStep]
-    ring
-  rw [hform]
-  cases k with
-  | zero => simp
-  | succ k =>
-      cases k with
-      | zero =>
-          simp [Polynomial.coeff_derivative, Polynomial.coeff_X_pow_mul']
-          ring
-      | succ k =>
-          simp [Polynomial.coeff_derivative, Polynomial.coeff_X_pow_mul']
-          ring
+  rcases k with _ | _ | k <;>
+    simp [brandenEulerStep, add_mul, mul_assoc, coeff_derivative] <;> ring
 
 theorem brandenBasisImage_succ_zero (n : ℕ) :
     brandenBasisImage (R := R) (n + 1) 0 =

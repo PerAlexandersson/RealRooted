@@ -563,18 +563,10 @@ theorem runIndexRuns_injective {q p : ℕ} :
   rintro ⟨k, skeleton, lengths⟩ ⟨k', skeleton', lengths'⟩ hindex
   have hk : k = k' := by simpa [runIndexRuns] using congrArg List.length hindex
   subst k'
-  have hpairs :
-      (fun i => (skeleton i, lengths i)) =
-        fun i => (skeleton' i, lengths' i) :=
-    List.ofFn_injective hindex
-  have hskeleton : skeleton = skeleton' := by
-    funext i
-    exact congrArg Prod.fst (congrFun hpairs i)
-  have hlengths : lengths = lengths' := by
-    apply Finsupp.ext
-    exact fun i => congrArg Prod.snd (congrFun hpairs i)
-  subst skeleton'
-  subst lengths'
+  have hpairs := List.ofFn_injective hindex
+  have hskeleton : skeleton = skeleton' := funext fun i => congrArg Prod.fst (congrFun hpairs i)
+  have hlengths : lengths = lengths' := Finsupp.ext fun i => congrArg Prod.snd (congrFun hpairs i)
+  subst hskeleton hlengths
   rfl
 
 theorem compressedRunIndex_injective {q p n : ℕ} :
@@ -804,17 +796,9 @@ theorem signedSmirnovSubstitutionCoeff_extend
     signedSmirnovSubstitutionCoeff weight n =
       signedSmirnovSubstitutionCoeff
         (extendSignedLetterWeight e.toEmbedding weight) n := by
-  calc
-    signedSmirnovSubstitutionCoeff weight n =
-        signedWordEnumerator weight n :=
-      (signedWordEnumerator_eq_signedSmirnovSubstitutionCoeff
-        weight n).symm
-    _ = signedWordEnumerator
-        (extendSignedLetterWeight e.toEmbedding weight) n :=
-      signedWordEnumerator_extend e hnegative weight n
-    _ = signedSmirnovSubstitutionCoeff
-        (extendSignedLetterWeight e.toEmbedding weight) n :=
-      signedWordEnumerator_eq_signedSmirnovSubstitutionCoeff _ n
+  rw [← signedWordEnumerator_eq_signedSmirnovSubstitutionCoeff,
+    ← signedWordEnumerator_eq_signedSmirnovSubstitutionCoeff]
+  exact signedWordEnumerator_extend e hnegative weight n
 
 /-- Adjoining outer zero-weight negative and positive letters leaves the
 substituted signed-Smirnov coefficient unchanged. -/

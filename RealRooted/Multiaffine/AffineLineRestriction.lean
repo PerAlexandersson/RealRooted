@@ -29,17 +29,11 @@ theorem MvPolynomial.IsMultiaffine.specializeAt_eq_specializeZero_add_C_mul_pder
       MvPolynomial.specializeZero i P +
         MvPolynomial.C c * MvPolynomial.pderiv i P := by
   classical
-  have hiZero : i ∉ (MvPolynomial.specializeZero i P).vars := by
-    intro hi
-    exact (Finset.mem_erase.mp
-      (MvPolynomial.vars_specializeZero_subset_erase P i hi)).1 rfl
+  have hiZero : i ∉ (MvPolynomial.specializeZero i P).vars := fun hi =>
+    (Finset.mem_erase.mp (MvPolynomial.vars_specializeZero_subset_erase P i hi)).1 rfl
   conv_lhs => rw [hP.eq_specializeZero_add_X_mul_pderiv i]
-  rw [MvPolynomial.specializeAt_add,
-    MvPolynomial.specializeAt_eq_of_notMem_vars hiZero,
-    MvPolynomial.specializeAt_mul, MvPolynomial.specializeAt_X,
-    MvPolynomial.specializeAt_eq_of_notMem_vars
-      (hP.notMem_vars_pderiv_self i)]
-  simp
+  simp [MvPolynomial.specializeAt_eq_of_notMem_vars hiZero,
+    MvPolynomial.specializeAt_eq_of_notMem_vars (hP.notMem_vars_pderiv_self i)]
 
 /-- Specializing a multiaffine coordinate at one adds its zero-section and
 its partial derivative. -/

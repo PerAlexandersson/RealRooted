@@ -62,22 +62,15 @@ theorem PreservesCubicTransition.of_nonneg {α γ w : ℝ}
 exactly when all three scalar parameters are nonnegative. -/
 theorem PreservesCubicTransition.iff_nonneg (α γ w : ℝ) :
     PreservesCubicTransition α γ w ↔ 0 ≤ α ∧ 0 ≤ γ ∧ 0 ≤ w := by
-  constructor
-  · intro h
-    have h100 : IsOrderedPFTriple (1 : ℝ[X]) 0 0 :=
-      ⟨IsPFPolynomial.one, IsPFPolynomial.zero, IsPFPolynomial.zero,
-        interl_zero_right 1, interl_zero_right 1, interl_zero_left 0⟩
-    have h001 : IsOrderedPFTriple (0 : ℝ[X]) 0 1 :=
-      ⟨IsPFPolynomial.zero, IsPFPolynomial.zero, IsPFPolynomial.one,
-        interl_zero_left 0, interl_zero_left 1, interl_zero_left 1⟩
-    have hout100 := h 1 0 0 h100
-    have hout001 := h 0 0 1 h001
-    refine ⟨?_, ?_, ?_⟩
-    · simpa [IsOrderedPFTriple] using hout100.1.hasNonnegCoeffs 0
-    · simpa [IsOrderedPFTriple] using hout001.2.2.1.hasNonnegCoeffs 0
-    · simpa [IsOrderedPFTriple] using hout100.2.2.1.hasNonnegCoeffs 1
-  · rintro ⟨hα, hγ, hw⟩
-    exact PreservesCubicTransition.of_nonneg hα hγ hw
+  refine ⟨fun h => ?_, fun ⟨hα, hγ, hw⟩ => .of_nonneg hα hγ hw⟩
+  have h100 := h 1 0 0 ⟨IsPFPolynomial.one, IsPFPolynomial.zero, IsPFPolynomial.zero,
+    interl_zero_right 1, interl_zero_right 1, interl_zero_left 0⟩
+  have h001 := h 0 0 1 ⟨IsPFPolynomial.zero, IsPFPolynomial.zero, IsPFPolynomial.one,
+    interl_zero_left 0, interl_zero_left 1, interl_zero_left 1⟩
+  refine ⟨?_, ?_, ?_⟩
+  · simpa [IsOrderedPFTriple] using h100.1.hasNonnegCoeffs 0
+  · simpa [IsOrderedPFTriple] using h001.2.2.1.hasNonnegCoeffs 0
+  · simpa [IsOrderedPFTriple] using h100.2.2.1.hasNonnegCoeffs 1
 
 /-- A state for the three-coordinate cubic transition. -/
 structure CubicTransitionState where

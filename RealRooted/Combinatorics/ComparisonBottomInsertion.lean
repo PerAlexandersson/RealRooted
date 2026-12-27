@@ -249,14 +249,8 @@ theorem comparisonBottomInsertionCore_eq_pderiv
           MvPolynomial.pderiv x (comparisonBottomMonomial w) := by
   rw [comparisonBottomInsertionCore]
   congr 1
-  apply Finset.sum_congr rfl
-  intro x hx
-  rw [comparisonBottomMonomial]
-  change (∏ z ∈ (comparisonBottomSupport w).erase x,
-      MvPolynomial.X z : MvPolynomial Nat R) =
-    MvPolynomial.pderiv x
-      (∏ z ∈ comparisonBottomSupport w, MvPolynomial.X z)
-  rw [MvPolynomial.pderiv_finsetProd_X, ite_eq_left hx]
+  refine Finset.sum_congr rfl fun x hx => ?_
+  simp [comparisonBottomMonomial, MvPolynomial.finsetMonomial, MvPolynomial.pderiv_finsetProd_X, hx]
 
 @[simp] theorem comparisonBottomInsertionCore_singleton
     {R : Type*} [CommSemiring R] (a : Nat) :

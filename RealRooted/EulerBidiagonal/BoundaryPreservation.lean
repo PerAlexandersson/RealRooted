@@ -151,16 +151,12 @@ theorem IsPFPolynomial.generalStep_of_natDegree_le_of_nonneg_or_sq_le
       (2 * u - (a + b + 1) * v) ^ 2 ≤ ((a - b) ^ 2 + 2 * (a + b) + 1) * v ^ 2)
     (hp : IsPFPolynomial p) :
     IsPFPolynomial (EulerBidiagonal.generalStep κ a b u v p) := by
-  have hepos : ∀ j : ℕ, 0 < 1 / ((j : ℝ) + 1) := fun j => by positivity
-  refine IsPFPolynomial.of_coeff_tendsto
-    (p := fun j : ℕ => EulerBidiagonal.generalStep (κ + 1 / ((j : ℝ) + 1)) a b u v p)
-    (fun j => ?_) (fun i => ?_)
-  · exact IsPFPolynomial.generalStep_of_natDegree_le_of_comparisonDefect_nonpos hpdeg
-      (by linarith [hepos j]) ha hb hu hud
-      ((EulerBidiagonal.comparisonDefect_nonpos_iff (by linarith [hepos j]) ha hb).2 hB) hp
-  · refine EulerBidiagonal.tendsto_coeff_generalStep v p i ?_ tendsto_const_nhds
-      tendsto_const_nhds tendsto_const_nhds
-    simpa using (tendsto_const_nhds (x := κ)).add tendsto_inv_succ_nat
+  refine of_coeff_tendsto (p := fun j => EulerBidiagonal.generalStep (κ + 1 / (j + 1)) a b u v p)
+    (fun j => ?_) fun i => EulerBidiagonal.tendsto_coeff_generalStep v p i
+      (by simpa using (tendsto_const_nhds (x := κ)).add tendsto_inv_succ_nat)
+      tendsto_const_nhds tendsto_const_nhds tendsto_const_nhds
+  exact generalStep_of_natDegree_le_of_comparisonDefect_nonpos hpdeg (by positivity) ha hb hu hud
+    ((EulerBidiagonal.comparisonDefect_nonpos_iff (by positivity) ha hb).2 hB) hp
 
 /-- **Decreasing raising coefficients.**  For `κ, a, b, w ≥ 0`, the operator
 `κ(θ+a)(θ+b) + X(u - wθ)` preserves Pólya-frequency polynomials of degree at most `d`

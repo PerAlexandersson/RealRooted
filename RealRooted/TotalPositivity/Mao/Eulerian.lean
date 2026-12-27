@@ -80,12 +80,8 @@ theorem coloredEulerian_isTotallyNonnegOfOrder_three {r : ℕ} (hr : 2 ≤ r) :
     (fun _ ↦ by linarith)
     (fun _ ↦ by simp only [sub_self, zero_add]; positivity)
   intro n
-  change TuranHurwitz.family _ (n + 1) = _
-  rw [TuranHurwitz.family_succ]
-  simp only [TuranHurwitz.coloredEulerian, TuranHurwitz.shiftedVariable, add_zero, mul_zero,
-    zero_mul, zero_add,
-    map_zero, map_one]
-  simp only [map_add, map_sub, map_mul, map_one, map_zero]
+  simp only [TuranHurwitz.coloredEulerian, TuranHurwitz.family_succ,
+    TuranHurwitz.shiftedVariable, map_add, map_sub, map_mul, map_one, map_zero]
   ring
 
 /-- The full `m`-Stirling recurrence of Corollary 4.2, with no root or minor assumption.

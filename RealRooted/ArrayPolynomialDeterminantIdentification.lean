@@ -139,21 +139,12 @@ lemma arrayUScale_succ_div (N r : ℕ) (hr : r + 1 < N + 1) :
 lemma arrayVScale_succ_div (N r : ℕ) (hr : r + 1 < N + 1) :
     arrayVScale (N := N) ⟨r + 1, hr⟩ / arrayVScale (N := N) ⟨r, by lia⟩ =
       arrayVWeight (r + 2) := by
-  have hf : (Nat.factorial r : ℝ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero r)
-  have hr1 : (r : ℝ) + 1 ≠ 0 := by positivity
-  have hr2 : (r : ℝ) + 2 ≠ 0 := by positivity
-  have hrsq : 1 + (r : ℝ) * 2 + (r : ℝ) ^ 2 ≠ 0 := by
-    have hp : 0 < ((r : ℝ) + 1) ^ 2 := sq_pos_of_pos (by positivity)
-    nlinarith
   unfold arrayVScale arrayVWeight
   simp only [Nat.cast_add, Nat.cast_ofNat, Nat.factorial_succ]
   push_cast
-  field_simp [hf, hr1, hr2]
-  rw [show (r : ℝ) + 2 - 1 = (r : ℝ) + 1 by ring,
-    show ((r : ℝ) + 1) ^ 2 * ((r : ℝ) + 1 + 1) =
-      ((r : ℝ) + 1) ^ 2 * ((r : ℝ) + 2) by ring,
-    mul_div_cancel_left₀ _ (pow_ne_zero 2 hr1)]
+  rw [show (r : ℝ) + 2 - 1 = (r : ℝ) + 1 by ring]
+  field_simp
+  ring
 
 lemma arrayUWeight_add_arrayVWeight (n : ℕ) (hn : 2 ≤ n) :
     arrayUWeight n + arrayVWeight n = alphaC n := by

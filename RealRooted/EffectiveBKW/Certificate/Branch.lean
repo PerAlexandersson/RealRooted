@@ -328,14 +328,9 @@ theorem BranchCell.check_of_bernsteinCoeffs {c : BranchCell} {f : IntPoly2} {neg
         ((g.specializeY c.lo).signed true).posOn c.tlo c.thi &&
         (g.specializeY c.hi).posOn c.tlo c.thi) = true) :
     c.check f neg = true := by
-  simp only [Bool.and_eq_true] at h
-  obtain ⟨⟨⟨⟨⟨hlo, hhi⟩, hle⟩, hd⟩, hl⟩, hu⟩ := h
   have hb : (f.signed neg).derivativeY.posOnBox c.tlo c.thi c.lo c.hi = true :=
-    IntPoly2.posOnBox_of_bernsteinCoeffs (by simpa only [Bool.and_eq_true] using hd)
-  have he := hd
-  simp only [check, Bool.and_eq_true]
-  exact ⟨⟨⟨⟨⟨⟨⟨⟨hlo, hhi⟩, hle⟩, he.1.1.1.1.1⟩, he.1.1.1.1.2⟩,
-    he.1.1.1.2⟩, hb⟩, hl⟩, hu⟩
+    IntPoly2.posOnBox_of_bernsteinCoeffs (by simp_all)
+  simp_all [check]
 
 /-- A checked cell has one root at each parameter value, unique in its closed strip. -/
 theorem BranchCell.check_sound {c : BranchCell} {f : IntPoly2} {neg : Bool}

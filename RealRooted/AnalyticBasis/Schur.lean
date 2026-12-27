@@ -257,18 +257,11 @@ theorem det_fallingExp_eq_schurEval_mul_fallingVandermondeDet {n : ℕ} {R : Typ
       schurEval μ x * fallingVandermondeDet x := by
   have hpoly := congrArg (MvPolynomial.eval x)
     (TauCeti.diagramSchurPoly_mul_alternant (R := R) n μ hμ)
-  rw [map_mul, eval_alternant_eq_det, eval_alternant_eq_det] at hpoly
-  have hL : (Matrix.of fun i j : Fin n ↦ x i ^ (n - 1 - j.1)).det = fallingVandermondeDet x := by
-    rw [← Matrix.det_transpose, fallingVandermondeDet_def]
-    congr 1
-  have hR : (Matrix.of fun i j : Fin n ↦ x i ^ μ.betaNumber n j.1).det =
-      (Matrix.of fun i j : Fin n ↦ x j ^ (μ.rowLen i.1 + (n - 1 - i.1))).det := by
-    rw [← Matrix.det_transpose]
-    congr 1
-    ext i j
-    simp [YoungDiagram.betaNumber_def]
-  rw [hL, hR] at hpoly
-  exact hpoly.symm
+  simp only [map_mul, eval_alternant_eq_det, YoungDiagram.betaNumber_def] at hpoly
+  exact (Matrix.det_transpose
+    (Matrix.of fun i j : Fin n ↦ x i ^ (μ.rowLen j.1 + (n - 1 - j.1)))).trans
+    (hpoly.symm.trans (congrArg (schurEval μ x * ·)
+      (Matrix.det_transpose (Matrix.of fun i j : Fin n ↦ x i ^ (n - 1 - j.1))).symm))
 
 /-- **Jacobi's bialternant formula** in rising-exponent form:
 `\det(x_r^{λ_{n-s} + s - 1}) = V(x) · s_λ(x)` whenever `μ.colLen 0 ≤ n`. -/

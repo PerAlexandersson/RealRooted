@@ -79,19 +79,12 @@ private theorem denominatorFactors_mul_denominators : ∀ ys : List ℝ,
       (ys.map fun y => 1 - PowerSeries.C y * PowerSeries.X).prod = 1
   | [] => by simp
   | y :: ys => by
-      rw [List.map_cons, List.map_cons, List.prod_cons, List.prod_cons]
-      rw [show supersymmetricDenominatorFactor y *
-          (ys.map supersymmetricDenominatorFactor).prod *
-          ((1 - PowerSeries.C y * PowerSeries.X) *
-            (ys.map fun z => 1 - PowerSeries.C z * PowerSeries.X).prod) =
-          supersymmetricDenominatorFactor y *
-            (1 - PowerSeries.C y * PowerSeries.X) *
-            ((ys.map supersymmetricDenominatorFactor).prod *
-              (ys.map fun z =>
-                1 - PowerSeries.C z * PowerSeries.X).prod) by ring]
-      rw [supersymmetricDenominatorFactor_mul_one_sub,
-        denominatorFactors_mul_denominators]
-      simp
+      simp only [List.map_cons, List.prod_cons]
+      linear_combination
+        ((ys.map supersymmetricDenominatorFactor).prod *
+          (ys.map fun z => 1 - PowerSeries.C z * PowerSeries.X).prod) *
+          supersymmetricDenominatorFactor_mul_one_sub y +
+        denominatorFactors_mul_denominators ys
 
 /-- Literal finite rational-product identity for the coefficient series. -/
 theorem finiteSupersymmetricSeries_mul_denominators (xs ys : List ℝ) :

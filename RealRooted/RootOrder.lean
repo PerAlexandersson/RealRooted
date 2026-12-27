@@ -58,15 +58,11 @@ theorem RootwiseLE.map_of_degree {d n : ℕ} {T : ℝ[X] → ℝ[X]} {f g : ℝ[
       StrictInterl p q → StrictInterl (T p) (T q))
     (hscale : ∀ (a : ℝ) (p : ℝ[X]), T (C a * p) = C a * T p) :
     RootwiseLE (T f) (T g) := by
-  have h := rootwiseLE_map_rootPolynomial_of_degree hdeg hinterl hfg 0 (by
-    simpa only [Multiset.card_zero, add_zero, Multiset.length_sort,
-      hfs.natDegree_eq_card_roots] using hfd)
-  simp only [add_zero, Multiset.sort_eq] at h
-  have hfr : f = C f.leadingCoeff * rootPolynomial f.roots := hfs.eq_prod_roots
-  have hgr : g = C g.leadingCoeff * rootPolynomial g.roots := hgs.eq_prod_roots
-  change List.Forall₂ (· ≤ ·) _ _
-  conv_lhs => rw [hfr, hscale, roots_C_mul _ (leadingCoeff_ne_zero.mpr hf)]
-  conv_rhs => rw [hgr, hscale, roots_C_mul _ (leadingCoeff_ne_zero.mpr hg)]
-  exact h
+  have h := rootwiseLE_map_rootPolynomial_of_degree hdeg hinterl hfg 0
+    (by simpa [hfs.natDegree_eq_card_roots] using hfd)
+  unfold RootwiseLE
+  conv_lhs => rw [hfs.eq_prod_roots, hscale, roots_C_mul _ (leadingCoeff_ne_zero.mpr hf)]
+  conv_rhs => rw [hgs.eq_prod_roots, hscale, roots_C_mul _ (leadingCoeff_ne_zero.mpr hg)]
+  simpa only [RootwiseLE, rootPolynomial, add_zero, Multiset.sort_eq] using h
 
 end RealRooted

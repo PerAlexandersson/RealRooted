@@ -229,13 +229,7 @@ theorem brandenBasisImageRow_isInterlacingSeqNonneg (n : ℕ) :
     exact ⟨⟨(brandenBasisImage_degree_pos n k hk).2.ne_zero,
       brandenBasisImage_splits n k hk⟩,
       brandenBasisImage_nonneg n k⟩
-  · rw [isInterlacingSeq_iff_pairwise, List.pairwise_iff_get]
-    intro i j hij
-    have hj : j.val ≤ n := by
-      have := j.isLt
-      simpa [brandenBasisImageRow] using this
-    dsimp only [brandenBasisImageRow] at i j ⊢
-    erw [List.get_ofFn, List.get_ofFn]
-    exact brandenBasisImage_strictInterl n i j hij.le hj
+  · rw [isInterlacingSeq_iff_pairwise, brandenBasisImageRow, List.pairwise_ofFn]
+    exact fun i j hij => brandenBasisImage_strictInterl n i j hij.le (by lia)
 
 end RealRooted

@@ -170,21 +170,15 @@ lemma P_succ_succ (a b : ℕ) :
 lemma coeff_P (a b j : ℕ) : (P a b).coeff j = (a.choose j : ℝ) * (b.choose j : ℝ) := by
   induction a generalizing b j with
   | zero =>
-    rw [P_zero_left, coeff_one]
-    cases j <;> simp
+    cases j <;> simp [P_zero_left, coeff_one]
   | succ a iha =>
     induction b generalizing j with
     | zero =>
-      rw [P_zero_right, coeff_one]
-      cases j <;> simp
+      cases j <;> simp [P_zero_right, coeff_one]
     | succ b ihb =>
       rw [P_succ_succ, coeff_add, coeff_add, sub_mul, coeff_sub, one_mul, iha, ihb]
-      cases j with
-      | zero => simp [iha]
-      | succ j =>
-        rw [coeff_X_mul, iha, iha]
-        simp only [Nat.choose_succ_succ, Nat.cast_add]
-        ring
+      cases j <;> simp [coeff_X_mul, iha, Nat.choose_succ_succ]
+      ring
 
 /-! ## Cyclic correction on lists -/
 
