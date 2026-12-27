@@ -155,19 +155,14 @@ theorem StrictInterl.rootMultiplicity_bounds {f g : ℝ[X]} (h : StrictInterl f 
     f.rootMultiplicity u - 1 ≤ g.rootMultiplicity u ∧
       g.rootMultiplicity u - 1 ≤ f.rootMultiplicity u := by
   rcases h with ⟨_, _, ss, rs, _, _, hss_eq, hrs_eq, hshape⟩
-  have hcount : ss.count u ≤ rs.count u + 1 ∧ rs.count u ≤ ss.count u + 1 := by
-    rcases hshape with ⟨_, hint⟩ | ⟨_, halt⟩
-    · exact ⟨listInterlaces_count_left_le_right_add_one u hint,
-        listInterlaces_count_right_le_left_add_one u hint⟩
-    · exact listAlternates_count_bounds u halt
-  have hrs_count : rs.count u = g.rootMultiplicity u := by
-    rw [← count_roots g, ← hrs_eq]
-    exact (Multiset.coe_count u rs).symm
-  have hss_count : ss.count u = f.rootMultiplicity u := by
-    rw [← count_roots f, ← hss_eq]
-    exact (Multiset.coe_count u ss).symm
-  rw [hss_count, hrs_count] at hcount
-  lia
+  rw [← count_roots f, ← count_roots g, ← hss_eq, ← hrs_eq, Multiset.coe_count,
+    Multiset.coe_count]
+  rcases hshape with ⟨_, hint⟩ | ⟨_, halt⟩
+  · have := listInterlaces_count_left_le_right_add_one u hint
+    have := listInterlaces_count_right_le_left_add_one u hint
+    lia
+  · have := listAlternates_count_bounds u halt
+    lia
 
 theorem StrictInterl.natDegree_bounds {f g : ℝ[X]} (h : StrictInterl f g) :
     f.natDegree ≤ g.natDegree ∧ g.natDegree ≤ f.natDegree + 1 := by

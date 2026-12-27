@@ -610,16 +610,12 @@ theorem MvUpperHalfPlaneStable.contractVariablePairs_zero_or
     (hPma : MvPolynomial.IsMultiaffine P) (l : List sigma) :
     contractVariablePairs l P = 0 ∨
       MvUpperHalfPlaneStable (contractVariablePairs l P) := by
-  unfold contractVariablePairs
   induction l generalizing P with
   | nil => exact Or.inr hP
   | cons i l ih =>
-      rw [List.foldl_cons]
-      rcases hP.contractVariables_zero_or hPma (Sum.inl i) (Sum.inr i) with hQ | hQ
-      · left
-        change contractVariablePairs l
-          (contractVariables (Sum.inl i) (Sum.inr i) P) = 0
-        simpa only [hQ] using contractVariablePairs_zero (R := ℂ) l
-      · exact ih hQ (isMultiaffine_contractVariables hPma (Sum.inl i) (Sum.inr i))
+    rcases hP.contractVariables_zero_or hPma (Sum.inl i) (Sum.inr i) with hQ | hQ
+    · exact Or.inl
+        ((congrArg (contractVariablePairs l) hQ).trans (contractVariablePairs_zero l))
+    · exact ih hQ (isMultiaffine_contractVariables hPma (Sum.inl i) (Sum.inr i))
 
 end RealRooted

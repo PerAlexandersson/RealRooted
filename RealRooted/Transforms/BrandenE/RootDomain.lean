@@ -137,17 +137,13 @@ theorem _root_.RealRooted.BrandenE.isRealRootedIn_Icc_quadratic_of_lt_neg_one_of
   refine ⟨quadratic_two_ne_zero _ _, quadraticPoly_splits_of_le two_pos (by
     linarith [pair_disc hr hs]), ?_⟩
   intro x hx
-  have h0 : 2 * x ^ 2 + (1 - r - s) * x + r * s = 0 := by
-    have := (mem_roots (quadratic_two_ne_zero (1 - r - s) (r * s))).1 hx
-    rwa [IsRoot.def, eval_quadratic_two] at this
+  rw [mem_roots (quadratic_two_ne_zero _ _), IsRoot.def, eval_quadratic_two] at hx
   constructor
-  · by_contra hx'
-    have hx1 : x < r := not_le.mp hx'
-    nlinarith [mul_pos_of_neg_of_neg (sub_neg.2 hx1)
+  · by_contra! hx'
+    nlinarith [mul_pos_of_neg_of_neg (sub_neg.2 hx')
       (show 2 * x + 2 * r + (1 - r - s) < 0 by linarith)]
-  · by_contra hx'
-    have hx1 : s < x := not_le.mp hx'
-    nlinarith [mul_pos (sub_pos.2 hx1) (show 0 < 2 * x + 2 * s + (1 - r - s) by linarith)]
+  · by_contra! hx'
+    nlinarith [mul_pos (sub_pos.2 hx') (show 0 < 2 * x + 2 * s + (1 - r - s) by linarith)]
 
 /-- If `E f` and `E g` are rooted in `[-1, 0]`, then so is `E (f * g)`. -/
 theorem isRealRootedIn_Icc_brandenE_mul {f g : ℝ[X]}

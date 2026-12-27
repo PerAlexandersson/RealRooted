@@ -199,16 +199,10 @@ theorem StrictInterl.add_of_sameDegree_shift_left_of_roots_le
     (hf_le : ∀ s ∈ f.roots, s ≤ r)
     (hg_le : ∀ s ∈ g.roots, s ≤ r) :
     StrictInterl g (g + (X - C r) * f) := by
-  let t : ℝ[X] := (X - C r) * f
-  have hgt : StrictInterl g t := by
-    simpa [t] using
-      hfg.mul_X_sub_C_of_sameDegree_of_roots_le
-        r hdeg hf_pos hg_pos hf_le hg_le
-  have ht_pos : HasPosLeadingCoeff t := hasPosLeadingCoeff_X_sub_C_mul hf_pos
-  have hsum : StrictInterl g ([g, t].sum) := by
-    apply StrictInterl.sum_left_of_common_left_signed <;>
-      simp_all [StrictInterl.refl hfg.2.1.1 hfg.2.1.2]
-  grind
+  have hgt : StrictInterl g ((X - C r) * f) := by
+    simpa using hfg.mul_X_sub_C_of_sameDegree_of_roots_le r hdeg hf_pos hg_pos hf_le hg_le
+  exact StrictInterl.add_of_left (StrictInterl.refl hfg.2.1.1 hfg.2.1.2) hgt hg_pos
+    (hasPosLeadingCoeff_X_sub_C_mul hf_pos)
 
 /-- If `f ⊳ g` with positive leading coefficients and non-negative `λ, μ`,
     not both zero, then `λf + μg` interlaces `g` from the left:

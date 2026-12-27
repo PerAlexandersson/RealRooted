@@ -308,18 +308,13 @@ so the relative order is unchanged. -/
 lemma StrictInterl.comp_X_add_C {f g : ℝ[X]} (h : StrictInterl f g) (r : ℝ) :
     StrictInterl (f.comp (X + C r)) (g.comp (X + C r)) := by
   rcases h with ⟨hf, hg, ss, rs, hss, hrs, hss_eq, hrs_eq, hcase⟩
-  have hfcomp : f.comp (X + C r) ≠ 0 ∧ (f.comp (X + C r)).Splits :=
-    ⟨comp_X_add_C_ne_zero_iff.mpr hf.1, hf.2.comp_X_add_C r⟩
-  have hgcomp : g.comp (X + C r) ≠ 0 ∧ (g.comp (X + C r)).Splits :=
-    ⟨comp_X_add_C_ne_zero_iff.mpr hg.1, hg.2.comp_X_add_C r⟩
-  refine ⟨hfcomp, hgcomp,
+  refine ⟨⟨comp_X_add_C_ne_zero_iff.mpr hf.1, hf.2.comp_X_add_C r⟩,
+    ⟨comp_X_add_C_ne_zero_iff.mpr hg.1, hg.2.comp_X_add_C r⟩,
     ss.map (· - r), rs.map (· - r), ?_, ?_, ?_, ?_, ?_⟩
   · grind
   · grind
-  · change (↑ss : Multiset ℝ).map (fun x => x - r) = _
-    rw [hss_eq, roots_comp_X_add_C]
-  · change (↑rs : Multiset ℝ).map (fun x => x - r) = _
-    rw [hrs_eq, roots_comp_X_add_C]
+  · rw [roots_comp_X_add_C, ← hss_eq, Multiset.map_coe]
+  · rw [roots_comp_X_add_C, ← hrs_eq, Multiset.map_coe]
   · exact hcase.elim
       (fun h => Or.inl ⟨by simp_all, listInterlaces_map_sub_const h.2 r⟩)
       (fun h => Or.inr ⟨by simp_all, listAlternates_map_sub_const h.2 r⟩)

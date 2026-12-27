@@ -202,19 +202,14 @@ theorem PolydiscNonvanishing.mul_crossing {w : Finset ι → ℂ} (hw : Polydisc
     PolydiscNonvanishing fun S => (if (k ∈ S ↔ l ∈ S) then 1 else (c : ℂ)) * w S := by
   intro z hz
   obtain ⟨A, B, C, D, h⟩ := exists_bilinear_decomposition w hkl (c : ℂ) z
-  have hy : ∀ u₁ u₂ : ℂ, ‖u₁‖ < 1 → ‖u₂‖ < 1 →
-      ∀ i, ‖(if i = k then u₁ else if i = l then u₂ else z i)‖ < 1 := by
-    intro u₁ u₂ h₁ h₂ i
-    split_ifs
-    exacts [h₁, h₂, hz i]
   have hyz : (fun i => if i = k then z k else if i = l then z l else z i) = z := by
     funext i
     split_ifs <;> simp_all
   have key := edge_contraction hc (A := A) (B := B) (C := C) (D := D)
-    (fun u₁ u₂ h₁ h₂ => by rw [← (h u₁ u₂).1]; exact hw _ (hy u₁ u₂ h₁ h₂)) (hz k) (hz l)
-  have e := (h (z k) (z l)).2
-  rw [hyz] at e
-  rwa [e]
+    (fun u₁ u₂ h₁ h₂ => by
+      rw [← (h u₁ u₂).1]
+      exact hw _ fun i => by split_ifs <;> simp_all) (hz k) (hz l)
+  rwa [← hyz, (h (z k) (z l)).2]
 
 /-- A product of crossing factors between a fixed vertex `v` and the vertices of `T ∌ v`
 preserves nonvanishing on the open unit polydisc. -/

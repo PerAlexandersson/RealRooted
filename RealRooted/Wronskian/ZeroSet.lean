@@ -129,16 +129,11 @@ theorem StrictInterl.coeff_zero_mul_coeff_one_eq_iff_C_mul {f g : ℝ[X]}
     (hgpos : HasPosLeadingCoeff g) (hf0 : f.coeff 0 ≠ 0) :
     f.coeff 0 * g.coeff 1 = f.coeff 1 * g.coeff 0 ↔
       ∃ c : ℝ, g = C c * f := by
-  have heval : (wronskian f g).eval 0 =
-      f.coeff 0 * g.coeff 1 - f.coeff 1 * g.coeff 0 := by
-    simp only [wronskian, eval_sub, eval_mul]
-    simp [← coeff_zero_eq_eval_zero, coeff_derivative]
-  constructor
-  · intro hcoeff
-    have hzero : (wronskian f g).eval 0 = 0 := by rw [heval, hcoeff, sub_self]
-    rcases (hfg.wronskian_eval_eq_zero_iff hfpos hgpos 0).mp hzero with hW | hroot
+  refine ⟨fun hcoeff => ?_, ?_⟩
+  · obtain hW | hroot := (hfg.wronskian_eval_eq_zero_iff hfpos hgpos 0).mp (by
+      simpa [wronskian, ← coeff_zero_eq_eval_zero, coeff_derivative, sub_eq_zero] using hcoeff)
     · exact Polynomial.exists_C_mul_eq_of_wronskian_eq_zero hfg.1.1 hW
-    · exact (hf0 (by simpa only [IsRoot.def, ← coeff_zero_eq_eval_zero] using hroot.1)).elim
+    · simp [IsRoot.def, ← coeff_zero_eq_eval_zero, hf0] at hroot
   · rintro ⟨c, rfl⟩
     simp only [coeff_C_mul]
     ring

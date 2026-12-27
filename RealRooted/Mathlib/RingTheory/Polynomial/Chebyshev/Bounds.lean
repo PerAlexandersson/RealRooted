@@ -70,19 +70,15 @@ theorem U_two_mul_add_one (m : ℕ) :
   induction m using Nat.twoStepInduction with
   | zero => simp [U_one]
   | one =>
-    have h3 : U R 3 = 2 * X * U R 2 - U R 1 := by
-      rw [show (3 : ℤ) = 1 + 2 by norm_num, U_add_two]
-      norm_num
-    norm_num [h3, U_two, U_one, T_two]
-    ring
+    have h3 := U_add_two R 1
+    norm_num [U_two, U_one, T_two] at h3 ⊢
+    linear_combination h3
   | more m ih ih1 =>
-    have h := U_add_two_add_U_sub_two R (2 * (m + 1 : ℕ) + 1)
-    have hU : (U R ((m + 2 : ℕ) : ℤ)) = 2 * X * U R ((m + 1 : ℕ) : ℤ) - U R (m : ℕ) := by simp
-    rw [hU, sub_comp, mul_comp, mul_comp, X_comp, ofNat_comp]
-    have e1 : ((2 * (m + 1 : ℕ) + 1 : ℤ) + 2) = (2 * ((m + 2 : ℕ) : ℤ) + 1) := by push_cast; ring
-    have e2 : ((2 * (m + 1 : ℕ) + 1 : ℤ) - 2) = (2 * (m : ℤ) + 1) := by push_cast; ring
-    rw [e1, e2, ih, ih1] at h
-    linear_combination h
+    have h := U_add_two_add_U_sub_two R (2 * m + 3)
+    push_cast at *
+    rw [U_add_two R m, sub_comp, mul_comp, mul_comp, X_comp, ofNat_comp]
+    ring_nf at h ih ih1 ⊢
+    linear_combination h - ih + 2 * T R 2 * ih1
 
 /-- `U_(j+1) - U_j = 1 - 2(1 - X) ∑_(i ≤ j) U_i`. -/
 theorem U_succ_sub_U (j : ℕ) :
@@ -101,19 +97,14 @@ theorem U_two_mul_eq_sub_sum_sq (m : ℕ) :
   induction m with
   | zero => simp
   | succ m ih =>
-    have hU : U R (2 * (m + 1 : ℕ)) = 2 * T R (2 * (m + 1 : ℕ)) + U R (2 * m) := by
-      have := U_eq_two_mul_T_add_U R (2 * m)
-      push_cast
-      rw [show 2 * ((m : ℤ) + 1) = 2 * m + 2 by ring]
-      exact this
-    have hT : 2 * T R ((m + 1 : ℕ)) * T R ((m + 1 : ℕ)) = T R (2 * (m + 1 : ℕ)) + T R 0 := by
-      have := T_mul_T R ((m + 1 : ℕ)) ((m + 1 : ℕ))
-      rwa [sub_self, ← two_mul] at this
+    have hU := U_eq_two_mul_T_add_U R (2 * m)
+    have hT := T_mul_T R (m + 1) (m + 1)
     have hP := T_sq_add_one_sub_X_sq_mul_U_sq R m
-    rw [hU, sum_range_succ, ih]
-    push_cast at hT hP ⊢
-    rw [T_zero] at hT
-    linear_combination (-2) * hT + 4 * hP
+    rw [sum_range_succ]
+    simp only [sub_self, T_zero] at hT
+    push_cast at *
+    ring_nf at hU hT hP ih ⊢
+    linear_combination hU + ih - 2 * hT + 4 * hP
 
 end CommRing
 

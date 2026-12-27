@@ -162,22 +162,14 @@ theorem natDegree_descentNumerator (hq : 0 < q) (hS : S ⊆ Finset.Icc 2 n) :
 
 private theorem X_mul_descentNumerator (hS : S ⊆ Finset.Icc 2 n) (hn : 1 ≤ n) :
     X * descentNumerator n S q = numerator q (lowerFrom 0 (shifts n S)) := by
-  have hge : ∀ i (hi : i < (shifts n S).length), 1 ≤ (shifts n S)[i] := fun _ hi =>
-    one_le_getElem_of_isChain (isChain_shifts hS) (head?_shifts hS hn) hi
-  have h0 : 0 < (shifts n S).length := by rw [length_shifts]; lia
-  have hfirst : (shifts n S)[0] = 1 := by
-    have := head?_shifts hS hn
-    rw [List.head?_eq_getElem?, List.getElem?_eq_getElem h0] at this
-    exact Option.some_injective _ this
-  have hmem : 0 ∈ (shifts n S).map (· - 1) :=
-    List.mem_map.2 ⟨(shifts n S)[0], List.getElem_mem h0, by simp [hfirst]⟩
+  have hhd := head?_shifts hS hn
   have hid : ((shifts n S).map (· - 1)).map (· + 1) = shifts n S := by
     rw [List.map_map]
-    refine List.ext_getElem (by simp) fun i h₁ h₂ => ?_
-    simp only [List.getElem_map, Function.comp_apply]
-    have := hge i h₂
-    lia
-  rw [lowerFrom_zero, numerator_eq_X_mul q hmem, hid, descentNumerator]
+    refine (List.map_congr_left fun x hx => ?_).trans (List.map_id _)
+    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hx
+    simpa using Nat.sub_add_cancel (one_le_getElem_of_isChain (isChain_shifts hS) hhd hi)
+  rw [lowerFrom_zero, numerator_eq_X_mul q (List.mem_map.2 ⟨1, List.mem_of_mem_head? hhd, rfl⟩),
+    hid, descentNumerator]
 
 /-- **Li–Zheng Conjecture 5.1(ii)** (arXiv:2612.10295, RealRooted issue #2969).  For `q > 0`,
 `S ⊆ {2, …, n}` and `r ∈ {2, …, n} \ S`, the numerator `A_S` interlaces `A_{S ∪ {r}}`

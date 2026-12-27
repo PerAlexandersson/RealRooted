@@ -185,22 +185,17 @@ private theorem mem_testRoots {m : ℕ} {t r : ℝ} :
 private theorem testRoots_gap {m : ℕ} {t : ℝ} (ht : 0 < t) {r s : ℝ}
     (hr : r ∈ testRoots m t) (hs : s ∈ testRoots m t) (hrs : r < s) : r + 1 ≤ s := by
   rw [mem_testRoots] at hr hs
+  have h1 {j : ℕ} (h : j < m) : (j : ℝ) + 1 ≤ m := by exact_mod_cast h
   rcases hr with ⟨j, hj, rfl⟩ | rfl | rfl <;> rcases hs with ⟨k, hk, rfl⟩ | rfl | rfl
-  · have : j < k := by exact_mod_cast hrs
-    have : j + 1 ≤ k := this
-    exact_mod_cast this
-  · have : (j : ℝ) + 1 ≤ m := by exact_mod_cast hj
-    linarith
-  · have : (j : ℝ) + 1 ≤ m := by exact_mod_cast hj
-    linarith
-  · have : (k : ℝ) + 1 ≤ m := by exact_mod_cast hk
-    linarith
-  · exact absurd hrs (lt_irrefl _)
+  · exact_mod_cast Nat.succ_le_of_lt (by exact_mod_cast hrs : j < k)
+  · linarith [h1 hj]
+  · linarith [h1 hj]
+  · linarith [h1 hk]
   · linarith
-  · have : (k : ℝ) + 1 ≤ m := by exact_mod_cast hk
-    linarith
   · linarith
-  · exact absurd hrs (lt_irrefl _)
+  · linarith [h1 hk]
+  · linarith
+  · linarith
 
 private theorem testRoots_nodup (m : ℕ) {t : ℝ} (ht : 0 < t) : (testRoots m t).Nodup := by
   unfold testRoots
