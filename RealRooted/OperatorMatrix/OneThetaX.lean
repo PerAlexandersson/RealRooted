@@ -831,20 +831,14 @@ theorem PreservesOrderedPFPair.iff_isAllowedBlock (a b c d : Letter) :
       a.IsAllowedBlock b c d := by
   refine ⟨fun h => by_contra fun hn => not_preservesOrderedPFPair_of_not_isAllowedBlock
     a b c d hn h, fun h => ?_⟩
-  match a, b, c, d, h with
-  | .one, .one, .one, .one, _ => exact preservesOrderedPFPair_one_one_one_one
-  | .one, .one, .theta, .theta, _ => exact preservesOrderedPFPair_one_one_theta_theta
-  | .one, .one, .x, .one, _ => exact preservesOrderedPFPair_one_one_x_one
-  | .one, .one, .x, .x, _ => exact preservesOrderedPFPair_one_one_x_x
-  | .theta, .one, .theta, .one, _ => exact preservesOrderedPFPair_theta_one_theta_one
-  | .theta, .one, .theta, .theta, _ => exact preservesOrderedPFPair_theta_one_theta_theta
-  | .theta, .one, .x, .theta, _ => exact preservesOrderedPFPair_theta_one_x_theta
-  | .theta, .theta, .theta, .theta, _ => exact preservesOrderedPFPair_theta_theta_theta_theta
-  | .theta, .theta, .x, .x, _ => exact preservesOrderedPFPair_theta_theta_x_x
-  | .x, .one, .x, .one, _ => exact preservesOrderedPFPair_x_one_x_one
-  | .x, .one, .x, .x, _ => exact preservesOrderedPFPair_x_one_x_x
-  | .x, .theta, .x, .theta, _ => exact preservesOrderedPFPair_x_theta_x_theta
-  | .x, .x, .x, .x, _ => exact preservesOrderedPFPair_x_x_x_x
+  cases a <;> cases b <;> cases c <;> cases d <;>
+    simp_all [Letter.IsAllowedBlock, preservesOrderedPFPair_one_one_one_one,
+      preservesOrderedPFPair_one_one_theta_theta, preservesOrderedPFPair_one_one_x_one,
+      preservesOrderedPFPair_one_one_x_x, preservesOrderedPFPair_theta_one_theta_one,
+      preservesOrderedPFPair_theta_one_theta_theta, preservesOrderedPFPair_theta_one_x_theta,
+      preservesOrderedPFPair_theta_theta_theta_theta, preservesOrderedPFPair_theta_theta_x_x,
+      preservesOrderedPFPair_x_one_x_one, preservesOrderedPFPair_x_one_x_x,
+      preservesOrderedPFPair_x_theta_x_theta, preservesOrderedPFPair_x_x_x_x]
 
 /-- **Rectangular classification.** A matrix with at least two rows and columns over
 `{1, θ, X}` preserves ordered PF vectors if and only if every ordered two-by-two submatrix, on

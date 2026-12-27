@@ -722,15 +722,11 @@ theorem TranslationLahParameters.exists_word
   induction h with
   | nil => exact ⟨[], trivial, rfl, rfl⟩
   | @translation β atoms h a ha ih =>
-      obtain ⟨w, hw, hβ, hatoms⟩ := ih
-      refine ⟨.translation a :: w, ⟨ha, hw⟩, hβ, ?_⟩
-      simp only [translationLahWordAtoms]
-      rw [hβ, hatoms]
+      obtain ⟨w, hw, rfl, rfl⟩ := ih
+      exact ⟨.translation a :: w, ⟨ha, hw⟩, rfl, rfl⟩
   | @lah β atoms h b hb ih =>
-      obtain ⟨w, hw, hβ, hatoms⟩ := ih
-      refine ⟨.lah b :: w, ⟨hb, hw⟩, ?_, hatoms⟩
-      simp only [translationLahWordBeta]
-      rw [hβ]
+      obtain ⟨w, hw, rfl, rfl⟩ := ih
+      exact ⟨.lah b :: w, ⟨hb, hw⟩, rfl, rfl⟩
 
 /-- Finite translation--Lah parameters have nonnegative total time. -/
 theorem TranslationLahParameters.beta_nonneg

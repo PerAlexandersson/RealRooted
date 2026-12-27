@@ -137,14 +137,9 @@ theorem StrictInterl.derivative_lag_flux_nonpos_iff
   obtain ⟨hneg, hpos⟩ :=
     hgf.derivative_eval_mul_derivative_outer_signs hg hf hd hl hr hleft hright
   simp only [eval_mul, mul_assoc]
-  constructor
-  · rintro ⟨hlflux, hrflux⟩
-    constructor
-    · exact nonpos_of_mul_nonpos_left hrflux hpos
-    · exact nonneg_of_mul_nonpos_left hlflux hneg
-  · rintro ⟨hDright, hDleft⟩
-    exact ⟨mul_nonpos_of_nonneg_of_nonpos hDleft hneg.le,
-      mul_nonpos_of_nonpos_of_nonneg hDright hpos.le⟩
+  exact ⟨fun ⟨hl, hr⟩ => ⟨nonpos_of_mul_nonpos_left hr hpos, nonneg_of_mul_nonpos_left hl hneg⟩,
+    fun ⟨hr, hl⟩ =>
+      ⟨mul_nonpos_of_nonneg_of_nonpos hl hneg.le, mul_nonpos_of_nonpos_of_nonneg hr hpos.le⟩⟩
 
 /-- The all-root flux hypothesis for one derivative-lag term forces the
 opposing exterior coefficient signs. Other summands may compensate in a

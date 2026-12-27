@@ -251,9 +251,9 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 9 | `RealRooted.noCommonRoot_succ_of_favard` | `RealRooted.Favard` | Consecutive members of a Favard family with positive subdiagonal coefficients have no common real root. |
 | 9 | `RealRooted.roots_rootPolynomial` | `RealRooted.RootPolynomial` | The roots of `rootPolynomial s`, with multiplicity, are exactly `s`. |
 | 8 | `Polynomial.exists_norm_eq_rootRadius` | `RealRooted.ConjugateProduct.Basic` | A nonconstant polynomial has a root attaining its root radius. |
+| 8 | `RealRooted.StrictInterl.exists_listAlternates_of_natDegree_eq` | `RealRooted.Basic.ProperPosition` | Same-degree proper position exposes sorted root lists in its oriented `ListAlternates` branch. |
 | 7 | `RealRooted.DegreeDropReversal.isRoot_reflect_inv_iff` | `RealRooted.DegreeDropReversal` | Reflection sends a nonzero root to its inverse at any valid degree bound. |
 | 7 | `RealRooted.HasSimpleRoots.roots_count_eq_one` | `RealRooted.SimpleRoots` | At a simple real root the root multiset carries exactly one copy. |
-| 7 | `RealRooted.StrictInterl.exists_listAlternates_of_natDegree_eq` | `RealRooted.Basic.ProperPosition` | Same-degree proper position exposes sorted root lists in its oriented `ListAlternates` branch. |
 | 7 | `RealRooted.StrictInterl.roots_sum_le_of_sameDegree` | `RealRooted.Basic.ProperPosition` | In the same-degree case, `StrictInterl f g` orders the sums of the roots. |
 | 7 | `RealRooted.deriv_at_root_sign` | `RealRooted.Interlacing.Residue` |  |
 | 7 | `RealRooted.exists_rightmost_root_of_isRealRooted` | `RealRooted.Basic.PolynomialFacts` | A nonconstant real-rooted polynomial has a rightmost root. |
@@ -526,7 +526,7 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 20 | `RealRooted.weightedSum_cons` | `RealRooted.WeightedSum` |  |
 | 19 | `RealRooted.derivProductPowMap_X_sub_C_mul` | `RealRooted.DerivativeProduct.ProductPower` | **Functional calculus for linear factors.** Multiplying the source by `X - r` multiplies the image by `g - r` under `⋆` (for `c 0 = 1`). |
 | 19 | `RealRooted.derivProductPow_succ` | `RealRooted.DerivativeProduct.ProductPower` | Product powers satisfy `g^{⋆(n+1)} = g ⋆ g^{⋆n}`. |
-| 17 | `Polynomial.basisTransform_C` | `RealRooted.Mathlib.Algebra.Polynomial.BasisTransform` |  |
+| 18 | `Polynomial.basisTransform_C` | `RealRooted.Mathlib.Algebra.Polynomial.BasisTransform` |  |
 | 16 | `RealRooted.derivProductPowMap_X_sub_C` | `RealRooted.DerivativeProduct.ProductPowerRoots` | `S_g` sends the linear polynomial `X - r` to the level `g - r`. |
 | 15 | `RealRooted.sequence_eq_of_same_lag_three_recurrence` | `RealRooted.Recurrence.Uniqueness` | Two sequences with the same first three values and lag-three recurrence agree. |
 | 13 | `MvPolynomial.diagonal_mul` | `RealRooted.Mathlib.Algebra.MvPolynomial.Diagonal` |  |

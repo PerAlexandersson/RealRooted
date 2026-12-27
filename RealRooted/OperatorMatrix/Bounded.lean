@@ -62,21 +62,17 @@ theorem PreservesOrderedPFUpTo.two_two_iff (N : ℕ)
     (M : Fin 2 → Fin 2 → ℝ[X] →ₗ[ℝ] ℝ[X]) :
     PreservesOrderedPFUpTo N M ↔
       PreservesOrderedPFPairUpTo N (M 0 0) (M 0 1) (M 1 0) (M 1 1) := by
+  have heq (f : Fin 2 → ℝ[X]) :
+      apply M f = ![M 0 0 (f 0) + M 0 1 (f 1), M 1 0 (f 0) + M 1 1 (f 1)] := by
+    refine funext (Fin.forall_fin_two.2 ⟨?_, ?_⟩) <;> simp [apply, Fin.sum_univ_two]
   constructor
   · intro h f g hf hg hfg hfN hgN
-    have hout := h ![f, g] ((isOrderedPF_pair_iff f g).mpr ⟨hf, hg, hfg⟩)
-      (by intro j; fin_cases j <;> assumption)
-    exact ⟨by simpa [apply, Fin.sum_univ_two] using hout.1 0,
-      by simpa [apply, Fin.sum_univ_two] using hout.1 1,
-      by simpa [apply, Fin.sum_univ_two] using hout.2 0 1 (by decide)⟩
+    simpa [heq, isOrderedPF_pair_iff] using h ![f, g] ((isOrderedPF_pair_iff f g).mpr ⟨hf, hg, hfg⟩)
+      (Fin.forall_fin_two.2 ⟨hfN, hgN⟩)
   · intro h f hf hfN
-    have hout := h (f 0) (f 1) (hf.1 0) (hf.1 1) (hf.2 0 1 (by decide)) (hfN 0) (hfN 1)
-    have heq : apply M f = ![M 0 0 (f 0) + M 0 1 (f 1),
-        M 1 0 (f 0) + M 1 1 (f 1)] := by
-      ext i
-      fin_cases i <;> simp [apply, Fin.sum_univ_two]
     rw [heq]
-    exact (isOrderedPF_pair_iff _ _).mpr hout
+    exact (isOrderedPF_pair_iff _ _).mpr
+      (h (f 0) (f 1) (hf.1 0) (hf.1 1) (hf.2 0 1 (by decide)) (hfN 0) (hfN 1))
 
 /-- Bounded pair preservation is equivalent to coordinate PF preservation and PF preservation
 of every positive affine output pencil. The input cap is unchanged by the pencil test. -/

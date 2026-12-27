@@ -47,19 +47,14 @@ private theorem all_eqCheck_nil_of_polynomial_eq_zero {f : IntPoly2}
   induction f with
   | nil => rfl
   | cons p f ih =>
-    have hp : IntPoly.polynomial p = 0 := by
-      apply Polynomial.funext
-      intro t
-      simp only [Polynomial.eval_zero]
+    have hp : IntPoly.polynomial p = 0 := Polynomial.funext fun t ↦ by
+      rw [eval_zero]
       change p.eval t = 0
-      have hc := congrArg (fun q : ℝ[X] => q.coeff 0) (h t)
-      simpa only [polynomial, coeff_add, coeff_C_zero, coeff_X_mul_zero,
-        add_zero, coeff_zero] using hc
-    have hf : ∀ t, polynomial f t = 0 := by
-      intro t
+      simpa only [polynomial, coeff_add, coeff_C_zero, coeff_X_mul_zero, add_zero, coeff_zero]
+        using congrArg (fun q : ℝ[X] => q.coeff 0) (h t)
+    have hf : ∀ t, polynomial f t = 0 := fun t ↦ by
       have hp' : p.eval t = 0 := by rw [IntPoly.eval, hp, Polynomial.eval_zero]
-      simpa only [polynomial, hp', C_0, zero_add, mul_eq_zero, X_ne_zero, false_or]
-        using h t
+      simpa only [polynomial, hp', C_0, zero_add, mul_eq_zero, X_ne_zero, false_or] using h t
     exact Bool.and_eq_true_iff.mpr ⟨IntPoly.eqCheck_of_polynomial_eq hp, ih hf⟩
 
 /-- Bivariate polynomial equality is complete for the integer-list checker. -/

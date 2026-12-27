@@ -342,18 +342,14 @@ private theorem Zk_three (w : ℝ) :
     Zk w 3 = Real.pi / 8 * ((1 - 4 * par w ^ 2) * (1 - atomMass) + par w ^ 2 * (1 + atomMass)) := by
   have h : ∀ b : ℝ, ZI w 3 b =
       (1 - 4 * par w ^ 2) * (Real.cos b ^ 2 / (1 + 4 * Real.cos b ^ 2)) +
-        (4 * par w ^ 2) * (Real.cos b ^ 4 / (1 + 4 * Real.cos b ^ 2)) + 0 * (1:ℝ) := by
-    intro b
-    have hd := (one_add_four_cos_sq_pos b).ne'
+        (4 * par w ^ 2) * (Real.cos b ^ 4 / (1 + 4 * Real.cos b ^ 2)) + 0 * (1:ℝ) := fun b ↦ by
     rw [ZI, TI_three]
     field_simp
     linear_combination (-(4 * par w ^ 2 * Real.cos b ^ 2)) * (Real.sin_sq_add_cos_sq b)
   rw [Zk, intervalIntegral.integral_congr (fun b _ => h b),
     int_lin3 continuous_cos_sq_div
-      (show Continuous (fun b : ℝ => Real.cos b ^ 4 / (1 + 4 * Real.cos b ^ 2)) from
-        (Real.continuous_cos.pow 4).div
-          (continuous_const.add (continuous_const.mul (Real.continuous_cos.pow 2)))
-          (fun b => (one_add_four_cos_sq_pos b).ne')) continuous_const,
+      (show Continuous (fun b : ℝ => Real.cos b ^ 4 / (1 + 4 * Real.cos b ^ 2)) by
+        fun_prop (disch := exact fun b => (one_add_four_cos_sq_pos b).ne')) continuous_const,
     int_cos_sq_div, int_cos_four_div, atomMass]
   field_simp
   ring

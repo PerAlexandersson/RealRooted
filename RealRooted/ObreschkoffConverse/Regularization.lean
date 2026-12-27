@@ -244,19 +244,13 @@ lemma ObreschkoffConverse.false_of_allComboRealRooted_of_double_root_and_eval_ne
     (hp_mult : p.rootMultiplicity x = 2)
     (hq_eval_ne : q.eval x ≠ 0) :
     False := by
-  by_cases hprod_pos : 0 < p.derivative.derivative.eval x * q.eval x
-  · exact
-      false_of_allComboRealRooted_of_double_root_and_eval_ne_of_pos
-        hall hp_mult hq_eval_ne hprod_pos
-  · have hpp_ne := eval_derivative_derivative_ne_zero_of_rootMultiplicity_eq_two
-      (fun hp0 => by simp [hp0] at hp_mult) hp_mult
-    have hprod_ne : p.derivative.derivative.eval x * q.eval x ≠ 0 :=
-      mul_ne_zero hpp_ne hq_eval_ne
-    have hprod_neg : p.derivative.derivative.eval x * q.eval x < 0 := by grind
-    apply false_of_allComboRealRooted_of_double_root_and_eval_ne_of_pos
-      (by simpa using (hall.C_mul_right (c := (-1 : ℝ)))) hp_mult
-    · simp_all
-    · simp_all
+  have hne := mul_ne_zero (eval_derivative_derivative_ne_zero_of_rootMultiplicity_eq_two
+    (fun hp0 => by simp [hp0] at hp_mult) hp_mult) hq_eval_ne
+  rcases hne.lt_or_gt with h | h
+  · exact false_of_allComboRealRooted_of_double_root_and_eval_ne_of_pos
+      (by simpa using hall.C_mul_right (c := (-1 : ℝ))) hp_mult (by simpa using hq_eval_ne)
+      (by simpa using h)
+  · exact false_of_allComboRealRooted_of_double_root_and_eval_ne_of_pos hall hp_mult hq_eval_ne h
 
 lemma ObreschkoffConverse.no_nontrivial_linear_relation_of_no_common_root
     {f g : ℝ[X]}

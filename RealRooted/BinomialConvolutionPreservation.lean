@@ -201,17 +201,13 @@ theorem PreservesStabilityAt.strictInterl_isCoprime {N : ℕ} {P : ℕ → ℝ[X
     (hfdeg : f.natDegree ≤ N) (hgdeg : g.natDegree ≤ N) :
     StrictInterl (basisTransform P f) (basisTransform P g) ∧
       IsCoprime (basisTransform P f) (basisTransform P g) := by
-  refine ⟨hP.strictInterl hrows hfg hf hg hfdeg hgdeg, ?_⟩
   have h0 := hrows 0 (Nat.zero_le N)
-  have hconst : basisTransformₗ P 1 = C (P 0).leadingCoeff := by
-    simp only [basisTransformₗ_apply, show (1 : ℝ[X]) = X ^ 0 by simp,
-      basisTransform_X_pow]
-    exact (eq_C_of_natDegree_eq_zero h0.1).trans (by rw [← coeff_natDegree, h0.1])
-  have hT : BorceaBranden.PreservesRealRootedUpTo N (basisTransformₗ P) :=
-    hP.preservesRealRootedUpTo
-  exact hT.isCoprime h0.2.ne' hconst
-    (fun p hd hn _ => (basisTransform_degree_leadingCoeff hrows hn hd).1)
-    hfg hcop hf hg hfdeg hgdeg
+  refine ⟨hP.strictInterl hrows hfg hf hg hfdeg hgdeg,
+    BorceaBranden.PreservesRealRootedUpTo.isCoprime hP.preservesRealRootedUpTo h0.2.ne' ?_
+      (fun p hd hn _ => (basisTransform_degree_leadingCoeff hrows hn hd).1)
+      hfg hcop hf hg hfdeg hgdeg⟩
+  rw [basisTransformₗ_apply, ← C_1, basisTransform_C]
+  simpa [leadingCoeff, h0.1] using eq_C_of_natDegree_eq_zero h0.1
 
 /-- Positive binomial convolution of selected-variable preservers with exact-degree
 positive-leading rows preserves simple real roots in the whole finite degree space. -/

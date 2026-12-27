@@ -395,15 +395,11 @@ lemma StrictInterl.exists_interleaves_of_natDegree_eq {f g : ℝ[X]}
       (↑ss : Multiset ℝ) = f.roots ∧
       (↑rs : Multiset ℝ) = g.roots ∧
       List.Interleaves (fun x y : ℝ => x ≤ y) rs ss := by
-  rcases h with ⟨hf, hg, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩
-  have hss_len := hf.2.length_eq_natDegree_of_coe_eq_roots hss_eq
-  have hrs_len := hg.2.length_eq_natDegree_of_coe_eq_roots hrs_eq
-  refine ⟨ss, rs, hss_len, hrs_len, ?_⟩
-  rcases hshape with hdiff | hsame
-  · exfalso
-    lia
-  · exact ⟨hsame.1, hss, hrs, hss_eq, hrs_eq,
-      interleaves_of_listAlternates_of_length hsame.1 hsame.2⟩
+  obtain ⟨hf, hg, ss, rs, h1, h2, h3, h4, hshape⟩ := h
+  have hs := hf.2.length_eq_natDegree_of_coe_eq_roots h3
+  have hr := hg.2.length_eq_natDegree_of_coe_eq_roots h4
+  obtain ⟨hl, ha⟩ := hshape.resolve_left fun hd => by lia
+  exact ⟨ss, rs, hs, hr, hl, h1, h2, h3, h4, interleaves_of_listAlternates_of_length hl ha⟩
 
 /-- Same-degree proper position exposes sorted root lists in its oriented
 `ListAlternates` branch. -/

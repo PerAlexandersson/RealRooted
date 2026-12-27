@@ -525,13 +525,9 @@ lemma StrictInterlSameDegree.of_splits_and_posDef {n : ℕ}
   match n with
   | 0 =>
     ⟨⟨leadingCoeff_ne_zero.mp hp_pos.ne', hp_splits⟩,
-      ⟨leadingCoeff_ne_zero.mp hq_pos.ne', hq_splits⟩,
-      hp_deg ▸ hq_deg ▸ rfl, by
-        have hp_roots : p.roots = 0 :=
-          Multiset.card_eq_zero.mp (hp_splits.natDegree_eq_card_roots.symm ▸ hp_deg)
-        have hq_roots : q.roots = 0 :=
-          Multiset.card_eq_zero.mp (hq_splits.natDegree_eq_card_roots.symm ▸ hq_deg)
-        simp [hp_roots, hq_roots]⟩
+      ⟨leadingCoeff_ne_zero.mp hq_pos.ne', hq_splits⟩, hp_deg.trans hq_deg.symm, by
+        simp [Multiset.card_eq_zero.mp (hp_splits.natDegree_eq_card_roots.symm.trans hp_deg),
+          Multiset.card_eq_zero.mp (hq_splits.natDegree_eq_card_roots.symm.trans hq_deg)]⟩
   | m + 1 =>
     StrictInterlSameDegree.of_wronskian_pos hp_pos hq_pos hp_deg hq_deg hp_splits hq_splits
       fun t ↦ bezoutMatrix.wronskian_pos_of_posDef hq_deg.le hp_deg.le hB t
