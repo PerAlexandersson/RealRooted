@@ -189,21 +189,15 @@ theorem hessenbergRow_strict (hA : A.IsTP2)
     (k : ℕ) :
     HasSimpleRoots (hessenbergRow A k) ∧ (∀ r, (hessenbergRow A k).IsRoot r → 0 < r) ∧
       ∀ r, ¬ ((hessenbergRow A k).IsRoot r ∧ (hessenbergRow A (k + 1)).IsRoot r) := by
-  have hne : ((-1 : ℝ) ^ k) ≠ 0 := pow_ne_zero _ (by norm_num)
   refine ⟨?_, fun r hr => ?_, fun r hr => ?_⟩
   · rw [hessenbergRow_eq A hrow k]
-    have hneg : (-X : ℝ[X]) = C (-1) * X + C 0 := by simp
-    rw [hneg]
-    exact ((hasSimpleRoots_hessenbergVector_zero hA hcol hrow hn hdet k).comp_C_mul_X_add_C
-      (a := -1) (b := 0) (by norm_num)).C_mul hne
-  · have hmem : r ∈ (hessenbergRow A k).roots :=
-      (mem_roots (isRealRootedIn_Ici_hessenbergRow hA hcol hrow k).ne_zero).mpr hr
-    have h0 : 0 ≤ r := (isRealRootedIn_Ici_hessenbergRow hA hcol hrow k).mem_of_mem_roots hmem
-    refine lt_of_le_of_ne h0 fun h => ?_
-    rw [hessenbergRow_eq A hrow k, ← h, isRoot_signedComp, neg_zero] at hr
+    simpa using ((hasSimpleRoots_hessenbergVector_zero hA hcol hrow hn hdet k).comp_C_mul_X_add_C
+      (a := -1) (b := 0) (by norm_num)).C_mul (pow_ne_zero k (by norm_num : (-1 : ℝ) ≠ 0))
+  · have h := isRealRootedIn_Ici_hessenbergRow hA hcol hrow k
+    refine lt_of_le_of_ne (h.mem_of_mem_roots ((mem_roots h.ne_zero).mpr hr)) fun h0 => ?_
+    rw [hessenbergRow_eq A hrow k, ← h0, isRoot_signedComp, neg_zero] at hr
     exact (eval_zero_hessenbergVector_pos hA hcol hrow hdet k 0).ne' hr
-  · rw [hessenbergRow_eq A hrow k, hessenbergRow_eq A hrow (k + 1), isRoot_signedComp,
-      isRoot_signedComp] at hr
+  · simp only [hessenbergRow_eq A hrow, isRoot_signedComp] at hr
     exact not_isRoot_hessenbergVector_succ_zero hA hcol hrow hn hdet k
       (hasSimpleRoots_hessenbergVector_zero hA hcol hrow hn hdet k) hr.1 hr.2
 

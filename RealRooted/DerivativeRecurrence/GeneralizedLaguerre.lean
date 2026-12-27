@@ -53,20 +53,9 @@ theorem generalized_laguerre_second_derivative_reduced
           C (m ^ 2) * X * (P n).derivative.derivative) (n : ℕ) :
     P (n + 1) =
       (C (m * (n : ℝ) + c) + X) * P n + C m * X * (P n).derivative := by
+  have h := generalized_laguerre_second_derivative_ode hzero hrec n
   rw [hrec n]
-  calc
-    (C c + X) * P n +
-        (C (m * c) + C (2 * m) * X) * (P n).derivative +
-          C (m ^ 2) * X * (P n).derivative.derivative =
-        (C c + X) * P n +
-          C m * (C m * X * (P n).derivative.derivative +
-            (C c + X) * (P n).derivative) + C m * X * (P n).derivative := by
-      norm_num [map_add, map_mul, map_pow, map_ofNat]
-      ring
-    _ = (C m * C (n : ℝ) + C c + X) * P n + C m * X * (P n).derivative := by
-      rw [generalized_laguerre_second_derivative_ode hzero hrec n]
-      ring
-    _ = (C (m * (n : ℝ) + c) + X) * P n + C m * X * (P n).derivative := by
-      simp only [map_add, map_mul]
+  simp only [map_add, map_mul, map_pow, map_ofNat] at h ⊢
+  linear_combination C m * h
 
 end RealRooted

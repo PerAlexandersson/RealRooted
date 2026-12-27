@@ -105,21 +105,15 @@ private theorem hb_prod (s : Multiset ℂ) (hs : ∀ τ ∈ s, τ.im ≤ 0) (x :
   | cons τ s ih =>
     have ih' := ih fun t ht => hs t (Multiset.mem_cons_of_mem ht)
     have hτ := hs τ (Multiset.mem_cons_self τ s)
-    simp only [Multiset.map_cons, Multiset.prod_cons]
-    set G := (s.map fun τ => X - C τ).prod
-    have e : ((X - C τ) * G).derivative.eval (x : ℂ) * conj (((X - C τ) * G).eval (x : ℂ)) =
-        (Complex.normSq (G.eval (x : ℂ)) : ℂ) * conj ((x : ℂ) - τ) +
-          (Complex.normSq ((x : ℂ) - τ) : ℂ) * (G.derivative.eval (x : ℂ) *
-            conj (G.eval (x : ℂ))) := by
-      rw [← Complex.mul_conj, ← Complex.mul_conj]
-      simp only [derivative_mul, derivative_X, derivative_C, sub_zero, one_mul,
-        eval_add, eval_mul, eval_sub, eval_X, eval_C, map_mul, map_sub]
-      ring
-    rw [e, Complex.add_im, Complex.im_ofReal_mul, Complex.im_ofReal_mul, Complex.conj_im,
-      Complex.sub_im, Complex.ofReal_im]
-    have h1 := Complex.normSq_nonneg (G.eval (x : ℂ))
-    have h2 := Complex.normSq_nonneg ((x : ℂ) - τ)
-    nlinarith [mul_nonneg h2 (neg_nonneg.mpr ih')]
+    simp only [Multiset.map_cons, Multiset.prod_cons, derivative_mul, map_sub, derivative_X,
+      derivative_C, sub_zero, one_mul, eval_add, eval_mul, eval_sub, eval_X, eval_C]
+    generalize (s.map fun τ => X - C τ).prod.eval (x : ℂ) = a at ih' ⊢
+    generalize (s.map fun τ => X - C τ).prod.derivative.eval (x : ℂ) = b at ih' ⊢
+    simp only [Complex.mul_im, Complex.mul_re, Complex.conj_re, Complex.conj_im, Complex.add_re,
+      Complex.add_im, Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im] at ih' ⊢
+    nlinarith [mul_nonneg (add_nonneg (sq_nonneg (x - τ.re)) (sq_nonneg τ.im))
+      (neg_nonneg.mpr ih'), mul_nonneg (add_nonneg (sq_nonneg a.re) (sq_nonneg a.im))
+      (neg_nonneg.mpr hτ)]
 
 /-- Hermite–Biehler type inequality on the real line. -/
 private theorem hb_ineq {F : ℂ[X]} (hF : ∀ z : ℂ, 0 < z.im → F.eval z ≠ 0) (x : ℝ) :

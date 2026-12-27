@@ -28,26 +28,10 @@ namespace ContinuousLinearMap
 theorem injective_exp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] (T : E →L[ℝ] E) :
     Function.Injective (fun x => NormedSpace.exp T x) := by
+  obtain ⟨b, hb⟩ := (NormedSpace.isUnit_exp_of_mem_ball (𝕂 := ℝ)
+    ((NormedSpace.expSeries_radius_eq_top ℝ (E →L[ℝ] E)).symm ▸ edist_lt_top T 0)).exists_left_inv
   intro x y hxy
-  have hinv : NormedSpace.exp (-T) * NormedSpace.exp T = 1 := by
-    rw [← NormedSpace.exp_add_of_commute_of_mem_ball
-      (𝕂 := ℝ) (Commute.refl T).neg_left
-      ((NormedSpace.expSeries_radius_eq_top ℝ (E →L[ℝ] E)).symm ▸
-        edist_lt_top _ _)
-      ((NormedSpace.expSeries_radius_eq_top ℝ (E →L[ℝ] E)).symm ▸
-        edist_lt_top _ _)]
-    simp
-  calc
-    x = (1 : E →L[ℝ] E) x := by simp
-    _ = (NormedSpace.exp (-T) * NormedSpace.exp T) x := by rw [hinv]
-    _ = NormedSpace.exp (-T) (NormedSpace.exp T x) := by
-      rw [mul_apply_eq_comp]
-    _ = NormedSpace.exp (-T) (NormedSpace.exp T y) := by
-      exact congrArg (fun z => NormedSpace.exp (-T) z) hxy
-    _ = (NormedSpace.exp (-T) * NormedSpace.exp T) y := by
-      rw [mul_apply_eq_comp]
-    _ = (1 : E →L[ℝ] E) y := by rw [hinv]
-    _ = y := by simp
+  simpa [← mul_apply_eq_comp, hb] using congrArg b hxy
 
 /-- The exponential of a continuous linear endomorphism acts on an eigenvector `x` with eigenvalue
 `c` by the scalar `Real.exp c`. -/

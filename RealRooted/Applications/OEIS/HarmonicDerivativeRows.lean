@@ -293,26 +293,21 @@ private theorem harmonicDerivativeRow_succ_eval_root (n : ℕ) {r : ℝ}
 theorem harmonicDerivativeRow_strictInterl_succ (n : ℕ) :
     StrictInterl (harmonicDerivativeRow n) (harmonicDerivativeRow (n + 1)) := by
   have hpair := harmonicFactorProduct_strictInterl_harmonicDerivativeRow n
-  have hder : Interlaces (harmonicDerivativeRow n).derivative
-      (harmonicDerivativeRow n) :=
-    derivative_interlaces_of_natDegree_ne_zero hpair.1.2.1.2
-      (by rw [harmonicDerivativeRow_natDegree]; lia)
-  have hderpos := (harmonicDerivativeRow_hasPosLeadingCoeff n).derivative
-    (by rw [harmonicDerivativeRow_natDegree]; lia)
-  apply strictInterl_of_interlaces_eval_mul_neg_succ hder hderpos
+  have hd : (harmonicDerivativeRow n).natDegree ≠ 0 := by
+    rw [harmonicDerivativeRow_natDegree]
+    lia
+  refine strictInterl_of_interlaces_eval_mul_neg_succ
+    (derivative_interlaces_of_natDegree_ne_zero hpair.1.2.1.2 hd)
+    ((harmonicDerivativeRow_hasPosLeadingCoeff n).derivative hd)
     (harmonicDerivativeRow_hasPosLeadingCoeff (n + 1))
-    (by rw [harmonicDerivativeRow_natDegree, harmonicDerivativeRow_natDegree])
-  intro r hr
+    (by rw [harmonicDerivativeRow_natDegree, harmonicDerivativeRow_natDegree]) fun r hr => ?_
   rw [harmonicDerivativeRow_succ_eval_root n hr]
-  have hprod : 0 < (harmonicFactorProduct (n + 2)).eval r *
-      (harmonicDerivativeRow n).derivative.eval r :=
-    hpair.1.eval_mul_derivative_pos_of_right_root_of_no_common
-      ((harmonicFactorProduct_hasNonnegCoeffs (n + 2)).pos_leadingCoeff
-        (harmonicFactorProduct_ne_zero (n + 2)))
-      (harmonicDerivativeRow_hasPosLeadingCoeff n)
-      (harmonicFactorProduct_no_common_harmonicDerivativeRow n) hr
-  have hfactor := harmonicDerivativeRow_root_lt n hr
-  nlinarith
+  nlinarith [hpair.1.eval_mul_derivative_pos_of_right_root_of_no_common
+    ((harmonicFactorProduct_hasNonnegCoeffs (n + 2)).pos_leadingCoeff
+      (harmonicFactorProduct_ne_zero (n + 2)))
+    (harmonicDerivativeRow_hasPosLeadingCoeff n)
+    (harmonicFactorProduct_no_common_harmonicDerivativeRow n) hr,
+    harmonicDerivativeRow_root_lt n hr]
 
 /-- Consecutive derivative images of harmonic-factor products interlace. -/
 theorem harmonicDerivativeRow_interlaces (n : ℕ) :

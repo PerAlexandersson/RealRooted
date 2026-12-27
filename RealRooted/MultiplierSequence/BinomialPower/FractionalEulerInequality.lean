@@ -118,19 +118,9 @@ theorem integral_eval_mul_fractionalEuler_nonpos {v : ℝ[X]} {r s : ℝ}
   rcases hs2.eq_or_lt with rfl | hs2
   · exact integral_eval_mul_fractionalEuler_two_nonpos hr.le hv
   have hrepr := integral_compensated_diagonal (weightedIntegral v h0 r) hs hs2 v
-  have hnonpos : (∫ h in Ioi (0 : ℝ),
-      weightedIntegral v h0 r
-        (diagonalOperator (fun k => exp (-((k : ℝ) * h)) - 1 + (k : ℝ) * h) v) *
-          h ^ (-1 - s)) ≤ 0 := by
-    apply integral_nonpos_of_ae
-    apply ae_restrict_of_forall_mem measurableSet_Ioi
-    intro h hh
-    exact mul_nonpos_of_nonpos_of_nonneg
-      (weightedIntegral_compensated_exp_nonpos hr.le h0 hv hh)
-      (Real.rpow_nonneg hh.le _)
-  rw [hrepr.2] at hnonpos
-  change fractionalEulerConstant s *
-    (∫ x in 0..r, v.eval x * (fractionalEuler s v).eval x / x) ≤ 0 at hnonpos
-  nlinarith [fractionalEulerConstant_pos hs hs2]
+  exact nonpos_of_mul_nonpos_right
+    (hrepr.2.symm.trans_le (MeasureTheory.setIntegral_nonpos measurableSet_Ioi fun h hh =>
+      mul_nonpos_of_nonpos_of_nonneg (weightedIntegral_compensated_exp_nonpos hr.le h0 hv hh)
+        (Real.rpow_nonneg hh.le _))) (fractionalEulerConstant_pos hs hs2)
 
 end RealRooted.BinomialPower

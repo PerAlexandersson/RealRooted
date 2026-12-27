@@ -456,18 +456,10 @@ theorem insertionOperator_C_mul_X_sub_C_data
         (insertionOperator a b (C k * (X - C u))).derivative.eval r ≠ 0) := by
   obtain ⟨hdeg, hsplits, hroots, hsimple⟩ :=
     insertionOperator_X_sub_C_data a b u hu ha hba
-  let p := insertionOperator a b (X - C u)
   rw [insertionOperator_C_mul]
-  change (C k * p).natDegree = 2 ∧ (C k * p).Splits ∧
-    (∀ r ∈ (C k * p).roots, r ∈ Set.Ioo (0 : ℝ) 1) ∧
-    (∀ r, (C k * p).IsRoot r → (C k * p).derivative.eval r ≠ 0)
-  refine ⟨by rwa [natDegree_C_mul hk], hsplits.C_mul k, ?_, ?_⟩
-  · simpa only [roots_C_mul p hk] using hroots
-  · intro r hr
-    have hrp : p.IsRoot r := by
-      rw [IsRoot.def] at hr ⊢
-      simpa [hk] using hr
-    simpa [p] using mul_ne_zero hk (hsimple r hrp)
+  refine ⟨by rwa [natDegree_C_mul hk], hsplits.C_mul k, by simpa [roots_C_mul _ hk] using hroots,
+    fun r hr => ?_⟩
+  simpa [hk] using mul_ne_zero hk (hsimple r (by simpa [hk] using hr))
 
 theorem insertionOperator_natDegree_one_data
     (a b : ℝ) {f : ℝ[X]} (hf : f.Splits) (hdeg : f.natDegree = 1)

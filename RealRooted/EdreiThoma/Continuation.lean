@@ -440,24 +440,18 @@ private lemma hasSum_cp (a : ℕ → ℝ) {z : ℂ} {f : ℂ}
     (P : ℝ[X]) : HasSum (fun k => (cp a P k : ℂ) * z ^ k) (f * aeval z P) := by
   induction P using Polynomial.induction_on' with
   | add p q hp hq =>
-    simp only [cp_add, Complex.ofReal_add, add_mul, map_add, mul_add]
-    exact hp.add hq
+    simpa only [cp_add, Complex.ofReal_add, add_mul, map_add, mul_add] using hp.add hq
   | monomial j c =>
-    rw [← C_mul_X_pow_eq_monomial]
-    simp only [cp_C_mul_X_pow]
+    simp only [← C_mul_X_pow_eq_monomial, cp_C_mul_X_pow]
     refine (hasSum_nat_add_iff' j).1 ?_
-    have hz : ∑ i ∈ Finset.range j, ((c * tc a ((i : ℤ) - j) : ℝ) : ℂ) * z ^ i = 0 := by
-      refine Finset.sum_eq_zero fun i hi => ?_
-      have : (i : ℤ) - j < 0 := by simp at hi; lia
-      have h2 : ¬ (0 ≤ (i : ℤ) - j) := by lia
-      simp only [tc, h2, ite_false, mul_zero, Complex.ofReal_zero, zero_mul]
-    rw [hz, sub_zero]
-    have := hf.mul_left ((c : ℂ) * z ^ j)
-    convert this using 1
-    · funext k
-      have : tc a (((k + j : ℕ) : ℤ) - j) = a k := by simp [tc]
-      rw [this]; push_cast; ring
-    · simp [map_mul]; ring
+    rw [Finset.sum_eq_zero (fun i hi => ?_), sub_zero]
+    · convert hf.mul_left ((c : ℂ) * z ^ j) using 1
+      · funext k
+        simp [tc]
+        ring
+      · simp [map_mul]
+        ring
+    · simp [tc, Nat.not_le.2 (Finset.mem_range.1 hi)]
 
 section Growth
 

@@ -234,16 +234,11 @@ private lemma derivative_T_roots_mem_Ioo {n : ℕ} (hn : n ≠ 0) :
   have hn_cast : (0 : ℝ) < n := by positivity
   have hangle_pos : 0 < (k + 1 : ℝ) * Real.pi / n := by positivity
   have hangle_lt : (k + 1 : ℝ) * Real.pi / n < Real.pi := by
-    calc
-      (k + 1 : ℝ) * Real.pi / n < n * Real.pi / n := by
-        gcongr
-        exact_mod_cast (by lia : k + 1 < n)
-      _ = Real.pi := by field_simp
-  constructor
-  · simpa only [Real.cos_pi] using Real.cos_lt_cos_of_nonneg_of_le_pi
-      (le_of_lt hangle_pos) (le_refl Real.pi) hangle_lt
-  · simpa only [Real.cos_zero] using Real.cos_lt_cos_of_nonneg_of_le_pi
-      (le_refl 0) (le_of_lt hangle_lt) hangle_pos
+    rw [div_lt_iff₀ hn_cast]
+    nlinarith [Real.pi_pos, (by exact_mod_cast (by lia : k + 1 < n) : (k + 1 : ℝ) < n)]
+  have hsin := Real.sin_pos_of_pos_of_lt_pi hangle_pos hangle_lt
+  have hcos := Real.cos_sq' ((k + 1 : ℝ) * Real.pi / n)
+  constructor <;> nlinarith
 
 /-- The derivative of `Tₙ` splits and has distinct roots for `n ≥ 2`. -/
 private lemma derivative_T_splits_and_nodup {n : ℕ} (hn : 2 ≤ n) :

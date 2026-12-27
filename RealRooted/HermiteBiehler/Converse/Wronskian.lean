@@ -76,17 +76,12 @@ theorem im_deriv_mul_conj_neg {p : ℂ[X]}
       rw [Multiset.prod_map_erase hw₀]
       exact fun h => hne (by rw [eval_eq_prod_roots_complex, h, mul_zero]))
   rw [im_deriv_mul_conj_eq, ← Multiset.sum_map_erase hw₀]
-  refine mul_neg_of_pos_of_neg (Complex.normSq_pos.mpr hlc) ?_
-  have hterm : Complex.normSq
-      ((p.roots.erase w₀).map (fun u => (x : ℂ) - u)).prod * w₀.im < 0 :=
-    mul_neg_of_pos_of_neg (Complex.normSq_pos.mpr hprod) hneg
-  have hrest : ((p.roots.erase w₀).map (fun w =>
-      Complex.normSq ((p.roots.erase w).map (fun u => (x : ℂ) - u)).prod * w.im)).sum ≤ 0 := by
-    refine multiset_sum_nonpos _ fun y hy => ?_
-    obtain ⟨w, hw, rfl⟩ := Multiset.mem_map.mp hy
-    exact mul_nonpos_of_nonneg_of_nonpos (Complex.normSq_nonneg _)
-      (hroots w (Multiset.mem_of_mem_erase hw))
-  linarith
+  refine mul_neg_of_pos_of_neg (Complex.normSq_pos.mpr hlc) (add_neg_of_neg_of_nonpos
+    (mul_neg_of_pos_of_neg (Complex.normSq_pos.mpr hprod) hneg)
+    (multiset_sum_nonpos _ fun y hy => ?_))
+  obtain ⟨w, hw, rfl⟩ := Multiset.mem_map.mp hy
+  exact mul_nonpos_of_nonneg_of_nonpos (Complex.normSq_nonneg _)
+    (hroots w (Multiset.mem_of_mem_erase hw))
 
 theorem derivative_hermiteBiehler (f g : ℝ[X]) :
     (hermiteBiehlerPolynomial f g).derivative

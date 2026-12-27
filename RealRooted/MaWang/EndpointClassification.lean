@@ -141,16 +141,9 @@ theorem halfSlopeEndpointSequence
       (∀ z ∈ (P n).roots, -c ≤ z ∧ z < 0) ∧
       (P n).rootMultiplicity (-c) = affineEndpointMultiplicity 2 1 n ∧
       StrictInterl (P n) (P (n + 1)) := by
-  have ha' : ((1 : ℕ) : ℝ) / ((2 : ℕ) : ℝ) < a := by
-    norm_num at ha ⊢
-    exact ha
-  have hrec' : ∀ n, P (n + 1) = C (rho n) * endpointStep c a
-      (c * (a + (n : ℝ) / ((2 : ℕ) : ℝ) - ((1 : ℕ) : ℝ) / ((2 : ℕ) : ℝ)))
-        (P n) := by
-    intro n
-    convert hrec n using 1; norm_num
-  exact affineEndpointSequence (P := P) (c := c) (a := a) (rho := rho)
-    2 1 hc (by norm_num) ha'
-    hrec' hrho h0pos h0s h0roots
+  refine affineEndpointSequence (a := a) 2 1 hc (by norm_num) (by norm_num; exact ha)
+    (fun n => ?_) hrho h0pos h0s h0roots
+  convert hrec n using 1
+  norm_num
 
 end RealRooted.MaWang

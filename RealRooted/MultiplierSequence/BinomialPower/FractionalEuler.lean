@@ -120,23 +120,18 @@ theorem integral_eval_mul_fractionalEuler_two {p : ℝ[X]} {r : ℝ}
       -(∫ x in 0..r, x * p.derivative.eval x ^ 2) := by
   have heq : (∫ x in 0..r, p.eval x * (fractionalEuler 2 p).eval x / x) =
       ∫ x in 0..r, p.eval x * (theta p).derivative.eval x := by
-    rw [fractionalEuler_two]
-    apply intervalIntegral.integral_congr_ae
-    filter_upwards [Measure.ae_ne _ (0 : ℝ)] with x hx
-    intro _
-    simp only [theta, eval_mul, eval_X]
+    refine intervalIntegral.integral_congr_ae ?_
+    filter_upwards [Measure.ae_ne _ (0 : ℝ)] with x hx _
+    simp only [fractionalEuler_two, theta, eval_mul, eval_X]
     field_simp [hx]
-  have hparts := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt
+  rw [heq, intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt
     p.continuous.continuousOn (theta p).continuous.continuousOn
     (fun x _ => p.hasDerivAt x) (fun x _ => (theta p).hasDerivAt x)
     (p.derivative.continuous.intervalIntegrable 0 r)
-    ((theta p).derivative.continuous.intervalIntegrable 0 r)
-  rw [heq, hparts, hr]
+    ((theta p).derivative.continuous.intervalIntegrable 0 r), hr]
   simp only [theta, eval_mul, eval_X, mul_zero, zero_mul, sub_zero, zero_sub]
   congr 1
-  apply intervalIntegral.integral_congr
-  intro x _
-  ring
+  exact intervalIntegral.integral_congr fun x _ => by ring
 
 /-- Lemma 2.1 of Kabluchko–Marynych (2026), arXiv:2611.40129,
 at the endpoint `s = 2`. -/

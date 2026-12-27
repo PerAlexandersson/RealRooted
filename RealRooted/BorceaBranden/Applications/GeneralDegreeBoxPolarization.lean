@@ -571,24 +571,15 @@ private theorem coeff_specializeLeft_eq_eval_sourceCoefficientGeneral
     (x : τ → ℂ) (r : σ →₀ ℕ) :
     (_root_.RealRooted.specializeLeft x P).coeff r =
       MvPolynomial.eval x (sourceCoefficientGeneral P r) := by
-  have hspecial :
-      _root_.RealRooted.specializeLeft x P =
-        MvPolynomial.map (MvPolynomial.eval x)
-          (MvPolynomial.sumAlgEquiv ℂ σ τ
-            (MvPolynomial.rename (Equiv.sumComm τ σ) P)) := by
-    unfold _root_.RealRooted.specializeLeft
-    change
-      (MvPolynomial.aeval
-          (Sum.elim (MvPolynomial.C ∘ x) MvPolynomial.X)) P =
-        ((MvPolynomial.mapAlgHom (MvPolynomial.aeval x)).comp
-          ((MvPolynomial.sumAlgEquiv ℂ σ τ).toAlgHom.comp
-            (MvPolynomial.rename (Equiv.sumComm τ σ)))) P
-    congr 1
-    apply MvPolynomial.algHom_ext
-    rintro (i | i) <;>
-      simp [Function.comp_def, Equiv.sumComm_apply]
-  rw [hspecial, MvPolynomial.coeff_map]
-  rfl
+  rw [sourceCoefficientGeneral, ← MvPolynomial.coeff_map]
+  congr 2
+  unfold _root_.RealRooted.specializeLeft
+  induction P using MvPolynomial.induction_on with
+  | C a => simp
+  | add p q hp hq => simp only [map_add, hp, hq]
+  | mul_X p i hp =>
+    simp only [map_mul, hp, MvPolynomial.aeval_X]
+    rcases i with i | i <;> simp [Equiv.sumComm_apply]
 
 theorem specializeLeft_mem_sourceDegreeBox
     {σ τ : Type*} (κ : σ → ℕ)
@@ -1374,21 +1365,11 @@ theorem degreeOf_sourceBlockwisePolarizationGeneral_inr_le_one
   rw [sourceBlockwisePolarizationGeneral_eq_basis_sum]
   refine (MvPolynomial.degreeOf_sum_le (Sum.inr x) Finset.univ fun r =>
     MvPolynomial.rename Sum.inl (sourceCoefficientGeneral P r.1) *
-      MvPolynomial.rename Sum.inr (blockwisePolarizationBasis κ r)).trans ?_
-  apply Finset.sup_le
-  intro r _
-  have houtput :
-      (MvPolynomial.rename (Sum.inl : τ → τ ⊕ PolarizedSource κ)
-        (sourceCoefficientGeneral P r.1)).degreeOf (Sum.inr x) = 0 := by
-    exact MvPolynomial.degreeOf_rename_eq_zero_of_notMem_range _ _ (by simp)
-  have hsource :
-      (MvPolynomial.rename (Sum.inr : PolarizedSource κ →
-        τ ⊕ PolarizedSource κ) (blockwisePolarizationBasis κ r)).degreeOf
-          (Sum.inr x) ≤ 1 := by
-    rw [MvPolynomial.degreeOf_rename_of_injective Sum.inr_injective]
-    exact isMultiaffine_blockwisePolarizationBasis κ r x
-  exact (MvPolynomial.degreeOf_mul_le _ _ _).trans <|
-    (Nat.add_le_add houtput.le hsource).trans_eq (Nat.zero_add 1)
+      MvPolynomial.rename Sum.inr (blockwisePolarizationBasis κ r)).trans
+    (Finset.sup_le fun r _ => (MvPolynomial.degreeOf_mul_le _ _ _).trans ?_)
+  rw [MvPolynomial.degreeOf_rename_eq_zero_of_notMem_range _ _ (by simp),
+    MvPolynomial.degreeOf_rename_of_injective Sum.inr_injective, zero_add]
+  exact isMultiaffine_blockwisePolarizationBasis κ r x
 
 private theorem coe_blockwisePolarizationDegreeBoxGeneral_eq_sum
     {σ : Type*} [Fintype σ] (κ : σ → ℕ)
