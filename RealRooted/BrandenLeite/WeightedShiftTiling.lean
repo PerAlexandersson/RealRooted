@@ -256,17 +256,8 @@ theorem constantOptionalRiseCoefficient_eq_sum_sublistsLen
       cases j with
       | zero => simp [constantOptionalRiseCoefficient]
       | succ j =>
-          rw [constantOptionalRiseCoefficient,
-            List.sublistsLen_succ_cons, List.map_append,
-            List.sum_append, ih, ih]
-          simp only [List.map_map]
-          congr 1
-          change a * (List.map List.prod
-              (List.sublistsLen j alphas)).sum =
-            (List.map (fun bs => (a :: bs).prod)
-              (List.sublistsLen j alphas)).sum
-          simp_rw [List.prod_cons]
-          rw [List.sum_map_mul_left]
+          simp [constantOptionalRiseCoefficient, List.sublistsLen_succ_cons, ih,
+            Function.comp_def, List.sum_map_mul_left]
 
 /-- If every position-dependent factor separates as `a * w n`, then the
 ordered coefficient separates into an elementary selection coefficient and a

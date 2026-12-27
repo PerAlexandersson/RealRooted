@@ -101,20 +101,13 @@ private theorem delannoyFavard_monic_natDegree : ∀ n : ℕ,
       rw [delannoyFavard]
       have ih0 := delannoyFavard_monic_natDegree n
       have ih1 := delannoyFavard_monic_natDegree (n + 1)
-      have hleft : (X * delannoyFavard (n + 1)).Monic := monic_X.mul ih1.1
-      have hlt :
-          (C ((((n + 1 : ℕ) : ℝ) ^ 2) / 4) * delannoyFavard n).natDegree <
-            (X * delannoyFavard (n + 1)).natDegree := by
-        refine (natDegree_C_mul_le _ _).trans_lt ?_
-        rw [ih0.2, natDegree_mul monic_X.ne_zero ih1.1.ne_zero,
-          natDegree_X, ih1.2]
-        lia
-      have hmonic := hleft.sub_of_left (degree_lt_degree hlt)
-      exact ⟨hmonic, by
-        rw [natDegree_sub_eq_left_of_natDegree_lt hlt,
-          natDegree_mul monic_X.ne_zero ih1.1.ne_zero,
-          natDegree_X, ih1.2]
-        lia⟩
+      have hX : (X * delannoyFavard (n + 1)).natDegree = n + 2 := by
+        rw [natDegree_X_mul ih1.1.ne_zero, ih1.2]
+      have hlt : (C ((((n + 1 : ℕ) : ℝ) ^ 2) / 4) * delannoyFavard n).natDegree <
+          (X * delannoyFavard (n + 1)).natDegree :=
+        (natDegree_C_mul_le _ _).trans_lt ((ih0.2.trans_lt (by lia : n < n + 2)).trans_eq hX.symm)
+      exact ⟨(monic_X.mul ih1.1).sub_of_left (degree_lt_degree hlt),
+        (natDegree_sub_eq_left_of_natDegree_lt hlt).trans hX⟩
 
 theorem delannoyFavard_monic (n : ℕ) : (delannoyFavard n).Monic :=
   (delannoyFavard_monic_natDegree n).1

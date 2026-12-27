@@ -112,25 +112,8 @@ theorem cubeValuePolynomial_splits (d l : ℕ) :
 theorem cubeValuePolynomial_natDegree_le {d l : ℕ} (hl : l ≤ d) :
     (cubeValuePolynomial d l).natDegree ≤ d := by
   unfold cubeValuePolynomial
-  have hleft : (C (2 : ℝ) * X).natDegree ≤ 1 := by compute_degree
-  have hright : (C (2 : ℝ) * X + 1).natDegree ≤ 1 := by compute_degree
-  calc
-    ((C (2 : ℝ) * X) ^ l * (C 2 * X + 1) ^ (d - l)).natDegree
-        ≤ ((C (2 : ℝ) * X) ^ l).natDegree +
-          ((C (2 : ℝ) * X + 1) ^ (d - l)).natDegree := natDegree_mul_le
-    _ ≤ l + (d - l) := by
-      apply Nat.add_le_add
-      · calc
-          ((C (2 : ℝ) * X) ^ l).natDegree
-              ≤ l * (C (2 : ℝ) * X).natDegree := natDegree_pow_le
-          _ ≤ l := by
-            simpa only [Nat.mul_one] using Nat.mul_le_mul_left l hleft
-      · calc
-          ((C (2 : ℝ) * X + 1) ^ (d - l)).natDegree
-              ≤ (d - l) * (C (2 : ℝ) * X + 1).natDegree := natDegree_pow_le
-          _ ≤ d - l := by
-            simpa only [Nat.mul_one] using Nat.mul_le_mul_left (d - l) hright
-    _ = d := Nat.add_sub_of_le hl
+  compute_degree
+  lia
 
 /-- Every root of a cube source polynomial belongs to `[-1, 0]`. -/
 theorem cubeValuePolynomial_roots_mem_Icc (d l : ℕ) :

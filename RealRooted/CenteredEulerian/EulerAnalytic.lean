@@ -191,26 +191,15 @@ lemma hasSum_pi_cot (y : ℝ) (hy : |y| ≤ 1 / 12) :
 /-- Trigonometric identity: `cot (π/4 - z/2) * cos z = 1 + sin z`. -/
 lemma cot_quarter_mul_cos (z : ℝ) (hz : |z| ≤ 1 / 2) :
     Real.cot (π / 4 - z / 2) * Real.cos z = 1 + Real.sin z := by
-  set θ := z / 2 with hθ
-  have hθb : |θ| ≤ 1 / 4 := by rw [hθ, abs_div]; norm_num; linarith
-  have hz2 : z = 2 * θ := by rw [hθ]; ring
-  have hc : Real.cos θ - Real.sin θ > 0 := by
-    have h1 := Real.one_sub_sq_div_two_le_cos (x := θ)
-    have h2 : Real.sin θ ≤ |θ| := (le_abs_self _).trans (Real.abs_sin_le_abs (x := θ))
-    have h3 : θ ^ 2 ≤ 1 / 16 := by
-      have := sq_abs θ ▸ (pow_le_pow_left₀ (abs_nonneg θ) hθb 2)
-      nlinarith
-    nlinarith
-  rw [Real.cot_eq_cos_div_sin, Real.cos_sub, Real.sin_sub, Real.cos_pi_div_four,
-    Real.sin_pi_div_four, hz2, Real.cos_two_mul, Real.sin_two_mul]
-  have hs2 : Real.sqrt 2 ≠ 0 := by positivity
-  have hden : Real.sqrt 2 / 2 * Real.cos θ - Real.sqrt 2 / 2 * Real.sin θ ≠ 0 := by
-    have : Real.sqrt 2 / 2 * Real.cos θ - Real.sqrt 2 / 2 * Real.sin θ =
-      Real.sqrt 2 / 2 * (Real.cos θ - Real.sin θ) := by ring
-    rw [this]; positivity
-  rw [div_mul_eq_mul_div, div_eq_iff hden]
-  have hsc := Real.sin_sq_add_cos_sq θ
-  linear_combination (Real.sqrt 2 * Real.cos θ) * hsc
+  obtain ⟨u, hu⟩ : ∃ u, u = π / 4 - z / 2 := ⟨_, rfl⟩
+  have hz2 : z = π / 2 - 2 * u := by linarith
+  have hs : 0 < Real.sin u := by
+    obtain ⟨h1, h2⟩ := abs_le.mp hz
+    exact Real.sin_pos_of_pos_of_lt_pi (by linarith [Real.pi_gt_three])
+      (by linarith [Real.pi_gt_three])
+  rw [← hu, Real.cot_eq_cos_div_sin, div_mul_eq_mul_div, div_eq_iff hs.ne', hz2,
+    Real.cos_pi_div_two_sub, Real.sin_pi_div_two_sub, Real.sin_two_mul, Real.cos_two_mul]
+  ring
 
 lemma eulerG_mul_pow (k : ℕ) (z : ℝ) :
     eulerG k * z ^ k = 1 / π * ((z / (2 * π)) ^ k * (4 ^ (k + 1) + cotPairSum k)) := by

@@ -102,21 +102,7 @@ theorem det_zero_succRows_succCols_eq
     (A.submatrix (Fin.cases 0 fun i => (rows i).succ)
       (Fin.cases 0 fun j => (cols j).succ)).det =
       A 0 0 * ((A.submatrix Fin.succ Fin.succ).submatrix rows cols).det := by
-  let M := A.submatrix (Fin.cases 0 fun i => (rows i).succ)
-    (Fin.cases 0 fun j => (cols j).succ)
-  have hzeroM : ∀ j : Fin m, M 0 j.succ = 0 := by
-    intro j
-    dsimp [M]
-    exact hzero (cols j)
-  rw [show A.submatrix (Fin.cases 0 fun i => (rows i).succ)
-      (Fin.cases 0 fun j => (cols j).succ) = M from rfl]
-  rw [det_eq_firstEntry_mul_det_trailing M hzeroM]
-  have htrailing : M.submatrix Fin.succ Fin.succ =
-      (A.submatrix Fin.succ Fin.succ).submatrix rows cols := by
-    ext i j
-    simp [M]
-  rw [htrailing]
-  simp [M]
+  exact det_eq_firstEntry_mul_det_trailing _ fun j => hzero (cols j)
 
 /-- A nonnegative first pivot and trailing total nonnegativity give
 nonnegativity of every minor whose selected first row and column are zero. -/

@@ -49,14 +49,8 @@ theorem denominator_mul_mk (s u v : ℝ) :
     norm_num [PowerSeries.coeff_one, PowerSeries.coeff_X, polynomial_two]
     ring
   | n + 3 =>
-    rw [show n + 3 = (n + 2) + 1 by lia, PowerSeries.coeff_succ_X_mul,
-      PowerSeries.coeff_mk]
-    simp only [show 2 ≤ n + 2 + 1 by lia, ite_true,
-      show n + 2 + 1 - 2 = n + 1 by lia, PowerSeries.coeff_one,
-      PowerSeries.coeff_X, show n + 2 + 1 ≠ 0 by lia,
-      show n + 2 + 1 ≠ 1 by lia, PowerSeries.coeff_X_pow,
-      show n + 2 + 1 ≠ 2 by lia, ite_false, mul_zero, add_zero, polynomial_add_three]
-    ring
+    simp [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_one, PowerSeries.coeff_X,
+      PowerSeries.coeff_X_pow, polynomial_add_three]
 
 /-- The denominator has constant coefficient one and hence is nonzero. -/
 theorem denominator_ne_zero (s : ℝ) : denominator s ≠ 0 := by

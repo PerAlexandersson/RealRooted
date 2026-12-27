@@ -32,22 +32,13 @@ theorem derangementDescent_des_eq_descentCount {n : ℕ}
   have hset : (DerangementDescent.descentSet π).map Fin.valEmbedding =
       π.descentSet := by
     ext j
-    rw [Finset.mem_map, Equiv.Perm.descentSet_eq_list,
-      List.mem_descentSet_ofFn]
-    constructor
-    · rintro ⟨i, hi, rfl⟩
-      simp only [DerangementDescent.descentSet, Finset.mem_filter,
-        Finset.mem_univ, true_and] at hi
-      rcases hi with ⟨h, hd⟩
-      exact ⟨h, by simpa using hd⟩
-    · rintro ⟨h, hd⟩
-      refine ⟨⟨j, by lia⟩, ?_, rfl⟩
-      simp only [DerangementDescent.descentSet, Finset.mem_filter,
-        Finset.mem_univ, true_and]
-      exact ⟨h, by simpa using hd⟩
-  have hcard := congrArg Finset.card hset
+    suffices h : (∃ (x : j < n) (h : j + 1 < n), π ⟨j + 1, h⟩ < π ⟨j, x⟩) ↔
+        ∃ h : j + 1 < n, π ⟨j + 1, h⟩ < π ⟨j, by lia⟩ by
+      simpa [DerangementDescent.descentSet, Equiv.Perm.descentSet_eq_list,
+        Fin.exists_iff] using h
+    exact ⟨fun ⟨_, h, hd⟩ => ⟨h, hd⟩, fun ⟨h, hd⟩ => ⟨by lia, h, hd⟩⟩
   simpa [DerangementDescent.des, DerangementDescent.descentSet,
-    Equiv.Perm.descentCount, Finset.card_map] using hcard
+    Equiv.Perm.descentCount, Finset.card_map] using congrArg Finset.card hset
 
 /-- The Aristotle word-counting recurrence concerns precisely the
 permutation sum already fixed in this paper's challenge. -/

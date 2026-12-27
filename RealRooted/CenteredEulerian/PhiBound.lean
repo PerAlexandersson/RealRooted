@@ -128,22 +128,15 @@ lemma domPS_wS_wM : DomPS wS wM := fun k => by
   split_ifs with h0 hk
   · subst h0; rw [coeff_zero_eq_constantCoeff_apply, constantCoeff_wS, abs_one]
   · have hk2 : 2 ≤ k := by obtain ⟨r, rfl⟩ := hk; lia
-    have hke : Even (k + 2) := by simpa [Nat.even_add] using hk
-    rw [coeff_wS, coeff_secS_even hke]
+    rw [coeff_wS, coeff_secS_even (hk.add even_two)]
     have he := eulerCoeff_le (k := k + 2) (by lia)
     have hS := Ssum_le_of_three_le (s := k + 2 + 1) (by lia)
-    have hpos := eulerCoeff_pos (k + 2)
-    have hc := abs_coeff_cosS_le (k + 2)
-    have hfac := inv_factorial_le k hk2
-    have hp : (0 : ℝ) ≤ (2 / π) ^ (k + 3) := by have := Real.pi_pos; positivity
+    have hp : (0 : ℝ) ≤ (2 / π) ^ (k + 3) := by positivity
     rw [show k + 2 + 1 = k + 3 by ring] at he
-    calc |eulerCoeff (k + 2) - coeff (k + 2) cosS| ≤ |eulerCoeff (k + 2)| + |coeff (k + 2) cosS| :=
-          abs_sub _ _
-      _ ≤ 2 * (2 / π) ^ (k + 3) * (1 + 29 / 540) + 41 / 100 * (2 / π) ^ (k + 3) := by
-          rw [abs_of_pos hpos]
-          refine add_le_add (he.trans ?_) (hc.trans hfac)
-          apply mul_le_mul_of_nonneg_left (by linarith); positivity
-      _ ≤ cW * (2 / π) ^ (k + 3) := by rw [cW]; nlinarith
+    refine (abs_sub _ _).trans ?_
+    rw [abs_of_pos (eulerCoeff_pos (k + 2)), cW]
+    nlinarith [mul_le_mul_of_nonneg_left hS hp,
+      (abs_coeff_cosS_le (k + 2)).trans (inv_factorial_le k hk2)]
   · rw [isEvenPS_wS.coeff_odd (Nat.not_even_iff_odd.mp hk), abs_zero]
 
 lemma sum_wM_le (K : ℕ) :

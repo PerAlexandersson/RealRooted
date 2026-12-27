@@ -249,13 +249,8 @@ theorem couplingRayCriterion_quadratic_iff_middle_eq_zero
       (fun t ↦ j₀ + 0 * t + j₂ * t ^ 2) by funext t; ring,
     couplingRayCriterion_quadratic_iff_of_boundary hw hj₀ hj₂ hs₀ hs₀j
       hs₂ hs₂j hboundary]
-  constructor
-  · rintro ⟨hlower, hupper⟩
-    rcases hlower with hlower | hlower
-    · rcases hupper with hupper | hupper
-      · linarith
-      · nlinarith [sq_nonneg s₁]
-    · nlinarith [sq_nonneg s₁]
+  refine ⟨?_, ?_⟩
+  · rintro ⟨hlower | hlower, hupper | hupper⟩ <;> nlinarith [sq_nonneg s₁]
   · rintro rfl
     simp
 

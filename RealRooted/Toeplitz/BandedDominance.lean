@@ -108,19 +108,10 @@ theorem dominant_subset_prod_iff {ι : Type*} (z : ι → ℂ)
   classical
   refine ⟨?_, fun h t ht hc => norm_prod_le_of_subset_separated z ht hc h⟩
   intro h i hi j hj hjs
-  have hsub : insert j (s.erase i) ⊆ u := by
-    intro k hk
-    rcases mem_insert.mp hk with rfl | hk
-    · exact hj
-    · exact hs (mem_of_mem_erase hk)
-  have hcard : (insert j (s.erase i)).card = s.card := by
-    rw [card_insert_of_notMem (fun hj' => hjs (mem_of_mem_erase hj')),
-      card_erase_of_mem hi]
-    have := card_pos.mpr ⟨i, hi⟩
-    lia
-  have hp := h _ hsub hcard
-  rw [prod_insert (fun hj' => hjs (mem_of_mem_erase hj')),
-    ← mul_prod_erase s z hi, norm_mul, norm_mul] at hp
+  have hj' : j ∉ s.erase i := fun he => hjs (mem_of_mem_erase he)
+  have hp := h _ (insert_subset_iff.2 ⟨hj, (erase_subset _ _).trans hs⟩)
+    ((card_insert_of_notMem hj').trans (card_erase_add_one hi))
+  rw [prod_insert hj', ← mul_prod_erase s z hi, norm_mul, norm_mul] at hp
   exact (mul_le_mul_iff_left₀ (norm_pos_iff.mpr
     (prod_ne_zero_iff.mpr (fun k hk => hz k (hs (mem_of_mem_erase hk)))))).mp hp
 

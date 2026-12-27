@@ -87,14 +87,9 @@ theorem constantTermCubic_dominant_rootMultiplicity {α β γ : ℝ} {x z : ℂ}
     simpa only [constantTermCubic, C_1, one_mul] using
       (natDegree_cubic (R := ℂ) (a := 1) (b := (α : ℂ)) (c := (β : ℂ))
         (d := (γ : ℂ) - x) one_ne_zero)
-  have hp : constantTermCubic α β γ x ≠ 0 := by
-    intro hp
-    rw [hp, natDegree_zero] at hd
-    norm_num at hd
+  have hp : constantTermCubic α β γ x ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by lia)
   have hz' := mem_dominantRoots.mp hz
-  have hm : 0 < (constantTermCubic α β γ x).rootMultiplicity z := by
-    rw [← count_roots]
-    exact Multiset.count_pos.mpr hz'.1
+  have hm := (rootMultiplicity_pos hp).mpr ((mem_roots hp).mp hz'.1)
   by_contra he
   have hr := (one_lt_rootMultiplicity_iff_isRoot hp).mp (by lia :
     1 < (constantTermCubic α β γ x).rootMultiplicity z)
