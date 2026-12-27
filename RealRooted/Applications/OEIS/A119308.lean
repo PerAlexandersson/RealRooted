@@ -204,20 +204,10 @@ private def A119308CoeffV (n k : ℕ) : ℝ :=
 private lemma A119308Coeff_vertical_eq (n k : ℕ) (hk : k < n) :
     A119308Coeff (n + 1) k =
       A119308Coeff n k * A119308CoeffV n k := by
-  have hden :
-      ((n : ℝ) + 2 - (k : ℝ)) * ((n : ℝ) + 1 - (k : ℝ)) *
-          (2 * (n : ℝ) + 2 - (k : ℝ)) ≠ 0 := by
-    have : (k : ℝ) < (n : ℝ) := by simp_all
-    have hpos : 0 <
-        ((n : ℝ) + 2 - (k : ℝ)) * ((n : ℝ) + 1 - (k : ℝ)) *
-          (2 * (n : ℝ) + 2 - (k : ℝ)) := by
-      have h₁ : 0 < (n : ℝ) + 2 - (k : ℝ) := by linarith
-      have h₂ : 0 < (n : ℝ) + 1 - (k : ℝ) := by linarith
-      have h₃ : 0 < 2 * (n : ℝ) + 2 - (k : ℝ) := by grind
-      positivity
-    grind
+  have hkn : (k : ℝ) < n := by exact_mod_cast hk
+  have hn : (0 : ℝ) ≤ n := n.cast_nonneg
   rw [A119308CoeffV, ← mul_div_assoc]
-  apply (eq_div_iff hden).2
+  refine (eq_div_iff (mul_pos (mul_pos (by linarith) (by linarith)) (by linarith)).ne').2 ?_
   linear_combination A119308Coeff_vertical n k hk
 
 private lemma A119308_choose_four_cast (m : ℕ) :

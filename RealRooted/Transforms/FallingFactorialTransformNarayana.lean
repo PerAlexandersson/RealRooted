@@ -191,13 +191,9 @@ theorem A001263_splits_of_recurrence (P : ℕ → ℝ[X]) (h0 : P 0 = 1)
         C ((1 / (4 + (n : ℝ))) * (2 + 2 * n)) * X +
         C ((1 / (4 + (n : ℝ))) * (-1 + (-1 * n))) * X ^ 2) * P n)
     (n : ℕ) : (P n).Splits := by
-  refine (negative_roots_of_narayana_recurrence (α := 2) (by norm_num) P h0 h1 ?_ n).2.2.1
-  intro m
-  rw [hrec]
-  apply Polynomial.funext
-  intro z
-  simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow, eval_sub, eval_one]
-  have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+  refine (negative_roots_of_narayana_recurrence (α := 2) (by norm_num) P h0 h1 (fun m ↦ ?_) n).2.2.1
+  refine Polynomial.funext fun z ↦ ?_
+  simp [hrec]
   field_simp
   ring
 

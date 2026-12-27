@@ -101,18 +101,14 @@ theorem tendsto_eval_wronskian_of_tendsto_coeff [l.NeBot] {p q : ι → ℝ[X]} 
     Tendsto (fun i => (wronskian (p i) (q i)).eval x) l (𝓝 ((wronskian f g).eval x)) := by
   have hfdeg := natDegree_le_of_tendsto_coeff hpdeg hp
   have hgdeg := natDegree_le_of_tendsto_coeff hqdeg hq
-  have hder : ∀ {r : ι → ℝ[X]}, (∀ i, (r i).natDegree ≤ N) →
-      ∀ i, (derivative (r i)).natDegree ≤ N := fun hr i =>
-    (natDegree_derivative_le _).trans ((Nat.sub_le _ _).trans (hr i))
-  have hfder : (derivative f).natDegree ≤ N :=
-    (natDegree_derivative_le _).trans ((Nat.sub_le _ _).trans hfdeg)
-  have hgder : (derivative g).natDegree ≤ N :=
-    (natDegree_derivative_le _).trans ((Nat.sub_le _ _).trans hgdeg)
+  have hd {r : ℝ[X]} (hr : r.natDegree ≤ N) : (derivative r).natDegree ≤ N :=
+    (natDegree_derivative_le _).trans (by lia)
   simp only [wronskian, eval_sub, eval_mul]
   exact ((tendsto_eval_of_tendsto_coeff hpdeg hfdeg hp x).mul
-    (tendsto_eval_of_tendsto_coeff (hder hqdeg) hgder (tendsto_coeff_derivative hq) x)).sub
-    ((tendsto_eval_of_tendsto_coeff (hder hpdeg) hfder (tendsto_coeff_derivative hp) x).mul
-      (tendsto_eval_of_tendsto_coeff hqdeg hgdeg hq x))
+    (tendsto_eval_of_tendsto_coeff (fun i => hd (hqdeg i)) (hd hgdeg)
+      (tendsto_coeff_derivative hq) x)).sub
+    ((tendsto_eval_of_tendsto_coeff (fun i => hd (hpdeg i)) (hd hfdeg)
+      (tendsto_coeff_derivative hp) x).mul (tendsto_eval_of_tendsto_coeff hqdeg hgdeg hq x))
 
 /-! ### Splitting of limits -/
 

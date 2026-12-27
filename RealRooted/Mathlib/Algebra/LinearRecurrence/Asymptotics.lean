@@ -44,13 +44,9 @@ theorem tendsto_mul_ratio_sub_div_nhds_zero {A B r : ℝ} (hA : A ≠ 0) (hr : |
       ((P.eval (n : ℝ) + Q.eval (n : ℝ) * r ^ n) / (A + B * r ^ n) -
         P.eval (n : ℝ) / A)) atTop (𝓝 0) := by
   have hden : Tendsto (fun n : ℕ => A + B * r ^ n) atTop (𝓝 A) := by
-    simpa only [mul_zero, add_zero] using
-      (tendsto_const_nhds (f := atTop) (x := A)).add
-        ((tendsto_const_nhds (f := atTop) (x := B)).mul
-          (tendsto_pow_atTop_nhds_zero_of_abs_lt_one hr))
-  have hnum := tendsto_eval_nat_mul_pow_nhds_zero hr
-    (S * (Polynomial.C A * Q - Polynomial.C B * P))
-  have hquot := hnum.div (hden.const_mul A) (mul_ne_zero hA hA)
+    simpa using ((tendsto_pow_atTop_nhds_zero_of_abs_lt_one hr).const_mul B).const_add A
+  have hquot := (tendsto_eval_nat_mul_pow_nhds_zero hr
+    (S * (Polynomial.C A * Q - Polynomial.C B * P))).div (hden.const_mul A) (mul_ne_zero hA hA)
   rw [zero_div] at hquot
   refine hquot.congr' ?_
   filter_upwards [hden.eventually_ne hA] with n hn

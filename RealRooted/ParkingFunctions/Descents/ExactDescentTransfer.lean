@@ -112,14 +112,7 @@ theorem wordDescentSetWeightSum_succ_eq_succ_nsmul_parkingWordSum
     (Finset.univ : Finset (Fin (n + 1) → Fin (n + 2)))
     (fun w => weight (descentSet w))
     (∑ w ∈ parkingWords (n + 1), weight (descentSet w))
-  intro c
-  unfold cyclicParkingPreimage
-  change
-    (∑ w ∈ (Finset.univ : Finset (Fin (n + 1) → Fin (n + 2))).filter
-        (fun w => IsParkingWord (relabelWord (finCycle c) w)),
-      weight (descentSet w)) = _
-  exact sum_words_filter_isParkingWord_relabelWord_descentSetWeight
-    n weight (finCycle c)
+  exact fun c => sum_words_filter_isParkingWord_relabelWord_descentSetWeight n weight (finCycle c)
 
 /-- Embedding ordinary parking functions in the extra alphabet preserves any
 descent-set weight sum. -/

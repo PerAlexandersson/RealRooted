@@ -124,22 +124,14 @@ private lemma last_ne_zero (n : ℕ) : last n ≠ 0 := by
 
 private lemma total_ne_zero (n : ℕ) : total n ≠ 0 := by
   intro hzero
-  have ha := (state_interlacing_real n).1.2 (state n).1 (by simp [vec])
-  have hb := (state_interlacing_real n).1.2 (state n).2.1 (by simp [vec])
-  have ha0 : 0 ≤ (state n).1.eval 0 := by
+  have h (p : ℝ[X]) (hp : p ∈ vec (state n)) : 0 ≤ p.eval 0 := by
     rw [← coeff_zero_eq_eval_zero]
-    exact ha 0
-  have hb0 : 0 ≤ (state n).2.1.eval 0 := by
-    rw [← coeff_zero_eq_eval_zero]
-    exact hb 0
-  have htotal : (total n).eval 0 =
-      (state n).1.eval 0 + (state n).2.1.eval 0 + 1 := by
-    have hc := last_eval_zero n
-    change (state n).2.2.eval 0 = 1 at hc
-    simp only [total, eval_add]
-    rw [hc]
-  rw [hzero] at htotal
-  simp at htotal
+    exact (state_interlacing_real n).1.2 p hp 0
+  have h1 := h (state n).1 (by simp [vec])
+  have h2 := h (state n).2.1 (by simp [vec])
+  have h3 := last_eval_zero n
+  have h4 := congrArg (eval 0) hzero
+  simp only [total, last, eval_add, eval_zero] at h3 h4
   linarith
 
 /-- Consecutive final-state model polynomials strictly interlace. -/

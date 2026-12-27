@@ -259,17 +259,11 @@ private theorem taylorDetTerm_perm {j : ℕ} (g : Fin j → ℝ → ℝ)
           ((Matrix.of fun r m : Fin j ↦ (y r - a) ^ (η.1 m)).det *
             ((Equiv.Perm.sign σ : ℝ) *
               ∏ m : Fin j, iteratedDeriv (η.1 (σ m)) (g m) a)) := by
-  have hmat :
-      (Matrix.of fun r m : Fin j ↦ (y r - a) ^ (η.1 (σ m))) =
-        (Matrix.of fun r m : Fin j ↦ (y r - a) ^ (η.1 m)).submatrix id σ := by
-    ext r m
-    simp
-  have hfact :
-      (∏ m : Fin j, ((η.1 (σ m)).factorial : ℝ)⁻¹) =
-        ∏ m : Fin j, ((η.1 m).factorial : ℝ)⁻¹ :=
-    Fintype.prod_equiv σ _ _ fun _ ↦ rfl
+  have hmat : (Matrix.of fun r m : Fin j ↦ (y r - a) ^ (η.1 (σ m))) =
+      (Matrix.of fun r m : Fin j ↦ (y r - a) ^ (η.1 m)).submatrix id σ := rfl
   simp only [taylorDetTerm, strictAntiPermEquivInj, Equiv.coe_fn_mk, Function.comp_apply,
-    div_eq_mul_inv, Finset.prod_mul_distrib, hfact, hmat, Matrix.det_permute']
+    div_eq_mul_inv, Finset.prod_mul_distrib, Equiv.prod_comp σ fun m ↦ ((η.1 m).factorial : ℝ)⁻¹,
+    hmat, Matrix.det_permute']
   ring
 
 /-- Group the absolutely convergent expansion by decreasing Taylor orders and permutations. -/

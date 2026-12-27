@@ -141,13 +141,9 @@ theorem splits_evenDerivativeOperator_X_add_C_mul (hc0 : c 0 = 1) (hc : ∀ k, 0
     (strictInterl_self_X_mul_of_nonneg hh0 hh.splits hh.hasNonnegCoeffs) hh.hasNonnegCoeffs
     (isPFPolynomial_X.mul hh).hasNonnegCoeffs (hXh ▸ hdeg)
   have hall := allComboRealRooted_of_strictInterl hint a 1
-  have hsum : evenDerivativeOperator c ((X + C a) * h) =
-      C a * evenDerivativeOperator c h + C 1 * evenDerivativeOperator c (X * h) := by
-    have := (evenDerivativeLinearMap c).map_add (X * h) (a • h)
-    simp only [evenDerivativeLinearMap_apply, map_smul] at this
-    rw [show (X + C a) * h = X * h + a • h by simp [Polynomial.smul_eq_C_mul, add_mul], this,
-      Polynomial.smul_eq_C_mul]
-    simp [add_comm]
-  rwa [hsum]
+  have hsum := (evenDerivativeLinearMap c).map_add (X * h) (a • h)
+  simp only [evenDerivativeLinearMap_apply, map_smul] at hsum
+  rw [show (X + C a) * h = X * h + a • h by simp [Polynomial.smul_eq_C_mul, add_mul], hsum]
+  simpa [Polynomial.smul_eq_C_mul, add_comm] using hall
 
 end RealRooted

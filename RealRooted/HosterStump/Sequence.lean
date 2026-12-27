@@ -302,20 +302,13 @@ theorem lowerPartialSums {fs : List ℝ[X]} (h : IsInterlacingSeq0NonnegRealRoot
 (Hoster--Stump, Lemma 2.3(3)): `[Σ fₖ, Σ_{k ≥ 1} fₖ, …, f_{n-1}]`. -/
 theorem upperPartialSums {fs : List ℝ[X]} (h : IsInterlacingSeq0NonnegRealRooted fs) :
     IsInterlacingSeq0NonnegRealRooted (HosterStump.upperPartialSums fs) := by
-  have hlen := HosterStump.upperPartialSums_length fs
-  have hget : ∀ k, (HosterStump.upperPartialSums fs).getD k 0 =
-      ∑ m ∈ Finset.Ico k fs.length, fs.getD m 0 := fun k => by
-    rw [HosterStump.upperPartialSums_getD, HosterStump.sum_drop_eq_sum_Ico]
-  refine HosterStump.isInterlacingSeq0NonnegRealRooted_of_getD _ ?_ ?_ ?_
-  · intro k _
-    rw [hget k]
-    exact nonnegCoeffs_sum_Ico h _ _
-  · intro k _ hne
-    rw [hget k] at hne ⊢
-    exact splits_sum_Ico h _ _ hne
+  refine HosterStump.isInterlacingSeq0NonnegRealRooted_of_getD _ ?_ ?_ ?_ <;>
+    simp only [HosterStump.upperPartialSums_getD, HosterStump.sum_drop_eq_sum_Ico,
+      HosterStump.upperPartialSums_length]
+  · exact fun k _ => nonnegCoeffs_sum_Ico h _ _
+  · exact fun k _ => splits_sum_Ico h _ _
   · intro i j hij hj
-    rw [hlen] at hj
-    rw [hget i, hget j, ← Finset.sum_Ico_consecutive _ hij.le hj.le]
+    rw [← Finset.sum_Ico_consecutive _ hij.le hj.le]
     exact interl_add_left_of_common_right_of_nonneg (interl_sum_Ico h le_rfl)
       (Interl.refl (splits_sum_Ico h _ _)) (nonnegCoeffs_sum_Ico h _ _)
       (nonnegCoeffs_sum_Ico h _ _)

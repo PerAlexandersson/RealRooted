@@ -567,16 +567,9 @@ theorem whitneyClearFirst_trailing {N : ℕ}
   dsimp only
   obtain ⟨hB, hBdet, hBzero⟩ :=
     whitneyClearFirstAux_spec A hA hdet N le_rfl
-  have hzero : ∀ i : Fin N, whitneyClearFirstAux A N i.succ 0 = 0 :=
-    fun i ↦ hBzero i.succ (by
-      simpa only [Nat.sub_self, Fin.val_succ] using Nat.zero_lt_succ i.val)
-  refine ⟨hB.submatrix Fin.strictMono_succ Fin.strictMono_succ, ?_⟩
-  intro htrailing
-  have hfactor :=
-    det_eq_entry_zero_zero_mul_trailing_of_firstColumn_zero
-      (whitneyClearFirstAux A N) hzero
-  rw [htrailing, mul_zero] at hfactor
-  exact hdet (hBdet.symm.trans hfactor)
+  refine ⟨hB.submatrix Fin.strictMono_succ Fin.strictMono_succ, fun htrailing ↦ hdet ?_⟩
+  rw [← hBdet, det_eq_entry_zero_zero_mul_trailing_of_firstColumn_zero _
+    fun i ↦ hBzero i.succ (by simp), htrailing, mul_zero]
 
 
 end WhitneyElimination

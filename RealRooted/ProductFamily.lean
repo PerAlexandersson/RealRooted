@@ -327,16 +327,11 @@ private lemma zipWith_mul_sum_filter_zip_eq
       (fs.zipWith (· * ·) gs).sum := by
   rw [zipWith_mul_map_fst_snd_sum]
   induction fs generalizing gs with
-  | nil =>
-      simp
+  | nil => simp
   | cons f fs ih =>
       cases gs with
-      | nil =>
-          simp
-      | cons g gs =>
-          by_cases hp : p (f, g)
-          · simp [hp, ih gs]
-          · simp_all
+      | nil => simp
+      | cons g gs => by_cases hp : p (f, g) <;> simp_all
 
 lemma zipWith_mul_sum_filterLeftNonzero_eq
     (fs gs : List ℝ[X]) :

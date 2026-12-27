@@ -29,20 +29,14 @@ private lemma roots_iterate_derivative_mem_Icc {p : ℝ[X]} {u v : ℝ}
     ∀ {r : ℕ}, r ≤ p.natDegree →
       ∀ x ∈ (derivative^[r] p).roots, x ∈ Set.Icc u v := by
   intro r hr
-  induction r generalizing p with
+  induction r with
   | zero => simpa using hroots
   | succ r ih =>
-      rw [Function.iterate_succ_apply']
-      have hr_le : r ≤ p.natDegree := by lia
-      have hiter_roots := ih hp hroots hr_le
-      by_cases hdeg : 2 ≤ (derivative^[r] p).natDegree
-      · exact roots_derivative_mem_Icc_of_roots_mem_Icc
-          (hp.iterate_derivative r) hdeg hiter_roots
-      · have hdeg_zero : (derivative (derivative^[r] p)).natDegree = 0 := by
-          rw [(derivative^[r] p).natDegree_derivative]
-          lia
-        rw [eq_C_of_natDegree_eq_zero hdeg_zero]
-        simp
+    rw [Function.iterate_succ_apply']
+    by_cases hdeg : 2 ≤ (derivative^[r] p).natDegree
+    · exact roots_derivative_mem_Icc_of_roots_mem_Icc (hp.iterate_derivative r) hdeg (ih (by lia))
+    · rw [eq_C_of_natDegree_le_zero ((natDegree_derivative_le (derivative^[r] p)).trans (by lia))]
+      simp
 
 /-- Every fixed derivative of `q * (X - a)^n` is standard and real-rooted,
 with the expected degree. -/

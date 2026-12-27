@@ -245,20 +245,15 @@ theorem reflectedShiftedChebyshevFamily_isRoot_neg_iff
     (∀ r : ℝ, (reflectedShiftedChebyshevFamily c n).IsRoot r → r < 0) ↔
       -1 - 1 / (n : ℝ) ≤ c := by
   rw [← shiftedChebyshevFamily_isRoot_nonpos_iff c n hn]
-  constructor
-  · intro hreflect r hr
-    by_cases hrzero : r = 0
-    · simp [hrzero]
-    · have hroot : (reflectedShiftedChebyshevFamily c n).IsRoot r⁻¹ := by
-        exact (reflectedShiftedChebyshevFamily_isRoot_inv_iff c n
-          (inv_ne_zero hrzero)).2 (by simpa only [inv_inv] using hr)
-      exact (inv_lt_zero'.mp (hreflect r⁻¹ hroot)).le
-  · intro hsource r hr
-    have hrzero := reflectedShiftedChebyshevFamily_root_ne_zero c n hr
-    have hinvroot :=
-      (reflectedShiftedChebyshevFamily_isRoot_inv_iff c n hrzero).1 hr
-    have hinvle := hsource r⁻¹ hinvroot
-    exact lt_of_le_of_ne (inv_nonpos.mp hinvle) hrzero
+  constructor <;> intro h r hr
+  · rcases eq_or_ne r 0 with rfl | hr0
+    · simp
+    · refine (inv_lt_zero'.mp (h r⁻¹ ?_)).le
+      exact (reflectedShiftedChebyshevFamily_isRoot_inv_iff c n (inv_ne_zero hr0)).2
+        (by simpa only [inv_inv] using hr)
+  · have hr0 := reflectedShiftedChebyshevFamily_root_ne_zero c n hr
+    exact lt_of_le_of_ne (inv_nonpos.mp
+      (h r⁻¹ ((reflectedShiftedChebyshevFamily_isRoot_inv_iff c n hr0).1 hr))) hr0
 
 /-- The sharp left-ray criterion for a positive reflected row. A zero source
 root at the boundary is harmless because reflection drops it. -/

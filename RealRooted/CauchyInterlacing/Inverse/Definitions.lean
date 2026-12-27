@@ -92,19 +92,7 @@ theorem rankOnePerturb_conjTranspose_mul_mul {S Q : Matrix (Fin n) (Fin n) 𝕜}
       rankOnePerturb (Qᴴ * S * Q) (Qᴴ.toEuclideanLin v) := by
   rw [rankOnePerturb_def, rankOnePerturb_def, Matrix.mul_add, Matrix.add_mul]
   congr 1
-  ext i j
-  simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.conjTranspose_apply,
-    Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, Pi.star_apply, star_sum, star_mul',
-    RCLike.star_def]
-  rw [Finset.sum_mul]
-  simp_rw [Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun a _ ↦ ?_
-  rw [Finset.sum_mul]
-  refine Finset.sum_congr rfl fun b _ ↦ ?_
-  have hss : (starRingEnd 𝕜) ((starRingEnd 𝕜) (Q a j)) = Q a j := star_star (Q a j)
-  rw [hss]
-  ring
+  simp [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, Matrix.star_mulVec]
 
 /-- The `(n + 1) × (n + 1)` bordered Hermitian matrix `T(v, c)` with top-left block `S`,
 right border column `v`, bottom border row `vᴴ`, and corner entry `c`. -/

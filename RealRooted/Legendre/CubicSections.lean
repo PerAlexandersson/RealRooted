@@ -69,15 +69,9 @@ theorem transformedSection_one_eval (n : ℕ) {x : ℝ} (hx0 : 0 < x) (hx1 : x <
   simp only [pow_one, Function.iterate_one, eval_mul, eval_C,
     eval_X, eval_sub, eval_one] at h
   rw [shiftedLegendreReal_derivative_eval_pred (n + 1) hx0 hx1 hx] at h
-  have hf : ((n + 1 + 1).factorial : ℝ) =
-      ((n : ℝ) + 2) * (n + 1).factorial := by
-    rw [Nat.factorial_succ]
-    push_cast
-    ring
-  rw [hf] at h
-  push_cast at h
+  push_cast [Nat.factorial_succ] at h
   apply mul_left_cancel₀ (by positivity :
-    ((n : ℝ) + 2) * (n + 1).factorial ≠ 0)
+    ((n : ℝ) + 2) * ((n + 1) * (n.factorial : ℝ)) ≠ 0)
   linear_combination h
 
 /-- The second transformed section at an interior stationary point. The

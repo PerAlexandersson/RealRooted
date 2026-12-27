@@ -294,22 +294,17 @@ theorem isLastChangeIndex_of_lastChangeIndex?_eq_some {w : SnakeWord} {k : ℕ}
 theorem lastChangeIndex?_eq_some_of_isLastChangeIndex {w : SnakeWord} {k : ℕ}
     (h : w.IsLastChangeIndex k) :
     w.lastChangeIndex? = some k := by
-  let l := w.changeIndices
-  have hne : l ≠ [] := by
-    intro hnil
-    have hk : k ∈ ([] : List ℕ) := by simpa [l, hnil] using h.1
-    cases hk
-  have hpair : l.Pairwise (fun a b => a ≤ b) :=
-    List.SortedLE.pairwise (by simpa [l] using sortedLE_changeIndices w)
-  have hk_le_last : k ≤ l.getLast hne :=
-    hpair.rel_getLast (by simpa [l] using h.1)
-  have hlast_mem : l.getLast hne ∈ w.changeIndices := by simp [l, List.getLast_mem hne]
-  have hlast_le_k : l.getLast hne ≤ k :=
-    h.2 (l.getLast hne) hlast_mem
-  have hlast_eq : l.getLast hne = k := le_antisymm hlast_le_k hk_le_last
-  have hget := List.getLast?_eq_getLast_of_ne_nil (l := l) hne
-  rw [lastChangeIndex?]
-  simpa [l, hlast_eq] using hget
+  obtain ⟨hk, hmax⟩ := h
+  have hp := (sortedLE_changeIndices w).pairwise
+  rcases List.eq_nil_or_concat' (changeIndices w) with h0 | ⟨L, b, hL⟩
+  · simp [h0] at hk
+  · rw [hL, List.pairwise_append] at hp
+    rw [hL, List.mem_append] at hk
+    rw [hL] at hmax
+    rw [lastChangeIndex?, hL]
+    rcases hk with hk | hk
+    · simp [le_antisymm (hp.2.2 k hk b (by simp)) (hmax b (by simp))]
+    · simp_all
 
 /-- A nonconstant word has a predicate-form last-change index. -/
 theorem exists_isLastChangeIndex_of_not_isConstant {w : SnakeWord}

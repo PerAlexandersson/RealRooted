@@ -331,14 +331,8 @@ private theorem sum_networkPathWeightFrom_succ {R : Type*} [CommSemiring R]
         ∑ s ∈ (Finset.univ : Finset (Fin length)).powersetCard r,
           networkPathWeightFrom weights (n + 1) (k + 1) s := by
   rw [univ_succ_eq_insert_succ_map, sum_powersetCard_succ_insert]
-  · rw [Finset.powersetCard_map, Finset.sum_map]
-    rw [Finset.powersetCard_map, Finset.sum_map, Finset.mul_sum]
-    change
-      (∑ x ∈ (Finset.univ : Finset (Fin length)).powersetCard r.succ,
-          networkPathWeightFrom weights (n + 1) k (x.map (Fin.succEmb length))) +
-        ∑ x ∈ (Finset.univ : Finset (Fin length)).powersetCard r,
-          networkPathWeightFrom weights (n + 1) k (insert 0 (x.map (Fin.succEmb length))) = _
-    simp_rw [networkPathWeightFrom_succ_map, networkPathWeightFrom_zero_insert_succ_map]
+  · simp [Finset.powersetCard_map, Finset.sum_map, networkPathWeightFrom_succ_map,
+      networkPathWeightFrom_zero_insert_succ_map, Finset.mul_sum]
   · simp
 
 private theorem networkPathsFrom_eq_powersetCard {n k j : ℕ} (hkj : k ≤ j)

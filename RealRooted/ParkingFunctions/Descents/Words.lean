@@ -43,24 +43,13 @@ theorem get_wordDescentRows_fst (m : ℕ) (i : Fin (wordDescentRows m).length) :
   grind
 
 private theorem wordDescentRows_data (m : ℕ) : HaglundZhang.RowData (wordDescentRows m) := by
-  constructor
-  · intro p hp
-    simp only [wordDescentRows, List.mem_map] at hp
-    obtain ⟨j, _, rfl⟩ := hp
-    exact Or.inl rfl
-  · intro i j hij
-    rwa [get_wordDescentRows_fst, get_wordDescentRows_fst]
-  · intro i j _ _ h
-    have hi : ((wordDescentRows m).get i).2 = 1 := by
-      change ((List.map (fun j => (j, 1)) (List.range m)).get
-        ⟨i.1, by simpa [wordDescentRows] using i.2⟩).2 = 1
-      simp
-    have hj : ((wordDescentRows m).get j).2 = 1 := by
-      change ((List.map (fun j => (j, 1)) (List.range m)).get
-        ⟨j.1, by simpa [wordDescentRows] using j.2⟩).2 = 1
-      simp
-    rw [hi] at h
-    rwa [hj]
+  have hsnd : ∀ p ∈ wordDescentRows m, p.2 = 1 := fun p hp => by
+    obtain ⟨j, _, rfl⟩ := List.mem_map.1 hp
+    rfl
+  refine ⟨fun p hp => Or.inl (hsnd p hp), fun i j hij => ?_, fun i j _ _ h => ?_⟩
+  · rwa [get_wordDescentRows_fst, get_wordDescentRows_fst]
+  · rw [hsnd _ (List.get_mem _ _)] at h
+    simp at h
 
 /-- Last-letter-refined descent enumerators for nonempty words on an alphabet
 of size `m`, with terminal letters in reverse order. -/
@@ -110,15 +99,9 @@ private theorem zipWith_thresholdRow_one_sum (fs : List ℝ[X]) (t : ℕ) :
   | cons f fs ih =>
       cases t with
       | zero =>
-          rw [thresholdRow_zero_one]
-          simp only [List.length_cons]
-          rw [List.replicate_succ, List.zipWith_cons_cons, List.sum_cons,
-            one_mul, replicate_one_zipWith_sum]
-          simp
+          simp [thresholdRow_zero_one, List.replicate_succ, replicate_one_zipWith_sum]
       | succ t =>
-          rw [List.length_cons, thresholdRow_succ]
-          simp only [List.zipWith_cons_cons, List.sum_cons]
-          rw [ih]
+          rw [List.length_cons, thresholdRow_succ, List.zipWith_cons_cons, List.sum_cons, ih]
           simp [staircaseSum]
           ring
 

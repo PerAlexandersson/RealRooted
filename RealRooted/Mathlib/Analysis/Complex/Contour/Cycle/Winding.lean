@@ -157,23 +157,14 @@ theorem windingNumber_eq_of_mem_connectedComponentIn {C : Cycle} {z₀ z₁ : �
 same eventual set also lies outside the cycle's trace. -/
 theorem windingNumber_eventually_zero_cocompact (C : Cycle) :
     ∀ᶠ z in Filter.cocompact ℂ, z ∉ trace C ∧ windingNumber z C = 0 := by
-  classical
-  have hgen : ∀ γ ∈ FreeAbelianGroup.support C,
-      ∀ᶠ z in Filter.cocompact ℂ,
-        (∀ t ∈ uIcc γ.a γ.b, γ t ≠ z) ∧
-          Complex.Contour.windingNumber γ γ.a γ.b z = 0 := by
-    intro γ _
-    obtain ⟨P, hP, hdiff⟩ := γ.isPiecewiseC1On.exists_countable_differentiableAt
-    exact Complex.Contour.windingNumber_eventually_zero_cocompact γ.source_eq_target hP
-      γ.continuousOn hdiff γ.intervalIntegrable_deriv
-  filter_upwards [(Filter.eventually_all_finset (FreeAbelianGroup.support C)).mpr hgen]
-    with z hz
-  constructor
-  · rw [mem_trace_iff]
-    rintro ⟨γ, hγ, t, ht, htz⟩
+  filter_upwards [(Filter.eventually_all_finset (FreeAbelianGroup.support C)).2 fun γ _ ↦
+    let ⟨_, hP, hdiff⟩ := γ.isPiecewiseC1On.exists_countable_differentiableAt
+    Complex.Contour.windingNumber_eventually_zero_cocompact γ.source_eq_target hP
+      γ.continuousOn hdiff γ.intervalIntegrable_deriv] with z hz
+  refine ⟨fun h ↦ ?_, (windingNumber_eq_sum_support C z).trans (Finset.sum_eq_zero fun γ hγ ↦ ?_)⟩
+  · obtain ⟨γ, hγ, t, ht, htz⟩ := mem_trace_iff.1 h
     exact (hz γ hγ).1 t ht htz
-  · rw [windingNumber_eq_sum_support]
-    exact Finset.sum_eq_zero fun γ hγ ↦ by rw [(hz γ hγ).2, mul_zero]
+  · rw [(hz γ hγ).2, mul_zero]
 
 end Complex.Contour.Cycle
 

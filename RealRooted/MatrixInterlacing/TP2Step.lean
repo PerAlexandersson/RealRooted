@@ -133,13 +133,7 @@ lemma tp2StepMatrix_mulVec (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (b : ℝ
   funext i
   induction i using Fin.cases with
   | zero =>
-    simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, tp2StepMatrix_zero_left,
-      Fin.cons_zero]
-    rw [Finset.sum_eq_single 0]
-    · simp [show tp2AugmentedVector f 0 = f 0 from tp2AugmentedVector_castSucc f 0]
-    · intro j _ hj
-      simp [hj]
-    · simp
+    simpa [Matrix.mulVec, dotProduct, apply_ite C, ite_mul] using tp2AugmentedVector_castSucc f 0
   | succ i =>
     simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, Fin.cons_succ, tp2AffineStep,
       Fin.sum_univ_castSucc, tp2StepMatrix_succ_castSucc, tp2StepMatrix_succ_last,

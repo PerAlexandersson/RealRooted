@@ -169,16 +169,7 @@ theorem tendsto_sum_epsWeight (s : Finset ℕ) (f : ℕ → ℝ) (j : ℕ) :
     unfold epsWeight
     fun_prop
   have h0 : (∑ t ∈ s, epsWeight 0 j t * f t) = if j ∈ s then f j else 0 := by
-    have : ∀ t, epsWeight 0 j t * f t = if j = t then f t else 0 := by
-      intro t
-      unfold epsWeight
-      by_cases ht : t = j
-      · subst ht
-        simp [sqDist]
-      · rw [zero_pow (by rwa [Ne, sqDist_eq_zero_iff]), zero_mul]
-        simp [Ne.symm ht]
-    simp_rw [this]
-    rw [sum_ite_eq]
+    simp [epsWeight, zero_pow_eq, sqDist_eq_zero_iff]
   rw [← h0]
   exact (hc.tendsto 0).mono_left nhdsWithin_le_nhds
 
