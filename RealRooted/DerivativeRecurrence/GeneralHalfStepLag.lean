@@ -391,26 +391,21 @@ theorem hasPosLeadingCoeff (h : GeneralHalfStepRows P k a b s r c) (n : ℕ) :
 theorem natDegree_step (h : GeneralHalfStepRows P k a b s r c) (q : ℕ) :
     (P (q + k)).natDegree = if c q = 0 then (P (q + k - 1)).natDegree
       else max (P (q + k - 1)).natDegree ((P q).natDegree + 1) := by
-  have hnn := (h.hasNonnegCoeffs (q + k - 1)).affineEulerOperator
-    h.identity_pos.le h.euler_nonneg
-  have hpos := hasNonnegCoeffs_C_mul (h.current_pos q).le hnn
+  have hpos := hasNonnegCoeffs_C_mul (h.current_pos q).le
+    ((h.hasNonnegCoeffs (q + k - 1)).affineEulerOperator h.identity_pos.le h.euler_nonneg)
   have hcur0 := mul_ne_zero (C_ne_zero.mpr (h.current_pos q).ne')
     (affineEulerOperator_ne_zero h.identity_pos h.euler_nonneg (h.ne_zero (q + k - 1)))
-  rw [h.step q]
+  rw [h.step q, mul_assoc (C (c q))]
   split_ifs with hc
-  · rw [hc, C_0, zero_mul, zero_mul, add_zero, natDegree_C_mul (h.current_pos q).ne',
+  · rw [hc, C_0, zero_mul, add_zero, natDegree_C_mul (h.current_pos q).ne',
       natDegree_affineEulerOperator h.identity_pos h.euler_nonneg (h.ne_zero _)]
-  · have hlag0 : C (c q) * X * P q ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (C_ne_zero.mpr hc) X_ne_zero) (h.ne_zero q)
-    have hlagnn : HasNonnegCoeffs (C (c q) * X * P q) := by
-      rw [mul_assoc]
-      exact hasNonnegCoeffs_C_mul (h.lag_nonneg q)
-        (hasNonnegCoeffs_X.mul (h.hasNonnegCoeffs q))
-    rw [((hpos.pos_leadingCoeff hcur0).add_and_natDegree
-      (hlagnn.pos_leadingCoeff hlag0)).2,
+  · have hlag := hasNonnegCoeffs_C_mul (h.lag_nonneg q)
+      (hasNonnegCoeffs_X.mul (h.hasNonnegCoeffs q))
+    rw [((hpos.pos_leadingCoeff hcur0).add_and_natDegree (hlag.pos_leadingCoeff
+        (mul_ne_zero (C_ne_zero.mpr hc) (mul_ne_zero X_ne_zero (h.ne_zero q))))).2,
       natDegree_C_mul (h.current_pos q).ne',
       natDegree_affineEulerOperator h.identity_pos h.euler_nonneg (h.ne_zero _),
-      mul_assoc, natDegree_C_mul hc, natDegree_X_mul (h.ne_zero q)]
+      natDegree_C_mul hc, natDegree_X_mul (h.ne_zero q)]
 
 /-- Nonnegative lag weights give the degree envelope `n / k`. -/
 theorem natDegree_le_div (h : GeneralHalfStepRows P k a b s r c) (n : ℕ) :

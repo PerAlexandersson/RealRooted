@@ -800,27 +800,16 @@ theorem rightFamily_eval_ne_zero_of_eval_mul_pos
 finite multiset. -/
 theorem exists_threshold_no_mem_Ioc (s : Multiset ℝ) (x : ℝ) :
     ∃ x' : ℝ, x < x' ∧ ∀ r ∈ s, r ≤ x ∨ x' < r := by
-  classical
-  set S : Finset ℝ := s.toFinset.filter (x < ·) with hS
-  by_cases hSne : S.Nonempty
-  · set m : ℝ := S.min' hSne with hm
-    have hmS : m ∈ S := Finset.min'_mem S hSne
-    have hxm : x < m := by simp_all
-    refine ⟨(x + m) / 2, by linarith, ?_⟩
-    intro r hr
-    by_cases hxr : x < r
-    · right
-      have hrS : r ∈ S := by simp_all
-      have : m ≤ r := Finset.min'_le S _ hrS
-      linarith
-    · simp_all
-  · rw [Finset.not_nonempty_iff_eq_empty] at hSne
-    have hall : ∀ r ∈ s, ¬ x < r := by
-      intro r hr hxr
-      have : r ∈ S := by simp_all
-      grind
-    refine ⟨x + 1, by linarith, ?_⟩
-    simp_all
+  induction s using Multiset.induction_on with
+  | empty => exact ⟨x + 1, by linarith, by simp⟩
+  | cons a s ih =>
+    obtain ⟨x', hx', h⟩ := ih
+    by_cases ha : a ≤ x
+    · exact ⟨x', hx', by simpa [ha] using h⟩
+    · refine ⟨min x' ((x + a) / 2), lt_min hx' (by linarith), ?_⟩
+      simp only [Multiset.forall_mem_cons]
+      exact ⟨.inr (min_lt_of_right_lt (by linarith)),
+        fun r hr => (h r hr).imp_right ((min_le_left _ _).trans_lt)⟩
 
 /-- Least element of a finite multiset strictly above a threshold, provided one
 such element exists. -/

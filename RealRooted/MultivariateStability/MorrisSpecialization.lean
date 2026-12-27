@@ -296,16 +296,11 @@ theorem morrisBivariateConstantTermAt_eq {K : Type*} [Field K] (m : ℕ)
       simp only [morrisTwoBlockAlphabet, Fin.addCases_left, Fin.addCases_right,
         a, Units.val_mk0, mul_inv] <;> field_simp
   rw [morrisBivariateConstantTermAt_inv m hy hw, hb, morrisConstantTermAt_mul,
-    morrisConstantTermAt_twoBlock_swap m w y]
-  have hp : (y * w) ^ (m * m) * ((y * w)⁻¹) ^ (m * (m - 1)) = (y * w) ^ m := by
-    have he : m * m = m * (m - 1) + m := by
-      cases m with
-      | zero => simp only [zero_mul, Nat.sub_eq_zero_of_le, zero_le, add_zero]
-      | succ n => simp only [Nat.add_sub_cancel]; ring
-    rw [he, pow_add, inv_pow]
-    field_simp
-  change (y * w) ^ (m * m) * ((y * w)⁻¹ ^ (m * (m - 1)) * _) = _
-  rw [← mul_assoc, hp]
+    morrisConstantTermAt_twoBlock_swap m w y, ← mul_assoc]
+  congr 1
+  simp only [a, Units.val_mk0, inv_pow]
+  rw [← pow_sub₀ _ (mul_ne_zero hy hw) (Nat.mul_le_mul_left _ (Nat.sub_le _ _)),
+    Nat.mul_sub_one, Nat.sub_sub_self (Nat.le_mul_self m)]
 
 /-- The algebraic identity of Liu--Zhang Proposition 5.7 in `ℚ[y,w]`, including zero
 parameters. Both polynomials are defined by their fixed ordered Laurent constant terms. -/

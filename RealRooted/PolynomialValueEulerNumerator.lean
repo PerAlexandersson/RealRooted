@@ -48,27 +48,13 @@ noncomputable def finiteEulerNumerator (d : ℕ) (a : ℕ → ℝ) : ℝ[X] :=
 Newton coefficients cancel. -/
 theorem natDegree_finiteEulerNumerator_le (d : ℕ) (a : ℕ → ℝ) :
     (finiteEulerNumerator d a).natDegree ≤ d := by
-  classical
-  apply Polynomial.natDegree_sum_le_of_forall_le
-  intro k hk
+  refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun k hk => ?_
   have hkd : k ≤ d := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-  calc
-    (C (a k) * X ^ k * (1 - X) ^ (d - k)).natDegree ≤
-        (C (a k) * X ^ k).natDegree +
-          ((1 - X : ℝ[X]) ^ (d - k)).natDegree :=
-      Polynomial.natDegree_mul_le
-    _ ≤ k + (d - k) := by
-      apply Nat.add_le_add
-      · exact (Polynomial.natDegree_C_mul_le (a k) (X ^ k)).trans_eq
-          (Polynomial.natDegree_X_pow k)
-      · calc
-          ((1 - X) ^ (d - k) : ℝ[X]).natDegree ≤
-              (d - k) * (1 - X : ℝ[X]).natDegree :=
-            Polynomial.natDegree_pow_le
-          _ ≤ (d - k) * 1 := Nat.mul_le_mul_left _ (by
-            simpa using Polynomial.natDegree_sub_le (1 : ℝ[X]) X)
-          _ = d - k := by simp
-    _ = d := Nat.add_sub_of_le hkd
+  have h1 : (1 - X : ℝ[X]).natDegree ≤ 1 := by compute_degree
+  have := Polynomial.natDegree_mul_le_of_le
+    ((Polynomial.natDegree_C_mul_le (a k) (X ^ k)).trans_eq (Polynomial.natDegree_X_pow k))
+    (Polynomial.natDegree_pow_le_of_le (d - k) h1)
+  exact this.trans (by lia)
 
 private theorem finiteEulerNumerator_mul_invOneSubPow (d : ℕ) (a : ℕ → ℝ) :
     (finiteEulerNumerator d a : PowerSeries ℝ) *

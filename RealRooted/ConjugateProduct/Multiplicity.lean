@@ -44,19 +44,13 @@ theorem mul_conj_eq_sq_rootRadius_iff {f : ℂ[X]} {a b : ℂ}
     a * conj b = (↑(f.rootRadius ^ 2) : ℂ) ↔ a = b ∧ ‖a‖ = f.rootRadius := by
   constructor
   · intro h
-    have ha2 : Complex.normSq a ≤ f.rootRadius ^ 2 := by
-      rw [Complex.normSq_eq_norm_sq]
-      exact pow_le_pow_left₀ (norm_nonneg _) (norm_le_rootRadius ha) 2
-    have hb2 : Complex.normSq b ≤ f.rootRadius ^ 2 := by
-      rw [Complex.normSq_eq_norm_sq]
-      exact pow_le_pow_left₀ (norm_nonneg _) (norm_le_rootRadius hb) 2
+    have ha2 := (Complex.normSq_eq_norm_sq a).trans_le
+      (pow_le_pow_left₀ (norm_nonneg _) (norm_le_rootRadius ha) 2)
+    have hb2 := (Complex.normSq_eq_norm_sq b).trans_le
+      (pow_le_pow_left₀ (norm_nonneg _) (norm_le_rootRadius hb) 2)
     have hre : (a * conj b).re = f.rootRadius ^ 2 := congrArg Complex.re h
-    have hab : a = b := by
-      apply sub_eq_zero.mp
-      apply Complex.normSq_eq_zero.mp
-      have hs := Complex.normSq_sub a b
-      have hn := Complex.normSq_nonneg (a - b)
-      linarith
+    have hab : a = b := sub_eq_zero.mp <| Complex.normSq_eq_zero.mp <| by
+      linarith [Complex.normSq_sub a b, Complex.normSq_nonneg (a - b)]
     refine ⟨hab, ?_⟩
     rw [← hab, Complex.mul_conj', ← Complex.ofReal_pow, Complex.ofReal_inj] at h
     exact (sq_eq_sq₀ (norm_nonneg _) (rootRadius_nonneg _)).mp h

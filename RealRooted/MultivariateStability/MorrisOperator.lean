@@ -782,17 +782,11 @@ private theorem morrisEigenvalue_eq_constant_sub_twiceIndexSum
           ((q : ℤ) + 1 - (i : ℤ) - 1 - (j : ℤ) - 1) =
         (n : ℤ) * (2 * ((q : ℤ) - 1)) -
           ∑ j ∈ range n, (2 * (i : ℤ) + 2 * (j : ℤ)) := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-        rw [sum_range_succ, sum_range_succ, mul_add, ih]
-        push_cast
-        ring
+    rw [eq_sub_iff_add_eq, Finset.mul_sum, ← sum_add_distrib,
+      sum_congr rfl fun j _ => (by ring : _ = 2 * ((q : ℤ) - 1))]
+    simp
   rw [morrisEigenvalue, Finset.mul_sum, morrisTwiceIndexSum]
-  conv_lhs =>
-    enter [2, i]
-    rw [hrow i]
-  rw [sum_sub_distrib, ← sum_mul]
+  rw [sum_congr rfl fun i _ => hrow i _, sum_sub_distrib, ← sum_mul]
   norm_cast
   rw [sum_partitionRow_eq_size mu hmu]
 

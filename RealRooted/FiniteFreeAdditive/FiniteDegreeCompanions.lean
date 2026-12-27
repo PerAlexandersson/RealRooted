@@ -407,19 +407,14 @@ theorem natDegree_multishiftDifferentialRecurrence
   let g : Fin (r + 1) → ℝ[X] := fun i ↦
     C (a i) * applyAsDifferentialOperator
       (multishiftDifferentialSymbol N (Fin.removeNth i s)) p
-  have hf0 : f ≠ 0 :=
-    applyAsDifferentialOperator_ne_zero_of_coeff_zero_eq_one
-      (coeff_zero_multishiftDifferentialSymbol N s) hp0
-  have hfdeg : f.natDegree = p.natDegree :=
-    natDegree_applyAsDifferentialOperator_of_coeff_zero_eq_one
-      (coeff_zero_multishiftDifferentialSymbol N s) hp0
-  have hleft : (X * f).natDegree = p.natDegree + 1 := by rw [Polynomial.natDegree_X_mul hf0, hfdeg]
-  have hright : (∑ i, g i).natDegree ≤ p.natDegree := by
-    apply Polynomial.natDegree_sum_le_of_forall_le
-    intro i _
-    exact (Polynomial.natDegree_C_mul_le _ _).trans
-      (natDegree_applyAsDifferentialOperator_le _ _)
-  rw [multishiftDifferentialRecurrence]
+  have hleft : (X * f).natDegree = p.natDegree + 1 := by
+    rw [Polynomial.natDegree_X_mul (applyAsDifferentialOperator_ne_zero_of_coeff_zero_eq_one
+      (coeff_zero_multishiftDifferentialSymbol N s) hp0),
+      natDegree_applyAsDifferentialOperator_of_coeff_zero_eq_one
+        (coeff_zero_multishiftDifferentialSymbol N s) hp0]
+  have hright : (∑ i, g i).natDegree ≤ p.natDegree :=
+    Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ =>
+      (Polynomial.natDegree_C_mul_le _ _).trans (natDegree_applyAsDifferentialOperator_le _ _)
   change (X * f + ∑ i, g i).natDegree = _
   rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt
     (hright.trans_lt (by rw [hleft]; lia)), hleft]
@@ -435,19 +430,13 @@ theorem multishiftDifferentialRecurrence_induction
     (hrec : ∀ n, m ≤ n →
       P (n + 1) = multishiftDifferentialRecurrence n (s n) (a n) (P n)) :
     ∀ n, m ≤ n → IsPFPolynomial (P n) ∧ (P n).natDegree ≤ n := by
-  intro n hmn
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hmn
-  induction k with
-  | zero => simpa using And.intro hseed hseeddeg
-  | succ k ih =>
-      have hmk : m ≤ m + k := by lia
-      rw [show m + (k + 1) = (m + k) + 1 by lia, hrec (m + k) hmk]
-      have hout := RealRooted.IsPFPolynomial.multishiftDifferentialRecurrence_and_interl
-        (hr (m + k) hmk) (hs (m + k)) (ha (m + k)) (ih hmk).1 (ih hmk).2
-      refine ⟨hout.1, ?_⟩
-      by_cases hzero : P (m + k) = 0
-      · simp [hzero, multishiftDifferentialRecurrence]
-      · rw [natDegree_multishiftDifferentialRecurrence hzero]
-        lia
+  refine Nat.le_induction ⟨hseed, hseeddeg⟩ (fun n hmn ih => ?_)
+  rw [hrec n hmn]
+  have hout := RealRooted.IsPFPolynomial.multishiftDifferentialRecurrence_and_interl
+    (hr n hmn) (hs n) (ha n) ih.1 ih.2
+  refine ⟨hout.1, ?_⟩
+  by_cases hzero : P n = 0
+  · simp [hzero, multishiftDifferentialRecurrence]
+  · exact (natDegree_multishiftDifferentialRecurrence hzero).trans_le (Nat.succ_le_succ ih.2)
 
 end RealRooted

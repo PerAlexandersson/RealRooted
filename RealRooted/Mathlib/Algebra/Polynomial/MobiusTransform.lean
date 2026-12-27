@@ -300,25 +300,19 @@ theorem natDegree_mobiusTransform_eq {K : Type*} [Field K] (a b c d : K) {p : K[
     (hp : p.Splits) (hp0 : p ≠ 0) (hdeg : p.natDegree = n) (hdet : a * d - b * c ≠ 0) :
     (mobiusTransform n a b c d p).natDegree =
       n - Multiset.card (p.roots.filter fun r => a - r * c = 0) := by
-  have hf : ∀ r : K, C (a - r * c) * X + C (b - r * d) ≠ 0 := by
-    intro r h
-    have h1 : a - r * c = 0 := by simpa using congrArg (fun q => q.coeff 1) h
-    have h0 : b - r * d = 0 := by simpa using congrArg (fun q => q.coeff 0) h
-    exact hdet (by linear_combination d * h1 - c * h0)
+  have hf (r : K) : C (a - r * c) * X + C (b - r * d) ≠ 0 := fun h => hdet (by
+    linear_combination d * (by simpa using congrArg (·.coeff 1) h : a - r * c = 0) -
+      c * (by simpa using congrArg (·.coeff 0) h : b - r * d = 0))
+  have hd (r : K) : (C (a - r * c) * X + C (b - r * d)).natDegree =
+      if a - r * c = 0 then 0 else 1 := by
+    split_ifs with h <;> simp [h, -map_sub]
   rw [mobiusTransform_eq_rootFactorProduct n a b c d hp hdeg,
     natDegree_C_mul (leadingCoeff_ne_zero.2 hp0),
     natDegree_multiset_prod _ (fun h0 => by
       obtain ⟨r, _, hr⟩ := Multiset.mem_map.1 h0
       exact hf r hr),
     Multiset.map_map]
-  have : ((fun f : K[X] => f.natDegree) ∘ fun r => C (a - r * c) * X + C (b - r * d)) =
-      fun r => if a - r * c = 0 then 0 else 1 := by
-    funext r
-    by_cases h : a - r * c = 0
-    · simp only [Function.comp_apply, h, C_0, zero_mul, zero_add, natDegree_C, ite_true]
-    · simp only [Function.comp_apply, h, ite_false]
-      exact natDegree_linear h
-  rw [this, sum_map_ite_one, ← hp.natDegree_eq_card_roots, hdeg]
+  simp only [Function.comp_def, hd, sum_map_ite_one, ← hp.natDegree_eq_card_roots, hdeg]
 
 /-- If `c ≠ 0` and `a d - b c ≠ 0`, the transform of a nonzero split polynomial of exact degree
 `n` has degree `n - rootMultiplicity (a / c) p`. -/

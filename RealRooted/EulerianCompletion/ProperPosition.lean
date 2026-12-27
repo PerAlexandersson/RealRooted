@@ -35,16 +35,11 @@ theorem loweringEulerStep_strictInterl_self_of_reflect {M : ℕ} {p : ℝ[X]}
   have hderiv : StrictInterl p.derivative p :=
     (derivative_interlaces_of_natDegree_ne_zero (hp.ne_zero_and_splits hp0).2
       (by lia)).toStrictInterl
-  have hpolarPos : HasPosLeadingCoeff (polarTheta M p) :=
-    (polarTheta_preserves_pf hp hpdeg.le).hasNonnegCoeffs.pos_leadingCoeff
-      hpolar.1.1
-  have hderivPos : HasPosLeadingCoeff p.derivative :=
-    (hp.hasNonnegCoeffs.pos_leadingCoeff hp0).derivative (by lia)
-  have hcore : StrictInterl (polarTheta M p + p.derivative) p :=
-    StrictInterl.add_of_right_of_posLeadingCoeff hpolar hderiv hpolarPos hderivPos
-  have heq : loweringEulerStep M p = polarTheta M p + p.derivative := by
+  have hcore := StrictInterl.add_of_right_of_posLeadingCoeff hpolar hderiv
+    ((polarTheta_preserves_pf hp hpdeg.le).hasNonnegCoeffs.pos_leadingCoeff hpolar.1.1)
+    ((hp.hasNonnegCoeffs.pos_leadingCoeff hp0).derivative (by lia))
+  rwa [show loweringEulerStep M p = polarTheta M p + p.derivative by
     simp [loweringEulerStep, polarTheta, theta]
-    ring
-  rwa [heq]
+    ring]
 
 end RealRooted

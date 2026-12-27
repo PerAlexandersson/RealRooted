@@ -129,23 +129,12 @@ theorem mem_snakeIncomparableBoard_suffix_L_cells_iff
     (hc : c ≤ w.length - (last + 1))
     (hfinal : w.getD (w.length - 1) SnakeLetter.L = SnakeLetter.L) :
     (r, c) ∈ (snakeIncomparableBoard w).cells ↔ c ≤ r := by
-  constructor
-  · intro hcell
-    exact mem_snakeIncomparableBoard_suffix_L_cells_col_le_row
-      hlast hc hfinal hcell
-  · intro hcr
-    rw [snakeIncomparableBoard, Finset.mem_filter]
-    constructor
-    · simpa [Finset.mem_product] using
-        ⟨le_trans hr (Nat.sub_le _ _), le_trans hc (Nat.sub_le _ _)⟩
-    · rw [Bool.and_eq_true]
-      constructor
-      · have hfalse := snakeElementReachable_rowCode_colCode_eq_false_of_le
-          (w := w) hcr
-        simp [hfalse]
-      · have hfalse := snakeElementReachable_suffix_L_colCode_rowCode_eq_false
-          hlast hc hr hfinal
-        simp [hfalse]
+  refine ⟨mem_snakeIncomparableBoard_suffix_L_cells_col_le_row hlast hc hfinal, fun hcr => ?_⟩
+  rw [snakeIncomparableBoard, Finset.mem_filter, Bool.and_eq_true]
+  refine ⟨by simpa [Finset.mem_product] using
+    ⟨hr.trans (Nat.sub_le _ _), hc.trans (Nat.sub_le _ _)⟩, ?_, ?_⟩
+  · simp [snakeElementReachable_rowCode_colCode_eq_false_of_le (w := w) hcr]
+  · simp [snakeElementReachable_suffix_L_colCode_rowCode_eq_false hlast hc hr hfinal]
 
 /-! ## The generalized snake board
 

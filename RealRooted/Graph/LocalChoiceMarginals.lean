@@ -94,27 +94,21 @@ theorem firstLocalEdge_eq_some (v : V)
 /-- Taking first choices in the existing local-order model gives exactly its mutual minima. -/
 theorem mutualEdges_firstLocalEdge (L : LocalOrder G) :
     mutualEdges G (fun v => firstLocalEdge G v (L v)) = L.mutualMinima := by
-  apply Finset.ext
-  intro e
+  ext e
   have hchar := LocalOrder.subset_mutualMinima_iff L {e}
   simp only [singleton_subset_iff, mem_singleton] at hchar
   rw [hchar]
   simp only [mutualEdges, mem_filter, mem_univ, true_and]
   constructor
-  · intro h v x he
-    have hv : v ∈ e.1 := by rw [← congrArg Subtype.val he]; exact Sym2.mem_mk_left _ _
-    have hf := h v hv
-    have hcast : (⟨e, hv⟩ : IncidentEdge G v) =
-        ⟨⟨s(v, x.1), x.2⟩, Sym2.mem_mk_left v x.1⟩ := Subtype.ext he.symm
-    exact (firstLocalEdge_eq_some G v (L v) x).mp (hf.trans (congrArg some hcast))
+  · rintro h v x rfl
+    exact (firstLocalEdge_eq_some G v (L v) x).mp (h v (Sym2.mem_mk_left _ _))
   · intro h v hv
     have hadj : G.Adj v (Sym2.Mem.other hv) := by
       rw [← SimpleGraph.mem_edgeSet, Sym2.other_spec hv]
       exact e.2
-    let x : G.neighborSet v := ⟨Sym2.Mem.other hv, hadj⟩
-    have he : (⟨s(v, x.1), x.2⟩ : G.edgeSet) = e := Subtype.ext (Sym2.other_spec hv)
-    have hf := (firstLocalEdge_eq_some G v (L v) x).mpr (h v x he)
-    simpa only [he] using hf
+    have he : (⟨s(v, Sym2.Mem.other hv), hadj⟩ : G.edgeSet) = e :=
+      Subtype.ext (Sym2.other_spec hv)
+    simpa only [he] using (firstLocalEdge_eq_some G v (L v) ⟨_, hadj⟩).mpr (h v ⟨_, hadj⟩ he)
 
 /-- Arbitrary independent laws on local total orders depend only on their first-edge marginals. -/
 theorem localOrderPolynomial_eq_mutualChoicePolynomial
