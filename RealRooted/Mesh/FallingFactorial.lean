@@ -315,22 +315,16 @@ real nonnegative roots to a polynomial with mesh at least one and only nonnegati
 theorem fallingFactorialMap_meshGE_one {p : ℝ[X]} (hp : HasOnlyNonnegRoots p) :
     (fallingFactorialMap p).MeshGE 1 ∧ HasOnlyNonnegRoots (fallingFactorialMap p) := by
   by_cases hp0 : p = 0
-  · subst hp0
-    rw [map_zero]
-    exact ⟨Polynomial.MeshGE.of_natDegree_le_one (by simp) (by simp) zero_le_one, Or.inl rfl⟩
+  · simpa [hp0] using
+      ⟨Polynomial.MeshGE.of_natDegree_le_one (by simp) (by simp) zero_le_one, Or.inl rfl⟩
   rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hp0) with hneg | hpos
-  · have hp' : HasOnlyNonnegRoots (C (-1) * p) :=
-      (HasOnlyNonnegRoots.C_mul_iff (by norm_num) p).2 hp
-    have hpos' : HasPosLeadingCoeff (C (-1) * p) := by
-      unfold HasPosLeadingCoeff
-      rw [leadingCoeff_mul, leadingCoeff_C]
-      linarith
-    obtain ⟨-, -, h1, h2⟩ := fallingFactorialMap_pos _ _ rfl hpos' hp'
+  · obtain ⟨-, -, h1, h2⟩ := fallingFactorialMap_pos _ _ rfl
+      (by simpa [HasPosLeadingCoeff] using hneg)
+      ((HasOnlyNonnegRoots.C_mul_iff (c := -1) (by norm_num) p).2 hp)
     rw [fallingFactorialMap_C_mul] at h1 h2
     exact ⟨(Polynomial.MeshGE.C_mul_iff _ 1 (by norm_num)).1 h1,
       (HasOnlyNonnegRoots.C_mul_iff (by norm_num) _).1 h2⟩
-  · obtain ⟨-, -, h1, h2⟩ := fallingFactorialMap_pos _ _ rfl hpos hp
-    exact ⟨h1, h2⟩
+  · exact (fallingFactorialMap_pos _ _ rfl hpos hp).2.2
 
 /-! ### The forward difference -/
 

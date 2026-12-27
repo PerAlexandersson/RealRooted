@@ -324,19 +324,9 @@ private lemma step_X_sub_C_mul_ne_zero
     (hG_deg : (step a b (X * q)).natDegree = d + 2)
     (hG_pos : HasPosLeadingCoeff (step a b (X * q))) :
     step a b ((X - C ρ) * q) ≠ 0 := by
-  intro hz
-  have hcoeff := congrArg (fun p : ℝ[X] => p.coeff (d + 2)) hz
-  rw [step_sub] at hcoeff
-  have hFcoeff : (step a b q).coeff (d + 2) = 0 :=
-    coeff_eq_zero_of_natDegree_lt (by rw [hF_deg]; lia)
-  have hGcoeff : (step a b (X * q)).coeff (d + 2) =
-      (step a b (X * q)).leadingCoeff := by
-    rw [← hG_deg, coeff_natDegree]
-  have hcoeff' : (step a b (X * q)).coeff (d + 2) -
-      ρ * (step a b q).coeff (d + 2) = 0 := by
-    simpa using hcoeff
-  rw [hFcoeff, mul_zero, sub_zero, hGcoeff] at hcoeff'
-  exact (leadingCoeff_ne_zero.mpr hG_pos.ne_zero) hcoeff'
+  rw [step_sub, ← leadingCoeff_ne_zero, leadingCoeff_sub_of_degree_lt]
+  · exact hG_pos.ne'
+  · exact degree_lt_degree ((natDegree_C_mul_le _ _).trans_lt (by lia))
 
 /-- Corollary B: every affine shift of the input gives a simple real-rooted step. -/
 private theorem splits_step_X_sub_C_mul_of_simpleNegRooted {a b c : ℝ} {d : ℕ} (q : ℝ[X])

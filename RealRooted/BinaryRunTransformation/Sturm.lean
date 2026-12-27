@@ -388,17 +388,13 @@ theorem splits_binaryRunPolynomial_adjacent_pencil_all
   · exact allComboRealRooted_of_strictInterl
       (strictInterl_binaryRunPolynomial_succ_of_two_mul_lt n m hbefore) α β
   · have hm0 : 0 < m := by lia
-    have hsplit : (binaryRunPolynomial n m).Splits := by
-      have hpair := strictInterl_binaryRunPolynomial_succ_of_two_mul_lt
-        n (m - 1) (by lia)
-      simpa [Nat.sub_add_cancel (by lia : 1 ≤ m)] using hpair.2.1.2
-    have heq := binaryRunPolynomial_eq_succ_of_two_mul_eq n m hm0 hcentral
-    have hsuccsplit : (binaryRunPolynomial n (m + 1)).Splits := by rwa [← heq]
-    rw [heq, ← add_mul, ← C_add]
-    exact hsuccsplit.C_mul (α + β)
-  · exact
-      (allComboRealRooted_of_strictInterl
-        (strictInterl_binaryRunPolynomial_succ_reverse n m hm hafter)).comm α β
+    have hpair := strictInterl_binaryRunPolynomial_succ_of_two_mul_lt n (m - 1) (by lia)
+    rw [Nat.sub_add_cancel hm0] at hpair
+    rw [binaryRunPolynomial_eq_succ_of_two_mul_eq n m hm0 hcentral, ← add_mul, ← C_add,
+      ← binaryRunPolynomial_eq_succ_of_two_mul_eq n m hm0 hcentral]
+    exact hpair.2.1.2.C_mul (α + β)
+  · exact (allComboRealRooted_of_strictInterl
+      (strictInterl_binaryRunPolynomial_succ_reverse n m hm hafter)).comm α β
 
 /-- The binary-run transform sends every real signed pencil supported on two
 adjacent monomials to a real-rooted polynomial (or zero). -/

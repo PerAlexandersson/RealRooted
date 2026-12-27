@@ -243,19 +243,11 @@ theorem sum_descFactorial_mul_pow (c : ℕ → R) (N : ℕ) (z : R) [CommRing R]
       ∑ k ∈ range (N + 1), (N.choose k : R) *
         (∑ j ∈ range (N + 1), c j * (k.descFactorial j : R)) * z ^ k *
           (1 - z) ^ (N - k) := by
-  have h : ∀ k ∈ range (N + 1), (N.choose k : R) *
-        (∑ j ∈ range (N + 1), c j * (k.descFactorial j : R)) * z ^ k *
-          (1 - z) ^ (N - k) =
-      ∑ j ∈ range (N + 1), c j *
-        ((N.choose k : R) * (k.descFactorial j : R) * z ^ k *
-          (1 - z) ^ (N - k)) := by
-    intro k _
-    rw [mul_sum, sum_mul, sum_mul]
-    refine sum_congr rfl fun j _ => by ring
-  rw [sum_congr rfl h, sum_comm]
+  simp_rw [mul_sum, sum_mul]
+  rw [sum_comm]
   refine sum_congr rfl fun j hj => ?_
-  rw [← mul_sum, sum_descFactorial_mul_bernstein N j
-    (Nat.lt_succ_iff.mp (mem_range.mp hj)) z]
-  ring
+  rw [mul_assoc, ← sum_descFactorial_mul_bernstein N j (Nat.lt_succ_iff.mp (mem_range.mp hj)) z,
+    mul_sum]
+  exact sum_congr rfl fun k _ => by ring
 
 end bernsteinPolynomial

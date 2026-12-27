@@ -353,17 +353,13 @@ private theorem shiftedFalling_meshClass (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
       HasOnlyNonnegRoots (shiftedFalling n t) := by
   have hform : shiftedFalling n t = (descPochhammer ℝ n).comp (X + C (-t)) := by
     simp [shiftedFalling, sub_eq_add_neg]
-  have hmesh : (shiftedFalling n t).MeshGE 1 := by
-    rw [hform]
-    exact (Polynomial.MeshGE.comp_X_add_C_iff _ 1 (-t)).2 (meshGE_descPochhammer n)
-  have hmonic : (shiftedFalling n t).Monic := by
-    rw [hform]
-    exact (monic_descPochhammer ℝ n).comp (monic_X_add_C _)
-      (by rw [natDegree_X_add_C]; exact one_ne_zero)
-  refine ⟨by simp [HasPosLeadingCoeff, hmonic.leadingCoeff], hmesh,
-    Or.inr ⟨hmesh.1, fun r hr => ?_⟩⟩
-  rw [hform, roots_comp_X_add_C, roots_descPochhammer, Multiset.map_map,
-    Multiset.mem_map] at hr
+  rw [hform]
+  have hmesh := (Polynomial.MeshGE.comp_X_add_C_iff _ 1 (-t)).2 (meshGE_descPochhammer n)
+  refine ⟨?_, hmesh, Or.inr ⟨hmesh.1, fun r hr => ?_⟩⟩
+  · exact hasPosLeadingCoeff_of_monic
+      ((monic_descPochhammer ℝ n).comp (monic_X_add_C _)
+        (by rw [natDegree_X_add_C]; exact one_ne_zero))
+  rw [roots_comp_X_add_C, roots_descPochhammer, Multiset.map_map, Multiset.mem_map] at hr
   obtain ⟨j, -, rfl⟩ := hr
   simp only [Function.comp_apply, sub_neg_eq_add]
   positivity

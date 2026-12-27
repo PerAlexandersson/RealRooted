@@ -185,19 +185,13 @@ theorem coeff_shiftedPowerImage_sub_one
     {P : ℕ → ℝ[X]} (hPdeg : ∀ n, (P n).natDegree = n)
     (hPmonic : ∀ n, (P n).Monic) {k : ℕ} (hk : 1 ≤ k) (r : ℝ) :
     (shiftedPowerImage P k r).coeff (k - 1) = (P k).coeff (k - 1) := by
-  let G := basisTransform P ((X + C r) ^ k)
-  have hinput : ((X + C r) ^ k : ℝ[X]).Monic := (monic_X_add_C r).pow k
-  have hGmonic : G.Monic := basisTransform_monic_of_monic hPdeg hPmonic hinput
-  have hGdeg : G.natDegree = k := by
-    have hFdeg := shiftedPowerImage_natDegree hPdeg hPmonic k r
-    rwa [shiftedPowerImage, natDegree_comp, natDegree_X_sub_C, mul_one] at hFdeg
-  have hGtop : G.coeff k = 1 := by
-    rw [← hGdeg]
-    exact hGmonic.coeff_natDegree
-  rw [shiftedPowerImage, show X - C r = X + C (-r) by rw [C_neg]; ring,
-    ← taylor_apply]
-  change (taylor (-r) G).coeff (k - 1) = _
-  rw [coeff_taylor_sub_one hk hGdeg.le r,
+  have hGmonic := basisTransform_monic_of_monic hPdeg hPmonic ((monic_X_add_C r).pow k)
+  have hGdeg := shiftedPowerImage_natDegree hPdeg hPmonic k r
+  rw [shiftedPowerImage, natDegree_comp, natDegree_X_sub_C, mul_one] at hGdeg
+  have hGtop := hGmonic.coeff_natDegree
+  rw [hGdeg] at hGtop
+  rw [shiftedPowerImage, show X - C r = X + C (-r) by rw [C_neg]; ring, ← taylor_apply,
+    coeff_taylor_sub_one hk hGdeg.le r,
     coeff_basisTransform_add_pow_sub_one hPdeg hPmonic hk r, hGtop]
   ring
 

@@ -287,20 +287,10 @@ private lemma sum_im_coeff_mul_pow {f : ℂ[X]} {n : ℕ}
     (hdeg : f.natDegree < n) (z : ℂ) :
     (∑ i : Fin n, (f.coeff i).im * z ^ i.val : ℂ) =
       (f.eval z - star (f.eval (star z))) / (2 * Complex.I) := by
-  rw [eval_eq_sum_fin hdeg z, eval_eq_sum_fin hdeg (star z)]
-  change (∑ i : Fin n, (f.coeff i).im * z ^ i.val : ℂ) =
-    ((∑ i : Fin n, f.coeff i * z ^ i.val) -
-      (starRingEnd ℂ) (∑ i : Fin n, f.coeff i * star z ^ i.val)) /
-        (2 * Complex.I)
-  rw [map_sum]
-  simp only [map_mul, map_pow]
-  have hzstar : (starRingEnd ℂ) (star z) = z := star_star z
-  rw [hzstar]
-  simp_rw [ofReal_im_eq_sub_star_div]
-  rw [← Finset.sum_sub_distrib, Finset.sum_div]
-  simp only [starRingEnd_apply]
-  apply Finset.sum_congr rfl
-  intro i _
+  rw [eval_eq_sum_fin hdeg z, eval_eq_sum_fin hdeg (star z), star_sum, ← Finset.sum_sub_distrib,
+    Finset.sum_div]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [ofReal_im_eq_sub_star_div, star_mul', star_pow, star_star]
   ring
 
 private theorem ofReal_dotProduct_hermiteMatrix_mulVec (p : ℝ[X])

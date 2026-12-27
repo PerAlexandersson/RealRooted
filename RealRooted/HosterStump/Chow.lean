@@ -118,19 +118,15 @@ private lemma sum_isolatedSubsets_reflect {n : ℕ} {U V : Finset ℕ} (hU : U �
     (hV : V ⊆ Finset.range n) (hUV : ∀ i, i < n → (i ∈ V ↔ n - 1 - i ∈ U))
     (F : Finset ℕ → ℝ[X]) :
     ∑ S ∈ isolatedSubsets U, F (reflectSet n S) = ∑ D ∈ isolatedSubsets V, F D := by
-  refine Finset.sum_nbij' (reflectSet n) (reflectSet n) ?_ ?_ ?_ ?_ fun _ _ => rfl
-  · intro S hS
+  have key {A B : Finset ℕ} (hA : A ⊆ Finset.range n) (h : ∀ i < n, n - 1 - i ∈ A → i ∈ B)
+      {S : Finset ℕ} (hS : S ∈ isolatedSubsets A) : reflectSet n S ∈ isolatedSubsets B := by
     rw [mem_isolatedSubsets] at hS ⊢
-    have hSr : S ⊆ Finset.range n := hS.1.trans hU
+    have hSr := hS.1.trans hA
     refine ⟨fun i hi => ?_, isIsolated_reflectSet hSr hS.2⟩
     rw [mem_reflectSet hSr] at hi
-    exact (hUV i hi.1).2 (hS.1 hi.2)
-  · intro D hD
-    rw [mem_isolatedSubsets] at hD ⊢
-    have hDr : D ⊆ Finset.range n := hD.1.trans hV
-    refine ⟨fun i hi => ?_, isIsolated_reflectSet hDr hD.2⟩
-    rw [mem_reflectSet hDr] at hi
-    grind
+    exact h i hi.1 (hS.1 hi.2)
+  refine Finset.sum_nbij' (reflectSet n) (reflectSet n) (fun _ => key hU fun i hi => (hUV i hi).2)
+    (fun _ => key hV (by grind)) ?_ ?_ fun _ _ => rfl
   · exact fun S hS => reflectSet_reflectSet ((mem_isolatedSubsets.1 hS).1.trans hU)
   · exact fun D hD => reflectSet_reflectSet ((mem_isolatedSubsets.1 hD).1.trans hV)
 

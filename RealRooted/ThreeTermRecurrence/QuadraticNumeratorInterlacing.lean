@@ -66,17 +66,10 @@ theorem strictInterl_of_nonneg {s v : ℝ} (hs : 0 ≤ s) (hv : v ≤ s)
   apply threeTerm_interlaces_of_eval_nonpos
     (P := polynomial s u v) (D₀ := 0)
     (a := fun _ => X) (b := fun n => -C (if n = 0 then s - v else s))
-  · intro n
-    rw [polynomial]
-    ring
-  · intro n
-    simpa using (isMonicOfDegree s u v n).natDegree_eq
-  · intro n
-    rw [(isMonicOfDegree s u v n).monic.leadingCoeff]
-    norm_num
-  · intro n r
-    simp only [eval_neg, eval_C]
-    split_ifs <;> linarith
+  · exact fun n => by simp [polynomial, sub_eq_add_neg]
+  · exact fun n => by simpa using (isMonicOfDegree s u v n).natDegree_eq
+  · exact fun n => by simp [(isMonicOfDegree s u v n).monic.leadingCoeff]
+  · exact fun n r => by split_ifs <;> simp <;> linarith
   · exact interlaces_one_linear (by simp)
 
 /-- Weak interlacing includes the shared-factor boundary `v = s`. -/

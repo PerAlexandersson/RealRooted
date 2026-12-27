@@ -205,16 +205,10 @@ theorem exists_coeff_signedRunSeries_eq_zero_of_not_tupleAssignment
     ∃ i : Fin k,
       PowerSeries.coeff (lengths i)
         (signedRunSeries weight (skeleton i)) = 0 := by
-  classical
-  simp only [IsSignedTupleRunLengthAssignment, not_forall,
-    not_and_or] at hlengths
+  simp only [IsSignedTupleRunLengthAssignment, not_forall, not_and_or] at hlengths
   obtain ⟨i, hnonpos | ⟨hpositive, hne⟩⟩ := hlengths
-  · refine ⟨i, ?_⟩
-    have hzero : lengths i = 0 := Nat.eq_zero_of_not_pos hnonpos
-    simp [hzero]
-  · refine ⟨i, ?_⟩
-    rw [coeff_signedRunSeries_of_isPositive weight hpositive]
-    simp [hne]
+  · exact ⟨i, by simp [Nat.eq_zero_of_not_pos hnonpos]⟩
+  · exact ⟨i, by simp [coeff_signedRunSeries_of_isPositive weight hpositive, hne]⟩
 
 /-- On an admissible assignment, a selected run factor has exactly the
 runwise weight and collision contribution. -/

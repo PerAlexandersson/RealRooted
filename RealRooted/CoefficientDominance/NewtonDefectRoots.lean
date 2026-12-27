@@ -250,20 +250,13 @@ private theorem rootParameter_le_coefficientRatio_div_of_le_leadingRatio
     {n i : ℕ} (hi : i < n) (c : ℝ) (hcPos : 0 < c)
     (hc : c ≤ leadingRatio x n (i + 1)) :
     rootParameter x i ≤ coefficientRatio x n i / c := by
-  rw [rootParameter_eq_coefficientRatio_mul_leadingRatio x hpos hi]
   have hti1Pos : 0 < leadingRatio x n (i + 1) :=
     div_pos (topProd_pos hpos (i + 1)) (esym_pos hpos hi)
-  have hratio : leadingRatio x n i / leadingRatio x n (i + 1) ≤ 1 / c := by
-    apply (div_le_div_iff₀ hti1Pos hcPos).2
-    nlinarith [mul_le_mul_of_nonneg_right
-      (leadingRatio_mem_linear_box x hpos hanti hi.le).2 hcPos.le]
-  calc
-    coefficientRatio x n i *
-        (leadingRatio x n i / leadingRatio x n (i + 1)) ≤
-        coefficientRatio x n i * (1 / c) :=
-      mul_le_mul_of_nonneg_left hratio
-        (div_pos (esym_pos hpos hi.le) (esym_pos hpos hi)).le
-    _ = coefficientRatio x n i / c := by ring
+  rw [rootParameter_eq_coefficientRatio_mul_leadingRatio x hpos hi, le_div_iff₀ hcPos, mul_assoc]
+  refine mul_le_of_le_one_right (div_pos (esym_pos hpos hi.le) (esym_pos hpos hi)).le ?_
+  rw [div_mul_eq_mul_div, div_le_one hti1Pos]
+  nlinarith [mul_le_mul_of_nonneg_right
+    (leadingRatio_mem_linear_box x hpos hanti hi.le).2 hcPos.le]
 
 /-- The two-sided linear local-defect box for the `(i + 1)`-st ordered
 positive factor parameter.  The upper estimate needs the displayed positive

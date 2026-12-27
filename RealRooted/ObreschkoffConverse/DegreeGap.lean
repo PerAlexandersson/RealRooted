@@ -225,11 +225,7 @@ private theorem not_allComboRealRooted_const_left_of_natDegree_ge_two_of_pos
   obtain ⟨t, ht⟩ :=
     exists_shift_not_isRealRooted_of_isRealRooted_of_natDegree_ge_two hp_splits hp_pos hdeg
   have hcombo_t : (C t + p).Splits := by
-    have hrewrite : C (t / c) * C c + p = C t + p := by
-      calc
-        C (t / c) * C c + p = C ((t / c) * c) + p := by simp
-        _ = C t + p := by simp_all
-    simpa [hrewrite] using (hall (t / c) 1)
+    simpa [← C_mul, div_mul_cancel₀ _ hc] using hall (t / c) 1
   by_cases hzero : C t + p = 0
   · have : p = -C t := by grind
     simp_all

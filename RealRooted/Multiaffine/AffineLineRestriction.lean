@@ -70,18 +70,11 @@ theorem realAffineLineRestriction_specializeZero
       realAffineLineRestriction (Function.update a i 0)
         (Function.update b i 0) P := by
   classical
-  apply Polynomial.funext
-  intro t
-  simp only [eval_realAffineLineRestriction,
-    MvPolynomial.eval_specializeZero]
-  have hassignment : Function.update (fun j => a j + b j * t) i 0 =
-      fun j => Function.update a i 0 j + Function.update b i 0 j * t := by
-    funext j
-    by_cases hji : j = i
-    · subst j
-      simp
-    · simp [hji]
-  rw [hassignment]
+  refine Polynomial.funext fun t => ?_
+  simp only [eval_realAffineLineRestriction, MvPolynomial.eval_specializeZero]
+  congr 2
+  funext j
+  by_cases hji : j = i <;> simp [hji]
 
 /-- The partial derivative of a multiaffine polynomial has the same affine
 restriction after zeroing the differentiated coordinate in the line. -/

@@ -213,14 +213,8 @@ theorem sourceCoefficientGeneral_pderiv_source
   ext u
   rw [coeff_sourceCoefficientGeneral, MvPolynomial.coeff_pderiv,
     MvPolynomial.coeff_C_mul, coeff_sourceCoefficientGeneral]
-  have hindex :
-      u.sumElim r + Finsupp.single (Sum.inr i) 1 =
-        u.sumElim (r + Finsupp.single i 1) := by
-    ext j
-    rcases j with j | j
-    · simp
-    · by_cases hji : j = i <;> simp [hji]
-  rw [hindex]; simp
+  rw [← Finsupp.sumElim_zero_single, ← Finsupp.sumElim_add, add_zero]
+  simp
   ring
 
 /-- Multiplication by a retained variable commutes with source-coefficient
@@ -232,17 +226,11 @@ theorem sourceCoefficientGeneral_output_X_mul
       MvPolynomial.X j * sourceCoefficientGeneral P r := by
   classical
   ext u
-  rw [coeff_sourceCoefficientGeneral, MvPolynomial.coeff_X_mul',
-    MvPolynomial.coeff_X_mul']
-  have hmem : Sum.inl j ∈ (u.sumElim r).support ↔ j ∈ u.support := by simp [Finsupp.mem_support_iff]
-  rw [if_congr hmem rfl rfl]
-  split_ifs with hj
-  · rw [coeff_sourceCoefficientGeneral]
-    congr 1
-    ext i
-    rcases i with i | i
-    · by_cases hij : i = j <;> simp [hij]
-    · simp
+  simp only [coeff_sourceCoefficientGeneral, MvPolynomial.coeff_X_mul', Finsupp.mem_support_iff,
+    Finsupp.sumElim_inl]
+  split_ifs
+  · congr 1
+    ext (i | i) <;> simp [Finsupp.single_apply]
   · rfl
 
 /-- The source Euler operator multiplies a source coefficient by the

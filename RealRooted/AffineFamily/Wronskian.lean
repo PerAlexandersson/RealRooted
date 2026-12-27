@@ -67,20 +67,8 @@ private lemma hasDerivAt_neg_eval_div_eval
     (hf_eval_ne : f.eval x ≠ 0) :
     HasDerivAt (fun y : ℝ => -(g.eval y / f.eval y))
       ((f.derivative.eval x * g.eval x - f.eval x * g.derivative.eval x) / (f.eval x) ^ 2) x := by
-  have hg' : HasDerivAt (fun y : ℝ => g.eval y) (g.derivative.eval x) x := by
-    simpa using (g.differentiable.differentiableAt.hasDerivAt)
-  have hf' : HasDerivAt (fun y : ℝ => f.eval y) (f.derivative.eval x) x := by
-    simpa using (f.differentiable.differentiableAt.hasDerivAt)
-  have hdiv : HasDerivAt (fun y : ℝ => g.eval y / f.eval y)
-      ((g.derivative.eval x * f.eval x - g.eval x * f.derivative.eval x) / (f.eval x) ^ 2) x :=
-    hg'.div hf' hf_eval_ne
-  have hcoef :
-      (f.derivative.eval x * g.eval x - f.eval x * g.derivative.eval x) / (f.eval x) ^ 2 =
-        -((g.derivative.eval x * f.eval x - g.eval x * f.derivative.eval x) /
-          (f.eval x) ^ 2) := by
-    ring_nf
-  rw [hcoef]
-  exact hdiv.neg
+  convert ((g.hasDerivAt x).div (f.hasDerivAt x) hf_eval_ne).neg using 1
+  ring
 
 /-- Any local extremum of the positive-level ratio `x ↦ -g(x) / f(x)` forces the
 Wronskian numerator to vanish. This is the analytic form of the usual "critical

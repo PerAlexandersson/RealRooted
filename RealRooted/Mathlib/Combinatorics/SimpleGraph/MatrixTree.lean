@@ -88,15 +88,8 @@ private theorem sum_edge_weight_mem [AddCommGroup R] (w : Sym2 V → R) (i : V) 
   induction e using Sym2.ind with
   | _ a b =>
     simp only [mem_filter, mem_univ, true_and, mem_edgeSet, Sym2.mem_iff, mem_image,
-      mem_neighborFinset]
-    constructor
-    · rintro ⟨h, rfl | rfl⟩
-      · exact ⟨b, h, rfl⟩
-      · exact ⟨a, h.symm, Sym2.eq_swap⟩
-    · rintro ⟨k, hk, he⟩
-      rcases Sym2.eq_iff.mp he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · exact ⟨hk, Or.inl rfl⟩
-      · exact ⟨hk.symm, Or.inr rfl⟩
+      mem_neighborFinset, Sym2.eq_iff]
+    grind [adj_comm]
 
 /-- The weighted Laplacian factors as `B * diagonal w' * Bᵀ`, where `B` is the oriented
 incidence matrix and `w'` is `w` restricted to the edges of `G`. -/

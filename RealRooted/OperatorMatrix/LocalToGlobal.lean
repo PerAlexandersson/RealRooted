@@ -128,19 +128,13 @@ private lemma isPFPolynomial_fin_sum {n : ℕ} (p : Fin n → ℝ[X])
     (hpf : ∀ j, IsPFPolynomial (p j))
     (hpair : ∀ j l, j < l → Compatible (p j) (p l)) :
     IsPFPolynomial (∑ j, p j) := by
-  let fs := List.ofFn p
-  have hpf_list : ∀ q ∈ fs, IsPFPolynomial q := by
-    intro q hq
-    rcases List.mem_ofFn.mp hq with ⟨j, rfl⟩
-    exact hpf j
-  have hpair_list : PairwiseCompatible fs := by
-    exact List.pairwise_iff_get.mp (by
-      simpa [fs] using List.pairwise_ofFn.mpr hpair)
-  have hsum := hpair_list.isPFPolynomial_weightedSum hpf_list
+  have hpair_list : PairwiseCompatible (List.ofFn p) :=
+    List.pairwise_iff_get.mp (by simpa using List.pairwise_ofFn.mpr hpair)
+  have hsum := hpair_list.isPFPolynomial_weightedSum (by simpa [List.forall_mem_ofFn_iff] using hpf)
     (ws := List.ofFn fun j => ((1 : ℝ), p j))
     (fun ap hap => by
       rcases List.mem_ofFn.mp hap with ⟨j, rfl⟩
-      simp [fs])
+      simp)
     (by simp)
   simpa [weightedSum_ofFn] using hsum
 

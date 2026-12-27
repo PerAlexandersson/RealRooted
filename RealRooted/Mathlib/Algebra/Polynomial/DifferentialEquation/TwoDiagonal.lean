@@ -326,22 +326,16 @@ coordinate and dimension theorems apply to finite coefficient vectors verbatim. 
 theorem mem_twoDiagonalSolutions_truncate_iff (a b : ℕ → K) (u : ℕ) (p : K[X]) :
     p ∈ twoDiagonalSolutions a (fun k => if k ≤ u then b k else 1) ↔
       p.natDegree ≤ u ∧ ∀ k ≤ u, a k * p.coeff (k + 1) = b k * p.coeff k := by
-  constructor
-  · intro hp
-    refine ⟨?_, ?_⟩
-    · by_cases hz : p = 0
-      · simp [hz]
-      · have h := (twoDiagonalDegree_natDegree hp hz).1
-        by_contra hle
-        simp [hle] at h
-    · intro k hk
-      simpa only [ite_eq_left hk] using hp k
-  · rintro ⟨hdeg, hp⟩ k
-    by_cases hk : k ≤ u
+  refine ⟨fun hp => ⟨?_, fun k hk => by simpa only [ite_eq_left hk] using hp k⟩,
+    fun ⟨hdeg, hp⟩ k => ?_⟩
+  · rcases eq_or_ne p 0 with rfl | hz
+    · simp
+    · by_contra hle
+      simpa [hle] using (twoDiagonalDegree_natDegree hp hz).1
+  · by_cases hk : k ≤ u
     · simpa only [ite_eq_left hk] using hp k hk
-    · rw [coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < k + 1),
+    · simp [coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < k + 1),
         coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < k)]
-      simp
 
 /-- Exact compatibility for the two prescribed coordinates. In the
 nonvanishing-product case the upper coordinate is zero; otherwise both are free. -/

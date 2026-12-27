@@ -97,16 +97,10 @@ private theorem shift_inverse_cubic {D : ℝ⟦X⟧} {s : ℝ}
     let p := (9 - 4 * s ^ 2) / 27
     let d := 2 * s * (27 - 8 * s ^ 2) / 243
     3 * (D - C h) ^ 3 + 3 * C p * (D - C h) = X - C d := by
-  let h := 2 * s / 9
-  let p := (9 - 4 * s ^ 2) / 27
-  let d := 2 * s * (27 - 8 * s ^ 2) / 243
-  change 3 * (D - C h) ^ 3 + 3 * C p * (D - C h) = X - C d
-  have h₁ : 9 * h = 2 * s := by dsimp [h]; ring
-  have h₂ : 9 * h ^ 2 + 3 * p = 1 := by dsimp [h, p]; ring
-  have h₃ : 3 * h ^ 3 + 3 * p * h = d := by dsimp [h, p, d]; ring
-  replace h₁ := congrArg (C (R := ℝ)) h₁
-  replace h₂ := congrArg (C (R := ℝ)) h₂
-  replace h₃ := congrArg (C (R := ℝ)) h₃
+  intro h p d
+  have h₁ := congrArg (C (R := ℝ)) (show 9 * h = 2 * s by dsimp [h]; ring)
+  have h₂ := congrArg (C (R := ℝ)) (show 9 * h ^ 2 + 3 * p = 1 by dsimp [h, p]; ring)
+  have h₃ := congrArg (C (R := ℝ)) (show 3 * h ^ 3 + 3 * p * h = d by dsimp [h, p, d]; ring)
   simp only [map_add, map_mul, map_pow, map_one, map_ofNat] at h₁ h₂ h₃
   rw [map_mul, map_ofNat] at hD
   linear_combination hD - D ^ 2 * h₁ + D * h₂ - h₃

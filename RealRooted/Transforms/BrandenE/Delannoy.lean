@@ -231,18 +231,12 @@ theorem delannoyVertical_coeff_zero : ∀ n : ℕ,
   | zero => simp
   | one => simp
   | more n ih ih_succ =>
-      have h := congrArg (Polynomial.eval (0 : ℂ))
-        (delannoyVertical_recurrence n)
-      simp only [eval_add, eval_mul, eval_C, eval_X, eval_one] at h
-      rw [coeff_zero_eq_eval_zero] at ih ih_succ
-      rw [ih, ih_succ] at h
-      rw [coeff_zero_eq_eval_zero]
-      push_cast at h
-      norm_num at h
-      apply mul_left_cancel₀
-        (show ((n : ℂ) + 2) ≠ 0 by
-          exact_mod_cast (by lia : (n : ℕ) + 2 ≠ 0))
-      grind
+      have h := congrArg (Polynomial.eval (0 : ℂ)) (delannoyVertical_recurrence n)
+      rw [coeff_zero_eq_eval_zero] at ih ih_succ ⊢
+      simp only [eval_add, eval_mul, eval_C, eval_X, eval_one, ih, ih_succ] at h
+      refine mul_left_cancel₀ (a := ((n + 2 : ℕ) : ℂ)) (Nat.cast_ne_zero.2 (by lia)) ?_
+      push_cast at h ⊢
+      linear_combination h
 
 /-- The Brändén preimage agrees with the vertical-line Delannoy family. -/
 theorem map_brandenDelannoy_eq_delannoyVertical : ∀ n : ℕ,

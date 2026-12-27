@@ -55,19 +55,7 @@ theorem snakeReachSpec_of_coverEdge {w : SnakeWord} {a c b : ℕ}
   rw [snakeCoverEdge, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq,
     snakeCrossCoverEdge_iff] at hcover
   simp only [SnakeReachSpec, snakeRowCode, snakeColCode] at h hcover ⊢
-  rcases hcover with ⟨rfl, -⟩ | ⟨g, -, ⟨hl, rfl, rfl⟩ | ⟨hl, rfl, rfl⟩⟩
-  · rcases h with ⟨h1, h2⟩ | ⟨h1, h2, g, hg1, hg2, hl⟩ | ⟨h1, h2, g, hg1, hg2, hl⟩
-    · exact Or.inl ⟨by lia, by lia⟩
-    · exact Or.inr (Or.inl ⟨by lia, h2, g, by lia, hg2, hl⟩)
-    · exact Or.inr (Or.inr ⟨by lia, h2, g, by lia, hg2, hl⟩)
-  · rcases h with ⟨h1, h2⟩ | ⟨h1, -⟩ | ⟨-, h2, g', hg1, hg2, -⟩
-    · exact Or.inr (Or.inl ⟨by lia, by lia, g, by lia, by lia, hl⟩)
-    · lia
-    · exact Or.inl ⟨by lia, by lia⟩
-  · rcases h with ⟨h1, h2⟩ | ⟨-, h2, g', hg1, hg2, -⟩ | ⟨h1, -⟩
-    · exact Or.inr (Or.inr ⟨by lia, by lia, g, by lia, by lia, hl⟩)
-    · exact Or.inl ⟨by lia, by lia⟩
-    · lia
+  rcases hcover with ⟨rfl, -⟩ | ⟨g, -, ⟨hl, rfl, rfl⟩ | ⟨hl, rfl, rfl⟩⟩ <;> grind
 
 theorem snakeReachSpec_of_reachableFuel {w : SnakeWord} {fuel a b : ℕ}
     (h : snakeReachableFuel w fuel a b = true) : SnakeReachSpec w a b := by

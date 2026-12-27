@@ -269,16 +269,11 @@ theorem secondOrderGapThreshold_minimized_at_index
     (hmhi : a ^ 2 ≤ delta * (m : ℝ) * ((m : ℝ) + 1)) :
     secondOrderGapThreshold a b d f delta m ≤
       secondOrderGapThreshold a b d f delta j := by
-  have hsum := secondOrder_index_minimizes_delta_mul_add_div hm hj hmlo hmhi
-  have hmdata := secondOrderGapThreshold_datum (d := d) ha hb hf hdelta hm
-  have hjdata := secondOrderGapThreshold_datum (d := d) ha hb hf hdelta hj
-  have hcore := secondOrderThresholdDatum_mono
-    (show 0 < 4 * b * f by positivity)
-    (show 0 ≤ delta * (m : ℝ) by positivity)
-    (show 0 ≤ a ^ 2 / (m : ℝ) by positivity)
-    (show 0 ≤ delta * (j : ℝ) by positivity)
-    (show 0 ≤ a ^ 2 / (j : ℝ) by positivity)
-    (P := delta * a ^ 2) (by field_simp) (by field_simp) hsum hmdata hjdata
+  have hcore := secondOrderThresholdDatum_mono (P := delta * a ^ 2)
+    (by positivity) (by positivity) (by positivity) (by positivity) (by positivity)
+    (by field_simp) (by field_simp) (secondOrder_index_minimizes_delta_mul_add_div hm hj hmlo hmhi)
+    (secondOrderGapThreshold_datum (d := d) ha hb hf hdelta hm)
+    (secondOrderGapThreshold_datum (d := d) ha hb hf hdelta hj)
   nlinarith
 
 /-! ## Closed-form scalar certificates -/

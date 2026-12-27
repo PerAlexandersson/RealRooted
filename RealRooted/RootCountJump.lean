@@ -145,16 +145,12 @@ theorem sum_card_filter_Ioo_zip_tail_le_card_filter_gt
   induction xs generalizing a with
   | nil => simp
   | cons b t ih =>
-      have hab_lt : a < b := List.IsChain.rel hchain
-      have hgap_le :
-          (s.filter (fun r => a < r ∧ r < b)).card ≤
-            (s.filter (fun r => a < r ∧ r ≤ b)).card :=
-        Multiset.card_le_card
-          (Multiset.monotone_filter_right s fun _ hr => ⟨hr.1, le_of_lt hr.2⟩)
-      have hpart :=
-        card_filter_gt_eq_card_filter_Ioc_add_card_filter_gt s (le_of_lt hab_lt)
-      simpa only [List.zip_cons_cons, List.map_cons, List.sum_cons] using
-        (Nat.add_le_add hgap_le (ih (List.IsChain.of_cons hchain))).trans_eq hpart.symm
+      have hgap_le : (s.filter (fun r => a < r ∧ r < b)).card ≤
+          (s.filter (fun r => a < r ∧ r ≤ b)).card :=
+        Multiset.card_le_card (Multiset.monotone_filter_right s fun _ hr => ⟨hr.1, hr.2.le⟩)
+      simp only [List.zip_cons_cons, List.map_cons, List.sum_cons]
+      lia [card_filter_gt_eq_card_filter_Ioc_add_card_filter_gt s (List.IsChain.rel hchain).le,
+        ih (List.IsChain.of_cons hchain)]
 
 /-- The sum of open-interval counts over a strictly increasing chain, plus the
 closed upper-tail count at the last list entry, is bounded by the strict-upper

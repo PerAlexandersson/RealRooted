@@ -72,21 +72,13 @@ private theorem source_eq_theta (n : ℕ) :
     affineThetaSource n = C (n + 2 : ℝ) * (1 + X) ^ n + theta ((1 + X) ^ n) := by
   cases n with
   | zero =>
-      simp only [affineThetaSource, pow_zero, theta, derivative_one, mul_zero, add_zero,
-        Nat.cast_zero, zero_add]
-      rw [mul_one]
-      exact (map_ofNat (Polynomial.C : ℝ →+* ℝ[X]) 2).symm
+      simpa [affineThetaSource, theta] using (map_ofNat (Polynomial.C : ℝ →+* ℝ[X]) 2).symm
   | succ n =>
       rw [source_succ_factor]
-      unfold theta
-      rw [derivative_pow]
-      simp only [derivative_add, derivative_one, derivative_X, zero_add,
-        Nat.cast_add, Nat.cast_one]
-      rw [show n + 1 - 1 = n by lia, pow_succ]
-      apply Polynomial.funext
-      intro x
-      simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow, eval_one]
-      ring_nf
+      simp only [theta, derivative_pow, derivative_one, derivative_X, zero_add,
+        Nat.cast_add, Nat.cast_one, add_tsub_cancel_right, map_add, map_mul,
+        map_natCast, map_ofNat, map_one]
+      ring
 
 private theorem coeff_source (n j : ℕ) :
     (affineThetaSource n).coeff j = (n.choose j : ℝ) * (n + 2 + j : ℝ) := by

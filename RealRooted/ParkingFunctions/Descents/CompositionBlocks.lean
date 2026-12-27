@@ -93,17 +93,9 @@ theorem sum_monomial_blockwiseStrictWord_eq_sum_product {N m : ℕ}
           StrictDecreasingWord (c.blocksFun i) m),
         ∏ i : Fin c.length,
           MvPolynomial.monomial (wordExponent (v i).1) (1 : ℤ) := by
-  apply Fintype.sum_equiv (blockwiseStrictWordEquiv c)
-  intro w
-  change MvPolynomial.monomial (wordExponent w.1) (1 : ℤ) =
-    ∏ i : Fin c.length,
-      MvPolynomial.monomial
-        (wordExponent (w.1 ∘ c.embedding i)) (1 : ℤ)
-  rw [wordExponent_eq_sum_wordExponent_blocks]
-  simpa using
-    (MvPolynomial.monomial_sum_one Finset.univ
-      (fun i : Fin c.length =>
-        wordExponent (w.1 ∘ c.embedding i)))
+  refine Fintype.sum_equiv (blockwiseStrictWordEquiv c) _ _ fun w => ?_
+  rw [wordExponent_eq_sum_wordExponent_blocks c w.1, MvPolynomial.monomial_sum_one]
+  rfl
 
 /-- The dependent sum of strict-block products factors into the product of
 the individual block enumerators. -/

@@ -147,20 +147,14 @@ private lemma scaledReversal_top_and_above :
     ∀ n : ℕ,
       0 < (scaledReversal n).coeff n ∧
         ∀ k > n, (scaledReversal n).coeff k = 0
-  | 0 => by
-      constructor
-      · simp [scaledReversal]
-      · intro k hk
-        rw [show scaledReversal 0 = 1 from rfl, coeff_one]
-        grind
+  | 0 => ⟨by simp [scaledReversal], fun k hk => by simp [scaledReversal, coeff_one]; lia⟩
   | n + 1 => by
-      rcases scaledReversal_top_and_above n with ⟨htop, habove⟩
-      constructor
-      · rw [coeff_scaledReversal_succ, habove (n + 1) (by lia),
-          ite_eq_left (by lia), show n + 1 - 1 = n by lia]
+      obtain ⟨htop, habove⟩ := scaledReversal_top_and_above n
+      refine ⟨?_, fun k hk => ?_⟩
+      · rw [coeff_scaledReversal_succ, habove (n + 1) (by lia), ite_eq_left (by lia),
+          Nat.add_sub_cancel]
         positivity
-      · intro k hk
-        rw [coeff_scaledReversal_succ, habove k (by lia)]
+      · rw [coeff_scaledReversal_succ, habove k (by lia)]
         grind
 
 private lemma scaledReversal_natDegree (n : ℕ) :

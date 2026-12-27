@@ -376,14 +376,10 @@ theorem splits_of_average_roots {w s : ι → ℝ} {a b : ℝ} {q : ℝ[X]} {n :
   by_cases hq : q = 0
   · simp [hq]
   obtain ⟨z, hzmono, hz⟩ := exists_ordered_roots_of_average hw hsum hs r hrmono hr hgap
-  have hsub : univ.val.map z ≤ q.roots := by
-    apply (Multiset.le_iff_subset (univ.nodup.map hzmono.injective)).mpr
-    intro x hx
-    obtain ⟨i, _, rfl⟩ := Multiset.mem_map.mp hx
-    exact (mem_roots hq).mpr (hz i).2
   have hn : n ≤ q.roots.card := by
-    simpa only [Multiset.card_map, Finset.card_val, card_univ, Fintype.card_fin]
-      using Multiset.card_le_card hsub
+    simpa using (Finset.card_le_card_of_injOn z (s := univ) (t := q.roots.toFinset)
+      (fun i _ => by simpa [mem_roots hq] using (hz i).2) hzmono.injective.injOn).trans
+      q.roots.toFinset_card_le
   exact splits_of_natDegree_le_card_roots_add_one (by lia)
 
 end RealRooted.PositiveInverseAverage

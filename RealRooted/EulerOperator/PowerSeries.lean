@@ -63,15 +63,9 @@ theorem secondOrder_differential_eq_of_shifted_numerator_eq
           b * derivationShift D c N + w * N = q * M) :
     a * (D^[2]) F + b * D F + w * F = q := by
   apply mul_left_cancel₀ hM0
-  calc
-    M * (a * (D^[2]) F + b * D F + w * F) =
-        a * (M * (D^[2]) F) + b * (M * D F) + w * (M * F) := by ring
-    _ = a * ((derivationShift D c)^[2]) N +
-        b * derivationShift D c N + w * N := by
-      rw [mul_iterate_derivation_eq_iterate_derivationShift_of_mul_eq D c hM hN,
-        mul_derivation_eq_derivationShift_of_mul_eq D c hM hN, hN]
-    _ = q * M := hnum
-    _ = M * q := mul_comm _ _
+  linear_combination
+    a * mul_iterate_derivation_eq_iterate_derivationShift_of_mul_eq D c hM hN 2 +
+    b * mul_derivation_eq_derivationShift_of_mul_eq D c hM hN + w * hN + hnum
 
 /-- A square-root numerator satisfies a homogeneous second-order equation when
 its two polynomial certificate identities hold.  This is the abstract

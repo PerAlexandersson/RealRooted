@@ -133,22 +133,13 @@ private theorem im_ratio_deg1_deg0 (f g : ℝ[X]) (z : ℂ) (hz : 0 < z.im)
 private theorem strictInterl_roots_deg1 (f g : ℝ[X]) (hpq : StrictInterl g f)
     (hd : f.natDegree = 1) :
     g.roots = 0 ∨ ∃ r s, f.roots = {s} ∧ g.roots = {r} ∧ r ≤ s := by
-  obtain ⟨⟨hg₀, hgs⟩, ⟨hf₀, hfs⟩, ss, rs, hss, hrs, hsseq, hrseq, hshape⟩ := hpq
-  have hfcard : f.roots.card = 1 := by rw [Polynomial.splits_iff_card_roots.mp hfs, hd]
-  have hrslen : rs.length = 1 := by
-    have : (rs : Multiset ℝ).card = 1 := by simp [*]
-    simpa using this
-  obtain ⟨s, hfr⟩ := Multiset.card_eq_one.mp hfcard
-  rcases hshape with ⟨hlen, hint⟩ | ⟨hlen, halt⟩
-  · simp_all
-  · right
-    obtain ⟨r, h_ss_r⟩ := List.length_eq_one_iff.mp (by simp [*] : ss.length = 1)
-    obtain ⟨s', h_rs_r⟩ := List.length_eq_one_iff.mp hrslen
-    have h_s's : s' = s := by simp_all
-    refine ⟨r, s, hfr, by simp_all, ?_⟩
-    rw [h_ss_r, h_rs_r, h_s's] at halt
-    simp only [ListAlternates] at halt
-    simp [*]
+  obtain ⟨-, ⟨-, hfs⟩, ss, rs, -, -, hss, hrs, hshape⟩ := hpq
+  obtain ⟨s, rfl⟩ := List.length_eq_one_iff.mp
+    (by simpa [← hrs, hd] using Polynomial.splits_iff_card_roots.mp hfs : rs.length = 1)
+  rcases ss with _ | ⟨r, _ | ⟨r', ss⟩⟩
+  · simp [← hss]
+  · exact Or.inr ⟨r, s, hrs.symm, hss.symm, by simpa [ListInterlaces, ListAlternates] using hshape⟩
+  · simp at hshape
 
 theorem hermiteBiehlerForwardPos_of_natDegree_le_one {f g : ℝ[X]}
     (hf : HasPosLeadingCoeff f) (hg : HasPosLeadingCoeff g) (hpq : StrictInterl g f)

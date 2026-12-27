@@ -72,18 +72,11 @@ private theorem shortIndex_of_decomposition {ℓ k i₀ j₀ i j : ℕ}
     (hn : ℓ * i + k * j = ℓ * i₀ + k * j₀) :
     ∃ u, i = i₀ + k * u ∧ j₀ = j + ℓ * u := by
   have hmod : ℓ * i ≡ ℓ * i₀ [MOD k] := by
-    have h := congrArg (fun m ↦ m % k) hn
-    simpa [Nat.ModEq, Nat.add_mod, Nat.mul_mod] using h
-  have himod : i % k = i₀ := by
-    have h := Nat.ModEq.cancel_left_of_coprime hcop.symm hmod
-    change i % k = i₀ % k at h
-    exact h.trans (Nat.mod_eq_of_lt hi₀)
-  have hi : i = i₀ + k * (i / k) := by
-    have h := Nat.mod_add_div i k
-    rw [himod] at h
-    exact h.symm
-  refine ⟨i / k, hi, ?_⟩
-  apply Nat.eq_of_mul_eq_mul_left (show 0 < k by lia)
+    simpa [Nat.ModEq, Nat.add_mod, Nat.mul_mod] using congrArg (fun m ↦ m % k) hn
+  have himod : i % k = i₀ :=
+    Eq.trans (Nat.ModEq.cancel_left_of_coprime hcop.symm hmod) (Nat.mod_eq_of_lt hi₀)
+  have hi : i = i₀ + k * (i / k) := by rw [← himod, Nat.mod_add_div]
+  refine ⟨i / k, hi, Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hk) ?_⟩
   rw [hi] at hn
   nlinarith
 

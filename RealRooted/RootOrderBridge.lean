@@ -276,12 +276,7 @@ theorem count_le_two_of_count_gt_diff_le_one
   intro x
   have hpartM := Multiset.card_filter_le_add_card_filter_gt M x
   have hpartN := Multiset.card_filter_le_add_card_filter_gt N x
-  have hMcard : (M.filter (· ≤ x)).card + (M.filter (x < ·)).card = d := by simp_all
-  have hNcard : (N.filter (· ≤ x)).card + (N.filter (x < ·)).card = d + 1 := by simp_all
-  have : ((M.filter (· ≤ x)).card : ℤ) + (M.filter (x < ·)).card = d := by grind
-  have hNcardz :
-      ((N.filter (· ≤ x)).card : ℤ) + (N.filter (x < ·)).card = d + 1 := by grind
-  have hupper := hcount x
+  have := hcount x
   grind
 
 /-- Convert the asymmetric lower-threshold succ-degree count bound into the

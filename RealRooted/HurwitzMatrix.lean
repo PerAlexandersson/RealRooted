@@ -204,16 +204,11 @@ theorem hurwitz_schurProduct_det_fin_three_of_row1_below {a b : ℕ → ℝ}
   have h2 := ha.hadamard_det_fin_two hb (rows := ![rows 0, rows 1])
     (cols := ![cols 0, cols 1])
     (strictMono_pair hr01) (strictMono_pair (hcols (by simp)))
-  rw [Matrix.det_fin_two] at h2
-  simp only [Matrix.submatrix_apply, Matrix.of_apply, Matrix.cons_val_zero,
+  simp only [Matrix.det_fin_two, Matrix.submatrix_apply, Matrix.of_apply, Matrix.cons_val_zero,
     Matrix.cons_val_one] at h2
-  have hM22 : 0 ≤ hurwitz a (rows 2) (cols 2) * hurwitz b (rows 2) (cols 2) :=
-    mul_nonneg (ha.nonneg _ _) (hb.nonneg _ _)
-  rw [Matrix.det_fin_three]
-  simp only [Matrix.submatrix_apply, Matrix.of_apply]
-  rw [hurwitz_apply_eq_zero_of_lt a h,
-    hurwitz_apply_eq_zero_of_lt a (by lia : rows 0 < 2 * cols 2)]
-  linarith [mul_nonneg hM22 h2]
+  simp only [Matrix.det_fin_three, Matrix.submatrix_apply, Matrix.of_apply,
+    hurwitz_apply_eq_zero_of_lt a h, hurwitz_apply_eq_zero_of_lt a (by lia : rows 0 < 2 * cols 2)]
+  linarith [mul_nonneg (mul_nonneg (ha.nonneg (rows 2) (cols 2)) (hb.nonneg (rows 2) (cols 2))) h2]
 
 /-! ### Band bookkeeping and the column-shift structure -/
 
