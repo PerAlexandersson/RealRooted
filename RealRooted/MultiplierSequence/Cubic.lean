@@ -96,16 +96,8 @@ theorem jensenPolynomial_cubicMultiplier (d p : ℕ) (w : ℝ) :
   · rw [ite_eq_left hk, ite_eq_left ⟨hk, by lia⟩,
       show d + 1 - (d - k) = k + 1 by lia,
       show 2 * (d - k) + p = 2 * d + p - 2 * k by lia,
-      ← cubicMultiplier_mul_eq_coeff]
-    have hs : (d + 1).choose (d - k) = (d + 1).choose (k + 1) := by
-      rw [← Nat.choose_symm (show k + 1 ≤ d + 1 by lia)]
-      congr 1
-      lia
-    have h := Nat.add_one_mul_choose_eq d k
-    have hc : (d + 1 : ℝ) * (d.choose k : ℝ) =
-        ((d + 1).choose (d - k) : ℝ) * (k + 1) := by rw [hs]; exact_mod_cast h
+      ← cubicMultiplier_mul_eq_coeff, choose_succ_div d k hk]
     field_simp
-    linear_combination cubicMultiplier (2 * d + p) w k * hc
   · simp [hk]
 
 /-- The Jensen polynomial of the cubic multiplier is PF for each parity. -/
@@ -114,22 +106,11 @@ theorem jensenPolynomial_cubicMultiplier_isPFPolynomial (d : ℕ) {p : ℕ} (hp 
       (jensenPolynomial d (cubicMultiplier (2 * d + p) w)) := by
   rw [jensenPolynomial_cubicMultiplier]
   apply IsPFPolynomial.const_mul (by positivity : 0 < 1 / (d + 1 : ℝ))
-  match p with
-  | 0 =>
-      simp only [pow_zero, mul_one]
-      exact cubicPowerCoeff_isPFPolynomial (d + 1) hw d (by lia)
-  | 1 =>
-      have h := cubicPowerCoeff_add_isPFPolynomial (d + 1) hw d (by lia)
-      cases d with
-      | zero => simpa [cubicShift, cubicPowerCoeff, cubicKernel] using h
-      | succ d =>
-          rw [pow_one, mul_add, mul_one, coeff_add, ← mul_assoc, coeff_mul_X, coeff_mul_C]
-          change IsPFPolynomial ((cubicKernel w ^ (d + 1 + 1)).coeff (d + 1) +
-            (cubicKernel w ^ (d + 1 + 1)).coeff d * (C w * X))
-          simp only [cubicShift, cubicPowerCoeff] at h
-          convert h using 1
-          ring
-  | p + 2 => lia
+  obtain rfl | rfl : p = 0 ∨ p = 1 := by lia
+  · simpa [cubicPowerCoeff] using cubicPowerCoeff_isPFPolynomial (d + 1) hw d (by lia)
+  · convert cubicPowerCoeff_add_isPFPolynomial (d + 1) hw d (by lia) using 1
+    cases d <;> simp [cubicShift, cubicPowerCoeff, mul_add, ← mul_assoc, coeff_mul_X]
+    ring
 
 /-- The cubic binomial-sum weights preserve every PF polynomial of degree at most `m/2`.
 The parameter may be zero, and both zero inputs and zero outputs are included. -/

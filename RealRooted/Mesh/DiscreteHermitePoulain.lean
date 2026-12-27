@@ -72,26 +72,21 @@ private lemma finiteDifferenceOp_fallPoly (Q : ℝ[X]) (i : ℕ) (hi : Q.natDegr
   ring
 
 private lemma meshGE_fallPoly (i : ℕ) : (fallPoly i).MeshGE 1 := by
-  have hf : fallPoly i = (Multiset.map (fun a => X - C a)
-      (((List.range i).map (fun m : ℕ => (m : ℝ)) : List ℝ) : Multiset ℝ)).prod := by
-    rw [fallPoly, Finset.prod_eq_multiset_prod, Multiset.map_coe, List.map_map]
-    rfl
-  have hroots : (fallPoly i).roots =
-      (((List.range i).map (fun m : ℕ => (m : ℝ)) : List ℝ) : Multiset ℝ) := by
-    rw [hf, roots_multiset_prod_X_sub_C]
-  have hsort : (fallPoly i).roots.sort (· ≤ ·) =
-      (List.range i).map (fun m : ℕ => (m : ℝ)) := by
-    rw [hroots, Multiset.coe_sort, List.mergeSort_eq_self]
-    rw [List.pairwise_map]
-    exact (List.pairwise_lt_range).imp fun h => by exact_mod_cast h.le
-  have hdeg : (fallPoly i).natDegree = i := by
-    rw [fallPoly, natDegree_finsetProd_X_sub_C_eq_card, Finset.card_range]
-  refine ⟨splits_iff_card_roots.2 (by rw [hroots, hdeg]; simp), zero_le_one, ?_⟩
-  rw [hsort]
-  intro n hn
-  simp only [List.length_map, List.length_range] at hn
-  rw [List.getD_eq_getElem _ _ (by simp; lia), List.getD_eq_getElem _ _ (by simp; lia)]
-  simp
+  have hroots : (fallPoly i).roots = (Multiset.range i).map fun m : ℕ => (m : ℝ) := by
+    rw [fallPoly, Finset.prod_eq_multiset_prod]
+    simpa [Multiset.map_map] using
+      roots_multiset_prod_X_sub_C ((Multiset.range i).map fun m : ℕ => (m : ℝ))
+  rw [Polynomial.MeshGE.iff_roots_nodup_pairwise_gap one_pos]
+  refine ⟨splits_iff_card_roots.2 ?_, ?_, fun r hr s hs hrs => ?_⟩
+  · rw [hroots, fallPoly, natDegree_finsetProd_X_sub_C_eq_card]
+    simp
+  · rw [hroots]
+    exact (Multiset.nodup_range i).map Nat.cast_injective
+  · rw [hroots, Multiset.mem_map] at hr hs
+    obtain ⟨j, -, rfl⟩ := hr
+    obtain ⟨k, -, rfl⟩ := hs
+    exact_mod_cast Int.one_le_abs (z := (j : ℤ) - k)
+      (sub_ne_zero.2 fun h => hrs (by exact_mod_cast h))
 
 private lemma mesh_pair (f : ℝ[X]) (hf : f.MeshGE 1) (r s : ℝ)
     (h : ({r, s} : Multiset ℝ) ≤ f.roots) :

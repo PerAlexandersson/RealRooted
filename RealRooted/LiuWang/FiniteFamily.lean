@@ -41,17 +41,12 @@ theorem strictInterl_mul_add_sum_mul_of_eval_nonpos_of_pos
     (hdeg_lo : f.natDegree ≤ (a * f + ∑ i ∈ s, b i * g i).natDegree)
     (hdeg_hi : (a * f + ∑ i ∈ s, b i * g i).natDegree ≤ f.natDegree + 1) :
     StrictInterl f (a * f + ∑ i ∈ s, b i * g i) := by
-  apply strictInterl_mul_add_sum_mul_of_combined_flux_of_pos hf_pos hf hg hg_pos
-  · intro r hr
-    rw [eval_finsetSum, Finset.sum_mul]
-    refine Finset.sum_nonpos fun i hi ↦ ?_
-    rw [eval_mul, mul_assoc]
-    exact mul_nonpos_of_nonpos_of_nonneg (hb i hi r hr)
+  refine strictInterl_mul_add_sum_mul_of_combined_flux_of_pos hf_pos hf hg hg_pos
+    (fun r hr ↦ ?_) (fun i hi r hr _ ↦ hb i hi r hr) hF_pos hdeg_lo hdeg_hi
+  rw [eval_finsetSum, Finset.sum_mul]
+  exact Finset.sum_nonpos fun i hi ↦ by
+    simpa [mul_assoc] using mul_nonpos_of_nonpos_of_nonneg (hb i hi r hr)
       ((hg i hi).eval_mul_eval_derivative_nonneg (hg_pos i hi) hf_pos hr)
-  · exact fun i hi r hr _ ↦ hb i hi r hr
-  · exact hF_pos
-  · exact hdeg_lo
-  · exact hdeg_hi
 
 /-- The finite-family Liu--Wang criterion, allowing either sign for the
 leading coefficient of `f`.

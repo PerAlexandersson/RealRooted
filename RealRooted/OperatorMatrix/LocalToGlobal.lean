@@ -323,20 +323,12 @@ theorem preservesOrderedPF_one_column_iff {m : ℕ}
       ∀ i k, i < k → ∀ p, IsPFPolynomial p → Interl (M i 0 p) (M k 0 p) := by
   constructor
   · intro hpres
-    constructor
-    · intro i p hp
-      have hout := hpres (singleInput 0 p) (singleInput_isOrderedPF 0 hp)
-      simpa [apply_singleInput M 0 p i] using hout.1 i
-    · intro i k hik p hp
-      have hout := hpres (singleInput 0 p) (singleInput_isOrderedPF 0 hp)
-      simpa [apply_singleInput M 0 p] using hout.2 i k hik
+    have h := fun p hp => hpres (singleInput 0 p) (singleInput_isOrderedPF 0 hp)
+    exact ⟨fun i p hp => by simpa [apply_singleInput M 0 p i] using (h p hp).1 i,
+      fun i k hik p hp => by simpa [apply_singleInput M 0 p] using (h p hp).2 i k hik⟩
   · rintro ⟨hentry, hcompare⟩ f hf
-    have hf0 : IsPFPolynomial (f 0) := hf.1 0
-    constructor
-    · intro i
-      simpa [apply] using hentry i (f 0) hf0
-    · intro i k hik
-      simpa [apply] using hcompare i k hik (f 0) hf0
+    exact ⟨fun i => by simpa [apply] using hentry i (f 0) (hf.1 0),
+      fun i k hik => by simpa [apply] using hcompare i k hik (f 0) (hf.1 0)⟩
 
 /-- The derivative, which kills constants, is accepted by the one-by-one interface. -/
 example : PreservesOrderedPF (fun _ : Fin 1 => fun _ : Fin 1 => Polynomial.derivative) := by

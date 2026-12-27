@@ -89,23 +89,10 @@ lemma prefixRowStage_zero {N : ℕ}
     (M : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) :
     prefixRowStage M 0 = M := by
   ext i j
-  by_cases hi : i.val = 0
-  · have hi' : i = 0 := Fin.ext hi
-    subst i
-    have hIic : Finset.Iic (0 : Fin (N + 1)) = {0} := by
-      ext k
-      constructor
-      · intro hk
-        have hk0 := Finset.mem_Iic.mp hk
-        exact Finset.mem_singleton.mpr (le_antisymm hk0 (Fin.zero_le k))
-      · intro hk
-        rw [Finset.mem_singleton.mp hk]
-        exact Finset.mem_Iic.mpr le_rfl
-    simp only [prefixRowStage, Matrix.of_apply, Fin.val_zero, le_refl, ite_eq_left]
-    rw [hIic]
-    simp
-  · have hi0 : ¬i.val ≤ 0 := Nat.not_le_of_lt (Nat.pos_of_ne_zero hi)
-    simp only [prefixRowStage, Matrix.of_apply, ite_eq_right hi0]
+  rcases eq_or_ne i 0 with rfl | hi
+  · simp only [prefixRowStage, Matrix.of_apply, Fin.val_zero, le_refl, ite_true]
+    rw [← bot_eq_zero, Finset.Iic_bot, Finset.sum_singleton]
+  · simp [prefixRowStage, Fin.val_eq_zero_iff, hi]
 
 lemma prefixRowStage_succ {N s : ℕ} (hs : s < N)
     (M : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) :

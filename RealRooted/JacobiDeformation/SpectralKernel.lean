@@ -362,20 +362,11 @@ theorem quasiJacobiCollocationMatrix_sortedEigenvalues_strictAnti
     (hroot : ∀ i, (quasiJacobiPolynomial q α β τ).IsRoot (x i)) :
     StrictAnti (sortedEigenvalues (quasiJacobiCollocationMatrix q α β τ x)
       (quasiJacobiCollocationMatrix_isHermitian hq hα hβ x hx hroot)) := by
-  let A := quasiJacobiCollocationMatrix q α β τ x
-  let hA : A.IsHermitian :=
-    quasiJacobiCollocationMatrix_isHermitian hq hα hβ x hx hroot
-  have hs : 0 < α + β + 2 := by linarith
-  have hinc : StrictMono (increasingEigenvalues A hA) := by
-    intro i j hij
-    rw [quasiJacobiCollocationMatrix_increasingEigenvalues
-        hq hα hβ x hx hroot i,
-      quasiJacobiCollocationMatrix_increasingEigenvalues
-        hq hα hβ x hx hroot j]
-    exact eigenvalue_strictMono hs hij
   intro i j hij
-  simpa only [increasingEigenvalues, Fin.rev_rev] using
-    hinc (Fin.rev_strictAnti hij)
+  have h := eigenvalue_strictMono (by linarith : 0 < α + β + 2) (Fin.rev_strictAnti hij)
+  rw [← quasiJacobiCollocationMatrix_increasingEigenvalues hq hα hβ x hx hroot,
+    ← quasiJacobiCollocationMatrix_increasingEigenvalues hq hα hβ x hx hroot] at h
+  simpa only [increasingEigenvalues, Fin.rev_rev] using h
 
 /-- Every entry of the finite Jacobi kernel matrix is strictly positive in the
 open Newton-parameter range.  The proof uses the collocation spectrum above,

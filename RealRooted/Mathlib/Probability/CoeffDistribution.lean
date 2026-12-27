@@ -313,21 +313,16 @@ theorem norm_multiset_prod_sub_prod_le {ι : Type*} (s : Multiset ι) (f g : ι 
   induction s using Multiset.induction_on with
   | empty => simp
   | cons a s ih =>
-    have ih' := ih (fun i hi => hf i (Multiset.mem_cons_of_mem hi))
-      (fun i hi => hg i (Multiset.mem_cons_of_mem hi))
-    have hfa := hf a (Multiset.mem_cons_self a s)
-    have hG := norm_multiset_prod_le_one s g fun i hi => hg i (Multiset.mem_cons_of_mem hi)
-    rw [Multiset.map_cons, Multiset.prod_cons, Multiset.map_cons, Multiset.prod_cons,
-      Multiset.map_cons, Multiset.sum_cons]
-    calc ‖f a * (s.map f).prod - g a * (s.map g).prod‖
-        = ‖f a * ((s.map f).prod - (s.map g).prod) + (f a - g a) * (s.map g).prod‖ := by
-          congr 1
-          ring
-      _ ≤ ‖f a‖ * ‖(s.map f).prod - (s.map g).prod‖ + ‖f a - g a‖ * ‖(s.map g).prod‖ := by
-          rw [← norm_mul, ← norm_mul]
-          exact norm_add_le _ _
-      _ ≤ 1 * (s.map fun i => ‖f i - g i‖).sum + ‖f a - g a‖ * 1 := by gcongr
-      _ = _ := by ring
+    obtain ⟨hfa, hfs⟩ := Multiset.forall_mem_cons.1 hf
+    obtain ⟨-, hgs⟩ := Multiset.forall_mem_cons.1 hg
+    have hG := norm_multiset_prod_le_one s g hgs
+    have ih' := ih hfs hgs
+    simp only [Multiset.map_cons, Multiset.prod_cons, Multiset.sum_cons]
+    generalize (s.map f).prod = P at ih' ⊢
+    generalize (s.map g).prod = Q at ih' hG ⊢
+    have h := norm_add_le (f a * (P - Q)) ((f a - g a) * Q)
+    rw [norm_mul, norm_mul, show f a * (P - Q) + (f a - g a) * Q = f a * P - g a * Q by ring] at h
+    nlinarith [norm_nonneg (P - Q), norm_nonneg (f a - g a)]
 
 private theorem cexp_multiset_sum_mul {ι : Type*} (s : Multiset ι) (g : ι → ℝ) (c : ℂ) :
     cexp (((s.map g).sum : ℝ) * c) = (s.map fun i => cexp (g i * c)).prod := by

@@ -128,24 +128,17 @@ def newtonCoefficient (m : ℕ) (δ s : ℝ) (k : ℕ) : ℝ :=
 theorem kernelWeight_pos {m j : ℕ} {δ s : ℝ}
     (hjm : j ≤ m) (hδ : 0 < δ) (hs : 0 < s) :
     0 < kernelWeight m δ s j := by
-  cases j with
-  | zero =>
-      simp only [kernelWeight, descPochhammer_zero, eval_one,
-        risingFactorial_zero, mul_one, one_mul, Nat.sub_zero]
-      exact div_pos (risingFactorial_pos _ hδ) (risingFactorial_pos _ hs)
-  | succ j =>
-      have hfall : 0 < (descPochhammer ℝ (j + 1)).eval (m : ℝ) := by
-        rw [descPochhammer_eval_eq_descFactorial]
-        exact_mod_cast Nat.descFactorial_pos.mpr hjm
-      have hm : 1 ≤ m := by lia
-      have hbase : 0 < (m : ℝ) + s - 1 + δ := by
-        have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
-        linarith
-      unfold kernelWeight
-      exact div_pos
-        (mul_pos (mul_pos hfall (risingFactorial_pos _ hbase))
-          (risingFactorial_pos _ hδ))
-        (risingFactorial_pos _ hs)
+  have hfall : 0 < (descPochhammer ℝ j).eval (m : ℝ) := by
+    rw [descPochhammer_eval_eq_descFactorial]
+    exact_mod_cast Nat.descFactorial_pos.mpr hjm
+  have := risingFactorial_pos (m - j) hδ
+  have := risingFactorial_pos (m + j) hs
+  rcases j.eq_zero_or_pos with rfl | hj
+  · simp_all [kernelWeight, risingFactorial_zero]
+  · have : (1 : ℝ) ≤ m := by exact_mod_cast hj.trans_le hjm
+    have := risingFactorial_pos j (show 0 < (m : ℝ) + s - 1 + δ by linarith)
+    unfold kernelWeight
+    positivity
 
 theorem newtonCoefficient_pos {m k : ℕ} {δ s : ℝ}
     (hkm : k ≤ m) (hδ : 0 < δ) (hδ1 : δ < 1) (hs : 0 < s) :

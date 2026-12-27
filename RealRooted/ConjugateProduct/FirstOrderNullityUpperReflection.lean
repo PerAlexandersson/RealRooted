@@ -41,24 +41,14 @@ to the reflected root of the original polynomial. -/
 theorem isRoot_reciprocalConjugate_iff (p : ℂ[X]) (r : ℂ) {z : ℂ} (hz : z ≠ 0) :
     (p.reciprocalConjugate r).IsRoot z ↔ p.IsRoot (conj (r / z)) := by
   classical
-  have hc := natDegree_conj_comp_le p r
   let : Invertible z⁻¹ := invertibleOfNonzero (inv_ne_zero hz)
   have href := eval₂_reflect_mul_pow (RingHom.id ℂ) z⁻¹ p.natDegree
-    ((p.map (starRingEnd ℂ)).comp (C r * X)) hc
-  simp only [invOf_eq_inv, inv_inv, eval₂_id] at href
-  have he : (p.reciprocalConjugate r).eval z =
-      (p.map (starRingEnd ℂ)).eval (r * z⁻¹) * z ^ p.natDegree := by
-    calc
-      _ = (((p.map (starRingEnd ℂ)).comp (C r * X)).eval z⁻¹) * z ^ p.natDegree := by
-        rw [← href, reciprocalConjugate, inv_pow, mul_assoc,
-          inv_mul_cancel₀ (pow_ne_zero _ hz), mul_one]
-      _ = _ := by rw [eval_comp, eval_mul, eval_C, eval_X]
-  have hconj : (p.map (starRingEnd ℂ)).eval (r * z⁻¹) =
-      conj (p.eval (conj (r * z⁻¹))) := by
-    simpa only [Complex.conj_conj] using
-      (eval_map_apply (p := p) (f := starRingEnd ℂ) (conj (r * z⁻¹)))
-  simp only [IsRoot, he, hconj, mul_eq_zero, pow_ne_zero _ hz, or_false,
-    map_eq_zero, div_eq_mul_inv]
+    ((p.map (starRingEnd ℂ)).comp (C r * X)) (natDegree_conj_comp_le p r)
+  have hconj := eval_map_apply (p := p) (f := starRingEnd ℂ) (conj (r * z⁻¹))
+  simp only [invOf_eq_inv, inv_inv, eval₂_id, eval_comp, eval_mul, eval_C, eval_X,
+    Complex.conj_conj, ← div_eq_mul_inv] at href hconj
+  rw [IsRoot, IsRoot, ← mul_eq_zero_iff_right (pow_ne_zero p.natDegree (inv_ne_zero hz)),
+    reciprocalConjugate, href, hconj, map_eq_zero]
 
 /-- At nonzero radius, the reciprocal-conjugate polynomial has a nonzero
 constant term. This includes inputs with structural zero roots. -/

@@ -463,21 +463,13 @@ private theorem quadratic_branch_initial_germs {A B u v : ℂ → ℂ} {z₀ : �
     (hrootdata : ∀ z ∈ ball z₀ η,
       u z + v z = A z ∧ u z * v z = -B z ∧ u z ≠ v z) :
     (¬∀ᶠ z in 𝓝 z₀, z - v z = 0) ∧ (¬∀ᶠ z in 𝓝 z₀, u z - z = 0) := by
-  have hEgerm : ¬∀ᶠ z in 𝓝 z₀, z ^ 2 - A z * z - B z = 0 :=
+  have hE : ¬∀ᶠ z in 𝓝 z₀, z ^ 2 - A z * z - B z = 0 :=
     affine_initial_not_locally_zero hA hB hE0
-  have hfactor (z : ℂ) (hz : z ∈ ball z₀ η) :
-      z ^ 2 - A z * z - B z = (z - u z) * (z - v z) := by
-    have hr := hrootdata z hz
-    linear_combination z * hr.1 - hr.2.1
-  constructor
-  · intro h
-    apply hEgerm
-    filter_upwards [h, ball_mem_nhds z₀ hη] with z hz hzball
-    rw [hfactor z hzball, hz, mul_zero]
-  · intro h
-    apply hEgerm
-    filter_upwards [h, ball_mem_nhds z₀ hη] with z hz hzball
-    rw [hfactor z hzball, show z - u z = 0 by linear_combination -hz, zero_mul]
+  refine ⟨fun h => hE ?_, fun h => hE ?_⟩ <;>
+    filter_upwards [h, ball_mem_nhds z₀ hη] with z hz hzball <;>
+    obtain ⟨h1, h2, -⟩ := hrootdata z hzball
+  · linear_combination (z - u z) * hz + z * h1 - h2
+  · linear_combination -(z - v z) * hz + z * h1 - h2
 
 /-- Wang--Zhang's necessary condition: if all four affine recurrence coefficients are
 positive and `ad > bc`, some row with initial data `1, X` does not split over `ℝ`.

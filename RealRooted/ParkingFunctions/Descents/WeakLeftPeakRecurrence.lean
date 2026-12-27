@@ -138,16 +138,11 @@ theorem literalWordWeakLeftPeakTerminalDescentRefined_succ
   unfold literalWordWeakLeftPeakTerminalNonDescentRefined
     literalWordWeakLeftPeakTerminalDescentRefined
   rw [sum_snoc]
-  apply Fintype.sum_congr
-  intro i
-  simp only [Fin.snoc_last]
+  refine Fintype.sum_congr _ _ fun i => ?_
   by_cases hji : j < i
-  · simp only [ite_eq_left hji, Finset.mul_sum]
-    rw [← Finset.sum_add_distrib]
-    apply Fintype.sum_congr
-    intro w
-    rw [weakLeftPeakWeight_snoc_snoc]
-    by_cases hold : i < w (Fin.last r) <;> simp [hji, hold]
+  · simp only [Fin.snoc_last, ite_eq_left hji, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Fintype.sum_congr _ _ fun w => ?_
+    by_cases hold : i < w (Fin.last r) <;> simp [weakLeftPeakWeight_snoc_snoc, hji, hold]
   · simp [hji]
 
 /-- For lengths at least two, the fixed-alphabet enumerator is the sum of its

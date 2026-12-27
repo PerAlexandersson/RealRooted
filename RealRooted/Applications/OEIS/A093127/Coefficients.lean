@@ -43,16 +43,10 @@ private theorem lagrange_difference_factorial (j r : ℕ) :
   rw [Nat.cast_choose ℝ (by lia : j + 1 ≤ j + r + 3),
     Nat.cast_choose ℝ (by lia : j + 2 ≤ j + r + 3),
     Nat.cast_choose ℝ (by lia : j ≤ j + r + 2),
-    Nat.cast_choose ℝ (by lia : j + 1 ≤ j + r + 2)]
-  rw [show j + r + 3 - (j + 1) = r + 2 by lia,
-    show j + r + 3 - (j + 2) = r + 1 by lia,
-    show j + r + 2 - j = r + 2 by lia,
-    show j + r + 2 - (j + 1) = r + 1 by lia,
-    show j + r + 3 = (j + r + 2) + 1 by lia,
-    Nat.factorial_succ (j + r + 2),
-    show j + r + 2 = (j + r + 1) + 1 by lia,
-    Nat.factorial_succ (j + r + 1), Nat.factorial_succ (r + 1),
-    Nat.factorial_succ r, Nat.factorial_succ (j + 1), Nat.factorial_succ j]
+    Nat.cast_choose ℝ (by lia : j + 1 ≤ j + r + 2),
+    show j + r + 3 - (j + 1) = r + 2 by lia, show j + r + 3 - (j + 2) = r + 1 by lia,
+    show j + r + 2 - j = r + 2 by lia, show j + r + 2 - (j + 1) = r + 1 by lia]
+  simp only [Nat.factorial_succ]
   push_cast
   field_simp
   ring

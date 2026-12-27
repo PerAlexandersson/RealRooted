@@ -147,23 +147,16 @@ private theorem shiftedRank_strictMono {n k : ℕ} (D : Finset (Fin (n + 1)))
     (v : Fin (n + 1) → Fin k) (hv : v ∈ forcedGapWords (n + 1) k D) :
     StrictMono (shiftedRank D v) := by
   obtain ⟨hmono, hgap⟩ := (Finset.mem_filter.mp hv).2
-  apply Fin.strictMono_iff_lt_succ.mpr
-  intro i
-  have hp := gapPrefix_succ D i
+  refine Fin.strictMono_iff_lt_succ.mpr fun i => ?_
   have hpLe := gapPrefix_le_val D i.castSucc
-  have hm := hmono i.castSucc_lt_succ.le
-  have hmVal := Fin.le_def.mp hm
-  have hcast : i.castSucc.val = i.val := rfl
-  have hsucc : i.succ.val = i.val + 1 := rfl
+  have hmVal := Fin.le_def.mp (hmono i.castSucc_lt_succ.le)
   unfold shiftedRank
-  simp only [Fin.val_castSucc, Fin.val_succ]
-  rw [hp]
-  by_cases hi : i.castSucc ∈ D
+  simp only [Fin.val_castSucc, Fin.val_succ] at hpLe ⊢
+  rw [gapPrefix_succ D i]
+  split_ifs with hi
   · have hsVal := Fin.lt_def.mp (hgap i.castSucc hi i.succ rfl)
-    simp only [hi, ↓reduceIte]
     lia
-  · simp only [hi, ↓reduceIte, add_zero]
-    lia
+  · lia
 
 private theorem shiftedRank_lt {n k : ℕ} (D : Finset (Fin (n + 1)))
     (hD : ∀ i ∈ D, i.val + 1 < n + 1)

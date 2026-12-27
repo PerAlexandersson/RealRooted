@@ -127,20 +127,14 @@ theorem root_neg_affine_lag_second_order_derivative_of_nonneg_lag
         (C 1 + C ((a + 1) + a * (n : ℝ)) * X) * P (n + 1) +
         (C c * X) * P n) (n : ℕ) {r : ℝ} (hr : (P n).IsRoot r) :
     r < 0 := by
-  have hpos := pos_leading_affine_lag_second_order_derivative h0 h1 hrec n
-  have hnonneg : HasNonnegCoeffs (P n) :=
-    hasNonnegCoeffs_of_affine_lag_second_order_derivative_of_nonneg_lag
-      P a c ha hc h0 h1 hrec n
-  have hmem : r ∈ (P n).roots := by rwa [mem_roots hpos.ne_zero]
-  have hle : r ≤ 0 := roots_nonpos_of_hasNonnegCoeffs hnonneg r hmem
-  rcases lt_or_eq_of_le hle with hlt | rfl
-  · exact hlt
-  · exfalso
-    have heval : eval 0 (P n) = 1 := by
-      rw [← coeff_zero_eq_eval_zero,
-        coeff_zero_affine_lag_second_order_derivative h0 h1 hrec]
-    rw [Polynomial.IsRoot.def, heval] at hr
-    norm_num at hr
+  refine (roots_nonpos_of_hasNonnegCoeffs
+    (hasNonnegCoeffs_of_affine_lag_second_order_derivative_of_nonneg_lag P a c ha hc h0 h1 hrec n)
+    r ((mem_roots (pos_leading_affine_lag_second_order_derivative h0 h1 hrec n).ne_zero).2 hr)
+    ).lt_of_ne ?_
+  rintro rfl
+  have h := coeff_zero_affine_lag_second_order_derivative h0 h1 hrec n
+  rw [coeff_zero_eq_eval_zero, hr.eq_zero] at h
+  exact zero_ne_one h
 
 /-- Adjacent members of an affine-lagged second-order derivative recurrence
 with an independent nonnegative lag strictly interlace and have no common

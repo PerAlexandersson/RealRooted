@@ -402,19 +402,12 @@ private lemma mixedDerivativeOutputs_natDegree_le
         max p.natDegree q.natDegree ∧
       (q' + X * p'.derivative).natDegree ≤
         max p.natDegree q.natDegree := by
-  constructor
-  · apply (natDegree_add_le _ _).trans
-    apply max_le
-    · exact (natDegree_derivative_le _).trans
-        ((Nat.sub_le _ _).trans (hpdeg.le.trans (Nat.le_max_left _ _)))
-    · exact (natDegree_derivative_le _).trans
-        ((Nat.sub_le _ _).trans (hqdeg.le.trans (Nat.le_max_right _ _)))
-  · apply (natDegree_add_le _ _).trans
-    apply max_le
-    · exact hqdeg.le.trans (Nat.le_max_right _ _)
-    · simpa only [theta] using
-        (natDegree_theta_le p').trans
-          (hpdeg.le.trans (Nat.le_max_left _ _))
+  have hp := hpdeg.le.trans (le_max_left p.natDegree q.natDegree)
+  have hq := hqdeg.le.trans (le_max_right p.natDegree q.natDegree)
+  have hd (r : ℝ[X]) : r.derivative.natDegree ≤ r.natDegree :=
+    (natDegree_derivative_le r).trans (Nat.sub_le _ _)
+  exact ⟨natDegree_add_le_of_degree_le ((hd _).trans hp) ((hd _).trans hq),
+    natDegree_add_le_of_degree_le hq (by simpa only [theta] using (natDegree_theta_le p').trans hp)⟩
 
 /-- The weak directed mixed differential comparison for an interlacing PF pair. -/
 theorem interl_derivative_add_derivative_add_X_mul_derivative {p q : ℝ[X]}

@@ -170,22 +170,17 @@ private lemma mapsTo_frontier_tildeF {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam
   intro p hp
   rw [frontier_stdOrthant_eq_iUnion, Set.mem_iUnion] at hp
   obtain ⟨i, hi⟩ := hp
-  let q : EuclideanSpace ℝ (Fin n) := removeIdx i p
-  have hp_eq : p = insertZero i q := (insertZero_removeIdx_of_apply_eq_zero i hi.2).symm
-  rw [hp_eq, frontier_polytopeF hlam]
-  by_cases hi0 : i = 0
-  · subst hi0
-    obtain ⟨hpoly, hcoord⟩ := tildeF_insertZero_zero_mem hlam q
-    exact ⟨hpoly, 0, Or.inl hcoord⟩
-  · have hipos : 0 < i.1 := Nat.pos_of_ne_zero (fun h ↦ hi0 (Fin.ext h))
-    rcases le_total (tildeF (lam ∘ i.succAbove) q ⟨i.1 - 1, by lia⟩) (lam i) with hle | hge
-    · obtain ⟨hpoly, hcoord⟩ := tildeF_insertZero_succ_of_le_mem hlam i hipos q hle
-      exact ⟨hpoly, i, Or.inl hcoord⟩
-    · obtain ⟨hpoly, hcoord⟩ := tildeF_insertZero_succ_of_ge_mem hlam i hipos q hge
-      have hlt : (⟨i.1 - 1, by lia⟩ : Fin (n + 1)).1 + 1 < n + 1 := by simp; lia
-      have hi_eq : (⟨(⟨i.1 - 1, by lia⟩ : Fin (n + 1)).1 + 1, hlt⟩ : Fin (n + 1)) = i :=
-        Fin.ext (by simp; lia)
-      exact ⟨hpoly, ⟨i.1 - 1, by lia⟩, Or.inr ⟨hlt, by rw [hi_eq]; exact hcoord⟩⟩
+  rw [← insertZero_removeIdx_of_apply_eq_zero i hi.2, frontier_polytopeF hlam]
+  generalize removeIdx i p = q
+  rcases eq_or_ne i 0 with rfl | hi0
+  · exact (fun h => ⟨h.1, 0, Or.inl h.2⟩) (tildeF_insertZero_zero_mem hlam q)
+  have hipos : 0 < i.1 := Nat.pos_of_ne_zero (fun h ↦ hi0 (Fin.ext h))
+  rcases le_total (tildeF (lam ∘ i.succAbove) q ⟨i.1 - 1, by lia⟩) (lam i) with hle | hge
+  · exact (fun h => ⟨h.1, i, Or.inl h.2⟩) (tildeF_insertZero_succ_of_le_mem hlam i hipos q hle)
+  · refine (fun h => ⟨h.1, ⟨i.1 - 1, by lia⟩, Or.inr ⟨?_, ?_⟩⟩)
+      (tildeF_insertZero_succ_of_ge_mem hlam i hipos q hge)
+    · simpa [Nat.sub_add_cancel hipos] using i.2
+    · simpa [Nat.sub_add_cancel hipos] using h.2
 
 /-- Boundary surjectivity follows by deleting a shared eigenvalue. -/
 private theorem surjOn_frontier_tildeF {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)

@@ -124,22 +124,13 @@ private theorem nodePoint_spec {n j : ℕ} (hj1 : 1 ≤ j) (hj2 : 2 * j < n + 3)
 private theorem nodePoint_lt {n i j : ℕ} (hij : i < j) (hj : 2 * j < n + 3) :
     nodePoint n j < nodePoint n i := by
   obtain ⟨u₂, hx₂, _, hcu₂, hbranch₂, _, hres₂, _⟩ := nodePoint_spec (by lia) hj
-  by_cases hi : i = 0
-  · subst i
-    rwa [nodePoint_zero]
-  · have hi1 : 1 ≤ i := by lia
-    have hi2 : 2 * i < n + 3 := by lia
-    obtain ⟨u₁, hx₁, hu₁, _, hbranch₁, hz₁, hres₁, _⟩ := nodePoint_spec hi1 hi2
-    have hN : (0 : ℝ) < (n + 3 : ℕ) := by positivity
-    have hijR : (i : ℝ) < j := by exact_mod_cast hij
-    have hθ := angle_bounds (by lia : 1 ≤ j) hj
-    have hcos : Real.cos ((j : ℝ) * Real.pi / (n + 3 : ℕ)) <
-        Real.cos ((i : ℝ) * Real.pi / (n + 3 : ℕ)) := by
-      apply Real.cos_lt_cos_of_nonneg_of_le_pi (by positivity)
-        (show (j : ℝ) * Real.pi / (n + 3 : ℕ) ≤ Real.pi by linarith [Real.pi_pos])
-      exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_right hijR Real.pi_pos) hN
+  rcases Nat.eq_zero_or_pos i with rfl | hi1
+  · rwa [nodePoint_zero]
+  · obtain ⟨u₁, hx₁, hu₁, _, hbranch₁, hz₁, hres₁, _⟩ :=
+      nodePoint_spec hi1 (by lia : 2 * i < n + 3)
     have hult := lt_of_branchPolynomial_eq_zero (cosine_bounds (by lia) hj).1
-      hcu₂ hbranch₁ hbranch₂ hcos
+      hcu₂ hbranch₁ hbranch₂ (Real.cos_lt_cos_of_nonneg_of_le_pi (by positivity)
+        (by linarith [Real.pi_pos, (angle_bounds (by lia : 1 ≤ j) hj).2]) (by gcongr))
     exact coordinate_lt_of_resolventPolynomial_eq_zero hx₁ hx₂ hz₁
       (sq_add_inv_sq_lt hu₁ hult) hres₁ hres₂
 

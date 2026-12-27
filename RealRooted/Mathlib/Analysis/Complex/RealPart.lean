@@ -36,23 +36,11 @@ theorem lt_abs_re_iff_sq (z : ℂ) {h : ℝ} (hh : 0 < h) :
     h < |z.re| ↔ 0 < ((z ^ 2).im) ^ 2 + 4 * h ^ 2 * (z ^ 2).re - 4 * h ^ 4 := by
   have key : ((z ^ 2).im) ^ 2 + 4 * h ^ 2 * (z ^ 2).re - 4 * h ^ 4
       = 4 * (z.re ^ 2 - h ^ 2) * (z.im ^ 2 + h ^ 2) := by
-    simp only [pow_two, mul_re, mul_im]; ring
-  rw [key]
-  have hp : 0 < z.im ^ 2 + h ^ 2 := by positivity
-  constructor
-  · intro H
-    have : h ^ 2 < z.re ^ 2 := by rw [← sq_abs z.re]; exact pow_lt_pow_left₀ H hh.le two_ne_zero
-    have : 0 < z.re ^ 2 - h ^ 2 := by linarith
-    positivity
-  · intro H
-    have h1 : 0 < z.re ^ 2 - h ^ 2 := by
-      by_contra hc
-      push Not at hc
-      have : 4 * (z.re ^ 2 - h ^ 2) * (z.im ^ 2 + h ^ 2) ≤ 0 :=
-        mul_nonpos_of_nonpos_of_nonneg (by linarith) hp.le
-      linarith
-    rw [← sq_abs z.re] at h1
-    nlinarith [abs_nonneg z.re]
+    simp only [pow_two, mul_re, mul_im]
+    ring
+  rw [key, mul_pos_iff_of_pos_right (by positivity), mul_pos_iff_of_pos_left (by norm_num),
+    sub_pos, ← sq_abs z.re]
+  exact (sq_lt_sq₀ hh.le (abs_nonneg _)).symm
 
 /-- The same test for `z² = N / D`, cleared of denominators. -/
 theorem lt_abs_re_of_sq_mul_eq (z N D : ℂ) {h : ℝ} (hh : 0 < h) (hzD : z ^ 2 * D = N)

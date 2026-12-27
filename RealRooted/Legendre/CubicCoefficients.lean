@@ -41,21 +41,15 @@ theorem mobiusTransform_binomialSection_eval (m j : ℕ) (u : ℝ) :
         (((C (1 - u) + C (-u) * X) * (1 + X)) ^ m).coeff (m + j) := by
   rw [mobiusTransform_eq_sum _ _ _ _ _ (natDegree_binomialSection_le _ _), eval_finsetSum,
     mul_pow, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, mul_sum]
-  apply sum_congr rfl
-  intro k hk
-  have hkn : k ≤ m + j := by have := mem_range.mp hk; lia
-  rw [coeff_binomialSection _ _ _ hkn, Nat.add_sub_cancel, coeff_linear_pow,
-    show (1 + X : ℝ[X]) ^ m = (X + C 1) ^ m by simp [add_comm], coeff_X_add_C_pow]
-  simp only [one_pow, one_mul, eval_mul, eval_C, eval_pow, eval_add,
-    eval_X, neg_one_mul, add_zero,
-    show -u + 1 = 1 - u by ring]
-  by_cases hkm : k ≤ m
-  · have he : j + (m - k) = m + j - k := by lia
-    rw [show (1 - u) ^ (m + j - k) = (1 - u) ^ j * (1 - u) ^ (m - k) by
-      rw [← pow_add, he]]
-    ring
-  · rw [Nat.choose_eq_zero_of_lt (by lia : m < k)]
+  refine sum_congr rfl fun k hk => ?_
+  rw [coeff_binomialSection _ _ _ (Nat.lt_succ_iff.1 (mem_range.1 hk)), Nat.add_sub_cancel,
+    coeff_linear_pow, show (1 + X : ℝ[X]) ^ m = (X + C 1) ^ m by simp [add_comm],
+    coeff_X_add_C_pow]
+  rcases le_or_gt k m with hkm | hkm
+  · rw [show m + j - k = j + (m - k) by lia, pow_add]
     simp
+    ring
+  · simp [Nat.choose_eq_zero_of_lt hkm]
 
 private theorem laplaceKernel_eq_comp {u : ℝ} (hu : u ≠ 1) {z : ℂ}
     (hz : z ≠ 0) (hzz : z ^ 2 = -(u : ℂ) * (1 - u)) :

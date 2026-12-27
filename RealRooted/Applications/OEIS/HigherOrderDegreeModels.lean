@@ -278,17 +278,11 @@ private theorem polynomial_closed (n : ℕ) :
       | 1 => exact closed_one
       | 2 => exact closed_two
       | m + 3 =>
-          have h2 := ih m (by lia)
-          have h3 := ih (m + 1) (by lia)
-          have h4 := ih (m + 2) (by lia)
-          change polynomial (m + 2 + 3) = _
-          rw [polynomial]
-          simp only [nextRow]
-          rw [h4, h3, h2]
-          have e2 : ((2 : ℝ) ^ (m + 1 + 3)) = 2 * 2 ^ (m + 3) := by ring
-          have e4 : ((2 : ℝ) ^ (m + 2 + 3)) = 4 * 2 ^ (m + 3) := by ring
-          have e8 : ((2 : ℝ) ^ (m + 3 + 3)) = 8 * 2 ^ (m + 3) := by ring
-          rw [e2, e4, e8]
+          rw [show m + 3 + 2 = m + 2 + 3 from rfl, polynomial, nextRow,
+            ih (m + 2) (by lia), ih (m + 1) (by lia), ih m (by lia),
+            show (2 : ℝ) ^ (m + 1 + 3) = 2 * 2 ^ (m + 3) by ring,
+            show (2 : ℝ) ^ (m + 2 + 3) = 4 * 2 ^ (m + 3) by ring,
+            show (2 : ℝ) ^ (m + 3 + 3) = 8 * 2 ^ (m + 3) by ring]
           simpa using closed_step m ((2 : ℝ) ^ (m + 3))
 
 private theorem quadraticFactor_leading_pos (t : ℝ) (ht : 8 ≤ t) :
@@ -300,28 +294,22 @@ private theorem quadraticFactor_natDegree (t : ℝ) (ht : 8 ≤ t) :
     (quadraticFactor t).natDegree = 2 :=
   natDegree_quadratic (ne_of_gt (quadraticFactor_leading_pos t ht))
 
+/-- The bound `8 ≤ 2 ^ (m + 3)`. -/
+private theorem pow_three_le (m : ℕ) : (8 : ℝ) ≤ 2 ^ (m + 3) :=
+  calc (8 : ℝ) = 2 ^ 3 := by norm_num
+    _ ≤ 2 ^ (m + 3) := pow_le_pow_right₀ (by norm_num) (by lia)
+
 /-- The A110205 model row indexed by `n` has degree `n`. -/
 theorem polynomial_natDegree (n : ℕ) : (polynomial n).natDegree = n := by
   match n with
   | 0 => simp [polynomial]
   | 1 => rw [show polynomial 1 = 9 + 27 * X from rfl]; compute_degree!
   | m + 2 =>
-      rw [polynomial_closed m]
-      have ht : (8 : ℝ) ≤ 2 ^ (m + 3) := by
-        calc
-          (8 : ℝ) = 2 ^ 3 := by norm_num
-          _ ≤ 2 ^ (m + 3) := by
-            apply pow_le_pow_right₀ (by norm_num)
-            lia
-      have hpow_ne : ((X + C (1 : ℝ)) ^ m) ≠ 0 :=
-        pow_ne_zero _ (X_add_C_ne_zero _)
-      have hQ_ne : quadraticFactor (2 ^ (m + 3)) ≠ 0 := by
-        intro h
-        simpa [h] using quadraticFactor_natDegree (2 ^ (m + 3)) ht
-      have hXpow : ((X : ℝ[X]) + 1) ^ m = (X + C (1 : ℝ)) ^ m := by norm_num
-      rw [hXpow, natDegree_mul hpow_ne hQ_ne,
-        (monic_X_add_C (1 : ℝ)).natDegree_pow, natDegree_X_add_C, mul_one,
-        quadraticFactor_natDegree _ ht]
+      have ht := pow_three_le m
+      have hQ := quadraticFactor_natDegree _ ht
+      rw [polynomial_closed m, show (X + 1 : ℝ[X]) = X + C 1 by simp, natDegree_mul
+        (pow_ne_zero _ (X_add_C_ne_zero _)) (fun h => by simp [h] at hQ),
+        (monic_X_add_C (1 : ℝ)).natDegree_pow, natDegree_X_add_C, mul_one, hQ]
 
 /-- Every A110205 model row has a positive leading coefficient. -/
 theorem polynomial_leadingCoeff_pos (n : ℕ) : 0 < (polynomial n).leadingCoeff := by
@@ -331,20 +319,11 @@ theorem polynomial_leadingCoeff_pos (n : ℕ) : 0 < (polynomial n).leadingCoeff 
       rw [leadingCoeff, polynomial_natDegree]
       norm_num [polynomial]
   | m + 2 =>
-      rw [polynomial_closed m, leadingCoeff_mul, leadingCoeff_pow]
-      have ht : (8 : ℝ) ≤ 2 ^ (m + 3) := by
-        calc
-          (8 : ℝ) = 2 ^ 3 := by norm_num
-          _ ≤ 2 ^ (m + 3) := by
-            apply pow_le_pow_right₀ (by norm_num)
-            lia
-      have hq : 0 < (quadraticFactor (2 ^ (m + 3))).leadingCoeff := by
-        rw [quadraticFactor, leadingCoeff_quadratic
-          (ne_of_gt (quadraticFactor_leading_pos _ ht))]
-        exact quadraticFactor_leading_pos _ ht
-      have hx : ((X : ℝ[X]) + 1).leadingCoeff = 1 := by
-        simpa using (monic_X_add_C (1 : ℝ)).leadingCoeff
-      simpa only [hx, one_pow, one_mul] using hq
+      have h := quadraticFactor_leading_pos _ (pow_three_le m)
+      rw [polynomial_closed m, show (X + 1 : ℝ[X]) = X + C 1 by simp, leadingCoeff_mul,
+        leadingCoeff_pow, (monic_X_add_C (1 : ℝ)).leadingCoeff, one_pow, one_mul, quadraticFactor,
+        leadingCoeff_quadratic h.ne']
+      exact h
 
 private theorem polynomial_step (n : ℕ) :
     polynomial (n + 3) =

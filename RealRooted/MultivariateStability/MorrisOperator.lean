@@ -538,20 +538,13 @@ private theorem morrisB_prod_esymm_multiset [Nontrivial R]
       (s.map fun k => k * (2 * q - k - 1)).sum •
         (s.map (esymm (Fin q) R)).prod := by
   induction s using Multiset.induction_on with
-  | empty =>
-      simp [morrisB_apply, squaredPDerivDividedDifference,
-        squaredPDeriv_apply]
+  | empty => simp [morrisB_apply, squaredPDerivDividedDifference, squaredPDeriv_apply]
   | @cons k s ih =>
-      have hkq : k ≤ q := hs k (by simp)
-      have hsq : ∀ l ∈ s, l ≤ q := fun l hl => hs l (by simp [hl])
-      rw [Multiset.map_cons, Multiset.prod_cons,
-        morrisB_mul_of_isSymmetric
-          (esymm_isSymmetric (Fin q) R k)
-          (isSymmetric_prod_esymm q s),
-        morrisB_esymm q k hkq, ih hsq]
-      simp only [Multiset.map_cons, Multiset.sum_cons, nsmul_eq_mul]
-      push_cast
-      ring
+    rw [Multiset.map_cons, Multiset.prod_cons,
+      morrisB_mul_of_isSymmetric (esymm_isSymmetric (Fin q) R k) (isSymmetric_prod_esymm q s),
+      morrisB_esymm q k (hs k (by simp)), ih fun l hl => hs l (by simp [hl])]
+    simp [add_smul]
+    ring
 
 /-- The `B_q` eigenvalue of a product of elementary symmetric polynomials.
 This is the derivation step in the proof of Lemma 4.10 of Liu--Zhang,

@@ -37,21 +37,12 @@ theorem risingFactorial_one_half_mul_factorial_mul_four_pow (j : ℕ) :
   induction j with
   | zero => norm_num [risingFactorial]
   | succ j ih =>
-    calc
-      risingFactorial (1 / 2 : ℝ) (j + 1) * ((j + 1).factorial : ℝ) *
-          4 ^ (j + 1) =
-          (risingFactorial (1 / 2 : ℝ) j * (j.factorial : ℝ) * 4 ^ j) *
-            ((1 / 2 : ℝ) + j) * ((j : ℝ) + 1) * 4 := by
-        rw [risingFactorial_succ, Nat.factorial_succ, pow_succ]
-        push_cast
-        ring
-      _ = ((2 * j).factorial : ℝ) * ((1 / 2 : ℝ) + j) * ((j : ℝ) + 1) * 4 := by
-        rw [ih]
-      _ = ((2 * (j + 1)).factorial : ℝ) := by
-        rw [show 2 * (j + 1) = 2 * j + 2 by ring,
-          Nat.factorial_succ (2 * j + 1), Nat.factorial_succ (2 * j)]
-        push_cast
-        ring
+    rw [risingFactorial_succ, Nat.factorial_succ j, pow_succ,
+      show 2 * (j + 1) = 2 * j + 2 by ring, Nat.factorial_succ (2 * j + 1),
+      Nat.factorial_succ (2 * j)]
+    push_cast
+    rw [← ih]
+    ring
 
 /-- The three-halves rising factorial gives the odd factorial. -/
 theorem risingFactorial_three_halves_mul_factorial_mul_four_pow (j : ℕ) :

@@ -168,18 +168,13 @@ theorem pow_apply_eq_zero_of_lt_add_mul_of_drop
   induction q generalizing i j with
   | zero =>
       simp only [Nat.zero_mul, Nat.add_zero] at hij
-      have hij' : i < j := Fin.mk_lt_mk.mpr hij
-      simp [ne_of_lt hij']
+      simp [ne_of_lt (Fin.mk_lt_mk.mpr hij)]
   | succ q ih =>
       rw [pow_succ, Matrix.mul_apply]
-      apply Finset.sum_eq_zero
-      intro k _
+      refine Finset.sum_eq_zero fun k _ => ?_
       by_cases hik : i.val < k.val + q * r
       · rw [ih hik, zero_mul]
-      · have hkj : k.val < j.val + r := by
-          simp only [Nat.succ_mul] at hij
-          lia
-        rw [hK k j hkj, mul_zero]
+      · rw [hK k j (by lia), mul_zero]
 
 /-- A lower triangular matrix followed by `q` copies of a matrix dropping by
 at least `r` has support only at level differences of at least `q * r`. -/

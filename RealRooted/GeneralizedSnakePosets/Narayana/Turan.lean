@@ -133,19 +133,12 @@ theorem jacobi11NormalizedTuran_nonneg_of_mem_Icc
   by_cases hx1 : x = 1
   · subst x
     simp [jacobi11NormalizedPolynomial_eval_one]
-  · let r := jacobi11ChangeOfVariables x
-    have hr : r ≤ 0 := jacobi11ChangeOfVariables_nonpos_of_mem_Icc hx hx1
-    have hr_ne : r ≠ 1 := jacobi11ChangeOfVariables_ne_one x
-    have hscale := modifiedNarayanaTuran_eq_scale_mul_jacobi11NormalizedTuran
-      (m := m) hm (r := r) hr_ne
-    rw [jacobi11ChangeOfVariables_involutive hx1] at hscale
-    have hmod : 0 ≤ modifiedNarayanaTuran m r :=
-      modifiedNarayanaTuran_nonneg_of_nonpos hm hr
-    rw [hscale] at hmod
-    have hscale_pos : 0 < (r - 1) ^ (2 * m) := by
-      have hsq : 0 < (r - 1) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr hr_ne)
-      simpa [pow_mul] using pow_pos hsq m
-    exact nonneg_of_mul_nonneg_right hmod hscale_pos
+  · have hr_ne := jacobi11ChangeOfVariables_ne_one x
+    have hmod := modifiedNarayanaTuran_nonneg_of_nonpos hm
+      (jacobi11ChangeOfVariables_nonpos_of_mem_Icc hx hx1)
+    rw [modifiedNarayanaTuran_eq_scale_mul_jacobi11NormalizedTuran hm hr_ne,
+      jacobi11ChangeOfVariables_involutive hx1] at hmod
+    exact nonneg_of_mul_nonneg_right hmod (Even.pow_pos (even_two_mul m) (sub_ne_zero.mpr hr_ne))
 
 /-- At a root of the shifted affine-Narayana left-hand polynomial, the right-hand
 polynomial sign test is exactly the negative Narayana Turan determinant. -/

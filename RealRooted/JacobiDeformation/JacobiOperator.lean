@@ -94,23 +94,9 @@ theorem shiftedJacobiFunctional_mul_positiveJacobiOperator_comm
     {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) (p r : ℝ[X]) :
     shiftedJacobiFunctional α β (p * positiveJacobiOperator α β r) =
       shiftedJacobiFunctional α β (positiveJacobiOperator α β p * r) := by
-  have hsymm := shiftedJacobiInner_operator_symm hα hβ p r
-  have hbase :
-      shiftedJacobiFunctional α β
-          (p * jacobiDifferentialOperator (α + 1) (α + β + 2) r) =
-        shiftedJacobiFunctional α β
-          (jacobiDifferentialOperator (α + 1) (α + β + 2) p * r) :=
-    hsymm.symm
-  have hneg (f : ℝ[X]) :
-      shiftedJacobiFunctional α β (-f) = -shiftedJacobiFunctional α β f :=
-    (Polynomial.momentFunctionalLinearMap
-      (shiftedJacobiMoment α β)).map_neg f
-  change shiftedJacobiFunctional α β
-      (p * -jacobiDifferentialOperator (α + 1) (α + β + 2) r) =
-    shiftedJacobiFunctional α β
-      (-jacobiDifferentialOperator (α + 1) (α + β + 2) p * r)
-  rw [mul_neg, neg_mul, hneg, hneg]
-  exact congrArg Neg.neg hbase
+  have h := shiftedJacobiInner_operator_symm hα hβ p r
+  simpa [positiveJacobiOperator, jacobiDifferentialOperatorLinearMap, shiftedJacobiInner,
+    shiftedJacobiFunctional, Polynomial.momentPairing] using h.symm
 
 /-- The Jacobi energy identity on arbitrary pairs of power-basis vectors,
 including the constant boundary cases. -/

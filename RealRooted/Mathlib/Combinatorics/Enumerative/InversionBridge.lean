@@ -158,18 +158,9 @@ private theorem patternCount_12_add_inversion {α : Type*} [LinearOrder α]
     have h' := (List.nodup_cons.mp h)
     rw [patternCount_12_cons, inversionCount_cons]
     have hfilter := filter_lt_add_filter_gt_length a l h'.1
-    calc
-      l.patternCount [0, 1] + (l.filter (fun x => a < x)).length +
-          ((l.filter (fun x => x < a)).length + l.inversionCount) =
-          (l.patternCount [0, 1] + l.inversionCount) +
-            ((l.filter (fun x => a < x)).length +
-              (l.filter (fun x => x < a)).length) := by ac_rfl
-      _ = l.length.choose 2 + l.length := by rw [ih h'.2, hfilter]
-      _ = (a :: l).length.choose 2 := by
-        change l.length.choose 2 + l.length = (l.length + 1).choose 2
-        rw [Nat.choose_succ_succ]
-        simp [Nat.choose_one_right]
-        ac_rfl
+    have := ih h'.2
+    rw [List.length_cons, Nat.choose_succ_succ, Nat.choose_one_right]
+    lia
 
 end List
 

@@ -583,22 +583,16 @@ theorem mvUpperHalfPlaneStable_binaryRunHomogenizedSource
     (hdegree : p.natDegree ≤ n) {t : ℝ} (ht : 0 < t) :
     MvUpperHalfPlaneStable (binaryRunHomogenizedSource n p t) := by
   have hscaled : IsPFPolynomial (scalePolynomial t p) := by
-    simpa [scalePolynomial] using
-      hp.comp_C_mul_X_add_C (a := t) (d := 0) ht le_rfl
+    simpa [scalePolynomial] using hp.comp_C_mul_X_add_C (a := t) (d := 0) ht le_rfl
   have hscaled0 : scalePolynomial t p ≠ 0 := by
-    simpa [scalePolynomial] using
-      (Polynomial.comp_C_mul_X_eq_zero_iff (by simpa using ht.ne')).not.mpr hp0
-  have hscaledDegree : (scalePolynomial t p).natDegree ≤ n + 1 :=
-    (natDegree_scalePolynomial_le t p).trans (by lia)
-  have hhom :=
-    BorceaBranden.homogenize_stable_of_splits_nonpos_of_natDegree_le
-      hscaledDegree hscaled0 (hscaled.ne_zero_and_splits hscaled0).2
-        hscaled.roots_nonpos
+    simp [scalePolynomial, comp_C_mul_X_eq_zero_iff (mem_nonZeroDivisors_of_ne_zero ht.ne'), hp0]
+  have hhom := BorceaBranden.homogenize_stable_of_splits_nonpos_of_natDegree_le (d := n + 1)
+    ((natDegree_scalePolynomial_le t p).trans (by lia)) hscaled0
+    (hscaled.ne_zero_and_splits hscaled0).2 hscaled.roots_nonpos
   intro z hz
-  rw [eval_binaryRunHomogenizedSource]; apply hhom; intro i
-  fin_cases i
-  · simpa using add_pos (hz (Sum.inl 0)) (hz (Sum.inr 0))
-  · simpa using add_pos (hz (Sum.inl 0)) (hz (Sum.inr 1))
+  rw [eval_binaryRunHomogenizedSource]
+  refine hhom _ fun i => ?_
+  fin_cases i <;> simpa using add_pos (hz _) (hz _)
 
 /-- Pointing and differentiating the stable homogenized source preserves weak
 stability. -/

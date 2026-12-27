@@ -228,20 +228,14 @@ theorem strictInterl_and_noCommonRoot_of_eval_mul_derivative_neg {f g : ℝ[X]}
     (hdeg : g.natDegree = f.natDegree ∨ g.natDegree = f.natDegree + 1)
     (hsign : ∀ r, f.IsRoot r → g.eval r * f.derivative.eval r < 0) :
     StrictInterl f g ∧ (∀ r, f.IsRoot r → ¬ g.IsRoot r) ∧ ∀ r ∈ g.roots, r < 0 := by
-  have hgne : g ≠ 0 := fun h => by simp [h] at hg0
-  have hgpos : HasPosLeadingCoeff g := hg.pos_leadingCoeff hgne
+  have hgpos := hg.pos_leadingCoeff fun h => by simp [h] at hg0
   have hfder := interlaces_derivative_of_pos_natDegree hfpos.ne_zero hf hfpos (by lia)
-  have hfderpos : HasPosLeadingCoeff f.derivative := hfpos.derivative hfdeg
-  have hweak : StrictInterl f g := by
-    rcases hdeg with hsame | hsucc
-    · exact strictInterl_of_interlaces_eval_mul_neg_same hfder hfderpos hgpos hsame hsign
-    · exact strictInterl_of_interlaces_eval_mul_neg_succ hfder hfderpos hgpos hsucc hsign
-  have hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r := fun r hr hgr ↦ by
-    simpa [hgr.eq_zero] using hsign r hr
-  refine ⟨hweak, hno, fun r hr => ?_⟩
-  refine lt_of_le_of_ne (roots_nonpos_of_hasNonnegCoeffs hg r hr) fun hrzero => ?_
-  have hroot : g.IsRoot r := (mem_roots hgne).mp hr
-  rw [hrzero, IsRoot.def, ← coeff_zero_eq_eval_zero] at hroot
-  exact hg0.ne' hroot
+  have hfderpos := hfpos.derivative hfdeg
+  refine ⟨hdeg.elim
+    (fun h => strictInterl_of_interlaces_eval_mul_neg_same hfder hfderpos hgpos h hsign)
+    (fun h => strictInterl_of_interlaces_eval_mul_neg_succ hfder hfderpos hgpos h hsign),
+    fun r hr hgr => by simpa [hgr.eq_zero] using hsign r hr, fun r hr => ?_⟩
+  refine lt_of_le_of_ne (roots_nonpos_of_hasNonnegCoeffs hg r hr) fun hrzero => hg0.ne' ?_
+  simpa [hrzero, ← coeff_zero_eq_eval_zero] using (mem_roots hgpos.ne_zero).mp hr
 
 end RealRooted

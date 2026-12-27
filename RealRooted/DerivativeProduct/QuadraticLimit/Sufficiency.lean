@@ -75,24 +75,15 @@ theorem scaledTriple_eq {β : ℝ} (hβ : β ≠ 0) (c r s t : ℝ) :
 theorem scaledTriple_natDegree_le (β c r s t : ℝ) :
     (scaledTriple β c r s t).natDegree ≤ 6 := by
   have hp := scaledPair_natDegree_le β c r s
-  have hd : (scaledPair β c r s).derivative.natDegree ≤ 3 := by
-    rw [natDegree_derivative]
-    lia
-  have hdd : (scaledPair β c r s).derivative.derivative.natDegree ≤ 2 := by
-    rw [natDegree_derivative]
-    lia
-  unfold scaledTriple
-  apply natDegree_add_le_of_degree_le
-  · apply natDegree_add_le_of_degree_le
-    · apply (natDegree_C_mul_le _ _).trans
-      apply natDegree_mul_le_of_le (m := 2) (n := 4) _ hp
-      unfold kernel
-      compute_degree
-    · apply natDegree_mul_le_of_le (m := 3) (n := 3) _ hd
-      compute_degree
-  · apply (natDegree_C_mul_le _ _).trans
-    apply natDegree_mul_le_of_le (m := 4) (n := 2) _ hdd
-    compute_degree
+  have hd := (natDegree_derivative_le (scaledPair β c r s)).trans (by lia : _ ≤ 3)
+  have hdd := (natDegree_derivative_le (scaledPair β c r s).derivative).trans (by lia : _ ≤ 2)
+  unfold scaledTriple kernel
+  refine natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le ?_ ?_) ?_
+  · exact (natDegree_C_mul_le _ _).trans
+      (natDegree_mul_le_of_le (m := 2) (n := 4) (by compute_degree) hp)
+  · exact natDegree_mul_le_of_le (m := 3) (n := 3) (by compute_degree) hd
+  · exact (natDegree_C_mul_le _ _).trans
+      (natDegree_mul_le_of_le (m := 4) (n := 2) (by compute_degree) hdd)
 
 private theorem continuousAt_coeff_pair (c r s : ℝ) (k : ℕ) :
     ContinuousAt (fun u : ℝ × (ℝ × ℝ) =>

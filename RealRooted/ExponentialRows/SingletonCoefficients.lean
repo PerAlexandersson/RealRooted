@@ -152,21 +152,16 @@ theorem strictInterl_singletonExponentialRow {P : ℝ[X]}
     StrictInterl
       (singletonExponentialRow ((P - C (P.coeff 0) : ℝ[X]) : PowerSeries ℝ) n)
       (singletonExponentialRow ((P - C (P.coeff 0) : ℝ[X]) : PowerSeries ℝ) (n + 1)) := by
+  have hpf (m : ℕ) : RealRooted.IsPFPolynomial ((1 + X : ℝ[X]) ^ m) := by
+    simpa only [add_comm (1 : ℝ[X]) X] using isPFPolynomial_X_add_one_pow m
   have hseed : Interl ((1 + X : ℝ[X]) ^ n) ((1 + X) ^ (n + 1)) := by
-    have h := strictInterl_self_X_sub_C_mul
-      (pow_ne_zero n (by simpa only [C_1, add_comm] using X_add_C_ne_zero (1 : ℝ)))
-      (by simpa only [add_comm (1 : ℝ[X]) X] using
-        (isPFPolynomial_X_add_one_pow n).splits) (-1)
-    simpa [pow_succ, sub_eq_add_neg, mul_comm, add_comm] using h.toInterl
-  rw [singletonExponentialRow_eq_substitution (constantCoeff_polynomial_sub P),
-    singletonExponentialRow_eq_substitution (constantCoeff_polynomial_sub P)]
-  apply (interl_exponentialSubstitution_polynomial hP
-    (by simpa only [add_comm (1 : ℝ[X]) X] using isPFPolynomial_X_add_one_pow n)
-    (by simpa only [add_comm (1 : ℝ[X]) X] using isPFPolynomial_X_add_one_pow (n + 1))
-    hseed).toStrictInterl_of_ne
-  · rw [← singletonExponentialRow_eq_substitution (constantCoeff_polynomial_sub P)]
-    exact singletonExponentialRow_ne_zero (constantCoeff_polynomial_sub P) n
-  · rw [← singletonExponentialRow_eq_substitution (constantCoeff_polynomial_sub P)]
-    exact singletonExponentialRow_ne_zero (constantCoeff_polynomial_sub P) (n + 1)
+    simpa [pow_succ, sub_eq_add_neg, mul_comm, add_comm] using (strictInterl_self_X_sub_C_mul
+      (pow_ne_zero n (by simpa [add_comm] using X_add_C_ne_zero (1 : ℝ)))
+      (hpf n).splits (-1)).toInterl
+  have hne (m : ℕ) := singletonExponentialRow_eq_substitution (constantCoeff_polynomial_sub P) m ▸
+    singletonExponentialRow_ne_zero (constantCoeff_polynomial_sub P) m
+  simp only [singletonExponentialRow_eq_substitution (constantCoeff_polynomial_sub P)]
+  exact (interl_exponentialSubstitution_polynomial hP (hpf n) (hpf (n + 1))
+    hseed).toStrictInterl_of_ne (hne n) (hne (n + 1))
 
 end RealRooted.ExponentialRows

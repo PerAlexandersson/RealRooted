@@ -639,22 +639,15 @@ theorem networkResolvingPolynomial_eq_resolution
     {R : LowerTriangularMatrix S} (resolution : Resolution R) :
     ∀ n k, k ≤ n →
       networkResolvingPolynomial resolution.lambda n k = resolution.polynomial n k := by
-  intro n
-  induction n with
-  | zero =>
-      intro k hk
-      have hk0 : k = 0 := Nat.eq_zero_of_le_zero hk
-      subst k
-      rw [networkResolvingPolynomial_self, resolution.diagonal]
-  | succ n ih =>
-      intro k hk
-      induction hk using Nat.decreasingInduction with
-      | self =>
-          rw [networkResolvingPolynomial_self, resolution.diagonal]
-      | of_succ k hk ihk =>
-          have hkn : k ≤ n := Nat.le_of_lt_succ hk
-          rw [networkResolvingPolynomial_step _ hkn, resolution.recurrence _ _ hkn,
-            ihk, ih k hkn]
+  intro n k hk
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hk
+  clear hk
+  induction d generalizing k with
+  | zero => rw [add_zero, networkResolvingPolynomial_self, resolution.diagonal]
+  | succ d ih =>
+    rw [← add_assoc, networkResolvingPolynomial_step _ (Nat.le_add_right k d),
+      resolution.recurrence _ _ (Nat.le_add_right k d), ih k, show k + d + 1 = k + 1 + d by lia,
+      ih (k + 1)]
 
 /-- Every resolvable lower unitriangular matrix is its literal triangular
 network path matrix.  Only the triangular entries of `resolution.lambda` are

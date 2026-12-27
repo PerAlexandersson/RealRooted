@@ -98,20 +98,14 @@ theorem stirling_isTotallyNonnegOfOrder_three {m : ℕ} (hm : 1 ≤ m) {P : ℕ 
         X * (1 - X) * (P n).derivative) :
     Matrix.IsTotallyNonnegOfOrder 3 (fun n k ↦ (P n).coeff k : Matrix ℕ ℕ ℝ) ∧
       Matrix.HasPosAdmissibleMinors 3 (fun n k ↦ (P n).coeff k : Matrix ℕ ℕ ℝ) := by
-  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
   refine coeff_isTotallyNonnegOfOrder_three_of_recurrence
     (α := fun n ↦ ((m : ℝ) - 1) * n + m) (β := 1) h0 ?_ zero_lt_one ?_ ?_
-  · intro n
-    rw [hrec n, map_one, one_mul]
-    congr 2
-    congr 1
-    ring
-  · intro n
-    have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    nlinarith
-  · intro n
-    push_cast
-    nlinarith
+  · exact fun n => by
+      simp only [hrec n, map_one, one_mul]
+      congr 4
+      ring
+  · exact fun n => by nlinarith [n.cast_nonneg (α := ℝ), (Nat.one_le_cast (α := ℝ)).2 hm]
+  · exact fun n => by nlinarith [(n.cast_succ : ((n + 1 : ℕ) : ℝ) = n + 1)]
 
 /-- Removing the forced factor `X` from shifted Stirling-permutation rows gives the
 `m = 2` recurrence used in Mao's paper. -/

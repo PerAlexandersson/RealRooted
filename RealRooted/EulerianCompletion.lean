@@ -218,22 +218,17 @@ theorem loweringEulerStep_degree_pos
     (hpdeg : p.natDegree = D) (hpPos : HasPosLeadingCoeff p) :
     (loweringEulerStep M p).natDegree = D ∧
       HasPosLeadingCoeff (loweringEulerStep M p) := by
-  have hweight : 0 < (M : ℝ) - (D : ℝ) := by
-    have hcast : (D : ℝ) + 1 ≤ (M : ℝ) := by exact_mod_cast hM
-    linarith
-  have htop : ((M : ℝ) + (-1 : ℝ) * (p.natDegree : ℝ)) * p.leadingCoeff ≠ 0 := by
-    rw [hpdeg, show (M : ℝ) + (-1 : ℝ) * (D : ℝ) = (M : ℝ) - (D : ℝ) by ring]
-    exact (mul_pos hweight hpPos).ne'
-  have hstep := Polynomial.natDegree_and_leadingCoeff_C_mul_add_affine_mul_derivative
-    p (M : ℝ) 1 (-1) htop
-  have hlower : loweringEulerStep M p =
-      C (M : ℝ) * p + (C 1 + C (-1 : ℝ) * X) * p.derivative := by
-    simp only [loweringEulerStep, map_one, map_neg]
-    ring
-  rw [hlower]
-  refine ⟨by simpa [hpdeg] using hstep.1, ?_⟩
-  rw [HasPosLeadingCoeff, hstep.2, hpdeg]
-  simpa only [sub_eq_add_neg, neg_one_mul] using mul_pos hweight hpPos
+  subst hpdeg
+  have hw : 0 < (M : ℝ) + (-1 : ℝ) * (p.natDegree : ℝ) := by
+    linarith [(by exact_mod_cast hM : (p.natDegree : ℝ) + 1 ≤ M)]
+  obtain ⟨h1, h2⟩ := Polynomial.natDegree_and_leadingCoeff_C_mul_add_affine_mul_derivative
+    p (M : ℝ) 1 (-1) (mul_pos hw hpPos).ne'
+  rw [show loweringEulerStep M p =
+      C (M : ℝ) * p + (C 1 + C (-1 : ℝ) * X) * p.derivative by
+    simp [loweringEulerStep, sub_eq_add_neg]]
+  refine ⟨h1, ?_⟩
+  rw [HasPosLeadingCoeff, h2]
+  exact mul_pos hw hpPos
 
 /-- A lowering Euler operator preserves an oriented PF interlacing pair on
 the top degree of a fixed finite-symbol box. -/

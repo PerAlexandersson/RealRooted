@@ -56,25 +56,20 @@ theorem isHurwitzStable_oddEvenPolynomial_zero_left_iff {q : ℝ[X]} :
 /-- `X p(X²)` is Hurwitz stable exactly when `p` is a nonzero PF polynomial. -/
 theorem isHurwitzStable_oddEvenPolynomial_zero_right_iff {p : ℝ[X]} :
     IsHurwitzStable (oddEvenPolynomial p 0) ↔ p ≠ 0 ∧ IsPFPolynomial p := by
-  have hI (f : ℂ[X]) :
-      IsUpperHalfPlaneStable (C Complex.I * f) ↔ IsUpperHalfPlaneStable f :=
+  have hI (f : ℂ[X]) : IsUpperHalfPlaneStable (C Complex.I * f) ↔ IsUpperHalfPlaneStable f :=
     forall₂_congr fun z _ ↦ by simp [Complex.I_ne_zero]
   constructor
   · intro h
-    have hp : p ≠ 0 := by
-      rintro rfl
-      exact (h.rightHalfPlaneStable 1 (by simp)) (by simp)
-    have hstab := h.isUpperHalfPlaneStable_hermiteBiehlerPolynomial
-    simp only [hermiteBiehlerPolynomial, complexify, Polynomial.map_zero, zero_add] at hstab
-    exact ⟨hp, IsPFPolynomial.of_realRooted_nonneg
-      (hasNonnegCoeffs_left_of_oddEvenPolynomial h.hasNonnegCoeffs)
-      (IsUpperHalfPlaneStable.splits_complexify ((hI _).mp hstab))⟩
+    exact ⟨fun h0 ↦ h.rightHalfPlaneStable 1 (by simp) (by simp [h0]),
+      IsPFPolynomial.of_realRooted_nonneg
+        (hasNonnegCoeffs_left_of_oddEvenPolynomial h.hasNonnegCoeffs)
+        (IsUpperHalfPlaneStable.splits_complexify (by simpa [hermiteBiehlerPolynomial,
+          complexify, hI] using h.isUpperHalfPlaneStable_hermiteBiehlerPolynomial))⟩
   · rintro ⟨hp, hpf⟩
-    refine ⟨hasNonnegCoeffs_oddEvenPolynomial hpf.hasNonnegCoeffs (fun _ ↦ by simp),
-      hermiteBiehlerStableToHurwitzOddEven hpf.hasNonnegCoeffs (fun _ ↦ by simp) ?_⟩
-    have hs : p.Splits := hpf.splits
-    simpa [hermiteBiehlerPolynomial, complexify, hI] using
-      isUpperHalfPlaneStable_complexify_of_splits hs hp
+    exact ⟨hasNonnegCoeffs_oddEvenPolynomial hpf.hasNonnegCoeffs (fun _ ↦ by simp),
+      hermiteBiehlerStableToHurwitzOddEven hpf.hasNonnegCoeffs (fun _ ↦ by simp)
+        (by simpa [hermiteBiehlerPolynomial, complexify, hI] using
+          isUpperHalfPlaneStable_complexify_of_splits hpf.splits hp)⟩
 
 /-- Both parts of a Hurwitz-stable `q(X²) + X p(X²)` are PF polynomials. -/
 theorem IsHurwitzStable.isPFPolynomial_oddEvenPolynomial {p q : ℝ[X]}

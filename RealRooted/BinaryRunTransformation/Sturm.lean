@@ -265,23 +265,10 @@ theorem strictInterl_binaryRunPolynomial_succ_reverse
     (n m : ℕ) (hm : m < n) (hmid : n < 2 * m) :
     StrictInterl (binaryRunPolynomial n (m + 1))
       (binaryRunPolynomial n m) := by
-  let j := n - m
-  have hj0 : 0 < j := by simp [j]; lia
-  have hjmid : 2 * j < n := by simp [j]; lia
-  have hforward := strictInterl_binaryRunPolynomial_succ n j hj0 hjmid
-  have hm0 : 0 < m := by lia
-  have hmle : m ≤ n := hm.le
-  have hmsucc : 0 < m + 1 := by lia
-  have hmsuccle : m + 1 ≤ n := by lia
-  have hreflect_m := binaryRunPolynomial_reflection n m hm0 hmle
-  have hreflect_succ :=
-    binaryRunPolynomial_reflection n (m + 1) hmsucc hmsuccle
-  have hj : j = n - m := rfl
-  have hleft : n + 1 - (m + 1) = j := by simp [j]
-  have hright : n + 1 - m = j + 1 := by simp [j]; lia
-  rw [hleft] at hreflect_succ
-  rw [hright] at hreflect_m
-  simpa [hreflect_succ, hreflect_m] using hforward
+  rw [← binaryRunPolynomial_reflection n m (by lia) hm.le,
+    ← binaryRunPolynomial_reflection n (m + 1) (by lia) (by lia),
+    show n + 1 - (m + 1) = n - m by lia, show n + 1 - m = n - m + 1 by lia]
+  exact strictInterl_binaryRunPolynomial_succ n (n - m) (by lia) (by lia)
 
 /-- Removing the shared zero at the origin gives strict interlacing in the
 usual no-common-root sense. -/

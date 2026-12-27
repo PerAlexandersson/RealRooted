@@ -217,18 +217,13 @@ theorem rootDistance_map_mul_le {S : Set ℝ} {T : ℝ[X] → ℝ[X]}
     {f g : ℝ[X]} (hf : IsRealRootedIn S f) (hg : IsRealRootedIn S g)
     (hfd : f.natDegree = d) (hgd : g.natDegree = d) :
     n * rootDistance (T f) (T g) ≤ a * rootDistance f g := by
-  obtain ⟨lo, hi, hlo, hhi, hld, hhd, hlf, hlg, hfh, hgh, hwidth⟩ :=
-    exists_rootwiseLE_bracket hf hg (hfd.trans hgd.symm)
-  have hl := hld.trans hfd
-  have hh := hhd.trans hfd
-  calc
-    n * rootDistance (T f) (T g) ≤ n * ((T hi).roots.sum - (T lo).roots.sum) :=
-      mul_le_mul_of_nonneg_left
-        (rootDistance_le_of_rootwiseLE (hmono hlo hf hl hfd hlf) (hmono hlo hg hl hgd hlg)
-          (hmono hf hhi hfd hh hfh) (hmono hg hhi hgd hh hgh)) hn
-    _ = a * rootDistance f g := by
-      rw [mul_sub, hsum hhi hh, hsum hlo hl, ← hwidth]
-      ring
+  subst hfd
+  obtain ⟨lo, hi, hlo, hhi, hl, hh, hlf, hlg, hfh, hgh, hwidth⟩ :=
+    exists_rootwiseLE_bracket hf hg hgd.symm
+  rw [← hwidth]
+  linarith [mul_le_mul_of_nonneg_left (rootDistance_le_of_rootwiseLE (hmono hlo hf hl rfl hlf)
+    (hmono hlo hg hl hgd hlg) (hmono hf hhi rfl hh hfh) (hmono hg hhi hgd hh hgh)) hn,
+    hsum hhi hh, hsum hlo hl]
 
 /-- A root-monotone operator with affine root sum is Lipschitz with its affine slope.
 The output degree is unrestricted. -/

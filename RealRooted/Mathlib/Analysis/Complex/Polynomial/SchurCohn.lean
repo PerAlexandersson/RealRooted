@@ -148,19 +148,12 @@ private theorem pow_card_mul_prod_le {s : Multiset ℂ} (hs : ∀ r ∈ s, ‖r�
     rw [_root_.map_ne_zero]
     rintro rfl
     norm_num at hz
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons a s ih =>
-    have hfac : ‖z‖ * ‖(conj z)⁻¹ - a‖ ≤ ‖z - a‖ := by
-      rw [← Complex.norm_conj z, ← norm_mul, mul_sub, mul_inv_cancel₀ hz0]
-      exact norm_one_sub_conj_mul_le (hs a (Multiset.mem_cons_self a s)) hz
-    have ih' := ih fun r hr => hs r (Multiset.mem_cons_of_mem hr)
-    rw [Multiset.card_cons, Multiset.map_cons, Multiset.map_cons, Multiset.prod_cons,
-      Multiset.prod_cons, pow_succ]
-    calc _ = (‖z‖ * ‖(conj z)⁻¹ - a‖) *
-          (‖z‖ ^ Multiset.card s * (s.map fun r => ‖(conj z)⁻¹ - r‖).prod) := by ring
-      _ ≤ _ := mul_le_mul hfac ih' (mul_nonneg (by positivity) (prod_map_norm_nonneg _ _))
-          (norm_nonneg _)
+  calc ‖z‖ ^ Multiset.card s * (s.map fun r => ‖(conj z)⁻¹ - r‖).prod
+      = (s.map fun r => ‖z‖ * ‖(conj z)⁻¹ - r‖).prod := by
+        rw [Multiset.prod_map_mul, Multiset.map_const', Multiset.prod_replicate]
+    _ ≤ _ := Multiset.prod_map_le_prod_map₀ _ _ (fun r _ => by positivity) fun r hr => by
+        rw [← Complex.norm_conj z, ← norm_mul, mul_sub, mul_inv_cancel₀ hz0]
+        exact norm_one_sub_conj_mul_le (hs r hr) hz
 
 private theorem prod_map_norm_lt_one {s : Multiset ℂ} (hs : ∀ r ∈ s, ‖r‖ < 1) (hne : s ≠ 0) :
     (s.map fun r => ‖0 - r‖).prod < 1 := by

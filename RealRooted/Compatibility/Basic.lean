@@ -265,21 +265,13 @@ lemma of_posComboRealRooted {f g : ℝ[X]}
     (hg : g ≠ 0 ∧ g.Splits) :
     Compatible f g := by
   intro α β hα hβ
-  by_cases hα0 : α = 0
-  · subst hα0
-    by_cases hβ0 : β = 0
-    · subst hβ0
-      simp
-    · right
-      simpa using isRealRooted_C_mul hg.1 hg.2 hβ0
-  · by_cases hβ0 : β = 0
-    · subst hβ0
-      right
-      simpa using isRealRooted_C_mul hf.1 hf.2 hα0
-    · right
-      have hα_pos : 0 < α := lt_of_le_of_ne hα (Ne.symm hα0)
-      have hβ_pos : 0 < β := lt_of_le_of_ne hβ (Ne.symm hβ0)
-      exact hfg hα_pos hβ_pos
+  rcases hα.eq_or_lt with rfl | hα'
+  · rcases hβ.eq_or_lt with rfl | hβ'
+    · simp
+    · simpa using Or.inr (isRealRooted_C_mul hg.1 hg.2 hβ'.ne')
+  · rcases hβ.eq_or_lt with rfl | hβ'
+    · simpa using Or.inr (isRealRooted_C_mul hf.1 hf.2 hα'.ne')
+    · exact .inr (hfg hα' hβ')
 
 /-- In equal degree, strict positive-combination real-rootedness upgrades to
 full nonnegative compatibility: the endpoint real-rootedness follows from the

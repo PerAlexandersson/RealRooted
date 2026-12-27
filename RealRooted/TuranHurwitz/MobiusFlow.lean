@@ -63,23 +63,14 @@ theorem normSq_sub_real_sub_normSq_one_sub_mul (u : ℂ) (r : ℝ) :
 theorem norm_pairedRoot_le_one {u : ℂ} (hu : 1 < ‖u‖) {r : ℝ}
     (hlo : -1 ≤ r) (hhi : r ≤ 1) :
     ‖((1 - (r : ℂ) * u) / (u - (r : ℂ))) ^ 2‖ ≤ 1 := by
-  have hr : ‖(r : ℂ)‖ ≤ 1 := by simpa using (abs_le.mpr ⟨hlo, hhi⟩)
-  have hden : u - (r : ℂ) ≠ 0 := by
-    intro heq
-    have hnorm := congrArg norm (sub_eq_zero.mp heq)
-    linarith
+  have hr : ‖(r : ℂ)‖ ≤ 1 := by simpa using abs_le.mpr ⟨hlo, hhi⟩
+  have hden : 0 < ‖u - (r : ℂ)‖ := by linarith [norm_sub_norm_le u (r : ℂ)]
   have hid := normSq_sub_real_sub_normSq_one_sub_mul u r
-  rw [Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq,
-    Complex.normSq_eq_norm_sq] at hid
-  have hrr : 0 ≤ 1 - r ^ 2 := by nlinarith
-  have huu : 0 ≤ ‖u‖ ^ 2 - 1 := by nlinarith
+  simp only [Complex.normSq_eq_norm_sq] at hid
   have hle : ‖1 - (r : ℂ) * u‖ ≤ ‖u - (r : ℂ)‖ := by
-    nlinarith [mul_nonneg hrr huu, norm_nonneg (1 - (r : ℂ) * u),
-      norm_nonneg (u - (r : ℂ))]
-  have hratio : ‖(1 - (r : ℂ) * u) / (u - (r : ℂ))‖ ≤ 1 := by
-    rw [norm_div]
-    exact (div_le_one (norm_pos_iff.mpr hden)).mpr hle
-  rw [norm_pow]
-  nlinarith [norm_nonneg ((1 - (r : ℂ) * u) / (u - (r : ℂ)))]
+    nlinarith [mul_nonneg (by nlinarith : 0 ≤ 1 - r ^ 2) (by nlinarith : 0 ≤ ‖u‖ ^ 2 - 1),
+      norm_nonneg (1 - (r : ℂ) * u)]
+  rw [norm_pow, norm_div]
+  exact pow_le_one₀ (by positivity) ((div_le_one hden).2 hle)
 
 end RealRooted.TuranHurwitz

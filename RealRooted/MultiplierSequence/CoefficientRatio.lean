@@ -66,18 +66,12 @@ theorem invPochhammerProduct_step {parameters : List ℝ}
   | cons a parameters ih =>
       have hstep : (a + k) * ((ascPochhammer ℝ (k + 1)).eval a)⁻¹ =
           ((ascPochhammer ℝ k).eval a)⁻¹ := by
-        have hne : a + k ≠ 0 := ne_of_gt (by
-          have := h a (by simp)
-          positivity)
-        simp [ascPochhammer_succ_eval, mul_inv_rev, hne]
+        have := h a (by simp)
+        simp [ascPochhammer_succ_eval, mul_inv_rev, (by positivity : a + k ≠ 0)]
       have hrest := ih (fun b hb => h b (by simp [hb]))
       simp only [invPochhammerProduct, List.map_cons, List.prod_cons] at *
-      calc
-        _ = ((a + k) * ((ascPochhammer ℝ (k + 1)).eval a)⁻¹) *
-            ((parameters.map (fun b : ℝ => b + k)).prod *
-              (parameters.map (fun b => ((ascPochhammer ℝ (k + 1)).eval b)⁻¹)).prod) := by
-                ring
-        _ = _ := by rw [hstep, hrest]
+      rw [← hstep, ← hrest]
+      ring
 
 /-- A two-sided Jensen polynomial with reciprocal-Pochhammer product weights. -/
 def pochhammerJensenPolynomial (d : ℕ) (lower upper : List ℝ) : ℝ[X] :=

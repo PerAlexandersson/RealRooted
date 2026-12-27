@@ -47,26 +47,6 @@ private theorem nat_pole_norm_lower {R : ℝ} (hR₀ : 0 ≤ R)
   have hprod : 0 ≤ R * n := mul_nonneg hR₀ (Nat.cast_nonneg n)
   constructor <;> nlinarith
 
-/-- Pairing opposite poles improves the zeroth-order bound to an inverse-square tail. -/
-private theorem cotTerm_norm_le {R : ℝ} (hR₀ : 0 ≤ R) (hR₁ : R < 1)
-    (n : ℕ) {z : ℂ} (hz : ‖z‖ < R) (hz' : z ∈ integerComplement) :
-    ‖cotTerm z n‖ ≤ (2 / (1 - R) ^ 2) * (1 / ((n : ℝ) + 1) ^ 2) := by
-  have hlower := nat_pole_norm_lower hR₀ hz n
-  have hp : 0 < (1 - R) * ((n : ℝ) + 1) := by positivity
-  rw [cotTerm_identity hz' n]
-  simp only [norm_mul, norm_div, norm_one, norm_ofNat]
-  calc
-    _ ≤ 2 * 1 * (1 / (((1 - R) * ((n : ℝ) + 1)) *
-        ((1 - R) * ((n : ℝ) + 1)))) := by
-      apply mul_le_mul
-      · have hz1 : ‖z‖ ≤ 1 := (le_of_lt hz).trans (le_of_lt hR₁)
-        linarith
-      · apply one_div_le_one_div_of_le (by positivity)
-        exact mul_le_mul hlower.2 hlower.1 (by positivity) (norm_nonneg _)
-      · positivity
-      · positivity
-    _ = _ := by simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]; ring
-
 /-- The derivative terms of the paired cotangent series have a uniform power bound. -/
 private theorem cotTerm_derivative_norm_le {R : ℝ} (hR₀ : 0 ≤ R) (hR₁ : R < 1)
     (k n : ℕ) {z : ℂ} (hz : ‖z‖ < R) (hz' : z ∈ integerComplement) :
@@ -145,19 +125,10 @@ private theorem iteratedDerivWithin_tsum_cotTerm {R : ℝ} (hR₀ : 0 ≤ R) (hR
           (integerComplement ∩ ball 0 R) z := by
   have hopen : IsOpen (integerComplement ∩ ball (0 : ℂ) R) :=
     isOpen_compl_range_intCast.inter isOpen_ball
-  by_cases hk : k = 1
-  · subst k
-    have hderiv := Complex.hasSum_deriv_of_summable_norm
-      (summable_cotTerm_derivative_bound R (k := 1) (by lia))
-      (fun n => by simpa using differentiableOn_cotTerm_derivative R 0 n) hopen
-      (fun n w hw => by
-        simpa using cotTerm_norm_le hR₀ hR₁ n (by simpa using hw.2) hw.1) hz
-    simp only [iteratedDerivWithin_one, derivWithin_of_isOpen hopen hz]
-    exact hderiv.tsum_eq.symm
-  · exact iteratedDerivWithin_tsum k hopen hz (fun z hz => summable_cotTerm hz.1)
-      (fun l hl _ => summableLocallyUniformlyOn_cotTerm_derivative hR₀ hR₁ hl)
-      (fun n l z _ hz =>
-        (differentiableOn_cotTerm_derivative R l n).differentiableAt (hopen.mem_nhds hz))
+  exact iteratedDerivWithin_tsum k hopen hz (fun z hz => summable_cotTerm hz.1)
+    (fun l hl _ => summableLocallyUniformlyOn_cotTerm_derivative hR₀ hR₁ hl)
+    (fun n l z _ hz =>
+      (differentiableOn_cotTerm_derivative R l n).differentiableAt (hopen.mem_nhds hz))
 
 /-- The positive and negative poles in a differentiated cotangent expansion are summable. -/
 private theorem summable_cotTerm_poles {k : ℕ} (hk : 1 ≤ k) (z : ℂ) :

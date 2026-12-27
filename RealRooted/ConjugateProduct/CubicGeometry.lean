@@ -31,25 +31,14 @@ namespace Complex
 the square of their sum, unless their sum vanishes. -/
 theorem mul_eq_normSq_div_mul_sq {a b : ℂ} (hn : ‖a‖ = ‖b‖) (hs : a + b ≠ 0) :
     a * b = (Complex.normSq a / Complex.normSq (a + b) : ℝ) * (a + b) ^ 2 := by
-  have hn' : Complex.normSq a = Complex.normSq b := by
-    simpa only [Complex.normSq_eq_norm_sq] using congrArg (fun r : ℝ => r ^ 2) hn
-  have he : a * b * conj (a + b) = (Complex.normSq a : ℂ) * (a + b) := by
-    calc
-      _ = (Complex.normSq a : ℂ) * b + (Complex.normSq b : ℂ) * a := by
-        rw [← Complex.mul_conj a, ← Complex.mul_conj b, map_add]
-        ring
-      _ = _ := by rw [← hn']; ring
-  have hns : Complex.normSq (a + b) ≠ 0 := (Complex.normSq_pos.mpr hs).ne'
-  have he' := congrArg (fun z : ℂ => z * (a + b)) he
-  have hs' : (Complex.normSq (a + b) : ℂ) ≠ 0 := by exact_mod_cast hns
+  have hn' : (Complex.normSq a : ℂ) = Complex.normSq b := by
+    rw [Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq, hn]
+  have hs' : (Complex.normSq (a + b) : ℂ) ≠ 0 := by
+    exact_mod_cast (Complex.normSq_pos.mpr hs).ne'
   push_cast
   rw [div_mul_eq_mul_div, eq_div_iff hs']
-  calc
-    a * b * (Complex.normSq (a + b) : ℂ) =
-        (Complex.normSq a : ℂ) * (a + b) ^ 2 := by
-      rw [← Complex.mul_conj]
-      linear_combination he'
-    _ = _ := by ring
+  simp only [← Complex.mul_conj, map_add] at hn' ⊢
+  linear_combination (-(a + b) * a) * hn'
 
 /-- Distinct equal-modulus numbers have squared norm greater than one quarter
 of the squared norm of their sum. -/

@@ -791,19 +791,12 @@ theorem signedWordEnumerator_eq_sum_expansionFiber
         signedExpansionIndexSummand weight index := by
   classical
   rw [signedWordEnumerator]
-  apply Finset.sum_bij
-    (fun word _ => compressedRunIndex word)
-  · intro word hword
-    exact compressedRunIndex_mem_signedSmirnovExpansionFiber word
-      (mem_signedWords_iff.mp hword)
-  · exact fun left _ right _ hindex => compressedRunIndex_injective hindex
-  · intro index hindex
-    obtain ⟨word, hword, hcompressed⟩ :=
-      compressedRunIndex_surjOn_signedSmirnovExpansionFiber index hindex
-    exact ⟨word, hword, hcompressed⟩
-  · intro word _
-    exact (signedExpansionIndexSummand_compressedRunIndex
-      weight word).symm
+  refine Finset.sum_nbij compressedRunIndex
+    (fun word hword => compressedRunIndex_mem_signedSmirnovExpansionFiber word
+      (mem_signedWords_iff.mp hword))
+    (fun _ _ _ _ hindex => compressedRunIndex_injective hindex)
+    (fun index hindex => compressedRunIndex_surjOn_signedSmirnovExpansionFiber index hindex)
+    fun word _ => (signedExpansionIndexSummand_compressedRunIndex weight word).symm
 
 /-- Checked coefficientwise Brändén--Vecchi negative-run substitution:
 the signed-word enumerator equals the substituted signed-Smirnov skeleton sum

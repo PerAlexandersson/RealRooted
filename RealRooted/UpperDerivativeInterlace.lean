@@ -50,17 +50,10 @@ theorem magnitude_cert_auto
     ∀ r, f.IsRoot r →
       b₁.eval r * (g₁.eval r) ^ 2 + b₂.eval r * (g₂.eval r * g₁.eval r) < 0 := by
   intro r hr
-  have hg₁prec : StrictInterl g₁ f := hg₁f.toStrictInterl
-  have hcross : 0 ≤ g₂.eval r * g₁.eval r :=
-    eval_mul_eval_nonneg_of_strictInterl_right hg₂f hg₁prec hg₂_pos hg₁_pos hr
-  have hg₁sq : 0 < (g₁.eval r) ^ 2 := by
-    have hne := hsimple r hr
-    positivity
-  have hhead : b₁.eval r * (g₁.eval r) ^ 2 < 0 :=
-    mul_neg_of_neg_of_pos (hb₁ r hr) hg₁sq
-  have hlag : b₂.eval r * (g₂.eval r * g₁.eval r) ≤ 0 :=
-    mul_nonpos_of_nonpos_of_nonneg (hb₂ r hr) hcross
-  linarith
+  have hcross := eval_mul_eval_nonneg_of_strictInterl_right hg₂f hg₁f.toStrictInterl hg₂_pos
+    hg₁_pos hr
+  linarith [mul_neg_of_neg_of_pos (hb₁ r hr) (sq_pos_iff.2 (hsimple r hr)),
+    mul_nonpos_of_nonpos_of_nonneg (hb₂ r hr) hcross]
 
 /-- Drop-in composition of `magnitude_cert_auto` with the successor-degree criterion. -/
 theorem strictInterl_of_magnitude_dominated_auto

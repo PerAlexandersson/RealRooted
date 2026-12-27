@@ -437,19 +437,14 @@ private theorem orderTwoBasis_state_interlacing
         orderTwoBasis a 1 c s (n + 1) - C h * orderTwoBasis a 1 c s n] := by
   induction n with
   | zero =>
-      simp only [orderTwoBasis, mul_one]
-      rw [← map_sub]
+      simp only [orderTwoBasis, mul_one, ← map_sub]
       exact constantPair_interlacing zero_le_one (sub_nonneg.mpr hhs)
   | succ n ih =>
-      have hout := matrix_preserves_interlacing_seq0_of_2x2_weak
-        (orderTwoFactorMatrix h (k - h))
+      rw [← orderTwoBasisState_action hsum hprod]
+      exact matrix_preserves_interlacing_seq0_of_2x2_weak _
         (orderTwoFactorMatrix_rect h (k - h))
         (orderTwoFactorMatrix_nonneg hh (sub_nonneg.mpr hhk))
-        (orderTwoFactorMatrix_affine hh (sub_nonneg.mpr hhk))
-        [orderTwoBasis a 1 c s n,
-          orderTwoBasis a 1 c s (n + 1) - C h * orderTwoBasis a 1 c s n]
-        (by simp) ih.1 ih.2
-      rwa [orderTwoBasisState_action hsum hprod] at hout
+        (orderTwoFactorMatrix_affine hh (sub_nonneg.mpr hhk)) _ (by simp) ih.1 ih.2
 
 private theorem orderTwoBasis_unitSlope_isPFPolynomial_of_conditions
     {a c s : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s)

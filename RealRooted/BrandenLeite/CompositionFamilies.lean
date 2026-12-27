@@ -327,21 +327,11 @@ theorem inversePowerCompositionRow_exact_X
         (PowerSeries.mk (inversePowerCompositionKernel e)) n ∧
       ¬X ^ 2 ∣ compositionRow
         (PowerSeries.mk (inversePowerCompositionKernel e)) n := by
-  have hcoeffOne :
-      (compositionRow
-          (PowerSeries.mk (inversePowerCompositionKernel e)) n).coeff 1 ≠ 0 := by
-    rw [coeff_one_compositionRow_inversePowerCompositionKernel he hn]
-    have hchoose :
-        Nat.choose (e - 1 + (n - 1)) (e - 1) ≠ 0 :=
-      Nat.choose_ne_zero_iff.mpr (Nat.le_add_right (e - 1) (n - 1))
-    exact_mod_cast hchoose
-  constructor
-  · rw [Polynomial.X_dvd_iff]
-    exact coeff_zero_compositionRow_inversePowerCompositionKernel e
-      (Nat.ne_zero_of_lt hn)
-  · intro hdvd
-    exact hcoeffOne
-      ((Polynomial.X_pow_dvd_iff.mp hdvd) 1 (by norm_num))
+  refine ⟨X_dvd_iff.mpr (coeff_zero_compositionRow_inversePowerCompositionKernel e
+    (Nat.ne_zero_of_lt hn)), fun hdvd => ?_⟩
+  have h := (X_pow_dvd_iff.mp hdvd) 1 (by norm_num)
+  rw [coeff_one_compositionRow_inversePowerCompositionKernel he hn] at h
+  exact (Nat.choose_pos (Nat.le_add_right _ _)).ne' (by exact_mod_cast h)
 
 /-- Inverse-power composition rows are PF and consecutive rows are in
 zero-aware interlacing. -/

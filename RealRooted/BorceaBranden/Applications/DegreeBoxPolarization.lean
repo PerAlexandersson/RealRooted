@@ -536,16 +536,11 @@ theorem sourceBlockPolarization_algebraicSymbol_finOne_eq_sum
             (T (basisDegreeOfLE (R := ℂ) (fun _ : Fin 1 => n)
               (finOneDegreeIndex n (n - r)))) *
           rename Sum.inr (esymm (Fin n) ℂ r) := by
-  unfold sourceBlockPolarization
-  apply Finset.sum_congr rfl
-  intro r hr
+  refine Finset.sum_congr rfl fun r hr => ?_
   have hr_le : r ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hr)
-  rw [sourceCoefficient_algebraicSymbol_finOne n r T hr_le, Nat.choose_symm hr_le]
-  have hchoose : n.choose r ≠ 0 := (Nat.choose_pos hr_le).ne'
-  rw [map_mul]
-  simp only [rename_C]
-  rw [← mul_assoc, ← C_mul]
-  simp [hchoose]
+  rw [sourceCoefficient_algebraicSymbol_finOne n r T hr_le, Nat.choose_symm hr_le, map_mul,
+    rename_C, ← mul_assoc, ← C_mul]
+  simp [(Nat.choose_pos hr_le).ne']
 
 /-- Borcea--Branden, Lemma 2.5: source polarization of an operator polarizes
 its finite algebraic symbol in the source-variable block. -/

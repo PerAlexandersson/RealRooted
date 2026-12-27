@@ -82,24 +82,10 @@ theorem tendsto_linearFactorPrefix
 theorem linearFactorProduct_constantCoeff
     (c : ℕ → ℝ) (hc : Summable fun i => |c i|) :
     PowerSeries.constantCoeff (linearFactorProduct c) = 1 := by
-  have hlimit :=
-    (PowerSeries.WithPiTopology.continuous_constantCoeff ℝ).continuousAt.tendsto.comp
-      (tendsto_linearFactorPrefix c hc)
-  have heq : (fun N => PowerSeries.constantCoeff
-      (∏ i ∈ Finset.range N,
-        (1 + PowerSeries.C (c i) * PowerSeries.X))) = fun _ => 1 := by
-    funext N
-    simp
-  change Tendsto (fun N => PowerSeries.constantCoeff
-    (∏ i ∈ Finset.range N,
-      (1 + PowerSeries.C (c i) * PowerSeries.X))) atTop
-        (𝓝 (PowerSeries.constantCoeff (linearFactorProduct c))) at hlimit
-  have hone : Tendsto (fun N => PowerSeries.constantCoeff
-      (∏ i ∈ Finset.range N,
-        (1 + PowerSeries.C (c i) * PowerSeries.X))) atTop (𝓝 1) := by
-    rw [heq]
-    exact tendsto_const_nhds
-  exact tendsto_nhds_unique hlimit hone
+  refine tendsto_nhds_unique
+    ((PowerSeries.WithPiTopology.continuous_constantCoeff ℝ).continuousAt.tendsto.comp
+      (tendsto_linearFactorPrefix c hc)) ?_
+  simp [Function.comp_def]
 
 /-- Inversion is coefficientwise continuous along families whose constant
 coefficient is fixed at one. -/

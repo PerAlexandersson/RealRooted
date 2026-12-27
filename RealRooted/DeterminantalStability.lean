@@ -135,22 +135,13 @@ theorem mvUpperHalfPlaneStableOrZero_detPencil
     (hA : A.IsHermitian) (hB : ∀ k, (B k).PosSemidef) :
     MvUpperHalfPlaneStableOrZero (detPencil A B) := by
   classical
-  by_cases hP : detPencil A B = 0
-  · exact Or.inl hP
-  refine Or.inr ?_
-  intro z hz hzero
-  -- a kernel vector at `z`
-  have hdet : (A + ∑ k : sigma, z k • B k).det = 0 := by rw [← eval_detPencil]; exact hzero
-  obtain ⟨v, hv0, hv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
-  obtain ⟨hAv, hBv⟩ :=
-    mulVec_eq_zero_of_pencil_mulVec_eq_zero hA hB (fun k => hz k) hv
-  -- then every specialization is singular, contradicting `detPencil ≠ 0`
-  obtain ⟨w, _hw, hwne⟩ := exists_upperHalfPlane_eval_ne_zero hP
-  refine hwne ?_
-  rw [eval_detPencil]
-  refine Matrix.exists_mulVec_eq_zero_iff.mp ⟨v, hv0, ?_⟩
-  rw [pencil_mulVec, hAv]
-  simp [hBv]
+  refine (eq_or_ne (detPencil A B) 0).imp_right fun hP z hz hzero => ?_
+  obtain ⟨v, hv0, hv⟩ :=
+    Matrix.exists_mulVec_eq_zero_iff.mpr ((eval_detPencil A B z).symm.trans hzero)
+  obtain ⟨hAv, hBv⟩ := mulVec_eq_zero_of_pencil_mulVec_eq_zero hA hB hz hv
+  obtain ⟨w, -, hwne⟩ := exists_upperHalfPlane_eval_ne_zero hP
+  refine hwne ((eval_detPencil A B w).trans (Matrix.exists_mulVec_eq_zero_iff.mp ⟨v, hv0, ?_⟩))
+  simp [pencil_mulVec, hAv, hBv]
 
 /-! ### The real symmetric case -/
 

@@ -84,18 +84,12 @@ theorem polynomial_strict_splits_simple_roots_neg
       ∀ r ∈ (polynomial m δ c d U V).roots, r < 0 := by
   have hpackage := polynomial_strict_package hm hc hd hU hV hδ hδ1
   have hnonneg := hasNonnegCoeffs_polynomial_of_pos hm hδ.le hc hd hU hV
-  have hne := (monic_polynomial m δ c d U V).ne_zero
-  refine ⟨hpackage.2.2.1, hpackage.2.2.2.2.1, ?_⟩
-  intro r hr
-  have hrle : r ≤ 0 := roots_nonpos_of_hasNonnegCoeffs hnonneg r hr
-  have hrne : r ≠ 0 := by
-    intro hrzero
-    subst r
-    have hroot : (polynomial m δ c d U V).IsRoot 0 :=
-      (Polynomial.mem_roots hne).mp hr
-    have hzero : (polynomial m δ c d U V).coeff 0 = 0 := by rwa [Polynomial.coeff_zero_eq_eval_zero]
-    exact (ne_of_gt (coeff_zero_pos_of_pos hm hδ.le hc hd hU hV)) hzero
-  exact lt_of_le_of_ne hrle hrne
+  refine ⟨hpackage.2.2.1, hpackage.2.2.2.2.1, fun r hr => ?_⟩
+  refine lt_of_le_of_ne (roots_nonpos_of_hasNonnegCoeffs hnonneg r hr) ?_
+  rintro rfl
+  refine (coeff_zero_pos_of_pos hm hδ.le hc hd hU hV).ne' ?_
+  rw [coeff_zero_eq_eval_zero]
+  exact (Polynomial.mem_roots (monic_polynomial m δ c d U V).ne_zero).mp hr
 
 /-- In the open increment range, the deformation has exactly `m` roots,
 counted with multiplicity.  Together with

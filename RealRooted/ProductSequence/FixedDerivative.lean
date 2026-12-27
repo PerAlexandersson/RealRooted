@@ -163,20 +163,13 @@ private lemma lagDifference_pow_apply (p : ℝ[X]) (P : ℕ → ℝ[X]) (m n : �
         (-1 : ℝ[X]) ^ i * (m.choose i : ℝ[X]) * p ^ i * P (n + m - i) := by
   have hpow := congr_fun
     (LinearMap.congr_fun ((sequenceMul_commute_sequenceShift (-p)).add_pow m) P) n
-  unfold lagDifference
-  rw [hpow]
-  simp only [LinearMap.sum_apply, Finset.sum_apply]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hi_le : i ≤ m := by simpa using Finset.mem_range.mp hi
-  rw [mul_assoc, mul_apply_eq_comp, mul_apply_eq_comp,
-    natCast_apply_eq_smul, map_nsmul, map_nsmul]
-  rw [Pi.smul_apply, nsmul_eq_mul]
-  change (m.choose i : ℝ[X]) *
-    (sequenceMul (-p) ^ i) ((sequenceShift ^ (m - i)) P) n = _
-  rw [sequenceMul_pow_apply, sequenceShift_pow_apply, neg_pow]
-  have hindex : n + (m - i) = n + m - i := by lia
-  rw [hindex]
+  simp only [lagDifference, hpow, LinearMap.sum_apply, Finset.sum_apply]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have := Finset.mem_range.mp hi
+  rw [mul_assoc, mul_apply_eq_comp, mul_apply_eq_comp, natCast_apply_eq_smul, map_nsmul, map_nsmul,
+    Pi.smul_apply, nsmul_eq_mul]
+  change (m.choose i : ℝ[X]) * (sequenceMul (-p) ^ i) ((sequenceShift ^ (m - i)) P) n = _
+  rw [sequenceMul_pow_apply, sequenceShift_pow_apply, neg_pow, show n + (m - i) = n + m - i by lia]
   ring
 
 private lemma iterate_derivative_mul_X_sub_C (p : ℝ[X]) (a : ℝ) (m : ℕ) :

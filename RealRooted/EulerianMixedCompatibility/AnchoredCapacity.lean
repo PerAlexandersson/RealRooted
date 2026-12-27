@@ -155,19 +155,14 @@ theorem splits_eulerInsertionStep_add_const_sub_const
     (hmnn : HasNonnegCoeffs (C ((d : ℝ) + 1) * p + (1 - X) * p.derivative))
     (hnn : HasNonnegCoeffs (p - C ((t - lambda) / c))) :
     (eulerInsertionStep c d p + C lambda - C t).Splits := by
-  have hcompat : Compatible (eulerInsertionStep 0 d p) (p - C ((t - lambda) / c)) := by
-    rw [eulerInsertionStep_zero_eq_X_mul]
-    exact (Compatible.of_strictInterl
+  have hcompat : Compatible (eulerInsertionStep 0 d p) (p - C ((t - lambda) / c)) :=
+    eulerInsertionStep_zero_eq_X_mul d p ▸ (Compatible.of_strictInterl
       (strictInterl_mul_X_of_strictInterl_of_nonneg he hmnn hnn)).comm
   have hid := eulerInsertionStep_add_const_sub_const_div hc.ne' lambda t d p
   rw [hid]
-  apply hcompat.splits_add_C_mul hc.le
-  rw [← hid]
-  intro hz
-  have hdeg := (eulerInsertionStep_degree_pos (c := c) hd hp).1
-  have heq := congrArg natDegree hz
-  simp only [natDegree_sub_C, natDegree_add_C, natDegree_zero] at heq
-  lia
+  refine hcompat.splits_add_C_mul hc.le fun hz => ?_
+  simpa [(eulerInsertionStep_degree_pos (c := c) hd hp).1] using
+    congrArg natDegree (hid.trans hz)
 
 /-- Endpoint interpolation and positive-`X` transfer supply all required compatibilities. -/
 theorem compatible_eulerInsertionStep_zero_sub_const_of_endpoints

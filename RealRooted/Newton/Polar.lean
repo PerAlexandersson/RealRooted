@@ -46,22 +46,14 @@ private theorem splits_bound_polar {n : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤ 
     (C (n : ℝ) * p + (C a - X) * derivative p).Splits := by
   let g := p.comp (X + C a)
   have hg : g.natDegree ≤ n := by simpa [g, natDegree_comp] using hp
-  have hgs : g.Splits := hs.comp_X_add_C a
   have hzero : (C (n : ℝ) * g - X * derivative g).Splits := by
     rw [C_mul_sub_X_mul_derivative_eq_reflect hg]
-    apply (hgs.reflect hg).derivative.reflect
+    apply ((hs.comp_X_add_C a).reflect hg).derivative.reflect
     exact (natDegree_derivative_le _).trans
       (Nat.sub_le_sub_right (natDegree_reflect_le.trans (max_le le_rfl hg)) 1)
-  have hcomp : (C (n : ℝ) * p + (C a - X) * derivative p).comp (X + C a) =
-      C (n : ℝ) * g - X * derivative g := by
-    simp only [g, add_comp, mul_comp, C_comp, sub_comp, X_comp, derivative_comp,
-      derivative_add, derivative_X, derivative_C, add_zero, one_mul]
-    ring
-  have ht : ((C (n : ℝ) * p + (C a - X) * derivative p).comp (X + C a)).Splits :=
-    hcomp ▸ hzero
-  have he : (X + C a : ℝ[X]).comp (X - C a) = X := by simp
-  have ht' := ht.comp_X_sub_C a
-  rwa [comp_assoc, he, comp_X] at ht'
+  convert hzero.comp_X_sub_C a using 2
+  simp [g, derivative_comp, comp_assoc]
+  ring
 
 /-- Normalized polar steps preserve real splitting, including degree drops. -/
 theorem splits_meanPolarStep {n : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤ n)

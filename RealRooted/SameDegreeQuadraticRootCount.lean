@@ -94,16 +94,10 @@ theorem not_separated_of_monic_pencil_splits
   · contrapose! hsplit
     convert exists_pos_combo_not_splits_of_quadratic_roots_separated hab hcd hsplit using 1
   · have h_contra : ∀ t : ℝ, 0 < t →
-        ((X - C c) * (X - C d) + C t * ((X - C a) * (X - C b))).Splits := by
-      intro t ht
-      have key : (X - C c) * (X - C d) + C t * ((X - C a) * (X - C b))
-          = C t * ((X - C a) * (X - C b)
-              + C (1 / t) * ((X - C c) * (X - C d))) := by
-        apply Polynomial.funext
-        intro x
-        simp only [eval_add, eval_mul, eval_sub, eval_C, eval_X]
-        grind
-      simp_all
+        ((X - C c) * (X - C d) + C t * ((X - C a) * (X - C b))).Splits := fun t ht => by
+      have hC : C t * C (1 / t) = 1 := by rw [← C_mul, mul_one_div_cancel ht.ne', C_1]
+      convert (Splits.C t).mul (hsplit (1 / t) (by positivity)) using 1
+      linear_combination (-(X - C c) * (X - C d)) * hC
     contrapose! h_contra
     convert exists_pos_combo_not_splits_of_quadratic_roots_separated hcd hab h_contra using 1
 

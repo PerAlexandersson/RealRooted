@@ -215,22 +215,16 @@ theorem resolvedChowCombination_isPF
     (resolution : BrandenLeite.Resolution A) {n : ℕ}
     {a : ℕ → ℝ} (ha : ∀ j, j ≤ n → 0 ≤ a j) :
     IsPFPolynomial (resolvedChowCombination resolution n a) := by
-  have hrow := resolvedChowRow_reflectionInterlacing resolution n
-  have hscaled := hrow.nonnegScalarMultiples
+  have hscaled := (resolvedChowRow_reflectionInterlacing resolution n).nonnegScalarMultiples
     (resolvedChowRow_forall₂_scaled resolution ha)
-  have hsingle : IsReflectionInterlacingSeq n
-      [resolvedChowCombination resolution n a] := by
-    have hcollapsed := IsReflectionInterlacingSeq.collapseBlock
-      (left := []) (block := scaledResolvedChowRow resolution n a)
-      (right := []) (by simpa using hscaled)
-    simpa [scaledResolvedChowRow_sum] using hcollapsed
-  apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
-  · exact hsingle.closedSequence.nonnegCoeffs _ (by
-      simp [reflectionClosure])
-  · by_cases hzero : resolvedChowCombination resolution n a = 0
-    · exact Or.inl hzero
-    · exact Or.inr <| hsingle.closedSequence.splits (by
-        simp [reflectionClosure]) hzero
+  have hsingle : IsReflectionInterlacingSeq n [resolvedChowCombination resolution n a] := by
+    simpa [scaledResolvedChowRow_sum] using IsReflectionInterlacingSeq.collapseBlock
+      (left := []) (block := scaledResolvedChowRow resolution n a) (right := [])
+      (by simpa using hscaled)
+  exact IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
+    (hsingle.closedSequence.nonnegCoeffs _ (by simp [reflectionClosure]))
+    (or_iff_not_imp_left.2 fun hzero =>
+      hsingle.closedSequence.splits (by simp [reflectionClosure]) hzero)
 
 /-- The first and last transformed resolving polynomials bound every
 nonnegative row combination in zero-aware interlacing. -/

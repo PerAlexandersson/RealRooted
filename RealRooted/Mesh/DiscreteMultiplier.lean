@@ -220,24 +220,18 @@ private theorem strictInterl_add_C_mul_X_mul {p q T : ℝ[X]} {a b : ℝ} {n : �
 private theorem meshGE_one_of_strictInterl_comp {W p : ℝ[X]} {n : ℕ}
     (hWp : StrictInterl W p) (hWq : StrictInterl W (p.comp (X - C 1)))
     (hWdeg : W.natDegree = n) (hpdeg : p.natDegree = n) : W.MeshGE 1 := by
-  have hWs : W.Splits := hWp.1.2
-  have hps : p.Splits := hWp.2.1.2
-  have hqs : (p.comp (X - C 1)).Splits := hWq.2.1.2
-  have hcardp : p.roots.card = n := by rw [splits_iff_card_roots.mp hps, hpdeg]
-  have hcardW : W.roots.card = n := by rw [splits_iff_card_roots.mp hWs, hWdeg]
+  have hWs := hWp.1.2
   have hqdeg : (p.comp (X - C 1)).natDegree = n := by rw [natDegree_comp_X_sub_C_one, hpdeg]
-  have hb1 := (strictInterl_iff_orderedRoot_bounds hWp.1.1 hWs hWp.2.1.1 hps hWdeg hpdeg).mp hWp
-  have hb2 := (strictInterl_iff_orderedRoot_bounds hWq.1.1 hWs hWq.2.1.1 hqs hWdeg hqdeg).mp hWq
+  have hb1 :=
+    (strictInterl_iff_orderedRoot_bounds hWp.1.1 hWs hWp.2.1.1 hWp.2.1.2 hWdeg hpdeg).mp hWp
+  have hb2 :=
+    (strictInterl_iff_orderedRoot_bounds hWq.1.1 hWs hWq.2.1.1 hWq.2.1.2 hWdeg hqdeg).mp hWq
   refine ⟨hWs, zero_le_one, fun i hi => ?_⟩
-  have hlen : (W.roots.sort (· ≤ ·)).length = n := by rw [Multiset.length_sort, hcardW]
-  rw [hlen] at hi
-  have hi0 : i < n := by lia
-  have h1 : orderedRoot W n ⟨i, hi0⟩ ≤ orderedRoot p n ⟨i, hi0⟩ := hb1.1 ⟨i, hi0⟩
-  have h2 : orderedRoot (p.comp (X - C 1)) n ⟨i, hi0⟩ ≤ orderedRoot W n ⟨i + 1, hi⟩ :=
-    hb2.2 ⟨i, hi0⟩ hi
-  rw [orderedRoot_comp_X_sub_C_one p hcardp] at h2
-  change orderedRoot W n ⟨i, hi0⟩ + 1 ≤ orderedRoot W n ⟨i + 1, hi⟩
-  linarith
+  rw [Multiset.length_sort, splits_iff_card_roots.mp hWs, hWdeg] at hi
+  have h2 := hb2.2 ⟨i, by lia⟩ hi
+  rw [orderedRoot_comp_X_sub_C_one p (by rw [splits_iff_card_roots.mp hWp.2.1.2, hpdeg])] at h2
+  change orderedRoot W n ⟨i, by lia⟩ + 1 ≤ orderedRoot W n ⟨i + 1, hi⟩
+  linarith [hb1.1 ⟨i, by lia⟩]
 
 /-- On the negative reals `a p + b X T` has no zero when `p` and `X T` have positive leading
 coefficients, degree `n`, and nonnegative roots. -/

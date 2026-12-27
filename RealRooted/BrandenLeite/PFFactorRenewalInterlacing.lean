@@ -38,16 +38,9 @@ theorem renewalPolynomial_C_mul (R : ℝ[X]) {c : ℝ} (hc : c ≠ 0)
     comp_C_mul_X_coeff, coeff_renewalPolynomial _ _ _ _ hm,
     mul_pow, ← C_pow, coeff_C_mul]
   by_cases hj : m * j ≤ n
-  · have hexp : c ^ (n - m * j) * c ^ (m * j) = c ^ n := by rw [← pow_add, Nat.sub_add_cancel hj]
-    rw [inv_pow, ← pow_mul]
-    have hpow : c ^ (m * j) ≠ 0 := pow_ne_zero _ hc
-    apply (mul_right_cancel₀ hpow)
-    calc
-      c ^ (n - m * j) * (R ^ (n - m * j)).coeff j * c ^ (m * j) =
-          c ^ n * (R ^ (n - m * j)).coeff j := by
-            rw [mul_right_comm, hexp]
-      _ = c ^ n * ((R ^ (n - m * j)).coeff j * (c ^ (m * j))⁻¹) *
-          c ^ (m * j) := by field_simp
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hj
+    rw [inv_pow, ← pow_mul, Nat.add_sub_cancel_left, pow_add]
+    field_simp
   · have hj0 : j ≠ 0 := by intro h; simp [h] at hj
     simp [Nat.sub_eq_zero_of_le (by lia : n ≤ m * j), coeff_one, hj0]
 

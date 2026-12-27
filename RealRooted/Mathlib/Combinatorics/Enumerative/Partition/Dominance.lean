@@ -76,24 +76,14 @@ Young diagram. -/
 theorem prefixSum_eq_card_filter_fst {n : ℕ} (mu : n.Partition) (k : ℕ) :
     mu.prefixSum k =
       #{c ∈ (YoungDiagram.ofPartition mu).cells | c.1 < k} := by
-  let Y := YoungDiagram.ofPartition mu
-  have hf : ∀ c ∈ Y.cells.filter fun c => c.1 < k,
-      c.1 ∈ range k := by simp
-  have hr : ∀ i ∈ range k,
-      #{c ∈ Y.cells.filter fun c => c.1 < k | c.1 = i} = Y.rowLen i := by
-    intro i hi
-    rw [YoungDiagram.rowLen_eq_card]
-    apply congrArg Finset.card
-    ext c
-    have hik : i < k := mem_range.mp hi
-    simp only [YoungDiagram.row, mem_filter, YoungDiagram.mem_cells]
-    constructor
-    · rintro ⟨⟨hc, _⟩, heq⟩
-      exact ⟨hc, heq⟩
-    · rintro ⟨hc, heq⟩
-      exact ⟨⟨hc, heq.symm ▸ hik⟩, heq⟩
-  rw [prefixSum, Finset.card_eq_sum_card_fiberwise hf]
-  exact Finset.sum_congr rfl fun i hi => (hr i hi).symm
+  refine Eq.trans ?_ (Finset.card_eq_sum_card_fiberwise (f := Prod.fst) (t := range k)
+    fun c hc => mem_range.2 (mem_filter.1 hc).2).symm
+  refine Finset.sum_congr rfl fun i hi => ?_
+  change (YoungDiagram.ofPartition mu).rowLen i = _
+  rw [YoungDiagram.rowLen_eq_card]
+  congr 1
+  ext c
+  simp +contextual [YoungDiagram.row, mem_range.mp hi]
 
 private theorem topRows_eq_rectangle_union_right (Y : YoungDiagram) (k : ℕ) :
     Y.cells.filter (fun c => c.1 < Y.colLen k) =

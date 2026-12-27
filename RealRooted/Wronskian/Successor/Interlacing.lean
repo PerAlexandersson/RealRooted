@@ -26,22 +26,13 @@ lemma listInterlaces_ofFn_succ :
     StrictMono r →
     (∀ k : Fin n, r k.castSucc < s k ∧ s k < r k.succ) →
     ListInterlaces (List.ofFn s) (List.ofFn r)
-  | 0, s, r, _, _ => by
-      rw [show List.ofFn s = [] from by simp,
-          show List.ofFn r = [r 0] from by simp]
-      trivial
+  | 0, s, r, _, _ => by simp [ListInterlaces]
   | (n + 1), s, r, hr, hgap => by
       have ih := listInterlaces_ofFn_succ (fun i : Fin n => s i.succ)
         (fun i : Fin (n + 1) => r i.succ) (fun a b h => hr (by grind))
         (fun k => by grind)
-      rw [List.ofFn_succ]
-      rw [show (List.ofFn r) = r 0 :: r (Fin.succ 0) ::
-            List.ofFn (fun i : Fin n => r i.succ.succ) by simp]
-      refine ⟨?_, ?_, ?_⟩
-      · have hzero := (hgap 0).1
-        simpa using hzero.le
-      · grind
-      · simp_all
+      simp only [List.ofFn_succ] at ih ⊢
+      exact ⟨(hgap 0).1.le, (hgap 0).2.le, ih⟩
 
 /-- A strict Wronskian sign at every root of the higher-degree polynomial
 forces strict interlacing across a one-degree increase. -/

@@ -63,19 +63,13 @@ theorem natDegree_gammaTransform_two_step
       ((X + 1) * gammaTransform (2 * n) γ).natDegree = 2 * n + 1 ∧
         (gammaTransform (2 * n + 2) δ).natDegree = 2 * n + 2 := by
   have degree_eq (d : ℕ) (p : ℝ[X]) (h0 : p.coeff 0 ≠ 0) :
-      (gammaTransform d p).natDegree = d := by
-    refine Nat.le_antisymm (natDegree_gammaTransform_le d p) ?_
-    exact le_natDegree_of_ne_zero (by simpa only [coeff_ambient_gammaTransform] using h0)
-  have hFdeg := degree_eq (2 * n) γ hγ0
-  have hFne : gammaTransform (2 * n) γ ≠ 0 := by
-    intro hzero
-    have hcoeff := congrArg (fun p : ℝ[X] ↦ p.coeff (2 * n)) hzero
-    apply hγ0
-    simpa only [coeff_ambient_gammaTransform, coeff_zero] using hcoeff
-  have hlinearMonic : (X + 1 : ℝ[X]).Monic := by monicity!
-  have hlinear : (X + 1 : ℝ[X]).natDegree = 1 := by compute_degree!
-  refine ⟨hFdeg, ?_, degree_eq (2 * n + 2) δ hδ0⟩
-  rw [natDegree_mul hlinearMonic.ne_zero hFne, hlinear, hFdeg]
-  lia
+      (gammaTransform d p).natDegree = d :=
+    Nat.le_antisymm (natDegree_gammaTransform_le d p)
+      (le_natDegree_of_ne_zero (by simpa only [coeff_ambient_gammaTransform] using h0))
+  have hFne : gammaTransform (2 * n) γ ≠ 0 := fun hzero => hγ0 <| by
+    simpa [coeff_ambient_gammaTransform] using congrArg (fun p : ℝ[X] ↦ p.coeff (2 * n)) hzero
+  refine ⟨degree_eq _ γ hγ0, ?_, degree_eq _ δ hδ0⟩
+  rw [natDegree_mul (by simpa using X_add_C_ne_zero (1 : ℝ)) hFne, degree_eq _ γ hγ0, add_comm]
+  simp
 
 end RealRooted

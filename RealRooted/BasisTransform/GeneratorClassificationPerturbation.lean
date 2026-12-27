@@ -36,19 +36,12 @@ theorem splits_X_pow_add_C_iff {m : ℕ} (hm : 3 ≤ m) (c : ℝ) :
   · intro hs
     by_contra hc
     have hdeg : 1 ≤ (X ^ m + C c : ℝ[X]).natDegree := by
-      have hcoeff : (X ^ m + C c : ℝ[X]).coeff m = 1 := by
-        simp only [coeff_add, coeff_X_pow_self, coeff_C, ite_eq_right (by lia : m ≠ 0), add_zero]
-      have := le_natDegree_of_ne_zero
-        (show (X ^ m + C c : ℝ[X]).coeff m ≠ 0 by rw [hcoeff]; norm_num)
+      rw [natDegree_X_pow_add_C]
       lia
-    have hd : (X ^ m + C c : ℝ[X]).derivative.eval 0 = 0 := by
-      simp [derivative_X_pow, show m - 1 ≠ 0 by lia]
-    have hdd : (X ^ m + C c : ℝ[X]).derivative.derivative.eval 0 = 0 := by
-      simp [derivative_X_pow, derivative_mul, show m - 1 - 1 ≠ 0 by lia]
     have hstrict := deriv2_mul_lt_deriv_sq_at_non_root hs hdeg
       (a := 0) (by simpa [show m ≠ 0 by lia] using hc)
-    rw [hd, hdd] at hstrict
-    norm_num at hstrict
+    simp [derivative_X_pow, derivative_mul, show m - 1 ≠ 0 by lia,
+      show m - 1 - 1 ≠ 0 by lia] at hstrict
   · rintro rfl
     simpa only [map_zero, add_zero] using (Splits.X (R := ℝ)).pow m
 

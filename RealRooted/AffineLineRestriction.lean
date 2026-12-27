@@ -125,21 +125,9 @@ theorem mvRealStable_of_forall_realAffineLineRestriction
       (realAffineLineRestriction a b P).Splits ∧
         realAffineLineRestriction a b P ≠ 0) :
     MvRealStable P := by
-  intro z hz
-  let a : σ → ℝ := fun i => (z i).re
-  let b : σ → ℝ := fun i => (z i).im
-  have hb : ∀ i, 0 < b i := hz
-  obtain ⟨hq_splits, hq_ne⟩ := hP a b hb
-  intro hzero
-  have hi : (realAffineLineRestriction a b P).aeval Complex.I = 0 := by
-    rw [aeval_realAffineLineRestriction]
-    have hz_eq :
-        (fun i => (a i : ℂ) + (b i : ℂ) * Complex.I) = z := by
-      funext i
-      exact Complex.ext (by simp [a, b]) (by simp [a, b])
-    rwa [hz_eq]
-  have him := im_eq_zero_of_aeval_eq_zero hq_ne hq_splits hi
-  simp at him
+  intro z hz hzero
+  obtain ⟨hs, hn⟩ := hP (fun i => (z i).re) (fun i => (z i).im) hz
+  simpa using im_eq_zero_of_aeval_eq_zero hn hs (z := Complex.I) (by simpa using hzero)
 
 /-- Real stability is equivalent to nonzero real-rootedness of every real
 affine-line restriction in a strictly positive direction. -/

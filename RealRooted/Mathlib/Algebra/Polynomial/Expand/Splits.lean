@@ -42,17 +42,12 @@ theorem splits_expand_two_of_splits_of_forall_roots_nonneg (p : ℝ[X])
   refine (Splits.C _).mul (Splits.multisetProd ?_)
   rw [Multiset.map_map]
   intro f hf
-  rw [Multiset.mem_map] at hf
-  obtain ⟨r, hr, rfl⟩ := hf
-  change (expand ℝ 2 (X - C r)).Splits
-  simp only [expand_eq_comp_X_pow, comp, eval₂_sub, eval₂_X, eval₂_C]
-  have hsq : (Real.sqrt r) ^ 2 = r := Real.sq_sqrt (hroots r hr)
-  rw [show X ^ 2 - C r = (X - C (Real.sqrt r)) * (X + C (Real.sqrt r)) by
-    calc
-      X ^ 2 - C r = X ^ 2 - C ((Real.sqrt r) ^ 2) := by rw [hsq]
-      _ = (X - C (Real.sqrt r)) * (X + C (Real.sqrt r)) := by
-        rw [map_pow]
-        ring]
+  obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hf
+  obtain ⟨s, rfl⟩ : ∃ s, r = s ^ 2 := ⟨Real.sqrt r, (Real.sq_sqrt (hroots r hr)).symm⟩
+  change (expand ℝ 2 (X - C (s ^ 2))).Splits
+  rw [map_sub, expand_X, expand_C, show (X ^ 2 - C (s ^ 2) : ℝ[X]) = (X - C s) * (X + C s) by
+    rw [map_pow]
+    ring]
   exact (Splits.X_sub_C _).mul (Splits.X_add_C _)
 
 /-- If the squaring expansion of a real polynomial splits, then the source

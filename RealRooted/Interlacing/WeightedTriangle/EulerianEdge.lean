@@ -343,24 +343,19 @@ private theorem sign_last_at_zero (H : EulerianEdge a b u c w) (L : Level a b u 
 private theorem step_zero (H : EulerianEdge a b u c w) (L : Level a b u c w n R) :
     ∃ U : ℕ → ℝ, (∀ t < n + 2, (weightedTriangle a b u c w (n + 3 + 1) 0).IsRoot (U t)) ∧
       (∀ i ≤ n, U i < R 0 i ∧ R 0 i < U (i + 1)) ∧ U (n + 1) < 0 := by
-  have hdeg : (weightedTriangle a b u c w (n + 3 + 1) 0).natDegree = n + 2 :=
-    H.natDegree_weightedTriangle_of_lt (n := n + 2) (by lia)
-  have hlc : 0 < (weightedTriangle a b u c w (n + 3 + 1) 0).leadingCoeff :=
-    H.leadingCoeff_weightedTriangle_pos_of_lt (n := n + 2) (by lia)
-  refine exists_roots_column_zero_interlacing_of_rootChain H.a_pos L.toRootChain hdeg hlc
-    fun i hi => ?_
-  have hroot := L.root 0 (by lia) i (by lia)
-  rw [weightedTriangle_succ_zero (by lia), eval_add, eval_mul, hroot.eq_zero, mul_zero,
-    zero_add, eval_finsetSum, mul_sum]
-  refine sum_pos' (fun k hk => ?_) ⟨1, mem_Ico.mpr ⟨le_rfl, by lia⟩, ?_⟩
-  · obtain ⟨hk1, hk2⟩ := mem_Ico.mp hk
+  refine exists_roots_column_zero_interlacing_of_rootChain H.a_pos L.toRootChain
+    (H.natDegree_weightedTriangle_of_lt (n := n + 2) (by lia))
+    (H.leadingCoeff_weightedTriangle_pos_of_lt (n := n + 2) (by lia)) fun i hi => ?_
+  rw [weightedTriangle_succ_zero (by lia), eval_add, eval_mul,
+    (L.root 0 (by lia) i (by lia)).eq_zero, mul_zero, zero_add, eval_finsetSum, mul_sum]
+  refine sum_pos' (fun k hk => ?_) ⟨1, mem_Ico.mpr ⟨le_rfl, by lia⟩, ?_⟩ <;>
     rw [eval_mul, eval_C, mul_left_comm]
+  · obtain ⟨hk1, hk2⟩ := mem_Ico.mp hk
     refine mul_nonneg (H.w_pos _ _).le ?_
     rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp hk2) with hk' | rfl
     · exact (L.sign_mid_at_zero H (by lia) (by lia) hi).le
     · exact L.sign_last_at_zero H hi
-  · rw [eval_mul, eval_C, mul_left_comm]
-    exact mul_pos (H.w_pos _ _) (L.sign_mid_at_zero H one_ne_zero (by lia) hi)
+  · exact mul_pos (H.w_pos _ _) (L.sign_mid_at_zero H one_ne_zero (by lia) hi)
 
 /-- The sign of column `0` of row `n + 3` at the roots of column `0` of row `n + 4`. -/
 private theorem sign_zero_at (H : EulerianEdge a b u c w) (L : Level a b u c w n R)
@@ -570,21 +565,15 @@ private theorem step_next (H : EulerianEdge a b u c w) (L : Level a b u c w n R)
     (hWR : ∀ i < n, W i < R k i ∧ R k i < W (i + 1)) :
     ∃ Y : ℕ → ℝ, IsNegRoots (weightedTriangle a b u c w (n + 3 + 1) (k + 1)) n Y ∧
       ∀ i < n + 1, W i < Y i := by
-  have hWle : ∀ ⦃i j⦄, i ≤ j → j ≤ n → W i ≤ W j := fun i j hij hj => by
-    rcases eq_or_lt_of_le hij with rfl | h
-    · exact le_rfl
-    · exact (hW.mono h (by lia)).le
-  have hsk : ∀ i ≤ n,
-      0 < (-1 : ℝ) ^ (n + 1 - i) * (weightedTriangle a b u c w (n + 3) k).eval (W i) := by
-    intro i hi
-    refine L.sign H hk (by lia : i ≤ n + 1) (fun l hl => ?_) (fun l hl1 hl2 => ?_)
-    · exact (hWR l (by lia)).2.trans_le (hWle (by lia : l + 1 ≤ i) hi)
-    · rcases lt_or_eq_of_le hl2 with hl2 | rfl
-      · exact (hWle hl1 hl2.le).trans_lt (hWR l hl2).1
-      · rw [L.last_zero k hk0 hk]
-        exact (hWle hi le_rfl).trans_lt hW.last_neg
-  exact exists_isNegRoots_succ_column H.a_pos H.u_pos (fun m => (H.c_pos m).le) H.w_pos hk0
-    (by lia) hW hsk
+  have hWle : ∀ ⦃i j⦄, i ≤ j → j ≤ n → W i ≤ W j := fun i j hij hj =>
+    hij.eq_or_lt.elim (· ▸ le_rfl) fun h => (hW.mono h (by lia)).le
+  refine exists_isNegRoots_succ_column H.a_pos H.u_pos (fun m => (H.c_pos m).le) H.w_pos hk0
+    (by lia) hW fun i hi => L.sign H hk (by lia : i ≤ n + 1) (fun l hl => ?_) fun l hl1 hl2 => ?_
+  · exact (hWR l (by lia)).2.trans_le (hWle (by lia : l + 1 ≤ i) hi)
+  · rcases lt_or_eq_of_le hl2 with hl2 | rfl
+    · exact (hWle hl1 hl2.le).trans_lt (hWR l hl2).1
+    · rw [L.last_zero k hk0 hk]
+      exact (hWle hi le_rfl).trans_lt hW.last_neg
 
 /-- Step 4, last column: the negative roots of `p (n+4) (n+3)` lie right of those of
 `p (n+4) (n+2)`, shifted by one. -/

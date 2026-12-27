@@ -548,24 +548,13 @@ namespace RealRooted.EulerBidiagonal
 private theorem isNegativeSimple_C_mul_X_add_C
     {c β : ℝ} (hc : 0 < c) (hβ : 0 < β) :
     IsNegativeSimple (C c * (X + C β)) := by
-  have hfne : X + C β ≠ 0 := X_add_C_ne_zero β
-  have hfs : (X + C β).Splits := by
-    have h := (isRealRooted_X_sub_C (-β : ℝ)).2
-    have heq : X + C β = X - C (-β) := by simp [sub_eq_add_neg]
-    rwa [heq]
-  have hrr := isRealRooted_C_mul hfne hfs (ne_of_gt hc)
-  have hsimple : HasSimpleRoots (C c * (X + C β)) := by
-    apply HasSimpleRoots.of_roots_nodup hrr.1
-    rw [Polynomial.roots_C_mul _ (ne_of_gt hc), roots_X_add_C]
-    simp
-  refine ⟨hrr.1, hrr.2, hsimple, ?_, ?_⟩
-  · simpa [HasPosLeadingCoeff] using
-      (mul_pos hc (hasPosLeadingCoeff_X_add_C β))
-  · intro r hr
-    rw [Polynomial.roots_C_mul _ (ne_of_gt hc), roots_X_add_C] at hr
-    have hr' : r = -β := by simpa using hr
-    rw [hr']
-    linarith
+  have hne : C c * (X + C β) ≠ 0 := mul_ne_zero (C_ne_zero.2 hc.ne') (X_add_C_ne_zero β)
+  have hroots : (C c * (X + C β)).roots = {-β} := by
+    rw [Polynomial.roots_C_mul _ hc.ne', roots_X_add_C]
+  refine ⟨hne, (Splits.C c).mul (.X_add_C β), .of_roots_nodup hne (by simp [hroots]),
+    by simpa [HasPosLeadingCoeff] using mul_pos hc (hasPosLeadingCoeff_X_add_C β), fun r hr ↦ ?_⟩
+  simp only [hroots, Multiset.mem_singleton] at hr
+  linarith
 
 theorem isNegativeSimple_generalStep_zero
     (κ a b u v : ℝ) (q : ℝ[X])

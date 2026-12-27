@@ -71,18 +71,13 @@ theorem splits_and_forall_roots_nonneg_generalizedRectangularAdditiveConvolution
     (generalizedRectangularAdditiveConvolution (1 / 2 : ℝ) n p q).Splits ∧
       ∀ r ∈ (generalizedRectangularAdditiveConvolution (1 / 2 : ℝ) n p q).roots,
         0 ≤ r := by
-  have hpe : (finiteFreeAdditiveEvenLift p).Splits :=
-    Polynomial.splits_expand_two_of_splits_of_forall_roots_nonneg p hp hproots
-  have hqe : (finiteFreeAdditiveEvenLift q).Splits :=
-    Polynomial.splits_expand_two_of_splits_of_forall_roots_nonneg q hq hqroots
-  have hpo : (finiteFreeAdditiveOddLift p).Splits :=
-    Splits.X.mul hpe
-  have hqo : (finiteFreeAdditiveOddLift q).Splits :=
-    Splits.X.mul hqe
-  have hconv := splits_finiteFreeAdditiveConvolution (2 * n + 1) hpo hqo
+  have hconv := splits_finiteFreeAdditiveConvolution (2 * n + 1)
+    (p := finiteFreeAdditiveOddLift p) (q := finiteFreeAdditiveOddLift q)
+    (Splits.X.mul (splits_expand_two_of_splits_of_forall_roots_nonneg p hp hproots))
+    (Splits.X.mul (splits_expand_two_of_splits_of_forall_roots_nonneg q hq hqroots))
     (natDegree_oddLift_le n p hpdeg) (natDegree_oddLift_le n q hqdeg)
   rw [finiteFreeAdditiveConvolution_oddLift_eq_generalized] at hconv
-  exact Polynomial.splits_and_forall_roots_nonneg_of_splits_X_mul_expand_two _ hconv
+  exact splits_and_forall_roots_nonneg_of_splits_X_mul_expand_two _ hconv
 
 end
 

@@ -240,17 +240,11 @@ private lemma normalizedAffineEndpointSequence_certificates
     ∀ n, HasPosLeadingCoeff (P n) ∧ (P n).Splits := by
   intro n
   induction n with
-  | zero =>
-      rw [hzero]
-      exact ⟨by simp [HasPosLeadingCoeff], by simp⟩
+  | zero => simp [hzero, HasPosLeadingCoeff]
   | succ n ih =>
-      have hpack := affineEndpointStep_closed (c := b - d * n) ha
-        ih.1 ih.2 (fun r hr => hall n r hr)
-      have hcpos : 0 < ((n : ℝ) + 1)⁻¹ := by positivity
-      rw [hrec n]
-      refine ⟨?_, hpack.2.2.1.C_mul _⟩
-      rw [HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_C]
-      exact mul_pos hcpos hpack.2.1
+      have hpack := affineEndpointStep_closed (c := b - d * n) ha ih.1 ih.2 (hall n)
+      rw [hrec n, HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_C]
+      exact ⟨mul_pos (by positivity) hpack.2.1, hpack.2.2.1.C_mul _⟩
 
 /-- A nondecreasing integer counter which stays above a positive affine line
 must hit every integer level at an equality index. -/

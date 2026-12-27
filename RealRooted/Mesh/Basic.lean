@@ -68,24 +68,16 @@ a polynomial with a multiple root has mesh zero. -/
 theorem roots_nodup {p : ℝ[X]} {α : ℝ} (h : p.MeshGE α) (hα : 0 < α) :
     p.roots.Nodup := by
   let rs := p.roots.sort (· ≤ ·)
-  have hrs : rs.Pairwise (· ≤ ·) := Multiset.pairwise_sort p.roots (· ≤ ·)
-  have hrslt : rs.Pairwise (· < ·) := by
-    rw [List.pairwise_iff_getElem]
-    intro i j hi hj hij
-    have hi1 : i + 1 < rs.length := by lia
-    have hgap := h.2.2 i hi1
-    have hadj : rs[i] < rs[i + 1] := by
-      have : rs[i] + α ≤ rs[i + 1] := by
-        simpa [rs, List.getD_eq_getElem?_getD,
-          List.getElem?_eq_getElem hi, List.getElem?_eq_getElem hi1,
-          Option.getD_some] using hgap
-      linarith
-    have htail : rs[i + 1] ≤ rs[j] :=
-      hrs.rel_get_of_le (a := ⟨i + 1, hi1⟩) (b := ⟨j, hj⟩) (by simp; lia)
-    exact hadj.trans_le htail
-  have hrs_nodup : rs.Nodup := hrslt.imp fun hlt => ne_of_lt hlt
-  have hcoe_nodup : (↑rs : Multiset ℝ).Nodup := Multiset.coe_nodup.mpr hrs_nodup
-  simpa [rs, Multiset.sort_eq] using hcoe_nodup
+  have hchain : rs.IsChain (· < ·) := by
+    rw [List.isChain_iff_getElem]
+    intro i hi
+    have hgap := h.2.2 i (by simpa [rs] using hi)
+    have : rs[i] + α ≤ rs[i + 1] := by
+      simpa [rs, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia : i < rs.length),
+        List.getElem?_eq_getElem hi, Option.getD_some] using hgap
+    linarith
+  simpa [rs, Multiset.sort_eq] using
+    Multiset.coe_nodup.mpr ((List.isChain_iff_pairwise.mp hchain).imp ne_of_lt)
 
 /-- For a positive bound, `MeshGE` is equivalent to splitting with simple roots whose
 pairwise distances are at least the bound. -/

@@ -64,19 +64,13 @@ private theorem ratio_eval_zero_pos
     (hrec : ∀ n, P (n + 2) =
       C (a n) * P (n + 1) + (C (d n) * X - C (b n)) * P n) :
     ∀ n, 0 < (P n).eval 0 := by
-  let A : ℕ → ℝ[X] := fun n ↦ C (a n)
-  let B : ℕ → ℝ[X] := fun n ↦ C (d n) * X - C (b n)
-  apply threeTermRatio_eval_zero_pos (P := P) (a := A) (b := B) (ρ := rho)
-  · exact hrec
-  · simpa [hP0] using hp
-  · exact hrho
-  · simpa [hP0, hP1] using hpq
-  · intro n
-    simp [B, hb n]
-  · intro n
-    have hcancel : rho * (b n / rho) = b n := by field_simp [hrho.ne']
-    simp only [A, B, eval_C, eval_sub, eval_mul, eval_X, mul_zero, zero_sub]
-    nlinarith [mul_le_mul_of_nonneg_left (ha n) hrho.le]
+  refine threeTermRatio_eval_zero_pos (a := fun n ↦ C (a n))
+    (b := fun n ↦ C (d n) * X - C (b n)) (ρ := rho) hrec (by simpa [hP0] using hp) hrho
+    (by simpa [hP0, hP1] using hpq)
+    (fun n ↦ by simp [hb n]) fun n ↦ ?_
+  have hcancel : rho * (b n / rho) = b n := by field_simp [hrho.ne']
+  simp only [eval_C, eval_sub, eval_mul, eval_X, mul_zero, zero_sub]
+  nlinarith [mul_le_mul_of_nonneg_left (ha n) hrho.le]
 
 /-- The ratio hypotheses also force the exact half-growth degree schedule. -/
 private theorem ratio_natDegree_eq_half
@@ -111,17 +105,11 @@ theorem ratio_coefficients_and_degree
       C (a n) * P (n + 1) + (C (d n) * X - C (b n)) * P n) :
     ∀ n, HasNonnegCoeffs (P n) ∧ HasNonnegCoeffs (P (n + 1) - C rho * P n) ∧
       0 < (P n).eval 0 ∧ (P n).natDegree = n / 2 ∧ HasPosLeadingCoeff (P n) := by
-  have hnonneg := ratio_coefficients_nonneg hp hrho hpq hb hd ha hP0 hP1 hrec
-  have heval := ratio_eval_zero_pos hp hrho hpq hb ha hP0 hP1 hrec
-  have hdegree := ratio_natDegree_eq_half hp hrho hpq hb hd ha hP0 hP1 hrec
   intro n
-  have hne : P n ≠ 0 := by
-    intro hzero
-    have hn := heval n
-    rw [hzero] at hn
-    simp at hn
-  exact ⟨(hnonneg n).1, (hnonneg n).2, heval n, hdegree n,
-    (hnonneg n).1.pos_leadingCoeff hne⟩
+  have h := ratio_coefficients_nonneg hp hrho hpq hb hd ha hP0 hP1 hrec n
+  have h0 := ratio_eval_zero_pos hp hrho hpq hb ha hP0 hP1 hrec n
+  exact ⟨h.1, h.2, h0, ratio_natDegree_eq_half hp hrho hpq hb hd ha hP0 hP1 hrec n,
+    h.1.pos_leadingCoeff fun hz => by simp [hz] at h0⟩
 
 /-- The scaling hypotheses imply adjacent strict interlacing, simple strictly negative roots,
 and no common root between adjacent rows. -/

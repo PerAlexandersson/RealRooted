@@ -63,23 +63,11 @@ private lemma lowerBidiagonalFin_mul_succ {n k : ℕ} (hk : k + 1 < n)
     (d s : ℕ → R) (M : Matrix (Fin n) (Fin n) R) (j : Fin n) :
     (lowerBidiagonalFin n d s * M) ⟨k + 1, hk⟩ j =
       d (k + 1) * M ⟨k + 1, hk⟩ j + s k * M ⟨k, by lia⟩ j := by
-  rw [Matrix.mul_apply]
-  have hentry (a : Fin n) :
-      lowerBidiagonalFin n d s ⟨k + 1, hk⟩ a * M a j =
-        (if a = ⟨k + 1, hk⟩ then d (k + 1) * M a j else 0) +
-          (if a = ⟨k, by lia⟩ then s k * M a j else 0) := by
-    by_cases ha : a = ⟨k + 1, hk⟩
-    · subst a
-      simp [lowerBidiagonalFin_apply, Fin.ext_iff]
-    · have hav : a.val ≠ k + 1 := fun h => ha (Fin.ext h)
-      by_cases hb : a = ⟨k, by lia⟩
-      · subst a
-        simp [lowerBidiagonalFin_apply, Fin.ext_iff]
-      · have hbv : a.val ≠ k := fun h => hb (Fin.ext h)
-        simp [lowerBidiagonalFin_apply, Fin.ext_iff, hav, hbv, Ne.symm hav, Ne.symm hbv]
-  simp_rw [hentry]
-  rw [Finset.sum_add_distrib]
-  simp
+  rw [Matrix.mul_apply, Finset.sum_eq_add ⟨k + 1, hk⟩ ⟨k, by lia⟩ (by simp [Fin.ext_iff])
+    ?_ (by simp) (by simp)]
+  · simp [lowerBidiagonalFin_apply, Fin.ext_iff]
+  · intro c _ hc
+    simp_all [lowerBidiagonalFin_apply, Fin.ext_iff, Ne.symm]
 
 private lemma threeBidiagonalProduction_row_zero (d₀ s₀ d₁ s₁ d₂ s₂ : ℕ → R)
     (n : ℕ) (j : Fin (n + 1)) :

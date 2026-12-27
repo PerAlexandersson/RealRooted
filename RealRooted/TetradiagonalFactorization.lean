@@ -201,23 +201,15 @@ theorem positivePivotReconstruction_unique {d s t ell m u ell' m' u' : ℕ → �
     (h : IsPositivePivotReconstruction d s t ell m u)
     (h' : IsPositivePivotReconstruction d s t ell' m' u') :
     u = u' ∧ ell = ell' ∧ m = m' := by
-  rcases h with ⟨hpos, hu0, hm0, hm, hell, hu⟩
-  rcases h' with ⟨hpos', hu0', hm0', hm', hell', hu'⟩
-  have hall : ∀ n, u n = u' n ∧ ell n = ell' n ∧ m n = m' n := by
-    intro n
+  rcases h with ⟨-, hu0, hm0, hm, hell, hu⟩
+  rcases h' with ⟨-, hu0', hm0', hm', hell', hu'⟩
+  have hall : ∀ n, u n = u' n ∧ m n = m' n := fun n => by
     induction n with
-    | zero =>
-        have heu : u 0 = u' 0 := hu0.trans hu0'.symm
-        have hem : m 0 = m' 0 := hm0.trans hm0'.symm
-        refine ⟨heu, ?_, hem⟩
-        rw [hell 0, hell' 0, heu, hem]
+    | zero => exact ⟨hu0.trans hu0'.symm, hm0.trans hm0'.symm⟩
     | succ n ih =>
-        have hem : m (n + 1) = m' (n + 1) := by rw [hm n, hm' n, ih.1]
-        have heu : u (n + 1) = u' (n + 1) := by rw [hu n, hu' n, ih.2.1]
-        refine ⟨heu, ?_, hem⟩
-        rw [hell (n + 1), hell' (n + 1), heu, hem]
-  refine ⟨funext fun n => (hall n).1, ?_, funext fun n => (hall n).2.2⟩
-  exact funext fun n => (hall n).2.1
+        exact ⟨by rw [hu n, hu' n, hell n, hell' n, ih.1, ih.2], by rw [hm n, hm' n, ih.1]⟩
+  exact ⟨funext fun n => (hall n).1,
+    funext fun n => by rw [hell n, hell' n, (hall n).1, (hall n).2], funext fun n => (hall n).2⟩
 
 /-- The tetradiagonal lower-Hessenberg matrix attached to three coefficient
 sequences.  Its superdiagonal entries are one. -/
