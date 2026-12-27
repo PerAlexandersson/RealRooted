@@ -104,17 +104,11 @@ theorem eq_compositionRow_of_zero_and_succ
         X * ∑ j ∈ Finset.range (n + 1),
           C (PowerSeries.coeff (j + 1) h) * P (n - j)) :
     P = compositionRow h := by
-  funext n
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-      cases n with
-      | zero => simpa using hPzero
-      | succ n =>
-          rw [hPsucc, compositionRow_succ hzero]
-          apply congrArg (X * ·)
-          apply Finset.sum_congr rfl
-          intro j hj
-          rw [ih (n - j) (by lia)]
+  refine funext fun n => Nat.strong_induction_on n fun n ih => ?_
+  rcases n with _ | n
+  · simpa using hPzero
+  · rw [hPsucc, compositionRow_succ hzero]
+    exact congrArg (X * ·) (Finset.sum_congr rfl fun j _ => by rw [ih _ (by lia)])
 
 /-! ## Generic denominator/numerator recurrences -/
 

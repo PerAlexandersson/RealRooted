@@ -123,15 +123,9 @@ theorem insertionRow_isRealRooted_subst_of_rational_ode
     (n : ℕ) (hrow : (insertionRow (affineBlockWeights PowerSeries.X B) n).Splits) :
     insertionRow (affineBlockWeights PowerSeries.X (P.subst B)) n ≠ 0 ∧
       (insertionRow (affineBlockWeights PowerSeries.X (P.subst B)) n).Splits := by
-  have hPB : PowerSeries.constantCoeff (P.subst B) = 0 := by
-    rw [PowerSeries.constantCoeff_eq,
-      PowerSeries.constantCoeff_subst_of_constantCoeff_zero hB]
-    exact hP
-  refine ⟨insertionRow_affine_X_ne_zero hPB n, ?_⟩
-  apply insertionRow_splits_subst_of_rational_ode PowerSeries.constantCoeff_X hB hP hode
-    ha hb hl hd _ hBnn n hrow
-  intro r
-  rw [PowerSeries.coeff_X]
-  split_ifs <;> positivity
+  refine ⟨insertionRow_affine_X_ne_zero
+    ((PowerSeries.constantCoeff_subst_of_constantCoeff_zero hB P).trans (by simpa using hP)) n,
+    insertionRow_splits_subst_of_rational_ode PowerSeries.constantCoeff_X hB hP hode ha hb hl hd
+      (fun r => by simp [PowerSeries.coeff_X, apply_ite]) hBnn n hrow⟩
 
 end RealRooted.ExponentialRows

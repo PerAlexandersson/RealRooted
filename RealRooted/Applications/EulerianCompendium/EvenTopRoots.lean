@@ -166,15 +166,10 @@ private theorem evenTop_good_of_two_le (n : ℕ) (hn : 2 ≤ n) :
       exact ⟨evenTopGood_two, by simp [evenTopDescentPolynomial_two]⟩
     · have hn' : 2 ≤ n := by lia
       obtain ⟨hgood, hdegree⟩ := ih hn'
-      by_cases heven : n % 2 = 0
+      rcases Nat.mod_two_eq_zero_or_one n with heven | hodd
       · obtain ⟨hgood', _, hdegree'⟩ := evenTop_odd_successor n hn' hgood hdegree heven
         exact ⟨hgood', by lia⟩
-      · have hodd : n % 2 = 1 := by
-          have hneven : n % 2 ≠ 0 := heven
-          rcases Nat.mod_two_eq_zero_or_one n with hzero | hone
-          · exact (hneven hzero).elim
-          · exact hone
-        obtain ⟨hgood', _, hdegree'⟩ := evenTop_even_successor n hn' hgood hdegree hodd
+      · obtain ⟨hgood', _, hdegree'⟩ := evenTop_even_successor n hn' hgood hdegree hodd
         exact ⟨hgood', by lia⟩
 
 /-- The actual even-top descent polynomial has simple negative roots. -/

@@ -301,18 +301,10 @@ theorem interl_pfFactorNumerator_succ_of_pos
   have hinterl := interl_regularizedKernelRow_succ hg0 hh0
     (finiteToeplitz_isTotallyNonneg hg (n + 1))
     (finiteToeplitz_isTotallyNonneg hh (n + 1))
-    (fun i j hij ↦ by
-      rw [finiteToeplitz_apply, ite_eq_right (not_le_of_gt hij)])
-    (fun i j hij ↦ by
-      rw [finiteToeplitz_apply, ite_eq_right (not_le_of_gt hij)])
-    (fun i ↦ by simp)
-    (fun i ↦ by simp)
-    (Fin.last n)
-  rw [← pfFactorNumerator_eq_regularizedKernelRow_fin g h
-      (Fin.last n).castSucc,
-    ← pfFactorNumerator_eq_regularizedKernelRow_fin g h
-      (Fin.last n).succ] at hinterl
-  simpa using hinterl
+    (fun i j hij ↦ by simp [not_le_of_gt hij])
+    (fun i j hij ↦ by simp [not_le_of_gt hij]) (fun i ↦ by simp)
+    (fun i ↦ by simp) (Fin.last n)
+  simpa [← pfFactorNumerator_eq_regularizedKernelRow_fin] using hinterl
 
 /-- Numerator rows of arbitrary PF factors consecutively interlace, with the
 zero-aware convention covering vanishing rows. -/

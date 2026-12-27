@@ -24,21 +24,15 @@ theorem eq_of_negPower_ode {R : Type*} [CommRing R] [IsDomain R] [CharZero R]
     (hzero : constantCoeff q = constantCoeff r)
     (hq : H * derivative q + C κ * derivative H * q = 0)
     (hr : H * derivative r + C κ * derivative H * r = 0) : q = r := by
-  ext n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    cases n with
-    | zero => simpa only [coeff_zero_eq_constantCoeff_apply] using hzero
-    | succ n =>
-      apply mul_left_cancel₀ (show (n + 1 : R) ≠ 0 by exact_mod_cast Nat.succ_ne_zero n)
-      rw [coeff_recurrence_of_negPower_ode κ H q
-        (by simpa only [coeff_zero_eq_constantCoeff_apply] using hH) hq,
-        coeff_recurrence_of_negPower_ode κ H r
-        (by simpa only [coeff_zero_eq_constantCoeff_apply] using hH) hr]
-      congr 1
-      apply Finset.sum_congr rfl
-      intro j hj
-      rw [ih j (Finset.mem_range.mp hj)]
+  have hH' : coeff 0 H = 1 := by simpa only [coeff_zero_eq_constantCoeff_apply] using hH
+  refine PowerSeries.ext fun n => Nat.strong_induction_on n fun n ih => ?_
+  rcases n with _ | n
+  · simpa only [coeff_zero_eq_constantCoeff_apply] using hzero
+  · apply mul_left_cancel₀ (show (n + 1 : R) ≠ 0 by exact_mod_cast Nat.succ_ne_zero n)
+    rw [coeff_recurrence_of_negPower_ode κ H q hH' hq,
+      coeff_recurrence_of_negPower_ode κ H r hH' hr]
+    exact congrArg _ (Finset.sum_congr rfl fun j hj => by
+      rw [ih j (Finset.mem_range.mp hj)])
 
 /-- Products of solutions satisfy the negative-power equation for the
 product of their denominator series. -/

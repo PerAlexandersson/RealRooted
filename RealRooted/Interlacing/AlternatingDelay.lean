@@ -99,18 +99,13 @@ theorem eq_parity_rows (a b : ℝ) (start : ℕ) {P : ℕ → ℝ[X]}
       (2 * C b * X - (C a * X) ^ 2) * P (n + 1) +
       (C b * X) ^ 2 * P n) :
     ∀ n, P n = row a b (2 * n + start) := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      match n with
-      | 0 => simpa using hzero
-      | 1 => simpa only [Nat.mul_one, Nat.add_comm] using hone
-      | 2 => simpa only [Nat.reduceMul, Nat.add_comm] using htwo
-      | k + 3 =>
-          rw [hrec, ih (k + 2) (by lia), ih (k + 1) (by lia), ih k (by lia)]
-          have h := row_add_six a b (2 * k + start)
-          simpa only [Nat.mul_add, Nat.mul_one, Nat.reduceMul, Nat.add_assoc,
-            Nat.add_left_comm, Nat.add_comm] using h.symm
+  refine fun n => Nat.strong_induction_on n fun n ih => ?_
+  match n with
+  | 0 | 1 | 2 => simp [add_comm, hzero, hone, htwo]
+  | k + 3 =>
+    rw [hrec, ih (k + 2) (by lia), ih (k + 1) (by lia), ih k (by lia),
+      show 2 * (k + 3) + start = 2 * k + start + 6 by lia, row_add_six]
+    ring_nf
 
 /-- Complete recurrence certificates give splitting for every shifted parity subsequence. -/
 theorem splits_of_parity_recurrence (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)

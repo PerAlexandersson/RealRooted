@@ -157,22 +157,15 @@ private theorem hessenberg_root_derivative_ne_zero (Q : ℂ[X]) (hQ : Q.coeff 0 
     {u : ℂ → ℂ} {t₀ : ℂ} (hu : AnalyticAt ℂ u t₀)
     (hroot : ∀ᶠ t in 𝓝 t₀, Q.eval (u t) = t * u t) :
     (Q - C t₀ * X).derivative.eval (u t₀) ≠ 0 := by
-  have hn : u t₀ ≠ 0 := by
-    intro he
+  have hn : u t₀ ≠ 0 := fun he => by
     have hw : Q.eval (u t₀) = t₀ * u t₀ := mem_of_mem_nhds hroot
-    simp only [he, ← coeff_zero_eq_eval_zero, hQ, mul_zero] at hw
-    exact one_ne_zero hw
-  have hleft := (Q.hasDerivAt (u t₀)).comp t₀ hu.differentiableAt.hasDerivAt
-  have hright := (hasDerivAt_id t₀).mul hu.differentiableAt.hasDerivAt
-  have hre : (fun t => Q.eval (u t)) =ᶠ[𝓝 t₀] (fun t => t * u t) := hroot
-  have he := (hleft.congr_of_eventuallyEq hre.symm).unique hright
+    simp [he, ← coeff_zero_eq_eval_zero, hQ] at hw
+  have he := (((Q.hasDerivAt (u t₀)).comp t₀ hu.differentiableAt.hasDerivAt).congr_of_eventuallyEq
+    (hroot.mono fun _ h => h.symm)).unique ((hasDerivAt_id' t₀).mul hu.differentiableAt.hasDerivAt)
   intro hd
-  have hde : Q.derivative.eval (u t₀) = t₀ := by
-    simpa only [derivative_sub, derivative_C_mul_X, eval_sub, eval_C, sub_eq_zero] using hd
-  apply hn
-  rw [hde] at he
-  simp only [one_mul, id_eq] at he
-  linear_combination -he
+  simp only [derivative_sub, derivative_C_mul_X, eval_sub, eval_C, sub_eq_zero] at hd
+  rw [hd] at he
+  exact hn (by linear_combination -he)
 
 /-- The inverse-root ratio has a local minimum at every central smallest root. -/
 private theorem eventually_eq_hessenberg_minimal_ratio (Q : ℂ[X])

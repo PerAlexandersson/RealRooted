@@ -146,22 +146,17 @@ theorem fallingFactorialTransform_raySemigroupBasis (a b t : ℝ) (n : ℕ) :
     Poisson.fallingFactorialTransform (b * t) (raySemigroupBasis a b t n) =
       (risingFactorialPolynomial (b * t) n).comp (X + C (t * a)) := by
   induction n with
-  | zero =>
-      simp [Poisson.fallingFactorialTransform_one, risingFactorialPolynomial]
+  | zero => simp [Poisson.fallingFactorialTransform_one, risingFactorialPolynomial]
   | succ n ih =>
-      rw [raySemigroupBasis_succ]
-      rw [show
-        (X + C (t * (a + b * n))) * raySemigroupBasis a b t n +
-            C (b * t) * X * (raySemigroupBasis a b t n).derivative =
-          Poisson.starC (b * t) (C (t * (a + b * n)) + C 1 * X)
-            (raySemigroupBasis a b t n) by
-        rw [Poisson.starC_linear_factor_left]
-        simp only [mul_one, map_one, one_mul]
-        ring]
-      rw [Poisson.fallingFactorialTransform_starC_affine, ih, risingFactorialPolynomial_succ_mul]
-      simp only [mul_comp, X_comp, add_comp, C_comp, map_mul, map_add, map_natCast]
-      simp
-      ring
+    rw [raySemigroupBasis_succ, show
+      (X + C (t * (a + b * n))) * raySemigroupBasis a b t n +
+          C (b * t) * X * (raySemigroupBasis a b t n).derivative =
+        Poisson.starC (b * t) (C (t * (a + b * n)) + C 1 * X) (raySemigroupBasis a b t n) by
+      rw [Poisson.starC_linear_factor_left]
+      simp only [mul_one, map_one, one_mul]
+      ring, Poisson.fallingFactorialTransform_starC_affine, ih, risingFactorialPolynomial_succ_mul]
+    simp
+    ring
 
 /-- Conjugating the ray semigroup by the step-`b t` falling-factorial
 transform gives the generalized rising-factorial transform followed by

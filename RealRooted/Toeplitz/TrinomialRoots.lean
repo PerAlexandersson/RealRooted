@@ -190,21 +190,17 @@ theorem im_eq_zero_of_isRoot_derivative {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (hℓk 
     (hz : (trinomial 0 ℓ k 1 (b : ℂ) 1).IsRoot z)
     (hd : (trinomial 0 ℓ k 1 (b : ℂ) 1).derivative.IsRoot z) : z.im = 0 := by
   have hzstar : (trinomial 0 ℓ k 1 (b : ℂ) 1).IsRoot (star z) := by
-    have h := congrArg (starRingEnd ℂ) hz
-    simpa [IsRoot.def, trinomial_def] using h
+    simpa [IsRoot.def, trinomial_def] using congrArg (starRingEnd ℂ) hz
   have hdstar : (trinomial 0 ℓ k 1 (b : ℂ) 1).derivative.IsRoot (star z) := by
-    have h := congrArg (starRingEnd ℂ) hd
-    simpa [IsRoot.def, trinomial_def, derivative_C_mul, derivative_X_pow] using h
+    simpa [IsRoot.def, trinomial_def, derivative_C_mul, derivative_X_pow] using
+      congrArg (starRingEnd ℂ) hd
   have h₁ := powers_of_isRoot_derivative hℓk hz hd
   have h₂ := powers_of_isRoot_derivative hℓk hzstar hdstar
-  have hzk : z ^ k = (star z) ^ k := by simpa using h₁.1.trans h₂.1.symm
-  have hzℓ : z ^ ℓ = (star z) ^ ℓ := by
-    exact mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr hb) (h₁.2.trans h₂.2.symm)
   have hz0 := root_ne_zero hℓ (by lia : k ≠ 0) hz
-  have heq := eq_of_pow_eq_of_coprime hcop hz0 (star_ne_zero.mpr hz0) hzℓ hzk
-  have him := congrArg Complex.im heq
-  simp only [Complex.star_def, Complex.conj_im] at him
-  linarith
+  have heq := eq_of_pow_eq_of_coprime hcop hz0 (star_ne_zero.mpr hz0)
+    (mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr hb) (h₁.2.trans h₂.2.symm))
+    (by simpa using h₁.1.trans h₂.1.symm)
+  simpa [Complex.star_def, self_eq_neg] using congrArg Complex.im heq
 
 /-- Nonreal roots of a real normalized trinomial at coprime positive lags are simple. -/
 theorem rootMultiplicity_eq_one_of_im_ne_zero {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (hℓk : ℓ < k)

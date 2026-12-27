@@ -184,13 +184,9 @@ theorem eq_mul_pow_of_eventually_geometric_of_discrepancy_eq_zero
   intro n
   by_cases hn : k ≤ n
   · rw [htail n hn, hkrow, mul_assoc, ← pow_add, Nat.add_sub_of_le hn]
-  · have hnk : n < k := by lia
-    have h := hdiscrepancy n hnk
+  · have h := hdiscrepancy n (by lia)
     rw [geometricDiscrepancy, hkrow, sub_eq_zero] at h
-    apply mul_left_cancel₀ (pow_ne_zero k hy)
-    calc
-      y ^ k * P n = (P 0 * y ^ k) * y ^ n := h
-      _ = y ^ k * (P 0 * y ^ n) := by ring
+    exact mul_left_cancel₀ (pow_ne_zero k hy) (by linear_combination h)
 
 /-- A linear map whose monomial rows are geometric is multiplication by the
 zeroth row followed by polynomial composition. -/

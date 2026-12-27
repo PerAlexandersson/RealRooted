@@ -537,23 +537,16 @@ private theorem gprod_zero (a : ℕ → ℝ) : gprod a 0 = 1 := by simp [gprod]
 private theorem gprod_differentiable (ha : ∀ i, 0 ≤ a i) (s : Summable a) :
     Differentiable ℂ (gprod a) := by
   intro z
-  set R := ‖z‖ + 1
-  have hU : IsOpen (Metric.ball (0 : ℂ) R) := Metric.isOpen_ball
+  have hU : IsOpen (Metric.ball (0 : ℂ) (‖z‖ + 1)) := Metric.isOpen_ball
   have hprod : HasProdLocallyUniformlyOn (fun i x => 1 + (a i : ℂ) * x) (gprod a)
-      (Metric.ball (0 : ℂ) R) := by
-    apply Summable.hasProdLocallyUniformlyOn_nat_one_add hU (s.mul_right R)
-    · refine Eventually.of_forall fun n x hx => ?_
-      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (ha n)]
-      have : ‖x‖ ≤ R := by simpa using (Metric.mem_ball.mp hx).le
-      exact mul_le_mul_of_nonneg_left this (ha n)
-    · intro n; fun_prop
-  have hd : DifferentiableOn ℂ (gprod a) (Metric.ball (0 : ℂ) R) := by
-    apply TendstoLocallyUniformlyOn.differentiableOn hprod _ hU
-    refine Eventually.of_forall fun s => ?_
-    apply DifferentiableOn.fun_finsetProd
-    intro i _
-    fun_prop
-  exact hd.differentiableAt (hU.mem_nhds (by simp [R]))
+      (Metric.ball (0 : ℂ) (‖z‖ + 1)) := by
+    refine Summable.hasProdLocallyUniformlyOn_nat_one_add hU (s.mul_right (‖z‖ + 1)) ?_
+      fun n => by fun_prop
+    refine .of_forall fun n x hx => ?_
+    simpa [abs_of_nonneg (ha n)] using
+      mul_le_mul_of_nonneg_left (mem_ball_zero_iff.mp hx).le (ha n)
+  exact (TendstoLocallyUniformlyOn.differentiableOn hprod (.of_forall fun s => by fun_prop)
+    hU).differentiableAt (hU.mem_nhds (by simp))
 
 private theorem norm_gprod_le (ha : ∀ i, 0 ≤ a i) (s : Summable a) (z : ℂ) :
     ‖gprod a z‖ ≤ Real.exp ((∑' i, a i) * ‖z‖) := by

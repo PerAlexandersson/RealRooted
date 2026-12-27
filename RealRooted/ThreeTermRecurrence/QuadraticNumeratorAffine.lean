@@ -115,23 +115,14 @@ theorem interlaces_comp_affine_of_le {s u v a b : ℝ}
 theorem forall_interlaces_comp_affine_iff {s u v a b : ℝ} (hs : 0 < s) (ha : a ≠ 0) :
     (∀ n, Interlaces ((polynomial s u v n).comp (C a * X + C b))
       ((polynomial s u v (n + 1)).comp (C a * X + C b))) ↔ v ≤ s := by
-  constructor
-  · intro h
-    apply (forall_interlaces_iff (u := u) hs).1
-    have he : a * (-b / a) + b = 0 := by
-      field_simp [ha]
-      ring
-    have hcomp : (C a * X + C b).comp (C a⁻¹ * X + C (-b / a)) = X := by
-      simp only [add_comp, mul_comp, C_comp, X_comp]
-      calc
-        _ = C (a * a⁻¹) * X + C (a * (-b / a) + b) := by
-          simp only [C_add, C_mul]
-          ring
-        _ = X := by simp [mul_inv_cancel₀ ha, he]
-    intro n
-    have hback := interlaces_comp_affine (h n) (inv_ne_zero ha) (-b / a)
-    simpa only [comp_assoc, hcomp, comp_X] using hback
-  · exact fun hv n => interlaces_comp_affine_of_le hs hv ha n
+  refine ⟨fun h => (forall_interlaces_iff (u := u) hs).1 fun n => ?_,
+    fun hv n => interlaces_comp_affine_of_le hs hv ha n⟩
+  have hcomp : (C a * X + C b).comp (C a⁻¹ * X + C (-b / a)) = X := by
+    simp only [add_comp, mul_comp, C_comp, X_comp, mul_add, ← mul_assoc, ← C_mul]
+    rw [mul_inv_cancel₀ ha, mul_div_cancel₀ _ ha]
+    simp
+  simpa only [comp_assoc, hcomp, comp_X] using
+    interlaces_comp_affine (h n) (inv_ne_zero ha) (-b / a)
 
 /-- The genuine strict-interlacing and simple-root criterion is unchanged by either slope sign. -/
 theorem forall_simple_comp_affine_iff {s u v a b : ℝ} (hs : 0 < s) (ha : a ≠ 0) :

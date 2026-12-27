@@ -106,19 +106,15 @@ theorem cubicEndpointStep_natDegree_leadingCoeff {a b kappa : ℝ} {n : ℕ} {f 
     (hpos : HasPosLeadingCoeff f) (hnn : HasNonnegCoeffs f) :
     (cubicEndpointStep a b kappa n f).natDegree = n + 1 ∧
       HasPosLeadingCoeff (cubicEndpointStep a b kappa n f) := by
+  have htop : 0 < f.coeff n := by simpa [HasPosLeadingCoeff, leadingCoeff, hf] using hpos
   have hc : 0 < (cubicEndpointStep a b kappa n f).coeff (n + 1) := by
-    cases n with
-    | zero =>
-      rw [cubicEndpointStep_coeff_one, coeff_eq_zero_of_natDegree_lt (by lia), mul_zero,
-        zero_add]
-      exact mul_pos hb (by simpa [HasPosLeadingCoeff, leadingCoeff, hf] using hpos)
-    | succ n =>
-      rw [show n + 1 + 1 = n + 2 by lia, cubicEndpointStep_coeff_add_two,
-        coeff_eq_zero_of_natDegree_lt (by lia), mul_zero, zero_add]
-      have htop : 0 < f.coeff (n + 1) := by simpa [HasPosLeadingCoeff, leadingCoeff, hf] using hpos
-      have hsub : ((n + 1 : ℕ) : ℝ) - n = 1 := by push_cast; ring
-      rw [hsub, mul_one]
-      exact add_pos_of_pos_of_nonneg (mul_pos hb htop) (mul_nonneg hk (hnn n))
+    rcases n with _ | n
+    · rw [cubicEndpointStep_coeff_one, coeff_eq_zero_of_natDegree_lt (by lia)]
+      linarith [mul_pos hb htop]
+    · rw [show n + 1 + 1 = n + 2 by lia, cubicEndpointStep_coeff_add_two,
+        coeff_eq_zero_of_natDegree_lt (by lia)]
+      push_cast
+      nlinarith [mul_pos hb htop, mul_nonneg hk (hnn n)]
   have hd := natDegree_eq_of_le_of_coeff_ne_zero (cubicEndpointStep_natDegree_le hf.le) hc.ne'
   exact ⟨hd, by simpa [HasPosLeadingCoeff, leadingCoeff, hd] using hc⟩
 
@@ -156,16 +152,10 @@ private lemma cubicEndpointStep_rootMultiplicity {a b kappa : ℝ} {n : ℕ} {f 
         then f.rootMultiplicity (-1) + 1 else f.rootMultiplicity (-1) := by
   have hd := cubicEndpointStep_natDegree_leadingCoeff (a := a) hb hk.le hf hpos hnn
   have ht := cubicEndpointStep_roots_mem_Icc_iff ha hb hk hf hpos hnn hs hroots
-  have hm := rootMultiplicity_derivativeStep_of_eval_eq_zero hpos hd.2
+  refine (rootMultiplicity_derivativeStep_of_eval_eq_zero hpos hd.2
     (by simpa only [cubicEndpointStep, hf] using hd.1) ht.2.1.toStrictInterl (by simp :
-      (C kappa * X * (1 - X ^ 2) : ℝ[X]).eval (-1) = 0)
-  change (cubicEndpointStep a b kappa n f).rootMultiplicity (-1) = _ at hm
-  rw [hm]
-  apply if_congr _ rfl rfl
-  simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow, derivative_mul,
-    derivative_sub, derivative_one, derivative_X, derivative_pow, derivative_C,
-    eval_sub, eval_one, eval_zero]
-  norm_num
+      (C kappa * X * (1 - X ^ 2) : ℝ[X]).eval (-1) = 0)).trans (if_congr ?_ rfl rfl)
+  norm_num [derivative_mul]
   constructor <;> intro h <;> nlinarith
 
 /-- Positive constant seeds yield nonnegative cubic rows of exact degree `n` and positive

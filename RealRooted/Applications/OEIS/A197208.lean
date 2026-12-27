@@ -206,21 +206,10 @@ private lemma coeff_X_mul_X_mul_derivative (n k : ℕ) :
 
 private lemma hexagonPolynomial_step (n : ℕ) :
     hexagonPolynomial (n + 2) = nextRow n (hexagonPolynomial (n + 1)) (hexagonPolynomial n) := by
-  have h (p q : ℝ[X]) : nextRow n p q =
-      C ((26 + 5 * (n : ℝ) - (n : ℝ) ^ 2) / (12 + 8 * (n : ℝ) + (n : ℝ) ^ 2)) * p
-        + C ((28 + 8 * (n : ℝ)) / (6 + (n : ℝ))) * (X * p)
-        + C ((30 + 9 * (n : ℝ)) / (12 + 8 * (n : ℝ) + (n : ℝ) ^ 2)) * (X * p.derivative)
-        - C ((30 + 9 * (n : ℝ)) / (12 + 8 * (n : ℝ) + (n : ℝ) ^ 2)) * (X * (X * p.derivative))
-        + C ((8 + 2 * (n : ℝ)) / (6 + (n : ℝ))) * q
-        + C ((16 + 4 * (n : ℝ)) / (6 + (n : ℝ))) * (X * q)
-        + C ((8 + 2 * (n : ℝ)) / (6 + (n : ℝ))) * (X * (X * q)) := by
-    rw [nextRow]
-    ring
   ext k
-  rw [h]
-  simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul_X_mul_derivative,
-    Polynomial.coeff_X_mul_derivative, coeff_X_mul_X_mul_hexagonPolynomial,
-    coeff_X_mul_hexagonPolynomial, coeff_eq_coefficientValue]
+  simp only [nextRow, mul_assoc, sq, coeff_add, coeff_sub, coeff_C_mul,
+    coeff_X_mul_X_mul_derivative, Polynomial.coeff_X_mul_derivative,
+    coeff_X_mul_X_mul_hexagonPolynomial, coeff_X_mul_hexagonPolynomial, coeff_eq_coefficientValue]
   rw [coefficientValue_recurrence]
   push_cast
   ring

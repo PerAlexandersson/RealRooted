@@ -75,18 +75,13 @@ private theorem eval_complexify_routhApproxSource (c : ℝ) (u : ℝ[X])
         X * Polynomial.contract 2 u.divX))).eval z =
       z * (complexify u).eval z +
         (c / 2 : ℂ) * ((complexify u).eval z + (complexify u).eval (-z)) := by
-  rw [eval_complexify_oddEvenPolynomial]
-  have heven :
-      (complexify (C c * Polynomial.contract 2 u +
-        X * Polynomial.contract 2 u.divX)).eval (z ^ 2) =
-        (c : ℂ) * (complexify (Polynomial.contract 2 u)).eval (z ^ 2) +
-          z ^ 2 * (complexify (Polynomial.contract 2 u.divX)).eval (z ^ 2) := by
-    simp [complexify]
-  rw [heven]
   have hcontract := eval_complexify_contract_two u z
   have hu := congrArg (fun p : ℝ[X] => (complexify p).eval z)
     (oddEvenPolynomial_contract_divX_contract u)
   simp only [eval_complexify_oddEvenPolynomial] at hu
+  rw [eval_complexify_oddEvenPolynomial]
+  simp only [complexify, Polynomial.map_add, Polynomial.map_mul, map_C, map_X, eval_add, eval_mul,
+    eval_C, eval_X, Complex.ofRealHom_eq_coe] at hu hcontract ⊢
   linear_combination z * hu + (c : ℂ) * hcontract
 
 /-- Translated Routh reductions give strict source approximants with fixed degree and leading

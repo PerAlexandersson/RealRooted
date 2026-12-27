@@ -81,21 +81,15 @@ theorem fullStep_mvRealStableOrZero {σ : Type*} [Fintype σ]
     (hma : P.IsMultiaffine) (hnn : P.HasNonnegCoeffs) (a : ℝ) :
     MvRealStableOrZero (fullStep a P) := by
   classical
-  rcases hP with hzero | hstable
-  · subst P
-    left
-    simp [fullStep]
-  · have hQ := reciprocal_mvRealStable hstable hma
-    have hcombo := hQ.allCombo_affineEulerCore (reciprocal_hasNonnegCoeffs hnn)
-      (totalDegree_le_card (reciprocal_isMultiaffine P)) a 1
+  rcases hP with rfl | hstable
+  · exact .inl (by simp [fullStep])
+  · have hcombo := (reciprocal_mvRealStable hstable hma).allCombo_affineEulerCore
+      (reciprocal_hasNonnegCoeffs hnn) (totalDegree_le_card (reciprocal_isMultiaffine P)) a 1
     rw [map_one, one_mul, ← reciprocal_fullStep hma a] at hcombo
-    rcases hcombo with hzero | hstable
-    · left
-      have h := congrArg reciprocal hzero
-      rwa [reciprocal_reciprocal (fullStep_isMultiaffine hma a), reciprocal_zero] at h
-    · right
-      have h := reciprocal_mvRealStable hstable (reciprocal_isMultiaffine (fullStep a P))
-      rwa [reciprocal_reciprocal (fullStep_isMultiaffine hma a)] at h
+    have hfm := reciprocal_reciprocal (fullStep_isMultiaffine hma a)
+    rcases hcombo with hz | hs
+    · exact .inl (by simpa [hfm] using congrArg reciprocal hz)
+    · exact .inr (hfm ▸ reciprocal_mvRealStable hs (reciprocal_isMultiaffine _))
 
 /-- A value-one section of a multiaffine nonnegative polynomial has nonnegative coefficients. -/
 theorem specializeAt_one_hasNonnegCoeffs {σ : Type*} {P : MvPolynomial σ ℝ}

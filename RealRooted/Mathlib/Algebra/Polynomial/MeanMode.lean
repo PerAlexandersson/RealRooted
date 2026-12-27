@@ -68,20 +68,16 @@ private lemma coeff_bernPoly_nonneg (w : ι → ℝ) (s : Finset ι)
   induction s using Finset.induction_on generalizing k with
   | empty =>
     rw [bernPoly, prod_empty, coeff_one]
-    split_ifs <;> norm_num
+    positivity
   | insert a s ha ih =>
-    have hs : ∀ i ∈ s, 0 ≤ w i ∧ w i ≤ 1 := fun i hi => hw i (mem_insert_of_mem hi)
+    have ih' := fun k => ih (fun i hi => hw i (mem_insert_of_mem hi)) k
     obtain ⟨h0, h1⟩ := hw a (mem_insert_self a s)
-    have hp : bernPoly w (insert a s) = (C (1 - w a) + C (w a) * X) * bernPoly w s :=
-      prod_insert ha
-    rw [hp]
+    rw [bernPoly, prod_insert ha, ← bernPoly]
     cases k with
-    | zero =>
-      rw [coeff_bernFactor_mul_zero]
-      exact mul_nonneg (by linarith) (ih hs 0)
+    | zero => simpa only [coeff_bernFactor_mul_zero] using mul_nonneg (sub_nonneg.2 h1) (ih' 0)
     | succ k =>
-      rw [coeff_bernFactor_mul_succ]
-      exact add_nonneg (mul_nonneg (by linarith) (ih hs _)) (mul_nonneg h0 (ih hs k))
+      simpa only [coeff_bernFactor_mul_succ] using
+        add_nonneg (mul_nonneg (sub_nonneg.2 h1) (ih' _)) (mul_nonneg h0 (ih' k))
 
 omit [DecidableEq ι] in
 private lemma natDegree_bernPoly_le (w : ι → ℝ) (s : Finset ι) :

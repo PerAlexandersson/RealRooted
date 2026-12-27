@@ -142,15 +142,10 @@ private theorem coordinateDiagonalDegreeBox_sum_eq_pi_factor
         _root_.MvPolynomial.rightComplementMonomial κ m.1) =
       ∑ x : (∀ i, Fin (κ i + 1)), ∏ i, coordinateSymbolFactor gamma q κ i (x i) := by
   classical
-  apply Fintype.sum_equiv (MvPolynomial.degreeOfLEIndexEquiv κ)
-  intro m
-  simp only [MvPolynomial.boxChoose, Nat.cast_prod, map_prod, map_natCast,
-    MvPolynomial.monomial_eq, Finsupp.prod_pow, map_mul, MvPolynomial.algHom_C,
-    MvPolynomial.algebraMap_eq, map_pow, MvPolynomial.rename_X,
-    MvPolynomial.rightComplementMonomial,
-    MvPolynomial.degreeOfLEIndexEquiv, Equiv.coe_fn_mk, coordinateSymbolFactor]
-  simp_rw [Finset.prod_mul_distrib]
-  simp only [Finset.prod_ite_eq', Finset.mem_univ, ite_true]
+  refine Fintype.sum_equiv (MvPolynomial.degreeOfLEIndexEquiv κ) _ _ fun m => ?_
+  simp [MvPolynomial.boxChoose, MvPolynomial.monomial_eq, Finsupp.prod_pow,
+    MvPolynomial.rightComplementMonomial, MvPolynomial.degreeOfLEIndexEquiv,
+    coordinateSymbolFactor, Finset.prod_mul_distrib, -mul_ite]
   ring
 
 /- The distinguished coordinate factor is the padded Jensen symbol. -/

@@ -65,19 +65,12 @@ private lemma integral_circleEval (p : ℝ[T;T⁻¹]) :
   induction p using LaurentPolynomial.induction_on' with
   | add p q hp hq =>
     simp only [map_add, Complex.add_re, AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
-    have hp' : Continuous fun θ : ℝ => (circleEval θ p).re := by fun_prop
-    have hq' : Continuous fun θ : ℝ => (circleEval θ q).re := by fun_prop
-    rw [intervalIntegral.integral_add (hp'.intervalIntegrable _ _)
-      (hq'.intervalIntegrable _ _), hp, hq]
+    have hc (p : ℝ[T;T⁻¹]) : Continuous fun θ : ℝ => (circleEval θ p).re := by fun_prop
+    rw [intervalIntegral.integral_add ((hc p).intervalIntegrable _ _)
+      ((hc q).intervalIntegrable _ _), hp, hq]
     ring
   | C_mul_T k a =>
-    simp_rw [circleEval_monomial, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-      zero_mul, sub_zero]
-    have hre (θ : ℝ) : (Complex.exp ((k : ℂ) * θ * Complex.I)).re =
-        Real.cos ((k : ℝ) * θ) := by
-      rw [← Complex.ofReal_intCast, ← Complex.ofReal_mul, Complex.exp_ofReal_mul_I_re]
-    simp_rw [hre]
-    rw [intervalIntegral.integral_const_mul, integral_cos_int]
+    simp [circleEval_monomial, Complex.exp_re, integral_cos_int]
     by_cases hk : k = 0 <;> simp [hk, ← LaurentPolynomial.single_eq_C_mul_T]
     ring
 

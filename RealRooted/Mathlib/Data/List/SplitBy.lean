@@ -38,20 +38,13 @@ private theorem exists_mem_splitByLoop_of_mem_current {α : Type*} (r : α → �
     ∃ q ∈ splitBy.loop r l a g acc, x ∈ q ∧ y ∈ q := by
   induction l generalizing a g acc with
   | nil =>
-      refine ⟨(a :: g).reverse, ?_, ?_, ?_⟩
-      · simp [splitBy.loop]
-      · simpa [or_comm] using hx
-      · simpa [or_comm] using hy
+    exact ⟨(a :: g).reverse, by simp [splitBy.loop], List.mem_reverse.2 hx, List.mem_reverse.2 hy⟩
   | cons b l ih =>
-      simp only [splitBy.loop]
-      split
-      · apply ih
-        · simp [hx]
-        · simp [hy]
-      · refine ⟨(a :: g).reverse,
-          mem_splitByLoop_of_mem_acc r l b [] ((a :: g).reverse :: acc) (by simp), ?_, ?_⟩
-        · simpa [or_comm] using hx
-        · simpa [or_comm] using hy
+    simp only [splitBy.loop]
+    split
+    · exact ih _ _ _ (by simp [hx]) (by simp [hy])
+    · exact ⟨_, mem_splitByLoop_of_mem_acc r l b [] _ (by simp), List.mem_reverse.2 hx,
+        List.mem_reverse.2 hy⟩
 
 /-- If two adjacent entries are related, they belong to one `splitBy` block. -/
 theorem exists_mem_splitBy_of_rel {α : Type*} (r : α → α → Bool)

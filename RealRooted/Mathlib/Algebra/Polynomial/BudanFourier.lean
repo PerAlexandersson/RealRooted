@@ -217,16 +217,12 @@ lemma firstNonzero_mul_eval_pos_right {q : ℝ[X]} (hq : q ≠ 0) {c y : ℝ} (h
   generalize q.rootMultiplicity c = μ at hfac hgc ⊢
   subst hfac
   simp only [eval_mul, eval_pow, eval_sub, eval_X, eval_C] at hz ⊢
-  have hg : ∀ z ∈ Icc c y, g.eval z ≠ 0 := by
-    intro z hzc hgz
-    rcases hzc.1.eq_or_lt with h | h
-    · exact hgc (h ▸ hgz)
-    · exact hz z ⟨h, hzc.2⟩ (by rw [hgz, mul_zero])
-  have hpos := eval_mul_eval_pos_of_forall_ne_zero hcy.le hg
-  have key : (μ.factorial : ℝ) * g.eval c * ((y - c) ^ μ * g.eval y) =
-      ((μ.factorial : ℝ) * (y - c) ^ μ) * (g.eval c * g.eval y) := by ring
-  rw [key]
-  exact mul_pos (mul_pos (Nat.cast_pos.mpr μ.factorial_pos) (pow_pos (sub_pos.mpr hcy) _)) hpos
+  have hg : ∀ z ∈ Icc c y, g.eval z ≠ 0 := fun z hzc hgz =>
+    hzc.1.eq_or_lt.elim (fun h => hgc (h ▸ hgz)) fun h =>
+      hz z ⟨h, hzc.2⟩ (by rw [hgz, mul_zero])
+  convert mul_pos (mul_pos (Nat.cast_pos.mpr μ.factorial_pos) (pow_pos (sub_pos.mpr hcy) μ))
+    (eval_mul_eval_pos_of_forall_ne_zero hcy.le hg) using 1
+  ring
 
 /-- To the left of `c`, the sign of `q` is `(-1) ^ μ` times the sign of the first nonzero
 value among `q(c), q'(c), …`, where `μ` is the multiplicity of `c` as a root of `q`. -/
@@ -396,13 +392,9 @@ theorem exists_budanFourierVar_eq {p : ℝ[X]} (hp : p ≠ 0) {a b : ℝ} (hab :
   obtain ⟨n, hn⟩ : ∃ n, p.natDegree = n := ⟨_, rfl⟩
   induction n generalizing p with
   | zero =>
-    have hroots : rootsIoc p a b = 0 := by
-      have := (Multiset.card_le_card (Multiset.filter_le (fun r => a < r ∧ r ≤ b) p.roots)).trans
-        (card_roots' p)
-      rw [hn] at this
-      exact Nat.le_zero.mp this
-    refine ⟨0, ?_⟩
-    simp [budanFourierVar, hn, derivEvalList, hroots]
+    have hroots : rootsIoc p a b = 0 := Nat.le_zero.mp
+      (hn ▸ (Multiset.card_le_card (Multiset.filter_le _ _)).trans (card_roots' p))
+    exact ⟨0, by simp [budanFourierVar, hn, derivEvalList, hroots]⟩
   | succ n ih =>
     have hp' : p.natDegree ≠ 0 := by rw [hn]; exact n.succ_ne_zero
     have hd : (derivative p).natDegree = n := by rw [natDegree_derivative, hn]; rfl

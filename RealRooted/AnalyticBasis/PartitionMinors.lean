@@ -287,19 +287,13 @@ theorem det_betaNumber_iteratedDeriv_eq_sign_mul_infinitePartitionMinor {n : ℕ
         iteratedDeriv (μ.betaNumber j s.1) (f ⟨i - j + r.1, by lia⟩) a).det =
       (-1 : ℝ) ^ (j * (j - 1) / 2) *
         infinitePartitionMinor (infiniteWronskianAt f a)ᵀ j i hji hin μ := by
-  rw [infinitePartitionMinor_infiniteWronskianAt_transpose_eq_det]
-  conv_rhs => rw [← Matrix.det_transpose]
-  have hsub :
-      (Matrix.of fun s r : Fin j ↦
-          iteratedDeriv (μ.betaNumber j s.1) (f ⟨i - j + r.1, by lia⟩) a) =
-        ((Matrix.of fun r s : Fin j ↦
-            iteratedDeriv (μ.rowLen (j - 1 - s.1) + s.1)
-              (f ⟨i - j + r.1, by lia⟩) a)ᵀ).submatrix Fin.revPerm id := by
-    ext s r
-    simp only [Matrix.of_apply, Matrix.submatrix_apply, Matrix.transpose_apply, id_eq,
-      Fin.revPerm_apply, Fin.val_rev, YoungDiagram.betaNumber_def]
-    rw [show j - (s.1 + 1) = j - 1 - s.1 by lia, show j - 1 - (j - 1 - s.1) = s.1 by lia]
-  rw [hsub, Matrix.det_permute, sign_fin_revPerm]
-  simp [Units.val_pow_eq_pow_val]
+  rw [infinitePartitionMinor_infiniteWronskianAt_transpose_eq_det,
+    show (-1 : ℝ) ^ (j * (j - 1) / 2) = (Equiv.Perm.sign (Fin.revPerm (n := j)) : ℝ) by
+      simp [sign_fin_revPerm, Units.val_pow_eq_pow_val],
+    ← Matrix.det_permute', ← Matrix.det_transpose]
+  congr 1
+  ext s r
+  simp [YoungDiagram.betaNumber_def, show j - (r.1 + 1) = j - 1 - r.1 by lia,
+    show j - 1 - (j - 1 - r.1) = r.1 by lia]
 
 end RealRooted.AnalyticBasis

@@ -208,20 +208,14 @@ theorem forall_eq_C_mul_pow_pos_of_rec2 {P : ℕ → ℝ[X]} {F q : ℝ[X]} {e :
     (h0 : ∃ c : ℝ, 0 < c ∧ P 0 = C c * (F * q ^ (0 + e)))
     (h1 : ∃ c : ℝ, 0 < c ∧ P 1 = C c * (F * q ^ (1 + e))) :
     ∀ m, ∃ c : ℝ, 0 < c ∧ P m = C c * (F * q ^ (m + e)) := by
-  have key : ∀ m, (∃ c : ℝ, 0 < c ∧ P m = C c * (F * q ^ (m + e))) ∧
-      ∃ c : ℝ, 0 < c ∧ P (m + 1) = C c * (F * q ^ (m + 1 + e)) := by
-    intro m
-    induction m with
-    | zero => exact ⟨h0, h1⟩
-    | succ m ih =>
-        obtain ⟨⟨a, ha0, ha⟩, ⟨b, hb0, hb⟩⟩ := ih
-        refine ⟨⟨b, hb0, hb⟩, ⟨α m * b + β m * a, ?_, ?_⟩⟩
-        · nlinarith [hα m, hβ m, mul_pos (hα m) hb0, mul_nonneg (hβ m) ha0.le]
-        · rw [hrec, ha, hb, show m + 1 + 1 + e = m + e + 2 by lia,
-            show m + 1 + e = m + e + 1 by lia]
-          simp only [map_add, map_mul]
-          ring
-  exact fun m => (key m).1
+  refine fun m => Nat.strong_induction_on m fun m ih => ?_
+  refine match m, ih with | 0, _ => h0 | 1, _ => h1 | m + 2, ih => ?_
+  obtain ⟨a, ha0, ha⟩ := ih m (by lia)
+  obtain ⟨b, hb0, hb⟩ := ih (m + 1) (by lia)
+  refine ⟨α m * b + β m * a,
+    by nlinarith [mul_pos (hα m) hb0, mul_nonneg (hβ m) ha0.le], ?_⟩
+  simp only [hrec, ha, hb, map_add, map_mul]
+  ring
 
 /-- `forall_eq_C_mul_pow_of_rec3` with positive constants, when `α > 0`, `β, γ ≥ 0`. -/
 theorem forall_eq_C_mul_pow_pos_of_rec3 {P : ℕ → ℝ[X]} {F q : ℝ[X]} {e : ℕ} {α β γ : ℕ → ℝ}

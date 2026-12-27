@@ -107,14 +107,8 @@ theorem interlaces_and_isCoprime_iff_eval_mul_derivative_pos
       hq_pos hf_pos hcop hr
   · intro hsign
     have hinter := interlaces_of_eval_mul_derivative_pos hf hf_pos hqdeg hsign
-    refine ⟨hinter, ?_⟩
-    apply isCoprime_of_no_common_real_root_of_isRealRooted
-      hinter.2.1.1 hinter.2.1.2
-    intro r hqroot hfroot
-    have hpositive := hsign r hfroot
-    have hqeval : q.eval r = 0 := hqroot
-    rw [hqeval, zero_mul] at hpositive
-    exact (lt_irrefl 0) hpositive
+    exact ⟨hinter, isCoprime_of_no_common_real_root_of_isRealRooted hinter.2.1.1 hinter.2.1.2
+      fun r hqroot hfroot => by simpa [hqroot.eq_zero] using hsign r hfroot⟩
 
 /-- At a root of the left polynomial in a positive-leading interlacing
 pair, the right value and left derivative have nonpositive product. -/

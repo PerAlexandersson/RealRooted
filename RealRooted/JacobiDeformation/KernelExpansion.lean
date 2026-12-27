@@ -220,19 +220,11 @@ private theorem eigenKernelActionLeft_appellKernelCoefficientMatrix
         (jacobiDifferentialOperatorLinearMap c (c + d)) r z =
       (jacobiDifferentialOperator c (c + d)
         (appellJacobiKernel m b c d z)).eval r := by
-  rw [appellJacobiKernel_eq_appellKernelCoefficientMatrix m b hc hd z]
-  unfold eigenKernelActionLeft
-  change _ = ((jacobiDifferentialOperatorLinearMap c (c + d))
-    (∑ a, ∑ e,
-      C (appellKernelCoefficientMatrix m b c d hc hd a e *
-        (shiftedJacobiMonic e (c - 1) (d - 1)).eval z) *
-        shiftedJacobiMonic a (c - 1) (d - 1))).eval r
+  rw [appellJacobiKernel_eq_appellKernelCoefficientMatrix m b hc hd z, eigenKernelActionLeft,
+    show jacobiDifferentialOperator c (c + d) = ⇑(jacobiDifferentialOperatorLinearMap c (c + d))
+      from rfl]
   simp_rw [← smul_eq_C_mul, map_sum, eval_finsetSum, map_smul, eval_smul]
-  apply Finset.sum_congr rfl
-  intro a _
-  apply Finset.sum_congr rfl
-  intro e _
-  ring
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
 private theorem eigenKernelActionRight_appellKernelCoefficientMatrix
     (m : ℕ) (b : ℝ) {c d : ℝ} (hc : 0 < c) (hd : 0 < d) (r z : ℝ) :
@@ -241,19 +233,12 @@ private theorem eigenKernelActionRight_appellKernelCoefficientMatrix
         (jacobiDifferentialOperatorLinearMap c (c + d)) r z =
       (jacobiDifferentialOperator c (c + d)
         (appellJacobiKernel m b c d r)).eval z := by
-  rw [appellJacobiKernel_eq_appellKernelCoefficientMatrix_swapped m b hc hd r]
-  unfold eigenKernelActionRight
-  change _ = ((jacobiDifferentialOperatorLinearMap c (c + d))
-    (∑ a, ∑ e,
-      C (appellKernelCoefficientMatrix m b c d hc hd a e *
-        (shiftedJacobiMonic a (c - 1) (d - 1)).eval r) *
-        shiftedJacobiMonic e (c - 1) (d - 1))).eval z
+  rw [appellJacobiKernel_eq_appellKernelCoefficientMatrix_swapped m b hc hd r,
+    eigenKernelActionRight,
+    show jacobiDifferentialOperator c (c + d) = ⇑(jacobiDifferentialOperatorLinearMap c (c + d))
+      from rfl]
   simp_rw [← smul_eq_C_mul, map_sum, eval_finsetSum, map_smul, eval_smul]
-  apply Finset.sum_congr rfl
-  intro a _
-  apply Finset.sum_congr rfl
-  intro e _
-  ring
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
 private theorem jacobiDifferentialOperatorLinearMap_shiftedJacobiMonic
     (c d : ℝ) (a : Fin (m + 1)) :

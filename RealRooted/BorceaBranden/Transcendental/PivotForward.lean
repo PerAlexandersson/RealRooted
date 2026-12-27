@@ -34,18 +34,12 @@ private theorem eval_glue [Finite τ]
       ∑ α ∈ Finset.Iic β, (κ α : ℂ) *
         MvPolynomial.eval (fun i => x (Sum.inl i)) (P α) *
           ∏ i, x (Sum.inr i) ^ α i := by
-  classical
   let _ := Fintype.ofFinite τ
-  unfold glue
-  simp only [map_sum, MvPolynomial.eval_monomial]
-  apply Finset.sum_congr rfl
-  intro α hα
+  simp only [glue, map_sum, MvPolynomial.eval_monomial]
+  refine Finset.sum_congr rfl fun α _ => ?_
   rw [MvPolynomial.eval_eq', Finset.mul_sum, Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro γ hγ
-  rw [Finsupp.prod_fintype _ _ (fun i => pow_zero (x i)), Fintype.prod_sum_type]
-  simp only [Finsupp.sumFinsuppEquivProdFinsupp_symm_inl,
-    Finsupp.sumFinsuppEquivProdFinsupp_symm_inr]
+  refine Finset.sum_congr rfl fun γ _ => ?_
+  simp [Finsupp.prod_fintype, Fintype.prod_sum_type]
   ring
 
 omit [Fintype τ] in

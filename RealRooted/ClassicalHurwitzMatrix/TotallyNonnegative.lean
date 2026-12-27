@@ -190,24 +190,12 @@ theorem IsTotallyNonneg.hurwitz_contract_two_divX_isPolyaFreqSeq
 totally nonnegative. -/
 theorem hurwitz_C_isTotallyNonneg (a : ℝ) (ha : 0 ≤ a) :
     (hurwitz (C a).coeff).IsTotallyNonneg := by
-  have hscaled : (a • (1 : Matrix ℕ ℕ ℝ)).IsTotallyNonneg :=
-    IsTotallyNonneg.smul IsTotallyNonneg.one ha
   have hdouble : StrictMono (fun j : ℕ ↦ 2 * j) := fun _ _ h ↦ by lia
-  have hsub := hscaled.submatrix strictMono_id hdouble
-  convert hsub using 1
+  convert (IsTotallyNonneg.smul IsTotallyNonneg.one ha).submatrix strictMono_id hdouble using 1
   ext i j
-  simp only [hurwitz_apply, coeff_C, submatrix_apply,
-    id_eq]
-  by_cases hle : i ≤ 2 * j
-  · rw [ite_eq_left hle]
-    by_cases hij : i = 2 * j
-    · subst i
-      simp
-    · have hdiff : 2 * j - i ≠ 0 := by lia
-      simp [hdiff, hij]
-  · rw [ite_eq_right hle]
-    have hij : i ≠ 2 * j := by lia
-    simp [hij]
+  simp only [hurwitz_apply, coeff_C, submatrix_apply, id_eq, Matrix.smul_apply, Matrix.one_apply,
+    smul_eq_mul]
+  split_ifs <;> first | (exfalso; lia) | simp
 
 open RealRooted
 

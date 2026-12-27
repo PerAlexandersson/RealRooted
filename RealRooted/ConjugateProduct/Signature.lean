@@ -74,22 +74,12 @@ private theorem sum_conjugate_pairs (s : Finset ℂ) (hc : ∀ z ∈ s, conj z �
 
 private theorem conjugatePairForm_sigNeg_eq_sigPos {ι : Type*} [Fintype ι]
     (w : ι → ℂ) : _root_.sigNeg (conjugatePairForm w) = _root_.sigPos (conjugatePairForm w) := by
-  let e : (ι → ℂ) ≃ₗ[ℝ] (ι → ℂ) :=
-    { toFun := fun b z => Complex.I * b z
-      invFun := fun b z => -Complex.I * b z
-      left_inv := by intro b; funext z; norm_num [← mul_assoc]
-      right_inv := by intro b; funext z; norm_num [← mul_assoc]
-      map_add' := by intro b c; funext z; simp only [Pi.add_apply, mul_add]
-      map_smul' := by
-        intro a b
-        funext z
-        simp only [Pi.smul_apply, Complex.real_smul, RingHom.id_apply]
-        ring }
+  let e : (ι → ℂ) ≃ₗ[ℝ] (ι → ℂ) := LinearEquiv.piCongrRight fun _ =>
+    (LinearEquiv.smulOfNeZero ℂ ℂ Complex.I Complex.I_ne_zero).restrictScalars ℝ
   apply QuadraticForm.sigNeg_eq_sigPos_of_comp_eq_neg (conjugatePairForm w) e
   intro b
   rw [conjugatePairForm_apply, conjugatePairForm_apply, ← Finset.sum_neg_distrib]
-  apply Finset.sum_congr rfl
-  intro z _
+  refine Finset.sum_congr rfl fun z _ => ?_
   change (w z * (Complex.I * b z) ^ 2).re = -(w z * b z ^ 2).re
   rw [mul_pow, Complex.I_sq, neg_one_mul, mul_neg, Complex.neg_re]
 

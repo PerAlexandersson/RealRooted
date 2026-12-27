@@ -108,15 +108,10 @@ theorem derivProduct_associator_term (a A : ℝ) (f g : ℝ[X]) (k : ℕ) :
       (C (c k * (k : ℝ) * (1 + a * ((k : ℝ) - 1) * A)) * w ^ k * (derivative^[k - 1]) f *
           (derivative^[k]) g -
         C (a * c k) * w ^ (k + 1) * (derivative^[k]) f * (derivative^[k + 1]) g) := by
-  have lem : w * w ^ (k - 1) * (k : ℝ[X]) = w ^ k * (k : ℝ[X]) := by
-    rcases k with _ | k
-    · simp
-    · rw [Nat.add_sub_cancel]
-      ring
+  have lem : w * w ^ (k - 1) * (k : ℝ[X]) = w ^ k * k := by rcases k with _ | k <;> simp [pow_succ']
   simp only [derivative_mul, derivative_C, derivative_pow, zero_mul, zero_add,
     ← Function.iterate_succ_apply' derivative, map_mul, map_add, map_sub, map_one, map_natCast]
-  linear_combination
-    (-(C a * C (c k) * derivative w * (derivative^[k]) f * (derivative^[k]) g)) * lem
+  linear_combination -(C a * C (c k) * derivative w * (derivative^[k]) f * (derivative^[k]) g) * lem
 
 private theorem sum_associator_defect (a A : ℝ)
     (hrec : ∀ j : ℕ, ((j : ℝ) + 1) * (1 + a * A * j) * c (j + 1) = a * c j)
@@ -410,16 +405,12 @@ theorem derivProduct_comp_affine (w : ℝ[X]) (c : ℕ → ℝ) {b : ℝ} (hb : 
     (derivProduct w c f g).comp (C b * X + C a) =
       derivProduct (C (b⁻¹ ^ 2) * w.comp (C b * X + C a)) c (f.comp (C b * X + C a))
         (g.comp (C b * X + C a)) := by
-  have hdeg : (f.comp (C b * X + C a)).natDegree < f.natDegree + 1 := by
-    rw [natDegree_comp, natDegree_linear hb, mul_one]
-    exact Nat.lt_succ_self _
-  rw [derivProduct_eq_sum_range hdeg, derivProduct, Polynomial.sum_comp]
+  rw [derivProduct_eq_sum_range (f := f.comp (C b * X + C a)) (N := f.natDegree + 1)
+    (by simp [natDegree_comp, natDegree_linear hb]), derivProduct, Polynomial.sum_comp]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
-  have h1 : b⁻¹ ^ 2 * b * b = 1 := by field_simp
   have h2 : C ((b⁻¹ ^ 2) ^ k) * C (b ^ k) * C (b ^ k) = 1 := by
-    rw [← C_mul, ← C_mul, ← C_1]
-    congr 1
-    rw [← mul_pow, ← mul_pow, h1, one_pow]
+    rw [← C_mul, ← C_mul, ← C_1, C_inj, ← mul_pow, ← mul_pow,
+      (by field_simp : b⁻¹ ^ 2 * b * b = 1), one_pow]
   rw [mul_comp, mul_comp, mul_comp, C_comp, pow_comp, iterate_derivative_comp_affine,
     iterate_derivative_comp_affine, mul_pow, ← C_pow]
   linear_combination

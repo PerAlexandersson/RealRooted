@@ -219,17 +219,11 @@ private theorem descFactorialScale_eq_fold
           (fun k ↦ ((kappa i).descFactorial k : ℝ)) i Q) P := by
   classical
   ext m
-  rw [coeff_descFactorialScale,
-    coeff_fold_coordinateDiagonalOperator]
-  have hprod := List.prod_toFinset
-    (fun i => ((kappa i).descFactorial (m i) : ℂ))
-    (nodup_differentialVariableOrder sigma)
-  have huniv : (differentialVariableOrder sigma).toFinset = Finset.univ := by
-    ext i
-    simp
-  rw [huniv] at hprod
-  simp only [Nat.cast_prod]
-  rw [hprod]
+  rw [coeff_descFactorialScale, coeff_fold_coordinateDiagonalOperator, Nat.cast_prod,
+    ← List.prod_toFinset _ (nodup_differentialVariableOrder sigma)]
+  congr 3
+  ext
+  simp
 
 private theorem coordinateDiagonalOperator_zero
     {sigma : Type*} (gamma : ℕ → ℝ) (i : sigma) :

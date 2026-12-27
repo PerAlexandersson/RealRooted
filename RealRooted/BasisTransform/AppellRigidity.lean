@@ -109,20 +109,12 @@ private theorem coeff_basisTransform_add_pow
     (basisTransform P ((X + C r) ^ k)).coeff (k - m) =
       ∑ j ∈ Icc (k - m) k,
         (k.choose j : ℝ) * r ^ (k - j) * (P j).coeff (k - m) := by
-  rw [basisTransform_add_pow, finsetSum_coeff]
-  have hsubset : Icc (k - m) k ⊆ range (k + 1) := by
-    exact fun j hj => Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hj).2)
-  rw [← Finset.sum_subset hsubset]
-  · apply Finset.sum_congr rfl
-    intro j hj
-    rw [coeff_C_mul]
-  · intro j hjrange hjIcc
-    have hjk : j ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hjrange)
-    have hjm : j < k - m := lt_of_not_ge fun hmj =>
-      hjIcc (Finset.mem_Icc.mpr ⟨hmj, hjk⟩)
-    rw [coeff_C_mul, coeff_eq_zero_of_natDegree_lt]
-    · simp
-    · simpa only [hPdeg j] using hjm
+  rw [basisTransform_add_pow, finsetSum_coeff, ← Finset.sum_subset (s₁ := Icc (k - m) k)
+    fun j hj => Finset.mem_range_succ_iff.mpr (Finset.mem_Icc.mp hj).2]
+  · simp only [coeff_C_mul]
+  · intro j hj hjI
+    simp only [Finset.mem_range, Finset.mem_Icc] at hj hjI
+    rw [coeff_C_mul, coeff_eq_zero_of_natDegree_lt (by lia [hPdeg j]), mul_zero]
 
 private theorem coeff_basisTransform_add_pow_sub_one
     {P : ℕ → ℝ[X]} (hPdeg : ∀ n, (P n).natDegree = n)

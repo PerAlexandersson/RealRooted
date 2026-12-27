@@ -94,16 +94,10 @@ theorem eval_glue_jensen [Finite τ]
         (Sum.elim (fun t => x (Sum.inl t)) (fun j => x (Sum.inr j) / ((m + 1 : ℕ) : ℂ)))
         (glue P (fun α => fall α (constExp σ (m + 1))) (constExp σ (m + 1))) := by
   let := Fintype.ofFinite τ
-  unfold glue
-  simp only [map_sum, MvPolynomial.eval_monomial]
+  simp only [glue, map_sum, MvPolynomial.eval_monomial]
   refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun γ _ => ?_
-  rw [Finsupp.prod_fintype _ _ (by simp), Finsupp.prod_fintype _ _ (by simp),
-    Fintype.prod_sum_type, Fintype.prod_sum_type]
-  simp only [Finsupp.sumFinsuppEquivProdFinsupp_symm_inl,
-    Finsupp.sumFinsuppEquivProdFinsupp_symm_inr, Sum.elim_inl, Sum.elim_inr,
-    MvPolynomial.jensen, fall, constExp_apply]
-  push_cast
-  simp only [div_pow, Finset.prod_div_distrib]
+  simp [Finsupp.prod_fintype, Fintype.prod_sum_type, MvPolynomial.jensen, fall,
+    constExp_apply, div_pow, Finset.prod_div_distrib]
   ring
 
 /-! ## Target -/

@@ -32,21 +32,14 @@ theorem exists_pos_lt_and_two_mul_le_abs_sub_toFinset
     ∃ ε : ℝ, 0 < ε ∧ ε < ρ ∧
       ∀ a ∈ s.toFinset, ∀ b ∈ s.toFinset, a ≠ b → 2 * ε ≤ |a - b| := by
   classical
-  suffices hfin : ∀ S : Finset ℝ, ∃ ε : ℝ, 0 < ε ∧ ε < ρ ∧
-      ∀ a ∈ S, ∀ b ∈ S, a ≠ b → 2 * ε ≤ |a - b| by
-    exact hfin s.toFinset
-  intro S
+  generalize s.toFinset = S
   induction S using Finset.induction with
-  | empty =>
-      refine ⟨ρ / 2, by positivity, by linarith, ?_⟩
-      simp
+  | empty => exact ⟨ρ / 2, by positivity, by linarith, by simp⟩
   | insert a S ha ih =>
-      obtain ⟨ε₁, hε₁_pos, _, hsep₁⟩ := ih
-      obtain ⟨η, hη_pos, hη⟩ :=
-        exists_pos_le_abs_sub_of_forall_mem_ne S.val a fun r hr hra ↦
-          ha (by simp_all)
-      let ε : ℝ := min ε₁ (min (η / 2) (ρ / 2))
-      refine ⟨ε, ?_, ?_, ?_⟩ <;> grind
+    obtain ⟨ε₁, hε₁_pos, _, hsep₁⟩ := ih
+    obtain ⟨η, hη_pos, hη⟩ :=
+      exists_pos_le_abs_sub_of_forall_mem_ne S.val a fun r hr hra ↦ ha (by simp_all)
+    refine ⟨min ε₁ (min (η / 2) (ρ / 2)), ?_, ?_, ?_⟩ <;> grind
 
 /-- `Multiset.Rel` is preserved under finite sums indexed by a `Finset`. -/
 private theorem rel_sum_of_forall {α β ι : Type*} {r : α → β → Prop} {s : Finset ι}

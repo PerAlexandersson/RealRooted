@@ -133,19 +133,15 @@ theorem finiteFreeAdditiveConvolution_evenLift_eq_generalized (n : ℕ) (p q : �
       finiteFreeAdditiveEvenLift
         (generalizedRectangularAdditiveConvolution (-(1 / 2 : ℝ)) n p q) := by
   ext j
-  rcases Nat.even_or_odd j with hj | hj
-  · rcases hj with ⟨r, rfl⟩
-    rw [show r + r = 2 * r by ring, coeff_finiteFreeAdditiveEvenLift_two_mul]
+  obtain ⟨r, rfl | rfl⟩ := Nat.even_or_odd' j
+  · rw [coeff_finiteFreeAdditiveEvenLift_two_mul]
     by_cases hr : r ≤ n
-    · rw [coeff_finiteFreeAdditiveConvolution_of_le _ _ _ (by lia)]
-      rw [show 2 * n - 2 * r = 2 * (n - r) by lia]
-      rw [finiteFreeAdditiveConvolutionCoeff_evenLift_eq_generalized n (n - r) p q
-        (Nat.sub_le n r)]
-      rw [coeff_generalizedRectangularAdditiveConvolution_of_le _ _ _ _ hr]
-    · rw [coeff_finiteFreeAdditiveConvolution_of_gt _ _ _ (by lia)]
-      rw [coeff_generalizedRectangularAdditiveConvolution_of_gt _ _ _ _ (by lia)]
-  · rcases hj with ⟨r, rfl⟩
-    rw [coeff_finiteFreeAdditiveEvenLift_two_mul_add_one]
+    · rw [coeff_finiteFreeAdditiveConvolution_of_le _ _ _ (by lia), ← Nat.mul_sub,
+        finiteFreeAdditiveConvolutionCoeff_evenLift_eq_generalized n (n - r) p q (n.sub_le r),
+        coeff_generalizedRectangularAdditiveConvolution_of_le _ _ _ _ hr]
+    · rw [coeff_finiteFreeAdditiveConvolution_of_gt _ _ _ (by lia),
+        coeff_generalizedRectangularAdditiveConvolution_of_gt _ _ _ _ (by lia)]
+  · rw [coeff_finiteFreeAdditiveEvenLift_two_mul_add_one]
     exact coeff_finiteFreeAdditiveConvolution_evenLift_even n r p q
 
 /-- Finite-free additive convolution of odd lifts is the odd lift of the
@@ -156,20 +152,16 @@ theorem finiteFreeAdditiveConvolution_oddLift_eq_generalized (n : ℕ) (p q : �
       finiteFreeAdditiveOddLift
         (generalizedRectangularAdditiveConvolution (1 / 2 : ℝ) n p q) := by
   ext j
-  rcases Nat.even_or_odd j with hj | hj
-  · rcases hj with ⟨r, rfl⟩
-    rw [show r + r = 2 * r by ring, coeff_finiteFreeAdditiveOddLift_of_even _ (even_two_mul r)]
-    exact coeff_finiteFreeAdditiveConvolution_oddLift_odd n r p q
-  · rcases hj with ⟨r, rfl⟩
-    rw [coeff_finiteFreeAdditiveOddLift_two_mul_add_one]
+  obtain ⟨r, rfl | rfl⟩ := Nat.even_or_odd' j
+  · simp [coeff_finiteFreeAdditiveOddLift_of_even, coeff_finiteFreeAdditiveConvolution_oddLift_odd]
+  · rw [coeff_finiteFreeAdditiveOddLift_two_mul_add_one]
     by_cases hr : r ≤ n
-    · rw [coeff_finiteFreeAdditiveConvolution_of_le _ _ _ (by lia)]
-      rw [show 2 * n + 1 - (2 * r + 1) = 2 * (n - r) by lia]
-      rw [finiteFreeAdditiveConvolutionCoeff_oddLift_eq_generalized n (n - r) p q
-        (Nat.sub_le n r)]
-      rw [coeff_generalizedRectangularAdditiveConvolution_of_le _ _ _ _ hr]
-    · rw [coeff_finiteFreeAdditiveConvolution_of_gt _ _ _ (by lia)]
-      rw [coeff_generalizedRectangularAdditiveConvolution_of_gt _ _ _ _ (by lia)]
+    · rw [coeff_finiteFreeAdditiveConvolution_of_le _ _ _ (by lia), Nat.add_sub_add_right,
+        ← Nat.mul_sub,
+        finiteFreeAdditiveConvolutionCoeff_oddLift_eq_generalized n (n - r) p q (n.sub_le r),
+        coeff_generalizedRectangularAdditiveConvolution_of_le _ _ _ _ hr]
+    · rw [coeff_finiteFreeAdditiveConvolution_of_gt _ _ _ (by lia),
+        coeff_generalizedRectangularAdditiveConvolution_of_gt _ _ _ _ (by lia)]
 
 end
 

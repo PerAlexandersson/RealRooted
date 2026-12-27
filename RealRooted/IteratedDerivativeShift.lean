@@ -379,20 +379,14 @@ theorem derivative_strictInterl_tDeriv_of_nonpos {eps : ℝ} {p : ℝ[X]}
     StrictInterl p.derivative (tDeriv eps p) := by
   by_cases hdeg1 : p.natDegree = 1
   · exact derivative_strictInterl_tDeriv_of_natDegree_one hdeg1
-  have hdeg2 : 2 ≤ p.natDegree := by lia
-  rcases lt_or_eq_of_le heps with heps_neg | heps_zero
-  · have hder : Interlaces p.derivative p := derivative_interlaces_of_natDegree_ne_zero hp (by lia)
-    have hder_rr : p.derivative ≠ 0 ∧ p.derivative.Splits := hder.2.1
-    have hcoef_pos : 0 < -eps := neg_pos.mpr heps_neg
-    have hT_eq : tDeriv eps p = p + C (-eps) * p.derivative := by simp [tDeriv, sub_eq_add_neg]
-    have hscaled_strictInterl : StrictInterl p.derivative (C (-eps) * p.derivative) :=
-      StrictInterl.C_mul_right (StrictInterl.refl hder_rr.1 hder_rr.2) hcoef_pos.ne'
-    have hscaled_pos : HasPosLeadingCoeff (C (-eps) * p.derivative) :=
-      hasPosLeadingCoeff_C_mul hcoef_pos (hp_pos.derivative (by lia))
-    rw [hT_eq]
-    exact hder.toStrictInterl.add_of_left hscaled_strictInterl hp_pos hscaled_pos
-  · subst eps
-    simpa [tDeriv] using (derivative_interlaces_of_natDegree_ne_zero hp (by lia)).toStrictInterl
+  have hder := derivative_interlaces_of_natDegree_ne_zero hp (by lia)
+  rcases heps.lt_or_eq with heps_neg | rfl
+  · have hc : 0 < -eps := neg_pos.mpr heps_neg
+    rw [show tDeriv eps p = p + C (-eps) * p.derivative by simp [tDeriv, sub_eq_add_neg]]
+    exact hder.toStrictInterl.add_of_left
+      (StrictInterl.C_mul_right (StrictInterl.refl hder.2.1.1 hder.2.1.2) hc.ne') hp_pos
+      (hasPosLeadingCoeff_C_mul hc (hp_pos.derivative (by lia)))
+  · simpa [tDeriv] using hder.toStrictInterl
 
 /-- Common-factor version of the left derivative-shift step.  If
 `p = d * q` and `p' = d * r`, then `p' ≪ T_ε p` follows from Wagner (2) for

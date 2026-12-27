@@ -81,21 +81,15 @@ theorem continuousOn_of_characteristic {J : Set ℝ} {r : ℝ → ℝ}
     (hr : ∀ t ∈ J, characteristic t (r t) = 0)
     (hy : ∀ t ∈ J, 0 < pairImagSq t (r t)) : ContinuousOn r J := by
   intro t ht
-  apply tendsto_order.mpr
-  constructor
-  · intro a ha
-    have hs := (characteristic_neg_iff (hr t ht) (hy t ht) a).mpr ha
-    have hc : Continuous (fun u ↦ characteristic u a) := by unfold characteristic; fun_prop
-    have he : ∀ᶠ u in 𝓝 t, characteristic u a < 0 :=
-      hc.continuousAt.eventually (eventually_lt_nhds hs)
-    filter_upwards [he.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with u hu hmem
+  have hc (x : ℝ) : Continuous fun u ↦ characteristic u x := by unfold characteristic; fun_prop
+  refine tendsto_order.mpr ⟨fun a ha => ?_, fun b hb => ?_⟩
+  · filter_upwards [((hc a).continuousAt.eventually (eventually_lt_nhds
+      ((characteristic_neg_iff (hr t ht) (hy t ht) a).mpr ha))).filter_mono nhdsWithin_le_nhds,
+      self_mem_nhdsWithin] with u hu hmem
     exact (characteristic_neg_iff (hr u hmem) (hy u hmem) a).mp hu
-  · intro b hb
-    have hs := (characteristic_pos_iff (hr t ht) (hy t ht) b).mpr hb
-    have hc : Continuous (fun u ↦ characteristic u b) := by unfold characteristic; fun_prop
-    have he : ∀ᶠ u in 𝓝 t, 0 < characteristic u b :=
-      hc.continuousAt.eventually (eventually_gt_nhds hs)
-    filter_upwards [he.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with u hu hmem
+  · filter_upwards [((hc b).continuousAt.eventually (eventually_gt_nhds
+      ((characteristic_pos_iff (hr t ht) (hy t ht) b).mpr hb))).filter_mono nhdsWithin_le_nhds,
+      self_mem_nhdsWithin] with u hu hmem
     exact (characteristic_pos_iff (hr u hmem) (hy u hmem) b).mp hu
 
 /-- The selected real root leaves a genuine nonreal pair on the entire ray. -/

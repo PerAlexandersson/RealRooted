@@ -57,18 +57,12 @@ theorem descentCount_append_cons (l₁ : List α) (b : α) (l₂ : List α) :
   | cons a l₁ ih =>
     cases l₁ with
     | nil =>
-      simp only [List.singleton_append, descentCount_cons_cons, getLast?_singleton]
+      rw [List.singleton_append, descentCount_cons_cons]
       by_cases h : b < a <;> simp [descentCount, h, Nat.add_comm]
     | cons c l₁ =>
-      simp only [List.cons_append, descentCount_cons_cons]
-      have ih' := ih
-      rw [List.cons_append] at ih'
-      rw [ih']
-      have hlast : (a :: c :: l₁).getLast? = (c :: l₁).getLast? := by
-        rw [getLast?_cons, getLast?_eq_some_getLast (by simp)]
-        simp
-      rw [hlast]
-      simp [getLast?_cons, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
+      rw [List.cons_append] at ih
+      simp only [List.cons_append, descentCount_cons_cons a c, ih, getLast?_cons_cons]
+      lia
 
 /-- Strictly monotone relabelling preserves the descent count. -/
 theorem descentCount_map_strictMono (l : List α) (f : α → β) (hf : StrictMono f) :

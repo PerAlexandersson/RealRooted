@@ -35,18 +35,13 @@ theorem eq_basisTransform_touchard_of_mul_recurrence
     (htarget : ∀ n, Q (start + n + 1) =
       Poisson.starC 1 (basisTransform touchard (g n)) (Q (start + n)))
     (n : ℕ) : Q n = basisTransform touchard (P n) := by
-  let source : ℕ → (Fin 1 → ℝ[X]) → ℝ[X] := fun m w => g m * w 0
-  let target : ℕ → (Fin 1 → ℝ[X]) → ℝ[X] := fun m w =>
-    Poisson.starC 1 (basisTransform touchard (g m)) (w 0)
-  have hcert :
-      RecurrenceTransformCertificate (basisTransform touchard) P Q start 1 source target := by
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · intro m
-      simpa [source, Nat.add_assoc] using hsource m
-    · intro m
-      simpa [target, Nat.add_assoc] using htarget m
-    · exact fun i hi => hinit (start + i) (by lia)
-    · exact fun m w => basisTransform_touchard_mul (g m) (w 0)
+  have hcert : RecurrenceTransformCertificate (basisTransform touchard) P Q start 1
+      (fun m w => g m * w 0)
+      (fun m w => Poisson.starC 1 (basisTransform touchard (g m)) (w 0)) :=
+    ⟨fun m => by simpa [Nat.add_assoc] using hsource m,
+      fun m => by simpa [Nat.add_assoc] using htarget m,
+      fun i hi => hinit (start + i) (by lia),
+      fun m w => basisTransform_touchard_mul (g m) (w 0)⟩
   exact hcert.eq_transform_of_prefix (fun i hi => hinit i (by lia)) n
 
 /-- Touchard recurrence replay with separately supplied target factors.

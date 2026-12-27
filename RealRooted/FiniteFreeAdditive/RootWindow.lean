@@ -156,21 +156,16 @@ theorem finiteFreeAdditiveConvolution_comp_neg_X (d : ℕ) (p q : ℝ[X]) :
     finiteFreeAdditiveConvolution d (p.comp (-X)) (q.comp (-X)) =
       C ((-1 : ℝ) ^ d) * (finiteFreeAdditiveConvolution d p q).comp (-X) := by
   ext j
-  rw [coeff_C_mul, coeff_comp_neg_X, coeff_finiteFreeAdditiveConvolution,
-    coeff_finiteFreeAdditiveConvolution]
+  simp only [coeff_C_mul, coeff_comp_neg_X, coeff_finiteFreeAdditiveConvolution]
   split_ifs with hj
   · simp only [finiteFreeAdditiveConvolutionCoeff, coeff_comp_neg_X, Finset.sum_mul,
       Finset.mul_sum]
     refine Finset.sum_congr rfl fun i hi => ?_
-    have hik : i ≤ d - j := by simpa [Nat.lt_succ_iff] using hi
+    have hik := Finset.mem_range_succ_iff.mp hi
     have hpow : ((-1 : ℝ) ^ (d - i)) * (-1) ^ (d - (d - j - i)) = (-1) ^ d * (-1) ^ j := by
-      rw [← pow_add, ← pow_add]
-      congr 1
-      lia
-    calc _ = finiteFreeAdditiveConvolutionGamma d i (d - j - i) * p.coeff (d - i) *
-            q.coeff (d - (d - j - i)) * ((-1 : ℝ) ^ (d - i) * (-1) ^ (d - (d - j - i))) := by
-          ring
-      _ = _ := by rw [hpow]; ring
+      rw [← pow_add, ← pow_add, show d - i + (d - (d - j - i)) = d + j by lia]
+    linear_combination (finiteFreeAdditiveConvolutionGamma d i (d - j - i) * p.coeff (d - i) *
+      q.coeff (d - (d - j - i))) * hpow
   · simp
 
 /-! ### Nonnegativity -/

@@ -87,18 +87,13 @@ theorem exists_measure_moments_Icc_of_tendsto
       atTop (𝓝 (m k))) :
     ∃ ν : Measure ℝ, IsFiniteMeasure ν ∧ (∀ᵐ x ∂ν, x ∈ Icc 0 β) ∧
       ∀ k, (∫ x : ℝ, x ^ k ∂ν) = m k := by
-  have hmasslim : Tendsto (fun i => ((μs i).mass : ℝ)) atTop (𝓝 (m 0)) := by
-    simpa [FiniteMeasure.mass] using hlim 0
-  obtain ⟨C, hC⟩ := hmasslim.isBoundedUnder_le.bddAbove_range
-  have hmass (i : ℕ) : (μs i).mass ≤ C.toNNReal :=
-    NNReal.le_toNNReal_of_coe_le (hC (mem_range_self i))
-  obtain ⟨μ, -, hμ⟩ := exists_finiteMeasure_moments_Icc_of_tendsto μs m hmass hlim
-  let ν : Measure ℝ := (μ : Measure (Icc (0 : ℝ) β)).map Subtype.val
-  refine ⟨ν, inferInstance, ?_, fun k => ?_⟩
-  · exact ae_map_iff measurable_subtype_coe.aemeasurable
-      measurableSet_Icc |>.mpr (ae_of_all _ fun x => x.property)
-  · rw [show ν = (μ : Measure (Icc (0 : ℝ) β)).map Subtype.val from rfl,
-      integral_map measurable_subtype_coe.aemeasurable (by fun_prop)]
+  obtain ⟨C, hC⟩ := (show Tendsto (fun i => ((μs i).mass : ℝ)) atTop (𝓝 (m 0)) by
+    simpa [FiniteMeasure.mass] using hlim 0).isBoundedUnder_le.bddAbove_range
+  obtain ⟨μ, -, hμ⟩ := exists_finiteMeasure_moments_Icc_of_tendsto μs m (C := C.toNNReal)
+    (fun i => NNReal.le_toNNReal_of_coe_le (hC (mem_range_self i))) hlim
+  refine ⟨(μ : Measure (Icc (0 : ℝ) β)).map Subtype.val, inferInstance, ?_, fun k => ?_⟩
+  · exact (ae_map_iff measurable_subtype_coe.aemeasurable measurableSet_Icc).2 (.of_forall (·.2))
+  · rw [integral_map measurable_subtype_coe.aemeasurable (by fun_prop)]
     exact hμ k
 
 end MeasureTheory

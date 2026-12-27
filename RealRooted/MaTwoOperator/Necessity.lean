@@ -133,21 +133,10 @@ theorem eval_op_cubic_eq_zero {a b x u v w : ℝ} (hx1 : x ≠ 1) (hx2 : x ≠ -
     (hsum : 1 / (x - u) + 1 / (x - v) + 1 / (x - w) = a / (1 - x) - b / (1 + x)) :
     (op a b ((X - C u) * (X - C v) * (X - C w))).IsRoot x := by
   rw [IsRoot.def, eval_op, eval_derivative_cubic, eval_cubic]
-  have hu' : x - u ≠ 0 := sub_ne_zero.mpr hu
-  have hv' : x - v ≠ 0 := sub_ne_zero.mpr hv
-  have hw' : x - w ≠ 0 := sub_ne_zero.mpr hw
-  have h1 : 1 - x ≠ 0 := sub_ne_zero.mpr (Ne.symm hx1)
-  have h2 : 1 + x ≠ 0 := fun h ↦ hx2 (by linarith)
-  have key : (x - v) * (x - w) + (x - u) * (x - w) + (x - u) * (x - v) =
-      (x - u) * (x - v) * (x - w) * (a / (1 - x) - b / (1 + x)) := by
-    rw [← hsum]
-    field_simp
-  have key2 : (x ^ 2 - 1) * (a / (1 - x) - b / (1 + x)) =
-      -(a * (x + 1) + b * (x - 1)) := by
-    field_simp
-    ring
-  rw [key]
-  linear_combination (x - u) * (x - v) * (x - w) * key2
+  have h1 : 1 - x ≠ 0 := sub_ne_zero.2 hx1.symm
+  have h2 : 1 + x ≠ 0 := fun h => hx2 (by linarith)
+  field_simp at hsum
+  linear_combination -hsum
 
 /-- **Sign identity.** At a root `x` of `op a b G` with `G = (X - u)(X - v)(X - w)` and
 `F = (X - v)(X - w) + ε ((X - u)(X - w) + (X - u)(X - v))`, the value

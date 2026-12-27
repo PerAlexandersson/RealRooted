@@ -113,16 +113,12 @@ theorem coeff_coeff_logarithmSeries {k : ℕ} (hk : k ≠ 0) (n : ℕ) :
             ((n - m).choose (m + 1) : ℝ)
         else 0 := by
   rw [logarithmSeries, coeff_laurentCoeff, coeff_map]
-  change ((AddMonoidAlgebra.commRingEquiv (coeff n (-logOf logarithmDenominator))).coeff
-    (-1)).coeff k = _
-  rw [LaurentPolynomial.coeff_coeff_commRingEquiv]
-  rw [← coeff_polynomialCoeff k (-logOf logarithmDenominator) n]
-  rw [polynomialCoeff_neg_logOf_logarithmDenominator hk, coeff_C_mul,
+  change ((AddMonoidAlgebra.commRingEquiv _).coeff (-1)).coeff k = _
+  rw [LaurentPolynomial.coeff_coeff_commRingEquiv,
+    ← coeff_polynomialCoeff k (-logOf logarithmDenominator) n,
+    polynomialCoeff_neg_logOf_logarithmDenominator hk, coeff_C_mul,
     LaurentPolynomial.algebraMap_apply]
-  change (LaurentPolynomial.C (algebraMap ℚ ℝ (1 / (k : ℚ))) *
-    coeff n (quotientSeries ^ k)).coeff (-1) = _
-  change (AddMonoidAlgebra.single 0 (algebraMap ℚ ℝ (1 / (k : ℚ))) *
-    coeff n (quotientSeries ^ k)).coeff (-1) = _
+  change (AddMonoidAlgebra.single (0 : ℤ) _ * _).coeff (-1) = _
   rw [AddMonoidAlgebra.coeff_single_zero_mul,
     map_div₀, map_one, map_natCast, coeff_quotientSeries_pow hk]
 

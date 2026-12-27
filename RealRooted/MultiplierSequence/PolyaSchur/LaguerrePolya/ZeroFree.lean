@@ -48,21 +48,15 @@ private theorem deriv_mul_exp_quadratic_zero (a b c : ℂ) :
       _root_.deriv (_root_.deriv (fun z : ℂ => c * exp (a * z ^ 2 + b * z))) 0 =
         c * (b ^ 2 + 2 * a) := by
   have hd := hasDerivAt_mul_exp_quadratic a b c
-  have heq : _root_.deriv (fun z : ℂ => c * exp (a * z ^ 2 + b * z)) =
-      fun z => c * exp (a * z ^ 2 + b * z) * (2 * a * z + b) :=
+  have heq : _root_.deriv (fun z : ℂ => c * exp (a * z ^ 2 + b * z)) = _ :=
     funext fun z => (hd z).deriv
-  constructor
-  · simpa only [pow_two, mul_zero, zero_add, add_zero, exp_zero, mul_one] using (hd 0).deriv
-  · rw [heq]
-    have hlin : HasDerivAt (fun z : ℂ => 2 * a * z + b) (2 * a) 0 := by
-      simpa only [id, mul_one] using
-        ((hasDerivAt_id (0 : ℂ)).const_mul (2 * a)).add_const b
-    have hmul := (hd 0).mul hlin
-    change HasDerivAt (fun z : ℂ => c * exp (a * z ^ 2 + b * z) * (2 * a * z + b)) _ 0
-      at hmul
-    convert hmul.deriv using 1
-    simp only [mul_zero, pow_two, zero_add, add_zero, exp_zero, mul_one]
-    ring
+  have hlin : HasDerivAt (fun z : ℂ => 2 * a * z + b) (2 * a) 0 := by
+    simpa using ((hasDerivAt_id (0 : ℂ)).const_mul (2 * a)).add_const b
+  refine ⟨by simpa using (hd 0).deriv, ?_⟩
+  rw [heq]
+  refine ((hd 0).mul hlin).deriv.trans ?_
+  simp
+  ring
 
 /-- Borel–Carathéodory and polynomial Liouville reduce a zero-free limit to a
 quadratic exponential, before imposing the real-parameter restrictions. -/

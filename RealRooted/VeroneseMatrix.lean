@@ -465,16 +465,8 @@ theorem hasNonnegCoeffs_veroneseLinearFactorRowDesc_entry
     {r : ℕ} {a : ℝ} (ha : 0 ≤ a) (i : Fin r)
     {q : ℝ[X]} (hq : q ∈ veroneseLinearFactorRowDesc r a i) :
     HasNonnegCoeffs q := by
-  rcases List.mem_iff_get.1 hq with ⟨j, hj⟩
-  let j' : Fin r := ⟨j.1, by simpa [length_veroneseLinearFactorRowDesc] using j.2⟩
-  have hget := get_veroneseLinearFactorRowDesc a i j'
-  have hqeq : q = C a * (if j' = i then (1 : ℝ[X]) else 0) +
-      if hi : i.1 + 1 < r then
-        (if j' = ⟨i.1 + 1, hi⟩ then (1 : ℝ[X]) else 0)
-      else if j' = ⟨0, by lia⟩ then X else 0 := by
-    rw [← hj]
-    simpa [j'] using hget
-  rw [hqeq]
+  obtain ⟨j, rfl⟩ := List.mem_iff_get.1 hq
+  rw [show _ = _ from get_veroneseLinearFactorRowDesc a i ⟨j.1, by simpa using j.2⟩]
   apply HasNonnegCoeffs.add
   · split
     · exact hasNonnegCoeffs_C_mul ha hasNonnegCoeffs_one

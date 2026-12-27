@@ -53,18 +53,13 @@ theorem indepSetsOn_insert {V : Type u} [DecidableEq V]
         (indepSetsOn G (S.filter fun w => ¬ G.Adj v w)).image (insert v) := by
   unfold indepSetsOn
   rw [Finset.powerset_insert, Finset.filter_union, Finset.filter_image]
-  congr 1
-  congr 1
+  congr 2
   ext t
-  simp only [Finset.mem_filter, Finset.mem_powerset]
-  constructor
-  · rintro ⟨ht, hind⟩
-    have ht' := (isIndepSet_insert_iff (fun h ↦ hv (ht h))).mp hind
-    exact ⟨fun w hw ↦ Finset.mem_filter.mpr ⟨ht hw, ht'.2 w hw⟩, ht'.1⟩
-  · rintro ⟨ht, hind⟩
-    have hv' : v ∉ t := fun h ↦ hv (Finset.mem_filter.mp (ht h)).1
-    exact ⟨fun w hw ↦ (Finset.mem_filter.mp (ht hw)).1,
-      (isIndepSet_insert_iff hv').mpr ⟨hind, fun w hw ↦ (Finset.mem_filter.mp (ht hw)).2⟩⟩
+  simp only [Finset.mem_filter, Finset.mem_powerset, Finset.subset_iff]
+  exact ⟨fun ⟨ht, hind⟩ ↦ ((isIndepSet_insert_iff fun h ↦ hv (ht h)).mp hind).elim fun h1 h2 ↦
+      ⟨fun w hw ↦ ⟨ht hw, h2 w hw⟩, h1⟩,
+    fun ⟨ht, hind⟩ ↦ ⟨fun w hw ↦ (ht hw).1, (isIndepSet_insert_iff fun h ↦ hv (ht h).1).mpr
+      ⟨hind, fun w hw ↦ (ht hw).2⟩⟩⟩
 
 /-- Vertex insertion recurrence for weighted support-restricted independence
 polynomials.  Varying the weight of the inserted vertex is the graph-side

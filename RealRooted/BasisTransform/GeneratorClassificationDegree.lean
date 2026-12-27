@@ -82,21 +82,11 @@ theorem finiteEndomorphismPower_monic
     (hT : ∀ n ≤ N, (T (X ^ n)).Monic ∧ (T (X ^ n)).natDegree = n)
     (t : ℝ) {p : ℝ[X]} (hp : p.Monic) (hpdeg : p.natDegree ≤ N) :
     (finiteEndomorphismPower N t T p).Monic := by
-  have hpin : p ∈ degreeLT ℝ (p.natDegree + 1) :=
-    mem_degreeLT.mpr (degree_le_natDegree.trans_lt (by exact_mod_cast Nat.lt_succ_self _))
-  have hdiff := mem_degreeLT.mp
-    (finiteEndomorphismPower_sub_mem_degreeLT T N hT t hpdeg hpin)
-  have hcoeff : (finiteEndomorphismPower N t T p).coeff p.natDegree = 1 := by
-    have hc := coeff_eq_zero_of_degree_lt hdiff
-    rw [coeff_sub, hp.coeff_natDegree] at hc
-    exact sub_eq_zero.mp hc
-  apply monic_of_natDegree_le_of_coeff_eq_one p.natDegree
-  · apply natDegree_le_of_degree_le
-    have hsum : finiteEndomorphismPower N t T p =
-        (finiteEndomorphismPower N t T p - p) + p := by abel
-    rw [hsum]
-    exact (degree_add_le _ _).trans (max_le hdiff.le degree_le_natDegree)
-  · exact hcoeff
+  have hdiff := mem_degreeLT.mp (finiteEndomorphismPower_sub_mem_degreeLT T N hT t hpdeg
+    (mem_degreeLT.mpr (degree_le_natDegree.trans_lt (by exact_mod_cast Nat.lt_succ_self _))))
+  have := hp.add_of_left (q := finiteEndomorphismPower N t T p - p)
+    (by rwa [degree_eq_natDegree hp.ne_zero])
+  rwa [add_sub_cancel] at this
 
 /-- Every finite real power of a monic triangular map preserves the degree of monic inputs. -/
 theorem finiteEndomorphismPower_natDegree

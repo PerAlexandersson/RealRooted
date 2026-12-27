@@ -62,20 +62,12 @@ private theorem finiteEulerNumerator_mul_invOneSubPow (d : ℕ) (a : ℕ → ℝ
       ∑ k ∈ Finset.range (d + 1),
         PowerSeries.C (a k) *
           (PowerSeries.X ^ k * (PowerSeries.invOneSubPow ℝ (k + 1)).val) := by
-  classical
-  rw [finiteEulerNumerator]
-  change Polynomial.coeToPowerSeries.ringHom
-      (∑ k ∈ Finset.range (d + 1),
-        C (a k) * X ^ k * (1 - X) ^ (d - k)) * _ = _
-  rw [map_sum, Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hkd : k ≤ d := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+  rw [finiteEulerNumerator, ← Polynomial.coeToPowerSeries.ringHom_apply, map_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun k hk => ?_
   simp only [map_mul, map_pow, Polynomial.coeToPowerSeries.ringHom_apply,
     Polynomial.coe_C, Polynomial.coe_X, map_sub, map_one]
-  rw [mul_assoc (PowerSeries.C (a k)), mul_assoc (PowerSeries.C (a k))]
-  congr 1
-  exact eulerBasis_mul_invOneSubPow d k hkd
+  rw [← eulerBasis_mul_invOneSubPow d k (Finset.mem_range_succ_iff.mp hk)]
+  ring
 
 /-- The canonical Euler numerator of a polynomial-value sequence. -/
 noncomputable def polynomialValueEulerNumerator (p : ℝ[X]) : ℝ[X] :=

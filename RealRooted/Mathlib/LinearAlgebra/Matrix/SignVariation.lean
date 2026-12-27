@@ -549,14 +549,10 @@ private theorem filter_sign_remove_nodal_zero
       (List.ofFn (fun i => SignType.sign (x i))).filter (· ≠ 0) := by
   dsimp only
   rw [show List.ofFn (fun i => SignType.sign (x (k.succ.castSucc.succAbove i))) =
-      (List.ofFn (fun i => SignType.sign (x i))).eraseIdx k.succ.castSucc by
-        simpa only using List.ofFn_succAbove_eq_eraseIdx
-          (fun i => SignType.sign (x i)) k.succ.castSucc]
-  have hp : (k.succ.castSucc : ℕ) <
-      (List.ofFn (fun i => SignType.sign (x i))).length := by
-    simpa only [List.length_ofFn] using k.succ.castSucc.isLt
-  exact List.filter_eraseIdx_eq_of_getElem_not hp (by
-    rw [List.getElem_ofFn hp]
+      (List.ofFn (fun i => SignType.sign (x i))).eraseIdx k.succ.castSucc from
+    List.ofFn_succAbove_eq_eraseIdx (fun i => SignType.sign (x i)) k.succ.castSucc]
+  exact List.filter_eraseIdx_eq_of_getElem_not (by simp) (by
+    rw [List.getElem_ofFn]
     change ¬decide (SignType.sign (x k.succ.castSucc) ≠ 0)
     rw [hk]
     simp)

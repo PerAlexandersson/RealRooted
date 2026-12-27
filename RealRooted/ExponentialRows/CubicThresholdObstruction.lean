@@ -401,18 +401,14 @@ private theorem finite_moment_numerator_scale (l : ℕ) (s : ℝ) (A B D F : ℝ
       C (s * ((l : ℝ) + 3) * ((l : ℝ) + 2) * e) * X * D +
       C (((l : ℝ) + 3) * ((l : ℝ) + 2) * ((l : ℝ) + 1) * e ^ 2) * X ^ 2 * F) :
     finiteMomentNumerator s e B D F = A - C e * X * derivative A := by
-  have h₁ : 1 - e = ((l : ℝ) + 2) * e := by linarith only [he]
-  have h₂ : 1 - 2 * e = ((l : ℝ) + 1) * e := by linarith only [he]
   have hmid : s * (1 - e) = e * (s * ((l : ℝ) + 3) * ((l : ℝ) + 2) * e) := by
-    rw [h₁]
-    linear_combination -s * ((l : ℝ) + 2) * e * he
+    linear_combination s * (e - e * ((l : ℝ) + 3) - 1) * he
   have hend : (1 - e) * (1 - 2 * e) =
       e * (((l : ℝ) + 3) * ((l : ℝ) + 2) * ((l : ℝ) + 1) * e ^ 2) := by
-    rw [h₁, h₂]
-    linear_combination -((l : ℝ) + 2) * ((l : ℝ) + 1) * e ^ 2 * he
+    linear_combination -((e * ((l : ℝ) + 3)) ^ 2 + (1 - 3 * e) * (e * ((l : ℝ) + 3)) +
+      (1 - 3 * e + 2 * e ^ 2)) * he
   have heC : C e * C ((l : ℝ) + 3) = (1 : ℝ⟦X⟧) := by rw [← map_mul, he, map_one]
-  unfold finiteMomentNumerator
-  rw [hmid, hend, map_mul C e, map_mul C e]
+  rw [finiteMomentNumerator, hmid, hend, map_mul C e, map_mul C e]
   linear_combination -C e * h + (A - B) * heC
 
 /-- At `n = l + 3`, rewrite the reflected derivative identity in terms of

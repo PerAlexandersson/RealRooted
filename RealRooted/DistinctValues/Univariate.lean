@@ -69,18 +69,14 @@ theorem diagonal_fullStep {σ : Type*} [Fintype σ] {P : MvPolynomial σ ℝ}
     (hma : P.IsMultiaffine) (a : ℝ) :
     MvPolynomial.diagonal (fullStep a P) =
       binomialStep (Fintype.card σ) a (MvPolynomial.diagonal P) := by
-  classical
   have hsection (i : σ) : MvPolynomial.specializeAt i 1 P =
       P + (1 - MvPolynomial.X i) * MvPolynomial.pderiv i P := by
-    rw [RealRooted.MvPolynomial.IsMultiaffine.specializeAt_one_eq_specializeZero_add_pderiv
-      hma i]
-    have h := hma.eq_specializeZero_add_X_mul_pderiv i
-    linear_combination -h
-  simp only [fullStep, MvPolynomial.diagonal_add, MvPolynomial.diagonal_mul,
-    MvPolynomial.diagonal_C, MvPolynomial.diagonal_sum, MvPolynomial.diagonal_X]
-  simp_rw [hsection, MvPolynomial.diagonal_add, MvPolynomial.diagonal_mul,
-    MvPolynomial.diagonal_sub, MvPolynomial.diagonal_one, MvPolynomial.diagonal_X]
-  simp only [mul_add]
+    linear_combination
+      RealRooted.MvPolynomial.IsMultiaffine.specializeAt_one_eq_specializeZero_add_pderiv hma i -
+        hma.eq_specializeZero_add_X_mul_pderiv i
+  simp only [fullStep, hsection, MvPolynomial.diagonal_add, MvPolynomial.diagonal_mul,
+    MvPolynomial.diagonal_C, MvPolynomial.diagonal_sum, MvPolynomial.diagonal_X,
+    MvPolynomial.diagonal_sub, MvPolynomial.diagonal_one, mul_add]
   rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
     ← Finset.mul_sum, ← Finset.mul_sum, ← MvPolynomial.derivative_diagonal]
   simp only [binomialStep, nsmul_eq_mul, map_natCast]

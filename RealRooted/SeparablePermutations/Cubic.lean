@@ -162,12 +162,8 @@ theorem descentPolynomial_cubic_of_gammaPolynomial_cubic
         X * (∑ i ∈ range n, descentPolynomial i * descentPolynomial (n - 1 - i)) +
         X * (∑ i ∈ range (n + 1), ∑ j ∈ range (n + 1 - i),
           descentPolynomial i * descentPolynomial j * descentPolynomial (n - i - j)) := by
-  have hdeg : ∀ n, (gammaPolynomial n).natDegree ≤ (n - 1) / 2 := by
-    intro n
-    match n with
-    | 0 => simp [gammaPolynomial_zero]
-    | 1 => simp [gammaPolynomial_one]
-    | N + 2 => rw [natDegree_gammaPolynomial (by lia)]
+  have hdeg (n : ℕ) : (gammaPolynomial n).natDegree ≤ (n - 1) / 2 := by
+    rcases n with _ | _ | N <;> simp [natDegree_gammaPolynomial]
   intro n hn
   simpa [transformedPolynomial, descentPolynomial] using
     (transformedPolynomial_cubic (Γ := gammaPolynomial) gammaPolynomial_zero hdeg hrec hn)

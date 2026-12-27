@@ -157,16 +157,9 @@ theorem coeff_laguerreDifferentialOperator (α : R) (p : R[X]) (k : ℕ) :
     simp [laguerreDifferentialOperator]
     ring
   rw [hform]
-  cases k with
-  | zero =>
-      simp only [coeff_add, coeff_C_mul, coeff_X_mul_zero,
-        coeff_derivative, Nat.zero_add, Nat.cast_zero, zero_mul, add_zero]
-      ring
-  | succ k =>
-      simp only [coeff_add, coeff_C_mul, coeff_X_mul,
-        coeff_derivative]
-      push_cast
-      ring
+  cases k <;>
+    simp only [coeff_add, coeff_C_mul, coeff_X_mul, coeff_X_mul_zero, coeff_derivative] <;>
+    push_cast <;> ring
 
 /-- The generalized Laguerre differential equation. -/
 theorem generalizedLaguerre_ode (n : ℕ) (α : R) :

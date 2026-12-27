@@ -84,16 +84,12 @@ theorem coeff_quadraticInverse_mul_sin (r θ : ℝ) (n : ℕ) :
       rw [show (1 : ℝ) + 1 = 2 by norm_num, Real.sin_two_mul]
       ring
   | more n ih₀ ih₁ =>
-      rw [coeff_quadraticInverse_add_two, sub_mul,
-        mul_assoc (2 * (r * Real.cos θ)) _ (Real.sin θ), ih₁,
-        mul_assoc (r ^ 2) _ (Real.sin θ), ih₀]
       have h := sin_add_two (((n : ℝ) + 1) * θ) θ
       rw [show ((n : ℝ) + 1) * θ + 2 * θ = ((n : ℝ) + 2 + 1) * θ by ring,
         show ((n : ℝ) + 1) * θ + θ = ((n : ℝ) + 1 + 1) * θ by ring] at h
-      push_cast
-      rw [h]
-      simp only [pow_add, pow_one, pow_two]
-      ring
+      rw [coeff_quadraticInverse_add_two, sub_mul]
+      push_cast at ih₀ ih₁ ⊢
+      linear_combination (2 * r * Real.cos θ) * ih₁ - r ^ 2 * ih₀ - r ^ (n + 2) * h
 
 /-- The inverse coefficient formula in the real parameters of the dominant pair. -/
 theorem coeff_quadraticInverse_mul_sin_arccos {a b : ℝ} (hb : 0 < b)

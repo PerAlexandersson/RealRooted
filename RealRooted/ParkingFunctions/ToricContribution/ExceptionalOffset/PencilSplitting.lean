@@ -629,17 +629,12 @@ theorem exceptionalEulerInverse_pencil_splits
     (hγ : γ₁ < γ₂) :
     (C a * exceptionalEulerInverse m ε γ₁ +
       C b * exceptionalEulerInverse m ε γ₂).Splits := by
-  by_cases hOne :
-      (C a * exceptionalEulerInverse m ε γ₁ +
-        C b * exceptionalEulerInverse m ε γ₂).eval 1 = 0
-  · exact exceptionalEulerInverse_pencil_splits_of_eval_one_eq_zero
-      m ε hm hγ₁ hγ₂ hγ hOne
+  by_cases hOne : (C a * exceptionalEulerInverse m ε γ₁ +
+      C b * exceptionalEulerInverse m ε γ₂).eval 1 = 0
+  · exact exceptionalEulerInverse_pencil_splits_of_eval_one_eq_zero m ε hm hγ₁ hγ₂ hγ hOne
   · have hab : a ≠ 0 ∨ b ≠ 0 := by
-      by_contra hz
-      simp only [not_or, not_ne_iff] at hz
-      apply hOne
-      rw [hz.1, hz.2]
-      simp
+      by_contra! ⟨rfl, rfl⟩
+      simp at hOne
     exact exceptionalEulerInverse_pencil_splits_of_eval_one_ne_zero
       m ε hm hγ₁ hγ₂ hγ hab hOne
 

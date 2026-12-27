@@ -187,21 +187,10 @@ private theorem denominator_dvd_of_coprime_mul_generatingSeries_eq
     (hcoprime : IsCoprime D N)
     (hDgen : (D : PowerSeries K) * PowerSeries.mk P = (N : PowerSeries K))
     (hQgen : (Q : PowerSeries K) * PowerSeries.mk P = (M : PowerSeries K)) : D ∣ Q := by
-  have hcrossPowerSeries :
-      ((D * M : K[X]) : PowerSeries K) = ((Q * N : K[X]) : PowerSeries K) := by
-    calc
-      ((D * M : K[X]) : PowerSeries K) =
-          (D : PowerSeries K) * (M : PowerSeries K) := by simp
-      _ = (D : PowerSeries K) *
-          ((Q : PowerSeries K) * PowerSeries.mk P) := by rw [hQgen]
-      _ = (Q : PowerSeries K) *
-          ((D : PowerSeries K) * PowerSeries.mk P) := by ring
-      _ = (Q : PowerSeries K) * (N : PowerSeries K) := by rw [hDgen]
-      _ = ((Q * N : K[X]) : PowerSeries K) := by simp
-  have hcross : D * M = Q * N :=
-    Polynomial.coe_injective K hcrossPowerSeries
-  have hDdvd : D ∣ Q * N := ⟨M, hcross.symm⟩
-  exact hcoprime.dvd_of_dvd_mul_right hDdvd
+  have hcross : D * M = Q * N := Polynomial.coe_injective K <| by
+    rw [Polynomial.coe_mul, Polynomial.coe_mul, ← hQgen, ← hDgen]
+    ring
+  exact hcoprime.dvd_of_dvd_mul_right ⟨M, hcross.symm⟩
 
 /-- In a coprime polynomial-denominator identity, every other polynomial
 denominator has at least the degree of the reduced denominator. -/

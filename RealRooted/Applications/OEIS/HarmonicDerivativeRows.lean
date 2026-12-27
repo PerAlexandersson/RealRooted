@@ -90,24 +90,20 @@ theorem harmonicFactorProduct_natDegree (n : ℕ) :
 /-- Every root lies strictly left of the next unused harmonic node. -/
 theorem harmonicFactorProduct_root_lt : ∀ {n : ℕ} {r : ℝ},
     (harmonicFactorProduct n).IsRoot r → r < 0 ∧ 1 + (n : ℝ) * r < 0
-  | 0, r, hr => by
-      simp [harmonicFactorProduct, Polynomial.IsRoot] at hr
+  | 0, r, hr => by simp [harmonicFactorProduct, Polynomial.IsRoot] at hr
   | n + 1, r, hr => by
-      rw [harmonicFactorProduct_succ, Polynomial.IsRoot, eval_mul, mul_eq_zero] at hr
+      simp only [harmonicFactorProduct_succ, IsRoot.def, eval_mul, mul_eq_zero, eval_add, eval_one,
+        eval_C, eval_X] at hr
       rcases hr with hnew | hold
-      · rw [eval_add, eval_one, eval_mul, eval_C, eval_X] at hnew
-        by_cases hn : n = 0
+      · rcases n.eq_zero_or_pos with rfl | hn
         · simp_all
-        · have hnpos : (0 : ℝ) < n := by positivity
-          constructor
-          · nlinarith
-          · push_cast
-            nlinarith
+        · have : (0 : ℝ) < n := by positivity
+          push_cast
+          constructor <;> nlinarith
       · have hb := harmonicFactorProduct_root_lt hold
-        constructor
-        · exact hb.1
-        · push_cast
-          nlinarith
+        refine ⟨hb.1, ?_⟩
+        push_cast
+        nlinarith
 
 /-- The harmonic-factor products have no repeated roots. -/
 theorem harmonicFactorProduct_hasSimpleRoots (n : ℕ) :

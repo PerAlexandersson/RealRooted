@@ -165,21 +165,12 @@ theorem exists_wronskian_eval_nonneg_not_strictInterl :
     ∃ f g : ℝ[X], HasPosLeadingCoeff f ∧ HasPosLeadingCoeff g ∧ f.Splits ∧ g.Splits ∧
       g.natDegree = f.natDegree ∧ (∀ t, 0 ≤ (wronskian g f).eval t) ∧
         ¬ StrictInterl g f := by
-  refine ⟨(X - C 1) ^ 3, X ^ 3, ?_, ?_, (Splits.X_sub_C 1).pow 3, Splits.X_pow 3, ?_,
+  refine ⟨(X - C 1) ^ 3, X ^ 3, by simp [HasPosLeadingCoeff, -map_one],
+    by simp [HasPosLeadingCoeff], (Splits.X_sub_C 1).pow 3, Splits.X_pow 3, by simp [-map_one],
     fun t ↦ ?_, fun h ↦ ?_⟩
-  · change 0 < ((X - C 1 : ℝ[X]) ^ 3).leadingCoeff
-    rw [((monic_X_sub_C (1 : ℝ)).pow 3).leadingCoeff]
-    exact one_pos
-  · simp [HasPosLeadingCoeff]
-  · rw [natDegree_pow, natDegree_pow, natDegree_X_sub_C, natDegree_X]
-  · have : (wronskian (X ^ 3) ((X - C 1) ^ 3)).eval t = 3 * (t * (t - 1)) ^ 2 := by
-      simp only [wronskian, derivative_pow, derivative_X, derivative_sub, derivative_C,
-        eval_sub, eval_mul, eval_pow, eval_X, eval_C, eval_one, eval_zero]
-      ring
-    rw [this]
-    positivity
-  · have hroot := h.isRoot_of_one_lt_rootMultiplicity (r := 1)
+  · simp [wronskian, derivative_pow, -map_one]
+    nlinarith [sq_nonneg (t * (t - 1))]
+  · simpa using h.isRoot_of_one_lt_rootMultiplicity (r := 1)
       (by rw [rootMultiplicity_X_sub_C_pow]; lia)
-    simp at hroot
 
 end RealRooted

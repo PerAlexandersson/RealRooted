@@ -234,14 +234,10 @@ theorem interlaces_of_last_recurrence
     (hdegree : ∀ n, (P n).natDegree = n)
     (n : ℕ) : Interlaces (P n) (P (n + 1)) := by
   have heq := sequence_eq_of_same_lag_three_recurrence (Q := last)
-    (fun _ p q r ↦ 3 * (1 + X) * p - 3 * (1 + X + X ^ 2) * q +
-      (1 + X + X ^ 2 + X ^ 3) * r)
-    (hzero.trans last_zero.symm) (hone.trans last_one.symm)
-    (htwo.trans last_two.symm) hrec last_rec
-  have hstrict : StrictInterl (P n) (P (n + 1)) := by
-    rw [heq n, heq (n + 1)]
-    exact strictInterl_last_succ n
-  exact hstrict.toInterlaces (by rw [hdegree n, hdegree (n + 1)])
+    (fun _ p q r ↦ 3 * (1 + X) * p - 3 * (1 + X + X ^ 2) * q + (1 + X + X ^ 2 + X ^ 3) * r)
+    (last_zero ▸ hzero) (last_one ▸ hone) (last_two ▸ htwo) hrec last_rec
+  exact (show StrictInterl (P n) (P (n + 1)) by simpa only [heq] using strictInterl_last_succ n
+    ).toInterlaces (by rw [hdegree n, hdegree (n + 1)])
 
 /-- Any degree-`n` sequence with the total-state base rows and recurrence has
 interlacing consecutive rows. -/
@@ -258,13 +254,9 @@ theorem interlaces_of_total_recurrence
     (hdegree : ∀ n, (P n).natDegree = n)
     (n : ℕ) : Interlaces (P n) (P (n + 1)) := by
   have heq := sequence_eq_of_same_lag_three_recurrence (Q := total)
-    (fun _ p q r ↦ 3 * (1 + X) * p - 3 * (1 + X + X ^ 2) * q +
-      (1 + X + X ^ 2 + X ^ 3) * r)
-    (hzero.trans total_zero.symm) (hone.trans total_one.symm)
-    (htwo.trans total_two.symm) hrec total_rec
-  have hstrict : StrictInterl (P n) (P (n + 1)) := by
-    rw [heq n, heq (n + 1)]
-    exact strictInterl_total_succ n
-  exact hstrict.toInterlaces (by rw [hdegree n, hdegree (n + 1)])
+    (fun _ p q r ↦ 3 * (1 + X) * p - 3 * (1 + X + X ^ 2) * q + (1 + X + X ^ 2 + X ^ 3) * r)
+    (total_zero ▸ hzero) (total_one ▸ hone) (total_two ▸ htwo) hrec total_rec
+  exact (show StrictInterl (P n) (P (n + 1)) by simpa only [heq] using strictInterl_total_succ n
+    ).toInterlaces (by rw [hdegree n, hdegree (n + 1)])
 
 end RealRooted.Applications.OEIS.IndispensableDigits

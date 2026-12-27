@@ -99,24 +99,12 @@ private theorem eulerRows_coeff_zero_pos {a b : ℝ}
 product. -/
 theorem interlaces_rows {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : 0 < a * b)
     (n : ℕ) : Interlaces (rows a b n) (rows a b (n + 1)) := by
-  have hforwardDegree : ∀ m, (EulerBidiagonal.rows a b m).natDegree = 0 + m :=
-    fun m => by simpa only [zero_add] using
-      (EulerBidiagonal.isNegativeSimple_rows ha hb hab m).2
-  have hreflectedDegree : ∀ m, (rows a b m).natDegree = 0 + m := fun m => by
-    rw [rows_eq_reflect_eulerRows ha hb hab m]
-    exact DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne
-      (by rw [hforwardDegree m]) (eulerRows_coeff_zero_pos hab m).ne'
-  have hreflectedPos : ∀ m, 0 < (rows a b m).leadingCoeff := fun m => by
-    rw [rows_eq_reflect_eulerRows ha hb hab m,
-      DegreeDropReversal.leadingCoeff_reflect_eq_coeff_zero_of_natDegree_le
-        (by rw [hforwardDegree m]) (eulerRows_coeff_zero_pos hab m).ne']
-    exact eulerRows_coeff_zero_pos hab m
-  apply interlaces_of_eq_reflect (D₀ := 0) (rows_eq_reflect_eulerRows ha hb hab)
-    hforwardDegree (eulerRows_hasNonnegCoeffs ha hb hab) hreflectedDegree hreflectedPos
-  intro m
-  exact (EulerBidiagonal.strictInterl_rows ha hb hab m).1.toInterlaces (by
-    rw [hforwardDegree m, hforwardDegree (m + 1)]
-    simp only [zero_add])
+  have hdeg : ∀ m, (EulerBidiagonal.rows a b m).natDegree = 0 + m := fun m => by
+    simpa only [zero_add] using (EulerBidiagonal.isNegativeSimple_rows ha hb hab m).2
+  exact interlaces_of_eq_reflect_of_coeff_zero_pos (D₀ := 0) (rows_eq_reflect_eulerRows ha hb hab)
+    hdeg (eulerRows_hasNonnegCoeffs ha hb hab) (eulerRows_coeff_zero_pos hab)
+    (fun m => (EulerBidiagonal.strictInterl_rows ha hb hab m).1.toInterlaces
+      (by simp [hdeg])) n
 
 /-- Any sequence satisfying the reflected central-factorial recurrence has interlacing
 consecutive rows. -/

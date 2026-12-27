@@ -26,20 +26,14 @@ theorem countP_lt_getElem_of_pairwise_lt {l : List ℝ} (hl : l.Pairwise (· < �
   induction l generalizing i with
   | nil => simp at hi
   | cons a t ih =>
-      cases i with
-      | zero =>
-          have hall : t.countP (fun r => decide (a < r)) = t.length :=
-            List.countP_eq_length.mpr (fun x hx => by
-              simpa using List.rel_of_pairwise_cons hl hx)
-          simp [hall]
-      | succ i' =>
-          have hi' : i' < t.length := by simpa using hi
-          have hlt : a < t[i'] := List.rel_of_pairwise_cons hl (List.getElem_mem hi')
-          have hih := ih (List.Pairwise.of_cons hl) i' hi'
-          have hn : ¬ t[i'] < a := not_lt.mpr hlt.le
-          simp only [List.getElem_cons_succ, List.countP_cons, hih, List.length_cons,
-            decide_eq_true_eq, hn, ite_false]
-          lia
+    cases i with
+    | zero =>
+      simpa [List.countP_eq_length] using (List.pairwise_cons.mp hl).1
+    | succ i =>
+      have hi' : i < t.length := by simpa using hi
+      have hlt : a < t[i] := List.rel_of_pairwise_cons hl (List.getElem_mem hi')
+      simp [ih (List.Pairwise.of_cons hl) i hi', not_lt.mpr hlt.le]
+      lia
 
 private lemma countP_lt_adjacent {pre rest : List ℝ} {r₁ r₂ : ℝ}
     (h : (pre ++ r₁ :: r₂ :: rest).Pairwise (· < ·)) :

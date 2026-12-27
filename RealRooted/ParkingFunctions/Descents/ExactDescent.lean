@@ -53,19 +53,9 @@ theorem hasDescentsAtContentEnumerator_eq_sum_exactDescentContentEnumerator
         exactDescentContentEnumerator T.1 m := by
   classical
   unfold hasDescentsAtContentEnumerator exactDescentContentEnumerator
-  calc
-    (∑ w : {w : Fin (n + 1) → Fin m // HasDescentsAt S w},
-        MvPolynomial.monomial (wordExponent w.1) (1 : ℤ)) =
-        ∑ x : Σ T : {T : Finset (Fin n) // S ⊆ T},
-          {w : Fin (n + 1) → Fin m // descentSet w = T.1},
-          MvPolynomial.monomial (wordExponent x.2.1) (1 : ℤ) := by
-      apply Fintype.sum_equiv (hasDescentsAtEquivSigmaExactDescent S)
-      intro w
-      rfl
-    _ = ∑ T : {T : Finset (Fin n) // S ⊆ T},
-        ∑ w : {w : Fin (n + 1) → Fin m // descentSet w = T.1},
-          MvPolynomial.monomial (wordExponent w.1) (1 : ℤ) :=
-      Fintype.sum_sigma _
+  exact (Fintype.sum_equiv (hasDescentsAtEquivSigmaExactDescent S) _
+    (fun x => MvPolynomial.monomial (wordExponent x.2.1) (1 : ℤ)) fun w => rfl).trans
+    (Fintype.sum_sigma _)
 
 /-- Descent containment is the upper zeta transform of the exact descent-set
 enumerator on the full Boolean lattice. -/

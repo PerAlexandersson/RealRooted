@@ -91,16 +91,12 @@ theorem eq_of_reflectedJacobiOperator_eq_zero
   induction k with
   | zero => exact hcoeff
   | succ k ih =>
-      have hpcoeff := congrArg (fun r : ℝ[X] => r.coeff k) hp
-      have hqcoeff := congrArg (fun r : ℝ[X] => r.coeff k) hq
-      rw [coeff_reflectedJacobiOperator, coeff_zero, ih] at hpcoeff
-      rw [coeff_reflectedJacobiOperator, coeff_zero] at hqcoeff
-      have hkalpha : 0 < (k : ℝ) + alpha + 1 := by
-        have hk : 0 ≤ (k : ℝ) := by positivity
-        linarith
-      have hfactor : 0 < ((k : ℝ) + 1) * (k + alpha + 1) :=
-        mul_pos (by positivity) hkalpha
-      nlinarith
+    have hpc := congrArg (·.coeff k) hp
+    have hqc := congrArg (·.coeff k) hq
+    simp only [coeff_reflectedJacobiOperator, coeff_zero, ih] at hpc hqc
+    have hk : 0 < ((k : ℝ) + 1) * (k + alpha + 1) :=
+      mul_pos (by positivity) (by linarith [k.cast_nonneg (α := ℝ)])
+    exact mul_left_cancel₀ hk.ne' (by linarith)
 
 /-- Reflecting a shifted Jacobi polynomial gives a solution of the reflected equation. -/
 theorem reflectedJacobiOperator_shiftedJacobi_comp_neg_X

@@ -222,9 +222,8 @@ theorem gurvitsFactor_nonneg (d : ℕ) : 0 ≤ gurvitsFactor d := by
 /-- `gurvitsFactor` is antitone on `ℕ` (it decreases from `1` towards `1 / e`). -/
 theorem gurvitsFactor_antitone : Antitone gurvitsFactor := by
   refine antitone_nat_of_succ_le fun d => ?_
-  rcases d with _ | e
+  rcases d with _ | _ | e
   · simp [gurvitsFactor]
-  rcases e with _ | e
   · norm_num [gurvitsFactor_succ]
   rw [gurvitsFactor_succ, gurvitsFactor_succ]
   have key := mul_pow_le_add_div_pow zero_le_one (v := ((e : ℝ) + 2) / (e + 1))
@@ -233,13 +232,7 @@ theorem gurvitsFactor_antitone : Antitone gurvitsFactor := by
       = ((e : ℝ) + 3) / (e + 2) := by
     push_cast; field_simp; ring
   rw [h1, one_mul] at key
-  have hA : ((e + 1 + 1 : ℕ) : ℝ) / ((e + 1 + 1 : ℕ) + 1)
-      = (((e : ℝ) + 3) / (e + 2))⁻¹ := by
-    rw [inv_div]; push_cast; ring
-  have hB : ((e + 1 : ℕ) : ℝ) / ((e + 1 : ℕ) + 1) = (((e : ℝ) + 2) / (e + 1))⁻¹ := by
-    rw [inv_div]; push_cast; ring
-  rw [hA, hB, inv_pow, inv_pow]
-  exact inv_anti₀ (by positivity) key
+  convert inv_anti₀ (by positivity) key using 2 <;> push_cast <;> rw [← inv_pow, inv_div] <;> ring
 
 theorem gurvitsFactor_le_one (d : ℕ) : gurvitsFactor d ≤ 1 :=
   gurvitsFactor_zero ▸ gurvitsFactor_antitone (Nat.zero_le d)
