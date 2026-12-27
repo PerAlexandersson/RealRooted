@@ -63,23 +63,12 @@ theorem weightedNewtonSum_eq_trace {p : ℝ[X]} (hp : p.Monic) (g : ℝ[X]) (k :
         (aeval (AdjoinRoot.root p) g * AdjoinRoot.root p ^ k) := by
   classical
   let pb := AdjoinRoot.powerBasis hp.ne_zero
-  let A := Algebra.leftMulMatrix pb.basis pb.gen
-  have hA : A.charpoly = p := by
-    change (Algebra.leftMulMatrix pb.basis pb.gen).charpoly = p
-    rw [charpoly_leftMulMatrix, AdjoinRoot.minpoly_powerBasis_gen_of_monic hp]
-  have he := trace_aeval_real A (g * X ^ k)
-  rw [hA] at he
-  rw [weightedNewtonSum_eq_sum_complexRoots]
-  have htrace : Algebra.trace ℝ (AdjoinRoot p)
-      (aeval (AdjoinRoot.root p) g * AdjoinRoot.root p ^ k) =
-      (aeval A (g * X ^ k)).trace := by
-    rw [Algebra.trace_eq_matrix_trace pb.basis]
-    have hex : aeval (AdjoinRoot.root p) g * AdjoinRoot.root p ^ k =
-        aeval pb.gen (g * X ^ k) := by
-      simp only [map_mul, map_pow, aeval_X, pb, AdjoinRoot.powerBasis_gen]
-    rw [hex, aeval_algHom_apply]
-  rw [htrace, he]
-  simp only [eval₂_mul, eval₂_pow, eval₂_X, complexRoots]
+  have he := trace_aeval_real (Algebra.leftMulMatrix pb.basis pb.gen) (g * X ^ k)
+  rw [charpoly_leftMulMatrix, AdjoinRoot.minpoly_powerBasis_gen_of_monic hp] at he
+  rw [weightedNewtonSum_eq_sum_complexRoots, Algebra.trace_eq_matrix_trace pb.basis]
+  simp only [complexRoots, eval₂_mul, eval₂_pow, eval₂_X] at he ⊢
+  rw [← he, aeval_algHom_apply]
+  simp [pb]
 
 /-- The weighted Hermite matrix defined by multiplication traces in `ℝ[s]/(p)`,
 in the power basis `1, s, ..., s^(D-1)`. -/

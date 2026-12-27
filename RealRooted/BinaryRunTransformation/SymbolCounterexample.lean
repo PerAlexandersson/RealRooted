@@ -41,26 +41,14 @@ def binaryRunFirstVariableOutputThree : MvPolynomial (Fin 2) ℝ :=
 /-- The rank-three finite symbol expands to the stated polynomial `S(t,z)`. -/
 theorem binaryRunFirstVariableOutputThree_eq_binaryRunSymbolThree :
     binaryRunFirstVariableOutputThree = binaryRunSymbolThree := by
-  have h2 : (3 : MvPolynomial (Fin 2) ℝ) * MvPolynomial.C (2 / 3) = 2 := by
-    rw [← map_ofNat MvPolynomial.C 3, ← MvPolynomial.C_mul, ← map_ofNat MvPolynomial.C 2]
-    norm_num
-  have h3 : (3 : MvPolynomial (Fin 2) ℝ) * MvPolynomial.C 3⁻¹ = 1 := by
-    rw [← map_ofNat MvPolynomial.C 3, ← MvPolynomial.C_mul]
-    norm_num
-  simp only [binaryRunFirstVariableOutputThree, BorceaBranden.finiteAlgebraicSymbol,
-    Nat.reduceAdd, map_natCast, BorceaBranden.polynomialInFirstMv, Fin.isValue,
-    binaryRunTransformLinearMap_apply, binaryRunTransform_X_pow, binaryRunPolynomial,
-    Nat.one_le_ofNat, Finset.sum_Icc_succ_top, Finset.Icc_self, Finset.sum_singleton, tsub_self,
-    Nat.choose_zero_right, Nat.cast_one, Nat.choose_one_right, one_mul, Nat.add_one_sub_one,
-    Finset.sum_range_succ, Finset.range_one, ↓reduceIte, eval₂_one, mul_one, tsub_zero,
-    Nat.cast_ofNat, one_ne_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, div_self,
-    CharP.cast_eq_zero, Nat.choose_succ_self_right, zero_mul, zero_div, monomial_zero_right,
-    add_zero, Nat.choose_zero_succ, Nat.choose_self, eval₂_monomial, MvPolynomial.C_1, pow_one,
-    Nat.reduceSub, one_div, Nat.choose_succ_self, mul_zero, eval₂_add, div_one, pow_zero,
-    binaryRunSymbolThree]
-  rw [Nat.choose_eq_zero_of_lt (by norm_num : 1 < 3)]
-  linear_combination (MvPolynomial.X 0 * MvPolynomial.X 1) * h2 +
-    (MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1) * h3
+  have h (x : ℝ) (y : ℕ) (hxy : 3 * x = y) :
+      (3 : MvPolynomial (Fin 2) ℝ) * MvPolynomial.C x = (y : MvPolynomial (Fin 2) ℝ) := by
+    rw [← map_natCast MvPolynomial.C y, ← hxy, MvPolynomial.C_mul, map_ofNat]
+  simp [binaryRunFirstVariableOutputThree, BorceaBranden.finiteAlgebraicSymbol,
+    BorceaBranden.polynomialInFirstMv, binaryRunPolynomial, Finset.sum_Icc_succ_top,
+    Finset.sum_range_succ, binaryRunSymbolThree, Nat.choose_eq_zero_of_lt]
+  linear_combination MvPolynomial.X 0 * h (2 / 3) 2 (by norm_num) +
+    MvPolynomial.X 0 ^ 2 * h 3⁻¹ 1 (by norm_num)
 
 /-- The upper-half-plane witness used to disprove stability of the symbol. -/
 def binaryRunWitnessThree : ℂ := (-1 + 2 * Complex.I) / 5

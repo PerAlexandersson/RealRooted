@@ -72,21 +72,13 @@ theorem auxiliaryGPencil_leadingCoeff_of_narayanaRecurrence
     ((C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) +
       FiniteSkewBoard.rookSum m).leadingCoeff =
         lam * ((m - 1 : ℕ) : ℝ) + (m : ℝ) := by
-  rw [← coeff_natDegree,
-    auxiliaryGPencil_natDegree_of_narayanaRecurrence hrec2 hm hlam]
-  rw [show (C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) =
-      C lam * (X * FiniteSkewBoard.rookSum (m - 1)) +
-        C nu * FiniteSkewBoard.rookSum (m - 1) by ring]
-  simp only [coeff_add, coeff_C_mul]
-  have hXGprevLead : (X * FiniteSkewBoard.rookSum (m - 1)).coeff (m - 1) =
-      ((m - 1 : ℕ) : ℝ) := by
-    rw [show m - 1 = (m - 2) + 1 by lia, coeff_X_mul, show m - 2 + 1 = m - 1 by lia]
-    simpa only [show m - 1 - 1 = m - 2 by lia] using
-      auxiliaryG_coeff_sub_one_of_narayanaRecurrence hrec2 (m - 1) (by lia)
-  rw [hXGprevLead,
-    auxiliaryG_coeff_self_of_narayanaRecurrence hrec2 (m - 1),
-    auxiliaryG_coeff_sub_one_of_narayanaRecurrence hrec2 m (by lia)]
-  ring
+  rw [← coeff_natDegree, auxiliaryGPencil_natDegree_of_narayanaRecurrence hrec2 hm hlam]
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 + 1 := ⟨m - 2, by lia⟩
+  have h1 := auxiliaryG_coeff_sub_one_of_narayanaRecurrence hrec2 (k + 1) (by lia)
+  have h2 := auxiliaryG_coeff_sub_one_of_narayanaRecurrence hrec2 (k + 1 + 1) (by lia)
+  simp only [Nat.add_sub_cancel] at h1 h2
+  simp only [add_mul, mul_assoc, coeff_add, coeff_C_mul, coeff_X_mul, Nat.add_sub_cancel, h1, h2,
+    auxiliaryG_coeff_self_of_narayanaRecurrence hrec2 (k + 1), mul_zero, add_zero]
 
 /-- Vieta's root sum for a split real polynomial of degree `d + 1`. -/
 private theorem sum_roots_eq_neg_coeff_div_of_natDegree_eq {p : ℝ[X]} (hp : p.Splits) {d : ℕ}

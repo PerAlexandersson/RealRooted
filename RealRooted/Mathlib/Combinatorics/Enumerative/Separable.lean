@@ -690,25 +690,19 @@ private theorem descentCount_le {n : ℕ} (σ : Perm (Fin n)) : σ.descentCount 
 private theorem card_skew_fibre_eq {n k : ℕ} (hk : k ≤ n - 1) :
     ((separableSkewIndecomposables n).filter fun σ => σ.descentCount = k).card =
       ((separableSumIndecomposables n).filter fun σ => σ.descentCount = n - 1 - k).card := by
-  refine Finset.card_nbij' complement complement ?_ ?_ ?_ ?_
+  refine Finset.card_nbij' complement complement ?_ ?_ (fun σ _ => complement_complement σ)
+    (fun σ _ => complement_complement σ)
   · intro σ hσ
-    obtain ⟨hmem, hdes⟩ := Finset.mem_filter.mp hσ
-    obtain ⟨hs, hi⟩ := mem_separableSkewIndecomposables.mp hmem
-    refine Finset.mem_filter.mpr ⟨mem_separableSumIndecomposables.mpr
-      ⟨(isSeparable_complement_iff σ).mpr hs,
-        (isSumIndecomposable_complement_iff σ).mpr hi⟩, ?_⟩
-    rw [descentCount_complement, hdes]
+    simp only [Finset.mem_coe, Finset.mem_filter, mem_separableSkewIndecomposables,
+      mem_separableSumIndecomposables, isSeparable_complement_iff,
+      isSumIndecomposable_complement_iff, descentCount_complement] at hσ ⊢
+    exact ⟨hσ.1, by rw [hσ.2]⟩
   · intro σ hσ
-    obtain ⟨hmem, hdes⟩ := Finset.mem_filter.mp hσ
-    obtain ⟨hs, hi⟩ := mem_separableSumIndecomposables.mp hmem
-    refine Finset.mem_filter.mpr ⟨mem_separableSkewIndecomposables.mpr
-      ⟨(isSeparable_complement_iff σ).mpr hs,
-        (isSkewIndecomposable_complement_iff σ).mpr hi⟩, ?_⟩
     have := descentCount_le σ
-    rw [descentCount_complement, hdes]
+    simp only [Finset.mem_coe, Finset.mem_filter, mem_separableSkewIndecomposables,
+      mem_separableSumIndecomposables, isSeparable_complement_iff,
+      isSkewIndecomposable_complement_iff, descentCount_complement] at hσ ⊢
     lia
-  · exact fun σ _ => complement_complement σ
-  · exact fun σ _ => complement_complement σ
 
 /-- The skew-indecomposable enumerator is the coefficient reversal, by complementation, of the
 sum-indecomposable enumerator, of degree `n - 1`. -/

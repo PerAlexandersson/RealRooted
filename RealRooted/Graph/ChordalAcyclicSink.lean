@@ -983,21 +983,13 @@ theorem card_fullCut_sinks_inter {m : ℕ}
         Fin.castSuccEmb ∪ {Fin.last m}) ∩ S).card =
       (O.sinks ∩ (P.prefixSupport S \ P.lastEarlierNeighbors)).card +
         if Fin.last m ∈ S then 1 else 0 := by
-  classical
-  have hset :
-      ((O.sinks.filter fun x ↦ x ∉ P.lastEarlierNeighbors).map
-          Fin.castSuccEmb ∪ {Fin.last m}) ∩ S =
-        (O.sinks ∩ (P.prefixSupport S \ P.lastEarlierNeighbors)).map
-            Fin.castSuccEmb ∪
-          if Fin.last m ∈ S then {Fin.last m} else ∅ := by
-    ext v
-    refine Fin.lastCases ?_ (fun x ↦ ?_) v
-    · split <;> simp_all
-    · split <;>
-        simp_all [P.mem_prefixSupport, Fin.castSucc_inj, and_assoc, and_comm]
-  rw [hset, Finset.card_union_of_disjoint]
-  · split <;> simp_all
-  · split <;> simp_all
+  refine (congrArg Finset.card
+    (?_ : _ = (O.sinks ∩ (P.prefixSupport S \ P.lastEarlierNeighbors)).map Fin.castSuccEmb ∪
+      if Fin.last m ∈ S then {Fin.last m} else ∅)).trans ?_
+  · ext v
+    refine Fin.lastCases ?_ (fun x ↦ ?_) v <;> split <;>
+      simp_all [P.mem_prefixSupport, Fin.castSucc_inj, and_assoc, and_comm]
+  · rw [Finset.card_union_of_disjoint] <;> split <;> simp_all
 
 /-- The marked contribution of all insertion cuts above one prefix
 orientation. -/

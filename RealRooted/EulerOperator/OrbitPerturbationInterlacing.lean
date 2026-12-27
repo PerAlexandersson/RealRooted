@@ -175,18 +175,13 @@ theorem centeredEulerOrbit_add_monomial {α b : ℝ} (hα : 1 / 2 ≤ α) (hb : 
       StrictInterl (centeredEulerOrbit α n + C b * X ^ n)
         (centeredEulerOrbit α (n + 1) + C b * X ^ (n + 1)) := by
   obtain ⟨hdeg, hpos, hroot, hsimple, hone, hmone⟩ := centeredEulerOrbit_package hα n
-  have hlc := one_le_leadingCoeff_centeredEulerOrbit (α := α) (by linarith) n
   refine strictInterl_centeredEulerStep_add_monomial (by linarith) hb hn hdeg hroot hsimple hpos
-    (by linarith) hone hmone ?_
-  intro c hc hcrit
+    (by linarith [one_le_leadingCoeff_centeredEulerOrbit (α := α) (by linarith) n]) hone hmone
+    fun c hc hcrit => ?_
   have hbabs : |b| ≤ 1 := abs_le.mpr ⟨by linarith, hb1⟩
-  rcases le_or_gt n 4 with h4 | h5
-  · exact centeredEulerOrbit_small_critical hα hbabs hn h4 hc hcrit
-  · have h1 := centeredEulerOrbit_critical_values hα h5 c hc hcrit
-    have hcabs : |c| < 1 := abs_lt.mpr ⟨hc.1, hc.2⟩
-    calc |b * c ^ n| = |b| * |c| ^ n := by rw [abs_mul, abs_pow]
-      _ ≤ 1 * |c| ^ n := by gcongr
-      _ < 1 := by rw [one_mul]; exact pow_lt_one₀ (abs_nonneg c) hcabs (by lia)
-      _ ≤ _ := h1
+  refine (le_or_gt n 4).elim (centeredEulerOrbit_small_critical hα hbabs hn · hc hcrit) fun h5 => ?_
+  refine lt_of_lt_of_le ?_ (centeredEulerOrbit_critical_values hα h5 c hc hcrit)
+  simpa only [abs_mul, abs_pow] using (mul_le_of_le_one_left (by positivity) hbabs).trans_lt
+    (pow_lt_one₀ (abs_nonneg c) (abs_lt.mpr hc) (by lia))
 
 end RealRooted

@@ -37,22 +37,17 @@ private theorem betaProduct_self_exists_root_ne_opposite {β e ε : ℝ} (hβ : 
     (hs : (betaProduct β u u).Splits) :
     ∃ r ∈ (betaProduct β u u).roots, r ≠ e - ε := by
   have hu : u ≠ 0 := ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero hd)
-  have hN : (betaProduct β u u).natDegree = 2 * u.natDegree := by
-    rw [betaProduct, natDegree_derivProduct natDegree_X_mul_X_add_one_le
-      (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-      (betaCoeff_zero β) (betaCoeff_nonneg hβ) hu hu]
-    ring
-  have hc : e - ε = 0 ∧ -ε = 1 ∨ e - ε = -1 ∧ -ε = -1 := by
-    rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> norm_num
-  have hmult := rootMultiplicity_betaProduct_self_endpoint hβ hc hu
-  have hbound : u.rootMultiplicity (e - ε) ≤ u.natDegree := by
-    have h := Polynomial.natDegree_le_of_dvd (u.pow_rootMultiplicity_dvd (e - ε)) hu
-    simpa only [natDegree_pow, natDegree_X_sub_C, mul_one] using h
+  have hmult := rootMultiplicity_betaProduct_self_endpoint (e := e - ε) (ε := -ε) hβ
+    (by rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> norm_num) hu
   by_contra! h
-  have hcount : (betaProduct β u u).roots.count (e - ε) =
-      (betaProduct β u u).roots.card :=
-    Multiset.count_eq_card.mpr (fun r hr ↦ (h r hr).symm)
-  rw [count_roots, ← hs.natDegree_eq_card_roots, hmult, hN] at hcount
+  have hcount : (betaProduct β u u).roots.count (e - ε) = _ :=
+    Multiset.count_eq_card.mpr fun r hr ↦ (h r hr).symm
+  have hb := (Multiset.count_le_card (e - ε) u.roots).trans (card_roots' u)
+  rw [count_roots] at hb
+  rw [count_roots, ← hs.natDegree_eq_card_roots, hmult, betaProduct,
+    natDegree_derivProduct natDegree_X_mul_X_add_one_le
+      (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
+      (betaCoeff_zero β) (betaCoeff_nonneg hβ) hu hu] at hcount
   lia
 
 private theorem betaProduct_self_eval_derivative_strict {β e ε : ℝ} (hβ : 0 < β)

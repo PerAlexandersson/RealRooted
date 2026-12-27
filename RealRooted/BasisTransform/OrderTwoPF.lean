@@ -395,23 +395,11 @@ theorem basisTransform_orderTwoBasis_eq_zero_or_splits
     {p : ℝ[X]} (hp : IsPFPolynomial p) :
     basisTransform (orderTwoBasis a b c s) p = 0 ∨
       (basisTransform (orderTwoBasis a b c s) p).Splits := by
-  have hq := orderTwoZeroTransform_isPFPolynomial ha hs hp
-  let q := basisTransform (orderTwoBasis a 1 0 s) p
   rw [basisTransform_orderTwoBasis_eq_comp]
-  by_cases hq0 : q = 0
-  · left
-    simp [q, hq0]
-  · right
-    have hqsplit := (hq.ne_zero_and_splits hq0).2
-    have hshift := isRealRooted_comp_X_add_C hq0 hqsplit c
-    have hscale := isRealRooted_comp_C_mul_X hshift.1 hshift.2 hb.ne'
-    have heq : q.comp (C b * X + C c) =
-        (q.comp (X + C c)).comp (C b * X) := by
-      rw [comp_assoc]
-      congr 1
-      simp
-    rw [heq]
-    exact hscale.2
+  by_cases h : basisTransform (orderTwoBasis a 1 0 s) p = 0
+  · simp [h]
+  · have hq := (orderTwoZeroTransform_isPFPolynomial ha hs hp).ne_zero_and_splits h
+    exact .inr (hq.2.comp_of_natDegree_le_one (natDegree_linear hb.ne').le)
 
 /-- A nonnegative affine shift of the order-two basis transform preserves PF
 polynomials. -/

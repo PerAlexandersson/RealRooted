@@ -77,18 +77,13 @@ theorem aswSectorThreshold_le_abs_arg_of_karlin_sine_kernel
       φ < aswSectorThreshold degree order →
       Fin.signVariations (aswKarlinSineVector φ degree order 1) < order) :
     aswSectorThreshold degree order ≤ |θ| := by
-  by_cases hθ : 0 ≤ θ
+  rcases le_total 0 θ with hθ | hθ
   · rw [abs_of_nonneg hθ]
-    exact aswSectorThreshold_le_of_karlin_sine_kernel_of_nonneg hθ hsign
-      hkerLower hsineUpper
-  · have hθneg : 0 ≤ -θ := by linarith
-    have hsign_neg :
-        Fin.signVariations v =
-          Fin.signVariations (aswKarlinSineVector (-θ) degree order 1) :=
-      hsign.trans (signVariations_aswKarlinSineVector_neg θ degree order 1).symm
-    rw [abs_of_neg (lt_of_not_ge hθ)]
-    exact aswSectorThreshold_le_of_karlin_sine_kernel_of_nonneg hθneg hsign_neg
-      hkerLower hsineUpper
+    exact aswSectorThreshold_le_of_karlin_sine_kernel_of_nonneg hθ hsign hkerLower hsineUpper
+  · rw [abs_of_nonpos hθ]
+    exact aswSectorThreshold_le_of_karlin_sine_kernel_of_nonneg (neg_nonneg.2 hθ)
+      (hsign.trans (signVariations_aswKarlinSineVector_neg θ degree order 1).symm) hkerLower
+      hsineUpper
 
 /-- Karlin's sector contradiction assembled directly from the one-block
 coefficient-window matrix kernel hypotheses. -/

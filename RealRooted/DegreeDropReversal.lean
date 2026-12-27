@@ -191,21 +191,15 @@ theorem card_roots_filter_gt_eq_reflect_compl {p : K[X]} (hp : p.Splits)
     (hneg : ∀ q ∈ p.roots, q < 0) :
     (p.roots.filter (fun q => r < q)).card =
       N - ((reflect N p).roots.filter (fun x => r⁻¹ < x)).card := by
-  have hrmem : r ∉ p.roots := fun h => hrroot (Polynomial.isRoot_of_mem_roots h)
-  have hpartition :
-      (p.roots.filter (fun q => q < r)).card +
-          (p.roots.filter (fun q => r < q)).card = p.roots.card := by
-    have hfilter : p.roots.filter (fun q => ¬q < r) =
-        p.roots.filter (fun q => r < q) :=
-      Multiset.filter_congr fun q hq => by
-      have hqr : q ≠ r := fun h => hrmem (h ▸ hq)
+  have hfilter : p.roots.filter (fun q => ¬q < r) = p.roots.filter (fun q => r < q) :=
+    Multiset.filter_congr fun q hq => by
+      have : q ≠ r := fun h => hrroot (h ▸ Polynomial.isRoot_of_mem_roots hq)
       grind
-    rw [← Multiset.card_add, ← hfilter, Multiset.filter_add_not]
-  have hreflect := card_roots_reflect_Ioi_of_neg hp h0 hN
-    (inv_lt_zero'.2 hr) hneg
+  have hpartition := congrArg Multiset.card (Multiset.filter_add_not (fun q => q < r) p.roots)
+  have hreflect := card_roots_reflect_Ioi_of_neg hp h0 hN (inv_lt_zero'.2 hr) hneg
+  rw [Multiset.card_add, hfilter] at hpartition
   rw [inv_inv] at hreflect
-  have hcard : p.roots.card = p.natDegree :=
-    hp.natDegree_eq_card_roots.symm
+  have hcard := hp.natDegree_eq_card_roots
   lia
 
 end Ordered
