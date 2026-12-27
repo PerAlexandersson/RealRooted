@@ -252,20 +252,12 @@ theorem endpoint_factor_jacobi_isRoot
     (n m : ℕ) {alpha r : ℝ} (halpha : -1 < alpha)
     (hr : ((1 + X) ^ m * (shiftedJacobi (n - m) alpha m).comp (-X)).IsRoot r) :
     r = -1 ∨ r ∈ Set.Ioo (-1 : ℝ) 0 := by
-  have hm : (-1 : ℝ) < (m : ℝ) := by
-    have hm0 : 0 ≤ (m : ℝ) := by positivity
-    linarith
-  rw [Polynomial.IsRoot.def, eval_mul] at hr
-  rcases mul_eq_zero.mp hr with hfactor | hq
-  · left
-    have hzero : 1 + r = 0 := eq_zero_of_pow_eq_zero (by simpa using hfactor)
-    linarith
-  · right
-    have hroot : (shiftedJacobi (n - m) alpha m).IsRoot (-r) := by
-      simpa [Polynomial.IsRoot.def] using hq
-    have hi := shiftedJacobi_isRoot_mem_Ioo (n - m) halpha hm hroot
-    rcases hi with ⟨hi0, hi1⟩
-    constructor <;> linarith
+  rw [Polynomial.IsRoot.def, eval_mul, mul_eq_zero] at hr
+  rcases hr with hfactor | hq
+  · exact .inl (by linarith [eq_zero_of_pow_eq_zero (by simpa using hfactor : (1 + r) ^ m = 0)])
+  · have hi := shiftedJacobi_isRoot_mem_Ioo (n - m) (β := m) (r := -r) halpha
+      (by linarith [(m.cast_nonneg : (0 : ℝ) ≤ m)]) (by simpa [Polynomial.IsRoot.def] using hq)
+    exact .inr ⟨by linarith [hi.2], by linarith [hi.1]⟩
 
 /-- Every solution of the negative-integer reflected Jacobi equation splits, including the
 zero solution. -/

@@ -264,13 +264,7 @@ theorem eq_C_mul_realDetPencil_of_normalizedExactReduction_eq
   have hback := congrArg exactBackSubstitution hq
   rw [exactBackSubstitution_normalizedExactReduction,
     exactBackSubstitution_realDetPencil] at hback
-  calc
-    p = MvPolynomial.C (homogenizationBoundaryValue p) *
-        (MvPolynomial.C (homogenizationBoundaryValue p)⁻¹ * p) := by
-      rw [← mul_assoc, ← MvPolynomial.C_mul, mul_inv_cancel₀ hc,
-        MvPolynomial.C_1, one_mul]
-    _ = MvPolynomial.C (homogenizationBoundaryValue p) *
-        realDetPencil N (bivariateDetPencilMatrices M) := by rw [hback]
+  rw [← hback, ← mul_assoc, ← MvPolynomial.C_mul, mul_inv_cancel₀ hc, MvPolynomial.C_1, one_mul]
 
 /-- For `M = diag(-1, 1)`, both endpoint coefficient matrices are singular,
 so the reduction correctly allows positive semidefinite endpoint degeneracy. -/

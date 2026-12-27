@@ -280,20 +280,11 @@ theorem distinctRootCountIoo_eq_distinctSturmVariations_sub
     {p : ℝ[X]} (hp : p ≠ 0) {a b : ℝ} (hab : a < b) (hb : ¬ p.IsRoot b) :
     distinctRootCountIoo p a b =
       distinctSturmVariations p a - distinctSturmVariations p b := by
-  let q := sturmSquarefreePart p
   have hq := hasSimpleRoots_sturmSquarefreePart p
-  have hqb : ¬ q.IsRoot b := fun h ↦ hb ((isRoot_sturmSquarefreePart_iff hp b).1 h)
-  have hcount := card_roots_filter_Ioo_eq_sturmVariations_sub hq hab hqb
-  have hnodup := hq.roots_nodup
-  calc
-    distinctRootCountIoo p a b =
-        (q.roots.toFinset.filter fun r ↦ a < r ∧ r < b).card := by
-      simp [distinctRootCountIoo, q, roots_toFinset_sturmSquarefreePart hp]
-    _ = (q.roots.filter fun r ↦ a < r ∧ r < b).card := by
-      rw [← Multiset.toFinset_filter]
-      exact Multiset.toFinset_card_of_nodup (hnodup.filter _)
-    _ = distinctSturmVariations p a - distinctSturmVariations p b := by
-      simpa [distinctSturmVariations, q] using hcount
+  rw [distinctRootCountIoo, ← roots_toFinset_sturmSquarefreePart hp, ← Multiset.toFinset_filter,
+    Multiset.toFinset_card_of_nodup (hq.roots_nodup.filter _)]
+  exact card_roots_filter_Ioo_eq_sturmVariations_sub hq hab
+    fun h ↦ hb ((isRoot_sturmSquarefreePart_iff hp b).1 h)
 
 theorem splits_sturmSquarefreePart_iff {p : ℝ[X]} (hp : p ≠ 0) :
     (sturmSquarefreePart p).Splits ↔ p.Splits := by

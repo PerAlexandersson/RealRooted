@@ -358,18 +358,10 @@ theorem disjointEquivWeightSum_eq_disjointEquivIndex_sum
       ∑ y : DisjointEquivIndex (V := V) k,
         disjointEquivIndexWeight a b y := by
   classical
-  unfold disjointEquivWeightSum
-  rw [Finset.sum_subtype
-    ((Finset.univ : Finset (Finset V)).filter fun A ↦ A.card = k)
-    (fun _ ↦ Iff.rfl)]
-  · rw [Fintype.sum_sigma]
-    apply Fintype.sum_congr
-    intro A
-    rw [Finset.sum_subtype
-      ((Finset.univ : Finset (Finset V)).filter fun B ↦
-        B.card = k ∧ Disjoint A.1 B) (fun _ ↦ Iff.rfl)]
-    · rw [Fintype.sum_sigma]
-      rfl
+  rw [disjointEquivWeightSum, Fintype.sum_sigma, ← Finset.sum_coe_sort]
+  refine Fintype.sum_congr _ _ fun A ↦ ?_
+  rw [Fintype.sum_sigma, ← Finset.sum_coe_sort]
+  rfl
 
 theorem orientedMatchingWeightSum_eq_disjointEquivWeightSum
     (a b : V → ℝ) (k : ℕ) :

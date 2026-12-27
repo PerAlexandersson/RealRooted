@@ -83,21 +83,17 @@ theorem doublePochhammerCoeff_succ {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (n k : 
 theorem doublePochhammerCoeff_row_succ (a b : ℝ) (n k : ℕ) :
     ((n : ℝ) + 1) * (n + a + b - 1 + 2 * k) * doublePochhammerCoeff a b n k =
       (n + a + b - 1) * (n + 1 - k) * doublePochhammerCoeff a b (n + 1) k := by
-  have hc : (n.choose k : ℝ) * ((n : ℝ) + 1) =
-      ((n + 1).choose k : ℝ) * ((n : ℝ) + 1 - k) := by
-    by_cases hk : k ≤ n + 1
+  have hc : (n.choose k : ℝ) * (n + 1) = ((n + 1).choose k : ℝ) * (n + 1 - k) := by
+    rcases le_or_gt k (n + 1) with hk | hk
     · exact_mod_cast Nat.choose_mul_succ_eq n k
-    · simp [Nat.choose_eq_zero_of_lt (by lia : n < k),
-        Nat.choose_eq_zero_of_lt (by lia : n + 1 < k)]
+    · simp [Nat.choose_eq_zero_of_lt (by lia : n < k), Nat.choose_eq_zero_of_lt hk]
   have hp := ascPochhammer_eval_succ (2 * k) ((n : ℝ) + a + b - 1)
-  simp only [Nat.cast_mul, Nat.cast_ofNat] at hp
-  simp only [doublePochhammerCoeff, Nat.cast_add, Nat.cast_one]
+  simp only [doublePochhammerCoeff, ← mul_div_assoc, Nat.cast_add, Nat.cast_one, Nat.cast_mul,
+    Nat.cast_ofNat] at hp ⊢
   rw [show (n : ℝ) + 1 + a + b - 1 = (n + a + b - 1) + 1 by ring]
-  simp only [← mul_div_assoc]
   congr 1
-  linear_combination ((ascPochhammer ℝ (2 * k)).eval (n + a + b - 1) *
-    (n + a + b - 1 + 2 * k)) * hc -
-    (((n + 1).choose k : ℝ) * ((n : ℝ) + 1 - k)) * hp
+  linear_combination ((ascPochhammer ℝ (2 * k)).eval (n + a + b - 1) * (n + a + b - 1 + 2 * k)) *
+    hc - ((n + 1).choose k * (n + 1 - k) : ℝ) * hp
 
 private lemma upper_product (a b : ℝ) {n : ℕ} (hn : n ≠ 0) (k : ℕ) :
     4 * (upperOne ((a + b) / 2) n + k) * (upperTwo ((a + b + 1) / 2) n + k) =

@@ -96,19 +96,11 @@ theorem endpointStep_strictInterl {c a b : ℝ} {p : ℝ[X]}
     (hroots : ∀ r ∈ p.roots, -c ≤ r ∧ r < 0) :
     StrictInterl p (endpointStep c a b p) := by
   have hpack := endpointStep_natDegree_eq_and_leadingCoeff_pos (c := c) (b := b) ha hp
-  apply strictInterl_derivative_of_nonpos_of_splits hs
-  · change p.natDegree ≤ (endpointStep c a b p).natDegree
-    rw [hpack.1]
-    lia
-  · change (endpointStep c a b p).natDegree ≤ p.natDegree + 1
-    rw [hpack.1]
-  · exact hpack.2
-  · exact hp
-  · intro r hr
-    have hrmem := (mem_roots hp.ne_zero).mpr hr
-    have hb := hroots r hrmem
-    simp only [eval_mul, eval_add, eval_X, eval_C]
-    nlinarith
+  refine strictInterl_derivative_of_nonpos_of_splits hs (p.natDegree.le_succ.trans_eq hpack.1.symm)
+    hpack.1.le hpack.2 hp fun r hr ↦ ?_
+  have hb := hroots r ((mem_roots hp.ne_zero).mpr hr)
+  simp only [eval_mul, eval_add, eval_X, eval_C]
+  nlinarith
 
 private lemma endpointStep_interlaces {c a b : ℝ} {p : ℝ[X]}
     (ha : 0 < a) (hp : HasPosLeadingCoeff p) (hs : p.Splits)

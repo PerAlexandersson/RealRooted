@@ -379,13 +379,8 @@ private theorem eval_jacobiDifferentialOperator_appellJacobiKernel
               (jacobiBernstein i (j - 1)).eval r -
             (((i + j : ℕ) : ℝ) * ((i + j : ℕ) + c + d - 1)) *
               (jacobiBernstein i j).eval r) := by
-  rw [jacobiDifferentialOperator_appellJacobiKernel, eval_finsetSum]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [eval_finsetSum]
-  apply Finset.sum_congr rfl
-  intro j _
-  simp only [eval_mul, eval_add, eval_sub, eval_C]
+  simp only [jacobiDifferentialOperator_appellJacobiKernel, eval_finsetSum, eval_mul, eval_add,
+    eval_sub, eval_C]
 
 private theorem eval_jacobiDifferentialOperator_appellJacobiKernel_split
     (m : ℕ) (b c d r z : ℝ) :

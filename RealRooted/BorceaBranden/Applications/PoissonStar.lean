@@ -561,14 +561,10 @@ private theorem end_eq_of_commute {R : Type*} [CommRing R]
     (hAD : Commute A (eulerOp : Module.End R (MvPolynomial Bool R)))
     (hBD : Commute B (eulerOp : Module.End R (MvPolynomial Bool R)))
     (h1 : A 1 = B 1) : A = B := by
-  apply LinearMap.ext; intro P
+  refine LinearMap.ext fun P ↦ ?_
   induction P using MvPolynomial.induction_on' with
   | monomial d c =>
-      rw [monomial_bool_eq]
-      have hm : MvPolynomial.C c * z ^ d false * v ^ d true =
-          MvPolynomial.C c * (z ^ d false * v ^ d true) := by ring
-      rw [hm, ← MvPolynomial.smul_eq_C_mul]
-      rw [A.map_smul, B.map_smul,
+      rw [monomial_bool_eq, mul_assoc, ← MvPolynomial.smul_eq_C_mul, A.map_smul, B.map_smul,
         end_eq_on_z_pow_v_pow A B hAZ hBZ hAD hBD h1]
   | add P Q hP hQ =>
       rw [A.map_add, B.map_add, hP, hQ]
