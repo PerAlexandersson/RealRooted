@@ -1001,14 +1001,9 @@ theorem markedAcyclicSinkShift_succ {m : ℕ}
           P.init.markedAcyclicSinkShift
             (P.prefixSupport S \ P.lastEarlierNeighbors) := by
   classical
-  let e := P.acyclicOrientationEquivSigma
   unfold markedAcyclicSinkShift
-  rw [← e.symm.sum_comp, Fintype.sum_sigma]
-  change (∑ O : Orientation.AcyclicOrientation P.init.graph,
-      ∑ cut : InsertionCut P O.1,
-        (X + C 1) ^
-          ((P.extendOrientation O.1 cut).sinks ∩ S).card) = _
-  simp_rw [P.sum_markedSinkShift_extensions]
+  rw [← P.acyclicOrientationEquivSigma.symm.sum_comp, Fintype.sum_sigma]
+  refine (Finset.sum_congr rfl fun O _ => P.sum_markedSinkShift_extensions O S).trans ?_
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
 
 /-! ## The weighted independence-polynomial model -/

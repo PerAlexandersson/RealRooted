@@ -188,20 +188,9 @@ private theorem denominatorPrefix_mul_linearPrefix
     supersymmetricDenominatorPrefix beta N *
         (∏ i ∈ Finset.range N,
           (1 + PowerSeries.C (-beta i) * PowerSeries.X)) = 1 := by
-  let ys := parameterPrefix beta N
-  have h := finiteSupersymmetricSeries_mul_denominators ([] : List ℝ) ys
-  have hlinear :
-      (ys.map fun y => 1 - PowerSeries.C y * PowerSeries.X).prod =
-        ∏ i ∈ Finset.range N,
-          (1 + PowerSeries.C (-beta i) * PowerSeries.X) := by
-    dsimp [ys, parameterPrefix]
-    rw [List.map_ofFn, List.prod_ofFn, Finset.prod_range]
-    apply Finset.prod_congr rfl
-    intro i _
-    simp
-    ring
-  simpa [finiteSupersymmetricSeries, supersymmetricDenominatorPrefix,
-    ys, hlinear] using h
+  have h := finiteSupersymmetricSeries_mul_denominators ([] : List ℝ) (parameterPrefix beta N)
+  simpa [finiteSupersymmetricSeries, supersymmetricDenominatorPrefix, parameterPrefix,
+    List.map_ofFn, List.prod_ofFn, Finset.prod_range, sub_eq_add_neg] using h
 
 /-- The finite reciprocal-denominator product is the inverse of the
 corresponding finite linear product. -/

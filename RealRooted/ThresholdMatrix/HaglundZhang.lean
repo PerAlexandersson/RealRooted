@@ -218,22 +218,16 @@ private lemma hzMiddleQuadratic_posLeadingCoeff {s t : ℝ} (hs : 0 < s) :
 private lemma interl_hz_affine_add_one_middleQuadratic
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
     Interl (C s * X + C t + 1) ((C s * X + C t) * (1 + X) + X) := by
-  apply interl_linear_quadratic_of_eval_nonpos
+  refine interl_linear_quadratic_of_eval_nonpos ?_ (hzMiddleQuadratic_natDegree hs)
+    (hzMiddleQuadratic_splits hs ht) (hzMiddleQuadratic_posLeadingCoeff hs) fun r hr ↦ ?_
   · rw [show (C s * X + C t + 1 : ℝ[X]) = C s * X + C (t + 1) by grind]
     grind
-  · exact hzMiddleQuadratic_natDegree hs
-  · exact hzMiddleQuadratic_splits hs ht
-  · exact hzMiddleQuadratic_posLeadingCoeff hs
-  · intro r hr
-    have hroot0 : t + (1 + s * r) = 0 := by
-      simpa [Polynomial.IsRoot.def, eval_add, eval_mul, eval_C, eval_X,
-        add_assoc, add_comm, add_left_comm] using hr
-    have hroot : s * r + (t + 1) = 0 := by nlinarith
+  · have hroot : s * r + (t + 1) = 0 := by
+      simp only [IsRoot.def, eval_add, eval_mul, eval_C, eval_X, eval_one] at hr
+      linarith
+    have : s * r ^ 2 + (s + t + 1) * r + t = -1 := by linear_combination (r + 1) * hroot
     rw [eval_hzMiddleQuadratic]
-    have hscaled : s ^ 2 * (s * r ^ 2 + (s + t + 1) * r + t) = -s ^ 2 := by
-      linear_combination (s ^ 2 * r + s ^ 2) * hroot
-    have hscale_pos : 0 < s ^ 2 := sq_pos_of_pos hs
-    nlinarith [hscaled, sq_nonneg s, hscale_pos]
+    linarith
 
 private lemma interl_hz_affine_add_one_add_X_middleQuadratic
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :

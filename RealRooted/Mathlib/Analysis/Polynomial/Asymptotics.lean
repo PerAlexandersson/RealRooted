@@ -27,21 +27,13 @@ nonnegative leading coefficient. -/
 theorem leadingCoeff_nonneg_of_forall_eval_nonneg {p : ℝ[X]}
     (hp : ∀ x : ℝ, 0 ≤ p.eval x) :
     0 ≤ p.leadingCoeff := by
-  by_cases hp0 : p = 0
-  · simp [hp0]
   by_cases hdeg : 0 < p.degree
   · by_contra hlc
-    have hlc' : p.leadingCoeff ≤ 0 := le_of_not_ge hlc
-    have ht : Tendsto (fun x => p.eval x) atTop atBot :=
-      p.tendsto_atBot_of_leadingCoeff_nonpos hdeg hlc'
-    have hneg : ∀ᶠ x in atTop, p.eval x < 0 :=
-      ht.eventually (Iio_mem_atBot 0)
-    obtain ⟨x, hx⟩ := hneg.exists
-    exact (not_lt_of_ge (hp x)) hx
-  · have hdeg' : p.degree ≤ 0 := le_of_not_gt hdeg
-    have hnat : p.natDegree = 0 :=
-      Nat.le_zero.mp ((natDegree_le_iff_degree_le).2 hdeg')
-    rw [leadingCoeff, hnat, coeff_zero_eq_eval_zero]
+    obtain ⟨x, hx⟩ := ((p.tendsto_atBot_of_leadingCoeff_nonpos hdeg
+      (not_le.1 hlc).le).eventually (Iio_mem_atBot 0)).exists
+    exact (hp x).not_gt hx
+  · rw [leadingCoeff, natDegree_eq_zero_iff_degree_le_zero.2 (not_lt.1 hdeg),
+      coeff_zero_eq_eval_zero]
     exact hp 0
 
 /-- Every coefficient at or above the natural degree of a globally

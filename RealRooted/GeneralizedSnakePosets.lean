@@ -198,18 +198,14 @@ theorem pairwiseDisjoint_nonNestingPlacementsWithCell_firstColumn
       (fun a => (ferrers lam).nonNestingPlacementsWithCell a) := by
   classical
   intro a ha b hb hne
-  change Disjoint ((ferrers lam).nonNestingPlacementsWithCell a)
-    ((ferrers lam).nonNestingPlacementsWithCell b)
-  rw [Finset.disjoint_iff_ne]
-  intro P hPa Q hQ hPQ
+  refine Finset.disjoint_iff_ne.mpr fun P hPa Q hQ hPQ => ?_
   rw [mem_nonNestingPlacementsWithCell] at hPa hQ
   subst Q
-  have hcol_a : a.2 = 1 := (mem_firstColumnCells.mp ha).2
-  have hcol_b : b.2 = 1 := (mem_firstColumnCells.mp hb).2
-  rcases lt_trichotomy a.1 b.1 with hlt | hrow | hgt
+  have hcol_a := (mem_firstColumnCells.mp ha).2
+  have hcol_b := (mem_firstColumnCells.mp hb).2
+  rcases lt_or_gt_of_ne
+    (fun h : a.1 = b.1 => hne (Prod.ext h (hcol_a.trans hcol_b.symm))) with hlt | hgt
   · simpa [hcol_a, hcol_b] using hPa.1.2.2 a hPa.2 b hQ.2 hlt
-  · apply hne
-    ext <;> simp_all
   · simpa [hcol_a, hcol_b] using hPa.1.2.2 b hQ.2 a hPa.2 hgt
 
 /-- The sum over placements using the first column is the sum over fixed
@@ -425,19 +421,12 @@ theorem row_lt_of_mem_erase_firstColumn
     (hfirst : (i, 1) ∈ P) {a : ℕ × ℕ}
     (ha : a ∈ P.erase (i, 1)) :
     a.1 < i := by
-  have haP : a ∈ P := (Finset.mem_erase.mp ha).2
-  have hane : a ≠ (i, 1) := (Finset.mem_erase.mp ha).1
-  have ha_cell := hP.1 haP
-  rw [mem_ferrers_cells] at ha_cell
-  by_cases hlt : a.1 < i
-  · exact hlt
-  · have hi_le : i ≤ a.1 := le_of_not_gt hlt
-    by_cases hrow : a.1 = i
-    · have hrow_ne := hP.2.1 a haP (i, 1) hfirst hane
-      exact (hrow_ne hrow).elim
-    · have hi_lt : i < a.1 := lt_of_le_of_ne hi_le (fun h => hrow h.symm)
-      have hcol := hP.2.2 (i, 1) hfirst a haP hi_lt
-      exact (not_lt_of_ge (Nat.succ_le_of_lt ha_cell.2.1) hcol).elim
+  obtain ⟨hane, haP⟩ := Finset.mem_erase.mp ha
+  have ha_cell := mem_ferrers_cells.mp (hP.1 haP)
+  by_contra hlt
+  rcases (not_lt.mp hlt).eq_or_lt with h | h
+  · exact hP.2.1 a haP (i, 1) hfirst hane h.symm
+  · exact (not_lt_of_ge (Nat.succ_le_of_lt ha_cell.2.1) (hP.2.2 (i, 1) hfirst a haP h)).elim
 
 /-- After erasing a first-column rook, every remaining rook is strictly to the
 right of the first column. -/

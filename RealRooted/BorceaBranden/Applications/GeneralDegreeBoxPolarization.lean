@@ -391,19 +391,14 @@ private theorem rightComplementMonomial_eq_rename_boxComplement
     MvPolynomial.rightComplementMonomial (R := R) (τ := τ) κ m.1 =
       MvPolynomial.rename Sum.inr
         (MvPolynomial.monomial (boxComplementIndex κ m).1 1) := by
-  rw [MvPolynomial.rightComplementMonomial_eq_prod]
-  calc
-    (∏ i, MvPolynomial.X (R := R) (Sum.inr i) ^ (κ i - m.1 i)) =
-        MvPolynomial.rename Sum.inr
-          (∏ i, MvPolynomial.X (R := R) i ^ (κ i - m.1 i)) := by simp
-    _ = MvPolynomial.rename Sum.inr
-          (MvPolynomial.monomial (boxComplementIndex κ m).1 1) := by
-      congr 1
-      rw [MvPolynomial.prod_X_pow]
-      apply congrArg (fun d => MvPolynomial.monomial d (1 : R))
-      ext i
-      simp [boxComplementIndex, MvPolynomial.degreeOfLEIndexEquiv,
-        Finsupp.indicator]
+  have h : (∏ i, MvPolynomial.X (R := R) i ^ (κ i - m.1 i)) =
+      MvPolynomial.monomial (boxComplementIndex κ m).1 1 := by
+    rw [MvPolynomial.prod_X_pow]
+    congr 2
+    ext i
+    simp [boxComplementIndex, MvPolynomial.degreeOfLEIndexEquiv, Finsupp.indicator]
+  rw [MvPolynomial.rightComplementMonomial_eq_prod, ← h]
+  simp
 
 private theorem rename_inl_monomial_mul_rename_inr_monomial
     {σ τ R : Type*} [CommSemiring R]

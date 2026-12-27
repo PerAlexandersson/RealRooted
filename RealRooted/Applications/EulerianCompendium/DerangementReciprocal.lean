@@ -162,14 +162,8 @@ private theorem reciprocalDerangementPolynomial_eq_deletion_of_recurrence
   induction r with
   | zero => simpa [deletionPolynomial] using hbase
   | succ r ih =>
-    have hstep := hrec (r + 2) (by lia)
-    have hindex : r + 1 + 2 = r + 2 + 1 := by lia
-    have hopen : 1 + r = r + 2 - 1 := by lia
-    have hsign : (-1 : ℝ) ^ (r + 2 + 1) = (-1 : ℝ) ^ (r + 1) := by
-      have hindex' : r + 2 + 1 = r + 1 + 2 := by lia
-      rw [hindex', pow_add]
-      norm_num
-    rw [hindex, hstep, ih, ← hopen, hsign]
+    rw [show r + 1 + 2 = r + 2 + 1 by lia, hrec (r + 2) (by lia), ih,
+      show r + 2 - 1 = 1 + r by lia, show (-1 : ℝ) ^ (r + 2 + 1) = (-1) ^ (r + 1) by ring]
     exact (deletionPolynomial_recurrence 1 r).symm
 
 /-- Algebraic root transfer back through reflection; this uses the actual

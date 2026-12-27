@@ -778,17 +778,11 @@ private lemma root_im_ge {r : ℝ} (hr : r < 0) {s z : ℂ} (hsim : 0 < s.im)
   have hzeq : z = s / (-(r : ℂ)) - (-(r : ℂ)) / s := by
     field_simp
     linear_combination -hz
-  rw [hzeq, Complex.sub_im]
-  have h1 : (s / (-(r : ℂ))).im = s.im / (-r) := by
-    rw [(by push_cast; ring : (-(r : ℂ)) = ((-r : ℝ) : ℂ)), Complex.div_ofReal_im]
-  have h2 : ((-(r : ℂ)) / s).im ≤ 0 := by
-    rw [(by push_cast; ring : (-(r : ℂ)) = ((-r : ℝ) : ℂ)), div_eq_mul_inv,
-      Complex.im_ofReal_mul, Complex.inv_im]
-    have : 0 < Complex.normSq s := Complex.normSq_pos.mpr hs0
-    have : 0 ≤ -r := by linarith
-    have : 0 ≤ s.im / Complex.normSq s := div_nonneg hsim.le (by linarith)
-    rw [neg_div, mul_neg]
-    nlinarith
+  have hn : 0 < Complex.normSq s := Complex.normSq_pos.mpr hs0
+  have := mul_nonneg (neg_nonneg.mpr hr.le) (div_nonneg hsim.le hn.le)
+  rw [hzeq, Complex.sub_im, ← Complex.ofReal_neg, Complex.div_ofReal_im,
+    div_eq_mul_inv (((-r : ℝ)) : ℂ), Complex.im_ofReal_mul, Complex.inv_im,
+    neg_div, mul_neg]
   linarith
 
 private theorem Lam_wcat_Fpol_ne_zero (p : ℝ[X]) (hr : ∀ r ∈ p.roots, r ≤ 0) {s : ℂ}

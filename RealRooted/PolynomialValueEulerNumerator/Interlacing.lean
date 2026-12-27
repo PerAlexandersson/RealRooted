@@ -363,15 +363,8 @@ lemma brandenE_roots_mem_Icc_of_monic {p : ℝ[X]}
       (hp_splits.eq_prod_roots_of_monic hp_monic).symm
   have hlo := brandenE_rootPolynomial_roots_ge_neg_one p.roots hp_roots
   rw [hp_poly] at hlo
-  have hpE0 : brandenE p ≠ 0 := by
-    intro hzero
-    apply hp_monic.ne_zero
-    apply brandenE_injective (R := ℝ)
-    simpa using hzero
-  have hnonpos := brandenE_eq_zero_or_splits_and_roots_nonpos
-    hp_splits hp_roots
-  rcases hnonpos with hzero | hdata
-  · exact (hpE0 hzero).elim
+  rcases brandenE_eq_zero_or_splits_and_roots_nonpos hp_splits hp_roots with hzero | hdata
+  · simp [hzero]
   · exact fun r hr => ⟨hlo r hr, hdata.2.2 r hr⟩
 
 /-- Brändén's Theorem 4.6 in canonical Euler-numerator coordinates. -/
