@@ -108,17 +108,12 @@ theorem strictInterl_rootPolynomial_list_set
   | cons a r ih =>
       cases i with
       | zero =>
-        have hab : a ≤ b := by simpa using h
-        simpa [rootPolynomial] using strictInterl_rootPolynomial_cons_move r hab
+        simpa [rootPolynomial] using strictInterl_rootPolynomial_cons_move r (by simpa using h)
       | succ j =>
-        have hj : j < r.length := by simpa using hi
-        have htail : r[j] ≤ b := by simpa using h
-        have hih := ih j hj htail
-        have hlinear := isRealRooted_of_degree_one
-            (Polynomial.natDegree_X_sub_C a)
-        have hcommon := hih.mul_common_factor
-          (d := X - C a) hlinear.1 hlinear.2
-        simpa [rootPolynomial, mul_comm] using hcommon
+        have hlinear := isRealRooted_of_degree_one (Polynomial.natDegree_X_sub_C a)
+        simpa [rootPolynomial, mul_comm] using
+          (ih j (by simpa using hi) (by simpa using h)).mul_common_factor
+            (d := X - C a) hlinear.1 hlinear.2
 
 /-- A root polynomial with only nonpositive roots has nonnegative coefficients. -/
 theorem hasNonnegCoeffs_rootPolynomial_of_nonpos

@@ -33,18 +33,12 @@ theorem strictInterl_weightedIndepPolyOn_sdiff_of_simplicialClique
     StrictInterl (weightedIndepPolyOn G (S \ K) wt)
       (weightedIndepPolyOn G S wt) := by
   have hinv := weightedSupportClawFreeInvariants hG wt hwt S
-  have hpair : Compatible (weightedIndepPolyOn G (S \ K) wt)
-      (weightedIndepPolyOn G S wt) := by
-    simpa using hinv.2.1 hK (isSimplicialCliqueOn_empty G S)
-  have hshift : Compatible (X * weightedIndepPolyOn G (S \ K) wt)
-      (weightedIndepPolyOn G S wt) :=
-    (hinv.2.2.1 hK).comm
   exact strictInterl_of_compatible_and_X_mul_left
     (weightedIndepPolyOn_ne_zero G (S \ K) wt)
     (weightedIndepPolyOn_ne_zero G S wt)
     (weightedIndepPolyOn_hasNonnegCoeffs G fun v _hv ↦ hwt v)
     (weightedIndepPolyOn_hasNonnegCoeffs G fun v _hv ↦ hwt v)
-    hpair hshift
+    (by simpa using hinv.2.1 hK (isSimplicialCliqueOn_empty G S)) (hinv.2.2.1 hK).comm
 
 /-- The edges incident to a fixed vertex form a simplicial clique in the line
 graph, relative to the full edge support. -/

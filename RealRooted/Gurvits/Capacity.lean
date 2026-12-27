@@ -104,23 +104,10 @@ noncomputable def prodLin [Fintype σ] (A : Matrix σ σ R) : MvPolynomial σ R 
 theorem sum_single_eq_allOnes_iff [Fintype σ] (g : σ → σ) :
     ∑ i, Finsupp.single (g i) 1 = allOnes σ ↔ Function.Bijective g := by
   classical
-  constructor
-  · intro h
-    have hsurj : Function.Surjective g := by
-      intro j
-      have hj := DFunLike.congr_fun h j
-      simp only [allOnes_apply, Finsupp.finsetSum_apply, Finsupp.single_apply] at hj
-      by_contra hne
-      push Not at hne
-      simp [hne] at hj
-    exact ⟨Finite.injective_iff_surjective.2 hsurj, hsurj⟩
-  · intro hg
-    ext j
-    obtain ⟨k, rfl⟩ := hg.2 j
-    simp only [allOnes_apply, Finsupp.finsetSum_apply, Finsupp.single_apply]
-    rw [Finset.sum_eq_single k (fun b _ hb => by simp [hg.1.ne hb])
-      (fun h => absurd (Finset.mem_univ k) h)]
-    simp
+  rw [DFunLike.ext_iff, Function.bijective_iff_existsUnique]
+  refine forall_congr' fun j => ?_
+  simp [Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_boole, Finset.card_eq_one,
+    Finset.eq_singleton_iff_unique_mem, ExistsUnique]
 
 /-- The coefficient of `∏ i, x i` in `∏ i, ∑ j, A i j * x j` is the permanent of `A`. -/
 theorem coeff_allOnes_prodLin [Fintype σ] [DecidableEq σ] (A : Matrix σ σ R) :

@@ -206,20 +206,9 @@ theorem swapSum_finsetMonomial_of_mem_not_mem
     (hx : x ∈ A) (hy : y ∉ A) :
     swapSum x y (finsetMonomial A : MvPolynomial σ R) =
       finsetMonomial (A \ {x, y}) * (X x + X y) := by
-  have herase : A.erase x = A \ ({x, y} : Finset σ) := by
-    ext z
-    simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_insert,
-      Finset.mem_singleton]
-    constructor
-    · rintro ⟨hzx, hzA⟩
-      exact ⟨hzA, by
-        rintro (rfl | rfl)
-        · exact hzx rfl
-        · exact hy hzA⟩
-    · rintro ⟨hzA, hz⟩
-      exact ⟨fun hzx => hz (Or.inl hzx), hzA⟩
-  rw [swapSum_finsetMonomial_eq_X_add_X_mul_of_mem_not_mem
-    A x y hxy hx hy, herase, mul_comm]
+  rw [swapSum_finsetMonomial_eq_X_add_X_mul_of_mem_not_mem A x y hxy hx hy,
+    Finset.sdiff_insert, Finset.sdiff_singleton_eq_erase,
+    Finset.erase_eq_of_notMem hy, mul_comm]
 
 /-- The analogous factorization when only the right endpoint occurs. -/
 theorem swapSum_finsetMonomial_of_not_mem_mem

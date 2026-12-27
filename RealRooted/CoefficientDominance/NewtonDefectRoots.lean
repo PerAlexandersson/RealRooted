@@ -82,19 +82,13 @@ private theorem subset_prod_le_topProd
     {S : Finset ℕ} {k : ℕ} (hcard : S.card = k) :
     ∏ i ∈ S, x i ≤ topProd x k := by
   let e : Fin k ↪o ℕ := S.orderEmbOfFin hcard
-  have hindex : ∀ i : Fin k, (i : ℕ) ≤ e i := by
-    cases k with
-    | zero => exact fun i => Fin.elim0 i
-    | succ k =>
-        intro i
-        induction i using Fin.induction with
-        | zero => exact Nat.zero_le _
-        | succ i ih =>
-            exact Nat.succ_le_of_lt (ih.trans_lt (e.strictMono i.castSucc_lt_succ))
+  have hindex : ∀ i : Fin k, (i : ℕ) ≤ e i := fun ⟨i, hi⟩ => by
+    induction i with
+    | zero => exact Nat.zero_le _
+    | succ i ih => exact Nat.succ_le_of_lt ((ih (by lia)).trans_lt (e.strictMono (by simp)))
   have hreindex : ∏ i ∈ S, x i = ∏ i : Fin k, x (e i) := by
-    rw [← Finset.prod_coe_sort]
-    symm
-    exact Fintype.prod_equiv (S.orderIsoOfFin hcard).toEquiv _ _ fun _ => rfl
+    rw [← S.map_orderEmbOfFin_univ hcard, Finset.prod_map]
+    rfl
   rw [hreindex, topProd, ← Fin.prod_univ_eq_prod_range]
   exact Finset.prod_le_prod₀ (fun i _ => hx (e i)) fun i _ => hanti (hindex i)
 

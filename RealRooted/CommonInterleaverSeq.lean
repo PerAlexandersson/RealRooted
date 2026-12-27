@@ -113,14 +113,9 @@ private lemma strictInterl_rootPolynomial_of_ofFn_slots
           have : j < f.natDegree + 1 := lt_of_lt_of_le hj hdeg_hi
           simpa [rootSeqDesc_length hf] using this⟩) :
     StrictInterl f (rootPolynomial (List.ofFn x : Multiset ℝ)) := by
-  refine
-    strictInterl_of_slots_rootPolynomial hf₀ hf hxs
-      (by simpa using hdeg_lo)
-      (by simpa using hdeg_hi)
-      ?_
-  intro j hj
-  rw [get_ofFn_eq_apply (x := x) (xs := List.ofFn x) rfl hj]
-  exact hslot j (by simpa using hj)
+  refine strictInterl_of_slots_rootPolynomial hf₀ hf hxs (by simpa using hdeg_lo)
+    (by simpa using hdeg_hi) fun j hj => ?_
+  simpa [get_ofFn_eq_apply (x := x) (xs := List.ofFn x) rfl hj] using hslot j (by simpa using hj)
 
 /-- Common abstraction behind the same- and succ-degree slot-intersection
 constructors. -/

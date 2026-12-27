@@ -88,20 +88,14 @@ theorem tanhKernel_eq_map_hyperbolicKernel (d : ℝ) :
     tanhKernel d = (hyperbolicKernel d).map
       (Polynomial.aeval (X - 1 : ℝ[X])).toRingHom := by
   rw [tanhKernel_eq_shifted_sinhKernel, hyperbolicKernel,
-    show PowerSeries.map (Polynomial.aeval (X - 1 : ℝ[X])).toRingHom
-      ((PowerSeries.binomialSeries ℝ (-d)).subst kernelArgument) =
-      (PowerSeries.binomialSeries ℝ (-d)).subst
-        (kernelArgument.map (Polynomial.aeval (X - 1 : ℝ[X])).toRingHom) from
-      map_subst_algebraHom _ _ _ hasSubst_kernelArgument]
+    map_subst_algebraHom _ _ _ hasSubst_kernelArgument]
   congr 1
   rw [kernelArgument, map_mul, map_neg, PowerSeries.map_C]
   have hW : sinhSquarePolynomialSeries.map
       (Polynomial.aeval (X - 1 : ℝ[X])).toRingHom = sinhSquarePolynomialSeries := by
-    apply PowerSeries.ext
-    intro n
+    refine PowerSeries.ext fun n => ?_
     simp only [sinhSquarePolynomialSeries, PowerSeries.coeff_map]
-    change Polynomial.aeval (X - 1 : ℝ[X]) (C _) = C _
-    simp only [Polynomial.aeval_C, algebraMap_eq]
+    simp
   rw [hW]
   simp
 

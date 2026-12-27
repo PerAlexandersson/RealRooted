@@ -180,21 +180,15 @@ lemma sum_abs_phi_le (j K : ℕ) :
       (1 + cW / π ^ 3) * ((π / 6) / (1 - (π / 6) ^ 2 / 6)) ^ j := by
   have hpi := Real.pi_pos
   have hx : (0 : ℝ) ≤ π / 6 := by positivity
-  have hW : NonnegPS wM := domPS_wS_wM.nonneg
   have hU : NonnegPS uM := domPS_sinS_uM.nonneg
-  calc ∑ k ∈ Finset.range K, |phi j k| * (π / 6) ^ k
-      ≤ ∑ k ∈ Finset.range K, coeff k (wM * uM ^ j) * (π / 6) ^ k :=
-        Finset.sum_le_sum (fun k _ => mul_le_mul_of_nonneg_right (abs_phi_le j k)
-          (pow_nonneg hx k))
-    _ ≤ (∑ k ∈ Finset.range K, coeff k wM * (π / 6) ^ k) *
-          (∑ k ∈ Finset.range K, coeff k (uM ^ j) * (π / 6) ^ k) :=
-        sum_coeff_mul_le hW (hU.pow j) hx K
-    _ ≤ (1 + cW / π ^ 3) * ((π / 6) / (1 - (π / 6) ^ 2 / 6)) ^ j := by
-        apply mul_le_mul (sum_wM_le K) _ (Finset.sum_nonneg (fun k _ =>
-          mul_nonneg ((hU.pow j) k) (pow_nonneg hx k))) (by rw [cW]; positivity)
-        refine (sum_coeff_pow_le hU hx K j).trans ?_
-        exact pow_le_pow_left₀ (Finset.sum_nonneg (fun k _ => mul_nonneg (hU k)
-          (pow_nonneg hx k))) (sum_uM_le hx pi_div_six_sq_lt K) j
+  refine (Finset.sum_le_sum fun k _ =>
+    mul_le_mul_of_nonneg_right (abs_phi_le j k) (pow_nonneg hx k)).trans
+    ((sum_coeff_mul_le domPS_wS_wM.nonneg (hU.pow j) hx K).trans ?_)
+  refine mul_le_mul (sum_wM_le K) ((sum_coeff_pow_le hU hx K j).trans ?_)
+    (Finset.sum_nonneg fun k _ => mul_nonneg ((hU.pow j) k) (pow_nonneg hx k))
+    (by rw [cW]; positivity)
+  exact pow_le_pow_left₀ (Finset.sum_nonneg fun k _ => mul_nonneg (hU k) (pow_nonneg hx k))
+    (sum_uM_le hx pi_div_six_sq_lt K) j
 
 lemma sum_range_add_two (f : ℕ → ℝ) (K : ℕ) :
     ∑ k ∈ Finset.range (K + 2), f k = f 0 + f 1 + ∑ k ∈ Finset.range K, f (k + 2) := by

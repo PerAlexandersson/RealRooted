@@ -118,16 +118,9 @@ theorem sum_parkingWords_relabelWord (n : ℕ)
   unfold parkingWordContents
   rw [← Finset.sum_fiberwise_of_maps_to
     (fun w hw => Finset.mem_image_of_mem wordContent hw)]
-  apply Finset.sum_congr rfl
-  intro μ hμ
-  rw [parkingWords_filter_wordContent_eq μ hμ]
-  calc
-    (∑ w ∈ fixedContentWords (n := n + 1) μ,
-        (X : ℤ[X]) ^ (List.ofFn (relabelWord e w)).descentCount) =
-        fixedContentWordDescentPolynomial (n := n + 1) (μ.map e) :=
-      sum_fixedContentWords_relabelWord μ e
-    _ = fixedContentWordDescentPolynomial (n := n + 1) μ :=
-      fixedContentWordDescentPolynomial_map_equiv μ e
+  refine Finset.sum_congr rfl fun μ hμ => ?_
+  rw [parkingWords_filter_wordContent_eq μ hμ, sum_fixedContentWords_relabelWord μ e,
+    fixedContentWordDescentPolynomial_map_equiv μ e]
 
 /-- All positive-length words whose relabeling by `e` is parking. -/
 def parkingWordRelabelPreimage (n : ℕ)

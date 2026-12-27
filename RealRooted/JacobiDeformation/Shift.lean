@@ -38,22 +38,12 @@ theorem summand_shift (m i j : ℕ) (δ c d U V : ℝ) :
     ((m : ℝ) + c + d - 1 + δ) * summand m (δ + 1) c d U V i j =
       ((m : ℝ) + c + d - 1 + δ + (i + j : ℕ)) *
         summand m δ c d U V i j := by
-  let b : ℝ := (m : ℝ) + c + d - 1 + δ
-  let K : ℝ :=
-    (m.factorial : ℝ) /
-        (((m - i - j).factorial : ℝ) * i.factorial * j.factorial) /
-      (risingFactorial c i * risingFactorial d j) * U ^ i * V ^ j
-  have hform (ε : ℝ) : summand m ε c d U V i j =
-      K * risingFactorial ((m : ℝ) + c + d - 1 + ε) (i + j) := by
-    unfold summand
-    dsimp [K]
-    ring
-  rw [hform, hform]
-  have hshift := mul_risingFactorial_add_one b (i + j)
-  dsimp [b] at hshift ⊢
-  rw [show (m : ℝ) + c + d - 1 + (δ + 1) =
-      ((m : ℝ) + c + d - 1 + δ) + 1 by ring]
-  linear_combination K * hshift
+  have h := mul_risingFactorial_add_one ((m : ℝ) + c + d - 1 + δ) (i + j)
+  rw [summand, summand, show (m : ℝ) + c + d - 1 + (δ + 1) =
+    ((m : ℝ) + c + d - 1 + δ) + 1 by ring]
+  linear_combination ((m.factorial : ℝ) /
+    (((m - i - j).factorial : ℝ) * i.factorial * j.factorial) /
+      (risingFactorial c i * risingFactorial d j) * U ^ i * V ^ j) * h
 
 theorem coeff_polynomial_shift (m k : ℕ) (δ c d U V : ℝ) :
     ((m : ℝ) + c + d - 1 + δ) *

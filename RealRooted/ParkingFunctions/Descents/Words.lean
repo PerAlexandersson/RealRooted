@@ -97,23 +97,10 @@ private theorem thresholdRow_zero_one (q : ℕ) :
 private theorem thresholdRow_succ (q t : ℕ) :
     thresholdRow (q + 1) (t + 1) (1 : ℝ[X]) =
       X :: thresholdRow q t 1 := by
-  apply List.ext_get
-  · simp
-  · intro i hi₁ hi₂
-    rw [show (thresholdRow (q + 1) (t + 1) (1 : ℝ[X])).get ⟨i, hi₁⟩ =
-        thresholdEntry (t + 1) 1 i by exact get_thresholdRow ⟨i, hi₁⟩]
-    cases i with
-    | zero => simp [thresholdEntry]
-    | succ i =>
-        rw [show (X :: thresholdRow q t (1 : ℝ[X])).get ⟨i + 1, hi₂⟩ =
-            (thresholdRow q t 1).get ⟨i, by grind⟩ by simp]
-        rw [show (thresholdRow q t (1 : ℝ[X])).get ⟨i, by grind⟩ =
-            thresholdEntry t 1 i by exact get_thresholdRow ⟨i, by grind⟩]
-        rcases lt_trichotomy i t with hit | hit | hit
-        · have hs : i + 1 < t + 1 := by lia
-          simp [thresholdEntry, hit, hs]
-        · simp_all
-        · simp [thresholdEntry]
+  rw [thresholdRow, List.range_succ_eq_map, List.map_cons, List.map_map, thresholdRow,
+    thresholdEntry_of_lt _ (by lia)]
+  refine congrArg _ (List.map_congr_left fun j _ => ?_)
+  simp [thresholdEntry]
 
 private theorem zipWith_thresholdRow_one_sum (fs : List ℝ[X]) (t : ℕ) :
     ((thresholdRow fs.length t 1).zipWith (· * ·) fs).sum =
