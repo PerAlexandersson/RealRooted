@@ -88,19 +88,14 @@ private theorem differential_coefficients_unique {A B : ℕ → ℝ[X]}
   funext n
   induction n using Nat.strong_induction_on with
   | ind n ih =>
+    have hsum : ∑ j ∈ Finset.range n, A j * (derivative^[j]) (X ^ n) =
+        ∑ j ∈ Finset.range n, B j * (derivative^[j]) (X ^ n) :=
+      Finset.sum_congr rfl fun j hj => by rw [ih j (Finset.mem_range.mp hj)]
     have hn := h (X ^ n)
-    rw [natDegree_X_pow, Finset.sum_range_succ, Finset.sum_range_succ] at hn
-    have hsum :
-        ∑ j ∈ Finset.range n, A j * (derivative^[j]) (X ^ n) =
-          ∑ j ∈ Finset.range n, B j * (derivative^[j]) (X ^ n) := by
-      apply Finset.sum_congr rfl
-      intro j hj
-      rw [ih j (Finset.mem_range.mp hj)]
-    rw [hsum] at hn
-    have htop := add_left_cancel hn
+    rw [natDegree_X_pow, Finset.sum_range_succ, Finset.sum_range_succ, hsum, add_right_inj] at hn
     simp only [iterate_derivative_X_pow_eq_C_mul, Nat.sub_self, pow_zero, mul_one,
-      Nat.descFactorial_self] at htop
-    exact mul_right_cancel₀ (by simp [Nat.factorial_ne_zero]) htop
+      Nat.descFactorial_self] at hn
+    exact mul_right_cancel₀ (by simp [Nat.factorial_ne_zero]) hn
 
 /-- The differential coefficients of Poisson multiplication, with the sum truncated at
 the input degree. This form includes every zero tail automatically. -/

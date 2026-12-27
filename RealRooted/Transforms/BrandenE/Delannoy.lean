@@ -158,22 +158,14 @@ theorem delannoyVertical_recurrence (n : ℕ) :
     C ((n + 2 : ℕ) : ℂ) * delannoyVertical (n + 2) =
       (C 2 * X + 1) * delannoyVertical (n + 1) +
         C ((n + 1 : ℕ) : ℂ) * delannoyVertical n := by
-  rw [delannoyVertical, delannoyVertical, delannoyVertical]
-  apply Polynomial.funext
-  intro z
+  refine Polynomial.funext fun z => ?_
   have hz := congrArg
     (fun p : ℝ[X] => p.eval₂ Complex.ofRealHom
       (-Complex.I * (z + (1 / 2 : ℂ))))
     (delannoyNormalized_recurrence n)
   simp at hz
-  simp only [Nat.cast_add, Nat.cast_ofNat, map_add, map_natCast, map_pow, map_neg, one_div,
-    neg_mul, mul_comp, pow_comp, C_comp, eval_mul, eval_add, eval_natCast, eval_C, eval_pow,
-    eval_comp, eval_neg, eval_X, Nat.cast_one, map_one, eval_one]
-  simp only [eval_map] at ⊢
-  rw [pow_add, pow_add]
-  ring_nf at hz ⊢
-  rw [Complex.I_sq]
-  grind
+  simp [delannoyVertical, pow_add, eval_map]
+  linear_combination (-Complex.I ^ n) * hz
 
 theorem delannoyNormalized_splits (n : ℕ) :
     (delannoyNormalized n).Splits := by

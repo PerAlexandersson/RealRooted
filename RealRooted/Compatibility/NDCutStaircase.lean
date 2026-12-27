@@ -144,14 +144,9 @@ theorem cutTransformP_ndCut_eq_staircaseSum {m : ℕ}
     (N D : Fin m → ℝ[X]) (j : Fin m) :
     cutTransformP (ndCutP N D) (ndCutQ N D) j =
       staircaseSum (ndCutStateOrder N D) (m - 1 - j.val) := by
-  have ht : j.val + 1 ≤ m := Nat.succ_le_iff.mpr j.isLt
-  have hthreshold : m - 1 - j.val = m - (j.val + 1) := by rw [Nat.sub_sub, Nat.add_comm]
-  rw [hthreshold, ndCutStateOrder]
-  have hstair :=
-    staircaseSum_reverse_append_low (List.ofFn N) (List.ofFn D) (j.val + 1)
-      (by
-        rw [List.length_ofFn]
-        exact ht)
+  rw [show m - 1 - j.val = m - (j.val + 1) by lia, ndCutStateOrder]
+  have hstair := staircaseSum_reverse_append_low (List.ofFn N) (List.ofFn D) (j.val + 1)
+    (by simp)
   simp only [List.length_ofFn] at hstair
   rw [hstair]
   simp only [sum_drop_ofFn, List.sum_take_ofFn, List.sum_ofFn,

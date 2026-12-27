@@ -272,23 +272,19 @@ private theorem apo_taylor_eq_eval (n : ℕ) (a : ℝ) (R W : ℝ[X]) :
 private theorem derivative_apoPoly {n : ℕ} {R W : ℝ[X]} (hR : R.natDegree ≤ n)
     (hW : W.natDegree ≤ n) :
     derivative (apoPoly n R W) = 0 := by
-  unfold apoPoly
   set T : ℕ → ℝ[X] := fun k => C ((-1 : ℝ) ^ k) *
     ((derivative^[k] R) * (derivative^[n + 1 - k] W)) with hT
   have hterm : ∀ k ∈ range (n + 1), derivative (C ((-1 : ℝ) ^ k) *
       ((derivative^[k] R) * (derivative^[n - k] W))) = T k - T (k + 1) := by
     intro k hk
-    have hk' : k ≤ n := by simp at hk; lia
-    rw [derivative_C_mul, derivative_mul]
-    simp only [hT]
-    rw [show n + 1 - k = (n - k) + 1 by lia, show n + 1 - (k + 1) = n - k by lia,
-      Function.iterate_succ_apply', Function.iterate_succ_apply', pow_succ, C_mul, C_neg, C_1]
+    simp only [hT, derivative_mul, derivative_C, zero_mul, zero_add]
+    rw [show n + 1 - k = n - k + 1 by lia [Finset.mem_range.mp hk],
+      show n + 1 - (k + 1) = n - k by lia, Function.iterate_succ_apply',
+      Function.iterate_succ_apply', pow_succ, C_mul, C_neg, C_1]
     ring
-  rw [derivative_sum, sum_congr rfl hterm, sum_range_sub']
-  simp only [hT, Nat.sub_zero, Nat.sub_self]
-  rw [iterate_derivative_eq_zero (by lia : W.natDegree < n + 1),
+  rw [apoPoly, derivative_sum, sum_congr rfl hterm, sum_range_sub']
+  simp [hT, iterate_derivative_eq_zero (by lia : W.natDegree < n + 1),
     iterate_derivative_eq_zero (by lia : R.natDegree < n + 1)]
-  simp
 
 /-- Translation invariance of the apolar form. -/
 private theorem apo_taylor {n : ℕ} {R W : ℝ[X]} (hR : R.natDegree ≤ n)

@@ -189,17 +189,12 @@ theorem diagonal_applyNegDifferential_signedPolarization
           (polarization d (q.map Complex.ofRealHom))) =
       Polynomial.C ((-1 : ℂ) ^ d) *
         (finiteFreeAdditiveConvolution d p q).map Complex.ofRealHom := by
-  rw [signedMultiaffineReciprocal_polarization_eq_sum, polarization_reflect_eq_sum]
-  rw [applyNegDifferential_doubleSum, map_sum]
-  simp_rw [map_sum]
-  rw [sum_diagonal_applyNegDifferential_polarization_eq_triangle, ← Finset.sum_range_diag_flip]
-  unfold finiteFreeAdditiveConvolution
-  rw [Polynomial.map_sum]
-  simp_rw [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_pow,
-    Polynomial.map_X]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  exact fun m _hm => sum_finiteFreeAdditiveGamma_row d m p q
+  rw [signedMultiaffineReciprocal_polarization_eq_sum, polarization_reflect_eq_sum,
+    applyNegDifferential_doubleSum]
+  simp only [map_sum]
+  rw [sum_diagonal_applyNegDifferential_polarization_eq_triangle, ← Finset.sum_range_diag_flip,
+    finiteFreeAdditiveConvolution, Polynomial.map_sum, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun m _ => by simpa using sum_finiteFreeAdditiveGamma_row d m p q
 
 end
 

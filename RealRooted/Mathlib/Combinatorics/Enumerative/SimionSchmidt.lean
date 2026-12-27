@@ -714,18 +714,13 @@ private lemma P132_ge (L : List ℕ) (t x : ℕ) (hL : L.Nodup) (l' : List ℕ)
   rw [LAvoids_cons, pairs_cons]
   constructor
   · rintro ⟨⟨ha, _⟩, hh, ht⟩
-    refine ⟨?_, ha, ht⟩
-    intro y hy hty
-    by_cases hyx : y = x
-    · simp [hyx]
-    · exact hh y (mem_perm_erase hL hl hy hyx) hxt hty
+    exact ⟨fun y hy hty => (eq_or_ne y x).elim (·.ge)
+      fun hyx => hh y (mem_perm_erase hL hl hy hyx) hxt hty, ha, ht⟩
   · rintro ⟨hb, ha, ht⟩
-    refine ⟨⟨ha, ?_⟩, ?_, ht⟩
-    · intro b c hbc hbad
-      dsimp [R132] at hbad
-      have horder : b ≤ c := ht b c hbc (by lia) (by lia)
-      lia
-    · exact fun c hc _ htc => hb c (mem_L_of_perm_erase hl hc) htc
+    refine ⟨⟨ha, fun b c hbc hbad => ?_⟩,
+      fun c hc _ htc => hb c (mem_L_of_perm_erase hl hc) htc, ht⟩
+    dsimp [R132] at hbad
+    lia [ht b c hbc (by lia) (by lia)]
 
 /-- An injective ranking selects exactly one eligible entry whenever there is one. -/
 private lemma card_extreme_filter {α : Type*} [LinearOrder α] (f : ℕ → α)

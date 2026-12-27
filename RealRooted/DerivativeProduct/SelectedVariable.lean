@@ -72,20 +72,11 @@ theorem derivProductAt_toMvPolynomial {σ : Type*} (q : σ) (w : ℝ[X]) (c : �
     derivProductAt q w c g (p.toMvPolynomial q) =
       (complexificationLinearMap (derivProductLinearMap w c g) p).toMvPolynomial q := by
   rw [derivProductAt, finiteOrderWeylOperator]
-  change ∑ j : Fin (g.natDegree + 1),
-      (complexify (C (c j) * w ^ (j : ℕ) * (derivative^[j]) g)).toMvPolynomial q *
-        iteratedPDerivAt q j (p.toMvPolynomial q) = _
-  rw [complexificationLinearMap_derivProduct, map_sum,
-    ← Fin.sum_univ_eq_sum_range (fun k : ℕ =>
-      (complexify (C (c k) * w ^ k * (derivative^[k]) g) *
-        (derivative^[k]) p).toMvPolynomial q) (g.natDegree + 1)]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [map_mul]
-  congr 1
-  rw [← MvPolynomial.iterate_pderiv_toMvPolynomial]
-  induction (j : ℕ) with
-  | zero => rfl
-  | succ k ih => rw [iteratedPDerivAt, ih, Function.iterate_succ_apply']
+  change ∑ j : Fin (g.natDegree + 1), _ = _
+  rw [complexificationLinearMap_derivProduct, map_sum, Finset.sum_range]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [map_mul, ← MvPolynomial.iterate_pderiv_toMvPolynomial, ← iteratedPDerivAt_eq_pow,
+    pow_apply_eq_iterate]
+  rfl
 
 end RealRooted

@@ -434,21 +434,12 @@ private theorem derivative_translationLahSubstitutionSeries (b : ℝ) :
       1 + PowerSeries.C b * translationLahSubstitutionSeries b +
         PowerSeries.C b * PowerSeries.X *
           PowerSeries.derivative (translationLahSubstitutionSeries b) := by
-  rw [show PowerSeries.C b * PowerSeries.X *
-      PowerSeries.derivative (translationLahSubstitutionSeries b) =
-      PowerSeries.C b * (PowerSeries.X *
-        PowerSeries.derivative (translationLahSubstitutionSeries b)) by ring]
-  apply PowerSeries.ext
-  intro n
+  ext n
   cases n with
-  | zero =>
-      simp [PowerSeries.coeff_derivative,
-        coeff_translationLahSubstitutionSeries_succ]
+  | zero => simp [PowerSeries.coeff_derivative]
   | succ n =>
-      rw [PowerSeries.coeff_derivative]
-      simp [coeff_translationLahSubstitutionSeries_succ,
-        PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_derivative, pow_succ]
-      ring
+    simp [mul_assoc, PowerSeries.coeff_derivative, PowerSeries.coeff_succ_X_mul, pow_succ]
+    ring
 
 private theorem derivative_exp_subst_translationLahSubstitutionSeries (b : ℝ) :
     let B := translationLahSubstitutionSeries b
