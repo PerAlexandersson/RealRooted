@@ -84,19 +84,12 @@ theorem isChain_step_mem {x : ℕ} {l : List ℕ}
     x ≤ (x :: l).getLast (List.cons_ne_nil _ _) ∧
       ∀ v, v ∈ x :: l ↔ x ≤ v ∧ v ≤ (x :: l).getLast (List.cons_ne_nil _ _) := by
   induction l generalizing x with
-  | nil =>
-    simp only [List.getLast_singleton, le_refl, List.mem_cons, List.not_mem_nil, or_false,
-      true_and]
-    intro v
-    lia
+  | nil => simp [le_antisymm_iff, and_comm]
   | cons y l ih =>
-    rw [List.isChain_cons] at h
-    obtain ⟨h1, h2⟩ := h
-    have hxy : y = x ∨ y = x + 1 := h1 y (by simp)
+    obtain ⟨h1, h2⟩ := List.isChain_cons.1 h
     obtain ⟨ih1, ih2⟩ := ih h2
-    have hl : (x :: y :: l).getLast (List.cons_ne_nil _ _) =
-        (y :: l).getLast (List.cons_ne_nil _ _) := List.getLast_cons (by simp)
-    rw [hl]
+    have hxy := h1 y (by simp)
+    rw [List.getLast_cons (by simp)]
     refine ⟨by lia, fun v => ?_⟩
     have := ih2 v
     rw [List.mem_cons]

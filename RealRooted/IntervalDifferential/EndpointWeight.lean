@@ -100,22 +100,17 @@ theorem intervalLinearFactor_roots (c a : ℝ) (F : ℝ[X]) (hc : 0 < c)
     (intervalLinearFactor c a F).Splits ∧
       (intervalLinearFactor c a F).roots.Nodup ∧
       ∀ r ∈ (intervalLinearFactor c a F).roots, -1 < r ∧ r < 1 := by
-  apply splits_nodup_interval_of_root_derivative_signs hF hF0 hnd hi
-    (intervalLinearFactor_natDegree c a F hc hF0)
-  · intro r hr
-    have hroot := (mem_roots hF0).mp hr
-    have hd := (HasSimpleRoots.of_roots_nodup hF0 hnd).eval_derivative_ne_zero hroot
-    rw [intervalLinearFactor_eval, hroot, mul_zero, add_zero]
-    have hs : r ^ 2 - 1 < 0 := by nlinarith [(hi r hr).1, (hi r hr).2]
-    nlinarith [sq_pos_of_ne_zero hd]
-  · have he := (eval_endpoints_ne_zero_of_roots_mem_Ioo hF0 hi).1
-    simp only [intervalLinearFactor_eval]
-    norm_num only
-    nlinarith [sq_pos_of_ne_zero he, ha.1]
-  · have he := (eval_endpoints_ne_zero_of_roots_mem_Ioo hF0 hi).2
-    simp only [intervalLinearFactor_eval]
-    norm_num only
-    nlinarith [sq_pos_of_ne_zero he, ha.2]
+  refine splits_nodup_interval_of_root_derivative_signs hF hF0 hnd hi
+    (intervalLinearFactor_natDegree c a F hc hF0) (fun r hr => ?_) ?_ ?_
+  · have hd := (HasSimpleRoots.of_roots_nodup hF0 hnd).eval_derivative_ne_zero
+      ((mem_roots hF0).1 hr)
+    rw [intervalLinearFactor_eval, (mem_roots hF0).1 hr]
+    have hs : r ^ 2 < 1 := by nlinarith [(hi r hr).1, (hi r hr).2]
+    nlinarith [mul_pos (sq_pos_of_ne_zero hd) (sub_pos.2 hs)]
+  · rw [intervalLinearFactor_eval]
+    nlinarith [sq_pos_of_ne_zero (eval_endpoints_ne_zero_of_roots_mem_Ioo hF0 hi).1, ha.1]
+  · rw [intervalLinearFactor_eval]
+    nlinarith [sq_pos_of_ne_zero (eval_endpoints_ne_zero_of_roots_mem_Ioo hF0 hi).2, ha.2]
 
 /-- A linear insertion has no old root when the old roots are simple and interior. -/
 theorem intervalLinearFactor_eval_base_ne_zero (c a s : ℝ) (F : ℝ[X])
@@ -134,24 +129,18 @@ theorem intervalLinearFactor_eval_derivative_mul_pos (c a s : ℝ) (F : ℝ[X])
     (hc : 0 < c) (hF : F.Splits) (hi : ∀ r ∈ F.roots, -1 < r ∧ r < 1)
     (hFs : F.eval s ≠ 0) (hG : (intervalLinearFactor c a F).eval s = 0) :
     0 < F.eval s * (intervalLinearFactor c a F).derivative.eval s := by
-  have heq : F * (intervalLinearFactor c a F).derivative =
-      zigzagJ F.natDegree F + C ((F.natDegree : ℝ) + c) * F ^ 2 +
-        intervalLinearFactor c a F * F.derivative := by
-    simp only [intervalLinearFactor, intervalOperator_apply, derivative_sub,
-      derivative_mul, derivative_X_pow_succ, Nat.cast_one, map_add, map_one, pow_one,
-      derivative_one, sub_zero, derivative_C, zero_mul, derivative_X, mul_one, zero_add, zigzagJ,
-      C_ofNat, map_natCast]
-    ring
-  have he := congrArg (fun p : ℝ[X] => p.eval s) heq
-  simp only [eval_mul, eval_add, eval_C, eval_pow, hG, zero_mul, add_zero] at he
-  by_cases hd : F.natDegree = 0
-  · have hj : zigzagJ F.natDegree F = 0 := by simp [zigzagJ, hd, derivative_of_natDegree_zero hd]
-    rw [hj, eval_zero, hd, Nat.cast_zero, zero_add, zero_add] at he
-    rw [he]
-    exact mul_pos hc (sq_pos_of_ne_zero hFs)
-  · have hj := zigzagJ_eval_pos_of_splits F hF (by lia) hi s hFs
-    have hn : 0 ≤ ((F.natDegree : ℝ) + c) * (F.eval s) ^ 2 := by positivity
-    linarith
+  have hG' : (s ^ 2 - 1) * F.derivative.eval s + (c * s - a) * F.eval s = 0 := by
+    simpa using hG
+  have he : F.eval s * (intervalLinearFactor c a F).derivative.eval s =
+      (zigzagJ F.natDegree F).eval s + (F.natDegree + c) * F.eval s ^ 2 := by
+    simp [intervalLinearFactor, zigzagJ]
+    linear_combination F.derivative.eval s * hG'
+  have hJ : 0 ≤ (zigzagJ F.natDegree F).eval s := by
+    by_cases hd : F.natDegree = 0
+    · simp [zigzagJ, hd, derivative_of_natDegree_zero hd]
+    · exact (zigzagJ_eval_pos_of_splits F hF (by lia) hi s hFs).le
+  rw [he]
+  nlinarith [mul_pos (by positivity : (0 : ℝ) < F.natDegree + c) (sq_pos_of_ne_zero hFs)]
 
 /-- Quadratic insertion raises degree by two. -/
 theorem intervalQuadraticFactor_natDegree (c a b : ℝ) (F : ℝ[X]) (hc : 0 < c)
@@ -172,22 +161,11 @@ theorem intervalQuadraticFactor_eval_identity (c a b u s : ℝ) (F : ℝ[X])
       -(1 - s ^ 2) ^ 2 *
         (F.derivative.eval s ^ 2 - F.eval s * F.derivative.derivative.eval s) -
       (c + c * s ^ 2 - 2 * u * s - ((a - u) ^ 2 + b ^ 2)) * F.eval s ^ 2 := by
-  have hid : F * intervalQuadraticFactor c a b F +
-      (1 - X ^ 2) ^ 2 * (F.derivative ^ 2 - F * F.derivative.derivative) +
-      (C c + C c * X ^ 2 - C (2 * a) * X - C (b ^ 2)) * F ^ 2 =
-      intervalLinearFactor c a F ^ 2 + C 2 * X * F * intervalLinearFactor c a F := by
-    simp only [intervalQuadraticFactor, intervalLinearFactor, intervalOperator_apply,
-      derivative_sub, derivative_mul, derivative_X_pow_succ, Nat.cast_one,
-      map_add, map_one, pow_one, derivative_one, sub_zero, derivative_C, zero_mul, derivative_X,
-      mul_one, zero_add, map_pow, map_mul, C_ofNat]
-    ring
-  have hGa : (intervalLinearFactor c a F).eval s = (u - a) * F.eval s := by
-    rw [intervalLinearFactor_eval] at hG ⊢
-    nlinarith
-  have he := congrArg (fun p : ℝ[X] => p.eval s) hid
-  simp only [eval_add, eval_mul, eval_sub, eval_pow, eval_C, eval_X, eval_one,
-    hGa] at he
-  nlinarith [he]
+  have hG' : (s ^ 2 - 1) * F.derivative.eval s + (c * s - u) * F.eval s = 0 := by
+    simpa using hG
+  simp [intervalQuadraticFactor, intervalLinearFactor]
+  linear_combination
+    ((s ^ 2 - 1) * F.derivative.eval s + (c * s + u - 2 * a + 2 * s) * F.eval s) * hG'
 
 /-- The elliptic spectral region suffices at every input degree, including zero. -/
 theorem intervalQuadraticFactor_eval_mul_neg (c a b s : ℝ) (F : ℝ[X])

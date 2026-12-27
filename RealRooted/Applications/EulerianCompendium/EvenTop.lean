@@ -117,22 +117,15 @@ private theorem insertMaximum_has_smaller_successor {n : ℕ}
       RealRooted.insertMaximum slot π k < RealRooted.insertMaximum slot π slot) ↔
       slot ≠ Fin.last n := by
   constructor
-  · rintro ⟨k, hk, _⟩ hlast
-    have hslot : slot.val = n := by simp [hlast]
-    have hklt := k.isLt
+  · rintro ⟨k, hk, -⟩ hlast
+    have := k.isLt
+    simp [hlast] at hk
     lia
   · intro hlast
     have hslot : slot.val < n := Fin.lt_last_iff_ne_last.mpr hlast
-    let k : Fin (n + 1) := ⟨slot.val + 1, by lia⟩
-    refine ⟨k, rfl, ?_⟩
-    have hk_ne : k ≠ slot := by
-      intro h
-      have hv := congrArg Fin.val h
-      dsimp [k] at hv
-      lia
-    have himage_ne : RealRooted.insertMaximum slot π k ≠ Fin.last n := by
-      exact fun h => hk_ne ((RealRooted.insertMaximum_apply_eq_last_iff slot k π).mp h)
-    simpa using (Fin.lt_last_iff_ne_last.mpr himage_ne)
+    refine ⟨⟨slot.val + 1, by lia⟩, rfl, ?_⟩
+    simpa using Fin.lt_last_iff_ne_last.mpr fun h => by
+      simpa [Fin.ext_iff] using (RealRooted.insertMaximum_apply_eq_last_iff slot _ π).mp h
 
 /-- The newly inserted value contributes exactly when it is even and is
 followed by an old value. -/

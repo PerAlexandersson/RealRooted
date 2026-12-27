@@ -36,22 +36,17 @@ theorem largestRoot_convolution_mul_X_sub_C_mono
     (hhn : h.natDegree + 1 ≤ n) {a b : ℝ} (hab : a ≤ b) :
     largestRoot (finiteFreeAdditiveConvolution n ((X - C a) * h) r) ≤
       largestRoot (finiteFreeAdditiveConvolution n ((X - C b) * h) r) := by
-  have hinter : StrictInterl (X - C a) (X - C b) := by
-    simpa only [map_neg, sub_eq_add_neg] using
-      (StrictInterl.X_add_C_iff (a := -b) (b := -a)).mpr (neg_le_neg hab)
   have hdeg (c : ℝ) : ((X - C c) * h).natDegree = h.natDegree + 1 := by
     rw [natDegree_mul (X_sub_C_ne_zero c) hh.ne_zero, natDegree_X_sub_C, add_comm]
   have hpos (c : ℝ) : HasPosLeadingCoeff ((X - C c) * h) := by
     simpa only [HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_X_sub_C, one_mul] using hh
-  have hinter' : StrictInterl ((X - C a) * h) ((X - C b) * h) := by
-    simpa only [mul_comm] using hinter.mul_common_factor hh.ne_zero hhs
-  have himage := strictInterl_finiteFreeAdditiveConvolution_right hr hrs hrn
-    (by rw [hdeg]; exact hhn) (by rw [hdeg]; exact hhn)
-    hinter' (hpos b) (hpos a)
-  exact himage.largestRoot_le (by
-    rw [natDegree_finiteFreeAdditiveConvolution_right_eq
-      (by rw [hdeg]; exact hhn) (hpos a).ne_zero hr hrn, hdeg]
-    lia)
+  refine (strictInterl_finiteFreeAdditiveConvolution_right hr hrs hrn ((hdeg b).trans_le hhn)
+    ((hdeg a).trans_le hhn) ?_ (hpos b) (hpos a)).largestRoot_le ?_
+  · simpa only [mul_comm, map_neg, sub_eq_add_neg] using
+      ((StrictInterl.X_add_C_iff (a := -b) (b := -a)).mpr (neg_le_neg hab)).mul_common_factor
+        hh.ne_zero hhs
+  · simp [natDegree_finiteFreeAdditiveConvolution_right_eq ((hdeg a).trans_le hhn)
+      (hpos a).ne_zero hr hrn, hdeg]
 
 /-- Moving both pinched roots to the right increases the largest root of the
 convolution. No restriction on the roots of the remaining factor is needed. -/

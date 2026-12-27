@@ -256,15 +256,9 @@ theorem intervalLinearFactor_strictInterl_of_endpoint_bounds (c a d b : ℝ) {F 
       IsCoprime (intervalLinearFactor c a F) (intervalLinearFactor d b E) ∧
       (∀ r ∈ (intervalLinearFactor c a F).roots, -1 < r ∧ r < 1) ∧
       ∀ r ∈ (intervalLinearFactor d b E).roots, -1 < r ∧ r < 1 := by
-  apply intervalLinearFactor_strictInterl_of_sameDegree c a d b ha hb ?_
+  refine intervalLinearFactor_strictInterl_of_sameDegree c a d b ha hb (fun s hsL hsR => ?_)
     hFE hcop hdeg hn hFpos hEpos hFi hEi
-  intro s hsL hsR
-  have hL : 0 ≤ 1 - s := by linarith
-  have hR : 0 ≤ 1 + s := by linarith
-  constructor
-  · nlinarith [mul_nonneg hL hleft.1, mul_nonneg hR hright.1]
-  · nlinarith [mul_nonneg hL (show 0 ≤ 2 - (d - c + b - a) by linarith [hleft.2]),
-      mul_nonneg hR (show 0 ≤ 2 - (c - d + b - a) by linarith [hright.2])]
+  constructor <;> nlinarith [hleft.1, hleft.2, hright.1, hright.2, hsL, hsR]
 
 /-- The shift `u - v = k (X + 1)`, `0 ≤ k ≤ 1`, preserves both degree types of
 coprime ordered interval pairs. Requiring the right input to have positive degree

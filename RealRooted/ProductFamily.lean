@@ -436,18 +436,8 @@ private lemma isRealRooted_zipWith_mul_sum_reverse_of_filtered_strict
     (hsum_ne : (fs.zipWith (· * ·) gs.reverse).sum ≠ 0) :
     (((fs.zipWith (· * ·) gs.reverse).sum) ≠ 0 ∧
       ((fs.zipWith (· * ·) gs.reverse).sum).Splits) := by
-  have hfs'_ne : fs' ≠ [] := fun hnil ↦ by
-    simp_all
-  have hrr :
-      (((fs'.zipWith (· * ·) (gs'.reverse).reverse).sum) ≠ 0 ∧
-        ((fs'.zipWith (· * ·) (gs'.reverse).reverse).sum).Splits) :=
-    isRealRooted_zipWith_mul_sum_reverse_of_interlacingSeqNonneg
-      (fs := fs') (gs := gs'.reverse)
-      hfs'_ne
-      (by simp_all)
-      hfs'
-      hgs'_rev
-  simp_all
+  simpa [← hsum_eq] using isRealRooted_zipWith_mul_sum_reverse_of_interlacingSeqNonneg
+    (fs := fs') (gs := gs'.reverse) (fun hnil => by simp_all) (by simpa using hlen') hfs' hgs'_rev
 
 /-- Weak zero-aware product-sum theorem. If the left family is weakly
 interlacing, its nonzero members are real-rooted, and the paired product sum is

@@ -436,21 +436,14 @@ theorem interl_finiteFreeAdditiveConvolution_right
     (hf : HasPosLeadingCoeff f) (hh : HasPosLeadingCoeff h) :
     Interl (finiteFreeAdditiveConvolution D h g)
       (finiteFreeAdditiveConvolution D f g) := by
-  apply BorceaBranden.linearMap_interl_of_finiteSymbol_stable
+  refine BorceaBranden.linearMap_interl_of_finiteSymbol_stable
     (d := D) (T := finiteFreeAdditiveConvolutionLinearMap D g)
-  · exact finiteAlgebraicSymbol_finiteFreeAdditiveConvolution_realStable
-      hg.ne_zero hgs hgdeg
-  · exact hfdeg
-  · exact hhdeg
-  · exact hhf
-  · exact hf
-  · exact hh
-  · right
-    change 0 < (finiteFreeAdditiveConvolution D f g).leadingCoeff
-    rwa [leadingCoeff_finiteFreeAdditiveConvolution_right hfdeg hf.ne_zero hg hgdeg]
-  · right
-    change 0 < (finiteFreeAdditiveConvolution D h g).leadingCoeff
-    rwa [leadingCoeff_finiteFreeAdditiveConvolution_right hhdeg hh.ne_zero hg hgdeg]
+    (finiteAlgebraicSymbol_finiteFreeAdditiveConvolution_realStable hg.ne_zero hgs hgdeg)
+    hfdeg hhdeg hhf hf hh (.inr ?_) (.inr ?_)
+  · exact lt_of_lt_of_eq hf
+      (leadingCoeff_finiteFreeAdditiveConvolution_right hfdeg hf.ne_zero hg hgdeg).symm
+  · exact lt_of_lt_of_eq hh
+      (leadingCoeff_finiteFreeAdditiveConvolution_right hhdeg hh.ne_zero hg hgdeg).symm
 
 /-- In the nonzero `StrictInterl` convention, the same hypotheses give a directed
 interlacing pair. Root inequalities in `StrictInterl` remain weak. -/

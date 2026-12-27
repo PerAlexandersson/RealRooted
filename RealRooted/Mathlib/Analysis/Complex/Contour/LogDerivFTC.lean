@@ -340,17 +340,12 @@ theorem intervalIntegrable_deriv_div_and_integral_deriv_div_eq_log_neg_sub_log_n
     (heq_a : g a = h a) (heq_b : g b = h b) :
     IntervalIntegrable (fun t ↦ deriv g t / g t) volume a b ∧
     ∫ t in a..b, deriv g t / g t = Complex.log (-(g b)) - Complex.log (-(g a)) := by
-  have hderiv_neg : ∀ k : ℝ → ℂ, (fun t ↦ deriv (-k) t / (-k) t) = fun t ↦ deriv k t / k t :=
-    fun k ↦ funext fun t ↦ by rw [deriv.neg, Pi.neg_apply, neg_div_neg_eq]
-  have hkey := intervalIntegrable_deriv_div_and_integral_deriv_div_eq_log_sub_log_of_im_nonneg
-    (g := -g) (h := -h) hP hh_cont.neg (fun t ht ↦ (hh_diff t ht).neg)
-    (by rw [hderiv_neg h]; exact hh_int)
-    (fun t ht ↦ by simpa using hh_im_np t ht)
-    (neg_ne_zero.mpr ha_ne) (neg_ne_zero.mpr hb_ne)
-    (fun t ht ↦ by simpa using hh_slit_neg t ht)
-    (fun t ht ↦ by simp only [Pi.neg_apply, heq ht])
-    (by simp only [Pi.neg_apply, heq_a]) (by simp only [Pi.neg_apply, heq_b])
-  rwa [hderiv_neg g] at hkey
+  simpa [deriv.neg, neg_div_neg_eq] using
+    intervalIntegrable_deriv_div_and_integral_deriv_div_eq_log_sub_log_of_im_nonneg
+      (g := -g) (h := -h) hP hh_cont.neg (fun t ht ↦ (hh_diff t ht).neg)
+      (by simpa [deriv.neg, neg_div_neg_eq] using hh_int) (by simpa using hh_im_np)
+      (neg_ne_zero.2 ha_ne) (neg_ne_zero.2 hb_ne) (by simpa using hh_slit_neg)
+      (fun t ht ↦ by simp [heq ht]) (by simp [heq_a]) (by simp [heq_b])
 
 /-- **The comparison logarithmic FTC on the slit plane**: for a comparison function `h` that
 stays in the slit plane on the whole oriented closed interval — endpoints included — is
