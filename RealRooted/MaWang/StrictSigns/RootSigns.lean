@@ -111,12 +111,8 @@ lemma lt_of_consecutive_of_interlaces_of_no_common
     r₁ < r₂ := by
   obtain ⟨s, hs_mem, hr₁s, hs_r₂⟩ :=
     exists_mem_between_of_listInterlaces_consecutive hint hEq
-  have hr₁_root : f.IsRoot r₁ := by
-    apply (mem_roots hf_ne).mp
-    simpa [hrs_eq] using Multiset.mem_coe.mpr (by simp_all : r₁ ∈ rs)
-  have hs_root : g.IsRoot s := by
-    apply (mem_roots hg_ne).mp
-    simpa [hss_eq] using Multiset.mem_coe.mpr hs_mem
+  have hr₁_root : f.IsRoot r₁ := (mem_roots hf_ne).mp (by simp [← hrs_eq, hEq])
+  have hs_root : g.IsRoot s := (mem_roots hg_ne).mp (by simpa [← hss_eq] using hs_mem)
   grind
 
 lemma countP_le_add_countP_gt_eq_length (ts : List ℝ) (s : ℝ) :

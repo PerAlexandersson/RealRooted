@@ -360,18 +360,10 @@ theorem markedShiftKernel_eq_lowerShift_pow_of_weights_eq_zero
     (N r : ℕ) :
     markedShiftKernel as N r = lowerShift N ^ r := by
   have hoptional : optionalRiseMatrix as N = 1 := by
+    refine List.prod_eq_one fun x hx => ?_
+    obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
     ext i j
-    rw [optionalRiseMatrix_apply, Matrix.one_apply]
-    by_cases hij : i = j
-    · subst j
-      simp
-    · have hval : i.val ≠ j.val := fun h => hij (Fin.ext h)
-      by_cases hji : j.val ≤ i.val
-      · rw [ite_eq_left hji,
-          orderedOptionalRiseCoefficient_eq_zero_of_weights as has
-            (show i.val - j.val ≠ 0 by lia)]
-        simp [hij]
-      · simp [hji, hij]
+    simp [Matrix.one_apply, has a ha]
   rw [markedShiftKernel, hoptional, Matrix.one_mul]
 
 /-- Hence zero optional-rise weights give the same polynomial rows as the

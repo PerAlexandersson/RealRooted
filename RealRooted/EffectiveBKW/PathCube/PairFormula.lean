@@ -131,15 +131,10 @@ private theorem mapped_quadratic {t b : ℝ} (hab : pairReal t b ^ 2 ≤ b) :
         (linearPolynomial (starRingEnd ℂ (pairLambda t b)) : PowerSeries ℂ) := by
   have hsum : pairLambda t b + starRingEnd ℂ (pairLambda t b) =
       (2 * pairReal t b : ℝ) := by
-    apply Complex.ext
-    · simp [pairLambda]
-      ring
-    · simp [pairLambda]
+    simp [pairLambda, Complex.ext_iff, two_mul]
   have hprod : pairLambda t b * starRingEnd ℂ (pairLambda t b) = (b : ℂ) := by
-    rw [Complex.mul_conj]
-    congr 1
-    rw [← Complex.sq_norm, norm_pairLambda hab, Real.sq_sqrt]
-    nlinarith [sq_nonneg (pairReal t b)]
+    rw [Complex.mul_conj, ← Complex.sq_norm, norm_pairLambda hab,
+      Real.sq_sqrt ((sq_nonneg _).trans hab)]
   simp only [linearPolynomial, Polynomial.coe_sub, Polynomial.coe_one, Polynomial.coe_mul,
     Polynomial.coe_C, Polynomial.coe_X, linear_pair, hsum, hprod]
   simp [quadratic, PowerSeries.map_C]

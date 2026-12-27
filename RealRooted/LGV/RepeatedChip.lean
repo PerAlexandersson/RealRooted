@@ -156,18 +156,10 @@ theorem minorSink_stage_lt_source (G K : List (Chip ℝ N))
     (hword : 0 < K.length) (hij : I.sourceRow i < I.sinkColumn j) :
     stage (minorSink G K I j) < stage (minorSource G K I i) := by
   rw [stage_minorSink, stage_minorSource]
-  let L := G.length + K.length
   have hcol := sinkColumn_le_minorBound I j
   have hrow := sourceRow_le_minorBound I i
-  have hstep : minorBound I - I.sinkColumn j + 1 ≤
-      minorBound I - I.sourceRow i := by
-    lia
-  have hmul := Nat.mul_le_mul_right L hstep
-  have hGL : G.length < L := by
-    dsimp only [L]
-    lia
-  dsimp only [L] at hmul hGL ⊢
-  rw [Nat.add_mul] at hmul
+  have := Nat.mul_le_mul_right (G.length + K.length)
+    (show minorBound I - I.sinkColumn j + 1 ≤ minorBound I - I.sourceRow i by lia)
   lia
 
 theorem minorSource_stage_anti (G K : List (Chip ℝ N))

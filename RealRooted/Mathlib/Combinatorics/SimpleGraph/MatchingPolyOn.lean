@@ -148,14 +148,10 @@ theorem matchingPolyOn_eq_X_mul_sub {S : Finset V} {v : V} (hv : v ∈ S) :
   congr 1
   · rw [matchingPolyOn, mul_sum]
     refine sum_congr rfl fun M hM => ?_
-    have h2 := two_mul_card_le_of_mem_matchingsOn hM
-    have h1 := card_pos.2 ⟨v, hv⟩
-    rw [card_erase_of_mem hv] at h2 ⊢
-    rw [show S.card - 2 * M.card = S.card - 1 - 2 * M.card + 1 by lia]
+    rw [← card_erase_add_one hv, Nat.sub_add_comm (two_mul_card_le_of_mem_matchingsOn hM)]
     ring
-  · refine sum_congr rfl fun u hu => ?_
-    rw [mem_filter] at hu
-    exact sum_filter_mem_matchingsOn hv hu.1 hu.2
+  · exact sum_congr rfl fun u hu =>
+      sum_filter_mem_matchingsOn hv (mem_filter.1 hu).1 (mem_filter.1 hu).2
 
 /-- The matching polynomial is `X ^ |S|` (from the empty matching) plus terms coming from
 nonempty matchings. -/

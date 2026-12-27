@@ -86,19 +86,11 @@ lemma listInterlaces_getElem_le {ss rs : List ℝ}
     ∀ k, (hk : k < ss.length) →
       rs[k]'(by lia) ≤ ss[k]'hk ∧ ss[k]'hk ≤ rs[k + 1]'(by lia) := by
   induction ss generalizing rs with
-  | nil => intro k hk; simp at hk
+  | nil => simp
   | cons a ss ih =>
-    intro k hk
-    rcases rs with _ | ⟨r₁, _ | ⟨r₂, rs'⟩⟩
-    · simp [ListInterlaces] at h
-    · simp [ListInterlaces] at h
-    · obtain ⟨h1, h2, htail⟩ := h
-      have hlen' : ss.length + 1 = (r₂ :: rs').length := by simpa using hlen
-      match k with
-      | 0 => exact ⟨h1, h2⟩
-      | k + 1 =>
-        have hk' : k < ss.length := by simpa using hk
-        simpa using ih htail hlen' k hk'
+    rintro (_ | k) hk <;>
+      rcases rs with _ | ⟨r₁, _ | ⟨r₂, rs'⟩⟩ <;> simp_all [ListInterlaces]
+    simpa using ih h.2.2 (by simpa using hlen) k (by simpa using hk)
 
 /-- A strict degree-one interlacing admits strictly increasing root enumerations. -/
 private theorem exists_strict_root_enumerations_of_strictInterl_succ {p q : ℝ[X]}

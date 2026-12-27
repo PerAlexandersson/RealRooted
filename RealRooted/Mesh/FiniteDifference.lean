@@ -583,19 +583,9 @@ private theorem meshDifference_rootPolynomial_meshGE (rs : List ℝ)
     (hlam1 : lam ≠ 1) (hgap : rs.IsChain (fun a b : ℝ => a + β ≤ b))
     (hn : 0 < rs.length) :
     (meshDifference α lam (rootPolynomial (rs : Multiset ℝ))).MeshGE β := by
-  have hfirst : rootReplacementChain rs β 0 = rootPolynomial (rs : Multiset ℝ) := by
-    simp [rootReplacementChain, leftRootChain, hn]
-  have hlast : rootReplacementChain rs β rs.length =
-      (rootPolynomial (rs : Multiset ℝ)).comp (X - C β) := by
-    simp [rootReplacementChain, rightRootChain, rootPolynomial_comp_X_sub_C]
-  have hstrict : StrictInterl
-      (meshDifference α lam (rootPolynomial (rs : Multiset ℝ)))
-      (meshDifference α lam
-        ((rootPolynomial (rs : Multiset ℝ)).comp (X - C β))) := by
-    simpa only [hfirst, hlast] using
-      meshDifference_rootReplacementChain_interl rs hα hαβ hlam hlam1 hgap hn
   rw [Polynomial.MeshGE.iff_interl_comp_sub (lt_of_lt_of_le hα hαβ), meshDifference_comp_X_sub_C]
-  exact hstrict.toInterl
+  simpa [rootReplacementChain, leftRootChain, rightRootChain, rootPolynomial_comp_X_sub_C, hn] using
+    (meshDifference_rootReplacementChain_interl rs hα hαβ hlam hlam1 hgap hn).toInterl
 
 /-- BKS Theorem 2 away from the degree-drop weight.  Every mesh bound at least
 the step size survives the positive finite-difference operator. -/

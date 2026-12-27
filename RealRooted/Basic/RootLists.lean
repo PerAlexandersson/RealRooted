@@ -399,19 +399,15 @@ lemma listInterlaces_filter_lt_le_succ {x : ℝ} {ss rs : List ℝ}
     (h : ListInterlaces ss rs) (hlen : ss.length + 1 = rs.length) :
     (rs.filter (fun a => x < a)).length ≤
       (ss.filter (fun a => x < a)).length + 1 := by
-  have hfa := listInterlaces_dropLast_forall₂_le h hlen
-  have hmono := filter_lt_length_le_of_forall₂_le (x := x) hfa
-  have hne : rs ≠ [] := fun hnil => by
-    rw [hnil] at hlen
+  have hmono := filter_lt_length_le_of_forall₂_le (x := x)
+    (listInterlaces_dropLast_forall₂_le h hlen)
+  have hne : rs ≠ [] := by
+    rintro rfl
     simp at hlen
-  have hsplit : (rs.filter (fun a => x < a)).length ≤
-      (rs.dropLast.filter (fun a => x < a)).length + 1 := by
-    conv_lhs => rw [← List.dropLast_append_getLast hne]
-    rw [List.filter_append, List.length_append]
-    have hlast : ([rs.getLast hne].filter (fun a => x < a)).length ≤ 1 := by
-      simp [List.filter_cons]
-      split <;> simp
-    lia
+  conv_lhs => rw [← List.dropLast_append_getLast hne]
+  rw [List.filter_append, List.length_append]
+  have := List.length_filter_le (fun a => decide (x < a)) [rs.getLast hne]
+  simp only [List.length_singleton] at this
   lia
 
 

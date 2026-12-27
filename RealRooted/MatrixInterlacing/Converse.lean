@@ -29,17 +29,9 @@ theorem matrix_preserves_interlacing_seq0_nonneg_entries
       IsInterlacingSeq0Nonneg (matPolyAction G fs)) :
     ∀ row ∈ G, ∀ p ∈ row, HasNonnegCoeffs p := fun row hrow p hp => by
   obtain ⟨i, rfl⟩ := List.mem_iff_get.1 hp
-  let fs := oneSupportSeq row.length i
-  have hfs_len : fs.length = n := by simp [fs, hG_rect _ hrow]
-  have hfs : IsInterlacingSeq0Nonneg fs := by
-    simpa [fs] using isInterlacingSeq0Nonneg_oneSupportSeq i
-  have himage : IsInterlacingSeq0Nonneg (matPolyAction G fs) := hpres0 fs hfs_len hfs
-  have hrow_eval :
-      (row.zipWith (· * ·) fs).sum = row.get i := by
-    simpa [fs] using zipWith_mul_oneSupportSeq_sum_eq_get row i
-  have hmem_eval : (row.zipWith (· * ·) fs).sum ∈ matPolyAction G fs :=
-    List.mem_map.2 ⟨row, hrow, rfl⟩
-  simpa [hrow_eval] using himage.2 _ hmem_eval
+  simpa [zipWith_mul_oneSupportSeq_sum_eq_get] using
+    (hpres0 (oneSupportSeq row.length i) (by simp [hG_rect _ hrow])
+      (isInterlacingSeq0Nonneg_oneSupportSeq i)).2 _ (List.mem_map.2 ⟨row, hrow, rfl⟩)
 
 theorem matrix_preserves_interlacing_seq0_sparse_pair_interl
     (G : List (List ℝ[X]))

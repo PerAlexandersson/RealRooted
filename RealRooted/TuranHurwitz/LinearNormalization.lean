@@ -114,15 +114,9 @@ theorem linearNormalization_affine (a b t d h e B : ℂ) (q : PowerSeries ℂ)
         (PowerSeries.C d * linearArgument a b t q + PowerSeries.C h) =
       PowerSeries.C e + PowerSeries.C B * q := by
   have hcancel := PowerSeries.mul_inv_cancel (linearScale a t q) hF
-  have hz := congrArg (PowerSeries.C (R := ℂ)) hzero
-  have ho := congrArg (PowerSeries.C (R := ℂ)) hone
-  simp only [map_mul, map_add, map_sub] at hz ho
-  have hcoef : PowerSeries.C d * linearNumerator a b t q +
-      PowerSeries.C h * linearScale a t q = PowerSeries.C e + PowerSeries.C B * q := by
-    simp only [linearNumerator, linearScale, map_add, map_mul]
-    linear_combination hz + q * ho
-  rw [linearArgument]
-  linear_combination
-    (PowerSeries.C d * linearNumerator a b t q) * hcancel + hcoef
+  subst hzero hone
+  simp only [linearArgument, linearNumerator, linearScale, map_add, map_mul, map_sub] at hcancel ⊢
+  linear_combination (PowerSeries.C d * (PowerSeries.C a +
+    (PowerSeries.C b + PowerSeries.C a * PowerSeries.C t) * q)) * hcancel
 
 end RealRooted.TuranHurwitz

@@ -635,14 +635,7 @@ theorem limitingAppellCoefficient_one_nonneg
     rw [limitingAppellSquarePolynomial]
     norm_num [hd₀, Finset.sum_range_succ]
     rw [show (2 : ℝ[X]) = C (2 : ℝ) from (map_ofNat C 2).symm, sub_eq_add_neg]
-  have hne : limitingAppellSquarePolynomial d 1 ≠ 0 := by
-    rw [heq]
-    exact (monic_X_sub_C (2 * d 1)).ne_zero
-  have hroot : 2 * d 1 ∈ (limitingAppellSquarePolynomial d 1).roots := by
-    apply (mem_roots hne).mpr
-    rw [heq]
-    simp
-  have := hs.2 (2 * d 1) hroot
+  have := hs.2 (2 * d 1) (by simp only [heq, roots_X_sub_C, Multiset.mem_singleton])
   linarith
 
 /-- Coefficientwise limits of monic split degree-`N` polynomials give a split
