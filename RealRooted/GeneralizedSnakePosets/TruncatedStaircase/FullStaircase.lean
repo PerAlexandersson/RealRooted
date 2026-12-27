@@ -539,23 +539,17 @@ theorem card_fullStaircasePlacements_eq_orderedKSubsetPairs (n k : ℕ) :
     (((truncatedStaircase n n).nonNestingPlacements.filter fun P => P.card = k).card) =
       (Finset.orderedKSubsetPairs n k).card := by
   classical
-  refine Finset.card_bij'
-    (fun P _hP => fullStaircasePlacementOrderedPair n P)
-    (fun AB _hAB => orderedSubsetPairFullStaircasePlacement n AB)
-    ?_ ?_ ?_ ?_
-  · intro P hP
-    rw [Finset.mem_filter] at hP
-    have hvalid := mem_nonNestingPlacements.mp hP.1
-    exact hvalid.mem_orderedKSubsetPairs_fullStaircasePlacementOrderedPair hP.2
-  · intro AB hAB
-    rw [Finset.mem_filter, mem_nonNestingPlacements]
-    exact ⟨orderedSubsetPairFullStaircasePlacement_isNonNestingPlacement hAB,
+  refine Finset.card_bij' (fun P _ => fullStaircasePlacementOrderedPair n P)
+    (fun AB _ => orderedSubsetPairFullStaircasePlacement n AB) ?_ ?_ ?_ ?_
+  · simp only [Finset.mem_filter, mem_nonNestingPlacements]
+    exact fun P hP => hP.1.mem_orderedKSubsetPairs_fullStaircasePlacementOrderedPair hP.2
+  · simp only [Finset.mem_filter, mem_nonNestingPlacements]
+    exact fun AB hAB => ⟨orderedSubsetPairFullStaircasePlacement_isNonNestingPlacement hAB,
       orderedSubsetPairFullStaircasePlacement_card hAB⟩
-  · intro P hP
-    rw [Finset.mem_filter] at hP
-    exact (mem_nonNestingPlacements.mp hP.1).orderedSubsetPairFullStaircasePlacement_projection
-  · intro AB hAB
-    exact fullStaircasePlacementOrderedPair_orderedSubsetPairFullStaircasePlacement hAB
+  · simp only [Finset.mem_filter, mem_nonNestingPlacements]
+    exact fun P hP => hP.1.orderedSubsetPairFullStaircasePlacement_projection
+  · exact fun AB hAB =>
+      fullStaircasePlacementOrderedPair_orderedSubsetPairFullStaircasePlacement hAB
 
 end FiniteSkewBoard
 

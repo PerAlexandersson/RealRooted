@@ -71,13 +71,8 @@ theorem charpoly_roots_mem_of_tendsto {S : Set ℂ} (hS : IsClosed S)
   simp only [eval_charpoly]
   apply tendsto_det
   intro i j
-  have hentry : ∀ B : Matrix (Fin n) (Fin n) ℝ,
-      (Matrix.scalar (Fin n) μ - B.map (algebraMap ℝ ℂ)) i j
-        = (if i = j then μ else 0) - ((B i j : ℝ) : ℂ) := by
-    intro B
-    simp [Matrix.scalar, Matrix.sub_apply, Matrix.map_apply, Matrix.diagonal_apply,
-      Pi.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply]
-  simp only [hentry]
+  simp only [Matrix.sub_apply, Matrix.scalar_apply, Matrix.diagonal_apply, Matrix.map_apply,
+    Complex.coe_algebraMap]
   exact Tendsto.sub tendsto_const_nhds
     ((Complex.continuous_ofReal.tendsto _).comp (hconv i j))
 

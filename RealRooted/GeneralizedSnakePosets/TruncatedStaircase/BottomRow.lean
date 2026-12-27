@@ -417,22 +417,13 @@ theorem bottomRookExtension_card
     (hQ : (truncatedStaircase (n - c - 1) i).IsNonNestingPlacement Q) :
     (bottomRookExtension i c Q).card = Q.card + 1 := by
   classical
-  rw [bottomRookExtension, unshiftColumnsAfter]
   have hnot : (i, c) ∉ Q.image (fun a => (a.1, a.2 + (c + 1))) := by
-    intro hi
-    rcases Finset.mem_image.mp hi with ⟨a, ha, hmap⟩
-    have hrow : a.1 = i := by simpa using congrArg (fun x : ℕ × ℕ => x.1) hmap
-    have ha_cell := hQ.1 ha
-    rw [mem_truncatedStaircase_cells] at ha_cell
-    exact (ne_of_lt ha_cell.1 hrow).elim
-  have hinj :
-      Set.InjOn (fun a : ℕ × ℕ => (a.1, a.2 + (c + 1))) ↑Q := by
-    intro a _ha b _hb hmap
-    have hrow : a.1 = b.1 := by simpa using congrArg (fun x : ℕ × ℕ => x.1) hmap
-    have hcol_add : a.2 + (c + 1) = b.2 + (c + 1) := by
-      simpa using congrArg (fun x : ℕ × ℕ => x.2) hmap
-    exact Prod.ext hrow (Nat.add_right_cancel hcol_add)
-  rw [Finset.card_insert_eq_ite, ite_eq_right hnot, Finset.card_image_of_injOn hinj]
+    simp only [Finset.mem_image, Prod.mk.injEq, not_exists, not_and]
+    intro a ha h _
+    have := (mem_truncatedStaircase_cells.mp (hQ.1 ha)).1
+    lia
+  rw [bottomRookExtension, unshiftColumnsAfter, Finset.card_insert_of_notMem hnot,
+    Finset.card_image_of_injOn fun a _ b _ h => by simpa [Prod.ext_iff] using h]
 
 /-- The bottom-row rook is not already present in a shifted valid remainder. -/
 theorem bottomRook_not_mem_unshiftColumnsAfter
@@ -499,19 +490,11 @@ theorem bottomRookRemainder_image_nonNestingPlacementsWithCell
         (truncatedStaircase (n - c - 1) i).nonNestingPlacements := by
   classical
   ext Q
-  constructor
-  · intro hQ
-    rcases Finset.mem_image.mp hQ with ⟨P, hP, rfl⟩
-    rw [mem_nonNestingPlacementsWithCell] at hP
-    exact mem_nonNestingPlacements.mpr
-      (bottomRookRemainder_isNonNestingPlacement hP.1 hP.2)
-  · intro hQ
-    have hQvalid := mem_nonNestingPlacements.mp hQ
-    refine Finset.mem_image.mpr ⟨bottomRookExtension i c Q, ?_, ?_⟩
-    · rw [mem_nonNestingPlacementsWithCell]
-      exact ⟨bottomRookExtension_isNonNestingPlacement hQvalid hbottom_cell,
-        by simp [bottomRookExtension]⟩
-    · exact bottomRookRemainder_bottomRookExtension hQvalid
+  simp only [Finset.mem_image, mem_nonNestingPlacements, mem_nonNestingPlacementsWithCell]
+  exact ⟨fun ⟨P, hP, h⟩ => h ▸ bottomRookRemainder_isNonNestingPlacement hP.1 hP.2,
+    fun hQ => ⟨bottomRookExtension i c Q,
+      ⟨bottomRookExtension_isNonNestingPlacement hQ hbottom_cell, by simp [bottomRookExtension]⟩,
+      bottomRookRemainder_bottomRookExtension hQ⟩⟩
 
 /-- The contribution of placements containing a fixed bottom-row rook is `X`
 times the rook polynomial of the shifted remainder board. -/

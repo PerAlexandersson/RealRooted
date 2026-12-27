@@ -117,19 +117,14 @@ theorem binomialMean_eq_sum (t : Multiset ℝ) (a : ℝ) (s k : ℕ) :
   induction s generalizing k with
   | zero => simp [Finset.sum_range_succ']
   | succ s ih =>
-    cases k with
-    | zero => simp
-    | succ k =>
-      rw [binomialMean_succ t a s (by lia), ih, ih,
-        Finset.sum_range_succ' (fun i ↦ (s.choose i : ℝ) * a ^ i *
-          elementaryMean t (k + 1 - i)) (k + 1),
-        Finset.sum_range_succ' (fun i ↦ ((s + 1).choose i : ℝ) * a ^ i *
-          elementaryMean t (k + 1 - i)) (k + 1)]
+    rcases k with _ | k
+    · simp
+    · rw [binomialMean_succ t a s (by lia), ih, ih, Finset.sum_range_succ' _ (k + 1),
+        Finset.sum_range_succ' _ (k + 1)]
       simp only [Nat.choose_zero_right, Nat.cast_one, pow_zero, mul_one, one_mul,
         Nat.sub_zero, Nat.succ_sub_succ_eq_sub]
       rw [Finset.mul_sum, add_right_comm, ← Finset.sum_add_distrib]
-      congr 1
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      refine congrArg (· + _) (Finset.sum_congr rfl fun j _ ↦ ?_)
       rw [Nat.choose_succ_succ, Nat.cast_add, pow_succ]
       ring
 

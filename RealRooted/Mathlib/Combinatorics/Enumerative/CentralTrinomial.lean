@@ -215,21 +215,12 @@ private theorem cast_centralTrinomial_succ_succ (n : ℕ) :
         3 * ((n : ℝ) + 1) * centralTrinomial n := by
   have hsum : ∑ k ∈ range (n + 3), (G n (k + 1) - G n k) = 0 := by
     rw [sum_range_sub (fun k => G n k) (n + 3), G_top, G_zero, sub_zero]
-  have h2 : (centralTrinomial (n + 2) : ℝ) = ∑ k ∈ range (n + 3), F (n + 2) k :=
-    cast_centralTrinomial_eq_sum_F_range (le_refl (n + 3))
-  have h1 : (centralTrinomial (n + 1) : ℝ) = ∑ k ∈ range (n + 3), F (n + 1) k :=
-    cast_centralTrinomial_eq_sum_F_range (by lia)
-  have h0 : (centralTrinomial n : ℝ) = ∑ k ∈ range (n + 3), F n k :=
-    cast_centralTrinomial_eq_sum_F_range (by lia)
-  have expand : ((n : ℝ) + 2) * centralTrinomial (n + 2) -
-      (2 * (n : ℝ) + 3) * centralTrinomial (n + 1) -
-        3 * ((n : ℝ) + 1) * centralTrinomial n =
-        ∑ k ∈ range (n + 3), (G n (k + 1) - G n k) := by
-    rw [h0, h1, h2, mul_sum, mul_sum, mul_sum, ← sum_sub_distrib,
-      ← sum_sub_distrib]
-    exact sum_congr rfl (fun k _ => key n k)
-  rw [hsum] at expand
-  linarith [expand]
+  have h := (sum_congr rfl fun k (_ : k ∈ range (n + 3)) => key n k).trans hsum
+  simp only [sum_sub_distrib, ← mul_sum] at h
+  rw [cast_centralTrinomial_eq_sum_F_range (n := n + 2) (M := n + 3) le_rfl,
+    cast_centralTrinomial_eq_sum_F_range (n := n + 1) (M := n + 3) (by lia),
+    cast_centralTrinomial_eq_sum_F_range (n := n) (M := n + 3) (by lia)]
+  linarith
 
 /-- The holonomic recurrence of the central trinomial coefficients. -/
 theorem centralTrinomial_succ_succ (n : ℕ) :

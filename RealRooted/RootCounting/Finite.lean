@@ -50,20 +50,12 @@ theorem card_three_le {p : ℝ[X]} (hp : p ≠ 0)
     (hST : Disjoint S T) (hSU : Disjoint S U) (hTU : Disjoint T U) :
     S.card + T.card + U.card ≤ p.natDegree := by
   classical
-  have hSTU : ∀ x ∈ S ∪ T ∪ U, p.IsRoot x := by
-    intro x hx
-    rcases Finset.mem_union.mp hx with h | h
-    · rcases Finset.mem_union.mp h with h' | h'
-      · exact hS x h'
-      · exact hT x h'
-    · exact hU x h
-  have hd1 : Disjoint (S ∪ T) U := by
-    rw [Finset.disjoint_union_left]
-    exact ⟨hSU, hTU⟩
-  have hcards : (S ∪ T ∪ U).card = S.card + T.card + U.card := by
-    rw [Finset.card_union_of_disjoint hd1, Finset.card_union_of_disjoint hST]
-  rw [← hcards]
-  exact card_le_natDegree hp hcard hSTU
+  rw [← Finset.card_union_of_disjoint hST,
+    ← Finset.card_union_of_disjoint (Finset.disjoint_union_left.2 ⟨hSU, hTU⟩)]
+  refine card_le_natDegree hp hcard fun x hx => ?_
+  simp only [Finset.mem_union] at hx
+  rcases hx with (h | h) | h
+  exacts [hS x h, hT x h, hU x h]
 
 /-! ### From the anchor to the exact index
 

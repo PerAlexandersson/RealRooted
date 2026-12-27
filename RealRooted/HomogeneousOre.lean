@@ -305,13 +305,8 @@ theorem allComboRealRooted_triangular_sequence_of_pencil
       K j (Q j) =
         C (c j) * T j (P j) + C (d j) * T j (Q j)) :
     ∀ j : ℕ, AllComboRealRooted (P j) (Q j) := by
-  intro j
-  induction j with
-  | zero => exact hbase
-  | succ j ih =>
-      apply allComboRealRooted_step_linear_change_of_pencil ih (hT j ih)
-      · rw [hP j, hPimage j]
-      · rw [hQ j, hQimage j]
+  exact fun j => Nat.rec hbase (fun j ih => allComboRealRooted_step_linear_change_of_pencil ih
+    (hT j ih) ((hP j).trans (hPimage j)) ((hQ j).trans (hQimage j))) j
 
 /-- Transport `AllComboRealRooted` along triangular state rows supplied by
 row certificates. -/

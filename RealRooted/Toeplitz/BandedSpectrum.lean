@@ -141,21 +141,13 @@ private theorem card_fiber_pow {N M d : ℕ} (hd : 0 < d) (hN : N = d * M)
     (f : Fin N → Fin M) (hf : ∀ i, w i ^ d = v (f i)) (j : Fin M) :
     #{i | f i = j} = d := by
   classical
-  have hle (k : Fin M) : #{i | f i = k} ≤ d := by
-    calc
-      #{i | f i = k} = ((univ.filter fun i => f i = k).image w).card :=
-        (card_image_of_injective _ hw).symm
-      _ ≤ (nthRoots d (v k)).toFinset.card := by
-        apply card_le_card
-        intro z hz
-        obtain ⟨i, hi, rfl⟩ := mem_image.mp hz
-        rw [Multiset.mem_toFinset, mem_nthRoots hd, hf, (mem_filter.mp hi).2]
-      _ ≤ (nthRoots d (v k)).card := Multiset.toFinset_card_le _
-      _ ≤ d := card_nthRoots d (v k)
+  have hle (k : Fin M) : #{i | f i = k} ≤ d :=
+    (card_le_card_of_injOn w (t := (nthRoots d (v k)).toFinset) (fun i hi => by
+      rw [mem_coe, Multiset.mem_toFinset, mem_nthRoots hd, hf, (mem_filter.mp hi).2])
+      hw.injOn).trans ((Multiset.toFinset_card_le _).trans (card_nthRoots d (v k)))
   have hsum : (∑ k : Fin M, #{i | f i = k}) = ∑ _k : Fin M, d := by
     rw [sum_card_fiberwise_eq_card_filter]
-    simp only [mem_univ, filter_true, card_univ, Fintype.card_fin,
-      sum_const, smul_eq_mul, hN, Nat.mul_comm]
+    simp [hN, Nat.mul_comm]
   exact (sum_eq_sum_iff_of_le (fun k _ => hle k)).mp hsum j (mem_univ j)
 
 /-- A strict gap in the reduced alphabet yields a strict gap in its power lifts. -/
