@@ -120,17 +120,12 @@ theorem specializeRight_zero_monomial
   by_cases ht : t = 0
   · subst t
     simp [specializeRight_zero_eq_killCompl]
-  · rw [ite_eq_right ht, specializeRight_zero_eq_killCompl]
-    have hsupport : t.support ≠ ∅ := by simpa using ht
-    obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.mpr hsupport
+  · obtain ⟨j, hj⟩ := Finsupp.support_nonempty_iff.mpr ht
+    rw [ite_eq_right ht, specializeRight_zero_eq_killCompl]
     exact MvPolynomial.killCompl_monomial_eq_zero_of_notMem_range
       Sum.inl_injective c (a := Sum.inr j)
-      (by
-        rw [Finsupp.mem_support_iff]
-        simp only [Finsupp.add_apply]
-        rw [Finsupp.mapDomain_of_notMem_range _ _ (by simp)]
-        rw [Finsupp.mapDomain_apply_of_injective Sum.inr_injective]
-        simpa using Finsupp.mem_support_iff.mp hj)
+      (by simpa [Finsupp.mapDomain_apply_of_injective Sum.inr_injective,
+        Finsupp.mapDomain_of_notMem_range] using hj)
       (by simp)
 
 /-- The paper-normalized coefficient calculation in Borcea--Branden,

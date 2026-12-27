@@ -133,27 +133,11 @@ def starCLinearMap (c : ℝ) (f : ℝ[X]) : ℝ[X] →ₗ[ℝ] ℝ[X] where
 `X * (f + c f')`. -/
 theorem starC_X_right (c : ℝ) (f : ℝ[X]) :
     starC c f X = X * (f + C c * f.derivative) := by
-  by_cases hdeg : f.natDegree = 0
-  · rw [starC]
-    simp only [hdeg, zero_add, Finset.range_one, Finset.sum_singleton, pow_zero,
-      Nat.factorial_zero, Nat.cast_one, div_one, map_one, Function.iterate_zero_apply,
-      one_mul]
-    rw [derivative_eq_zero.mpr hdeg]
-    ring
-  · obtain ⟨n, hdeg'⟩ := Nat.exists_eq_succ_of_ne_zero hdeg
-    rw [starC, hdeg', Finset.sum_range_succ', Finset.sum_range_succ']
-    simp only [pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, map_one,
-      Function.iterate_zero_apply, one_mul]
-    have htail : (∑ j ∈ Finset.range n,
-        C (c ^ (j + 2) / ((j + 2).factorial : ℝ)) * X ^ (j + 2) *
-          (derivative^[j + 2]) f * (derivative^[j + 2]) X) = 0 := by
-      apply Finset.sum_eq_zero
-      intro j hj
-      rw [iterate_derivative_eq_zero (p := (X : ℝ[X])) (by simp), mul_zero]
-    rw [htail]
-    simp only [zero_add, pow_one, Nat.factorial_one,
-      Nat.cast_one, div_one, Function.iterate_one, derivative_X, mul_one]
-    ring
+  rw [starC_eq_sum_range (N := f.natDegree + 2) (by lia), Finset.sum_range_succ',
+    Finset.sum_range_succ', Finset.sum_eq_zero fun j _ => by
+      rw [iterate_derivative_eq_zero (p := (X : ℝ[X])) (by simp), mul_zero]]
+  simp
+  ring
 
 /-- Affine right inputs give the explicit first-order formula. -/
 theorem starC_affine_right (c a b : ℝ) (f : ℝ[X]) :

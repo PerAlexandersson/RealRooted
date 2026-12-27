@@ -41,23 +41,15 @@ lemma sum_ne_zero_of_hasNonnegCoeffs_of_mem_ne_zero
     (hp_mem : p ∈ ps) (hp_ne : p ≠ 0) :
     ps.sum ≠ 0 := by
   induction ps generalizing p with
-  | nil =>
-      simp_all
+  | nil => simp_all
   | cons q ps ih =>
-      simp only [List.mem_cons] at hp_mem
-      rcases hp_mem with rfl | hp_mem
-      · have htail_nonneg : HasNonnegCoeffs ps.sum :=
-          hasNonnegCoeffs_sum ps (fun r hr => hps r (by simp [hr]))
-        simpa [List.sum_cons, add_comm] using
-          add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
-            htail_nonneg (hps p (by simp)) hp_ne
-      · have htail_nonneg : HasNonnegCoeffs ps.sum :=
-          hasNonnegCoeffs_sum ps (fun r hr => hps r (by simp [hr]))
-        have htail_ne : ps.sum ≠ 0 :=
-          ih (fun r hr => hps r (by simp [hr])) hp_mem hp_ne
-        simpa [List.sum_cons] using
-          add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
-            (hps q (by simp)) htail_nonneg htail_ne
+    have htail : HasNonnegCoeffs ps.sum :=
+      hasNonnegCoeffs_sum ps fun r hr => hps r (by simp [hr])
+    rcases List.mem_cons.mp hp_mem with rfl | hp_mem
+    · simpa [add_comm] using
+        add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero htail (hps p (by simp)) hp_ne
+    · simpa using add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero (hps q (by simp)) htail
+        (ih (fun r hr => hps r (by simp [hr])) hp_mem hp_ne)
 
 lemma mem_zipWith_mul {row fs : List ℝ[X]} {p : ℝ[X]}
     (hp : p ∈ row.zipWith (· * ·) fs) :

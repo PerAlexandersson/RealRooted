@@ -223,19 +223,12 @@ private theorem shifted_eval_eq_zero_im_ne_zero
         (u i : ℂ) * z) (complexifyMv P) = 0) :
     z.im ≠ 0 := by
   intro hzim
-  let w : σ → ℝ := fun i => y i + z.re * u i
-  have hreval : (realAffineLineRestriction w e P).aeval
-      (Complex.I * (α : ℂ)) = 0 := by
-    rw [aeval_realAffineLineRestriction]
-    convert hz using 1
-    apply congrArg (fun w : σ → ℂ =>
-      MvPolynomial.eval w (complexifyMv P))
-    funext i
-    dsimp only [w]
-    apply Complex.ext <;> simp [hzim] <;> ring
-  have hy :=
-    MvPolynomial.HyperbolicAt.affineLineRestriction_splits_ne_zero he hhom w
-  have him := im_eq_zero_of_aeval_eq_zero hy.2 hy.1 hreval
+  lift z to ℝ using hzim
+  have hy := MvPolynomial.HyperbolicAt.affineLineRestriction_splits_ne_zero he hhom
+    (fun i => y i + z * u i)
+  have him : (Complex.I * (α : ℂ)).im = 0 := im_eq_zero_of_aeval_eq_zero hy.2 hy.1
+    ((aeval_realAffineLineRestriction _ e P _).trans
+      (by simpa [mul_comm, add_comm, add_left_comm, add_assoc] using hz))
   exact hα.ne' (by simpa using him)
 
 /-- At zero real displacement, stability puts every shifted root below the real axis. -/

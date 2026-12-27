@@ -261,18 +261,12 @@ private theorem strictInterl_b_component_of_strictInterl_left_top_of_sameDegree
     (hXb_top : (X * b).natDegree = d)
     (hap : StrictInterl a p) :
     StrictInterl b a := by
-  have hp_eq : p = a + X * b := hid.1
-  have hall_aXb : AllComboRealRooted a (X * b) :=
-    allComboRealRooted_addend_of_strictInterl_left hp_eq hap
-  have hXb_rr : ((X * b) ≠ 0 ∧ (X * b).Splits) :=
-    ⟨mul_ne_zero X_ne_zero hb0, hall_aXb.right_splits⟩
-  have hsame : a.natDegree = (X * b).natDegree := by lia
-  have hstrictInterl_or : StrictInterl a (X * b) ∨ StrictInterl (X * b) a :=
-    strictInterl_of_allComboRealRooted hap.1.1 hap.1.2 hXb_rr.1 hXb_rr.2 hall_aXb
-      (Or.inr hsame)
+  have hall := allComboRealRooted_addend_of_strictInterl_left hid.1 hap
+  have hor := strictInterl_of_allComboRealRooted hap.1.1 hap.1.2 (mul_ne_zero X_ne_zero hb0)
+    hall.right_splits hall (Or.inr (by lia))
   exact strictInterl_of_strictInterl_X_mul_of_nonneg
-    (strictInterl_X_mul_component_of_strictInterl_or hid ha_nonneg ha0 ha_top
-      hstrictInterl_or.symm) hb_nonneg ha_nonneg
+    (strictInterl_X_mul_component_of_strictInterl_or hid ha_nonneg ha0 ha_top hor.symm)
+    hb_nonneg ha_nonneg
 
 private theorem strictInterl_b_component_of_strictInterl_left_top
     {d : ℕ} {p a b : ℝ[X]}

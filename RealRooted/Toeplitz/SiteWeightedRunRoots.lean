@@ -74,22 +74,17 @@ theorem runVector_eq_reflect_affineVector (A : Matrix (Fin (n + 1)) (Fin (n + 1)
   induction N generalizing j with
   | zero => simp [runVector, affineVector, reflect_one]
   | succ N ih =>
-    have hinit : Fin.init (fun i : Fin (N + 1) => C (a i) * X) =
-        fun i : Fin N => C (a i) * X := rfl
-    rw [runVector_succ_apply, hinit]
-    simp only [ih]
     have hdeg := fun i => (affineVector_monic_natDegree (fun k => a k • A) N i).2.le
     have hstep : affineVector (fun k => a k • A) (N + 1) j =
-        ∑ i, C (a N * A j i) * affineVector (fun k => a k • A) N i +
-          X ^ 1 * affineVector (fun k => a k • A) N 0 := by
-      simp [affineVector, tp2AffineStep, Polynomial.smul_eq_C_mul]
+        X ^ 1 * affineVector (fun k => a k • A) N 0 +
+          ∑ i, C (a N * A j i) * affineVector (fun k => a k • A) N i := by
+      simp [affineVector, tp2AffineStep, Polynomial.smul_eq_C_mul, add_comm]
+    simp only [runVector_succ_apply, show Fin.init (fun i : Fin (N + 1) => C (a i) * X) =
+      fun i : Fin N => C (a i) * X from rfl, ih]
     rw [hstep, reflect_add, reflect_sum, reflect_X_pow_mul _ 1 (hdeg 0), Finset.mul_sum]
-    simp_rw [reflect_C_mul, reflect_succ _ (hdeg _)]
-    rw [add_comm]
+    simp_rw [reflect_C_mul, reflect_succ _ (hdeg _), Matrix.map_apply, C_mul, Fin.val_last]
     congr 1
-    refine Finset.sum_congr rfl fun i _ => ?_
-    simp only [Matrix.map_apply, C_mul, Fin.val_last]
-    ring
+    exact Finset.sum_congr rfl fun i _ => by ring
 
 /-! ### The certificate -/
 

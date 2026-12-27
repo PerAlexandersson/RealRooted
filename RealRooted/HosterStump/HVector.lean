@@ -29,26 +29,17 @@ private lemma coeff_X_pow_mul_one_sub_X_pow (j N k : ℕ) :
 private lemma sum_coeff_X_pow_mul_one_sub_X_pow (n j : ℕ) (hj : j ≤ n) :
     ∑ k ∈ range (n + 1), C ((X ^ j * (1 - X : ℝ[X]) ^ (n - j)).coeff k) * X ^ k *
       (1 + X) ^ (n - k) = X ^ j := by
-  rw [← sum_range_add_sum_Ico _ (by lia : j ≤ n + 1), sum_eq_zero (s := range j)]
-  · rw [zero_add, sum_Ico_eq_sum_range]
-    have hN : n + 1 - j = (n - j) + 1 := by lia
-    rw [hN]
-    have h1 := add_pow (-X : ℝ[X]) (1 + X) (n - j)
-    rw [show (-X + (1 + X) : ℝ[X]) = 1 by ring, one_pow] at h1
-    calc _ = ∑ m ∈ range (n - j + 1), X ^ j *
-            ((-X : ℝ[X]) ^ m * (1 + X) ^ (n - j - m) * (((n - j).choose m : ℕ) : ℝ[X])) := by
-          refine sum_congr rfl fun m _ => ?_
-          rw [coeff_X_pow_mul_one_sub_X_pow]
-          simp only [Nat.le_add_right, ↓reduceIte, Nat.add_sub_cancel_left,
-            show n - (j + m) = n - j - m by lia, C_mul, C_pow, C_neg, C_1, map_natCast,
-            neg_pow (X : ℝ[X]) m]
-          ring
-      _ = X ^ j := by rw [← mul_sum, ← h1, mul_one]
-  · intro k hk
-    rw [mem_range] at hk
-    have hk' : ¬ j ≤ k := by lia
-    rw [coeff_X_pow_mul_one_sub_X_pow]
-    simp only [hk', ↓reduceIte, map_zero, zero_mul]
+  rw [← sum_range_add_sum_Ico _ (by lia : j ≤ n + 1), sum_eq_zero (s := range j) fun k hk => by
+      simp [coeff_X_pow_mul_one_sub_X_pow, (mem_range.mp hk).not_ge],
+    zero_add, sum_Ico_eq_sum_range, show n + 1 - j = n - j + 1 by lia]
+  refine (sum_congr rfl fun m _ => ?_).trans (show ∑ m ∈ range (n - j + 1), X ^ j *
+      ((-X : ℝ[X]) ^ m * (1 + X) ^ (n - j - m) * (((n - j).choose m : ℕ) : ℝ[X])) = X ^ j by
+    rw [← mul_sum, ← add_pow, show (-X + (1 + X) : ℝ[X]) = 1 by ring, one_pow, mul_one])
+  rw [coeff_X_pow_mul_one_sub_X_pow]
+  simp only [Nat.le_add_right, ↓reduceIte, Nat.add_sub_cancel_left,
+    show n - (j + m) = n - j - m by lia, C_mul, C_pow, C_neg, C_1, map_natCast,
+    neg_pow (X : ℝ[X]) m]
+  ring
 
 /-- Polynomial form of the inversion: if `h_k` are the coefficients of
 `∑ j ≤ n, f_j X^j (1 - X)^(n - j)`, then `∑ k ≤ n, h_k X^k (1 + X)^(n - k) = ∑ j ≤ n, f_j X^j`. -/

@@ -69,20 +69,14 @@ theorem shiftedLegendreReal_recurrence (n : ℕ) :
         C ((n : ℝ) + 1) * shiftedLegendreReal n := by
   cases n with
   | zero =>
-    simp only [shiftedLegendreReal_zero, shiftedLegendreReal_one,
-      shiftedLegendreReal_two, Nat.cast_zero, zero_add, mul_zero, map_ofNat,
-      map_one, mul_one]
+    simp [map_ofNat]
     ring
   | succ n =>
-    have h := shiftedJacobi_recurrence_raw (n + 2) 0 0 (by lia) (by norm_num)
-      (by norm_num)
-    simp only [add_zero, sub_zero, zero_pow (by decide : 2 ≠ 0)] at h
-    apply Polynomial.funext
-    intro x
-    have he := congrArg (fun q : ℝ[X] => q.eval x) h
-    simp only [eval_sub, eval_add, eval_mul, eval_C, eval_X] at he
-    simp only [eval_sub, eval_mul, eval_C, eval_one, eval_ofNat, eval_X,
-      shiftedLegendreReal_eq_shiftedJacobi]
+    refine Polynomial.funext fun x => ?_
+    have he := congrArg (eval x)
+      (shiftedJacobi_recurrence_raw (n + 2) 0 0 (by lia) (by norm_num) (by norm_num))
+    simp only [shiftedLegendreReal_eq_shiftedJacobi, eval_sub, eval_add, eval_mul, eval_C,
+      eval_X, eval_one, eval_ofNat] at he ⊢
     push_cast at he ⊢
     apply mul_left_cancel₀ (by positivity : (4 * ((n : ℝ) + 2) * (n + 3)) ≠ 0)
     linear_combination he

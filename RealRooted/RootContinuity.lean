@@ -326,19 +326,12 @@ theorem splits_of_monic_of_coeff_tendsto {f : ℝ[X]} (hf : f.Monic)
     f.Splits := by
   apply splits_of_monic_of_coeff_approx hf
   intro ε hε
-  have hclose : ∀ᶠ M in Filter.atTop,
-      ∀ i ∈ Finset.range (f.natDegree + 1), ‖(g M).coeff i - f.coeff i‖ < ε := by
-    rw [Finset.eventually_all]
-    intro i _
-    simpa [dist_eq_norm] using Metric.tendsto_nhds.mp (hcoeff i) ε hε
-  obtain ⟨M, hM⟩ := hclose.exists
-  refine ⟨g M, hg_monic M, hg_degree M, hg_splits M, ?_⟩
-  intro i
-  by_cases hi : i ≤ f.natDegree
-  · exact hM i (by simp_all)
-  · have hlt : f.natDegree < i := Nat.lt_of_not_ge hi
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt hlt,
-      Polynomial.coeff_eq_zero_of_natDegree_lt (by simpa [hg_degree M] using hlt)]
+  obtain ⟨M, hM⟩ := ((Filter.eventually_all_finset (Finset.range (f.natDegree + 1))).2
+    fun i _ => Metric.tendsto_nhds.mp (hcoeff i) ε hε).exists
+  refine ⟨g M, hg_monic M, hg_degree M, hg_splits M, fun i => ?_⟩
+  rcases le_or_gt i f.natDegree with hi | hlt
+  · simpa [dist_eq_norm] using hM i (by simp_all)
+  · rw [coeff_eq_zero_of_natDegree_lt hlt, coeff_eq_zero_of_natDegree_lt (hg_degree M ▸ hlt)]
     simpa using hε
 
 /-- A continuous real-valued function that never vanishes on a closed interval

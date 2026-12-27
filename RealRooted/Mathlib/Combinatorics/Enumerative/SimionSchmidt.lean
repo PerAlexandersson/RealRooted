@@ -405,22 +405,15 @@ private lemma split_sorted (s A B : List ℕ) (hs : s.Pairwise (· < ·)) (hp : 
   set sA := A.mergeSort (fun a b => decide (a ≤ b))
   have pB : sB ~ B := List.mergeSort_perm _ _
   have pA : sA ~ A := List.mergeSort_perm _ _
-  have hsB : sB.Pairwise (· ≤ ·) := by
-    simpa using List.pairwise_mergeSort (le := fun a b : ℕ => decide (a ≤ b))
-      (by grind) (by grind) B
-  have hsA : sA.Pairwise (· ≤ ·) := by
-    simpa using List.pairwise_mergeSort (le := fun a b : ℕ => decide (a ≤ b))
-      (by grind) (by grind) A
-  have hsorted : (sB ++ sA).Pairwise (· ≤ ·) := by
-    rw [List.pairwise_append]
-    refine ⟨hsB, hsA, fun x hx y hy => le_of_lt (hBA x (pB.subset hx) y (pA.subset hy))⟩
-  have heq : sB ++ sA = s := by
-    refine List.Perm.eq_of_pairwise (fun a b _ _ h1 h2 => le_antisymm h1 h2) hsorted
-      (hs.imp le_of_lt) ?_
-    exact (pB.append pA).trans hp
-  have hlen : sB.length = B.length := pB.length_eq
+  have hsort (L : List ℕ) : (L.mergeSort fun a b => decide (a ≤ b)).Pairwise (· ≤ ·) := by
+    simpa using
+      List.pairwise_mergeSort (le := fun a b : ℕ => decide (a ≤ b)) (by grind) (by grind) L
+  have heq : sB ++ sA = s := List.Perm.eq_of_pairwise (fun a b _ _ h1 h2 => le_antisymm h1 h2)
+    (List.pairwise_append.2
+      ⟨hsort B, hsort A, fun x hx y hy => (hBA x (pB.subset hx) y (pA.subset hy)).le⟩)
+    (hs.imp le_of_lt) ((pB.append pA).trans hp)
   subst heq
-  rw [← hlen, List.take_left, List.drop_left]
+  rw [← pB.length_eq, List.take_left, List.drop_left]
   exact ⟨pB, pA⟩
 
 private theorem key132 (m : ℕ) (s : List ℕ) (hs : s.Pairwise (· < ·)) (hm : ∀ x ∈ s, x < m)

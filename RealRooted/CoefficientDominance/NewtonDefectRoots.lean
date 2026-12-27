@@ -115,24 +115,14 @@ private theorem sq_esym_le_topProd_sq_add_rest_sq
     (x : ℕ → ℝ) (hx : ∀ i, 0 ≤ x i) {n k : ℕ} (hkn : k ≤ n) :
     esym (fun i => x i ^ 2) n k ≤
       topProd x k ^ 2 + (esym x n k - topProd x k) ^ 2 := by
-  let A := (range n).powersetCard k
-  let T := range k
-  let w : Finset ℕ → ℝ := fun S => ∏ i ∈ S, x i
-  have hT : T ∈ A := by
-    rw [mem_powersetCard]
-    exact ⟨range_mono hkn, card_range k⟩
-  have hsq : esym (fun i => x i ^ 2) n k =
-      w T ^ 2 + ∑ S ∈ A.erase T, w S ^ 2 := by
-    rw [esym_eq_sum]
-    simpa only [A, T, w, Finset.prod_pow] using
-      (A.add_sum_erase (fun S => w S ^ 2) hT).symm
-  have hsum : esym x n k = w T + ∑ S ∈ A.erase T, w S := by
-    rw [esym_eq_sum]
-    simpa only [A, T, w] using (A.add_sum_erase w hT).symm
-  have hwT : w T = topProd x k := by rfl
+  classical
+  have hT : range k ∈ (range n).powersetCard k :=
+    mem_powersetCard.2 ⟨range_mono hkn, card_range k⟩
   have hrest := Finset.sum_sq_le_sq_sum_of_nonneg
-    (s := A.erase T) (f := w) (fun S _ => prod_nonneg fun i _ => hx i)
-  rw [hsq, hsum, hwT]
+    (s := ((range n).powersetCard k).erase (range k)) (f := fun S => ∏ i ∈ S, x i)
+    fun S _ => prod_nonneg fun i _ => hx i
+  simp only [topProd, esym_eq_sum, Finset.prod_pow]
+  rw [← Finset.add_sum_erase _ _ hT, ← Finset.add_sum_erase _ (fun S => ∏ i ∈ S, x i) hT]
   nlinarith
 
 /-- Cross-multiplied linear lower bound for the leading-subset ratio. -/
