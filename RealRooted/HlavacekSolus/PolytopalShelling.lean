@@ -163,13 +163,8 @@ theorem isRealRooted_polytopalHPolynomial_of_perm_interlacing
     polytopalHPolynomial d C.rank C.faces ≠ 0 ∧
       (polytopalHPolynomial d C.rank C.faces).Splits := by
   rw [polytopalHPolynomial_eq_sum_relativePieces d C sh] at hpoly_ne ⊢
-  have hpieces_ne : polytopalRelativeHPolynomials d C sh ≠ [] := by
-    intro hnil
-    apply hpoly_ne
-    rw [hnil]
-    simp
-  exact isRealRooted_of_perm_sum_of_isInterlacingSeq
-    hperm hseq hreal hpos hpieces_ne
+  exact isRealRooted_of_perm_sum_of_isInterlacingSeq hperm hseq hreal hpos
+    fun hnil => hpoly_ne (by simp [hnil])
 
 /-- The nonnegative interlacing criterion when the shelling order itself interlaces. -/
 theorem isRealRooted_polytopalHPolynomial_of_interlacingNonneg

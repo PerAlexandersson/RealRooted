@@ -76,12 +76,8 @@ private lemma laguerre_form_nonneg_prod (c : ℝ) (s : Multiset ℝ) (t : ℝ) :
   induction s using Multiset.induction_on with
   | empty => simp
   | cons a s ih =>
-      have hrw : (C c * ((a ::ₘ s).map fun r => X - C r).prod : ℝ[X]) =
-          (X - C a) * (C c * (s.map fun r => X - C r).prod) := by
-        rw [Multiset.map_cons, Multiset.prod_cons]
-        ring
-      set q : ℝ[X] := C c * (s.map fun r => X - C r).prod with hq
-      rw [hrw]
+      rw [Multiset.map_cons, Multiset.prod_cons, mul_left_comm]
+      generalize C c * (s.map fun r => X - C r).prod = q at ih ⊢
       simp only [derivative_mul, derivative_sub, derivative_X, derivative_C,
         derivative_add, sub_zero, one_mul, eval_add, eval_mul, eval_sub,
         eval_X, eval_C]

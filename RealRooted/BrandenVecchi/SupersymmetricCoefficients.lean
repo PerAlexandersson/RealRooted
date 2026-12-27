@@ -104,14 +104,9 @@ private theorem isPolyaFreqSeq_coeff_list_prod
       funext n
       simp [Polynomial.coeff_one]
   | cons f fs ih =>
-      have hf := hfs f (by simp)
-      have htail : ∀ g ∈ fs,
-          IsPolyaFreqSeq fun n => PowerSeries.coeff n g :=
-        fun g hg => hfs g (by simp [hg])
-      have hconv := hf.natCauchyConvolution (ih htail)
-      convert hconv using 1
-      funext n
-      exact coeff_mul_eq_natCauchyConvolution f fs.prod n
+      convert (hfs f (by simp)).natCauchyConvolution
+        (ih fun g hg => hfs g (by simp [hg])) using 1
+      exact funext (coeff_mul_eq_natCauchyConvolution f fs.prod)
 
 private theorem numeratorFactor_isPolyaFreqSeq
     (x : ℝ) (hx : 0 ≤ x) :

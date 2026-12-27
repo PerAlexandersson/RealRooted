@@ -187,15 +187,11 @@ private lemma lagDifference_pow_derivative_eq_zero (q : ℝ[X]) (a : ℝ) :
   induction r with
   | zero =>
       rw [pow_one]
-      apply _root_.funext
-      intro n
-      change -(X - C a) * (q * (X - C a) ^ n) +
-        q * (X - C a) ^ (n + 1) = 0
-      rw [pow_succ]
+      refine _root_.funext fun n => ?_
+      change -(X - C a) * (q * (X - C a) ^ n) + q * (X - C a) ^ (n + 1) = 0
       ring
   | succ r ih =>
-      rw [show r + 1 + 1 = (r + 1) + 1 by ring, pow_succ, mul_apply_eq_comp,
-        lagDifference_derivative_succ]
+      rw [pow_succ, mul_apply_eq_comp, lagDifference_derivative_succ]
       simpa using congrArg (fun P ↦ (r + 1 : ℝ[X]) • P) ih
 
 /-- The fixed-derivative sequence satisfies the pure-lag recurrence

@@ -432,13 +432,8 @@ theorem isRealRooted_hPolynomial_of_perm_isInterlacingSeq
     hPolynomial d Subdivided.faces ≠ 0 ∧
       (hPolynomial d Subdivided.faces).Splits := by
   rw [hPolynomial_eq_sum_relativePieces sub sh] at hpoly_ne ⊢
-  have hpieces_ne : relativePieceHPolynomials d sub sh ≠ [] := by
-    intro hnil
-    apply hpoly_ne
-    rw [hnil]
-    simp
-  exact isRealRooted_of_perm_sum_of_isInterlacingSeq
-    hperm hseq hreal hpos hpieces_ne
+  exact isRealRooted_of_perm_sum_of_isInterlacingSeq hperm hseq hreal hpos
+    fun hnil => hpoly_ne (by simp [hnil])
 
 example : insert ∅ (∅ : Finset (Finset (Fin 2))) = {∅} := by decide
 
