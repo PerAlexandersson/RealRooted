@@ -329,15 +329,11 @@ further (arbitrary, automatically bounded) values. -/
 private theorem isBounded_image_deriv_of_contDiffOn {c d : ℝ} (hcd : c ≤ d)
     (hC1 : ContDiffOn ℝ 1 γ (Icc c d)) :
     Bornology.IsBounded (deriv γ '' Icc c d) := by
-  rcases hcd.eq_or_lt with heq | hlt
-  · obtain rfl := heq
-    rw [Set.Icc_self, Set.image_singleton]
-    exact (Set.finite_singleton _).isBounded
+  rcases hcd.eq_or_lt with rfl | hlt
+  · simp
   have hdw : ContinuousOn (derivWithin γ (Icc c d)) (Icc c d) :=
     hC1.continuousOn_derivWithin (uniqueDiffOn_Icc hlt) le_rfl
-  have hdw_bdd : Bornology.IsBounded (derivWithin γ (Icc c d) '' Icc c d) :=
-    (isCompact_Icc.image_of_continuousOn hdw).isBounded
-  refine (hdw_bdd.union
+  refine ((isCompact_Icc.image_of_continuousOn hdw).isBounded.union
     ((Set.finite_singleton (deriv γ d)).insert (deriv γ c)).isBounded).subset ?_
   rintro y ⟨t, ht, rfl⟩
   rcases eq_or_ne t c with rfl | htc

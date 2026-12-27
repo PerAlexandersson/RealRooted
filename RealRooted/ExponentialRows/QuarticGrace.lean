@@ -81,18 +81,11 @@ theorem insertionRow_isRealRooted_quartic_square {β γ c : ℝ}
   dsimp only
   let p := insertionRow (markedBlockWeights
     (C (γ + c * β ^ 2) * X ^ 2 + C (2 * c * β) * X ^ 3 + C c * X ^ 4)) n
-  have hn : ∀ z : ℂ, z.im < 0 → (complexify p).eval z ≠ 0 := by
-    intro z hz
-    simpa only [complexify, eval_map] using
-      eval₂_insertionRow_quartic_square_ne_zero hβ hγ hc hz n
-  have hp : p ≠ 0 := by
-    intro he
-    have hh := hn (-Complex.I) (by simp)
-    simp [he] at hh
-  refine ⟨hp, IsUpperHalfPlaneStable.splits_complexify ?_⟩
-  intro z hz he
-  exact hn (starRingEnd ℂ z) (by simpa using hz)
-    (complexify_conj_root he)
+  have hn : ∀ z : ℂ, z.im < 0 → (complexify p).eval z ≠ 0 := fun z hz ↦ by
+    simpa only [complexify, eval_map] using eval₂_insertionRow_quartic_square_ne_zero hβ hγ hc hz n
+  refine ⟨fun he ↦ hn (-Complex.I) (by simp) (by simp [p, he]),
+    IsUpperHalfPlaneStable.splits_complexify fun z hz he ↦
+      hn (starRingEnd ℂ z) (by simpa using hz) (complexify_conj_root he)⟩
 
 /-- Theorem A: the quartic exponential rows are real-rooted when `b² ≤ 4ac`.
 The proof includes `a = 0` and `b = 0`; no root-continuity theorem is used. -/

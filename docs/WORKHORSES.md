@@ -307,7 +307,7 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 13 | `RealRooted.natDegree_derivProductPowMap` | `RealRooted.DerivativeProduct.ProductPowerRoots` | On a real-rooted input `p`, the product-power map of a nonconstant `g` is nonzero of degree `deg p * deg g`. |
 | 13 | `RealRooted.rootSeqDesc_length` | `RealRooted.CommonInterleaver.RootDesc` |  |
 | 12 | `Polynomial.reflect_eq_X_pow_mul_reverse` | `RealRooted.Mathlib.Algebra.Polynomial.Reverse` | Reflecting at a degree bound factors through reversal and a power of `X`. |
-| 12 | `RealRooted.DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne` | `RealRooted.DegreeDropReversal` | If the constant coefficient is nonzero, reflecting at any degree bound puts a nonzero coefficient in the top reflected degree. |
+| 11 | `RealRooted.DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne` | `RealRooted.DegreeDropReversal` | If the constant coefficient is nonzero, reflecting at any degree bound puts a nonzero coefficient in the top reflected degree. |
 | 10 | `RealRooted.natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff` | `RealRooted.Linear` | If two polynomials have the same degree and positive leading coefficients, their top coefficients cannot cancel. |
 | 10 | `RealRooted.natDegree_mul_iterate_derivative_le` | `RealRooted.DerivativeRecurrence.Degree` |  |
 | 10 | `RealRooted.natDegree_narayanaPolynomial` | `RealRooted.NarayanaTransformation.Recurrences.Identities` |  |
@@ -331,7 +331,6 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 6 | `Polynomial.Splits.exists_fin_eq_C_mul_prod` | `RealRooted.Mathlib.Algebra.Polynomial.Splits.FinRoots` | A splitting polynomial is its leading coefficient times the product of `X - C (r i)` over a vector `r` of its roots, listed with multiplicity. |
 | 6 | `RealRooted.derivativeRecurrence_natDegree_eq_and_leadingCoeff_pos` | `RealRooted.DerivativeRecurrence.Degree` | `derivativeRecurrence_natDegree` and `derivativeRecurrence_leadingCoeff_pos` from one set of hypotheses. |
 | 5 | `RealRooted.leadingCoeff_derivProduct_pos` | `RealRooted.DerivativeProduct.Basic` | The leading coefficient of a derivative product of nonzero polynomials is positive when those of the factors are. |
-| 4 | `RealRooted.DegreeDropReversal.leadingCoeff_reflect_eq_coeff_zero_of_natDegree_le` | `RealRooted.DegreeDropReversal` | Under the same hypotheses, the leading coefficient of the reflected polynomial is the original constant coefficient. |
 | 4 | `RealRooted.LiuOppositeSigns.leadingCoeff_deleteRootFactor_of_isRoot` | `RealRooted.LiuOppositeSigns.RootDeletion` |  |
 | 4 | `RealRooted.leadingCoeff_divByMonic_X_sub_C` | `RealRooted.Interlacing.Residue` |  |
 | 4 | `RealRooted.threeTermPos_natDegree_eq_and_leadingCoeff_pos` | `RealRooted.ThreeTermRecurrence.Degree` |  |
@@ -339,6 +338,7 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 3 | `Polynomial.isSchurStable_iff` | `RealRooted.Mathlib.Analysis.Complex.Polynomial.SchurCohn` | **Schur–Cohn criterion** (Schur 1917, Cohn 1922). |
 | 3 | `RealRooted.BigDescents132.Lee.b132_leadingCoeff_pos` | `RealRooted.CombinatorialExamples.BigDescents132.Coefficients` | The enumerator has positive leading coefficient. |
 | 3 | `RealRooted.CatalanWordPeaks.leadingCoeff_polynomial_pos` | `RealRooted.CombinatorialExamples.CatalanWordPeaks.Basic` | The leading coefficient is positive, including the constant initial rows. |
+| 3 | `RealRooted.DegreeDropReversal.leadingCoeff_reflect_eq_coeff_zero_of_natDegree_le` | `RealRooted.DegreeDropReversal` | Under the same hypotheses, the leading coefficient of the reflected polynomial is the original constant coefficient. |
 | 3 | `RealRooted.GeneralizedSnakePosets.modifiedNarayanaPolynomial_leadingCoeff` | `RealRooted.GeneralizedSnakePosets.Narayana.Modified` | The modified Narayana polynomial `P_n` is monic. |
 | 3 | `RealRooted.LinRec.natDegree_eq_and_leadingCoeff_pos_of_cancel` | `RealRooted.DerivativeRecurrence.RowDegree` | Cancellation analogue of `natDegree_eq_and_leadingCoeff_pos_of_degreeLaw`. |
 | 3 | `RealRooted.QuadraticProduct.row_natDegree_leadingCoeff` | `RealRooted.DerivativeProduct.QuadraticLimit` | The exact degree and factorial leading coefficient of every row. |

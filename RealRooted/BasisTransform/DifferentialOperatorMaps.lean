@@ -399,13 +399,9 @@ private theorem intervalRawStep_roots_ge_iff
   refine (forall_mem_roots_iff_of_pow_X_sub_C_mul (S := Set.Ici L) (Set.mem_Ici.mpr le_rfl)
     hHpos.ne_zero hFfactor).trans
     ((roots_ge_iff_neg_one_pow_mul_eval_nonneg_of_interlaces (hqH.toInterlaces hHdeg.symm) hHpos
-      hqL).trans ?_)
-  have hsignEq : (-1 : ℝ) ^ H.natDegree * H.eval L =
-      (-a * L - b + k * (U - L) * p.rootMultiplicity L) *
-        ((-1 : ℝ) ^ q.natDegree * q.eval L) := by
-    rw [hHdeg, pow_succ, hHeval]
-    ring
-  rw [hsignEq, mul_nonneg_iff_of_pos_right (lower_endpoint_sign hqs hqpos hqL)]
+      hqL).trans (Iff.trans ?_ (mul_nonneg_iff_of_pos_right (lower_endpoint_sign hqs hqpos hqL))))
+  rw [hHdeg, pow_succ, hHeval]
+  ring_nf
 
 private theorem intervalRawStep_roots_le_iff
     {a b k L U : ℝ} {p : ℝ[X]} (hk : 0 < k)

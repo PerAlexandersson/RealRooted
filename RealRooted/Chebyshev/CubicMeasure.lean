@@ -126,20 +126,16 @@ theorem integral_eq_add_residual {μ : Measure ℝ} [IsFiniteMeasure μ]
     (hle : lowerMeasure a h b ≤ μ) {f : ℝ → ℝ} (hf : Continuous f) :
     (∫ s, f s ∂μ) = a * f 1 + h * (∫ s in (0 : ℝ)..b, f s) +
       ∫ s, f s ∂(μ - lowerMeasure a h b) := by
-  let ν := lowerMeasure a h b
   have : IsFiniteMeasure (lowerMeasure a h b) := isFiniteMeasure_of_le μ hle
   have hi := integrable_of_continuous hμ hf
-  have hir := hi.mono_measure (Measure.sub_le (ν := ν))
   have hin := hi.mono_measure hle
-  have hadd := integral_add_measure hir hin
+  have hadd := integral_add_measure (μ := μ - lowerMeasure a h b)
+    (hi.mono_measure Measure.sub_le) hin
   rw [Measure.sub_add_cancel_of_le hle] at hadd
-  rw [hadd, add_comm]
-  congr 1
-  rw [lowerMeasure, integral_add_measure (hin.mono_measure (Measure.le_add_right le_rfl))
-    (hin.mono_measure (Measure.le_add_left le_rfl)),
-    integral_smul_measure, integral_smul_measure, integral_dirac,
-    ENNReal.toReal_ofReal ha, ENNReal.toReal_ofReal hh, smul_eq_mul, smul_eq_mul,
-    integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hb0]
+  rw [hadd, add_comm, add_left_inj, lowerMeasure,
+    integral_add_measure (hin.mono_measure (Measure.le_add_right le_rfl))
+      (hin.mono_measure (Measure.le_add_left le_rfl))]
+  simp [ha, hh, integral_Icc_eq_integral_Ioc, intervalIntegral.integral_of_le hb0]
 
 /-- The residual mass is precisely the probability mass left after the lower part. -/
 theorem residual_mass {μ : Measure ℝ} [IsProbabilityMeasure μ]

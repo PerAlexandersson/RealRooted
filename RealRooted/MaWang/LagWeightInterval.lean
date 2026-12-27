@@ -268,14 +268,10 @@ theorem interl_lagStep_sum_iff {ι : Type*} (u : Finset ι) (c : ι → ℝ)
     Interl f (lagStep f (∑ i ∈ u, C (c i) * g i) s) ↔
       ∀ r, f.IsRoot r →
         r + s * ∑ i ∈ u, c i * ((g i).eval r / f.derivative.eval r) ≤ 0 := by
-  have he : Interl f (lagStep f (∑ i ∈ u, C (c i) * g i) s) ↔
-      StrictInterl f (lagStep f (∑ i ∈ u, C (c i) * g i) s) :=
-    ⟨fun h => h.toStrictInterl_of_ne hf.ne_zero hq.ne_zero, StrictInterl.toInterl⟩
-  rw [he, strictInterl_iff_eval_mul_derivative_nonpos hf hs hn hq hlo hhi]
-  apply forall_congr'
-  intro r
-  apply imp_congr_right
-  intro hr
+  refine (Iff.intro (fun h => h.toStrictInterl_of_ne hf.ne_zero hq.ne_zero)
+    StrictInterl.toInterl).trans
+    ((strictInterl_iff_eval_mul_derivative_nonpos hf hs hn hq hlo hhi).trans
+    (forall_congr' fun r ↦ imp_congr_right fun hr ↦ ?_))
   have hd := (HasSimpleRoots.of_roots_nodup hf.ne_zero hn).eval_derivative_ne_zero hr
   rw [flux_nonpos_iff hd, eval_lagStep_div hr hd]
   simp only [eval_finsetSum, eval_mul, eval_C, Finset.sum_div, mul_div_assoc]

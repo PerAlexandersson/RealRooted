@@ -231,15 +231,11 @@ theorem intervalIntegrable_pow_inv_mul_deriv_truncated {γ : ℝ → ℂ} {z₀ 
       MeasureTheory.volume a b := by
   have hγ_aem : AEMeasurable γ (MeasureTheory.volume.restrict (Set.uIoc a b)) :=
     (hγ_cont.mono Set.uIoc_subset_uIcc).aemeasurable measurableSet_uIoc
-  have h_polar_aem : AEMeasurable (fun t => c / (γ t - z₀) ^ k)
-      (MeasureTheory.volume.restrict (Set.uIoc a b)) :=
-    (((hγ_aem.sub_const z₀).pow_const k).inv.const_mul c).congr
-      (Eventually.of_forall fun t => (div_eq_mul_inv c _).symm)
+  have hd := (intervalIntegrable_iff.mp hderiv_int).aestronglyMeasurable.aemeasurable
   refine intervalIntegrable_truncated_mul_deriv (f := fun z => c / (z - z₀) ^ k)
     (M := ‖c‖ / ε ^ k) hderiv_int
-    (aestronglyMeasurable_truncated hγ_aem ((h_polar_aem.mul
-      (intervalIntegrable_iff.mp hderiv_int).aestronglyMeasurable.aemeasurable
-      ).aestronglyMeasurable)) fun t h_far => ?_
+    (aestronglyMeasurable_truncated hγ_aem (AEMeasurable.aestronglyMeasurable (by fun_prop)))
+    fun t h_far => ?_
   rw [norm_div, norm_pow]
   gcongr
 

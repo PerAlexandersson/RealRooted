@@ -85,20 +85,16 @@ theorem interl_exponentialSubstitution_polynomial {P : ℝ[X]}
     Interl
       (exponentialSubstitution ((P - C (P.coeff 0) : ℝ[X]) : PowerSeries ℝ) f)
       (exponentialSubstitution ((P - C (P.coeff 0) : ℝ[X]) : PowerSeries ℝ) g) := by
-  by_cases hPne : P = 0
-  · subst P
-    simpa only [coeff_zero, map_zero, sub_zero, Polynomial.coe_zero] using
-      interl_exponentialSubstitution (P := (0 : PowerSeries ℝ))
-        (by simp) (a := 0) (b := 0) (l := 0) (by simp)
-        le_rfl le_rfl le_rfl hf hg hfg
-  · exact interl_map_of_pos_constant_factor _
-      (fun _ hp => hasNonnegCoeffs_exponentialSubstitution (polynomial_sub_constantCoeff P)
-        (polynomial_sub_coeff_nonneg hP) hp)
-      (coeff_zero_exponentialSubstitution (polynomial_sub_constantCoeff P))
-      (natDegree_exponentialSubstitution_le (polynomial_sub_constantCoeff P))
+  rcases eq_or_ne P 0 with rfl | hPne
+  · simpa using interl_exponentialSubstitution (P := (0 : PowerSeries ℝ)) (by simp) (a := 0)
+      (b := 0) (l := 0) (by simp) le_rfl le_rfl le_rfl hf hg hfg
+  · have h0 := polynomial_sub_constantCoeff P
+    exact interl_map_of_pos_constant_factor _
+      (fun _ => hasNonnegCoeffs_exponentialSubstitution h0 (polynomial_sub_coeff_nonneg hP))
+      (coeff_zero_exponentialSubstitution h0) (natDegree_exponentialSubstitution_le h0)
       (fun hp _ => isPFPolynomial_exponentialSubstitution_polynomial hP hp)
       (fun hp hp0 _ => (polynomial_kernel_preserver hP hPne).2 hp hp0)
-      hf hg (le_max_left f.natDegree g.natDegree) (le_max_right f.natDegree g.natDegree) hfg
+      hf hg (le_max_left _ _) (le_max_right _ _) hfg
 
 /-- Formal substitution of the polynomial's zero-constant part is literal
 polynomial evaluation minus its constant coefficient. -/
@@ -139,14 +135,10 @@ theorem insertionRow_interl_polynomial_subst {A B : PowerSeries ℝ} {P : ℝ[X]
       (Polynomial.aeval B P - PowerSeries.C (P.coeff 0))) m)
       (insertionRow (affineBlockWeights A
         (Polynomial.aeval B P - PowerSeries.C (P.coeff 0))) n) := by
-  rw [← subst_polynomial_sub_constant hB,
-    ← exponentialSubstitution_insertionRow hA hB (polynomial_sub_constantCoeff P),
-    ← exponentialSubstitution_insertionRow hA hB (polynomial_sub_constantCoeff P)]
-  exact interl_exponentialSubstitution_polynomial hP
-    (IsPFPolynomial.of_realRooted_nonneg
-      (hasNonnegCoeffs_insertionRow_affineBlockWeights hAnn hBnn m) hm)
-    (IsPFPolynomial.of_realRooted_nonneg
-      (hasNonnegCoeffs_insertionRow_affineBlockWeights hAnn hBnn n) hn) hinterl
+  simpa only [exponentialSubstitution_insertionRow hA hB (polynomial_sub_constantCoeff P),
+    subst_polynomial_sub_constant hB] using interl_exponentialSubstitution_polynomial hP
+    (.of_realRooted_nonneg (hasNonnegCoeffs_insertionRow_affineBlockWeights hAnn hBnn m) hm)
+    (.of_realRooted_nonneg (hasNonnegCoeffs_insertionRow_affineBlockWeights hAnn hBnn n) hn) hinterl
 
 /-- With unmarked singleton weight one, a PF outer polynomial preserves
 nonzero real-rootedness of every row, with no positive-parameter assumption. -/

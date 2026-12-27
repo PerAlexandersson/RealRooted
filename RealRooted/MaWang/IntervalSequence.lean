@@ -216,12 +216,8 @@ theorem intervalSequence_iff_multiplicity
           intervalEndpointMultiplicity alpha beta kappa L U ((P 0).rootMultiplicity L) n ≤ 0 ∧
         0 ≤ alpha n * U + beta n + kappa n * (U - L) *
           intervalEndpointMultiplicity alpha beta kappa U L ((P 0).rootMultiplicity U) n := by
-  constructor
-  · intro hall n
-    exact (intervalSequence_prefix_iff_multiplicity hrec hrho hkappa htop hpos hseed
-      (n + 1)).mp (fun j _ => hall j) n (by lia)
-  · intro hb n
-    exact ((intervalSequence_prefix_iff_multiplicity hrec hrho hkappa htop hpos hseed n).mpr
-      (fun j _ => hb j)) n le_rfl
+  have h := intervalSequence_prefix_iff_multiplicity hrec hrho hkappa htop hpos hseed
+  exact ⟨fun hall n => (h (n + 1)).mp (fun j _ => hall j) n (by lia),
+    fun hb n => ((h n).mpr fun j _ => hb j) n le_rfl⟩
 
 end RealRooted
