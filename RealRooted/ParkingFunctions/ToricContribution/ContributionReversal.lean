@@ -345,20 +345,10 @@ theorem weightedNormalizedReversedContributionFamily_eq
           ((Nat.choose (m + ε) m * catalan (d + ε) : ℕ) : ℝ) := by
   simp only [weightedNormalizedReversedContributionFamily,
     weightedNormalizedRPolynomialFamily]
-  apply List.map_congr_left
-  intro d _
+  refine List.map_congr_left fun d _ => ?_
   rw [reversedContribution_eq_C_mul_rPolynomial m ε d hε]
-  simp only [normalizedRPolynomial]
-  calc
-    C (w d) * (C ((-1 : ℝ) ^ m) *
-          (C ((Nat.choose (m + ε) m * catalan (d + ε) : ℕ) : ℝ) *
-            rPolynomial m ε d)) =
-        (C (w d) *
-          C ((Nat.choose (m + ε) m * catalan (d + ε) : ℕ) : ℝ)) *
-          (C ((-1 : ℝ) ^ m) * rPolynomial m ε d) := by ring
-    _ = C (w d *
-          ((Nat.choose (m + ε) m * catalan (d + ε) : ℕ) : ℝ)) *
-        (C ((-1 : ℝ) ^ m) * rPolynomial m ε d) := by rw [C_mul]
+  simp only [normalizedRPolynomial, C_mul]
+  ring
 
 /-- Every strictly positive weighted sum of normalized reversed EHR
 contributions is split. -/

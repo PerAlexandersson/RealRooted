@@ -127,23 +127,15 @@ theorem ClawFree.comap_equiv
     {W : Type v}
     {G : _root_.SimpleGraph V} (hG : ClawFree G) (e : W ≃ V) :
     ClawFree (G.comap e) := by
-  classical
   intro v s hs hInd
-  let t := s.map e.toEmbedding
-  apply hG (e v) t
-  · intro w hw
-    rcases Finset.mem_map.mp hw with ⟨x, hx, rfl⟩
+  refine hG (e v) (s.map e.toEmbedding) (fun w hw => ?_) ⟨?_, by simp [hInd.card_eq]⟩
+  · obtain ⟨x, hx, rfl⟩ := Finset.mem_map.mp hw
     exact hs x hx
-  · refine ⟨?_, ?_⟩
-    · rw [SimpleGraph.isIndepSet_iff]
-      intro a ha b hb hab hadj
-      rcases Finset.mem_map.mp ha with ⟨x, hx, rfl⟩
-      rcases Finset.mem_map.mp hb with ⟨y, hy, hey⟩
-      subst hey
-      exact hInd.isIndepSet hx hy
-        (fun hxy ↦ hab (congrArg e hxy)) hadj
-    · rw [Finset.card_map]
-      exact hInd.card_eq
+  · rw [SimpleGraph.isIndepSet_iff]
+    rintro _ ha _ hb hab hadj
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_map.mp ha
+    obtain ⟨y, hy, rfl⟩ := Finset.mem_map.mp hb
+    exact hInd.isIndepSet hx hy (fun hxy ↦ hab (congrArg e hxy)) hadj
 
 private theorem weightedIndepPolyOn_map_embedding
     {W : Type v} {G : _root_.SimpleGraph V} {H : _root_.SimpleGraph W}

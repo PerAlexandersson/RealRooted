@@ -352,18 +352,13 @@ theorem xShiftedSplitSums {fs : List ℝ[X]} (h : IsInterlacingSeq0NonnegRealRoo
   have hget := HosterStump.xShiftedSplitSums_getD fs
   have nn := nonnegCoeffs_sum_Ico h
   have sp := splits_sum_Ico h
-  refine HosterStump.isInterlacingSeq0NonnegRealRooted_of_getD _ ?_ ?_ ?_
-  · intro k hk
-    rw [hget k (by lia)]
-    exact ((nn _ _).X_mul).add (nn _ _)
-  · intro k hk hne
-    rw [hget k (by lia), add_comm] at hne ⊢
+  refine HosterStump.isInterlacingSeq0NonnegRealRooted_of_getD _
+    (fun k hk => hget k (by lia) ▸ (nn _ _).X_mul.add (nn _ _)) (fun k hk hne => ?_)
+    fun i j hij hj => ?_
+  · rw [hget k (by lia), add_comm] at hne ⊢
     exact HosterStump.splits_add_X_mul_of_interl (interl_sum_Ico h (le_refl k))
       (nn _ _) (nn _ _) (sp _ _) (sp _ _) hne
-  · intro i j hij hj
-    rw [hlen] at hj
-    rw [hget i (by lia), hget j (by lia)]
-    rw [← Finset.sum_Ico_consecutive _ hij.le (by lia),
+  · rw [hget i (by lia), hget j (by lia), ← Finset.sum_Ico_consecutive _ hij.le (by lia),
       ← Finset.sum_Ico_consecutive _ (Nat.zero_le i) hij.le]
     exact HosterStump.interl_X_mul_add_add_X_mul (interl_sum_Ico h le_rfl)
       (interl_sum_Ico h hij.le) (interl_sum_Ico h le_rfl) (nn _ _) (nn _ _) (nn _ _)

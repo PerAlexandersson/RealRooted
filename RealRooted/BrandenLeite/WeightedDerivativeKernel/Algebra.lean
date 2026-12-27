@@ -55,19 +55,13 @@ theorem weightedDerivativeKernel_signed_fin (κ : R) (f : ℕ → R) (n : ℕ) :
       Matrix (Fin n) (Fin n) R) := by
   ext i j
   by_cases h : j.val ≤ i.val + 1
-  · have hsign : (-1 : R) ^ (i.val + 1 - j.val) =
-        -((-1 : R) ^ i.val * (-1 : R) ^ j.val) := by
-      calc
-        _ = ((-1 : R) ^ (i.val + 1 - j.val) * (-1 : R) ^ j.val) *
-            (-1 : R) ^ j.val := by
-          rw [mul_assoc, ← mul_pow]
-          simp
-        _ = (-1 : R) ^ (i.val + 1) * (-1 : R) ^ j.val := by
-          rw [← pow_add, Nat.sub_add_cancel h]
-        _ = _ := by rw [pow_succ]; ring
+  · have hsign : (-1 : R) ^ (i.val + 1 - j.val) = -((-1) ^ i.val * (-1) ^ j.val) := by
+      rw [neg_one_pow_congr (n := i.val + j.val + 1) ?_]
+      · ring
+      · simp [Nat.even_iff]
+        lia
     simp only [Matrix.submatrix_apply, Matrix.neg_apply, checkerboard,
-      weightedDerivativeKernel, h, ite_true]
-    rw [hsign]
+      weightedDerivativeKernel, h, ite_true, hsign]
     ring
   · simp [Matrix.submatrix_apply, checkerboard, weightedDerivativeKernel, h]
 

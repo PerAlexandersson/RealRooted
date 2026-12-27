@@ -424,17 +424,12 @@ theorem IsRealStableLimit.coeff_support_subsingleton_of_slice
   · simp [hp]
   have hsC : (s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hs
   obtain ⟨w, hw⟩ := PolyFiniteDifferenceOp.exists_eval_exp_ne_zero hp
-  have hne : ∃ y, realSeriesSlice P x y ≠ 0 := by
-    refine ⟨w / (s : ℂ), ?_⟩
-    rw [heq, mul_div_cancel₀ _ hsC]
-    exact mul_ne_zero (Complex.exp_ne_zero _) hw
-  apply PolyFiniteDifferenceOp.coeff_support_subsingleton_of_eval_exp
-  intro y hy
+  have hne : ∃ y, realSeriesSlice P x y ≠ 0 :=
+    ⟨w / s, by simpa [heq, hsC, mul_div_cancel₀] using hw⟩
+  refine PolyFiniteDifferenceOp.coeff_support_subsingleton_of_eval_exp fun y hy => ?_
   have hz : realSeriesSlice P x (y / (s : ℂ)) = 0 := by
     rw [heq, mul_div_cancel₀ _ hsC, hy, mul_zero]
-  have him := hP.im_eq_zero_of_slice_eq_zero x hne hz
-  rw [Complex.div_ofReal_im] at him
-  exact (div_eq_zero_iff).1 him |>.resolve_right hs
+  simpa [hs] using hP.im_eq_zero_of_slice_eq_zero x hne hz
 
 end BorceaBranden
 

@@ -159,19 +159,12 @@ private theorem zigzagRootJSum_eval_pos_of_eval_ne_zero (roots : List ℝ)
   | nil => contradiction
   | cons r roots =>
     have hr := hroots r (by simp)
-    have htail : ∀ t ∈ roots, -1 < t ∧ t < 1 :=
-      fun t ht => hroots t (List.mem_cons_of_mem r ht)
-    have hrootsum := zigzagRootJSum_eval_nonneg roots htail x
-    have hprod : (x - r) * (zigzagRootProduct roots).eval x ≠ 0 := by
-      simpa [zigzagRootProduct, eval_mul, eval_sub, eval_C, eval_X] using hx
+    have hrootsum := zigzagRootJSum_eval_nonneg roots
+      (fun t ht => hroots t (List.mem_cons_of_mem r ht)) x
     have hF : (zigzagRootProduct roots).eval x ≠ 0 :=
-      (mul_ne_zero_iff.mp hprod).2
-    have hweight : 0 < 1 - r ^ 2 := by nlinarith [sq_nonneg r]
-    simp only [zigzagRootJSum, eval_add, eval_mul, eval_C, eval_pow,
-      eval_sub, eval_X]
-    have hfirst : 0 < (1 - r ^ 2) * (zigzagRootProduct roots).eval x ^ 2 :=
-      mul_pos hweight (sq_pos_of_ne_zero hF)
-    exact add_pos_of_pos_of_nonneg hfirst
+      right_ne_zero_of_mul (a := x - r) (by simpa [zigzagRootProduct] using hx)
+    simp only [zigzagRootJSum, eval_add, eval_mul, eval_C, eval_pow, eval_sub, eval_X]
+    exact add_pos_of_pos_of_nonneg (mul_pos (by nlinarith [sq_nonneg r]) (sq_pos_of_ne_zero hF))
       (mul_nonneg (sq_nonneg _) hrootsum)
 
 /-- Scaling a polynomial scales `zigzagJ` by the square of the scalar. -/

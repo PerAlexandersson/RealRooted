@@ -149,20 +149,13 @@ theorem IsTP2.has2x2InterlacingProperty0
     Has2x2InterlacingProperty0
       (C (A i₁ j₁)) (C (A i₁ j₂)) (C (A i₂ j₁)) (C (A i₂ j₂)) := by
   intro s t hs _ht
-  apply interl_const_entries_affine_of_det_nonneg
-  · exact hA.nonneg i₁ j₁
-  · exact hA.nonneg i₁ j₂
-  · exact hA.nonneg i₂ j₁
-  · exact hA.nonneg i₂ j₂
-  · exact hs
-  · by_cases hi_eq : i₁ = i₂
-    · subst i₂
-      simp [mul_comm]
-    by_cases hj_eq : j₁ = j₂
-    · subst j₂
-      simp
-    have := hA.minor_nonneg (lt_of_le_of_ne hi hi_eq) (lt_of_le_of_ne hj hj_eq)
-    linarith
+  refine interl_const_entries_affine_of_det_nonneg
+    (hA.nonneg _ _) (hA.nonneg _ _) (hA.nonneg _ _) (hA.nonneg _ _) hs ?_
+  rcases hi.eq_or_lt with rfl | hi'
+  · simp [mul_comm]
+  rcases hj.eq_or_lt with rfl | hj'
+  · simp
+  linarith [hA.minor_nonneg hi' hj']
 
 /-- Every ordered `2 × 2` selection from a rectangular totally nonnegative
 constant matrix satisfies the weak affine condition used by the polynomial

@@ -76,21 +76,14 @@ theorem HasNonnegCoeffs.realEulerInsertionStep
     HasNonnegCoeffs (realEulerInsertionStep c a p) := by
   intro k
   cases k with
-  | zero =>
-      rw [coeff_realEulerInsertionStep_zero]
-      exact mul_nonneg hc (hp 0)
+  | zero => simpa using mul_nonneg hc (hp 0)
   | succ k =>
       rw [coeff_realEulerInsertionStep_succ]
       by_cases hk : k ≤ p.natDegree
-      · have hka : (k : ℝ) < a := lt_of_le_of_lt (Nat.cast_le.mpr hk) ha
-        exact add_nonneg
-          (mul_nonneg (by positivity) (hp (k + 1)))
-          (mul_nonneg (by linarith) (hp k))
-      · have hpk : p.coeff k = 0 :=
-          coeff_eq_zero_of_natDegree_lt (Nat.lt_of_not_ge hk)
-        have hpks : p.coeff (k + 1) = 0 :=
-          coeff_eq_zero_of_natDegree_lt (by lia)
-        simp [hpk, hpks]
+      · exact add_nonneg (mul_nonneg (by positivity) (hp (k + 1)))
+          (mul_nonneg (by linarith [(Nat.cast_le.mpr hk : (k : ℝ) ≤ p.natDegree)]) (hp k))
+      · simp [coeff_eq_zero_of_natDegree_lt (show p.natDegree < k by lia),
+          coeff_eq_zero_of_natDegree_lt (show p.natDegree < k + 1 by lia)]
 
 /-- A positive real-slope Euler insertion propagates split simple negative
 roots and gives a coprime successor-degree interlacing pair. -/

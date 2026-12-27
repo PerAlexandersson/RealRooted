@@ -87,18 +87,12 @@ theorem IntervalRootData.strictMono_orderedRoot
     apply Multiset.coe_nodup.mp
     simpa using Polynomial.roots_nodup_of_splits_and_simple
       (fun r hr hderivative => hp.eval_derivative_ne_zero r hr hderivative)
-  have hstrict := hsorted.sortedLT_of_nodup hnodup
+  have hi (i : Fin n) : i.val < (p.roots.sort (· ≤ ·)).length := by
+    simp [hp.roots_sort_length]
   intro i j hij
-  have hi : i.val < (p.roots.sort (· ≤ ·)).length := by
-    rw [hp.roots_sort_length]
-    exact i.isLt
-  have hj : j.val < (p.roots.sort (· ≤ ·)).length := by
-    rw [hp.roots_sort_length]
-    exact j.isLt
-  change (p.roots.sort (· ≤ ·)).getD i 0 <
-    (p.roots.sort (· ≤ ·)).getD j 0
-  rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj]
-  exact hstrict.getElem_lt_getElem_of_lt hij
+  change (p.roots.sort (· ≤ ·)).getD i 0 < (p.roots.sort (· ≤ ·)).getD j 0
+  rw [List.getD_eq_getElem _ _ (hi i), List.getD_eq_getElem _ _ (hi j)]
+  exact (hsorted.sortedLT_of_nodup hnodup).getElem_lt_getElem_of_lt hij
 
 /-- If a split polynomial has positive value at zero and all roots are
 positive, multiplying it by `(-1)^n` makes its leading coefficient positive. -/

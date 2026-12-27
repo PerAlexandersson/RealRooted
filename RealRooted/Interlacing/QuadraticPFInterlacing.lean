@@ -389,22 +389,16 @@ theorem IsQuadraticDifferentialOrbit.no_common_root {P : ℕ → ℝ[X]} {ρ γ 
     (n : ℕ) (r : ℝ) : ¬ ((P n).IsRoot r ∧ (P (n + 1)).IsRoot r) := by
   rw [hP.eq n, hP.eq (n + 1)]
   apply no_common_root_of_appell_parameter
-    (P := fun n t => quadraticDifferentialOrbit ρ t n)
-    (fun _ => rfl) (fun t _ k =>
+    (P := fun n t => quadraticDifferentialOrbit ρ t n) (fun _ => rfl) (fun t _ k =>
       hasPosLeadingCoeff_of_monic
         ((isQuadraticDifferentialOrbit ρ t).monic_and_natDegree_eq k).1)
     (fun t ht k => (isQuadraticDifferentialOrbit ρ t).strictInterl hρ ht.le k)
     (fun t ht k => (isQuadraticDifferentialOrbit ρ t).hasSimpleRoots hρ ht k)
     (fun k t r => by
-      simpa only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one,
-        AlgHom.toLinearMap_apply, aeval_def, Algebra.algebraMap_self, eval₂_id] using
-        hasDerivAt_quadraticDifferentialOrbit ρ t (aeval r).toLinearMap (k + 1))
+      simpa using hasDerivAt_quadraticDifferentialOrbit ρ t (aeval r).toLinearMap (k + 1))
     (fun k t r => by
-      simpa only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one,
-        LinearMap.comp_apply, AlgHom.toLinearMap_apply, aeval_def, Algebra.algebraMap_self,
-        eval₂_id] using
-        hasDerivAt_quadraticDifferentialOrbit ρ t
-          ((aeval r).toLinearMap.comp derivative) (k + 1)) hγ n r
+      simpa using hasDerivAt_quadraticDifferentialOrbit ρ t
+        ((aeval r).toLinearMap.comp derivative) (k + 1)) hγ n r
 
 /-- Consecutive positive-parameter constant-start orbit rows are coprime. Together with their
 interlacing and simplicity, this gives genuine strict separation. -/
