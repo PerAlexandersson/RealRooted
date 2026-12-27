@@ -178,23 +178,13 @@ theorem zigzagBasis_coeff_sum_eval_odd (D k : ℕ) (H : ℝ[X]) (hk : D + 2 ≤ 
           ((2 * k + 1 : ℕ) : ℝ) =
       (2 : ℝ) ^ (D + 2) * ((D + 2).factorial : ℝ) *
         ∑ i ∈ range (D + 1), H.coeff i * (Nat.choose (k + D - i + 1) (D + 2) : ℝ) := by
-  classical
   rw [eval_mul, eval_finsetSum, mul_sum, mul_sum]
-  apply sum_congr rfl
-  intro i hi
+  refine sum_congr rfl fun i hi => ?_
   have hiD : i ≤ D := by have := mem_range.mp hi; lia
-  have hindex : i + (D - i) + 2 = D + 2 := by lia
-  have hchoose : k + (D - i) + 1 = k + D - i + 1 := by lia
   have hfactor := zigzagBasis_eval_odd i (D - i) k (by lia)
-  rw [hindex, hchoose] at hfactor
-  simp only [eval_mul] at hfactor
-  simp only [eval_mul, eval_C]
-  calc
-    (X ^ 2 - 1 : ℝ[X]).eval ((2 * k + 1 : ℕ) : ℝ) *
-        (H.coeff i * (zigzagBasis i (D - i)).eval ((2 * k + 1 : ℕ) : ℝ)) =
-      H.coeff i * ((X ^ 2 - 1 : ℝ[X]).eval ((2 * k + 1 : ℕ) : ℝ) *
-        (zigzagBasis i (D - i)).eval ((2 * k + 1 : ℕ) : ℝ)) := by ring
-    _ = _ := by rw [hfactor]; ring
+  rw [show i + (D - i) + 2 = D + 2 by lia, show k + (D - i) + 1 = k + D - i + 1 by lia] at hfactor
+  simp only [eval_mul, eval_C] at hfactor ⊢
+  linear_combination H.coeff i * hfactor
 
 /-- Negating the centered variable exchanges the two basis indices. -/
 theorem zigzagBasis_comp_neg_X (a b : ℕ) :

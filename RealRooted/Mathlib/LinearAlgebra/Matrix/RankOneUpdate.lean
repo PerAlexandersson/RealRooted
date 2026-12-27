@@ -116,19 +116,14 @@ theorem IsHermitian.charpoly_add_vecMulVec_self {A : Matrix n n ℝ} (hA : A.IsH
           ∏ j ∈ Finset.univ.erase i, (X - C (hA.eigenvalues j)) := by
   set U : Matrix n n ℝ := ↑hA.eigenvectorUnitary
   set w := star U *ᵥ v
-  have hU : star U * U = 1 := Unitary.coe_star_mul_self _
-  have hU' : U * star U = 1 := Unitary.coe_mul_star_self _
-  have hA' : A = U * diagonal hA.eigenvalues * star U := by
-    conv_lhs => rw [hA.spectral_theorem]
-    rw [Unitary.conjStarAlgAut_apply, RCLike.ofReal_real_eq_id, Function.id_comp]
-  have hw : U *ᵥ w = v := by rw [mulVec_mulVec, hU', one_mulVec]
-  have hst : star U = Uᵀ := by rw [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial]
-  have hv : vecMulVec v v = U * vecMulVec w w * star U := by
-    rw [mul_vecMulVec, vecMulVec_mul, hw, hst, vecMul_transpose, hw]
+  have hw : U *ᵥ w = v := by simp [w, U, mulVec_mulVec]
   have hsum : A + vecMulVec v v = U * (diagonal hA.eigenvalues + vecMulVec w w) * star U := by
-    rw [mul_add, add_mul, ← hA', ← hv]
-  rw [hsum, charpoly_mul_comm, ← mul_assoc, hU, one_mul,
-    charpoly_diagonal_add_vecMulVec]
+    conv_lhs => rw [hA.spectral_theorem]
+    rw [Unitary.conjStarAlgAut_apply, RCLike.ofReal_real_eq_id, Function.id_comp, mul_add, add_mul,
+      mul_vecMulVec, vecMulVec_mul, hw, star_eq_conjTranspose,
+      conjTranspose_eq_transpose_of_trivial, vecMul_transpose, hw]
+  rw [hsum, charpoly_mul_comm, ← mul_assoc, show star U * U = 1 from Unitary.coe_star_mul_self _,
+    one_mul, charpoly_diagonal_add_vecMulVec]
   simp_rw [← sq]
 
 /-- **Secular equation**, with the characteristic polynomial of `A` on the right-hand side. -/

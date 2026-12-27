@@ -40,26 +40,8 @@ def wordExponent {n m : ℕ} (w : Fin n → Fin m) : Fin m →₀ ℕ :=
 theorem wordExponent_eq_toFinsupp_wordContent {n m : ℕ}
     (w : Fin n → Fin m) :
     wordExponent w = (wordContent w).toFinsupp := by
-  classical
   ext a
-  unfold wordExponent wordContent
-  simp only [Multiset.toFinsupp_apply]
-  rw [Multiset.count_map]
-  have hfilter :
-      Multiset.filter (fun i => a = w i) Finset.univ.val =
-        (Finset.univ.filter fun i => a = w i).val := rfl
-  rw [hfilter]
-  change (∑ i, Finsupp.single (w i) 1) a =
-    (Finset.univ.filter fun i => a = w i).card
-  rw [Finset.card_filter]
-  change (Finsupp.applyAddHom a) (∑ i, Finsupp.single (w i) 1) = _
-  rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  by_cases h : w i = a
-  · subst a
-    simp
-  · simp [Ne.symm h]
+  simp [wordExponent, wordContent, Finsupp.single_apply, eq_comm]
 
 @[simp]
 theorem wordContent_relabelWord {n m : ℕ} (e : Equiv.Perm (Fin m))

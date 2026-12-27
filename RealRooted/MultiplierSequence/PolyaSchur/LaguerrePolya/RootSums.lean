@@ -159,22 +159,17 @@ theorem IsLaguerrePolya.summable_analyticOrderNatAt_mul_inv_sq {f : ℂ → ℂ}
   by_cases hzero : f = 0
   · simp [hzero, analyticOrderNatAt]
   obtain ⟨g, hg, hg0, hfg⟩ := hf.exists_eq_sub_pow_mul hzero 0
-  have hfg' : f = fun z => z ^ analyticOrderNatAt f 0 * g z := by
-    funext z
-    simpa only [ofReal_zero, sub_zero] using hfg z
-  have hs : Summable (fun r : ℝ => (analyticOrderNatAt g (r : ℂ) : ℝ) * r⁻¹ ^ 2) := by
-    simpa only [zero_sub, inv_neg, neg_sq] using
-      hg.summable_analyticOrderNatAt_mul_inv_sq_sub hg0
-  refine hs.congr fun r => ?_
+  have hfg' : f = fun z => z ^ analyticOrderNatAt f 0 * g z :=
+    funext fun z => by simpa only [ofReal_zero, sub_zero] using hfg z
+  refine (hg.summable_analyticOrderNatAt_mul_inv_sq_sub hg0).congr fun r => ?_
   by_cases hr : r = 0
-  · simp only [hr, inv_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
-      zero_pow, mul_zero]
-  have hpow : analyticOrderAt (fun z : ℂ => z ^ analyticOrderNatAt f 0) (r : ℂ) = 0 :=
-    analyticOrderAt_eq_zero.mpr (.inr (pow_ne_zero _ (ofReal_ne_zero.mpr hr)))
+  · simp [hr]
   have hord : analyticOrderAt f (r : ℂ) = analyticOrderAt g (r : ℂ) := by
     rw [hfg', analyticOrderAt_fun_mul (f := fun z : ℂ => z ^ analyticOrderNatAt f 0)
-      (by fun_prop) (hg.differentiable.analyticAt _), hpow, zero_add]
-  simp only [analyticOrderNatAt, hord]
+      (by fun_prop) (hg.differentiable.analyticAt _),
+      (analyticOrderAt_eq_zero (f := fun z : ℂ => z ^ analyticOrderNatAt f 0)).mpr
+        (.inr (pow_ne_zero _ (ofReal_ne_zero.mpr hr))), zero_add]
+  simp only [analyticOrderNatAt, hord, zero_sub, inv_neg, neg_sq]
 
 /-- The exact summability hypothesis of the genus-one divisor product holds for
 all Laguerre–Pólya functions, including those of order two. -/

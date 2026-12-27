@@ -98,25 +98,19 @@ theorem weightedStripRow_no_common_root_zero {e : ℝ} (he : 0 ≤ e)
 theorem weightedStripRow_interl_succ {rho e : ℝ} (hrho : 0 ≤ rho)
     (he : 0 ≤ e) (hehalf : e ≤ 1 / 2) (n : ℕ) :
     Interl (weightedStripRow rho e n) (weightedStripRow rho e (n + 1)) := by
-  rcases hrho.eq_or_lt with hzero | hrho
-  · subst rho
-    let r : ℕ → ℝ := fun k => 1 / ((k : ℝ) + 1)
-    have hr (k : ℕ) : 0 < r k := by dsimp [r]; positivity
-    have hlim : Filter.Tendsto r Filter.atTop (nhds 0) :=
-      tendsto_one_div_add_atTop_nhds_zero_nat
-    have hpf (m k : ℕ) : IsPFPolynomial (weightedStripRow (r k) e m) := by
-      exact IsPFPolynomial.of_realRooted_nonneg
-        (weightedStripRow_hasNonnegCoeffs (hr k).le hehalf m)
+  rcases hrho.eq_or_lt with rfl | hrho
+  · let r : ℕ → ℝ := fun k => 1 / ((k : ℝ) + 1)
+    have hr (k : ℕ) : 0 < r k := one_div_pos.2 k.cast_add_one_pos
+    have hlim : Filter.Tendsto r Filter.atTop (nhds 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+    have hpf (m k : ℕ) : IsPFPolynomial (weightedStripRow (r k) e m) :=
+      IsPFPolynomial.of_realRooted_nonneg (weightedStripRow_hasNonnegCoeffs (hr k).le hehalf m)
         (weightedStripRow_roots_of_pos (hr k) he hehalf m).1
-    apply interl_of_pf_coeff_tendsto_of_natDegree_le (N := (n + 1) / 2)
-      (hpf n) (hpf (n + 1))
+    exact interl_of_pf_coeff_tendsto_of_natDegree_le (N := (n + 1) / 2) (hpf n) (hpf (n + 1))
       (fun k => (weightedStripRow_strictInterl_succ_of_pos (hr k) he hehalf n).toInterl)
-    · intro k
-      rw [weightedStripRow_natDegree (hr k).le hehalf]
-      lia
-    · exact fun k => (weightedStripRow_natDegree (hr k).le hehalf (n + 1)).le
-    · exact fun i => (weightedStripRow_coeff_continuous e n i).continuousAt.tendsto.comp hlim
-    · exact fun i => (weightedStripRow_coeff_continuous e (n + 1) i).continuousAt.tendsto.comp hlim
+      (fun k => (weightedStripRow_natDegree (hr k).le hehalf n).trans_le (by lia))
+      (fun k => (weightedStripRow_natDegree (hr k).le hehalf (n + 1)).le)
+      (fun i => (weightedStripRow_coeff_continuous e n i).continuousAt.tendsto.comp hlim)
+      (fun i => (weightedStripRow_coeff_continuous e (n + 1) i).continuousAt.tendsto.comp hlim)
   · exact (weightedStripRow_strictInterl_succ_of_pos hrho he hehalf n).toInterl
 
 /-- All half-height strip rows are real-rooted and consecutive rows interlace. -/

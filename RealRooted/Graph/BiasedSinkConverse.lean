@@ -108,21 +108,16 @@ private theorem weightedIndepPolyOn_frozen (H D : Finset V) (w : V → ℝ)
   induction D using Finset.induction_on with
   | empty => simp
   | @insert v D hv ih =>
-    have hvH : v ∉ H := fun h => (disjoint_left.mp hHD) h (mem_insert_self _ _)
-    have hHD' : Disjoint H D := hHD.mono_right (subset_insert _ _)
-    have hD' : G.IsIndepSet (D : Set V) := hD.mono (by intro u hu; exact mem_insert_of_mem hu)
-    have hcross' : ∀ u ∈ H, ∀ d ∈ D, ¬ G.Adj u d :=
-      fun u hu d hd => hcross u hu d (mem_insert_of_mem hd)
-    have hw' : ∀ d ∈ D, w d = 1 := fun d hd => hw d (mem_insert_of_mem hd)
-    have hf : (H ∪ D).filter (fun u => ¬ G.Adj v u) = H ∪ D := by
-      apply filter_true_of_mem
-      intro u hu
+    have hvH : v ∉ H := disjoint_right.mp hHD (mem_insert_self _ _)
+    have hf : (H ∪ D).filter (fun u => ¬ G.Adj v u) = H ∪ D := filter_true_of_mem fun u hu => by
       rcases mem_union.mp hu with hu | hu
       · exact fun h => hcross u hu v (mem_insert_self _ _) h.symm
-      · exact hD (mem_insert_self _ _) (mem_insert_of_mem hu) ((ne_of_mem_of_not_mem hu hv).symm)
+      · exact hD (mem_insert_self _ _) (mem_insert_of_mem hu) (ne_of_mem_of_not_mem hu hv).symm
     rw [union_insert, weightedIndepPolyOn_insert G w (by simp [hvH, hv]), hf,
-      ih hHD' hD' hcross' hw', hw v (mem_insert_self _ _), C_1, one_mul, card_insert_of_notMem hv,
-      pow_succ]
+      ih (hHD.mono_right (subset_insert _ _)) (hD.mono (by simp))
+        (fun u hu d hd => hcross u hu d (mem_insert_of_mem hd))
+        fun d hd => hw d (mem_insert_of_mem hd),
+      hw v (mem_insert_self _ _), C_1, one_mul, card_insert_of_notMem hv, pow_succ]
     ring
 
 private theorem frozenSinkWeight_center (c : V) (L : Finset V) (O : Orientation G)

@@ -123,20 +123,14 @@ theorem A_expSeq_pos {ε : ℝ} (hε : 0 < ε) (n m : ℕ) : 0 < A (expSeq ε) n
     (Matrix.of fun i j : Fin n => (ε ^ (j:ℕ))⁻¹ * ((m + (i:ℕ)).descFactorial j : ℝ))
   have hr := Matrix.det_mul_row (fun j : Fin n => (ε ^ (j:ℕ))⁻¹)
     (Matrix.of fun i j : Fin n => ((m + (i:ℕ)).descFactorial j : ℝ))
-  simp only [Matrix.of_apply] at hc hr
-  rw [hc, hr]
   have hv := Matrix.det_eval_matrixOfPolynomials_eq_det_vandermonde
     (fun i : Fin n => ((m + (i:ℕ) : ℕ) : ℝ)) (fun j => descPochhammer ℝ j)
     (fun j => descPochhammer_natDegree ℝ j) (fun j => monic_descPochhammer ℝ j)
-  simp only [descPochhammer_eval_eq_descFactorial] at hv
-  rw [← hv, Matrix.det_vandermonde]
-  refine mul_pos (Finset.prod_pos fun i _ => by positivity) (mul_pos
-    (Finset.prod_pos fun i _ => by positivity) (Finset.prod_pos fun i _ =>
-      Finset.prod_pos fun j hj => ?_))
-  simp only [Finset.mem_Ioi] at hj
-  have : (i:ℕ) < j := hj
-  push_cast
-  linarith [show ((i:ℕ):ℝ) < (j:ℕ) by exact_mod_cast this]
+  simp only [Matrix.of_apply, descPochhammer_eval_eq_descFactorial] at hc hr hv
+  rw [hc, hr, ← hv, Matrix.det_vandermonde]
+  refine mul_pos (by positivity) (mul_pos (by positivity)
+    (Finset.prod_pos fun i _ => Finset.prod_pos fun j hj => ?_))
+  exact sub_pos.mpr (by exact_mod_cast Nat.add_lt_add_left (Fin.lt_def.mp (Finset.mem_Ioi.mp hj)) m)
 
 /-- Edrei's Observation II: if `a` is a Pólya frequency sequence with `a 0 = 1` and `ε > 0`,
 then `a ⋆ exp (ε ·)` has property (P): all consecutive Toeplitz minors are strictly positive.

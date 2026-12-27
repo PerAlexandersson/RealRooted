@@ -85,23 +85,16 @@ theorem HasCommonInterleaver.card_roots_filter_lt_le_one {f g : ℝ[X]} {u : ℝ
     (h : HasCommonInterleaver [f, g]) (hdeg : g.natDegree = f.natDegree)
     (hg : IsRealRootedIn (Ici u) g) : (f.roots.filter (· < u)).card ≤ 1 := by
   classical
-  let s := f.roots.toFinset.filter (· < u)
-  by_cases hs : s.Nonempty
-  · let t := s.max' hs
-    have ht : t < u := (Finset.mem_filter.mp (Finset.max'_mem s hs)).2
-    have hfilter : f.roots.filter (· < u) = f.roots.filter (· ≤ t) := by
-      apply Multiset.filter_congr
-      intro r hr
-      exact ⟨fun hru ↦ Finset.le_max' s r (by simpa [s] using And.intro hr hru),
-        fun hrt ↦ hrt.trans_lt ht⟩
-    have hz : g.roots.filter (· ≤ t) = 0 := by
-      apply Multiset.filter_eq_nil.mpr
-      exact fun r hr hrt => (not_lt.mpr (hg.mem_of_mem_roots hr)) (hrt.trans_lt ht)
-    rw [hfilter]
-    simpa only [hz, Multiset.card_zero, zero_add] using (h.card_roots_filter_le hdeg t).1
-  · have hz : f.roots.filter (· < u) = 0 := by
-      apply Multiset.filter_eq_nil.mpr
-      exact fun r hr hru => hs ⟨r, by simpa [s] using And.intro hr hru⟩
-    simp only [hz, Multiset.card_zero, zero_le]
+  by_cases hs : (f.roots.toFinset.filter (· < u)).Nonempty
+  · obtain ⟨t, ht, hmax⟩ := (f.roots.toFinset.filter (· < u)).exists_max_image id hs
+    simp only [Finset.mem_filter, Multiset.mem_toFinset] at ht
+    have hfilter : f.roots.filter (· < u) = f.roots.filter (· ≤ t) :=
+      Multiset.filter_congr fun r hr =>
+        ⟨fun hru => hmax r (by simp [hr, hru]), fun hrt => hrt.trans_lt ht.2⟩
+    have hz : g.roots.filter (· ≤ t) = 0 := Multiset.filter_eq_nil.mpr fun r hr hrt =>
+      not_lt.mpr (hg.mem_of_mem_roots hr) (hrt.trans_lt ht.2)
+    simpa only [hfilter, hz, Multiset.card_zero, zero_add] using (h.card_roots_filter_le hdeg t).1
+  · rw [Multiset.filter_eq_nil.mpr fun r hr hru => hs ⟨r, by simpa using And.intro hr hru⟩]
+    simp
 
 end RealRooted

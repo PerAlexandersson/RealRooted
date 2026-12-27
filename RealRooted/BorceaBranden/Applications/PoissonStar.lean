@@ -343,36 +343,25 @@ private def fallingEnd {R M : Type*} [CommRing R] [AddCommGroup M]
   | 0 => 1
   | n + 1 => (A - n) * fallingEnd A n
 
-private theorem opZ_pow_apply {R : Type*} [CommSemiring R]
-    (a : ℕ) (P : MvPolynomial Bool R) :
-    (opZ ^ a) P = z ^ a * shiftDeriv true a P := by
-  induction a with
-  | zero => simp [shiftDeriv]
-  | succ a ih =>
-      rw [pow_succ', mul_apply_eq_comp, ih]
-      change z * (MvPolynomial.pderiv true
-        (z ^ a * shiftDeriv true a P) +
-        z ^ a * shiftDeriv true a P) = _
-      rw [MvPolynomial.pderiv_mul, MvPolynomial.pderiv_pow,
-        MvPolynomial.pderiv_X_of_ne (i := true) (j := false) (by decide)]
-      change _ = z ^ (a + 1) * (shiftMap true ^ (a + 1)) P
-      have hshift : (shiftMap true ^ (a + 1)) P =
-          MvPolynomial.pderiv true (shiftDeriv true a P) +
-            shiftDeriv true a P := by
-        rw [pow_succ', mul_apply_eq_comp]
-        rfl
-      rw [hshift]
-      change _ = z ^ (a + 1) *
-        (MvPolynomial.pderiv true (shiftDeriv true a P) +
-          shiftDeriv true a P)
-      ring
-
 /-- One step of `shiftDeriv`: the derivative plus the input. -/
 private theorem shiftDeriv_succ {R σ : Type*} [CommSemiring R] (q : σ) (n : ℕ)
     (P : MvPolynomial σ R) :
     shiftDeriv q (n + 1) P = MvPolynomial.pderiv q (shiftDeriv q n P) + shiftDeriv q n P := by
   rw [shiftDeriv, pow_succ', mul_apply_eq_comp]
   rfl
+
+private theorem opZ_pow_apply {R : Type*} [CommSemiring R]
+    (a : ℕ) (P : MvPolynomial Bool R) :
+    (opZ ^ a) P = z ^ a * shiftDeriv true a P := by
+  induction a with
+  | zero => simp [shiftDeriv]
+  | succ a ih =>
+      rw [pow_succ', mul_apply_eq_comp, ih, shiftDeriv_succ]
+      change z * (MvPolynomial.pderiv true
+        (z ^ a * shiftDeriv true a P) + z ^ a * shiftDeriv true a P) = _
+      rw [MvPolynomial.pderiv_mul, MvPolynomial.pderiv_pow,
+        MvPolynomial.pderiv_X_of_ne (i := true) (j := false) (by decide)]
+      ring
 
 private theorem fallingEnd_opV_apply {R : Type*} [CommRing R]
     (b : ℕ) (P : MvPolynomial Bool R) :
@@ -398,20 +387,7 @@ private theorem shiftDeriv_z_pow_mul {R : Type*} [CommSemiring R]
   induction b with
   | zero => rfl
   | succ b ih =>
-      change (shiftMap true ^ (b + 1)) (z ^ a * P) = _
-      have hleft : (shiftMap true ^ (b + 1)) (z ^ a * P) =
-          MvPolynomial.pderiv true (shiftDeriv true b (z ^ a * P)) +
-            shiftDeriv true b (z ^ a * P) := by
-        rw [pow_succ', mul_apply_eq_comp]
-        rfl
-      have hright : (shiftMap true ^ (b + 1)) P =
-          MvPolynomial.pderiv true (shiftDeriv true b P) +
-            shiftDeriv true b P := by
-        rw [pow_succ', mul_apply_eq_comp]
-        rfl
-      rw [hleft]
-      change _ = z ^ a * (shiftMap true ^ (b + 1)) P
-      rw [hright, ih, MvPolynomial.pderiv_mul,
+      rw [shiftDeriv_succ, shiftDeriv_succ, ih, MvPolynomial.pderiv_mul,
         MvPolynomial.pderiv_pow,
         MvPolynomial.pderiv_X_of_ne (i := true) (j := false) (by decide)]
       ring

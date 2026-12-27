@@ -124,17 +124,11 @@ theorem wassersteinEDist_empiricalRootMeasure_eq {f g : ℝ[X]}
     (orderedRoot f f.natDegree) (orderedRoot g f.natDegree)
     (monotone_orderedRoot_of_card hcf) (monotone_orderedRoot_of_card hcg)
   rw [sum_dirac_orderedRoot hcf, sum_dirac_orderedRoot hcg] at h
-  have hz : ((List.ofFn (orderedRoot f f.natDegree)).zipWith (fun x y => |x - y|)
-      (List.ofFn (orderedRoot g f.natDegree))) =
-        List.ofFn (fun i => |orderedRoot f f.natDegree i - orderedRoot g f.natDegree i|) := by
-    apply List.ext_getElem
-    · simp
-    · intro i hi hj
-      simp
   have hs : rootDistance f g =
       ∑ i, |orderedRoot f f.natDegree i - orderedRoot g f.natDegree i| := by
-    rw [rootDistance, ← ofFn_orderedRoot_eq hcf, ← ofFn_orderedRoot_eq hcg,
-      hz, List.sum_ofFn]
+    rw [rootDistance, ← ofFn_orderedRoot_eq hcf, ← ofFn_orderedRoot_eq hcg, ← List.sum_ofFn]
+    congr 1
+    apply List.ext_getElem <;> simp
   simpa only [empiricalRootMeasure, ← hd, hs] using h
 
 /-- The finite real value of Wasserstein distance between two empirical root measures. -/

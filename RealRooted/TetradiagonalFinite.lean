@@ -179,19 +179,13 @@ theorem IsPositivePivotReconstructionOn.isTotallyNonneg
     (hK : ∀ r k, r + k ≤ N - 1 → 0 ≤ lowerContinuant ell m r k) :
     (tetradiagonalMatrix d s t N).IsTotallyNonneg := by
   obtain ⟨a, b, ha, hb, he⟩ := h.exists_factorization_iff_continuants hm |>.mpr hK
-  let u' i := if i < N then u i else 1
-  have hu' (i : ℕ) : 0 ≤ u' i := by
-    dsimp only [u']
-    split_ifs with hi
-    · exact (h.1 i hi).le
-    · exact zero_le_one
-  have hU : Matrix.upperBidiagonalFin N u' (fun _ => 1) =
+  have hU : Matrix.upperBidiagonalFin N (fun i => |u i|) (fun _ => 1) =
       Matrix.upperBidiagonalFin N u (fun _ => 1) := by
     ext i j
-    simp only [Matrix.upperBidiagonalFin_apply, u', ite_eq_left i.isLt]
+    simp [abs_of_pos (h.1 i i.isLt)]
   have hTN := Matrix.isTotallyNonneg_threeBidiagonalProduction
-    (fun _ => 1) a (fun _ => 1) b u' (fun _ => 1) N
-    (fun i => ⟨zero_le_one, ha i, zero_le_one, hb i, hu' i, zero_le_one⟩)
+    (fun _ => 1) a (fun _ => 1) b (fun i => |u i|) (fun _ => 1) N
+    fun i => ⟨zero_le_one, ha i, zero_le_one, hb i, abs_nonneg _, zero_le_one⟩
   rw [he]
   simpa only [Matrix.threeBidiagonalProduction, hU] using hTN
 

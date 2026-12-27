@@ -97,21 +97,16 @@ theorem IsLaguerrePolya.exists_eq_canonicalProduct_of_ne_zero {f : ℂ → ℂ}
         f z = (c : ℂ) * exp (-(a : ℂ) * z ^ 2 + (b : ℂ) * z) *
           ∏' k, (1 - (y k : ℂ) * z) * exp ((y k : ℂ) * z) := by
   have hs := hf.summable_divisor_toNat_mul_norm_inv_sq
-  have hP := TauCeti.differentiable_divisorProductOne hs
   obtain ⟨L, hL, heq⟩ := TauCeti.exists_differentiableOn_eqOn_mul_exp_of_divisor_eq
     (convex_univ.isSimplyConnected Set.univ_nonempty) isOpen_univ hf.analyticOnNhd
-    (fun z _ => hP.analyticAt z) ⟨0, Set.mem_univ _, hf0⟩
-    ⟨0, Set.mem_univ _, by simp⟩ (TauCeti.divisor_divisorProductOne hf.differentiable hf0 hs).symm
-  have hQ : Differentiable ℂ (fun z => exp (L z)) :=
-    (differentiableOn_univ.mp hL).cexp
-  have hQlp := hf.of_divisorProductOne_mul hf0 hQ (fun z => heq (Set.mem_univ z))
-  obtain ⟨c, a, b, hc, ha, hQeq⟩ :=
-    hQlp.exists_eq_exp_quadratic_of_forall_ne_zero (fun z => exp_ne_zero (L z))
+    (fun z _ => (TauCeti.differentiable_divisorProductOne hs).analyticAt z) ⟨0, trivial, hf0⟩
+    ⟨0, trivial, by simp⟩ (TauCeti.divisor_divisorProductOne hf.differentiable hf0 hs).symm
+  obtain ⟨c, a, b, hc, ha, hQeq⟩ := (hf.of_divisorProductOne_mul hf0
+    (differentiableOn_univ.mp hL).cexp (fun z => heq (Set.mem_univ z))
+    ).exists_eq_exp_quadratic_of_forall_ne_zero (fun z => exp_ne_zero (L z))
   obtain ⟨y, hy, hyP⟩ := exists_sequence_divisorProductOne hf hf0
   refine ⟨c, a, b, y, hc, ha, hy, fun z => ?_⟩
-  calc
-    f z = TauCeti.divisorProductOne f z * exp (L z) := heq (Set.mem_univ z)
-    _ = _ := by rw [hQeq z, hyP z, mul_comm]
+  simp only [heq (Set.mem_univ z), hQeq z, hyP z, mul_comm]
 
 /-- Every Laguerre–Pólya function has the classical genus-one canonical-product form,
 including an origin multiplicity and zero padding for finitely many remaining zeros. -/

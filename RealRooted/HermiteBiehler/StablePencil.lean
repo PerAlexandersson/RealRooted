@@ -65,21 +65,13 @@ theorem MvUpperHalfPlaneStableOrZero.eq_zero_pair_or_stablePencil
     (f = 0 ∧ g = 0) ∨ IsUpperHalfPlaneStablePencil f g := by
   rcases h with hzero | hstable
   · left
-    have hfmap : complexify f = 0 := by
-      apply Polynomial.funext
-      intro z
-      have heval := congrArg (MvPolynomial.eval ![z, 0]) hzero
-      simpa using heval
-    have hf : f = 0 :=
-      (Polynomial.map_eq_zero_iff Complex.ofReal_injective).mp hfmap
+    have hf : f = 0 := (Polynomial.map_eq_zero_iff Complex.ofReal_injective).mp
+      (show complexify f = 0 from Polynomial.funext fun z => by
+        simpa using congrArg (MvPolynomial.eval ![z, 0]) hzero)
     subst f
-    have hgmap : complexify g = 0 := by
-      apply Polynomial.funext
-      intro z
-      have heval := congrArg (MvPolynomial.eval ![z, 1]) hzero
-      simpa using heval
-    exact ⟨rfl,
-      (Polynomial.map_eq_zero_iff Complex.ofReal_injective).mp hgmap⟩
+    exact ⟨rfl, (Polynomial.map_eq_zero_iff Complex.ofReal_injective).mp
+      (show complexify g = 0 from Polynomial.funext fun z => by
+        simpa using congrArg (MvPolynomial.eval ![z, 1]) hzero)⟩
   · exact Or.inr hstable.isUpperHalfPlaneStablePencil
 
 /-- Specializing a stable pencil at `w = i` gives a stable

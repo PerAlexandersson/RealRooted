@@ -49,23 +49,16 @@ theorem IsPFMultiplierSequence.coeff_zero_tail_of_coeff_zero_pos
     (hzero : 0 < gamma 0) {n m : ℕ} (hn : gamma n = 0) (hnm : n ≤ m) :
     gamma m = 0 := by
   by_contra hm
-  have hn0 : 0 < n := by
-    by_contra hn0
-    have : n = 0 := by lia
-    subst n
-    exact hzero.ne' hn
-  have hnm' : n < m := lt_of_le_of_ne hnm (by rintro rfl; exact hm hn)
+  have hn0 : 0 < n := Nat.pos_of_ne_zero (by rintro rfl; exact hzero.ne' hn)
   let p := jensenPolynomial m gamma
   have htop : p.coeff m ≠ 0 := by simp [p, coeff_jensenPolynomial, hm]
-  have hp0 : p ≠ 0 := fun hp0 => htop (by simp [hp0])
   have hp : IsPFPolynomial p := by
     simpa [p] using isPFPolynomial_jensenPolynomial_of_PFMultiplierSequence hgamma m
   have hnozero := hasNoInternalCoeffZeros_of_hasNonnegCoeffs_of_eq_zero_or_splits
-    hp.hasNonnegCoeffs (Or.inr (hp.ne_zero_and_splits hp0).2)
-  have hcoeff0 : p.coeff 0 ≠ 0 := by simp [p, hzero.ne']
-  have hdeg : m ≤ p.natDegree := le_natDegree_of_ne_zero htop
-  have hcoeffn : p.coeff n ≠ 0 := hnozero 0 n m hn0 hnm' hdeg hcoeff0 htop
-  simp [p, coeff_jensenPolynomial, hn] at hcoeffn
+    hp.hasNonnegCoeffs (Or.inr (hp.ne_zero_and_splits fun hp0 => htop (by simp [hp0])).2)
+  have := hnozero 0 n m hn0 (lt_of_le_of_ne hnm (by rintro rfl; exact hm hn))
+    (le_natDegree_of_ne_zero htop) (by simp [p, coeff_jensenPolynomial, hzero.ne']) htop
+  simp [p, coeff_jensenPolynomial, hn] at this
 
 /-- A PF multiplier sequence with positive zeroth coefficient has geometric
 coefficient growth. -/

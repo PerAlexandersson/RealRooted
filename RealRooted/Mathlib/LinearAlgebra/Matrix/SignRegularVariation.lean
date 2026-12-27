@@ -35,16 +35,11 @@ theorem Matrix.IsSignConsistentOrder.signVariations_mulVec_le_card_sub_one
     Fin.signVariations (A.mulVec x) ≤ q - 1 := by
   refine Fin.signVariations_le_of_tendsto
     (l := (atTop : Filter ℝ))
-    (f := fun a => (Matrix.gaussianMatrix m a * A).mulVec x) ?_ ?_
-  · have hcont : Continuous
-        (fun M : Matrix (Fin m) (Fin q) ℝ => M.mulVec x) :=
-      continuous_id.matrix_mulVec continuous_const
-    exact hcont.continuousAt.tendsto.comp
-      (Matrix.tendsto_gaussianMatrix_mul_atTop A)
-  · filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with a ha
-    have hstrict :
-        (Matrix.gaussianMatrix m a * A).IsStrictlySignConsistentOrder q :=
-      hA.isStrictlySignConsistentOrder_gaussianMatrix_mul hAinj ha
-    exact Matrix.signVariations_mulVec_le_card_sub_one_of_strictMaximalMinors
-      hqm (fun ⦃rows rows'⦄ hrows hrows' =>
-        hstrict hrows hrows' strictMono_id strictMono_id) x
+    (f := fun a => (Matrix.gaussianMatrix m a * A).mulVec x)
+    ((continuous_id.matrix_mulVec continuous_const |>.tendsto _).comp
+      (Matrix.tendsto_gaussianMatrix_mul_atTop A)) ?_
+  filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with a ha
+  exact Matrix.signVariations_mulVec_le_card_sub_one_of_strictMaximalMinors
+    hqm (fun ⦃rows rows'⦄ hrows hrows' =>
+      hA.isStrictlySignConsistentOrder_gaussianMatrix_mul hAinj ha hrows hrows'
+        strictMono_id strictMono_id) x

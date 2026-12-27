@@ -258,25 +258,20 @@ private theorem eq_of_eventually_eq_hessenberg_ratio (Q : ℂ[X]) (hQ : Q.coeff 
 theorem HessenbergModulusTie.frequently (Q : ℂ[X]) (hQ : Q.coeff 0 = 1)
     (hdeg : 2 ≤ Q.natDegree) {t₀ : ℂ} (htie : HessenbergModulusTie Q t₀) :
     ∃ᶠ t in 𝓝[≠] t₀, HessenbergModulusTie Q t := by
-  by_contra hn
-  have hnot : ∀ᶠ t in 𝓝[≠] t₀, ¬HessenbergModulusTie Q t := not_frequently.mp hn
-  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp (eventually_nhdsWithin_iff.mp hnot)
+  by_contra! hn
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp (eventually_nhdsWithin_iff.mp hn)
   obtain ⟨R, hR, u, hua, hroot, hminu⟩ :=
-    exists_analyticOnNhd_minimal_root_extension Q hQ hdeg hr
-      (fun t ht => hball ht.1 ht.2)
+    exists_analyticOnNhd_minimal_root_extension Q hQ hdeg hr fun t ht => hball ht.1 ht.2
   have heq (w : ℂ) (hw : Q.eval w = t₀ * w)
       (hminw : ∀ z, Q.eval z = t₀ * z → ‖w‖ ≤ ‖z‖) : w = u t₀ :=
     eq_of_eventually_eq_hessenberg_ratio Q hQ hR
       (hua t₀ (mem_ball_self hR)).continuousAt hroot hw
       (eventually_eq_hessenberg_minimal_ratio Q hQ hR hua hroot hminu hw hminw)
-  obtain ⟨w, hw, hminw, hwtie⟩ := htie
-  have hwu := heq w hw hminw
-  rcases hwtie with hd | ⟨v, hv, hvw, hvnorm⟩
-  · have hdn := hessenberg_root_derivative_ne_zero Q hQ (hua t₀ (mem_ball_self hR))
-      (mem_of_superset (ball_mem_nhds t₀ hR) hroot)
-    exact hdn (hwu ▸ hd)
-  · have hveq := heq v hv (fun z hz => by rw [hvnorm]; exact hminw z hz)
-    exact hvw (hveq.trans hwu.symm)
+  obtain ⟨w, hw, hminw, hd | ⟨v, hv, hvw, hvnorm⟩⟩ := htie
+  · exact hessenberg_root_derivative_ne_zero Q hQ (hua t₀ (mem_ball_self hR))
+      (mem_of_superset (ball_mem_nhds t₀ hR) hroot) (heq w hw hminw ▸ hd)
+  · exact hvw ((heq v hv fun z hz => by rw [hvnorm]; exact hminw z hz).trans
+      (heq w hw hminw).symm)
 
 /-- At a simple-root parameter, the multiplicity-sensitive tie predicate supplies the
 complete simple-root BKW theorem without extra branch hypotheses. -/

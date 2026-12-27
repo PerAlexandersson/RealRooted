@@ -52,25 +52,9 @@ theorem IntervalRootData.insertionOperator
 theorem IntervalRootData.C_mul
     {p : ℝ[X]} {n : ℕ} (hp : IntervalRootData p n) {c : ℝ} (hc : c ≠ 0) :
     IntervalRootData (C c * p) n := by
-  have hp_ne : p ≠ 0 := by
-    intro hzero
-    apply hp.eval_zero_ne
-    simp [hzero]
-  have hcp_ne : C c * p ≠ 0 := mul_ne_zero (C_ne_zero.mpr hc) hp_ne
-  refine ⟨by rw [natDegree_C_mul hc, hp.natDegree_eq], ?_, hp.splits.C_mul c, ?_, ?_⟩
-  · simp [hc, hp.eval_zero_ne]
-  · intro r hr
-    apply hp.roots_mem_Ioo r
-    have hr_scaled := (mem_roots hcp_ne).mp hr
-    apply (mem_roots hp_ne).mpr
-    rw [IsRoot.def] at hr_scaled ⊢
-    simpa [hc] using hr_scaled
-  · intro r hr
-    have hrp : p.IsRoot r := by
-      rw [IsRoot.def] at hr ⊢
-      simpa [hc] using hr
-    have hder := hp.eval_derivative_ne_zero r hrp
-    simpa [hc] using mul_ne_zero hc hder
+  refine ⟨by rw [natDegree_C_mul hc, hp.natDegree_eq], by simp [hc, hp.eval_zero_ne],
+    hp.splits.C_mul c, by simpa [roots_C_mul _ hc] using hp.roots_mem_Ioo, fun r hr => ?_⟩
+  simpa [hc] using hp.eval_derivative_ne_zero r (by simpa [hc] using hr)
 
 /-- Horizontal propagation through the finite-offset triangle.  The condition
 `t ≤ d` is exactly what makes `b-a = d+1-t` strictly positive at every step. -/

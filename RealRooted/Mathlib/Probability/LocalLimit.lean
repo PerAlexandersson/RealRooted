@@ -724,17 +724,12 @@ private lemma LLTData.reflect (h : LLTData b μ σ) :
   nozero n i j k hij hjk hi hk := h.nozero n (-k) (-j) (-i) (by lia) (by lia) hk hi
   sigma := h.sigma
   win η hη := by
-    filter_upwards [h.win η hη] with n hW
-    intro p q hpq
-    have hx : ∀ j : ℤ, xs (-μ n) (σ n) j = -xs (μ n) (σ n) (-j) := by
-      intro j; unfold xs; push_cast; ring
-    have hsum : ∑ j ∈ Finset.Icc p q, b n (-j) = ∑ j ∈ Finset.Icc (-q) (-p), b n j := by
-      apply Finset.sum_nbij' (fun j => -j) (fun j => -j)
-      · intro a ha; simp only [Finset.mem_Icc] at ha ⊢; lia
-      · intro a ha; simp only [Finset.mem_Icc] at ha ⊢; lia
-      · intro a _; simp
-      · intro a _; simp
-      · intro a _; rfl
+    filter_upwards [h.win η hη] with n hW p q hpq
+    have hx (j : ℤ) : xs (-μ n) (σ n) j = -xs (μ n) (σ n) (-j) := by
+      simp [xs, ← neg_div, add_comm]
+    have hsum : ∑ j ∈ Finset.Icc p q, b n (-j) = ∑ j ∈ Finset.Icc (-q) (-p), b n j :=
+      Finset.sum_nbij' Neg.neg Neg.neg (by simp [and_comm]) (by simp [and_comm, le_neg, neg_le])
+        (by simp) (by simp) (by simp)
     rw [hsum, hx, hx, int_gpdf_neg]
     exact hW (-q) (-p) (by lia)
 

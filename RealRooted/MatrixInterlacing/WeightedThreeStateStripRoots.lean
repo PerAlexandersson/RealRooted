@@ -126,22 +126,16 @@ theorem weightedThreeState_P_eq_strip_comp {A B E alpha d : ℝ}
       (weightedStripRow (B / A) (E / A) n).comp (C A * X) := by
   have hp := weightedThreeState_P_initial B alpha d E
   have hq := weightedStripRow_initial (B / A) (E / A)
-  have hEA : (1 - E / A) * A = A - E := by field_simp [hA]
-  have hBA : (B / A - 1) * A = B - A := by field_simp [hA]
-  have hscaleE : C (1 - E / A) * (C A * X) = C (A - E) * X := by rw [← mul_assoc, ← C_mul, hEA]
-  have hscaleB : C (B / A - 1) * (C A * X) = C (B - A) * X := by rw [← mul_assoc, ← C_mul, hBA]
   induction n using nat_threeStepInduction with
   | zero => simp [hp.1, hq.1]
   | one => simp [hp.2.1, hq.2.1]
   | two =>
-      rw [hp.2.2, hq.2.2]
-      simp only [add_comp, one_comp, mul_comp, C_comp, X_comp]
-      rw [hsum, hscaleE]
+      simp only [hp.2.2, hq.2.2, add_comp, one_comp, mul_comp, C_comp, X_comp, hsum, ← mul_assoc,
+        ← C_mul, sub_mul, one_mul, div_mul_cancel₀ _ hA]
   | more n hn hn1 hn2 =>
       rw [weightedThreeState_P_add_three, weightedStripRow_add_three]
-      simp only [add_comp, sub_comp, mul_comp, C_comp, X_comp, one_comp,
-        ofNat_comp]
-      rw [hscaleB, hn, hn1, hn2, hsum]
+      simp only [add_comp, sub_comp, mul_comp, C_comp, X_comp, one_comp, ofNat_comp, hn, hn1, hn2,
+        hsum, ← mul_assoc, ← C_mul, sub_mul, one_mul, div_mul_cancel₀ _ hA]
       ring
 
 /-- The physical `(a,b,c,eta)` row is the normalized strip row with

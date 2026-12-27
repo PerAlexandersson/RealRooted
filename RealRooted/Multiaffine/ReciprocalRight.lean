@@ -197,21 +197,16 @@ theorem MvUpperHalfPlaneStable.signedMultiaffineReciprocalRight
     (hP : ∀ i : sigma, P.degreeOf (Sum.inr i) ≤ 1) :
     MvUpperHalfPlaneStable (signedMultiaffineReciprocalRight P) := by
   intro z hz
-  have hz0 : ∀ i : sigma, z (Sum.inr i) ≠ 0 := fun i hzero => by
-    have him := hz (Sum.inr i)
-    rw [hzero] at him
-    simp at him
+  have hz0 : ∀ i : sigma, z (Sum.inr i) ≠ 0 := fun i h0 => by
+    simpa [h0] using hz (Sum.inr i)
   rw [eval_signedMultiaffineReciprocalRight hP z hz0]
-  apply mul_ne_zero
-  · exact Finset.prod_ne_zero_iff.mpr fun i hi => hz0 i
-  · apply hstable
-    intro i
-    rcases i with i | i
-    · exact hz (Sum.inl i)
-    · change 0 < -((z (Sum.inr i))⁻¹).im
-      rw [Complex.inv_im]
-      simpa only [neg_div, neg_neg] using
-        div_pos (hz (Sum.inr i)) (Complex.normSq_pos.mpr (hz0 i))
+  refine mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ => hz0 i) (hstable _ fun i => ?_)
+  rcases i with i | i
+  · exact hz (Sum.inl i)
+  · change 0 < -((z (Sum.inr i))⁻¹).im
+    rw [Complex.inv_im]
+    simpa only [neg_div, neg_neg] using
+      div_pos (hz (Sum.inr i)) (Complex.normSq_pos.mpr (hz0 i))
 
 end
 

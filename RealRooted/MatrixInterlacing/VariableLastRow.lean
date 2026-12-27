@@ -128,22 +128,17 @@ theorem variableLastRowMatrix_preserves {m n : ℕ}
     PreservesInterlacingSeq0 (n + 1) (variableLastRowMatrix A q) := by
   have hrect : ∀ row ∈ variableLastRowMatrix A q, row.length = n + 1 := by
     simp [variableLastRowMatrix]
-  rw [PreservesInterlacingSeq0.iff_nonneg_and_2x2 _ hrect]
-  constructor
+  refine (PreservesInterlacingSeq0.iff_nonneg_and_2x2 _ hrect).2 ⟨?_, ?_⟩
   · simp only [variableLastRowMatrix, List.forall_mem_ofFn_iff]
     intro i j
-    induction i using Fin.lastCases with
-    | last =>
-      induction j using Fin.lastCases with
-      | last => simpa using hasNonnegCoeffs_one
-      | cast j => simpa using (hasNonnegCoeffs_C (hq j)).mul hasNonnegCoeffs_X
-    | cast i => simpa using hasNonnegCoeffs_C (hA.nonneg i j)
+    induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
+      simp [hasNonnegCoeffs_one, hasNonnegCoeffs_X, hasNonnegCoeffs_C, HasNonnegCoeffs.mul, hq,
+        hA.nonneg]
   · intro i₁ i₂ j₁ j₂ hi hj
-    have hi₁ : (i₁ : ℕ) < m + 1 := by simpa [variableLastRowMatrix] using i₁.isLt
-    have hi₂ : (i₂ : ℕ) < m + 1 := by simpa [variableLastRowMatrix] using i₂.isLt
     unfold variableLastRowMatrix at *
     simp only [List.get_eq_getElem, List.getElem_ofFn]
-    exact variableLastRow_has2x2 hA hq hcross ⟨i₁, hi₁⟩ ⟨i₂, hi₂⟩ j₁ j₂ hi hj
+    exact variableLastRow_has2x2 hA hq hcross ⟨i₁, by simpa using i₁.isLt⟩
+      ⟨i₂, by simpa using i₂.isLt⟩ j₁ j₂ hi hj
 
 /-- The list matrix acts on a typed polynomial vector by the expected scalar sums. -/
 theorem variableLastRowMatrix_action {m n : ℕ}

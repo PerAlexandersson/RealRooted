@@ -410,23 +410,13 @@ theorem vars_specializeZero_subset_erase
     (MvPolynomial.specializeZero i p).vars ⊆ p.vars.erase i := by
   classical
   intro j hj
-  apply Finset.mem_erase.mpr
-  constructor
-  · intro hji
-    subst j
+  refine Finset.mem_erase.mpr ⟨?_, ?_⟩
+  · rintro rfl
     rw [MvPolynomial.mem_vars_iff_mem_support] at hj
     obtain ⟨d, hd, hdi⟩ := hj
-    have hcoeff : (MvPolynomial.specializeZero i p).coeff d ≠ 0 := by
-      simpa [MvPolynomial.mem_support_iff] using hd
-    rw [MvPolynomial.coeff_specializeZero] at hcoeff
-    split at hcoeff
-    · exact (Finsupp.mem_support_iff.mp hdi) ‹d i = 0›
-    · exact hcoeff rfl
+    simp_all [MvPolynomial.mem_support_iff]
   · rw [MvPolynomial.mem_vars_iff_degreeOf_ne_zero] at hj ⊢
-    intro hpj
-    apply hj
-    exact Nat.eq_zero_of_le_zero (by
-      simpa [hpj] using MvPolynomial.degreeOf_specializeZero_le p i j)
+    exact fun h => hj (by simpa [h] using MvPolynomial.degreeOf_specializeZero_le p i j)
 
 namespace IsMultiaffine
 

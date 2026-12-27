@@ -85,22 +85,13 @@ theorem IsInterlacingSeqNonneg.basisTransform_bernsteinExpansion_isPF
     (hq : HasNonnegCoeffs q) :
     IsPFPolynomial
       (Polynomial.basisTransform B (Polynomial.bernsteinExpansion d q)) := by
-  let ws := bernsteinBasisImageWeights B d q
-  have hmem : ∀ ap ∈ ws, ap.2 ∈ bernsteinBasisImageRow B d := by
+  have h : ∀ ap ∈ bernsteinBasisImageWeights B d q,
+      ap.2 ∈ bernsteinBasisImageRow B d ∧ 0 ≤ ap.1 := by
     intro ap hap
-    dsimp [ws, bernsteinBasisImageWeights] at hap
-    rw [List.mem_ofFn] at hap
-    rcases hap with ⟨k, rfl⟩
-    rw [bernsteinBasisImageRow, List.mem_ofFn]
-    exact ⟨k, rfl⟩
-  have hweights : ∀ ap ∈ ws, 0 ≤ ap.1 := by
-    intro ap hap
-    dsimp [ws, bernsteinBasisImageWeights] at hap
-    rw [List.mem_ofFn] at hap
-    rcases hap with ⟨k, rfl⟩
-    exact hq k
+    obtain ⟨k, rfl⟩ := List.mem_ofFn.1 hap
+    exact ⟨List.mem_ofFn.2 ⟨k, rfl⟩, hq k⟩
   rw [← weightedSum_bernsteinBasisImageWeights]
-  exact hrow.weightedSum_isPFPolynomial ws hmem hweights
+  exact hrow.weightedSum_isPFPolynomial _ (fun ap hap => (h ap hap).1) fun ap hap => (h ap hap).2
 
 /-- A positive-leading polynomial rooted in `[-1, 0]` is sent to a PF
 polynomial when its ambient Bernstein-image row is nonnegatively

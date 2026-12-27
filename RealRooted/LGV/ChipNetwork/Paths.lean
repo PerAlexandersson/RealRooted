@@ -205,27 +205,8 @@ theorem stage_vertexAt {v w : Vertex S N} (p : Quiver.Path v w)
 @[simp]
 theorem vertexAt_last {v w : Vertex S N} (p : Quiver.Path v w) :
     vertexAt p (Fin.last p.length) = w := by
-  apply Prod.ext
-  · apply Fin.ext
-    change stage (vertexAt p (Fin.last p.length)) = stage w
-    have hstage := stage_vertexAt p (Fin.last p.length)
-    have htotal := stage_add_length p
-    simpa using hstage.trans htotal
-  · apply Fin.ext
-    have hmem := vertexAt_mem_vertices p (Fin.last p.length)
-    obtain ⟨p₁, p₂, hp⟩ := p.exists_eq_comp_of_mem_vertices hmem
-    have hlen₁ := stage_add_length p₁
-    have hlen₂ := stage_add_length p₂
-    have hstage := stage_vertexAt p (Fin.last p.length)
-    have htotal := stage_add_length p
-    have hp₂len : p₂.length = 0 := by
-      simp only [Fin.val_last] at hstage
-      have hendstage : stage (vertexAt p (Fin.last p.length)) = stage w :=
-        hstage.trans htotal
-      rw [hendstage] at hlen₂
-      lia
-    have hp₂eq := Quiver.Path.eq_of_length_zero p₂ hp₂len
-    exact congrArg (fun x ↦ x.2.val) hp₂eq
+  refine eq_of_mem_vertices_of_stage_eq p (vertexAt_mem_vertices p _) p.end_mem_vertices ?_
+  simpa using (stage_vertexAt p (Fin.last p.length)).trans (stage_add_length p)
 
 /-- Consecutive indexed vertices are joined by the corresponding path arrow. -/
 theorem exists_arrow_vertexAt {v w : Vertex S N} (p : Quiver.Path v w)

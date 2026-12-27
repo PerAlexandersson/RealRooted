@@ -250,23 +250,15 @@ lemma IsNegativeSimple.comp_C_mul_X {a : ℝ} (ha : 0 < a) (hP : IsNegativeSimpl
     IsNegativeSimple (P.comp (C a * X)) ∧ (P.comp (C a * X)).natDegree = P.natDegree := by
   obtain ⟨h0, hs, hsimple, hlc, hneg⟩ := hP
   have hdeg : (C a * X : ℝ[X]).natDegree = 1 := natDegree_C_mul_X a ha.ne'
-  have hnat : (P.comp (C a * X)).natDegree = P.natDegree := by
-    rw [natDegree_comp, hdeg, mul_one]
-  refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, hnat⟩
-  · exact (isRealRooted_comp_C_mul_X h0 hs ha.ne').1
-  · exact (isRealRooted_comp_C_mul_X h0 hs ha.ne').2
-  · simpa using hsimple.comp_C_mul_X_add_C (b := 0) ha.ne'
+  have hrr := isRealRooted_comp_C_mul_X h0 hs ha.ne'
+  refine ⟨⟨hrr.1, hrr.2, by simpa using hsimple.comp_C_mul_X_add_C (b := 0) ha.ne', ?_, ?_⟩,
+    by rw [natDegree_comp, hdeg, mul_one]⟩
   · unfold HasPosLeadingCoeff at hlc ⊢
     rw [leadingCoeff_comp (by lia)]
-    simp only [leadingCoeff_C_mul_X, ]
+    simp only [leadingCoeff_C_mul_X]
     exact mul_pos hlc (pow_pos ha _)
   · intro r hr
-    have hr' : (P.comp (C a * X)).IsRoot r := (mem_roots (by
-      exact (isRealRooted_comp_C_mul_X h0 hs ha.ne').1)).1 hr
-    have : P.IsRoot (a * r) := by simpa [IsRoot.def] using hr'
-    have := hneg _ ((mem_roots h0).2 this)
-    by_contra hcon
-    push Not at hcon
+    have := hneg _ ((mem_roots h0).2 (by simpa [IsRoot.def] using (mem_roots hrr.1).1 hr))
     nlinarith
 
 /-- Multiplying by a positive constant preserves `IsNegativeSimple`. -/

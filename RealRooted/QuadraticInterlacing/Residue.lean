@@ -373,19 +373,13 @@ theorem strictInterl_quadraticInterlacingTangent_pencil_of_im_ratio_nonpos
         (complexify (quadraticInterlacingPencil F G H a)).eval z).im ≤ 0) :
     StrictInterl (quadraticInterlacingTangent F G a)
       (quadraticInterlacingPencil F G H a) := by
-  let Q := quadraticInterlacingPencil F G H a
-  let A := quadraticInterlacingTangent F G a
-  have hstable : IsUpperHalfPlaneStable (hermiteBiehlerPolynomial Q A) :=
-    stable_of_im_ratio_nonpos hQpos.ne_zero hQsplit hratio
-  by_cases hQdeg : 1 ≤ Q.natDegree
+  have hstable := stable_of_im_ratio_nonpos hQpos.ne_zero hQsplit hratio
+  have hshape := (natDegree_shape_of_stable hQpos hApos hstable).1
+  by_cases hQdeg : 1 ≤ (quadraticInterlacingPencil F G H a).natDegree
   · exact strictInterl_of_stable_general hQpos hApos hstable hQdeg
-  · have hQdeg0 : Q.natDegree = 0 := by lia
-    have hAdeg0 : A.natDegree = 0 := by
-      have hshape := (natDegree_shape_of_stable hQpos hApos hstable).1
-      lia
-    exact StrictInterl.of_degree_zero_degree_zero hApos.ne_zero
-      (isRealRooted_of_deg_zero hApos.ne_zero hAdeg0).2 hQpos.ne_zero
-      (isRealRooted_of_deg_zero hQpos.ne_zero hQdeg0).2 hAdeg0 hQdeg0
+  exact StrictInterl.of_degree_zero_degree_zero hApos.ne_zero
+    (isRealRooted_of_deg_zero hApos.ne_zero (by lia)).2 hQpos.ne_zero
+    (isRealRooted_of_deg_zero hQpos.ne_zero (by lia)).2 (by lia) (by lia)
 
 /-- Nonnegative tangent residues at every simple pencil root imply that the
 parameter tangent precedes the pencil. -/
