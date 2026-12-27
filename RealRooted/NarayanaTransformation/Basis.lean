@@ -56,21 +56,13 @@ theorem basisTransform_touchard_fallingFactorialPolynomial :
       rw [show (1 : ℝ[X]) = C 1 by simp, basisTransform_C]
       simp [touchard]
   | n + 1 => by
-      rw [fallingFactorialPolynomial_succ_mul]
-      rw [show (X - C (n : ℝ) : ℝ[X]) = X + C (-(n : ℝ)) by
-        ext k
-        simp [sub_eq_add_neg]]
-      rw [basisTransform_touchard_mul_X_add_C,
-        basisTransform_touchard_fallingFactorialPolynomial]
+      rw [fallingFactorialPolynomial_succ_mul, sub_eq_add_neg, ← C_neg,
+        basisTransform_touchard_mul_X_add_C, basisTransform_touchard_fallingFactorialPolynomial]
       cases n with
       | zero => simp
       | succ n =>
           rw [Polynomial.derivative_X_pow_succ]
-          simp only [Nat.cast_add, Nat.cast_one]
-          have hC : C (-((n : ℝ) + 1)) = -(C ((n : ℝ) + 1)) := by
-            ext k
-            simp
-          rw [hC]
+          simp only [Nat.cast_add, Nat.cast_one, C_neg]
           ring
 
 /-- The Touchard-basis transform is a left inverse of the falling-factorial
@@ -118,26 +110,19 @@ private theorem touchardFactorStep_preservesPF {r : ℝ} (hr : 0 ≤ r)
 private theorem basisTransform_touchard_preservesPF_aux :
     ∀ n (p : ℝ[X]), p.natDegree = n → p ≠ 0 → IsPFPolynomial p →
       IsPFPolynomial (basisTransform touchard p) := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      intro p hpdeg hp0 hp
-      by_cases hn0 : n = 0
-      · have hpdeg0 : p.natDegree = 0 := by lia
-        have hpC : p = C (p.coeff 0) := Polynomial.eq_C_of_natDegree_eq_zero hpdeg0
-        rw [hpC] at hp ⊢
-        simpa [touchard] using hp
-      · have hnpos : 0 < p.natDegree := by lia
-        rcases hp.exists_X_sub_C_factor_of_pos_natDegree hnpos with
-          ⟨u, q, hu, hfactor, hq, hqdeg⟩
-        have hq0 : q ≠ 0 := by
-          intro hqzero
-          apply hp0
-          simp [hfactor, hqzero]
-        have ihq := ih q.natDegree (by lia) q rfl hq0 hq
-        have hfactor' : p = (X + C (-u)) * q := by simpa [sub_eq_add_neg] using hfactor
-        rw [hfactor', basisTransform_touchard_mul_X_add_C]
-        exact touchardFactorStep_preservesPF (neg_nonneg.mpr hu) ihq
+  refine fun n => Nat.strong_induction_on n fun n ih p hpdeg hp0 hp => ?_
+  rcases Nat.eq_zero_or_pos n with rfl | hnpos
+  · rw [Polynomial.eq_C_of_natDegree_eq_zero hpdeg] at hp ⊢
+    simpa [touchard] using hp
+  · obtain ⟨u, q, hu, hfactor, hq, hqdeg⟩ :=
+      hp.exists_X_sub_C_factor_of_pos_natDegree (hpdeg ▸ hnpos)
+    have hq0 : q ≠ 0 := by
+      rintro rfl
+      simp [hfactor] at hp0
+    rw [show p = (X + C (-u)) * q by simpa [sub_eq_add_neg] using hfactor,
+      basisTransform_touchard_mul_X_add_C]
+    exact touchardFactorStep_preservesPF (neg_nonneg.mpr hu)
+      (ih q.natDegree (by lia) q rfl hq0 hq)
 
 /-- The Touchard basis transform preserves PF polynomials. -/
 theorem touchardTransformPreservesPF {p : ℝ[X]} (hp : IsPFPolynomial p) :

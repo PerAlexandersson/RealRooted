@@ -1299,19 +1299,12 @@ theorem rename_pderiv_block_clone_eq
   classical
   let e : ∀ a, Equiv.Perm (Fin (κ a)) :=
     Function.update (fun a => Equiv.refl (Fin (κ a))) i (Equiv.swap j k)
-  let E : Equiv.Perm (PolarizedSource κ) := Equiv.Perm.sigmaCongrRight e
-  have hE_j : E ⟨i, j⟩ = ⟨i, k⟩ := by simp [E, e]
-  have hfst : Sigma.fst ∘ E = Sigma.fst := rfl
-  have hderiv :
-      MvPolynomial.pderiv ⟨i, k⟩ Q =
-        MvPolynomial.rename E (MvPolynomial.pderiv ⟨i, j⟩ Q) := by
-    calc
-      MvPolynomial.pderiv ⟨i, k⟩ Q =
-          MvPolynomial.pderiv (E ⟨i, j⟩) (MvPolynomial.rename E Q) := by
-            rw [hE_j, hsym e]
-      _ = MvPolynomial.rename E (MvPolynomial.pderiv ⟨i, j⟩ Q) :=
-        MvPolynomial.pderiv_rename E.injective ⟨i, j⟩ Q
-  rw [hderiv, MvPolynomial.rename_rename, hfst]
+  have hderiv : MvPolynomial.pderiv ⟨i, k⟩ Q =
+      MvPolynomial.rename (Equiv.Perm.sigmaCongrRight e) (MvPolynomial.pderiv ⟨i, j⟩ Q) := by
+    rw [← MvPolynomial.pderiv_rename (Equiv.Perm.sigmaCongrRight e).injective, hsym e]
+    simp [e]
+  rw [hderiv, MvPolynomial.rename_rename]
+  rfl
 
 /-- The final partial stage is the direct full blockwise polarization. -/
 theorem rename_partialBlockwisePolarizationDegreeBox_univ
@@ -1484,23 +1477,12 @@ private theorem rename_blockwisePolarizationFactor
         (MvPolynomial.rename (blockEmbedding κ i)
           (_root_.RealRooted.polarization (κ i) (Polynomial.X ^ m.1 i))) =
       MvPolynomial.X i ^ m.1 i := by
-  rw [MvPolynomial.rename_rename]
-  change MvPolynomial.rename (fun _ : Fin (κ i) => i)
-    (_root_.RealRooted.polarization (κ i) (Polynomial.X ^ m.1 i)) = _
   have hdegree : (Polynomial.X ^ m.1 i : Polynomial ℂ).natDegree ≤ κ i := by simpa using m.2 i
-  calc
-    MvPolynomial.rename (fun _ : Fin (κ i) => i)
-        (_root_.RealRooted.polarization (κ i) (Polynomial.X ^ m.1 i)) =
-        MvPolynomial.rename (fun _ : Fin 1 => i)
-          (MvPolynomial.rename (fun _ : Fin (κ i) => (0 : Fin 1))
-            (_root_.RealRooted.polarization (κ i) (Polynomial.X ^ m.1 i))) := by
-      rw [MvPolynomial.rename_rename]
-      rfl
-    _ = MvPolynomial.rename (fun _ : Fin 1 => i)
-        ((MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm
-          (Polynomial.X ^ m.1 i)) := by
-      rw [_root_.RealRooted.rename_polarization_const hdegree]
-    _ = MvPolynomial.X i ^ m.1 i := by simp
+  have h := congrArg (MvPolynomial.rename fun _ : Fin 1 => i)
+    (_root_.RealRooted.rename_polarization_const hdegree)
+  rw [MvPolynomial.rename_rename] at h
+  rw [MvPolynomial.rename_rename]
+  exact h.trans (by simp)
 
 theorem diagonalProjectionDegreeBoxGeneral_blockwisePolarization_basis
     {σ : Type*} [Fintype σ] (κ : σ → ℕ)

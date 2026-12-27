@@ -127,21 +127,13 @@ lemma bezoutMatrix.vandermonde_eq_diagonal (p q : ℝ[X]) (n : ℕ)
     Matrix.diagonal (fun k ↦ p.derivative.eval (r k) * q.eval (r k) -
     p.eval (r k) * q.derivative.eval (r k)) := by
   ext i j
+  rw [Matrix.mul_assoc]
   by_cases hij : i = j
   · subst hij
-    simp only [diagonal_apply_eq, Matrix.mul_apply, vandermonde_apply, transpose_apply]
-    convert bezoutMatrix.vandermonde_diagonal p q n (r i) hp hq using 1
-    · have (x y : Fin n) :
-          r i ^ y.val * (r i ^ x.val * bezoutMatrix n p q x y) =
-          r i ^ x.val * (r i ^ y.val * bezoutMatrix n p q x y) := by
-        ring
-      simpa only [mul_comm, Finset.mul_sum, dotProduct, Matrix.mulVec] using
-        Finset.sum_comm.trans
-          (Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun y _ ↦ this x y)
-  · simp only [diagonal_apply_ne _ hij, Matrix.mul_apply, vandermonde_apply, transpose_apply]
-    convert bezoutMatrix.vandermonde_off_diagonal p q n r hp hq hr_roots hr_inj i j hij using 1
-    · simpa only [mul_comm, Finset.mul_sum, dotProduct, Matrix.mulVec, mul_left_comm] using
-        Finset.sum_comm
+    rw [diagonal_apply_eq]
+    exact bezoutMatrix.vandermonde_diagonal p q n (r i) hp hq
+  · rw [diagonal_apply_ne _ hij]
+    exact bezoutMatrix.vandermonde_off_diagonal p q n r hp hq hr_roots hr_inj i j hij
 lemma Matrix.PosDef.of_congruent_diagonal {n : ℕ} {V : Matrix (Fin n) (Fin n) ℝ}
     {d : Fin n → ℝ} (hd : ∀ k, 0 < d k) (hV : V.det ≠ 0) :
     (Vᵀ * diagonal d * V).PosDef := by

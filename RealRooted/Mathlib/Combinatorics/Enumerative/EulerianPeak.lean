@@ -319,23 +319,14 @@ private lemma card_filter_peak_insertion_eq (N : ℕ) (l : List ℕ)
       (fun j => (l.insertIdx j N).peakSet.card = l.peakSet.card)).card =
         2 * l.peakSet.card + 2 := by
   have hd : _root_.Disjoint l.peakSet (l.peakSet.image Nat.succ) := by
-    rw [Finset.disjoint_left]
-    intro a ha hb
-    simp only [Finset.mem_image] at hb
-    obtain ⟨i, hi, rfl⟩ := hb
-    rw [mem_peakSet_iff_isPk] at ha hi
-    exact IsPk_not_succ hi ha
+    grind [Finset.disjoint_left, mem_peakSet_iff_isPk, IsPk_not_succ]
   rw [filter_peak_insertion_card_eq N l hN,
     Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
     Finset.card_union_of_disjoint hd, Finset.card_image_of_injective _
       Nat.succ_injective]
   · lia
-  · simp only [Finset.mem_union, Finset.mem_image, mem_peakSet_iff_isPk, not_or,
-      not_exists, not_and]
-    grind [IsPk]
-  · simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image,
-      mem_peakSet_iff_isPk, not_or, not_exists, not_and]
-    grind [IsPk]
+  · grind [IsPk, mem_peakSet_iff_isPk]
+  · grind [IsPk, mem_peakSet_iff_isPk]
 
 /-- Inserting a new maximum either preserves the peak count or raises it by one. -/
 private theorem peak_insertion_card_eq_or_eq_succ (N : ℕ) (l : List ℕ)

@@ -66,15 +66,9 @@ theorem bezoutMatrix.board_affine_eq_quadratic (n : ℕ) (a b c d : ℝ[X])
       t ^ 2 • (γ ^ 2 • bezoutMatrix n c a +
         (α * γ) • (bezoutMatrix n c b + bezoutMatrix n d a) +
         α ^ 2 • bezoutMatrix n d b) := by
-  have heq (p q : ℝ[X]) :
-      (C δ * p + C β * q) + C t * (C γ * p + C α * q) =
-        C (δ + γ * t) * p + C (β + α * t) * q := by
-    simp only [C_add, C_mul]
-    ring
-  rw [heq c d, heq a b, bezoutMatrix.homogeneous_eq_quadratic]
-  ext i j
-  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-  ring
+  convert bezoutMatrix.homogeneous_eq_quadratic n a b c d (δ + γ * t) (β + α * t) using 1
+  · congr 1 <;> simp only [map_add, map_mul] <;> ring
+  · module
 
 /-- Exact finite Gram LMI for the entire fixed padded Bezout ray. This statement concerns
 matrix positivity only; coordinate PF and leading orientation are separate obligations. -/

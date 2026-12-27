@@ -567,24 +567,13 @@ theorem binaryRunTransform_splits_and_roots_neg {n : ℕ} {p : ℝ[X]}
     (hconst : 0 < p.coeff 0) :
     (binaryRunTransform n p).Splits ∧
       ∀ r ∈ (binaryRunTransform n p).roots, r < 0 := by
+  have h0 : (binaryRunTransform n p).eval 0 = p.coeff 0 := by
+    rw [← coeff_zero_eq_eval_zero, coeff_zero_binaryRunTransform hpdeg]
   have hq := hp.binaryRunTransform hpdeg
-  have hq0 : binaryRunTransform n p ≠ 0 := by
-    intro hzero
-    have hcoeff : (binaryRunTransform n p).coeff 0 = 0 := by simp [hzero]
-    rw [coeff_zero_binaryRunTransform hpdeg] at hcoeff
-    linarith
-  refine ⟨(hq.ne_zero_and_splits hq0).2, ?_⟩
-  intro r hr
-  have hrle : r ≤ 0 := hq.roots_nonpos r hr
-  have hrne : r ≠ 0 := by
-    intro hrzero
-    subst r
-    have hroot : (binaryRunTransform n p).IsRoot 0 :=
-      (Polynomial.mem_roots hq0).mp hr
-    have heval : (binaryRunTransform n p).eval 0 = 0 := hroot
-    rw [← Polynomial.coeff_zero_eq_eval_zero, coeff_zero_binaryRunTransform hpdeg] at heval
-    linarith
-  exact lt_of_le_of_ne hrle hrne
+  have hq0 : binaryRunTransform n p ≠ 0 := fun h => hconst.ne (by simpa [h] using h0)
+  refine ⟨(hq.ne_zero_and_splits hq0).2, fun r hr => (hq.roots_nonpos r hr).lt_of_ne ?_⟩
+  rintro rfl
+  exact hconst.ne (((mem_roots hq0).mp hr).eq_zero.symm.trans h0)
 
 end
 

@@ -38,17 +38,10 @@ theorem bidiagonalJensenPencilCertificate_of_cubicResidual
     (hB : CubicPFDiscriminantCertificate B)
     (hS : ∀ lam : ℝ, 0 ≤ lam → CubicPFDiscriminantCertificate (S lam)) :
     BidiagonalJensenPencilCertificate alpha beta d := by
-  refine ⟨?_, ?_, ?_⟩
-  · rw [halpha]
-    exact isPFPolynomial_X_add_one_pow_mul m
-      (isPFPolynomial_of_cubicPFDiscriminantCertificate hA)
-  · rw [hbeta]
-    exact isPFPolynomial_X_add_one_pow_mul m
-      (isPFPolynomial_of_cubicPFDiscriminantCertificate hB)
-  · intro lam hlam
-    rw [hpencil lam hlam]
-    exact isPFPolynomial_X_add_one_pow_mul m
-      (isPFPolynomial_of_cubicPFDiscriminantCertificate (hS lam hlam))
+  have hpf {D : ℝ[X]} (h : CubicPFDiscriminantCertificate D) :
+      IsPFPolynomial (((X + 1 : ℝ[X]) ^ m) * D) :=
+    isPFPolynomial_X_add_one_pow_mul m (isPFPolynomial_of_cubicPFDiscriminantCertificate h)
+  exact ⟨halpha ▸ hpf hA, hbeta ▸ hpf hB, fun lam hlam => hpencil lam hlam ▸ hpf (hS lam hlam)⟩
 
 /-- The full Jensen-pencil factorization follows from the two endpoint
 factorizations when the residual pencil is `A + C lam * B`. -/

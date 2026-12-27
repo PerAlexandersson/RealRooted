@@ -311,22 +311,17 @@ theorem balancedWordSum_formula (n : ℕ) (hn : 1 ≤ n) :
   obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
   rw [balancedWordSum_eq_lists, sum_cyclic_lists]
   ext j
-  rw [coeff_add, sub_mul, coeff_sub, one_mul, coeff_P, coeff_P]
-  have h2 : (2 : ℝ[X]) = C 2 := rfl
-  rw [h2, coeff_C_mul, finsetSum_coeff]
-  simp only [coeff_C_mul_X_pow]
-  rw [Finset.sum_ite_eq]
-  cases j with
-  | zero => simp
-  | succ j =>
-    rw [coeff_X_mul, coeff_P]
-    simp only [Finset.mem_Icc, Nat.add_sub_cancel]
+  rw [coeff_add, sub_mul, coeff_sub, one_mul, coeff_P, coeff_P, show (2 : ℝ[X]) = C 2 from rfl,
+    coeff_C_mul, finsetSum_coeff]
+  simp only [coeff_C_mul_X_pow, Finset.sum_ite_eq]
+  rcases j with _ | j
+  · simp
+  · simp only [coeff_X_mul, coeff_P, Finset.mem_Icc, Nat.add_sub_cancel]
     split_ifs with h
-    · simp only [Nat.choose_succ_succ, Nat.cast_add]; ring
-    · have h3 : n + 1 < j + 1 := by lia
-      rw [Nat.choose_eq_zero_of_lt h3, Nat.choose_eq_zero_of_lt (by lia : n < j + 1),
-        Nat.choose_eq_zero_of_lt (by lia : n < j)]
-      simp
+    · simp only [Nat.choose_succ_succ, Nat.cast_add]
+      ring
+    · simp [Nat.choose_eq_zero_of_lt (by lia : n + 1 < j + 1),
+        Nat.choose_eq_zero_of_lt (by lia : n < j + 1), Nat.choose_eq_zero_of_lt (by lia : n < j)]
 
 end RealRooted.EulerianCompendium.BalancedCyclic
 

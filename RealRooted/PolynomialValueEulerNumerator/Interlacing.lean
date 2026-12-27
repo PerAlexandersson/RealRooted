@@ -233,22 +233,14 @@ private lemma cayleyRootFactor_data (r : ℝ) :
   by_cases hr : r = -1
   · subst r
     simp [cayleyRootFactor]
-  · have hden : 1 + r ≠ 0 := by
-      intro hzero
-      apply hr
-      linarith
-    have heq : cayleyRootFactor r =
-        C (1 + r) * (X - C (cayleyRoot r)) := by
-      rw [cayleyRootFactor, cayleyRoot, mul_sub, ← C_mul]
-      have hfrac : (1 + r) * (r / (1 + r)) = r := by field_simp
-      rw [hfrac]
-      simp only [map_add, map_one]
-    rw [heq]
-    refine ⟨mul_ne_zero (C_ne_zero.mpr hden) (X_sub_C_ne_zero _),
+  · have hden : 1 + r ≠ 0 := fun h => hr (by linarith)
+    have heq : cayleyRootFactor r = C (1 + r) * (X - C (cayleyRoot r)) := by
+      rw [cayleyRootFactor, cayleyRoot, mul_sub, ← C_mul, mul_div_cancel₀ _ hden]
+      simp
+    rw [heq, roots_C_mul _ hden, roots_X_sub_C]
+    exact ⟨mul_ne_zero (C_ne_zero.mpr hden) (X_sub_C_ne_zero _),
       (Polynomial.Splits.C (1 + r)).mul
-        (Polynomial.Splits.of_natDegree_le_one (by compute_degree)), ?_⟩
-    rw [roots_C_mul _ hden, roots_X_sub_C]
-    simp [hr]
+        (Polynomial.Splits.of_natDegree_le_one (by compute_degree)), by simp [hr]⟩
 
 private lemma cayleyRootFactorProduct_data (rs : Multiset ℝ) :
       (rs.map cayleyRootFactor).prod ≠ 0 ∧

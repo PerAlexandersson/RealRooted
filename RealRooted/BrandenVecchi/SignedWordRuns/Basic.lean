@@ -126,17 +126,11 @@ theorem blocksToRuns_representatives_ne {α : Type*} :
       have hblock : block ≠ [] := fun h => hnil (by simp [h])
       have hnext : next ≠ [] := fun h => hnil (by simp [h])
       have hhead : block.head hblock ≠ next.head hnext := by
-        obtain ⟨hblock', hnext', hne⟩ := hseparated.rel
-        rw [head_eq_getLast_of_isChain_eq hblock
-          (hconstant block (by simp))]
-        exact hne
-      have htailnil : [] ∉ next :: blocks := fun h => hnil (by simp [h])
-      have htailconstant :
-          ∀ current ∈ next :: blocks, current.IsChain (· = ·) :=
-        fun current hcurrent => hconstant current (by simp [hcurrent])
-      have htail := blocksToRuns_representatives_ne (next :: blocks)
-        htailnil htailconstant hseparated.tail
-      simpa [blocksToRuns] using List.IsChain.cons_cons hhead htail
+        obtain ⟨_, _, hne⟩ := hseparated.rel
+        rwa [head_eq_getLast_of_isChain_eq hblock (hconstant block (by simp))]
+      simpa [blocksToRuns] using List.IsChain.cons_cons hhead
+        (blocksToRuns_representatives_ne (next :: blocks) (fun h => hnil (by simp [h]))
+          (fun current hcurrent => hconstant current (by simp [hcurrent])) hseparated.tail)
 
 theorem blocksToRuns_lengths_pos {α : Type*} :
     ∀ (blocks : List (List α)) (hnil : [] ∉ blocks),
