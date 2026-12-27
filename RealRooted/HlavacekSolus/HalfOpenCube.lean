@@ -203,16 +203,12 @@ private theorem strictInterl_eulerNumerator_cube_succ_move {s : Multiset ℝ}
     StrictInterl (polynomialValueEulerNumerator (rootPolynomial (u ::ₘ s)))
       (polynomialValueEulerNumerator (rootPolynomial (v ::ₘ s))) := by
   have hE (w : ℝ) (hw : -1 ≤ w ∧ w ≤ 0) :=
-    brandenE_roots_mem_Icc_of_monic (rootPolynomial_monic (w ::ₘ s))
-      (rootPolynomial_splits _) fun r hr => by
-        rw [roots_rootPolynomial, Multiset.mem_cons] at hr
-        rcases hr with rfl | hr
-        exacts [hw, hs r hr]
-  have hd (w : ℝ) : (brandenE (rootPolynomial (w ::ₘ s))).natDegree = s.card + 1 := by
-    rw [(brandenE_rootPolynomial_degree_pos _).1, Multiset.card_cons]
+    brandenE_roots_mem_Icc_of_monic (rootPolynomial_monic (w ::ₘ s)) (rootPolynomial_splits _)
+      fun r hr => (Multiset.mem_cons.1 (by simpa using hr : r ∈ w ::ₘ s)).elim (· ▸ hw) (hs r)
+  have hd (w : ℝ) := (brandenE_rootPolynomial_degree_pos (w ::ₘ s)).1
   simpa only [polynomialValueEulerNumerator_eq_cayleyTransform_brandenE,
     natDegree_rootPolynomial, Multiset.card_cons] using
-    strictInterl_cayleyTransform_of_roots_mem_Icc (hd u) (hd v)
+    strictInterl_cayleyTransform_of_roots_mem_Icc (hd u) ((hd v).trans (by simp))
       (brandenE_strictInterl_rootPolynomial_cons_move s hs huv)
       (hE u ⟨hu, huv.trans hv⟩) (hE v ⟨hu.trans huv, hv⟩)
 

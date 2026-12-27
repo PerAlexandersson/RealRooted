@@ -896,15 +896,11 @@ theorem sq_integral_pow_one_le_mul_zero_two
     (hsupport : ∀ᵐ u ∂ν, u ∈ Icc 0 β) :
     (∫ u : ℝ, u ^ 1 ∂ν) ^ 2 ≤
       (∫ u : ℝ, u ^ 0 ∂ν) * ∫ u : ℝ, u ^ 2 ∂ν := by
-  have hpos : ∀ᵐ u ∂ν, 0 ≤ u := hsupport.mono fun _ hu => hu.1
-  have hmat := posSemidef_integral_pow_add
-    (integrable_pow_of_ae_mem_Icc hsupport) hpos 2 0
   have hquad (t : ℝ) : 0 ≤ (∫ u : ℝ, u ^ 0 ∂ν) * (t * t) +
       (2 * ∫ u : ℝ, u ^ 1 ∂ν) * t + ∫ u : ℝ, u ^ 2 ∂ν := by
-    have h := hmat.dotProduct_mulVec_nonneg ![t, 1]
-    simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_two, Pi.star_apply,
-      star_trivial, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.val_zero,
-      Fin.val_one, zero_add, add_zero, one_mul, mul_one] at h
+    have h := (posSemidef_integral_pow_add (integrable_pow_of_ae_mem_Icc hsupport)
+      (hsupport.mono fun _ hu => hu.1) 2 0).dotProduct_mulVec_nonneg ![t, 1]
+    simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two] at h ⊢
     nlinarith
   have h := discrim_le_zero hquad
   rw [discrim] at h

@@ -331,15 +331,11 @@ theorem splits_of_gapSigns_with_exterior {g F : ℝ[X]}
       0 < F.eval x *
         (-1 : ℝ) ^ (g.roots.countP (fun r ↦ x < r) + 1)) :
     F.Splits := by
-  have hsign' : ∀ x ∈ g.roots,
-      F.eval x * (-1 : ℝ) ^ (g.roots.countP (fun r ↦ x < r)) < 0 := by
-    intro x hx
-    have h := hsign x hx
-    rw [pow_succ] at h
-    nlinarith
-  have hinterl := strictInterl_of_eval_mul_neg_one_pow_countP_neg
-    hg0 hg hg_simple.roots_nodup hgdeg hF_pos hdeg hsign'
-  exact hinterl.1.2.1.2
+  refine (strictInterl_of_eval_mul_neg_one_pow_countP_neg
+    hg0 hg hg_simple.roots_nodup hgdeg hF_pos hdeg fun x hx => ?_).1.2.1.2
+  have h := hsign x hx
+  rw [pow_succ] at h
+  nlinarith
 
 /-! ## Shifted-power obstruction -/
 

@@ -608,20 +608,14 @@ theorem strictInterlFPolynomialTransportMinimal {d : ℕ} {u v : ℝ[X]}
     (hd : d = max u.natDegree v.natDegree)
     (hu_nonneg : HasNonnegCoeffs u) (hv_nonneg : HasNonnegCoeffs v) :
     StrictInterl (fPolynomial d u) (fPolynomial d v) ↔ StrictInterl u v := by
-  constructor
-  · intro h
-    have hud : u.natDegree ≤ d := by simp_all
-    have hvd : v.natDegree ≤ d := by simp_all
-    have hu_rr : (u ≠ 0 ∧ u.Splits) :=
-      isRealRooted_of_isRealRooted_fPolynomial_of_hasNonnegCoeffs hud h.1.1 h.1.2 hu_nonneg
-    have hv_rr : (v ≠ 0 ∧ v.Splits) :=
-      isRealRooted_of_isRealRooted_fPolynomial_of_hasNonnegCoeffs hvd h.2.1.1 h.2.1.2 hv_nonneg
-    exact strictInterl_of_strictInterl_fPolynomial_of_minimal_of_isRealRooted_of_hasNonnegCoeffs
-      hd hu_rr.1 hu_rr.2 hv_rr.1 hv_rr.2 h hu_nonneg hv_nonneg
-  · intro h
-    exact
-      strictInterl_fPolynomial_of_strictInterl_of_hasNonnegCoeffs_of_minimal
-        hd h hu_nonneg hv_nonneg
+  refine ⟨fun h ↦ ?_, fun h ↦
+    strictInterl_fPolynomial_of_strictInterl_of_hasNonnegCoeffs_of_minimal hd h hu_nonneg hv_nonneg⟩
+  obtain ⟨hu0, hus⟩ := isRealRooted_of_isRealRooted_fPolynomial_of_hasNonnegCoeffs
+    (by simp_all) h.1.1 h.1.2 hu_nonneg
+  obtain ⟨hv0, hvs⟩ := isRealRooted_of_isRealRooted_fPolynomial_of_hasNonnegCoeffs
+    (by simp_all) h.2.1.1 h.2.1.2 hv_nonneg
+  exact strictInterl_of_strictInterl_fPolynomial_of_minimal_of_isRealRooted_of_hasNonnegCoeffs
+    hd hu0 hus hv0 hvs h hu_nonneg hv_nonneg
 
 /-- The `f`-polynomial transform preserves the oriented interlacing relation on
 nonnegative-coefficient pairs of degree at most `d`.  Larger ambient degrees

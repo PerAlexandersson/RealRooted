@@ -84,16 +84,12 @@ private theorem splits_splitFactorDerivative {a f : ℝ[X]}
     simp only [splitFactorDerivative, derivative_mul, derivative_pow_succ, Nat.add_sub_cancel,
       Nat.cast_add, Nat.cast_one, map_add, map_one]
     ring
-  by_cases hf0 : f = 0
-  · subst hf0; simp [splitFactorDerivative]
-  by_cases hD : derivative (a * f ^ m) = 0
-  · rw [key] at hD
-    rcases mul_eq_zero.mp hD with h | h
-    · exact absurd (pow_eq_zero_iff'.mp h).1 hf0
-    · rw [h]; exact Splits.zero
-  have hderivative : (derivative (a * f ^ m)).Splits :=
-    (ha.mul (hf.pow m)).derivative
-  exact Splits.of_dvd hderivative hD ⟨_, by rw [key, mul_comm]⟩
+  rcases eq_or_ne f 0 with rfl | hf0
+  · simp [splitFactorDerivative]
+  rcases eq_or_ne (splitFactorDerivative a m f) 0 with hS | hS
+  · exact hS ▸ Splits.zero
+  exact Splits.of_dvd (ha.mul (hf.pow m)).derivative
+    (by rw [key]; exact mul_ne_zero (pow_ne_zero _ hf0) hS) ⟨_, by rw [key, mul_comm]⟩
 
 private theorem splits_lowerStep {f : ℝ[X]} (hf : f.Splits) :
     (lowerStep f).Splits := by

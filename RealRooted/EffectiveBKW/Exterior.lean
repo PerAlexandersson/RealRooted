@@ -28,19 +28,13 @@ theorem splits_nodup_of_left_sign {p : Polynomial ℝ} {K : ℕ}
     (hchange : ∀ i : Fin K, p.eval (x i.castSucc) * p.eval (x i.succ) < 0)
     {a : ℝ} (ha : a < x 0) (hsign : p.eval a * p.eval (x 0) < 0) :
     p.Splits ∧ p.roots.Nodup := by
-  have hp : p ≠ 0 := by
-    intro hp
-    simp [hp] at hsign
+  have hp : p ≠ 0 := fun hp => by simp [hp] at hsign
   let q : Fin (K + 1 + 1) → ℝ := Fin.cons a x
   have hq : StrictMono q := Fin.strictMono_cons.mpr
     ⟨fun j ↦ ha.trans_le (hx.monotone (Fin.zero_le j)), hx⟩
-  have hqchange (i : Fin (K + 1)) :
-      p.eval (q i.castSucc) * p.eval (q i.succ) < 0 := by
-    refine Fin.cases ?_ (fun j ↦ ?_) i
-    · simpa [q] using hsign
-    · simpa [q] using hchange j
-  have h := Polynomial.splits_nodup_roots_of_strict_sign_changes hp hdegree q hq hqchange
-  exact ⟨h.2.1, h.2.2.1⟩
+  obtain ⟨-, h1, h2, -⟩ := Polynomial.splits_nodup_roots_of_strict_sign_changes hp hdegree q hq
+    fun i ↦ Fin.cases (by simpa [q] using hsign) (fun j ↦ by simpa [q] using hchange j) i
+  exact ⟨h1, h2⟩
 
 /-- An exterior point to the right closes one missing sign change. -/
 theorem splits_nodup_of_right_sign {p : Polynomial ℝ} {K : ℕ}
@@ -72,17 +66,9 @@ theorem splits_nodup_of_sign_changes_with_leftEscape {p : Polynomial ℝ} {K : �
     (hchange : ∀ i : Fin K, p.eval (x i.castSucc) * p.eval (x i.succ) < 0) :
     p.Splits ∧ p.roots.Nodup := by
   obtain ⟨a, ha, hsign⟩ := RealRooted.exists_left_endpoint_sign hdegree hlc (x 0)
+  refine splits_nodup_of_left_sign hdegree.le x hx hchange ha ?_
   have hprod := mul_neg_of_pos_of_neg hsign hfirst
-  have hsquare : ((-1 : ℝ) ^ (K + 1)) ^ 2 = 1 := by
-    nlinarith [sq_abs ((-1 : ℝ) ^ (K + 1)),
-      show |(-1 : ℝ) ^ (K + 1)| = 1 by simp]
-  apply splits_nodup_of_left_sign hdegree.le x hx hchange ha
-  have heq : (-1 : ℝ) ^ (K + 1) * p.eval a *
-      ((-1 : ℝ) ^ (K + 1) * p.eval (x 0)) = p.eval a * p.eval (x 0) := by
-    calc
-      _ = ((-1 : ℝ) ^ (K + 1)) ^ 2 * (p.eval a * p.eval (x 0)) := by ring
-      _ = _ := by rw [hsquare, one_mul]
-  rwa [heq] at hprod
+  rcases neg_one_pow_eq_or ℝ (K + 1) with h | h <;> rw [h] at hprod <;> linarith
 
 /-- Decreasing alternating phase samples, positive leading coefficient, and the
 opposite sign at the leftmost sample close one additional escaping root. -/

@@ -113,14 +113,10 @@ theorem strictInterl_of_interlaces_endpoint_sign_of_no_crossing
     (hne : ∀ r, f.IsRoot r → ∀ t ∈ Set.Icc a b, (p t).eval r ≠ 0)
     (hend : ∀ r, f.IsRoot r → (p b).eval r * g.eval r < 0) :
     StrictInterl f (p a) := by
-  apply strictInterl_of_interlaces_eval_mul_neg_same hgf hg_pos hpa_pos hdeg
-  intro r hr
-  have hsame : 0 < (p a).eval r * (p b).eval r :=
-    eval_endpoint_pos_of_forall_ne_zero hab (hcont r hr) (hne r hr)
-  have hfinal := hend r hr
-  rcases mul_pos_iff.mp hsame with ⟨ha_pos, hb_pos⟩ | ⟨ha_neg, hb_neg⟩
-  · rcases mul_neg_iff.mp hfinal with ⟨_, hg_neg⟩ | ⟨hb_neg, _⟩ <;> nlinarith
-  · rcases mul_neg_iff.mp hfinal with ⟨hb_pos, _⟩ | ⟨_, hg_pos⟩ <;> nlinarith
+  refine strictInterl_of_interlaces_eval_mul_neg_same hgf hg_pos hpa_pos hdeg fun r hr ↦
+    neg_of_mul_neg_right (a := (p b).eval r ^ 2) ?_ (sq_nonneg _)
+  nlinarith [mul_neg_of_pos_of_neg
+    (eval_endpoint_pos_of_forall_ne_zero hab (hcont r hr) (hne r hr)) (hend r hr)]
 
 lemma eval_mul_derivative_eq_of_isRoot {f u v : ℝ[X]} {r : ℝ}
     (hr : f.IsRoot r) :

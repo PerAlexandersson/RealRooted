@@ -246,17 +246,11 @@ theorem specializeRight_algebraicSymbol
     specializeRight W (MvPolynomial.algebraicSymbol κ T) =
       T (shiftedBoxPolynomial κ W) := by
   classical
-  rw [MvPolynomial.algebraicSymbol_eq_sum]
-  unfold shiftedBoxPolynomial specializeRight
-  simp only [map_sum, map_smul]
-  apply Finset.sum_congr rfl
-  intro m _
-  unfold MvPolynomial.rightComplementMonomial
-  simp only [map_mul]
-  rw [MvPolynomial.aeval_rename]
-  rw [show Sum.elim MvPolynomial.X (MvPolynomial.C ∘ W) ∘ Sum.inl =
-    (MvPolynomial.X : τ → MvPolynomial τ ℂ) by rfl]
-  simp [MvPolynomial.smul_eq_C_mul]
+  simp only [MvPolynomial.algebraicSymbol_eq_sum, shiftedBoxPolynomial, specializeRight, map_sum,
+    map_smul]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  simp [MvPolynomial.rightComplementMonomial, MvPolynomial.bind₁_rename,
+    MvPolynomial.smul_eq_C_mul]
   ring
 
 /-- Evaluation form of `specializeRight_algebraicSymbol`. -/
