@@ -633,19 +633,12 @@ theorem firstColumnRemainder_image_nonNestingPlacementsWithCell
         (ferrers (partitionPrefix (partitionSubOne lam) i)).nonNestingPlacements := by
   classical
   ext Q
-  constructor
-  · intro hQ
-    rcases Finset.mem_image.mp hQ with ⟨P, hP, rfl⟩
-    rw [mem_nonNestingPlacementsWithCell] at hP
-    exact mem_nonNestingPlacements.mpr
-      (firstColumnRemainder_isNonNestingPlacement hP.1 hP.2)
-  · intro hQ
-    have hQvalid := mem_nonNestingPlacements.mp hQ
-    refine Finset.mem_image.mpr ⟨firstColumnExtension i Q, ?_, ?_⟩
-    · rw [mem_nonNestingPlacementsWithCell]
-      exact ⟨firstColumnExtension_isNonNestingPlacement hQvalid hfirst_cell,
-        by simp [firstColumnExtension]⟩
-    · exact firstColumnRemainder_firstColumnExtension hQvalid
+  simp only [Finset.mem_image, mem_nonNestingPlacementsWithCell, mem_nonNestingPlacements]
+  refine ⟨?_, fun hQ => ⟨firstColumnExtension i Q,
+    ⟨firstColumnExtension_isNonNestingPlacement hQ hfirst_cell, by simp [firstColumnExtension]⟩,
+    firstColumnRemainder_firstColumnExtension hQ⟩⟩
+  rintro ⟨P, hP, rfl⟩
+  exact firstColumnRemainder_isNonNestingPlacement hP.1 hP.2
 
 /-- The contribution of placements containing a fixed first-column rook is `X`
 times the rook polynomial of the shifted prefix board. -/

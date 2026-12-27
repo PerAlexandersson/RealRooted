@@ -213,23 +213,13 @@ theorem finiteFreeMultiplicativeConvolution_monic
     {d : ℕ} {p q : ℝ[X]} (hp : p.Monic) (hq : q.Monic)
     (hpdeg : p.natDegree = d) (hqdeg : q.natDegree = d) :
     (finiteFreeMultiplicativeConvolution d p q).Monic := by
-  have hpcoeff : p.coeff d = 1 := by
-    rw [← hpdeg, ← leadingCoeff]
-    exact hp.leadingCoeff
-  have hqcoeff : q.coeff d = 1 := by
-    rw [← hqdeg, ← leadingCoeff]
-    exact hq.leadingCoeff
-  have houtcoeff :
-      (finiteFreeMultiplicativeConvolution d p q).coeff d = 1 := by
-    rw [coeff_finiteFreeMultiplicativeConvolution, ite_eq_left le_rfl,
-      Nat.sub_self, pow_zero, one_mul, hpcoeff, hqcoeff]
-    simp
-  have houtdeg :
-      (finiteFreeMultiplicativeConvolution d p q).natDegree = d :=
-    natDegree_eq_of_le_of_coeff_ne_zero
-      (natDegree_finiteFreeMultiplicativeConvolution_le d p q)
-      (by simp [houtcoeff])
-  rw [Monic.def, leadingCoeff, houtdeg, houtcoeff]
+  have hpc : p.coeff d = 1 := hpdeg ▸ hp.coeff_natDegree
+  have hqc : q.coeff d = 1 := hqdeg ▸ hq.coeff_natDegree
+  refine monic_of_natDegree_le_of_coeff_eq_one d
+    (natDegree_finiteFreeMultiplicativeConvolution_le d p q) ?_
+  rw [coeff_finiteFreeMultiplicativeConvolution, ite_eq_left le_rfl, Nat.sub_self, pow_zero,
+    one_mul, hpc, hqc]
+  simp
 
 /-- Signed reciprocal reversal turns Schur--Szegő composition into
 finite-free multiplicative convolution. -/

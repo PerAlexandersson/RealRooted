@@ -205,21 +205,14 @@ theorem finite_hessenberg_multipleRoot_parameters {K : Type*} [Field K]
     Set.Finite {t : K | ∃ w : K, (Q - C t * X).eval w = 0 ∧
       (Q - C t * X).derivative.eval w = 0} := by
   let p := X * Q.derivative - Q
-  have hp : p ≠ 0 := by
-    intro h
-    have he := congrArg (fun q : K[X] => q.coeff 0) h
-    simp [p, hQ] at he
-  apply ((Polynomial.finite_setOfPred_isRoot hp).image (fun w => Q.derivative.eval w)).subset
+  have hp : p ≠ 0 := fun h => by simpa [p, hQ] using congrArg (fun q : K[X] => q.coeff 0) h
+  refine ((Polynomial.finite_setOfPred_isRoot hp).image (fun w => Q.derivative.eval w)).subset ?_
   rintro t ⟨w, hw, hd⟩
-  have hd' : Q.derivative.eval w = t := by
-    have he : Q.derivative.eval w - t = 0 := by simpa using hd
-    exact sub_eq_zero.mp he
-  have hw' : Q.eval w = t * w := by
-    simpa only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C,
-      Polynomial.eval_X, sub_eq_zero] using hw
-  refine ⟨w, ?_, hd'⟩
+  have hd' : Q.derivative.eval w - t = 0 := by simpa using hd
+  have hw' : Q.eval w - t * w = 0 := by simpa using hw
+  refine ⟨w, ?_, sub_eq_zero.mp hd'⟩
   change p.eval w = 0
-  simp only [p, Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_X, hd', hw']
-  ring
+  simp only [p, eval_sub, eval_mul, eval_X]
+  linear_combination w * hd' - hw'
 
 end RealRooted.Toeplitz

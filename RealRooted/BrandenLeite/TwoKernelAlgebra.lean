@@ -56,14 +56,9 @@ theorem finiteToeplitz_pow {R : Type*} [CommSemiring R]
   induction q with
   | zero =>
       ext i j
-      by_cases hij : i = j
-      · subst j
-        simp
-      · have hval : i.val ≠ j.val := fun h => hij (Fin.ext h)
-        by_cases hji : j ≤ i
-        · have hsub : i.val - j.val ≠ 0 := by lia
-          simp [hji, hij, hsub]
-        · simp [hji, hij]
+      simp only [pow_zero, finiteToeplitz_apply, Matrix.one_apply, PowerSeries.coeff_one,
+        Fin.ext_iff]
+      split_ifs <;> lia
   | succ q ih =>
       rw [pow_succ, ih, finiteToeplitz_mul]
       congr 1

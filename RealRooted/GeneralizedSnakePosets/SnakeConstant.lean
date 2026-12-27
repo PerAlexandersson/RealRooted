@@ -126,24 +126,19 @@ constant word of length `n` is the modified Narayana polynomial `P_{n+1}`. -/
 theorem generalizedSnakeRookModel_snakePolynomial_of_isConstant {w : SnakeWord}
     (hw : w.IsConstant) :
     generalizedSnakeRookModel.snakePolynomial w = modifiedNarayanaPolynomial (w.length + 1) := by
-  have hstair : (truncatedStaircase (w.length + 1) (w.length + 1)).rookPolynomial =
-      modifiedNarayanaPolynomial (w.length + 1) :=
-    rookPolynomial_full_eq_modifiedNarayana (w.length + 1)
-  set n := w.length with hn
+  set n := w.length
   have hrep : w = List.replicate n (w.headD SnakeLetter.R) := by
     rcases w with _ | ⟨a, t⟩
     · rfl
     · exact List.eq_replicate_iff.mpr ⟨rfl, fun b hb => hw b hb a List.mem_cons_self⟩
   rw [generalizedSnakeRookModel_snakePolynomial, hrep]
   cases w.headD SnakeLetter.R with
-  | R => rw [generalizedSnakeBoard_replicate_R]; exact hstair
+  | R => exact generalizedSnakeBoard_replicate_R n ▸ rookPolynomial_full_eq_modifiedNarayana _
   | L =>
-      rw [generalizedSnakeBoard_replicate_L, rookPolynomial_rotate]
-      · exact hstair
-      · rintro ⟨a, b⟩ hp
-        have := mem_truncatedStaircase_cells.mp hp
-        simp only
-        lia
+    rw [generalizedSnakeBoard_replicate_L, rookPolynomial_rotate (N := n) fun ⟨a, b⟩ hp => by
+      simp only [mem_truncatedStaircase_cells] at hp
+      exact ⟨by lia, by lia⟩]
+    exact rookPolynomial_full_eq_modifiedNarayana _
 
 end GeneralizedSnakePosets
 end RealRooted

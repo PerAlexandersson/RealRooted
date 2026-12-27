@@ -59,20 +59,13 @@ private theorem finrank_ker_schurPolynomialMatrix_le_gcd_of_degree
       (EuclideanDomain.gcd p (p.reciprocalConjugate r)).natDegree := by
   classical
   cases n with
-  | zero =>
-    have hdim := Submodule.finrank_le
-      (LinearMap.ker ((schurPolynomialMatrix p.coeff 0 0).map (eval r)).mulVecLin)
-    rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at hdim
-    exact hdim.trans (Nat.zero_le _)
+  | zero => exact (Submodule.finrank_le _).trans (by simp)
   | succ n =>
-    have he := finrank_ker_schurPolynomialMatrix_eq_radial p.coeff (n + 1) le_rfl hr
-    have hec := congrArg
-      (fun M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ =>
-        Module.finrank ℂ (LinearMap.ker M.mulVecLin))
-      (eval_radialSchurMatrix hn r)
-    exact he.trans_le (hec.trans_le
-      (finrank_ker_coefficient_products_le_natDegree_gcd hp hn
-        (by simpa only [hn] using natDegree_reciprocalConjugate_le p r)))
+    exact (finrank_ker_schurPolynomialMatrix_eq_radial p.coeff (n + 1) le_rfl hr).trans_le
+      ((congrArg (fun M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ =>
+        Module.finrank ℂ (LinearMap.ker M.mulVecLin)) (eval_radialSchurMatrix hn r)).trans_le
+        (finrank_ker_coefficient_products_le_natDegree_gcd hp hn
+          (by simpa only [hn] using natDegree_reciprocalConjugate_le p r)))
 
 /-- At nonzero radius, the evaluated Schur kernel has dimension at most
 the gcd degree of the input and its original-degree reflected conjugate. -/

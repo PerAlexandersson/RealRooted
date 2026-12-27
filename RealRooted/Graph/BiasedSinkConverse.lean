@@ -151,21 +151,12 @@ private theorem frozenIndepPoly_star (c : V) (L : Finset V) (O : Orientation G)
         (frozenOrientationLaw G (insert c L) O)) =
       (1 + C (1 / 2 : ℝ) * X) ^ L.card + C ((1 / 2 : ℝ) ^ L.card) * X := by
   have hc : c ∉ L := fun hc => G.ne_of_adj (hL c hc) rfl
-  have hf : L.filter (fun u => ¬ G.Adj c u) = ∅ := by
-    apply filter_eq_empty_iff.mpr
-    exact fun u hu => not_not.mpr (hL u hu)
+  have hf : L.filter (fun u => ¬ G.Adj c u) = ∅ :=
+    filter_eq_empty_iff.mpr fun u hu => not_not.mpr (hL u hu)
   rw [weightedIndepPolyOn_insert G _ hc, hf, weightedIndepPolyOn_empty,
-    weightedIndepPolyOn_indep G L _ hI, frozenSinkWeight_center G c L O hL, mul_one]
-  have hprod : (∏ v ∈ L, (1 + C (biasedSinkWeight G
-      (frozenOrientationLaw G (insert c L) O) v) * X)) =
-        (1 + C (1 / 2 : ℝ) * X) ^ L.card := by
-    calc
-      _ = ∏ _v ∈ L, (1 + C (1 / 2 : ℝ) * X) := by
-        apply prod_congr rfl
-        intro v hv
-        rw [frozenSinkWeight_leaf G c L O hL hI hv]
-      _ = _ := prod_const _
-  rw [hprod]
+    weightedIndepPolyOn_indep G L _ hI, frozenSinkWeight_center G c L O hL, mul_one,
+    prod_congr rfl (g := fun _ => 1 + C (1 / 2 : ℝ) * X)
+      fun v hv => by rw [frozenSinkWeight_leaf G c L O hL hI hv], prod_const]
 
 /-- The frozen induced-star construction has an exact PGF for every number of leaves. -/
 theorem biasedSinkPolynomial_frozen_star (c : V) (L : Finset V) (O : Orientation G)

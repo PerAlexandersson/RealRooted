@@ -125,20 +125,13 @@ theorem finiteEndomorphismPower_eq_self_of_eq_self
     (hfix : ∀ p : ℝ[X], p.natDegree ≤ N → T p = p)
     (t : ℝ) {p : ℝ[X]} (hp : p.natDegree ≤ N) :
     finiteEndomorphismPower N t T p = p := by
-  have hrest : monicTriangularRestriction N T hT = 1 := by
-    apply LinearMap.ext
-    intro q
-    apply Subtype.ext
-    change T (q : ℝ[X]) = (q : ℝ[X])
-    apply hfix
-    by_cases hq : (q : ℝ[X]) = 0
+  have hmem (q : ℝ[X]) : q ∈ degreeLT ℝ (N + 1) ↔ q.natDegree ≤ N := by
+    by_cases hq : q = 0
     · simp [hq]
-    · exact Nat.le_of_lt_succ
-        ((natDegree_lt_iff_degree_lt hq).mpr (mem_degreeLT.mp q.property))
-  have hpin : p ∈ degreeLT ℝ (N + 1) :=
-    mem_degreeLT.mpr ((degree_le_of_natDegree_le hp).trans_lt
-      (by exact_mod_cast Nat.lt_succ_self N))
-  rw [← coe_exp_smul_log_monicTriangularRestriction_apply N T hT t ⟨p, hpin⟩,
+    · rw [mem_degreeLT, ← natDegree_lt_iff_degree_lt hq, Nat.lt_succ_iff]
+  have hrest : monicTriangularRestriction N T hT = 1 :=
+    LinearMap.ext fun q => Subtype.ext (hfix q ((hmem q).mp q.property))
+  rw [← coe_exp_smul_log_monicTriangularRestriction_apply N T hT t ⟨p, (hmem p).mpr hp⟩,
     hrest, IsNilpotent.log_one, smul_zero, IsNilpotent.exp_zero, one_apply_eq_self]
 
 end RealRooted.GeneratorClassification

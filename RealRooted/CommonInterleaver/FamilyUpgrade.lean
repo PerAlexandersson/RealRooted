@@ -95,21 +95,12 @@ theorem hasCommonInterleaver_of_pairwiseHasCommonInterleaver
     (hpos : ∀ f ∈ fs, HasPosLeadingCoeff f)
     (hpair : PairwiseHasCommonInterleaver fs) :
     HasCommonInterleaver fs := by
-  cases fs with
-  | nil =>
-      refine ⟨1, ?_⟩
-      simp
-  | cons f fs =>
-    cases fs with
-    | nil =>
-      refine ⟨f, ?_⟩
-      intro p hp
-      rcases List.mem_singleton.mp hp with rfl
-      simpa using StrictInterl.refl (hpos p (by simp)).ne_zero (hrr p (by simp))
-    | cons g fs =>
-      exact
-        hasCommonInterleaver_of_pairwiseHasCommonInterleaver_ge_two
-          (f := f) (g := g) (fs := fs) hrr hpos hpair
+  rcases fs with _ | ⟨f, _ | ⟨g, fs⟩⟩
+  · exact ⟨1, by simp⟩
+  · refine ⟨f, fun p hp => ?_⟩
+    rcases List.mem_singleton.mp hp with rfl
+    simpa using StrictInterl.refl (hpos p (by simp)).ne_zero (hrr p (by simp))
+  · exact hasCommonInterleaver_of_pairwiseHasCommonInterleaver_ge_two hrr hpos hpair
 
 /-- Chudnovsky--Seymour `2 ⇒ 3`, left-oriented version: pairwise common left
 interleavers can be upgraded to a single common left interleaver. -/
@@ -142,21 +133,12 @@ theorem hasCommonLeftInterleaver_of_pairwiseHasCommonLeftInterleaver
     (hpos : ∀ f ∈ fs, HasPosLeadingCoeff f)
     (hpair : PairwiseHasCommonLeftInterleaver fs) :
     HasCommonLeftInterleaver fs := by
-  cases fs with
-  | nil =>
-      refine ⟨1, ?_⟩
-      simp
-  | cons f fs =>
-    cases fs with
-    | nil =>
-      refine ⟨f, ?_⟩
-      intro p hp
-      rcases List.mem_singleton.mp hp with rfl
-      simpa using StrictInterl.refl (hpos p (by simp)).ne_zero (hrr p (by simp))
-    | cons g fs =>
-      exact
-        hasCommonLeftInterleaver_of_pairwiseHasCommonLeftInterleaver_ge_two
-          (f := f) (g := g) (fs := fs) hrr hpos hpair
+  rcases fs with _ | ⟨f, _ | ⟨g, fs⟩⟩
+  · exact ⟨1, by simp⟩
+  · refine ⟨f, fun p hp => ?_⟩
+    rcases List.mem_singleton.mp hp with rfl
+    simpa using StrictInterl.refl (hpos p (by simp)).ne_zero (hrr p (by simp))
+  · exact hasCommonLeftInterleaver_of_pairwiseHasCommonLeftInterleaver_ge_two hrr hpos hpair
 
 /-- A common interleaver immediately implies real-rootedness of the full sum,
 by Wagner's finite-sum theorem on the right. -/

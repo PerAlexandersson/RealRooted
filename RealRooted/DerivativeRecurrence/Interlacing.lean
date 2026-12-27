@@ -183,22 +183,17 @@ theorem hasNonnegCoeffs_mul_add_mul_derivative {U V Q : ℝ[X]} {N : ℕ}
     (hmult : ∀ i (j : ℕ), j ≤ N → 0 ≤ V.coeff (i + 1) * j + U.coeff i)
     (hQ : HasNonnegCoeffs Q) : HasNonnegCoeffs (U * Q + V * Q.derivative) := by
   intro k
-  have hX : X * (U * Q + V * Q.derivative) = V * (X * Q.derivative) + (X * U) * Q := by ring
-  rw [show (U * Q + V * Q.derivative).coeff k =
-      (X * (U * Q + V * Q.derivative)).coeff (k + 1) by rw [coeff_X_mul],
-    hX, coeff_add, coeff_mul, coeff_mul, ← Finset.sum_add_distrib]
+  rw [← coeff_X_mul, mul_add, ← mul_assoc X U Q, mul_left_comm X V, coeff_add, coeff_mul, coeff_mul,
+    ← Finset.sum_add_distrib]
   refine Finset.sum_nonneg fun x _ => ?_
   rw [coeff_X_mul_derivative]
-  rcases x with ⟨i, j⟩
-  rcases i with _ | i
-  · rw [coeff_X_mul_zero, zero_mul, add_zero]
+  obtain ⟨_ | i, j⟩ := x
+  · rw [coeff_X_mul_zero, zero_mul, zero_add]
     exact mul_nonneg hV0 (mul_nonneg (Nat.cast_nonneg j) (hQ j))
   · rw [coeff_X_mul]
-    by_cases hj : j ≤ N
+    rcases le_or_gt j N with hj | hj
     · nlinarith [mul_nonneg (hmult i j hj) (hQ j)]
-    · rw [coeff_eq_zero_of_natDegree_lt (hdeg.trans_lt (by lia))]
-      ring_nf
-      rfl
+    · simp [coeff_eq_zero_of_natDegree_lt (hdeg.trans_lt hj)]
 
 /-- Rows of a derivative recurrence with nonnegative coefficients, from
 nonnegative multipliers: since

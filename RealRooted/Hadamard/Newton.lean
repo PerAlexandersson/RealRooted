@@ -100,21 +100,13 @@ theorem four_mul_coeff_zero_mul_coeff_two_le_coeff_one_sq_schurSzegoComp_of_pf
     (hpdeg : p.natDegree ≤ n) (hsplit : p.Splits) :
     4 * ((schurSzegoComp n f p).coeff 0 * (schurSzegoComp n f p).coeff 2) ≤
       (schurSzegoComp n f p).coeff 1 ^ 2 := by
-  have h0n : 0 ≤ n := Nat.zero_le n
-  have h1n : 1 ≤ n := le_trans (by norm_num) hn
-  have hfd : 4 * (f.coeff 0 * f.coeff 2) ≤ f.coeff 1 ^ 2 := by
-    exact quadratic_disc_coeff_le_of_splits_natDegree_le_two hfdeg hf.splits
-  have hpd : 2 * (n : ℝ) * (p.coeff 0 * p.coeff 2) ≤
-      ((n : ℝ) - 1) * p.coeff 1 ^ 2 :=
-    two_mul_coeff_zero_mul_coeff_two_le_coeff_one_sq_of_splits_of_natDegree_le
-      hn hpdeg hsplit
-  have hf0 : 0 ≤ f.coeff 0 := hf.hasNonnegCoeffs 0
-  have hf2 : 0 ≤ f.coeff 2 := hf.hasNonnegCoeffs 2
-  have hnR : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  rw [coeff_schurSzegoComp_of_le h0n, coeff_schurSzegoComp_of_le h1n,
+  rw [coeff_schurSzegoComp_of_le (Nat.zero_le n), coeff_schurSzegoComp_of_le (by lia : 1 ≤ n),
     coeff_schurSzegoComp_of_le hn, Nat.choose_zero_right, Nat.choose_one_right,
     Nat.cast_one, div_one, Nat.cast_choose_two]
-  exact schurSzegoComp_pf_disc_arith hf0 hf2 hfd hpd hnR
+  exact schurSzegoComp_pf_disc_arith (hf.hasNonnegCoeffs 0) (hf.hasNonnegCoeffs 2)
+    (quadratic_disc_coeff_le_of_splits_natDegree_le_two hfdeg hf.splits)
+    (two_mul_coeff_zero_mul_coeff_two_le_coeff_one_sq_of_splits_of_natDegree_le
+      hn hpdeg hsplit) (by exact_mod_cast hn)
 
 /-- **Fixed-degree Schur--Szego composition with a degree-`≤ 2` PF factor.**
 
