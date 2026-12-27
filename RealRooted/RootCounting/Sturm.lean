@@ -211,20 +211,12 @@ theorem card_roots_filter_Ioo_eq_sturmVariations_sub
     (hb : ¬ p.IsRoot b) :
     (p.roots.filter fun r ↦ a < r ∧ r < b).card =
       sturmVariations p a - sturmVariations p b := by
-  have hinv := sturmVariations_add_card_roots_filter_le_eq hp a b
-  have hpart := card_filter_Ioo_add_card_filter_ge_eq_card_filter_gt p.roots hab
-  have hcard := Multiset.card_filter_le_add_card_filter_gt p.roots a
   have hbmem : b ∉ p.roots := by simpa [Polynomial.mem_roots hp.ne_zero] using hb
-  have hge : (p.roots.filter (b ≤ ·)).card =
-      (p.roots.filter (b < ·)).card := by
-    rw [Multiset.filter_ge_eq_filter_gt_of_not_mem p.roots hbmem]
-  rw [hge] at hpart
-  have hpart' : (p.roots.filter (· ≤ b)).card =
-      (p.roots.filter (· ≤ a)).card +
-        (p.roots.filter fun r ↦ a < r ∧ r < b).card := by
-    have hbcard := Multiset.card_filter_le_add_card_filter_gt p.roots b
-    lia
-  rw [hpart'] at hinv
+  have hpart := card_filter_Ioo_add_card_filter_ge_eq_card_filter_gt p.roots hab
+  rw [Multiset.filter_ge_eq_filter_gt_of_not_mem p.roots hbmem] at hpart
+  have := sturmVariations_add_card_roots_filter_le_eq hp a b
+  have := Multiset.card_filter_le_add_card_filter_gt p.roots a
+  have := Multiset.card_filter_le_add_card_filter_gt p.roots b
   lia
 
 /-! ## Radical normalization -/

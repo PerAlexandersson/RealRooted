@@ -73,16 +73,12 @@ theorem binomialConvolution_degree_leadingCoeff {P Q : ℕ → ℝ[X]} {a b : �
   have htop : 0 < (binomialConvolution P Q a b n).coeff n := by
     rw [coeff_binomialConvolution a b n (fun k hk => (hP k hk).1)
       (fun k hk => (hQ k hk).1)]
-    apply sum_pos
-    · intro k hk
-      have hk : k ≤ n := mem_range_succ_iff.mp hk
-      have hchoose : (0 : ℝ) < n.choose k := by exact_mod_cast Nat.choose_pos hk
-      exact mul_pos (mul_pos (mul_pos (mul_pos hchoose (pow_pos ha _))
-        (pow_pos hb _)) (hP k hk).2) (hQ (n - k) (Nat.sub_le n k)).2
-    · exact nonempty_range_iff.mpr (by lia)
-  have hd := natDegree_eq_of_le_of_coeff_ne_zero
-    (natDegree_binomialConvolution_le (fun k hk => (hP k hk).1.le)
-      (fun k hk => (hQ k hk).1.le)) htop.ne'
+    refine sum_pos (fun k hk => ?_) (nonempty_range_iff.mpr (by lia))
+    have hk := mem_range_succ_iff.mp hk
+    have := Nat.choose_pos hk
+    exact mul_pos (mul_pos (by positivity) (hP k hk).2) (hQ _ (Nat.sub_le n k)).2
+  have hd := natDegree_eq_of_le_of_coeff_ne_zero (natDegree_binomialConvolution_le
+    (fun k hk => (hP k hk).1.le) fun k hk => (hQ k hk).1.le) htop.ne'
   exact ⟨hd, by simpa only [HasPosLeadingCoeff, leadingCoeff, hd] using htop⟩
 
 end RealRooted

@@ -267,16 +267,12 @@ theorem chowOfFlagH_eq_gammaTransform {n : ℕ} {h : ℕ → ℝ} {β : Finset �
   rw [← sum_isolatedSubsets_eq_gammaTransform b
     (fun D hD => card_le_of_mem_isolatedSubsets_range_pred hD)]
   unfold chowOfFlagH
-  set F : Finset ℕ → ℝ[X] := fun D => C (b D) * X ^ D.card * (X + 1) ^ (n - 2 * D.card)
-    with hFdef
-  have hF : ∀ S ∈ isolatedSubsets (Finset.Icc 1 (n - 1)),
-      C (β S) * X ^ S.card * (X + 1) ^ (n - 2 * S.card) = F (reflectSet n S) := by
-    intro S hS
-    have hSr : S ⊆ Finset.range n := (mem_isolatedSubsets.1 hS).1.trans Icc_subset_range
-    simp only [card_reflectSet hSr, hβ S hSr, hb, hFdef]
-  rw [Finset.sum_congr rfl hF]
-  exact sum_isolatedSubsets_reflect (n := n) Icc_subset_range range_pred_subset_range
-    (fun i hi => by simp only [Finset.mem_range, Finset.mem_Icc]; lia) F
+  refine (Finset.sum_congr rfl fun S hS => ?_).trans <|
+    sum_isolatedSubsets_reflect (n := n) Icc_subset_range range_pred_subset_range
+      (fun i hi => by simp only [Finset.mem_range, Finset.mem_Icc]; lia)
+      fun D => C (b D) * X ^ D.card * (X + 1) ^ (n - 2 * D.card)
+  have hSr : S ⊆ Finset.range n := (mem_isolatedSubsets.1 hS).1.trans Icc_subset_range
+  simp only [card_reflectSet hSr, hβ S hSr, hb]
 
 /-- Hoster--Stump, Lemma 3.1 (augmented Chow polynomial): the `γ`-polynomial of the augmented
 Chow polynomial is `∑ₖ hₖ p^{[1, n]}_{n,k}`, here `refined n k ∅ (range n)`. -/
@@ -288,18 +284,12 @@ theorem augChowOfFlagH_eq_gammaTransform {n : ℕ} {h : ℕ → ℝ} {β : Finse
   set b : Finset ℕ → ℝ :=
     (fun D => ∑ k ∈ Finset.range (n + 1), h k * (desCount n k D : ℝ)) with hb
   rw [← sum_isolatedSubsets_eq_gammaTransform b
-    (fun D hD => card_le_of_mem_isolatedSubsets_range hD)]
-  unfold augChowOfFlagH
-  set F : Finset ℕ → ℝ[X] := fun D => C (b D) * X ^ D.card * (X + 1) ^ (n + 1 - 2 * D.card)
-    with hFdef
-  have hF : ∀ S ∈ isolatedSubsets (Finset.range n),
-      C (β S) * X ^ S.card * (X + 1) ^ (n + 1 - 2 * S.card) = F (reflectSet n S) := by
-    intro S hS
-    have hSr : S ⊆ Finset.range n := (mem_isolatedSubsets.1 hS).1
-    simp only [card_reflectSet hSr, hβ S hSr, hb, hFdef]
-  rw [Finset.sum_congr rfl hF]
-  exact sum_isolatedSubsets_reflect (n := n) le_rfl le_rfl
-    (fun i hi => by simp only [Finset.mem_range]; lia) F
+    (fun D hD => card_le_of_mem_isolatedSubsets_range hD), augChowOfFlagH]
+  refine Eq.trans (Finset.sum_congr rfl fun S hS => ?_) (sum_isolatedSubsets_reflect (n := n)
+    le_rfl le_rfl (fun i hi => by simp only [Finset.mem_range]; lia)
+    fun D => C (b D) * X ^ D.card * (X + 1) ^ (n + 1 - 2 * D.card))
+  have hSr : S ⊆ Finset.range n := (mem_isolatedSubsets.1 hS).1
+  simp only [card_reflectSet hSr, hβ S hSr, hb]
 
 /-- Hoster--Stump, Lemma 3.1 (dual Chow polynomial): the `γ`-polynomial of the Chow polynomial
 of the dual poset is `∑ₖ hₖ p^{[2, n]}_{n,k}`, here `refined n k ∅ (Icc 1 (n - 1))`. -/

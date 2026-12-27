@@ -40,20 +40,10 @@ private theorem barrierLine_eq_ratio {m : ℕ} (i j : Fin m)
       (coordinateRestriction z j (MvPolynomial.pderiv i p)).eval t /
         (coordinateRestriction z j p).eval t := by
   unfold barrierLine barrier
-  rw [eval_coordinateRestriction, eval_coordinateRestriction]
-  congr 1
-  · apply congrArg (fun f : Fin m → ℝ => MvPolynomial.eval f (MvPolynomial.pderiv i p))
+  have h : z + t • Function.update (0 : Fin m → ℝ) j 1 = Function.update z j (z j + t) := by
     funext k
-    by_cases hkj : k = j
-    · subst k
-      simp
-    · simp [hkj]
-  · apply congrArg (fun f : Fin m → ℝ => MvPolynomial.eval f p)
-    funext k
-    by_cases hkj : k = j
-    · subst k
-      simp
-    · simp [hkj]
+    by_cases hkj : k = j <;> simp [hkj]
+  rw [eval_coordinateRestriction, eval_coordinateRestriction, h]
 
 private theorem ratioDerivative_differentiableAt (F G : ℝ[X]) {t : ℝ}
     (hF : F.eval t ≠ 0) : DifferentiableAt ℝ (PickRatio.polynomialRatioDerivative F G) t := by

@@ -557,15 +557,9 @@ private lemma choose_identity (j : ℕ) :
     have := Nat.choose_mul_factorial_mul_factorial (by lia : j ≤ 2 * j)
     rw [(by lia : 2 * j - j = j)] at this
     rw [← mul_assoc]; exact_mod_cast this
-  have hj : (j : ℝ) + 1 ≠ 0 := by positivity
-  have hf : (j.factorial : ℝ) ≠ 0 := by positivity
   rw [Nat.factorial_succ, Nat.cast_mul, eq_div_iff (by positivity), ← h2]
-  have : ((2 * j).choose (j + 1) : ℝ) = ((2 * j).choose j : ℝ) * j / (j + 1) := by
-    rw [eq_div_iff hj, h1]
-  rw [this]
-  field_simp
   push_cast
-  ring
+  linear_combination (-((j.factorial : ℝ) * j.factorial)) * h1
 
 /-- Express a Catalan moment using coefficients of `(X² - 1)^k`. -/
 private theorem wcat_eq (k : ℕ) :

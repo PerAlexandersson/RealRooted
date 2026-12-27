@@ -94,19 +94,11 @@ theorem binomialShiftedRecurrenceCoefficient_hasNonnegCoeffs
     HasNonnegCoeffs (binomialShiftedRecurrenceCoefficient m j) := by
   by_cases hj2 : 2 ≤ j
   · rw [binomialShiftedRecurrenceCoefficient_eq hj2]
-    apply hasNonnegCoeffs_affine_linear (by positivity)
-    rcases Nat.even_or_odd j with heven | hodd
-    · rw [heven.neg_one_pow]
-      have hchoose : (1 : ℝ) ≤ Nat.choose j 2 := by
-        exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.choose_ne_zero_iff.mpr hj2)
-      positivity
-    · rw [hodd.neg_one_pow]
-      apply mul_nonneg
-      · have : 0 ≤ (Nat.choose j 2 : ℝ) := by positivity
-        linarith
-      · positivity
-  · have hj1 : j = 1 := by lia
-    subst j
+    have hc : (1 : ℝ) ≤ Nat.choose j 2 := by exact_mod_cast Nat.choose_pos hj2
+    have hp : (-1 : ℝ) ^ j ≤ 1 := by
+      rcases neg_one_pow_eq_or ℝ j with h | h <;> simp [h]
+    exact hasNonnegCoeffs_affine_linear (by positivity) (mul_nonneg (by linarith) (by positivity))
+  · obtain rfl : j = 1 := by lia
     rw [binomialShiftedRecurrenceCoefficient_one]
     exact hasNonnegCoeffs_C (by positivity)
 

@@ -178,21 +178,14 @@ theorem binomialDerivativeRow_standard (r n : ℕ) :
       binomialDerivativeRow r n ≠ 0 ∧
       (binomialDerivativeRow r n).Splits ∧
       (binomialDerivativeRow r n).natDegree = n := by
-  have hfactorial : (0 : ℝ) < (r.factorial : ℝ)⁻¹ := by positivity
+  have hf : (0 : ℝ) < (r.factorial : ℝ)⁻¹ := by positivity
   have hbase := iterate_derivative_mul_X_sub_C_pow_standard
     (q := (X : ℝ[X]) ^ r)
     (hasPosLeadingCoeff_of_monic (monic_X.pow r))
     ((Polynomial.Splits.X).pow r) (r := r) (by simp) (-1) n
-  have hlin : (X - C (-1 : ℝ) : ℝ[X]) = 1 + X := by
-    norm_num
-    ring
-  rw [hlin] at hbase
-  refine ⟨hasPosLeadingCoeff_C_mul hfactorial hbase.1,
-    mul_ne_zero (C_ne_zero.mpr hfactorial.ne') hbase.2.1,
-    hbase.2.2.1.C_mul _, ?_⟩
-  rw [binomialDerivativeRow, Polynomial.natDegree_C_mul hfactorial.ne',
-    hbase.2.2.2]
-  simp
+  rw [show (X - C (-1 : ℝ) : ℝ[X]) = 1 + X by simp [add_comm]] at hbase
+  exact ⟨hasPosLeadingCoeff_C_mul hf hbase.1, mul_ne_zero (C_ne_zero.mpr hf.ne') hbase.2.1,
+    hbase.2.2.1.C_mul _, by simpa [binomialDerivativeRow, natDegree_C_mul hf.ne'] using hbase.2.2.2⟩
 
 /-- Consecutive normalized binomial derivative rows are in directed weak
 proper position. -/

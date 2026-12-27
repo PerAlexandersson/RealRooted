@@ -38,21 +38,16 @@ theorem binomialMean_rpow_le (t : Multiset ℝ) {a : ℝ} (ha : 0 ≤ a) {s k i 
     (hM : ∀ m, s < m → m ≤ k → 0 ≤ binomialMean t a s m)
     (hi : 1 ≤ i) (hij : i ≤ j) (hjk : j ≤ k) :
     binomialMean t a s j ^ (1 / (j : ℝ)) ≤ binomialMean t a s i ^ (1 / (i : ℝ)) := by
-  apply rpow_inv_le_of_logConcave (M := binomialMean t a s)
-    (binomialMean_zero t a s) _ _ _ i j hi hij hjk
-  · intro m _ hmk
-    by_cases hms : m ≤ s
-    · exact binomialMean_nonneg t ha hE s hms
-    · exact hM m (by lia) hmk
-  · intro m hm hmk
-    by_cases hms : m ≤ s
-    · exact binomialMean_low_mul_le_sq t ha hE hm hms (by lia)
-    · exact binomialMean_mul_le_sq t a (by lia) (by lia)
-  · intro q hq hqk hp h0 h1 r hqr hrk
-    by_cases hqs : q ≤ s
-    · exact binomialMean_eq_zero_of_adj_eq_zero t ha hE hq hqs hp h0 h1 hqr (hrk.trans hkn)
-    · exact weightedMean_eq_zero_of_adj_eq_zero t (List.replicate s a)
-        (by simpa using Nat.lt_of_not_ge hqs) hp h0 h1 hqr (hrk.trans hkn)
+  refine rpow_inv_le_of_logConcave (M := binomialMean t a s) (binomialMean_zero t a s)
+    (fun m _ hmk => ?_) (fun m hm hmk => ?_)
+    (fun q hq hqk hp h0 h1 r hqr hrk => ?_) i j hi hij hjk
+  · exact (le_or_gt m s).elim (binomialMean_nonneg t ha hE s) fun hms => hM m hms hmk
+  · exact (le_or_gt m s).elim (fun hms => binomialMean_low_mul_le_sq t ha hE hm hms (by lia))
+      fun _ => binomialMean_mul_le_sq t a (by lia) (by lia)
+  · exact (le_or_gt q s).elim
+      (fun hqs => binomialMean_eq_zero_of_adj_eq_zero t ha hE hq hqs hp h0 h1 hqr (hrk.trans hkn))
+      fun hqs => weightedMean_eq_zero_of_adj_eq_zero t (List.replicate s a) (by simpa using hqs)
+        hp h0 h1 hqr (hrk.trans hkn)
 
 /-- Low-index double-zero propagation for the three-term combination. -/
 private theorem threeTermMean_low_eq_zero_of_adj_eq_zero (t : Multiset ℝ) {a b : ℝ}

@@ -124,17 +124,7 @@ theorem choose_gamma_term (m k r : ℕ) (hk : k ≤ m) (hr : r ≤ k) :
   rw [show m - r - r = m - 2 * r by lia] at hA
   rw [show m - r - (k - r) = m - k by lia,
     show k - (k - r) = r by lia, Nat.choose_symm hr] at hB
-  calc
-    Nat.choose m r * Nat.choose (m - r) r * Nat.choose (m - 2 * r) (k - r) =
-        Nat.choose m r *
-          (Nat.choose (m - r) r * Nat.choose (m - 2 * r) (k - r)) := by ring
-    _ = Nat.choose m r * (Nat.choose (m - r) k * Nat.choose k r) := by rw [hA]
-    _ = Nat.choose m r *
-        (Nat.choose (m - r) (k - r) * Nat.choose (m - k) r) := by rw [hB]
-    _ = (Nat.choose m r * Nat.choose (m - r) (k - r)) *
-        Nat.choose (m - k) r := by ring
-    _ = (Nat.choose m k * Nat.choose k r) * Nat.choose (m - k) r := by rw [hC]
-    _ = Nat.choose m k * Nat.choose k r * Nat.choose (m - k) r := by ring
+  rw [mul_assoc, ← hA, hB, ← mul_assoc, ← hC]
 
 /-- Summing the gamma-basis coefficients recovers a squared binomial
 coefficient. -/

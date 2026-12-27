@@ -234,13 +234,9 @@ lemma card_sinks_superset (T : Finset V) :
   have hc : (univ.filter (fun O : Orientation G => T ⊆ O.sinks)).card =
       Nat.card {O : Orientation G // ∀ v ∈ (T : Set V), O.IsSink v} := by
     classical
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    congr 1
-    ext O
-    simp [subset_iff]
+    simp [Nat.card_eq_fintype_card, Fintype.card_subtype, subset_iff]
   rw [hc, card_sinkSubtype (T : Set V)]
-  simp only [Finset.mem_coe]
-  push_cast
+  push_cast [Finset.mem_coe]
   split_ifs with h
   · rw [prod_congr rfl (fun e _ => edge_factor_of_indep T h e), prod_mul_distrib, prod_const,
       card_univ, prod_pow_eq_pow_sum, sum_edge_in_card, ← prod_pow_eq_pow_sum]

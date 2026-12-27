@@ -85,21 +85,15 @@ theorem chainPolynomial_isPFPolynomial_of_pos_constantDiagonal
     (hlower : LowerTriangularMatrix.IsLowerTriangular A)
     (hdiag : ∀ n, A n n = δ) (hA : Matrix.IsTotallyNonneg A) (n : ℕ) :
     IsPFPolynomial (chainPolynomial A n) := by
-  let B := normalizeConstantDiagonal δ A
-  have hunit : LowerTriangularMatrix.IsLowerUnitriangular B :=
-    normalizeConstantDiagonal_unit hδ.ne' hlower hdiag
-  have hB : Matrix.IsTotallyNonneg B :=
-    normalizeConstantDiagonal_isTotallyNonneg hδ hA
-  have hBpf : IsPFPolynomial (chainPolynomial B n) := by
-    rcases chainPolynomial_eq_zero_or_splits_of_isTotallyNonneg
-        hunit hB n with hzero | hsplits
+  have hunit := normalizeConstantDiagonal_unit hδ.ne' hlower hdiag
+  have hB := normalizeConstantDiagonal_isTotallyNonneg hδ hA
+  have hBpf : IsPFPolynomial (chainPolynomial (normalizeConstantDiagonal δ A) n) := by
+    rcases chainPolynomial_eq_zero_or_splits_of_isTotallyNonneg hunit hB n with hzero | hsplits
     · simpa [hzero] using IsPFPolynomial.zero
     · exact IsPFPolynomial.of_realRooted_nonneg
-        (chainPolynomial_hasNonnegCoeffs_of_isTotallyNonneg hunit hB n)
-        hsplits
+        (chainPolynomial_hasNonnegCoeffs_of_isTotallyNonneg hunit hB n) hsplits
   rw [chainPolynomial_comp_C_mul_X_normalizeConstantDiagonal hδ.ne' n]
-  simpa [B] using IsPFPolynomial.comp_C_mul_X_add_C
-    (p := chainPolynomial B n) (a := δ) (d := 0) hδ (le_refl 0) hBpf
+  simpa using IsPFPolynomial.comp_C_mul_X_add_C (a := δ) (d := 0) hδ le_rfl hBpf
 
 /-- Consecutive chain polynomials of a totally nonnegative lower-triangular
 matrix with positive constant diagonal are in zero-aware interlacing. -/

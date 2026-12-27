@@ -266,14 +266,9 @@ theorem appellTranslationRigidity_equivalences
           (basisTransform P p).comp (X + C r)) ∧
       (beta = 0 ↔ ∀ n,
         (P n).derivative = C (n : ℝ) * P (n - 1)) := by
-  dsimp only
-  have hbeta := two_mul_coeff_one_appellCoefficient_two_eq_zero_iff
-    hPdeg hPmonic hpres
-  exact ⟨hbeta,
-    hbeta.trans (RealRooted.AppellCoefficient.forall_natDegree_eq_zero_iff_commutes_translation
-      P),
-    hbeta.trans (forall_appellCoefficient_natDegree_eq_zero_iff_derivative
-      P)⟩
+  have hbeta := two_mul_coeff_one_appellCoefficient_two_eq_zero_iff hPdeg hPmonic hpres
+  exact ⟨hbeta, hbeta.trans (AppellCoefficient.forall_natDegree_eq_zero_iff_commutes_translation P),
+    hbeta.trans (forall_appellCoefficient_natDegree_eq_zero_iff_derivative P)⟩
 
 /-- In the zero-quadratic-coefficient case, a monic basis transform that
 preserves split inputs with nonpositive roots preserves every split input. -/
