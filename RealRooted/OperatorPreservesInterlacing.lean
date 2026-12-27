@@ -75,21 +75,17 @@ by `Interl`. -/
 theorem interl_or_reverse_of_allComboRealRooted {f g : ℝ[X]}
     (hall : AllComboRealRooted f g) :
     Interl f g ∨ Interl g f := by
-  by_cases hf0 : f = 0
-  · exact Or.inl (hf0 ▸ interl_zero_left g)
-  by_cases hg0 : g = 0
-  · exact Or.inl (hg0 ▸ interl_zero_right f)
-  have hf : f ≠ 0 ∧ f.Splits := hall.isRealRooted_left hf0
-  have hg : g ≠ 0 ∧ g.Splits := hall.isRealRooted_right hg0
-  rcases natDegree_eq_or_succ_or_revSucc_of_allComboRealRooted hall hf0 hg0 with
-    hsame | hsucc | hrevsucc
-  · exact (strictInterl_of_allComboRealRooted hf.1 hf.2 hg.1 hg.2 hall
-      (Or.inr hsame)).imp (·.toInterl) (·.toInterl)
-  · exact (strictInterl_of_allComboRealRooted hf.1 hf.2 hg.1 hg.2 hall
-      (Or.inl hsucc)).imp (·.toInterl) (·.toInterl)
-  · exact ((strictInterl_of_allComboRealRooted hg.1 hg.2 hf.1 hf.2
-      (hall.comm) (Or.inl hrevsucc)).imp
-        (·.toInterl) (·.toInterl)).symm
+  by_cases h0 : f = 0 ∨ g = 0
+  · exact .inl (h0.elim (· ▸ interl_zero_left g) (· ▸ interl_zero_right f))
+  obtain ⟨hf0, hg0⟩ := not_or.1 h0
+  have hf := hall.isRealRooted_left hf0
+  have hg := hall.isRealRooted_right hg0
+  have hdeg := natDegree_eq_or_succ_or_revSucc_of_allComboRealRooted hall hf0 hg0
+  by_cases h : f.natDegree + 1 = g.natDegree ∨ f.natDegree = g.natDegree
+  · exact (strictInterl_of_allComboRealRooted hf.1 hf.2 hg.1 hg.2 hall h).imp
+      (·.toInterl) (·.toInterl)
+  · exact ((strictInterl_of_allComboRealRooted hg.1 hg.2 hf.1 hf.2 hall.comm
+      (Or.inl (by lia))).imp (·.toInterl) (·.toInterl)).symm
 
 private theorem allComboRealRooted_of_interl {f g : ℝ[X]} (hf : f.Splits)
     (hg : g.Splits) (hfg : Interl f g) : AllComboRealRooted f g := by

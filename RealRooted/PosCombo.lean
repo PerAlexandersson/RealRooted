@@ -316,17 +316,9 @@ lemma iff_add_right {f g : ℝ[X]} :
   · intro h μ hμ
     simpa [one_mul, add_comm] using h (lam := 1) (μ := μ) zero_lt_one hμ
   · intro h lam μ hlam hμ
-    have hbase : ((f + C (μ / lam) * g) ≠ 0 ∧
-      (f + C (μ / lam) * g).Splits) := h (μ := μ / lam) (by simp_all)
-    have hscaled :
-        ((C lam * (f + C (μ / lam) * g)) ≠ 0 ∧
-          (C lam * (f + C (μ / lam) * g)).Splits) :=
-      isRealRooted_C_mul hbase.1 hbase.2 hlam.ne'
-    have hEq : C lam * (f + C (μ / lam) * g) = C lam * f + C μ * g := by
-      rw [mul_add, ← mul_assoc, ← map_mul]
-      congr 2
-      field_simp
-    lia
+    have hbase := h (μ := μ / lam) (by simp_all)
+    have hscaled := isRealRooted_C_mul hbase.1 hbase.2 hlam.ne'
+    rwa [mul_add, ← mul_assoc, ← map_mul, mul_div_cancel₀ _ hlam.ne'] at hscaled
 
 /-- Positive-combination real-rootedness is equivalent to real-rootedness of every left pencil
 `C lam * f + g` with `lam > 0`. -/

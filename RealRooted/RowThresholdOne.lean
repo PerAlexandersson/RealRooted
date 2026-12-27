@@ -94,13 +94,8 @@ theorem has2x2_thresholdEntry_one {t₁ t₂ j₁ j₂ : ℕ}
     first
       | (exfalso; lia)
       | with_reducible_and_instances
-          first
-            | exact interl_affine_mul_X_add_X_self hs
-            | exact case_X1XX hs ht0
-            | exact case_X1X1 hs ht0
-            | exact case_11XX hs
-            | exact case_11X1 hs ht0
-            | exact case_1111 hs
+          apply_rules [interl_affine_mul_X_add_X_self, case_X1XX, case_X1X1, case_11XX,
+            case_11X1, case_1111]
 
 /-! ### Marker-one threshold matrices -/
 

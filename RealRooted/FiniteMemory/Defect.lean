@@ -586,18 +586,13 @@ theorem fractionalUpperResidueDefect_le_wordCost (w : List ℕ)
   induction w with
   | nil => norm_num [fractionalUpperResidueDefect, wordLag, wordCost]
   | cons l w ih =>
-      have hl := hw l (by simp)
-      have htail : IsLagWord 3 fractionalActiveLags w := by exact fun x hx => hw x (by simp [hx])
-      have hi := ih htail
-      simp only [fractionalActiveLags, Set.mem_insert_iff, Set.mem_singleton_iff] at hl
-      rcases hl.1 with rfl | rfl
-      · have hmod : w.sum % 3 < 3 := Nat.mod_lt _ (by norm_num)
-        interval_cases hval : w.sum % 3 <;>
-          norm_num [fractionalUpperResidueDefect, fractionalUpperDefect, wordLag,
-            wordCost, Nat.add_mod, hval] at hi ⊢;
-          lia
-      · simpa [fractionalUpperResidueDefect, fractionalUpperDefect, wordLag,
-          wordCost, Nat.add_mod, Nat.mod_mod] using hi
+    have hl := hw l (by simp)
+    have hi := ih fun x hx => hw x (by simp [hx])
+    simp only [fractionalActiveLags, Set.mem_insert_iff, Set.mem_singleton_iff] at hl
+    rcases hl.1 with rfl | rfl <;>
+      simp [fractionalUpperResidueDefect, fractionalUpperDefect, wordLag, wordCost,
+        Nat.add_mod] at hi ⊢ <;>
+      split_ifs at hi ⊢ <;> lia
 
 /-- The bridges `[]`, `[2,2]`, and `[2]` certify the sharp upper defect formula for
 the fractional example. -/

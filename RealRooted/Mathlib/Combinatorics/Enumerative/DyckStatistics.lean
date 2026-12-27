@@ -215,12 +215,8 @@ private def fD (a b k : ℕ) : ℤ := if b = 0 then 0 else fT a (b-1) k
 
 private lemma id1 {a b : ℕ} (hab : a ≤ b) (k : ℕ) :
     fU a b k + fD a b k + (if a = 0 ∧ b = 0 ∧ k = 0 then 1 else 0) = fT a b k := by
-  rcases Nat.eq_zero_or_pos a with rfl | ha
-  · rcases Nat.eq_zero_or_pos b with rfl | hb
-    · simp [fU, fD, fT]
-    · obtain ⟨b, rfl⟩ : ∃ b', b = b' + 1 := ⟨b - 1, by lia⟩
-      simp [fU, fD, fT]
-  obtain ⟨a, rfl⟩ : ∃ a', a = a' + 1 := ⟨a - 1, by lia⟩
+  rcases a with _ | a
+  · rcases b with _ | b <;> simp [fU, fD, fT]
   obtain ⟨b, rfl⟩ : ∃ b', b = b' + 1 := ⟨b - 1, by lia⟩
   rcases k with _ | k
   · simp [fU, fD, fT]

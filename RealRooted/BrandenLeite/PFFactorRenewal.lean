@@ -169,19 +169,15 @@ theorem interl_renewalPolynomial_residue_succ
     {m r : ℕ} (hrm : r < m) (q : ℕ) :
     Interl (renewalPolynomial R m (m * q + r))
       (renewalPolynomial R m (m * (q + 1) + r)) := by
-  rw [BrandenLeite.renewalPolynomial_eq_reciprocalShift_pfFactorNumerator
-      R hrm q,
-    BrandenLeite.renewalPolynomial_eq_reciprocalShift_pfFactorNumerator
-      R hrm (q + 1)]
-  apply interl_reciprocalShift_succ
-  · exact BrandenLeite.pfFactorNumerator_isPFPolynomial
-      (hR.pow r).to_sequence ((hR.pow (m - r)).X_mul).to_sequence q
-  · exact BrandenLeite.pfFactorNumerator_isPFPolynomial
-      (hR.pow r).to_sequence ((hR.pow (m - r)).X_mul).to_sequence (q + 1)
-  · exact BrandenLeite.natDegree_pfFactorNumerator_le _ _ q
-  · exact BrandenLeite.natDegree_pfFactorNumerator_le _ _ (q + 1)
-  · exact BrandenLeite.interl_pfFactorNumerator_succ
-      (hR.pow r).to_sequence ((hR.pow (m - r)).X_mul).to_sequence q
+  have hpf := fun q => BrandenLeite.pfFactorNumerator_isPFPolynomial
+    (hR.pow r).to_sequence ((hR.pow (m - r)).X_mul).to_sequence q
+  rw [BrandenLeite.renewalPolynomial_eq_reciprocalShift_pfFactorNumerator R hrm q,
+    BrandenLeite.renewalPolynomial_eq_reciprocalShift_pfFactorNumerator R hrm (q + 1)]
+  exact interl_reciprocalShift_succ (hpf q) (hpf (q + 1))
+    (BrandenLeite.natDegree_pfFactorNumerator_le _ _ q)
+    (BrandenLeite.natDegree_pfFactorNumerator_le _ _ (q + 1))
+    (BrandenLeite.interl_pfFactorNumerator_succ
+      (hR.pow r).to_sequence ((hR.pow (m - r)).X_mul).to_sequence q)
 
 /-- With positive constant coefficient, consecutive delayed-renewal rows
 within a residue class strictly interlace. -/

@@ -281,20 +281,16 @@ private theorem int_cos_four_div :
     (∫ b in (0:ℝ)..(Real.pi / 2), Real.cos b ^ 4 / (1 + 4 * Real.cos b ^ 2)) =
       (Real.pi / 4 - (Real.pi / 2 - reciprocalIntegral) / 4) / 4 := by
   have key : ∀ b : ℝ, Real.cos b ^ 4 / (1 + 4 * Real.cos b ^ 2) =
-      (1/4 : ℝ) * (Real.cos b ^ 2) + (-(1/4) : ℝ) * (Real.cos b ^ 2 / (1 + 4 * Real.cos b ^ 2))
-        + 0 * (1:ℝ) := by
-    intro b
+      1 / 4 * Real.cos b ^ 2 - 1 / 4 * (Real.cos b ^ 2 / (1 + 4 * Real.cos b ^ 2)) := fun b => by
     have hd := (one_add_four_cos_sq_pos b).ne'
     field_simp
     ring
-  rw [intervalIntegral.integral_congr (g := fun b => (1/4 : ℝ) * (Real.cos b ^ 2) +
-      (-(1/4) : ℝ) * (Real.cos b ^ 2 / (1 + 4 * Real.cos b ^ 2)) + 0 * (1:ℝ))
-      (fun b _ => key b),
-    int_lin3 (show Continuous (fun b : ℝ => Real.cos b ^ 2) from Real.continuous_cos.pow 2)
-      continuous_cos_sq_div continuous_const]
-  rw [int_cos_sq, int_cos_sq_div]
-  simp
-  ring
+  simp_rw [key]
+  rw [intervalIntegral.integral_sub, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul, int_cos_sq, int_cos_sq_div]
+  · ring
+  · exact ((Real.continuous_cos.pow 2).const_mul _).intervalIntegrable _ _
+  · exact (continuous_cos_sq_div.const_mul _).intervalIntegrable _ _
 
 private theorem cos_ang_sq (w b : ℝ) :
     Real.cos (ang w b) ^ 2 = 1 - (par w * Real.sin b) ^ 2 := by

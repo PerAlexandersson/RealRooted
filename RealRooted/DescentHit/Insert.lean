@@ -41,20 +41,15 @@ lemma insertPoly_succ_sub (q : ℝ) (N h : ℕ) (P : ℝ[X]) :
     insertPoly q N (h + 1) P - insertPoly q N h P =
       C (q ^ h) * (1 - X) * P.comp (C q * X) := by
   by_cases hq : q = 1
-  · subst hq
-    have : P.comp (C 1 * X) = P := by simp
-    rw [this]
-    simp only [insertPoly_one, one_pow, C_1, one_mul, Nat.cast_add, Nat.cast_one, C_add]
+  · simp [hq, insertPoly_one]
     ring
-  · have hq' : q - 1 ≠ 0 := sub_ne_zero.2 hq
-    rw [insertPoly_of_ne_one hq, insertPoly_of_ne_one hq]
+  · rw [insertPoly_of_ne_one hq, insertPoly_of_ne_one hq]
     have h1 : C (q - 1)⁻¹ * C (q - 1) = (1 : ℝ[X]) := by
-      rw [← C_mul, inv_mul_cancel₀ hq']; simp
+      rw [← C_mul, inv_mul_cancel₀ (sub_ne_zero.2 hq), C_1]
     have h2 : (C (q ^ (h + 1)) : ℝ[X]) = C (q ^ h) * (C (q - 1) + 1) := by
-      rw [← C_1, ← C_add, ← C_mul]; congr 1; ring
-    calc _ = (C (q - 1)⁻¹ * C (q - 1)) * (C (q ^ h) * (1 - X) * P.comp (C q * X)) := by
-          rw [h2]; ring
-      _ = _ := by rw [h1, one_mul]
+      simp [pow_succ]
+    linear_combination (C (q - 1)⁻¹ * (1 - X) * P.comp (C q * X)) * h2 +
+      (C (q ^ h) * (1 - X) * P.comp (C q * X)) * h1
 
 /-- The value at zero. -/
 lemma eval_insertPoly_zero (q : ℝ) (N h : ℕ) (P : ℝ[X]) :

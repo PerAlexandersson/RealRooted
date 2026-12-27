@@ -85,17 +85,13 @@ theorem interiorRow_low_coefficient_invariant {n : ℕ} (hn : 8 ≤ n) :
   induction n, hn using Nat.le_induction with
   | base =>
     obtain ⟨ha, hb⟩ := interiorRow_eight_coefficients
-    rw [ha, hb]
-    norm_num
+    norm_num [ha, hb]
   | succ n hn ih =>
-    have ha := interiorRow_coeff_zero_succ (n := n) (by lia)
-    have hb := interiorRow_coeff_one_succ (n := n) (by lia)
     have hn' : (8 : ℝ) ≤ n := by exact_mod_cast hn
-    have hna := mul_nonneg (show (0 : ℝ) ≤ n by positivity)
-      (sub_nonneg.mpr ih.1)
-    rw [ha, hb]
+    rw [interiorRow_coeff_zero_succ (n := n) (by lia), interiorRow_coeff_one_succ (n := n) (by lia)]
     push_cast
-    constructor <;> nlinarith [ih.1, ih.2]
+    constructor <;> nlinarith [ih.1, ih.2, mul_nonneg (show (0 : ℝ) ≤ n by positivity)
+      (sub_nonneg.mpr ih.1)]
 
 /-- Positive constant term, the squared coefficient bound, and the two-sided
 constant-term ratio used in the moving-interval induction. -/

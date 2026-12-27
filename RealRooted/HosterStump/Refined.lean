@@ -192,19 +192,15 @@ theorem hasNonnegCoeffs_refined (n k : ℕ) (S T : Finset ℕ) :
   induction n generalizing k S T with
   | zero =>
     rw [refined_zero]
-    split_ifs
-    · exact hasNonnegCoeffs_one
-    · exact hasNonnegCoeffs_zero
+    split_ifs <;> first | exact hasNonnegCoeffs_one | exact hasNonnegCoeffs_zero
   | succ n ih =>
     rw [refined_succ]
-    refine HasNonnegCoeffs.add ?_ ?_
-    · split_ifs
-      · exact HasNonnegCoeffs.mul hasNonnegCoeffs_X
-          (hasNonnegCoeffs_finsetSum _ _ fun j _ => ih _ _ _)
-      · exact hasNonnegCoeffs_zero
-    · split_ifs
-      · exact hasNonnegCoeffs_zero
-      · exact hasNonnegCoeffs_finsetSum _ _ fun j _ => ih _ _ _
+    refine HasNonnegCoeffs.add ?_ ?_ <;> split_ifs <;>
+      first
+        | exact hasNonnegCoeffs_zero
+        | exact HasNonnegCoeffs.mul hasNonnegCoeffs_X
+            (hasNonnegCoeffs_finsetSum _ _ fun j _ => ih _ _ _)
+        | exact hasNonnegCoeffs_finsetSum _ _ fun j _ => ih _ _ _
 
 /-- If `S` is not contained in `T`, the refined polynomial vanishes. -/
 theorem refined_eq_zero_of_not_subset {n : ℕ} (k : ℕ) {S T : Finset ℕ} (h : ¬S ⊆ T) :

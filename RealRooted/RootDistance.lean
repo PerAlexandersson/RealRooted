@@ -116,19 +116,7 @@ private theorem forall₂_zipWith_bounds {xs ys : List ℝ} (hlen : xs.length = 
       List.Forall₂ (· ≤ ·) (xs.zipWith min ys) ys ∧
       List.Forall₂ (· ≤ ·) xs (xs.zipWith max ys) ∧
       List.Forall₂ (· ≤ ·) ys (xs.zipWith max ys) := by
-  induction xs generalizing ys with
-  | nil =>
-    cases ys with
-    | nil => exact ⟨.nil, .nil, .nil, .nil⟩
-    | cons y ys => simp only [List.length_nil, List.length_cons] at hlen; lia
-  | cons x xs ih =>
-    cases ys with
-    | nil => simp only [List.length_nil, List.length_cons] at hlen; lia
-    | cons y ys =>
-      obtain ⟨h₁, h₂, h₃, h₄⟩ := ih (by
-        simpa only [List.length_cons, Nat.add_right_cancel_iff] using hlen)
-      exact ⟨.cons (min_le_left _ _) h₁, .cons (min_le_right _ _) h₂,
-        .cons (le_max_left _ _) h₃, .cons (le_max_right _ _) h₄⟩
+  simp [List.forall₂_iff_get, hlen]
 
 private theorem sum_max_sub_min {xs ys : List ℝ} (hlen : xs.length = ys.length) :
     (xs.zipWith max ys).sum - (xs.zipWith min ys).sum =
