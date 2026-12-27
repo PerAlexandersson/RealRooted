@@ -142,16 +142,11 @@ theorem zero_not_mem_comparisonBottomSupport {w : List Nat}
       cases w with
       | nil => simp [comparisonBottomSupport]
       | cons b w =>
-          have hb := hpos b (by simp)
-          have htail : IsPositive (b :: w) := by exact fun x hx => hpos x (by simp [hx])
+          have ih' := ih fun x hx => hpos x (by simp [hx])
           rw [comparisonBottomSupport]
-          split
-          · exact ih htail
-          · intro hzero
-            rw [Finset.mem_insert] at hzero
-            rcases hzero with hzero | hzero
-            · lia
-            · exact ih htail hzero
+          split_ifs
+          · exact ih'
+          · simp [ih', (hpos b (by simp)).ne]
 
 theorem one_not_mem_comparisonBottomSupport_step_zero {w : List Nat}
     (hpos : IsPositive w) :

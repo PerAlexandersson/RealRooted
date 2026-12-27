@@ -66,13 +66,7 @@ theorem HasNonnegInitialColumnMinors.trailing
   apply nonneg_trailing_initialColumns_of_nonneg_zero_succRows A hm rows hzero hdiag
   apply hA (Nat.succ_le_succ hm) (Fin.cases 0 fun i => (rows i).succ)
   intro i j hij
-  rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i, rfl⟩
-  · rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j, rfl⟩
-    · exact (lt_irrefl _ hij).elim
-    · simp
-  · rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j, rfl⟩
-    · simp at hij
-    · exact Fin.succ_lt_succ_iff.mpr (hrows (Fin.succ_lt_succ_iff.mp hij))
+  induction i using Fin.cases <;> induction j using Fin.cases <;> simp_all [hrows.lt_iff_lt]
 
 /-- A first row which vanishes away from its pivot gives the corresponding
 trailing determinant factorization. -/

@@ -336,18 +336,10 @@ private lemma wronskian_quadraticGamma_nonneg {a b : ℝ}
     0 ≤ (wronskian (quadraticGamma a b n) (quadraticGamma a b (n + 1))).eval x := by
   have hd : discrim (a * b / 2 * n * ((n : ℝ) + 3)) (2 * b * n) a ≤ 0 := by
     rw [discrim]
-    have heq : (2 * b * (n : ℝ)) ^ 2 -
-        4 * (a * b / 2 * n * ((n : ℝ) + 3)) * a =
-        -2 * b * n * ((a ^ 2 - 2 * b) * n + 3 * a ^ 2) := by ring
-    rw [heq]
-    have hdelta : 0 ≤ a ^ 2 - 2 * b := sub_nonneg.mpr hab
-    have hn : -2 * b * (n : ℝ) ≤ 0 := by nlinarith [mul_nonneg hb (Nat.cast_nonneg n)]
-    exact mul_nonpos_of_nonpos_of_nonneg hn (by positivity)
-  have h := Quadratic.nonneg_of_nonneg_of_discrim_nonpos (by positivity) ha hd x
-  convert h using 1
-  simp only [quadraticGamma, wronskian, derivative_add, derivative_mul, derivative_C,
-    derivative_X, derivative_pow, derivative_one, eval_add, eval_sub, eval_mul,
-    eval_pow, eval_C, eval_X, eval_zero, eval_one, Nat.cast_add, Nat.cast_one]
+    nlinarith [mul_nonneg (mul_nonneg hb n.cast_nonneg) (add_nonneg
+      (mul_nonneg (sub_nonneg.mpr hab) n.cast_nonneg) (by positivity : (0 : ℝ) ≤ 3 * a ^ 2))]
+  convert Quadratic.nonneg_of_nonneg_of_discrim_nonpos (by positivity) ha hd x using 1
+  simp [quadraticGamma, wronskian]
   ring
 
 /-- Consecutive gamma polynomials are in directed strict interlacing throughout

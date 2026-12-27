@@ -68,6 +68,13 @@ lemma Interleaves.drop_left_of_length_add_one_eq
   rw [interleave_append_right (le_of_eq hlen.symm)] at hchain
   exact (isChain_append.mp hchain).1
 
+/-- Appending an upper endpoint to the interleaved list preserves the chain. -/
+private theorem isChain_interleave_append_singleton
+    (hchain : (l₂.interleave l₁).IsChain r) (hupper : ∀ ⦃x⦄, x ∈ l₁ ∨ x ∈ l₂ → r x a) :
+    (l₂.interleave l₁ ++ [a]).IsChain r :=
+  hchain.append (.singleton _) fun _ hx _ hy =>
+    Option.some.inj hy ▸ hupper (mem_interleave _ _ (mem_of_mem_getLast? hx)).symm
+
 /-- Appending an upper endpoint to the right-hand list preserves an
 interleaving of two equally long lists. -/
 lemma Interleaves.append_right_of_length_eq
@@ -75,18 +82,9 @@ lemma Interleaves.append_right_of_length_eq
     (hupper : ∀ ⦃x⦄, x ∈ l₁ ∨ x ∈ l₂ → r x a) :
     Interleaves r l₁ (l₂ ++ [a]) := by
   rw [interleaves_iff_length_isChain_interleave] at h ⊢
-  obtain ⟨_, hchain⟩ := h
-  refine ⟨by rw [nat_wcovBy_iff]; exact Or.inr (by simp [hlen]), ?_⟩
-  rw [interleave_append_left (by simp [hlen]), isChain_append]
-  refine ⟨hchain, ?_, ?_⟩
-  · exact IsChain.singleton _
-  intro x hx y hy
-  simp only [head?_cons, Option.mem_some_iff] at hy
-  subst y
-  have hxmem : x ∈ l₂.interleave l₁ := mem_of_mem_getLast? hx
-  rcases mem_interleave _ _ hxmem with hx | hx
-  · exact hupper (Or.inr hx)
-  · exact hupper (Or.inl hx)
+  refine ⟨by simp [hlen], ?_⟩
+  rw [interleave_append_left (by simp [hlen])]
+  exact isChain_interleave_append_singleton h.2 hupper
 
 /-- Appending an upper endpoint to the left-hand list preserves an
 interleaving when the right-hand list is one entry longer. -/
@@ -95,18 +93,9 @@ lemma Interleaves.append_left_of_length_add_one_eq
     (hupper : ∀ ⦃x⦄, x ∈ l₁ ∨ x ∈ l₂ → r x a) :
     Interleaves r (l₁ ++ [a]) l₂ := by
   rw [interleaves_iff_length_isChain_interleave] at h ⊢
-  obtain ⟨_, hchain⟩ := h
-  refine ⟨by rw [nat_wcovBy_iff]; exact Or.inl (by simp [hlen]), ?_⟩
-  rw [interleave_append_right (le_of_eq hlen.symm), isChain_append]
-  refine ⟨hchain, ?_, ?_⟩
-  · exact IsChain.singleton _
-  intro x hx y hy
-  simp only [head?_cons, Option.mem_some_iff] at hy
-  subst y
-  have hxmem : x ∈ l₂.interleave l₁ := mem_of_mem_getLast? hx
-  rcases mem_interleave _ _ hxmem with hx | hx
-  · exact hupper (Or.inr hx)
-  · exact hupper (Or.inl hx)
+  refine ⟨by simp [hlen], ?_⟩
+  rw [interleave_append_right hlen.ge]
+  exact isChain_interleave_append_singleton h.2 hupper
 
 /-- Equal end padding preserves an interleaving of equally long lists; one
 additional right-hand endpoint also preserves it. -/
@@ -137,17 +126,13 @@ lemma Interleaves.append_replicate_left_of_length_add_one_eq
     ∀ k : ℕ,
       Interleaves r (l₁ ++ List.replicate k a) (l₂ ++ List.replicate k a) ∧
       Interleaves r (l₁ ++ List.replicate (k + 1) a) (l₂ ++ List.replicate k a) := by
-  have hleft := h.append_left_of_length_add_one_eq hlen hupper
-  have hupper' : ∀ ⦃x⦄, x ∈ l₁ ++ [a] ∨ x ∈ l₂ → r x a := by grind
-  have hpad := hleft.append_replicate_right_of_length_eq
-    (by simpa only [length_append, length_singleton] using hlen) hself hupper'
+  have hpad := (h.append_left_of_length_add_one_eq hlen hupper).append_replicate_right_of_length_eq
+    (by simpa using hlen) hself (by grind)
   intro k
-  refine ⟨?_, ?_⟩
-  · cases k with
-    | zero => simpa only [replicate_zero, append_nil] using h
-    | succ k =>
-        simpa only [append_assoc, singleton_append, ← replicate_succ] using (hpad k).2
-  · simpa only [append_assoc, singleton_append, ← replicate_succ] using (hpad k).1
+  refine ⟨?_, by simpa [replicate_succ] using (hpad k).1⟩
+  cases k with
+  | zero => simpa using h
+  | succ k => simpa [replicate_succ] using (hpad k).2
 
 private lemma not_interleaves_append_replicate_succ_left
     [LinearOrder α] (l₁ l₂ : List α) (k : ℕ) (hlt : ∀ x ∈ l₂, x < a)

@@ -35,13 +35,9 @@ protected lemma CommonInterleaver.RootSlots.listInterlaces_of_index_bounds
       ss.get ⟨k, hk⟩ ≤ rs.get ⟨k + 1, by
         lia⟩) :
     ListInterlaces ss rs := by
-  apply listInterlaces_of_getD_bounds ss rs hlen
-  · intro k hk
-    rw [getD_eq_get_of_lt rs k (by lia), getD_eq_get_of_lt ss k hk]
-    exact hlower k hk
-  · intro k hk
-    rw [getD_eq_get_of_lt ss k hk, getD_eq_get_of_lt rs (k + 1) (by lia)]
-    exact hupper k hk
+  refine listInterlaces_of_getD_bounds ss rs hlen (fun k hk => ?_) fun k hk => ?_
+  · simpa [List.getElem?_eq_getElem, ← hlen, hk, hk.le] using hlower k hk
+  · simpa [List.getElem?_eq_getElem, ← hlen, hk] using hupper k hk
 
 protected lemma CommonInterleaver.RootSlots.listAlternates_of_index_bounds
     {ss rs : List ℝ}

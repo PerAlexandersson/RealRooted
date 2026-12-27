@@ -29,19 +29,11 @@ theorem HasNonnegCoeffs.deleteRootFactor_of_isRoot
     {p : ℝ[X]} {r : ℝ} (hp_nonneg : HasNonnegCoeffs p)
     (hp_ne : p ≠ 0) (hp_splits : p.Splits) (hr : p.IsRoot r) :
     HasNonnegCoeffs (deleteRootFactor p r) := by
-  have hdelete_ne : deleteRootFactor p r ≠ 0 :=
-    deleteRootFactor_ne_zero_of_isRoot hp_ne hr
-  have hdelete_splits : (deleteRootFactor p r).Splits :=
-    deleteRootFactor_splits_of_isRoot hp_splits hr
-  have hdelete_pos : HasPosLeadingCoeff (deleteRootFactor p r) := by
-    simpa [HasPosLeadingCoeff,
-      leadingCoeff_deleteRootFactor_of_isRoot hp_ne hr]
-      using hp_nonneg.pos_leadingCoeff hp_ne
-  have hdiv : deleteRootFactor p r ∣ p := by
-    refine ⟨X - C r, ?_⟩
-    rw [mul_comm, factor_deleteRootFactor_of_isRoot hr]
-  exact hasNonnegCoeffs_of_dvd_of_hasPosLeadingCoeff
-    hp_ne hp_nonneg hdelete_ne hdelete_splits hdelete_pos hdiv
+  exact hasNonnegCoeffs_of_dvd_of_hasPosLeadingCoeff hp_ne hp_nonneg
+    (deleteRootFactor_ne_zero_of_isRoot hp_ne hr) (deleteRootFactor_splits_of_isRoot hp_splits hr)
+    (by simpa [HasPosLeadingCoeff, leadingCoeff_deleteRootFactor_of_isRoot hp_ne hr]
+      using hp_nonneg.pos_leadingCoeff hp_ne)
+    ⟨X - C r, by rw [mul_comm, factor_deleteRootFactor_of_isRoot hr]⟩
 
 /-- The left cofactor of a positive-split pair inherits nonnegative
 coefficients from the left endpoint. -/

@@ -79,21 +79,15 @@ theorem CouplingDiagonal.hasNonnegCoeffs_linearMap {p : CouplingDiagonal} (hp : 
 /-- Every diagonal raises degree by at most one, including zero and cancelled outputs. -/
 theorem CouplingDiagonal.natDegree_linearMap_le (p : CouplingDiagonal) (N : ℕ) (q : ℝ[X]) :
     (p.linearMap N q).natDegree ≤ q.natDegree + 1 := by
-  have hpolar : (polarTheta N q).natDegree ≤ q.natDegree := by
-    exact (natDegree_sub_le _ _).trans
-      (max_le (natDegree_C_mul_le _ _) (natDegree_theta_le q))
+  have hpolar : (polarTheta N q).natDegree ≤ q.natDegree :=
+    (natDegree_sub_le _ _).trans (max_le (natDegree_C_mul_le _ _) (natDegree_theta_le q))
   have hX (r : ℝ[X]) : (X * r).natDegree ≤ r.natDegree + 1 := by
     simpa [Nat.add_comm] using (natDegree_mul_le (p := (X : ℝ[X])) (q := r))
   rw [linearMap_eq]
-  apply (natDegree_add_le _ _).trans
-  apply max_le
-  · apply (natDegree_add_le _ _).trans
-    apply max_le
-    · apply (natDegree_add_le _ _).trans
-      exact max_le ((natDegree_C_mul_le _ _).trans (Nat.le_succ _))
-        ((natDegree_C_mul_le _ _).trans ((natDegree_theta_le q).trans (Nat.le_succ _)))
-    · exact (natDegree_C_mul_le _ _).trans (hX q)
-  · exact (natDegree_C_mul_le _ _).trans ((hX _).trans (Nat.add_le_add_right hpolar 1))
+  refine natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le
+    (natDegree_add_le_of_degree_le ?_ ?_) ?_) ?_ <;>
+    refine (natDegree_C_mul_le _ _).trans ?_ <;>
+    lia [natDegree_theta_le q, hX q, hX (polarTheta N q)]
 
 /-- On the negative ray, the derivative multiplier is `-t` times the derivative weight. -/
 theorem CouplingDiagonal.eval_linearMap_neg (p : CouplingDiagonal) (N : ℕ) (q : ℝ[X])
