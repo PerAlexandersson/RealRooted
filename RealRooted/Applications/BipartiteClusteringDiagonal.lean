@@ -264,20 +264,15 @@ theorem coeff_bivariateSeries_diagonal (n k : ℕ) :
     (n.factorial : ℝ) ^ 2 *
       MvPowerSeries.coeff (Finsupp.single 0 n + Finsupp.single 1 n)
         (PowerSeries.coeff k bivariateSeries) = (diagonalPolynomial n).coeff k := by
-  have he : algebraMap ℚ (MvPowerSeries (Fin 2) ℝ) (1 / (k.factorial : ℚ)) =
-      MvPowerSeries.C ((k.factorial : ℝ)⁻¹) := by
-    rw [IsScalarTower.algebraMap_apply ℚ ℝ (MvPowerSeries (Fin 2) ℝ)]
-    congr 1
-    norm_num
   rw [bivariateSeries, PowerSeries.coeff_C_mul, PowerSeries.coeff_rescale,
-    PowerSeries.coeff_exp, he, ← mul_assoc, MvPowerSeries.coeff_mul_C,
-    coeff_bivariate_kernel]
+    PowerSeries.coeff_exp, MvPowerSeries.algebraMap_apply, ← mul_assoc,
+    MvPowerSeries.coeff_mul_C, coeff_bivariate_kernel]
   by_cases hk : k ≤ n
   · rw [ite_eq_left hk, coeff_diagonalPolynomial n k hk]
+    simp
     ring
-  · rw [ite_eq_right hk, zero_mul, mul_zero]
-    have hdeg := natDegree_diagonalPolynomial_le n
-    exact (coeff_eq_zero_of_natDegree_lt (by lia)).symm
+  · rw [ite_eq_right hk, zero_mul, mul_zero,
+      coeff_eq_zero_of_natDegree_lt ((natDegree_diagonalPolynomial_le n).trans_lt (by lia))]
 
 /-- Balanced bipartite edge-cap-two exponential rows have degree `n`. -/
 theorem diagonalPolynomial_natDegree (n : ℕ) : (diagonalPolynomial n).natDegree = n := by

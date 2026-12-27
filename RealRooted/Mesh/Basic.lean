@@ -188,19 +188,13 @@ theorem comp_X_add_C_iff (p : ℝ[X]) (α r : ℝ) :
     (p.comp (X + C r)).MeshGE α ↔ p.MeshGE α := by
   rcases lt_trichotomy α 0 with hα | rfl | hα
   · constructor <;> intro h <;> linarith [h.2.1]
-  · constructor <;> intro h
-    · have hs : p.Splits := by
-        have hs := (show (p.comp (X + C r)).Splits from h.1).comp_X_add_C (-r)
-        simpa [comp_assoc, add_assoc] using hs
-      exact zero hs
-    · exact zero (h.1.comp_X_add_C r)
+  · exact ⟨fun h ↦ zero (by simpa [comp_assoc, add_assoc] using h.1.comp_X_add_C (-r)),
+      fun h ↦ zero (h.1.comp_X_add_C r)⟩
   · rw [iff_interl_comp_sub hα, iff_interl_comp_sub hα]
     have hcomp :
         (p.comp (X - C α)).comp (X + C r) =
           (p.comp (X + C r)).comp (X - C α) := by
-      simp only [comp_assoc, sub_comp, add_comp, X_comp, C_comp]
-      congr 1
-      ring
+      simp only [comp_assoc, sub_comp, add_comp, X_comp, C_comp, add_sub_right_comm]
     rw [← hcomp, RealRooted.Interl.comp_X_add_C_iff]
 
 /-- Multiplication by a nonzero scalar does not change a mesh bound. -/

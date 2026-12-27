@@ -118,18 +118,12 @@ theorem coeff_smirnovWordWeight_eq_zero_of_lt {m k : ℕ}
     (word : Fin k → Fin m) {n : ℕ} (hnk : n < k) :
     PowerSeries.coeff n (wordWeight weight word) = 0 := by
   rw [wordWeight]
-  apply PowerSeries.coeff_of_lt_order
-  have hprod : (k : ℕ∞) ≤ (∏ i, weight (word i)).order := by
-    calc
-      (k : ℕ∞) = ∑ i : Fin k, (1 : ℕ∞) := by simp
-      _ ≤ ∑ i : Fin k, (weight (word i)).order := by
-        apply Finset.sum_le_sum
-        intro i _
-        exact PowerSeries.one_le_order_iff_constCoeff_eq_zero.mpr
-          (hweight (word i))
-      _ ≤ (∏ i, weight (word i)).order :=
-        PowerSeries.le_order_prod _ _
-  exact (by exact_mod_cast hnk : (n : ℕ∞) < (k : ℕ∞)).trans_le hprod
+  refine PowerSeries.coeff_of_lt_order _ ((by exact_mod_cast hnk : (n : ℕ∞) < k).trans_le ?_)
+  calc
+    (k : ℕ∞) = ∑ i : Fin k, (1 : ℕ∞) := by simp
+    _ ≤ ∑ i : Fin k, (weight (word i)).order :=
+      Finset.sum_le_sum fun i _ ↦ PowerSeries.one_le_order_iff_constCoeff_eq_zero.mpr (hweight _)
+    _ ≤ _ := PowerSeries.le_order_prod _ _
 
 /-- A product of `k` positive-order letter series has no coefficient below
 degree `k`; hence neither does the length-`k` Smirnov contribution. -/

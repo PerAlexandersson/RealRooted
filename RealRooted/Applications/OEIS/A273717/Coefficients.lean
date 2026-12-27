@@ -153,20 +153,14 @@ theorem coeff_coeff_generatingFunction_eq_zero (n k : ℕ) (hk : n < 2 * k) :
     (coeff n (generatingFunction (Polynomial.X : Polynomial ℝ))).coeff k = 0 := by
   by_cases hkn : k ≤ n + 1
   · rw [coeff_coeff_generatingFunction_binomial n k hkn]
-    by_cases h : n + 1 < 2 * k
-    · rw [Nat.choose_eq_zero_of_lt (by lia : n + 1 - k < k),
-        Nat.cast_zero, mul_zero, zero_mul]
-    · have he : n + 1 - k - k = 0 := by lia
-      simp only [he, Nat.zero_sub, Nat.choose_eq_zero_of_lt (by lia : 0 < _ + 1),
-        Nat.cast_zero, mul_zero, zero_mul, Finset.sum_const_zero, mul_zero]
+    rcases (by lia : n + 1 < 2 * k ∨ 2 * k = n + 1) with h | h
+    · simp [Nat.choose_eq_zero_of_lt (by lia : n + 1 - k < k)]
+    · simp [show n + 1 - k - k = 0 by lia]
   · have he := congrArg (coeff (n + 1)) laurentCoeff_map_logarithmKernel
     rw [coeff_laurentCoeff, coeff_map, coeff_succ_X_mul] at he
     rw [← he]
-    change ((AddMonoidAlgebra.commRingEquiv
-      (coeff (n + 1) (-logOf logarithmKernel))).coeff (-1)).coeff k = _
-    rw [LaurentPolynomial.coeff_coeff_commRingEquiv,
-      coeff_logarithmKernel_eq_zero (n + 1) k (by lia)]
-    rfl
+    exact (LaurentPolynomial.coeff_coeff_commRingEquiv _ _ _).trans
+      (by simpa using congrArg (·.coeff (-1)) (coeff_logarithmKernel_eq_zero (n + 1) k (by lia)))
 
 /-- A supported binomial summand is the literal factorial summand of equation (2). -/
 private theorem binomialTerm_eq_factorial (n k j : ℕ) (hk : 2 * k ≤ n) (hj : j ≤ k) :

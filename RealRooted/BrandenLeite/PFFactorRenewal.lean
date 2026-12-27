@@ -53,17 +53,10 @@ theorem coeff_pfFactorNumerator_renewal (R : ℝ[X])
     (pfFactorNumerator (R ^ r).coeff
         (X * R ^ (m - r)).coeff q).coeff k =
       if k ≤ q then (R ^ (r + m * k)).coeff (q - k) else 0 := by
-  rw [coeff_pfFactorNumerator,
-    positivePartSeries_mul_pow_X_mul_pow R hrm,
-    mk_polynomial_coeff]
-  have hseries :
-      ((R ^ r : ℝ[X]) : PowerSeries ℝ) *
-          (((X * R ^ m : ℝ[X]) : PowerSeries ℝ) ^ k) =
-        ((X ^ k * R ^ (r + m * k) : ℝ[X]) : PowerSeries ℝ) := by
-    rw [← Polynomial.coe_pow, ← Polynomial.coe_mul]
-    congr 1
-    rw [mul_pow]
-    simp only [pow_mul, pow_add]
+  rw [coeff_pfFactorNumerator, positivePartSeries_mul_pow_X_mul_pow R hrm, mk_polynomial_coeff]
+  have hseries : ((R ^ r : ℝ[X]) : PowerSeries ℝ) * ((X * R ^ m : ℝ[X]) : PowerSeries ℝ) ^ k =
+      ((X ^ k * R ^ (r + m * k) : ℝ[X]) : PowerSeries ℝ) := by
+    push_cast
     ring
   rw [hseries, Polynomial.coeff_coe, Polynomial.coeff_X_pow_mul']
 

@@ -127,15 +127,11 @@ theorem compatible_weightedIndepPolyOn_X_mul_of_insert_splits
       (weightedIndepPolyOn G (insert v S) (Function.update wt v a)).Splits) :
     Compatible (weightedIndepPolyOn G S wt)
       (X * weightedIndepPolyOn G (S.filter fun w => ¬ G.Adj v w) wt) := by
-  intro α β hα hβ
-  refine or_iff_not_imp_left.mpr fun hne ↦ ⟨hne, ?_⟩
+  refine fun α β hα hβ ↦ or_iff_not_imp_left.mpr fun hne ↦ ⟨hne, ?_⟩
   by_cases hα0 : α = 0
   · simpa only [hα0, C_0, zero_mul, zero_add] using (Splits.X.mul hN).C_mul β
-  · have hs := (hinsert (β / α) (div_nonneg hβ hα)).C_mul α
-    rw [weightedIndepPolyOn_insert_update G wt hv, mul_add,
-      mul_assoc (C (β / α)), ← mul_assoc (C α) (C (β / α)),
-      ← map_mul, mul_div_cancel₀ _ hα0] at hs
-    exact hs
+  · simpa only [weightedIndepPolyOn_insert_update G wt hv, mul_add, ← mul_assoc, ← map_mul,
+      mul_div_cancel₀ _ hα0] using (hinsert (β / α) (div_nonneg hβ hα)).C_mul α
 
 /-- Vertex insertion recurrence for the support-restricted independence
 polynomial. -/

@@ -100,16 +100,12 @@ theorem coeff_zero_pos_of_constant_prefix_fixed_delay_recurrence
       P (n + L) = C (a n) * P (n + L - 1) + C (b n) * X * P n)
     (n : ℕ) :
     0 < (P n).coeff 0 := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      by_cases hn : n < L
-      · simp [hprefix n hn, hc n hn]
-      · have hLn : L ≤ n := by lia
-        have hn0 : 0 < n := by lia
-        have hidx : n - L + L - 1 = n - 1 := by lia
-        rw [← Nat.sub_add_cancel hLn, hrec (n - L)]
-        simpa [Polynomial.coeff_zero_eq_eval_zero, hidx] using
-          mul_pos (ha (n - L)) (ih (n - 1) (by lia))
+  refine Nat.strong_induction_on n fun n ih => ?_
+  by_cases hn : n < L
+  · simp [hprefix n hn, hc n hn]
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (not_lt.mp hn)
+    rw [hrec m]
+    simpa [Polynomial.coeff_zero_eq_eval_zero] using mul_pos (ha m) (ih (m + L - 1) (by lia))
 
 /-- Every root of every row of a positive constant-prefix fixed-delay
 recurrence is strictly negative; constant rows are allowed. -/

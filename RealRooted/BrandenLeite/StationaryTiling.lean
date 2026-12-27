@@ -182,17 +182,9 @@ theorem coeff_rationalRodDenominatorSeries_singleton_succ
       (if j = 0 then C (-b) else 0) -
         X * C (PowerSeries.coeff (j + 1)
           (markedFactorSeries c r xs)) := by
-  simp only [rationalRodDenominatorSeries, rationalBackgroundDenominator,
-    List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
-    polynomialLift_sub, polynomialLift_one, map_sub, PowerSeries.coeff_one,
-    Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
-    coeff_polynomialLift, PowerSeries.coeff_succ_mul_X, zero_sub,
-    PowerSeries.coeff_C_mul, X_mul_C, map_neg, sub_left_inj]
-  by_cases hj : j = 0
-  · subst j
-    simp
-  · rw [PowerSeries.coeff_C, ite_eq_right hj, ite_eq_right hj]
-    simp
+  simp [rationalRodDenominatorSeries, rationalBackgroundDenominator, PowerSeries.coeff_succ_mul_X,
+    PowerSeries.coeff_C, X_mul_C, sub_eq_add_neg]
+  by_cases hj : j = 0 <;> simp [hj]
 
 /-- The constant coefficient counts the all-monomer configuration. -/
 @[simp]

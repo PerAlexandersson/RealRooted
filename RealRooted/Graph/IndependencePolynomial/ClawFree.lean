@@ -247,15 +247,9 @@ private theorem compatible_weightedIndepPolyOn_X_mul_delete_of_simplicial
     {v : V} (hv : v ∈ C) :
     Compatible (weightedIndepPolyOn G B wt)
       (X * weightedIndepPolyOn G (deleteClosedNeighborSupport G A v) wt) := by
-  have hneighbor : IsSimplicialCliqueOn G B
-      (neighborOutsideCliqueOn G A C v) := by
-    simpa only [hAC] using hG.simplicialClique_neighborOutside hC hv
-  have hdelete : deleteClosedNeighborSupport G A v =
-      B \ neighborOutsideCliqueOn G A C v := by
-    simpa only [hAC] using
-      deleteClosedNeighborSupport_eq_sdiff_neighborOutsideCliqueOn_of_clique
-        G (S := A) hC.2.1 hv
-  simpa only [hdelete] using hX hneighbor
+  subst hAC
+  simpa only [deleteClosedNeighborSupport_eq_sdiff_neighborOutsideCliqueOn_of_clique
+    G (S := A) hC.2.1 hv] using hX (hG.simplicialClique_neighborOutside hC hv)
 
 /- Two recursive simplicial cliques give compatible weighted deletion terms. -/
 private theorem compatible_X_mul_delete_X_mul_delete_of_simplicial

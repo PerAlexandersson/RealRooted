@@ -110,20 +110,16 @@ theorem complexEvaluation_resultantValue {P : ℚ[X][X]} (hP : P.Monic) (a R b :
     complexEvaluation a R b (resultantValue P) =
       (specialization P ((a : ℂ) + b * Complex.I)).conjugateProduct.eval (R : ℂ) := by
   let f := specialization P ((a : ℂ) + b * Complex.I)
-  have hf : f.Monic := hP.map _
   have hd : f.natDegree = P.natDegree := hP.natDegree_map _
   have hcomm : (complexEvaluation a R b).comp (starRingEnd GaussianCoordinates) =
-      (starRingEnd ℂ).comp (complexEvaluation a R b) := by
-    ext z
-    exact complexEvaluation_star a R b z
+      (starRingEnd ℂ).comp (complexEvaluation a R b) := RingHom.ext (complexEvaluation_star a R b)
   have hstar :
       ((P.map parameterHom).map (starRingEnd GaussianCoordinates)).map
         (complexEvaluation a R b) = f.map (starRingEnd ℂ) := by
     rw [map_map, hcomm, ← map_map, map_specialization]
-  rw [resultantValue, ← resultant_map_map, ← reflect_map, map_comp,
-    Polynomial.map_mul, map_C, map_X, complexEvaluation_radius, hstar, map_specialization]
-  rw [← hd]
-  exact resultant_reciprocalConjugate hf (R : ℂ)
+  rw [resultantValue, ← resultant_map_map, ← reflect_map, map_comp, Polynomial.map_mul, map_C,
+    map_X, complexEvaluation_radius, hstar, map_specialization, ← hd]
+  exact resultant_reciprocalConjugate (hP.map _) (R : ℂ)
 
 /-- Real specialization of the rational universal polynomial agrees with the real
 part of the conjugate-product evaluation. -/

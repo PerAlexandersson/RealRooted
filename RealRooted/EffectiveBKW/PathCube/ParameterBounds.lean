@@ -88,15 +88,8 @@ theorem cofactor_jury_sq {t b : ℝ} (ht : t < 0) (hb : 0 < b)
   simp only [exprG2, exprG1, IntPoly2.eval_add, IntPoly2.eval_smul,
     IntPoly2.eval_mul, IntPoly2.eval_pow, eval_polyB, eval_polyPi, eval_polyD,
     eval_polyJ, Int.cast_neg, Int.cast_one, one_mul, neg_one_mul] at he
-  have hh : 0 < ((b ^ 2 + scalarPi t) ^ 2 * scalarD t b ^ 2 -
-      b ^ 3 * scalarJ t b ^ 2) / (b ^ 2 * scalarD t b ^ 2) :=
-    div_pos (by linarith) (by positivity)
-  have heq : (b + cofactorConstant t b) ^ 2 - b * cofactorLinear t b ^ 2 =
-      ((b ^ 2 + scalarPi t) ^ 2 * scalarD t b ^ 2 - b ^ 3 * scalarJ t b ^ 2) /
-        (b ^ 2 * scalarD t b ^ 2) := by
-    unfold cofactorConstant cofactorLinear
-    field_simp [hd.ne', hb.ne']
-  rw [← heq] at hh
-  exact sub_pos.mp hh
+  unfold cofactorConstant cofactorLinear
+  field_simp
+  nlinarith [he]
 
 end RealRooted.EffectiveBKW.PathCube

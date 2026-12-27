@@ -710,17 +710,9 @@ private theorem coeff_zero_limitingAppellPolynomial_even
   rw [coeff_limitingAppellPolynomial, Finset.sum_eq_single j]
   · simp
   · intro k hk hkj
-    rw [ite_eq_right]
-    have hk' : k ≤ j := by
-      simpa only [show (2 * j) / 2 + 1 = j + 1 by lia, Finset.mem_range,
-        Nat.lt_succ_iff] using hk
-    lia
-  · intro hnot
-    exfalso
-    apply hnot
-    simp only [show (2 * j) / 2 + 1 = j + 1 by lia, Finset.mem_range,
-      Nat.lt_succ_iff]
-    exact le_rfl
+    have := Finset.mem_range.mp hk
+    rw [ite_eq_right (by lia)]
+  · exact fun h => absurd (Finset.mem_range.2 (by lia)) h
 
 /-- Equality of every limiting polynomial with the Gaussian family is
 equivalent to exponential coefficient data. -/

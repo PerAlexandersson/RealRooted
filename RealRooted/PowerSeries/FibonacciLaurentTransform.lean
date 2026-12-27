@@ -51,15 +51,10 @@ theorem coeff_binomialTransform (M : ℕ) (p : ℝ[X]) (k : ℕ) :
     divFactorialShift_zero_apply, coeff_divFactorial, Graph.coeff_rankTwoBinomialTransform]
   by_cases hk : k ≤ M
   · rw [ite_eq_left hk]
-    have hf : (k.factorial : ℝ) ≠ 0 := by positivity
     field_simp
-  · rw [ite_eq_right hk, mul_zero, mul_zero]
-    have hs : ∑ j ∈ Finset.range (p.natDegree + 1),
-        p.coeff j * (j.choose k : ℝ) * ((M - j).choose k : ℝ) = 0 := by
-      apply Finset.sum_eq_zero
-      intro j _
-      rw [Nat.choose_eq_zero_of_lt (by lia : M - j < k), Nat.cast_zero, mul_zero]
-    rw [hs, zero_div]
+  · rw [ite_eq_right hk, mul_zero, mul_zero, Finset.sum_eq_zero, zero_div]
+    intro j _
+    rw [Nat.choose_eq_zero_of_lt (by lia : M - j < k), Nat.cast_zero, mul_zero]
 
 /-- The normalized binomial transform preserves PF, including the case `M = 0`. -/
 theorem binomialTransform_isPF {M : ℕ} {p : ℝ[X]} (hp : IsPFPolynomial p)

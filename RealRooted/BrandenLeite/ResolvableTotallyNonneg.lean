@@ -52,19 +52,10 @@ theorem coefficientStage_succ_apply_of_le (N k : ℕ)
     resolution.coefficientStage N (k + 1) i j =
       resolution.coefficientStage N k i j := by
   unfold coefficientStage
-  rw [ite_eq_left (by lia : i.val < k + 1)]
   by_cases hik : i.val < k
-  · rw [ite_eq_left hik]
-  · rw [ite_eq_right hik]
-    have hik_eq : i.val = k := by lia
-    rw [hik_eq, resolution.diagonal, Matrix.one_apply, Polynomial.coeff_X_pow]
-    by_cases hval : i.val = j.val
-    · have hij : i = j := Fin.ext hval
-      have hkj : j.val = k := hval.symm.trans hik_eq
-      rw [ite_eq_left hij, ite_eq_left hkj]
-    · have hij : i ≠ j := fun h ↦ hval (congrArg Fin.val h)
-      have hkj : j.val ≠ k := fun h ↦ hval (hik_eq.trans h.symm)
-      rw [ite_eq_right hij, ite_eq_right hkj]
+  · simp [hik, show i.val < k + 1 by lia]
+  · have hk : i.val = k := by lia
+    simp [hk, resolution.diagonal, Matrix.one_apply, Polynomial.coeff_X_pow, Fin.ext_iff, eq_comm]
 
 /-- Starting at stage `k + 1`, restore rows `k + 1, ..., k + t`. -/
 def restoreAux (resolution : Resolution R) (N k : ℕ) :
