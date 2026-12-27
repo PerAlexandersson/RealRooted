@@ -30,15 +30,10 @@ private theorem numerator_facts {ν : Type*} (t : Finset ν) (β : ν → ℝ)
     Polynomial.coe_C_mul_X_pow_prod_one_add_C_mul_X c r t β
   obtain ⟨hBnonneg, hBzero, hBpositive⟩ :=
     PowerSeries.coeff_C_mul_X_pow_prod_linear t β hβ hc r
-  have hBpos : 0 < B.coeff r := by rwa [← Polynomial.coeff_coe, hBcoe]
-  refine ⟨fun k => ?_, ?_, ?_, (Polynomial.Splits.C_mul_X_pow c r).mul
-    (Polynomial.splits_prod_one_add_C_mul_X t β)⟩
-  · rw [← Polynomial.coeff_coe, hBcoe]
-    exact hBnonneg k
-  · rw [← Polynomial.coeff_coe, hBcoe]
-    exact hBzero 0 (Nat.pos_of_ne_zero hr)
-  · intro hz
-    simp only [hz, Polynomial.coeff_zero, lt_self_iff_false] at hBpos
+  rw [← hBcoe] at hBnonneg hBzero hBpositive
+  simp only [Polynomial.coeff_coe] at hBnonneg hBzero hBpositive
+  exact ⟨hBnonneg, hBzero 0 (Nat.pos_of_ne_zero hr), fun hz => by simp [hz] at hBpositive,
+    (Polynomial.Splits.C_mul_X_pow c r).mul (Polynomial.splits_prod_one_add_C_mul_X t β)⟩
 
 /-- Degree and coefficient positivity of the factored rows, in polynomial form. -/
 private theorem degree_and_coeff_pos

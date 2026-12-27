@@ -417,16 +417,11 @@ theorem natDegree_le_div (h : GeneralHalfStepRows P k a b s r c) (n : ℕ) :
     · rw [h.seed n hn, natDegree_C, Nat.div_eq_of_lt hn]
     · obtain ⟨q, rfl⟩ : ∃ q, n = q + k := ⟨n - k, by lia⟩
       have hdiv : (q + k) / k = q / k + 1 := Nat.add_div_right q (Nat.pos_of_ne_zero hk)
-      rw [h.step q]
-      apply natDegree_add_le_of_degree_le
-      · exact (natDegree_C_mul_le _ _).trans
-          ((natDegree_affineEulerOperator_le _ _ _).trans
-            ((ih _ (by lia)).trans (Nat.div_le_div_right (by lia))))
-      · rw [mul_assoc, hdiv]
-        exact (natDegree_C_mul_le _ _).trans
-          (by
-            rw [natDegree_X_mul (h.ne_zero q)]
-            exact Nat.add_le_add_right (ih q (by lia)) 1)
+      have h1 := ih (q + k - 1) (by lia)
+      have h2 := ih q (by lia)
+      have h3 : (q + k - 1) / k ≤ (q + k) / k := Nat.div_le_div_right (by lia)
+      rw [h.natDegree_step]
+      split_ifs <;> lia
 
 /-- Strictly positive lag weights attain the degree envelope in every row. -/
 theorem natDegree_eq_div (h : GeneralHalfStepRows P k a b s r c)

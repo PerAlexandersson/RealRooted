@@ -152,15 +152,8 @@ private theorem oddPathReverse_sub_evenPathReverse : ∀ n,
       simp
       ring
   | more n ih ih_succ =>
-      rw [show n + 2 + 1 = (n + 1) + 2 by lia,
-        oddPathReverse_add_two, evenPathReverse_add_two]
-      calc
-        _ = (X + 2) *
-              (oddPathReverse (n + 2) - evenPathReverse (n + 2)) -
-            (oddPathReverse (n + 1) - evenPathReverse (n + 1)) := by ring
-        _ = (X + 2) * oddPathReverse (n + 1) - oddPathReverse n := by
-          rw [ih_succ, ih]
-        _ = oddPathReverse (n + 2) := (oddPathReverse_add_two n).symm
+      rw [show n + 2 + 1 = (n + 1) + 2 by lia, oddPathReverse_add_two, evenPathReverse_add_two]
+      linear_combination (X + 2) * ih_succ - ih - oddPathReverse_add_two n
 
 private theorem shiftedChebyshevFamily_affine (c : ℝ) (n : ℕ) :
     shiftedChebyshevFamily c (n + 1) =

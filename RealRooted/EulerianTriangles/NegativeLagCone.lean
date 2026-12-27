@@ -128,22 +128,11 @@ private theorem coeff_negativeLagInput (r s : ℕ → ℝ) (n j : ℕ) :
 private theorem negativeLagInput_succ (r s : ℕ → ℝ) (n : ℕ) :
     negativeLagInput r s (n + 1) =
       X * negativeLagInput r s n + C (negativeLagRatioProduct r s (n + 1)) := by
-  apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
-  intro j
-  rw [coeff_negativeLagInput, Polynomial.coeff_add]
-  by_cases hj : j = 0
-  · subst j
-    simp
-  · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
-    rw [Polynomial.coeff_X_mul, coeff_negativeLagInput]
-    simp only [coeff_C, Nat.succ_ne_zero, ite_false, add_zero]
-    by_cases h : j ≤ n
-    · have hsucc : j.succ ≤ n + 1 := by lia
-      simp only [hsucc, h, ite_true]
-      congr 1
-      lia
-    · have hsucc : ¬j.succ ≤ n + 1 := by lia
-      simp only [hsucc, h, ite_false]
+  ext j
+  rw [coeff_negativeLagInput, coeff_add]
+  rcases j with _ | j
+  · simp
+  · simp [coeff_X_mul, coeff_negativeLagInput]
 
 private theorem negativeLagInput_degree_pos (r s : ℕ → ℝ) (n : ℕ) :
     (negativeLagInput r s n).natDegree = n ∧

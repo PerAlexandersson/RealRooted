@@ -346,21 +346,9 @@ private lemma normalizedQuadraticFamily_discrim_pos {y : ℝ}
     (hy₀ : 0 ≤ y) (hy₁ : y ≤ 1 / 3) :
     0 < discrim (1 : ℝ) ((6 + 11 * y - 3 * y ^ 2) / 7)
       ((1 + 3 * y + 3 * y ^ 2) / 7) := by
-  let b := (6 + 11 * y - 3 * y ^ 2) / 7
-  let c := (1 + 3 * y + 3 * y ^ 2) / 7
-  have hyfac : 0 ≤ y * (1 - 3 * y) :=
-    mul_nonneg hy₀ (by nlinarith)
-  have hmid : (1 : ℝ) * (-1 / 2 : ℝ) ^ 2 + b * (-1 / 2) + c < 0 := by
-    have heq : (1 : ℝ) * (-1 / 2 : ℝ) ^ 2 + b * (-1 / 2) + c =
-        (-1 - 4 * y - 6 * y * (1 - 3 * y)) / 28 := by
-      dsimp [b, c]
-      ring
-    rw [heq]
-    nlinarith
-  have hfour := four_mul_quadratic_eq (1 : ℝ) b c (-1 / 2)
-  have hdisc : 0 < discrim (1 : ℝ) b c :=
-    by nlinarith [sq_nonneg (2 * (1 : ℝ) * (-1 / 2) + b)]
-  simpa only [b, c] using hdisc
+  rw [discrim]
+  nlinarith [mul_nonneg hy₀ (sub_nonneg.2 hy₁), pow_nonneg hy₀ 4,
+    mul_nonneg (sq_nonneg y) (sub_nonneg.2 hy₁)]
 
 private lemma normalizedQuadraticFamily_splits {y : ℝ}
     (hy₀ : 0 ≤ y) (hy₁ : y ≤ 1 / 3) :

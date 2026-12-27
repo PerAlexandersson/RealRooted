@@ -159,23 +159,11 @@ def normalizedJacobiNorm (c d : ℝ) (j : ℕ) : ℝ :=
 parameter range. -/
 theorem normalizedJacobiNorm_pos {c d : ℝ} (hc : 0 < c) (hd : 0 < d) (j : ℕ) :
     0 < normalizedJacobiNorm c d j := by
-  let p := normalizedShiftedJacobi j c d
-  have hp : p ≠ 0 := by
-    intro hp0
-    have heval := congrArg (fun q : ℝ[X] => q.eval 0) hp0
-    rw [normalizedShiftedJacobi_eval_zero hc j] at heval
-    simp at heval
-  have hpair : 0 < shiftedJacobiInner (c - 1) (d - 1) p p := by
-    have hpos := shiftedJacobiMomentPairingBilinForm_posDef
-      (α := c - 1) (β := d - 1) (by linarith) (by linarith) p hp
-    simpa only [LinearMap.BilinMap.toQuadraticMap_apply,
-      Polynomial.momentPairingBilinForm_apply, shiftedJacobiInner] using hpos
-  have hmass : 0 < shiftedJacobiMoment (c - 1) (d - 1) 0 :=
-    shiftedJacobiMoment_zero_pos (by linarith) (by linarith)
-  change 0 < shiftedJacobiFunctional (c - 1) (d - 1) (p * p) /
-    shiftedJacobiMoment (c - 1) (d - 1) 0
-  change 0 < shiftedJacobiFunctional (c - 1) (d - 1) (p * p) at hpair
-  exact div_pos hpair hmass
+  have hp : normalizedShiftedJacobi j c d ≠ 0 := ne_of_apply_ne (eval 0) <| by
+    simp [normalizedShiftedJacobi_eval_zero hc j]
+  have hpair := shiftedJacobiMomentPairingBilinForm_posDef
+    (α := c - 1) (β := d - 1) (by linarith) (by linarith) _ hp
+  exact div_pos hpair (shiftedJacobiMoment_zero_pos (by linarith) (by linarith))
 
 /-- Distinct value-one shifted-Jacobi polynomials are orthogonal for the
 normalized Jacobi functional. -/

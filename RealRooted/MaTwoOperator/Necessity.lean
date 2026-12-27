@@ -230,20 +230,15 @@ theorem not_strictInterl_of_eval_mul_neg {α β a b x : ℝ} {F G : ℝ[X]} (ha 
     (hx : (op a b G).IsRoot x) (hneg : (op α β F).eval x * G.eval x < 0) :
     ¬ StrictInterl (op α β F) (op a b G) := by
   intro hPQ
-  have hP := hasPosLeadingCoeff_op hα hβ hadm.posF
   have hQ := hasPosLeadingCoeff_op ha hb hadm.posG
-  have h1 := hPQ.eval_mul_eval_derivative_nonneg hP hQ hx
+  have h1 := hPQ.eval_mul_eval_derivative_nonneg (hasPosLeadingCoeff_op hα hβ hadm.posF) hQ hx
   obtain ⟨hGQ, -, -, hno⟩ := admissible_op_self (a := a) (b := b) ha hb hadm.posG
     hadm.strictInterl.2.1.2 hadm.nodup hadm.interior
   have h2 := hGQ.eval_mul_derivative_pos_of_right_root_of_no_common hadm.posG hQ hno hx
-  have h3 := mul_nonneg h1 h2.le
   have h4 : 0 < ((op a b G).derivative.eval x) ^ 2 := by
-    have : (op a b G).derivative.eval x ≠ 0 := by
-      intro h0
-      rw [h0, mul_zero] at h2
-      exact lt_irrefl _ h2
+    have : (op a b G).derivative.eval x ≠ 0 := fun h0 => by simp [h0] at h2
     positivity
-  nlinarith [mul_neg_of_neg_of_pos hneg h4]
+  nlinarith [mul_nonneg h1 h2.le, mul_neg_of_neg_of_pos hneg h4]
 
 /-- **Necessity in Theorem B.** If the parameter range `0 ≤ α - a ≤ 1`, `0 ≤ β - b ≤ 1`
 fails, some admissible pair `F ≪ G` has `op α β F` not interlacing `op a b G`. -/
