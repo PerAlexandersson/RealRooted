@@ -288,23 +288,17 @@ theorem a127893_eq_reciprocalShift (n : ℕ) :
       (RealRooted.pathPowerCliquePolynomial 3 (3 * n + 2)) := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-      rcases n with _ | _ | _ | n
-      · norm_num [a127893, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift, Finset.sum_range_succ]
-      · norm_num [a127893, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift, Finset.sum_range_succ]
-        ext i
-        rcases i with _ | _ | i <;>
-          norm_num [Polynomial.coeff_reflect, Polynomial.revAt_le,
-            Polynomial.revAt_eq_self_of_lt, coeff_add, coeff_mul, coeff_X]
-      · norm_num [a127893, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift, Finset.sum_range_succ]
-        simp only [← C_ofNat, reflect_C_mul, reflect_X, Nat.one_le_ofNat, revAt_le,
-          Nat.add_one_sub_one, pow_one, Nat.choose, add_zero, Nat.reduceAdd, Nat.cast_ofNat,
-          reflect_monomial, Std.le_refl, tsub_self, pow_zero, mul_one]
-        ring
-      · rw [a127893, ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
-        exact (reflected_three_gap_three 2 n (Or.inr rfl)).symm
+    by_cases hn : n < 3
+    · interval_cases n <;>
+      norm_num [a127893, Q, RealRooted.pathPowerCliquePolynomial,
+        RealRooted.reciprocalShift, Finset.sum_range_succ] <;>
+      simp only [← C_ofNat, reflect_C_mul, reflect_X, Nat.one_le_ofNat, revAt_le,
+        Nat.add_one_sub_one, pow_one, Nat.choose, add_zero, Nat.reduceAdd, Nat.cast_ofNat,
+        reflect_monomial, Std.le_refl, tsub_self, pow_zero, mul_one] <;>
+      ring
+    · obtain ⟨n, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by lia⟩
+      rw [a127893, ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
+      exact (reflected_three_gap_three 2 n (Or.inr rfl)).symm
 
 /-- Positive-index A206294 rows are `X` times the preceding A127893 row. -/
 theorem a206294_succ_eq_X_mul_a127893 (n : ℕ) :

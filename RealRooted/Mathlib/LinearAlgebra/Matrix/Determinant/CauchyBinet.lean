@@ -120,22 +120,12 @@ theorem Set.powersetCard.orderEmb_comp_perm_injective
       (fun z : Set.powersetCard I q × Equiv.Perm (Fin q) =>
         fun i => Set.powersetCard.ofFinEmbEquiv.symm z.1 (z.2 i)) := by
   rintro ⟨s, p⟩ ⟨t, r⟩ h
-  let es : Fin q ↪o I := Set.powersetCard.ofFinEmbEquiv.symm s
-  let et : Fin q ↪o I := Set.powersetCard.ofFinEmbEquiv.symm t
-  have hst : s = t := by
-    apply Subtype.ext
-    apply Finset.coe_injective
-    calc
-      (s : Set I) = Set.range es := (range_orderEmbOfPowersetCard s).symm
-      _ = Set.range (fun i => es (p i)) := (range_comp_perm es p).symm
-      _ = Set.range (fun i => et (r i)) := congrArg Set.range h
-      _ = Set.range et := range_comp_perm et r
-      _ = (t : Set I) := range_orderEmbOfPowersetCard t
-  subst t
-  have hpr : p = r := by
-    apply Equiv.ext
-    exact fun i => es.injective (congrFun h i)
-  exact Prod.ext rfl hpr
+  have hst : s = t := Subtype.ext <| Finset.coe_injective <|
+    (range_orderEmbOfPowersetCard s).symm.trans <| (range_comp_perm _ p).symm.trans <|
+      (congrArg Set.range h).trans <| (range_comp_perm _ r).trans (range_orderEmbOfPowersetCard t)
+  subst hst
+  exact Prod.ext rfl (Equiv.ext fun i =>
+    (Set.powersetCard.ofFinEmbEquiv.symm s).injective (congrFun h i))
 
 /-- Ordered image and a domain permutation parameterize all finite embeddings. -/
 noncomputable def Set.powersetCard.orderEmbPermEquivEmbedding

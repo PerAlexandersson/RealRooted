@@ -42,23 +42,16 @@ lemma Wkey (N : ℕ) (s : ℝ) : (1 - s ^ 2) * Wder N s - s * Wsum N s =
   induction N with
   | zero => simp [Wder, Wsum, ic_zero]
   | succ N ih =>
-    have e1 : Wder (N + 1) s = Wder N s + ic (N + 1) * (((N + 1 : ℕ) : ℝ) * s ^ N) := by
-      rw [Wder, Finset.sum_range_succ, ← Wder]; simp
-    have e2 : Wsum (N + 1) s = Wsum N s + ic (N + 1) * s ^ (N + 1) := by
-      rw [Wsum, Finset.sum_range_succ, ← Wsum]
-    rw [e1, e2]
     have hrel : (N : ℝ) * ic (N - 1) = (N + 1) * ic (N + 1) := by
       rcases N with _ | N
       · simp [ic_one]
       · rw [show N + 1 + 1 = N + 2 by ring, ic_rec, show N + 1 - 1 = N by lia]
-        push_cast; field_simp; ring
-    have : (1 - s ^ 2) * (Wder N s + ic (N + 1) * (((N + 1 : ℕ) : ℝ) * s ^ N)) -
-        s * (Wsum N s + ic (N + 1) * s ^ (N + 1)) =
-        ((1 - s ^ 2) * Wder N s - s * Wsum N s) + (N + 1) * ic (N + 1) * s ^ N -
-          (N + 2) * ic (N + 1) * s ^ (N + 2) := by push_cast; ring
-    rw [this, ih, show N + 1 - 1 = N by lia]
-    push_cast
-    linear_combination (-(s ^ N)) * hrel
+        push_cast
+        field_simp
+        ring
+    simp only [Wder, Wsum, Finset.sum_range_succ _ (N + 1), Nat.add_sub_cancel,
+      Nat.cast_succ] at ih ⊢
+    linear_combination ih + (-(s ^ N)) * hrel
 
 lemma Wsum_mul_sqrt_le (N : ℕ) {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s < 1) :
     Wsum N s * Real.sqrt (1 - s ^ 2) ≤ 1 := by

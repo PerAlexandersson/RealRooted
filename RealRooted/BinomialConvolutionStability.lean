@@ -185,22 +185,16 @@ theorem PreservesStabilityAt.binomialConvolution {N : ℕ} {P Q : ℕ → ℝ[X]
     PreservesStabilityAt N (binomialConvolution P Q a b) := by
   intro σ q p hdeg hp
   classical
-  have hs := splitCoordinate_stable q ha hb hp
-  have hPu := hP (Option σ) (some q) (splitCoordinate q a b p)
-    ((degreeOf_splitCoordinate_le q a b p (some q) (Or.inl rfl)).trans hdeg) hs
-  have hQv : MvRealStableOrZero
-      (sequenceMapAt Q none (sequenceMapAt P (some q) (splitCoordinate q a b p))) := by
-    rcases hPu with hz | hstable
-    · rw [hz, map_zero]
-      exact MvRealStableOrZero.zero
-    · apply hQ (Option σ) none _ ?_ hstable
-      exact (degreeOf_sequenceMapAt_le P (some q) none (by simp) _).trans
-        ((degreeOf_splitCoordinate_le q a b p none (Or.inr rfl)).trans hdeg)
-  have hout := hQv.rename (fun i : Option σ => i.getD q)
-  rw [show splitCoordinate q a b p = MvPolynomial.aeval (fun i => if i = q then
-      MvPolynomial.C a * MvPolynomial.X (some q) + MvPolynomial.C b * MvPolynomial.X none
-      else MvPolynomial.X (some i)) p from rfl, sequenceMapAt_binomialConvolution] at hout
-  exact hout
+  rw [← sequenceMapAt_binomialConvolution]
+  refine MvRealStableOrZero.rename
+    (P := sequenceMapAt Q none (sequenceMapAt P (some q) (splitCoordinate q a b p))) ?_ _
+  rcases hP (Option σ) (some q) (splitCoordinate q a b p)
+    ((degreeOf_splitCoordinate_le q a b p (some q) (Or.inl rfl)).trans hdeg)
+    (splitCoordinate_stable q ha hb hp) with hz | hstable
+  · rw [hz, map_zero]
+    exact MvRealStableOrZero.zero
+  · exact hQ (Option σ) none _ ((degreeOf_sequenceMapAt_le P (some q) none (by simp) _).trans
+      ((degreeOf_splitCoordinate_le q a b p none (Or.inr rfl)).trans hdeg)) hstable
 
 /-- Replacing one coordinate by a positive sum of two fresh coordinates
 preserves real stability with all spectators unchanged. -/

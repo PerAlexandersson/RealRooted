@@ -159,23 +159,16 @@ theorem X_injective [Field R] (n : ℕ) :
   induction n with
   | zero => exact fun i => Fin.elim0 i
   | succ n ih =>
+    have key (b : Fin n) : X (R := R) (n + 1) (Fin.last n) ≠ X (n + 1) b.castSucc := fun h => by
+      simpa using congrArg (fun g : LaurentSeries (IteratedLaurentSeries R n) => g.coeff 1) h
     intro i j h
-    revert h
-    refine Fin.lastCases ?_ (fun a => ?_) i
-    · refine Fin.lastCases (fun _ => rfl) (fun b h => ?_) j
-      have hc := congrArg (fun g : LaurentSeries (IteratedLaurentSeries R n) =>
-        g.coeff 1) h
-      simp only [X_last, X_castSucc, HahnSeries.C_apply,
-        HahnSeries.coeff_single_same, HahnSeries.coeff_single_of_ne one_ne_zero] at hc
-      exact (one_ne_zero hc).elim
-    · refine Fin.lastCases (fun h => ?_) (fun b h => ?_) j
-      · have hc := congrArg (fun g : LaurentSeries (IteratedLaurentSeries R n) =>
-          g.coeff 1) h
-        simp only [X_last, X_castSucc, HahnSeries.C_apply,
-          HahnSeries.coeff_single_same, HahnSeries.coeff_single_of_ne one_ne_zero] at hc
-        exact (zero_ne_one hc).elim
-      · rw [X_castSucc, X_castSucc] at h
-        exact congrArg Fin.castSucc (ih (HahnSeries.C_injective h))
+    rcases i.eq_castSucc_or_eq_last with ⟨a, rfl⟩ | rfl <;>
+      rcases j.eq_castSucc_or_eq_last with ⟨b, rfl⟩ | rfl
+    · rw [X_castSucc, X_castSucc] at h
+      exact congrArg Fin.castSucc (ih (HahnSeries.C_injective h))
+    · exact (key a h.symm).elim
+    · exact (key b h).elim
+    · rfl
 
 /-- Every factor of the Vandermonde in distinct Laurent coordinates is nonzero. -/
 theorem X_sub_X_ne_zero [Field R] {n : ℕ} {i j : Fin n} (h : i ≠ j) :

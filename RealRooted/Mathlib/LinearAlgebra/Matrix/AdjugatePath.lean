@@ -36,22 +36,11 @@ theorem adjugate_zero_succ {n : ℕ}
     adjugate A 0 j.succ =
       -∑ k : Fin (n + 1), A 0 k.succ *
         adjugate (A.submatrix Fin.succ Fin.succ) k j := by
-  rw [adjugate_fin_succ_eq_det_submatrix, det_succ_row_zero]
-  simp only [Fin.val_zero, add_zero, Fin.val_succ, Matrix.submatrix_apply,
-    Fin.succ_succAbove_zero, Fin.zero_succAbove]
-  rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
-  apply Finset.sum_congr rfl
-  intro k _
-  rw [adjugate_fin_succ_eq_det_submatrix]
-  have hminor :
-      ((A.submatrix j.succ.succAbove (Fin.succAbove 0)).submatrix
-          Fin.succ k.succAbove).det =
-        ((A.submatrix Fin.succ Fin.succ).submatrix
-          j.succAbove k.succAbove).det := by
-    congr 1
-    ext a b
-    simp
-  rw [hminor, pow_succ', pow_add]
+  rw [adjugate_fin_succ_eq_det_submatrix, det_succ_row_zero, Finset.mul_sum,
+    ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  simp [adjugate_fin_succ_eq_det_submatrix, submatrix_submatrix, Function.comp_def,
+    Fin.succ_succAbove_succ, pow_succ', pow_add]
   ring
 
 /-- For a characteristic matrix the preceding cofactor expansion has positive

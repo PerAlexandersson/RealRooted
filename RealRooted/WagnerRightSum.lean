@@ -350,20 +350,15 @@ theorem StrictInterl.add_of_right_of_no_common_right {f g h : ℝ[X]}
   wlog hdeg : f.natDegree ≤ g.natDegree generalizing f g
   · rw [add_comm]
     exact this hgh hfh hg_pos hf_pos (by simpa [add_comm] using hno) (by lia)
-  rcases hfh.natDegree_eq_or_eq_succ with hf_same | hf_succ
-  · rcases hgh.natDegree_eq_or_eq_succ with hg_same | hg_succ
-    · by_cases hhdeg : h.natDegree = 0
-      · exact strictInterl_add_of_right_same_same_zero hfh hgh hf_pos hg_pos
-          hf_same.symm hg_same.symm hhdeg
-      · exact strictInterl_add_of_right_same_same_pos hfh hgh hf_pos hg_pos hno
-          hf_same.symm hg_same.symm (Nat.pos_of_ne_zero hhdeg)
-    · exfalso
-      lia
-  · rcases hgh.natDegree_eq_or_eq_succ with hg_same | hg_succ
-    · exact strictInterl_add_of_right_succ_same hfh hgh hf_pos hg_pos hno
-        hf_succ.symm hg_same.symm
-    · exact strictInterl_add_of_right_succ_succ hfh hgh hf_pos hg_pos hno
-        hf_succ.symm hg_succ.symm
+  rcases hfh.natDegree_eq_or_eq_succ.imp Eq.symm Eq.symm with hf | hf <;>
+    rcases hgh.natDegree_eq_or_eq_succ.imp Eq.symm Eq.symm with hg | hg
+  · by_cases hhdeg : h.natDegree = 0
+    · exact strictInterl_add_of_right_same_same_zero hfh hgh hf_pos hg_pos hf hg hhdeg
+    · exact strictInterl_add_of_right_same_same_pos hfh hgh hf_pos hg_pos hno hf hg
+        (Nat.pos_of_ne_zero hhdeg)
+  · exact absurd hdeg (by lia)
+  · exact strictInterl_add_of_right_succ_same hfh hgh hf_pos hg_pos hno hf hg
+  · exact strictInterl_add_of_right_succ_succ hfh hgh hf_pos hg_pos hno hf hg
 
 /-- Wagner (1) without a coprimeness hypothesis: positive leading coefficients
 and a common right-hand interlacing bound already force `f + g` to precede `h`.

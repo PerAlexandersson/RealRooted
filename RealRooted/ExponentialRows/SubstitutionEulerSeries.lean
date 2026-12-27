@@ -116,26 +116,14 @@ theorem interl_exponentialSubstitution_eulerExponential {γ : ℝ} (hγ : 0 ≤ 
 `(exp X - 1 - X) / X`; this identity does not divide formal series. -/
 theorem X_mul_eulerExponentialSeries_one :
     PowerSeries.X * eulerExponentialSeries 1 = PowerSeries.exp ℝ - 1 - PowerSeries.X := by
-  apply PowerSeries.ext
-  intro k
-  cases k with
-  | zero =>
-    norm_num [PowerSeries.coeff_zero_X_mul, PowerSeries.coeff_exp, PowerSeries.coeff_X]
-  | succ k =>
-    rw [PowerSeries.coeff_succ_X_mul]
-    cases k with
-    | zero =>
-      norm_num [PowerSeries.coeff_zero_eq_constantCoeff_apply,
-        constantCoeff_eulerExponentialSeries, PowerSeries.coeff_exp, PowerSeries.coeff_X]
-    | succ k =>
-      rw [coeff_eulerExponentialSeries_succ]
-      simp only [map_sub, PowerSeries.coeff_exp, PowerSeries.coeff_one, Nat.succ_ne_zero,
-        ite_false, sub_zero, PowerSeries.coeff_X, Nat.succ.injEq, Nat.succ_ne_zero,
-        ite_false, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
-        map_div₀, map_one]
-      field_simp
-      norm_num
-      ring
+  ext k
+  rcases k with _ | _ | k
+  · norm_num [PowerSeries.coeff_zero_X_mul, PowerSeries.coeff_exp, PowerSeries.coeff_X]
+  · norm_num [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_zero_eq_constantCoeff_apply,
+      constantCoeff_eulerExponentialSeries, PowerSeries.coeff_exp, PowerSeries.coeff_X]
+  · rw [PowerSeries.coeff_succ_X_mul, coeff_eulerExponentialSeries_succ]
+    simp [PowerSeries.coeff_exp, PowerSeries.coeff_X, Nat.factorial_succ]
+    field_simp
 
 /-- Entire inverse-Euler substitution preserves each PF input exponential row,
 without coefficient sign restrictions on either input series. -/

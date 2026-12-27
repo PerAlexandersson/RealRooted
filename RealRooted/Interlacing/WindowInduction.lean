@@ -213,23 +213,10 @@ theorem StrictInterl.add_mul_X_of_common_left {h u v : ℝ[X]} {c : ℝ}
     (hc : 0 < c) (hu : StrictInterl h u) (hv : StrictInterl h (X * v))
     (hupos : HasPosLeadingCoeff u) (hvpos : HasPosLeadingCoeff (X * v)) :
     StrictInterl h (u + C c * X * v) := by
-  have hscaled : StrictInterl h (C c * (X * v)) :=
-    StrictInterl.C_mul_right hv hc.ne'
-  have hscaledPos : HasPosLeadingCoeff (C c * (X * v)) :=
-    hasPosLeadingCoeff_C_mul hc hvpos
-  have hsum : StrictInterl h ([u, C c * (X * v)] : List ℝ[X]).sum := by
-    apply StrictInterl.sum_left_of_common_left_signed
-    · intro p hp
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl
-      · exact hu
-      · exact hscaled
-    · intro p hp
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl
-      · exact hupos
-      · exact hscaledPos
-    · simp
-  simpa only [List.sum_cons, List.sum_nil, add_zero, mul_assoc] using hsum
+  have h1 := hv.C_mul_right hc.ne'
+  have h2 := hasPosLeadingCoeff_C_mul hc hvpos
+  simpa only [List.sum_cons, List.sum_nil, add_zero, mul_assoc] using
+    StrictInterl.sum_left_of_common_left_signed [u, C c * (X * v)] h
+      (by simp [hu, h1]) (by simp [hupos, h2]) (by simp)
 
 end RealRooted

@@ -176,19 +176,10 @@ theorem add_length_mem_comparisonBottomSupport_decodeFrom_imp
   induction code generalizing w x with
   | nil => simpa using hmem
   | cons r code ih =>
-      have hlength := length_step hcode.1
-      have htail : ValidFrom (step r w).length code := by
-        rw [hlength]
-        exact hcode.2
-      have hmemTail : x + 1 + code.length ∈
-          comparisonBottomSupport (decodeFrom (step r w) code) := by
-        rw [decodeFrom_cons] at hmem
-        have hadd : x + (r :: code).length = x + 1 + code.length := by
-          simp
-          lia
-        rwa [hadd] at hmem
-      have hstep := ih (isPositive_step r w) htail (by lia) hmemTail
-      exact succ_mem_comparisonBottomSupport_step_imp hpos hcode.1 hx hstep
+      rw [decodeFrom_cons] at hmem
+      exact succ_mem_comparisonBottomSupport_step_imp hpos hcode.1 hx
+        (ih (isPositive_step r w) (by simpa [length_step hcode.1] using hcode.2) (by lia)
+          (by rwa [List.length_cons, ← add_assoc, add_right_comm] at hmem))
 
 /-- The squarefree monomial on the comparison-bottom support. -/
 noncomputable def comparisonBottomMonomial {R : Type*} [CommSemiring R]

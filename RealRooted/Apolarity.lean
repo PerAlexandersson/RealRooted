@@ -261,23 +261,7 @@ theorem apolarPairing_monomial_left {R : Type*} [CommRing R]
     apolarPairing n (monomial i a) g =
       if i ≤ n then (-1 : R) ^ i * (Nat.choose n i : R) * a * g.coeff (n - i) else 0 := by
   classical
-  by_cases hi : i ≤ n
-  · rw [ite_eq_left hi, apolarPairing]
-    have hmem : i ∈ Finset.range (n + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_le hi)
-    rw [Finset.sum_eq_single_of_mem i hmem]
-    · simp only [coeff_monomial_same]
-    · intro k _ hki
-      have hik : i ≠ k := fun h => hki h.symm
-      simp [coeff_monomial, hik]
-  · rw [ite_eq_right hi, apolarPairing]
-    refine Finset.sum_eq_zero ?_
-    intro k hk
-    have hki : k ≠ i := by
-      intro h
-      subst k
-      exact hi (Nat.le_of_lt_succ (Finset.mem_range.mp hk))
-    have hik : i ≠ k := fun h => hki h.symm
-    simp [coeff_monomial, hik]
+  simp [apolarPairing, Finsupp.single_apply]
 
 theorem apolarPairing_monomial_right {R : Type*} [CommRing R]
     (n j : Nat) (f : R[X]) (b : R) :

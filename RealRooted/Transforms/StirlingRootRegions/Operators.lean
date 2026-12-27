@@ -35,21 +35,15 @@ theorem aeval_raising_eq_starC (g p : ℝ[X]) :
     simpa only [pow_one, touchard_one] using basisTransform_X_pow touchard 1
   induction g using Polynomial.induction_on generalizing p with
   | C a =>
-      simp only [aeval_C, Module.algebraMap_end_apply, smul_eq_C_mul,
-        basisTransform_C, touchard_zero, mul_one]
-      symm
-      simpa only [mul_one, Poisson.starC_one_left] using
-        Poisson.starC_C_mul_left 1 a 1 p
+      simpa only [aeval_C, Module.algebraMap_end_apply, smul_eq_C_mul, basisTransform_C,
+        touchard_zero, mul_one, Poisson.starC_one_left] using
+        (Poisson.starC_C_mul_left 1 a 1 p).symm
   | add g h hg hh =>
-      simp only [map_add, LinearMap.add_apply, basisTransform_add,
-        Poisson.starC_add_left, hg, hh]
+      simp only [map_add, LinearMap.add_apply, basisTransform_add, Poisson.starC_add_left, hg, hh]
   | monomial n a ih =>
       rw [show C a * X ^ (n + 1) = X * (C a * X ^ n) by ring,
-        map_mul, aeval_X, mul_apply_eq_comp, ih,
-        Poisson.starCLinearMap_apply, ← Poisson.starC_assoc]
-      have hmul := basisTransform_touchard_mul X (C a * X ^ n)
-      rw [hX] at hmul
-      rw [← hmul]
+        map_mul, aeval_X, mul_apply_eq_comp, ih, Poisson.starCLinearMap_apply,
+        ← Poisson.starC_assoc, basisTransform_touchard_mul X (C a * X ^ n), hX]
 
 /-- A polynomial in `N = X (1 + D)` preserves PF exactly when its Touchard image is PF. -/
 theorem preservesPF_aeval_raising_iff (g : ℝ[X]) :

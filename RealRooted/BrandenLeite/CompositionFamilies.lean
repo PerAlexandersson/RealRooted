@@ -439,24 +439,10 @@ theorem a207327Denominator_mul_rowGeneratingSeries :
     a207327DenominatorSeries *
         compositionRowGeneratingSeries (PowerSeries.mk a207327Kernel) =
       polynomialLift (1 - PowerSeries.X) := by
-  have hzero :
-      PowerSeries.constantCoeff (PowerSeries.mk a207327Kernel) = 0 := by
-    simp [a207327Kernel]
   have hgeom := one_sub_mul_compositionRowGeneratingSeries
-    (h := PowerSeries.mk a207327Kernel) hzero
-  have hlift :
-      polynomialLift (PowerSeries.X * (1 + PowerSeries.X) ^ 2) =
-        polynomialLift (PowerSeries.mk a207327Kernel) *
-          polynomialLift (1 - PowerSeries.X) := by
-    rw [← polynomialLift_mul, mk_a207327Kernel_mul_one_sub]
-  have hfactor :
-      a207327DenominatorSeries =
-        polynomialLift (1 - PowerSeries.X) *
-          (1 - PowerSeries.C X *
-            polynomialLift (PowerSeries.mk a207327Kernel)) := by
-    rw [a207327DenominatorSeries, hlift]
-    ring
-  rw [hfactor, mul_assoc, hgeom, mul_one]
+    (h := PowerSeries.mk a207327Kernel) (by simp [a207327Kernel])
+  rw [a207327DenominatorSeries, ← mk_a207327Kernel_mul_one_sub, polynomialLift_mul]
+  linear_combination polynomialLift (1 - PowerSeries.X) * hgeom
 
 /-- Finite coefficient form of the exact A207327 rational identity. -/
 theorem a207327Row_finite_denominator (n : ℕ) :
@@ -512,22 +498,11 @@ theorem a207327Row_recurrence (n : ℕ) :
       (1 + X) * a207327Row (n + 2) +
         (2 * X) * a207327Row (n + 1) + X * a207327Row n := by
   have h := a207327Row_finite_denominator (n + 3)
-  have hsum :
-      (∑ j ∈ Finset.range 4,
-          PowerSeries.coeff j a207327DenominatorSeries *
-            a207327Row (n + 3 - j)) =
-        ∑ j ∈ Finset.range (n + 3 + 1),
-          PowerSeries.coeff j a207327DenominatorSeries *
-            a207327Row (n + 3 - j) := by
-    apply Finset.sum_subset (Finset.range_mono (by lia))
-    intro j hj hnot
-    have hj4 : 4 ≤ j := by simpa using hnot
-    rw [coeff_a207327DenominatorSeries]
-    simp [show j ≠ 0 by lia, show j ≠ 1 by lia,
-      show j ≠ 2 by lia, show j ≠ 3 by lia]
-  rw [← hsum] at h
-  simp [Finset.sum_range_succ, coeff_a207327DenominatorSeries,
-    PowerSeries.coeff_X] at h
+  rw [show n + 3 + 1 = 4 + n by lia, Finset.sum_range_add,
+    Finset.sum_eq_zero (s := Finset.range n) fun j _ => by
+      simp [coeff_a207327DenominatorSeries, add_comm 4],
+    add_zero] at h
+  simp [Finset.sum_range_succ, coeff_a207327DenominatorSeries, PowerSeries.coeff_X] at h
   linear_combination h
 
 @[simp]

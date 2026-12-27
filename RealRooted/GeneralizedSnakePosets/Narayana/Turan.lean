@@ -261,22 +261,8 @@ theorem affineModifiedNarayanaInterlacing_modified :
   have hbase := affineModifiedNarayanaShiftedInterlacing_modified
     (m := m) (lam := lam) (mu := nu + 1) hm hlam (by linarith)
   have hC : (C (nu + 1) : ℝ[X]) = C nu + 1 := by simp
-  have hleft :
-      ((C lam * X + C (nu + 1)) * modifiedNarayanaPolynomial (m - 1) +
-          narayanaDifference modifiedNarayanaPolynomial m) =
-        ((C lam * X + C nu) * modifiedNarayanaPolynomial (m - 1) +
-          modifiedNarayanaPolynomial m) := by
-    rw [narayanaDifference, hC]
-    ring_nf
-  have hright :
-      ((C lam * X + C (nu + 1)) * modifiedNarayanaPolynomial m +
-          narayanaDifference modifiedNarayanaPolynomial (m + 1)) =
-        ((C lam * X + C nu) * modifiedNarayanaPolynomial m +
-          modifiedNarayanaPolynomial (m + 1)) := by
-    rw [narayanaDifference, hC]
-    simp only [Nat.add_sub_cancel]
-    ring_nf
-  rwa [hleft, hright] at hbase
+  simp only [narayanaDifference, Nat.add_sub_cancel, hC] at hbase
+  convert hbase using 1 <;> ring
 
 end GeneralizedSnakePosets
 end RealRooted

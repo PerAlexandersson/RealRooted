@@ -117,15 +117,9 @@ theorem affineEndpointSequence_roots_mem_Ico_iff
   constructor
   · exact affineEndpointParameters_of_roots_mem_Ico
       hc hlambda hmu ha hrec hrho h0pos h0s h0roots
-  · rintro ⟨L, r, hL, hlambdaL, hmuR⟩
-    have hrec' : ∀ n, P (n + 1) = C (rho n) *
-        endpointStep c a (c * (a + (n : ℝ) / L - (r : ℝ) / L)) (P n) := by
-      intro n
-      simpa [hlambdaL, hmuR, div_eq_mul_inv, mul_comm] using hrec n
-    have haR : (r : ℝ) / L < a := by rwa [← hmuR]
-    have hseq := affineEndpointSequence L r hc hL haR
-      hrec' hrho h0pos h0s h0roots
-    exact fun n z hz => (hseq n).2.2.1 z hz
+  · rintro ⟨L, r, hL, rfl, rfl⟩
+    exact fun n => (affineEndpointSequence L r hc hL ha
+      (fun n => by simpa [div_eq_mul_inv, mul_comm] using hrec n) hrho h0pos h0s h0roots n).2.2.1
 
 /-- The half-slope, half-intercept instance of the affine classification in issue #2087.
 Its endpoint multiplicity is `(n - 1) ⌈/⌉ 2`, and adjacent rows strictly interlace. -/
