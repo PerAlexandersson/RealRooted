@@ -160,13 +160,9 @@ private theorem le_countP_of_lt_getD :
       simp only [List.getD_cons_zero] at hx
       simp [hx]
   | a :: L, l + 1, x, hL, hl, hx => by
-      simp only [List.getD_cons_succ] at hx
-      rw [List.pairwise_cons] at hL
+      simp only [List.getD_cons_succ, List.pairwise_cons] at hx hL
       have hlL : l < L.length := by simpa using hl
-      have hmem : L.getD l 0 ∈ L := by
-        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlL, Option.getD_some]
-        exact List.getElem_mem hlL
-      have ha : x < a := lt_of_lt_of_le hx (hL.1 _ hmem)
+      have ha : x < a := hx.trans_le (hL.1 _ (by simp [List.getD_eq_getElem?_getD, hlL]))
       have := le_countP_of_lt_getD hL.2 hlL hx
       simp only [List.countP_cons, ha, decide_true, ite_true]
       lia

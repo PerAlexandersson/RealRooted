@@ -244,18 +244,12 @@ theorem mobiusTransform_eq_rootFactorProduct {K : Type*} [Field K] (a b c d : K)
       C p.leadingCoeff *
         (p.roots.map (fun r => C (a - r * c) * X + C (b - r * d))).prod := by
   have hcard : p.roots.card = n := by rw [← hp.natDegree_eq_card_roots, hdeg]
-  have h1 : p.homogenize n = MvPolynomial.C p.leadingCoeff *
-      (p.roots.map (fun r =>
-        MvPolynomial.X 0 - MvPolynomial.C r * MvPolynomial.X 1)).prod := by
-    conv_lhs => rw [hp.eq_prod_roots]
-    rw [Polynomial.homogenize_C_mul, ← hcard, Polynomial.homogenize_rootFactorProduct]
-  rw [mobiusTransform, h1, map_mul, map_multiset_prod, Multiset.map_map]
-  congr 1
-  · simp
-  · refine congrArg Multiset.prod (Multiset.map_congr rfl fun r _ => ?_)
-    simp only [Function.comp_apply, map_sub, map_mul, MvPolynomial.aeval_X, MvPolynomial.aeval_C,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Polynomial.algebraMap_eq]
-    ring
+  have hf (r : K) : C a * X + C b - C r * (C c * X + C d) =
+      (C a - C r * C c) * X + (C b - C r * C d) := by ring
+  rw [mobiusTransform]
+  conv_lhs => rw [hp.eq_prod_roots]
+  rw [Polynomial.homogenize_C_mul, ← hcard, Polynomial.homogenize_rootFactorProduct]
+  simp [map_multiset_prod, Multiset.map_map, hf]
 
 /-- Root-factor form in a degree box `n ≥ natDegree p`: the extra factor `(c X + d)^(n - deg p)`
 records the roots at infinity. -/

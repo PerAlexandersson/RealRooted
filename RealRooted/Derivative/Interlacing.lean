@@ -80,19 +80,14 @@ private lemma mkInterleaving_ge (f : ℝ[X]) :
       (_ : (r₁ :: rest).Pairwise (· ≤ ·))
       (_ : (↑(r₁ :: rest) : Multiset ℝ) ≤ f.roots),
     ∀ x ∈ mkInterleaving f (r₁ :: rest) hrs, r₁ ≤ x
-  | _, [], _, _, _ => by simp [mkInterleaving]
-  | r₁, r₂ :: rest', hrs, hsorted, hsub => by
-    intro x hx
+  | _, [], _, _, _, _, hx => by simp [mkInterleaving] at hx
+  | r₁, r₂ :: rest', hrs, hsorted, hsub, x, hx => by
     simp only [mkInterleaving, List.mem_cons] at hx
     have hr₁r₂ : r₁ ≤ r₂ := List.rel_of_pairwise_cons hsorted (.head _)
     rcases hx with rfl | hx
     · grind
-    · have hrest : ∀ r ∈ r₂ :: rest', f.IsRoot r :=
-        List.forall_mem_of_forall_mem_cons hrs
-      have hsorted_tail := (List.pairwise_cons.mp hsorted).2
-      have hsub_tail : (↑(r₂ :: rest') : Multiset ℝ) ≤ f.roots := by
-        exact (Multiset.le_cons_self _ r₁).trans hsub
-      exact le_trans hr₁r₂ (mkInterleaving_ge f r₂ rest' hrest hsorted_tail hsub_tail x hx)
+    · exact hr₁r₂.trans (mkInterleaving_ge f r₂ rest' (List.forall_mem_of_forall_mem_cons hrs)
+        (List.pairwise_cons.mp hsorted).2 ((Multiset.le_cons_self _ r₁).trans hsub) x hx)
 
 /-- The sub-multiset relation: `↑ss ≤ f'.roots`. -/
 private theorem mkInterleaving_sub_multiset (f : ℝ[X])

@@ -140,19 +140,15 @@ theorem leadingCoeff_derivProductPowMap (hg : g.natDegree ≠ 0) (hA0 : w.coeff 
     (derivProductPowMap w c g p).leadingCoeff = p.leadingCoeff * g.leadingCoeff ^ p.natDegree := by
   refine IsRealRootedIn.induction_on_X_sub_C (P := fun p ↦
     (derivProductPowMap w c g p).leadingCoeff = p.leadingCoeff * g.leadingCoeff ^ p.natDegree)
-    (fun a ha ↦ ?_) (fun r _ q hq ih ↦ ?_) hp
-  · simp
-  · have hq0 : q ≠ 0 := hq.ne_zero
-    have hlc : (g - C r).leadingCoeff = g.leadingCoeff := by
-      refine leadingCoeff_sub_of_degree_lt ?_
-      exact (degree_C_le).trans_lt (natDegree_pos_iff_degree_pos.mp (by lia))
-    rw [derivProductPowMap_X_sub_C_mul hc0,
-      leadingCoeff_derivProduct hw hA hc0 hc (sub_C_ne_zero_of_natDegree_ne_zero hg r)
-        (natDegree_derivProductPowMap hw hA hc0 hc hg hq).1, hA0,
-      derivProductLeadingFactor_zero_left hc0, mul_one, hlc, ih,
-      natDegree_mul (X_sub_C_ne_zero r) hq0, natDegree_X_sub_C, add_comm, leadingCoeff_mul,
-      leadingCoeff_X_sub_C, one_mul]
-    ring
+    (fun a _ ↦ by simp) (fun r _ q hq ih ↦ ?_) hp
+  rw [derivProductPowMap_X_sub_C_mul hc0,
+    leadingCoeff_derivProduct hw hA hc0 hc (sub_C_ne_zero_of_natDegree_ne_zero hg r)
+      (natDegree_derivProductPowMap hw hA hc0 hc hg hq).1, hA0,
+    derivProductLeadingFactor_zero_left hc0, mul_one,
+    leadingCoeff_sub_of_degree_lt
+      (degree_C_le.trans_lt (natDegree_pos_iff_degree_pos.mp (Nat.pos_of_ne_zero hg))), ih,
+    natDegree_mul (X_sub_C_ne_zero r) hq.ne_zero]
+  simp [leadingCoeff_mul, pow_add, mul_left_comm]
 
 end Degree
 

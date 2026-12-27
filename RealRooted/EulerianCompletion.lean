@@ -184,12 +184,8 @@ theorem loweringEulerResidual_stable
   intro hzero
   have him := congrArg Complex.im hzero
   simp [Complex.mul_im] at him
-  have hMD : 0 < (M : ℝ) - (D : ℝ) := by
-    have hcast : (D : ℝ) + 1 ≤ (M : ℝ) := by exact_mod_cast hM
-    linarith
-  have hMpos : 0 < (M : ℝ) := by
-    have hDpos : 0 < D := hD
-    exact_mod_cast (lt_of_lt_of_le hDpos (by lia : D ≤ M))
+  have hMD : 0 < (M : ℝ) - D := sub_pos.2 (by exact_mod_cast (by lia : D < M))
+  have hMpos : (0 : ℝ) < M := by exact_mod_cast (by lia : 0 < M)
   linarith [mul_pos hMD (hz 0), mul_pos hMpos (hz 1)]
 
 /-- The genuine finite algebraic symbol of the lowering Euler operator is

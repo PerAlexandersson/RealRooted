@@ -27,19 +27,11 @@ theorem matPolyAction_ofFn {m n : ℕ} (G : Matrix (Fin m) (Fin n) ℝ[X])
     (fs : Fin n → ℝ[X]) :
     matPolyAction (List.ofFn fun i ↦ List.ofFn fun j ↦ G i j) (List.ofFn fs) =
       List.ofFn (G.mulVec fs) := by
-  have hzip (k : ℕ) (f g : Fin k → ℝ[X]) :
-      (List.ofFn f).zipWith (· * ·) (List.ofFn g) =
-        List.ofFn fun i ↦ f i * g i := by
-    apply List.ext_getElem (by simp)
-    intro i hi hj
-    simp
   simp only [matPolyAction, List.map_ofFn]
-  apply congrArg List.ofFn
-  funext i
-  change
-    ((List.ofFn fun j ↦ G i j).zipWith (· * ·) (List.ofFn fs)).sum =
-      G.mulVec fs i
-  rw [hzip]
-  simp only [List.sum_ofFn, Matrix.mulVec, dotProduct]
+  refine congrArg List.ofFn (funext fun i => ?_)
+  have hzip : (List.ofFn fun j ↦ G i j).zipWith (· * ·) (List.ofFn fs) =
+      List.ofFn fun j ↦ G i j * fs j :=
+    List.ext_getElem (by simp) fun _ _ _ => by simp
+  simp [hzip, List.sum_ofFn, Matrix.mulVec, dotProduct]
 
 end RealRooted

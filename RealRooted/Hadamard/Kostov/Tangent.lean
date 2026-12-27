@@ -184,21 +184,17 @@ lemma bernOp_Gv_sub (n : ℕ) (hn : 2 ≤ n) (v : Fin (n - 1) → ℝ) (μ : ℝ
 lemma linearPart_eigen_of_bern (n : ℕ) (hn : 2 ≤ n) (v : Fin (n - 1) → ℝ) (lam : ℝ)
     (hlam : lam ≠ 0) (hB : bernOp n (Gv n v) = lam⁻¹ • Gv n v) :
     linearPart n v = lam • v := by
-  have hsum := bernOp_Gv_sub n hn v lam⁻¹
-  rw [hB, sub_self] at hsum
-  have hcoef := bbsum_eq_zero n _ hsum.symm
+  have hcoef := bbsum_eq_zero n _ (by rw [← bernOp_Gv_sub n hn v lam⁻¹, hB, sub_self])
   have ht : (fun i : Fin (n - 1) => (Tv n v).coeff (i.1 + 1)) =
       lam • ((coeffMatrix n).mulVec v) := by
     funext i
-    have hi := i.2
     have := hcoef (i.1 + 1) (by lia)
     rw [Pi.smul_apply, coeffMatrix_mulVec n hn, smul_eq_mul]
     push_cast at this ⊢
     field_simp at this ⊢
     linarith
   rw [linearPart_eq, ht, Matrix.mulVec_smul, Matrix.mulVec_mulVec,
-    Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr (coeffMatrix_det_ne_zero n hn)),
-    Matrix.one_mulVec]
+    Matrix.nonsing_inv_mul _ (coeffMatrix_det_ne_zero n hn).isUnit, Matrix.one_mulVec]
 
 lemma coeff_one_sub_X_pow (n : ℕ) : ((1 - X : ℝ[X]) ^ n).coeff n = (-1) ^ n := by
   simpa using Polynomial.coeff_one_sub_X_pow (R := ℝ) n n

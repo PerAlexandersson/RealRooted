@@ -329,13 +329,9 @@ lemma mkAffineInterleaving_length (f : ℝ[X]) (c : ℝ) (hdeg : 2 ≤ f.natDegr
       rs.length - 1
   | [], _, _, _, _ | [_], _, _, _, _ => by simp [mkAffineInterleaving]
   | _ :: r₂ :: rest, hrs, hsorted, hsub, hgap => by
-    simp only [mkAffineInterleaving, List.length_cons]
-    rw [mkAffineInterleaving_length f c hdeg hc hroots_nonpos
-      (r₂ :: rest) (List.forall_mem_of_forall_mem_cons hrs)
-      (List.pairwise_cons.mp hsorted).2 (by
-        apply le_trans _ hsub
-        simp [Multiset.le_iff_count, Multiset.coe_count, List.count_cons]) hgap.2]
-    simp
+    simp [mkAffineInterleaving, mkAffineInterleaving_length f c hdeg hc hroots_nonpos
+      (r₂ :: rest) (List.forall_mem_of_forall_mem_cons hrs) (List.pairwise_cons.mp hsorted).2
+      ((Multiset.le_cons_self _ _).trans hsub) hgap.2]
 
 /-- Each element of the affine interleaving is a root of `g` and satisfies
     the interlacing bounds. -/

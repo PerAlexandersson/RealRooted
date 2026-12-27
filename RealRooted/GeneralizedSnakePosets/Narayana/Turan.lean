@@ -95,12 +95,8 @@ theorem modifiedNarayanaTuran_eq_scale_mul_jacobi11NormalizedTuran
             (jacobi11NormalizedPolynomial (m - 1)).eval
               (jacobi11ChangeOfVariables r)) := by
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by lia⟩
-  have e0 := jacobi11NormalizedPolynomial_transport_eval (n := k) hr
-  have e1 := jacobi11NormalizedPolynomial_transport_eval (n := k + 1) hr
-  have e2 := jacobi11NormalizedPolynomial_transport_eval (n := k + 1 + 1) hr
-  simp only [modifiedNarayanaTuran, Nat.add_sub_cancel,
-    ← jacobi11TransportPolynomial_eq_modifiedNarayanaPolynomial]
-  rw [← e0, ← e1, ← e2]
+  simp only [modifiedNarayanaTuran_eq_jacobi11TransportTuran, jacobi11TransportTuran,
+    Nat.add_sub_cancel, ← jacobi11NormalizedPolynomial_transport_eval hr]
   ring
 
 /-- Modified Narayana Turan determinants are nonnegative on nonpositive
@@ -111,18 +107,12 @@ theorem modifiedNarayanaTuran_nonneg_of_nonpos
   obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by lia⟩
   clear hm
   induction j with
-  | zero =>
-      rw [modifiedNarayanaTuran_one]
-      linarith
+  | zero => simpa [modifiedNarayanaTuran_one] using hr
   | succ j ih =>
-      apply nonneg_of_mul_nonneg_right (a := ((j : ℝ) + 5))
-      · rw [modifiedNarayanaTuran_succ_identity]
-        exact add_nonneg
-          (add_nonneg
-            (mul_nonneg (mul_nonneg (by positivity) (sq_nonneg (r - 1))) ih)
-            (sq_nonneg _))
-          (mul_nonneg (by linarith) (sq_nonneg _))
-      · positivity
+    refine nonneg_of_mul_nonneg_right ?_ (show (0 : ℝ) < j + 5 by positivity)
+    rw [modifiedNarayanaTuran_succ_identity]
+    exact add_nonneg (add_nonneg (by positivity) (sq_nonneg _))
+      (mul_nonneg (by linarith) (sq_nonneg _))
 
 /-- The normalized `R_n^(1,1)` Jacobi Turan inequality on `[-1, 1]`. -/
 theorem jacobi11NormalizedTuran_nonneg_of_mem_Icc
