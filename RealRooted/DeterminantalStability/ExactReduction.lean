@@ -201,19 +201,11 @@ theorem exactBackSubstitution_normalizedExactReduction
     (p : MvPolynomial (Fin 2) ℝ) :
     exactBackSubstitution (normalizedExactReduction p) =
       MvPolynomial.C (homogenizationBoundaryValue p)⁻¹ * p := by
-  unfold normalizedExactReduction
-  change MvPolynomial.aeval exactBackSubstitutionPolynomialMap
-      (MvPolynomial.C (homogenizationBoundaryValue p)⁻¹ *
-        exactReduction
-          (MvPolynomial.ordinaryHomogenization p p.totalDegree)) = _
-  rw [map_mul, MvPolynomial.aeval_C,
-    show MvPolynomial.aeval exactBackSubstitutionPolynomialMap
-        (exactReduction
-          (MvPolynomial.ordinaryHomogenization p p.totalDegree)) =
-        MvPolynomial.dehomogenize
-          (MvPolynomial.ordinaryHomogenization p p.totalDegree) from
-      exactBackSubstitution_exactReduction _,
-    MvPolynomial.dehomogenize_ordinaryHomogenization]
+  have h := exactBackSubstitution_exactReduction
+    (MvPolynomial.ordinaryHomogenization p p.totalDegree)
+  rw [MvPolynomial.dehomogenize_ordinaryHomogenization] at h
+  unfold exactBackSubstitution at h ⊢
+  rw [normalizedExactReduction, map_mul, MvPolynomial.aeval_C, h]
   rfl
 
 /-- Coefficient matrices for `det(T I + X M + Y N)` in the coordinate order
@@ -237,14 +229,10 @@ theorem exactBackSubstitution_realDetPencil
         (realDetPencil (0 : Matrix (Fin d) (Fin d) ℝ)
           (ternaryDetPencilMatrices M N)) =
       realDetPencil N (bivariateDetPencilMatrices M) := by
-  classical
-  apply MvPolynomial.funext
-  intro z
-  rw [eval_exactBackSubstitution, eval_realDetPencil,
-    eval_realDetPencil]
+  refine MvPolynomial.funext fun z => ?_
+  rw [eval_exactBackSubstitution, eval_realDetPencil, eval_realDetPencil]
   congr 1
-  apply Matrix.ext
-  intro i j
+  ext i j
   simp [exactBackSubstitutionPolynomialMap, ternaryDetPencilMatrices,
     bivariateDetPencilMatrices, Fintype.sum_option, Fin.sum_univ_two,
     Matrix.one_apply, Matrix.add_apply]

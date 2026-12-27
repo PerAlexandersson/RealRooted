@@ -61,13 +61,9 @@ theorem isHurwitzStable_oddEvenPolynomial_veroneseSections
       (oddEvenPolynomial
         (veroneseSectionPolynomial r k p)
         (veroneseSectionPolynomial r j p)) := by
-  refine ⟨hasNonnegCoeffs_oddEvenPolynomial
-      (hasNonnegCoeffs_veroneseSectionPolynomial hr hpnn)
-      (hasNonnegCoeffs_veroneseSectionPolynomial hr hpnn), ?_⟩
-  exact hermiteBiehlerStableToHurwitzOddEven
-    (hasNonnegCoeffs_veroneseSectionPolynomial hr hpnn)
-    (hasNonnegCoeffs_veroneseSectionPolynomial hr hpnn)
-    (isUpperHalfPlaneStable_hermiteBiehler_veroneseSections
-      hr hjk hk hpnn hp0 hps hj0 hk0)
+  have hnn (i : ℕ) := hasNonnegCoeffs_veroneseSectionPolynomial (k := i) hr hpnn
+  exact ⟨hasNonnegCoeffs_oddEvenPolynomial (hnn _) (hnn _),
+    hermiteBiehlerStableToHurwitzOddEven (hnn _) (hnn _)
+      (isUpperHalfPlaneStable_hermiteBiehler_veroneseSections hr hjk hk hpnn hp0 hps hj0 hk0)⟩
 
 end RealRooted

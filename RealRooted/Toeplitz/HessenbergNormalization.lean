@@ -94,17 +94,12 @@ theorem isLimitOfZeros_hessenbergSymbol_iff_of_ne_zero {ι : Type*}
     Complex.IsLimitOfZeros
         (fun n t => (laurentSection (hessenbergSymbol Q) n).charpoly.eval t) t₀ ↔
       ∃ i ∈ s, ∃ j ∈ s, i ≠ j ∧ ‖w i‖ = ‖w j‖ ∧ ∀ k ∈ s, ‖w i‖ ≤ ‖w k‖ := by
-  let c := Q.coeff 0
-  let P := C c⁻¹ * Q.comp (C c * X)
-  have hc : c ≠ 0 := hQ
-  have hP : P.coeff 0 = 1 := (hessenberg_normalized_data Q hQ).1
-  have hd : 2 ≤ P.natDegree := by rwa [(hessenberg_normalized_data Q hQ).2]
-  have hlim := isLimitOfZeros_hessenbergSymbol_iff_of_factorization P hP hd s
-    (fun i => w i / c) t₀ (c⁻¹ * a * c ^ s.card)
-    (hessenberg_normalized_factorization Q s w t₀ a c hc hf)
-  simp only [P, charpoly_hessenbergSymbol_comp Q c hc] at hlim
-  simpa only [norm_div, div_left_inj₀ (norm_ne_zero_iff.mpr hc),
-    div_le_div_iff_of_pos_right (norm_pos_iff.mpr hc)] using hlim
+  obtain ⟨hP, hdP⟩ := hessenberg_normalized_data Q hQ
+  have hlim := isLimitOfZeros_hessenbergSymbol_iff_of_factorization _ hP (hdP ▸ hdeg) s
+    (fun i => w i / Q.coeff 0) t₀ _ (hessenberg_normalized_factorization Q s w t₀ a _ hQ hf)
+  simpa only [charpoly_hessenbergSymbol_comp Q _ hQ, norm_div,
+    div_left_inj₀ (norm_ne_zero_iff.mpr hQ),
+    div_le_div_iff_of_pos_right (norm_pos_iff.mpr hQ)] using hlim
 
 /-- For every Hessenberg symbol with a nonzero coefficient of `z⁻¹`, liminf
 and subsequential limsup zero limits coincide globally. -/

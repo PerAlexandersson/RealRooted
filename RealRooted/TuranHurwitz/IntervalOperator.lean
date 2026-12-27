@@ -237,17 +237,12 @@ theorem intervalRow_splits_and_roots_mem_Icc {d : ℝ} (hd : 0 < d) (n : ℕ) :
   | zero => simp [intervalRow]
   | succ n ih =>
       have hp := (intervalRow_natDegree_and_leadingCoeff_pos hd n).2
-      have hne : intervalRow d n ≠ 0 := leadingCoeff_ne_zero.mp hp.ne'
       have hs := intervalOperator_splits hd ih.1 hp ih.2
       have hr := intervalOperator_roots_mem_Icc hd ih.1 hp ih.2
-      constructor
-      · exact Splits.mul (by simp) hs
-      · intro r hroot
-        rw [intervalRow, roots_mul (mul_ne_zero X_ne_zero (intervalOperator_ne_zero hd hne))]
-          at hroot
-        rcases Multiset.mem_add.mp hroot with hX | hrest
-        · have : r = 0 := by simpa using hX
-          simp [this]
-        · exact hr r hrest
+      refine ⟨Splits.mul (by simp) hs, fun r hroot => ?_⟩
+      rw [intervalRow, roots_mul (mul_ne_zero X_ne_zero
+        (intervalOperator_ne_zero hd (leadingCoeff_ne_zero.mp hp.ne')))] at hroot
+      simp only [Multiset.mem_add, roots_X, Multiset.mem_singleton] at hroot
+      exact hroot.elim (fun h => by simp [h]) (hr r)
 
 end RealRooted.TuranHurwitz

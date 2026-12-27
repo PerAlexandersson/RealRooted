@@ -75,21 +75,16 @@ theorem strictInterl_X_add_C_pow_succ (r : ℝ) (n : ℕ) :
 theorem interlaces_linear_pow (a b : ℝ) (hb : 0 < b) (n : ℕ) :
     Interlaces ((C a + C b * X) ^ n) ((C a + C b * X) ^ (n + 1)) := by
   have hfac : (C a + C b * X : ℝ[X]) = C b * (X + C (a / b)) := by
-    rw [mul_add, ← C_mul]
-    have : b * (a / b) = a := by field_simp
-    rw [this]
+    rw [mul_add, ← C_mul, mul_div_cancel₀ _ hb.ne']
     ring
+  have hlin : (C a + C b * X : ℝ[X]).natDegree = 1 := by
+    compute_degree!
+    exact hb.ne'
+  refine StrictInterl.toInterlaces ?_ (by simp [natDegree_pow, hlin])
   rw [hfac, mul_pow, mul_pow, ← C_pow, ← C_pow]
-  have hbase := strictInterl_X_add_C_pow_succ (a / b) n
-  have hstrictInterl :
-      StrictInterl (C (b ^ n) * (X + C (a / b)) ^ n)
-        (C (b ^ (n + 1)) * (X + C (a / b)) ^ (n + 1)) :=
-    StrictInterl.C_mul_right (StrictInterl.C_mul_left hbase (by positivity)) (by positivity)
-  have hd₁ : (C (b ^ n) * (X + C (a / b)) ^ n).natDegree = n := by
-    rw [natDegree_C_mul (by positivity), natDegree_pow, natDegree_X_add_C, mul_one]
-  have hd₂ : (C (b ^ (n + 1)) * (X + C (a / b)) ^ (n + 1)).natDegree = n + 1 := by
-    rw [natDegree_C_mul (by positivity), natDegree_pow, natDegree_X_add_C, mul_one]
-  exact hstrictInterl.toInterlaces (by rw [hd₁, hd₂])
+  exact StrictInterl.C_mul_right
+    (StrictInterl.C_mul_left (strictInterl_X_add_C_pow_succ (a / b) n) (by positivity))
+    (by positivity)
 
 /-- Independent nonzero scalar multiples of consecutive powers of a positive linear factor
 interlace. -/

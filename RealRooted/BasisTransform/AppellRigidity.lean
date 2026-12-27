@@ -279,21 +279,10 @@ polynomial basis. -/
 theorem isAppellExpansion_appellCoefficient (P : ℕ → ℝ[X]) :
     IsAppellExpansion P (appellCoefficient P) := by
   intro n
-  calc
-    P n = binomialTranslate X (binomialTranslate (-X) P) n :=
-      (binomialTranslate_inverse X P n).symm
-    _ = ∑ k ∈ range (n + 1),
-        C (n.descFactorial k : ℝ) *
-          (X ^ (n - k) * appellCoefficient P k) := by
-      rw [show binomialTranslate X (binomialTranslate (-X) P) n =
-          ∑ k ∈ range (n + 1), (n.choose k : ℝ[X]) *
-            (X ^ (n - k) * binomialTranslate (-X) P k) by rfl]
-      apply Finset.sum_congr rfl
-      intro k hk
-      rw [← factorial_mul_appellCoefficient]
-      rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul, C_mul]
-      rw [show (n.choose k : ℝ[X]) = C (n.choose k : ℝ) by rfl]
-      ring
+  refine (binomialTranslate_inverse X P n).symm.trans (Finset.sum_congr rfl fun k _ => ?_)
+  rw [← factorial_mul_appellCoefficient, Nat.descFactorial_eq_factorial_mul_choose,
+    Nat.cast_mul, C_mul, show (n.choose k : ℝ[X]) = C (n.choose k : ℝ) by rfl]
+  ring
 
 /-- An Appell expansion can be extended to any larger finite differential
 sum: the extra terms vanish because their descending factorials do. -/

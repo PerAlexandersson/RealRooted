@@ -187,14 +187,10 @@ theorem interlaces_of_touchardEulerQuotientRow_recurrence
         X * (1 - X) * (P n).derivative + (1 + X - X ^ 2) * P n)
     (n : ℕ) :
     Interlaces (P n) (P (n + 1)) := by
-  let nextRow : ℕ → ℝ[X] → ℝ[X] → ℝ[X] := fun _ f g ↦
-    2 * X * f + X * f.derivative + X * (1 - X) * g.derivative +
-      (1 + X - X ^ 2) * g
-  have heq := sequence_eq_of_same_lag_two_recurrence nextRow
+  simpa only [sequence_eq_of_same_lag_two_recurrence
+    (fun _ f g ↦ 2 * X * f + X * f.derivative + X * (1 - X) * g.derivative + (1 + X - X ^ 2) * g)
     (hzero.trans touchardEulerQuotientRow_zero.symm)
     (hone.trans touchardEulerQuotientRow_one.symm)
-    hrec touchardEulerQuotientRow_add_two
-  rw [heq n, heq (n + 1)]
-  exact touchardEulerQuotientRow_interlaces n
+    hrec touchardEulerQuotientRow_add_two] using touchardEulerQuotientRow_interlaces n
 
 end RealRooted

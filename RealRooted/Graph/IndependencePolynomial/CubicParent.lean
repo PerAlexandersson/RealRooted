@@ -83,20 +83,15 @@ private lemma intervalGraph_adj_of_neighbors_same_side
 private lemma intervalGraph_clawFree : Graph.ClawFree intervalGraph := by
   intro v s hneigh hind
   obtain ⟨a, b, c, hab, hac, hbc, rfl⟩ := Finset.card_eq_three.mp hind.card_eq
-  have hva := hneigh a (by simp)
-  have hvb := hneigh b (by simp)
-  have hvc := hneigh c (by simp)
   have hnot (x y : ℕ) (hx : x ∈ ({a, b, c} : Finset ℕ))
       (hy : y ∈ ({a, b, c} : Finset ℕ)) (hxy : x ≠ y) :
-      ¬ ((x < v ∧ y < v) ∨ (v < x ∧ v < y)) := fun hside =>
-    hind.isIndepSet hx hy hxy
-      (intervalGraph_adj_of_neighbors_same_side (hneigh x hx) (hneigh y hy) hxy hside)
+      v ≠ x ∧ v ≠ y ∧ ¬ ((x < v ∧ y < v) ∨ (v < x ∧ v < y)) :=
+    ⟨intervalGraph.ne_of_adj (hneigh x hx), intervalGraph.ne_of_adj (hneigh y hy), fun hside =>
+      hind.isIndepSet hx hy hxy
+        (intervalGraph_adj_of_neighbors_same_side (hneigh x hx) (hneigh y hy) hxy hside)⟩
   have hab' := hnot a b (by simp) (by simp) hab
   have hac' := hnot a c (by simp) (by simp) hac
   have hbc' := hnot b c (by simp) (by simp) hbc
-  have ha := intervalGraph.ne_of_adj hva
-  have hb := intervalGraph.ne_of_adj hvb
-  have hc := intervalGraph.ne_of_adj hvc
   lia
 
 /-- Shared core of the even and odd cases: the non-neighbours below `N` form `range m`. -/
