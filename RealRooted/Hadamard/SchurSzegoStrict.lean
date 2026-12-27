@@ -152,22 +152,17 @@ theorem hasSimpleRoots_schurSzegoComp_of_roots_neg {n : ℕ} {P Q : ℝ[X]}
     (hQ : Q.natDegree = n) (hQs : Q.Splits) (hQpos : HasPosLeadingCoeff Q)
     (hneg : ∀ b ∈ Q.roots, b < 0) :
     HasSimpleRoots (schurSzegoComp n P Q) := by
-  set h := schurSzegoComp n P Q
-  have hhne : h ≠ 0 :=
-    schurSzegoComp_ne_zero_of_roots_neg hP hPsimple.ne_zero hQ hQs hQpos hneg
-  have hPsimpleRR : IsSimpleRealRooted P := ⟨hPsimple.ne_zero, hPs, hPsimple⟩
-  obtain ⟨ε, hε, hPplus, hPminus⟩ := hPsimpleRR.exists_pos_splits_add_C
-  have hQ0 : 0 < Q.coeff 0 := coeff_pos_of_roots_neg hQs hQpos hneg (Nat.zero_le _)
-  have hc : 0 < ε * Q.coeff 0 := mul_pos hε hQ0
-  have hplus : (h + C (ε * Q.coeff 0)).Splits := by
+  have key {c : ℝ} (hc : (P + C c).Splits) :
+      (schurSzegoComp n P Q + C (c * Q.coeff 0)).Splits := by
     have hs := splits_schurSzegoComp_of_roots_neg
-      (by rw [natDegree_add_C]; exact hP) hPplus hQ.le hQs hneg
+      (by rw [natDegree_add_C]; exact hP) hc hQ.le hQs hneg
     rwa [schurSzegoComp_add_C_left] at hs
-  have hminus : (h + C (-(ε * Q.coeff 0))).Splits := by
-    have hs := splits_schurSzegoComp_of_roots_neg
-      (by rw [natDegree_add_C]; exact hP) hPminus hQ.le hQs hneg
-    rwa [schurSzegoComp_add_C_left, neg_mul] at hs
-  exact hasSimpleRoots_of_splits_add_C_of_splits_sub_C hhne hc.ne' hplus hminus
+  obtain ⟨ε, hε, hPplus, hPminus⟩ := 
+    IsSimpleRealRooted.exists_pos_splits_add_C ⟨hPsimple.ne_zero, hPs, hPsimple⟩
+  exact hasSimpleRoots_of_splits_add_C_of_splits_sub_C
+    (schurSzegoComp_ne_zero_of_roots_neg hP hPsimple.ne_zero hQ hQs hQpos hneg)
+    (mul_pos hε (coeff_pos_of_roots_neg hQs hQpos hneg (Nat.zero_le _))).ne' (key hPplus)
+    (by simpa only [neg_mul] using key hPminus)
 
 /-! ### Strict interlacing -/
 

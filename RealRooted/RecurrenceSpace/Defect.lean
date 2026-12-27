@@ -163,18 +163,12 @@ theorem liftDefect_eq_zero_of_lagDefect_eq_zero {k : ℕ} (a : Fin k → K[X])
     (hseed : ∀ n < k, liftDefect d₁ d₀ A₁ A₀ B P n = 0) :
     liftDefect d₁ d₀ A₁ A₀ B P = 0 := by
   let E : LinearRecurrence K[X] := LinearRecurrence.mk k a
-  have hcorr := shiftAction_defectCorrection_eq_smul_lagDefect a d₁ A₁ B gamma P hfactor
-  have hsol : E.IsSolution (liftDefect d₁ d₀ A₁ A₀ B P) := by
-    intro n
-    have hid :
-        liftDefect d₁ d₀ A₁ A₀ B P (n + k) -
-          ∑ i, a i * liftDefect d₁ d₀ A₁ A₀ B P (n + i) = _ :=
-      lagDefect_liftDefect a d₁ d₀ A₁ A₀ B P n
-    have hc := congr_fun hcorr n
-    simp only [Pi.smul_apply, smul_eq_mul, hsource, map_zero, mul_zero, sub_zero,
-      zero_add] at hid hc
-    rw [hc] at hid
-    simpa [E] using sub_eq_zero.mp hid
+  have hc := congr_fun (shiftAction_defectCorrection_eq_smul_lagDefect a d₁ A₁ B gamma P hfactor)
+  have hsol : E.IsSolution (liftDefect d₁ d₀ A₁ A₀ B P) := fun n => by
+    have hid := lagDefect_liftDefect a d₁ d₀ A₁ A₀ B P n
+    simp only [hc, Pi.smul_apply, smul_eq_mul, hsource, map_zero, mul_zero, sub_zero,
+      zero_add] at hid
+    exact sub_eq_zero.mp hid
   rw [E.eq_iff_eqOn_range_order _ 0 hsol E.solSpace.zero_mem]
   exact fun n hn => hseed n (mem_range.mp hn)
 

@@ -99,21 +99,16 @@ theorem isFinitePFMultiplierSequence_symmetric_quadratic_iff
       0 ≤ a ∧ 0 ≤ b := by
   rw [isFinitePFMultiplierSequence_iff_jensen_isPF,
     jensenPolynomial_symmetric_quadratic a b hd]
-  have hdpos : 0 < (d : ℝ) := by exact_mod_cast (by lia : 0 < d)
-  have hdsub : 0 < (d : ℝ) - 1 := by
-    have : (2 : ℝ) ≤ d := by exact_mod_cast hd
-    linarith
+  have h1 : (1 : ℝ) < d := by exact_mod_cast hd
+  have hprod : 0 < (d : ℝ) * ((d : ℝ) - 1) := mul_pos (by linarith) (by linarith)
   constructor
   · intro hp
     obtain ⟨ha, hb⟩ := (isPFPolynomial_symmetric_quadratic_iff a _).mp
       (isPFPolynomial_of_X_add_one_pow_mul (d - 2) hp)
-    refine ⟨ha, ?_⟩
-    have hprod : 0 ≤ b * ((d : ℝ) * ((d : ℝ) - 1)) := by nlinarith [hb]
-    exact nonneg_of_mul_nonneg_left hprod (mul_pos hdpos hdsub)
+    exact ⟨ha, nonneg_of_mul_nonneg_left (by nlinarith [hb]) hprod⟩
   · rintro ⟨ha, hb⟩
-    apply (isPFPolynomial_X_add_one.pow (d - 2)).mul
-    apply (isPFPolynomial_symmetric_quadratic_iff a _).mpr
-    exact ⟨ha, le_add_of_nonneg_right (mul_nonneg (mul_nonneg hb hdpos.le) hdsub.le)⟩
+    exact (isPFPolynomial_X_add_one.pow (d - 2)).mul
+      ((isPFPolynomial_symmetric_quadratic_iff a _).mpr ⟨ha, by nlinarith [mul_nonneg hb hprod.le]⟩)
 
 /-- In degrees zero and one, the symmetric quadratic weight acts as a constant,
 so PF preservation requires only nonnegativity of that constant. -/

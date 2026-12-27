@@ -208,20 +208,15 @@ private theorem iterate_derivative_legendreReal_top (k : ℕ) :
   induction k with
   | zero => simp [oddProduct]
   | succ k ih =>
+    have hP (n : ℕ) : oddProduct (n + 1) = ((n : ℝ) + 1 + n) * oddProduct n := by
+      rw [oddProduct, Finset.prod_range_succ_comm, ← oddProduct, two_mul, add_right_comm]
     have h0 : derivative^[k + 1] (P k) = 0 := iterate_derivative_legendreReal_eq_zero (by lia)
     have h1 := iterate_derivative_legendreReal_succ_sub_X_mul k k
     have h2 := iterate_derivative_legendreReal_succ_sub_X_mul k (k + 1)
-    rw [h0, mul_zero, sub_zero, ih.1, ← C_mul] at h1
-    have hP : oddProduct (k + 1) = ((k : ℝ) + 1 + k) * oddProduct k := by
-      rw [oddProduct, Finset.prod_range_succ, ← oddProduct]
-      ring
-    have hP2 : oddProduct (k + 2) = (2 * ((k : ℝ) + 1) + 1) * oddProduct (k + 1) := by
-      rw [oddProduct, Finset.prod_range_succ, ← oddProduct]
-      push_cast
-      ring
-    refine ⟨by rw [h1, hP], ?_⟩
-    rw [h1, ih.2, ← hP] at h2
-    rw [show k + 1 + 1 = k + 2 by lia, hP2]
+    rw [h0, mul_zero, sub_zero, ih.1, ← C_mul, ← hP] at h1
+    rw [h1, ih.2] at h2
+    refine ⟨h1, ?_⟩
+    rw [hP (k + 1)]
     linear_combination (norm := ring_C) h2
 
 /-- `P_k^{(k)}` is the constant `1 · 3 ⋯ (2k - 1)`. -/

@@ -220,24 +220,11 @@ theorem eval_lagInterp_at_root {f g : ℝ[X]} (hnd : f.roots.Nodup)
 theorem lagInterp_degree_lt {f g : ℝ[X]} (hfs : f.Splits) (hnd : f.roots.Nodup)
     (h_deg₁ : 1 ≤ f.natDegree) :
     (lagInterp f g).degree < f.roots.toFinset.card := by
-  rw [Multiset.toFinset_card_of_nodup hnd, Polynomial.splits_iff_card_roots.mp hfs, lagInterp]
-  apply lt_of_le_of_lt (Polynomial.degree_sum_le _ _)
-  have : (⊥ : WithBot ℕ) < (f.natDegree : WithBot ℕ) := by simp
-  rw [Finset.sup_lt_iff this]
-  intro s hs
-  have : (C (g.eval s / f.derivative.eval s) * (f /ₘ (X - C s))).degree
-      ≤ (f /ₘ (X - C s)).degree := by
-    apply le_trans (degree_mul_le _ _)
-    calc (C (g.eval s / f.derivative.eval s)).degree + (f /ₘ (X - C s)).degree
-        ≤ 0 + (f /ₘ (X - C s)).degree := by gcongr; exact degree_C_le
-      _ = (f /ₘ (X - C s)).degree := by simp
-  apply lt_of_le_of_lt this
-  have : (f /ₘ (X - C s)).natDegree = f.natDegree - 1 :=
-    natDegree_divByMonic_X_sub_C f s
-  calc (f /ₘ (X - C s)).degree ≤ ((f /ₘ (X - C s)).natDegree : WithBot ℕ) :=
-      degree_le_natDegree
-    _ = ((f.natDegree - 1 : ℕ) : WithBot ℕ) := by simp [*]
-    _ < (f.natDegree : WithBot ℕ) := by exact_mod_cast by lia
+  rw [Multiset.toFinset_card_of_nodup hnd, Polynomial.splits_iff_card_roots.mp hfs]
+  refine lt_of_le_of_lt (degree_le_of_natDegree_le (n := f.natDegree - 1) ?_) ?_
+  · exact natDegree_sum_le_of_forall_le _ _ fun s _ =>
+      (natDegree_C_mul_le _ _).trans (natDegree_divByMonic_X_sub_C f s).le
+  · exact_mod_cast (by lia : f.natDegree - 1 < f.natDegree)
 
 theorem lagInterp_eq_g {f g : ℝ[X]} (hfs : f.Splits) (hnd : f.roots.Nodup)
     (h_deg₁ : 1 ≤ f.natDegree) (hgdeg : g.degree < f.natDegree) :

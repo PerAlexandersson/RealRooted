@@ -312,17 +312,12 @@ theorem inverse_roots_Ico {w s : ι → ℝ} {a b : ℝ} {p : ℝ[X]} {n : ℕ}
     (inverse w s hsum p).Splits ∧ (inverse w s hsum p).roots.Nodup ∧
       ∃ z : Fin n → ℝ, StrictMono z ∧ univ.val.map z = (inverse w s hsum p).roots ∧
         ∀ i, z i ∈ Set.Ico (r i - b) (r i - a) := by
-  classical
-  let q := inverse w s hsum p
-  have hq : q ≠ 0 := by simpa only [map_zero] using (inverse w s hsum).injective.ne hp
-  have hqdeg : q.natDegree = n := (natDegree_inverse w s hsum p).trans hdegree
-  have hz : ∀ i, ∃ x, x ∈ Set.Ico (r i - b) (r i - a) ∧ q.IsRoot x :=
-    fun i => exists_isRoot_inverse_Ico hw hsum hs (hr i) hk
-  choose z hz using hz
-  have hzmono : StrictMono z := by
-    exact fun i j hij => ((hz i).1.2.trans_le (hgap i j hij)).trans_le (hz j).1.1
-  obtain ⟨hqsplit, hqnodup, hqroots⟩ :=
-    roots_eq_of_injective hq hqdeg z hzmono.injective (fun i => (hz i).2)
+  choose z hz using fun i => exists_isRoot_inverse_Ico hw hsum hs (hr i) hk
+  have hzmono : StrictMono z := fun i j hij =>
+    ((hz i).1.2.trans_le (hgap i j hij)).trans_le (hz j).1.1
+  obtain ⟨hqsplit, hqnodup, hqroots⟩ := roots_eq_of_injective
+    (by simpa only [map_zero] using (inverse w s hsum).injective.ne hp)
+    ((natDegree_inverse w s hsum p).trans hdegree) z hzmono.injective fun i => (hz i).2
   exact ⟨hqsplit, hqnodup, z, hzmono, hqroots, fun i => (hz i).1⟩
 
 /-- Inverting a normalized positive average localizes all roots, with multiplicity, in

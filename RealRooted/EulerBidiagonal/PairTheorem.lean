@@ -30,24 +30,12 @@ namespace RealRooted.EulerBidiagonal
 theorem isNegativeSimple_divByMonic_X_sub_C {f : ℝ[X]} (hf : IsNegativeSimple f) {s : ℝ}
     (hs : f.IsRoot s) : IsNegativeSimple (f /ₘ (X - C s)) := by
   have hfac : (X - C s) * (f /ₘ (X - C s)) = f := mul_divByMonic_eq_iff_isRoot.mpr hs
-  have hne : f /ₘ (X - C s) ≠ 0 := by
-    intro h
-    rw [h, mul_zero] at hfac
-    exact hf.1 hfac.symm
+  have hne : f /ₘ (X - C s) ≠ 0 := fun h ↦ hf.1 (by rw [← hfac, h, mul_zero])
   have hroots : (f /ₘ (X - C s)).roots = f.roots.erase s := roots_divByMonic_X_sub_C hs
-  have hmem : s ∈ f.roots := (mem_roots hf.1).mpr hs
-  have hsplits : (f /ₘ (X - C s)).Splits := by
-    apply Polynomial.splits_iff_card_roots.mpr
-    rw [hroots, Multiset.card_erase_of_mem hmem, Polynomial.splits_iff_card_roots.mp hf.2.1,
-      natDegree_divByMonic_X_sub_C, Nat.pred_eq_sub_one]
-  refine ⟨hne, hsplits, ?_, ?_, ?_⟩
-  · apply HasSimpleRoots.of_roots_nodup hne
-    rw [hroots]
-    exact hf.2.2.1.roots_nodup.erase s
+  refine ⟨hne, hf.2.1.of_dvd hf.1 (Dvd.intro_left _ hfac),
+    .of_roots_nodup hne (hroots ▸ hf.2.2.1.roots_nodup.erase s), ?_, fun r hr ↦ ?_⟩
   · simpa [HasPosLeadingCoeff, leadingCoeff_divByMonic_X_sub_C hs] using hf.2.2.2.1
-  · intro r hr
-    rw [hroots] at hr
-    exact hf.2.2.2.2 r (Multiset.mem_of_mem_erase hr)
+  · exact hf.2.2.2.2 r (Multiset.mem_of_mem_erase (hroots ▸ hr))
 
 /-- The coefficient of degree `d + 2` of `T g + s X T f`, and the degree bound. -/
 theorem natDegree_generalStep_add_C_mul_X_mul (κ a b u v s : ℝ) (f g : ℝ[X]) (d : ℕ)

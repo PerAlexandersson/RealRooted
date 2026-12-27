@@ -78,20 +78,12 @@ private theorem leanderOutputRegion_ne_zero_and_splits {n : ℕ}
     leanderOutputRegion f i j a b h ≠ 0 ∧
       (leanderOutputRegion f i j a b h).Splits := by
   unfold leanderOutputRegion
-  split
-  next => exact isRealRooted_X_mul_of_isRealRooted (hrr h)
-  next =>
-    split
-    next =>
-      exact ⟨mul_ne_zero
-          (fun hz => hab.elim (fun ha0 => ha0 <| by
-              have := (leanderAffineFactor_eq_zero_iff a b).mp hz
-              exact this.1) (fun hb0 => hb0 <| by
-              have := (leanderAffineFactor_eq_zero_iff a b).mp hz
-              exact this.2))
-          (hrr h).1,
-        (leanderAffineFactor_splits a b).mul (hrr h).2⟩
-    next => exact hrr h
+  split_ifs
+  · exact isRealRooted_X_mul_of_isRealRooted (hrr h)
+  · exact ⟨mul_ne_zero
+      (mt (leanderAffineFactor_eq_zero_iff a b).mp (not_and_or.mpr hab)) (hrr h).1,
+      (leanderAffineFactor_splits a b).mul (hrr h).2⟩
+  · exact hrr h
 
 private theorem leanderOutputRegion_hasPosLeadingCoeff {n : ℕ}
     (f : Fin n → ℝ[X]) (i j : Fin n) {a b : ℝ}

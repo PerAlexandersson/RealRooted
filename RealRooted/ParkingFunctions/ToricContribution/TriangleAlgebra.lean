@@ -109,15 +109,9 @@ theorem iteratedDerivative_differentialEquation
         (iteratedDerivative_differentialEquation f a b eigenvalue hbase d)
       simp only [derivative_add, derivative_C_mul, derivative_zero,
         derivative_insertionOperator, Function.iterate_succ_apply'] at hder ⊢
-      push_cast at hder ⊢
-      have hvalue :
-          eigenvalue - (d + 1) * (b + (d + 1) - 1) =
-            eigenvalue - d * (b + d - 1) - (b + 2 * d) := by
-        ring
-      have hparameter : b + 2 * (d + 1) = b + 2 * d + 2 := by ring
-      rw [hvalue, map_sub, hparameter, sub_mul]
-      convert hder using 1
-      abel_nf
+      simp only [Nat.cast_add, Nat.cast_one, mul_add, mul_one, ← add_assoc, map_sub, map_add,
+        map_mul, map_one, map_natCast, map_ofNat] at hder ⊢
+      linear_combination hder
 
 /-- The base hypergeometric differential equation for `J`. -/
 theorem jPolynomial_differentialEquation (m ε : ℕ) :
