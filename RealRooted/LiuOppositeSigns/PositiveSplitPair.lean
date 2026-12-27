@@ -176,24 +176,11 @@ common interleaver. -/
 theorem pairHasCommonInterleaver {f g : ℝ[X]}
     (h : PositiveSplitRootCountPair f g) :
     ∃ h' : ℝ[X], StrictInterl f h' ∧ StrictInterl g h' := by
-  have hgap := h.natDegree_abs_sub_le_one
-  have hleft : f.natDegree ≤ g.natDegree + 1 := by
-    have hle := (abs_le.mp hgap).2
-    have : (f.natDegree : ℤ) ≤ (g.natDegree : ℤ) + 1 := by linarith
-    exact_mod_cast this
-  have hright : g.natDegree ≤ f.natDegree + 1 := by
-    have hle := (abs_le.mp hgap).1
-    have : (g.natDegree : ℤ) ≤ (f.natDegree : ℤ) + 1 := by linarith
-    exact_mod_cast this
-  by_cases hfg_eq : f.natDegree = g.natDegree
-  · exact h.pairHasCommonInterleaver_of_sameDegree hfg_eq.symm
-  · rcases Nat.lt_or_gt_of_ne hfg_eq with hfg_lt | hgf_lt
-    · have hdeg : g.natDegree = f.natDegree + 1 :=
-        Nat.le_antisymm hright (Nat.succ_le_of_lt hfg_lt)
-      exact h.pairHasCommonInterleaver_of_succDegree hdeg
-    · have hdeg : f.natDegree = g.natDegree + 1 :=
-        Nat.le_antisymm hleft (Nat.succ_le_of_lt hgf_lt)
-      exact h.pairHasCommonInterleaver_of_leftSuccDegree hdeg
+  have := abs_le.mp h.natDegree_abs_sub_le_one
+  rcases lt_trichotomy f.natDegree g.natDegree with hlt | heq | hgt
+  · exact h.pairHasCommonInterleaver_of_succDegree (by lia)
+  · exact h.pairHasCommonInterleaver_of_sameDegree heq.symm
+  · exact h.pairHasCommonInterleaver_of_leftSuccDegree (by lia)
 
 /-- Liu-compatible positive-leading split pairs are compatible. -/
 theorem compatible {f g : ℝ[X]} (h : PositiveSplitRootCountPair f g) :

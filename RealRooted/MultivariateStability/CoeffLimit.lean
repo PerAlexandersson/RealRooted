@@ -123,17 +123,10 @@ theorem MvRealStableOrZero.of_coeff_tendsto_of_totalDegree_le
       Tendsto (fun k => (P k).coeff m) atTop (𝓝 (P₀.coeff m))) :
     MvRealStableOrZero P₀ := by
   rw [mvRealStableOrZero_iff_complexifyMv]
-  apply MvUpperHalfPlaneStableOrZero.of_coeff_tendsto_of_totalDegree_le
-    hstable
-  · intro k
-    simpa using hdeg k
-  · simpa using hdeg₀
-  · intro m
-    simp only [complexifyMv, MvPolynomial.coeff_map,
-      Complex.ofRealHom_eq_coe]
-    convert (Complex.continuous_ofReal.tendsto (P₀.coeff m)).comp
-      (hcoeff m) using 1
-    rfl
+  exact MvUpperHalfPlaneStableOrZero.of_coeff_tendsto_of_totalDegree_le hstable
+    (fun k => by simpa using hdeg k) (by simpa using hdeg₀) fun m => by
+      simpa only [complexifyMv, MvPolynomial.coeff_map, Complex.ofRealHom_eq_coe,
+        Function.comp_def] using (Complex.continuous_ofReal.tendsto (P₀.coeff m)).comp (hcoeff m)
 
 /-- A nonzero, uniformly bounded-degree coefficientwise limit of real-stable
 multivariate polynomials is real stable. -/

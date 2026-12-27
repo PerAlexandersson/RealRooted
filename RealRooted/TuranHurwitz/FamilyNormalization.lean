@@ -99,19 +99,11 @@ theorem aeval_family_normalization (c : Parameters) (ha : c.a₁ ≠ 0)
     Polynomial.aeval z (family c j) = normalizationScale c z ^ j *
       Polynomial.aeval (normalizationArgument c z)
         (normalized (normalizedExponent c) (normalizedOffset c) j) := by
-  let g : PowerSeries ℂ := PowerSeries.C z + PowerSeries.X
-  have hg : PowerSeries.derivative g = 1 := by simp [g]
-  have hF : PowerSeries.constantCoeff
-      (linearScale ((c.a₁ : ℂ) / 2) (c.tau : ℂ)
-        (g + PowerSeries.C (c.lam : ℂ))) ≠ 0 := by
-    simpa only [linearScale, map_mul, map_sub, map_one, PowerSeries.constantCoeff_C,
-      map_add, g, PowerSeries.constantCoeff_X, add_zero, normalizationScale] using hscale
-  have hseries := family_aeval_series_normalization c ha hden g hg hF j
-  have h := congrArg PowerSeries.constantCoeff hseries
+  have h := congrArg PowerSeries.constantCoeff
+    (family_aeval_series_normalization c ha hden (PowerSeries.C z + PowerSeries.X) (by simp)
+      (by simpa [linearScale, normalizationScale] using hscale) j)
   rw [constantCoeff_aeval_series, map_mul, map_pow, constantCoeff_aeval_series] at h
-  simpa only [g, map_add, PowerSeries.constantCoeff_C, PowerSeries.constantCoeff_X,
-    add_zero, linearScale, linearArgument, linearNumerator, map_mul, map_sub, map_one,
-    PowerSeries.constantCoeff_inv, normalizationScale, normalizationArgument,
+  simpa [linearScale, linearArgument, linearNumerator, normalizationScale, normalizationArgument,
     div_eq_mul_inv] using h
 
 end RealRooted.TuranHurwitz

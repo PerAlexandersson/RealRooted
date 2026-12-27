@@ -217,18 +217,12 @@ theorem IsStrictlyHurwitzStable.noCommonRoot_routhReducedOddPart
     ¬ ((routhReducedOddPart (routhCoefficient odd even) odd even).IsRoot r ∧
       odd.IsRoot r) := by
   rintro ⟨hred, hoddRoot⟩
-  apply h.noCommonRoot_parts_of_hasNonnegCoeffs
-    (HasNonnegCoeffs.pos_leadingCoeff hoddnn (by
-      intro hoddZero
-      subst odd
-      simp at hodd0)).ne_zero hoddnn r
-  refine ⟨hoddRoot, ?_⟩
+  refine h.noCommonRoot_parts_of_hasNonnegCoeffs
+    (HasNonnegCoeffs.pos_leadingCoeff hoddnn fun h0 => hodd0 (by simp [h0])).ne_zero hoddnn r
+    ⟨hoddRoot, ?_⟩
   rw [Polynomial.IsRoot.def,
     even_eq_C_mul_odd_add_X_mul_routhReducedOddPart_ratio odd even hodd0]
-  change odd.eval r = 0 at hoddRoot
-  change (routhReducedOddPart
-    (routhCoefficient odd even) odd even).eval r = 0 at hred
-  simp [hoddRoot, hred]
+  simp_all [Polynomial.IsRoot.def]
 
 /-- A strictly stable even-shape polynomial remains strictly stable after one
 Routh reduction. -/

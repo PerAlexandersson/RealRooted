@@ -126,19 +126,10 @@ lemma zipWith_mul_sum_zipWith_add_right
       = ((row.zipWith (· * ·) fs).sum) + ((row.zipWith (· * ·) gs).sum) :=
   fun hfs_len hgs_len => by
   induction row generalizing fs gs with
-  | nil =>
-      simp
+  | nil => simp
   | cons a row ih =>
-      cases fs with
-      | nil =>
-          simp at hfs_len
-      | cons f fs =>
-          cases gs with
-          | nil =>
-              simp at hgs_len
-          | cons g gs =>
-              simp only [List.length_cons, Nat.succ.injEq] at hfs_len hgs_len
-              simp [mul_add, ih _ _ hfs_len hgs_len, add_assoc, add_left_comm]
+    rcases fs with _ | ⟨f, fs⟩ <;> rcases gs with _ | ⟨g, gs⟩ <;>
+      simp_all [mul_add, add_assoc, add_left_comm]
 
 lemma zipWith_mul_sum_map_mul_right
     (c : ℝ[X]) (row fs : List ℝ[X]) :

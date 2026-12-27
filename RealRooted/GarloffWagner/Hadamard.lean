@@ -191,18 +191,10 @@ theorem StrictInterl.interl_hadamardProduct_of_isPFPolynomial {f g p q : ℝ[X]}
     (hp : IsPFPolynomial p) (hq : IsPFPolynomial q)
     (hfg : StrictInterl f g) (hpq : StrictInterl p q) :
     Interl (hadamardProduct f p) (hadamardProduct g q) := by
-  have hfpos : HasPosLeadingCoeff f :=
-    hf.hasNonnegCoeffs.pos_leadingCoeff hfg.1.1
-  have hgpos : HasPosLeadingCoeff g :=
-    hg.hasNonnegCoeffs.pos_leadingCoeff hfg.2.1.1
-  have hppos : HasPosLeadingCoeff p :=
-    hp.hasNonnegCoeffs.pos_leadingCoeff hpq.1.1
-  have hqpos : HasPosLeadingCoeff q :=
-    hq.hasNonnegCoeffs.pos_leadingCoeff hpq.2.1.1
-  rcases hfg.exists_kreinSummandExpansion hfpos hgpos with
-    ⟨lf, hfeq, hfnonneg, hfsummand, _⟩
-  rcases hpq.exists_kreinSummandExpansion hppos hqpos with
-    ⟨lp, hpeq, hpnonneg, hpsummand, _⟩
+  obtain ⟨lf, hfeq, hfnonneg, hfsummand, -⟩ := hfg.exists_kreinSummandExpansion
+    (hf.hasNonnegCoeffs.pos_leadingCoeff hfg.1.1) (hg.hasNonnegCoeffs.pos_leadingCoeff hfg.2.1.1)
+  obtain ⟨lp, hpeq, hpnonneg, hpsummand, -⟩ := hpq.exists_kreinSummandExpansion
+    (hp.hasNonnegCoeffs.pos_leadingCoeff hpq.1.1) (hq.hasNonnegCoeffs.pos_leadingCoeff hpq.2.1.1)
   exact hadamardProduct_interl_of_kreinSummandExpansions
     hfeq hpeq hfnonneg hpnonneg hfsummand hpsummand
     hf hg hq hfg.2.1.1 hpq.2.1.1

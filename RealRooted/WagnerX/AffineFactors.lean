@@ -34,23 +34,13 @@ interlacing. -/
 theorem StrictInterl.mul_common_factor {d f g : ℝ[X]} (h : StrictInterl f g)
     (hd_ne : d ≠ 0) (hd_splits : d.Splits) :
     StrictInterl (d * f) (d * g) := by
-  have hprod : StrictInterl (((d.roots.map fun a => X - C a).prod) * f)
-      (((d.roots.map fun a => X - C a).prod) * g) := by
-    induction d.roots using Multiset.induction_on with
-    | empty =>
-        simp_all
-    | @cons a s ih =>
-        simpa [Multiset.map_cons, Multiset.prod_cons, mul_assoc, mul_left_comm, mul_comm] using
-          ih.mul_X_sub_C_both a
-  have hlc0 : d.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hd_ne
-  have hscaled :
-      StrictInterl ((C d.leadingCoeff * (d.roots.map fun a => X - C a).prod) * f)
-        ((C d.leadingCoeff * (d.roots.map fun a => X - C a).prod) * g) := by
-    have hleft := StrictInterl.C_mul_left hprod hlc0
-    have hboth := StrictInterl.C_mul_right hleft hlc0
-    simpa [mul_assoc, mul_left_comm, mul_comm] using hboth
-  simpa [C_leadingCoeff_mul_prod_multiset_X_sub_C
-    (Polynomial.splits_iff_card_roots.mp hd_splits), mul_assoc] using hscaled
+  have hlc0 := leadingCoeff_ne_zero.mpr hd_ne
+  rw [← C_leadingCoeff_mul_prod_multiset_X_sub_C (splits_iff_card_roots.mp hd_splits),
+    mul_assoc, mul_assoc]
+  refine StrictInterl.C_mul_right (StrictInterl.C_mul_left ?_ hlc0) hlc0
+  induction d.roots using Multiset.induction_on with
+  | empty => simpa using h
+  | cons a s ih => simpa [mul_assoc, mul_left_comm] using ih.mul_X_sub_C_both a
 
 theorem strictInterl_iff_strictInterl_mul_X_sub_C_of_roots_le {f g : ℝ[X]} (r : ℝ)
     (hf : f.Splits) (hg : g.Splits)

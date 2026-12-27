@@ -300,16 +300,9 @@ theorem weightedSmirnovEndingSeries_eq {m : ℕ}
             PowerSeries.C X *
               ∑ j ∈ Finset.Ioi i,
                 weightedSmirnovEndingSeries weight j)) := by
-  apply PowerSeries.ext
-  intro n
-  cases n with
-  | zero => simp
-  | succ n =>
-      rw [PowerSeries.coeff_succ_X_mul]
-      cases n with
-      | zero => simp
-      | succ n =>
-          simp [weightedSmirnovEnding_succ_split]
+  refine PowerSeries.ext fun n => ?_
+  rcases n with _ | _ | n <;>
+    simp [PowerSeries.coeff_succ_X_mul, weightedSmirnovEnding_succ_split]
 
 /-- The length-one series monomial attached to a letter. -/
 def smirnovLetterSeries {m : ℕ} (weight : Fin m → R)

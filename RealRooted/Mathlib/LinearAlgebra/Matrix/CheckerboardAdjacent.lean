@@ -29,18 +29,12 @@ theorem IsLowerTriangular.mul_apply_succ_castSucc
       A i.succ i.castSucc * B i.castSucc i.castSucc +
         A i.succ i.succ * B i.succ i.castSucc := by
   rw [Matrix.mul_apply, Fintype.sum_eq_add i.castSucc i.succ i.castSucc_lt_succ.ne]
-  intro k hk
+  intro k ⟨hk₀, hk₁⟩
   change A i.succ k * B k i.castSucc = 0
-  by_cases hki : k < i.castSucc
-  · exact (congrArg (fun x : R => A i.succ k * x) (hB hki)).trans (mul_zero _)
-  · have hik : i.succ < k := by
-      have hk₀ := hk.1
-      have hk₁ := hk.2
-      have hk₀ : k.val ≠ i.val := fun h => hk₀ (Fin.ext h)
-      have hk₁ : k.val ≠ i.val + 1 := fun h => hk₁ (Fin.ext h)
-      simp only [Fin.lt_def, Fin.val_castSucc, Fin.val_succ] at hki ⊢
-      lia
-    exact (congrArg (fun x : R => x * B k i.castSucc) (hA hik)).trans (zero_mul _)
+  rcases hk₀.lt_or_gt with hki | hki
+  · rw [show B k i.castSucc = 0 from hB hki, mul_zero]
+  · rw [show A i.succ k = 0 from hA ((Fin.castSucc_lt_iff_succ_le.1 hki).lt_of_ne hk₁.symm),
+      zero_mul]
 
 /-- Checkerboard signs fix diagonal entries. -/
 @[simp] theorem checkerboard_apply_diag {R : Type*} [CommRing R] {n : ℕ}

@@ -126,19 +126,14 @@ private theorem Trec_pointwise (w k b : ℝ) :
       k * (TI w (k + 2) b + TI w (k - 2) b) -
         2 * k * (1 - 2 * par w ^ 2) * TI w k b -
         3 * (TI w (k - 2) b - TI w (k + 2) b) := by
-  have hc := cos_ang_ne w b
-  have h2 : (k + 2) * ang w b = k * ang w b + 2 * ang w b := by ring
-  have h3 : (k - 2) * ang w b = k * ang w b - 2 * ang w b := by ring
-  have hcos2 : Real.cos (2 * ang w b) = 1 - 2 * (par w * Real.sin b) ^ 2 := by
-    rw [Real.cos_two_mul, ← sin_ang w b]
-    nlinarith [Real.sin_sq_add_cos_sq (ang w b)]
-  have hsin2 : Real.sin (2 * ang w b) = 2 * (par w * Real.sin b) * Real.cos (ang w b) := by
-    rw [Real.sin_two_mul, sin_ang]
+  have hsc := sin_ang w b ▸ Real.sin_sq_add_cos_sq (ang w b)
   unfold TI
-  rw [h2, h3, Real.cos_add, Real.cos_sub, hcos2, hsin2]
-  field_simp
-  linear_combination (par w ^ 2 * Real.cos b ^ 2 * k * Real.cos (k * ang w b) * 4) *
-    (Real.sin_sq_add_cos_sq b)
+  rw [show (k + 2) * ang w b = k * ang w b + 2 * ang w b by ring,
+    show (k - 2) * ang w b = k * ang w b - 2 * ang w b by ring, Real.cos_add, Real.cos_sub,
+    Real.sin_two_mul, Real.cos_two_mul', sin_ang]
+  field_simp [cos_ang_ne w b]
+  linear_combination (4 * par w ^ 2 * k * Real.cos (k * ang w b) * Real.cos b ^ 2) *
+    Real.sin_sq_add_cos_sq b - 2 * k * Real.cos (k * ang w b) * Real.cos b ^ 2 * hsc
 
 private theorem intervalIntegrable_TI (w k : ℝ) :
     IntervalIntegrable (TI w k) MeasureTheory.volume 0 (Real.pi / 2) :=

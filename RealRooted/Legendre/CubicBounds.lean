@@ -63,22 +63,15 @@ theorem abs_sum_mul_le_quarter {K : ℝ} (hK : 0 ≤ K) (N : ℕ) (a t : ℕ →
     (ha : ∀ j ∈ Ico 3 N, |a j| ≤ 1)
     (ht : ∀ j ∈ Ico 3 N, |t j| ≤ K * (1 / 2 : ℝ) ^ j) :
     |∑ j ∈ Ico 3 N, a j * t j| ≤ K / 4 := by
+  have hg := geom_sum_Ico_le_of_lt_one (m := 3) (n := N)
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 / 2 : ℝ) < 1)
+  norm_num at hg
   calc
-    |∑ j ∈ Ico 3 N, a j * t j| ≤ ∑ j ∈ Ico 3 N, |a j * t j| :=
-      abs_sum_le_sum_abs _ _
-    _ ≤ ∑ j ∈ Ico 3 N, K * (1 / 2 : ℝ) ^ j := by
-      apply sum_le_sum
-      intro j hj
-      rw [abs_mul]
-      calc
-        |a j| * |t j| ≤ 1 * |t j| := mul_le_mul_of_nonneg_right (ha j hj) (abs_nonneg _)
-        _ ≤ K * (1 / 2 : ℝ) ^ j := by simpa only [one_mul] using ht j hj
+    |∑ j ∈ Ico 3 N, a j * t j| ≤ ∑ j ∈ Ico 3 N, |a j * t j| := abs_sum_le_sum_abs _ _
+    _ ≤ ∑ j ∈ Ico 3 N, K * (1 / 2 : ℝ) ^ j := sum_le_sum fun j hj =>
+      (abs_mul _ _).trans_le <| (mul_le_of_le_one_left (abs_nonneg _) (ha j hj)).trans (ht j hj)
     _ = K * ∑ j ∈ Ico 3 N, (1 / 2 : ℝ) ^ j := (mul_sum _ _ _).symm
-    _ ≤ K / 4 := by
-      have hg := geom_sum_Ico_le_of_lt_one (m := 3) (n := N)
-        (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 / 2 : ℝ) < 1)
-      norm_num at hg
-      nlinarith [mul_le_mul_of_nonneg_left hg hK]
+    _ ≤ K / 4 := by nlinarith [mul_le_mul_of_nonneg_left hg hK]
 
 /-- The Gaussian-tail constant is strictly smaller than the lower head bound. -/
 theorem sqrt_two_pi_div_four_lt : Real.sqrt (2 * Real.pi) / 4 < 511 / 800 := by

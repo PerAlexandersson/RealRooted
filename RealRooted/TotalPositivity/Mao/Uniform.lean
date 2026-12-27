@@ -80,23 +80,16 @@ private lemma uniform_entry_recurrence_succ (n k : ℕ) :
     B (n + 1) (k + 1) =
       (1 + β * ((k + 1 : ℕ) : ℝ)) * B n (k + 1) +
         (α n + β * ((n : ℝ) - (k : ℝ))) * B n k := by
-  rw [← uniform_coeff_eq hB_lt hP_eq (n + 1) (k + 1), hrec n]
-  have hsplit :
-      (1 + Polynomial.C ((n : ℝ) * β + α n) * Polynomial.X) * P n +
-          Polynomial.C β * Polynomial.X * (1 - Polynomial.X) * (P n).derivative =
-        P n + Polynomial.C ((n : ℝ) * β + α n) * (Polynomial.X * P n) +
-          Polynomial.C β * (Polynomial.X * (P n).derivative) -
-          Polynomial.C β * (Polynomial.X * (Polynomial.X * (P n).derivative)) := by ring
-  rw [hsplit, Polynomial.coeff_sub, Polynomial.coeff_add, Polynomial.coeff_add,
-    Polynomial.coeff_C_mul, Polynomial.coeff_C_mul, Polynomial.coeff_C_mul,
-    Polynomial.coeff_X_mul, Polynomial.coeff_X_mul, Polynomial.coeff_X_mul,
-    Polynomial.coeff_derivative]
   have hlast : (Polynomial.X * (P n).derivative).coeff k = (k : ℝ) * (P n).coeff k := by
-    cases k with
-    | zero => simp
-    | succ m => rw [Polynomial.coeff_X_mul, Polynomial.coeff_derivative]; push_cast; ring
-  rw [hlast, uniform_coeff_eq hB_lt hP_eq n (k + 1), uniform_coeff_eq hB_lt hP_eq n k]
-  push_cast; ring
+    cases k <;> simp [Polynomial.coeff_derivative, Polynomial.coeff_X_mul]
+    ring
+  rw [← uniform_coeff_eq hB_lt hP_eq (n + 1) (k + 1), hrec n]
+  simp only [add_mul, mul_sub, sub_mul, one_mul, mul_assoc, Polynomial.coeff_add,
+    Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_X_mul, hlast,
+    Polynomial.coeff_derivative, uniform_coeff_eq hB_lt hP_eq n (k + 1),
+    uniform_coeff_eq hB_lt hP_eq n k]
+  push_cast
+  ring
 
 include hB_lt hP_eq hrec in
 private lemma uniform_entry_recurrence_of_pos (n : ℕ) {k : ℕ} (hk : 1 ≤ k) :

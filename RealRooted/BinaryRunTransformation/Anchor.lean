@@ -306,22 +306,15 @@ theorem HasNonnegCoeffs.coeff_comp_X_add_C_pos
     {p : ℝ[X]} (hp : HasNonnegCoeffs p) (hp0 : p ≠ 0)
     {u : ℝ} (hu : 0 < u) {k : ℕ} (hk : k ≤ p.natDegree) :
     0 < (p.comp (X + C u)).coeff k := by
-  rw [Polynomial.comp_eq_sum_left, Polynomial.sum_def,
-    Polynomial.finsetSum_coeff]
-  apply Finset.sum_pos'
-  · intro m hm
-    rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_add_C_pow]
-    exact mul_nonneg (hp m) <| mul_nonneg (pow_nonneg hu.le _)
-      (Nat.cast_nonneg _)
-  · refine ⟨p.natDegree, ?_, ?_⟩
-    · rw [Polynomial.mem_support_iff, Polynomial.coeff_natDegree]
-      exact Polynomial.leadingCoeff_ne_zero.mpr hp0
-    · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_add_C_pow]
-      have hlead : 0 < p.coeff p.natDegree := by
-        rw [Polynomial.coeff_natDegree]
-        exact hp.pos_leadingCoeff hp0
-      have hchoose : 0 < (Nat.choose p.natDegree k : ℝ) := by exact_mod_cast Nat.choose_pos hk
-      positivity
+  rw [Polynomial.comp_eq_sum_left, Polynomial.sum_def, Polynomial.finsetSum_coeff]
+  refine Finset.sum_pos' (fun m _ => ?_) ⟨p.natDegree, ?_, ?_⟩
+  · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_add_C_pow]
+    exact mul_nonneg (hp m) (mul_nonneg (pow_nonneg hu.le _) (Nat.cast_nonneg _))
+  · exact Polynomial.mem_support_iff.2 (Polynomial.leadingCoeff_ne_zero.2 hp0)
+  · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_add_C_pow]
+    have hlead : 0 < p.coeff p.natDegree := hp.pos_leadingCoeff hp0
+    have hchoose : 0 < (Nat.choose p.natDegree k : ℝ) := by exact_mod_cast Nat.choose_pos hk
+    positivity
 
 /-- A path-matching polynomial of positive degree admits small positive and
 negative constant perturbations that still split over `ℝ`. -/

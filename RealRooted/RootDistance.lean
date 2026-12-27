@@ -44,21 +44,14 @@ private theorem sum_abs_sub_triangle {xs ys zs : List ℝ}
       (xs.zipWith (fun x y => |x - y|) ys).sum +
         (ys.zipWith (fun y z => |y - z|) zs).sum := by
   induction xs generalizing ys zs with
-  | nil =>
-    have hys : ys = [] := List.length_eq_zero_iff.mp hxy.symm
-    subst ys
-    simp
+  | nil => simp_all [eq_comm]
   | cons x xs ih =>
-    cases ys with
-    | nil => simp only [List.length_cons, List.length_nil] at hxy; lia
-    | cons y ys =>
-      cases zs with
-      | nil => simp only [List.length_cons, List.length_nil] at hyz; lia
-      | cons z zs =>
-        have ht := ih (by simpa only [List.length_cons, Nat.add_right_cancel_iff] using hxy)
-          (by simpa only [List.length_cons, Nat.add_right_cancel_iff] using hyz)
-        simp only [List.zipWith_cons_cons, List.sum_cons]
-        linarith [abs_sub_le x y z]
+    rcases ys with _ | ⟨y, ys⟩
+    · simp at hxy
+    rcases zs with _ | ⟨z, zs⟩
+    · simp at hyz
+    simp only [List.zipWith_cons_cons, List.sum_cons]
+    linarith [ih (by simpa using hxy) (by simpa using hyz), abs_sub_le x y z]
 
 /-- The triangle inequality for root lists of the same cardinality. -/
 theorem rootDistance_triangle {f g h : ℝ[X]}

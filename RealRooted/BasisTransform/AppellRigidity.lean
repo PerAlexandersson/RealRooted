@@ -688,21 +688,17 @@ theorem _root_.RealRooted.AppellCoefficient.two_mul_coeff_one_nonneg_of_shiftedP
     (hPmonic : ∀ n, (P n).Monic)
     (hsplits : ∀ r : ℝ, 0 ≤ r → (shiftedPowerImage P 2 r).Splits) :
     0 ≤ 2 * (appellCoefficient P 2).coeff 1 := by
-  have hslope : 0 ≤ -2 *
-      (2 * (P 1).coeff 0 - (P 2).coeff 1) := by
-    apply nonneg_of_affine_nonneg_on_nonneg
-      (A := (P 2).coeff 1 ^ 2 - 2 * (P 2).coeff 0)
-    intro r hr
+  rw [two_mul_coeff_one_appellCoefficient_two
+    (eq_one_of_monic_natDegree_zero (hPmonic 0) (hPdeg 0))]
+  linarith [nonneg_of_affine_nonneg_on_nonneg (A := (P 2).coeff 1 ^ 2 - 2 * (P 2).coeff 0)
+    (B := 2 * ((P 2).coeff 1 - 2 * (P 1).coeff 0)) fun r hr => by
     have h := coeff_sq_sub_two_mul_nonneg
       (shiftedPowerImage_monic hPdeg hPmonic 2 r)
       (shiftedPowerImage_natDegree hPdeg hPmonic 2 r) (by norm_num) (hsplits r hr)
     rw [coeff_shiftedPowerImage_sub_one hPdeg hPmonic (by norm_num) r,
       coeff_shiftedPowerImage_sub_two hPdeg hPmonic (by norm_num) r] at h
     norm_num at h
-    nlinarith [h]
-  rw [two_mul_coeff_one_appellCoefficient_two
-    (eq_one_of_monic_natDegree_zero (hPmonic 0) (hPdeg 0))]
-  linarith
+    linarith]
 
 /-- Root preservation forces the quadratic coefficient governing the first
 lower basis diagonal to be nonnegative. -/

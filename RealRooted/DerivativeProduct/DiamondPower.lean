@@ -90,15 +90,11 @@ theorem IsRealRootedIn.betaProduct_one_Ioo {f g : ℝ[X]}
   have hn (e : ℝ) (he : e = -1 ∨ e = 0) : (betaProduct 1 f g).eval e ≠ 0 := by
     have hw : (X * (X + 1) : ℝ[X]).eval e = 0 := by rcases he with rfl | rfl <;> norm_num
     rw [betaProduct, eval_derivProduct_of_eval_eq_zero hw, betaCoeff_zero, one_mul]
-    apply mul_ne_zero
-    · intro h
-      have hm := hf.mem_of_isRoot h
-      rcases he with rfl | rfl <;> linarith [hm.1, hm.2]
-    · intro h
-      have hm := hg.mem_of_isRoot h
-      rcases he with rfl | rfl <;> linarith [hm.1, hm.2]
-  exact ⟨lt_of_le_of_ne hloc.1 (Ne.symm (fun he => hn r (Or.inl he) hrr)),
-    lt_of_le_of_ne hloc.2 (fun he => hn r (Or.inr he) hrr)⟩
+    apply mul_ne_zero <;> intro h
+    · rcases he with rfl | rfl <;> simpa using hf.mem_of_isRoot h
+    · rcases he with rfl | rfl <;> simpa using hg.mem_of_isRoot h
+  exact ⟨hloc.1.lt_of_ne' fun he => hn r (.inl he) hrr,
+    hloc.2.lt_of_ne fun he => hn r (.inr he) hrr⟩
 
 /-- Strictly interior levels of two interval-rooted endpoint levels have simple roots. -/
 theorem hasSimpleRoots_sub_C_of_mem_Ioo {g : ℝ[X]} {a b r : ℝ}

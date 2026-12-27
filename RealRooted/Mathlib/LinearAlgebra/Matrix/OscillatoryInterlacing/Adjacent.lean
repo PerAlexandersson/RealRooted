@@ -57,14 +57,10 @@ theorem IsTotallyNonneg.adjacent_diagonal_pos {n : ℕ}
   have hminor := hA hpair hpair
   simp only [Matrix.det_fin_two, Matrix.submatrix_apply, pair,
     Matrix.cons_val_zero, Matrix.cons_val_one] at hminor
-  have hcross : 0 < A i.castSucc i.succ * A i.succ i.castSucc :=
-    mul_pos (hsuper i) (hsub i)
-  have hdiag : 0 < A i.castSucc i.castSucc * A i.succ i.succ := by linarith
-  constructor
-  · nlinarith [hA.nonneg i.castSucc i.castSucc,
-      hA.nonneg i.succ i.succ]
-  · nlinarith [hA.nonneg i.castSucc i.castSucc,
-      hA.nonneg i.succ i.succ]
+  have hdiag : 0 < A i.castSucc i.castSucc * A i.succ i.succ := by
+    linarith [mul_pos (hsuper i) (hsub i)]
+  constructor <;>
+    nlinarith [hA.nonneg i.castSucc i.castSucc, hA.nonneg i.succ i.succ]
 
 /-- Positive adjacent off-diagonal entries in a TN matrix of size at least two
 force every diagonal entry to be positive. -/

@@ -178,18 +178,14 @@ theorem IsTotallyNonneg.strictInterl_checkerboardPencil_castSucc {n : ℕ}
     RealRooted.StrictInterl
       (checkerboardPencil (A.submatrix Fin.castSucc Fin.castSucc)
         (B.submatrix Fin.castSucc Fin.castSucc)) (checkerboardPencil A B) := by
-  have hAr : (A.submatrix Fin.revPerm Fin.revPerm).IsTotallyNonneg := by
-    simpa [Matrix.reindex] using hA.finRev
-  have hBr : (B.submatrix Fin.revPerm Fin.revPerm).IsTotallyNonneg := by
-    simpa [Matrix.reindex] using hB.finRev
   have hcut (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
       (M.submatrix Fin.revPerm Fin.revPerm).submatrix Fin.succ Fin.succ =
         (M.submatrix Fin.castSucc Fin.castSucc).submatrix Fin.revPerm Fin.revPerm := by
     ext i j
     simp [Fin.revPerm, Fin.rev_succ]
-  have hp := hAr.strictInterl_checkerboardPencil_succ hBr
-    (by simpa only [det_submatrix_equiv_self] using hdet)
-    (by simpa only [hcut, det_submatrix_equiv_self] using hminor)
-  simpa only [hcut, checkerboardPencil_submatrix_rev] using hp
+  have hp := hA.finRev.strictInterl_checkerboardPencil_succ hB.finRev
+    (by simpa only [reindex_apply, Fin.revPerm_symm, det_submatrix_equiv_self] using hdet)
+    (by simpa only [reindex_apply, Fin.revPerm_symm, hcut, det_submatrix_equiv_self] using hminor)
+  simpa only [reindex_apply, Fin.revPerm_symm, hcut, checkerboardPencil_submatrix_rev] using hp
 
 end Matrix

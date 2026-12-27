@@ -159,21 +159,12 @@ theorem residue_sign_pos {f g : ℝ[X]} (hpq : StrictInterl g f)
     (s : ℝ) (hsf : s ∈ f.roots) (hsg : s ∉ g.roots) :
     0 < g.eval s * f.derivative.eval s := by
   obtain ⟨⟨hg₀, hgs⟩, ⟨hf₀, hfs⟩, _⟩ := id hpq
-  have hcount : f.roots.count s = 1 := Multiset.count_eq_one_of_mem hfnd hsf
-  have hf' := deriv_at_root_sign hfs hflc s hsf hcount
-  have hg := eval_sign hgs hglc s hsg
-  have hcnt := hpq.roots_countP_eq hfnd hgnd s hsf hsg
-  rw [hcnt] at hf'
-  set n := g.roots.countP (fun r ↦ s < r)
-  set e := (-1 : ℝ) ^ n
-  have he₂ : e * e = 1 := by
-    simp only [e]
-    rw [← pow_add]
-    simp
-  have h_pos : 0 < (g.eval s * e) * (f.derivative.eval s * e) := mul_pos hg hf'
-  have h_eq : (g.eval s * e) * (f.derivative.eval s * e)
-      = g.eval s * f.derivative.eval s * (e * e) := by ring
-  rwa [h_eq, he₂, mul_one] at h_pos
+  have hf' := deriv_at_root_sign hfs hflc s hsf (Multiset.count_eq_one_of_mem hfnd hsf)
+  rw [hpq.roots_countP_eq hfnd hgnd s hsf hsg] at hf'
+  have := mul_pos (eval_sign hgs hglc s hsg) hf'
+  generalize g.roots.countP (fun r ↦ s < r) = n at this
+  have he : ((-1 : ℝ) ^ n) * (-1) ^ n = 1 := by rw [← mul_pow]; simp
+  linear_combination this + (g.eval s * f.derivative.eval s) * he
 
 theorem residue_nonneg {f g : ℝ[X]} (hpq : StrictInterl g f)
     (hflc : 0 < f.leadingCoeff) (hglc : 0 < g.leadingCoeff)

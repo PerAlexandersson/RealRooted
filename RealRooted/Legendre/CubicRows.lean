@@ -104,20 +104,11 @@ theorem abs_transformedPolynomial_tail_le {a : ℕ → ℝ} (n : ℕ) {u : ℝ}
     (ha : ∀ j, 3 ≤ j → |a j| ≤ 1) :
     |∑ j ∈ Ico 3 (n / 2 + 1), a j * (transformedSection n j).eval u| ≤
       Real.sqrt (2 * Real.pi) * |(shiftedLegendreReal n).eval u| / 4 := by
-  apply abs_sum_mul_le_quarter (by positivity) _ a _
-  · exact fun j hj => ha j (mem_Ico.mp hj).1
-  · intro j hj
-    have hji := mem_Ico.mp hj
-    have hj0 : j ≠ 0 := by lia
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj0
-    have hnj : k + 1 ≤ n - (k + 1) := by
-      have := Nat.mod_add_div n 2
-      have := Nat.mod_lt n (by decide : 0 < 2)
-      lia
-    have he : n - (k + 1) + (k + 1) = n := by lia
-    have h := abs_transformedSection_eval_le (n - (k + 1)) k hnj hu0 hu1
-      (by rwa [he])
-    rw [he] at h
-    simpa only [Nat.succ_eq_add_one, mul_right_comm] using h
+  refine abs_sum_mul_le_quarter (by positivity) _ a _ (fun j hj => ha j (mem_Ico.mp hj).1)
+    fun j hj => ?_
+  obtain ⟨hj3, hjn⟩ := mem_Ico.mp hj
+  obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by lia⟩
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + (k + 1) := ⟨n - (k + 1), by lia⟩
+  simpa only [mul_right_comm] using abs_transformedSection_eval_le m k (by lia) hu0 hu1 hu
 
 end RealRooted.LegendrePerturbation

@@ -135,19 +135,15 @@ theorem StrictInterl.gcd_factorialHadamardProduct {f g p : ℝ[X]}
     (hprop : ∀ c : ℝ, g ≠ C c * f) (hdeg : f.rootMultiplicity 0 < p.natDegree) :
     gcd (factorialHadamardProduct f p) (factorialHadamardProduct g p) =
       X ^ f.rootMultiplicity 0 := by
-  let m := f.rootMultiplicity 0
-  have hdf : X ^ m ∣ f := by simpa only [map_zero, sub_zero] using pow_rootMultiplicity_dvd f 0
-  have hdg : X ^ m ∣ g := by
-    simpa only [map_zero, sub_zero] using
-      (le_rootMultiplicity_iff hfg.2.1.1).mp (hfg.rootMultiplicity_zero_le hf hg)
-  have hcop := (hfg.factorialHadamardProduct_div_X_pow hf hg hp hp0 hprop hdeg).2.1
-  have hunit := hcop.isUnit_of_dvd' (gcd_dvd_left _ _) (gcd_dvd_right _ _)
-  have hone := normalize_eq_one.mpr hunit
+  have hdf : X ^ f.rootMultiplicity 0 ∣ f := by simpa using pow_rootMultiplicity_dvd f 0
+  have hdg : X ^ f.rootMultiplicity 0 ∣ g := by
+    simpa using (le_rootMultiplicity_iff hfg.2.1.1).mp (hfg.rootMultiplicity_zero_le hf hg)
+  have hone := normalize_eq_one.mpr
+    ((hfg.factorialHadamardProduct_div_X_pow hf hg hp hp0 hprop hdeg).2.1.isUnit_of_dvd'
+      (gcd_dvd_left _ _) (gcd_dvd_right _ _))
   rw [NormalizedGCDMonoid.normalize_gcd] at hone
-  change gcd (factorialHadamardProduct f p) (factorialHadamardProduct g p) = X ^ m
-  conv_lhs =>
-    rw [factorialHadamardProduct_eq_X_pow_mul_divByMonic hdf,
-      factorialHadamardProduct_eq_X_pow_mul_divByMonic hdg, _root_.gcd_mul_left,
-      (monic_X.pow m).normalize_eq_self, hone, mul_one]
+  refine (congrArg₂ gcd (factorialHadamardProduct_eq_X_pow_mul_divByMonic hdf)
+    (factorialHadamardProduct_eq_X_pow_mul_divByMonic hdg)).trans ?_
+  rw [_root_.gcd_mul_left, (monic_X.pow _).normalize_eq_self, hone, mul_one]
 
 end RealRooted

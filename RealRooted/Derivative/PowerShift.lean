@@ -137,21 +137,10 @@ theorem StrictInterl.powerDerivativeShift {f g : ℝ[X]}
     (hfg : StrictInterl f g) (m : ℕ) {c : ℝ} (hc : c ≠ 0) :
     StrictInterl (powerDerivativeShift m c f)
       (powerDerivativeShift m c g) := by
-  have hX : StrictInterl (X ^ m * f) (X ^ m * g) :=
-    hfg.mul_common_factor (pow_ne_zero m X_ne_zero) (Polynomial.Splits.X_pow m)
-  have hshift := hX.tDeriv_common (-c⁻¹)
-  have hscaled :
-      StrictInterl (C c * tDeriv (-c⁻¹) (X ^ m * f))
-        (C c * tDeriv (-c⁻¹) (X ^ m * g)) :=
-    hshift.mul_common_factor (C_ne_zero.mpr hc) (Polynomial.Splits.C c)
-  have hdegree : m ≤ (C c * tDeriv (-c⁻¹) (X ^ m * f)).natDegree := by
-    rw [natDegree_C_mul hc, natDegree_tDeriv,
-      natDegree_mul (pow_ne_zero m X_ne_zero) hfg.1.1, natDegree_X_pow]
-    lia
-  have hderivative :=
-    StrictInterl.iterate_derivative_of_le_natDegree hscaled m hdegree
-  rw [C_mul_tDeriv_neg_inv (X ^ m * f) hc,
-    C_mul_tDeriv_neg_inv (X ^ m * g) hc] at hderivative
-  exact hderivative
+  have h := ((hfg.mul_common_factor (pow_ne_zero m X_ne_zero) (Polynomial.Splits.X_pow m)
+    ).tDeriv_common (-c⁻¹)).mul_common_factor (C_ne_zero.mpr hc) (Polynomial.Splits.C c)
+  rw [C_mul_tDeriv_neg_inv _ hc, C_mul_tDeriv_neg_inv _ hc] at h
+  obtain ⟨-, hdeg, -⟩ := powerDerivativeShift_source_degree_leadingCoeff hfg.1.1 m hc
+  exact StrictInterl.iterate_derivative_of_le_natDegree h m (by lia)
 
 end RealRooted

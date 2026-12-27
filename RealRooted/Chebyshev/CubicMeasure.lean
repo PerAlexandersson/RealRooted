@@ -76,15 +76,10 @@ theorem abs_cos_mul_row_le (n : ℕ) {w s : ℝ} (hw0 : 0 ≤ w)
   have hsin := Real.sin_nonneg_of_nonneg_of_le_pi hw0 (by linarith [Real.pi_pos])
   have harg0 : 0 ≤ s * Real.sin w := mul_nonneg hs.1 hsin
   have harg : s * Real.sin w ≤ Real.sin w := mul_le_of_le_one_left hsin hs.2
-  have hu0 : 0 ≤ Real.arcsin (s * Real.sin w) := Real.arcsin_nonneg.mpr harg0
-  have hu : Real.arcsin (s * Real.sin w) ≤ w := by
-    calc Real.arcsin (s * Real.sin w) ≤ Real.arcsin (Real.sin w) :=
-          Real.monotone_arcsin harg
-      _ = w := Real.arcsin_sin (by linarith [Real.pi_pos]) hw.le
   have hc : 0 < Real.cos w := Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], hw⟩
-  have hcu := Real.cos_le_cos_of_nonneg_of_le_pi hu0
-    (show w ≤ Real.pi by linarith [Real.pi_pos]) hu
-  have hcu0 : 0 < Real.cos (Real.arcsin (s * Real.sin w)) := hc.trans_le hcu
+  have hcu : Real.cos w ≤ Real.cos (Real.arcsin (s * Real.sin w)) := Real.cos_arcsin _ ▸
+    Real.le_sqrt_of_sq_le (by nlinarith [Real.sin_sq_add_cos_sq w, pow_le_pow_left₀ harg0 harg 2])
+  have hcu0 := hc.trans_le hcu
   have he := row_eval n hcu0.ne'
   rw [Real.sin_arcsin (by linarith) (harg.trans (Real.sin_le_one w))] at he
   rw [he, ← mul_div_assoc, abs_div, abs_mul, abs_of_pos hc, abs_of_pos hcu0,
