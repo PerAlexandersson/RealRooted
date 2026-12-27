@@ -49,24 +49,9 @@ theorem bidiagonalOperator_affine_weights (p : ℝ[X]) (a b c d : ℝ) :
     bidiagonalOperator (fun k => b + d * (k : ℝ))
         (fun k => a + c * (k : ℝ)) p =
       (C a * X + C b) * p + (C c * X + C d) * (X * p.derivative) := by
-  have hform :
-      (C a * X + C b) * p + (C c * X + C d) * (X * p.derivative) =
-        C b * p + C a * (X * p) + C d * (X * p.derivative) +
-          C c * (X ^ 2 * p.derivative) := by
+  ext (_ | _ | k) <;>
+    simp [add_mul, mul_assoc, coeff_X_mul, coeff_derivative, coeff_bidiagonalOperator_succ] <;>
     ring
-  rw [hform]
-  ext (_ | k)
-  · simp
-  · cases k with
-    | zero =>
-        simp [coeff_X_mul, coeff_derivative, coeff_X_pow_mul']
-        ring
-    | succ k =>
-        simp only [coeff_add, coeff_C_mul, coeff_X_mul, coeff_derivative,
-          coeff_X_pow_mul', coeff_bidiagonalOperator_succ]
-        rw [ite_eq_left (by lia : 2 ≤ k + 1 + 1)]
-        push_cast
-        ring
 
 /-- The bidiagonal operator raises degree by at most one. -/
 theorem natDegree_bidiagonalOperator_le

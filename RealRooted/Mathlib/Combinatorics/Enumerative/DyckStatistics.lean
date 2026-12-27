@@ -139,21 +139,10 @@ private lemma cD_succ (a b k : ℕ) : cD a (b+1) k = cT a b k := by
   · exact Finset.card_image_of_injective _ (List.cons_injective)
   ext l
   rcases l with _ | ⟨_ | _, l⟩
-  · simp only [Finset.mem_filter, head?_nil, reduceCtorEq, false_and, and_false,
-      Finset.mem_image, exists_const]
-  · simp only [Finset.mem_filter, head?_cons, Option.some.injEq, reduceCtorEq,
-      false_and, and_false, Finset.mem_image, cons.injEq, exists_const]
-  · simp only [Finset.mem_filter, head?_cons, reduceCtorEq,
-      true_and, Finset.mem_image, cons.injEq, exists_eq_right, mem_S, good_cons, pc_D,
-      count_cons_self, count_cons_of_ne, ne_eq, not_false_eq_true,
-      Nat.add_right_cancel_iff]
-    constructor
-    · rintro ⟨⟨hu, hd, hg, htotal⟩, hk⟩
-      exact ⟨⟨hu, hd, hg⟩, hk⟩
-    · rintro ⟨⟨hu, hd, hg⟩, hk⟩
-      refine ⟨⟨hu, hd, hg, ?_⟩, hk⟩
-      have hle := good_le hg
-      lia
+  · simp
+  · simp
+  · simp [mem_S, good_cons, pc_D]
+    grind [good_le]
 
 private lemma cD_zero (a k : ℕ) : cD a 0 k = 0 := by
   unfold cD

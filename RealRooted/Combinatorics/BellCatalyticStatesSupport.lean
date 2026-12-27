@@ -201,19 +201,14 @@ theorem bellNormalized_coeff_one_succ {j n : ℕ} (hj : 2 ≤ j) (hn : j - 1 ≤
       (if j ≤ n + 1 then (1 / ((n + 1).factorial : ℝ)) *
         (bellSmallExp j (n + 1 - (n + 1)) / bellSmallExp j (n + 1)) else 0) =
         1 / bellSmall j (n + 1) := by
-    rw [ite_eq_left (by lia)]
     have hz : bellSmallExp j 0 = 1 := by simp [bellSmallExp, bellSmall]
-    rw [Nat.sub_self, hz, bellSmallExp]
+    rw [ite_eq_left (by lia), Nat.sub_self, hz, bellSmallExp]
     field_simp [ne_of_gt (bellSmall_pos hj (n + 1))]
-  rw [hlast]
-  refine add_le_add ?_ le_rfl
-  apply sum_le_sum
-  intro h hh
-  by_cases hjh : j ≤ h
-  · simp only [ite_eq_left hjh]
-    exact mul_le_mul_of_nonneg_left (bellSmallExp_ratio_le hj
+  refine hlast ▸ add_le_add (sum_le_sum fun h hh => ?_) le_rfl
+  split_ifs with hjh
+  · exact mul_le_mul_of_nonneg_left (bellSmallExp_ratio_le hj
       (by have := mem_range.mp hh; lia)) (by positivity)
-  · simp only [ite_eq_right hjh, le_refl]
+  · exact le_rfl
 
 /-- Once activated, the increment has constant term at least the reciprocal next count. -/
 theorem bellIncrement_coeff_zero_ge {j n : ℕ} (hj : 2 ≤ j) (hn : j - 1 ≤ n) :

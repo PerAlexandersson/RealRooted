@@ -190,17 +190,10 @@ theorem card_chainSortedWords_eq_succ_mul_card_parking {n : ℕ}
       (n + 1) * Fintype.card
         {w : {w : Fin n → Fin (n + 1) // IsChainSorted L w} // IsParkingWord w.val} := by
   classical
-  let X := {w : Fin n → Fin (n + 1) // IsChainSorted L w}
-  let act : Fin (n + 1) → X ≃ X :=
-    cyclicSortChainsEquiv L hcover hLnodup hnodup hdisj
-  have hunique : ∀ w : X, ∃! c : Fin (n + 1), IsParkingWord (act c w).val := by
-    intro w
-    change ∃! c : Fin (n + 1), IsParkingWord (cyclicSortChains L c w.val)
-    exact existsUnique_isParkingWord_cyclicSortChains L hnodup w.val
-  simpa only [X, act, Fintype.card_fin] using
-    Fintype.card_eq_card_mul_card_subtype_of_existsUnique_equiv
-      X (Fin (n + 1)) act
-      (fun w => IsParkingWord w.val) hunique
+  simpa only [Fintype.card_fin] using
+    Fintype.card_eq_card_mul_card_subtype_of_existsUnique_equiv _ (Fin (n + 1))
+      (cyclicSortChainsEquiv L hcover hLnodup hnodup hdisj) (fun w => IsParkingWord w.val)
+      fun w => existsUnique_isParkingWord_cyclicSortChains L hnodup w.val
 
 /-- A cyclic value shift preserves distinct values read along any chain. -/
 theorem nodup_map_cyclicValueShift {n : ℕ} (c : Fin (n + 1))
@@ -263,17 +256,10 @@ theorem card_strictChainSortedWords_eq_succ_mul_card_parking {n : ℕ}
       (n + 1) * Fintype.card
         {w : {w : Fin n → Fin (n + 1) // IsStrictChainSorted L w} // IsParkingWord w.val} := by
   classical
-  let X := {w : Fin n → Fin (n + 1) // IsStrictChainSorted L w}
-  let act : Fin (n + 1) → X ≃ X :=
-    cyclicSortChainsStrictEquiv L hcover hLnodup hnodup hdisj
-  have hunique : ∀ w : X, ∃! c : Fin (n + 1), IsParkingWord (act c w).val := by
-    intro w
-    change ∃! c : Fin (n + 1), IsParkingWord (cyclicSortChains L c w.val)
-    exact existsUnique_isParkingWord_cyclicSortChains L hnodup w.val
-  simpa only [X, act, Fintype.card_fin] using
-    Fintype.card_eq_card_mul_card_subtype_of_existsUnique_equiv
-      X (Fin (n + 1)) act
-      (fun w => IsParkingWord w.val) hunique
+  simpa only [Fintype.card_fin] using
+    Fintype.card_eq_card_mul_card_subtype_of_existsUnique_equiv _ (Fin (n + 1))
+      (cyclicSortChainsStrictEquiv L hcover hLnodup hnodup hdisj) (fun w => IsParkingWord w.val)
+      fun w => existsUnique_isParkingWord_cyclicSortChains L hnodup w.val
 
 /-- Sorting along duplicate-free chains preserves the unique cyclic parking
 representative in the embedded finite family. -/

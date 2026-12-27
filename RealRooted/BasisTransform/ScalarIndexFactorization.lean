@@ -107,19 +107,9 @@ theorem basisMap_factorization_of_scalarIndex_recurrence
     Polynomial.lsum (fun n => LinearMap.toSpanSingleton ℝ M (P n)) =
       (polynomialOrbitMap L g).comp
         (Polynomial.basisTransformₗ (risingFactorialPolynomial h)) := by
-  apply Polynomial.lhom_ext'
-  intro n
-  apply LinearMap.ext
-  intro a
-  have hsucc' : ∀ j, P (j + 1) =
-      (L + ((j : ℝ) * h) • (1 : Module.End ℝ M)) (P j) := by
-    intro j
-    simpa only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
-      using hsucc j
-  have hrow := scalarIndexRow_eq_polynomialOrbitMap L g h P hzero hsucc' n
-  simp only [LinearMap.coe_comp, Function.comp_apply, Polynomial.lsum_apply,
-    LinearMap.toSpanSingleton_apply, zero_smul, Polynomial.sum_monomial_index,
-    Polynomial.basisTransformₗ_apply, basisTransform_monomial]
-  rw [hrow, ← Polynomial.smul_eq_C_mul, map_smul]
+  refine Polynomial.lhom_ext' fun n => LinearMap.ext fun a => ?_
+  have hrow := scalarIndexRow_eq_polynomialOrbitMap L g h P hzero
+    (fun j => by simpa using hsucc j) n
+  simp [Polynomial.sum_monomial_index, basisTransform_monomial, hrow, ← Polynomial.smul_eq_C_mul]
 
 end RealRooted

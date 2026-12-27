@@ -595,21 +595,15 @@ private lemma backward {n : ℕ} (H₀ H₁ H₂ : Matrix (Fin n) (Fin n) ℝ)
   obtain ⟨S, Z, hZ, hM, rfl⟩ := h
   intro t ht
   obtain ⟨hH0, hH2, -⟩ := block_herm hM.1
-  apply PosSemidef.of_dotProduct_mulVec_nonneg
-  · unfold IsHermitian
-    simp [conjTranspose_eq_transpose_of_trivial, herm_T hH0, herm_T hH2, herm_T hZ.1,
-      transpose_add, transpose_smul]
-    abel
-  · intro x
-    have h1 := hM.dotProduct_mulVec_nonneg (Sum.elim x (t • x))
-    have h2 := hZ.dotProduct_mulVec_nonneg x
-    simp only [star_trivial] at h1 h2 ⊢
-    rw [fromBlocks_mulVec, sumElim_dotProduct_sumElim] at h1
-    have e : x ⬝ᵥ (Sᵀ *ᵥ x) = x ⬝ᵥ (S *ᵥ x) := by
-      rw [dotProduct_mulVec, vecMul_transpose, dotProduct_comm]
-    simp only [Sum.elim_comp_inl, Sum.elim_comp_inr, add_mulVec, smul_mulVec, mulVec_smul,
-      dotProduct_add, dotProduct_smul, smul_dotProduct, smul_eq_mul, e] at h1 ⊢
-    nlinarith [mul_nonneg ht h2]
+  refine PosSemidef.of_dotProduct_mulVec_nonneg
+    ((hH0.add (((isHermitian_add_transpose_self S).add hZ.1).smul (.all t))).add
+      (hH2.smul (.all _))) fun x => ?_
+  have h1 := hM.dotProduct_mulVec_nonneg (Sum.elim x (t • x))
+  have h2 := hZ.dotProduct_mulVec_nonneg x
+  simp only [star_trivial, fromBlocks_mulVec, sumElim_dotProduct_sumElim, Sum.elim_comp_inl,
+    Sum.elim_comp_inr, add_mulVec, smul_mulVec, mulVec_smul, dotProduct_add, dotProduct_smul,
+    smul_dotProduct, smul_eq_mul, dotProduct_transpose_mulVec] at h1 h2 ⊢
+  nlinarith [mul_nonneg ht h2]
 
 
 /-- Matrix Positivstellensatz for a quadratic pencil on `[0, ∞)` (RealRooted issue #1991).

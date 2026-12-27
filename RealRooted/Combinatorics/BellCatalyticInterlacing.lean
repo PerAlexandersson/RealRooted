@@ -62,20 +62,11 @@ private theorem bellStates_of_lt {j k : ℕ} (hj : 2 ≤ j) (hk : k < j) :
       thresholdBell_eq_C_bellSmall hj (show k - j + 1 < j by lia), ← map_mul,
       natDegree_C]
   have hR : (bellRemainder j k).natDegree = 0 := by
-    rw [bellRemainder]
-    apply le_antisymm ?_ (Nat.zero_le _)
-    apply natDegree_sum_le_of_forall_le
-    intro r _
+    refine Nat.le_zero.mp (natDegree_sum_le_of_forall_le _ _ fun r _ => ?_)
     rw [thresholdBell_eq_C_bellSmall hj (show k - r < j by lia), ← map_mul, natDegree_C]
-  have hAC := eq_C_of_natDegree_eq_zero hA
-  have hRC := eq_C_of_natDegree_eq_zero hR
-  refine ⟨?_, ?_, ?_⟩
-  · rw [hAC]
-    exact IsPFPolynomial.of_C_nonneg (bellActive_hasNonnegCoeffs j k 0)
-  · rw [hRC]
-    exact IsPFPolynomial.of_C_nonneg (bellRemainder_hasNonnegCoeffs j k 0)
-  · rw [hAC, hRC]
-    exact interl_C_C _ _
+  rw [eq_C_of_natDegree_eq_zero hA, eq_C_of_natDegree_eq_zero hR]
+  exact ⟨.of_C_nonneg (bellActive_hasNonnegCoeffs j k 0),
+    .of_C_nonneg (bellRemainder_hasNonnegCoeffs j k 0), interl_C_C _ _⟩
 
 private theorem bellPascalState_interl_of_endpoints {j : ℕ} (hj : 2 ≤ j) (m : ℕ)
     (hadj : ∀ k, IsPFPolynomial (thresholdBell j k) ∧

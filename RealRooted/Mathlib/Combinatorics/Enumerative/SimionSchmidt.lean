@@ -741,20 +741,13 @@ private lemma card_extreme_filter {α : Type*} [LinearOrder α] (f : ℕ → α)
   split_ifs with h
   · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at h ⊢
     exact fun x hx hx' => h hx hx'.1
-  · have hne : (L.toFinset.filter (fun y => t ≤ y)).Nonempty := by rw [← Finset.card_pos]; lia
-    obtain ⟨m, hm, hmax⟩ := Finset.exists_max_image _ f hne
-    rw [Finset.card_eq_one]
-    refine ⟨m, ?_⟩
-    ext x
-    rw [Finset.mem_filter, Finset.mem_singleton]
-    rw [Finset.mem_filter] at hm
-    constructor
-    · rintro ⟨hx, htx, he⟩
-      exact hf (le_antisymm (hmax _ (Finset.mem_filter.mpr ⟨hx, htx⟩))
-        (he m (List.mem_toFinset.mp hm.1) hm.2))
-    · rintro rfl
-      exact ⟨hm.1, hm.2, fun y hy hty ↦
-        hmax _ (Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hy, hty⟩)⟩
+  · obtain ⟨m, hm, hmax⟩ := Finset.exists_max_image (L.toFinset.filter (fun y => t ≤ y)) f
+      (Finset.card_pos.mp (by lia))
+    simp only [Finset.mem_filter, List.mem_toFinset] at hm hmax
+    refine Finset.card_eq_one.mpr ⟨m, Finset.ext fun x => ?_⟩
+    simp only [Finset.mem_filter, List.mem_toFinset, Finset.mem_singleton]
+    exact ⟨fun ⟨hx, htx, he⟩ => hf (le_antisymm (hmax x ⟨hx, htx⟩) (he m hm.1 hm.2)),
+      fun h => h ▸ ⟨hm.1, hm.2, fun y hy hty => hmax y ⟨hy, hty⟩⟩⟩
 
 open Classical in
 private theorem count123_G (n : ℕ) (L : List ℕ) (t : ℕ) (hL : L.Nodup) (hlen : L.length = n) :

@@ -855,14 +855,9 @@ theorem BrandenSolus.topDegreeBoundary :
       (StrictInterl b p ↔ StrictInterl (idTransform d p) p) ∧
       (StrictInterl (idTransform d p) p ↔
         StrictInterl (rdTransform d (fPolynomial d p)) (fPolynomial d p)) := by
-  intro d p a b hd hid ha_nonneg hb_nonneg ha0 hb0 ha_top
-  exact ⟨BrandenSolus.first_equiv_of_top_degree
-      hd hid ha_nonneg hb_nonneg ha0 hb0 ha_top,
-    BrandenSolus.second_equiv_of_top_degree
-      hd hid ha_nonneg hb_nonneg ha0 hb0 ha_top,
-    BrandenSolus.third_equiv_of_top_degree
-      hd hid ha_nonneg hb_nonneg ha0 hb0 ha_top,
-    BrandenSolus.last_equiv hd hid ha_nonneg hb_nonneg⟩
+  exact fun hd hid ha hb ha0 hb0 ht => ⟨first_equiv_of_top_degree hd hid ha hb ha0 hb0 ht,
+    second_equiv_of_top_degree hd hid ha hb ha0 hb0 ht,
+    third_equiv_of_top_degree hd hid ha hb ha0 hb0 ht, last_equiv hd hid ha hb⟩
 
 /-- Brändén--Solus Theorem 2.6 in the nondegenerate `StrictInterl` language.
 The extra assumptions `a ≠ 0` and `b ≠ 0` remove the zero-polynomial edge cases
