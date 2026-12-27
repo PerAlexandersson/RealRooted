@@ -124,19 +124,14 @@ private theorem dslope_deriv_mul_deriv_aestronglyMeasurable (hU : IsOpen U)
   refine aestronglyMeasurable_of_tendsto_ae Filter.atTop
     (fun n ↦ dslope_diffquot_aestronglyMeasurable hU hf hγ_cont hγU hw₀ (hs_mem n)) ?_
   filter_upwards [ae_restrict_mem measurableSet_uIoc] with t ht
-  have ht_uIcc : t ∈ uIcc a b := Set.uIoc_subset_uIcc ht
   have h_diff : DifferentiableAt ℂ (dslope f (γ t)) w₀ :=
-    ((Complex.differentiableOn_dslope (hU.mem_nhds (hγU t ht_uIcc))).mpr hf w₀ hw₀).differentiableAt
+    ((Complex.differentiableOn_dslope
+      (hU.mem_nhds (hγU t (Set.uIoc_subset_uIcc ht)))).mpr hf w₀ hw₀).differentiableAt
       (hU.mem_nhds hw₀)
   have hy : Filter.Tendsto (fun n ↦ w₀ + s n) Filter.atTop (𝓝[≠] w₀) :=
     tendsto_nhdsWithin_iff.mpr ⟨by simpa using hs_tendsto.const_add w₀,
-      Filter.Eventually.of_forall fun n h ↦ hs_ne n (add_left_cancel (h.trans (add_zero w₀).symm))⟩
-  have h_q_eq : ∀ n, (dslope f (γ t) (w₀ + s n) - dslope f (γ t) w₀) / s n * deriv γ t =
-      slope (dslope f (γ t)) w₀ (w₀ + s n) * deriv γ t := fun n ↦ by
-    have hsub : w₀ + s n - w₀ = s n := by ring
-    rw [slope_def_field, hsub]
-  simp_rw [h_q_eq]
-  exact (h_diff.hasDerivAt.tendsto_slope.comp hy).mul_const _
+      Filter.Eventually.of_forall fun n h ↦ hs_ne n (by simpa using h)⟩
+  simpa [slope_def_field] using (h_diff.hasDerivAt.tendsto_slope.comp hy).mul_const (deriv γ t)
 
 /-- Near `w₀`, the derivative integrand is dominated by `C · ‖deriv γ t‖`, where `C` bounds
 `deriv (dslope f c)` (Cauchy's estimate) uniformly for `c` on the curve. -/

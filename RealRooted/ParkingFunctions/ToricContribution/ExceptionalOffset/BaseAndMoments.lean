@@ -546,17 +546,10 @@ private theorem exceptionalEndpointNumerator_eval_baseParameter
       simp [exceptionalEndpointNumerator,
         exceptionalEndpointClosedNumerator, exceptionalBaseCoeff]
   | succ m =>
-      have hnum := exceptionalEndpointNumerator_eval_parameterRoot
-        (m + 1) ε 0 (by lia)
-      have hzero :
-          ∏ j ∈ Finset.range (m + 1),
-              ((ε : ℝ) + 1 / 2 - ((ε : ℝ) + 1 / 2 + j)) = 0 := by
-        apply Finset.prod_eq_zero (Finset.mem_range.mpr (by lia : 0 < m + 1))
-        ring
-      rw [show (exceptionalEndpointNumerator (m + 1) ε).eval
-          ((ε : ℝ) + 1 / 2) = 0 by simpa using hnum,
-        exceptionalEndpointClosedNumerator_eval, hzero]
-      ring
+      have hnum := exceptionalEndpointNumerator_eval_parameterRoot (m + 1) ε 0 (by lia)
+      simp only [Nat.cast_zero, add_zero] at hnum
+      rw [hnum, exceptionalEndpointClosedNumerator_eval, Finset.prod_range_succ']
+      simp
 
 /-- The cleared endpoint numerator is the product predicted by the terminating
 Saalschütz evaluation. The proof uses finite polynomial interpolation. -/

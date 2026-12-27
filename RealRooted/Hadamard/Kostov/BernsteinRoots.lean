@@ -418,26 +418,21 @@ lemma bernOp_comp_reflect (n : ℕ) (hn : n ≠ 0) (G : ℝ[X]) :
 /-- **Reciprocity of the eigenpolynomials**: `G_m(1 - y) = (-1)^m G_m(y)`. -/
 lemma eigPoly_reflect (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) :
     (eigPoly n m).comp (1 - X) = C ((-1 : ℝ) ^ m) * eigPoly n m := by
-  have hn : n ≠ 0 := by lia
   obtain ⟨hmon, hdeg, heig⟩ := eigPoly_spec n m hm hmn
-  set G := eigPoly n m with hG
-  have hdc : (G.comp (1 - X)).natDegree = m := by
-    rw [natDegree_comp, natDegree_one_sub_X, hdeg, mul_one]
+  set G := eigPoly n m
   have hlc : (G.comp (1 - X)).coeff m = (-1) ^ m := by
-    have := leadingCoeff_comp (p := G) (q := 1 - X) (by rw [natDegree_one_sub_X]; norm_num)
-    rwa [leadingCoeff, hdc, hmon.leadingCoeff, leadingCoeff_one_sub_X, hdeg, one_mul] at this
+    have := coeff_comp_degree_mul_degree (p := G) (q := 1 - X) (by simp [natDegree_one_sub_X])
+    rwa [hdeg, natDegree_one_sub_X, mul_one, hmon.leadingCoeff, leadingCoeff_one_sub_X, one_mul]
+      at this
   have heig' : bernOp n (G.comp (1 - X)) = mu n m • G.comp (1 - X) := by
-    rw [bernOp_comp_reflect n hn, heig]
+    rw [bernOp_comp_reflect n (by lia), heig]
     simp [smul_eq_C_mul, mul_comp]
   obtain ⟨c, hc⟩ := eigen_unique n m hm hmn G (G.comp (1 - X)) hmon.ne_zero (by lia)
-    (by lia) heig heig'
-  have : c = (-1) ^ m := by
-    have h2 := congrArg (fun P => P.coeff m) hc
-    simp only [AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul] at h2
-    have hcm : G.coeff m = 1 := by rw [← hdeg]; exact hmon.leadingCoeff
-    rw [hlc, hcm, mul_one] at h2
-    exact h2.symm
-  rw [hc, this, smul_eq_C_mul]
+    (by simpa [natDegree_comp, natDegree_one_sub_X, hdeg] using hmn) heig heig'
+  have h2 := congrArg (fun P => P.coeff m) hc
+  simp only [hlc, hdeg ▸ hmon.coeff_natDegree, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul,
+    mul_one] at h2
+  rw [hc, ← h2, smul_eq_C_mul]
 
 /-- Linear independence of the polynomials `X^k (1-X)^(n-k)`, `k = 0..n`. -/
 lemma bbsum_eq_zero : ∀ (n : ℕ) (c : ℕ → ℝ),

@@ -238,16 +238,9 @@ theorem eq_of_commute_of_one_X {A B : Module.End ℝ ℝ[X]}
       have hb := congrArg (fun T : Module.End ℝ ℝ[X] => T (X ^ (n + 1))) hB.eq
       simp only [mul_apply_eq_comp, weightedDerivative_X_pow_succ, linearMap_C_mul,
         LinearMap.map_add, ih] at ha hb
-      have hc : (C (n + 1 : ℝ) : ℝ[X]) ≠ 0 := by
-        apply C_ne_zero.mpr
-        positivity
-      exact add_right_cancel (mul_left_cancel₀ hc (ha.trans hb.symm))
-  apply LinearMap.ext
-  intro p
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => simp only [map_add, hp, hq]
-  | monomial n a =>
-    rw [← C_mul_X_pow_eq_monomial, linearMap_C_mul, linearMap_C_mul, hpow]
+      exact add_right_cancel (mul_left_cancel₀ (C_ne_zero.mpr n.cast_add_one_ne_zero)
+        (ha.trans hb.symm))
+  exact (basisMonomials ℝ).ext fun n => by simpa [← X_pow_eq_monomial] using hpow n
 
 /-- A finite-order differential operator vanishes at a point on inputs with sufficiently
 high multiplicity at that point. -/

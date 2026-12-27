@@ -366,25 +366,12 @@ private theorem odd_monomial_recurrence (n k : ℕ) (hk : k ≤ n) :
 private theorem even_monomial_recurrence (n k : ℕ) (hk : k ≤ n) :
     (k + 1) • (X : ℝ[X]) ^ k + (n - k) • X ^ (k + 1) =
       X * (1 - X) * (X ^ k).derivative + (1 + C (n : ℝ) * X) * X ^ k := by
-  simp only [nsmul_eq_mul, derivative_X_pow, C_eq_natCast]
-  have hsub : ((n - k : ℕ) : ℝ[X]) = (n : ℝ[X]) - (k : ℝ[X]) := Nat.cast_sub hk
-  by_cases hkzero : k = 0
-  · subst k
-    simp
-  · have hkpos : 1 ≤ k := by lia
-    have hpow : (X : ℝ[X]) * X ^ (k - 1) = X ^ k := by rw [← pow_succ', Nat.sub_add_cancel hkpos]
-    have hpow2 : (X : ℝ[X]) * X ^ k = X ^ (k + 1) := by rw [← pow_succ']
-    rw [hsub]
-    simp only [Nat.cast_add, Nat.cast_one]
-    calc
-      (↑k + 1 : ℝ[X]) * X ^ k + ((n : ℝ[X]) - (k : ℝ[X])) * X ^ (k + 1) =
-          (↑k + 1 : ℝ[X]) * X ^ k +
-            ((n : ℝ[X]) - (k : ℝ[X])) * (X * X ^ k) := by
-            rw [hpow2]
-      _ = X * (1 - X) * ((k : ℝ[X]) * X ^ (k - 1)) +
-            (1 + (n : ℝ[X]) * X) * X ^ k := by
-            rw [← hpow]
-            ring
+  cases k with
+  | zero => simp
+  | succ k =>
+    simp only [nsmul_eq_mul, derivative_X_pow, C_eq_natCast, Nat.add_sub_cancel]
+    push_cast [Nat.cast_sub hk]
+    ring
 
 /-- The manuscript's odd-rank differential recurrence, proved for the actual
 permutation sum. -/

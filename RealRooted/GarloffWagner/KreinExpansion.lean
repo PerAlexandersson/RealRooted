@@ -29,19 +29,13 @@ theorem exists_kreinRootDeletedExpansion_right {f g : ℝ[X]}
   rcases exists_C_mul_sub_natDegree_lt_of_le hfg.2.1.1 hgdeg
       hfg.natDegree_le with ⟨c, hcdeg⟩
   rcases exists_kreinRootDeletedSub_dvd_right hfg c with ⟨l, hfactor, hsummand, hdiv⟩
-  have hwsdeg : (weightedSum l).natDegree < g.natDegree := by
-    apply natDegree_weightedSum_lt_of_forall hgdeg
-    intro ap hap
-    rcases hfactor ap hap with ⟨u, hfactor⟩
-    exact natDegree_lt_of_kreinDeleted_factor hfg.2.1.1 hfactor
-  have hresdeg : (f - C c * g - weightedSum l).natDegree < g.natDegree :=
-    natDegree_sub_lt_of_both_lt hgdeg hcdeg hwsdeg
-  have hzero : f - C c * g - weightedSum l = 0 :=
-    eq_zero_of_dvd_of_natDegree_lt hdiv hresdeg
-  refine ⟨c, l, hfactor, hsummand, ?_⟩
-  · have hsub : f - C c * g = weightedSum l := sub_eq_zero.mp hzero
-    rw [← hsub]
-    ring
+  have hwsdeg : (weightedSum l).natDegree < g.natDegree :=
+    natDegree_weightedSum_lt_of_forall hgdeg fun ap hap =>
+      let ⟨_, hu⟩ := hfactor ap hap
+      natDegree_lt_of_kreinDeleted_factor hfg.2.1.1 hu
+  have hzero := eq_zero_of_dvd_of_natDegree_lt hdiv
+    (natDegree_sub_lt_of_both_lt hgdeg hcdeg hwsdeg)
+  exact ⟨c, l, hfactor, hsummand, by linear_combination hzero⟩
 
 /-- A nonzero splitting polynomial precedes the polynomial obtained by adding
 one real linear factor. -/

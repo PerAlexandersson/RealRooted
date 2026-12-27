@@ -138,18 +138,13 @@ private theorem eval_specializeAtList_coordinate_complex {m : ℕ}
   rw [complexifyMv_specializeAtList, MvPolynomial.eval_specializeAtList]
   apply MvPolynomial.eval_eq_of_eq_on_vars
   intro k hk
-  have hk' : k ∈ p.vars := by
-    simpa [complexifyMv, MvPolynomial.vars_map_of_injective p
-      Complex.ofRealHom.injective] using hk
   by_cases hki : k = i
   · subst k
-    rw [MvPolynomial.specializeAtListAssignment_eq_of_not_mem]
-    · simp
-    · simp [coordinateSpectators]
-  · rw [MvPolynomial.specializeAtListAssignment_eq_of_mem]
-    · simp [hki]
-    · simpa [coordinateSpectators] using
-        (Finset.mem_toList.mpr (Finset.mem_erase.mpr ⟨hki, hk'⟩))
+    rw [MvPolynomial.specializeAtListAssignment_eq_of_not_mem] <;> simp [coordinateSpectators]
+  · have hmem : k ∈ coordinateSpectators p i := by
+      simpa [coordinateSpectators, hki, complexifyMv, MvPolynomial.vars_map_of_injective p
+        Complex.ofRealHom.injective] using hk
+    simp [MvPolynomial.specializeAtListAssignment_eq_of_mem _ _ hmem, hki]
 
 /-- A real-stable polynomial has a zero or split one-coordinate restriction. -/
 theorem MvRealStableOrZero.coordinateRestriction_zero_or_splits

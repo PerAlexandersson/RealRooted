@@ -121,16 +121,9 @@ private theorem eval_matchingPolyOn_ge {S : Finset V} {v : V} (hv : v ∈ S) {x 
   rw [G.matchingPolyOn_eq_X_mul_sub hv, eval_sub, eval_mul, eval_X, eval_finsetSum]
   have hsum : ∑ u ∈ (S.erase v).filter (G.Adj v),
       (G.matchingPolyOn ((S.erase v).erase u)).eval x ≤
-        ((S.erase v).filter (G.Adj v)).card * ((G.matchingPolyOn (S.erase v)).eval x / t) := by
-    rw [← nsmul_eq_mul, ← Finset.sum_const]
-    exact Finset.sum_le_sum fun u hu' => by
-      rw [le_div_iff₀ ht, mul_comm]
-      exact hu u hu'
-  have hring : (G.matchingPolyOn (S.erase v)).eval x *
-        (x - ((S.erase v).filter (G.Adj v)).card / t) =
-      x * (G.matchingPolyOn (S.erase v)).eval x -
-        ((S.erase v).filter (G.Adj v)).card * ((G.matchingPolyOn (S.erase v)).eval x / t) := by
-    ring
+        (G.matchingPolyOn (S.erase v)).eval x * (((S.erase v).filter (G.Adj v)).card / t) := by
+    rw [mul_div_left_comm, ← nsmul_eq_mul, ← Finset.sum_const]
+    exact Finset.sum_le_sum fun u hu' => (le_div_iff₀ ht).2 ((mul_comm _ _).trans_le (hu u hu'))
   linarith
 
 /-- The Heilmann–Lieb ratio induction.  Suppose every vertex of `S` has at most `Δ` neighbours

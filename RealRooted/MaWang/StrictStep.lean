@@ -34,18 +34,10 @@ theorem eval_mul_derivative_neg_of_auxiliary_sign_add_tail
       t.eval r * f.derivative.eval r ≤ 0)
     {r : ℝ} (hr : f.IsRoot r) :
     F.eval r * f.derivative.eval r < 0 := by
-  have hfeval : f.eval r = 0 := hr
-  have hhead :
-      v.eval r * (q.eval r * f.derivative.eval r) < 0 :=
-    mul_neg_of_neg_of_pos (hv_neg r hr) (hq_sign r hr)
-  calc
-    F.eval r * f.derivative.eval r =
-        (u * f + v * q + t).eval r * f.derivative.eval r := by rw [hrec]
-    _ = v.eval r * (q.eval r * f.derivative.eval r) +
-        t.eval r * f.derivative.eval r := by
-      rw [eval_add, eval_add, eval_mul, eval_mul, hfeval, mul_zero, zero_add]
-      ring
-    _ < 0 := add_neg_of_neg_of_nonpos hhead (ht_nonpos r hr)
+  have h1 := mul_neg_of_neg_of_pos (hv_neg r hr) (hq_sign r hr)
+  have h2 := ht_nonpos r hr
+  simp only [hrec, eval_add, eval_mul, show f.eval r = 0 from hr, mul_zero, zero_add]
+  nlinarith
 
 /-- The strict auxiliary term prevents a common old root even in the presence
 of a weakly signed tail. -/

@@ -84,19 +84,13 @@ theorem eval_columnPermanent_eq_prod_mul_eval_ferrersColumnPolynomial
         MvPolynomial.eval (fun j => 1 + (z j)⁻¹)
           (complexifyMv (ferrersColumnPolynomial A)) := by
   classical
-  unfold columnPermanent ferrersColumnPolynomial Matrix.permanent
-    complexifyMv
-  simp only [map_sum, map_prod, map_add, map_mul, MvPolynomial.map_C,
-    MvPolynomial.map_X, MvPolynomial.eval_C, MvPolynomial.eval_X]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro pi hpi
+  unfold columnPermanent ferrersColumnPolynomial Matrix.permanent complexifyMv
+  simp only [map_sum, map_prod, map_add, map_mul, map_sub, map_one, MvPolynomial.map_C,
+    MvPolynomial.map_X, MvPolynomial.eval_C, MvPolynomial.eval_X, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun pi _ => ?_
   rw [← Finset.prod_mul_distrib]
-  apply Finset.prod_congr rfl
-  intro j hj
-  have hzj := hz j
-  rw [map_sub, map_one]
-  field_simp
+  refine Finset.prod_congr rfl fun j _ => ?_
+  field_simp [hz j]
   ring
 
 /-- Stability of the specialized one-alphabet Ferrers polynomial implies

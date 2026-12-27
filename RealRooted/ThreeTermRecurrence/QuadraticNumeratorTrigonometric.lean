@@ -38,16 +38,10 @@ theorem eval_neg_cos_mul_sin (ε θ : ℝ) (n : ℕ) :
     simp only [E, polynomial_add_three, eval_sub, eval_mul, eval_X, eval_C,
       pow_succ]
     ring
-  have h0 : E 0 = 2 * (1 - Real.cos θ) := by simp [E]; ring
-  have h1 : E 1 = 2 * Real.cos θ * (2 * (1 - Real.cos θ)) - ε := by
-    simp [E, polynomial_two]
-    ring
   have hform := LinearRecurrence.isSolution_mul_sin_eq_cos hE n
-  rw [h0, h1] at hform
-  have hsin := Real.sin_add ((n : ℝ) * θ) θ
-  rw [show ((n : ℝ) + 1) * θ = (n : ℝ) * θ + θ by ring]
-  simp only [E, pow_succ] at hform ⊢
-  linear_combination -hform + 2 * (1 - Real.cos θ) * hsin
+  rw [show ((n : ℝ) + 1) * θ = n * θ + θ by ring]
+  simp [E, polynomial_two, pow_succ] at hform ⊢
+  linear_combination -hform + 2 * (1 - Real.cos θ) * Real.sin_add ((n : ℝ) * θ) θ
 
 /-- The left endpoint has the positive normalized value `ε(n - 1)`. -/
 theorem eval_neg_two (ε : ℝ) (n : ℕ) :
