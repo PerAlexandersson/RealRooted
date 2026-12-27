@@ -164,15 +164,9 @@ theorem isSimpleRealRooted_sub_C_of_eval_secondDerivative_neg {f : ℝ[X]}
       f.derivative.derivative.eval r * (f.eval r - s) < 0) :
     IsSimpleRealRooted (f - C s) := by
   apply isSimpleRealRooted_iff_splits_and_hasSimpleRoots.mpr
-  have hder_pos : HasPosLeadingCoeff f.derivative := hf_pos.derivative (by lia)
-  have hlevel_pos : HasPosLeadingCoeff (f - C s) :=
-    hasPosLeadingCoeff_sub_C hf_pos (by lia) s
-  have hder_degree : f.derivative.natDegree = f.natDegree - 1 :=
-    f.natDegree_derivative
-  have hpackage := strictInterl_package_of_eval_mul_derivative_neg_succ
-    hder_splits hder_pos hlevel_pos hder_degree (by
-      rw [Polynomial.natDegree_sub_C]
-      lia) fun r hr ↦ by
+  have hpackage := strictInterl_package_of_eval_mul_derivative_neg_succ hder_splits
+    (hf_pos.derivative (by lia)) (hasPosLeadingCoeff_sub_C hf_pos (by lia) s)
+    f.natDegree_derivative (by rw [Polynomial.natDegree_sub_C]; lia) fun r hr ↦ by
       simpa [Polynomial.eval_sub, mul_comm] using hsign r hr
   exact ⟨hpackage.2.2.1, hpackage.2.2.2.2.1⟩
 

@@ -119,21 +119,17 @@ theorem eval_derivative_modifiedLaguerre_ne_zero {n : ℕ} (hn : 1 ≤ n) {s r :
 (2026), arXiv:2611.40129, Proposition 3.1. -/
 private theorem isSimpleRealRooted_factorialJensenPolynomial_one (n : ℕ) :
     IsSimpleRealRooted (factorialJensenPolynomial n 1) := by
-  have hw : reciprocalFactorialPower 1 =
-      (fun k => ((ascPochhammer ℝ k).eval 1)⁻¹) := by
-    funext k
-    simp only [reciprocalFactorialPower, Real.rpow_one, ascPochhammer_eval_one]
-  have hf : (n.factorial : ℝ) ≠ 0 := by positivity
   have hscaled : C (n.factorial : ℝ) * factorialJensenPolynomial n 1 =
       generalizedLaguerre n 0 := by
-    simpa only [factorialJensenPolynomial, hw, ascPochhammer_eval_one, sub_self] using
+    unfold factorialJensenPolynomial reciprocalFactorialPower
+    simpa only [Real.rpow_one, ascPochhammer_eval_one, sub_self] using
       C_mul_jensenPolynomial_inv_ascPochhammer (α := 1) one_pos n
   have heq : factorialJensenPolynomial n 1 =
       C (n.factorial : ℝ)⁻¹ * generalizedLaguerre n 0 := by
-    rw [← hscaled, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hf, C_1, one_mul]
+    rw [← hscaled, ← mul_assoc, ← C_mul, inv_mul_cancel₀ (by positivity), C_1, one_mul]
   rw [heq]
   have hsimple := (generalizedLaguerre_hasSimpleRoots n (by norm_num : -1 ≤ (0 : ℝ))).C_mul
-    (inv_ne_zero hf)
+    (inv_ne_zero (Nat.cast_ne_zero.2 n.factorial_ne_zero))
   exact ⟨hsimple.ne_zero, (generalizedLaguerre_splits n (by norm_num)).C_mul _, hsimple⟩
 
 

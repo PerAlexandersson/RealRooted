@@ -71,19 +71,13 @@ private theorem exists_uniform_modulus_avoiding {γ : ℝ → ℂ} {w : ℂ} {a 
     ∃ δ' > 0, ∃ ρ > 0, (∀ t ∈ Icc a b, ρ ≤ ‖γ t - w‖) ∧
       ∀ t s, t ∈ Icc a b → s ∈ Icc a b → |t - s| < δ' →
         ‖γ t - γ s‖ < ρ / 2 := by
-  -- Step 1: positive lower bound ρ for ‖γ t - w‖ (distance from `w` to the curve image)
   obtain ⟨ρ, hρ_pos, h_dist_lb⟩ := exists_curve_dist_lower_bound
-    (by rw [Set.uIcc_of_le hab]; exact hγ) (by rw [Set.uIcc_of_le hab]; exact h_avoid)
+    (Set.uIcc_of_le hab ▸ hγ) (Set.uIcc_of_le hab ▸ h_avoid)
   rw [Set.uIcc_of_le hab] at h_dist_lb
-  -- Step 2: by uniform continuity on compact, get δ' for variation < ρ/2
-  have h_unif : UniformContinuousOn γ (Icc a b) :=
-    isCompact_Icc.uniformContinuousOn_of_continuous hγ
-  rw [Metric.uniformContinuousOn_iff] at h_unif
-  obtain ⟨δ', hδ'_pos, h_unif⟩ := h_unif (ρ / 2) (by linarith)
-  refine ⟨δ', hδ'_pos, ρ, hρ_pos, h_dist_lb, ?_⟩
-  intro t s ht hs h_dist
-  rw [← Complex.dist_eq]
-  exact h_unif t ht s hs (by rwa [Real.dist_eq])
+  obtain ⟨δ', hδ'_pos, h_unif⟩ := Metric.uniformContinuousOn_iff.1
+    (isCompact_Icc.uniformContinuousOn_of_continuous hγ) (ρ / 2) (by linarith)
+  exact ⟨δ', hδ'_pos, ρ, hρ_pos, h_dist_lb, fun t s ht hs h_dist =>
+    (Complex.dist_eq _ _ ▸ h_unif t ht s hs (by rwa [Real.dist_eq]))⟩
 
 /-! ### Segment-ratio helpers
 

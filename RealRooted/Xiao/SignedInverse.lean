@@ -226,16 +226,8 @@ theorem isTotallyNonneg_reflection_iff (A : LowerTriangularMatrix ℝ) (n : ℕ)
     convert hM.transpose.finRev using 1
     ext i j
     simp [Matrix.reindex_apply]
-  constructor
-  · intro h
-    convert hrefl _ h using 1
-    ext i j
-    simp only [Matrix.of_apply, Fin.val_rev, BrandenLeite.principalSection]
-    congr 1 <;> lia
-  · intro h
-    convert hrefl _ h using 1
-    ext i j
-    simp [Fin.val_rev, BrandenLeite.principalSection]
+  refine ⟨fun h => ?_, fun h => ?_⟩ <;> convert hrefl _ h using 1 <;> ext i j <;>
+    simp only [Matrix.of_apply, Fin.val_rev, BrandenLeite.principalSection] <;> congr 1 <;> lia
 
 end TotallyNonneg
 

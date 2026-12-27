@@ -70,20 +70,11 @@ theorem lagTwoEulerPolynomial_certificate
     {m : ℝ} {lambda : ℕ → ℝ} (hm : 1 ≤ m)
     (hlambda : ∀ n, 0 ≤ lambda n) (n : ℕ) :
     LagTwoEulerPairCertificate (lagTwoEulerPolynomial m lambda) n := by
-  apply lagTwoEuler_recurrence_certificate
-    (lagTwoEulerPolynomial m lambda) (fun _ ↦ 1) (fun _ ↦ m)
-      (fun j ↦ m * lambda j) 1 1 1
-  · norm_num
-  · norm_num
-  · norm_num
-  · rfl
-  · simp [lagTwoEulerPolynomial]
-  · intro k
-    norm_num
-  · intro k
-    simpa using hm
-  · exact fun k => mul_nonneg (by linarith) (hlambda (k + 2))
-  · exact lagTwoEulerPolynomial_succ_succ m lambda
+  exact lagTwoEuler_recurrence_certificate (lagTwoEulerPolynomial m lambda) (fun _ ↦ 1)
+    (fun _ ↦ m) (fun j ↦ m * lambda j) 1 1 1 (by norm_num) (by norm_num) (by norm_num) rfl
+    (by simp [lagTwoEulerPolynomial]) (fun k ↦ by norm_num) (fun k ↦ by simpa using hm)
+    (fun k => mul_nonneg (by linarith) (hlambda (k + 2)))
+    (lagTwoEulerPolynomial_succ_succ m lambda) n
 
 /-- The finite sum of triangle entries is the recursive row polynomial. -/
 theorem lagTwoEulerRow_eq

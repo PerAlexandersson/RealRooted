@@ -74,22 +74,17 @@ private lemma isPFPolynomial_of_X_add_one_pow_mul {p : ℝ[X]} (n : ℕ)
 its middle coefficient is at least twice an end coefficient. -/
 private lemma isPFPolynomial_symmetric_quadratic_iff (a m : ℝ) :
     IsPFPolynomial (C a * X ^ 2 + C m * X + C a) ↔ 0 ≤ a ∧ 2 * a ≤ m := by
-  constructor
-  · intro hp
-    have ha := hp.hasNonnegCoeffs 0
+  refine ⟨fun hp => ?_, fun ⟨ha, hm⟩ => ?_⟩
+  · have ha := hp.hasNonnegCoeffs 0
     have hm := hp.hasNonnegCoeffs 1
     have hdisc := quadratic_disc_coeff_le_of_splits_natDegree_le_two
       (p := C a * X ^ 2 + C m * X + C a) (by compute_degree) hp.splits
     norm_num [coeff_add, coeff_C_mul, coeff_X_pow] at ha hm hdisc
     exact ⟨ha, by nlinarith⟩
-  · rintro ⟨ha, hm⟩
-    apply IsPFPolynomial.of_realRooted_nonneg
-    · exact (((hasNonnegCoeffs_C ha).mul (hasNonnegCoeffs_X.pow 2)).add
-        ((hasNonnegCoeffs_C (by linarith : 0 ≤ m)).mul hasNonnegCoeffs_X)).add
-          (hasNonnegCoeffs_C ha)
-    · apply quadraticPoly_splits_of_discrim_nonneg_or_linear
-      dsimp [discrim]
-      nlinarith
+  · refine .of_realRooted_nonneg (fun k => ?_)
+      (quadraticPoly_splits_of_discrim_nonneg_or_linear (show 0 ≤ m ^ 2 - 4 * a * a by nlinarith))
+    rcases k with _ | _ | _ | k <;>
+      simp [coeff_X, coeff_X_pow, coeff_C, ha, show 0 ≤ m by linarith]
 
 /-- For degree bounds at least two, a symmetric quadratic diagonal weight preserves
 PF polynomials exactly when both parameters are nonnegative. -/

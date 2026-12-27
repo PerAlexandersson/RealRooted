@@ -55,18 +55,13 @@ theorem lcniz_polynomialValueEulerNumerator_prod {ι : Type*} (s : Finset ι) (p
       (polynomialValueEulerNumerator (p i)).coeff) :
     LCNIZ (polynomialValueEulerNumerator (∏ i ∈ s, p i)).natDegree
       (polynomialValueEulerNumerator (∏ i ∈ s, p i)).coeff := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    simp only [Finset.prod_empty, polynomialValueEulerNumerator_one, natDegree_one]
-    refine ⟨fun k hk => ?_, fun k hk hkd => by lia, fun i j k hij hjk hkd _ _ => by lia⟩
-    have : k = 0 := by lia
-    subst k
-    simp
-  | @insert i s hi ih =>
-    rw [Finset.prod_insert hi]
-    exact lcniz_polynomialValueEulerNumerator_mul
-      (hp i (Finset.mem_insert_self i s))
-      (ih fun j hj => hp j (Finset.mem_insert_of_mem hj))
+  refine Finset.prod_induction p
+    (fun q => LCNIZ (polynomialValueEulerNumerator q).natDegree
+      (polynomialValueEulerNumerator q).coeff)
+    (fun _ _ => lcniz_polynomialValueEulerNumerator_mul) ?_ hp
+  simp only [polynomialValueEulerNumerator_one, natDegree_one]
+  refine ⟨fun k hk => ?_, fun k hk hkd => by lia, fun i j k hij hjk hkd _ _ => by lia⟩
+  obtain rfl : k = 0 := by lia
+  simp
 
 end RealRooted.LiuMao

@@ -231,15 +231,11 @@ private lemma isRealRooted_right_of_affine_family_of_natDegree_succ_le
       ∀ {s t : ℝ}, 0 < s → 0 < t →
         ((((C s * X + C t) * f) + g) ≠ 0 ∧ (((C s * X + C t) * f) + g).Splits))
     (hdeg : f.natDegree + 1 ≤ g.natDegree) : (g ≠ 0 ∧ g.Splits) :=
-  AffineFamily.isRealRooted_of_add_C_mul_right_family_of_natDegree_le
-    (by
-      intro t ht
-      simpa [add_comm] using
-        AffineFamily.isRealRooted_add_left_of_affine_family_of_natDegree_succ_le
-          hf0 hg0 hfnn hgnn haff hdeg ht)
-    (hfnn.pos_leadingCoeff hf0)
-    (hgnn.pos_leadingCoeff hg0)
-    (by lia)
+  AffineFamily.isRealRooted_of_add_C_mul_right_family_of_natDegree_le (fun ht => by
+    simpa [add_comm] using
+      AffineFamily.isRealRooted_add_left_of_affine_family_of_natDegree_succ_le
+        hf0 hg0 hfnn hgnn haff hdeg ht)
+    (hfnn.pos_leadingCoeff hf0) (hgnn.pos_leadingCoeff hg0) (by lia)
 
 protected lemma AffineFamily.isRealRooted_right_of_affine_family_succDegree
     {f g : ℝ[X]}

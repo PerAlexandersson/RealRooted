@@ -90,19 +90,8 @@ theorem jacobiDifferentialOperator_X_pow {R : Type*} [CommRing R]
     jacobiDifferentialOperator b c (X ^ n) =
       C ((n : R) * ((n : R) + b - 1)) * X ^ (n - 1) -
         C ((n : R) * ((n : R) + c - 1)) * X ^ n := by
-  cases n with
-  | zero => simp [jacobiDifferentialOperator]
-  | succ n =>
-      rw [jacobiDifferentialOperator, derivative_X_pow_succ, derivative_mul,
-        derivative_C, zero_mul, zero_add]
-      cases n with
-      | zero =>
-          simp
-      | succ n =>
-          rw [derivative_X_pow_succ]
-          push_cast
-          simp only [map_add, map_sub, map_mul, map_one]
-          ring
+  rcases n with _ | _ | n <;> simp [jacobiDifferentialOperator]
+  ring
 
 /-- The shifted Jacobi operator on a monomial. -/
 theorem jacobiDifferentialOperator_monomial {R : Type*} [CommRing R]

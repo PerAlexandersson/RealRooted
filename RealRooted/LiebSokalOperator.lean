@@ -49,14 +49,8 @@ theorem iteratedPDerivAt_monomial
   induction k with
   | zero => simp [iteratedPDerivAt]
   | succ k ih =>
-      rw [iteratedPDerivAt, ih, MvPolynomial.pderiv_monomial]
-      have hsub : m - Finsupp.single i k - Finsupp.single i 1 =
-          m - Finsupp.single i (k + 1) := by
-        ext j
-        simp [Nat.sub_sub]
-      rw [hsub]
-      have hi : (m - Finsupp.single i k) i = m i - k := by simp
-      rw [hi, Nat.descFactorial_succ, Nat.cast_mul]
+      rw [iteratedPDerivAt, ih, MvPolynomial.pderiv_monomial, tsub_tsub, ← Finsupp.single_add,
+        Finsupp.tsub_apply, Finsupp.single_eq_same, Nat.descFactorial_succ, Nat.cast_mul]
       ring_nf
 
 /-- Iterated partial derivatives in `i` commute with multiplication by a factor that is constant

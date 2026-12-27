@@ -399,19 +399,12 @@ theorem isPolyaFreqSeq_of_isLeftProductionArray
     (hqLower : LowerTriangularMatrix.IsLowerTriangular q)
     (hq : HasTotallyNonnegativeLeadingTruncations q) (n : ℕ) :
     IsPolyaFreqSeq (a n) := by
-  rw [IsPolyaFreqSeq]
-  apply Matrix.IsTotallyNonneg.of_fin_truncations _ (fun r => toeplitzFin (a n) r)
-  · intro r i j
-    rfl
-  · intro r
-    have hproduct := finiteProduct_isTotallyNonneg hqLower hq n r
-    have hsub :
-        ((finiteProduct q n r).submatrix
-          (fun i : Fin (r + 1) => ⟨n + i.val, by lia⟩)
-          (fun j : Fin (r + 1) => ⟨j.val, by lia⟩)).IsTotallyNonneg :=
-      hproduct.submatrix (fun _ _ h => by lia) (fun _ _ h => by lia)
-    rw [← toeplitzFin_transpose_eq_submatrix_finiteProduct ha n r] at hsub
-    simpa using hsub.toRect.transpose.toSquare
+  refine Matrix.IsTotallyNonneg.of_fin_truncations _ (fun r => toeplitzFin (a n) r)
+    (fun r i j => rfl) fun r => ?_
+  rw [← Matrix.transpose_transpose (toeplitzFin (a n) r),
+    toeplitzFin_transpose_eq_submatrix_finiteProduct ha n r]
+  exact ((finiteProduct_isTotallyNonneg hqLower hq n r).submatrix
+    (fun _ _ h => by lia) (fun _ _ h => by lia)).toRect.transpose.toSquare
 
 /-- The polynomial whose coefficients are row `n` of a left-production array. -/
 def rowPolynomial (a : ℕ → ℕ → ℝ) (n : ℕ) : ℝ[X] :=
