@@ -88,23 +88,14 @@ theorem compression_X_mul (N ℓ : ℕ) (p : ℝ[X]) (hN : N ≠ 0) :
       C ((N.factorial : ℝ) / ((N + ℓ - 1).factorial : ℝ)) *
         (X * schurSzegoComp N (commonKernel (N + ℓ - 1)) p) := by
   ext k
-  cases k with
-  | zero => simp only [coeff_compression, coeff_C_mul, coeff_X_mul_zero,
-      mul_zero, ite_self]
-  | succ k =>
-      rw [coeff_compression, coeff_C_mul, coeff_X_mul, coeff_X_mul, coeff_schurSzegoComp]
-      have hbound : k + 1 ≤ N + 1 ↔ k ≤ N := by lia
-      by_cases hk : k ≤ N
-      · rw [ite_eq_left (hbound.mpr hk), ite_eq_left hk]
-        have hchoose : (Nat.choose N k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
-        have hmu : multiplier (N + 1) ℓ (k + 1) =
-            (((N.factorial : ℝ) / ((N + ℓ - 1).factorial : ℝ)) *
-              (commonKernel (N + ℓ - 1)).coeff k) / (Nat.choose N k : ℝ) := by
-          apply (eq_div_iff hchoose).mpr
-          simpa only [mul_comm] using choose_mul_multiplier_shift N ℓ k hN hk
-        rw [hmu]
-        ring
-      · simp only [hbound, hk, ite_false, mul_zero]
+  rcases k with _ | k
+  · simp only [coeff_compression, coeff_C_mul, coeff_X_mul_zero, mul_zero, ite_self]
+  rw [coeff_compression, coeff_C_mul, coeff_X_mul, coeff_X_mul, coeff_schurSzegoComp]
+  by_cases hk : k ≤ N
+  · rw [ite_eq_left (by lia), ite_eq_left hk, ← mul_div_assoc,
+      eq_div_iff (Nat.cast_ne_zero.2 (Nat.choose_pos hk).ne')]
+    linear_combination p.coeff k * choose_mul_multiplier_shift N ℓ k hN hk
+  · simp only [hk, show ¬k + 1 ≤ N + 1 by lia, ite_false, mul_zero]
 
 /-- Normalization of the unshifted kernel coefficients. -/
 private theorem coeff_kernel_mul_multiplier (N ℓ : ℕ) (a : ℝ) (k : ℕ) (hN : N ≠ 0)
@@ -114,19 +105,10 @@ private theorem coeff_kernel_mul_multiplier (N ℓ : ℕ) (a : ℝ) (k : ℕ) (h
   have hi : N + 1 + ℓ = N + ℓ + 1 := by lia
   by_cases hguard : 2 * k ≤ N + ℓ + 1
   · rw [coeff_kernel N ℓ a k hN, ite_eq_left hguard, multiplier, hi, ite_eq_left hguard,
-      Nat.cast_choose ℝ hk]
-    have hindex : N + 1 - k = (N - k) + 1 := by lia
-    have hcast : ((N - k : ℕ) : ℝ) + 1 = (N : ℝ) + 1 - (k : ℝ) := by
-      rw [Nat.cast_sub hk]
-      ring
-    rw [hindex, Nat.factorial_succ]
-    push_cast
-    rw [hcast]
-    have hprev : ((N + ℓ - 1).factorial : ℝ) ≠ 0 := by positivity
-    have hkfac : (k.factorial : ℝ) ≠ 0 := by positivity
-    have hNfac : ((N - k).factorial : ℝ) ≠ 0 := by positivity
-    have hden : ((N + ℓ + 1 - 2 * k).factorial : ℝ) ≠ 0 := by positivity
+      Nat.cast_choose ℝ hk, show N + 1 - k = (N - k) + 1 by lia, Nat.factorial_succ]
+    push_cast [Nat.cast_sub hk]
     field_simp
+    ring
   · rw [coeff_kernel N ℓ a k hN, ite_eq_right hguard, multiplier, hi, ite_eq_right hguard,
       mul_zero, mul_zero]
 

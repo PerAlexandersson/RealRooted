@@ -118,22 +118,11 @@ theorem coeff_binaryRunPolynomial_of_pos_formula (n m k : ℕ)
       ((Nat.choose (m - 1) (k - 1) : ℝ) *
           (Nat.choose (n + 1 - m) k : ℝ)) /
         (Nat.choose n m : ℝ) := by
-  rw [binaryRunPolynomial, ite_eq_right (ne_of_gt hm0),
-    Polynomial.finsetSum_coeff]
-  by_cases hkn : k ≤ n
-  · rw [Finset.sum_eq_single k]
-    · simp
-    · intro b hb hbk
-      simp [coeff_monomial, hbk]
-    · exact fun hnot => (hnot (Finset.mem_Icc.mpr ⟨hk0, hkn⟩)).elim
-  · have htop : n + 1 - m < k := by lia
-    rw [Finset.sum_eq_zero]
-    · simp [Nat.choose_eq_zero_of_lt htop]
-    · intro b hb
-      rw [coeff_monomial, Finsupp.single_apply, ite_eq_right]
-      intro hbk
-      subst b
-      exact hkn (Finset.mem_Icc.mp hb).2
+  rw [binaryRunPolynomial, ite_eq_right (ne_of_gt hm0), Polynomial.finsetSum_coeff]
+  simp only [coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq', Finset.mem_Icc]
+  split_ifs with h
+  · rfl
+  · simp [Nat.choose_eq_zero_of_lt (show n + 1 - m < k by lia)]
 
 /-- Every nonconstant binary-run basis image has zero constant term. -/
 theorem coeff_zero_binaryRunPolynomial_of_pos (n m : ℕ) (hm0 : 0 < m) :
@@ -266,25 +255,12 @@ private theorem coeff_comp_binaryRunPolynomial_pos
 private theorem coeff_zero_comp_binaryRunPolynomial
     (n m : ℕ) (hm0 : 0 < m) (hm : m ≤ n) :
     ((binaryRunPolynomial n m).comp (X + 1)).coeff 0 = 1 := by
+  have h := congrArg (Nat.cast : ℕ → ℝ) (binaryRun_weighted_sum_zero n m hm0 hm)
+  push_cast at h
   rw [coeff_comp_binaryRunPolynomial n m 0 hm0]
-  calc
-    (∑ r ∈ Finset.Icc 1 n,
-        (((Nat.choose (m - 1) (r - 1) : ℝ) *
-            (Nat.choose (n + 1 - m) r : ℝ)) /
-          (Nat.choose n m : ℝ)) * (Nat.choose r 0 : ℝ)) =
-        (∑ r ∈ Finset.Icc 1 n,
-          ((Nat.choose r 0 * Nat.choose (m - 1) (r - 1) *
-            Nat.choose (n + 1 - m) r : ℕ) : ℝ)) /
-          (Nat.choose n m : ℝ) := by
-      rw [Finset.sum_div]
-      apply Finset.sum_congr rfl
-      intro r hr
-      push_cast
-      ring
-    _ = (Nat.choose n m : ℝ) / (Nat.choose n m : ℝ) := by
-      congr 1
-      exact_mod_cast binaryRun_weighted_sum_zero n m hm0 hm
-    _ = 1 := div_self (Nat.cast_ne_zero.mpr (Nat.choose_pos hm).ne')
+  simp_rw [div_mul_eq_mul_div, ← Finset.sum_div]
+  rw [div_eq_one_iff_eq (Nat.cast_ne_zero.2 (Nat.choose_pos hm).ne'), ← h]
+  exact Finset.sum_congr rfl fun r _ => by ring
 
 /-- Shifted binary-run coefficient identity:
 `[Y^k] J_{n,m}(1+Y) = choose(m,k) choose(n+1-m,k) / choose(n,k)`. -/

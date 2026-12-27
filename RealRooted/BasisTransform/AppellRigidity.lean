@@ -440,21 +440,10 @@ theorem coeff_sub_one_eq_linear_add_choose
     (P n).coeff (n - 1) =
       (Q 1).coeff 0 * n +
         (2 * (Q 2).coeff 1) * (n.choose 2 : ℝ) := by
-  rw [coeff_eq_sum_of_isAppellExpansion hPQ hQ hn]
-  rw [show (2 : ℕ) = 1 + 1 by norm_num,
-    Finset.sum_Icc_succ_top (by norm_num), Finset.Icc_self,
-    Finset.sum_singleton]
-  rw [Nat.descFactorial_eq_factorial_mul_choose]
+  rw [coeff_eq_sum_of_isAppellExpansion hPQ hQ hn,
+    show Finset.Icc 1 (2 * 1) = {1, 2} from rfl, Finset.sum_pair (by norm_num),
+    Nat.descFactorial_one, Nat.descFactorial_eq_factorial_mul_choose]
   norm_num
-  have hchoose : n * (n - 1) = 2 * n.choose 2 := by
-    calc
-      n * (n - 1) = n.descFactorial 2 := by
-        simp [Nat.descFactorial, Nat.mul_comm]
-      _ = 2 * n.choose 2 := by
-        rw [Nat.descFactorial_eq_factorial_mul_choose]
-        norm_num
-  have hchooseR : (n : ℝ) * (n - 1 : ℕ) = 2 * (n.choose 2 : ℝ) := by exact_mod_cast hchoose
-  rw [mul_comm (↑(n - 1) : ℝ) (↑n : ℝ), hchooseR]
   ring
 
 /-- The constant coefficient of the first differential coefficient is the

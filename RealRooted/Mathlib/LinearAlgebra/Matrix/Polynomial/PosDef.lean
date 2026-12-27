@@ -290,20 +290,11 @@ private theorem congr_updateCol_one_diagonal {n : Type*} [Fintype n] [DecidableE
     (∀ i, i ≠ j → G' i i = G i i) ∧
       G' j j = ∑ i, ∑ k, v i * G i k * v k := by
   dsimp only
-  have hone_right (f : n → ℝ[X]) (i : n) :
-      (∑ k, f k * (1 : Matrix n n ℝ[X]) k i) = f i := by
-    simpa only [dotProduct, Matrix.one_apply, Pi.single_apply] using
-      dotProduct_single_one f i
-  have hone_left (f : n → ℝ[X]) (i : n) :
-      (∑ k, (1 : Matrix n n ℝ[X]) k i * f k) = f i := by
-    simpa only [dotProduct, Matrix.one_apply, Pi.single_apply] using
-      single_one_dotProduct i f
   constructor
   · intro i hij
-    simp only [Matrix.mul_apply, transpose_apply, updateCol_apply, ite_eq_right hij]
-    rw [hone_right, hone_left]
-  · simp only [Matrix.mul_apply, transpose_apply, updateCol_apply]
-    simp only [ite_true, Finset.sum_mul, mul_assoc]
+    simp [Matrix.mul_apply, hij, Matrix.one_apply]
+  · simp only [Matrix.mul_apply, transpose_apply, updateCol_apply, ite_true, Finset.sum_mul,
+      mul_assoc]
     rw [Finset.sum_comm]
 
 /-- Every summand in the changed diagonal has degree at most twice the maximal weight. -/

@@ -168,23 +168,12 @@ theorem coeff_basisTransform_natDegree_eq_one_of_monic
     (hBdeg : ∀ n, (B n).natDegree = n)
     (hBmonic : ∀ n, (B n).Monic) {p : R[X]} (hp : p.Monic) :
     (basisTransform B p).coeff p.natDegree = 1 := by
-  rw [coeff_basisTransform, Polynomial.sum_def]
-  have hnmem : p.natDegree ∈ p.support :=
-    natDegree_mem_support_of_ne_zero hp.ne_zero
-  rw [Finset.sum_eq_single_of_mem p.natDegree hnmem]
-  · rw [hp.coeff_natDegree]
-    have hcoeff : (B p.natDegree).coeff p.natDegree = 1 := by
-      have htop := (hBmonic p.natDegree).coeff_natDegree
-      rwa [hBdeg p.natDegree] at htop
-    simp [hcoeff]
+  rw [coeff_basisTransform, Polynomial.sum_def,
+    Finset.sum_eq_single_of_mem p.natDegree (natDegree_mem_support_of_ne_zero hp.ne_zero)]
+  · simpa [hp.coeff_natDegree, hBdeg] using (hBmonic p.natDegree).coeff_natDegree
   · intro n hn hne
-    have hnle : n ≤ p.natDegree :=
-      le_natDegree_of_ne_zero (Polynomial.mem_support_iff.mp hn)
-    have hnlt : n < p.natDegree := lt_of_le_of_ne hnle hne
-    have hzero : (B n).coeff p.natDegree = 0 := by
-      apply coeff_eq_zero_of_natDegree_lt
-      rwa [hBdeg n]
-    simp [hzero]
+    have := le_natDegree_of_ne_zero (Polynomial.mem_support_iff.mp hn)
+    simp [coeff_eq_zero_of_natDegree_lt ((hBdeg n).trans_lt (lt_of_le_of_ne this hne))]
 
 /-- A degree-exact monic triangular basis sends monic polynomials to monic
 polynomials. -/

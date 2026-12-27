@@ -209,24 +209,18 @@ private theorem coeffs_nonneg_from_euler {E A : ℝ⟦X⟧}
     (h₀ : 0 ≤ coeff 0 E) (hA₀ : coeff 0 A = 0)
     (hA : ∀ n, 0 ≤ coeff n A) (h : X * derivative E = A * E) :
     ∀ n, 0 ≤ coeff n E := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    cases n with
-    | zero => exact h₀
-    | succ k =>
-      have heq := congrArg (fun F : ℝ⟦X⟧ => coeff (k + 1) F) h
-      change coeff (k + 1) (X * derivative E) = coeff (k + 1) (A * E) at heq
-      rw [coeff_succ_X_mul, coeff_derivative, coeff_mul] at heq
-      have hs : 0 ≤ coeff (k + 1) E * ((k : ℝ) + 1) := by
-        rw [heq]
-        apply Finset.sum_nonneg
-        intro v hv
-        have hv' := Finset.mem_antidiagonal.mp hv
-        by_cases hz : v.1 = 0
-        · simp [hz, hA₀]
-        · exact mul_nonneg (hA _) (ih _ (by lia))
-      exact nonneg_of_mul_nonneg_left hs (by positivity)
+  refine fun n => Nat.strong_induction_on n fun n ih => ?_
+  rcases n with _ | k
+  · exact h₀
+  have heq := congrArg (coeff (k + 1)) h
+  rw [coeff_succ_X_mul, coeff_derivative, coeff_mul] at heq
+  refine nonneg_of_mul_nonneg_left (b := (k : ℝ) + 1) ?_ (by positivity)
+  rw [heq]
+  refine Finset.sum_nonneg fun v hv => ?_
+  have hv' := Finset.mem_antidiagonal.mp hv
+  by_cases hz : v.1 = 0
+  · simp [hz, hA₀]
+  · exact mul_nonneg (hA _) (ih _ (by lia))
 
 private theorem moment_euler_identity {E M : ℝ⟦X⟧} {s : ℝ}
     (hD : X * E - C (2 * s) * (X * E) ^ 2 + 3 * (X * E) ^ 3 = X)

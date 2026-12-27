@@ -60,19 +60,10 @@ theorem coeff_finiteFreeMultiplicativeConvolution
       else 0 := by
   rw [finiteFreeMultiplicativeConvolution, coeff_C_mul,
     coeff_comp_neg_X, coeff_schurSzegoComp]
-  by_cases hj : j ≤ d
-  · simp only [ite_eq_left hj]
-    calc
-      (-1 : ℝ) ^ d *
-          (p.coeff j * q.coeff j / (Nat.choose d j : ℝ) *
-            (-1 : ℝ) ^ j) =
-          ((-1 : ℝ) ^ d * (-1 : ℝ) ^ j) *
-            (p.coeff j * q.coeff j / (Nat.choose d j : ℝ)) := by ring
-      _ = (-1 : ℝ) ^ (d - j) *
-            (p.coeff j * q.coeff j / (Nat.choose d j : ℝ)) := by
-        rw [Parity.neg_one_pow_mul_eq_neg_one_pow_sub hj]
-  · simp only [ite_eq_right hj]
-    simp
+  split_ifs with hj
+  · rw [← Parity.neg_one_pow_mul_eq_neg_one_pow_sub hj]
+    ring
+  · simp
 
 /-- Signed reciprocal reversal does not leave a valid degree box. -/
 theorem natDegree_signedReciprocal_le {d : ℕ} {p : ℝ[X]}

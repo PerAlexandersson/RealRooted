@@ -273,15 +273,10 @@ theorem coeff_nonneg_of_substitution_ode {B : PowerSeries ℝ} {a b l : ℝ}
     have h := congrArg (PowerSeries.coeff n) hode
     rw [PowerSeries.coeff_derivative, map_add, map_add,
       PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul] at h
-    have hc : 0 ≤ PowerSeries.coeff n (PowerSeries.C a) := by
-      simp only [PowerSeries.coeff_C]
-      split_ifs <;> positivity
-    have hx : 0 ≤ PowerSeries.coeff n (PowerSeries.X : PowerSeries ℝ) := by
-      simp only [PowerSeries.coeff_X]
-      split_ifs <;> positivity
     have hnonneg : 0 ≤ PowerSeries.coeff (n + 1) B * (n + 1 : ℝ) := by
       rw [h]
-      exact add_nonneg (add_nonneg hc (mul_nonneg hb hx)) (mul_nonneg hl ih)
+      simp only [PowerSeries.coeff_C, PowerSeries.coeff_X]
+      split_ifs <;> positivity
     exact nonneg_of_mul_nonneg_left hnonneg (by positivity)
 
 private theorem exponentialKernel_X : exponentialKernel (PowerSeries.X : PowerSeries ℝ) =

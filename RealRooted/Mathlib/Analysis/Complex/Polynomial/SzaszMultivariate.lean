@@ -204,23 +204,10 @@ private lemma coeff_diag (p : MvPolynomial σ ℂ) (s : Finset (σ →₀ ℕ))
     (diag p).coeff d = ∑ α ∈ s with ∑ i, α i = d, p.coeff α := by
   classical
   conv_lhs => rw [diag, MvPolynomial.as_sum p, map_sum]
-  rw [Polynomial.finsetSum_coeff]
-  have : ∀ α : σ →₀ ℕ,
-      (MvPolynomial.aeval (fun _ => (Polynomial.X : Polynomial ℂ))
-        (MvPolynomial.monomial α (p.coeff α))).coeff d =
-          if ∑ i, α i = d then p.coeff α else 0 := by
-    intro α
-    rw [MvPolynomial.aeval_monomial, Finsupp.prod_pow, Finset.prod_pow_eq_pow_sum]
-    rw [Polynomial.algebraMap_eq, Polynomial.coeff_C_mul_X_pow]
-    simp only [eq_comm]
-  simp_rw [this]
-  rw [← Finset.sum_filter]
-  apply Finset.sum_subset
-  · intro α; simp only [Finset.mem_filter]; exact fun h => ⟨hs h.1, h.2⟩
-  · intro α h1 h2
-    simp only [Finset.mem_filter, not_and] at h1 h2
-    by_contra hc
-    exact h2 (MvPolynomial.mem_support_iff.2 hc) h1.2
+  simp_rw [Polynomial.finsetSum_coeff, MvPolynomial.aeval_monomial, Finsupp.prod_pow,
+    Finset.prod_pow_eq_pow_sum, Polynomial.algebraMap_eq, Polynomial.coeff_C_mul_X_pow, eq_comm]
+  rw [Finset.sum_filter]
+  exact (Finset.sum_subset hs fun α _ h => by simp [MvPolynomial.notMem_support_iff.mp h]).symm
 
 lemma coeff_jensenOp (β α : σ →₀ ℕ) (f : MvPolynomial σ ℂ) :
     (jensenOp β f).coeff α = (jensen α β : ℂ) * f.coeff α := by

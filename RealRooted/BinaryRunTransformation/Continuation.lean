@@ -486,22 +486,9 @@ private theorem coeff_binaryRunTransform_three {p : ℝ[X]}
       (binaryRunTransform 3 p).coeff 1 =
         p.coeff 1 + 2 * p.coeff 2 / 3 + p.coeff 3 ∧
       (binaryRunTransform 3 p).coeff 2 = p.coeff 2 / 3 := by
-  constructor
-  · rw [coeff_binaryRunTransform_eq_sum_range hpdeg]
-    norm_num [Finset.sum_range_succ, binaryRunPolynomial,
-      Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finsupp.single_apply,
-      Polynomial.coeff_one]
-  constructor
-  · rw [coeff_binaryRunTransform_eq_sum_range hpdeg]
-    norm_num [Finset.sum_range_succ, binaryRunPolynomial,
-      Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finsupp.single_apply,
-      Polynomial.coeff_one]
-    ring_nf
-  · rw [coeff_binaryRunTransform_eq_sum_range hpdeg]
-    norm_num [Finset.sum_range_succ, binaryRunPolynomial,
-      Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finsupp.single_apply,
-      Polynomial.coeff_one]
-    ring
+  refine ⟨?_, ?_, ?_⟩ <;> rw [coeff_binaryRunTransform_eq_sum_range hpdeg] <;>
+    norm_num [Finset.sum_range_succ, binaryRunPolynomial, Polynomial.finsetSum_coeff,
+      Polynomial.coeff_monomial, Finsupp.single_apply, Polynomial.coeff_one] <;> ring_nf
 
 private theorem isPFPolynomial_binaryRunTransform_of_le_three
     {n : ℕ} (hn : n ≤ 3) {p : ℝ[X]} (hp : IsPFPolynomial p)

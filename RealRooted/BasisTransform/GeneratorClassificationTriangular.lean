@@ -192,16 +192,7 @@ theorem coe_log_monicTriangularRestriction_apply
     ← Rat.cast_smul_eq_qsmul ℝ, Submodule.coe_sum, Submodule.coe_smul,
     monicTriangularRestriction_sub_one_pow_apply, Rat.cast_div, Rat.cast_pow,
     Rat.cast_neg, Rat.cast_one, Rat.cast_natCast, smul_eq_C_mul]
-  rw [finiteEndomorphismLog_apply]
-  symm
-  apply Finset.sum_subset
-  · intro j hj
-    simp only [mem_Icc, mem_range] at hj ⊢
-    lia
-  · intro j hj hjnot
-    have hj0 : j = 0 := by
-      simp only [mem_Icc, mem_range, not_and_or, not_le] at hj hjnot
-      lia
-    simp [hj0]
+  rw [finiteEndomorphismLog_apply, Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot (by lia)]
+  simp [Finset.Ico_add_one_right_eq_Icc]
 
 end RealRooted.GeneratorClassification

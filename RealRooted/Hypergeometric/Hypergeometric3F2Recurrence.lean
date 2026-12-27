@@ -59,16 +59,10 @@ private lemma coefficient_identity {a b : ℝ} (ha : 1 ≤ a) (hb : a ≤ b) (n 
         doublePochhammerE a b n * (n + a + b - 1) *
           (n + 2 - k) * (n + 1 - k)) := by
   have hn : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
-  have h₁ : 3 * ((n : ℝ) + 2) + a + b - 2 ≠ 0 := by linarith
-  have h₂ : 3 * ((n : ℝ) + 2) + a + b - 5 ≠ 0 := by linarith
-  have hd : doublePochhammerD a b n * (3 * ((n : ℝ) + 2) + a + b - 2) =
-      6 * (n + a + b) * (n + a + 1) * (n + b + 1) :=
-    div_mul_cancel₀ _ h₁
-  have he : doublePochhammerE a b n * (3 * ((n : ℝ) + 2) + a + b - 5) =
-      3 * (n + 1) * ((n + 1) ^ 2 - (b - a) ^ 2) := div_mul_cancel₀ _ h₂
+  have hd := (eq_div_iff (by linarith)).1 (rfl : doublePochhammerD a b n = _)
+  have he := (eq_div_iff (by linarith)).1 (rfl : doublePochhammerE a b n = _)
   unfold doublePochhammerB
-  linear_combination
-    ((n + 1) * k * (n + a + b + 2 * k - 1)) * hd +
+  linear_combination ((n + 1) * k * (n + a + b + 2 * k - 1)) * hd +
     ((n + a + b) * (n + 2 - k) * k) * he
 
 private lemma row_two (a b : ℝ) (n k : ℕ) :

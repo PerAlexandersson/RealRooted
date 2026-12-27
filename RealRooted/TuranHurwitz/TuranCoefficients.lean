@@ -40,17 +40,11 @@ theorem coeff_paired_shiftedSeries (P : ℕ → ℝ[X]) (m n : ℕ) (u : ℂ) :
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   simp only [PowerSeries.coeff_rescale, shiftedSeries, PowerSeries.coeff_mk]
   rw [turan, map_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
-  have hjle : j ≤ 2 * n := by simpa using (Finset.mem_range.mp hj)
-  have hindex : m + (2 * n - j) = m + 2 * n - j := by lia
+  refine Finset.sum_congr rfl fun j hj => ?_
   have hsign : (-1 : ℂ) ^ n * (-1 : ℂ) ^ (n + j) = (-1 : ℂ) ^ j := by
-    have hs : (-1 : ℂ) ^ n * (-1 : ℂ) ^ n = 1 := by rw [← mul_pow]; simp
-    rw [pow_add, ← mul_assoc, hs, one_mul]
-  simp only [map_mul, Polynomial.aeval_C]
-  simp only [map_div₀, map_pow, map_neg, map_one, map_mul, map_natCast]
-  rw [hindex]
-  simp only [div_eq_mul_inv, mul_inv_rev]
+    simp [pow_add, ← mul_assoc, ← mul_pow]
+  simp only [map_mul, Polynomial.aeval_C, map_div₀, map_pow, map_neg, map_one, map_natCast,
+    (Nat.add_sub_assoc (Finset.mem_range_succ_iff.mp hj) m).symm]
   linear_combination -hsign *
     ((j.factorial : ℂ)⁻¹ * ((2 * n - j).factorial : ℂ)⁻¹ *
       Polynomial.aeval u (P (m + j)) * Polynomial.aeval u (P (m + 2 * n - j)))
