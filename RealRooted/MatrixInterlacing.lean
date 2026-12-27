@@ -578,18 +578,9 @@ private theorem interlacingPair
     (hfrr : f ≠ 0 → f.Splits) (hgrr : g ≠ 0 → g.Splits) :
     IsInterlacingSeq0NonnegRealRooted [f, g] := by
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [isInterlacingSeq0_iff_pairwise]
-    simpa using hfg
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl
-    · exact hfnn
-    · exact hgnn
-  · intro p hp hp0
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl
-    · exact ⟨hp0, hfrr hp0⟩
-    · exact ⟨hp0, hgrr hp0⟩
+  · simpa [isInterlacingSeq0_iff_pairwise] using hfg
+  · simp [hfnn, hgnn]
+  · simp +contextual [hfrr, hgrr]
 
 private theorem splits_X_sq : (X ^ 2 : ℝ[X]).Splits :=
   isRealRooted_X.2.pow 2

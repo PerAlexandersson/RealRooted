@@ -134,20 +134,15 @@ theorem isFinitePFMultiplierSequence_iff_visible (A V c : ℝ) (d : ℕ) :
     IsFinitePFMultiplierSequence d (weight A V c) ↔
       (∀ k ≤ d, 0 ≤ weight A V c k) ∧
         (d ≤ 1 ∨ 0 ≤ 4 * A * c + d * (V ^ 2 - 4 * A * c)) := by
-  constructor
-  · intro h
-    have hw (k : ℕ) (hk : k ≤ d) : 0 ≤ weight A V c k := by
+  refine ⟨fun h => ?_, fun ⟨hw, hd⟩ => ?_⟩
+  · have hw (k : ℕ) (hk : k ≤ d) : 0 ≤ weight A V c k := by
       have hp := h (isPFPolynomial_X.pow k) (by simpa only [natDegree_X_pow] using hk)
       simpa only [coeff_diagonalOperator, coeff_X_pow_self, mul_one] using hp.hasNonnegCoeffs k
-    refine ⟨hw, ?_⟩
-    by_cases hd : d ≤ 1
-    · exact Or.inl hd
-    · exact Or.inr ((isFinitePFMultiplierSequence_iff (by lia) hw).mp h)
-  · rintro ⟨hw, hd | hdisc⟩
-    · exact isFinitePFMultiplierSequence_of_le_one hd hw
-    · by_cases hd : 2 ≤ d
-      · exact (isFinitePFMultiplierSequence_iff hd hw).mpr hdisc
-      · exact isFinitePFMultiplierSequence_of_le_one (by lia) hw
+    exact ⟨hw, or_iff_not_imp_left.2 fun hd =>
+      (isFinitePFMultiplierSequence_iff (by lia) hw).mp h⟩
+  · by_cases h1 : d ≤ 1
+    · exact isFinitePFMultiplierSequence_of_le_one h1 hw
+    · exact (isFinitePFMultiplierSequence_iff (by lia) hw).mpr (hd.resolve_left h1)
 
 /-- Degree zero sees exactly the constant weight. -/
 theorem isFinitePFMultiplierSequence_zero_iff (A V c : ℝ) :
@@ -203,19 +198,15 @@ theorem isFinitePFMultiplierSequence_iff_of_nonneg {A V c : ℝ} {d : ℕ} (hd :
 /-- With globally nonnegative weights, a single inequality classifies all degrees. -/
 theorem isPFMultiplierSequence_iff {A V c : ℝ} (hw : ∀ k, 0 ≤ weight A V c k) :
     IsPFMultiplierSequence (weight A V c) ↔ 4 * A * c ≤ V ^ 2 := by
-  constructor
-  · intro h
-    by_contra hn
-    have hgap : 0 < 4 * A * c - V ^ 2 := sub_pos.mpr (lt_of_not_ge hn)
+  refine ⟨fun h => le_of_not_gt fun hn => ?_, fun h d => ?_⟩
+  · have hgap : 0 < 4 * A * c - V ^ 2 := sub_pos.mpr hn
     obtain ⟨n, hn⟩ := exists_nat_gt (4 * A * c / (4 * A * c - V ^ 2))
-    have hn' := (div_lt_iff₀ hgap).mp hn
     have hcap := (isFinitePFMultiplierSequence_iff (by lia : 2 ≤ n + 2)
       (fun k _ => hw k)).mp (h (n + 2))
     push_cast at hcap
-    nlinarith
-  · intro h d
-    by_cases hd : 2 ≤ d
-    · apply (isFinitePFMultiplierSequence_iff hd (fun k _ => hw k)).mpr
+    nlinarith [(div_lt_iff₀ hgap).mp hn]
+  · by_cases hd : 2 ≤ d
+    · refine (isFinitePFMultiplierSequence_iff hd (fun k _ => hw k)).mpr ?_
       have hd' : (1 : ℝ) ≤ d := by exact_mod_cast (by lia : 1 ≤ d)
       nlinarith [mul_nonneg (sub_nonneg.mpr hd') (sub_nonneg.mpr h), sq_nonneg V]
     · exact isFinitePFMultiplierSequence_of_le_one (by lia) (fun k _ => hw k)

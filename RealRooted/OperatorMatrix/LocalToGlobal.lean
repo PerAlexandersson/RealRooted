@@ -145,17 +145,11 @@ private lemma isPFPolynomial_entry_of_blocks {m n : ℕ}
     IsPFPolynomial (M i j p) := by
   obtain ⟨k, hki⟩ := exists_fin_ne hm i
   obtain ⟨l, hlj⟩ := exists_fin_ne hn j
-  rcases lt_or_gt_of_ne hki with hki | hik
-  · rcases lt_or_gt_of_ne hlj with hlj | hjl
-    · simpa using
-        (hblock k i l j hki hlj 0 p IsPFPolynomial.zero hp (interl_zero_left p)).2.1
-    · simpa using
-        (hblock k i j l hki hjl p 0 hp IsPFPolynomial.zero (interl_zero_right p)).2.1
-  · rcases lt_or_gt_of_ne hlj with hlj | hjl
-    · simpa using
-        (hblock i k l j hik hlj 0 p IsPFPolynomial.zero hp (interl_zero_left p)).1
-    · simpa using
-        (hblock i k j l hik hjl p 0 hp IsPFPolynomial.zero (interl_zero_right p)).1
+  rcases lt_or_gt_of_ne hki with hki | hik <;> rcases lt_or_gt_of_ne hlj with hlj | hjl
+  · simpa using (hblock k i l j hki hlj 0 p IsPFPolynomial.zero hp (interl_zero_left p)).2.1
+  · simpa using (hblock k i j l hki hjl p 0 hp IsPFPolynomial.zero (interl_zero_right p)).2.1
+  · simpa using (hblock i k l j hik hlj 0 p IsPFPolynomial.zero hp (interl_zero_left p)).1
+  · simpa using (hblock i k j l hik hjl p 0 hp IsPFPolynomial.zero (interl_zero_right p)).1
 
 private lemma interl_entries_of_blocks {m n : ℕ}
     (M : Fin m → Fin n → ℝ[X] →ₗ[ℝ] ℝ[X]) (hn : 2 ≤ n)

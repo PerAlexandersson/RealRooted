@@ -118,22 +118,11 @@ def IsLimitOfZeros (F : ℕ → ℂ → ℂ) (z : ℂ) : Prop :=
 /-- The set of liminf limits of zeros of a sequence of complex-valued functions is closed. -/
 theorem isClosed_isLimitOfZeros (F : ℕ → ℂ → ℂ) :
     IsClosed {z | IsLimitOfZeros F z} := by
-  rw [← isOpen_compl_iff]
-  apply isOpen_iff_mem_nhds.mpr
-  intro z hz
-  simp only [Set.mem_compl_iff, Set.mem_ofPred_eq] at hz ⊢
-  rw [IsLimitOfZeros] at hz
-  push Not at hz
-  obtain ⟨ε, hε, hbad⟩ := hz
-  refine mem_of_superset (ball_mem_nhds z (half_pos hε)) ?_
-  intro y hy hyLim
-  obtain ⟨n, hn, hn'⟩ :=
-    (hbad.and_eventually (hyLim (ε / 2) (half_pos hε))).exists
-  obtain ⟨w, hwy, hw0⟩ := hn'
-  apply hn w
-  · rw [mem_ball] at hy hwy ⊢
-    linarith [dist_triangle w y z]
-  · exact hw0
+  refine isClosed_of_closure_subset fun z hz ε hε => ?_
+  obtain ⟨y, hyLim, hy⟩ := Metric.mem_closure_iff.1 hz (ε / 2) (half_pos hε)
+  filter_upwards [hyLim (ε / 2) (half_pos hε)] with n ⟨w, hwy, hw0⟩
+  rw [mem_ball] at hwy
+  exact ⟨w, by rw [mem_ball]; linarith [dist_triangle w y z, dist_comm z y], hw0⟩
 
 /-- A non-locally-constant locally uniform limit that vanishes at the center of a ball is a
 liminf limit of zeros of its holomorphic approximants. This is the Hurwitz step in the main

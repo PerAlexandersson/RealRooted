@@ -85,19 +85,14 @@ private theorem isHermitian_derivative_eval_of_eventually_posDef
     (hA : (G.map (Polynomial.eval (R : ℂ))).IsHermitian)
     (hpos : ∀ᶠ s : ℝ in 𝓝[>] R, (G.map (Polynomial.eval (s : ℂ))).PosDef) :
     (G.map (fun p => p.derivative.eval (R : ℂ))).IsHermitian := by
-  classical
   let : Fintype τ := Fintype.ofFinite τ
   let A : ℝ → Matrix τ τ ℂ := fun s => G.map (Polynomial.eval (s : ℂ))
-  have hderiv : HasDerivAt A (G.map (fun p => p.derivative.eval (R : ℂ))) R := by
-    apply hasDerivAt_pi.mpr
-    intro i
-    apply hasDerivAt_pi.mpr
-    exact fun j => ((G i j).hasDerivAt (R : ℂ)).comp_ofReal
-  have hlim := hderiv.tendsto_slope.mono_left (nhdsGT_le_nhdsNE R)
-  have hsmall : ∀ᶠ s : ℝ in 𝓝[>] R, (slope A R s).IsHermitian := by
-    filter_upwards [hpos] with s hs
-    exact (hs.isHermitian.sub hA).smul (star_trivial (s - R)⁻¹)
-  exact isClosed_setOfPred_isHermitian.mem_of_tendsto hlim hsmall
+  have hderiv : HasDerivAt A (G.map (fun p => p.derivative.eval (R : ℂ))) R :=
+    hasDerivAt_pi.mpr fun i => hasDerivAt_pi.mpr fun j => ((G i j).hasDerivAt (R : ℂ)).comp_ofReal
+  refine isClosed_setOfPred_isHermitian.mem_of_tendsto
+    (hderiv.tendsto_slope.mono_left (nhdsGT_le_nhdsNE R)) ?_
+  filter_upwards [hpos] with s hs
+  exact (hs.isHermitian.sub hA).smul (star_trivial (s - R)⁻¹)
 
 /-- For a Hermitian polynomial curve positive definite immediately to the
 right, determinant order is at least nullity. Equality holds precisely when

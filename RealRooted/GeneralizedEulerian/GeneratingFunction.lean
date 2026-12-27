@@ -299,20 +299,15 @@ interlace. -/
 theorem interlaces_generalizedEulerian_succ {c : ℝ} (hc : 0 < c) (n : ℕ) :
     Interlaces (generalizedEulerian c n) (generalizedEulerian c (n + 1)) := by
   obtain ⟨hdeg, hnonneg, hsplit⟩ := generalizedEulerian_invariants hc n
-  have hpos : ∀ k, HasPosLeadingCoeff (generalizedEulerian c k) := fun k ↦ by
-    simp [HasPosLeadingCoeff, (generalizedEulerian_monic c k).leadingCoeff]
+  have hpos := hasPosLeadingCoeff_of_monic (generalizedEulerian_monic c n)
+  have hpos' := hasPosLeadingCoeff_of_monic (generalizedEulerian_monic c (n + 1))
   have hdeg' := generalizedEulerian_natDegree c (n + 1)
-  have hstep : StrictInterl (generalizedEulerian c n) (generalizedEulerian c (n + 1)) := by
-    have hpos' := hpos (n + 1)
-    have hdeg'' := hdeg'
-    rw [generalizedEulerian_succ] at hpos' hdeg'' ⊢
-    refine MaWang.strictInterl_derivative_of_nonpos_of_splits hsplit (by lia) (by lia) hpos'
-      (hpos n) fun r hr ↦ ?_
-    have hr0 : r ≤ 0 :=
-      roots_nonpos_of_hasNonnegCoeffs hnonneg r ((mem_roots (hpos n).ne_zero).mpr hr)
-    simp only [eval_mul, eval_C, eval_X, eval_sub, eval_one]
-    exact mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos hc.le hr0)
-      (by linarith)
-  exact hstep.toInterlaces (by rw [hdeg, hdeg'])
+  refine StrictInterl.toInterlaces ?_ (by rw [hdeg, hdeg'])
+  rw [generalizedEulerian_succ] at hpos' hdeg' ⊢
+  refine MaWang.strictInterl_derivative_of_nonpos_of_splits hsplit (by lia) (by lia) hpos'
+    hpos fun r hr ↦ ?_
+  have hr0 := roots_nonpos_of_hasNonnegCoeffs hnonneg r ((mem_roots hpos.ne_zero).mpr hr)
+  simp only [eval_mul, eval_C, eval_X, eval_sub, eval_one]
+  nlinarith [mul_nonneg (mul_nonneg hc.le (neg_nonneg.2 hr0)) (by linarith : (0 : ℝ) ≤ 1 - r)]
 
 end RealRooted

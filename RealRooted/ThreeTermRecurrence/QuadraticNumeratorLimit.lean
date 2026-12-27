@@ -98,16 +98,12 @@ theorem isLimitOfZeros_image_of_numerator_root {s u v : ℝ} {w : ℂ}
   have hcont : ContinuousAt (fun z : ℂ => z + s / z) w :=
     continuousAt_id.add (continuousAt_const.div continuousAt_id hw)
   intro ε hε
-  have hnear := hcont.eventually (ball_mem_nhds (w + s / w) hε)
-  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp hnear
-  have hshift : ∀ᶠ n in atTop,
-      ∃ z ∈ ball (w + s / w) ε, aeval z (polynomial s u v (n + 1)) = 0 := by
-    filter_upwards [hlim δ hδ] with n hn
-    obtain ⟨z, hz, he⟩ := hn
-    exact ⟨z + s / z, hball hz, he⟩
-  have he := (tendsto_sub_atTop_nat 1).eventually hshift
-  filter_upwards [he, eventually_ge_atTop 1] with n hn hnpos
-  simpa only [Nat.sub_add_cancel hnpos] using hn
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp (hcont.eventually (ball_mem_nhds _ hε))
+  obtain ⟨N, hN⟩ := eventually_atTop.mp (hlim δ hδ)
+  refine eventually_atTop.mpr ⟨N + 1, fun n hn => ?_⟩
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+  obtain ⟨z, hz, he⟩ := hN m (by lia)
+  exact ⟨z + s / z, hball hz, he⟩
 
 /-- A nonreal image of an exterior numerator root forces every sufficiently late
 row to fail to split. -/

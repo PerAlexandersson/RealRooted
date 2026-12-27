@@ -193,14 +193,9 @@ theorem isLimitOfZeros_bandedSymbol_of_simple_roots {N r : ℕ} (Q : ℂ[X])
     (hsepJ : ∀ i ∈ J, ∀ j, j ∉ J → ‖w i‖ ≤ ‖w j‖) :
     Complex.IsLimitOfZeros
       (fun n t => (laurentSection (bandedSymbol Q r) n).charpoly.eval t) t₀ := by
-  obtain ⟨ρ, hρ, z, hz₀, hza, hzj, hzf⟩ :=
-    exists_ball_banded_roots Q hN hrs t₀ w hinj hf
-  apply isLimitOfZeros_bandedSymbol_of_roots Q hr hrs.le hQ hprim Q.leadingCoeff z hρ
-    hza hzj hzf I J hI hJ hIJ
-  · intro i hi j hj
-    simpa only [hz₀] using hsepI i hi j hj
-  · intro i hi j hj
-    simpa only [hz₀] using hsepJ i hi j hj
+  obtain ⟨ρ, hρ, z, hz₀, hza, hzj, hzf⟩ := exists_ball_banded_roots Q hN hrs t₀ w hinj hf
+  exact isLimitOfZeros_bandedSymbol_of_roots Q hr hrs.le hQ hprim Q.leadingCoeff z hρ hza hzj hzf
+    I J hI hJ hIJ (by simpa only [hz₀] using hsepI) (by simpa only [hz₀] using hsepJ)
 
 /-- The central modulus tie gives a zero limit for a primitive general band at
 every simple-root parameter. Any number of roots may have the central modulus. -/

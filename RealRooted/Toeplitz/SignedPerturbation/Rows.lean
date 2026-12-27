@@ -70,19 +70,14 @@ theorem isMonicOfDegree_row (n : ℕ) : (row s c n).IsMonicOfDegree n := by
   | _ n ih =>
     rcases n with _ | n
     · simp [row_zero, isMonicOfDegree_zero_iff]
-    · have hlag : ∀ k, (rowLag s c n k).natDegree ≤ n := by
-        intro k
+    · have hlag (k : ℕ) : (rowLag s c n k).natDegree ≤ n := by
         unfold rowLag
-        split_ifs with hk
-        · rw [(ih (n - k) (by lia)).natDegree_eq]; lia
-        · simp
+        split_ifs <;> simp [(ih (n - k) (by lia)).natDegree_eq]
       have hmain : (X * row s c n).IsMonicOfDegree (n + 1) := by
         simpa [add_comm] using (isMonicOfDegree_X (R := ℝ)).mul (ih n (by lia))
       rw [row_succ, sub_sub]
-      refine hmain.sub ?_
-      refine lt_of_le_of_lt ((natDegree_add_le _ _).trans (max_le (hlag 1) ?_)) (by lia)
-      exact natDegree_sum_le_of_forall_le _ _ fun j _ =>
-        (natDegree_C_mul_le _ _).trans (hlag j)
+      exact hmain.sub (Nat.lt_succ_of_le (natDegree_add_le_of_degree_le (hlag 1)
+        (natDegree_sum_le_of_forall_le _ _ fun j _ => (natDegree_C_mul_le _ _).trans (hlag j))))
 
 /-- The real denominator after evaluating at `lam` and rescaling `z ↦ ρ z`. -/
 def scaledDenominator (lam ρ : ℝ) : PowerSeries ℝ :=
