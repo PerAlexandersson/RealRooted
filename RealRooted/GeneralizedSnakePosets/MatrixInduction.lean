@@ -276,17 +276,11 @@ theorem snakeInterlacing_constant_of_matches_succ_length
     ∀ {w : SnakeWord}, 1 ≤ w.length → w.IsConstant →
       (M w ≠ 0 ∧ (M w).Splits) ∧ Interlaces (M w.deleteFinal) (M w) := by
   intro w hw hconstw
-  have hdel_const : w.deleteFinal.IsConstant := hconstw.deleteFinal
-  have hlen_del : w.deleteFinal.length + 1 = w.length := by
-    rw [SnakeWord.length_deleteFinal]
-    exact Nat.sub_add_cancel hw
-  have hinter : Interlaces (P w.length) (P (w.length + 1)) :=
-    hP_interlaces w.length
-  have hright : M w ≠ 0 ∧ (M w).Splits := by simpa [hM_const (w := w) hconstw] using hinter.1
-  have hinter_M : Interlaces (M w.deleteFinal) (M w) := by
-    rw [hM_const (w := w) hconstw, hM_const (w := w.deleteFinal) hdel_const]
-    rwa [hlen_del]
-  exact ⟨hright, hinter_M⟩
+  have hinter := hP_interlaces w.length
+  refine ⟨by simpa [hM_const hconstw] using hinter.1, ?_⟩
+  rw [hM_const hconstw, hM_const hconstw.deleteFinal, SnakeWord.length_deleteFinal,
+    Nat.sub_add_cancel hw]
+  exact hinter
 
 /-- Source-matrix length induction from the difference interlacing claim to the snake interlacing
 theorem.

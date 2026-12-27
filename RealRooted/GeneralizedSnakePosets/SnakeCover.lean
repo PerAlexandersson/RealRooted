@@ -154,17 +154,10 @@ theorem snakeCrossCoverEdge_suffix_R_of_isLastChangeIndex
     snakeCrossCoverEdge w (snakeColCode d) (snakeRowCode (d + 1)) = true := by
   rw [snakeCrossCoverEdge]
   simp only [List.any_eq_true, List.mem_range]
-  let idx := w.length - 1 - d
-  have hspec := snakeSuffixCoverIndex_spec (n := w.length) (k := k) (d := d) hd
-  have hidx_lt : idx < w.length := hspec.1
-  have hgap : w.length - (idx + 1) = d := hspec.2.1
-  have hkidx : k < idx := hspec.2.2
-  have hletter : w.getD idx SnakeLetter.L = SnakeLetter.R := by
-    rw [hlast.getD_eq_final_of_lt hkidx hidx_lt, hfinal]
-  have hletter? : w[idx]?.getD SnakeLetter.L = SnakeLetter.R := by
-    simpa [List.getD_eq_getElem?_getD] using hletter
-  refine ⟨idx, hidx_lt, ?_⟩
-  simp [hletter?, hgap]
+  obtain ⟨hidx, hgap, hk⟩ := snakeSuffixCoverIndex_spec (n := w.length) (k := k) (d := d) hd
+  refine ⟨w.length - 1 - d, hidx, ?_⟩
+  simp only [hlast.getD_eq_final_of_lt hk hidx, hfinal, hgap]
+  simp
 
 /-- If the final constant suffix after a last-change index consists of `L`
 letters, then every suffix gap contributes the corresponding cross cover. -/
@@ -175,17 +168,10 @@ theorem snakeCrossCoverEdge_suffix_L_of_isLastChangeIndex
     snakeCrossCoverEdge w (snakeRowCode d) (snakeColCode (d + 1)) = true := by
   rw [snakeCrossCoverEdge]
   simp only [List.any_eq_true, List.mem_range]
-  let idx := w.length - 1 - d
-  have hspec := snakeSuffixCoverIndex_spec (n := w.length) (k := k) (d := d) hd
-  have hidx_lt : idx < w.length := hspec.1
-  have hgap : w.length - (idx + 1) = d := hspec.2.1
-  have hkidx : k < idx := hspec.2.2
-  have hletter : w.getD idx SnakeLetter.L = SnakeLetter.L := by
-    rw [hlast.getD_eq_final_of_lt hkidx hidx_lt, hfinal]
-  have hletter? : w[idx]?.getD SnakeLetter.L = SnakeLetter.L := by
-    simpa [List.getD_eq_getElem?_getD] using hletter
-  refine ⟨idx, hidx_lt, ?_⟩
-  simp [hletter?, hgap]
+  obtain ⟨hidx, hgap, hk⟩ := snakeSuffixCoverIndex_spec (n := w.length) (k := k) (d := d) hd
+  refine ⟨w.length - 1 - d, hidx, ?_⟩
+  simp only [hlast.getD_eq_final_of_lt hk hidx, hfinal, hgap]
+  simp
 
 /-! ### Transporting prefix cross covers -/
 

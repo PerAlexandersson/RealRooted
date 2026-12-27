@@ -499,20 +499,12 @@ private theorem secondOrderLowerPerturbedCubic_eval_neg_of_nonpos
     {b u h s x : ℝ} (hb : 0 < b) (hu : 0 < u) (hh : 0 < h)
     (hs : 0 < s) (hx : x ≤ 0) :
     (secondOrderLowerPerturbedCubic b u h s 0).eval x < 0 := by
-  have hevalform : (secondOrderLowerPerturbedCubic b u h s 0).eval x =
-      b * (x + u) ^ 2 * (x - h) + s * x := by
-    rw [secondOrderLowerPerturbedCubic_eq_factor]
-    simp
-  by_cases hxzero : x = 0
-  · subst x
-    rw [hevalform]
-    nlinarith [mul_pos (mul_pos hb (sq_pos_of_pos hu)) hh]
-  · have hxneg : x < 0 := lt_of_le_of_ne hx hxzero
-    have hfirst : b * (x + u) ^ 2 * (x - h) ≤ 0 := by
-      exact mul_nonpos_of_nonneg_of_nonpos
-        (mul_nonneg hb.le (sq_nonneg _)) (by linarith)
-    rw [hevalform]
-    nlinarith [mul_neg_of_pos_of_neg hs hxneg]
+  simp only [secondOrderLowerPerturbedCubic_eq_factor, map_zero, add_zero, eval_add, eval_mul,
+    eval_C, eval_pow, eval_X, eval_sub]
+  rcases hx.eq_or_lt with rfl | hxneg
+  · nlinarith [mul_pos (mul_pos hb (sq_pos_of_pos hu)) hh]
+  · nlinarith [mul_nonneg (mul_nonneg hb.le (sq_nonneg (x + u))) (by linarith : 0 ≤ h - x),
+      mul_neg_of_pos_of_neg hs hxneg]
 
 /-- A positive perturbation of the lower-boundary cubic has only one real
 root, counted with multiplicity; that root is positive in recentered

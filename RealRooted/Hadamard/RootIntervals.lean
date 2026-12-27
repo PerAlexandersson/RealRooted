@@ -167,19 +167,12 @@ theorem schurSzegoComp_eq_schurSzegoComp_reduction {D m : ℕ} (hmD : m ≤ D)
     schurSzegoComp D f G = schurSzegoComp m f (schurSzegoReduction D m G) := by
   ext k
   by_cases hkm : k ≤ m
-  · have hkD : k ≤ D := hkm.trans hmD
-    have hcm : (m.choose k : ℝ) ≠ 0 := Nat.cast_choose_ne_zero (R := ℝ) hkm
-    have hcD : (D.choose k : ℝ) ≠ 0 := Nat.cast_choose_ne_zero (R := ℝ) hkD
-    rw [coeff_schurSzegoComp_of_le hkD, coeff_schurSzegoComp_of_le hkm,
+  · rw [coeff_schurSzegoComp_of_le (hkm.trans hmD), coeff_schurSzegoComp_of_le hkm,
       coeff_schurSzegoReduction, ite_eq_left hkm]
-    field_simp [hcm, hcD]
-  · have hmk : m < k := Nat.lt_of_not_ge hkm
-    rw [coeff_schurSzegoComp_eq_zero_of_lt hmk]
-    by_cases hkD : k ≤ D
-    · rw [coeff_schurSzegoComp_of_le hkD,
-        coeff_eq_zero_of_natDegree_lt (hf.trans_lt hmk)]
-      simp
-    · rw [coeff_schurSzegoComp_eq_zero_of_lt (Nat.lt_of_not_ge hkD)]
+    field_simp [Nat.cast_choose_ne_zero (R := ℝ) hkm,
+      Nat.cast_choose_ne_zero (R := ℝ) (hkm.trans hmD)]
+  · rw [coeff_schurSzegoComp_eq_zero_of_lt (not_le.mp hkm), coeff_schurSzegoComp]
+    simp [coeff_eq_zero_of_natDegree_lt (hf.trans_lt (not_le.mp hkm))]
 
 /-- Arithmetic identity behind the reversal--derivative form of the degree reduction. -/
 private theorem factorial_mul_choose_mul_descFactorial {D m k : ℕ} (hmD : m ≤ D)

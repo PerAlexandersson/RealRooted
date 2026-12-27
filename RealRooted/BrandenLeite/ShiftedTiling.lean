@@ -189,13 +189,9 @@ theorem shiftedRationalRodRow_eq_sub_sum
               C (PowerSeries.coeff (j + 1)
                 (markedFactorSeries c r xs)) * (X + C γ)) *
             shiftedRationalRodRow ys c r xs γ (n - (j + 1)) := by
-  have h := congrArg (fun p : ℝ[X] => p.comp (X + C γ))
-    (rationalRodRow_eq_sub_sum ys c hr xs n)
-  by_cases hn : n = 0
-  · simp [hn, shiftedRationalRodRow, rationalRodDenominatorSeries,
-      coeff_polynomialLift, PowerSeries.coeff_C_mul] at h ⊢
-  · simpa [hn, shiftedRationalRodRow, rationalRodDenominatorSeries,
-      coeff_polynomialLift, PowerSeries.coeff_C_mul] using h
+  have h := congrArg (fun p : ℝ[X] ↦ p.comp (X + C γ)) (rationalRodRow_eq_sub_sum ys c hr xs n)
+  by_cases hn : n = 0 <;> simp_all [shiftedRationalRodRow, rationalRodDenominatorSeries,
+    coeff_polynomialLift, PowerSeries.coeff_C_mul]
 
 /-- The exact two-seed recurrence before reversing the outer subtraction. -/
 theorem shiftedRationalRodRow_two_seed_eq_sub_sum
@@ -226,13 +222,9 @@ theorem shiftedRationalRodRow_two_seed_recurrence
               else 0)
               ((optionalRisePolynomial 1 ys).coeff (j + 1)) γ (j + 1) *
             shiftedRationalRodRow ys c 2 xs γ (n - (j + 1)) := by
-  rw [shiftedRationalRodRow_two_seed_eq_sub_sum, sub_eq_add_neg,
-    ← Finset.sum_neg_distrib]
+  rw [shiftedRationalRodRow_two_seed_eq_sub_sum, sub_eq_add_neg, ← Finset.sum_neg_distrib]
   congr 1
-  apply Finset.sum_congr rfl
-  intro j hj
-  simp [twoSeedRecurrenceCoefficient]
-  ring
+  exact Finset.sum_congr rfl fun j _ => by simp [twoSeedRecurrenceCoefficient, neg_sub, sub_mul]
 
 end
 

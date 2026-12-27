@@ -291,20 +291,16 @@ theorem shiftedJacobi_alpha_add_one (n : ℕ) (α β : ℝ) (hn : 0 < n) :
     C (2 * n + α + β + 1) * shiftedJacobi n α β =
       C (n + α + β + 1) * shiftedJacobi n (α + 1) β -
         C (n + β) * shiftedJacobi (n - 1) (α + 1) β := by
-  have h := shiftedJacobi_beta_add_one n β α hn
-  have hcomp := congrArg
-    (fun p : ℝ[X] => C ((-1 : ℝ) ^ n) * p.comp (1 - X)) h
-  simp only [add_comp, mul_comp, C_comp] at hcomp
+  have h := congrArg (fun p : ℝ[X] ↦ C ((-1 : ℝ) ^ n) * p.comp (1 - X))
+    (shiftedJacobi_beta_add_one n β α hn)
   have hsign : (-1 : ℝ) ^ n = -((-1 : ℝ) ^ (n - 1)) := by
-    cases n with
-    | zero => contradiction
-    | succ m => simp [pow_succ]
-  rw [shiftedJacobi_reflection n α β,
-    shiftedJacobi_reflection n (α + 1) β,
-    shiftedJacobi_reflection (n - 1) (α + 1) β, hsign]
-  rw [hsign] at hcomp
-  simp only [map_add, map_mul, map_neg, map_one, map_ofNat] at hcomp ⊢
-  linear_combination hcomp
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+    simp [pow_succ]
+  rw [shiftedJacobi_reflection n α β, shiftedJacobi_reflection n (α + 1) β,
+    shiftedJacobi_reflection (n - 1) (α + 1) β]
+  simp only [hsign, add_comp, mul_comp, C_comp, one_comp, ofNat_comp, map_add, map_mul, map_neg,
+    map_one, map_ofNat] at h ⊢
+  linear_combination h
 
 /-- The unshifted factors in the interior coefficient identity have a common form. -/
 private lemma choose_product_alpha_base (n k : ℕ) (α β : ℝ) (hk : k < n) :

@@ -528,13 +528,8 @@ theorem sourceBlockwisePolarizationGeneral_algebraicSymbol_normalForm
           MvPolynomial.rename Sum.inr
             (blockElementarySymmetric κ (boxComplementIndex κ m).1) := by
   rw [sourceBlockwisePolarizationGeneral_algebraicSymbol_eq_sum]
-  apply Fintype.sum_equiv (boxComplementEquiv κ)
-  intro r
-  change _ = MvPolynomial.rename Sum.inl
-      (T (MvPolynomial.basisDegreeOfLE κ (boxComplementIndex κ r))) *
-    MvPolynomial.rename Sum.inr (blockElementarySymmetric κ
-      (boxComplementIndex κ (boxComplementIndex κ r)).1)
-  rw [boxComplementIndex_involution]
+  refine Fintype.sum_equiv (boxComplementEquiv κ) _ _ fun r => ?_
+  simp [boxComplementEquiv]
 
 /-- General source-block polarization on a separated output/source
 monomial. -/

@@ -39,16 +39,12 @@ theorem scaled_normalized_succ (d h : ℝ) (F U A L Q : PowerSeries ℂ) (hF : F
     F ^ (j + 1) * Polynomial.aeval U (normalized d h (j + 1)) =
       (A + PowerSeries.C (j : ℂ) * L) * (F ^ j * Polynomial.aeval U (normalized d h j)) +
         Q * PowerSeries.derivative (F ^ j * Polynomial.aeval U (normalized d h j)) := by
-  apply mul_left_cancel₀ hF
-  rw [normalized_succ, PowerSeries.derivative.leibniz, derivative_aeval_series]
-  have hc (r : ℝ) : algebraMap ℝ ℂ r = (r : ℂ) := rfl
+  rw [← mul_right_inj' hF, normalized_succ, PowerSeries.derivative.leibniz, derivative_aeval_series]
   simp only [map_add, map_mul, map_sub, map_pow, map_one, Polynomial.aeval_X,
-    Polynomial.aeval_C, PowerSeries.algebraMap_apply, hc, smul_eq_mul]
-  have hpow := mul_derivative_series_pow F j
-  linear_combination
-    (F ^ (j + 1) * Polynomial.aeval U (normalized d h j)) * hA +
+    Polynomial.aeval_C, PowerSeries.algebraMap_apply, Complex.coe_algebraMap, smul_eq_mul]
+  set P := Polynomial.aeval U (normalized d h j)
+  linear_combination (F ^ (j + 1) * P) * hA +
     (F ^ (j + 1) * Polynomial.aeval U (normalized d h j).derivative) * hU -
-    (PowerSeries.C (j : ℂ) * F ^ j * Polynomial.aeval U (normalized d h j)) * hL -
-    (Q * Polynomial.aeval U (normalized d h j)) * hpow
+    (PowerSeries.C (j : ℂ) * F ^ j * P) * hL - (Q * P) * mul_derivative_series_pow F j
 
 end RealRooted.TuranHurwitz

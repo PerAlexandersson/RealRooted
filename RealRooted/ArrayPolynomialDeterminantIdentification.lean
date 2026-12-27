@@ -89,13 +89,9 @@ lemma scaledLowerShiftFin_mul_apply_succ (N : ℕ)
   classical
   rw [Matrix.mul_apply, Finset.sum_eq_single (⟨r, by lia⟩ : Fin (N + 1))]
   · simp [scaledLowerShiftFin]
-  · intro k hk hne
-    have hval : r ≠ k.val := by
-      intro h
-      apply hne
-      apply Fin.ext
-      simpa using h.symm
-    simp [scaledLowerShiftFin, hval]
+  · intro k _ hne
+    have : r ≠ k.val := fun h ↦ hne (Fin.ext h.symm)
+    simp [scaledLowerShiftFin, this]
   · simp
 
 /-- The two lower-bidiagonal factors whose inverse is `arrayKernelFin`. -/
