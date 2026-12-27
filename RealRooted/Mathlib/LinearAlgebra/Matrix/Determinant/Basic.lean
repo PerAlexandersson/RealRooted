@@ -55,18 +55,12 @@ theorem transpose_mulVec_alternating_det_submatrix_succAbove {q : ℕ}
   ext j
   let A : Matrix (Fin (q + 1)) (Fin (q + 1)) R :=
     fun i => Fin.cases (B i j) (B i)
-  have hminor (i : Fin (q + 1)) :
-      A.submatrix i.succAbove Fin.succ = B.submatrix i.succAbove id := rfl
-  have hne : (0 : Fin (q + 1)) ≠ j.succ := by
-    intro h
-    have hval := congrArg Fin.val h
-    simp at hval
-  have hdet : A.det = 0 := det_zero_of_column_eq hne (by
-    intro i
-    rfl)
+  have hdet : A.det = 0 :=
+    det_zero_of_column_eq (Fin.succ_ne_zero j).symm fun _ => rfl
   rw [det_succ_column_zero] at hdet
-  simp_rw [hminor] at hdet
-  simpa [mulVec, dotProduct, A, mul_comm, mul_left_comm, mul_assoc] using hdet
+  simpa [mulVec, dotProduct, A, mul_comm, mul_left_comm, mul_assoc,
+    show ∀ i : Fin (q + 1), A.submatrix i.succAbove Fin.succ = B.submatrix i.succAbove id from
+      fun _ => rfl] using hdet
 
 /-- Expanding a matrix with constant first column after adjacent row subtraction. -/
 theorem det_eq_det_adjacentRowDiff_of_firstColumn_eq_one {n : ℕ}

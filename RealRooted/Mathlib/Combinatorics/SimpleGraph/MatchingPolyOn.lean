@@ -57,23 +57,15 @@ theorem empty_mem_matchingsOn (S : Finset V) : ∅ ∈ G.matchingsOn S :=
 /-- A matching on `S` covers `2 * |M|` distinct vertices of `S`. -/
 theorem two_mul_card_le_of_mem_matchingsOn {S : Finset V} {M : Finset (Sym2 V)}
     (hM : M ∈ G.matchingsOn S) : 2 * M.card ≤ S.card := by
-  rw [mem_matchingsOn] at hM
-  have hsub : M.biUnion Sym2.toFinset ⊆ S := by
-    intro x hx
-    simp only [mem_biUnion, Sym2.mem_toFinset] at hx
-    obtain ⟨e, he, hxe⟩ := hx
-    exact (hM.1 e he).2 x hxe
+  obtain ⟨h1, h2⟩ := mem_matchingsOn.1 hM
   have hcard : (M.biUnion Sym2.toFinset).card = 2 * M.card := by
-    rw [card_biUnion]
-    · rw [sum_const_nat (m := 2), mul_comm]
-      intro e he
-      exact Sym2.card_toFinset_of_not_isDiag _ (G.not_isDiag_of_mem_edgeSet (hM.1 e he).1)
-    · intro e he f hf hef
-      rw [Function.onFun, Finset.disjoint_left]
-      intro x hxe hxf
-      exact hM.2 e he f hf hef x (Sym2.mem_toFinset.1 hxe) (Sym2.mem_toFinset.1 hxf)
+    rw [card_biUnion fun e he f hf hef => Finset.disjoint_left.2 fun x hxe hxf =>
+      h2 e he f hf hef x (Sym2.mem_toFinset.1 hxe) (Sym2.mem_toFinset.1 hxf),
+      sum_const_nat (m := 2) fun e he =>
+        Sym2.card_toFinset_of_not_isDiag _ (G.not_isDiag_of_mem_edgeSet (h1 e he).1),
+      mul_comm]
   rw [← hcard]
-  exact card_le_card hsub
+  exact card_le_card (biUnion_subset.2 fun e he x hx => (h1 e he).2 x (Sym2.mem_toFinset.1 hx))
 
 /-- The matching polynomial of the empty vertex set is `1`. -/
 theorem matchingPolyOn_empty : G.matchingPolyOn ∅ = 1 := by

@@ -193,19 +193,13 @@ theorem sum_range_neg_one_pow_mul_choose_mul_risingFactorial (a b : ℝ) (j : �
         * risingFactorial (b + (i : ℝ)) (j - i)
       = risingFactorial (b - a) j := by
   have h := sum_range_choose_mul_fallingFactorial_mul_fallingFactorial (-a) (b + (j : ℝ) - 1) j
-  have hb : (-a) + (b + (j : ℝ) - 1) = (b - a) + (j : ℝ) - 1 := by ring
-  rw [hb, ← risingFactorial_eq_fallingFactorial] at h
+  rw [show (-a) + (b + (j : ℝ) - 1) = (b - a) + (j : ℝ) - 1 by ring,
+    ← risingFactorial_eq_fallingFactorial] at h
   rw [← h]
-  refine Finset.sum_congr rfl ?_
-  intro i hi
-  rw [Finset.mem_range] at hi
-  have hij : i ≤ j := Nat.lt_succ_iff.mp hi
-  have hcast : ((j - i : ℕ) : ℝ) = (j : ℝ) - (i : ℝ) := by push_cast [Nat.cast_sub hij]; ring
-  have h1 : risingFactorial (b + (i : ℝ)) (j - i) =
-      fallingFactorial (b + (j : ℝ) - 1) (j - i) := by
-    rw [risingFactorial_eq_fallingFactorial, hcast]
-    ring_nf
-  rw [h1, ← neg_one_pow_mul_risingFactorial]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hij := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+  rw [risingFactorial_eq_fallingFactorial (b + i), ← neg_one_pow_mul_risingFactorial,
+    show b + i + ((j - i : ℕ) : ℝ) - 1 = b + j - 1 by rw [Nat.cast_sub hij]; ring]
   ring
 
 /-- **Terminating Chu–Vandermonde identity.**  For all natural numbers `j, k`

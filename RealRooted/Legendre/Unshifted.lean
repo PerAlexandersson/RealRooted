@@ -255,40 +255,30 @@ private theorem turanQuotient_identity (n : ℕ) (x : ℝ) :
         (((n : ℝ) + 1) * (n + 2))⁻¹ * (1 - x ^ 2) * (legendreReal (n + 1)).derivative.eval x ^ 2 +
         x * (1 - x ^ 2) * (turanQuotient n).derivative.eval x := by
   have hode := congrArg (eval x) (legendreReal_differential_equation (n + 1))
-  simp only [eval_mul, eval_add, eval_sub, eval_pow, eval_one, eval_X, eval_C, eval_ofNat,
-    eval_zero] at hode
-  push_cast at hode
-  have hc : (((n : ℝ) + 1) * (n + 2))⁻¹ * (((n : ℝ) + 1) * (n + 2)) = 1 :=
-    inv_mul_cancel₀ (by positivity)
   simp only [turanQuotient, derivative_add, derivative_sub, derivative_mul, derivative_pow,
     derivative_C, derivative_X, derivative_one, eval_add, eval_sub, eval_mul, eval_pow, eval_C,
-    eval_X, eval_one, eval_zero]
-  set c := (((n : ℝ) + 1) * (n + 2))⁻¹
+    eval_X, eval_one, eval_zero, eval_ofNat] at hode ⊢
+  push_cast at hode
   set p := (legendreReal (n + 1)).eval x
   set d := (legendreReal (n + 1)).derivative.eval x
-  linear_combination (c * x ^ 2 * p - 2 * c * x * (1 - x ^ 2) * d) * hode -
-    (x ^ 2 * p ^ 2 - 2 * x * (1 - x ^ 2) * p * d) * hc
+  field_simp
+  linear_combination (x ^ 2 * p - 2 * x * (1 - x ^ 2) * d) * hode
 
 /-- `Pₙ₊₁² + (1 - x²) Pₙ₊₁'² / λ` is positive on `[-1, 1]`. -/
 private theorem turan_energy_pos (n : ℕ) {x : ℝ} (hx : x ∈ Set.Icc (-1 : ℝ) 1) :
     0 < (legendreReal (n + 1)).eval x ^ 2 +
       (((n : ℝ) + 1) * (n + 2))⁻¹ * (1 - x ^ 2) * (legendreReal (n + 1)).derivative.eval x ^ 2 := by
   have hs : 0 ≤ 1 - x ^ 2 := by nlinarith [hx.1, hx.2]
-  by_cases hp : (legendreReal (n + 1)).eval x = 0
-  · have hx1 : x ≠ 1 := by rintro rfl; simp at hp
-    have hxm1 : x ≠ -1 := by rintro rfl; simp [legendreReal_eval_neg] at hp
-    have hs' : 0 < 1 - x ^ 2 := by
-      have := lt_of_le_of_ne hx.1 (Ne.symm hxm1)
-      have := lt_of_le_of_ne hx.2 hx1
-      nlinarith
-    have hd : (legendreReal (n + 1)).derivative.eval x ≠ 0 := by
-      intro hd
-      have hW := legendreReal_wronskian_pos n x
-      simp [wronskian, hp, hd] at hW
+  rcases eq_or_ne ((legendreReal (n + 1)).eval x) 0 with hp | hp
+  · have hs' : 0 < 1 - x ^ 2 := by
+      refine lt_of_le_of_ne hs fun h => ?_
+      obtain rfl | rfl := sq_eq_one_iff.1 (by linarith : x ^ 2 = 1) <;>
+        simp [legendreReal_eval_neg] at hp
+    have hd : (legendreReal (n + 1)).derivative.eval x ≠ 0 := fun hd => by
+      simpa [wronskian, hp, hd] using legendreReal_wronskian_pos n x
     rw [hp]
     positivity
-  · have hp' : (legendreReal (n + 1)).eval x ≠ 0 := hp
-    positivity
+  · positivity
 
 /-- The Turán quotient is positive on `[-1, 1]`: at a minimum `z` of `Qₙ` on `[-1, 1]`, the
 term `z (1 - z²) Qₙ'(z)` of `turanQuotient_identity` vanishes. -/

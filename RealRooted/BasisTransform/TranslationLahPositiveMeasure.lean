@@ -102,15 +102,9 @@ theorem translationLahWordTransform_isPFPolynomial
         basisTransform_monomialBasis] using hp
   | cons g w ih =>
       rw [translationLahWordTransform_cons]
-      cases g with
-      | translation a =>
-          simpa [TranslationLahGenerator.basis, raySemigroupTransform] using
-            raySemigroupTransform_isPFPolynomial hw.1 (by norm_num) zero_le_one
-              (ih hw.2)
-      | lah b =>
-          simpa [TranslationLahGenerator.basis, raySemigroupTransform] using
-            raySemigroupTransform_isPFPolynomial (by norm_num) hw.1 zero_le_one
-              (ih hw.2)
+      cases g <;>
+        exact raySemigroupTransform_isPFPolynomial (by simp [hw.1]) (by simp [hw.1])
+          zero_le_one (ih hw.2)
 
 /-- A family of monomial images belongs to the sequential coefficientwise
 closure of valid finite translation--Lah words. -/

@@ -36,21 +36,15 @@ private theorem translationLahSubstitutionSeries_rational_ode (b : ℝ) :
     (1 - PowerSeries.C b * PowerSeries.X) *
       PowerSeries.derivative (translationLahSubstitutionSeries b) =
       1 + PowerSeries.C b * translationLahSubstitutionSeries b := by
-  apply PowerSeries.ext
-  intro n
+  ext n
   rw [sub_mul, one_mul, mul_assoc]
-  cases n with
-  | zero =>
-      rw [map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_zero_X_mul,
-        mul_zero, sub_zero, PowerSeries.coeff_derivative,
-        coeff_translationLahSubstitutionSeries_succ]
-      simp
-  | succ n =>
-      simp only [map_sub, PowerSeries.coeff_derivative, PowerSeries.coeff_C_mul,
-        PowerSeries.coeff_succ_X_mul, coeff_translationLahSubstitutionSeries_succ,
-        map_add, PowerSeries.coeff_one, Nat.succ_ne_zero, ite_false, Nat.cast_add,
-        Nat.cast_one, pow_succ]
-      ring
+  cases n <;>
+    simp [-PowerSeries.coeff_zero_eq_constantCoeff, PowerSeries.coeff_derivative,
+      PowerSeries.coeff_succ_X_mul, coeff_translationLahSubstitutionSeries_succ,
+      PowerSeries.coeff_one, pow_succ, PowerSeries.coeff_zero_X_mul,
+      (PowerSeries.coeff_zero_eq_constantCoeff_apply _).trans
+        (constantCoeff_translationLahSubstitutionSeries b)]
+  ring
 
 /-- The canonical EGF satisfies the differential equation for the joint flow. -/
 private theorem translationLahEGFSeries_joint_ode (a b : ℝ) {L : PowerSeries ℝ}

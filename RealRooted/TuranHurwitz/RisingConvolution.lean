@@ -126,19 +126,11 @@ theorem turan_risingFamily (d : ℝ) (m n : ℕ) :
   rw [turan]
   simp only [risingFamily, ← map_mul, ← map_sum]
   congr 1
-  calc
-    _ = ((-1 : ℝ) ^ n * rising d m ^ 2) *
-        ∑ j ∈ Finset.range (2 * n + 1),
-          (-1 : ℝ) ^ j * (rising (d + m) j / (j.factorial : ℝ)) *
-            (rising (d + m) (2 * n - j) / ((2 * n - j).factorial : ℝ)) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro j hj
-      have hjle : j ≤ 2 * n := by simpa using Finset.mem_range.mp hj
-      rw [show m + 2 * n - j = m + (2 * n - j) by lia, rising_add, rising_add,
-        pow_add]
-      ring
-    _ = _ := by rw [alternating_rising_convolution]
+  rw [← alternating_rising_convolution (d + m) n, mul_assoc, Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  have hjle : j ≤ 2 * n := by simpa using Finset.mem_range.mp hj
+  rw [show m + 2 * n - j = m + (2 * n - j) by lia, rising_add, rising_add, pow_add]
+  ring
 
 /-- Any sequence with geometrically scaled rising values has nonzero Turán values. -/
 theorem aeval_turan_ne_zero_of_rising_values (P : ℕ → ℝ[X]) (z s : ℂ) {d : ℝ}

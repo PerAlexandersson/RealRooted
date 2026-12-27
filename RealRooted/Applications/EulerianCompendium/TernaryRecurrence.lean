@@ -73,18 +73,13 @@ theorem ternaryRunThreeStep_eq (n : ℕ) :
   induction n with
   | zero => rfl
   | succ n ih =>
-    change ternaryRunThreeStep (n + 1) =
-      RealRooted.Applications.EulerianVariations.ternaryRunPolynomial (n + 1)
-    change ternaryRunThreeStep n =
-      RealRooted.Applications.EulerianVariations.ternaryRunPolynomial n at ih
+    simp only [ternaryRunPolynomial] at ih ⊢
     rw [RealRooted.Applications.EulerianVariations.ternaryRunPolynomial_succ, ← ih]
-    have hn : (n : ℝ) + 1 ≠ 0 := by positivity
-    apply mul_left_cancel₀ (C_ne_zero.mpr hn)
+    refine mul_left_cancel₀ (C_ne_zero.mpr (by positivity : (n : ℝ) + 1 ≠ 0)) ?_
     rw [ternaryRunThreeStep_differential]
-    apply Polynomial.funext
-    intro x
-    simp only [runB, eval_add, eval_mul, eval_sub, eval_C, eval_X, eval_pow,
-      eval_ofNat, eval_one]
+    refine Polynomial.funext fun x => ?_
+    simp only [runB, eval_add, eval_mul, eval_sub, eval_C, eval_X, eval_pow, eval_ofNat,
+      eval_one]
     field_simp
     ring
 

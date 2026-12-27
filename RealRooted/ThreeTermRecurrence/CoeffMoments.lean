@@ -94,14 +94,9 @@ theorem tendsto_coeffVariance_atTop
     (hA : ((P 1).eval 1 - nu * (P 0).eval 1) / (lam - nu) ≠ 0)
     (hSlope : 0 < varianceSlope a b lam) :
     Tendsto (fun n ↦ (P n).coeffVariance) atTop atTop := by
-  have hratio := tendsto_coeffVariance_div_nat hP hLam hNu hDistinct hDominant hModulus
-    hNuNe hA
-  have hprod : Tendsto
-      (fun n ↦ (P n).coeffVariance / (n : ℝ) * (n : ℝ)) atTop atTop :=
-    hratio.pos_mul_atTop hSlope tendsto_natCast_atTop_atTop
-  refine hprod.congr' ?_
+  refine ((tendsto_coeffVariance_div_nat hP hLam hNu hDistinct hDominant hModulus hNuNe
+    hA).pos_mul_atTop hSlope tendsto_natCast_atTop_atTop).congr' ?_
   filter_upwards [eventually_ge_atTop 1] with n hn
-  have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hn)
-  field_simp
+  exact div_mul_cancel₀ _ (Nat.cast_ne_zero.2 (by lia))
 
 end RealRooted.ThreeTermRecurrence

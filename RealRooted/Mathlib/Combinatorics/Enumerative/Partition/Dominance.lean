@@ -90,20 +90,13 @@ private theorem topRows_eq_rectangle_union_right (Y : YoungDiagram) (k : ℕ) :
       (range (Y.colLen k) ×ˢ range k) ∪
         Y.cells.filter (fun c => k ≤ c.2) := by
   ext ⟨i, j⟩
-  simp only [mem_filter, YoungDiagram.mem_cells, mem_union,
+  simp only [mem_filter, YoungDiagram.mem_cells, YoungDiagram.mem_iff_lt_colLen, mem_union,
     mem_product, mem_range]
-  constructor
-  · rintro ⟨hcell, hi⟩
-    by_cases hj : j < k
-    · exact Or.inl ⟨hi, hj⟩
-    · exact Or.inr ⟨hcell, Nat.le_of_not_gt hj⟩
-  · rintro (⟨hi, hj⟩ | ⟨hcell, hkj⟩)
-    · have hik : (i, k) ∈ Y :=
-        YoungDiagram.mem_iff_lt_colLen.mpr hi
-      exact ⟨Y.up_left_mem le_rfl (Nat.le_of_lt hj) hik, hi⟩
-    · have hik : (i, k) ∈ Y :=
-        Y.up_left_mem le_rfl hkj hcell
-      exact ⟨hcell, YoungDiagram.mem_iff_lt_colLen.mp hik⟩
+  rcases lt_or_ge j k with h | h
+  · have := Y.colLen_anti j k h.le
+    lia
+  · have := Y.colLen_anti k j h
+    lia
 
 private theorem disjoint_rectangle_right (Y : YoungDiagram) (k : ℕ) :
     Disjoint (range (Y.colLen k) ×ˢ range k)

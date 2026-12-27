@@ -314,20 +314,13 @@ private theorem totalDegree_iteratedPDerivAt_add_le {σ : Type*}
     (hD : iteratedPDerivAt q j P ≠ 0) :
     (iteratedPDerivAt q j P).totalDegree + j ≤ P.totalDegree := by
   induction j with
-  | zero =>
-      simpa only [iteratedPDerivAt, add_zero] using
-        (le_refl P.totalDegree)
+  | zero => simp [iteratedPDerivAt]
   | succ j ih =>
-      change MvPolynomial.pderiv q (iteratedPDerivAt q j P) ≠ 0 at hD
-      have hprev : iteratedPDerivAt q j P ≠ 0 := by
-        intro hzero
-        apply hD
-        rw [hzero, map_zero]
-      have hstep := totalDegree_pderiv_add_one_le q hD
-      have hrest := ih hprev
-      change (MvPolynomial.pderiv q
-        (iteratedPDerivAt q j P)).totalDegree + (j + 1) ≤ P.totalDegree
-      lia
+    change MvPolynomial.pderiv q (iteratedPDerivAt q j P) ≠ 0 at hD
+    have hstep := totalDegree_pderiv_add_one_le q hD
+    have hrest := ih fun h => hD (by rw [h, map_zero])
+    change (MvPolynomial.pderiv q (iteratedPDerivAt q j P)).totalDegree + (j + 1) ≤ _
+    lia
 
 private theorem shiftRemainder_totalDegree_le {σ : Type*}
     (q : σ) (n : ℕ) (P : MvPolynomial σ ℝ) :
