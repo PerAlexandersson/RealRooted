@@ -154,25 +154,14 @@ theorem variance_ratio_tendsto {A B α β γ δ η θ κ ζ ξ χ r m c σ : ℝ
 theorem tendsto_div_nat_of_tendsto_sub_linear {f : ℕ → ℝ} {m c : ℝ}
     (h : Tendsto (fun n => f n - m * (n : ℝ)) atTop (𝓝 c)) :
     Tendsto (fun n => f n / (n : ℝ)) atTop (𝓝 m) := by
-  have hinv : Tendsto (fun n : ℕ => ((n : ℝ)⁻¹)) atTop (𝓝 0) := by
-    exact tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop
-  have hprod : Tendsto (fun n : ℕ =>
-      (f n - m * (n : ℝ)) * (n : ℝ)⁻¹) atTop (𝓝 0) := by
-    simpa only [mul_zero] using h.mul hinv
-  have heq : ∀ᶠ n : ℕ in atTop,
-      f n / (n : ℝ) = (f n - m * (n : ℝ)) * (n : ℝ)⁻¹ + m := by
-    filter_upwards [eventually_ge_atTop 1] with n hn
-    have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hn)
-    field_simp [hn']
-    ring
-  have hsum : Tendsto (fun n : ℕ =>
-      (f n - m * (n : ℝ)) * (n : ℝ)⁻¹ + m) atTop (𝓝 m) := by
-    simpa only [zero_add] using
-      hprod.add (tendsto_const_nhds (f := atTop) (x := m))
-  have heq' :
-      (fun n : ℕ => (f n - m * (n : ℝ)) * (n : ℝ)⁻¹ + m) =ᶠ[atTop]
-      (fun n : ℕ => f n / (n : ℝ)) := heq.mono fun _ h => h.symm
-  exact hsum.congr' heq'
+  have h' := (h.mul (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop)).add_const m
+  rw [mul_zero, zero_add] at h'
+  refine h'.congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by lia)
+  simp only [Function.comp_apply]
+  field_simp
+  ring
 
 private theorem mode_eq_of_quadratic_recurrence {p q : ℝ} {S T : ℕ → ℝ}
     (hS : ∀ n : ℕ, S (n + 2) = p * S (n + 1) + q * S n)

@@ -396,24 +396,11 @@ theorem strictMono_veronesePairSelectRowMap {r i j : ℕ}
     (hr : 0 < r) (hij : i < j) (hj : j < 2 * r) :
     StrictMono (veronesePairSelectRowMap r i j) := fun m n hmn => by
   unfold veronesePairSelectRowMap
-  by_cases hq : m / 2 = n / 2
-  · grind
-  · have hqle : m / 2 ≤ n / 2 := Nat.div_le_div_right (le_of_lt hmn)
-    have hqlt : m / 2 < n / 2 := lt_of_le_of_ne hqle hq
-    have hqsucc : m / 2 + 1 ≤ n / 2 := Nat.succ_le_of_lt hqlt
-    have hblock : (2 * r) * (m / 2 + 1) ≤ (2 * r) * (n / 2) :=
-      Nat.mul_le_mul_left (2 * r) hqsucc
-    by_cases hm0 : m % 2 = 0
-    · rw [ite_eq_left hm0]
-      by_cases hn0 : n % 2 = 0
-      · simp_all
-      · rw [ite_eq_right hn0]
-        lia
-    · rw [ite_eq_right hm0]
-      by_cases hn0 : n % 2 = 0
-      · rw [ite_eq_left hn0]
-        lia
-      · simp_all
+  rcases (Nat.div_le_div_right hmn.le : m / 2 ≤ n / 2).eq_or_lt with h | h
+  · rw [h]
+    split_ifs <;> lia
+  · have := Nat.mul_le_mul_left (2 * r) (Nat.succ_le_of_lt h)
+    split_ifs <;> lia
 
 private theorem veronesePairLace_index {a b : ℕ → ℝ} {r i n c : ℕ}
     (hi : i < 2 * r) :

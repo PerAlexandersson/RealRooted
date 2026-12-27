@@ -286,25 +286,20 @@ variable {𝕜 : Type*} [RCLike 𝕜] {n : ℕ}
 private lemma tildeF_interlacing_converse {n : ℕ} {lam : Fin n → ℝ} (hlam : Monotone lam)
     {μ : EuclideanSpace ℝ (Fin n)} (hμ : μ ∈ polytopeF lam) :
     ∃ p ∈ stdOrthant n, tildeF lam p = μ := by
-  obtain ⟨p, hp_mem, hp_eq⟩ : ∃ (p : ℕ → EuclideanSpace ℝ (Fin n)),
-      (∀ m, p m ∈ stdOrthant n) ∧ (∀ m, tildeF (perturbLam lam m) (p m) = perturbVec μ m) := by
-    have hex : ∀ m : ℕ, ∃ q ∈ stdOrthant n, tildeF (perturbLam lam m) q = perturbVec μ m := by
-      intro m
-      obtain ⟨e, _, _, he, _, _, _⟩ := tildeFHomeomorph (strictMono_perturbLam hlam m)
-      let q := e.symm ⟨perturbVec μ m, perturb_mem_polytopeF hμ m⟩
-      exact ⟨q.1, q.2, (he q).symm.trans (congrArg Subtype.val (e.apply_symm_apply _))⟩
-    choose p hp1 hp2 using hex
-    exact ⟨p, hp1, hp2⟩
+  choose p hp_mem hp_eq using fun m : ℕ => show ∃ q ∈ stdOrthant n,
+      tildeF (perturbLam lam m) q = perturbVec μ m from by
+    obtain ⟨e, _, _, he, _, _, _⟩ := tildeFHomeomorph (strictMono_perturbLam hlam m)
+    let q := e.symm ⟨perturbVec μ m, perturb_mem_polytopeF hμ m⟩
+    exact ⟨q.1, q.2, (he q).symm.trans (congrArg Subtype.val (e.apply_symm_apply _))⟩
   obtain ⟨p₀, _, φ, hφ, hp_tendsto⟩ :=
     @IsCompact.tendsto_subseq _ _ (firstCountable_euclidean n) _ p
       (isCompact_closedBall_euclidean n 0 (Real.sqrt (∑ i : Fin n, μ i - ∑ i : Fin n, lam i)))
       fun m ↦ tildeF_perturb_mem_closedBall lam μ m (p m) (hp_eq m)
-  have hp₀ : p₀ ∈ stdOrthant n :=
-    (isClosed_stdOrthant n).mem_of_tendsto hp_tendsto (Eventually.of_forall fun k ↦ hp_mem (φ k))
-  have hlim_lhs' : Tendsto (fun k ↦ perturbVec μ (φ k)) atTop (𝓝 (tildeF lam p₀)) :=
-    (tildeF_tendsto_of_tendsto hφ hp_tendsto).congr fun k ↦ hp_eq (φ k)
-  have : T2Space (EuclideanSpace ℝ (Fin n)) := t2Space_euclidean n
-  exact ⟨p₀, hp₀, tendsto_nhds_unique hlim_lhs' (tendsto_perturbVec μ hφ)⟩
+  have := t2Space_euclidean n
+  exact ⟨p₀, (isClosed_stdOrthant n).mem_of_tendsto hp_tendsto
+    (Eventually.of_forall fun k ↦ hp_mem (φ k)), tendsto_nhds_unique
+    ((tildeF_tendsto_of_tendsto hφ hp_tendsto).congr fun k ↦ hp_eq (φ k))
+    (tendsto_perturbVec μ hφ)⟩
 
 /-- **Standard interlacing theorem (converse direction)**: for any
 `n × n` Hermitian matrix `S` with ascending eigenvalues `λ_0 ≤ ... ≤ λ_{n-1}` and any

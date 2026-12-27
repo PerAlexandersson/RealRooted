@@ -227,23 +227,16 @@ private theorem transformed_properties (n : ℕ) :
       HasPosLeadingCoeff (fallingFactorialTransform (3 / 2) 4 n (A123382 n)) ∧
       (fallingFactorialTransform (3 / 2) 4 n (A123382 n)).Splits ∧
       ∀ r ∈ (fallingFactorialTransform (3 / 2) 4 n (A123382 n)).roots, r < 0 := by
-  have hmodel := fallingFactorialTransform_A123382 n
-  change fallingFactorialTransform (3 / 2) 4 n (A123382 n) =
-    C (normalization n) * factorialRow n at hmodel
-  have hprops := factorialRow_properties n
+  obtain ⟨hdeg, hpf, hc0⟩ := factorialRow_properties n
   have hpos := normalization_pos n
   have hconstant : 0 < (C (normalization n) * factorialRow n).coeff 0 := by
-    rw [coeff_C_mul]
-    exact mul_pos hpos hprops.2.2
-  have hnonzero : C (normalization n) * factorialRow n ≠ 0 := by
-    intro h
-    simp [h] at hconstant
-  have hpf := hprops.2.1.const_mul hpos
-  rw [hmodel]
-  refine ⟨?_, hpf.hasNonnegCoeffs.pos_leadingCoeff hnonzero,
+    simpa using mul_pos hpos hc0
+  have hnonzero : C (normalization n) * factorialRow n ≠ 0 := fun h => by simp [h] at hconstant
+  have hpf := hpf.const_mul hpos
+  rw [show _ = C (normalization n) * factorialRow n from fallingFactorialTransform_A123382 n]
+  exact ⟨by rw [natDegree_C_mul hpos.ne', hdeg], hpf.hasNonnegCoeffs.pos_leadingCoeff hnonzero,
     (hpf.ne_zero_and_splits hnonzero).2,
     roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hpf.hasNonnegCoeffs hconstant.ne'⟩
-  rw [natDegree_C_mul hpos.ne', hprops.1]
 
 /-- Every A123382 row has degree `n`, positive constant coefficient, and only
 strictly negative real roots. The constant row is included. -/

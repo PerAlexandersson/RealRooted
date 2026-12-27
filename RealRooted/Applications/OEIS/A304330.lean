@@ -65,15 +65,9 @@ private theorem symbol_term_derivative (d : ℕ) (x y : MvPolynomial (Fin 2) ℝ
   cases k with
   | zero => simp
   | succ k =>
-      rw [show k + 1 - 1 = k by lia, pow_succ]
-      push_cast
-      rw [show MvPolynomial.C ((k : ℝ) + 1) =
-        MvPolynomial.C (k : ℝ) + (1 : MvPolynomial (Fin 2) ℝ) by
-          rw [map_add, map_one]]
-      rw [map_natCast]
-      rw [show MvPolynomial.C (k : ℝ) =
-        (k : MvPolynomial (Fin 2) ℝ) by exact map_natCast _ k]
-      ring
+    simp only [Nat.add_sub_cancel, pow_succ, Nat.cast_add, Nat.cast_one, map_add, map_one,
+      map_natCast]
+    ring
 
 /-- Expand the binomial part of the symbol. -/
 private theorem symbol_binomial_sum (d : ℕ) (x y : MvPolynomial (Fin 2) ℝ) :

@@ -77,24 +77,12 @@ private theorem totalDegree_pderiv_le
     {σ : Type*} {P : MvPolynomial σ ℝ} (i : σ) :
     (MvPolynomial.pderiv i P).totalDegree ≤ P.totalDegree := by
   classical
-  unfold MvPolynomial.totalDegree
-  apply Finset.sup_le
-  intro m hm
-  have hcoeff : (MvPolynomial.pderiv i P).coeff m ≠ 0 :=
-    MvPolynomial.mem_support_iff.mp hm
+  refine Finset.sup_le fun m hm => ?_
+  have hcoeff := MvPolynomial.mem_support_iff.mp hm
   rw [MvPolynomial.coeff_pderiv] at hcoeff
-  have hPcoeff : P.coeff (m + Finsupp.single i 1) ≠ 0 := by
-    intro hzero
-    simp [hzero] at hcoeff
-  have hmem : m + Finsupp.single i 1 ∈ P.support :=
-    MvPolynomial.mem_support_iff.mpr hPcoeff
-  have hle := Finset.le_sup (s := P.support)
-    (f := fun s => s.sum fun _ e => e) hmem
-  change m.sum (fun _ e => e) ≤ _
-  calc
-    m.sum (fun _ e => e) ≤ (m + Finsupp.single i 1).sum (fun _ e => e) := by
-      simp [Finsupp.sum_add_index]
-    _ ≤ P.support.sup (fun s => s.sum fun _ e => e) := hle
+  refine le_trans ?_ (MvPolynomial.le_totalDegree
+    (MvPolynomial.mem_support_iff.mpr (left_ne_zero_of_mul hcoeff)))
+  simp [Finsupp.sum_add_index]
 
 private theorem oneSubPderiv_sub_le
     {σ : Type*} {H P : MvPolynomial σ ℝ} {n : ℕ}

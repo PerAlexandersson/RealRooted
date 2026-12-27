@@ -100,20 +100,12 @@ private lemma subst_eq_zero_imp [IsDomain A] (S F : A⟦X⟧) (hS0 : constantCoe
   obtain ⟨F1, hF1⟩ := X_pow_order_dvd (φ := F)
   generalize F.order.toNat = k at hco hF1
   have hc : constantCoeff F1 ≠ 0 := by
-    rw [hF1, coeff_X_pow_mul', ite_eq_left le_rfl, Nat.sub_self,
+    rwa [hF1, coeff_X_pow_mul', ite_eq_left le_rfl, Nat.sub_self,
       coeff_zero_eq_constantCoeff] at hco
-    exact hco
-  have hSne : S ≠ 0 := by
-    rintro rfl
-    simp at hS1
-  have hsub : subst S F1 ≠ 0 := by
-    intro h0
-    apply hc
-    have := constantCoeff_subst_of_constantCoeff_zero hS0 F1
-    rw [h0] at this
-    simpa using this.symm
+  have hsub : subst S F1 ≠ 0 := fun h0 =>
+    hc (by simpa [h0] using (constantCoeff_subst_of_constantCoeff_zero hS0 F1).symm)
   rw [hF1, subst_mul hS, subst_pow hS, subst_X hS] at h
-  exact mul_ne_zero (pow_ne_zero _ hSne) hsub h
+  exact mul_ne_zero (pow_ne_zero _ fun hS => hS1 (by simp [hS])) hsub h
 
 /-- **Lagrange–Bürmann inversion.**  Let `ρ * φ = 1` and let `S` have zero constant coefficient
 and satisfy `(X * ρ) ∘ S = X`.  Then for every power series `H` and every `m`,

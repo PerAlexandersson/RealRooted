@@ -129,22 +129,12 @@ private theorem sum_comm_four {α β γ ε : Type*}
     (∑ a ∈ sα, ∑ b ∈ sβ, ∑ g ∈ sγ, ∑ e ∈ sε, f a b g e) =
       ∑ g ∈ sγ, ∑ e ∈ sε, ∑ a ∈ sα, ∑ b ∈ sβ, f a b g e := by
   calc
-    _ = ∑ a ∈ sα, ∑ g ∈ sγ, ∑ b ∈ sβ, ∑ e ∈ sε, f a b g e := by
-      apply Finset.sum_congr rfl
-      intro a _
-      rw [Finset.sum_comm]
-    _ = ∑ g ∈ sγ, ∑ a ∈ sα, ∑ b ∈ sβ, ∑ e ∈ sε, f a b g e := by
-      rw [Finset.sum_comm]
-    _ = ∑ g ∈ sγ, ∑ a ∈ sα, ∑ e ∈ sε, ∑ b ∈ sβ, f a b g e := by
-      apply Finset.sum_congr rfl
-      intro g _
-      apply Finset.sum_congr rfl
-      intro a _
-      rw [Finset.sum_comm]
-    _ = ∑ g ∈ sγ, ∑ e ∈ sε, ∑ a ∈ sα, ∑ b ∈ sβ, f a b g e := by
-      apply Finset.sum_congr rfl
-      intro g _
-      rw [Finset.sum_comm]
+    _ = ∑ a ∈ sα, ∑ g ∈ sγ, ∑ b ∈ sβ, ∑ e ∈ sε, f a b g e :=
+      Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+    _ = ∑ g ∈ sγ, ∑ a ∈ sα, ∑ b ∈ sβ, ∑ e ∈ sε, f a b g e := Finset.sum_comm
+    _ = ∑ g ∈ sγ, ∑ a ∈ sα, ∑ e ∈ sε, ∑ b ∈ sβ, f a b g e :=
+      Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+    _ = _ := Finset.sum_congr rfl fun _ _ => Finset.sum_comm
 
 private theorem sum_rank_one {α β γ ε : Type*}
     (sα : Finset α) (sβ : Finset β) (sγ : Finset γ) (sε : Finset ε)

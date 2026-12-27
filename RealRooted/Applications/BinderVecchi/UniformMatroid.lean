@@ -67,20 +67,15 @@ theorem sum_choose_mul_choose_mul_choose {N L d s : ℕ} (hL : 1 ≤ L) (hsd : s
     ∑ p ∈ range (s + 1),
       (N - p).choose (d - p) * (L - 1 + p).choose p * (d - p).choose (s - p) =
         (N + L).choose s * (N - s).choose (d - s) := by
-  have h1 : ∀ p ∈ range (s + 1),
+  have h1 : ∀ p < s + 1,
       (N - p).choose (d - p) * (L - 1 + p).choose p * (d - p).choose (s - p) =
         ((L - 1 + p).choose p * (N - s + s - p).choose (s - p)) * (N - s).choose (d - s) := by
     intro p hp
-    have hp' : p ≤ s := by simpa [Nat.lt_succ_iff] using hp
     have h := Nat.choose_mul (n := N - p) (k := d - p) (s := s - p) (by lia)
-    have e1 : N - p - (s - p) = N - s := by lia
-    have e2 : d - p - (s - p) = d - s := by lia
-    have e3 : N - s + s - p = N - p := by lia
-    rw [e1, e2] at h
-    rw [e3]
-    calc _ = (L - 1 + p).choose p * ((N - p).choose (d - p) * (d - p).choose (s - p)) := by ring
-      _ = _ := by rw [h]; ring
-  rw [sum_congr rfl h1, ← sum_mul]
+    rw [show N - p - (s - p) = N - s by lia, show d - p - (s - p) = d - s by lia] at h
+    rw [show N - s + s - p = N - p by lia, mul_right_comm, h]
+    ring
+  rw [sum_congr rfl fun p hp => h1 p (mem_range.1 hp), ← sum_mul]
   have h2 := convSum_eq (L - 1) (N - s) s
   unfold convSum at h2
   rw [h2, show L - 1 + (N - s) + s + 1 = N + L by lia]

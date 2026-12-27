@@ -178,22 +178,16 @@ private theorem sum_schurEval_eq_tsum {j c : ℕ} (y : Fin j → ℝ)
       f ⟨μ.1, ((mem_boundedYoungDiagrams_iff j c μ.1).mp μ.2).2⟩ * schurEval μ.1 y) =
       ∑' μ : partitionsBounded c, f μ * schurEval μ.1 y := by
   classical
-  let s : Finset (partitionsBounded c) :=
-    (boundedYoungDiagrams j c).attach.map
-      { toFun := fun μ : ↥(boundedYoungDiagrams j c) ↦
-          ⟨μ.1, ((mem_boundedYoungDiagrams_iff j c μ.1).mp μ.2).2⟩
-        inj' := fun _ _ h ↦ Subtype.ext (congrArg (fun z : partitionsBounded c ↦ z.1) h) }
-  symm
-  rw [tsum_eq_sum (s := s)]
-  · rw [Finset.sum_map]
-    rfl
-  · intro μ hμ
-    have hcol : j < μ.1.colLen 0 := by
-      by_contra! hc
-      apply hμ
-      simp only [s, Finset.mem_map, Finset.mem_attach, true_and]
-      exact ⟨⟨μ.1, (mem_boundedYoungDiagrams_iff j c μ.1).mpr ⟨hc, μ.2⟩⟩, rfl⟩
-    simp [schurEval_eq_zero_of_lt_colLen hcol]
+  rw [← Finset.univ_eq_attach, ← tsum_fintype (L := .unconditional _)]
+  refine Function.Injective.tsum_eq (f := fun μ : partitionsBounded c ↦ f μ * schurEval μ.1 y)
+    (g := fun μ : ↥(boundedYoungDiagrams j c) ↦
+    (⟨μ.1, ((mem_boundedYoungDiagrams_iff j c μ.1).mp μ.2).2⟩ : partitionsBounded c))
+    (fun _ _ h ↦ Subtype.ext (congrArg (fun z : partitionsBounded c ↦ z.1) h)) fun μ hμ ↦ ?_
+  by_contra hc
+  have hcol : j < μ.1.colLen 0 := by
+    by_contra! h
+    exact hc ⟨⟨μ.1, (mem_boundedYoungDiagrams_iff j c μ.1).mpr ⟨h, μ.2⟩⟩, rfl⟩
+  exact hμ (by simp [schurEval_eq_zero_of_lt_colLen hcol])
 
 /-- Polynomial-basis initial minor expansion (finite-sum form): for
 `p_m(x) = ∑_{k < n} A_{m, k} x^k`, the initial minor expands over `boundedYoungDiagrams j (n - j)`

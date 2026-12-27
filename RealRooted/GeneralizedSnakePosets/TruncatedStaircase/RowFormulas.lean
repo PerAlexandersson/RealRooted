@@ -292,18 +292,13 @@ private theorem truncatedStaircaseRookPolynomial_four_rows_tail_sum_direct
         C ((4 : ℝ) * (Nat.choose (n + 4) 4 : ℝ) -
           (Nat.choose (n + 4) 3 : ℝ)) * X ^ 3 +
         C (Nat.choose (n + 4) 5 : ℝ) * X ^ 4 := by
-  induction n with
-  | zero => norm_num [Nat.choose]
-  | succ n ih =>
-      rw [reverse_tail_sum_succ (fun j => truncatedStaircaseRookPolynomial j 4) n 4,
-        ih,
-        truncatedStaircaseRookPolynomial_four_rows (n + 4) (by lia)]
-      apply Polynomial.funext
-      intro x
-      simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow, eval_one]
-      simp only [Nat.choose_succ_succ, Nat.choose_one_right, Nat.choose_zero_right]
-      push_cast [nat_choose_two_cast_real]
-      ring
+  refine Nat.rec (by norm_num [Nat.choose]) (fun n ih => ?_) n
+  rw [reverse_tail_sum_succ (fun j => truncatedStaircaseRookPolynomial j 4) n 4, ih,
+    truncatedStaircaseRookPolynomial_four_rows (n + 4) (by lia)]
+  refine Polynomial.funext fun x => ?_
+  simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow, eval_one, Nat.choose_succ_succ]
+  push_cast [nat_choose_two_cast_real, Nat.choose_one_right, Nat.choose_zero_right]
+  ring
 
 /-- Tail sum of four-row truncated-staircase rook polynomials. -/
 private theorem truncatedStaircaseRookPolynomial_four_rows_tail_sum (n : ℕ)
@@ -406,16 +401,11 @@ theorem truncatedStaircaseRookPolynomial_six_rows (n : ℕ) (hn : 6 ≤ n) :
         C ((6 : ℝ) * (Nat.choose n 5 : ℝ) -
           (Nat.choose n 4 : ℝ)) * X ^ 5 +
         C (Nat.choose n 6 : ℝ) * X ^ 6 := by
-  have hbottom := truncatedStaircaseBottomRowExpansion_all n 5
-  dsimp [truncatedStaircaseBottomRowExpansion] at hbottom
-  rw [truncatedStaircaseRookPolynomial_five_rows n (by lia),
-    truncatedStaircaseRookPolynomial_five_rows_tail_sum n (by lia)] at hbottom
-  rw [hbottom]
-  have hcast_sub_five : ((n - 5 : ℕ) : ℝ) = (n : ℝ) - 5 := by
-    rw [Nat.cast_sub (by lia : 5 ≤ n)]
-    norm_num
-  rw [hcast_sub_five, add_X_mul_quintic_coeffs]
+  rw [truncatedStaircaseBottomRowExpansion_all n 5,
+    truncatedStaircaseRookPolynomial_five_rows n (by lia),
+    truncatedStaircaseRookPolynomial_five_rows_tail_sum n (by lia), add_X_mul_quintic_coeffs]
   congr 1
+  push_cast [Nat.cast_sub (by lia : 5 ≤ n)]
   ring_nf
 
 end FiniteSkewBoard

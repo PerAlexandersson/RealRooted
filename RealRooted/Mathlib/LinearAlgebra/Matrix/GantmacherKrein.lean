@@ -533,19 +533,12 @@ theorem strictInterlace_charpoly_of_interlace_of_noCommonRoot
     (hinter : ∀ k : Fin n, lam k.succ ≤ μ k ∧ μ k ≤ lam k.castSucc)
     (hno : ∀ r : ℝ, A.charpoly.IsRoot r → ¬ B.charpoly.IsRoot r) :
     ∀ k : Fin n, lam k.succ < μ k ∧ μ k < lam k.castSucc := by
-  have hrootA : ∀ i, A.charpoly.IsRoot (lam i) := by
-    intro i
-    rw [hA, Polynomial.IsRoot.def, Polynomial.eval_prod]
-    exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
-  have hrootB : ∀ j, B.charpoly.IsRoot (μ j) := by
-    intro j
-    rw [hB, Polynomial.IsRoot.def, Polynomial.eval_prod]
-    exact Finset.prod_eq_zero (Finset.mem_univ j) (by simp)
-  have hne : ∀ i j, lam i ≠ μ j :=
-    fun i j hij => hno (lam i) (hrootA i) (by simpa [hij] using hrootB j)
-  intro k
-  exact ⟨lt_of_le_of_ne (hinter k).1 (hne k.succ k),
-    lt_of_le_of_ne (hinter k).2 (hne k.castSucc k).symm⟩
+  have hroot {m : ℕ} {M : Matrix (Fin m) (Fin m) ℝ} {l : Fin m → ℝ}
+      (h : M.charpoly = ∏ i, (X - C (l i))) (i : Fin m) : M.charpoly.IsRoot (l i) := by
+    simp [h, Polynomial.IsRoot.def, Polynomial.eval_prod, Finset.prod_eq_zero_iff, sub_eq_zero]
+  have hne (i j) : lam i ≠ μ j := fun hij => hno _ (hroot hA i) (hij ▸ hroot hB j)
+  exact fun k => ⟨lt_of_le_of_ne (hinter k).1 (hne _ _),
+    lt_of_le_of_ne (hinter k).2 (hne _ _).symm⟩
 
 /-! ### The oscillatory bridge -/
 

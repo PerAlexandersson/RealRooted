@@ -96,20 +96,7 @@ theorem sum_mul_prod_reciprocalFactorial_sub_eq {S I : Type*}
       A * (∏ i ∈ indices, reciprocalFactorial (M i)) *
         ∑ x ∈ s, p x *
           ∏ i ∈ indices, (descPochhammer ℚ (d x i)).eval (M i : ℚ) := by
-  simp_rw [reciprocalFactorial_sub_nat]
-  calc
-    _ = ∑ x ∈ s, A * p x *
-        ((∏ i ∈ indices, (descPochhammer ℚ (d x i)).eval (M i : ℚ)) *
-          ∏ i ∈ indices, reciprocalFactorial (M i)) := by
-      congr 1
-      funext x
-      rw [Finset.prod_mul_distrib]
-    _ = ∑ x ∈ s, (A * ∏ i ∈ indices, reciprocalFactorial (M i)) *
-        (p x * ∏ i ∈ indices,
-          (descPochhammer ℚ (d x i)).eval (M i : ℚ)) := by
-      congr 1
-      funext x
-      ring
-    _ = _ := by rw [Finset.mul_sum]
+  simp_rw [reciprocalFactorial_sub_nat, Finset.prod_mul_distrib, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun x _ => by ring
 
 end RealRooted

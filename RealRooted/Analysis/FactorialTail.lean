@@ -53,20 +53,10 @@ private theorem sum_Icc_factorialTail_eq_aux (j : ℕ) :
   induction j with
   | zero => norm_num [Nat.factorial]
   | succ j ih =>
-      rw [show j + 1 + 2 = (j + 2) + 1 by lia,
-        Finset.sum_Icc_succ_top (by lia), ih]
-      have hterm :
-          (((j + 3 : ℕ) : ℝ) - 1) / (Nat.factorial (j + 3) : ℝ) =
-            1 / (Nat.factorial (j + 2) : ℝ) -
-              1 / (Nat.factorial (j + 3) : ℝ) := by
-        have hnum : (((j + 3 : ℕ) : ℝ) - 1) = ((j + 2 : ℕ) : ℝ) := by
-          push_cast
-          ring
-        rw [hnum]
-        simpa only [show j + 1 + 1 = j + 2 by lia,
-          show j + 1 + 2 = j + 3 by lia] using
-            factorialTelescopingTerm (j + 1)
-      rw [hterm]
+      rw [show j + 1 + 2 = (j + 2) + 1 by lia, Finset.sum_Icc_succ_top (by lia), ih,
+        Nat.factorial_succ (j + 2)]
+      push_cast
+      field_simp
       ring
 
 /-- The sum of `(l - 1) / l!` from `l = 2` through `n` telescopes exactly. -/

@@ -347,24 +347,16 @@ private theorem strictMono_root_endpoint_grid {F : ℝ[X]}
     (hinside : ∀ z ∈ F.roots, -1 < z ∧ z < 1) {n : ℕ}
     (s : Finset ℝ) (hs : s = F.roots.toFinset) (hcard : s.card = n + 1) :
     StrictMono (Fin.cons (-1) (Fin.snoc (s.orderEmbOfFin hcard) 1)) := by
-  let r := s.orderEmbOfFin hcard
-  have hrmem (i : Fin (n + 1)) : r i ∈ F.roots := by
-    apply Multiset.mem_toFinset.mp
-    rw [← hs]
-    exact Finset.orderEmbOfFin_mem s hcard i
-  have hsnoc : StrictMono (Fin.snoc r 1) := by
-    rw [← Fin.insertNth_last' 1 r]
-    apply (Fin.strictMono_insertNth_iff (Fin.last (n + 1)) 1 r).mpr
-    refine ⟨r.strictMono, ?_, ?_⟩
-    · exact fun i _ => (hinside _ (hrmem i)).2
-    · exact fun i hi => (not_le_of_gt i.castSucc_lt_last hi).elim
-  apply Fin.strictMono_cons.mpr
-  constructor
-  · intro j
-    cases j using Fin.lastCases with
+  have hrmem (i : Fin (n + 1)) : s.orderEmbOfFin hcard i ∈ F.roots :=
+    Multiset.mem_toFinset.mp (hs ▸ Finset.orderEmbOfFin_mem s hcard i)
+  refine Fin.strictMono_cons.mpr ⟨fun j => ?_, ?_⟩
+  · cases j using Fin.lastCases with
     | last => norm_num
     | cast i => simpa using (hinside _ (hrmem i)).1
-  · exact hsnoc
+  · rw [← Fin.insertNth_last' 1 (s.orderEmbOfFin hcard)]
+    refine (Fin.strictMono_insertNth_iff (Fin.last (n + 1)) 1 _).mpr
+      ⟨(s.orderEmbOfFin hcard).strictMono, fun i _ => (hinside _ (hrmem i)).2, fun i hi => ?_⟩
+    exact absurd hi (not_le_of_gt i.castSucc_lt_last)
 
 /-- The ordered-root grid proves the insertion criterion for positive-degree inputs. -/
 private theorem splits_nodup_interval_of_root_derivative_signs_natDegree_succ

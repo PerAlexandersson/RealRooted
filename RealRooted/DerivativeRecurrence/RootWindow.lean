@@ -446,22 +446,15 @@ theorem threeTerm_roots_le_step_of_ratio {f g F a b : ℝ[X]} {U ρ : ℝ} (hF :
     (hρ : ρ * g.leadingCoeff ≤ f.leadingCoeff) (ha : ∀ x, U < x → 0 ≤ a.eval x)
     (hab : ∀ x, U < x → 0 < a.eval x * ρ * (x - U) + b.eval x) :
     ∀ t ∈ F.roots, t ≤ U := by
-  intro t ht
-  refine le_of_not_gt fun hlt => ?_
-  have h0 : F.eval t = 0 := isRoot_of_mem_roots ht
-  rw [hF, eval_add, eval_mul, eval_mul] at h0
+  refine fun t ht => le_of_not_gt fun hlt => ?_
+  have h0 : a.eval t * f.eval t + b.eval t * g.eval t = 0 := by
+    simpa [hF] using isRoot_of_mem_roots ht
   have hg : 0 < g.eval t := eval_pos_of_roots_le hgf.2.1.2 hgpos hgU hlt
   have hkey := leadingCoeff_mul_sub_mul_eval_le_of_interlaces hgf hfpos hgpos hfU hlt
-  have hxU : 0 < t - U := by linarith
-  -- `f t ≥ ρ (t - U) g t`
   have hf : ρ * (t - U) * g.eval t ≤ f.eval t := by
-    have h1 : ρ * g.leadingCoeff * ((t - U) * g.eval t) ≤
-        f.leadingCoeff * ((t - U) * g.eval t) :=
-      mul_le_mul_of_nonneg_right hρ (mul_pos hxU hg).le
-    have h2 : g.leadingCoeff * (ρ * (t - U) * g.eval t) ≤ g.leadingCoeff * f.eval t := by nlinarith
-    exact le_of_mul_le_mul_left h2 hgpos
-  have := hab t hlt
-  nlinarith [mul_le_mul_of_nonneg_left hf (ha t hlt), mul_pos hg this]
+    refine le_of_mul_le_mul_left ?_ hgpos
+    nlinarith [mul_le_mul_of_nonneg_right hρ (mul_pos (sub_pos.2 hlt) hg).le]
+  nlinarith [mul_le_mul_of_nonneg_left hf (ha t hlt), mul_pos hg (hab t hlt)]
 
 /-- Three-term interlacing with roots in `(-∞, U]`, where `b n` may be negative beyond `U`
 as long as `a n ρ n (x - U) + b n > 0` there, `ρ n` bounding the ratio of consecutive leading
