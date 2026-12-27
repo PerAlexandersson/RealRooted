@@ -36,21 +36,11 @@ theorem causalFwdDiff_prefix {R : Type*} [AddGroup R] (a : ℕ → R) (s : ℕ) 
       fun n => if s ≤ n then causalFwdDiff a (n - s) else 0 := by
   funext n
   cases n with
-  | zero =>
-      by_cases hs : s = 0
-      · subst s
-        simp [causalFwdDiff]
-      · have hsn : ¬ s ≤ 0 := by lia
-        simp [causalFwdDiff, hsn]
+  | zero => by_cases hs : s = 0 <;> simp [causalFwdDiff, hs]
   | succ n =>
-      by_cases hsn : s ≤ n + 1
-      · by_cases hsn0 : s ≤ n
-        · have hshift : n + 1 - s = (n - s) + 1 := by lia
-          simp [causalFwdDiff, hsn, hsn0, hshift]
-        · have hzero_succ : n + 1 - s = 0 := by lia
-          simp [causalFwdDiff, hsn, hsn0, hzero_succ]
-      · have hsn0 : ¬ s ≤ n := by lia
-        simp [causalFwdDiff, hsn, hsn0]
+      by_cases hsn : s ≤ n
+      · simp [causalFwdDiff, hsn, (hsn.trans n.le_succ), Nat.sub_add_comm hsn]
+      · by_cases hs : s ≤ n + 1 <;> simp [causalFwdDiff, hsn, hs, show n + 1 - s = 0 by lia]
 
 end Function
 

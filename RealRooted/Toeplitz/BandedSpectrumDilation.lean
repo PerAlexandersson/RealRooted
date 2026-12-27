@@ -95,12 +95,7 @@ private theorem charpoly_residueClass {R : Type*} [CommRing R]
     change dilatedSymbol b d
       (((d * i.val + n % d : ℕ) : ℤ) - ((d * j.val + n % d : ℕ) : ℤ)) =
         b ((i.val : ℤ) - j.val)
-    have heq : (((d * i.val + n % d : ℕ) : ℤ) -
-        ((d * j.val + n % d : ℕ) : ℤ)) = (d : ℤ) * ((i.val : ℤ) - j.val) := by
-      push_cast
-      ring
-    rw [heq, dilatedSymbol, ite_eq_left (dvd_mul_right _ _),
-      Int.mul_ediv_cancel_left _ (Nat.cast_ne_zero.mpr hd.ne')]
+    simp [dilatedSymbol, ← mul_sub, hd.ne']
   rw [← he, Matrix.charpoly_reindex]
 
 /-- The smaller Toeplitz characteristic polynomial divides that of the dilated

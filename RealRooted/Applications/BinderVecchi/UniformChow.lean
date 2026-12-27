@@ -266,21 +266,14 @@ theorem augChowUniform_mul_sub_one (r n : ℕ) :
       X * (∑ s ∈ range r, C ((n.choose s : ℕ) : ℝ) *
         (X ^ (r - s) * BinderVecchi.eulerian s)) -
         EulerianTransform.transform (uniformPolynomial r n) := by
-  set Q := EulerianTransform.transform (uniformPolynomial r n) with hQdef
-  have hQ : Q = _ := transform_eulerian_uniformPolynomial r n
-  have hdeg : Q.natDegree ≤ r := by
+  have hQ := transform_eulerian_uniformPolynomial r n
+  have hdeg : (EulerianTransform.transform (uniformPolynomial r n)).natDegree ≤ r := by
     rw [hQ]
-    refine natDegree_sum_le_of_forall_le _ _ fun s hs => ?_
-    have := mem_range.mp hs
-    exact (natDegree_C_mul_le _ _).trans ((EulerianTransform.natDegree_image_le s).trans (by lia))
-  have hrefl : Q.reflect r = ∑ s ∈ range r, C ((n.choose s : ℕ) : ℝ) *
-      (X ^ (r - s) * BinderVecchi.eulerian s) := by
-    rw [hQ, reflect_finset_sum_C_mul]
-    exact sum_congr rfl fun s hs => by
-      rw [reflect_image (by have := mem_range.mp hs; lia)]
-  rw [← hrefl, augChowUniform, ← hQdef]
-  have := X_sub_one_mul_chowS r Q hdeg
-  linear_combination X * this
+    exact natDegree_sum_le_of_forall_le _ _ fun s hs => (natDegree_C_mul_le _ _).trans
+      ((EulerianTransform.natDegree_image_le s).trans (mem_range.mp hs).le)
+  rw [augChowUniform, ← sum_congr rfl fun s hs => by rw [← reflect_image (mem_range.mp hs).le],
+    ← reflect_finset_sum_C_mul, ← hQ]
+  linear_combination X * X_sub_one_mul_chowS r _ hdeg
 
 end UniformChow
 end RealRooted

@@ -45,17 +45,13 @@ theorem binomialConvolution_succ_derivative {P Q : ℕ → ℝ[X]} (w : ℝ[X])
       C (a + b) * X * binomialConvolution P Q a b n +
         C c * w * (binomialConvolution P Q a b n).derivative := by
   rw [binomialConvolution_succ]
-  simp only [binomialConvolution, derivative_sum, mul_sum]
-  rw [← sum_add_distrib]
-  apply sum_congr rfl
-  intro k _
-  rw [hP, hQ]
-  simp only [derivative_mul, derivative_C, zero_mul, zero_add, map_add]
+  simp only [binomialConvolution, derivative_sum, mul_sum, ← sum_add_distrib]
+  refine sum_congr rfl fun k _ => ?_
+  simp only [hP, hQ, derivative_mul, derivative_C, zero_mul, zero_add, map_add]
   have har : C a * C r = (C c : ℝ[X]) := by rw [← C_mul, ha]
   have hbs : C b * C s = (C c : ℝ[X]) := by rw [← C_mul, hb]
-  linear_combination
-    (C ((n.choose k : ℝ) * a ^ k * b ^ (n - k)) * w * (P k).derivative * Q (n - k)) * har +
-    (C ((n.choose k : ℝ) * a ^ k * b ^ (n - k)) * w * P k * (Q (n - k)).derivative) * hbs
+  linear_combination C ((n.choose k : ℝ) * a ^ k * b ^ (n - k)) * w *
+    ((P k).derivative * Q (n - k) * har + P k * (Q (n - k)).derivative * hbs)
 
 /-- Parameter addition for canonical derivative recurrences, for arbitrary
 polynomial `w`. The normalization weights are `θ / (θ + η)` and `η / (θ + η)`. -/

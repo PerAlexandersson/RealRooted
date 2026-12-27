@@ -184,20 +184,10 @@ lemma bezoutEntry.bilinear_mul_sub {R : Type*} [CommRing R] (p q : R[X]) {n : �
     (t₁ - t₂) * ∑ i : Fin n, ∑ j : Fin n,
     bezoutEntry p q i.val j.val * t₁ ^ i.val * t₂ ^ j.val =
     p.eval t₁ * q.eval t₂ - p.eval t₂ * q.eval t₁ := by
-  have hp_zero (k : ℕ) (hk : n < k) : p.coeff k = 0 :=
-    coeff_eq_zero_of_natDegree_lt (hp.trans_lt hk)
-  have hq_zero (k : ℕ) (hk : n < k) : q.coeff k = 0 :=
-    coeff_eq_zero_of_natDegree_lt (hq.trans_lt hk)
-  have h_eq :
-      (t₁ - t₂) * ∑ i : Fin n, ∑ j : Fin n,
-        bezoutSeqEntry p.coeff q.coeff i.val j.val * t₁ ^ i.val * t₂ ^ j.val =
-      (∑ i ∈ Finset.range (n + 1), p.coeff i * t₁ ^ i) *
-        (∑ j ∈ Finset.range (n + 1), q.coeff j * t₂ ^ j) -
-      (∑ i ∈ Finset.range (n + 1), p.coeff i * t₂ ^ i) *
-        (∑ j ∈ Finset.range (n + 1), q.coeff j * t₁ ^ j) :=
-    bezoutSeqEntry.bilinear_mul_sub p.coeff q.coeff n t₁ t₂ hp_zero hq_zero
   simp_rw [eval_eq_sum_range' (Nat.lt_succ_of_le hp),
     eval_eq_sum_range' (Nat.lt_succ_of_le hq)]
-  exact h_eq
+  exact bezoutSeqEntry.bilinear_mul_sub p.coeff q.coeff n t₁ t₂
+    (fun k hk => coeff_eq_zero_of_natDegree_lt (hp.trans_lt hk))
+    (fun k hk => coeff_eq_zero_of_natDegree_lt (hq.trans_lt hk))
 
 end Polynomial

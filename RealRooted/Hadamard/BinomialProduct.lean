@@ -59,22 +59,14 @@ theorem binomialProductPolynomial_isPFPolynomial (n M d : ℕ) :
     IsPFPolynomial (binomialProductPolynomial n M d) := by
   have hpower (r : ℕ) : IsPFPolynomial ((1 + X : ℝ[X]) ^ r) := by
     simpa only [add_comm] using isPFPolynomial_X_add_one.pow r
-  have hshift : ∀ (e : ℕ) {p : ℝ[X]}, IsPFPolynomial p → IsPFPolynomial (X ^ e * p) := by
-    intro e p hp
-    induction e with
-    | zero => simpa using hp
-    | succ e ih => simpa only [pow_succ', mul_assoc] using ih.X_mul
-  have hcancel : ∀ (e : ℕ) {p : ℝ[X]}, IsPFPolynomial (X ^ e * p) → IsPFPolynomial p := by
-    intro e p hp
+  have hcancel (e : ℕ) {p : ℝ[X]} (hp : IsPFPolynomial (X ^ e * p)) : IsPFPolynomial p := by
     induction e with
     | zero => simpa using hp
     | succ e ih =>
-      apply ih
-      apply isPFPolynomial_of_X_mul
-      simpa only [pow_succ', mul_assoc] using hp
-  apply hcancel d
+      exact ih (isPFPolynomial_of_X_mul (by simpa only [pow_succ', mul_assoc] using hp))
+  refine hcancel d ?_
   rw [X_pow_mul_binomialProductPolynomial]
-  exact (hpower n).hadamardProduct (hshift d (hpower M))
+  exact (hpower n).hadamardProduct ((isPFPolynomial_X_pow d).mul (hpower M))
 
 /-- Every binomial product polynomial splits over the reals. -/
 theorem binomialProductPolynomial_splits (n M d : ℕ) :

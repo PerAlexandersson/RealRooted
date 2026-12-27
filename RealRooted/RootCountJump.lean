@@ -211,19 +211,11 @@ theorem card_filter_lt_add_card_filter_Ioo_eq_card_filter_lt_of_not_mem
         (s.filter (fun r => a < r ∧ r < b)).card =
       (s.filter (· < b)).card := by
   have hpart := Multiset.card_filter_le_add_card_filter_gt (s.filter (· < b)) a
-  have hle_lt :
-      (s.filter (· < b)).filter (· ≤ a) = s.filter (· < a) := by
+  have hle_lt : (s.filter (· < b)).filter (· ≤ a) = s.filter (· < a) := by
     rw [Multiset.filter_filter]
-    apply Multiset.filter_congr
-    intro r hr
-    constructor
-    · exact fun h => lt_of_le_of_ne h.1 fun h_eq => ha (by simpa [h_eq] using hr)
-    · exact fun h => ⟨le_of_lt h, lt_of_lt_of_le h hab⟩
-  have hgt_eq :
-      (s.filter (· < b)).filter (a < ·) =
-        s.filter (fun r => a < r ∧ r < b) := by
-    simp [Multiset.filter_filter]
-  rwa [hle_lt, hgt_eq] at hpart
+    exact Multiset.filter_congr fun r hr =>
+      ⟨fun h => h.1.lt_of_ne fun h' => ha (h' ▸ hr), fun h => ⟨h.le, h.trans_le hab⟩⟩
+  rwa [hle_lt, Multiset.filter_filter] at hpart
 
 /-- A multiset is exactly partitioned by the strict lower tail at the first
 node, the open gaps between adjacent nodes, and the strict upper tail at the

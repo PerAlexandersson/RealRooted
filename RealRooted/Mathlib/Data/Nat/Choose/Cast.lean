@@ -58,20 +58,15 @@ theorem cast_choose_sq_sub_choose_pred_mul_choose_succ_eq
     (Nat.choose n k : R) ^ 2 -
         (Nat.choose n (k - 1) : R) * (Nat.choose n (k + 1) : R) =
       (Nat.choose n k : R) * (Nat.choose (n + 1) k : R) / (k + 1 : R) := by
-  have hpred : k - 1 + 1 = k := by lia
-  have hcast : ((k - 1 : ℕ) : R) + 1 = k := by exact_mod_cast hpred
-  have hsub : n - (k - 1) = n - k + 1 := by lia
-  have hprev := cast_choose_succ_right_eq (R := R) n (k - 1)
-  rw [hpred, hcast, hsub, Nat.cast_add, Nat.cast_one] at hprev
-  have hnext := cast_choose_succ_right_eq (R := R) n k
-  have hpascal : (Nat.choose (n + 1) k : R) =
-      (Nat.choose n (k - 1) : R) + Nat.choose n k := by
-    exact_mod_cast (show Nat.choose (n + 1) k =
-      Nat.choose n (k - 1) + Nat.choose n k by
-        simpa only [Nat.succ_eq_add_one, hpred] using Nat.choose_succ_succ n (k - 1))
-  rw [hpascal, eq_div_iff (by positivity : (k + 1 : R) ≠ 0)]
-  linear_combination (Nat.choose n k : R) * hprev -
-    (Nat.choose n (k - 1) : R) * hnext
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
+  have h1 := cast_choose_succ_right_eq (R := R) n j
+  have h2 := cast_choose_succ_right_eq (R := R) n (j + 1)
+  have h3 : ((n - j : ℕ) : R) = ((n - (j + 1) : ℕ) : R) + 1 := by
+    exact_mod_cast (by lia : n - j = n - (j + 1) + 1)
+  rw [Nat.add_sub_cancel, Nat.choose_succ_succ', eq_div_iff (by positivity)]
+  push_cast at h2 ⊢
+  linear_combination (Nat.choose n (j + 1) : R) * h1 - (Nat.choose n j : R) * h2 +
+    (Nat.choose n (j + 1) : R) * (Nat.choose n j : R) * h3
 
 /-- Casted descending factorial of length three. -/
 theorem cast_descFactorial_three {R : Type*} [CommRing R] (n : ℕ) :
