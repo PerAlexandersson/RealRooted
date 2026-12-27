@@ -317,22 +317,16 @@ private theorem sum_half_pow_le (S : Finset (σ →₀ ℕ)) :
 
 private lemma pow_le_exp_sq (k : ℕ) {R : ℝ} (hR : 0 ≤ R) :
     ((Real.sqrt (k : ℝ))⁻¹ * R) ^ k ≤ Real.exp (R ^ 2 / 2) := by
-  rcases Nat.eq_zero_or_pos k with hk | hk
-  · subst hk
-    simp only [CharP.cast_eq_zero, Real.sqrt_zero, inv_zero, zero_mul, pow_zero,
-      Real.one_le_exp_iff]
-    positivity
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · simpa using by positivity
   set t := (Real.sqrt (k : ℝ))⁻¹ * R with ht
-  have ht0 : 0 ≤ t := by positivity
   have h1 : t ≤ Real.exp (t ^ 2 / 2) := by
-    have := Real.add_one_le_exp (t ^ 2 / 2)
-    nlinarith [sq_nonneg (t - 1)]
-  have hkt : (k : ℝ) * t ^ 2 = R ^ 2 := by
-    rw [ht, mul_pow, inv_pow, Real.sq_sqrt (by positivity)]
-    field_simp
+    nlinarith [Real.add_one_le_exp (t ^ 2 / 2), sq_nonneg (t - 1)]
   calc t ^ k ≤ Real.exp (t ^ 2 / 2) ^ k := by gcongr
     _ = Real.exp (R ^ 2 / 2) := by
-      rw [← Real.exp_nat_mul, ← hkt]; ring_nf
+      rw [← Real.exp_nat_mul, ht, mul_pow, inv_pow, Real.sq_sqrt k.cast_nonneg]
+      congr 1
+      field_simp
 
 private lemma prod_pow_div_factorial_le (β : σ →₀ ℕ) :
     ∏ i, ((β i : ℝ) ^ (β i) / ((β i).factorial : ℝ)) ≤ Real.exp 1 ^ (∑ i, β i) := by

@@ -154,19 +154,12 @@ theorem peakPolynomial_hasSimpleRoots (n : ℕ) (hn : 1 ≤ n) :
   induction n with
   | zero => lia
   | succ n ih =>
-      by_cases hn0 : n = 0
-      · subst n
-        have hbase : peakPolynomial 1 = 1 := by
-          simpa [peakPolynomial] using
-            RealRooted.peakValueWeightedDiagonal_one (fun _ : Fin 1 => 1)
-        rw [hbase]
-        intro r hr
-        simp [Polynomial.IsRoot.def] at hr
-      · have hn1 : 1 ≤ n := by lia
-        have hprev : HasSimpleRoots (peakPolynomial n) := ih hn1
-        have hweak := peakPolynomial_weakInterl n hn1
-        exact (hweak.hasSimpleRoots_of_no_common_root
-          (peakPolynomial_noCommonRoot_of_simple n hn1 hprev)).2
+    rcases Nat.eq_zero_or_pos n with rfl | hn1
+    · have hbase : peakPolynomial 1 = 1 := by
+        simpa [peakPolynomial] using RealRooted.peakValueWeightedDiagonal_one (fun _ : Fin 1 => 1)
+      simp [hbase, HasSimpleRoots]
+    · exact ((peakPolynomial_weakInterl n hn1).hasSimpleRoots_of_no_common_root
+        (peakPolynomial_noCommonRoot_of_simple n hn1 (ih hn1))).2
 
 /-- Consecutive actual peak enumerators have disjoint, simple real roots,
 so their interlacing is strict in the ordinary sense. Paper

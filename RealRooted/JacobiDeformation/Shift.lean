@@ -66,20 +66,13 @@ theorem polynomial_shift_cleared (m : ℕ) (δ c d U V : ℝ) :
     C ((m : ℝ) + c + d - 1 + δ) * polynomial m (δ + 1) c d U V =
       C ((m : ℝ) + c + d - 1 + δ + m) * polynomial m δ c d U V -
         X * (polynomial m δ c d U V).derivative := by
-  rw [show X * (polynomial m δ c d U V).derivative =
-      theta (polynomial m δ c d U V) by rfl]
   ext k
-  rw [coeff_C_mul, coeff_sub, coeff_C_mul, coeff_theta]
+  rw [← theta, coeff_C_mul, coeff_sub, coeff_C_mul, coeff_theta]
   have hcoeff := coeff_polynomial_shift m k δ c d U V
   by_cases hk : k ≤ m
-  · have hcast : ((m - k : ℕ) : ℝ) = (m : ℝ) - k := by rw [Nat.cast_sub hk]
-    rw [hcast] at hcoeff
+  · rw [Nat.cast_sub hk] at hcoeff
     linarith
-  · have hzero : (polynomial m δ c d U V).coeff k = 0 := by rw [coeff_polynomial, ite_eq_right hk]
-    have hzero' : (polynomial m (δ + 1) c d U V).coeff k = 0 := by
-      rw [coeff_polynomial, ite_eq_right hk]
-    rw [hzero, hzero']
-    ring
+  · simp [coeff_polynomial, hk]
 
 /-- The unit shift identity in quotient form. -/
 theorem polynomial_shift (m : ℕ) (δ c d U V : ℝ)

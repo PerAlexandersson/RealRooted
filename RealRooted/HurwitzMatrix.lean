@@ -763,16 +763,10 @@ theorem not_hurwitzColumnZeroProductPF :
       IsPolyaFreqSeq (fun k => hurwitz a k 0 * hurwitz b k 0)) := by
   intro H
   have hPF := H cexOddZero_hurwitz_isTotallyNonneg cexOddZero_hurwitz_isTotallyNonneg
-  rw [IsPolyaFreqSeq] at hPF
   have hdet := hPF (strictMono_pair (by norm_num : (2 : ℕ) < 3))
     (strictMono_pair (by norm_num : (0 : ℕ) < 1))
-  have hval :
-      ((toeplitz (fun k => hurwitz cexOddZero k 0 * hurwitz cexOddZero k 0)).submatrix
-        ![2, 3] ![0, 1]).det = -1 := by
-    rw [Matrix.det_fin_two]
-    simp only [Matrix.submatrix_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      toeplitz_apply]
-    norm_num [cexOddZero_col0_one, cexOddZero_col0_two, cexOddZero_col0_three]
-  grind
+  rw [Matrix.det_fin_two] at hdet
+  norm_num [toeplitz_apply, cexOddZero_col0_one, cexOddZero_col0_two,
+    cexOddZero_col0_three] at hdet
 
 end RealRooted

@@ -241,18 +241,12 @@ private theorem orderedRoot_exceptionalBasePolynomial_eq_monicRoot
     (m ε : ℕ) (i : Fin m) :
     orderedRoot (exceptionalBasePolynomial m ε) m i =
       shiftedJacobiMonicRoot m i ((ε : ℝ) - 1 / 2) 0 := by
-  let α : ℝ := (ε : ℝ) - 1 / 2
-  have hα : -1 < α := by
-    dsimp only [α]
-    have hε : 0 ≤ (ε : ℝ) := by positivity
-    linarith
-  have hchoose : 0 < Ring.choose ((m : ℝ) + α) m := by
-    apply Polynomial.ring_choose_pos
-    linarith
+  have hα : (-1 : ℝ) < (ε : ℝ) - 1 / 2 := by linarith [ε.cast_nonneg (α := ℝ)]
   have hroots : (exceptionalBasePolynomial m ε).roots =
-      (shiftedJacobi m α 0).roots := by
+      (shiftedJacobi m ((ε : ℝ) - 1 / 2) 0).roots := by
     rw [exceptionalBasePolynomial_eq_C_mul_shiftedJacobi]
-    exact Polynomial.roots_C_mul _ (inv_ne_zero hchoose.ne')
+    exact Polynomial.roots_C_mul _ (inv_ne_zero
+      (Polynomial.ring_choose_pos (by linarith)).ne')
   rw [RealRooted.orderedRoot, hroots]
   exact orderedRoot_shiftedJacobi_eq_monicRoot m hα (by norm_num) i
 

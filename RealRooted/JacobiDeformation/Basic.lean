@@ -169,20 +169,12 @@ theorem polynomial_zero (δ c d U V : ℝ) : polynomial 0 δ c d U V = 1 := by
 theorem polynomial_one (δ c d U V : ℝ) :
     polynomial 1 δ c d U V = X + C ((c + d + δ) * (U / c + V / d)) := by
   ext k
-  rcases k with _ | k
-  · have hanti : Finset.antidiagonal 1 =
-        ({(0, 1), (1, 0)} : Finset (ℕ × ℕ)) := by decide
-    rw [coeff_polynomial]
-    simp only [Nat.zero_le, ↓reduceIte, hanti]
-    simp [summand]
+  rw [Polynomial.coeff_add, Polynomial.coeff_X, Polynomial.coeff_C, coeff_polynomial]
+  rcases k with _ | _ | k
+  · have hanti : Finset.antidiagonal 1 = ({(0, 1), (1, 0)} : Finset (ℕ × ℕ)) := by decide
+    simp [hanti, summand]
     ring
-  · rcases k with _ | k
-    · rw [coeff_polynomial_self, Polynomial.coeff_add, Polynomial.coeff_X,
-        Polynomial.coeff_C]
-      simp
-    · rw [coeff_polynomial]
-      simp only [show ¬k + 2 ≤ 1 by lia, ↓reduceIte, Polynomial.coeff_add,
-        Polynomial.coeff_X, Polynomial.coeff_C]
-      simp
+  · simp [summand]
+  · simp
 
 end RealRooted.JacobiDeformation

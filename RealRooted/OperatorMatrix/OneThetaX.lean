@@ -538,13 +538,7 @@ private theorem not_preservesOrderedPFPair_theta_theta_x_theta :
   apply not_interl_special_outputs
   change Interl (X * (X + 10).derivative + X * ((X + 11) * (X + 1)).derivative)
     (X * (X + 10) + X * ((X + 11) * (X + 1)).derivative) at hinterl
-  convert hinterl using 1
-  · simp only [derivative_mul, derivative_X, derivative_add, derivative_ofNat,
-      mul_one, one_mul, add_zero, mul_add]
-    ring
-  · simp only [derivative_mul, derivative_X, derivative_add, derivative_ofNat,
-      mul_one, one_mul, add_zero, mul_add]
-    ring
+  convert hinterl using 1 <;> simp <;> ring
 
 /-- Every letter block outside the thirteen classified blocks fails to preserve
 ordered PF pairs. -/

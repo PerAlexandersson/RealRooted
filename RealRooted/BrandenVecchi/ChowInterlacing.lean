@@ -33,18 +33,14 @@ private theorem pairwise_interl_of_filter_ne_zero_pairwise_strictInterl :
   | f :: fs, h => by
       by_cases hf : f = 0
       · subst f
-        constructor
-        · exact fun _ _ => interl_zero_left _
-        · exact pairwise_interl_of_filter_ne_zero_pairwise_strictInterl fs (by simpa using h)
-      · have h' : (f :: fs.filter (· ≠ 0)).Pairwise StrictInterl := by
-          simpa [List.filter_cons, hf] using h
-        rcases List.pairwise_cons.mp h' with ⟨hhead, htail⟩
-        apply List.pairwise_cons.2
-        refine ⟨?_, pairwise_interl_of_filter_ne_zero_pairwise_strictInterl fs htail⟩
-        intro g hg
-        by_cases hg_zero : g = 0
-        · exact Or.inr (Or.inl hg_zero)
-        · exact (hhead g (by simp [hg, hg_zero])).toInterl
+        exact List.pairwise_cons.2 ⟨fun _ _ => interl_zero_left _,
+          pairwise_interl_of_filter_ne_zero_pairwise_strictInterl fs (by simpa using h)⟩
+      · rw [List.filter_cons_of_pos (by simpa using hf), List.pairwise_cons] at h
+        refine List.pairwise_cons.2 ⟨fun g hg => ?_,
+          pairwise_interl_of_filter_ne_zero_pairwise_strictInterl fs h.2⟩
+        by_cases hg0 : g = 0
+        · exact Or.inr (Or.inl hg0)
+        · exact (h.1 g (by simp [hg, hg0])).toInterl
 
 private theorem isInterlacingSeq0NonnegRealRooted_of_filter_ne_zero
     {fs : List ℝ[X]} (hstrict : IsInterlacingSeqNonneg (fs.filter (· ≠ 0)))

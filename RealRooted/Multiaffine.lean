@@ -128,21 +128,15 @@ differentiated coordinate. -/
 theorem notMem_vars_pderiv_self {p : MvPolynomial σ R}
     (hp : IsMultiaffine p) (i : σ) :
     i ∉ (MvPolynomial.pderiv i p).vars := by
-  rw [MvPolynomial.mem_vars_iff_degreeOf_ne_zero, not_ne_iff]
-  apply Nat.eq_zero_of_le_zero
-  conv_lhs => rw [MvPolynomial.as_sum p]
-  simp only [map_sum]
-  refine (MvPolynomial.degreeOf_sum_le i p.support fun d =>
-    MvPolynomial.pderiv i (MvPolynomial.monomial d (p.coeff d))).trans ?_
-  apply Finset.sup_le
-  intro d hd
-  rw [MvPolynomial.pderiv_monomial]
-  by_cases hc : p.coeff d * d i = 0
-  · simp [hc]
-  · rw [MvPolynomial.degreeOf_monomial_eq _ i hc]
-    have hdi : d i ≤ (Finsupp.single i 1) i := by
-      simpa using MvPolynomial.degreeOf_le_iff.mp (hp i) d hd
-    exact Nat.le_of_eq (Nat.sub_eq_zero_of_le hdi)
+  rw [MvPolynomial.mem_vars_iff_degreeOf_ne_zero, not_ne_iff, ← Nat.le_zero]
+  conv_lhs => rw [MvPolynomial.as_sum p, map_sum]
+  refine (MvPolynomial.degreeOf_sum_le _ _ _).trans (Finset.sup_le fun d hd => ?_)
+  have := MvPolynomial.degreeOf_le_iff.mp (hp i) d hd
+  rw [MvPolynomial.pderiv_monomial, MvPolynomial.degreeOf_le_iff]
+  intro m hm
+  obtain rfl := Finset.mem_singleton.mp (MvPolynomial.support_monomial_subset hm)
+  simp
+  lia
 
 /-- The variables of a partial derivative of a multiaffine polynomial lie in
 the old variable set with the differentiated coordinate removed. -/

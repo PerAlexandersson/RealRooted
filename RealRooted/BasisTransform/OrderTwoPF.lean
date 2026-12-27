@@ -399,16 +399,10 @@ private lemma orderTwoBasisState_action
       [orderTwoBasis a 1 c s (n + 1),
         orderTwoBasis a 1 c s (n + 2) -
           C h * orderTwoBasis a 1 c s (n + 1)] := by
-  have haeq : a = h + k := hsum.symm
-  have hceq : c = -(h * k) := by linarith
-  simp only [matPolyAction, orderTwoFactorMatrix, List.map_cons, List.map_nil,
-    List.zipWith_cons_cons, List.zipWith_nil_left, List.sum_cons, List.sum_nil,
-    add_zero]
-  rw [orderTwoBasis, haeq, hceq, map_add, map_neg, map_mul, map_one]
-  simp only [one_mul]
-  rw [← map_add, show h + (k - h) = k by ring, map_add]
-  simp only [List.cons.injEq]
-  refine ⟨by ring, by refine ⟨?_, trivial⟩; ring⟩
+  obtain rfl := hsum
+  obtain rfl : c = -(h * k) := by linarith
+  simp [matPolyAction, orderTwoFactorMatrix, orderTwoBasis]
+  ring
 
 private theorem orderTwoBasis_state_interlacing
     {a c h k s : ℝ} (hh : 0 ≤ h) (hhk : h ≤ k) (hhs : h ≤ s)

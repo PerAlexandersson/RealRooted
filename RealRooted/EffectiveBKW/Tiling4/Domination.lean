@@ -43,23 +43,15 @@ theorem mul_scaledRoot {t : ℝ} (ht : t ≠ 0) : t * scaledRoot t = realRoot t 
 
 /-- The characteristic equation is linear in `t` after scaling its real root. -/
 theorem parameter_scaledRoot {t : ℝ} (ht : t < 0) : parameter (scaledRoot t) = t := by
-  let u := scaledRoot t
-  have hu := scaledRoot_mem ht
-  have hden : (u - 1) ^ 2 * (u + 1) ≠ 0 := by
-    have h₁ : u - 1 ≠ 0 := by dsimp [u]; linarith [hu.2]
-    have h₂ : u + 1 ≠ 0 := by dsimp [u]; linarith [hu.1]
-    exact mul_ne_zero (pow_ne_zero _ h₁) h₂
+  obtain ⟨hu1, hu2⟩ := scaledRoot_mem ht
   have hroot := characteristic_realRoot ht
-  rw [← mul_scaledRoot ht.ne] at hroot
-  have hid : characteristic t (t * u) =
-      t ^ 2 * (t * ((u - 1) ^ 2 * (u + 1)) - (u ^ 2 + 2 * u - 1)) := by
-    dsimp [characteristic]
-    ring
-  change characteristic t (t * u) = 0 at hroot
-  rw [hid] at hroot
-  have heq := (mul_eq_zero.mp hroot).resolve_left (pow_ne_zero 2 ht.ne)
-  apply (div_eq_iff hden).mpr
-  linarith
+  rw [← mul_scaledRoot ht.ne, characteristic] at hroot
+  unfold parameter
+  generalize scaledRoot t = u at *
+  have hden : 0 < (u - 1) ^ 2 * (u + 1) := mul_pos (by nlinarith) (by linarith)
+  rw [div_eq_iff hden.ne']
+  refine mul_left_cancel₀ (pow_ne_zero 2 ht.ne) ?_
+  linear_combination -hroot
 
 private theorem parameter_numerator_neg {u : ℝ} (hu : u ∈ Ioo (-1 : ℝ) 1)
     (ht : parameter u < 0) : u ^ 2 + 2 * u - 1 < 0 := by

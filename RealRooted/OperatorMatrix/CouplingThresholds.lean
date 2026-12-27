@@ -271,21 +271,13 @@ theorem couplingRayCriterion_cap_add_of_proportional (N d : ℕ)
 theorem rayCriterion_theta_polar_iff (N : ℕ) (w : ℝ) (hw : 0 ≤ w) :
     CouplingRayCriterion (fun t ↦ t) (fun t ↦ -(N : ℝ) * t) w ↔
       (N : ℝ) ^ 2 ≤ 4 * w := by
+  have hN : (0 : ℝ) ≤ N := N.cast_nonneg
   constructor
   · intro h
-    have h1 := (h 1 zero_lt_one).1
-    rcases h1 with hnonneg | hsq
-    · have hN : (0 : ℝ) ≤ N := by positivity
-      nlinarith
-    · nlinarith
+    rcases (h 1 zero_lt_one).1 with h1 | h1 <;> nlinarith
   · intro h t ht
-    constructor
-    · right
-      have hmul := mul_le_mul_of_nonneg_right h (sq_nonneg t)
-      nlinarith
-    · left
-      have hN : (0 : ℝ) ≤ N := by positivity
-      nlinarith
+    have := mul_le_mul_of_nonneg_right h (sq_nonneg t)
+    exact ⟨Or.inr (by nlinarith), Or.inl (by nlinarith)⟩
 
 /-- Reversing the elementary diagonal operators gives the threshold
 `(N - 1)² ≤ 4uv` (with subtraction in `ℝ`). -/

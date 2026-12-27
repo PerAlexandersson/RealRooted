@@ -285,18 +285,14 @@ theorem posComboRealRooted_fPolynomial_of_strictInterl
     (hud : u.natDegree ≤ d) (hvd : v.natDegree ≤ d)
     (hu_nonneg : HasNonnegCoeffs u) (hv_nonneg : HasNonnegCoeffs v) :
     PosComboRealRooted (fPolynomial d u) (fPolynomial d v) := by
-  have hu_pos : HasPosLeadingCoeff u := hu_nonneg.pos_leadingCoeff h.1.1
-  have hv_pos : HasPosLeadingCoeff v := hv_nonneg.pos_leadingCoeff h.2.1.1; intro lam μ hlam hμ
-  have hcombo_rr : ((C lam * u + C μ * v) ≠ 0 ∧ (C lam * u + C μ * v).Splits) :=
-    PosComboRealRooted.of_strictInterl h hu_pos hv_pos hlam hμ
-  have hcombo_nonneg : HasNonnegCoeffs (C lam * u + C μ * v) :=
-    (hasNonnegCoeffs_C_mul hlam.le hu_nonneg).add (hasNonnegCoeffs_C_mul hμ.le hv_nonneg)
-  have hcombo_deg : (C lam * u + C μ * v).natDegree ≤ d := by
-    have hud' : (C lam * u).natDegree ≤ d := by simpa [Polynomial.natDegree_C_mul hlam.ne']
-    have hvd' : (C μ * v).natDegree ≤ d := by simpa [Polynomial.natDegree_C_mul hμ.ne']
-    simpa using Polynomial.natDegree_add_le_of_le hud' hvd'
+  intro lam μ hlam hμ
+  obtain ⟨hne, hsplits⟩ := PosComboRealRooted.of_strictInterl h
+    (hu_nonneg.pos_leadingCoeff h.1.1) (hv_nonneg.pos_leadingCoeff h.2.1.1) hlam hμ
+  have hdeg : (C lam * u + C μ * v).natDegree ≤ d :=
+    (natDegree_add_le _ _).trans (max_le ((natDegree_C_mul_le _ _).trans hud)
+      ((natDegree_C_mul_le _ _).trans hvd))
   simpa [fPolynomial_add, fPolynomial_C_mul] using
-    isRealRooted_fPolynomial_of_isRealRooted_of_hasNonnegCoeffs
-      hcombo_deg hcombo_rr.1 hcombo_rr.2 hcombo_nonneg
+    isRealRooted_fPolynomial_of_isRealRooted_of_hasNonnegCoeffs hdeg hne hsplits
+      ((hasNonnegCoeffs_C_mul hlam.le hu_nonneg).add (hasNonnegCoeffs_C_mul hμ.le hv_nonneg))
 
 end RealRooted

@@ -115,17 +115,13 @@ theorem not_hasUniqueSimpleDominantRoot_mul_iff {G P₁ : ℂ[X]}
       (¬P₁.HasUniqueSimpleDominantRoot ∧ P₁.rootRadius ^ 2 ≥ G.rootRadius ^ 2) ∨
       P₁.rootRadius ^ 2 = G.rootRadius ^ 2 ∨
       (¬G.HasUniqueSimpleDominantRoot ∧ P₁.rootRadius ^ 2 ≤ G.rootRadius ^ 2) := by
-  rw [hasUniqueSimpleDominantRoot_mul_iff hG hP₁]
   have hG0 := rootRadius_nonneg G
   have hP0 := rootRadius_nonneg P₁
+  rw [hasUniqueSimpleDominantRoot_mul_iff hG hP₁, ge_iff_le, sq_eq_sq₀ hP0 hG0,
+    pow_le_pow_iff_left₀ hG0 hP0 two_ne_zero, pow_le_pow_iff_left₀ hP0 hG0 two_ne_zero]
   rcases lt_trichotomy G.rootRadius P₁.rootRadius with h | h | h
-  · have hs : G.rootRadius ^ 2 < P₁.rootRadius ^ 2 := by nlinarith
-    simp only [not_lt_of_gt h, and_false, h, and_true, false_or,
-      le_of_lt hs, and_true, ne_of_gt hs, not_le_of_gt hs, or_false]
-  · simp only [h, lt_self_iff_false, and_false, or_self, not_false_eq_true,
-      le_refl, and_true, true_or, or_true]
-  · have hs : P₁.rootRadius ^ 2 < G.rootRadius ^ 2 := by nlinarith
-    simp only [not_lt_of_gt h, and_false, h, and_true, or_false,
-      not_le_of_gt hs, ne_of_lt hs, le_of_lt hs, false_or]
+  · simp [h, h.le, h.ne', h.not_ge, h.not_gt]
+  · simp [h]
+  · simp [h, h.le, h.ne, h.not_ge, h.not_gt]
 
 end Polynomial

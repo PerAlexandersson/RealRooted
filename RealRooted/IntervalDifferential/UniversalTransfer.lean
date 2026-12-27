@@ -82,21 +82,9 @@ private theorem intervalSimple_of_monic_remainder (S R : ℝ[X])
 private theorem quartic_seed_monic_natDegree (k p : ℝ) :
     (X ^ 4 + C k * X ^ 2 + C p : ℝ[X]).Monic ∧
       (X ^ 4 + C k * X ^ 2 + C p : ℝ[X]).natDegree = 4 := by
-  have hlow : (C k * X ^ 2 + C p : ℝ[X]).natDegree ≤ 2 := by
-    apply (natDegree_add_le _ _).trans
-    apply max_le
-    · exact (natDegree_C_mul_le k (X ^ 2)).trans (by simp)
-    · simp
-  have hdegree : (C k * X ^ 2 + C p : ℝ[X]).degree < 4 :=
-    lt_of_le_of_lt (degree_le_of_natDegree_le hlow) (by norm_num)
   constructor
-  · simpa only [add_assoc] using (monic_X_pow_add hdegree)
-  · have hlt : (C k * X ^ 2 + C p : ℝ[X]).natDegree <
-        (X ^ 4 : ℝ[X]).natDegree := by
-        rw [natDegree_X_pow]
-        lia
-    rw [add_assoc, natDegree_add_eq_left_of_natDegree_lt hlt]
-    simp
+  · monicity!
+  · compute_degree!
 
 /-- Universal centered transfer, Appendix C.4: a real parity polynomial of
 degree at least three with every complex root in the closed squared-radius

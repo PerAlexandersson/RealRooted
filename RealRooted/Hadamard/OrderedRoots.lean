@@ -43,21 +43,16 @@ theorem RootwiseLE.orderedRoot_le {p q : ℝ[X]} {n : ℕ} (h : RootwiseLE p q)
 theorem orderedRoot_comp_C_mul_X {p : ℝ[X]} {n : ℕ} {a : ℝ} (ha : 0 < a)
     (i : Fin n) :
     orderedRoot (p.comp (C a * X)) n i = a⁻¹ * orderedRoot p n i := by
-  have haUnit : IsUnit a := isUnit_iff_ne_zero.mpr ha.ne'
   have hsort :
       (p.roots.sort (· ≤ ·)).map (a⁻¹ * ·) =
         (p.roots.map (a⁻¹ * ·)).sort (· ≤ ·) := by
     apply Multiset.map_sort
     intro x hx y hy
     simpa [mul_comm] using (mul_le_mul_iff_left₀ (inv_pos.mpr ha)).symm
-  rw [orderedRoot, orderedRoot, show C a * X = C a * X + C 0 by simp,
-    Polynomial.roots_comp_C_mul_X_add_C p a 0 haUnit]
-  simp only [sub_zero]
-  simp only [Ring.inverse_eq_inv]
-  rw [← hsort]
-  simpa using
-    (List.getD_map (l := p.roots.sort (· ≤ ·)) (d := 0) (n := i)
-      (fun x => a⁻¹ * x))
+  have hroots : (p.comp (C a * X)).roots = p.roots.map (a⁻¹ * ·) := by
+    simpa using Polynomial.roots_comp_C_mul_X_add_C p a 0 (isUnit_iff_ne_zero.mpr ha.ne')
+  rw [orderedRoot, orderedRoot, hroots, ← hsort]
+  simpa using (List.getD_map (l := p.roots.sort (· ≤ ·)) (d := 0) (n := i) (fun x => a⁻¹ * x))
 
 private theorem schurSzegoComp_X_add_C_pow (m : ℕ) (H : ℝ[X])
     (hHdeg : H.natDegree ≤ m) {c : ℝ} (hc : 0 < c) :

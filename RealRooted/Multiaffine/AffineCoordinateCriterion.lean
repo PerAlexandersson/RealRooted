@@ -67,20 +67,14 @@ private theorem notMem_vars_mixedRayleighDifference_of_notMem_vars
     {R σ : Type*} [CommRing R] {P Q : MvPolynomial σ R}
     {k : σ} (hkP : k ∉ P.vars) (hkQ : k ∉ Q.vars) (i j : σ) :
     k ∉ (mixedRayleighDifference P Q i j).vars := by
-  have hPi := notMem_vars_pderiv_of_notMem_vars hkP i
-  have hPj := notMem_vars_pderiv_of_notMem_vars hkP j
-  have hQi := notMem_vars_pderiv_of_notMem_vars hkQ i
-  have hQj := notMem_vars_pderiv_of_notMem_vars hkQ j
-  have hPji := notMem_vars_pderiv_of_notMem_vars hPj i
-  have hQji := notMem_vars_pderiv_of_notMem_vars hQj i
-  have hleft := notMem_vars_add_of_notMem_vars
-    (notMem_vars_mul_of_notMem_vars hPi hQj)
-    (notMem_vars_mul_of_notMem_vars hQi hPj)
-  have hmiddle := notMem_vars_sub_of_notMem_vars hleft
-    (notMem_vars_mul_of_notMem_vars hkP hQji)
-  have hright := notMem_vars_mul_of_notMem_vars hkQ hPji
+  have hP := notMem_vars_pderiv_of_notMem_vars hkP
+  have hQ := notMem_vars_pderiv_of_notMem_vars hkQ
   rw [mixedRayleighDifference]
-  exact notMem_vars_sub_of_notMem_vars hmiddle hright
+  exact notMem_vars_sub_of_notMem_vars (notMem_vars_sub_of_notMem_vars
+    (notMem_vars_add_of_notMem_vars (notMem_vars_mul_of_notMem_vars (hP i) (hQ j))
+      (notMem_vars_mul_of_notMem_vars (hQ i) (hP j)))
+    (notMem_vars_mul_of_notMem_vars hkP (notMem_vars_pderiv_of_notMem_vars (hQ j) i)))
+    (notMem_vars_mul_of_notMem_vars hkQ (notMem_vars_pderiv_of_notMem_vars (hP j) i))
 
 /-- A fresh multiaffine extension `P + X k * Q` is Rayleigh exactly when its
 two endpoints are Rayleigh, every fresh-coordinate Wronskian is nonnegative,

@@ -77,21 +77,12 @@ theorem raySemigroupTransform_smul (a b t c : ℝ) (p : ℝ[X]) :
 private theorem raySemigroupBasis_degree_leadingCoeff (a b t : ℝ) (n : ℕ) :
     (raySemigroupBasis a b t n).natDegree = n ∧
       (raySemigroupBasis a b t n).leadingCoeff = 1 := by
-  let P := raySemigroupBasis a b t
-  have hrec : ∀ m, P (m + 1) =
-      (C (b * t) * X + C 0 * X ^ 2) * (P m).derivative +
-        (C (t * (a + b * m)) + C 1 * X) * P m + 0 := by
-    intro m
-    rw [show P (m + 1) =
-      (X + C (t * (a + b * m))) * P m +
-        C (b * t) * X * (P m).derivative by rfl]
-    simp only [map_zero, zero_mul, add_zero, map_one, one_mul]
-    ring_nf
-  have h := Polynomial.natDegree_and_leadingCoeff_quadratic_derivative_recurrence_of_ne_zero
-    P (fun _ => 0) (fun _ => b * t) (fun _ => 0)
-      (fun m => t * (a + b * m)) (fun _ => 1) hrec (by simp [P])
-      (by intro m; simp [P]) (by intro m; norm_num) n
-  simpa [P] using h
+  simpa [raySemigroupBasis] using
+    Polynomial.natDegree_and_leadingCoeff_quadratic_derivative_recurrence_of_ne_zero
+      (raySemigroupBasis a b t) (fun _ => 0) (fun _ => b * t) (fun _ => 0)
+      (fun m => t * (a + b * m)) (fun _ => 1)
+      (fun m => by simp [raySemigroupBasis_succ]; ring_nf) (by simp)
+      (fun m => by simp [raySemigroupBasis]) (fun m => by norm_num) n
 
 /-- Every ray-semigroup row has its index as natural degree. -/
 theorem raySemigroupBasis_natDegree (a b t : ℝ) (n : ℕ) :
