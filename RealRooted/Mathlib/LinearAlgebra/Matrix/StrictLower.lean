@@ -74,18 +74,13 @@ theorem pow_apply_eq_zero_of_lt_add_of_strictLower
     {i j : Fin N} (hij : i.val < j.val + q) :
     (K ^ q) i j = 0 := by
   induction q generalizing i j with
-  | zero =>
-      simp only [Nat.add_zero] at hij
-      have hij' : i < j := Fin.mk_lt_mk.mpr hij
-      simp [ne_of_lt hij']
+  | zero => simp [(Fin.lt_def.2 hij).ne]
   | succ q ih =>
       rw [pow_succ, Matrix.mul_apply]
-      apply Finset.sum_eq_zero
-      intro k _
+      refine Finset.sum_eq_zero fun k _ => ?_
       by_cases hik : i.val < k.val + q
       · rw [ih hik, zero_mul]
-      · have hkj : k.val ≤ j.val := by lia
-        rw [hK k j hkj, mul_zero]
+      · rw [hK k j (by lia), mul_zero]
 
 /-- A strictly lower triangular matrix on `Fin N` is nilpotent at exponent
 `N`.  For `N = 0` this is the equality between the unique empty matrices. -/

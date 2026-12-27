@@ -98,19 +98,13 @@ private theorem pair_sq_le_on_collision_interval (hbranch : branch.check = true)
     (hi : ∀ t ∈ Ioo l u, pairReal t (branch.y t) ^ 2 < branch.y t)
     {t : ℝ} (ht : t ∈ Icc l u) : pairReal t (branch.y t) ^ 2 ≤ branch.y t := by
   have hb := branch_pos_of_check hbranch (hsub ht)
-  rcases lt_or_eq_of_le ht.1 with hlt | heq
-  · rcases lt_or_eq_of_le ht.2 with htu | heu
+  rcases ht.1.lt_or_eq with hlt | rfl
+  · rcases ht.2.lt_or_eq with htu | rfl
     · exact (hi t ⟨hlt, htu⟩).le
-    · subst t
-      apply pair_sq_le_of_ratio_sq_eq_one hb
-      change normalizedReal u (branch.y u) ^ 2 = 1
-      rw [hu]
-      norm_num
-  · subst t
-    apply pair_sq_le_of_ratio_sq_eq_one hb
-    change normalizedReal l (branch.y l) ^ 2 = 1
-    rw [hl]
-    norm_num
+    · exact pair_sq_le_of_ratio_sq_eq_one hb
+        (show normalizedReal _ _ ^ 2 = 1 by simp [hu])
+  · exact pair_sq_le_of_ratio_sq_eq_one hb
+      (show normalizedReal _ _ ^ 2 = 1 by simp [hl])
 
 /-- Interpreting the checked branch and its pointwise signs discharges the sine-error
 hypothesis and gives the all-row conclusion. The separate Boolean witnesses are

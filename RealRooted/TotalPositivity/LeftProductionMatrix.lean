@@ -286,19 +286,9 @@ private theorem product_apply_prefix (q : ℕ → ℕ → ℝ) (n s len i j : �
   induction len generalizing s i j with
   | zero => rfl
   | succ len ih =>
-      rw [product_succ, LowerTriangularMatrix.mul_apply]
-      by_cases hji : j ≤ i
-      · rw [Finset.sum_eq_single j]
-        · rw [factor_apply_before q n s i j hj,
-            ih (s + 1) j j (by lia)]
-          simp
-        · intro k hk hkj
-          rw [ih (s + 1) k j (by lia)]
-          simp [hkj]
-        · exact fun h => (h (Finset.mem_Icc.mpr ⟨le_rfl, hji⟩)).elim
-      · have hempty : Finset.Icc j i = ∅ := Finset.Icc_eq_empty (by lia)
-        rw [hempty]
-        simp [Nat.ne_of_lt (Nat.lt_of_not_ge hji)]
+      rw [product_succ, LowerTriangularMatrix.mul_apply,
+        Finset.sum_congr rfl fun k _ => by rw [ih (s + 1) k j (by lia)]]
+      by_cases hij : i = j <;> simp [hij, factor_apply_before q n s _ j hj]
 
 /-- A production product starting at its active row gives the recursively generated
 array entry. -/

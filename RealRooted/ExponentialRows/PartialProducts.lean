@@ -48,16 +48,10 @@ theorem partialProductVector_zero_interlacing (r q : ℕ → ℝ) (m : ℕ) :
     | last => exact (not_lt_of_ge (Fin.le_last j) hij).elim
     | cast i => simpa [partialProductVector] using
         (interl_zero_left (partialProductVector r q m 0 j))
-  · simp only [List.forall_mem_ofFn_iff]
-    intro i
-    induction i using Fin.lastCases with
-    | last => simpa [partialProductVector] using hasNonnegCoeffs_one
-    | cast i => simpa [partialProductVector] using hasNonnegCoeffs_zero
-  · simp only [List.forall_mem_ofFn_iff]
-    intro i hi
-    induction i using Fin.lastCases with
-    | last => simp [partialProductVector]
-    | cast i => simp [partialProductVector] at hi
+  · simp only [List.forall_mem_ofFn_iff, Fin.forall_fin_succ']
+    simp [partialProductVector, hasNonnegCoeffs_one, hasNonnegCoeffs_zero]
+  · simp only [List.forall_mem_ofFn_iff, Fin.forall_fin_succ']
+    simp [partialProductVector]
 
 /-- The typed recurrence agrees with polynomial matrix action. -/
 theorem partialProductVector_succ (r q : ℕ → ℝ) (m n : ℕ) :
@@ -269,19 +263,15 @@ theorem partialProductRow_one_add_two (r q : ℕ → ℝ) (n : ℕ) :
 theorem partialProductRow_one_strictInterl_add_two {r q : ℕ → ℝ}
     (hr : ∀ k, 0 ≤ r k) (hq : 0 ≤ q 0) (n : ℕ) :
     StrictInterl (partialProductRow r q 1 n) (partialProductRow r q 1 (n + 2)) := by
-  have hq' : ∀ k < 1, 0 ≤ q k := by
-    intro k hk
-    have hk' : k = 0 := by lia
-    simpa only [hk'] using hq
-  have hstep : ∀ k, k + 1 < 1 → q (k + 1) ≤ r k * q k := by intro k hk; lia
-  have hnn := partialProductRow_hasNonnegCoeffs hr hq' hstep n
-  have hnn' := partialProductRow_hasNonnegCoeffs hr hq' hstep (n + 1)
+  have hq' : ∀ k < 1, 0 ≤ q k := fun k hk ↦ (Nat.lt_one_iff.mp hk) ▸ hq
+  have hstep : ∀ k, k + 1 < 1 → q (k + 1) ≤ r k * q k := fun k hk ↦ by lia
+  have hnn := partialProductRow_hasNonnegCoeffs hr hq' hstep
   have hx := (strictInterl_self_X_mul_of_nonneg (partialProductRow_ne_zero r q 1 n)
-    (partialProductRow_splits hr hq' hstep n) hnn).toInterl
+    (partialProductRow_splits hr hq' hstep n) (hnn n)).toInterl
       |>.C_mul_right_of_nonneg (by positivity : 0 ≤ q 0 * (n + 1))
   have h := interl_add_right_of_common_left_of_nonneg
-    (partialProductRow_strictInterl_succ hr hq' hstep n).toInterl hx hnn'
-    (hasNonnegCoeffs_C_mul (by positivity) hnn.X_mul)
+    (partialProductRow_strictInterl_succ hr hq' hstep n).toInterl hx (hnn (n + 1))
+    (hasNonnegCoeffs_C_mul (by positivity) (hnn n).X_mul)
   rw [← partialProductRow_one_add_two] at h
   exact h.toStrictInterl_of_ne (partialProductRow_ne_zero r q 1 n)
     (partialProductRow_ne_zero r q 1 (n + 2))

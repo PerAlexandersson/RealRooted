@@ -100,17 +100,13 @@ theorem posSemidef_limitingAppellMoment
     Matrix.PosSemidef (fun i j : Fin n =>
       limitingAppellMoment d (i.val + j.val + (r + 1))) := by
   apply Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
-  · apply Matrix.IsHermitian.ext
-    intro i j
-    change star (limitingAppellMoment d (j.val + i.val + (r + 1))) = _
+  · refine Matrix.IsHermitian.ext fun i j => ?_
     simp [Nat.add_comm]
   · intro v
     simp only [dotProduct, Matrix.mulVec, Pi.star_apply, star_trivial, mul_sum]
-    apply ge_of_tendsto (x := atTop)
-      (tendsto_finsetSum univ (fun i _ => tendsto_finsetSum univ (fun j _ =>
-        ((tendsto_powerSum_normalizedSquareRoots hd hs
-          (k := i.val + j.val + (r + 1)) (by lia)).mul_const (v j)).const_mul
-          (v i))))
+    apply ge_of_tendsto (x := atTop) (tendsto_finsetSum univ fun i _ =>
+      tendsto_finsetSum univ fun j _ => ((tendsto_powerSum_normalizedSquareRoots hd hs
+        (k := i.val + j.val + (r + 1)) (by lia)).mul_const (v j)).const_mul (v i))
     exact .of_forall fun m => powerSum_hankel_nonneg (normalizedSquareRoots d m)
       (normalizedSquareRoots_nonneg hs m) n (r + 1) v
 

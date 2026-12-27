@@ -105,19 +105,14 @@ theorem one_sub_X_sq_mul_restrictedEulerian (m : ℕ) :
         - C (2 * ((m : ℝ) + 2)) * X * generalizedEulerian 1 m := by
   induction m with
   | zero =>
-    simp only [restrictedEulerian, generalizedEulerian, CharP.cast_eq_zero, mul_zero, zero_add,
-      map_one, derivative_one, map_mul, map_ofNat, one_mul, mul_one, add_zero]
+    simp [restrictedEulerian, generalizedEulerian, map_ofNat]
     ring
   | succ m ih =>
     have hd := congrArg derivative ih
-    have h1 := generalizedEulerian_succ 1 m
-    have h2 := generalizedEulerian_succ 1 (m + 1)
     rw [restrictedEulerian_succ]
-    simp only [derivative_mul, derivative_sq, derivative_sub, derivative_one, derivative_X,
-      derivative_natCast, derivative_ofNat, map_mul, map_add, map_one, map_ofNat, map_natCast,
-      one_mul, Nat.cast_add, Nat.cast_one] at hd h1 h2 ih ⊢
-    linear_combination ((m : ℝ[X]) + 2) * X * ih + X * (1 - X) * hd - (1 + X) * h2
-      + 2 * ((m : ℝ[X]) + 2) * X * h1
+    simp [derivative_mul, derivative_sq, map_ofNat, generalizedEulerian_succ 1 m,
+      generalizedEulerian_succ 1 (m + 1)] at hd ih ⊢
+    linear_combination ((m : ℝ[X]) + 2) * X * ih + X * (1 - X) * hd
 
 /-- Row `m` interlaces the Eulerian polynomial of degree `m + 1`. -/
 theorem interlaces_restrictedEulerian (m : ℕ) :

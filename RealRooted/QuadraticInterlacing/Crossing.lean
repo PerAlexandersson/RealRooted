@@ -363,19 +363,14 @@ theorem quadraticParameterEvaluation_not_isRoot_between_adjacent_positive
       (positiveQuadraticParameterRoots F G H r).tail)
     (haz : a < z) (hzb : z < b) :
     ¬(quadraticParameterEvaluation F G H r).IsRoot z := by
-  let q := quadraticParameterEvaluation F G H r
-  have hqdeg : q.natDegree = 2 := quadraticParameterEvaluation_natDegree hrF
-  have hqne : q ≠ 0 := fun hzero => by simp [hzero] at hqdeg
-  have hamem : a ∈ positiveQuadraticParameterRoots F G H r :=
-    List.fst_mem_of_mem_zip hab
-  have hapos : 0 < a :=
-    (mem_positiveQuadraticParameterRoots_iff.mp hamem).2
+  have hqne : quadraticParameterEvaluation F G H r ≠ 0 := fun hzero => by
+    simpa [hzero] using quadraticParameterEvaluation_natDegree (G := G) (H := H) hrF
+  have hapos := (mem_positiveQuadraticParameterRoots_iff.mp (List.fst_mem_of_mem_zip hab)).2
   intro hzroot
-  have hzmem : z ∈ positiveQuadraticParameterRoots F G H r := by
-    rw [mem_positiveQuadraticParameterRoots_iff]
-    exact ⟨(Polynomial.mem_roots hqne).2 hzroot, hapos.trans haz⟩
   exact List.not_mem_of_mem_zip_tail_of_pairwise_lt
-    (positiveQuadraticParameterRoots_pairwise F G H r) hab haz hzb hzmem
+    (positiveQuadraticParameterRoots_pairwise F G H r) hab haz hzb
+    (mem_positiveQuadraticParameterRoots_iff.2
+      ⟨(Polynomial.mem_roots hqne).2 hzroot, hapos.trans haz⟩)
 
 /-- Before the first positive crossing, the nonnegative parameter chamber is
 root-free, provided the zero endpoint is not itself a crossing. -/

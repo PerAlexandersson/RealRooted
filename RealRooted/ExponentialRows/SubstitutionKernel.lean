@@ -156,19 +156,13 @@ theorem parameterDerivative_exponentialKernel {B : PowerSeries ℝ}
       B.map C * exponentialKernel B := by
   let G := PowerSeries.C X * B.map C
   have hG : PowerSeries.constantCoeff G = 0 := constantCoeff_kernelArgument hB
-  have hsubst := PowerSeries.HasSubst.of_constantCoeff_zero' hG
   have he : exponentialKernel B = (PowerSeries.exp ℝ).subst G := by
     rw [exponentialKernel, ← PowerSeries.map_exp (C : ℝ →+* ℝ[X])]
-    exact PowerSeries.subst_map_algebraMap G hsubst (PowerSeries.exp ℝ)
+    exact PowerSeries.subst_map_algebraMap G (.of_constantCoeff_zero' hG) (PowerSeries.exp ℝ)
   have hD : PowerSeries.mapDerivation (Polynomial.derivative' (R := ℝ))
-      (B.map C) = 0 := by
-    ext n
-    simp [PowerSeries.coeff_mapDerivation]
-  rw [he, RealRooted.TuranHurwitz.mapDerivation_subst _ _ _ hG,
-    PowerSeries.derivative_exp]
-  simp only [G, PowerSeries.mapDerivation_mul, PowerSeries.mapDerivation_C,
-    Polynomial.derivative'_apply, derivative_X, map_one, hD, mul_zero, one_mul, add_zero]
-  exact mul_comm _ _
+      (B.map C) = 0 := PowerSeries.ext fun n ↦ by simp [PowerSeries.coeff_mapDerivation]
+  rw [he, RealRooted.TuranHurwitz.mapDerivation_subst _ _ _ hG, PowerSeries.derivative_exp]
+  simp [G, PowerSeries.mapDerivation_mul, hD, mul_comm]
 
 /-- The ODE for `Φ` becomes the differential recurrence for the kernel series. -/
 theorem derivative_exponentialKernel_of_ode {B : PowerSeries ℝ} {a b l : ℝ}

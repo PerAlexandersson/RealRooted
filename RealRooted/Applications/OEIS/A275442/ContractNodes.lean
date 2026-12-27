@@ -53,22 +53,17 @@ theorem mul_sq_cosine_eq {c k : ℝ} (hk : 1 < k) (h : parameterEquation c k = 0
 theorem parameter_lt {c₁ c₂ k₁ k₂ : ℝ} (hc₂ : 0 < c₂) (hc : c₂ < c₁)
     (hk₁ : 1 < k₁) (hk₂ : 1 < k₂)
     (h₁ : parameterEquation c₁ k₁ = 0) (h₂ : parameterEquation c₂ k₂ = 0) : k₁ < k₂ := by
-  have hk₁0 : 0 < k₁ := by linarith
-  have hk₂0 : 0 < k₂ := by linarith
   have hw₁ : 0 < k₁ * (k₁ + 1) - 1 := by nlinarith
   have hw₂ : 0 < k₂ * (k₂ + 1) - 1 := by nlinarith
   have hcs : 0 < c₁ ^ 2 - c₂ ^ 2 := by nlinarith
-  have hid : 4 * (c₁ ^ 2 - c₂ ^ 2) * (k₁ * (k₁ + 1) - 1) *
-      (k₂ * (k₂ + 1) - 1) =
-        (k₂ - k₁) * (k₁ * k₂ + 3 * k₁ + 3 * k₂ + 4) := by
-    dsimp [parameterEquation] at h₁ h₂
-    linear_combination (k₂ * (k₂ + 1) - 1) * h₁ - (k₁ * (k₁ + 1) - 1) * h₂
   have hpos : 0 < (k₂ - k₁) * (k₁ * k₂ + 3 * k₁ + 3 * k₂ + 4) := by
+    have hid : 4 * (c₁ ^ 2 - c₂ ^ 2) * (k₁ * (k₁ + 1) - 1) * (k₂ * (k₂ + 1) - 1) =
+        (k₂ - k₁) * (k₁ * k₂ + 3 * k₁ + 3 * k₂ + 4) := by
+      dsimp [parameterEquation] at h₁ h₂
+      linear_combination (k₂ * (k₂ + 1) - 1) * h₁ - (k₁ * (k₁ + 1) - 1) * h₂
     rw [← hid]
     positivity
-  have hbr : 0 < k₁ * k₂ + 3 * k₁ + 3 * k₂ + 4 := by positivity
-  have := (mul_pos_iff_of_pos_right hbr).mp hpos
-  linarith
+  linarith [(mul_pos_iff_of_pos_right (by nlinarith : 0 < k₁ * k₂ + 3 * k₁ + 3 * k₂ + 4)).mp hpos]
 
 /-- The shared factor scale increases strictly with the parameter. -/
 theorem scale_lt {k₁ k₂ : ℝ} (hk₁ : 1 < k₁) (h : k₁ < k₂) : scale k₁ < scale k₂ := by

@@ -159,17 +159,13 @@ private lemma polynomialValueEulerNumerator_affineFactorProduct_reflect
         (affineFactorProduct (rs.map (1 - ·))) =
       (polynomialValueEulerNumerator (affineFactorProduct rs)).reflect
         rs.length := by
-  have hmaplen : (rs.map (1 - ·)).length = rs.length := by simp
-  have hEdeg : (brandenE (affineFactorProduct rs)).natDegree ≤ rs.length := by
-    calc
-      (brandenE (affineFactorProduct rs)).natDegree ≤
-          (affineFactorProduct rs).natDegree :=
-        Polynomial.basisTransform_natDegree_le_of_natDegree_le
-          (fun n => (orderedBellPolynomial_natDegree (R := ℝ) n).le) _
-      _ = rs.length := affineFactorProduct_natDegree rs
+  have hEdeg : (brandenE (affineFactorProduct rs)).natDegree ≤ rs.length :=
+    (Polynomial.basisTransform_natDegree_le_of_natDegree_le
+      (fun n => (orderedBellPolynomial_natDegree (R := ℝ) n).le) _).trans
+      (affineFactorProduct_natDegree rs).le
   rw [polynomialValueEulerNumerator_eq_cayleyTransform_brandenE,
     polynomialValueEulerNumerator_eq_cayleyTransform_brandenE,
-    affineFactorProduct_natDegree, affineFactorProduct_natDegree, hmaplen,
+    affineFactorProduct_natDegree, affineFactorProduct_natDegree, List.length_map,
     brandenE_affineFactorProduct_reflect]
   exact cayleyTransform_comp_neg_one_sub_X hEdeg
 

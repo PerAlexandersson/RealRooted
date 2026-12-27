@@ -216,21 +216,17 @@ theorem powerKernel_degree_leadingCoeff (a : ℝ) (n : ℕ) :
 theorem powerKernel_eval_endpoints (a : ℝ) (n : ℕ) :
     (powerKernel a n).eval 0 = (1 + a) ^ (n + 1) ∧
       (powerKernel a n).eval (-1) = -(1 - a) ^ (n + 1) := by
-  have heval (v : ℝ[X]) (r : ℝ) (hr : r = 0 ∨ r = -1) :
+  have heval (v : ℝ[X]) (r : ℝ) (hw : (X * (X + 1) : ℝ[X]).eval r = 0) :
       (betaProduct 2 (2 * X + C (1 + a)) (X * (X + 1) * v).derivative).eval r =
         (2 * r + 1 + a) * (2 * r + 1) * v.eval r := by
-    have hw : (X * (X + 1) : ℝ[X]).eval r = 0 := by rcases hr with rfl | rfl <;> norm_num
     rw [betaProduct, eval_derivProduct_of_eval_eq_zero hw, betaCoeff_zero]
-    simp only [one_mul, eval_add, eval_mul, eval_ofNat, eval_X, eval_C,
-      derivative_mul, derivative_add, derivative_X, derivative_one, add_zero, one_mul,
-      eval_one, hw, zero_mul]
+    simp [hw]
     ring
   induction n with
   | zero => norm_num [powerKernel]; ring
   | succ n ih =>
     change (betaProduct _ _ _).eval 0 = _ ∧ (betaProduct _ _ _).eval (-1) = _
-    rw [heval _ 0 (Or.inl rfl), heval _ (-1) (Or.inr rfl), ih.1, ih.2,
-      pow_succ', pow_succ']
+    rw [heval _ 0 (by norm_num), heval _ (-1) (by norm_num), ih.1, ih.2]
     constructor <;> ring
 
 /-- Every power of a global preserver preserves real-rootedness, with zero outputs allowed. -/

@@ -45,20 +45,12 @@ theorem one_lt_norm_normalizationArgument {c : Parameters} (hc : c.Admissible)
     (hz : -c.lam < z.re) (hscale : normalizationScale c z ≠ 0) :
     1 < ‖normalizationArgument c z‖ := by
   have hreal : 0 < (z + (c.lam : ℂ)).re := by simpa using (show 0 < z.re + c.lam by linarith)
-  have hpos : 0 < (c.b₁ + c.tau * c.a₁) *
-      (c.a₁ * (z + (c.lam : ℂ)).re + c.b₁ * Complex.normSq (z + (c.lam : ℂ))) := by
-    exact mul_pos hden (add_pos_of_pos_of_nonneg (mul_pos ha hreal)
-      (mul_nonneg hc.b₁_nonneg (Complex.normSq_nonneg _)))
+  have hpos := mul_pos hden (add_pos_of_pos_of_nonneg (mul_pos ha hreal)
+    (mul_nonneg hc.b₁_nonneg (Complex.normSq_nonneg (z + (c.lam : ℂ)))))
   have hdiff := normalization_normSq_difference c z
   rw [Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq] at hdiff
-  have hnorm : ‖normalizationScale c z‖ <
-      ‖(c.a₁ : ℂ) / 2 + ((c.b₁ : ℂ) + (c.a₁ : ℂ) / 2 * (c.tau : ℂ)) *
-        (z + (c.lam : ℂ))‖ := by
-    nlinarith [norm_nonneg (normalizationScale c z),
-      norm_nonneg ((c.a₁ : ℂ) / 2 + ((c.b₁ : ℂ) + (c.a₁ : ℂ) / 2 *
-        (c.tau : ℂ)) * (z + (c.lam : ℂ)))]
-  rw [normalizationArgument, norm_div]
-  exact (one_lt_div (norm_pos_iff.mpr hscale)).mpr hnorm
+  rw [normalizationArgument, norm_div, one_lt_div (norm_pos_iff.mpr hscale)]
+  exact lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) (by linarith)
 
 /-- Theorem 1.1(i) on the normalization domain, before the pole and boundary cases. -/
 theorem aeval_family_turan_ne_zero_of_scale_ne_zero {c : Parameters} (hc : c.Admissible)

@@ -298,17 +298,12 @@ private lemma orderTwoFactorAction (a s r : ℝ) (p : ℝ[X]) :
         basisTransform (fun n => orderTwoBasis a 1 0 s (n + 1))
           ((X + C r) * p)] := by
   simp only [matPolyAction, orderTwoFactorMatrix, List.map_cons, List.map_nil,
-    List.zipWith_cons_cons, List.zipWith_nil_left, List.sum_cons, List.sum_nil,
-    add_zero]
-  rw [add_mul, basisTransform_add, basisTransform_X_mul_shift,
-    show C r * p = r • p by rw [Polynomial.smul_eq_C_mul], basisTransform_smul,
-    basisTransform_add, orderTwoNextTransform_X_mul, basisTransform_smul]
-  rw [map_add]
-  simp only [List.cons.injEq]
-  constructor
-  · ring
-  · refine ⟨by ring, ?_⟩
-    simp
+    List.zipWith_cons_cons, List.zipWith_nil_left, List.sum_cons, List.sum_nil, add_zero]
+  rw [add_mul, basisTransform_add, basisTransform_X_mul_shift, ← smul_eq_C_mul (p := p) r,
+    basisTransform_smul, basisTransform_add, orderTwoNextTransform_X_mul, basisTransform_smul,
+    map_add]
+  simp only [List.cons.injEq, and_true]
+  exact ⟨by ring, by ring⟩
 
 private lemma constantPair_interlacing {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :
     IsInterlacingSeq0NonnegRealRooted [C u, C v] := by
