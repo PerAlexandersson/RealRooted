@@ -128,23 +128,18 @@ private theorem mul_sub_one_sq {w p : ℝ} (hroot : coefficientPolynomial w p = 
 
 private theorem coordinate_numerator_neg {w p : ℝ} (hw : 3 / 2 < w) (hp2 : 2 < p)
     (hroot : coefficientPolynomial w p = 0) : p * (w ^ 2 - 1) > 2 * w ^ 2 - w := by
-  by_contra hcon
-  rw [gt_iff_lt, not_lt] at hcon
+  by_contra! hcon
   have hd : 0 < w ^ 2 - 1 := by nlinarith
   have h1 : 0 < w ^ 3 + w - 1 := by nlinarith
   have h2 : 0 < w ^ 3 - w ^ 2 - 1 := by
     nlinarith [mul_pos (by linarith : 0 < w - 1) (by linarith : 0 < w ^ 2)]
-  have hq : 2 * (w ^ 2 - 1) < p * (w ^ 2 - 1) := by nlinarith
   have hF : w * (p * (w ^ 2 - 1)) ^ 2 + (w ^ 2 - 2 * w - 1) * (w ^ 2 - 1) * (p * (w ^ 2 - 1))
       - (3 * w ^ 2 - 2 * w + 1) * (w ^ 2 - 1) ^ 2 = 0 := by
     unfold coefficientPolynomial at hroot
     linear_combination (w ^ 2 - 1) ^ 2 * hroot
   have hbr : 0 < w * ((2 * w ^ 2 - w) + p * (w ^ 2 - 1))
       + (w ^ 2 - 2 * w - 1) * (w ^ 2 - 1) := by
-    nlinarith [mul_pos (by linarith : 0 < w) hd]
-  have hid : w * (2 * w ^ 2 - w) ^ 2 + (w ^ 2 - 2 * w - 1) * (w ^ 2 - 1) * (2 * w ^ 2 - w)
-      - (3 * w ^ 2 - 2 * w + 1) * (w ^ 2 - 1) ^ 2 = -((w ^ 3 + w - 1) * (w ^ 3 - w ^ 2 - 1)) := by
-    ring
+    nlinarith [mul_pos (by linarith : 0 < w) hd, mul_lt_mul_of_pos_right hp2 hd]
   nlinarith [mul_nonneg (sub_nonneg.mpr hcon) hbr.le, mul_pos h1 h2]
 
 /-- The cubic equation for the reciprocal pair product. -/

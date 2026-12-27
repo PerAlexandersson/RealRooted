@@ -128,21 +128,17 @@ theorem coeff_allOnes_prodLin [Fintype σ] [DecidableEq σ] (A : Matrix σ σ R)
   have hterm : ∀ g : σ → σ, ∏ i, C (A i (g i)) * X (g i) =
       monomial (∑ i, Finsupp.single (g i) 1) (∏ i, A i (g i) : R) := by
     intro g
-    have hX : ∏ i, (X (g i) : MvPolynomial σ R) =
-        monomial (∑ i, Finsupp.single (g i) 1) (1 : R) := by
-      rw [monomial_sum_one]
-      rfl
-    rw [Finset.prod_mul_distrib, ← map_prod, hX, C_mul_monomial, mul_one]
+    rw [Finset.prod_mul_distrib, ← map_prod]
+    simp only [X, ← monomial_sum_one, C_mul_monomial, mul_one]
   rw [prodLin, Finset.prod_univ_sum]
   simp only [Fintype.piFinset_univ, hterm, coeff_sum, coeff_monomial,
     sum_single_eq_allOnes_iff]
   rw [← Matrix.permanent_transpose, Matrix.permanent]
   symm
   refine Fintype.sum_of_injective (fun τ : Equiv.Perm σ => (τ : σ → σ))
-    DFunLike.coe_injective _ _ ?_ ?_
-  · exact fun g hg => ite_eq_right_iff.2 fun hb => absurd ⟨Equiv.ofBijective g hb, rfl⟩ hg
-  · intro τ
-    simp
+    DFunLike.coe_injective _ _
+    (fun g hg => ite_eq_right_iff.2 fun hb => absurd ⟨Equiv.ofBijective g hb, rfl⟩ hg)
+    fun τ => by simp
 
 end Permanent
 

@@ -385,18 +385,12 @@ private theorem coeff_zero_besselOperator_X_pow_add_two_pos {lambda : ℝ}
   · simp only [zero_add]
     rw [coeff_X_pow, ite_eq_left (by lia)]
     norm_num only [pow_one, Nat.factorial_one, Nat.cast_one, one_mul]
-    have hdescNat : 0 < (2 + r).descFactorial (2 + r) := by simp [Nat.add_comm]
-    have hdescReal : 0 < ((2 + r).descFactorial (2 + r) : ℝ) := by exact_mod_cast hdescNat
-    have hfactorial : 0 < ((1 + r).factorial : ℝ) := by positivity
+    have hdesc : 0 < ((2 + r).descFactorial (2 + r) : ℝ) := by simp [Nat.add_comm]
     have hneg : 0 < -lambda := neg_pos.mpr hlambda
     positivity
   · intro k hk hk1
-    rw [coeff_X_pow]
-    split_ifs with heq
-    · exfalso
-      have : k = 1 := by lia
-      exact hk1 this
-    · simp
+    rw [coeff_X_pow, ite_eq_right (by lia)]
+    simp
   · simp
 
 private theorem coeff_one_besselOperator_X_pow_add_two (lambda : ℝ) (r : ℕ) :

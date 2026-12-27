@@ -69,17 +69,13 @@ theorem companionRow_strictInterl_sub_one {c : ℕ → ℝ} (hc : ∀ n, 2 ≤ c
     refine ((strictInterl_isCoprime_iff_eval_mul_derivative_neg
       (deflatedRow_hasPosLeadingCoeff c hn) hi.1.2 hs.roots_nodup hm.2.1
       (by rw [deflatedRow_natDegree, hm.1]; lia)
-      (by rw [deflatedRow_natDegree, hm.1]; lia)).mpr ?_).1
-    intro r hr
-    rw [companionRow_eq_deflatedRow_sub]
-    simpa only [eval_sub, eval_mul, eval_C, hr.eq_zero, mul_zero, sub_zero] using
+      (by rw [deflatedRow_natDegree, hm.1]; lia)).mpr fun r hr => ?_).1
+    simpa [companionRow_eq_deflatedRow_sub, hr.eq_zero] using
       hi.eval_mul_derivative_neg_of_left_root_of_isCoprime
         (deflatedRow_hasPosLeadingCoeff c hn)
         (deflatedRow_hasPosLeadingCoeff c (by lia)) hcop hr
-  have hmx := strictInterl_mul_X_of_strictInterl_of_nonneg hbm
+  simpa [row_eq_one_add_X_mul] using strictInterl_mul_X_of_strictInterl_of_nonneg hbm
     (deflatedRow_hasNonnegCoeffs hc0 n) hm.2.2
-  rw [row_eq_one_add_X_mul]
-  simpa only [add_sub_cancel_left] using hmx
 
 /-- Every shift below level one retains nonnegative coefficients. -/
 theorem row_sub_const_hasNonnegCoeffs {c : ℕ → ℝ} (hc : ∀ n, 0 ≤ c n)

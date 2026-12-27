@@ -48,20 +48,9 @@ private lemma coeff_succ_add_two (n k : ℕ) :
       ((k : ℝ) + 2) * (quotientPolynomial (n + 1)).coeff (k + 1) +
         (2 * (n : ℝ) + 4 - 4 * k) * (quotientPolynomial (n + 1)).coeff k +
         ((n : ℝ) + 4) * (quotientPolynomial n).coeff k := by
-  have h : quotientPolynomial (n + 2) = quotientPolynomial (n + 1)
-      + C (2 * (n : ℝ) + 4) * (X * quotientPolynomial (n + 1))
-      + X * (quotientPolynomial (n + 1)).derivative
-      - C 4 * (X * (X * (quotientPolynomial (n + 1)).derivative))
-      + C ((n : ℝ) + 4) * (X * quotientPolynomial n) := by
-    rw [quotientPolynomial]
-    ring
-  rw [h]
-  simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_derivative]
-  rcases k with _ | k
-  · simp only [coeff_X_mul_zero, Nat.cast_zero]
-    ring
-  · simp only [coeff_X_mul, coeff_derivative]
-    push_cast
+  rw [quotientPolynomial]
+  cases k <;>
+    simp [add_mul, sub_mul, sq, mul_assoc, coeff_derivative, coeff_X_mul, coeff_C_mul] <;>
     ring
 
 /-- The coefficients are positive up to degree `(n + 1) / 2` and vanish above it. -/

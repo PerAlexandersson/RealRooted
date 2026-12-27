@@ -240,17 +240,9 @@ theorem coe_two_pi_mul_re_windingNumber_eq_arg_sub_arg_of_avoidance
       = (Complex.arg (γ b - w) : Real.Angle) - (Complex.arg (γ a - w) : Real.Angle) := by
   have hua : γ a - w ≠ 0 := sub_ne_zero.mpr (h_avoid a left_mem_uIcc)
   have hub : γ b - w ≠ 0 := sub_ne_zero.mpr (h_avoid b right_mem_uIcc)
-  have h := exp_two_pi_I_mul_windingNumber_of_avoidance hP hγ_cont hγ_diff h_avoid h_int
-  calc ((2 * Real.pi * (windingNumber γ a b w).re : ℝ) : Real.Angle)
-      = (((2 * (Real.pi : ℂ) * Complex.I * windingNumber γ a b w).im : ℝ) : Real.Angle) := by
-        rw [im_two_pi_I_mul]
-    _ = ((Complex.arg
-          (Complex.exp (2 * (Real.pi : ℂ) * Complex.I * windingNumber γ a b w)) : ℝ) :
-            Real.Angle) := by
-        rw [Complex.arg_exp, Real.Angle.coe_toIocMod]
-    _ = ((Complex.arg ((γ b - w) / (γ a - w)) : ℝ) : Real.Angle) := by rw [h]
-    _ = (Complex.arg (γ b - w) : Real.Angle) - (Complex.arg (γ a - w) : Real.Angle) :=
-        Complex.arg_div_coe_angle hub hua
+  rw [← Complex.arg_div_coe_angle hub hua,
+    ← exp_two_pi_I_mul_windingNumber_of_avoidance hP hγ_cont hγ_diff h_avoid h_int,
+    Complex.arg_exp, Real.Angle.coe_toIocMod, im_two_pi_I_mul]
 
 /-- **Piecewise-`C¹` form of the modulo-`1` reading of the winding number.** -/
 theorem IsPiecewiseC1On.coe_two_pi_mul_re_windingNumber (hγ : IsPiecewiseC1On γ a b)

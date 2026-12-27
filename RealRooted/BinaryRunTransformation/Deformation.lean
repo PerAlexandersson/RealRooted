@@ -150,21 +150,12 @@ theorem contDiff_derivative_shiftedBinaryRunDeformation_eval_prod
     ContDiff ℝ ∞
       (fun z : ℝ × ℝ =>
         (shiftedBinaryRunDeformation n p z.1).derivative.eval z.2) := by
-  rw [show (fun z : ℝ × ℝ =>
-      (shiftedBinaryRunDeformation n p z.1).derivative.eval z.2) =
-      fun z => ∑ m ∈ Finset.range (n + 1),
-        (p.coeff m * z.1 ^ m) *
-          ((binaryRunPolynomial n m).comp (X + 1)).derivative.eval z.2 by
-    funext z
-    rw [shiftedBinaryRunDeformation_eq_sum_range hp]
-    simp only [Polynomial.derivative_sum, Polynomial.derivative_C_mul,
-      Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C]]
-  apply ContDiff.sum
-  intro m _
-  exact (contDiff_const.mul (contDiff_fst.pow m)).mul
-    ((Polynomial.contDiff_aeval
-      ((binaryRunPolynomial n m).comp (X + 1)).derivative ∞).comp
-        contDiff_snd)
+  simp_rw [shiftedBinaryRunDeformation_eq_sum_range hp, Polynomial.derivative_sum,
+    Polynomial.derivative_C_mul, Polynomial.eval_finsetSum, Polynomial.eval_mul,
+    Polynomial.eval_C]
+  exact ContDiff.sum fun m _ => (contDiff_const.mul (contDiff_fst.pow m)).mul
+    ((Polynomial.contDiff_aeval ((binaryRunPolynomial n m).comp (X + 1)).derivative ∞).comp
+      contDiff_snd)
 
 theorem natDegree_pointPolynomial_le (p : ℝ[X]) :
     (pointPolynomial p).natDegree ≤ p.natDegree := by

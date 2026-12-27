@@ -313,23 +313,9 @@ private lemma orderTwoFactorAction (a s r : ℝ) (p : ℝ[X]) :
 private lemma constantPair_interlacing {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :
     IsInterlacingSeq0NonnegRealRooted [C u, C v] := by
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [isInterlacingSeq0_iff_pairwise]
-    simp only [List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false]
-    refine ⟨?_, ?_⟩
-    · intro p hp
-      rcases hp with rfl
-      exact interl_C_C u v
-    · exact ⟨fun _ hp => hp.elim, List.Pairwise.nil⟩
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl
-    · exact hasNonnegCoeffs_C hu
-    · exact hasNonnegCoeffs_C hv
-  · intro p hp hp0
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl
-    · exact ⟨hp0, Splits.C u⟩
-    · exact ⟨hp0, Splits.C v⟩
+  · simpa [isInterlacingSeq0_iff_pairwise] using interl_C_C u v
+  · simp [hasNonnegCoeffs_C hu, hasNonnegCoeffs_C hv]
+  · simp [Splits.C]
 
 private theorem orderTwoZeroTransform_interlacing
     {a s : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s) {p : ℝ[X]} (hp : IsPFPolynomial p) :

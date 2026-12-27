@@ -67,18 +67,12 @@ private theorem coeff_two_add_T_neg_pow_mul_T (r j : ℕ) :
   have he : (2 + LaurentPolynomial.T (-1) : LaurentPolynomial ℝ) ^ r =
       LaurentPolynomial.invert
         (Polynomial.toLaurent ((Polynomial.X + Polynomial.C 2 : Polynomial ℝ) ^ r)) := by
-    simp only [map_pow, map_add, Polynomial.toLaurent_X, 
-      LaurentPolynomial.invert_T, map_ofNat]
-    ring
+    simp [add_comm, map_ofNat]
   rw [he, LaurentPolynomial.T, AddMonoidAlgebra.coeff_mul_single_apply, mul_one,
-    LaurentPolynomial.invert_apply]
-  rw [show -(-1 + -(j : ℤ)) = ((j + 1 : ℕ) : ℤ) by push_cast; ring]
-  rw [LaurentPolynomial.coeff_toLaurent]
-  change (Finsupp.mapDomain (⇑Nat.castEmbedding)
-    ((Polynomial.X + Polynomial.C 2 : Polynomial ℝ) ^ r).coeff)
-      (Nat.castEmbedding (j + 1)) = _
-  rw [Finsupp.mapDomain_apply_of_injective (Nat.castEmbedding : ℕ ↪ ℤ).injective
-    _ (j + 1), Polynomial.coeff_X_add_C_pow]
+    LaurentPolynomial.invert_apply, show -(-1 + -(j : ℤ)) = ((j + 1 : ℕ) : ℤ) by push_cast; ring,
+    LaurentPolynomial.coeff_toLaurent]
+  refine (Finsupp.mapDomain_apply_of_injective (Nat.castEmbedding : ℕ ↪ ℤ).injective
+    _ (j + 1)).trans ((Polynomial.coeff_X_add_C_pow ..).trans ?_)
   ring
 
 /-- The remaining Laurent coefficient is a finite sum of binomial products. -/
