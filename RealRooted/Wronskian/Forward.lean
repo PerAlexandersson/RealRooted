@@ -67,22 +67,17 @@ theorem wronskian_pos_of_pos_at_roots {d : ℕ} {p q : ℝ[X]}
       0 < q.derivative.eval r * p.eval r - q.eval r * p.derivative.eval r) :
     ∀ t : ℝ, 0 < q.derivative.eval t * p.eval t - q.eval t * p.derivative.eval t := by
   have hnodup : p.roots.Nodup := by
-    apply Polynomial.roots_nodup_of_splits_and_simple
-    intro r hr hd
-    have hWr := hW r hr
-    rw [Polynomial.IsRoot.def] at hr hd
-    rw [hr, hd] at hWr
-    simp at hWr
+    refine Polynomial.roots_nodup_of_splits_and_simple fun r hr hd => ?_
+    simpa [hr.eq_zero, hd.eq_zero] using hW r hr
   obtain ⟨s, hs_mono, hs_roots⟩ :=
     Polynomial.exists_strictMono_roots hp_splits hp_deg hnodup
   have h_v_eq := bezoutMatrix.vandermonde_eq_diagonal q p (d + 1) s hq_deg
     (le_of_eq hp_deg) (fun k => hs_roots k) hs_mono.injective
-  have hPD : (bezoutMatrix (d + 1) q p).PosDef := by
-    refine Matrix.PosDef.of_congruent_to_diagonal
-      (fun k => hW (s k) (hs_roots k)) ?_ h_v_eq
-    simp_all [Matrix.det_vandermonde, Finset.prod_eq_zero_iff, sub_eq_zero,
-      hs_mono.injective.eq_iff]
-  exact bezoutMatrix.wronskian_pos_of_posDef hq_deg (le_of_eq hp_deg) hPD
+  refine bezoutMatrix.wronskian_pos_of_posDef hq_deg (le_of_eq hp_deg) ?_
+  refine Matrix.PosDef.of_congruent_to_diagonal
+    (fun k => hW (s k) (hs_roots k)) ?_ h_v_eq
+  simp_all [Matrix.det_vandermonde, Finset.prod_eq_zero_iff, sub_eq_zero,
+    hs_mono.injective.eq_iff]
 
 /-- Indexed bounds extracted from a differ-by-one `ListInterlaces`:
 `rs[k] ≤ ss[k] ≤ rs[k+1]`. -/

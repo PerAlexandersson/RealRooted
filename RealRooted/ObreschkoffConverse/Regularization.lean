@@ -383,24 +383,15 @@ private lemma wronskian_coeff_top_succ
     (hdeg : g.natDegree = f.natDegree + 1)
     (hf_deg_pos : 1 ≤ f.natDegree) :
     (wronskianPoly f g).coeff (2 * f.natDegree) = -(f.leadingCoeff * g.leadingCoeff) := by
-  have hf'_deg : f.derivative.natDegree = f.natDegree - 1 := f.natDegree_derivative
-  have hg'_deg : g.derivative.natDegree = g.natDegree - 1 := g.natDegree_derivative
-  have hf'_lc : f.derivative.leadingCoeff = (f.natDegree : ℝ) * f.leadingCoeff := by simp [mul_comm]
-  have hg'_lc : g.derivative.leadingCoeff = (g.natDegree : ℝ) * g.leadingCoeff := by simp [mul_comm]
-  have hcoeff_gf' :
-      (g * f.derivative).coeff (2 * f.natDegree) = g.leadingCoeff * f.derivative.leadingCoeff := by
-    have htop : g.natDegree + f.derivative.natDegree = 2 * f.natDegree := by grind
-    rw [← htop]
-    exact coeff_mul_degree_add_degree g f.derivative
-  have hcoeff_fg' :
-      (f * g.derivative).coeff (2 * f.natDegree) = f.leadingCoeff * g.derivative.leadingCoeff := by
-    have htop : f.natDegree + g.derivative.natDegree = 2 * f.natDegree := by grind
-    rw [← htop]
-    exact coeff_mul_degree_add_degree f g.derivative
-  have hdegR : (g.natDegree : ℝ) = f.natDegree + 1 := by simp_all
+  have h1 := coeff_mul_degree_add_degree g (derivative f)
+  have h2 := coeff_mul_degree_add_degree f (derivative g)
+  rw [natDegree_derivative, show g.natDegree + (f.natDegree - 1) = 2 * f.natDegree by lia] at h1
+  rw [natDegree_derivative, show f.natDegree + (g.natDegree - 1) = 2 * f.natDegree by lia] at h2
+  have hdegR : (g.natDegree : ℝ) = f.natDegree + 1 := by exact_mod_cast hdeg
   unfold wronskianPoly
-  rw [coeff_sub, hcoeff_gf', hcoeff_fg', hf'_lc, hg'_lc, hdegR]
-  grind
+  rw [coeff_sub, h1, h2]
+  simp [hdegR]
+  ring
 
 private theorem wronskian_natDegree_succ
     {f g : ℝ[X]}

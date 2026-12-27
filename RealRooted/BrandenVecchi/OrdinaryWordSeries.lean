@@ -211,15 +211,7 @@ theorem weightedWordEndingSeries_eq_append
               ∑ j ∈ Finset.Ioi i,
                 weightedWordEndingSeries weight j)) := by
   apply PowerSeries.ext
-  intro n
-  cases n with
-  | zero => simp
-  | succ n =>
-      rw [PowerSeries.coeff_succ_X_mul]
-      cases n with
-      | zero => simp
-      | succ n =>
-          simp [weightedWordEnding_succ_split]
+  rintro (_ | _ | n) <;> simp [PowerSeries.coeff_succ_X_mul, weightedWordEnding_succ_split]
 
 /-- After summing repeated equal final letters geometrically, the ordinary
 last-letter recurrence has the Smirnov substitution shape. -/

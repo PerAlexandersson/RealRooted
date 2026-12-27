@@ -68,21 +68,14 @@ private lemma weight_nonpos_of_reduced_pencil {W : ℝ[X]} {c1 : ℝ} (hc1 : 0 <
     (hinter : StrictInterl (C a * F) (C b * G))
     (hFpos : HasPosLeadingCoeff (C a * F)) (hGpos : HasPosLeadingCoeff (C b * G)) :
     W.eval r ≤ 0 := by
-  have hFroot : (C a * F).IsRoot r := by
-    rw [IsRoot.def, hF]
-    simp
-  have hsign := hinter.eval_mul_derivative_nonpos_of_left_root hFpos hGpos hFroot
-  rw [hF, hG] at hsign
-  simp only [derivative_mul, derivative_sub, derivative_X, derivative_C, sub_zero, eval_mul,
-    eval_add, eval_sub, eval_X, eval_C, sub_self, zero_mul, one_mul, mul_zero,
+  have hsign := hinter.eval_mul_derivative_nonpos_of_left_root hFpos hGpos
+    (by simp [IsRoot.def, hF] : (C a * F).IsRoot r)
+  simp only [hF, hG, derivative_mul, derivative_sub, derivative_X, derivative_C, sub_zero,
+    eval_mul, eval_add, eval_sub, eval_X, eval_C, sub_self, zero_mul, one_mul, mul_zero,
     zero_add, add_zero] at hsign
-  have hpos : 0 < a * b * (c1 * (m : ℝ) * h.eval r ^ 2) := by
-    have : (0 : ℝ) < m := by exact_mod_cast hm
-    have := sq_pos_of_ne_zero hh
-    positivity
-  by_contra hW
-  push Not at hW
-  nlinarith [mul_pos hpos hW]
+  by_contra! hW
+  have := mul_pos (mul_pos (mul_pos hab hc1) (Nat.cast_pos.2 hm)) (sq_pos_of_ne_zero hh)
+  nlinarith [mul_pos this hW]
 
 /-- **Fixed-factor necessity for derivative products.**  Let `w` be a quadratic weight with
 nonnegative `X ^ 2`-coefficient and `c` a coefficient sequence with `c 0 = 1`, `c k ≥ 0` and

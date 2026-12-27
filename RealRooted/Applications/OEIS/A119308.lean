@@ -162,18 +162,12 @@ private lemma A119308Coeff_vertical (n k : ℕ) (hk : k < n) :
       A119308Coeff n k *
         ((n : ℝ) + 1) * ((n : ℝ) + 2) *
           (2 * (n : ℝ) + 4 - (k : ℝ)) := by
-  rw [A119308Coeff_eq_factorial (n + 1) k (by lia),
-    A119308Coeff_eq_factorial n k hk]
-  have hsub1 : n + 2 - k = n + 1 - k + 1 := by lia
-  have hsub2 : n + 1 - k = n - k + 1 := by lia
-  rw [hsub1, hsub2, factorial_succ_cast (n + 1),
-    factorial_succ_cast n, factorial_succ_cast (n - k + 1),
+  rw [A119308Coeff_eq_factorial (n + 1) k (by lia), A119308Coeff_eq_factorial n k hk,
+    show n + 2 - k = n + 1 - k + 1 by lia, show n + 1 - k = n - k + 1 by lia,
+    factorial_succ_cast (n + 1), factorial_succ_cast n, factorial_succ_cast (n - k + 1),
     factorial_succ_cast (n - k)]
-  have hfac : ∀ m : ℕ, (Nat.factorial m : ℝ) ≠ 0 :=
-    fun m => Nat.cast_ne_zero.mpr (Nat.factorial_pos m).ne'
-  field_simp [hfac]
-  rw [Nat.cast_sub (by lia : k ≤ 2 * (n + 1) + 2),
-    Nat.cast_sub (by lia : k ≤ 2 * n + 2)]
+  field_simp
+  rw [Nat.cast_sub (by lia : k ≤ 2 * (n + 1) + 2), Nat.cast_sub (by lia : k ≤ 2 * n + 2)]
   have hcast : ((n - k : ℕ) : ℝ) = (n : ℝ) - (k : ℝ) :=
     Nat.cast_sub (by lia)
   grind

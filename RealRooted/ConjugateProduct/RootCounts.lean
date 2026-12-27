@@ -32,24 +32,12 @@ theorem two_mul_card_filter_lt_eq_sum_sign (s : Finset ℝ) (R : ℝ) :
       (∑ r ∈ s, (SignType.sign ((r - R) ^ 2) : ℤ)) +
         ∑ r ∈ s, (SignType.sign (r - R) : ℤ) := by
   classical
-  have h (r : ℝ) :
-      (if R < r then (2 : ℤ) else 0) =
-        (SignType.sign ((r - R) ^ 2) : ℤ) + (SignType.sign (r - R) : ℤ) := by
-    rcases lt_trichotomy r R with hr | rfl | hr
-    · have hneg : r - R < 0 := sub_neg.mpr hr
-      have hs : 0 < (r - R) ^ 2 := sq_pos_of_ne_zero hneg.ne
-      simp only [ite_eq_right hr.not_gt, sign_pos hs, sign_neg hneg,
-        SignType.coe_one, SignType.coe_neg_one, add_neg_cancel]
-    · simp only [lt_self_iff_false, ite_false, sub_self, zero_pow two_ne_zero,
-        sign_zero, SignType.coe_zero, add_zero]
-    · have hpos : 0 < r - R := sub_pos.mpr hr
-      have hs : 0 < (r - R) ^ 2 := sq_pos_of_ne_zero hpos.ne'
-      simp only [ite_eq_left hr, sign_pos hs, sign_pos hpos, SignType.coe_one]
-      norm_num
-  calc
-    _ = ∑ r ∈ s, if R < r then (2 : ℤ) else 0 := by
-      rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_comm]
-    _ = _ := by simp_rw [h]; rw [Finset.sum_add_distrib]
+  rw [← Finset.sum_add_distrib, Finset.card_filter, Nat.cast_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun r _ => ?_
+  rcases lt_trichotomy r R with hr | rfl | hr
+  · simp [hr.not_gt, sign_neg (sub_neg.mpr hr), sign_pos (sq_pos_of_neg (sub_neg.mpr hr))]
+  · simp
+  · simp [hr, sign_pos (sub_pos.mpr hr), sign_pos (sq_pos_of_pos (sub_pos.mpr hr))]
 
 /-- If the endpoint belongs to a finite set, its single zero displacement
 accounts for the subtraction of one in the endpoint count. -/

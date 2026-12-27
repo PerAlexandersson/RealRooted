@@ -44,15 +44,10 @@ theorem weightedCliqueDeletionFamily_pairwiseCompatible_of_compatible
         (weightedIndepPolyOn G (deleteClosedNeighborSupport G S u) wt)
         (weightedIndepPolyOn G (deleteClosedNeighborSupport G S v) wt)) :
     PairwiseCompatible (weightedCliqueDeletionFamily G wt S K) := by
-  apply pairwiseCompatible_of_forall_mem
-  intro f hf g hg
-  simp only [weightedCliqueDeletionFamily, List.mem_cons, List.mem_map] at hf hg
-  rcases hf with rfl | ⟨u, huList, rfl⟩ <;> rcases hg with rfl | ⟨v, hvList, rfl⟩
-  · exact Compatible.self_of_splits hbase
-  · exact hbase_del v (Finset.mem_toList.mp hvList)
-  · exact (hbase_del u (Finset.mem_toList.mp huList)).comm
-  · exact Compatible.X_mul
-      (hdel_pair u (Finset.mem_toList.mp huList) v (Finset.mem_toList.mp hvList))
+  refine pairwiseCompatible_of_forall_mem fun f hf g hg => ?_
+  simp only [weightedCliqueDeletionFamily, List.mem_cons, List.mem_map, Finset.mem_toList] at hf hg
+  rcases hf with rfl | ⟨u, hu, rfl⟩ <;> rcases hg with rfl | ⟨v, hv, rfl⟩
+  exacts [.self_of_splits hbase, hbase_del v hv, (hbase_del u hu).comm, (hdel_pair u hu v hv).X_mul]
 
 /-- Pairwise compatibility of the unweighted clique-deletion family is the
 constant-weight specialization of the weighted result. -/

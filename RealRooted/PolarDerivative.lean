@@ -54,16 +54,11 @@ theorem C_mul_sub_X_mul_derivative_eq_reflect {g : R[X]} {n : ℕ} (hg : g.natDe
     push_cast
     ring
   · have hr : n < revAt (n - 1) i + 1 := by
-      rcases Nat.lt_or_ge (n - 1) i with h | h
-      · rw [revAt_eq_self_of_lt h]
-        lia
-      · rw [revAt_le h]
-        lia
+      rcases Nat.lt_or_ge (n - 1) i with h | h <;> simp [revAt_eq_self_of_lt, revAt_le, h] <;> lia
     rw [revAt_eq_self_of_lt hr, coeff_eq_zero_of_natDegree_lt (hg.trans_lt hr), zero_mul]
-    rcases hi.lt_or_eq with hi | rfl
-    · rw [coeff_eq_zero_of_natDegree_lt (hg.trans_lt hi)]
-      ring
+    rcases hi.eq_or_lt with rfl | hi
     · ring
+    · simp [coeff_eq_zero_of_natDegree_lt (hg.trans_lt hi)]
 
 theorem polarDerivative_comp_X_add_C (a : R) (f : R[X]) :
     (polarDerivative a f).comp (X + C a) =
