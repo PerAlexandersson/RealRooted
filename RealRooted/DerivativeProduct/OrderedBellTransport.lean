@@ -41,18 +41,13 @@ private theorem wassersteinEDist_map_monotone {n : ℕ}
     TauCeti.wassersteinEDist 1 (μ.map f) (μ.map g) =
       ∫⁻ i, ‖f i - g i‖ₑ ∂μ := by
   rw [TauCeti.wassersteinEDist_one_eq_lintegral_enorm_cdf_sub,
-    TauCeti.lintegral_enorm_sub_eq_lintegral_measure_symmDiff μ
-      (measurable_of_finite f).aemeasurable (measurable_of_finite g).aemeasurable]
-  apply lintegral_congr
-  intro t
-  rw [Measure.cdf_map μ f (measurable_of_finite f).aemeasurable,
-    Measure.cdf_map μ g (measurable_of_finite g).aemeasurable]
-  have hlf : IsLowerSet {i | f i ≤ t} := fun _ _ hij hj => (hf hij).trans hj
-  have hlg : IsLowerSet {i | g i ≤ t} := fun _ _ hij hj => (hg hij).trans hj
-  rcases hlf.total hlg with h | h
-  · exact enorm_measureReal_sub_of_subset μ (Set.toFinite _).measurableSet h
-  · rw [Real.eNorm_eq_ofReal_abs, abs_sub_comm, ← Real.eNorm_eq_ofReal_abs, symmDiff_comm]
-    exact enorm_measureReal_sub_of_subset μ (Set.toFinite _).measurableSet h
+    TauCeti.lintegral_enorm_sub_eq_lintegral_measure_symmDiff μ .of_discrete .of_discrete]
+  refine lintegral_congr fun t => ?_
+  rw [Measure.cdf_map μ f .of_discrete, Measure.cdf_map μ g .of_discrete]
+  rcases ((IsLowerSet.Iic t).preimage hf).total ((IsLowerSet.Iic t).preimage hg) with h | h
+  · exact enorm_measureReal_sub_of_subset μ .of_discrete h
+  · rw [eNorm_sub_rev, symmDiff_comm]
+    exact enorm_measureReal_sub_of_subset μ .of_discrete h
 
 /-- Matching two increasing finite samples is optimal for the one-dimensional
 Wasserstein distance, including samples with repeated entries. -/

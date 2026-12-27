@@ -180,16 +180,8 @@ theorem union_nonNestingPlacementsWithoutFirstColumn_withFirstColumn
   classical
   ext P
   simp only [Finset.mem_union, mem_nonNestingPlacementsWithoutFirstColumn,
-    mem_nonNestingPlacementsWithFirstColumn, mem_nonNestingPlacements]
-  constructor
-  · grind
-  · intro hP
-    by_cases hfirst : ∃ row, (row, 1) ∈ P
-    · obtain ⟨row, hrowP⟩ := hfirst
-      right
-      refine ⟨hP, (row, 1), ?_, hrowP⟩
-      exact mem_firstColumnCells.mpr ⟨(mem_ferrers_cells.mp (hP.1 hrowP)).1, rfl⟩
-    · exact Or.inl ⟨hP, by grind⟩
+    mem_nonNestingPlacementsWithFirstColumn, mem_nonNestingPlacements, mem_firstColumnCells]
+  grind [FiniteSkewBoard.IsNonNestingPlacement, mem_ferrers_cells]
 
 /-- A valid placement can contain at most one first-column cell. -/
 theorem pairwiseDisjoint_nonNestingPlacementsWithCell_firstColumn

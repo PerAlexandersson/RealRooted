@@ -49,19 +49,10 @@ theorem trinomial_coefficient_power {d m : ℕ} {b c : ℂ}
     (hbc : b ^ d = (-1 : ℂ) ^ (d * (m + 1)) * c ^ (d - m)) :
     (-(-1 : ℂ) ^ (d * m) * b) ^ d = c ^ (d - m) := by
   have hs : (-(-1 : ℂ) ^ (d * m)) ^ d * (-1 : ℂ) ^ (d * (m + 1)) = 1 := by
-    rw [neg_pow, Nat.mul_add, Nat.mul_one, pow_add]
-    have hp : ((-1 : ℂ) ^ (d * m)) ^ d = (((-1 : ℂ) ^ d) ^ d) ^ m := by rw [pow_mul, pow_right_comm]
-    rw [hp, pow_mul]
-    rcases neg_one_pow_eq_or ℂ d with hd | hd
-    · simp [hd]
-    · simp only [hd]
-      have hm : (-1 : ℂ) ^ m * (-1 : ℂ) ^ m = 1 := by
-        rw [← pow_add, ← mul_two, mul_comm m 2, pow_mul]
-        simp
-      calc
-        -1 * (-1 : ℂ) ^ m * ((-1 : ℂ) ^ m * -1) =
-            (-1 : ℂ) ^ m * (-1 : ℂ) ^ m := by ring
-        _ = 1 := hm
+    rw [← mul_neg_one ((-1 : ℂ) ^ (d * m)), ← pow_succ, ← pow_mul, ← pow_add]
+    refine Even.neg_one_pow ?_
+    simp only [Nat.even_add, Nat.even_mul, Nat.even_add_one]
+    tauto
   rw [mul_pow, hbc, ← mul_assoc, hs, one_mul]
 
 /-- Scaling by the two prescribed powers gives precisely the code's reference

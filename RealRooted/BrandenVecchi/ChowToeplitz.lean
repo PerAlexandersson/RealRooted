@@ -59,21 +59,16 @@ series.  This is the series form of the defining row expansion. -/
 theorem toeplitzChowSeries_eq_mul (a : ℕ → R) :
     toeplitzChowSeries a =
       toeplitzCoefficientSeries a * toeplitzChowDerangementSeries a := by
-  apply PowerSeries.ext
-  intro n
+  ext n : 1
   rw [PowerSeries.coeff_mul]
   simp only [coeff_toeplitzChowSeries, coeff_toeplitzCoefficientSeries,
     coeff_toeplitzChowDerangementSeries]
   erw [chowPolynomial_eq]
   simp only [RealRooted.toeplitz_apply]
-  rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  rw [← Finset.sum_range_reflect
-    (fun k => C (a k) * chowDerangement (RealRooted.toeplitz a) (n - k))
-    (n + 1)]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-  simp [hkn, Nat.sub_sub_self]
+  rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, ← Finset.sum_range_reflect
+    (fun k => C (a k) * chowDerangement (RealRooted.toeplitz a) (n - k)) (n + 1)]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  simp [Nat.le_of_lt_succ (Finset.mem_range.mp hk), Nat.sub_sub_self]
 
 /-- Reflection of a Toeplitz Chow row moves the coefficient offset into a
 power of the Chow variable. -/

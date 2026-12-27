@@ -60,15 +60,8 @@ private lemma transform_derivative (p : ℝ[X]) :
       2 * transform p.derivative +
         C (1 / 2 : ℝ) * transform p.derivative.derivative := by
   unfold transform
-  rw [Polynomial.derivative_comp]
-  simp only [derivative_mul, derivative_C, derivative_X, zero_mul, zero_add]
-  norm_num
-  rw [reverseHermiteTransform_derivative]
-  simp only [Polynomial.derivative_comp, derivative_mul, derivative_C,
-    derivative_X, zero_mul, zero_add]
-  norm_num
-  simp_rw [reverseHermiteTransform_C_mul]
-  simp only [mul_comp, C_comp]
+  rw [Polynomial.derivative_comp, reverseHermiteTransform_derivative]
+  norm_num [Polynomial.derivative_comp, reverseHermiteTransform_C_mul, mul_comp]
   apply Polynomial.funext
   intro x
   simp only [eval_add, eval_mul, eval_C, eval_ofNat]

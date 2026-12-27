@@ -43,19 +43,14 @@ has a removable singularity at zero, with logarithmic value `1/k`. -/
 theorem tendsto_multichoose_succ_div (n : ℕ) :
     Tendsto (fun a : ℝ ↦ multichoose a (n + 1) / a) (𝓝[≠] 0)
       (𝓝 (1 / (n + 1 : ℝ))) := by
-  have hc : Continuous (fun a : ℝ ↦
-      (ascPochhammer ℝ n).eval (a + 1) / ((n + 1).factorial : ℝ)) :=
-    ((ascPochhammer ℝ n).continuous.comp (continuous_id.add continuous_const)).div_const _
   have hfac : (n.factorial : ℝ) / ((n + 1).factorial : ℝ) = 1 / (n + 1 : ℝ) := by
-    rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-    apply (div_eq_div_iff (by positivity) (by positivity)).2
-    ring
-  have hlim : Tendsto (fun a : ℝ ↦
-      (ascPochhammer ℝ n).eval (a + 1) / ((n + 1).factorial : ℝ))
-      (𝓝[≠] 0) (𝓝 (1 / (n + 1 : ℝ))) := by
-    simpa only [zero_add, ascPochhammer_eval_one, hfac] using
-      ((hc.tendsto 0).mono_left nhdsWithin_le_nhds)
-  apply hlim.congr'
+    rw [Nat.factorial_succ]
+    push_cast
+    field_simp
+  have hc := (((ascPochhammer ℝ n).continuous.comp (continuous_id.add_const 1)).div_const
+    ((n + 1).factorial : ℝ)).tendsto 0
+  simp only [Function.comp_apply, id, zero_add, ascPochhammer_eval_one, hfac] at hc
+  refine (hc.mono_left nhdsWithin_le_nhds).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with a ha
   exact (multichoose_succ_div (by simpa using ha) n).symm
 

@@ -138,14 +138,9 @@ private theorem truncatedStaircaseRookPolynomial_one_row_tail_sum_direct (n : â„
   | succ n ih =>
       rw [reverse_tail_sum_succ (fun j => truncatedStaircaseRookPolynomial j 1) n 1,
         ih, truncatedStaircaseRookPolynomial_one_row]
-      have hchoose :
-          Nat.choose (n + 1 + 1) 2 = Nat.choose (n + 1) 2 + (n + 1) := by
-        rw [show n + 1 + 1 = Nat.succ (n + 1) by rfl]
-        rw [show 2 = Nat.succ 1 by rfl, Nat.choose_succ_succ]
-        simp [Nat.choose_one_right, add_comm]
-      rw [hchoose]
-      simp [Nat.cast_add, Polynomial.C_add, add_comm, add_left_comm, add_assoc,
-        add_mul]
+      rw [Nat.choose_succ_succ (n + 1) 1, Nat.choose_one_right]
+      simp only [Nat.cast_add, Nat.cast_one, map_add, map_one]
+      ring
 
 /-- Tail sum of one-row truncated-staircase rook polynomials. -/
 private theorem truncatedStaircaseRookPolynomial_one_row_tail_sum (n : â„•) :
@@ -182,15 +177,11 @@ private theorem truncatedStaircaseRookPolynomial_two_rows_tail_sum_direct (n : â
   induction n with
   | zero => norm_num [Nat.choose]
   | succ n ih =>
-      rw [reverse_tail_sum_succ (fun j => truncatedStaircaseRookPolynomial j 2) n 2,
-        ih,
+      rw [reverse_tail_sum_succ (fun j => truncatedStaircaseRookPolynomial j 2) n 2, ih,
         truncatedStaircaseRookPolynomial_two_rows]
-      apply Polynomial.funext
-      intro x
-      simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow, eval_one]
-      simp only [Nat.choose_succ_succ, Nat.choose_one_right, Nat.choose_zero_right]
-      push_cast [nat_choose_two_cast_real,
+      push_cast [Nat.choose_succ_succ, nat_choose_two_cast_real,
         Nat.cast_sub (by lia : 1 â‰¤ 2 * (n + 2))]
+      simp only [map_add, map_sub, map_mul, map_ofNat, map_one]
       ring
 
 /-- Tail sum of two-row truncated-staircase rook polynomials. -/

@@ -117,15 +117,9 @@ theorem ternaryRunPolynomial_two :
       norm_num [ternaryRunPolynomial_one]
   | succ k =>
       rw [coeff_succ_ternaryRunPolynomial_succ, ternaryRunPolynomial_one]
-      by_cases hk0 : k = 0
-      · subst k
-        norm_num [Polynomial.coeff_X]
-      by_cases hk1 : k = 1
-      · subst k
-        norm_num [Polynomial.coeff_X]
-      have hk1' : 1 ≠ k := Ne.symm hk1
-      simp [Polynomial.coeff_C_mul, Polynomial.coeff_C,
-        Polynomial.coeff_X, Polynomial.coeff_X_pow, hk0, hk1, hk1']
+      rcases k with _ | _ | k <;>
+        simp [Polynomial.coeff_C_mul, Polynomial.coeff_C, Polynomial.coeff_X,
+          Polynomial.coeff_X_pow] <;> norm_num
 
 theorem ternaryRunPolynomial_three :
     ternaryRunPolynomial 3 = C 1 * X + C 16 * X ^ 2 + C 10 * X ^ 3 := by

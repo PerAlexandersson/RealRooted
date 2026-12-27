@@ -168,16 +168,12 @@ theorem wasserstein_betaProductList_reference_le {β : ℝ} (hβ : 0 < β)
       (empiricalRootMeasure
         (generalizedGeometricPolynomial β (fs.map natDegree).sum))).toReal ≤
       (β + D - 1) / (β + (fs.map natDegree).sum - 1) := by
-  have hp := isRealRootedIn_betaProductList hβ hf
-  have hg := isRealRootedIn_generalizedGeometricPolynomial hβ (fs.map natDegree).sum
   have hd := natDegree_betaProductList hβ (fun f hm => (hf f hm).ne_zero)
-  rw [wassersteinEDist_empiricalRootMeasure_toReal hp.splits hg.splits
+  rw [wassersteinEDist_empiricalRootMeasure_toReal (isRealRootedIn_betaProductList hβ hf).splits
+    (isRealRootedIn_generalizedGeometricPolynomial hβ _).splits
     (hd.trans (natDegree_generalizedGeometricPolynomial hβ _).symm) (hd.trans_ne hN), hd]
-  have hn : (0 : ℝ) < (fs.map natDegree).sum := by exact_mod_cast Nat.pos_of_ne_zero hN
-  have hden : 0 < β + (fs.map natDegree).sum - 1 := by
-    have : (1 : ℝ) ≤ (fs.map natDegree).sum := by exact_mod_cast Nat.pos_of_ne_zero hN
-    linarith
-  rw [div_le_div_iff₀ hn hden]
+  have hn : (1 : ℝ) ≤ (fs.map natDegree).sum := by exact_mod_cast Nat.pos_of_ne_zero hN
+  rw [div_le_div_iff₀ (by linarith) (by linarith)]
   nlinarith [rootDistance_betaProductList_reference_mul_le_of_degree_le hβ hf hD]
 
 /-- Under sublinear parameter and largest degree, every sequence of admissible products

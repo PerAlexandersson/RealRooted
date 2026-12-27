@@ -49,14 +49,8 @@ theorem two_mul_card_filter_lt_eq_card_add_sum_sign_sub_one (s : Finset ℝ) {R 
   have hsq : ∑ r ∈ s, (SignType.sign ((r - R) ^ 2) : ℤ) = (s.card : ℤ) - 1 := by
     have h (r : ℝ) : (SignType.sign ((r - R) ^ 2) : ℤ) =
         1 - if r = R then 1 else 0 := by
-      by_cases hr : r = R
-      · simp only [hr, sub_self, zero_pow two_ne_zero, sign_zero,
-          SignType.coe_zero, ite_true, sub_self]
-      · rw [sign_pos (sq_pos_of_ne_zero (sub_ne_zero.mpr hr))]
-        simp only [SignType.coe_one, ite_eq_right hr, sub_zero]
-    simp_rw [h]
-    rw [Finset.sum_sub_distrib]
-    simp only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.sum_ite_eq', ite_eq_left hR]
+      by_cases hr : r = R <;> simp [hr, sign_pos, sq_pos_of_ne_zero, sub_ne_zero]
+    simp [h, Finset.sum_sub_distrib, hR]
   rw [two_mul_card_filter_lt_eq_sum_sign s R, hsq]
   ring
 

@@ -29,16 +29,9 @@ theorem weightedGreenKernel_mul_apply_succ
       A s.succ j + b (s.val + 1) *
         (weightedGreenKernel b N * A) s.castSucc j := by
   rw [Matrix.mul_apply, Matrix.mul_apply]
-  simp_rw [weightedGreenKernel_apply_succ]
-  simp_rw [add_mul]
-  simp_rw [mul_assoc]
+  simp_rw [weightedGreenKernel_apply_succ, add_mul, mul_assoc]
   rw [Finset.sum_add_distrib, ← Finset.mul_sum]
-  congr 1
-  rw [Finset.sum_eq_single s.succ]
-  · simp
-  · intro k _ hks
-    simp [Ne.symm hks]
-  · simp
+  simp
 
 /-- Powers of the unweighted lower shift have one possible displaced entry. -/
 theorem lowerShift_pow_apply (N r : ℕ) (i j : Fin (N + 1)) :

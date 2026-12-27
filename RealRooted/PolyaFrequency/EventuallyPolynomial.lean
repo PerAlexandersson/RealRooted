@@ -33,21 +33,14 @@ total-nonnegativity preservation result. -/
 theorem toeplitz_causalFwdDiff (a : ℕ → ℝ) (i j : ℕ) :
     toeplitz (Function.causalFwdDiff a) i j =
       toeplitz a i j - toeplitz a i (j + 1) := by
-  by_cases hji : j ≤ i
-  · rw [toeplitz_apply, ite_eq_left hji, toeplitz_apply, ite_eq_left hji]
-    by_cases hzero : i - j = 0
-    · have hij : i = j := Nat.le_antisymm (Nat.sub_eq_zero_iff_le.mp hzero) hji
-      subst i
-      simp [toeplitz_apply, Function.causalFwdDiff]
-    · have hpos : 0 < i - j := Nat.pos_of_ne_zero hzero
-      have hsucc : j + 1 ≤ i :=
-        Nat.succ_le_iff.mpr (Nat.lt_of_sub_pos hpos)
-      rw [toeplitz_apply, ite_eq_left hsucc]
-      have hindex : i - j = i - (j + 1) + 1 := by lia
-      rw [hindex]
-      simp [Function.causalFwdDiff]
-  · have hsucc : ¬ j + 1 ≤ i := fun h => hji (le_trans (Nat.le_succ _) h)
-    simp [toeplitz_apply, hji, hsucc]
+  simp only [toeplitz_apply]
+  split_ifs with h1 h2 h2
+  · rw [show i - j = i - (j + 1) + 1 by lia]
+    simp [Function.causalFwdDiff]
+  · rw [show i - j = 0 by lia]
+    simp [Function.causalFwdDiff]
+  · lia
+  · simp
 
 /-- The finite Toeplitz minor with a final row normalized by `d`. -/
 noncomputable def normalizedToeplitzMinor (a : ℕ → ℝ) {n : ℕ} (rows : Fin n → ℕ)

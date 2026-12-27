@@ -87,18 +87,9 @@ theorem upperZeta_mobius_inversion {α A : Type*}
     (hG : ∀ T, T ⊆ U → G T = upperZeta U F T) :
     F S = ∑ D ∈ (U \ S).powerset,
       (-1 : ℤ) ^ D.card • G (S ∪ D) := by
-  symm
-  calc
-    (∑ D ∈ (U \ S).powerset,
-        (-1 : ℤ) ^ D.card • G (S ∪ D)) =
-        ∑ D ∈ (U \ S).powerset,
-          (-1 : ℤ) ^ D.card • upperZeta U F (S ∪ D) := by
-      apply Finset.sum_congr rfl
-      intro D hD
-      rw [hG]
-      exact Finset.union_subset hSU
-        ((Finset.mem_powerset.mp hD).trans Finset.sdiff_subset)
-    _ = F S := sum_powerset_neg_one_smul_upperZeta U S F hSU
+  rw [← sum_powerset_neg_one_smul_upperZeta U S F hSU]
+  refine Finset.sum_congr rfl fun D hD => ?_
+  rw [hG _ (Finset.union_subset hSU ((Finset.mem_powerset.mp hD).trans Finset.sdiff_subset))]
 
 /-- Equality of upper zeta transforms determines the original functions on
 the subsets of the ambient set. -/
