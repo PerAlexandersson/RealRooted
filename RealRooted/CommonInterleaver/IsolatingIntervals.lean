@@ -75,23 +75,8 @@ private theorem signed_grid_change {m : ℕ} {p : ℝ[X]} {c : Fin (m + 1) → �
     p.eval (c j.castSucc) * p.eval (c j.succ) < 0 := by
   have h1 := hc j.castSucc
   have h2 := hc j.succ
-  have hp : ((-1 : ℝ) ^ (j.val + 1)) ^ 2 = 1 := by
-    rw [← pow_mul, Nat.mul_comm, pow_mul]
-    norm_num
-  have h2' : 0 < -((-1 : ℝ) ^ (j.val + 1)) * p.eval (c j.succ) := by
-    simpa only [Fin.val_succ, pow_succ, mul_neg_one] using h2
-  have hh := mul_pos h1 h2'
-  change 0 < ((-1 : ℝ) ^ (j.val + 1) * p.eval (c j.castSucc)) *
-    (-((-1 : ℝ) ^ (j.val + 1)) * p.eval (c j.succ)) at hh
-  have he : ((-1 : ℝ) ^ (j.val + 1) * p.eval (c j.castSucc)) *
-      (-((-1 : ℝ) ^ (j.val + 1)) * p.eval (c j.succ)) =
-      -p.eval (c j.castSucc) * p.eval (c j.succ) := by
-    calc
-      _ = -((-1 : ℝ) ^ (j.val + 1)) ^ 2 *
-          (p.eval (c j.castSucc) * p.eval (c j.succ)) := by ring
-      _ = _ := by rw [hp]; ring
-  rw [he] at hh
-  linarith
+  simp only [Fin.val_castSucc, Fin.val_succ, pow_succ _ (j.val + 1)] at h1 h2
+  rcases neg_one_pow_eq_or ℝ (j.val + 1) with h | h <;> rw [h] at h1 h2 <;> nlinarith
 
 /-- Compatibility and simplicity separate the finite family's root slots. -/
 private theorem simple_mixture_grid

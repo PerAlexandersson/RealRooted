@@ -201,19 +201,11 @@ theorem sourceCoefficientGeneral_binaryRunHomogenizedSource_diagonal
           ((Nat.choose n k : ℂ) *
             (shiftedBinaryRunDeformation n p t).coeff k) *
         MvPolynomial.X 0 ^ (n + 1 - 2 * k) := by
-  rw [sourceCoefficientGeneral_binaryRunHomogenizedSource_monomial]
   have hscalar := congrArg Complex.ofReal
     (binaryRunHomogenizedSource_diagonal_scalar hp t hk)
-  push_cast at hscalar; rw [hscalar]
-  rw [MvPolynomial.C_mul_X_pow_eq_monomial]
-  have hindex : binaryRunOutputIndex (n + 1 - k - k) =
-      Finsupp.single 0 (n + 1 - 2 * k) := by
-    ext i
-    fin_cases i
-    · simp [binaryRunOutputIndex]
-      lia
-    · simp [binaryRunOutputIndex]
-  rw [hindex]
+  push_cast at hscalar
+  rw [sourceCoefficientGeneral_binaryRunHomogenizedSource_monomial, hscalar, binaryRunOutputIndex,
+    show n + 1 - k - k = n + 1 - 2 * k by lia, MvPolynomial.C_mul_X_pow_eq_monomial]
 
 /-- Source-coefficient extraction commutes with a source partial derivative,
 with the expected falling-factor multiplier. -/

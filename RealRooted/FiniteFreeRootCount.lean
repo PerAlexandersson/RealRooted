@@ -276,48 +276,28 @@ private theorem forall₂_filter_gt_length_le (t : ℝ) :
 private theorem sorted_card_filter_ge_at_index
     {l : List ℝ} (hl : l.Pairwise (· ≤ ·)) {i : ℕ} (hi : i < l.length) :
     l.length - i ≤ (l.filter (l[i] ≤ ·)).length := by
-  have hsuffix : ∀ y ∈ l.drop i, l[i] ≤ y := by
-    intro y hy
-    obtain ⟨j, rfl⟩ := List.get_of_mem hy
-    have hjlt : i + j < l.length := by
-      have hj : j < l.length - i := by simpa using j.isLt
-      have hadd := Nat.lt_sub_iff_add_lt.mp hj
-      simpa [Nat.add_comm] using hadd
-    have hle := hl.rel_get_of_le (a := ⟨i, hi⟩)
-      (b := ⟨i + j, hjlt⟩) (by simp)
-    have heq : (l.drop i).get j = l.get ⟨i + j, hjlt⟩ :=
-      List.getElem_drop
-    rwa [heq]
+  have hd : (l.drop i).Pairwise (· ≤ ·) := hl.sublist (List.drop_sublist i l)
+  rw [List.drop_eq_getElem_cons hi, List.pairwise_cons] at hd
   have hfilter : (l.drop i).filter (l[i] ≤ ·) = l.drop i := by
-    apply List.filter_eq_self.mpr
-    exact fun y hy => decide_eq_true (hsuffix y hy)
-  have hsub := List.drop_sublist i l
-  have hfsub := hsub.filter (l[i] ≤ ·)
-  have hlen := hfsub.length_le
-  simpa [hfilter] using hlen
+    refine List.filter_eq_self.mpr fun y hy => ?_
+    rw [List.drop_eq_getElem_cons hi, List.mem_cons] at hy
+    rcases hy with rfl | hy
+    · simp
+    · simpa using hd.1 y hy
+  simpa [hfilter] using ((List.drop_sublist i l).filter (l[i] ≤ ·)).length_le
 
 private theorem sorted_card_filter_ge_le_of_index_lt
     {l : List ℝ} (hl : l.Pairwise (· ≤ ·)) {j : ℕ} (hj : j < l.length)
     {x : ℝ} (h : l[j] < x) :
     (l.filter (x ≤ ·)).length ≤ l.length - (j + 1) := by
-  have hprefix : ∀ y ∈ l.take (j + 1), ¬x ≤ y := by
-    intro y hy hxy
-    obtain ⟨i, rfl⟩ := List.get_of_mem hy
-    have hi_j : i < j + 1 := by
-      simpa [List.length_take, Nat.min_eq_left (by lia : j + 1 ≤ l.length)]
-        using i.isLt
-    have hi : i < l.length := by lia
-    have hle : l[i] ≤ l[j] := hl.rel_get_of_le
-      (a := ⟨i, hi⟩) (b := ⟨j, hj⟩) (by simpa using Nat.le_of_lt_succ hi_j)
-    have hxy' : x ≤ l[i] := by simpa using hxy
-    linarith
   have hfilter_prefix : (l.take (j + 1)).filter (x ≤ ·) = [] := by
-    apply List.filter_eq_nil_iff.mpr
-    exact fun y hy hdec => hprefix y hy (of_decide_eq_true hdec)
-  have hsplit := List.take_append_drop (j + 1) l
-  rw [← hsplit, List.filter_append, hfilter_prefix, List.nil_append]
-  have hlen := List.length_filter_le (x ≤ ·) (l.drop (j + 1))
-  simpa using hlen
+    refine List.filter_eq_nil_iff.mpr fun y hy hdec => ?_
+    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hy
+    have := hl.rel_get_of_le (a := ⟨i, by simp at hi; lia⟩) (b := ⟨j, hj⟩) (by simp at hi ⊢; lia)
+    simp at this hdec
+    linarith
+  rw [← List.take_append_drop (j + 1) l, List.filter_append, hfilter_prefix, List.nil_append]
+  simpa using List.length_filter_le (x ≤ ·) (l.drop (j + 1))
 
 /-- An upper-count offset gives coordinatewise order after raising the
 smallest roots on the comparison side. -/

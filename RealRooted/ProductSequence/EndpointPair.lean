@@ -51,24 +51,17 @@ theorem strictInterl_endpoint_sum_then_X_step {a b : ℝ[X]}
     (hab : StrictInterl a b)
     (ha_nonneg : HasNonnegCoeffs a) (hb_nonneg : HasNonnegCoeffs b) :
     StrictInterl (a + b) (b + X * (a + b)) := by
-  have ha_pos : HasPosLeadingCoeff a :=
-    ha_nonneg.pos_leadingCoeff (left_ne_zero_of_strictInterl hab)
-  have hb_pos : HasPosLeadingCoeff b :=
-    hb_nonneg.pos_leadingCoeff (right_ne_zero_of_strictInterl hab)
-  have hsum_strictInterl_raw : StrictInterl (C (1 : ℝ) * a + C (1 : ℝ) * b) b :=
-    hab.nonneg_combo_right ha_pos hb_pos zero_le_one zero_le_one (Or.inl zero_lt_one)
-  have hsum_strictInterl : StrictInterl (a + b) b := by simpa using hsum_strictInterl_raw
-  have hsum_nonneg : HasNonnegCoeffs (a + b) := ha_nonneg.add hb_nonneg
-  have hsum_pos : HasPosLeadingCoeff (a + b) :=
-    hsum_nonneg.pos_leadingCoeff (left_ne_zero_of_strictInterl hsum_strictInterl)
-  have hXsum_strictInterl : StrictInterl (a + b) (X * (a + b)) :=
-    strictInterl_mul_X_of_strictInterl_of_nonneg
-      (StrictInterl.refl
-        (left_ne_zero_of_strictInterl hsum_strictInterl)
-        (left_splits_of_strictInterl hsum_strictInterl))
-      hsum_nonneg hsum_nonneg
-  have hXsum_pos : HasPosLeadingCoeff (X * (a + b)) := hsum_pos.X_mul
-  exact hsum_strictInterl.add_of_left hXsum_strictInterl hb_pos hXsum_pos
+  have hb_pos := hb_nonneg.pos_leadingCoeff (right_ne_zero_of_strictInterl hab)
+  have hs : StrictInterl (a + b) b := by
+    simpa using hab.nonneg_combo_right
+      (ha_nonneg.pos_leadingCoeff (left_ne_zero_of_strictInterl hab)) hb_pos
+      zero_le_one zero_le_one (Or.inl zero_lt_one)
+  have hnn := ha_nonneg.add hb_nonneg
+  have hne := left_ne_zero_of_strictInterl hs
+  exact hs.add_of_left
+    (strictInterl_mul_X_of_strictInterl_of_nonneg
+      (StrictInterl.refl hne (left_splits_of_strictInterl hs)) hnn hnn)
+    hb_pos (hnn.pos_leadingCoeff hne).X_mul
 
 /-- One endpoint-quotient transition with the parity reversed: first form
 `b+Xa`, then the next row is `a+(b+Xa)`. -/

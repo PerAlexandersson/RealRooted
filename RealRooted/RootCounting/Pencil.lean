@@ -96,21 +96,8 @@ private theorem sign_changes_of_signed_pos {p : ℝ[X]} {n : ℕ}
   have ha := hs i.castSucc
   have hb := hs i.succ
   have hidx : n - i.val = (n - (i.val + 1)) + 1 := by have := i.isLt; lia
-  simp only [Fin.val_castSucc, Fin.val_succ, hidx, pow_succ, mul_neg_one] at ha hb
-  have hsq : ((-1 : ℝ) ^ (n - (i.val + 1))) ^ 2 = 1 := by
-    rw [← pow_mul, Nat.mul_comm, pow_mul]
-    norm_num
-  have hprod := mul_pos ha hb
-  have heq :
-      (-((-1 : ℝ) ^ (n - (i.val + 1))) * p.eval (x i.castSucc)) *
-          ((-1 : ℝ) ^ (n - (i.val + 1)) * p.eval (x i.succ)) =
-        -(p.eval (x i.castSucc) * p.eval (x i.succ)) := by
-    calc
-      _ = -(((-1 : ℝ) ^ (n - (i.val + 1))) ^ 2 *
-        (p.eval (x i.castSucc) * p.eval (x i.succ))) := by ring
-      _ = _ := by rw [hsq]; ring
-  rw [heq] at hprod
-  linarith
+  simp only [Fin.val_castSucc, Fin.val_succ, hidx, pow_succ] at ha hb
+  rcases neg_one_pow_eq_or ℝ (n - (i.val + 1)) with h | h <;> rw [h] at ha hb <;> nlinarith
 
 /-- A reciprocal polynomial that strictly dominates a correction on a half grid
 gives simple negative roots throughout the pencil, provided its reflected

@@ -122,15 +122,10 @@ theorem strictInterl_comp_insertPoly_of_one_lt (hq : 1 < q) (hP : RootInv q P)
     hno hs
   have hsneg : s < 0 := hG.2.2.2.2 s ((mem_roots hG.1).2 hs)
   have hs' : P.eval (q * s) = 0 := by simpa using hs.eq_zero
-  have hc : 0 < (q - 1)⁻¹ * (1 - q ^ N * s) := by
-    have : 0 < q - 1 := sub_pos.2 hq
-    have : 0 < q ^ N := pow_pos (by linarith) N
-    have : 0 < 1 - q ^ N * s := by nlinarith
-    positivity
+  have hc := mul_pos (inv_pos.2 (sub_pos.2 hq))
+    (show 0 < 1 - q ^ N * s by nlinarith [pow_pos (zero_lt_one.trans hq) N])
   rw [eval_insertPoly_of_eval_mul_eq_zero hq.ne' hs']
-  calc _ = -(((q - 1)⁻¹ * (1 - q ^ N * s)) *
-        (P.eval s * (P.comp (C q * X)).derivative.eval s)) := by ring
-    _ < 0 := neg_neg_of_pos (mul_pos hc hpos)
+  linarith [mul_pos hc hpos]
 
 /-- `P ≪ insertPoly q N h P` without common roots, for every `q ≥ 1` (J2 and J3). -/
 theorem strictInterl_insertPoly (hq : 1 ≤ q) (hP : RootInv q P)

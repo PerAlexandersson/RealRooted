@@ -66,21 +66,13 @@ private theorem strictInterl_monomial_mul_of_natDegree_eq_zero
     (hp : IsPFPolynomial p) (hp0 : p ≠ 0) (hpdeg : p.natDegree = 0)
     (hbound : (X ^ (m + 1) * p).natDegree ≤ D) :
     StrictInterl (T (X ^ m * p)) (T (X ^ (m + 1) * p)) := by
-  let c : ℝ := p.coeff 0
-  have hpC : p = C c := by simpa [c] using Polynomial.eq_C_of_natDegree_eq_zero hpdeg
+  obtain ⟨c, rfl⟩ : ∃ c, p = C c := ⟨_, eq_C_of_natDegree_eq_zero hpdeg⟩
   have hcpos : 0 < c := by
-    have hp_pos := hp.hasNonnegCoeffs.pos_leadingCoeff hp0
-    change 0 < p.leadingCoeff at hp_pos
-    rwa [leadingCoeff, hpdeg] at hp_pos
-  have hmD : m + 1 ≤ D := by
-    rw [natDegree_mul (pow_ne_zero _ X_ne_zero) hp0, natDegree_pow,
-      natDegree_X, hpdeg] at hbound
-    simpa using hbound
-  have hmap (j : ℕ) : T (X ^ j * p) = C c * T (X ^ j) := by
-    rw [hpC, mul_comm, ← Polynomial.smul_eq_C_mul, T.map_smul,
-      Polynomial.smul_eq_C_mul]
+    simpa [HasPosLeadingCoeff] using hp.hasNonnegCoeffs.pos_leadingCoeff hp0
+  have hmap (j : ℕ) : T (X ^ j * C c) = C c * T (X ^ j) := by
+    rw [mul_comm, ← Polynomial.smul_eq_C_mul, T.map_smul, Polynomial.smul_eq_C_mul]
   simpa only [hmap] using StrictInterl.C_mul_right
-    (StrictInterl.C_mul_left (hmono m hmD) hcpos.ne') hcpos.ne'
+    (StrictInterl.C_mul_left (hmono m (by simpa [hp0] using hbound)) hcpos.ne') hcpos.ne'
 
 /-- PF preservation supplies the split quadratic family used in a factor-induction step. -/
 private theorem quadratic_monomial_family_splits

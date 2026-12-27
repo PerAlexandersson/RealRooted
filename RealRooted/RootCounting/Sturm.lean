@@ -321,20 +321,11 @@ theorem splits_iff_distinctSturmVariations_sub_eq_natDegree
       distinctSturmVariations p a - distinctSturmVariations p b =
         (sturmSquarefreePart p).natDegree := by
   have hb : ¬ p.IsRoot b := fun h ↦ (lt_irrefl b) (hbound b h).2
-  rw [← splits_sturmSquarefreePart_iff hp,
-    Polynomial.splits_iff_card_roots,
-    ← distinctRootCountIoo_eq_distinctSturmVariations_sub hp hab hb]
-  have hroots : distinctRootCountIoo p a b =
-      (sturmSquarefreePart p).roots.card := by
-    rw [← Multiset.toFinset_card_of_nodup
-      (hasSimpleRoots_sturmSquarefreePart p).roots_nodup]
-    unfold distinctRootCountIoo
-    rw [← roots_toFinset_sturmSquarefreePart hp]
-    congr 1
-    apply Finset.filter_eq_self.mpr
-    intro r hr
-    exact hbound r <| (isRoot_sturmSquarefreePart_iff hp r).1 <|
-      (Polynomial.mem_roots (sturmSquarefreePart_ne_zero p)).1 (by simpa using hr)
-  rw [hroots]
+  rw [← splits_sturmSquarefreePart_iff hp, Polynomial.splits_iff_card_roots,
+    ← distinctRootCountIoo_eq_distinctSturmVariations_sub hp hab hb, distinctRootCountIoo,
+    ← roots_toFinset_sturmSquarefreePart hp,
+    ← Multiset.toFinset_card_of_nodup (hasSimpleRoots_sturmSquarefreePart p).roots_nodup,
+    Finset.filter_true_of_mem fun r hr ↦ hbound r <| (isRoot_sturmSquarefreePart_iff hp r).1 <|
+      (Polynomial.mem_roots (sturmSquarefreePart_ne_zero p)).1 (by simpa using hr)]
 
 end RealRooted

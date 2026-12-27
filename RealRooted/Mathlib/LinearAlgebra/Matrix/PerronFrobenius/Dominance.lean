@@ -556,22 +556,15 @@ theorem spectral_dominance_of_primitive
     {μ : ℂ} (h_is_eigenvalue : μ ∈ spectrum ℂ (A.map (algebraMap ℝ ℂ)))
     (h_norm_eq_r : ‖μ‖ = perronRoot A) :
     μ = perronRoot A := by
-  obtain ⟨x, hx_ne_zero, hx_eig⟩ := exists_eigenvector_of_mem_spectrum h_is_eigenvalue
-  have h_x_abs_eig :
-      A *ᵥ (fun i => ‖x i‖) = (perronRoot A) • (fun i => ‖x i‖) :=
-    norm_eigenvector_is_perron_eigenvector_of_primitive_boundary
-      hA_prim hA_nonneg hx_ne_zero hx_eig h_norm_eq_r
-  have hx_abs_pos : ∀ i, 0 < ‖x i‖ :=
-    eigenvector_norm_pos_of_primitive_and_norm_eq_perron_root
-      hA_prim hA_nonneg h_is_eigenvalue h_norm_eq_r
-      hx_ne_zero hx_eig h_x_abs_eig
-  obtain ⟨c, hc_norm, h_phase⟩ :=
-    eigenvector_phase_aligned_of_primitive
-      hA_prim hA_nonneg h_norm_eq_r
-      hx_eig h_x_abs_eig hx_abs_pos
+  obtain ⟨x, hx0, hx⟩ := exists_eigenvector_of_mem_spectrum h_is_eigenvalue
+  have habs := norm_eigenvector_is_perron_eigenvector_of_primitive_boundary
+    hA_prim hA_nonneg hx0 hx h_norm_eq_r
+  have hpos := eigenvector_norm_pos_of_primitive_and_norm_eq_perron_root
+    hA_prim hA_nonneg h_is_eigenvalue h_norm_eq_r hx0 hx habs
+  obtain ⟨c, hc, hphase⟩ :=
+    eigenvector_phase_aligned_of_primitive hA_prim hA_nonneg h_norm_eq_r hx habs hpos
   obtain ⟨i⟩ := ‹Nonempty n›
-  exact eigenvalue_eq_of_phase_aligned
-    hc_norm hx_eig (fun i => congrFun h_phase i) h_x_abs_eig (hx_abs_pos i)
+  exact eigenvalue_eq_of_phase_aligned hc hx (congrFun hphase) habs (hpos i)
 
 /--
 **Spectral Dominance for Primitive Matrices**

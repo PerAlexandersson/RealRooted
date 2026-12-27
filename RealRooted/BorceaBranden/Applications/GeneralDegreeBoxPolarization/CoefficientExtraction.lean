@@ -27,20 +27,8 @@ private theorem specializeZero_none_eq_rename_optionEquivLeft_coeff_zero
   | C c => simp
   | add P Q hP hQ => simp [MvPolynomial.specializeZero_add, hP, hQ]
   | mul_X P i hP =>
-      cases i with
-      | none =>
-          have hX : MvPolynomial.specializeZero none
-              (MvPolynomial.X none : MvPolynomial (Option σ) ℂ) = 0 := by
-            simp [MvPolynomial.X, MvPolynomial.specializeZero_monomial]
-          rw [MvPolynomial.specializeZero_mul, hP, hX]
-          simp
-      | some i =>
-          have hX : MvPolynomial.specializeZero none
-              (MvPolynomial.X (some i) : MvPolynomial (Option σ) ℂ) =
-                MvPolynomial.X (some i) := by
-            simp [MvPolynomial.X, MvPolynomial.specializeZero_monomial]
-          rw [MvPolynomial.specializeZero_mul, hP, hX]
-          simp
+      rw [MvPolynomial.specializeZero_mul, hP]
+      cases i <;> simp [MvPolynomial.specializeZero_X_of_ne]
 
 private theorem optionEquivLeft_iterate_pderiv_none
     {σ : Type*} (P : MvPolynomial (Option σ) ℂ) (k : ℕ) :

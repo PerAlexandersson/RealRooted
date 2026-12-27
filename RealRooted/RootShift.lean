@@ -78,22 +78,16 @@ theorem strictInterl_rootShiftStage {xs : List ℝ}
     StrictInterl (rootShiftStage k xs) (rootShiftStage (k + 1) xs) := by
   induction k generalizing xs with
   | zero =>
-    cases xs with
-    | nil => exact StrictInterl.refl one_ne_zero Splits.one
-    | cons r xs =>
-      rw [rootShiftStage_zero_cons]
-      change StrictInterl ((X - C r) * rootShiftStage 0 xs) (X * rootShiftStage 0 xs)
-      have hlinear : StrictInterl (X - C r) X := by
-        simpa only [C_0, add_zero, map_neg, sub_eq_add_neg] using
-          (StrictInterl.X_add_C_iff (a := 0) (b := -r)).mpr (by linarith [(hx r (by simp)).2])
-      simpa only [mul_comm (rootShiftStage 0 xs)] using
-        hlinear.mul_common_factor (rootShiftStage_monic 0 xs).ne_zero
+    rcases xs with _ | ⟨r, xs⟩
+    · exact StrictInterl.refl one_ne_zero Splits.one
+    · simpa [rootShiftStage, rootPolynomial, mul_comm, sub_eq_add_neg] using
+        ((StrictInterl.X_add_C_iff (a := 0) (b := -r)).mpr
+          (by linarith [(hx r (by simp)).2])).mul_common_factor (rootShiftStage_monic 0 xs).ne_zero
           (isRealRootedIn_rootShiftStage (fun s hs => hx s (List.mem_cons_of_mem _ hs)) 0).splits
   | succ k ih =>
-    cases xs with
-    | nil => exact StrictInterl.refl one_ne_zero Splits.one
-    | cons r xs =>
-      exact (ih (fun s hs => hx s (List.mem_cons_of_mem _ hs))).mul_common_factor
+    rcases xs with _ | ⟨r, xs⟩
+    · exact StrictInterl.refl one_ne_zero Splits.one
+    · exact (ih (fun s hs => hx s (List.mem_cons_of_mem _ hs))).mul_common_factor
         X_ne_zero Splits.X
 
 /-- After sufficiently many rounds all listed roots have moved to zero. -/

@@ -139,22 +139,13 @@ theorem sq_add_coeff_div_le {p : ℝ[X]} {n : ℕ} (hmon : p.Monic) (hdeg : p.na
     (r + p.coeff (n - 1) / n) ^ 2 ≤
       (n - 1) / n * ((n - 1) / n * p.coeff (n - 1) ^ 2 - 2 * p.coeff (n - 2)) := by
   have hcard : Multiset.card p.roots = p.natDegree := hroots.trans hdeg.symm
-  have ha : p.coeff (n - 1) = -p.roots.sum := by
-    rw [coeff_eq_esymm_roots_of_card hcard (by lia), hmon.leadingCoeff, hdeg,
-      show n - (n - 1) = 1 by lia, esymm_one]
-    ring
-  have hb : p.coeff (n - 2) = p.roots.esymm 2 := by
-    rw [coeff_eq_esymm_roots_of_card hcard (by lia), hmon.leadingCoeff, hdeg,
-      show n - (n - 2) = 2 by lia]
-    ring
   have h := sq_sub_mean_le p.roots hr
   rw [sum_map_sub_sq, sum_map_sq_eq, hroots] at h
+  rw [coeff_eq_esymm_roots_of_card hcard (by lia), coeff_eq_esymm_roots_of_card hcard (by lia),
+    hmon.leadingCoeff, hdeg, show n - (n - 1) = 1 by lia, show n - (n - 2) = 2 by lia, esymm_one]
+  refine (by ring : _ = (r - p.roots.sum / n) ^ 2).trans_le (h.trans_eq ?_)
   have hn0 : (n : ℝ) ≠ 0 := by positivity
-  rw [ha, hb]
-  calc (r + -p.roots.sum / n) ^ 2 = (r - p.roots.sum / n) ^ 2 := by ring
-    _ ≤ _ := h
-    _ = _ := by
-      field_simp
-      ring
+  field_simp
+  ring
 
 end RealRooted.Samuelson

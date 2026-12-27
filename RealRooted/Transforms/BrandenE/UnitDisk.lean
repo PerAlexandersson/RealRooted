@@ -136,15 +136,7 @@ private theorem spectral_conjugation (H : ℝ[X]) :
     X * (W * H.comp U) + X * (1 + X) * (W * H.comp U).derivative =
       W * (((1 / 2 : ℝ) • intervalOperator 4 H).comp U) := by
   dsimp only
-  apply mul_left_cancel₀ (C_ne_zero.mpr (by norm_num : (2 : ℝ) ≠ 0))
-  have hs : C 2 * (((1 / 2 : ℝ) • intervalOperator 4 H).comp (C 2 * X + 1)) =
-      (intervalOperator 4 H).comp (C 2 * X + 1) := by
-    rw [smul_eq_C_mul, mul_comp, C_comp, ← mul_assoc, ← C_mul]
-    norm_num
-  rw [show C 2 * (C 6 * X ^ 2 * (X + 1) *
-      (((1 / 2 : ℝ) • intervalOperator 4 H).comp (C 2 * X + 1))) =
-      C 6 * X ^ 2 * (X + 1) *
-        (C 2 * (((1 / 2 : ℝ) • intervalOperator 4 H).comp (C 2 * X + 1))) by ring, hs]
+  rw [smul_comp, mul_smul_comm, one_div, eq_inv_smul_iff₀ two_ne_zero, smul_eq_C_mul]
   simp only [intervalOperator_apply, derivative_mul, derivative_comp,
     derivative_X_pow_succ, derivative_X, derivative_C, derivative_one,
     Polynomial.add_comp, Polynomial.mul_comp, Polynomial.sub_comp, Polynomial.pow_comp,

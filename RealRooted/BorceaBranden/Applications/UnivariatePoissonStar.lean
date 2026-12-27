@@ -361,21 +361,11 @@ theorem starC_X_pow_eq_X_pow_mul (c : ℝ) (f : ℝ[X]) (N : ℕ)
         C (c ^ j / (j.factorial : ℝ)) *
           C (N.descFactorial j : ℝ) * (derivative^[j]) f := by
   rw [starC, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
-  simp only [Finset.mem_range] at hj
-  have hjN : j ≤ N := (Nat.le_of_lt_succ hj).trans hN
-  rw [iterate_derivative_X_pow_eq_C_mul]
-  have hpow : (X : ℝ[X]) ^ j * X ^ (N - j) = X ^ N := by rw [← pow_add, Nat.add_sub_of_le hjN]
-  calc
-    C (c ^ j / (j.factorial : ℝ)) * X ^ j * (derivative^[j]) f *
-          (C (N.descFactorial j : ℝ) * X ^ (N - j)) =
-        C (c ^ j / (j.factorial : ℝ)) * C (N.descFactorial j : ℝ) *
-          (X ^ j * X ^ (N - j)) * (derivative^[j]) f := by ring
-    _ = X ^ N * (C (c ^ j / (j.factorial : ℝ)) *
-          C (N.descFactorial j : ℝ) * (derivative^[j]) f) := by
-      rw [hpow]
-      ring
+  refine Finset.sum_congr rfl fun j hj => ?_
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le
+    ((Nat.le_of_lt_succ (Finset.mem_range.1 hj)).trans hN)
+  rw [iterate_derivative_X_pow_eq_C_mul, Nat.add_sub_cancel_left, pow_add]
+  ring
 
 /-- The coefficient just below the top degree on a high monomial test is
 `nextCoeff f + c * deg(f) * N * leadingCoeff f`. -/

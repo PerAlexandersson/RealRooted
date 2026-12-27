@@ -61,20 +61,13 @@ private lemma sign_of_prod_countP (s : Multiset ℝ) (f : ℝ → ℝ) (p : ℝ 
   induction s using Multiset.induction_on with
   | empty => simp
   | cons a s ih =>
-    have ih' := ih (fun x hx => hpos x (Multiset.mem_cons_of_mem hx))
-                    (fun x hx => hneg x (Multiset.mem_cons_of_mem hx))
-    rw [Multiset.map_cons, Multiset.prod_cons]
+    simp only [Multiset.mem_cons, forall_eq_or_imp] at hpos hneg
+    have ih' := ih hpos.2 hneg.2
     by_cases hp : p a
-    · rw [Multiset.countP_cons_of_pos _ hp]
-      have hfa := hneg a (Multiset.mem_cons_self a s) hp
-      have : (-1 : ℝ) ^ (s.countP p + 1) * (f a * (s.map f).prod) =
-        (-f a) * ((-1 : ℝ) ^ s.countP p * (s.map f).prod) := by grind
-      rw [this]; exact mul_nonneg (by grind) ih'
-    · rw [Multiset.countP_cons_of_neg _ hp]
-      have hfa := hpos a (Multiset.mem_cons_self a s) hp
-      have : (-1 : ℝ) ^ s.countP p * (f a * (s.map f).prod) =
-        f a * ((-1 : ℝ) ^ s.countP p * (s.map f).prod) := by grind
-      rw [this]; exact mul_nonneg hfa ih'
+    · simp only [Multiset.map_cons, Multiset.prod_cons, Multiset.countP_cons_of_pos _ hp, pow_succ]
+      nlinarith [hneg.1 hp]
+    · simp only [Multiset.map_cons, Multiset.prod_cons, Multiset.countP_cons_of_neg _ hp]
+      nlinarith [hpos.1 hp]
 
 /-- If two multisets have the same count of "negative-producing" elements,
     then the product of their mapped products is non-negative. -/
