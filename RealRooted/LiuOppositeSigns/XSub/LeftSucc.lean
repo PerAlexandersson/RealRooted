@@ -31,23 +31,17 @@ lemma splits_X_mul_sub_C_mul_of_natDegree_one_zero
     (hq_pos : HasPosLeadingCoeff q) (hpdeg : p.natDegree = 1)
     (hqdeg : q.natDegree = 0) {μ : ℝ} (hμ : 0 < μ) :
     (X * p - C μ * q).Splits := by
-  let a := p.coeff 1
-  let b := p.coeff 0
-  let c := q.coeff 0
-  have hp_eq : p = C a * X + C b := by
-    simpa [a, b] using Polynomial.eq_X_add_C_of_natDegree_le_one hpdeg.le
-  have hq_eq : q = C c := by simpa [c] using Polynomial.eq_C_of_natDegree_eq_zero hqdeg
-  have ha_pos : 0 < a := by simpa [HasPosLeadingCoeff, hpdeg, leadingCoeff, a] using hp_pos
-  have hc_pos : 0 < c := by simpa [HasPosLeadingCoeff, hqdeg, leadingCoeff, c] using hq_pos
-  have hpoly : X * p - C μ * q = C a * X ^ 2 + C b * X + C (-μ * c) := by
-    rw [hp_eq, hq_eq]
-    simp [C_mul, C_neg]
-    ring
-  have hprod : 0 < 4 * a * μ * c := by positivity
+  obtain ⟨a, b, rfl⟩ : ∃ a b : ℝ, p = C a * X + C b :=
+    ⟨_, _, eq_X_add_C_of_natDegree_le_one hpdeg.le⟩
+  obtain ⟨c, rfl⟩ : ∃ c : ℝ, q = C c := ⟨_, eq_C_of_natDegree_eq_zero hqdeg⟩
+  have ha_pos : 0 < a := by simpa [HasPosLeadingCoeff, hpdeg, leadingCoeff] using hp_pos
+  have hc_pos : 0 < c := by simpa [HasPosLeadingCoeff, leadingCoeff] using hq_pos
   have hdisc : 0 ≤ discrim a b (-μ * c) := by
     rw [discrim]
-    linarith [sq_nonneg b, hprod]
-  simpa [hpoly] using quadraticPoly_splits_of_discrim_nonneg ha_pos.ne' hdisc
+    nlinarith [sq_nonneg b, mul_pos (mul_pos ha_pos hμ) hc_pos]
+  convert quadraticPoly_splits_of_discrim_nonneg ha_pos.ne' hdisc using 1
+  simp [C_mul, C_neg]
+  ring
 
 /-- Degree-zero right endpoint base case for the sign-normalized x-subtraction
 leaf. -/

@@ -358,14 +358,8 @@ private theorem stable_conj_shiftedBox_output_of_orientation_neg
   have hscaled := ((allCombo_shiftedBox_outputs_of_preserves hT W hW)
     |>.mvProperPosition_of_orientationValue_neg (by simp [upperBasePoint]) hneg).C_mul
       (show -Complex.I ≠ 0 by simp)
-  change MvUpperHalfPlaneStable
-    (MvPolynomial.C (-Complex.I) *
-      (complexifyMv (shiftedBoxOutputImag κ T W) +
-        MvPolynomial.C Complex.I *
-          complexifyMv (shiftedBoxOutputReal κ T W))) at hscaled
   convert hscaled using 1
-  rw [map_neg, neg_mul, mul_add, ← mul_assoc, ← map_mul, Complex.I_mul_I,
-    map_neg, map_one]
+  simp only [map_neg, neg_mul, mul_add, ← mul_assoc, ← map_mul, Complex.I_mul_I, map_one]
   ring
 
 /-- Complexification commutes with simultaneous negation of the right block. -/

@@ -169,23 +169,18 @@ theorem strictInterl_siteWeightedRunPolynomial (hA : A.IsTP2)
     (hu : ∀ k, u k = runKernel A k) (N : ℕ) :
     StrictInterl (siteWeightedRunPolynomial u a N) (siteWeightedRunPolynomial u a (N + 1)) := by
   obtain ⟨hM, hMcol⟩ := tp2_smul_family hA hcol ha
-  have hroots := isRealRootedIn_Iio_siteWeightedRunPolynomial hA hcol ha hu
-  have hnn := hasNonnegCoeffs_siteWeightedRunPolynomial hA hcol ha hu
-  have hpos : ∀ N, Wagner.HasNonposRootsPosLeading (siteWeightedRunPolynomial u a N) := fun N =>
-    ⟨(hroots N).splits, fun r hr => (hroots N).mem_of_mem_roots hr |>.le,
-      (hnn N).pos_leadingCoeff (hroots N).ne_zero⟩
+  have hpos (N : ℕ) : Wagner.HasNonposRootsPosLeading (siteWeightedRunPolynomial u a N) :=
+    have h := isRealRootedIn_Iio_siteWeightedRunPolynomial hA hcol ha hu N
+    ⟨h.splits, fun r hr => (h.mem_of_mem_roots hr).le,
+      (hasNonnegCoeffs_siteWeightedRunPolynomial hA hcol ha hu N).pos_leadingCoeff h.ne_zero⟩
+  have hd (n : ℕ) := (affineVector_monic_natDegree (fun k => a k • A) n 0).2
   have hrev := reciprocalShift_reverses_strictInterl (D := N + 1)
     (isPFPolynomial_affineVector_zero (a := a) hA hcol ha N)
-    (isPFPolynomial_affineVector_zero (a := a) hA hcol ha (N + 1))
-    (by simp [(affineVector_monic_natDegree _ N 0).2])
-    (by simp [(affineVector_monic_natDegree _ (N + 1) 0).2])
+    (isPFPolynomial_affineVector_zero (a := a) hA hcol ha (N + 1)) (by simp [hd]) (by simp [hd])
     (strictInterl_affineVector_zero hM hMcol N)
   rw [(Wagner.mulX_iff (hpos N) (hpos (N + 1)))]
-  have h1 : reciprocalShift (N + 1) (affineVector (fun k => a k • A) N 0) =
-      X * siteWeightedRunPolynomial u a N := by
-    rw [reciprocalShift, reflect_succ _ (affineVector_monic_natDegree _ N 0).2.le,
-      siteWeightedRunPolynomial_eq_reflect hu, mul_comm]
-  rwa [h1, reciprocalShift, ← siteWeightedRunPolynomial_eq_reflect hu] at hrev
+  simpa only [reciprocalShift, reflect_succ _ (hd N).le,
+    ← siteWeightedRunPolynomial_eq_reflect hu, mul_comm] using hrev
 
 /-- **Site-weighted run polynomials of a `TP2` kernel** (weak, any nonnegative site weights).
 Let `A` be a finite nonempty matrix with nonnegative entries and nonnegative ordered `2 × 2`

@@ -126,17 +126,11 @@ theorem sortChains_unshift_cyclicSortChains {n : ℕ} (L : List (List (Fin n)))
   · exact isChainSorted_sortChains_of_disjoint L hLnodup hnodup hdisj _
   · exact hw
   · intro l hl
-    have hsorted := perm_map_sortChains_of_disjoint L hLnodup hnodup hdisj
-      (cyclicValueShift c w) l hl
-    have hunshift : List.Perm
-        (l.map (cyclicValueUnshift c (cyclicSortChains L c w))) (l.map w) := by
-      change List.Perm
-        (l.map ((finCycle c).symm ∘ sortChains L (cyclicValueShift c w))) (l.map w)
-      have hundo : (finCycle c).symm ∘ cyclicValueShift c w = w :=
-        cyclicValueUnshift_cyclicValueShift c w
-      simpa only [List.map_map, hundo] using hsorted.map (finCycle c).symm
-    exact (perm_map_sortChains_of_disjoint L hLnodup hnodup hdisj
-      (cyclicValueUnshift c (cyclicSortChains L c w)) l hl).trans hunshift
+    have h := (perm_map_sortChains_of_disjoint L hLnodup hnodup hdisj (cyclicValueShift c w) l
+      hl).map (finCycle c).symm
+    rw [List.map_map, List.map_map, show (finCycle c).symm ∘ cyclicValueShift c w = w from
+      cyclicValueUnshift_cyclicValueShift c w] at h
+    exact (perm_map_sortChains_of_disjoint L hLnodup hnodup hdisj _ l hl).trans h
 
 /-- For a fixed cyclic shift, sorting is injective on chain-sorted words. -/
 theorem cyclicSortChains_injective_of_chainSorted {n : ℕ}

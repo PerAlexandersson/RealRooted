@@ -215,23 +215,18 @@ are covered. -/
 theorem strictInterl_iff_mul_X_of_roots_nonpos {f g : ℝ[X]}
     (hf_nonpos : ∀ r ∈ f.roots, r ≤ 0) (hg_nonpos : ∀ r ∈ g.roots, r ≤ 0) :
     StrictInterl f g ↔ StrictInterl g (X * f) := by
-  constructor
-  · intro h
-    rcases h.natDegree_eq_or_eq_succ with hdeg | hdeg
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · rcases h.natDegree_eq_or_eq_succ with hdeg | hdeg
     · exact strictInterl_sameDegree_to_strictInterl_mul_X_of_roots_nonpos h hdeg.symm
         hf_nonpos hg_nonpos
     · exact (strictInterl_iff_mul_X_of_roots_nonpos_of_succ hf_nonpos hg_nonpos
         h.1.1 h.1.2 h.2.1.1 h.2.1.2 hdeg.symm).mp h
-  · intro h
-    have hf₀ : f ≠ 0 := right_ne_zero_of_mul h.2.1.1
-    have hf : f ≠ 0 ∧ f.Splits :=
-      isRealRooted_of_dvd h.2.1.1 h.2.1.2 hf₀ (dvd_mul_left f X)
-    have hXf_deg : (X * f).natDegree = f.natDegree + 1 := by
-      rw [natDegree_mul X_ne_zero hf₀, natDegree_X]
-      lia
+  · have hf₀ : f ≠ 0 := right_ne_zero_of_mul h.2.1.1
+    have hXf_deg := natDegree_X_mul hf₀
     rcases h.natDegree_eq_or_eq_succ with hdeg | hdeg
-    · exact (strictInterl_iff_mul_X_of_roots_nonpos_of_succ hf_nonpos hg_nonpos
-        hf₀ hf.2 h.1.1 h.1.2 (by lia)).mpr h
+    · exact (strictInterl_iff_mul_X_of_roots_nonpos_of_succ hf_nonpos hg_nonpos hf₀
+        (isRealRooted_of_dvd h.2.1.1 h.2.1.2 hf₀ (dvd_mul_left f X)).2 h.1.1 h.1.2
+        (by lia)).mpr h
     · exact strictInterl_of_strictInterl_mul_X_of_sameDegree_of_roots_nonpos h (by lia)
         hf_nonpos
 

@@ -55,21 +55,9 @@ theorem snakeInterlacingStepMatrix_entry_nonneg {P G : ℕ → ℝ[X]} {m : ℕ}
     (hH_nonneg : HasNonnegCoeffs (auxiliaryDifference G m)) :
     ∀ row ∈ snakeInterlacingStepMatrix P G m, ∀ p ∈ row, HasNonnegCoeffs p := by
   intro row hrow p hp
-  have hrow' :
-      row = [P (m - 1), G (m - 1)] ∨
-        row = [narayanaDifference P m, auxiliaryDifference G m] := by
-    simpa [snakeInterlacingStepMatrix] using hrow
-  rcases hrow' with rfl | rfl
-  · have hp' : p = P (m - 1) ∨ p = G (m - 1) := by simpa using hp
-    rcases hp' with rfl | rfl
-    · exact hP_nonneg (m - 1)
-    · exact hG_nonneg (m - 1)
-  · have hp' :
-        p = narayanaDifference P m ∨ p = auxiliaryDifference G m := by
-      simpa using hp
-    rcases hp' with rfl | rfl
-    · exact hQ_nonneg
-    · exact hH_nonneg
+  simp only [snakeInterlacingStepMatrix, List.mem_cons, List.not_mem_nil, or_false] at hrow
+  rcases hrow with rfl | rfl <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hp <;>
+    rcases hp with rfl | rfl <;> simp_all
 
 /-- The step matrix action gives the two recurrence sums appearing in the
 nonconstant induction step. -/

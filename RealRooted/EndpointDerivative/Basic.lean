@@ -137,23 +137,11 @@ theorem strictInterl_derivative_endpointProduct {f : ℝ[X]} {a b : ℝ}
     (hf_pos : HasPosLeadingCoeff f)
     (hroots : ∀ r, f.IsRoot r → r ∈ Icc a b) :
     StrictInterl f (((X - C a) * (X - C b) * f).derivative) := by
-  let q : ℝ[X] := (X - C a) * (X - C b)
-  have htarget_eq :
-      (q * f).derivative = q.derivative * f + q * f.derivative := by
-    rw [derivative_mul]
-  have htarget_deg :
-      (q.derivative * f + q * f.derivative).natDegree = f.natDegree + 1 := by
-    rw [← htarget_eq]
-    exact natDegree_derivative_endpointProduct hf_pos
-  have htarget_pos :
-      HasPosLeadingCoeff (q.derivative * f + q * f.derivative) := by
-    rw [← htarget_eq]
-    exact hasPosLeadingCoeff_derivative_endpointProduct hf_pos
-  have hstrictInterl : StrictInterl f (q.derivative * f + q * f.derivative) :=
-    MaWang.strictInterl_derivative_of_nonpos_of_pos_natDegree hf hdeg
-      (by rw [htarget_deg]; lia) (by rw [htarget_deg]) htarget_pos hf_pos (by
-        exact fun r hr => eval_endpointQuadratic_nonpos_of_mem_Icc (hroots r hr))
-  simpa [q, derivative_mul] using hstrictInterl
+  have h := natDegree_derivative_endpointProduct (a := a) (b := b) hf_pos
+  have h' := hasPosLeadingCoeff_derivative_endpointProduct (a := a) (b := b) hf_pos
+  rw [derivative_mul] at h h' ⊢
+  exact MaWang.strictInterl_derivative_of_nonpos_of_pos_natDegree hf hdeg (by lia) h.le h' hf_pos
+    fun r hr => eval_endpointQuadratic_nonpos_of_mem_Icc (hroots r hr)
 
 /-- The roots of `((X-a)(X-b)f)'` stay in `[a,b]`. -/
 theorem roots_derivative_endpointProduct_mem_Icc {f : ℝ[X]} {a b : ℝ}
