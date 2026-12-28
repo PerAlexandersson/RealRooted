@@ -374,12 +374,9 @@ theorem MvRealStable.hyperbolicAt_of_pos
     {d : ℕ} (hhom : P.IsHomogeneous d) {e : σ → ℝ}
     (he : ∀ i, 0 < e i) :
     P.HyperbolicAt e := by
-  have hline := hst.realAffineLineRestriction_splits_ne_zero
-    (fun _ => 0) e he
-  refine ⟨?_, fun x => ?_⟩
-  · intro heval
-    apply hline.2
-    rw [realAffineLineRestriction_eq_affineLineRestriction,
+  have hline := hst.realAffineLineRestriction_splits_ne_zero (fun _ => 0) e he
+  refine ⟨fun heval => hline.2 ?_, fun x => ?_⟩
+  · rw [realAffineLineRestriction_eq_affineLineRestriction,
       MvPolynomial.IsHomogeneous.affineLineRestriction_zero hhom e, heval]
     simp
   · simpa [← realAffineLineRestriction_eq_affineLineRestriction] using
@@ -547,16 +544,12 @@ theorem MvRealStable.ordinaryHomogenization_of_totalDegree_le
     (hst : MvRealStable P) (hnn : MvPolynomial.HasNonnegCoeffs P)
     (hP : P ≠ 0) (hdeg : P.totalDegree ≤ d) :
     MvRealStable (MvPolynomial.ordinaryHomogenization P d) := by
+  have hle : (MvPolynomial.map Complex.ofRealHom P).totalDegree ≤ P.totalDegree :=
+    Finset.sup_mono (MvPolynomial.support_map_subset Complex.ofRealHom P)
   have hexact := hst.ordinaryHomogenization hnn hP
   unfold MvRealStable complexifyMv at hexact ⊢
   rw [MvPolynomial.map_ordinaryHomogenization] at hexact ⊢
-  have htotal : (MvPolynomial.map Complex.ofRealHom P).totalDegree =
-      P.totalDegree := by
-    unfold MvPolynomial.totalDegree
-    rw [MvPolynomial.support_map_of_injective _ Complex.ofRealHom.injective]
-  exact (mvUpperHalfPlaneStable_ordinaryHomogenization_congr_degree
-    (p := MvPolynomial.map Complex.ofRealHom P)
-    (by rw [htotal]) (by rw [htotal]; exact hdeg)).mp hexact
+  exact (mvUpperHalfPlaneStable_ordinaryHomogenization_congr_degree hle (hle.trans hdeg)).mp hexact
 
 /-- Zero-aware ordinary homogenization theorem: in every admissible degree,
 the complexification is either zero or upper-half-plane stable. -/

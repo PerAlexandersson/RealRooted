@@ -180,14 +180,9 @@ private theorem IsTotallyNonneg.northeast_zero_of_southeast_zero {N : ℕ}
     (hij : i < j) (hjk : j < k) (hzero : A j k = 0)
     (hdiag : 0 < A j j) :
     A i k = 0 := by
-  let rows : Fin 2 → Fin (N + 1) := ![i, j]
-  let cols : Fin 2 → Fin (N + 1) := ![j, k]
-  have hrows : StrictMono rows := strictMono_pair hij
-  have hcols : StrictMono cols := strictMono_pair hjk
-  have hminor := hA hrows hcols
-  simp only [Matrix.det_fin_two, Matrix.submatrix_apply, rows, cols,
-    Matrix.cons_val_zero, Matrix.cons_val_one, hzero, mul_zero,
-    zero_sub] at hminor
+  have hminor := hA (strictMono_pair hij) (strictMono_pair hjk)
+  rw [Matrix.det_fin_two] at hminor
+  simp [hzero] at hminor
   nlinarith [hA.nonneg i k]
 
 /-- Cyclically moving a nonnegative adjacent lower transvection across a

@@ -405,17 +405,14 @@ theorem IsTotallyNonneg.complex_charpoly_roots_nonneg
     {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsTotallyNonneg) :
     ∀ z ∈ (A.map (algebraMap ℝ ℂ)).charpoly.roots,
       ∃ r : ℝ, 0 ≤ r ∧ (r : ℂ) = z := by
-  apply charpoly_roots_nonneg_real_of_tendsto
+  have hmatrix := (tendsto_gaussianSandwich_atTop A).comp
+    (tendsto_atTop_add_const_right atTop (1 : ℝ) tendsto_natCast_atTop_atTop)
+  refine charpoly_roots_nonneg_real_of_tendsto
     (A := fun k => Matrix.gaussianSandwich A ((k : ℝ) + 1)) (A₀ := A)
-  · have hparam : Tendsto (fun k : ℕ => (k : ℝ) + 1) atTop atTop :=
-      tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
-    have hmatrix := (tendsto_gaussianSandwich_atTop A).comp hparam
-    exact fun i j => tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hmatrix i) j
-  · intro k z hz
-    obtain ⟨μ, hμ, hfactor⟩ :=
-      hA.gaussianSandwich_charpoly_factorization
-        (a := (k : ℝ) + 1) (by positivity)
-    exact complex_charpoly_roots_nonneg_of_factorization hμ hfactor z hz
+    (fun i j => tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hmatrix i) j) fun k z hz => ?_
+  obtain ⟨μ, hμ, hfactor⟩ :=
+    hA.gaussianSandwich_charpoly_factorization (a := (k : ℝ) + 1) (by positivity)
+  exact complex_charpoly_roots_nonneg_of_factorization hμ hfactor z hz
 
 /-- The characteristic polynomial of a totally nonnegative real matrix splits
 over `ℝ`, and all its roots are nonnegative. -/

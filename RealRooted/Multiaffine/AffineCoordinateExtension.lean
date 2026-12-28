@@ -177,14 +177,9 @@ theorem IsMultiaffine.eval_affineRayleighDiscriminant_nonpos_of_vars_subset
     (hdisc : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → ∀ x,
       eval x (affineRayleighDiscriminant P Q i j) ≤ 0) :
     ∀ i j x, eval x (affineRayleighDiscriminant P Q i j) ≤ 0 := by
-  apply MvPolynomial.eval_affineRayleighDiscriminant_nonpos_of_vars_subset
-    P Q s hPvars hQvars
-  intro i hi j hj x
-  by_cases hij : i = j
-  · subst j
-    rw [hP.affineRayleighDiscriminant_self hQ]
-    simp
-  · exact hdisc i hi j hj hij x
+  refine MvPolynomial.eval_affineRayleighDiscriminant_nonpos_of_vars_subset
+    P Q s hPvars hQvars fun i hi j hj x => ?_
+  by_cases hij : i = j <;> simp_all [hP.affineRayleighDiscriminant_self hQ]
 
 /-- Over ordered coordinates, symmetry reduces the finite supported family
 further to strictly increasing coordinate pairs. -/

@@ -120,17 +120,14 @@ private theorem QuadraticRaySide.reverse {j₀ j₁ j₂ p₀ p₁ p₂ w : ℝ}
     (h : QuadraticRaySide j₀ j₁ j₂ p₀ p₁ p₂ w) :
     QuadraticRaySide j₂ j₁ j₀ p₂ p₁ p₀ w := by
   intro t ht
-  have rev (a b c : ℝ) : c + b * t + a * t ^ 2 =
-      t ^ 2 * (a + b * t⁻¹ + c * (t⁻¹) ^ 2) := by
+  have rev (a b c : ℝ) : c + b * t + a * t ^ 2 = t ^ 2 * (a + b * t⁻¹ + c * t⁻¹ ^ 2) := by
     field_simp
     ring
   rw [rev p₀ p₁ p₂, rev j₀ j₁ j₂]
-  rcases h t⁻¹ (inv_pos.mpr ht) with hp | hp
-  · exact .inl (mul_nonneg (sq_nonneg t) hp)
-  · right
-    rw [mul_pow]
-    refine (mul_le_mul_of_nonneg_left hp (sq_nonneg _)).trans_eq ?_
-    field_simp
+  refine (h t⁻¹ (inv_pos.mpr ht)).imp (mul_nonneg (sq_nonneg t)) fun hp => ?_
+  rw [mul_pow]
+  refine (mul_le_mul_of_nonneg_left hp (sq_nonneg _)).trans_eq ?_
+  field_simp
 
 private theorem quadraticRaySide_middle_of_const_zero
     {j₀ j₁ j₂ p₀ p₁ p₂ w : ℝ}

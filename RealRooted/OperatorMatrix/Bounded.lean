@@ -84,13 +84,10 @@ theorem PreservesOrderedPFPairUpTo.iff_affine (N : ℕ)
         IsPFPolynomial (a f + b g) ∧ IsPFPolynomial (c f + d g) ∧
           ∀ s t : ℝ, 0 < s → 0 < t →
             IsPFPolynomial ((C s * X + C t) * (a f + b g) + (c f + d g)) := by
-  constructor
-  · intro h f g hf hg hfg hfN hgN
-    obtain ⟨h₁, h₂, h₁₂⟩ := h f g hf hg hfg hfN hgN
-    exact ⟨h₁, h₂, (interl_iff_isPFPolynomial_affine h₁ h₂).mp h₁₂⟩
-  · intro h f g hf hg hfg hfN hgN
-    obtain ⟨h₁, h₂, haff⟩ := h f g hf hg hfg hfN hgN
-    exact ⟨h₁, h₂, (interl_iff_isPFPolynomial_affine h₁ h₂).mpr haff⟩
+  unfold PreservesOrderedPFPairUpTo
+  refine forall₄_congr fun f g hf hg => forall₃_congr fun hfg hfN hgN => ?_
+  exact and_congr_right fun h₁ => and_congr_right fun h₂ =>
+    interl_iff_isPFPolynomial_affine h₁ h₂
 
 /-- Bounded ordered-PF preservation is equivalent to bounded preservation by every ordered
 rectangle, including nonadjacent rows and columns. -/

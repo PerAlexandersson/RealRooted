@@ -41,13 +41,9 @@ theorem IsTotallyNonneg.exists_hermitianModel_of_det_ne_zero {N : ℕ}
       S.IsHermitian ∧ S.charpoly = A.charpoly ∧
         (S.submatrix Fin.succ Fin.succ).charpoly =
           (A.submatrix Fin.succ Fin.succ).charpoly := by
-  obtain ⟨T, hT, -, hTchar, hTtrailing, hTlower, hTupper⟩ :=
-    exists_whitneyTridiagonal A hA hdet
-  have hprod : ∀ i : Fin N,
-      0 ≤ T i.castSucc i.succ * T i.succ i.castSucc :=
-    fun _ => mul_nonneg (hT.nonneg _ _) (hT.nonneg _ _)
-  obtain ⟨S, hS, hSchar, hStrailing⟩ :=
-    exists_hermitianModel_of_tridiagonal_of_nonneg_product T hTlower hTupper hprod
-  exact ⟨S, hS, hSchar.trans hTchar, hStrailing.trans hTtrailing⟩
+  obtain ⟨T, hT, -, hTchar, hTtrailing, hTlower, hTupper⟩ := exists_whitneyTridiagonal A hA hdet
+  exact (exists_hermitianModel_of_tridiagonal_of_nonneg_product T hTlower hTupper
+    fun _ => mul_nonneg (hT.nonneg _ _) (hT.nonneg _ _)).imp
+    fun S ⟨hS, h1, h2⟩ => ⟨hS, h1.trans hTchar, h2.trans hTtrailing⟩
 
 end Matrix

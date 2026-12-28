@@ -502,11 +502,8 @@ theorem PosComboRealRooted.exists_unique_pos_parameter_crossing_add_right
       mu = -f.eval x / g.eval x ∧
       (f + C mu * g).derivative.eval x ≠ 0 ∧
       (∀ nu : ℝ, 0 < nu → (f + C nu * g).IsRoot x → nu = mu) := by
-  obtain ⟨mu, hmu, hroot⟩ :=
-    (exists_pos_isRoot_add_right_iff_eval_mul_neg hfx).mpr hsign
-  obtain ⟨_, _, hpar, hder, huniq⟩ :=
-    hfg.root_crossing_data_unique_add_right hno hmu hroot
-  exact ⟨mu, hmu, hroot, hpar, hder, huniq⟩
+  obtain ⟨mu, hmu, hroot⟩ := (exists_pos_isRoot_add_right_iff_eval_mul_neg hfx).mpr hsign
+  exact ⟨mu, hmu, hroot, (hfg.root_crossing_data_unique_add_right hno hmu hroot).2.2⟩
 
 /-- Endpoint-sign entry point for the right pencil, deriving endpoint
 nonvanishing from the opposite-sign condition. -/

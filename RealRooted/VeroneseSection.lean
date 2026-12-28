@@ -637,17 +637,12 @@ protected theorem IsPolyaFreqSeq.veroneseSectionSeq {a : ℕ → ℝ}
     (ha : IsPolyaFreqSeq a) {r k : ℕ} (hr : 0 < r) (hk : k < r) :
     IsPolyaFreqSeq (veroneseSectionSeq r k a) :=
   fun n rows cols hrows hcols => by
-  let rows' : Fin n → ℕ := fun i => k + r * rows i
-  let cols' : Fin n → ℕ := fun i => r * cols i
-  have hrows' : StrictMono rows' :=
-    fun _ _ hij => Nat.add_lt_add_left (Nat.mul_lt_mul_of_pos_left (hrows hij) hr) k
-  have hcols' : StrictMono cols' :=
-    fun _ _ hij => Nat.mul_lt_mul_of_pos_left (hcols hij) hr
   have hminor : (toeplitz (veroneseSectionSeq r k a)).submatrix rows cols =
-      (toeplitz a).submatrix rows' cols' := by
+      (toeplitz a).submatrix (fun i => k + r * rows i) (fun i => r * cols i) := by
     ext i j
     exact (toeplitz_veroneseSectionSeq a hk).symm
-  simpa [hminor] using ha hrows' hcols'
+  simpa [hminor] using ha (fun _ _ hij => by simp [hr, hrows hij])
+    (fun _ _ hij => by simp [hr, hcols hij])
 
 theorem isPolyaFreqSeq_veroneseSectionPolynomial_coeff {p : ℝ[X]}
     (hp : IsPolyaFreqSeq p.coeff) {r k : ℕ}

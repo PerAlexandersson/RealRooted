@@ -91,18 +91,15 @@ polynomial preserves the finite PF cone. -/
 theorem IsPFPolynomial.preservesPF {c : ℝ} (hc : 0 ≤ c) {f : ℝ[X]}
     (hf : IsPFPolynomial f) : PreservesPF c f := by
   intro g hg
-  by_cases hf0 : f = 0
-  · rw [hf0, starC_zero_left]
-    exact IsPFPolynomial.zero
-  by_cases hg0 : g = 0
-  · rw [hg0, starC_zero_right]
-    exact IsPFPolynomial.zero
-  apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
-  · exact starC_nonneg hc hf.hasNonnegCoeffs hg.hasNonnegCoeffs
-  · have hout :=
-      (IsPFPolynomial.isAdmissible hc hf hf0).preservesRealRootedOrZero
-        g (hg.ne_zero_and_splits hg0)
-    simpa only [starCLinearMap_apply] using hout
+  obtain rfl | hf0 := eq_or_ne f 0
+  · simpa [starC_zero_left] using IsPFPolynomial.zero
+  obtain rfl | hg0 := eq_or_ne g 0
+  · simpa [starC_zero_right] using IsPFPolynomial.zero
+  refine IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
+    (starC_nonneg hc hf.hasNonnegCoeffs hg.hasNonnegCoeffs) ?_
+  simpa only [starCLinearMap_apply] using
+    (IsPFPolynomial.isAdmissible hc hf hf0).preservesRealRootedOrZero
+      g (hg.ne_zero_and_splits hg0)
 
 /-- For a nonnegative parameter, a fixed left factor preserves all PF
 polynomials exactly when it is itself PF. -/
