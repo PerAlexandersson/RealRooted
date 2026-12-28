@@ -91,16 +91,12 @@ theorem sub_derivative_eval_pos_of_univariateBarrier_lt_one {q : Polynomial ℝ}
     (hbarrier : univariateBarrier q 0 < 1) :
     ∀ t, 0 ≤ t → 0 < (q - q.derivative).eval t := by
   intro t ht
-  have hmono := univariateBarrier_antitone hq hpositive hroots
-    (a := 0) (b := t) (by positivity) ht
-    ht
-  have hqeval : 0 < q.eval t := hpositive t ht
-  have hqne : q.eval t ≠ 0 := hqeval.ne'
+  have hqeval := hpositive t ht
   have hderiv : q.derivative.eval t = univariateBarrier q t * q.eval t := by
     unfold univariateBarrier
-    field_simp
+    field_simp [hqeval.ne']
   rw [Polynomial.eval_sub, hderiv]
-  nlinarith
+  nlinarith [univariateBarrier_antitone hq hpositive hroots le_rfl ht ht]
 
 /-- The one-coordinate affine restriction through a real point. -/
 def coordinateRestriction {m : ℕ} (z : Fin m → ℝ) (i : Fin m)

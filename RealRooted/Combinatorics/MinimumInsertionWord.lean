@@ -289,18 +289,12 @@ theorem step_exceptional_pair_eq_map_swap (a : Nat) (w : List Nat)
     (ha : 0 < a) (hw : ∀ x ∈ w, 0 < x) :
     step 0 (step 1 (a :: w)) =
       (step 2 (step 0 (a :: w))).map (Equiv.swap 1 2) := by
-  have haSwap : Equiv.swap 1 2 (a + 2) = a + 2 :=
+  have hswap : ∀ x, 0 < x → Equiv.swap 1 2 (x + 2) = x + 2 := fun x hx =>
     Equiv.swap_apply_of_ne_of_ne (by lia) (by lia)
-  have hwSwap :
-      (w.map (fun x => x + 2)).map (Equiv.swap 1 2) =
-        w.map (fun x => x + 2) := by
-    rw [List.map_map]
-    apply List.map_congr_left
-    intro x hx
-    exact Equiv.swap_apply_of_ne_of_ne (by lia) (by have := hw x hx; lia)
   rw [step_normal_pair, step_exceptional_pair]
-  simp only [List.map_cons, Equiv.swap_apply_left, Equiv.swap_apply_right]
-  rw [haSwap, hwSwap]
+  simp only [List.map_cons, Equiv.swap_apply_left, Equiv.swap_apply_right, List.map_map,
+    hswap a ha, List.cons.injEq, true_and, List.map_inj_left, Function.comp_apply]
+  exact fun x hx => (hswap x (hw x hx)).symm
 
 /-- After any common suffix of later insertions, the local swap of labels
 `1,2` is transported by the suffix length. -/

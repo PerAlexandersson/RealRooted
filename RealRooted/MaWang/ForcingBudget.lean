@@ -40,16 +40,11 @@ theorem strictInterl_isCoprime_iff_eval_mul_derivative_neg
     (hhi : q.natDegree ≤ f.natDegree + 1) :
     (StrictInterl f q ∧ IsCoprime f q) ↔
       ∀ r, f.IsRoot r → q.eval r * f.derivative.eval r < 0 := by
-  constructor
-  · rintro ⟨h, hc⟩ r hr
-    exact h.eval_mul_derivative_neg_of_left_root_of_isCoprime hf hq hc hr
-  · intro h
-    have he := strictInterl_of_eval_mul_derivative_nonpos hf hs hn hq hlo hhi
-      (fun r hr => (h r hr).le)
-    refine ⟨he, isCoprime_of_no_common_real_root_of_isRealRooted hf.ne_zero hs ?_⟩
-    intro r hr hqr
-    have hneg := h r hr
-    simp [hqr.eq_zero] at hneg
+  refine ⟨fun ⟨h, hc⟩ r hr => h.eval_mul_derivative_neg_of_left_root_of_isCoprime hf hq hc hr,
+    fun h => ⟨strictInterl_of_eval_mul_derivative_nonpos hf hs hn hq hlo hhi
+      fun r hr => (h r hr).le, isCoprime_of_no_common_real_root_of_isRealRooted hf.ne_zero hs ?_⟩⟩
+  intro r hr hqr
+  simpa [hqr.eq_zero] using h r hr
 
 /-- Strict flux also gives simple roots of the output, including the constant-row boundary. -/
 theorem hasSimpleRoots_of_eval_mul_derivative_neg

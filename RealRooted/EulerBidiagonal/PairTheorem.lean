@@ -146,14 +146,9 @@ theorem strictInterl_generalStep_of_strictInterl
     (hell : ∀ k ≤ d + 1, 0 < u + v * k) (hQ : ∀ t ≤ 0, comparisonDefect κ a b u v t < 0) :
     StrictInterl (generalStep κ a b u v f) (generalStep κ a b u v g) ∧
       ∀ x, (generalStep κ a b u v f).IsRoot x → ¬ (generalStep κ a b u v g).IsRoot x := by
-  have hlead : 0 < (u + v * ((d : ℝ) + 1)) * g.leadingCoeff +
-      0 * (u + v * (d : ℝ)) * f.leadingCoeff := by
-    have h1 : 0 < u + v * ((d + 1 : ℕ) : ℝ) := hell (d + 1) le_rfl
-    push_cast at h1
-    rw [zero_mul, zero_mul, add_zero]
-    exact mul_pos h1 hg.2.2.2.1
-  have h := strictInterl_generalStep_add_C_mul_X_mul_of_strictInterl κ a b u v 0 f g d hf hg hfd
-    hgd hfg hno hκ ha hb (fun k hk => hell k (by lia)) hlead hQ
-  simpa only [C_0, zero_mul, add_zero] using h
+  simpa only [C_0, zero_mul, add_zero] using
+    strictInterl_generalStep_add_C_mul_X_mul_of_strictInterl κ a b u v 0 f g d hf hg hfd hgd hfg
+      hno hκ ha hb (fun k hk => hell k (by lia))
+      (by simpa using mul_pos (hell (d + 1) le_rfl) hg.2.2.2.1) hQ
 
 end RealRooted.EulerBidiagonal

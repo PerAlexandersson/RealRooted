@@ -199,17 +199,12 @@ theorem sq_add_inv_sq_lt {u₁ u₂ : ℝ} (h1 : 1 < u₁) (h12 : u₁ < u₂) :
   have h1' : (0 : ℝ) < u₁ := by linarith
   have h2' : (0 : ℝ) < u₂ := by linarith
   have hs1 : (1 : ℝ) < u₁ ^ 2 := by nlinarith
-  have hs2 : u₁ ^ 2 < u₂ ^ 2 := by nlinarith
-  have hp1 : (0 : ℝ) < u₁ ^ 2 := by positivity
-  have hp2 : (0 : ℝ) < u₂ ^ 2 := by positivity
-  have hfac : u₂ ^ 2 + 1 / u₂ ^ 2 - (u₁ ^ 2 + 1 / u₁ ^ 2)
-      = (u₂ ^ 2 - u₁ ^ 2) * (1 - 1 / (u₁ ^ 2 * u₂ ^ 2)) := by
-    field_simp; ring
-  have hprod : (1 : ℝ) < u₁ ^ 2 * u₂ ^ 2 := by nlinarith
-  have hsecond : (0 : ℝ) < 1 - 1 / (u₁ ^ 2 * u₂ ^ 2) := by
-    have : 1 / (u₁ ^ 2 * u₂ ^ 2) < 1 := by rw [div_lt_one (by positivity)]; linarith
-    linarith
-  nlinarith [hfac, hs2, hsecond]
+  have hs : u₁ ^ 2 < u₂ ^ 2 := by nlinarith
+  rw [← sub_pos, show u₂ ^ 2 + 1 / u₂ ^ 2 - (u₁ ^ 2 + 1 / u₁ ^ 2) =
+    (u₂ ^ 2 - u₁ ^ 2) * (u₁ ^ 2 * u₂ ^ 2 - 1) / (u₁ ^ 2 * u₂ ^ 2) by
+      field_simp
+      ring]
+  exact div_pos (mul_pos (by linarith) (by nlinarith)) (by positivity)
 
 private theorem branchPolynomial_nonneg_of_root {c u v : ℝ} (hc : 0 < c) (hv : 1 ≤ c * v)
     (hvu : v ≤ u) (hrel : branchPolynomial c v = 0) : 0 ≤ branchPolynomial c u := by

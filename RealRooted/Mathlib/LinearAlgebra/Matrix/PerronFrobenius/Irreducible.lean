@@ -309,16 +309,12 @@ lemma stdSimplex_eigenvector_eq_of_irreducible [Nonempty n]
     {v w : RealRooted.standardSimplex ℝ n} (hv_eig : A *ᵥ v.1 = r • v.1)
     (hw_eig : A *ᵥ w.1 = s • w.1) :
     v = w := by
-  let B : Matrix n n ℝ := 1 + A
-  have hB_nonneg : ∀ i j, 0 ≤ B i j := fun i j => Matrix.one_add_apply_nonneg hA_irred.nonneg i j
-  obtain ⟨u, hu⟩ :=
-    pft_primitive (by simpa [B] using one_add_isPrimitive_of_irreducible hA_irred) hB_nonneg
-  have hvB : B *ᵥ v.1 = (r + 1) • v.1 := by
-    simp [B, add_mulVec, one_mulVec, add_smul, one_smul, hv_eig, add_comm]
-  have hwB : B *ᵥ w.1 = (s + 1) • w.1 := by
-    simp [B, add_mulVec, one_mulVec, add_smul, one_smul, hw_eig, add_comm]
-  exact (hu.2 v ⟨r + 1, by linarith, hvB⟩).trans
-    (hu.2 w ⟨s + 1, by linarith, hwB⟩).symm
+  have hshift : ∀ {x : n → ℝ} {t : ℝ}, A *ᵥ x = t • x → (1 + A) *ᵥ x = (t + 1) • x :=
+    fun hx => by simp [add_mulVec, hx, add_smul, add_comm]
+  obtain ⟨u, hu⟩ := pft_primitive (one_add_isPrimitive_of_irreducible hA_irred)
+    fun i j => Matrix.one_add_apply_nonneg hA_irred.nonneg i j
+  exact (hu.2 v ⟨r + 1, by linarith, hshift hv_eig⟩).trans
+    (hu.2 w ⟨s + 1, by linarith, hshift hw_eig⟩).symm
 open scoped Classical in
 /--
 **Perron–Frobenius theorem for irreducible real matrices (Existence, positivity, uniqueness)**.

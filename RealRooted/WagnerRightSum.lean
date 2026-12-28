@@ -234,17 +234,13 @@ private lemma strictInterl_add_of_right_same_same_zero {f g h : ℝ[X]}
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
     (hfdeg : f.natDegree = h.natDegree) (hgdeg : g.natDegree = h.natDegree)
     (hhdeg : h.natDegree = 0) : StrictInterl (f + g) h := by
-  have hfg_ne := add_ne_zero_of_same_natDegree_of_posLeadingCoeff (by lia) hf_pos hg_pos
   have hfg_deg : (f + g).natDegree = 0 := by grind [natDegree_add_le f g]
-  have hfg_splits := Polynomial.Splits.of_natDegree_eq_zero hfg_deg
-  have hfg_roots : (↑([] : List ℝ) : Multiset ℝ) = (f + g).roots := by
-    exact (Multiset.card_eq_zero.mp (by
-      rw [Polynomial.splits_iff_card_roots.mp hfg_splits, hfg_deg])).symm
-  have hh_roots : (↑([] : List ℝ) : Multiset ℝ) = h.roots := by
-    exact (Multiset.card_eq_zero.mp (by
-      rw [Polynomial.splits_iff_card_roots.mp hfh.2.1.2, hhdeg])).symm
-  exact ⟨⟨hfg_ne, hfg_splits⟩, hfh.2.1, [], [], List.Pairwise.nil, List.Pairwise.nil,
-    hfg_roots, hh_roots, Or.inr ⟨rfl, trivial⟩⟩
+  have hroots : ∀ {p : ℝ[X]}, p.natDegree = 0 → (([] : List ℝ) : Multiset ℝ) = p.roots :=
+    fun hp => by
+    rw [eq_C_of_natDegree_eq_zero hp, roots_C, Multiset.coe_nil]
+  exact ⟨⟨add_ne_zero_of_same_natDegree_of_posLeadingCoeff (by lia) hf_pos hg_pos,
+    Polynomial.Splits.of_natDegree_eq_zero hfg_deg⟩, hfh.2.1, [], [], List.Pairwise.nil,
+    List.Pairwise.nil, hroots hfg_deg, hroots hhdeg, Or.inr ⟨rfl, trivial⟩⟩
 
 /-- Alternating equal-degree root lists force a sum root before their common first slot. -/
 private theorem exists_sum_root_lt_of_same_degree_alternates {f g h : ℝ[X]}
