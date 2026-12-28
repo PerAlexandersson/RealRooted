@@ -348,17 +348,13 @@ theorem polynomial_coeff_ratio {n k : ℕ} (hk : k < n) :
     ((k : ℝ) + 1) * (2 + k) * (3 + k) * (polynomial n).coeff (k + 1) =
       ((n : ℝ) - k) * (2 + n - k - 1) * (3 + n - k - 1) *
         (polynomial n).coeff k := by
-  rw [polynomial_eq_schur, coeff_schurModel_eq_coeff (by lia),
-    coeff_schurModel_eq_coeff hk.le]
+  rw [polynomial_eq_schur, coeff_schurModel_eq_coeff (by lia), coeff_schurModel_eq_coeff hk.le]
   obtain ⟨r, rfl⟩ : ∃ r, n = k + 1 + r := ⟨n - k - 1, by lia⟩
-  have hidx (i : ℕ) : k + 1 + r + i - (k + 1) = r + i := by lia
-  have hidx' (i : ℕ) : k + 1 + r + i - k = r + i + 1 := by lia
-  rw [modelCoeff, modelCoeff, show k + 1 + r - (k + 1) = r by lia,
-    show k + 1 + r - k = r + 1 by lia]
-  simp only [hidx, hidx', Nat.factorial_succ,
-    Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
-  have hfac (m : ℕ) : (m.factorial : ℝ) ≠ 0 := by positivity
-  field_simp [hfac]
+  simp only [modelCoeff, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
+    Nat.cast_ofNat, Nat.add_sub_cancel_left, show k + 1 + r - k = r + 1 by lia,
+    (by lia : ∀ i, k + 1 + r + (i + 1) - (k + 1) = r + (i + 1)),
+    (by lia : ∀ i, k + 1 + r + (i + 1) - k = r + (i + 2))]
+  field_simp
   ring
 
 /-- The Schur--Szego composition of the two Narayana rows is PF. -/

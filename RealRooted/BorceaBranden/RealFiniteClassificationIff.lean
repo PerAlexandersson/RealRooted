@@ -274,15 +274,11 @@ theorem preservesRealStabilityOnDegreeBox_of_algebraicSymbolNegRight_realStable
     {T : MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial σ ℝ}
     (hSymbol : MvRealStable (MvPolynomial.algebraicSymbolNegRight κ T)) :
     PreservesRealStabilityOnDegreeBox κ T := by
-  have hReflectedSymbol : MvRealStable
-      (MvPolynomial.algebraicSymbol κ (sourceReflectedOperator κ T)) := by
-    rwa [algebraicSymbol_sourceReflectedOperator]
-  have hReflected :=
-    preservesRealStabilityOnDegreeBox_of_algebraicSymbol_realStable
-      hReflectedSymbol
   intro p hp
-  have hpReflected := sourceReflectionDegreeBox_preserves_realStability κ hp
-  have hout := hReflected (sourceReflectionDegreeBox κ p) hpReflected
+  have hout := preservesRealStabilityOnDegreeBox_of_algebraicSymbol_realStable
+    (κ := κ) (T := sourceReflectedOperator κ T)
+    (by rwa [algebraicSymbol_sourceReflectedOperator]) (sourceReflectionDegreeBox κ p)
+    (sourceReflectionDegreeBox_preserves_realStability κ hp)
   simpa only [sourceReflectedOperator, LinearMap.comp_apply,
     sourceReflectionDegreeBox_involutive] using hout
 

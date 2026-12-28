@@ -60,19 +60,11 @@ private lemma rankPrefix_zero : rankPrefix n 0 = ∅ := by
 private lemma rankPrefix_succ {r : ℕ} (hr : r < n) :
     rankPrefix n (r + 1) = insert ⟨r, hr⟩ (rankPrefix n r) ∧
       (⟨r, hr⟩ : Fin n) ∉ rankPrefix n r := by
-  constructor
-  · ext i
-    simp only [rankPrefix, Finset.mem_filter, Finset.mem_univ, true_and,
-      Finset.mem_insert]
-    constructor
-    · intro hi
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | h
-      · exact Or.inr h
-      · exact Or.inl (Fin.ext h)
-    · rintro (rfl | hi)
-      · exact Nat.lt_succ_self r
-      · exact Nat.lt_succ_of_lt hi
-  · simp [rankPrefix]
+  refine ⟨?_, by simp [rankPrefix]⟩
+  ext i
+  simp only [rankPrefix, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+    Fin.ext_iff]
+  lia
 
 private lemma rankPrefix_card {r : ℕ} (hr : r ≤ n) :
     (rankPrefix n r).card = r := by

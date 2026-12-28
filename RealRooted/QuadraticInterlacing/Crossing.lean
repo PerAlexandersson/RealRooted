@@ -422,17 +422,12 @@ theorem quadraticParameterEvaluation_not_isRoot_above_cauchyBound
     (hA : ((quadraticParameterEvaluation F G H r).cauchyBound : ℝ) ≤ A)
     (hAz : A ≤ z) :
     ¬(quadraticParameterEvaluation F G H r).IsRoot z := by
-  let q := quadraticParameterEvaluation F G H r
-  have hqdeg : q.natDegree = 2 := quadraticParameterEvaluation_natDegree hrF
-  have hqne : q ≠ 0 := fun hzero => by simp [hzero] at hqdeg
   intro hzroot
-  have hzlt : |z| < (q.cauchyBound : ℝ) := by
-    have hlt := hzroot.norm_lt_cauchyBound hqne
-    exact_mod_cast hlt
-  have hznonneg : 0 ≤ z :=
-    (NNReal.coe_nonneg q.cauchyBound).trans (hA.trans hAz)
-  rw [abs_of_nonneg hznonneg] at hzlt
-  exact (not_lt_of_ge (hA.trans hAz)) hzlt
+  have hqne : quadraticParameterEvaluation F G H r ≠ 0 := fun hzero => by
+    simpa [hzero] using quadraticParameterEvaluation_natDegree (G := G) (H := H) hrF
+  have hzlt : |z| < ((quadraticParameterEvaluation F G H r).cauchyBound : ℝ) := by
+    exact_mod_cast hzroot.norm_lt_cauchyBound hqne
+  exact (hA.trans hAz).not_gt (hzlt.trans_le' (le_abs_self z))
 
 /-- The constant and leading coefficients of the parameter evaluation are
 the endpoint evaluations `H(r)` and `F(r)`. -/

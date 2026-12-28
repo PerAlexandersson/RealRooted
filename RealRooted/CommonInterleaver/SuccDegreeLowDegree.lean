@@ -529,14 +529,9 @@ theorem posComboNoCommonSuccDegreePairHasCommonInterleaver_of_natDegree_le_one
     (hfdeg : f.natDegree ≤ 1) :
     ∃ h : ℝ[X], StrictInterl f h ∧ StrictInterl g h := by
   obtain ⟨hf_rr, hslot⟩ :=
-    succDegreeSlotData_of_posCombo_natDegree_le_one
-      hf_pos hg_pos hfg hdeg hfdeg
-  have hg_split : g.Splits :=
-    (hfg.isRealRooted_right_of_succDegree hf_pos hg_pos hdeg).2
-  exact
-    pairHasCommonInterleaver_of_succDegree_slotIntersections
-      hf_rr.1 hg_pos.ne_zero hf_rr.2 hg_split hdeg
-      (fun j hj => hslot j hj _ _)
+    succDegreeSlotData_of_posCombo_natDegree_le_one hf_pos hg_pos hfg hdeg hfdeg
+  exact pairHasCommonInterleaver_of_succDegree_slotIntersections hf_rr.1 hg_pos.ne_zero hf_rr.2
+    (hfg.isRealRooted_right_of_succDegree hf_pos hg_pos hdeg).2 hdeg fun j hj => hslot j hj _ _
 
 /-- Degree-`≤ 2` common-right-interleaver base case without the
 nonnegative-coefficient or no-common-root hypotheses. -/

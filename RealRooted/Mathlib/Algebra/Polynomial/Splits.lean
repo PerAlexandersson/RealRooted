@@ -135,15 +135,11 @@ private lemma prod_sub_mul_neg_one_pow_pos
   induction s using Multiset.induction with
   | empty => simp
   | cons a t ih =>
-      have hxt : ∀ r ∈ t, r ≠ x := fun r hr => hx r (Multiset.mem_cons_of_mem hr)
-      have hax : a ≠ x := hx a (Multiset.mem_cons_self a t)
-      have iht := ih hxt
-      rcases lt_or_gt_of_ne hax with hlt | hgt
-      · rw [Multiset.map_cons, Multiset.prod_cons,
-          Multiset.filter_cons_of_neg _ (not_lt.mpr hlt.le)]
+      have iht := ih fun r hr => hx r (Multiset.mem_cons_of_mem hr)
+      rcases lt_or_gt_of_ne (hx a (Multiset.mem_cons_self a t)) with hlt | hgt
+      · simp [Multiset.filter_cons_of_neg _ hlt.le.not_gt]
         nlinarith
-      · rw [Multiset.map_cons, Multiset.prod_cons, Multiset.filter_cons_of_pos _ hgt,
-          Multiset.card_cons, pow_succ]
+      · simp [Multiset.filter_cons_of_pos _ hgt, pow_succ]
         nlinarith
 
 /-- Sign-count bridge for a nonzero splitting real polynomial.  At a non-root

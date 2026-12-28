@@ -380,12 +380,8 @@ private theorem raiseSmallest_eq {xs : List ℝ} {ell : ℕ}
       cases xs with
       | nil => simp at hell
       | cons a xs =>
-          simp only [List.length_cons, Nat.succ_le_succ_iff] at hell
-          rw [show raiseSmallest (a :: xs) (ell + 1) M =
-            M ::ₘ raiseSmallest xs ell M from rfl, ih hell]
-          rw [List.replicate_succ]
-          simp only [List.drop_succ_cons]
-          exact Multiset.coe_eq_coe.mpr (List.perm_cons_append_cons M (List.Perm.refl _))
+          rw [raiseSmallest, ih (by simpa using hell), List.replicate_succ, List.drop_succ_cons]
+          exact Multiset.coe_eq_coe.mpr List.perm_middle.symm
 
 /-- Raising `ell` roots produces at most `ell` extra output roots above any
 threshold. -/

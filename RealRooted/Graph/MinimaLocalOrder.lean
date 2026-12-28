@@ -163,18 +163,14 @@ theorem prod_minimaEdgeWeight_eq (S : Finset G.edgeSet) :
     ∏ e ∈ S, minimaEdgeWeight G e =
       ∏ v, (1 / (minimaDegree G v : ℝ)) ^ (S.filter (fun e => v ∈ e.1)).card := by
   simp_rw [← Finset.prod_const]
-  rw [Finset.prod_comm' (s' := fun e => univ.filter (fun v => v ∈ e.1)) (t' := S)]
-  · apply Finset.prod_congr rfl
-    rintro ⟨e, he⟩ _
-    induction e using Sym2.inductionOn with
-    | _ a b =>
-      have hab : G.Adj a b := by simpa using he
-      have hfin : univ.filter (fun v => v ∈ s(a, b)) = {a, b} := by ext; simp
-      simp only [hfin]
-      rw [Finset.prod_pair hab.ne, minimaEdgeWeight_mk G a b hab, one_div_mul_one_div]
-  · intro v e
-    simp only [Finset.mem_univ, Finset.mem_filter, true_and]
-    tauto
+  rw [Finset.prod_comm' (s' := fun e => univ.filter (· ∈ e.1)) (t' := S) (by simp [and_comm])]
+  refine Finset.prod_congr rfl ?_
+  rintro ⟨e, he⟩ _
+  induction e using Sym2.inductionOn with
+  | _ a b =>
+    have hab : G.Adj a b := by simpa using he
+    simp only [show univ.filter (· ∈ s(a, b)) = {a, b} by ext; simp]
+    rw [Finset.prod_pair hab.ne, minimaEdgeWeight_mk G a b hab, one_div_mul_one_div]
 
 /-- The number of local orders in which every edge of `S` is a mutual minimum. -/
 theorem card_subset_mutualMinima_eq (S : Finset G.edgeSet)
