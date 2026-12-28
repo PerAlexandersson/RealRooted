@@ -286,19 +286,12 @@ when the gamma polynomial fits the old degree box. -/
 lemma gammaTransform_pad_one {d : ℕ} {γ : ℝ[X]}
     (hγ : γ.natDegree ≤ d / 2) :
     gammaTransform (d + 1) γ = (X + 1) * gammaTransform d γ := by
-  rcases Nat.mod_two_eq_zero_or_one d with heven | hodd
-  · have hd : d = 2 * (d / 2) := by lia
-    rw [hd]
-    exact gammaTransform_odd (d / 2) γ
-  · have hd : d = 2 * (d / 2) + 1 := by lia
-    have hcoeff : γ.coeff (d / 2 + 1) = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by lia)
-    rw [hd]
-    have hs := gammaTransform_even_succ (d / 2) γ
-    rw [hcoeff] at hs
-    simp only [map_zero, zero_mul, add_zero] at hs
-    have heq : 2 * (d / 2 + 1) = 2 * (d / 2) + 1 + 1 := by lia
-    rwa [← heq]
+  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' d
+  · exact gammaTransform_odd m γ
+  · have hcoeff : γ.coeff (m + 1) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
+    have hs := gammaTransform_even_succ m γ
+    rw [hcoeff, map_zero, zero_mul, add_zero] at hs
+    rwa [show 2 * m + 1 + 1 = 2 * (m + 1) by lia]
 
 @[simp] lemma gammaTransform_odd_eval_neg_one (m : ℕ) (γ : ℝ[X]) :
     (gammaTransform (2 * m + 1) γ).eval (-1) = 0 := by

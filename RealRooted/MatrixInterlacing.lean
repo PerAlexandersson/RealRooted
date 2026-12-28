@@ -474,18 +474,9 @@ criterion, not merely the off-diagonal test. -/
 theorem hasFullAffineProperty_iff_isPreserving (M : Atomic2x2Matrix) :
     M.HasFullAffineProperty ↔ M.isPreserving = true := by
   rcases M with ⟨a, b, c, d⟩
-  change
-    HasAffineProperty ⟨a, a, a, a⟩ ∧
-      HasAffineProperty ⟨a, b, a, b⟩ ∧
-      HasAffineProperty ⟨b, b, b, b⟩ ∧
-      HasAffineProperty ⟨a, a, c, c⟩ ∧
-      HasAffineProperty ⟨a, b, c, d⟩ ∧
-      HasAffineProperty ⟨b, b, d, d⟩ ∧
-      HasAffineProperty ⟨c, c, c, c⟩ ∧
-      HasAffineProperty ⟨c, d, c, d⟩ ∧
-      HasAffineProperty ⟨d, d, d, d⟩ ↔
-        isPreserving ⟨a, b, c, d⟩ = true
-  simp_rw [hasAffineProperty_iff_isAffineAdmissible]
+  have h (a b c d) := hasAffineProperty_iff_isAffineAdmissible ⟨a, b, c, d⟩
+  simp only [HasAffineProperty] at h
+  simp only [HasFullAffineProperty, HasAffineProperty, h]
   cases a <;> cases b <;> cases c <;> cases d <;> decide
 
 /-- Membership form of the exact 40-code affine classification. -/

@@ -150,13 +150,9 @@ theorem hitPolynomial_ne_zero_and_splits {n : ℕ} (h : Fin n → ℕ)
       orderedBellPolynomial_ne_zero (factorialPolynomial_monic_natDegree h).1.ne_zero]
     exact (factorialPolynomial_monic_natDegree h).2.le
   rw [hitPolynomial_eq_reflect_comp]
-  refine ⟨?_, (hs.reflect hd).comp_X_sub_C 1⟩
-  intro hz
-  have hz' := congrArg (fun p : ℝ[X] => p.comp (X + 1)) hz
-  simp only [comp_assoc, zero_comp] at hz'
-  have hinv : (X - 1 : ℝ[X]).comp (X + 1) = X := by simp
-  rw [hinv, comp_X] at hz'
-  exact hlc.ne_zero (reflect_eq_zero_iff.mp hz')
+  refine ⟨fun hz => hlc.ne_zero ?_, (hs.reflect hd).comp_X_sub_C 1⟩
+  simpa only [sub_eq_add_neg, ← C_1, ← C_neg, comp_X_add_C_eq_zero_iff,
+    reflect_eq_zero_iff] using hz
 
 end
 

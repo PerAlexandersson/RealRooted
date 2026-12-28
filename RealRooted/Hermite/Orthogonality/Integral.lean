@@ -148,20 +148,13 @@ def hermiteGaussianFunctional : ℝ[X] →ₗ[ℝ] ℝ where
 /-- The total mass of the unnormalized standard Gaussian is `√(2π)`. -/
 theorem hermiteGaussianFunctional_one :
     hermiteGaussianFunctional 1 = Real.sqrt (2 * Real.pi) := by
-  rw [hermiteGaussianFunctional_apply]
-  simp only [hermiteGaussianIntegrand, eval_one, one_mul,
-    hermiteGaussianWeight]
-  calc
-    (∫ x : ℝ, Real.exp (-(x ^ 2 / 2))) =
-        ∫ x : ℝ, Real.exp (-(1 / 2 : ℝ) * x ^ 2) := by
-      apply integral_congr_ae
-      filter_upwards with x
-      congr 1
-      ring
-    _ = Real.sqrt (Real.pi / (1 / 2 : ℝ)) := integral_gaussian (1 / 2)
-    _ = Real.sqrt (2 * Real.pi) := by
-      congr 1
-      ring
+  have h := integral_gaussian (1 / 2 : ℝ)
+  rw [show Real.pi / (1 / 2 : ℝ) = 2 * Real.pi by ring] at h
+  rw [hermiteGaussianFunctional_apply, ← h]
+  simp only [hermiteGaussianIntegrand, eval_one, one_mul, hermiteGaussianWeight]
+  congr 1
+  ext x
+  ring_nf
 
 /-- Positive-degree real Hermite polynomials vanish under the Gaussian
 functional. -/

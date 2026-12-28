@@ -41,19 +41,15 @@ sign of `w.im`. -/
 theorem im_mul_im_one_div_add_one_div_neg {w z : ℂ} (hw : w.im ≠ 0)
     (hz : |z.im| < dist w (z.re : ℂ)) :
     w.im * (1 / (w - z) + 1 / (w - conj z)).im < 0 := by
-  have hd : z.im ^ 2 < (w.re - z.re) ^ 2 + w.im ^ 2 := by
-    have h1 := mul_self_lt_mul_self (abs_nonneg _) hz
-    rw [dist_eq, ← sq, ← sq, Complex.sq_norm, normSq_apply, sq_abs] at h1
-    simp only [sub_re, ofReal_re, sub_im, ofReal_im, sub_zero] at h1
-    nlinarith
-  have hb : 0 < w.im ^ 2 := by positivity
+  rw [Complex.dist_eq_re_im, Real.lt_sqrt (abs_nonneg _), sq_abs] at hz
+  simp only [ofReal_re, ofReal_im, sub_zero] at hz
   have hD1 : 0 < (w.re - z.re) * (w.re - z.re) + (w.im - z.im) * (w.im - z.im) := by
     nlinarith [sq_nonneg (w.im + z.im)]
   have hD2 : 0 < (w.re - z.re) * (w.re - z.re) + (w.im - -z.im) * (w.im - -z.im) := by
     nlinarith [sq_nonneg (w.im - z.im)]
   simp only [one_div, add_im, inv_im, normSq_apply, sub_re, sub_im, conj_re, conj_im]
   rw [div_add_div _ _ hD1.ne' hD2.ne', mul_div_assoc']
-  exact div_neg_of_neg_of_pos (by nlinarith) (by positivity)
+  exact div_neg_of_neg_of_pos (by nlinarith [sq_pos_of_ne_zero hw]) (by positivity)
 
 /-- If `c * (f a).im < 0` for every `a ∈ s`, then `c * (∑ a ∈ s, f a).im ≤ 0`. -/
 theorem mul_im_multiset_sum_map_nonpos {α : Type*} {c : ℝ} {f : α → ℂ} (s : Multiset α)

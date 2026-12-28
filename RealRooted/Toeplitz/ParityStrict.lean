@@ -270,19 +270,15 @@ lemma interlaces_isCoprime_even (m : ℕ) :
 lemma interlaces_isCoprime_odd (m : ℕ) :
     Interlaces (parityRow A 0 (2 * m + 1)) (parityRow A 0 (2 * m + 2)) ∧
       IsCoprime (parityRow A 0 (2 * m + 1)) (parityRow A 0 (2 * m + 2)) := by
-  have h2 : 2 * m + 2 = 2 * (m + 1) := by lia
   obtain ⟨hqm, hqd, -⟩ := H.parityRow_odd m
   obtain ⟨hfm, hfd, hfs⟩ := H.parityRow_even (m + 1)
-  rw [h2]
+  rw [show 2 * m + 2 = 2 * (m + 1) by lia]
   refine (interlaces_and_isCoprime_iff_eval_mul_derivative_pos hfs (hasPosLeadingCoeff_of_monic hqm)
     (hasPosLeadingCoeff_of_monic hfm) (by lia)).mpr fun r hr => ?_
   rw [parityRow_zero_two_mul] at hr ⊢
-  rw [parityRow_zero_two_mul_add_one]
+  rw [parityRow_zero_two_mul_add_one, eval_mul, eval_X, expand_eval, eval_derivative_expand_two]
   simp only [IsRoot, expand_eval] at hr
-  have hpos := H.pos_of_isRoot_v hr
-  have h := H.eval_u_mul_derivative_v_pos m hr
-  rw [eval_mul, eval_X, expand_eval, eval_derivative_expand_two]
-  nlinarith [mul_pos hpos h]
+  nlinarith [mul_pos (H.pos_of_isRoot_v hr) (H.eval_u_mul_derivative_v_pos m hr)]
 
 /-- **Strict interlacing of consecutive rows** (`γ = 0`). -/
 lemma interlaces_isCoprime (k : ℕ) :

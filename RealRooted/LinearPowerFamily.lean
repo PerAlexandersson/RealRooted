@@ -93,17 +93,9 @@ theorem interlaces_C_mul_linear_pow_succ (c d a b : ℝ) (hc : c ≠ 0) (hd : d 
     Interlaces (C c * (C a + C b * X) ^ n)
       (C d * (C a + C b * X) ^ (n + 1)) := by
   have hbase := interlaces_linear_pow a b hb n
-  have hstrictInterl : StrictInterl (C c * (C a + C b * X) ^ n)
-      (C d * (C a + C b * X) ^ (n + 1)) :=
-    StrictInterl.C_mul_right (StrictInterl.C_mul_left hbase.toStrictInterl hc) hd
-  have hlin_deg : (C a + C b * X : ℝ[X]).natDegree = 1 := by
-    compute_degree!
-    exact hb.ne'
-  have hd₁ : (C c * (C a + C b * X) ^ n).natDegree = n := by
-    rw [natDegree_C_mul hc, natDegree_pow, hlin_deg, mul_one]
-  have hd₂ : (C d * (C a + C b * X) ^ (n + 1)).natDegree = n + 1 := by
-    rw [natDegree_C_mul hd, natDegree_pow, hlin_deg, mul_one]
-  exact hstrictInterl.toInterlaces (by rw [hd₁, hd₂])
+  apply ((hbase.toStrictInterl.C_mul_left hc).C_mul_right hd).toInterlaces
+  rw [natDegree_C_mul hc, natDegree_C_mul hd]
+  exact hbase.2.2.1
 private lemma linearFactor_natDegree {a b : ℝ} (hb : b ≠ 0) :
     (C a + C b * X : ℝ[X]).natDegree = 1 := by
   compute_degree!

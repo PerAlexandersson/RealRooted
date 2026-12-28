@@ -206,15 +206,10 @@ private theorem im_cayleyInv_pos {c ζ : ℂ} {r : ℝ} (hζ : ζ ∈ Metric.bal
   set t := ζ - c
   have ht : normSq t < r ^ 2 := by
     rw [normSq_eq_norm_sq]; exact pow_lt_pow_left₀ hζ (norm_nonneg _) two_ne_zero
-  have hne : (r : ℂ) - t ≠ 0 := by
-    intro h; rw [sub_eq_zero] at h; rw [← h, Complex.norm_real] at hζ
-    exact (lt_irrefl _ (lt_of_le_of_lt (Real.le_norm_self r) hζ))
-  rw [mul_im, I_re, I_im, zero_mul, one_mul, zero_add, div_re]
-  have hpos : 0 < normSq ((r : ℂ) - t) := normSq_pos.2 hne
-  rw [← add_div]
-  apply div_pos _ hpos
-  simp only [add_re, ofReal_re, sub_re, add_im, ofReal_im, sub_im, zero_add, zero_sub]
-  rw [normSq_apply] at ht
+  have hne : (r : ℂ) - t ≠ 0 := sub_ne_zero.2 fun h => hζ.not_ge (by simp [← h, le_abs_self])
+  rw [mul_im, I_re, I_im, zero_mul, one_mul, zero_add, div_re, ← add_div]
+  refine div_pos ?_ (normSq_pos.2 hne)
+  simp only [normSq_apply, add_re, ofReal_re, sub_re, add_im, ofReal_im, sub_im] at ht ⊢
   nlinarith
 
 

@@ -46,18 +46,14 @@ theorem intervalLinearFactor_leadingCoeff (c a : ℝ) (F : ℝ[X]) (hc : 0 < c)
     (hF : F ≠ 0) :
     (intervalLinearFactor c a F).leadingCoeff =
       ((F.natDegree : ℝ) + c) * F.leadingCoeff := by
-  have ht : (1 * (F.natDegree : ℝ) + c) * F.leadingCoeff ≠ 0 :=
-    mul_ne_zero (by positivity) (leadingCoeff_ne_zero.mpr hF)
   have hd := natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
     F (-F.derivative) 0 1 (-a) c
-    (by rw [natDegree_neg]; exact (natDegree_derivative_le F).trans (Nat.sub_le _ _)) ht
-  have heq :
-      (C 0 * X + C 1 * X ^ 2) * F.derivative +
-        (C (-a) + C c * X) * F + -F.derivative = intervalLinearFactor c a F := by
-    simp only [intervalLinearFactor, intervalOperator_apply, map_zero, map_one, map_neg,
-      zero_mul, zero_add, one_mul]
+    (by rw [natDegree_neg]; exact (natDegree_derivative_le F).trans (Nat.sub_le _ _))
+    (mul_ne_zero (by positivity) (leadingCoeff_ne_zero.mpr hF))
+  convert hd.2 using 2
+  · simp [intervalLinearFactor]
     ring
-  simpa only [heq, one_mul] using hd.2
+  · simp
 
 /-- Positive endpoint weight preserves positive leading coefficient. -/
 theorem intervalLinearFactor_hasPosLeadingCoeff (c a : ℝ) {F : ℝ[X]} (hc : 0 < c)
@@ -194,12 +190,8 @@ theorem intervalOperator_four_interlaces_two {F E : ℝ[X]}
       IsCoprime (intervalOperator 4 F) (intervalOperator 2 E) ∧
       (∀ r ∈ (intervalOperator 4 F).roots, -1 < r ∧ r < 1) ∧
       ∀ r ∈ (intervalOperator 2 E).roots, -1 < r ∧ r < 1 := by
-  have hbound (s : ℝ) (hsL : -1 < s) (hsR : s < 1) :
-      |4 * s - 0 - (2 * s - 0) - s| ≤ 1 := by
-    rw [show 4 * s - 0 - (2 * s - 0) - s = s by ring]
-    exact (abs_lt.mpr ⟨hsL, hsR⟩).le
   simpa only [intervalLinearFactor, map_zero, zero_mul, sub_zero] using
-    intervalLinearFactor_interlaces 4 0 2 0 (by norm_num) (by norm_num) hbound
-      hFE hcop hFpos hEpos hFi hEi
+    intervalLinearFactor_interlaces 4 0 2 0 (by norm_num) (by norm_num)
+      (fun s hsL hsR => abs_le.2 ⟨by linarith, by linarith⟩) hFE hcop hFpos hEpos hFi hEi
 
 end RealRooted.IntervalDifferential

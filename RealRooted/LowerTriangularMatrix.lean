@@ -179,17 +179,11 @@ theorem identity_mul_of_isLowerTriangular [Semiring R]
     mul identity A = A := by
   funext i j
   rcases le_or_gt j i with hji | hij
-  · rw [mul_apply, Finset.sum_eq_single i]
+  · rw [mul_apply, Finset.sum_eq_single_of_mem i (Finset.mem_Icc.mpr ⟨hji, le_rfl⟩)]
     · simp
     · intro k hk hki
       simp [identity, Ne.symm hki]
-    · exact fun hi => (hi (Finset.mem_Icc.mpr ⟨hji, le_rfl⟩)).elim
-  · rw [hA hij, mul_apply]
-    apply Finset.sum_eq_zero
-    intro k hk
-    have hjk : j ≤ k := (Finset.mem_Icc.mp hk).1
-    have hki : k ≤ i := (Finset.mem_Icc.mp hk).2
-    exact (not_lt_of_ge hki (lt_of_lt_of_le hij hjk)).elim
+  · rw [hA hij, mul_apply, Finset.Icc_eq_empty_of_lt hij, Finset.sum_empty]
 
 theorem pow_one_of_isLowerTriangular [Semiring R]
     {A : LowerTriangularMatrix R} (hA : IsLowerTriangular A) :

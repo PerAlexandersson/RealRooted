@@ -62,16 +62,11 @@ theorem homogenizedSubstitution_eq_pow_mul {R : Type*} [CommSemiring R]
       B ^ (N - p.natDegree) * rationalSubstitution A B p := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hdeg
   induction m with
-  | zero =>
-      rw [Nat.add_zero, Nat.sub_self, pow_zero, one_mul,
-        rationalSubstitution_eq_sum, homogenizedSubstitution_eq_sum le_rfl]
+  | zero => simp [rationalSubstitution_eq_sum, homogenizedSubstitution_eq_sum le_rfl]
   | succ m ih =>
-      rw [Nat.add_succ, homogenizedSubstitution_succ]
-      · rw [ih (Nat.le_add_right p.natDegree m)]
-        simp only [Nat.succ_eq_add_one, Nat.add_assoc,
-          Nat.add_sub_cancel_left, pow_succ]
-        ac_rfl
-      · exact Nat.le_add_right p.natDegree m
+      rw [Nat.add_succ, homogenizedSubstitution_succ (by lia), ih (by lia)]
+      simp only [Nat.succ_eq_add_one, Nat.add_assoc, Nat.add_sub_cancel_left, pow_succ]
+      ac_rfl
 
 /-- The polynomial `A' B - A B'` governing derivative transport. -/
 def substitutionWronskian {R : Type*} [CommRing R] (A B : R[X]) : R[X] :=

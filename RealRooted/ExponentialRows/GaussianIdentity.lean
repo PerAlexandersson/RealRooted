@@ -58,15 +58,9 @@ private lemma gaussianEval_hermiteAuxiliary_three (β q s : ℂ) :
   have hp : hermiteAuxiliary β q 3 = monomial 0 (1 + 6 * q) +
       monomial 1 (3 * β + 6 + 6 * β * q) + monomial 2 (3 * β ^ 2 + 6 * β) +
       monomial 3 (β ^ 3) := by
-    simp only [hermiteAuxiliary, hermiteHomogeneous_add_two, hermiteHomogeneous_one,
-      hermiteHomogeneous_zero, ← C_mul_X_pow_eq_monomial, pow_zero, mul_one,
-      map_add, map_mul, map_pow, map_one, map_ofNat]
-    rw [hermiteHomogeneous_one]
+    simp [hermiteAuxiliary, hermiteHomogeneous_add_two, ← C_mul_X_pow_eq_monomial, map_ofNat]
     ring
-  rw [hp]
-  simp only [gaussianEval_add, gaussianEval_monomial, hermiteHomogeneous_zero,
-    hermiteHomogeneous_one, hermiteHomogeneous_add_two, zero_mul, zero_add,
-    mul_one, mul_zero, Nat.cast_one]
+  simp [hp, hermiteHomogeneous_add_two]
   ring
 
 /-- The Gaussian/apolar identity for quartic rows in completed-square coordinates.

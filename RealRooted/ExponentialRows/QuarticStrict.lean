@@ -121,13 +121,9 @@ theorem insertionRow_cap_three_strictInterl (n : ℕ) :
         ∀ t, ¬ ((insertionRow w n).IsRoot t ∧ (insertionRow w (n + k)).IsRoot t) := by
   have hs := insertionRow_quartic_simple_roots_of_disc_le (a := 1 / 2) (b := 2 / 3)
     (c := 2 / 3) (by norm_num) (by norm_num) (by norm_num) (by norm_num) n
-  refine ⟨hs.1, hs.2.1, hs.2.2.1, ?_⟩
-  intro k hk
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hk
-  rcases hk with rfl | rfl
-  · exact insertionRow_strictInterl_quartic_of_disc_le (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) n
-  · exact hs.2.2.2
+  simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
+  exact ⟨hs.1, hs.2.1, hs.2.2.1, insertionRow_strictInterl_quartic_of_disc_le (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) n, hs.2.2.2⟩
 
 /-- The support-weight insertion recurrence alone gives cap-three strictness for a
 clustering polynomial sequence. A finite graph model supplies this recurrence. -/

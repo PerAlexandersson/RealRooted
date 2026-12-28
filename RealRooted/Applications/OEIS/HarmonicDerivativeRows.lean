@@ -253,18 +253,12 @@ private theorem harmonicDerivativeRow_succ_eval_root (n : ℕ) {r : ℝ}
     (hr : (harmonicDerivativeRow n).IsRoot r) :
     (harmonicDerivativeRow (n + 1)).eval r =
       (1 + ((n : ℝ) + 4) * r) * (harmonicFactorProduct (n + 2)).eval r := by
-  have hroot := hr
-  rw [Polynomial.IsRoot.def, harmonicDerivativeRow_eq] at hroot
-  simp only [eval_sub, eval_add, eval_mul, eval_C, eval_X, eval_one] at hroot
+  rw [Polynomial.IsRoot.def, harmonicDerivativeRow_eq] at hr
   rw [harmonicDerivativeRow_eq, harmonicFactorProduct_succ]
-  simp only [derivative_mul, derivative_add, derivative_one, derivative_mul,
-    derivative_C, derivative_X, zero_mul, zero_add, eval_sub,
-    eval_add, eval_mul, eval_C, eval_X, eval_one]
-  push_cast at hroot ⊢
-  have hmul := congrArg (fun x : ℝ =>
-    (1 + ((n : ℝ) + 3) * r) * x) hroot
-  ring_nf at hmul ⊢
-  linarith
+  simp only [derivative_mul, derivative_add, derivative_one, derivative_C, derivative_X,
+    zero_mul, zero_add, eval_sub, eval_add, eval_mul, eval_C, eval_X, eval_one] at hr ⊢
+  push_cast at hr ⊢
+  linear_combination (1 + ((n : ℝ) + 3) * r) * hr
 
 /-- Consecutive derivative images of harmonic-factor products strictly interlace. -/
 theorem harmonicDerivativeRow_strictInterl_succ (n : ℕ) :
@@ -325,16 +319,11 @@ private theorem harmonicDerivativeRow_recurrence (n : ℕ) :
       nextRow n (harmonicDerivativeRow (n + 2))
         (harmonicDerivativeRow (n + 1)) (harmonicDerivativeRow n) := by
   simp only [harmonicDerivativeRow]
-  have hthree : n + 3 + 2 = ((n + 2) + 2) + 1 := by lia
-  have htwo : n + 2 + 2 = ((n + 1) + 2) + 1 := by lia
-  have hone : n + 1 + 2 = (n + 2) + 1 := by lia
-  rw [hthree, harmonicFactorProduct_succ, htwo, harmonicFactorProduct_succ,
-    hone, harmonicFactorProduct_succ]
-  simp only [derivative_mul, derivative_add, derivative_C, derivative_X,
-    derivative_one]
+  rw [harmonicFactorProduct_succ (n + 4), harmonicFactorProduct_succ (n + 3),
+    harmonicFactorProduct_succ (n + 2)]
+  simp only [derivative_mul, derivative_add, derivative_C, derivative_X, derivative_one]
   push_cast
-  simp only [nextRow, map_add, map_sub, map_mul, map_pow, map_neg, map_ofNat,
-    map_one]
+  simp only [nextRow, map_add, map_sub, map_mul, map_pow, map_neg, map_ofNat, map_one]
   ring
 
 /-- A sequence with the harmonic derivative-image initial rows and lag-three

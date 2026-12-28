@@ -249,16 +249,12 @@ private theorem intervalOperator_iterates (c : ℝ) (hc : 0 < c) (n : ℕ) :
   induction n with
   | zero => simp
   | succ n ih =>
+    have hd := intervalLinearFactor_natDegree c 0 _ hc ih.2
+    have hn := intervalLinearFactor_ne_zero c 0 _ hc ih.2
+    simp only [intervalLinearFactor, map_zero, zero_mul, sub_zero] at hd hn
     rw [pow_succ', mul_apply_eq_comp, LinearMap.smul_apply, smul_eq_C_mul]
-    have hd := intervalLinearFactor_natDegree c 0
-      ((((1 / 2 : ℝ) • intervalOperator c) ^ n) 1) hc ih.2
-    simp only [intervalLinearFactor, map_zero, zero_mul, sub_zero] at hd
-    have hn : intervalOperator c ((((1 / 2 : ℝ) • intervalOperator c) ^ n) 1) ≠ 0 := by
-      intro hz
-      rw [hz, natDegree_zero] at hd
-      lia
-    refine ⟨?_, mul_ne_zero (C_ne_zero.mpr (by norm_num)) hn⟩
-    rw [natDegree_C_mul (by norm_num : (1 / 2 : ℝ) ≠ 0), hd, ih.1]
+    exact ⟨by rw [natDegree_C_mul (by norm_num), hd, ih.1],
+      mul_ne_zero (C_ne_zero.mpr (by norm_num)) hn⟩
 
 /-- Positive endpoint weights make the spectral transform preserve degree. -/
 theorem intervalSpectralApply_one_natDegree (c : ℝ) (hc : 0 < c) (Q : ℝ[X]) :

@@ -58,19 +58,15 @@ theorem coeff_hexagonPolynomial (n k : ℕ) :
 
 /-- Every hexagon polynomial is a PF polynomial. -/
 theorem hexagonPolynomial_isPFPolynomial (n : ℕ) : IsPFPolynomial (hexagonPolynomial n) := by
-  have hpower (r : ℕ) : IsPFPolynomial ((1 + X : ℝ[X]) ^ r) := by
-    simpa only [add_comm] using isPFPolynomial_X_add_one.pow r
+  have hpower (r : ℕ) : IsPFPolynomial ((X + 1 : ℝ[X]) ^ r) := isPFPolynomial_X_add_one.pow r
   have h : X * (X * hexagonPolynomial n) =
-      hadamardProduct (hadamardProduct (X * (X * (1 + X) ^ (n + 1))) ((1 + X) ^ (n + 2)))
-        (X * (1 + X) ^ (n + 3)) := by
+      hadamardProduct (hadamardProduct (X * (X * (X + 1) ^ (n + 1))) ((X + 1) ^ (n + 2)))
+        (X * (X + 1) ^ (n + 3)) := by
     ext k
     rw [coeff_hadamardProduct, coeff_hadamardProduct]
-    rcases k with _ | _ | k
-    · simp
-    · simp [coeff_X_mul]
-    · simp only [coeff_X_mul, coeff_one_add_X_pow, coeff_hexagonPolynomial]
-  apply isPFPolynomial_of_X_mul
-  apply isPFPolynomial_of_X_mul
+    rcases k with _ | _ | k <;>
+      simp [coeff_X_mul, coeff_X_add_one_pow, coeff_hexagonPolynomial]
+  refine isPFPolynomial_of_X_mul (isPFPolynomial_of_X_mul ?_)
   rw [h]
   exact ((hpower _).X_mul.X_mul.hadamardProduct (hpower _)).hadamardProduct (hpower _).X_mul
 

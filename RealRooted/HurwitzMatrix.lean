@@ -565,14 +565,10 @@ theorem hurwitzColumnZeroProductEvenColToeplitz_of_size_le_two
     0 ≤ ((toeplitz (fun k => hurwitz a k 0 * hurwitz b k 0)).submatrix rows
         (fun j => 2 * cols j)).det := by
   rw [toeplitz_colZeroProduct_submatrix_eq_hadamard a b rows cols]
-  have hMa := ha.submatrix hrows hcols
-  have hMb := hb.submatrix hrows hcols
   interval_cases n
   · simp
-  · rw [Matrix.det_fin_one]
-    simp only [Matrix.of_apply, Matrix.submatrix_apply]
-    exact mul_nonneg (ha.nonneg _ _) (hb.nonneg _ _)
-  · exact det_hadamard_fin_two_nonneg hMa hMb
+  · simpa [Matrix.det_fin_one] using mul_nonneg (ha.nonneg _ _) (hb.nonneg _ _)
+  · exact det_hadamard_fin_two_nonneg (ha.submatrix hrows hcols) (hb.submatrix hrows hcols)
 
 /-- Pointwise even-column identity: the even-column entry of the Toeplitz matrix
 of the column-`0` product sequence equals the corresponding entry of the

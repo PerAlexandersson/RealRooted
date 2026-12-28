@@ -423,17 +423,11 @@ private lemma functional_repr {n : ℕ} (g : E n →L[ℝ] ℝ) :
       g p = pair Y₀ (Matrix.of p.1) + pair Y₁ (Matrix.of p.2.1) +
         pair Y₂ (Matrix.of p.2.2) := by
   obtain ⟨Y₀, h₀⟩ := lin_repr ((g : E n →ₗ[ℝ] ℝ).comp (LinearMap.inl ℝ _ _))
-  obtain ⟨Y₁, h₁⟩ := lin_repr ((g : E n →ₗ[ℝ] ℝ).comp
-    ((LinearMap.inr ℝ _ _).comp (LinearMap.inl ℝ _ _)))
-  obtain ⟨Y₂, h₂⟩ := lin_repr ((g : E n →ₗ[ℝ] ℝ).comp
-    ((LinearMap.inr ℝ _ _).comp (LinearMap.inr ℝ _ _)))
+  obtain ⟨Y₁, h₁⟩ := lin_repr ((g : E n →ₗ[ℝ] ℝ) ∘ₗ LinearMap.inr ℝ _ _ ∘ₗ LinearMap.inl ℝ _ _)
+  obtain ⟨Y₂, h₂⟩ := lin_repr ((g : E n →ₗ[ℝ] ℝ) ∘ₗ LinearMap.inr ℝ _ _ ∘ₗ LinearMap.inr ℝ _ _)
   refine ⟨Y₀, Y₁, Y₂, fun p => ?_⟩
-  have hp : p = (p.1, 0, 0) + ((0, p.2.1, 0) + (0, 0, p.2.2)) := by ext <;> simp
-  rw [← h₀, ← h₁, ← h₂, hp]
-  simp only [map_add, LinearMap.coe_comp, Function.comp_apply, LinearMap.inl_apply,
-    LinearMap.inr_apply, ContinuousLinearMap.coe_coe]
-  simp only [Prod.fst_add, Prod.snd_add, add_zero, zero_add]
-  rw [add_assoc]; rfl
+  rw [← h₀, ← h₁, ← h₂]
+  simp [← map_add]
 
 private lemma scalar_lead_nonneg (a b c : ℝ)
     (h : ∀ t : ℝ, 0 ≤ t → 0 ≤ a + t * b + t ^ 2 * c) :

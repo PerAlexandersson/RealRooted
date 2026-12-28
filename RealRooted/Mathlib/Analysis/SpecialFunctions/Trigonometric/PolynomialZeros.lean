@@ -81,17 +81,12 @@ theorem injOn_exp_mul_I_Ico : Set.InjOn (fun t : ℝ ↦ Complex.exp (t * I)) (S
   intro t ht u hu h
   obtain ⟨m, hm⟩ := Complex.exp_eq_exp_iff_exists_int.mp h
   have hre : t = u + m * (2 * π) := by
-    have := congrArg Complex.im hm
-    simpa [mul_comm, mul_left_comm, mul_assoc] using this
+    simpa [mul_comm, mul_left_comm, mul_assoc] using congrArg Complex.im hm
+  have h1 : (m : ℝ) < 1 := by nlinarith [ht.1, ht.2, hu.1, hu.2, Real.pi_pos]
+  have h2 : (-1 : ℝ) < m := by nlinarith [ht.1, ht.2, hu.1, hu.2, Real.pi_pos]
   have hm0 : m = 0 := by
-    have hlt : |(m : ℝ) * (2 * π)| < 2 * π := by
-      rw [abs_lt]
-      constructor <;> nlinarith [ht.1, ht.2, hu.1, hu.2, Real.pi_pos]
-    have hmabs : |(m : ℝ)| < 1 := by
-      rw [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * π)] at hlt
-      nlinarith [Real.pi_pos]
-    rw [← Int.cast_abs] at hmabs
-    exact Int.abs_lt_one_iff.mp (by exact_mod_cast hmabs)
+    norm_cast at h1 h2
+    lia
   simpa [hm0] using hre
 
 /-- A real trigonometric polynomial of degree at most `n` that does not vanish identically has at
