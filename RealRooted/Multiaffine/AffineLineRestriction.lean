@@ -186,12 +186,9 @@ theorem MvPolynomial.IsRayleigh.wronskian_eval_realAffineLineRestriction_pderiv_
       (realAffineLineRestriction a b P)).eval t := by
   classical
   let := Fintype.ofFinite σ
-  rw [wronskian_realAffineLineRestriction_pderiv,
-    eval_realAffineLineRestriction, map_sum]
-  apply Finset.sum_nonneg
-  intro j hj
-  rw [MvPolynomial.eval_mul, MvPolynomial.eval_C]
-  exact mul_nonneg (hb j) (hP i j fun k => a k + b k * t)
+  rw [wronskian_realAffineLineRestriction_pderiv, eval_realAffineLineRestriction, map_sum]
+  simp only [MvPolynomial.eval_mul, MvPolynomial.eval_C]
+  exact Finset.sum_nonneg fun j _ => mul_nonneg (hb j) (hP i j fun k => a k + b k * t)
 
 /-- Every nonnegative-direction affine restriction of a Rayleigh polynomial
 satisfies Laguerre's differential inequality. -/

@@ -239,16 +239,11 @@ private lemma cayleyTransform_data {p : ℝ[X]} {n : ℕ}
     Polynomial.cayleyTransform n p ≠ 0 ∧
       (Polynomial.cayleyTransform n p).Splits ∧
       (Polynomial.cayleyTransform n p).roots = cayleyRootMultiset p.roots := by
-  rw [Polynomial.cayleyTransform_eq_rootFactorProduct hp hdeg]
-  have hprod := cayleyRootFactorProduct_data p.roots
-  change C p.leadingCoeff * (p.roots.map cayleyRootFactor).prod ≠ 0 ∧
-    (C p.leadingCoeff * (p.roots.map cayleyRootFactor).prod).Splits ∧
-    (C p.leadingCoeff * (p.roots.map cayleyRootFactor).prod).roots =
-      cayleyRootMultiset p.roots
   have hlc : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp0
-  refine ⟨mul_ne_zero (by simp [hlc]) hprod.1,
-    (Polynomial.Splits.C p.leadingCoeff).mul hprod.2.1, ?_⟩
-  rw [roots_C_mul _ hlc, hprod.2.2]
+  obtain ⟨h0, h1, h2⟩ := cayleyRootFactorProduct_data p.roots
+  rw [Polynomial.cayleyTransform_eq_rootFactorProduct hp hdeg]
+  exact ⟨mul_ne_zero (by simp [hlc]) h0, (Polynomial.Splits.C _).mul h1,
+    (roots_C_mul _ hlc).trans h2⟩
 
 private lemma coe_cayleyRootList (rs : List ℝ) :
     (↑(cayleyRootList rs) : Multiset ℝ) = cayleyRootMultiset (↑rs) := by

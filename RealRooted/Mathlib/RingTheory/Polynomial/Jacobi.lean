@@ -325,14 +325,11 @@ private lemma choose_product_alpha_add_two (n k : ℕ) (α β : ℝ) (hk : k < n
         Ring.choose (n + α + 1) (n - k) *
           Ring.choose (n + α + β + k + 1) k := by
   have hA := sub_mul_ringChoose (n + α + 2) (n - k)
-  rw [show (n : ℝ) + α + 2 - 1 = n + α + 1 by ring] at hA
   have hB := sub_mul_ringChoose (n + α + β + k + 2) k
+  rw [Nat.cast_sub hk.le, show (n : ℝ) + α + 2 - 1 = n + α + 1 by ring] at hA
   rw [show (n : ℝ) + α + β + k + 2 - 1 = n + α + β + k + 1 by ring] at hB
-  have hcast : ((n - k : ℕ) : ℝ) = n - k := by rw [Nat.cast_sub hk.le]
-  rw [hcast] at hA
-  linear_combination
-    ((n + α + β + 2) * Ring.choose (n + α + β + k + 2) k) * hA +
-      ((n + α + 2) * Ring.choose (n + α + 1) (n - k)) * hB
+  linear_combination ((n + α + β + 2) * Ring.choose (n + α + β + k + 2) k) * hA +
+    ((n + α + 2) * Ring.choose (n + α + 1) (n - k)) * hB
 
 /-- The once-shifted factors in the interior coefficient identity have a common form. -/
 private lemma choose_product_alpha_add_one (n k : ℕ) (α β : ℝ) (hk : k < n) :

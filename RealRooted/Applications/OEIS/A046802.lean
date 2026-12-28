@@ -175,17 +175,12 @@ private theorem binomial_monic (n : ℕ) : (binomial n).Monic := by
 private theorem binomial_natDegree (n : ℕ) :
     (binomial n).natDegree = n := by
   apply le_antisymm (natDegree_binomial_le_and_reflect n).1.1
-  have hinput : ((1 + X : ℝ[X]) ^ n).Monic :=
-    one_add_X_monic.pow n
   have hcoeff := Polynomial.coeff_basisTransform_natDegree_eq_one_of_monic
-    (B := image) image_natDegree image_monic hinput
-  have hinputDegree : ((1 + X : ℝ[X]) ^ n).natDegree = n := by
-    rw [one_add_X_monic.natDegree_pow]
-    have hlinear : (1 + X : ℝ[X]).natDegree = 1 := by
-      simpa only [C_1, add_comm] using (natDegree_X_add_C (R := ℝ) 1)
-    rw [hlinear, mul_one]
+    (B := image) image_natDegree image_monic (one_add_X_monic.pow n)
+  have hdeg : ((1 + X : ℝ[X]) ^ n).natDegree = n := by
+    simp [natDegree_pow]
   change (binomial n).coeff ((1 + X : ℝ[X]) ^ n |>.natDegree) = 1 at hcoeff
-  rw [hinputDegree] at hcoeff
+  rw [hdeg] at hcoeff
   exact le_natDegree_of_ne_zero (by simp [hcoeff])
 
 private theorem basisImage_one_eq_sub (n : ℕ) :

@@ -63,15 +63,7 @@ theorem binaryRunSymbolThree_eval_witness_factor :
         (complexifyMv binaryRunSymbolThree) =
       binaryRunWitnessThree *
         (5 * binaryRunWitnessThree ^ 2 + 2 * binaryRunWitnessThree + 1) := by
-  have hEval :
-      MvPolynomial.eval (fun _ : Fin 2 => binaryRunWitnessThree)
-          (complexifyMv binaryRunSymbolThree) =
-        binaryRunWitnessThree ^ 3 +
-          3 * binaryRunWitnessThree * binaryRunWitnessThree ^ 2 +
-          (2 * binaryRunWitnessThree + binaryRunWitnessThree ^ 2) *
-            binaryRunWitnessThree + binaryRunWitnessThree := by
-    simp [binaryRunSymbolThree, complexifyMv]
-  rw [hEval]
+  simp [binaryRunSymbolThree, complexifyMv]
   ring
 
 /-- The symbol vanishes at the upper-half-plane witness. -/

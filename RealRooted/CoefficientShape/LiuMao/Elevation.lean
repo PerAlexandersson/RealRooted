@@ -159,16 +159,7 @@ theorem cauchyBinet_rr2 (s : Finset ℕ) (A₁ A₂ B₁ B₂ : ℕ → ℝ)
     (hB : ∀ i ∈ s, ∀ j ∈ s, i < j → B₁ i * B₂ j ≤ B₁ j * B₂ i) :
     (∑ i ∈ s, A₁ i * B₁ i) * (∑ i ∈ s, A₂ i * B₂ i) ≤
       (∑ i ∈ s, A₁ i * B₂ i) * (∑ i ∈ s, A₂ i * B₁ i) := by
-  have h := Hoggar.two_mul_det_eq s A₁ A₂ B₁ B₂
-  have : ∑ i ∈ s, ∑ j ∈ s, (A₁ i * A₂ j - A₁ j * A₂ i) * (B₁ i * B₂ j - B₂ i * B₁ j) ≤ 0 := by
-    refine sum_nonpos fun i hi => sum_nonpos fun j hj => ?_
-    rcases lt_trichotomy i j with hij | hij | hij
-    · exact mul_nonpos_of_nonneg_of_nonpos (by linarith [hA i hi j hj hij])
-        (by linarith [hB i hi j hj hij])
-    · simp [hij]
-    · exact mul_nonpos_of_nonpos_of_nonneg (by linarith [hA j hj i hi hij])
-        (by linarith [hB j hj i hi hij])
-  linarith
+  exact cauchyBinet_tp2 s A₁ A₂ B₂ B₁ hA fun i hi j hj hij => by linarith [hB i hi j hj hij]
 
 /-! ### Hoggar's convolution theorem for `GLC` sequences -/
 

@@ -68,18 +68,10 @@ private theorem choose_offset_succ_mul
 private theorem catalan_succ_mul (q : ℕ) :
     (q + 2) * catalan (q + 1) =
       2 * (2 * q + 1) * catalan q := by
-  have hzero := succ_mul_catalan_eq_centralBinom q
-  have hsucc := succ_mul_catalan_eq_centralBinom (q + 1)
   have hcentral := Nat.succ_mul_centralBinom_succ q
-  rw [← hzero, ← hsucc, show q + 1 + 1 = q + 2 by lia] at hcentral
-  have hcentral' :
-      (q + 1) * ((q + 2) * catalan (q + 1)) =
-        (q + 1) * (2 * (2 * q + 1) * catalan q) := by
-    calc
-      (q + 1) * ((q + 2) * catalan (q + 1)) =
-          2 * (2 * q + 1) * ((q + 1) * catalan q) := hcentral
-      _ = (q + 1) * (2 * (2 * q + 1) * catalan q) := by ring
-  exact Nat.mul_left_cancel (Nat.succ_pos q) hcentral'
+  rw [← succ_mul_catalan_eq_centralBinom q, ← succ_mul_catalan_eq_centralBinom (q + 1),
+    show q + 1 + 1 = q + 2 by lia] at hcentral
+  exact Nat.mul_left_cancel (Nat.succ_pos q) (by linarith)
 
 /-- Successive reversed EHR coefficients satisfy the same hypergeometric
 recurrence as `rCoeff` when `ε` is a parity bit. -/

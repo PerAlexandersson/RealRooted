@@ -89,11 +89,6 @@ theorem charpoly_roots_nonneg_real_of_tendsto
       ∃ r : ℝ, 0 ≤ r ∧ (r : ℂ) = μ := by
   have hS : IsClosed ((fun r : ℝ => (r : ℂ)) '' Set.Ici 0) :=
     (Complex.isUniformEmbedding_ofReal.isClosedEmbedding.isClosedMap _ isClosed_Ici)
-  have h := charpoly_roots_mem_of_tendsto hS hconv (fun k μ hμ => ?_)
-  · intro μ hμ
-    obtain ⟨r, hr, hrμ⟩ := h μ hμ
-    exact ⟨r, hr, hrμ⟩
-  · obtain ⟨r, hr, hrμ⟩ := hroots k μ hμ
-    exact ⟨r, hr, hrμ⟩
+  exact charpoly_roots_mem_of_tendsto hS hconv hroots
 
 end Matrix

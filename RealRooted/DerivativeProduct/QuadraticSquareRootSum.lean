@@ -37,11 +37,8 @@ private theorem betaProduct_quadratic_self (β A B D : ℝ) :
           2 * A ^ 2 / (β * (β + 1))) * X ^ 2 +
         C (2 * B * D + B ^ 2 / β) * X + C (D ^ 2) := by
   rw [betaProduct, derivProduct_eq_sum_range (N := 3) (by compute_degree!)]
-  apply Polynomial.funext
-  intro x
-  norm_num [Finset.sum_range_succ, Function.iterate_succ_apply, betaCoeff,
-    ascPochhammer_succ_eval, derivative_add, derivative_mul, derivative_pow,
-    div_eq_mul_inv, mul_inv_rev]
+  refine Polynomial.funext fun x => ?_
+  norm_num [Finset.sum_range_succ, betaCoeff, ascPochhammer_succ_eval, div_eq_mul_inv]
   ring
 
 /-- The quartic self-product root sum of a real quadratic is independent of its constant

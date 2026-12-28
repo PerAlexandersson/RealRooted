@@ -284,15 +284,10 @@ private theorem blockwisePolarizationBasis_eq_normalizedFactors
     BorceaBranden.blockwisePolarizationBasis kappa m =
       normalizedPolarizationFactors kappa m.1 := by
   classical
-  unfold BorceaBranden.blockwisePolarizationBasis
-  unfold normalizedPolarizationFactors
-  apply Finset.prod_congr rfl
-  intro i _hi
-  rw [polarization_X_pow (m.2 i), map_mul, MvPolynomial.rename_C]
-  change _ * MvPolynomial.rename
-      (fun x : Fin (kappa i) ↦
-        (⟨i, x⟩ : BorceaBranden.PolarizedSource kappa)) _ = _
-  rw [map_mul, MvPolynomial.rename_C]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  simp only [polarization_X_pow (m.2 i), map_mul, MvPolynomial.algHom_C,
+    MvPolynomial.algebraMap_eq]
+  rfl
 
 private theorem descFactorialScale_monomial
     {sigma : Type*} [Fintype sigma] (kappa : sigma → ℕ)
