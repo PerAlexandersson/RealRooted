@@ -230,19 +230,12 @@ theorem coeff_generalizedEulerian_two_succ (n : ℕ) :
 
 private theorem add_two_le_two_pow (n : ℕ) (hn : 2 ≤ n) :
     (n : ℝ) + 2 ≤ 2 ^ n := by
-  induction n with
-  | zero => lia
-  | succ n ih =>
-      rcases Nat.lt_or_ge n 2 with hn' | hn'
-      · interval_cases n
-        · lia
-        · norm_num
-      · have hprev := ih hn'
-        have hpow : (2 : ℝ) ^ (n + 1) = 2 ^ n * 2 := by ring
-        have hnreal : (2 : ℝ) ≤ n := by exact_mod_cast hn'
-        rw [hpow]
-        push_cast
-        linarith
+  induction n, hn using Nat.le_induction with
+  | base => norm_num
+  | succ n hn ih =>
+      rw [pow_succ]
+      push_cast
+      linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
 
 /-- The linear coefficient of an ordinary Eulerian polynomial dominates
 `2^n` from `n = 2` on. -/

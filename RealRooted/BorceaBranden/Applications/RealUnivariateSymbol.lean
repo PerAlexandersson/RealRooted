@@ -103,14 +103,10 @@ theorem algebraicSymbol_complexificationDegreeBoxOperator
       MvPolynomial.rename finOneSumEquivFinTwo.symm
         (complexifyMv
           (RealRooted.BorceaBranden.finiteAlgebraicSymbol d T)) := by
-  have h := congrArg (MvPolynomial.rename finOneSumEquivFinTwo.symm)
-    (rename_algebraicSymbol_complexUnivariateDegreeBoxOperator d
-      (complexificationLinearMap T))
-  rw [complexFiniteAlgebraicSymbol_complexificationLinearMap] at h
-  have hcomp : finOneSumEquivFinTwo.symm ∘ finOneSumToFinTwo = id := by
-    funext i
-    exact finOneSumEquivFinTwo.symm_apply_apply i
-  rwa [MvPolynomial.rename_rename, hcomp, MvPolynomial.rename_id] at h
+  rw [← complexFiniteAlgebraicSymbol_complexificationLinearMap,
+    ← rename_algebraicSymbol_complexUnivariateDegreeBoxOperator, MvPolynomial.rename_rename,
+    show finOneSumEquivFinTwo.symm ∘ finOneSumToFinTwo = id from
+      finOneSumEquivFinTwo.symm_comp_self, MvPolynomial.rename_id_apply]
 
 /-- The degree-box restriction of the complexified real map preserves upper
 half-plane stability up to the zero output when its finite real symbol is

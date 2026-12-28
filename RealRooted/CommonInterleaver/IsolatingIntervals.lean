@@ -31,12 +31,8 @@ theorem card_negative_roots_eq_sub_one {p : ℝ[X]} (hs : p.Splits)
     (p.roots.filter (· < 0)).card = p.natDegree - 1 := by
   classical
   have he : p.roots.filter (fun x => ¬x < 0) = {0} := by
-    have hh : p.roots.filter (fun x => ¬x < 0) = p.roots.filter (0 = ·) := by
-      apply Multiset.filter_congr
-      intro x hx
-      have := hpos x hx
-      constructor <;> intro h <;> grind
-    rw [hh, Multiset.filter_eq, Multiset.count_eq_one_of_mem hn hz]
+    rw [Multiset.filter_congr (q := (0 = ·)) fun x hx ↦ by have := hpos x hx; grind,
+      Multiset.filter_eq, Multiset.count_eq_one_of_mem hn hz]
     rfl
   have hh := congrArg Multiset.card (Multiset.filter_add_not (· < 0) p.roots)
   rw [Multiset.card_add, he, Multiset.card_singleton, splits_iff_card_roots.mp hs] at hh

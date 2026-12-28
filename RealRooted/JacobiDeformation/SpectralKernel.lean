@@ -204,17 +204,9 @@ private theorem aeval_diagonal
     {n : Type*} [Fintype n] [DecidableEq n]
     (d : n → ℝ) (p : ℝ[X]) :
     aeval (diagonal d) p = diagonal (fun i => p.eval (d i)) := by
-  induction p using Polynomial.induction_on' with
-  | add p r hp hr =>
-      rw [map_add, hp, hr]
-      ext i j
-      by_cases hij : i = j <;> simp [hij]
-  | monomial k a =>
-      ext i j
-      simp only [aeval_monomial, Matrix.mul_apply,
-        Matrix.algebraMap_matrix_apply]
-      rw [Matrix.diagonal_pow]
-      by_cases hij : i = j <;> simp [Matrix.diagonal_apply, hij]
+  rw [← Matrix.diagonalAlgHom_apply (R := ℝ), Polynomial.aeval_algHom_apply]
+  refine congrArg diagonal (funext fun i => ?_)
+  simp
 
 /-- Functional calculus of the signed collocation matrix in its explicit
 Jacobi evaluation eigenbasis. -/

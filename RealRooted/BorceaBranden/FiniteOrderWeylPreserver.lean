@@ -71,14 +71,9 @@ private theorem algebraicSymbol_leftMultiply {σ : Type*} [Fintype σ]
       MvPolynomial.rename (Sum.inl : σ → σ ⊕ σ) a *
         MvPolynomial.algebraicSymbol κ T := by
   classical
-  rw [MvPolynomial.algebraicSymbol_eq_sum,
-    MvPolynomial.algebraicSymbol_eq_sum]
-  simp only [LinearMap.coe_comp, Function.comp_apply, leftMultiply,
-    LinearMap.coe_mk, AddHom.coe_mk, map_mul]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro b hb
-  ring_nf
+  simp only [MvPolynomial.algebraicSymbol_eq_sum, LinearMap.coe_comp, Function.comp_apply,
+    leftMultiply, LinearMap.coe_mk, AddHom.coe_mk, map_mul, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun b _ => by ring
 
 private theorem finiteOrderWeylOperatorDegreeBox_algebraicSymbol_explicit
     {σ : Type*} [Fintype σ] [DecidableEq σ] (q : σ) (m n : ℕ)

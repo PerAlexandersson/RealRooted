@@ -95,16 +95,12 @@ theorem card_le_ecount {n : ℕ} (S : Finset (Fin n)) (hS : ∀ j ∈ S, j.val +
   unfold ecount
   rw [← card_filter_add_card_filter_not (s := S) (p := fun j => j < i)]
   gcongr
-  calc (S.filter (fun j => ¬ j < i)).card
-      ≤ (Finset.Ico i.val (n - 1)).card := by
-        apply card_le_card_of_injOn (fun j => j.val)
-        · intro j hj
-          simp only [coe_filter, Set.mem_ofPred_eq, not_lt] at hj
-          have := hS j hj.1
-          simp only [coe_Ico, Set.mem_Ico]
-          exact ⟨hj.2, by lia⟩
-        · intro a _ b _ hab; exact Fin.ext hab
-    _ = n - 1 - i.val := Nat.card_Ico _ _
+  refine (card_le_card_of_injOn (fun j => j.val) (fun j hj => ?_) Fin.val_injective.injOn).trans_eq
+    (Nat.card_Ico _ _)
+  simp only [coe_filter, Set.mem_ofPred_eq, not_lt] at hj
+  have := hS j hj.1
+  simp only [coe_Ico, Set.mem_Ico]
+  exact ⟨hj.2, by lia⟩
 
 theorem strictMono_gap {n M : ℕ} (g : Fin n → Fin M) (hg : StrictMono g) :
     ∀ k (i : Fin n) (h : i.val + k < n), (g i).val + k ≤ (g ⟨i.val + k, h⟩).val := by

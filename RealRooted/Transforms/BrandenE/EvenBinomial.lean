@@ -127,16 +127,12 @@ theorem brandenEvenBinomialInput_eq (n : ℕ) :
     brandenEvenBinomialInput n =
       C (1 / 2 : ℝ) * (((1 + C 2 * X) ^ n + 1 : ℝ[X])) := by
   have h := two_mul_even_binomial_sum X (X + 1) n
-  have ha : X + (X + 1) = (1 + C 2 * X : ℝ[X]) := by
-    norm_num [map_ofNat]
-    ring
-  have hb : -X + (X + 1) = (1 : ℝ[X]) := by ring
-  rw [ha, hb, one_pow] at h
+  rw [show X + (X + 1) = (1 + C 2 * X : ℝ[X]) by
+      simp [map_ofNat, two_mul, add_comm, add_left_comm],
+    show -X + (X + 1) = (1 : ℝ[X]) by ring, one_pow] at h
   rw [brandenEvenBinomialInput, brandenBasisWeightedInput, evenBinomialIndices]
   simp only [brandenBinomialBasis]
-  have hhalf : C (1 / 2 : ℝ) * C 2 = (1 : ℝ[X]) := by
-    rw [← C_mul]
-    norm_num
+  have hhalf : C (1 / 2 : ℝ) * C 2 = (1 : ℝ[X]) := by simp [← C_mul]
   grind
 
 /-- The f-polynomial transform of the type-D average is the even binomial

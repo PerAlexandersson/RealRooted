@@ -846,16 +846,10 @@ theorem acyclicSinkPolynomial_eq_closedForm
 theorem acyclicSinkClosedForm_splits
     (a : Data n) {q : ℝ} (hq : 0 ≤ q) :
     (acyclicSinkClosedForm a q).Splits := by
-  have hind :
-      (Graph.weightedIndepPoly a.graph (weight a q)).Splits :=
-    Graph.clawFree_weightedIndepPoly_splits
-      a.graph_clawFree (weight a q) (weight_nonneg a hq)
   have hne : Graph.weightedIndepPoly a.graph (weight a q) ≠ 0 :=
     Graph.weightedIndepPolyOn_ne_zero a.graph Finset.univ (weight a q)
-  have hshift :
-      ((Graph.weightedIndepPoly a.graph (weight a q)).comp
-        (X + C (-1))).Splits :=
-    (isRealRooted_comp_X_add_C hne hind (-1)).2
+  have hshift := (isRealRooted_comp_X_add_C hne (Graph.clawFree_weightedIndepPoly_splits
+    a.graph_clawFree (weight a q) (weight_nonneg a hq)) (-1)).2
   simpa [acyclicSinkClosedForm, sub_eq_add_neg] using
     (show (C (normalization a q) : ℝ[X]).Splits from by simp).mul hshift
 

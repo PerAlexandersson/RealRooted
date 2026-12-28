@@ -86,17 +86,11 @@ degree-`n` sign. -/
 theorem apolarPairing_comm_sign {R : Type*} [CommRing R]
     (n : Nat) (f g : R[X]) :
     apolarPairing n g f = (-1 : R) ^ n * apolarPairing n f g := by
-  rw [apolarPairing, apolarPairing]
-  conv_lhs =>
-    rw [← Finset.sum_range_reflect
-      (fun k => (-1 : R) ^ k * (Nat.choose n k : R) * g.coeff k * f.coeff (n - k))
-      (n + 1)]
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl ?_
-  intro k hk
-  have hk_le : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-  have hsub : n - (n - k) = k := Nat.sub_sub_self hk_le
-  rw [Nat.add_sub_cancel, hsub, Nat.choose_symm hk_le, neg_one_pow_sub_eq_mul (R := R) hk_le]
+  rw [apolarPairing, apolarPairing, ← Finset.sum_range_reflect _ (n + 1), Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  have hk_le := Finset.mem_range_succ_iff.mp hk
+  rw [Nat.add_sub_cancel, Nat.sub_sub_self hk_le, Nat.choose_symm hk_le,
+    neg_one_pow_sub_eq_mul (R := R) hk_le]
   ring_nf
 
 /-- Two polynomials are apolar in degree `n` if their finite apolar pairing

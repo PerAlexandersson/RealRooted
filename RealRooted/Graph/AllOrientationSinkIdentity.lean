@@ -155,15 +155,12 @@ lemma card_dart_filter_edge (P : V → Prop) [DecidablePred P] (a b : V) (h : G.
   set da : G.Dart := ⟨(a, b), h⟩
   set db : G.Dart := ⟨(b, a), h.symm⟩
   have hne : da ≠ db := by exact fun heq => G.ne_of_adj h (congrArg (fun d : G.Dart => d.fst) heq)
-  have hset : univ.filter (fun d : G.Dart => d.edge = s(a, b) ∧ P d.fst) =
-      ({da, db} : Finset G.Dart).filter (fun d => P d.fst) := by
+  have hset : univ.filter (fun d : G.Dart => d.edge = s(a, b)) = {da, db} := by
     ext d
-    have : d.edge = s(a, b) ↔ d = da ∨ d = db :=
-      _root_.SimpleGraph.dart_edge_eq_iff d da
-    simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton, this]
-  rw [hset, filter_insert, filter_singleton]
-  by_cases ha : P a <;> by_cases hb : P b <;>
-    simp [da, db, ha, hb, card_insert_of_notMem, hne]
+    simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton]
+    exact _root_.SimpleGraph.dart_edge_eq_iff d da
+  rw [← filter_filter, hset, filter_insert, filter_singleton]
+  by_cases ha : P a <;> by_cases hb : P b <;> simp [da, db, ha, hb, card_insert_of_notMem, hne]
 
 omit [DecidableEq V] in
 lemma natCard_dart_subtype (P : G.Dart → Prop) [DecidablePred P] :

@@ -148,14 +148,11 @@ theorem card_contentFiber_descentSet_map_equiv {n m : ℕ}
       descentSet w = S).card =
     ((contentFiber (n := n + 1) μ).filter fun w =>
       descentSet w = S).card := by
-  rw [← Int.ofNat_inj]
-  rw [← coeff_exactDescentContentEnumerator,
-    ← coeff_exactDescentContentEnumerator, toFinsupp_map_equiv]
-  have h := congrArg
-    (fun p => p.coeff (Finsupp.mapDomain e μ.toFinsupp))
-    (rename_exactDescentContentEnumerator S m e)
-  rw [MvPolynomial.coeff_rename_mapDomain e e.injective] at h
-  exact h.symm
+  rw [← Int.ofNat_inj, ← coeff_exactDescentContentEnumerator,
+    ← coeff_exactDescentContentEnumerator, toFinsupp_map_equiv,
+    ← MvPolynomial.coeff_rename_mapDomain e e.injective (exactDescentContentEnumerator S m)
+      μ.toFinsupp,
+    rename_exactDescentContentEnumerator]
 
 end
 

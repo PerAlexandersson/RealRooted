@@ -119,19 +119,14 @@ theorem annulusCircleDifference_isIn : IsIn annulusCircleDifference acceptanceAn
 in the inner disc and outside the outer disc. -/
 theorem annulusCircleDifference_isNullHomologous :
     IsNullHomologous annulusCircleDifference acceptanceAnnulus := by
-  rw [isNullHomologous_iff]
-  intro z hz
+  refine isNullHomologous_iff.2 fun z hz => ?_
   simp only [acceptanceAnnulus, mem_ofPred_eq, not_and_or, not_lt] at hz
   rw [annulusCircleDifference, map_sub]
   rcases hz with hz | hz
-  · rw [windingNumber_circleCycle_eq_one_of_norm_lt
-        (lt_of_le_of_lt hz (by norm_num)),
-      windingNumber_circleCycle_eq_one_of_norm_lt
-        (lt_of_le_of_lt hz (by norm_num)), sub_self]
-  · rw [windingNumber_circleCycle_eq_zero_of_lt_norm (by norm_num)
-        (lt_of_lt_of_le (by norm_num) hz),
-      windingNumber_circleCycle_eq_zero_of_lt_norm (by norm_num)
-        (lt_of_lt_of_le (by norm_num) hz), sub_self]
+  · rw [windingNumber_circleCycle_eq_one_of_norm_lt (by linarith),
+      windingNumber_circleCycle_eq_one_of_norm_lt (by linarith), sub_self]
+  · rw [windingNumber_circleCycle_eq_zero_of_lt_norm (by norm_num) (by linarith),
+      windingNumber_circleCycle_eq_zero_of_lt_norm (by norm_num) (by linarith), sub_self]
 
 /-- The inverse function is holomorphic throughout the acceptance annulus. -/
 theorem differentiableOn_inv_acceptanceAnnulus :

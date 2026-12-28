@@ -160,15 +160,9 @@ private theorem all_zero_of_polynomial_eq_zero {p : IntPoly} (h : polynomial p =
   | nil => rfl
   | cons a p ih =>
     have ha : a = 0 := by
-      have hc := congrArg (fun f : ℝ[X] => f.coeff 0) h
-      exact_mod_cast (show (a : ℝ) = 0 by
-        simpa only [polynomial, ofList_cons, coeff_add, coeff_C_zero,
-          coeff_X_mul_zero, add_zero, coeff_zero] using hc)
+      simpa [polynomial, ofList_cons] using congrArg (fun f : ℝ[X] => f.coeff 0) h
     subst a
-    have hp : polynomial p = 0 := by
-      simpa only [polynomial, ofList_cons, Int.cast_zero, C_0, zero_add,
-        mul_eq_zero, X_ne_zero, false_or] using h
-    simp only [List.all_cons, beq_self_eq_true, Bool.true_and, ih hp]
+    simp [ih (by simpa [polynomial, ofList_cons] using h)]
 
 /-- Polynomial equality is complete for the trailing-zero-tolerant list checker. -/
 theorem eqCheck_of_polynomial_eq {p q : IntPoly} (h : polynomial p = polynomial q) :

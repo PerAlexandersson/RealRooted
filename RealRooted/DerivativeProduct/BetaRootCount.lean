@@ -207,17 +207,13 @@ private theorem card_roots_filter_add {β : ℝ} (hβ : 0 < β) {g : ℝ[X]}
     (hg : IsRealRootedIn (Icc (-1 : ℝ) 0) g) (hg1 : g.natDegree = 1) (ds : List ℕ) (t : ℝ) :
     (((betaProductList β (ds.map fun d => g ^ d)).roots.filter (· ≤ t)).card : ℝ) +
       ((betaProductList β (ds.map fun d => g ^ d)).roots.filter (t < ·)).card = ds.sum := by
-  have hp : ∀ p ∈ ds.map (fun d => g ^ d), IsRealRootedIn (Icc (-1 : ℝ) 0) p := by
-    intro p hmem
-    obtain ⟨d, _, rfl⟩ := List.mem_map.mp hmem
-    exact hg.pow d
+  have hp : ∀ p ∈ ds.map (fun d => g ^ d), IsRealRootedIn (Icc (-1 : ℝ) 0) p :=
+    List.forall_mem_map.2 fun d _ ↦ hg.pow d
   have hn := natDegree_betaProductList hβ (fun p hmem => (hp p hmem).ne_zero)
   simp only [List.map_map, Function.comp_def, natDegree_pow, hg1, mul_one, List.map_id'] at hn
-  have he := congrArg Multiset.card (Multiset.filter_add_not (fun r : ℝ => r ≤ t)
-    (betaProductList β (ds.map fun d => g ^ d)).roots)
-  simp only [Multiset.card_add, not_le] at he
-  rw [← (isRealRootedIn_betaProductList hβ hp).splits.natDegree_eq_card_roots, hn] at he
-  exact_mod_cast he
+  rw [← hn, (isRealRootedIn_betaProductList hβ hp).splits.natDegree_eq_card_roots,
+    Multiset.card_eq_countP_add_countP (· ≤ t) (betaProductList β (ds.map fun d => g ^ d)).roots]
+  simp only [not_le, Multiset.countP_eq_card_filter, Nat.cast_add]
 
 /-- The normalized bound is attained for every prescribed list of factor degrees with
 positive total degree, at one threshold strictly below zero. -/

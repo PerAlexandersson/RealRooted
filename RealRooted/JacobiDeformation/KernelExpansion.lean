@@ -274,13 +274,8 @@ theorem appellJacobiKernel_eq_diagonal_monic_sum
           (shiftedJacobiMonic a (c - 1) (d - 1)).eval z) *
           shiftedJacobiMonic a (c - 1) (d - 1) := by
   rw [appellJacobiKernel_eq_appellKernelCoefficientMatrix m b hc hd z]
-  apply Finset.sum_congr rfl
-  intro a _
-  rw [Finset.sum_eq_single a]
-  · intro e _ hea
-    rw [appellKernelCoefficientMatrix_offDiagonal_eq_zero m b hc hd a e (Ne.symm hea)]
-    simp
-  · simp
+  refine Finset.sum_congr rfl fun a _ => Finset.sum_eq_single a (fun e _ hea => ?_) (by simp)
+  simp [appellKernelCoefficientMatrix_offDiagonal_eq_zero m b hc hd a e (Ne.symm hea)]
 
 private theorem normalizedJacobiFunctional_normalized_mul_monic
     {c d : ℝ} (hc : 0 < c) (hd : 0 < d) (j k : ℕ) :
