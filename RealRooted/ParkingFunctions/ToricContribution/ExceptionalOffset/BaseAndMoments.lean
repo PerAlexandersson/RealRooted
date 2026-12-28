@@ -79,13 +79,10 @@ theorem exceptionalBaseCoeff_succ_mul (m ε k : ℕ) :
   simp only [exceptionalBaseCoeff]
   rw [realRisingFactorial_succ, realRisingFactorial_succ,
     realRisingFactorial_succ, Nat.factorial_succ]
-  have hC : 0 < realRisingFactorial ((ε : ℝ) + 1 / 2) k := by
-    apply realRisingFactorial_pos
-    positivity
-  have hk : 0 < (k.factorial : ℝ) := by positivity
-  have hsucc : 0 < (k : ℝ) + 1 := by positivity
+  have hC : 0 < realRisingFactorial ((ε : ℝ) + 1 / 2) k :=
+    realRisingFactorial_pos k (by positivity)
   push_cast
-  field_simp [hC.ne', hk.ne', hsucc.ne']
+  field_simp [hC.ne']
 
 theorem exceptionalBaseCoeff_succ_degree_eq_zero (m ε : ℕ) :
     exceptionalBaseCoeff m ε (m + 1) = 0 := by

@@ -464,18 +464,11 @@ private theorem continuousLinearMap_ext_of_eq_on_span {q N : ℕ} {ι : Type*}
 theorem exp_neg_morrisAContinuous_eq_flow (q N : ℕ) (t : ℝ) :
     NormedSpace.exp ((-t) • morrisAContinuous q N) =
       morrisAFlowContinuous q N t := by
-  apply continuousLinearMap_ext_of_eq_on_span (morrisMsymm q N)
-    (morrisMsymm_mem q N) rfl
-  intro i
-  let x := morrisDegreeEquiv q N (morrisMsymmDegree q N i)
-  have hx : ((-t) • morrisAContinuous q N) x =
-      (-t * morrisAWeight i.2.1) • x := by
-    rw [smul_apply, morrisAContinuous_morrisMsymm]
-    simp only [x, smul_smul]
-  change NormedSpace.exp ((-t) • morrisAContinuous q N) x =
-    morrisAFlowContinuous q N t x
-  rw [ContinuousLinearMap.exp_apply_of_eigenvector _ _ _ hx]
-  exact morrisAFlowContinuous_morrisMsymm q N t i |>.symm
+  refine continuousLinearMap_ext_of_eq_on_span _ (morrisMsymm_mem q N) rfl _ _ fun i => ?_
+  have hx := congrArg ((-t) • ·) (morrisAContinuous_morrisMsymm q N i)
+  exact (ContinuousLinearMap.exp_apply_of_eigenvector _ _ (-t * morrisAWeight i.2.1)
+    (by simpa [smul_smul, morrisMsymmDegree] using hx)).trans
+    (morrisAFlowContinuous_morrisMsymm q N t i).symm
 
 private theorem isSymmetric_prod_esymm_real (q : ℕ)
     (s : Multiset ℕ) :

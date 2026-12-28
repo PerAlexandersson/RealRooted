@@ -62,13 +62,10 @@ theorem exists_rootPolynomial_eq_mul_of_pairs {K : Set ℝ[X]} {S : Set ℝ}
   induction m using Multiset.induction_on with
   | empty => exact ⟨1, 1, by simp [rootPolynomial], h1, Or.inl rfl⟩
   | cons a m ih =>
-    obtain ⟨F, R, hFR, hF, hR⟩ := ih fun r hr ↦ hm r (Multiset.mem_cons_of_mem hr)
-    have ha : a ∈ S := hm a (Multiset.mem_cons_self a m)
-    rcases hR with rfl | ⟨r, hr, rfl⟩
-    · exact ⟨F, X - C a, by rw [rootPolynomial_cons, hFR]; ring, hF,
-        Or.inr ⟨a, Multiset.mem_cons_self a m, rfl⟩⟩
-    · refine ⟨F * ((X - C a) * (X - C r)), 1, by rw [rootPolynomial_cons, hFR]; ring,
-        hmul _ hF _ (hpair a ha r (hm r (Multiset.mem_cons_of_mem hr))), Or.inl rfl⟩
+    obtain ⟨F, R, hFR, hF, rfl | ⟨r, hr, rfl⟩⟩ := ih fun r hr ↦ hm r (by simp [hr])
+    · exact ⟨F, X - C a, by rw [rootPolynomial_cons, hFR]; ring, hF, .inr ⟨a, by simp, rfl⟩⟩
+    · exact ⟨F * ((X - C a) * (X - C r)), 1, by rw [rootPolynomial_cons, hFR]; ring,
+        hmul _ hF _ (hpair a (hm a (by simp)) r (hm r (by simp [hr]))), .inl rfl⟩
 
 /-- Pair the roots on each side of an interval, leaving at most one linear factor per side. -/
 theorem IsRealRootedIn.exists_factorization_of_pairs {S : Set ℝ} {K : Set ℝ[X]} {p : ℝ[X]}

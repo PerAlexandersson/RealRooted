@@ -211,16 +211,11 @@ private theorem exists_pos_hasDerivAt_of_eval_eq_zero (hy : y ≠ 0) (hgh : g * 
     (hR : residual a b c y = 0) (hT : weightDefect a (b - a.derivative) g h = 0) {r : ℝ}
     (hr : y.eval r = 0) (har : a.eval r ≠ 0) (hhr : h.eval r ≠ 0) (hjr : 0 < j.eval r) :
     ∃ d, 0 < d ∧ HasDerivAt (fun t => (g * cross a b y).eval t / h.eval t) d r := by
-  have ha : a ≠ 0 := by
-    rintro rfl
-    simp at har
-  have hy' : y.derivative.eval r ≠ 0 :=
-    eval_derivative_ne_zero_of_second_order_ode hy hR hr har
-  refine ⟨_, ?_, hasDerivAt_cross_div a b c y g h j ha hgh hR hT hhr⟩
+  have hy' := eval_derivative_ne_zero_of_second_order_ode hy hR hr har
+  refine ⟨_, ?_, hasDerivAt_cross_div a b c y g h j (fun ha => har (by simp [ha])) hgh hR hT hhr⟩
   have hW : (lin a b y).eval r = 2 * a.eval r * y.derivative.eval r := by simp [lin, hr]
-  have hsq : 0 < (2 * a.eval r * y.derivative.eval r) ^ 2 := by positivity
-  rw [eval_mul, eval_sub, eval_mul, eval_pow, eval_pow, hr, hW, zero_pow two_ne_zero, mul_zero,
-    sub_zero]
+  simp only [eval_mul, eval_sub, eval_pow, hr, hW, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+    zero_pow, mul_zero, sub_zero]
   positivity
 
 variable {a b c y g h j}

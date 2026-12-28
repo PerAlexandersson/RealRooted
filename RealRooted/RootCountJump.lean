@@ -798,15 +798,11 @@ theorem exists_common_nonRoot_threshold_no_mem_Ioc
       (∀ r ∈ f.roots, r ≤ x ∨ x' < r) ∧
       (∀ r ∈ g.roots, r ≤ x ∨ x' < r) := by
   obtain ⟨x', hxx', hgap⟩ := exists_threshold_no_mem_Ioc (f.roots + g.roots) x
-  refine ⟨x', hxx', ?_, ?_, ?_, ?_⟩
-  · intro hval
-    rcases hgap x' ((mem_roots_add_iff_isRoot_or_isRoot hf hg).mpr (Or.inl hval)) with
-      hx' | hx' <;> linarith
-  · intro hval
-    rcases hgap x' ((mem_roots_add_iff_isRoot_or_isRoot hf hg).mpr (Or.inr hval)) with
-      hx' | hx' <;> linarith
-  · exact fun r hr => hgap r (Multiset.mem_add.mpr (Or.inl hr))
-  · exact fun r hr => hgap r (Multiset.mem_add.mpr (Or.inr hr))
+  have key (h : f.IsRoot x' ∨ g.IsRoot x') : False := by
+    rcases hgap x' ((mem_roots_add_iff_isRoot_or_isRoot hf hg).mpr h) with hx' | hx' <;> linarith
+  exact ⟨x', hxx', fun h => key (.inl h), fun h => key (.inr h),
+    fun r hr => hgap r (Multiset.mem_add.mpr (.inl hr)),
+    fun r hr => hgap r (Multiset.mem_add.mpr (.inr hr))⟩
 
 /-- Push a threshold up to a common non-root without changing lower root
 counts for either polynomial. -/

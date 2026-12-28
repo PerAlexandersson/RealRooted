@@ -26,17 +26,12 @@ theorem exists_monic_natDegree_two_dvd (p : ℝ[X]) (hp : 2 ≤ p.natDegree) :
     ∃ q : ℝ[X], q.Monic ∧ q.natDegree = 2 ∧ q ∣ p := by
   classical
   have hp0 : p ≠ 0 := by
-    intro h
-    simp [h] at hp
-  have hmonic : IsMonicOfDegree (normalize p) (p.natDegree - 2 + 2) := by
-    refine ⟨?_, monic_normalize hp0⟩
-    simp only [natDegree_normalize]
-    lia
-  obtain ⟨q, r, hq, _, hfactor⟩ :=
-    hmonic.eq_isMonicOfDegree_two_mul_isMonicOfDegree
-  refine ⟨q, hq.monic, hq.natDegree_eq, ?_⟩
-  apply dvd_normalize_iff.mp
-  exact ⟨r, hfactor⟩
+    rintro rfl
+    simp at hp
+  obtain ⟨q, r, hq, _, hfactor⟩ := (show IsMonicOfDegree (normalize p) (p.natDegree - 2 + 2) from
+    ⟨by rw [natDegree_normalize]; lia, monic_normalize hp0⟩
+    ).eq_isMonicOfDegree_two_mul_isMonicOfDegree
+  exact ⟨q, hq.monic, hq.natDegree_eq, dvd_normalize_iff.mp ⟨r, hfactor⟩⟩
 
 /-- The coefficient form of a real monic quadratic. -/
 theorem Monic.eq_X_sq_add_C_mul_X_add_C {q : ℝ[X]} (hq : q.Monic)

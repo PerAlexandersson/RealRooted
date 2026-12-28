@@ -150,15 +150,10 @@ theorem eval_coordinateWronskian_nonneg_iff_finset
     (hP : P.vars ⊆ s) (hQ : Q.vars ⊆ s) :
     (∀ i x, 0 ≤ eval x (coordinateWronskian P Q i)) ↔
       ∀ i ∈ s, ∀ x, 0 ≤ eval x (coordinateWronskian P Q i) := by
-  classical
-  constructor
-  · exact fun h i hi x => h i x
-  · intro h i x
-    by_cases hi : i ∈ s
-    · exact h i hi x
-    · have hiP : i ∉ P.vars := fun hiVars => hi (hP hiVars)
-      have hiQ : i ∉ Q.vars := fun hiVars => hi (hQ hiVars)
-      rw [coordinateWronskian_eq_zero_of_notMem_vars hiP hiQ, map_zero]
+  refine ⟨fun h i _ x => h i x, fun h i x => ?_⟩
+  by_cases hi : i ∈ s
+  · exact h i hi x
+  · rw [coordinateWronskian_eq_zero_of_notMem_vars (mt (@hP i) hi) (mt (@hQ i) hi), map_zero]
 
 /-- Coordinate Wronskians commute with injective variable renamings. -/
 theorem coordinateWronskian_rename

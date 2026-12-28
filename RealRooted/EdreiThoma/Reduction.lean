@@ -85,17 +85,13 @@ private lemma expSeq_entry {ε : ℝ} (hε : 0 < ε) (m i j : ℕ) :
     toeplitz (expSeq ε) (m + i) j =
       ε ^ (m + i) / ((m + i).factorial : ℝ) *
         ((ε ^ j)⁻¹ * ((m + i).descFactorial j : ℝ)) := by
-  rw [toeplitz_apply]
-  unfold expSeq
+  simp only [toeplitz_apply, expSeq]
   split_ifs with h
-  · have h1 := Nat.factorial_mul_descFactorial h
-    have h2 : ε ^ (m + i) = ε ^ (m + i - j) * ε ^ j := by rw [← pow_add]; congr 1; lia
-    rw [← h1, h2]
+  · have := (Nat.descFactorial_pos.2 h).ne'
+    rw [← Nat.factorial_mul_descFactorial h, ← pow_sub_mul_pow ε h]
     push_cast
-    have : (0:ℝ) < ((m+i-j).factorial : ℝ) := by positivity
-    have : (0:ℝ) < ((m+i).descFactorial j : ℝ) := Nat.cast_pos.mpr (Nat.descFactorial_pos.mpr h)
     field_simp
-  · rw [(Nat.descFactorial_eq_zero_iff_lt).mpr (by lia)]; simp
+  · simp [Nat.descFactorial_eq_zero_iff_lt.2 (by lia : m + i < j)]
 
 /-- The coefficient sequence of `exp (ε z)` is Pólya-frequency when `ε ≥ 0`. -/
 theorem isPolyaFreqSeq_expSeq {ε : ℝ} (hε : 0 ≤ ε) : IsPolyaFreqSeq (expSeq ε) := by

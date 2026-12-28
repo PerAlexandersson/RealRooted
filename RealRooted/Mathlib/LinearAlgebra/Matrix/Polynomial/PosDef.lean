@@ -77,19 +77,14 @@ theorem leadingCoeff_pos_of_eval_pos {p : ℝ[X]} (h : ∀ x : ℝ, 0 < p.eval x
 /-- A nonzero real polynomial which is nonnegative on the real line has even natural degree. -/
 theorem even_natDegree_of_eval_nonneg {p : ℝ[X]} (hp : p ≠ 0)
     (h : ∀ x : ℝ, 0 ≤ p.eval x) : Even p.natDegree := by
-  have hlead : 0 < p.leadingCoeff := leadingCoeff_pos_of_eval_nonneg hp h
-  have hcomp_ne : p.comp (-X) ≠ 0 := comp_neg_X_eq_zero_iff.not.mpr hp
-  have hcomp : ∀ x : ℝ, 0 ≤ (p.comp (-X)).eval x := by
-    intro x
-    simpa only [eval_comp, eval_neg, eval_X] using h (-x)
+  have hlead := leadingCoeff_pos_of_eval_nonneg hp h
   have hcomp_lead : 0 < (p.comp (-X)).leadingCoeff :=
-    leadingCoeff_pos_of_eval_nonneg hcomp_ne hcomp
+    leadingCoeff_pos_of_eval_nonneg (comp_neg_X_eq_zero_iff.not.mpr hp) fun x => by
+      simpa only [eval_comp, eval_neg, eval_X] using h (-x)
   rw [comp_neg_X_leadingCoeff_eq] at hcomp_lead
-  rcases p.natDegree.even_or_odd with he | ho
-  · exact he
-  · rw [ho.neg_one_pow] at hcomp_lead
-    norm_num at hcomp_lead
-    exact ((not_lt_of_ge hlead.le) hcomp_lead).elim
+  refine p.natDegree.even_or_odd.resolve_right fun ho => ?_
+  rw [ho.neg_one_pow] at hcomp_lead
+  linarith
 
 /-- A real polynomial which is positive on the real line has even natural degree. -/
 theorem even_natDegree_of_eval_pos {p : ℝ[X]} (h : ∀ x : ℝ, 0 < p.eval x) :

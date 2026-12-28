@@ -70,15 +70,11 @@ theorem exists_quasiJacobiPolynomial_orderedRoots
     ∃ x : Fin q → ℝ, StrictMono x ∧ Function.Injective x ∧
       (∀ i, (quasiJacobiPolynomial q α β τ).IsRoot (x i)) ∧
         ∀ r, (quasiJacobiPolynomial q α β τ).IsRoot r → ∃ i, x i = r := by
-  obtain ⟨hquasi_ne, hquasi_splits, hquasi_simple⟩ :=
-    quasiJacobiPolynomial_ne_zero_splits_hasSimpleRoots hq hα hβ
-  have hdegree : (quasiJacobiPolynomial q α β τ).natDegree = q :=
-    (quasiJacobiPolynomial_isMonicOfDegree hq hα hβ).natDegree_eq
-  obtain ⟨x, hxmono, hxroots⟩ := Polynomial.exists_strictMono_roots
-    hquasi_splits hdegree hquasi_simple.roots_nodup
-  refine ⟨x, hxmono, hxmono.injective, hxroots, ?_⟩
-  intro r hr
-  exact exists_index_eq_of_mem_roots x hxmono hxroots hquasi_ne hdegree.le r
-    ((mem_roots hquasi_ne).mpr hr)
+  obtain ⟨hne, hsplits, hsimple⟩ := quasiJacobiPolynomial_ne_zero_splits_hasSimpleRoots hq hα hβ
+  have hdegree := (quasiJacobiPolynomial_isMonicOfDegree (τ := τ) hq hα hβ).natDegree_eq
+  obtain ⟨x, hxmono, hxroots⟩ :=
+    Polynomial.exists_strictMono_roots hsplits hdegree hsimple.roots_nodup
+  exact ⟨x, hxmono, hxmono.injective, hxroots, fun r hr =>
+    exists_index_eq_of_mem_roots x hxmono hxroots hne hdegree.le r ((mem_roots hne).mpr hr)⟩
 
 end RealRooted.JacobiDeformation

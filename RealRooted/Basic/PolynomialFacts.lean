@@ -74,17 +74,6 @@ lemma exists_rightmost_root_of_isRealRooted
 /-- Every polynomial has an upper bound for its roots. -/
 lemma exists_root_upper_bound (p : ℝ[X]) :
     ∃ c, ∀ r ∈ p.roots, r ≤ c := by
-  let rs := p.roots.sort (· ≤ ·)
-  by_cases hrs_nil : rs = []
-  · refine ⟨0, ?_⟩
-    have hroots_nil : p.roots = 0 := by
-      simpa [rs, hrs_nil] using (Multiset.sort_eq (s := p.roots) (r := (· ≤ ·))).symm
-    simp [hroots_nil]
-  · refine ⟨rs.getLast hrs_nil, ?_⟩
-    have hrs_sorted : rs.Pairwise (· ≤ ·) := by simp [rs]
-    intro r hr
-    have hr_mem : r ∈ rs := by
-      apply Multiset.mem_coe.mp
-      simpa [rs] using hr
-    exact hrs_sorted.rel_getLast hr_mem
+  obtain ⟨c, hc⟩ := p.roots.toFinset.bddAbove
+  exact ⟨c, fun r hr => hc (Multiset.mem_toFinset.2 hr)⟩
 end RealRooted

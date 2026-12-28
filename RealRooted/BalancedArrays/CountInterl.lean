@@ -395,16 +395,11 @@ private theorem exists_le_and_le_of_forall_eq {ι : Type*} {s : Finset ι} {P : 
     (hbd : ∀ i ∈ s, P i → m ≤ a i ∧ a i ≤ m + 1) (hb : m ≤ b ∧ b ≤ m + 1)
     (heq : ∀ k, (∀ i ∈ s, P i → a i = k) → b = k) :
     (∃ i ∈ s, P i ∧ a i ≤ b) ∧ ∃ j ∈ s, P j ∧ b ≤ a j := by
-  constructor
-  · by_contra hne
-    push Not at hne
-    exact (hne i₀ hi₀ hP₀).not_ge ((hbd i₀ hi₀ hP₀).2.trans (heq (m + 1) fun i hi hP =>
-      le_antisymm (hbd i hi hP).2 ((Nat.succ_le_succ hb.1).trans (hne i hi hP))).ge)
-  · by_contra hne
-    push Not at hne
-    exact (hne i₀ hi₀ hP₀).not_ge ((heq m fun i hi hP => le_antisymm
-      (Nat.lt_succ_iff.1 ((hne i hi hP).trans_le hb.2)) (hbd i hi hP).1).le.trans
-      (hbd i₀ hi₀ hP₀).1)
+  constructor <;> by_contra! hne
+  · have := heq (m + 1) fun i hi hP => by linarith [hne i hi hP, (hbd i hi hP).2, hb.1]
+    linarith [hne i₀ hi₀ hP₀, (hbd i₀ hi₀ hP₀).2]
+  · have := heq m fun i hi hP => by linarith [hne i hi hP, (hbd i hi hP).1, hb.2]
+    linarith [hne i₀ hi₀ hP₀, (hbd i₀ hi₀ hP₀).1]
 
 /-- **Count sandwich (common left interleaver).**  At a point where the sum and all nonzero
 `g i` are nonzero, the count of the sum lies between the counts of two nonzero terms, and
