@@ -84,17 +84,15 @@ theorem filter_matchingsOn_not_forall_not_mem (S : Finset V) (v : V) :
       ((S.erase v).filter (G.Adj v)).biUnion
         fun u => (G.matchingsOn S).filter (s(v, u) ∈ ·) := by
   ext M
-  simp only [mem_filter, mem_biUnion, mem_erase]
+  simp only [mem_filter, mem_biUnion, mem_erase, not_forall, not_not, exists_prop]
   constructor
-  · rintro ⟨hM, h⟩
-    push Not at h
-    obtain ⟨e, he, hve⟩ := h
+  · rintro ⟨hM, e, he, hve⟩
     obtain ⟨u, rfl⟩ := Sym2.mem_iff_exists.1 hve
-    have hadj : G.Adj v u := G.mem_edgeSet.1 ((mem_matchingsOn.1 hM).1 _ he).1
-    exact ⟨u, ⟨⟨hadj.ne', ((mem_matchingsOn.1 hM).1 _ he).2 u (Sym2.mem_mk_right _ _)⟩,
-      hadj⟩, hM, he⟩
+    have h := (mem_matchingsOn.1 hM).1 _ he
+    exact ⟨u, ⟨⟨(G.mem_edgeSet.1 h.1).ne', h.2 u (Sym2.mem_mk_right _ _)⟩,
+      G.mem_edgeSet.1 h.1⟩, hM, he⟩
   · rintro ⟨u, -, hM, he⟩
-    exact ⟨hM, fun h => h _ he (Sym2.mem_mk_left _ _)⟩
+    exact ⟨hM, _, he, Sym2.mem_mk_left _ _⟩
 
 /-- A matching contains at most one edge `s(v, u)` through a given vertex `v`. -/
 theorem pairwiseDisjoint_filter_mem_matchingsOn (S : Finset V) (v : V) :

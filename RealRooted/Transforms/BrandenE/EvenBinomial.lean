@@ -104,15 +104,9 @@ theorem fPolynomial_one_sub_X_pow (n : ℕ) :
   | zero => simp [fPolynomial]
   | succ n ih =>
       have hdeg : ((1 - X) ^ n : ℝ[X]).natDegree ≤ n := by
-        have hlin : (1 - X : ℝ[X]).natDegree = 1 := by
-          compute_degree
-          norm_num
-        simp_all
-      rw [pow_succ']
-      rw [show (1 - X) * (1 - X) ^ n =
-          C (-1 : ℝ) * ((X - C 1) * (1 - X) ^ n) by grind]
-      rw [fPolynomial_C_mul,
-        fPolynomial_X_sub_C_mul_succ n 1 hdeg, ih]
+        simpa using natDegree_pow_le_of_le n (by compute_degree : (1 - X : ℝ[X]).natDegree ≤ 1)
+      rw [pow_succ', show (1 - X) * (1 - X) ^ n = C (-1 : ℝ) * ((X - C 1) * (1 - X) ^ n) by grind,
+        fPolynomial_C_mul, fPolynomial_X_sub_C_mul_succ n 1 hdeg, ih]
       simp
 
 private theorem two_mul_even_binomial_sum (a b : ℝ[X]) (n : ℕ) :

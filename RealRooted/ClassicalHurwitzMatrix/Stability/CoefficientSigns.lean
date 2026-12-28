@@ -130,14 +130,10 @@ private theorem forall_coeff_pos_mul {a b : ℝ[X]}
   intro k hk
   rw [natDegree_mul ha0 hb0] at hk
   rw [coeff_mul]
-  apply Finset.sum_pos'
-  · intro x _
-    exact mul_nonneg (hasNonnegCoeffs_of_forall_coeff_pos ha x.1)
-      (hasNonnegCoeffs_of_forall_coeff_pos hb x.2)
-  · refine ⟨(min k a.natDegree, k - min k a.natDegree), ?_, ?_⟩
-    · rw [Finset.mem_antidiagonal]
-      lia
-    · exact mul_pos (ha _ (min_le_right _ _)) (hb _ (by lia))
+  exact Finset.sum_pos' (fun x _ => mul_nonneg (hasNonnegCoeffs_of_forall_coeff_pos ha x.1)
+      (hasNonnegCoeffs_of_forall_coeff_pos hb x.2))
+    ⟨(min k a.natDegree, k - min k a.natDegree), Finset.mem_antidiagonal.2 (by lia),
+      mul_pos (ha _ (min_le_right _ _)) (hb _ (by lia))⟩
 
 /-- A real polynomial with positive leading coefficient and no zeros in the
 open right half-plane has nonnegative coefficients. -/

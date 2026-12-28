@@ -100,15 +100,10 @@ theorem factorialCoeff_mul (f g : PowerSeries ℝ[X]) (n : ℕ) :
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, mul_sum]
   apply sum_congr rfl
   intro k hk
-  have hfac : (n.choose k : ℝ) * (k.factorial : ℝ) * ((n - k).factorial : ℝ) =
-      (n.factorial : ℝ) := by
-    exact_mod_cast Nat.choose_mul_factorial_mul_factorial (by have := mem_range.mp hk; lia)
-  rw [show C (n.choose k : ℝ) * (C (k.factorial : ℝ) * PowerSeries.coeff k f) *
-      (C ((n - k).factorial : ℝ) * PowerSeries.coeff (n - k) g) =
-      C ((n.choose k : ℝ) * (k.factorial : ℝ) * ((n - k).factorial : ℝ)) *
-        (PowerSeries.coeff k f * PowerSeries.coeff (n - k) g) by
-    simp only [map_mul]
-    ring, hfac]
+  have hfac : (n.choose k : ℝ) * k.factorial * (n - k).factorial = n.factorial := by
+    exact_mod_cast Nat.choose_mul_factorial_mul_factorial (mem_range_succ_iff.mp hk)
+  simp only [← hfac, map_mul]
+  ring
 
 /-- The block-weight series with zero constant term and coefficient `w n / n!`. -/
 noncomputable def blockWeightSeries (w : ℕ → ℝ[X]) : PowerSeries ℝ[X] :=

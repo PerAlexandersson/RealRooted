@@ -257,15 +257,9 @@ private lemma fPolynomial_natDegree_factor_of_isRoot_of_ne_one
     ∃ q, p = (X - C r) * q ∧
       fPolynomial p.natDegree p =
         C (1 - r) * (X - C (r / (1 - r))) * fPolynomial q.natDegree q := by
-  obtain ⟨q, hq⟩ := dvd_iff_isRoot.mpr hr
-  have hq' : p = (X - C r) * q := by lia
-  have hq_ne : q ≠ 0 := by simp_all
-  have hdeg_eq : p.natDegree = q.natDegree + 1 := by
-    simpa [Nat.add_comm] using
-      (show p.natDegree = 1 + q.natDegree by
-        rw [hq', natDegree_mul (X_sub_C_ne_zero r) hq_ne, natDegree_X_sub_C])
-  refine ⟨q, hq', ?_⟩
-  rw [hdeg_eq, hq']
+  obtain ⟨q, rfl⟩ := dvd_iff_isRoot.mpr hr
+  refine ⟨q, rfl, ?_⟩
+  rw [natDegree_mul (X_sub_C_ne_zero r) (right_ne_zero_of_mul hp_ne), natDegree_X_sub_C, add_comm]
   simpa using fPolynomial_X_sub_C_mul_succ_of_ne_one q.natDegree hr1 (p := q) le_rfl
 
 /-- The root multiset is transported by the Möbius map. -/

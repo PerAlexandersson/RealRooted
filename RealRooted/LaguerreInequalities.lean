@@ -113,16 +113,11 @@ theorem exists_splits_derivative_laguerreForm_nonneg_not_splits :
   have h1 : derivative (X ^ 4 - 1 : ℝ[X]) = C 4 * X ^ 3 := by
     rw [derivative_sub, derivative_X_pow, derivative_one, sub_zero]
     norm_num
-  refine ⟨X ^ 4 - 1, ?_, ?_, ?_⟩
-  · rw [h1]
-    exact (Splits.C 4).mul (Splits.pow Splits.X 3)
-  · intro t
-    simp only [eval_laguerreForm, h1, derivative_mul, derivative_C, derivative_X_pow]
-    simp
+  refine ⟨X ^ 4 - 1, ?_, fun t => ?_, fun h => ?_⟩
+  · exact h1 ▸ (Splits.C 4).mul (Splits.pow Splits.X 3)
+  · simp [eval_laguerreForm, h1]
     nlinarith [sq_nonneg t, pow_two_nonneg (t ^ 2), sq_nonneg (t ^ 3)]
-  · intro h
-    have := ((splits_iff_splits_derivative_and_forms_nonneg _).mp h).2 0
-    simp only [eval_secondLaguerreForm, h1, derivative_mul, derivative_C, derivative_X_pow] at this
-    norm_num at this
+  · have := ((splits_iff_splits_derivative_and_forms_nonneg _).mp h).2 0
+    norm_num [eval_secondLaguerreForm, h1] at this
 
 end RealRooted

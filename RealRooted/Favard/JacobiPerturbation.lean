@@ -318,18 +318,10 @@ private theorem exists_root_le_of_interlaces {g f : ℝ[X]} (hi : Interlaces g f
     {r : ℝ} (hr : g.IsRoot r) : ∃ s, f.IsRoot s ∧ s ≤ r := by
   obtain ⟨hf, hg, hd, rs, ss, hrs, _, hfr, hgr, hint⟩ := hi
   have hrmem : r ∈ ss := Multiset.mem_coe.mp (hgr ▸ (mem_roots hg.1).mpr hr)
-  have hlen : 0 < rs.length := by
-    have he : rs.length = f.natDegree := by
-      rw [← Multiset.coe_card, hfr, splits_iff_card_roots.mp hf.2]
-    lia
-  obtain ⟨s, rs, rfl⟩ := List.exists_cons_of_ne_nil (by
-    intro he
-    rw [he] at hlen
-    exact (Nat.not_lt_zero 0) hlen : rs ≠ [])
-  refine ⟨s, (mem_roots hf.1).mp ?_, ?_⟩
-  · rw [← hfr]
-    simp only [Multiset.mem_coe, List.mem_cons, true_or]
-  · exact listInterlaces_all_ge ss rs s hint r hrmem
+  cases rs with
+  | nil => cases ss <;> simp [ListInterlaces] at hint hrmem
+  | cons s rs =>
+    exact ⟨s, (mem_roots hf.1).mp (by simp [← hfr]), listInterlaces_all_ge ss rs s hint r hrmem⟩
 
 private theorem row_exists_root_le_first {a b l : ℝ} (hb : 0 < b) (hl : 0 < l) :
     ∀ n, ∃ r, (row a b l (n + 1)).IsRoot r ∧ r ≤ a * l := by

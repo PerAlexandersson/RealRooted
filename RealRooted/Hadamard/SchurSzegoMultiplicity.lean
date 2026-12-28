@@ -132,12 +132,7 @@ theorem exists_schurSzegoComp_X_sub_C_pow_mul_X_pow {n l j : ℕ} {a b : ℝ} {v
   refine ⟨C K * X ^ j * (C ((-a⁻¹) ^ (l - j)) * w.comp (C (-a⁻¹) * X)), ?_, ?_⟩
   · rw [hEq, hw, X_sub_C_pow_mul_comp_C_mul_X ha]
     ring
-  · have hs : -a⁻¹ * -(a * b) = b := by field_simp
-    rw [eval_mul, eval_mul, eval_mul, eval_C, eval_C, eval_pow, eval_X, eval_comp, eval_mul,
-      eval_C, eval_X, hs]
-    have hab : -(a * b) ≠ 0 := neg_ne_zero.mpr (mul_ne_zero ha hb)
-    have hs0 : -a⁻¹ ≠ 0 := neg_ne_zero.mpr (inv_ne_zero ha)
-    exact mul_ne_zero (mul_ne_zero hK (pow_ne_zero _ hab)) (mul_ne_zero (pow_ne_zero _ hs0) hwb)
+  · simp [eval_comp, hK, hwb, ha, hb]
 
 /-- Splitting `q = c X ^ (d + 1) + (X - a) q'` with `c = q(a) / a ^ (d + 1)`. -/
 private theorem exists_eq_C_mul_X_pow_add_X_sub_C_mul {a : ℝ} (ha : a ≠ 0) {d : ℕ} {q : ℝ[X]}

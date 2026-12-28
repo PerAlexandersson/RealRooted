@@ -80,15 +80,10 @@ private theorem factorial_coeff_exp_mul_linear (c : ℝ) (m k : ℕ) :
       ∑ l ∈ range (m + 1), (k.choose l : ℝ) * (m.descFactorial l : ℝ) * c ^ l := by
   rw [mul_comm (PowerSeries.exp ℝ), PowerSeries.coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, mul_sum]
-  apply sum_congr rfl
-  intro l hl
-  rw [coeff_linear_pow, PowerSeries.coeff_exp]
-  have hf : ((m - l).factorial : ℝ) ≠ 0 := by positivity
-  have hh : ((m - l).factorial : ℝ) * (m.descFactorial l : ℝ) =
-      (m.factorial : ℝ) := by
-    exact_mod_cast Nat.factorial_mul_descFactorial (by have := mem_range.mp hl; lia)
-  norm_num only [map_div₀, map_natCast, map_one]
-  rw [← hh]
+  refine sum_congr rfl fun l hl => ?_
+  have hh := Nat.factorial_mul_descFactorial (mem_range_succ_iff.1 hl)
+  rw [coeff_linear_pow, PowerSeries.coeff_exp, ← hh]
+  simp
   field_simp
 
 private theorem factorial_coeff_exp_mul_linear_symm (c : ℝ) (m k : ℕ) :

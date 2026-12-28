@@ -865,12 +865,8 @@ theorem exists_root_near_iterateTDeriv_of_lt_multiplicity
         ‖a - b‖ <
           ((((derivative^[k]) p).natDegree + 1) * ε) ^
             ((((derivative^[k]) p).natDegree : ℝ)⁻¹) * max ‖a‖ 1 := by
-  apply exists_root_near_derivative_iterateTDeriv
-    (n := n) (k := k) (p := p) (a := a) (ε := ε)
-  · exact isRoot_iterate_derivative_of_lt_rootMultiplicity ha
-  · simp_all
-  · grind
-  · grind
+  exact exists_root_near_derivative_iterateTDeriv n k
+    (isRoot_iterate_derivative_of_lt_rootMultiplicity ha) hp_ne hp_splits hε
 
 /-- Adjoining a real linear factor adds the square of the remaining factor
 value to the Laguerre form, so it is positive away from all roots. -/

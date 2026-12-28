@@ -134,35 +134,18 @@ theorem finiteSupersymmetricCoeff_isPolyaFreqSeq
     (hys : ∀ y ∈ ys, 0 ≤ y) :
     IsPolyaFreqSeq (finiteSupersymmetricCoeff xs ys) := by
   have hproduct := isPolyaFreqSeq_coeff_list_prod
-    (xs.map supersymmetricNumeratorFactor ++
-      ys.map supersymmetricDenominatorFactor) (by
-        intro f hf
-        simp only [List.mem_append, List.mem_map] at hf
-        rcases hf with ⟨x, hx, rfl⟩ | ⟨y, hy, rfl⟩
-        · exact numeratorFactor_isPolyaFreqSeq x (hxs x hx)
-        · exact denominatorFactor_isPolyaFreqSeq y (hys y hy))
-  change IsPolyaFreqSeq fun n => PowerSeries.coeff n
-    ((xs.map supersymmetricNumeratorFactor).prod *
-      (ys.map supersymmetricDenominatorFactor).prod)
+    (xs.map supersymmetricNumeratorFactor ++ ys.map supersymmetricDenominatorFactor)
+    (List.forall_mem_append.2 ⟨List.forall_mem_map.2 fun x hx =>
+      numeratorFactor_isPolyaFreqSeq x (hxs x hx), List.forall_mem_map.2 fun y hy =>
+        denominatorFactor_isPolyaFreqSeq y (hys y hy)⟩)
+  unfold finiteSupersymmetricCoeff finiteSupersymmetricSeries
   simpa only [List.prod_append] using hproduct
 
 @[simp]
 theorem finiteSupersymmetricCoeff_zero (xs ys : List ℝ) :
     finiteSupersymmetricCoeff xs ys 0 = 1 := by
-  rw [finiteSupersymmetricCoeff, finiteSupersymmetricSeries,
-    PowerSeries.coeff_zero_eq_constantCoeff_apply, map_mul,
-    map_list_prod, map_list_prod]
-  have hx :
-      (xs.map (PowerSeries.constantCoeff ∘ supersymmetricNumeratorFactor)).prod = 1 := by
-    induction xs with
-    | nil => simp
-    | cons x xs ih => simp [ih]
-  have hy :
-      (ys.map (PowerSeries.constantCoeff ∘ supersymmetricDenominatorFactor)).prod = 1 := by
-    induction ys with
-    | nil => simp
-    | cons y ys ih => simp [ih]
-  rw [List.map_map, List.map_map, hx, hy, mul_one]
+  simp [finiteSupersymmetricCoeff, finiteSupersymmetricSeries,
+    PowerSeries.coeff_zero_eq_constantCoeff_apply, map_list_prod, Function.comp_def]
 
 end
 
