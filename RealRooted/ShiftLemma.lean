@@ -72,15 +72,10 @@ lemma shift_natDegree_of_interlaces {f h : ℝ[X]}
     (hh_ne : h ≠ 0) :
     (f + (X - C 1) * h).natDegree = f.natDegree ∧
     HasPosLeadingCoeff (f + (X - C 1) * h) := by
-  have hXh_deg : ((X - C 1) * h).natDegree = f.natDegree := by
-    rw [natDegree_X_sub_one_mul hh_ne]
-    lia
+  have hXh_deg := (natDegree_X_sub_one_mul hh_ne).trans hdeg
   have hXh_pos := hasPosLeadingCoeff_X_sub_C_mul (r := (1 : ℝ)) hh_pos
-  constructor
-  · exact natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff
-      hXh_deg.symm hf_pos hXh_pos
-  · exact hasPosLeadingCoeff_add_of_same_natDegree
-      hXh_deg.symm hf_pos hXh_pos
+  exact ⟨natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff hXh_deg.symm hf_pos hXh_pos,
+    hasPosLeadingCoeff_add_of_same_natDegree hXh_deg.symm hf_pos hXh_pos⟩
 
 /-- When `deg h = deg f`, the shift combination has degree `deg f + 1`. -/
 lemma shift_natDegree_of_same_degree {f h : ℝ[X]}

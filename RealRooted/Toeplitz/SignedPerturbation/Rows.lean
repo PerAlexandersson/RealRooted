@@ -92,17 +92,13 @@ theorem scaledDenominator_mul_scaledRowSeries (lam ρ : ℝ) :
     scaledDenominator s c lam ρ * scaledRowSeries s c lam ρ = 1 := by
   have h := congrArg (fun f => PowerSeries.rescale ρ (PowerSeries.map (evalRingHom lam) f))
     (denominator_mul_rowSeries s c)
-  have hS : PowerSeries.rescale ρ (PowerSeries.map (evalRingHom lam) (rowSeries s c)) =
-      scaledRowSeries s c lam ρ := by
-    ext n; simp [scaledRowSeries, row]
-  have hD : PowerSeries.rescale ρ (PowerSeries.map (evalRingHom lam) (denominator s c)) =
-      scaledDenominator s c lam ρ := by
-    have hC : ∀ a : ℝ, PowerSeries.rescale ρ (PowerSeries.C a) = PowerSeries.C a := by
-      intro a; ext n
-      simp [PowerSeries.coeff_rescale, PowerSeries.coeff_C]
-      split_ifs <;> simp_all
-    simp [denominator, scaledDenominator, map_sum, hC, mul_pow]
-    simp only [mul_assoc]
-  simpa [map_mul, hS, hD] using h
+  have hC (a : ℝ) : PowerSeries.rescale ρ (PowerSeries.C a) = PowerSeries.C a := by
+    ext n
+    cases n <;> simp [PowerSeries.coeff_rescale, PowerSeries.coeff_C]
+  simp only [map_mul, map_one] at h
+  convert h using 2
+  · simp [denominator, scaledDenominator, map_sum, hC, mul_pow, mul_assoc]
+  · ext n
+    simp [scaledRowSeries, row]
 
 end RealRooted.ToeplitzPerturbation

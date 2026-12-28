@@ -24,18 +24,13 @@ theorem roots_nodup_of_rootSeq_lt {p : ℝ[X]}
     (hstrict : ∀ i j, i < j → j < (SortedRoots.rootMags p).length →
       SortedRoots.rootSeq p i < SortedRoots.rootSeq p j) :
     p.roots.Nodup := by
-  have hpair : (SortedRoots.rootMags p).Pairwise (· < ·) := by
-    rw [List.pairwise_iff_getElem]
+  have hlist : (SortedRoots.rootMags p).Nodup := by
+    rw [List.Nodup, List.pairwise_iff_getElem]
     intro i j hi hj hij
     simpa only [← SortedRoots.rootSeq_eq_getElem p hi,
-      ← SortedRoots.rootSeq_eq_getElem p hj] using hstrict i j hij hj
-  have hlist : (SortedRoots.rootMags p).Nodup :=
-    hpair.imp fun hab => ne_of_lt hab
-  have hcoe : ((SortedRoots.rootMags p : List ℝ) : Multiset ℝ)
-      = p.roots.map (fun r => -r) := by
-    rw [SortedRoots.rootMags, Multiset.sort_eq]
-  have hmap : (p.roots.map (fun r : ℝ => -r)).Nodup := by rwa [← hcoe, Multiset.coe_nodup]
-  exact (Multiset.nodup_map_iff_of_injective neg_injective).mp hmap
+      ← SortedRoots.rootSeq_eq_getElem p hj] using (hstrict i j hij hj).ne
+  exact (Multiset.nodup_map_iff_of_injective neg_injective).mp
+    (by rwa [← Multiset.sort_eq (p.roots.map fun r : ℝ => -r) (· ≤ ·), Multiset.coe_nodup])
 
 /-- The canonical finite amplitude is the corresponding product over all
 other polynomial roots. -/

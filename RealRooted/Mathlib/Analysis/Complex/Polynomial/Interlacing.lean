@@ -168,15 +168,11 @@ private lemma roots_eq_map_of_strictMono_isRoot {β γ : ℂ} {f : ℂ[X]} {d : 
   set φ : Fin d → ℂ := fun i ↦ β + (u i : ℂ) * γ
   have hφ : Function.Injective φ := fun i j hij ↦ hu.injective (by
     simpa [φ, lineCoord_add_real_mul hγ] using congrArg (lineCoord β γ) hij)
-  set L : List ℂ := (List.finRange d).map φ
-  have hnd : (L : Multiset ℂ).Nodup := Multiset.coe_nodup.mpr ((List.nodup_finRange d).map hφ)
-  have hle : (L : Multiset ℂ) ≤ f.roots := Multiset.le_iff_count.mpr fun z ↦ by
-    by_cases hz : z ∈ (L : Multiset ℂ)
-    · rw [Multiset.count_eq_one_of_mem hnd hz]
-      rcases List.mem_map.mp (Multiset.mem_coe.mp hz) with ⟨i, _, rfl⟩
-      exact Nat.pos_of_ne_zero (Multiset.count_ne_zero.mpr ((mem_roots hf).mpr (hroot i)))
-    · simp [Multiset.count_eq_zero_of_notMem hz]
-  exact (Multiset.eq_of_le_of_card_le hle (by simpa [L, ← hd] using card_roots' f)).symm
+  have hnd := Multiset.coe_nodup.mpr ((List.nodup_finRange d).map hφ)
+  refine (Multiset.eq_of_le_of_card_le ((Multiset.le_iff_subset hnd).2 fun z hz ↦ ?_) ?_).symm
+  · rcases List.mem_map.mp (Multiset.mem_coe.mp hz) with ⟨i, _, rfl⟩
+    exact (mem_roots hf).mpr (hroot i)
+  · simpa [← hd] using card_roots' f
 
 /-- If `f` of degree `d` has `d` roots `β + u i * γ` along `complexLine β γ` parameterized by a
 strictly increasing map `u : Fin d → ℝ`, then all roots of `f` lie on `complexLine β γ` and

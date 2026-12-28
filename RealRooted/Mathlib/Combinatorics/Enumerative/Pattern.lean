@@ -86,15 +86,11 @@ theorem sameOrderType_trans [LT α] [LT β] [LT γ]
     l.SameOrderType n := by
   have hlen₁ := sameOrderType_length h₁
   have hlen₂ := sameOrderType_length h₂
-  unfold SameOrderType sameOrderTypeBool at h₁ h₂ ⊢
-  simp only [dite_eq_left (hlen₁.trans hlen₂), dite_eq_left hlen₁, dite_eq_left hlen₂]
-    at h₁ h₂ ⊢
-  apply decide_eq_true
+  simp only [SameOrderType, sameOrderTypeBool, dite_eq_left (hlen₁.trans hlen₂),
+    dite_eq_left hlen₁, dite_eq_left hlen₂, decide_eq_true_eq] at h₁ h₂ ⊢
   intro i j
-  have hh₁ := of_decide_eq_true h₁ i j
-  have hh₂ := of_decide_eq_true h₂ (Fin.cast hlen₁ i) (Fin.cast hlen₁ j)
-  rw [hh₁]
-  simpa only [Fin.cast_cast, Fin.cast_eq_self] using hh₂
+  rw [h₁ i j]
+  simpa only [Fin.cast_cast, Fin.cast_eq_self] using h₂ (Fin.cast hlen₁ i) (Fin.cast hlen₁ j)
 
 /-- Strictly increasing relabelling preserves order type. -/
 theorem sameOrderType_map_of_strictMono [LT α] [LT β]

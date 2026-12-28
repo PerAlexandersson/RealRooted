@@ -81,19 +81,15 @@ degree is exactly `d`. -/
 theorem roots_eq_image_of_ordered_roots (hf : f ≠ 0) (hdeg : f.natDegree ≤ d)
     (hmono : ∀ ⦃i j⦄, i < j → j < d → r i < r j) (hroot : ∀ i < d, f.IsRoot (r i)) :
     f.roots = ((range d).image r).val ∧ f.natDegree = d := by
-  have hcard : ((range d).image r).card = d := by
-    rw [card_image_of_injOn (injOn_range_of_ordered hmono), card_range]
-  have hle : ((range d).image r).val ≤ f.roots := by
-    rw [Multiset.le_iff_subset (nodup _)]
-    intro x hx
-    obtain ⟨i, hi, rfl⟩ := mem_image.mp (mem_val.mp hx)
-    exact (mem_roots hf).mpr (hroot i (mem_range.mp hi))
-  have heq := Multiset.eq_of_le_of_card_le hle (by
-    rw [card_val, hcard]
-    exact (card_roots' f).trans hdeg)
-  refine ⟨heq.symm, le_antisymm hdeg ?_⟩
-  rw [← hcard, ← card_val, heq]
-  exact card_roots' f
+  have hcard : ((range d).image r).val.card = d := by
+    rw [card_val, card_image_of_injOn (injOn_range_of_ordered hmono), card_range]
+  have hle : ((range d).image r).val ≤ f.roots :=
+    (Multiset.le_iff_subset (nodup _)).2 fun x hx => by
+      obtain ⟨i, hi, rfl⟩ := mem_image.mp (mem_val.mp hx)
+      exact (mem_roots hf).mpr (hroot i (mem_range.mp hi))
+  have hc := Multiset.card_le_card hle
+  have hr := card_roots' f
+  exact ⟨(Multiset.eq_of_le_of_card_le hle (by lia)).symm, by lia⟩
 
 /-- The list of `d` increasing roots of a nonzero polynomial of degree at most `d` is its root
 multiset. -/

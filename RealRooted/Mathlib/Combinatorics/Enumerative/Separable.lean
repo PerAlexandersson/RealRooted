@@ -627,18 +627,14 @@ private theorem separablePermutations_eq_biUnion {n : ℕ} (hn : 2 ≤ n) :
     separablePermutations n =
       (Finset.Ico 1 n).biUnion (directFirst n) ∪ (Finset.Ico 1 n).biUnion (skewFirst n) := by
   ext σ
-  rw [Finset.mem_union, Finset.mem_biUnion, Finset.mem_biUnion]
+  simp only [Finset.mem_union, Finset.mem_biUnion, mem_directFirst, mem_skewFirst,
+    mem_separablePermutations]
   constructor
-  · intro hσ
-    have hsep := mem_separablePermutations.mp hσ
-    obtain ⟨m, hm, hmn, hcut | hcut⟩ := exists_hasSumCut_of_isSeparable hn hsep
-    · obtain ⟨m0, hm0I, hm0⟩ := exists_isFirstSumCut ⟨m, hcut⟩
-      exact Or.inl ⟨m0, hm0I, mem_directFirst.mpr ⟨hsep, hm0⟩⟩
-    · obtain ⟨m0, hm0I, hm0⟩ := exists_isFirstSkewCut ⟨m, hcut⟩
-      exact Or.inr ⟨m0, hm0I, mem_skewFirst.mpr ⟨hsep, hm0⟩⟩
-  · rintro (⟨m, -, hσ⟩ | ⟨m, -, hσ⟩)
-    · exact mem_separablePermutations.mpr (mem_directFirst.mp hσ).1
-    · exact mem_separablePermutations.mpr (mem_skewFirst.mp hσ).1
+  · intro hsep
+    obtain ⟨m, -, -, hcut | hcut⟩ := exists_hasSumCut_of_isSeparable hn hsep
+    · exact .inl ((exists_isFirstSumCut ⟨m, hcut⟩).imp fun _ ⟨hI, h⟩ => ⟨hI, hsep, h⟩)
+    · exact .inr ((exists_isFirstSkewCut ⟨m, hcut⟩).imp fun _ ⟨hI, h⟩ => ⟨hI, hsep, h⟩)
+  · rintro (⟨-, -, hσ, -⟩ | ⟨-, -, hσ, -⟩) <;> exact hσ
 
 /-- **Recurrence for the descent enumerator of separable permutations.**
 

@@ -175,16 +175,10 @@ theorem skewSum_containsPattern_iff {m n k : ℕ} (σ : Perm (Fin m)) (τ : Perm
   unfold ContainsPattern
   rw [skewSum_toList, List.containsPattern_append_iff_of_forall_gt _ hp,
     List.containsPattern_map_iff_of_strictMono, List.containsPattern_map_iff_of_strictMono]
-  · intro a b
-    simp only [Function.comp_apply, Fin.lt_def, Fin.val_cast, Fin.val_castAdd]
-  · intro a b
-    simp only [Fin.lt_def, Fin.val_cast, Fin.val_natAdd, Nat.add_lt_add_iff_left]
-  · intro x hx y hy
-    obtain ⟨a, -, rfl⟩ := List.mem_map.mp hx
-    obtain ⟨b, -, rfl⟩ := List.mem_map.mp hy
-    simp only [Function.comp_apply, Fin.lt_def, Fin.val_cast, Fin.val_castAdd, Fin.val_natAdd]
-    have := b.isLt
-    lia
+  · simp [Fin.lt_def, -Fin.val_fin_lt]
+  · simp [Fin.lt_def, -Fin.val_fin_lt]
+  · simpa [Fin.lt_def, -Fin.val_fin_lt] using
+      fun (a : Fin m) (b : Fin n) => Nat.lt_add_left (σ a).val (τ b).isLt
 
 /-- A direct sum avoids `p` exactly when both summands do, if `p` is not a direct sum word. -/
 theorem directSum_avoids_iff {m n k : ℕ} (σ : Perm (Fin m)) (τ : Perm (Fin n))

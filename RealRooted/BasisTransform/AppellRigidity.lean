@@ -90,18 +90,13 @@ theorem shiftedPowerImage_natDegree
     {P : ℕ → ℝ[X]} (hPdeg : ∀ n, (P n).natDegree = n)
     (hPmonic : ∀ n, (P n).Monic) (k : ℕ) (r : ℝ) :
     (shiftedPowerImage P k r).natDegree = k := by
-  let G := basisTransform P ((X + C r) ^ k)
-  have hinput : ((X + C r) ^ k : ℝ[X]).Monic := (monic_X_add_C r).pow k
-  have hinputdeg : ((X + C r) ^ k : ℝ[X]).natDegree = k := by simp
-  have hG_le : G.natDegree ≤ k := by
-    exact (basisTransform_natDegree_le_of_natDegree_le
-      (fun n => (hPdeg n).le) _).trans_eq hinputdeg
-  have hGcoeff : G.coeff k = 1 := by
-    simpa only [G, hinputdeg] using
-      coeff_basisTransform_natDegree_eq_one_of_monic hPdeg hPmonic hinput
-  have hkG : k ≤ G.natDegree := le_natDegree_of_ne_zero (by simp [hGcoeff])
-  have hGdeg : G.natDegree = k := Nat.le_antisymm hG_le hkG
-  rw [shiftedPowerImage, natDegree_comp, hGdeg, natDegree_X_sub_C, mul_one]
+  have h := coeff_basisTransform_natDegree_eq_one_of_monic hPdeg hPmonic
+    ((monic_X_add_C r).pow k)
+  have hle := basisTransform_natDegree_le_of_natDegree_le
+    (fun n => (hPdeg n).le) ((X + C r) ^ k)
+  simp only [natDegree_pow, natDegree_X_add_C, mul_one] at h hle
+  rw [shiftedPowerImage, natDegree_comp, natDegree_X_sub_C, mul_one]
+  exact natDegree_eq_of_le_of_coeff_ne_zero hle (by simp [h])
 
 private theorem coeff_basisTransform_add_pow
     {P : ℕ → ℝ[X]} (hPdeg : ∀ n, (P n).natDegree = n)

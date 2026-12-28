@@ -63,16 +63,9 @@ theorem sign_at_phase {n : ℕ} (hn : h.first ≤ n) {t : ℝ} (ht : t ∈ J)
       (‖h.amplitude t‖ * ‖h.lam t‖ ^ n) * Real.cos ((k : ℝ) * Real.pi)) :
     0 < (-1 : ℝ) ^ k * (P n).eval t := by
   change |h.rest n t| < 2 * ‖h.amplitude t‖ * ‖h.lam t‖ ^ n at hd
-  have herr := abs_lt.mp hd
-  have hsign : (-1 : ℝ) ^ k = 1 ∨ (-1 : ℝ) ^ k = -1 := by
-    rw [neg_one_zpow_eq_ite]
-    split <;> simp
-  rw [h.expand n hn t ht, hp, Real.cos_int_mul_pi]
-  rcases hsign with hsign | hsign
-  · rw [hsign]
-    nlinarith [herr.1]
-  · rw [hsign]
-    nlinarith [herr.2]
+  obtain ⟨h₁, h₂⟩ := abs_lt.mp hd
+  rw [h.expand n hn t ht, hp, Real.cos_int_mul_pi, neg_one_zpow_eq_ite]
+  split_ifs <;> linarith
 
 /-- Effective BKW sample signs on any order-connected domain. Hypotheses are: an exact
 pair expansion valid at `n`; domination on the domain from `N ≤ n`; a continuous real

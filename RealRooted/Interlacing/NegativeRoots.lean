@@ -118,17 +118,10 @@ theorem roots_neg_of_interlaces_of_right_roots_neg {g f : ℝ[X]}
     (hf_neg : ∀ r, f.IsRoot r → r < 0) :
     ∀ r, g.IsRoot r → r < 0 := by
   obtain ⟨hf, hg, _, rs, ss, _, _, hrs_eq, hss_eq, hint⟩ := hgf
-  have hrs_neg : ∀ r ∈ rs, r < 0 := by
-    intro r hr
-    apply hf_neg r
-    apply (Polynomial.mem_roots hf.1).mp
-    simpa [hrs_eq] using Multiset.mem_coe.mpr hr
-  have hss_neg : ∀ s ∈ ss, s < 0 :=
-    listInterlaces_left_lt_of_right_lt hint hrs_neg
+  have hrs_neg : ∀ r ∈ rs, r < 0 := fun r hr =>
+    hf_neg r ((Polynomial.mem_roots hf.1).mp (by simpa [hrs_eq] using Multiset.mem_coe.mpr hr))
   intro r hr
-  apply hss_neg r
-  apply Multiset.mem_coe.mp
-  simp_all
+  exact listInterlaces_left_lt_of_right_lt hint hrs_neg r (Multiset.mem_coe.mp (by simp_all))
 
 /-- A negative bound on the right row of a same-length alternation transfers
 to the left row. -/

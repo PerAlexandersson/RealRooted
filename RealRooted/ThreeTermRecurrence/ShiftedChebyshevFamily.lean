@@ -109,14 +109,10 @@ theorem shiftedChebyshevFamily_eval_zero (c : ℝ) : ∀ n : ℕ,
       simp [shiftedChebyshevFamily]
       ring
   | n + 2 => by
-      rw [shiftedChebyshevFamily, constantLagFamily_add_two]
-      simp only [eval_sub, eval_mul, eval_add, eval_X, eval_C, zero_add, one_pow]
       have ih₁ := shiftedChebyshevFamily_eval_zero c (n + 1)
       have ih₀ := shiftedChebyshevFamily_eval_zero c n
-      simp only [shiftedChebyshevFamily] at ih₁ ih₀
-      rw [ih₁, ih₀]
-      simp only [one_mul]
-      push_cast
+      unfold shiftedChebyshevFamily at *
+      simp [constantLagFamily_add_two, ih₁, ih₀]
       ring
 
 /-- The reflected recurrence from issue #2294. -/

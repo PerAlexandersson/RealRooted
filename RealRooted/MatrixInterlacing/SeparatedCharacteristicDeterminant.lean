@@ -116,16 +116,11 @@ private theorem separatedCharacteristicFinMatrix_eq_upper_add_vecMulVec
       separatedCharacteristicUpperFinMatrix a b +
         Matrix.vecMulVec separatedCharacteristicTailIndicator
           separatedCharacteristicXColumn := by
-  apply Matrix.ext
-  intro i j
-  by_cases hi : (i : ℕ) + 1 < h
-  · simp [separatedCharacteristicFinMatrix, separatedCharacteristicUpperFinMatrix,
+  ext i j : 2
+  by_cases hi : (i : ℕ) + 1 < h <;>
+    simp [separatedCharacteristicFinMatrix, separatedCharacteristicUpperFinMatrix,
       separatedCharacteristicTailIndicator, separatedCharacteristicXColumn,
-      Matrix.vecMulVec_apply, hi]
-  · simp [separatedCharacteristicFinMatrix, separatedCharacteristicUpperFinMatrix,
-      separatedCharacteristicTailIndicator, separatedCharacteristicXColumn,
-      Matrix.vecMulVec_apply, hi]
-    ring
+      Matrix.vecMulVec_apply, hi, add_assoc, add_comm]
 
 private theorem separatedCharacteristicUpperFinMatrix_cramer_zero
     {h m : ℕ} (hh : 0 < h)

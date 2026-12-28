@@ -51,19 +51,10 @@ private theorem repeated_column_allowed_iff_rank (a c : Letter) :
 private theorem row_sum_preserves_pf_iff_rank (a b : Letter) :
     (∀ f g, IsPFPolynomial f → IsPFPolynomial g → Interl f g →
       IsPFPolynomial (a.linearMap f + b.linearMap g)) ↔ b.rank ≤ a.rank := by
-  constructor
-  · intro hsum
-    have hpair : PreservesOrderedPFPair a.linearMap b.linearMap a.linearMap b.linearMap := by
-      intro f g hf hg hfg
-      have hout := hsum f g hf hg hfg
-      exact ⟨hout, hout, hout.interl_self⟩
-    exact (repeated_row_allowed_iff_rank a b).mp
-      ((PreservesOrderedPFPair.iff_isAllowedBlock a b a b).mp hpair)
-  · intro hrank f g hf hg hfg
-    have hallowed : a.IsAllowedBlock b a b :=
-      (repeated_row_allowed_iff_rank a b).mpr hrank
-    exact ((PreservesOrderedPFPair.iff_isAllowedBlock a b a b).mpr hallowed
-      f g hf hg hfg).1
+  rw [← repeated_row_allowed_iff_rank, ← PreservesOrderedPFPair.iff_isAllowedBlock]
+  refine ⟨fun hsum f g hf hg hfg => ?_, fun h f g hf hg hfg => (h f g hf hg hfg).1⟩
+  have hout := hsum f g hf hg hfg
+  exact ⟨hout, hout, hout.interl_self⟩
 
 private theorem column_comparison_preserves_iff_rank (a c : Letter) :
     (∀ p, IsPFPolynomial p → Interl (a.linearMap p) (c.linearMap p)) ↔

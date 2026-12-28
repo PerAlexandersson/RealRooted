@@ -313,15 +313,10 @@ theorem sourceBlockPolarization_rename_mul_X_pow
       rename Sum.inl q *
         rename Sum.inr (_root_.RealRooted.polarization n (Polynomial.X ^ r)) := by
   unfold sourceBlockPolarization
-  rw [Finset.sum_eq_single r]
-  · rw [sourceCoefficient_rename_mul_X_pow, ite_eq_left rfl,
-      _root_.RealRooted.polarization_X_pow hr]
-    simp only [map_mul, rename_C]
-    ring
-  · intro k hk hkr
-    rw [sourceCoefficient_rename_mul_X_pow, ite_eq_right hkr]
-    simp
-  · exact fun hrange => (hrange (by simpa [Finset.mem_range] using hr)).elim
+  simp only [sourceCoefficient_rename_mul_X_pow, apply_ite (rename (R := ℂ) Sum.inl), map_zero,
+    mul_ite, ite_mul, mul_zero, zero_mul, Finset.sum_ite_eq', Finset.mem_range,
+    Nat.lt_succ_of_le hr, ite_true, _root_.RealRooted.polarization_X_pow hr, map_mul, rename_C]
+  ring
 
 /-- Extract the source coefficient when the output coefficient has an
 additional scalar factor. -/
