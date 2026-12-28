@@ -151,11 +151,8 @@ theorem coeff_two_sheffer_nonneg
     (hEGF : polynomialRowEGF P = A.map C *
       (PowerSeries.exp ℝ[X]).subst (PowerSeries.C X * B.map C)) :
     0 ≤ PowerSeries.coeff 2 B := by
-  have h := two_mul_coeff_one_appellCoefficient_two_nonneg hdeg hmonic hpres
-  have heq := coeff_appellCoefficient_even_of_sheffer hA hB hB₁ hEGF 1
-  norm_num at heq
-  rw [heq] at h
-  linarith
+  simpa [coeff_appellCoefficient_even_of_sheffer hA hB hB₁ hEGF 1] using
+    two_mul_coeff_one_appellCoefficient_two_nonneg hdeg hmonic hpres
 
 /-- The limiting Appell family of a Sheffer basis is the Gaussian (Hermite)
 family with parameter `[z²] B = B''(0)/2`. -/

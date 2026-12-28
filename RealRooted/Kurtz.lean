@@ -102,16 +102,12 @@ private lemma consecutive_of_map_range {g : ℕ → ℝ} {n : ℕ}
     {pre : List ℝ} {r₁ r₂ : ℝ} {rest : List ℝ}
     (heq : (List.range n).map g = pre ++ r₁ :: r₂ :: rest) :
     ∃ i, i + 1 < n ∧ r₁ = g i ∧ r₂ = g (i + 1) := by
-  have : ((List.range n).map g).length = (pre ++ r₁ :: r₂ :: rest).length :=
-    congrArg List.length heq
-  have : pre.length + rest.length + 2 = n := by
-    simp only [List.length_map, List.length_range, List.length_append, List.length_cons] at this
-    lia
-  refine ⟨pre.length, ?_, ?_, ?_⟩
-  · lia
-  · have : ((List.range n).map g)[pre.length]? = some r₁ := by simp_all
+  have hlen := congrArg List.length heq
+  simp only [List.length_map, List.length_range, List.length_append, List.length_cons] at hlen
+  refine ⟨pre.length, by lia, ?_, ?_⟩
+  · have := congrArg (·[pre.length]?) heq
     grind
-  · have : ((List.range n).map g)[pre.length + 1]? = some r₂ := by simp_all
+  · have := congrArg (·[pre.length + 1]?) heq
     grind
 
 lemma antitone_of_succ_lt {f : ℕ → ℝ} {n j : ℕ}

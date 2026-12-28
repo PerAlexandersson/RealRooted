@@ -166,16 +166,9 @@ theorem conjugate_prefixSum_ofSym_eq_sum_min
     (Nat.Partition.ofSym s).conjugate.prefixSum k =
       ∑ i : σ, min k (s.1.count i) := by
   rw [Nat.Partition.conjugate_prefixSum_eq_sum_min_parts]
-  simp only [Nat.Partition.ofSym, Multiset.map_map,
-    Function.comp_def]
-  let support : Finset σ := ⟨s.1.dedup, s.1.nodup_dedup⟩
-  change (∑ i ∈ support, min k (s.1.count i)) = _
-  apply Finset.sum_subset (Finset.subset_univ support)
-  intro i _ hi
-  have hi0 : s.1.count i = 0 := Multiset.count_eq_zero.mpr ?_
-  · rw [hi0]
-    exact Nat.min_eq_right (Nat.zero_le k)
-  · simpa [support] using hi
+  simp only [Nat.Partition.ofSym, Multiset.map_map, Function.comp_def]
+  change (∑ i ∈ (⟨s.1.dedup, s.1.nodup_dedup⟩ : Finset σ), min k (s.1.count i)) = _
+  exact Finset.sum_subset (Finset.subset_univ _) fun i _ hi => by simp_all
 
 /-- A multiset over `Fin q` has shape `lambda` when its multiplicity at
 each index is the corresponding zero-padded part of `lambda`. -/

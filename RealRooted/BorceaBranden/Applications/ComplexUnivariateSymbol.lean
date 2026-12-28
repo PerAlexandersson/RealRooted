@@ -68,14 +68,7 @@ lemma complexUnivariateDegreeBoxOperator_basis (d : ℕ)
       (MvPolynomial.basisDegreeOfLE (R := ℂ) (fun _ : Fin 1 => d) m) =
       (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm
         (T (Polynomial.X ^ m.1 0)) := by
-  change (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm
-      (T (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)
-        ((MvPolynomial.basisDegreeOfLE (R := ℂ) (fun _ : Fin 1 => d) m :
-          MvPolynomial.degreeOfLE (Fin 1) ℂ (fun _ => d)) :
-            MvPolynomial (Fin 1) ℂ))) = _
-  rw [MvPolynomial.coe_basisDegreeOfLE,
-    MvPolynomial.uniqueAlgEquiv_monomial]
-  simp [Polynomial.X_pow_eq_monomial]
+  simp [complexUnivariateDegreeBoxOperator, Finsupp.prod_fintype, Polynomial.X_pow_eq_monomial]
 
 /-- The genuine algebraic symbol of a complex univariate degree-box operator
 is its usual finite algebraic symbol after identifying the two singleton

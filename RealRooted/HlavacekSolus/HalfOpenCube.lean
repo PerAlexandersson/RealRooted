@@ -120,17 +120,9 @@ theorem cubeValuePolynomial_roots_mem_Icc (d l : ℕ) :
     ∀ r ∈ (cubeValuePolynomial d l).roots, r ∈ Set.Icc (-1 : ℝ) 0 := by
   intro r hr
   have hroot := (mem_roots (cubeValuePolynomial_ne_zero d l)).mp hr
-  simp only [IsRoot, cubeValuePolynomial, eval_mul, eval_pow, eval_C, eval_X,
-    eval_add, eval_one] at hroot
-  rcases mul_eq_zero.mp hroot with hzero | hhalf
-  · have : 2 * r = 0 := by
-      by_contra hne
-      exact (pow_ne_zero l hne) hzero
-    constructor <;> linarith
-  · have : 2 * r + 1 = 0 := by
-      by_contra hne
-      exact (pow_ne_zero (d - l) hne) hhalf
-    constructor <;> linarith
+  simp only [IsRoot, cubeValuePolynomial, eval_mul, eval_pow, eval_C, eval_X, eval_add,
+    eval_one, mul_eq_zero, pow_eq_zero_iff', mul_eq_zero] at hroot
+  rcases hroot with ⟨h | h, _⟩ | ⟨h, _⟩ <;> constructor <;> linarith
 
 /-- Every refined cube polynomial is a Pólya-frequency polynomial. -/
 theorem cubeColoredEulerian_isPFPolynomial (d l : ℕ) :

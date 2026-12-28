@@ -272,11 +272,7 @@ theorem coordinateWronskian_add_X_mul_add_X_mul_of_ne
           coordinateWronskian Q A i) +
         X k ^ 2 * coordinateWronskian Q B i := by
   classical
-  rw [coordinateWronskian_add_left, coordinateWronskian_add_right,
-    coordinateWronskian_add_right, coordinateWronskian_X_mul_right,
-    coordinateWronskian_X_mul_left, coordinateWronskian_X_mul_left,
-    coordinateWronskian_X_mul_right]
-  simp only [ite_eq_right hik]
+  simp [coordinateWronskian, MvPolynomial.pderiv_X, hik]
   ring
 
 /-- The four coordinate Wronskians of four polynomials satisfy the

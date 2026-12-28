@@ -90,16 +90,13 @@ theorem completeMatchingPolynomial_succ_succ (n : ℕ) :
     completeMatchingPolynomial (n + 2) =
       completeMatchingPolynomial (n + 1) +
         C ((n : ℝ) + 1) * X * completeMatchingPolynomial n := by
-  have hs : (reverseHermiteBasis (R := ℝ) (n + 1) +
-      C ((n : ℝ) + 1) * reverseHermiteBasis n).natDegree ≤ n + 1 :=
-    (natDegree_add_le _ _).trans (max_le (natDegree_reverseHermiteBasis_le _)
-      ((natDegree_C_mul_le _ _).trans ((natDegree_reverseHermiteBasis_le n).trans
-        (Nat.le_succ n))))
-  have hmul := reflect_mul (X : ℝ[X]) _ (F := 1) (G := n + 1) (by simp) hs
-  rw [show 1 + (n + 1) = n + 2 by lia, reflect_one_X, one_mul] at hmul
-  rw [completeMatchingPolynomial, reverseHermiteBasis_succ_succ, hmul, reflect_add,
-    reflect_C_mul, reflect_succ_of_natDegree_le (natDegree_reverseHermiteBasis_le n),
-    completeMatchingPolynomial, completeMatchingPolynomial]
+  have hs := natDegree_add_le_of_degree_le (natDegree_reverseHermiteBasis_le (n + 1))
+    ((natDegree_C_mul_le ((n : ℝ) + 1) _).trans
+      ((natDegree_reverseHermiteBasis_le n).trans n.le_succ))
+  unfold completeMatchingPolynomial
+  rw [reverseHermiteBasis_succ_succ, mul_comm X, reflect_mul _ X hs natDegree_X.le,
+    reflect_one_X, mul_one, reflect_add, reflect_C_mul,
+    reflect_succ_of_natDegree_le (natDegree_reverseHermiteBasis_le n)]
   ring
 
 theorem completeMatchingCount_zero_right (n : ℕ) : completeMatchingCount n 0 = 1 := by

@@ -172,17 +172,10 @@ private lemma coeff_two_comp_X_add_C_nonneg_of_natDegree_one_or_two
     {g : ℝ[X]} (hg_pos : HasPosLeadingCoeff g)
     (hdeg : g.natDegree = 1 ∨ g.natDegree = 2) (r : ℝ) :
     0 ≤ (g.comp (X + C r)).coeff 2 := by
-  let g' := g.comp (X + C r)
-  have hg'_natDegree : g'.natDegree = g.natDegree := by simp [g', natDegree_comp]
-  rcases hdeg with hgdeg | hgdeg
-  · have hg'_deg1 : g'.natDegree = 1 := by lia
-    have hzero : g'.coeff 2 = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
-    rw [hzero]
-  · have hg'_deg2 : g'.natDegree = 2 := by lia
-    have hg'_pos : HasPosLeadingCoeff g' := by simpa [g'] using hg_pos.comp_X_add_C r
-    have heq : g'.coeff 2 = g'.leadingCoeff := by rw [leadingCoeff, hg'_deg2]
-    rw [heq]
-    exact hg'_pos.le
+  have hnat : (g.comp (X + C r)).natDegree = g.natDegree := by simp [natDegree_comp]
+  rcases hdeg with h | h
+  · exact (coeff_eq_zero_of_natDegree_lt (by lia)).ge
+  · simpa [leadingCoeff, hnat, h] using (hg_pos.comp_X_add_C r).le
 
 /-- Translating the chosen affine-family member exposes its quadratic coefficients. -/
 private lemma affine_family_comp_eq_quadratic

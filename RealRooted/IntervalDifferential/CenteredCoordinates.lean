@@ -31,16 +31,11 @@ private theorem coordinateMatrix_diagonal_pos (D : ℕ) (i : Fin (D + 1)) :
     0 < coordinateMatrix D i i := by
   dsimp [coordinateMatrix]
   rw [zigzagBasis, eval_mul, eval_prod, eval_prod]
-  apply mul_pos
-  · apply Finset.prod_pos
-    intro k hk
+  refine mul_pos (Finset.prod_pos fun k hk => ?_) (Finset.prod_pos fun k _ => ?_)
+  · have : (k : ℝ) < i.val := by exact_mod_cast mem_range.mp hk
     simp only [eval_sub, eval_X, eval_C]
-    have hki := mem_range.mp hk
-    have hcast : (k : ℝ) < i.val := by exact_mod_cast hki
     linarith
-  · apply Finset.prod_pos
-    intro k _
-    simp only [eval_add, eval_X, eval_C]
+  · simp only [eval_add, eval_X, eval_C]
     positivity
 
 private theorem coordinateMatrix_isUnit (D : ℕ) : IsUnit (coordinateMatrix D) := by

@@ -125,16 +125,9 @@ lemma continuous_toeplitz_minor_det_add_mul {a b : ℕ → ℝ}
     Continuous fun μ : ℝ =>
       ((toeplitz (fun k => a k + μ * b k)).submatrix rows cols).det := by
   simp only [Matrix.det_apply]
-  apply continuous_finsetSum
-  intro σ _
-  apply Continuous.const_smul
-  apply continuous_finsetProd
-  intro i _
-  by_cases hle : cols i ≤ rows (σ i)
-  · simp only [submatrix_apply, toeplitz_apply, hle, ↓reduceIte]
-    exact continuous_const.add (continuous_id.mul continuous_const)
-  · simp only [submatrix_apply, toeplitz_apply, hle, ↓reduceIte]
-    exact continuous_const
+  refine continuous_finsetSum _ fun σ _ => (continuous_finsetProd _ fun i _ => ?_).const_smul _
+  by_cases hle : cols i ≤ rows (σ i) <;>
+    simp only [submatrix_apply, toeplitz_apply, hle, ↓reduceIte] <;> fun_prop
 
 /-- Pólya-frequency sequences are closed under coefficientwise positive affine limits. -/
 theorem IsPolyaFreqSeq.of_forall_pos_add_mul {a b : ℕ → ℝ}

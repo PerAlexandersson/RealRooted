@@ -39,16 +39,9 @@ theorem compatible_X_mul_affine_affine_of_cross
     {u v U V : ℝ} (hu : 0 < u) (hU : 0 < U)
     (hv : 0 ≤ v) (hV : 0 ≤ V) (hcross : u * V ≤ U * v) :
     Compatible (X * (C u * X + C v)) (C U * X + C V) := by
-  have hstrictInterl : StrictInterl (C u * X + C v) (C U * X + C V) :=
-    strictInterl_affine_linear_affine_linear_of_cross hu hU hcross
-  have hnn_left : HasNonnegCoeffs (C u * X + C v) :=
-    (hasNonnegCoeffs_C_mul hu.le hasNonnegCoeffs_X).add
-      (hasNonnegCoeffs_C hv)
-  have hnn_right : HasNonnegCoeffs (C U * X + C V) :=
-    (hasNonnegCoeffs_C_mul hU.le hasNonnegCoeffs_X).add
-      (hasNonnegCoeffs_C hV)
-  exact
-    (Compatible.of_strictInterl <|
-      strictInterl_mul_X_of_strictInterl_of_nonneg hstrictInterl hnn_left hnn_right).comm
+  have hnn {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b) : HasNonnegCoeffs (C a * X + C b) :=
+    (hasNonnegCoeffs_C_mul ha.le hasNonnegCoeffs_X).add (hasNonnegCoeffs_C hb)
+  exact (Compatible.of_strictInterl <| strictInterl_mul_X_of_strictInterl_of_nonneg
+    (strictInterl_affine_linear_affine_linear_of_cross hu hU hcross) (hnn hu hv) (hnn hU hV)).comm
 
 end RealRooted
