@@ -103,18 +103,14 @@ theorem abs_le_mul_of_mem_roots_schurSzegoComp {D : ℕ} {f g : ℝ[X]} {v b : �
     (hfdeg : f.natDegree = D) (hgdeg : g.natDegree = D) (hg0 : g.coeff 0 ≠ 0)
     (hf : ∀ r ∈ f.roots, |r| ≤ v) (hg : ∀ r ∈ g.roots, |r| ≤ b)
     {x : ℝ} (hx : x ∈ (schurSzegoComp D f g).roots) : |x| ≤ b * v := by
-  have hgne : g ≠ 0 := fun h => hg0 (by simp [h])
-  have hS : schurSzegoComp D f g ≠ 0 := fun h => by simp [h] at hx
-  have hxroot : ((schurSzegoComp D f g).map Complex.ofRealHom).IsRoot (x : ℂ) :=
-    Polynomial.IsRoot.map (f := Complex.ofRealHom) ((mem_roots hS).1 hx)
-  have := norm_le_mul_of_isRoot_map_schurSzegoComp hv hb hfdeg hgdeg hg0
+  simpa using norm_le_mul_of_isRoot_map_schurSzegoComp hv hb hfdeg hgdeg hg0
     (fun w hw => by
       obtain ⟨r, hr, rfl⟩ := exists_eq_ofReal_of_isRoot_map hf0 hfs hw
       simpa using hf r hr)
     (fun w hw => by
-      obtain ⟨r, hr, rfl⟩ := exists_eq_ofReal_of_isRoot_map hgne hgs hw
-      simpa using hg r hr) (z := (x : ℂ)) hxroot
-  simpa using this
+      obtain ⟨r, hr, rfl⟩ := exists_eq_ofReal_of_isRoot_map (fun h => hg0 (by simp [h])) hgs hw
+      simpa using hg r hr) (z := (x : ℂ))
+    (Polynomial.IsRoot.map (f := Complex.ofRealHom) ((mem_roots (fun h => by simp [h] at hx)).1 hx))
 
 /-- The roots of the reflection of a splitting polynomial of exact degree `D` are the inverses
 of its roots. -/

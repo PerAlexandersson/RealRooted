@@ -109,19 +109,15 @@ theorem eq_zero_pair_or_isUpperHalfPlaneStablePencil_of_allComboRealRooted_of_wr
     {f g : ℝ[X]} (hall : AllComboRealRooted f g)
     (hW : ∀ x : ℝ, 0 ≤ (wronskian g f).eval x) :
     (f = 0 ∧ g = 0) ∨ IsUpperHalfPlaneStablePencil f g := by
-  by_cases hf0 : f = 0
-  · subst f
-    by_cases hg0 : g = 0
-    · exact Or.inl ⟨rfl, hg0⟩
-    · exact Or.inr <|
-        isUpperHalfPlaneStablePencil_zero_left hg0 hall.right_splits
-  · by_cases hg0 : g = 0
-    · subst g
-      exact Or.inr <|
-        isUpperHalfPlaneStablePencil_zero_right hf0 hall.left_splits
-    · exact Or.inr <|
-        isUpperHalfPlaneStablePencil_of_allComboRealRooted_of_wronskian_nonneg_of_ne
-          hf0 hg0 hall hW
+  rcases eq_or_ne f 0 with rfl | hf0
+  · rcases eq_or_ne g 0 with rfl | hg0
+    · exact Or.inl ⟨rfl, rfl⟩
+    · exact Or.inr (isUpperHalfPlaneStablePencil_zero_left hg0 hall.right_splits)
+  · rcases eq_or_ne g 0 with rfl | hg0
+    · exact Or.inr (isUpperHalfPlaneStablePencil_zero_right hf0 hall.left_splits)
+    · exact Or.inr
+        (isUpperHalfPlaneStablePencil_of_allComboRealRooted_of_wronskian_nonneg_of_ne
+          hf0 hg0 hall hW)
 
 end
 

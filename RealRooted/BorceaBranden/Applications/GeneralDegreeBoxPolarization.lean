@@ -434,15 +434,9 @@ private theorem sourceCoefficientGeneral_symbolTerm
           MvPolynomial.rightComplementMonomial κ m.1) r =
       if r = (boxComplementIndex κ m).1 then MvPolynomial.C c * q else 0 := by
   classical
-  rw [rightComplementMonomial_eq_rename_boxComplement]
-  rw [show
-      (MvPolynomial.C c : MvPolynomial (τ ⊕ σ) ℂ) *
-          MvPolynomial.rename (Sum.inl : τ → τ ⊕ σ) q =
-        MvPolynomial.rename (Sum.inl : τ → τ ⊕ σ)
-          ((MvPolynomial.C c : MvPolynomial τ ℂ) * q) by
-    rw [map_mul, MvPolynomial.rename_C],
-    sourceCoefficientGeneral_rename_mul_monomial]
-  by_cases h : r = (boxComplementIndex κ m).1 <;> simp [h]
+  rw [rightComplementMonomial_eq_rename_boxComplement, ← MvPolynomial.rename_C Sum.inl c,
+    ← map_mul, sourceCoefficientGeneral_rename_mul_monomial]
+  congr
 
 /-- Extracting a source coefficient commutes with a finite sum. -/
 theorem sourceCoefficientGeneral_sum {σ τ ι : Type*} (s : Finset ι)

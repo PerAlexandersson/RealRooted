@@ -52,12 +52,8 @@ theorem det_submatrix_mul_eq_sum_fun_det
   rw [det_submatrix_mul_eq_sum_perm_fun]
   simp_rw [Finset.smul_sum]
   rw [Finset.sum_comm]
-  apply Fintype.sum_congr
-  intro f
-  rw [Matrix.det_apply]
-  simp only [Matrix.submatrix_apply, Finset.prod_mul_distrib]
-  rw [Finset.sum_mul]
-  simp_rw [smul_mul_assoc]
+  refine Fintype.sum_congr _ _ fun f => ?_
+  simp [Matrix.det_apply, Finset.prod_mul_distrib, Finset.sum_mul, smul_mul_assoc]
 
 end Matrix
 

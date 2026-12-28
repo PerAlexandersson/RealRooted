@@ -154,20 +154,12 @@ lemma arrayUWeight_add_arrayVWeight (n : ℕ) (hn : 2 ≤ n) :
 lemma arrayUWeight_mul_arrayVWeight_pred (n : ℕ) (hn : 3 ≤ n) :
     arrayUWeight n * arrayVWeight (n - 1) = betaC n := by
   have hnR : (3 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hn0 : (n : ℝ) ≠ 0 := by positivity
+  have hn0 : (n : ℝ) ≠ 0 := by linarith
   have hn1 : (n : ℝ) - 1 ≠ 0 := by linarith
   have hn2 : (n : ℝ) - 2 ≠ 0 := by linarith
-  have hpoly : 4 - (n : ℝ) * 4 + (n : ℝ) ^ 2 ≠ 0 := by
-    have hp : 0 < ((n : ℝ) - 2) ^ 2 := sq_pos_of_ne_zero hn2
-    nlinarith
-  have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
-    rw [Nat.cast_sub (by lia)]
-    norm_num
   unfold arrayUWeight arrayVWeight betaC
-  rw [hcast]
-  field_simp [hpoly]
-  rw [show (n : ℝ) - 1 - 1 = (n : ℝ) - 2 by ring,
-    div_self (pow_ne_zero 2 hn2)]
+  rw [Nat.cast_sub (by lia), Nat.cast_one, show (n : ℝ) - 1 - 1 = n - 2 by ring]
+  field_simp
 
 lemma scaledLowerShiftFin_arrayUScale_apply_succ (N r : ℕ)
     (hr : r + 1 < N + 1) (j : Fin (N + 1)) :

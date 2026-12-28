@@ -51,17 +51,11 @@ theorem eulerCoeff_unique (K a : ℕ → R) (h0 : a 0 = 1)
   funext n
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-    by_cases hn : n = 0
-    · simp [hn, h0]
-    · have he := ha n hn
-      have ht := eulerCoeff_equation K hn
-      have hh : ∑ i ∈ range n, K (n - i) * a i =
-          ∑ i ∈ range n, K (n - i) * eulerCoeff K i := by
-        exact sum_congr rfl (fun i hi => by rw [ih i (mem_range.mp hi)])
-      rw [hh, ← ht] at he
-      have hi := congrArg (fun x : R => (n : ℚ)⁻¹ • x) he
-      simpa only [smul_smul, inv_mul_cancel₀ (by exact_mod_cast hn : (n : ℚ) ≠ 0),
-        one_smul] using hi
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp [h0]
+    · refine (IsUnit.mk0 (n : ℚ) (Nat.cast_ne_zero.2 hn)).smul_left_cancel.1 ?_
+      rw [ha n hn, eulerCoeff_equation K hn]
+      exact sum_congr rfl fun i hi => by rw [ih i (mem_range.mp hi)]
 
 /-- The coefficient row satisfies its formal Euler differential equation. -/
 theorem mk_eulerCoeff_equation (K : ℕ → R) (hK : K 0 = 0) :

@@ -179,20 +179,14 @@ def monicElementaryCoeff (p : ℝ[X]) (k : ℕ) : ℝ :=
 private lemma esymm_complexRoots_eq_monicElementaryCoeff {p : ℝ[X]}
     (hp : p.Monic) (k : ℕ) :
     (complexRoots p).esymm k = (monicElementaryCoeff p k : ℂ) := by
+  have hs := IsAlgClosed.splits (p.map Complex.ofRealHom)
   by_cases hk : k ≤ p.natDegree
-  · have hqmonic : (p.map Complex.ofRealHom).Monic := hp.map _
-    have hqsplit : (p.map Complex.ofRealHom).Splits := IsAlgClosed.splits _
-    rw [complexRoots,
-      hqsplit.esymm_roots_eq_coeff_div_leadingCoeff hqmonic.ne_zero
-        (by simpa [hqmonic.natDegree_map] using hk)]
+  · rw [complexRoots, hs.esymm_roots_eq_coeff_div_leadingCoeff (hp.map _).ne_zero
+      (by rwa [hp.natDegree_map])]
     simp [monicElementaryCoeff, hk, hp.natDegree_map, hp.leadingCoeff]
-  · have hcard : (complexRoots p).card < k := by
-      rw [complexRoots, ← (IsAlgClosed.splits
-        (p.map Complex.ofRealHom)).natDegree_eq_card_roots,
-        hp.natDegree_map]
-      exact Nat.lt_of_not_ge hk
-    simp [monicElementaryCoeff, hk, Multiset.esymm,
-      Multiset.powersetCard_eq_empty k hcard]
+  · rw [Multiset.esymm_of_card_lt]
+    · simp [monicElementaryCoeff, hk]
+    · rwa [complexRoots, ← hs.natDegree_eq_card_roots, hp.natDegree_map, ← not_le]
 
 /-- Newton's recurrence expressed entirely through the coefficients of a monic
 real polynomial. -/

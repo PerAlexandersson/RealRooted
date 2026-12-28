@@ -731,12 +731,8 @@ theorem BrandenSolus.not_naive :
     (StrictInterl b p ↔ StrictInterl (idTransform d p) p) ∧
     (StrictInterl (idTransform d p) p ↔
       StrictInterl (rdTransform d (fPolynomial d p)) (fPolynomial d p)) := by
-  intro h
-  have hcase := (h (d := 0) (p := (1 : ℝ[X])) (a := (1 : ℝ[X])) (b := 0)
-    (by simp)
-    (by refine ⟨by simp, ?_, ?_, ?_, ?_⟩ <;> simp [idTransform])
-    hasNonnegCoeffs_one hasNonnegCoeffs_zero).1
-  exact (hcase.mpr (StrictInterl.refl (by simp) (by simp))).1.1 rfl
+  exact fun h => ((h (d := 0) (p := 1) (by simp) (by simp [IsIdDecomposition, idTransform])
+    hasNonnegCoeffs_one hasNonnegCoeffs_zero).1.mpr (StrictInterl.refl (by simp) (by simp))).1.1 rfl
 
 /-- In the ordered-degree branch `a.natDegree ≤ b.natDegree`, the forward half
 of the remaining bridge is already available: once `b` interlaces `p`, the

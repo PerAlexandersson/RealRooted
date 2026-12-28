@@ -44,19 +44,14 @@ theorem commutator_def {V : Type*} [AddCommGroup V] [Module K V]
 theorem eq_mulLeft_of_commutator_eq_zero (L : Module.End K K[X])
     (h : commutator (LinearMap.mulLeft K X) L = 0) :
     L = LinearMap.mulLeft K (L 1) := by
-  have hX (p : K[X]) : L (X * p) = X * L p := by
-    have hp := congrArg (fun T : Module.End K K[X] => T p) h
-    exact sub_eq_zero.mp hp
-  apply LinearMap.ext
-  intro p
+  have hX (p : K[X]) : L (X * p) = X * L p := sub_eq_zero.mp (LinearMap.congr_fun h p)
+  refine LinearMap.ext fun p => ?_
   change L p = L 1 * p
   induction p using Polynomial.induction_on with
-  | C a =>
-      have hc := L.map_smul a (1 : K[X])
-      simpa only [smul_eq_C_mul, mul_one, one_mul, mul_comm] using hc
+  | C a => simpa [smul_eq_C_mul, mul_comm] using L.map_smul a 1
   | add p q hp hq => simp only [map_add, hp, hq, mul_add]
   | monomial n a ih =>
-      rw [pow_succ, ← mul_assoc, mul_comm (C a * X ^ n) X, hX, ih]
+      rw [pow_succ', mul_left_comm, hX, ih]
       ring
 
 /-- A scalar differential monomial, with coefficient on the left. -/

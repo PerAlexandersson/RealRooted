@@ -80,21 +80,12 @@ private theorem coeff_euler_power (n : ℕ) (p : K[X]) (k : ℕ) :
 Together with `eulerPolynomialOperator_X`, this identifies it with `U(X D)`. -/
 theorem eulerPolynomialOperator_eq_aeval (U : K[X]) :
     eulerPolynomialOperator U = aeval (eulerPolynomialOperator (X : K[X])) U := by
+  ext p k
   induction U using Polynomial.induction_on' with
-  | add U V hU hV =>
-      rw [aeval_add, ← hU, ← hV]
-      apply LinearMap.ext
-      intro p
-      ext k
-      simp [coeff_eulerPolynomialOperator, add_mul]
+  | add U V hU hV => simp_all [coeff_eulerPolynomialOperator, add_mul]
   | monomial n c =>
       rw [← C_mul_X_pow_eq_monomial, aeval_mul, aeval_C, aeval_X_pow]
-      apply LinearMap.ext
-      intro p
-      ext k
-      change _ = (c • (((eulerPolynomialOperator (X : K[X])) ^ n) p)).coeff k
-      rw [AddMonoidAlgebra.coeff_smul_apply, coeff_eulerPolynomialOperator, coeff_euler_power]
-      simp [smul_eq_mul, mul_assoc]
+      simp [coeff_eulerPolynomialOperator, coeff_euler_power, mul_assoc]
 
 /-- Apply `r` derivatives first, then `U(θ)`, and subtract `V(θ)`. -/
 @[expose] noncomputable def eulerDerivativeOperator (U V : K[X]) (r : ℕ) : K[X] →ₗ[K] K[X] :=

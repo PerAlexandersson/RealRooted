@@ -44,15 +44,10 @@ theorem eq_of_laguerre_equation_of_coeff_eq
   by_contra hne
   have hsub : p - q ≠ 0 := sub_ne_zero.mpr hne
   have hode : laguerreDifferentialOperator α (p - q) = C (n : K) * (p - q) := by
-    have hlin : laguerreDifferentialOperator α (p - q) =
-        laguerreDifferentialOperator α p - laguerreDifferentialOperator α q := by
-      simp only [laguerreDifferentialOperator, derivative_sub]
-      ring
-    rw [hlin, hp, hq]
-    ring
-  have hdeg := natDegree_eq_of_laguerre_equation n α hsub hode
-  exact (leadingCoeff_ne_zero.mpr hsub) (by
-    rw [leadingCoeff, hdeg, coeff_sub, hc, sub_self])
+    simp only [laguerreDifferentialOperator, derivative_sub] at hp hq ⊢
+    linear_combination hp - hq
+  exact leadingCoeff_ne_zero.mpr hsub (by
+    rw [leadingCoeff, natDegree_eq_of_laguerre_equation n α hsub hode, coeff_sub, hc, sub_self])
 
 /-- The complete polynomial solution space of the Laguerre equation, at every
 parameter: its solution is its degree-`n` coefficient times the monic model. -/

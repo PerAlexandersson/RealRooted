@@ -754,17 +754,13 @@ private theorem dvd_Tr_of_dvd {n l : ℕ} (r : ℝ) {b : ℝ} (hb : b ≠ 0) {Q 
   by_cases hQ0 : Q = 0
   · subst hQ0; simp [Tr]
   obtain ⟨B, rfl⟩ := h
-  have hB0 : B ≠ 0 := by rintro rfl; simp at hQ0
-  have hdeg := natDegree_mul (pow_ne_zero l (X_sub_C_ne_zero b)) hB0
+  have hdeg := natDegree_mul (pow_ne_zero l (X_sub_C_ne_zero b)) (right_ne_zero_of_mul hQ0)
   rw [natDegree_pow, natDegree_X_sub_C, mul_one] at hdeg
   have hl : l + (n - l) = n := by lia
   rw [← hl, Tr_mul r (natDegree_X_sub_C_pow_le b l) (show B.natDegree ≤ n - l by lia),
     Tr_X_sub_C_pow]
-  refine Dvd.dvd.mul_right ?_ _
-  have : (C (-r) - C b * X : ℝ[X]) = C (-b) * (X - C (-r / b)) := by
-    rw [mul_sub, ← C_mul, show -b * (-r / b) = r by field_simp]; simp only [map_neg]; ring
-  rw [this, mul_pow]
-  exact Dvd.intro_left _ rfl
+  refine Dvd.dvd.mul_right (pow_dvd_pow_of_dvd (dvd_iff_isRoot.2 ?_) l) _
+  simp [mul_div_cancel₀, hb]
 
 private theorem dvd_of_dvd_Tr {n l : ℕ} {r c : ℝ} (hr : r ≠ 0) (hc : c ≠ 0) {Q : ℝ[X]}
     (hQ : Q.natDegree ≤ n) (h : (X - C c) ^ l ∣ Tr n r Q) : (X - C (-r / c)) ^ l ∣ Q := by
