@@ -147,10 +147,7 @@ theorem exists_nonreal_spectral_trace_iff (F : ℂ → ℂ[X])
           (F (a + b * Complex.I)).realConjugateProduct 1) +
           Matrix.signature (traceHermiteMatrix
             (F (a + b * Complex.I)).realConjugateProduct (X - C R)) = 1 := by
-  have he (x : ℂ) (g : ℝ[X]) : traceHermiteMatrix (F x).realConjugateProduct g =
-      weightedHermiteMatrix (F x).realConjugateProduct g :=
-    traceHermiteMatrix_eq_weightedHermiteMatrix (monic_realConjugateProduct _) _
-  simp_rw [he]
-  exact exists_nonreal_not_hasUniqueSimpleDominantRoot_iff F hdeg
+  simpa only [traceHermiteMatrix_eq_weightedHermiteMatrix (monic_realConjugateProduct _)] using
+    exists_nonreal_not_hasUniqueSimpleDominantRoot_iff F hdeg
 
 end Polynomial

@@ -79,14 +79,10 @@ private theorem degreeOf_invertVariable_some_le
   rw [MvPolynomial.degreeOf_le_iff]
   intro e he
   rw [MvPolynomial.mem_support_iff, coeff_invertVariable_of_degree d hdegree e] at he
-  by_cases hle : e none ≤ d
-  · rw [ite_eq_left hle] at he
-    have hin : p.coeff (e.some.optionElim (d - e none)) ≠ 0 :=
-      (mul_ne_zero_iff.mp he).2
-    have hbound := MvPolynomial.monomial_le_degreeOf (some j)
-      (MvPolynomial.mem_support_iff.mpr hin)
-    simpa using hbound
-  · simp [hle] at he
+  split_ifs at he
+  · simpa using MvPolynomial.monomial_le_degreeOf (some j)
+      (MvPolynomial.mem_support_iff.mpr (mul_ne_zero_iff.mp he).2)
+  · exact absurd rfl he
 
 private theorem degreeOf_invertVariableAt_self_le
     {υ : Type*} [DecidableEq υ] {p : MvPolynomial υ ℂ}

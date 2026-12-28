@@ -118,12 +118,8 @@ theorem exists_isGreatest_pinching_largestRoot_eq
         largestRoot (finiteFreeAdditiveConvolution n ((X - C ν) ^ 2 * h) r) =
           largestRoot (finiteFreeAdditiveConvolution n ((X - C a) * (X - C b) * h) r)} μ := by
   have hc := continuous_largestRoot_convolution_pinching hh.ne_zero hhs hr hrs hrn hhn
-  have hcompact : IsCompact
-      {ν ∈ Icc ((a + b) / 2) b |
-        largestRoot (finiteFreeAdditiveConvolution n ((X - C ν) ^ 2 * h) r) =
-          largestRoot (finiteFreeAdditiveConvolution n ((X - C a) * (X - C b) * h) r)} :=
-    isCompact_Icc.inter_right (isClosed_eq hc continuous_const)
-  exact hcompact.exists_isGreatest (exists_pinching_largestRoot_eq hh hhs hr hrs hrn hhn hab)
+  exact (isCompact_Icc.inter_right (isClosed_eq hc continuous_const)).exists_isGreatest
+    (exists_pinching_largestRoot_eq hh hhs hr hrs hrn hhn hab)
 
 end LeakeRyder
 

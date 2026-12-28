@@ -165,10 +165,7 @@ private theorem eventually_forall_eval_same_sign {c x : ℝ} {K : Set (ℝ × �
     Polynomial.continuousAt_eval (d := 6)
       (fun i _ => continuousAt_coeff_scaledTriple c z.1 z.2.1 z.2.2 i)
       (.of_forall fun _ => scaledTriple_natDegree_le _ _ _ _ _) continuousAt_const
-  apply (hcont.mul_const ((row (2 * c - 1) 2).eval x)).eventually_const_lt
-  change 0 < (scaledTriple 0 c z.1 z.2.1 z.2.2).eval x * _
-  rw [scaledTriple_zero]
-  exact mul_self_pos.mpr hx
+  exact (hcont.mul_const _).eventually_const_lt (by simpa [scaledTriple_zero] using hx)
 
 private theorem four_le_card_roots_filter {P : ℝ[X]} (hP : P ≠ 0)
     {l a b d e u : ℝ} (hla : l < a) (hab : a < b) (hbd : b < d)

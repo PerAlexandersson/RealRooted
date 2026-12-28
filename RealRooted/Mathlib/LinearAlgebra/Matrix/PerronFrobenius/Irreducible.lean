@@ -93,16 +93,12 @@ lemma eigenvector_is_positive_of_irreducible_aux [Fintype n]
     {v : n → ℝ} (h_eig : A *ᵥ v = r • v)
     (hv_nonneg : ∀ i, 0 ≤ v i) (hv_ne_zero : v ≠ 0) :
     ∀ i, 0 < v i := by
-  by_contra h_has_zero
-  push Not at h_has_zero
-  obtain ⟨i₀, hi₀_zero⟩ := h_has_zero
-  have hi₀_eq_zero : v i₀ = 0 := le_antisymm hi₀_zero (hv_nonneg i₀)
-  obtain ⟨j, i, vj_zero, vi_pos, h_Aji_pos⟩ :=
-    exists_zero_to_pos_edge_of_irreducible hA_irred hv_nonneg hv_ne_zero hi₀_eq_zero
-  have h_Aji_zero : A j i = 0 :=
-    entry_eq_zero_of_mulVec_eq_zero hA_irred.1 hv_nonneg
-      (mulVec_apply_eq_zero_of_eigenvector_apply_eq_zero j h_eig vj_zero) vi_pos
-  simp [h_Aji_zero] at h_Aji_pos
+  intro i₀
+  by_contra! hi₀
+  obtain ⟨j, i, vj_zero, vi_pos, h_Aji_pos⟩ := exists_zero_to_pos_edge_of_irreducible hA_irred
+    hv_nonneg hv_ne_zero (le_antisymm hi₀ (hv_nonneg i₀))
+  exact h_Aji_pos.ne' (entry_eq_zero_of_mulVec_eq_zero hA_irred.1 hv_nonneg
+    (mulVec_apply_eq_zero_of_eigenvector_apply_eq_zero j h_eig vj_zero) vi_pos)
 
 omit [DecidableEq n] in
 lemma eigenvector_no_zero_entries_of_irreducible [Fintype n]

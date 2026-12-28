@@ -61,13 +61,9 @@ theorem eval_derivative_ne_zero_of_self_test (hc0 : c 0 = 1) (he : w.eval e = 0)
     g.derivative.eval e ≠ 0 := by
   intro hg
   have hv : 0 < (derivProduct w c (g - C r) (g - C r)).eval e := by
-    rw [eval_derivProduct_of_eval_eq_zero he, hc0, one_mul, eval_sub, eval_C]
-    exact mul_self_pos.mpr (sub_ne_zero.mpr (Ne.symm hr))
+    simpa [eval_derivProduct_of_eval_eq_zero he, hc0, sub_eq_zero] using hr.symm
   have hpos := ht.mul_eval_derivative_pos hε hd hv
-  rw [eval_derivative_derivProduct_of_eval_eq_zero he, hc0, one_mul] at hpos
-  simp only [derivative_sub, derivative_C, sub_zero, hg, zero_mul, mul_zero,
-    zero_add, mul_zero] at hpos
-  exact lt_irrefl _ hpos
+  simp [eval_derivative_derivProduct_of_eval_eq_zero he, hc0, hg] at hpos
 
 /-- The first character level lies outside the source set under square tests. -/
 theorem first_character_not_mem_of_self_tests (hc0 : c 0 = 1) (he : w.eval e = 0)

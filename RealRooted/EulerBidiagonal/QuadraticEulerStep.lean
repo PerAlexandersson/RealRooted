@@ -289,13 +289,10 @@ theorem exists_inner_comparison_roots
     ∃ ss : List ℝ, ss.length = rs.length - 1 ∧
       ListInterlaces ss rs ∧
       (∀ s ∈ ss, (generalComparison κ a b v q).IsRoot s) ∧ ss.Pairwise (· < ·) := by
-  obtain ⟨ss, hlen, hint, hroots, hss_sorted⟩ :=
-    MaWang.exists_roots_strictly_interlacing_of_consecutive_signs
-      (F := generalComparison κ a b v q) (hrs_sorted.imp le_of_lt) (by
-        intro pre r₁ r₂ rest hdecomp
-        exact generalComparison_eval_mul_neg_of_adjacent_roots κ a b v q rs pre rest r₁ r₂
-          hκ hq hrs_sorted hrs_eq hdecomp)
-  exact ⟨ss, hlen, hint, hroots, hss_sorted⟩
+  exact MaWang.exists_roots_strictly_interlacing_of_consecutive_signs
+    (F := generalComparison κ a b v q) (hrs_sorted.imp le_of_lt) fun pre r₁ r₂ rest =>
+      generalComparison_eval_mul_neg_of_adjacent_roots κ a b v q rs pre rest r₁ r₂ hκ hq
+        hrs_sorted hrs_eq
 
 /-- The sign identity forces opposite signs for the step and input at every
 negative comparison root. -/

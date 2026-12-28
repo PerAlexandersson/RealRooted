@@ -200,13 +200,10 @@ theorem exists_entire_prod_genus_zero {z : ℕ → ℂ} (hz : ∀ k, z k ≠ 0)
   refine main_aux (fun y => 1 - y) (by fun_prop) (by simp) (fun y hy => by linear_combination -hy)
     (fun c hc => order_one_aux (q := fun _ => -c⁻¹) analyticAt_const (by simpa using hc)
       (fun x => by field_simp; ring)) hz
-    (finite_aux hz (p := 1) (by simpa using hs.tendsto_atTop_zero)) ?_
-  intro R
-  refine ⟨fun k => |R| * ‖z k‖⁻¹, hs.mul_left _, Eventually.of_forall fun k x hx => ?_⟩
-  rw [Metric.mem_ball, dist_zero_right] at hx
-  simp only [sub_sub_cancel_left, norm_neg, norm_div]
-  rw [div_eq_mul_inv]
-  exact mul_le_mul_of_nonneg_right (hx.le.trans (le_abs_self R)) (by positivity)
+    (finite_aux hz (p := 1) (by simpa using hs.tendsto_atTop_zero)) fun R =>
+      ⟨fun k => |R| * ‖z k‖⁻¹, hs.mul_left _, .of_forall fun k x hx => ?_⟩
+  simpa [div_eq_mul_inv] using mul_le_mul_of_nonneg_right
+    ((mem_ball_zero_iff.1 hx).le.trans (le_abs_self R)) (inv_nonneg.2 (norm_nonneg (z k)))
 
 /-- **Genus-1 Weierstrass product.** If `z k ≠ 0` and `∑ 1/‖z k‖² < ∞`,
 the partial products

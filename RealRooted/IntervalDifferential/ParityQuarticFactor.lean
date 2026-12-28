@@ -32,14 +32,10 @@ private theorem eq_expand_contract_of_even (q : ℝ[X])
   obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
   · rw [coeff_expand_mul' (by norm_num : 0 < 2), coeff_contract (by norm_num : 2 ≠ 0)]
     simp only [mul_comm]
-  · have heq := congrArg (fun f : ℝ[X] => f.coeff (2 * m + 1)) hq
-    rw [coeff_comp_neg_X] at heq
-    have hpow : (-1 : ℝ) ^ (2 * m + 1) = -1 := by simp [pow_add, pow_mul]
-    rw [hpow] at heq
-    have hz : q.coeff (2 * m + 1) = 0 := by linarith
-    rw [hz, coeff_expand (by norm_num : 0 < 2)]
-    have hnot : ¬2 ∣ 2 * m + 1 := by lia
-    simp [hnot]
+  · have hz : q.coeff (2 * m + 1) = 0 := by
+      simpa [coeff_comp_neg_X, pow_succ, pow_mul, neg_eq_self] using
+        congrArg (·.coeff (2 * m + 1)) hq
+    simp [hz, coeff_expand]
 
 private theorem eq_X_mul_expand_contract_of_odd (q : ℝ[X])
     (hq : q.comp (-X) = -q) :

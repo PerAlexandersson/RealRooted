@@ -337,15 +337,8 @@ private lemma eval_liuWangRec_mul_prev_of_isRoot {d n : Nat} {r : ℝ}
       (r * (1 - r)) * ((liuWangRec d n).eval r) ^ 2 := by
   have hf0 : (liuWangRec d (n + 1)).eval r = 0 := by simp_all
   rw [liuWangRec_succ_succ]
-  calc
-    (((C (((d : ℝ) - n) / (n + 1 : ℝ)) + C (2 : ℝ) * X) * liuWangRec d (n + 1) +
-          X * (1 - X) * liuWangRec d n).eval r) * (liuWangRec d n).eval r
-      = ((((C (((d : ℝ) - n) / (n + 1 : ℝ)) + C (2 : ℝ) * X).eval r) *
-            (liuWangRec d (n + 1)).eval r +
-          (X * (1 - X : ℝ[X])).eval r * (liuWangRec d n).eval r) *
-          (liuWangRec d n).eval r) := by simp [eval_add, eval_mul]
-    _ = ((r * (1 - r)) * (liuWangRec d n).eval r) * (liuWangRec d n).eval r := by simp [hf0]
-    _ = (r * (1 - r)) * ((liuWangRec d n).eval r) ^ 2 := by ring
+  simp [hf0]
+  ring
 
 private theorem strictData_liuWangRec (d : Nat) :
     ∀ n, 1 ≤ n → n + 1 ≤ d + 1 →

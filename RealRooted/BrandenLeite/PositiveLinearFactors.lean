@@ -39,14 +39,8 @@ theorem det_weightedDerivativeKernel_prod_linear_comp_neg_X_pos {ι : Type*}
     ((weightedDerivativeKernel κ
       ((∏ i ∈ s, (1 - C (α i) * X : ℝ[X])).comp (-X)).coeff).submatrix
       Fin.val Fin.val : Matrix (Fin n) (Fin n) ℝ).det > 0 := by
-  have hseq :
-      ((∏ i ∈ s, (1 - C (α i) * X : ℝ[X])).comp (-X)).coeff =
-      fun k ↦ (-1 : ℝ) ^ k * PowerSeries.coeff k
-        (∏ i ∈ s, (1 - PowerSeries.C (α i) * PowerSeries.X : PowerSeries ℝ)) := by
-    funext k
-    rw [← Polynomial.coe_prod_one_sub_C_mul_X, Polynomial.coeff_coe]
-    exact congrFun (Polynomial.coeff_comp_neg_X_eq_neg_one_pow_mul _) k
-  rw [hseq]
-  exact det_weightedDerivativeKernel_signed_prod_linear_pos s hs α hα hκ n
+  convert det_weightedDerivativeKernel_signed_prod_linear_pos s hs α hα hκ n using 5
+  rw [← Polynomial.coe_prod_one_sub_C_mul_X, Polynomial.coeff_coe]
+  exact congrFun (Polynomial.coeff_comp_neg_X_eq_neg_one_pow_mul _) _
 
 end RealRooted

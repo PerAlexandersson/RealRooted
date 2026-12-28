@@ -51,11 +51,8 @@ private theorem eventually_separable_banded_denominator (Q : ℂ[X]) {r : ℕ}
       simpa only [Set.compl_ofPred, not_not] using
         finite_banded_multipleRoot_parameters Q hr hQ))
   filter_upwards [he] with t ht
-  apply (Polynomial.separable_def _).mpr
-  apply (Polynomial.isCoprime_iff_aeval_ne_zero_of_isAlgClosed ℂ ℂ _ _).mpr
-  intro w
-  simp only [Polynomial.coe_aeval_eq_eval]
-  exact not_and_or.mp fun hw => ht ⟨w, hw⟩
+  exact (Polynomial.isCoprime_iff_aeval_ne_zero_of_isAlgClosed ℂ ℂ _ _).mpr fun w =>
+    not_and_or.mp fun hw => ht ⟨w, hw⟩
 
 /-- Colliding inverse roots become analytic after the factorial power
 substitution. No simplicity hypothesis is imposed at the center. -/

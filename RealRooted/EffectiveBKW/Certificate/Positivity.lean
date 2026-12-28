@@ -93,13 +93,8 @@ theorem eval_linearStep (a b c v : ℤ) (r s : IntPoly) (t : ℝ) :
     rw [linearStep, eval_addList, eval_scale]
     simp [eval, polynomial, ofList_singleton]
   | cons r rs ih =>
-    cases s <;>
-      simp only [linearStep, eval, polynomial, ofList_cons, Polynomial.eval_add,
-        Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_X, Int.cast_add,
-        Int.cast_mul] at * <;> rw [ih]
-    · simp only [ofList_nil, Polynomial.eval_zero]
-      ring
-    · ring
+    cases s <;> simp [linearStep, eval, polynomial, ofList_cons, ofList_nil] at ih ⊢ <;>
+      simp [ih] <;> ring
 
 /-- A homogeneous Horner step, specializing the common linear substitution. -/
 def homogenizeStep (x : IntPoly) (a : ℤ) (r s : IntPoly) : IntPoly :=

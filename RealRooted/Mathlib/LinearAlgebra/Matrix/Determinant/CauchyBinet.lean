@@ -208,16 +208,9 @@ private theorem exists_left_inverse_matrix
     (B : Matrix (Fin n) (Fin q) R)
     (hB : Function.Injective B.mulVec) :
     ∃ C : Matrix (Fin q) (Fin n) R, C * B = 1 := by
-  let f := Matrix.toLin' B
-  have hf : LinearMap.ker f = ⊥ := by
-    rw [LinearMap.ker_eq_bot]
-    intro x y hxy
-    apply hB
-    simpa only [f, Matrix.toLin'_apply] using hxy
-  obtain ⟨g, hg⟩ := f.exists_leftInverse_of_injective hf
+  obtain ⟨g, hg⟩ := (Matrix.toLin' B).exists_leftInverse_of_injective (LinearMap.ker_eq_bot.2 hB)
   refine ⟨LinearMap.toMatrix' g, ?_⟩
-  rw [← LinearMap.toMatrix'_toLin' B, ← LinearMap.toMatrix'_comp, hg,
-    ← Matrix.toLin'_one, LinearMap.toMatrix'_toLin']
+  rw [← LinearMap.toMatrix'_toLin' B, ← LinearMap.toMatrix'_comp, hg, LinearMap.toMatrix'_id]
 
 /-- Full column rank gives a nonzero maximal minor on strictly increasing rows.
 

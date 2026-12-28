@@ -296,12 +296,8 @@ private theorem elementarySpan_mono {K : Type*} [CommRing K]
       Submodule.span K
         ((fun eta => esymmPart (Fin q) K eta.conjugate) ''
           (strictDominanceDownset q lambda : Set N.Partition)) := by
-  apply Submodule.span_mono
-  rintro _ ⟨eta, heta, rfl⟩
-  refine ⟨eta, ?_, rfl⟩
-  change eta ∈ strictDominanceDownset q mu at heta
-  change eta ∈ strictDominanceDownset q lambda
-  rw [mem_strictDominanceDownset] at heta ⊢
+  refine Submodule.span_mono (Set.image_mono fun eta heta => ?_)
+  simp only [Finset.mem_coe, mem_strictDominanceDownset] at heta ⊢
   exact ⟨heta.1.trans hmu, heta.2⟩
 
 /-- The inverse triangular remainder belongs to the span of strictly

@@ -195,13 +195,10 @@ theorem dominationCondition_realRoot_pos {t : ℝ} (ht : t < 0) :
       (parameter (scaledRoot t) * scaledRoot t) by
     simpa only [parameter_scaledRoot ht, mul_scaledRoot ht.ne] using h
   rw [domination_factor hu]
-  apply div_pos
-  · exact mul_pos_of_neg_of_neg
+  exact div_pos (mul_pos_of_neg_of_neg
       (mul_neg_of_pos_of_neg (by norm_num) ((show Odd (3 : ℕ) by decide).pow_neg_iff.mpr hn))
-      (domination_negative_factor hu)
-  · have hne : scaledRoot t - 1 ≠ 0 := by linarith [hu.2]
-    exact mul_pos (by positivity)
-      (pow_pos (by linarith [hu.1]) 4)
+      (domination_negative_factor hu))
+    (mul_pos (Even.pow_pos (by decide) (sub_neg.mpr hu.2).ne) (pow_pos (by linarith [hu.1]) 4))
 
 /-- The imaginary-amplitude numerator is negative throughout the negative parameter ray. -/
 theorem imagCondition_realRoot_neg {t : ℝ} (ht : t < 0) :

@@ -174,14 +174,10 @@ theorem eval_signedMultiaffineReciprocal
     MvPolynomial.eval z (signedMultiaffineReciprocal P) =
       (∏ i, z i) * MvPolynomial.eval (fun i => -(z i)⁻¹) P := by
   unfold signedMultiaffineReciprocal
-  rw [MvPolynomial.sum_def, MvPolynomial.eval_sum]
   conv_rhs => rw [MvPolynomial.as_sum P, MvPolynomial.eval_sum]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro d hd
-  exact eval_signedMultiaffineReciprocal_term d
-    (fun i => MvPolynomial.degreeOf_le_iff.mp (hP i) d hd)
-    (P.coeff d) z hz
+  rw [MvPolynomial.sum_def, MvPolynomial.eval_sum, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun d hd => eval_signedMultiaffineReciprocal_term d
+    (fun i => MvPolynomial.degreeOf_le_iff.mp (hP i) d hd) (P.coeff d) z hz
 
 /-- Signed reciprocation factors over products in disjoint variable blocks. -/
 theorem signedMultiaffineReciprocal_rename_mul_rename

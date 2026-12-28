@@ -394,11 +394,8 @@ theorem eval_polynomial_eq_pair {t r : ℝ} (hr : characteristic t r = 0)
     ?_ ?_ ?_ ?_ (pair_recurrence hr hy.le) n
   · simpa using (amplitude_initial_zero t r).symm
   · simpa using (amplitude_initial_one hy).symm
-  · simpa [polynomial, eval_add, eval_mul, eval_pow, eval_X, eval_ofNat] using
-      (amplitude_initial_two hy (characteristicDeriv_pos hy).ne').symm
-  · intro n
-    simp only [polynomial_add_three, eval_add, eval_sub, eval_mul, eval_pow,
-      eval_X, eval_one, eval_ofNat]
+  · simpa [polynomial] using (amplitude_initial_two hy (characteristicDeriv_pos hy).ne').symm
+  · simp [polynomial_add_three]
 
 /-- The numerator of the rational generating function cannot cancel a nonreal mode. -/
 theorem amplitude_ne_zero {t r : ℝ} (hr : characteristic t r = 0)

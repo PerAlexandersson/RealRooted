@@ -90,15 +90,8 @@ theorem endpointCharacter_starCPowMap (κ : ℝ) (j : ℕ) (g p : ℝ[X]) :
   | C a => rw [starCPowMap, derivProductPowMap_C, endpointCharacter_C, eval_C]
   | add p q hp hq => rw [map_add, endpointCharacter_add, hp, hq, eval_add]
   | monomial n a ih =>
-    have hx : C a * X ^ (n + 1) = X * (C a * X ^ n) := by ring
-    rw [hx]
-    change endpointCharacter κ j
-      (derivProductPowMap X (fun k ↦ κ ^ k / (k.factorial : ℝ)) g
-        (X * (C a * X ^ n))) = _
-    rw [derivProductPowMap_X_mul]
-    change endpointCharacter κ j (starC κ g (starCPowMap κ g (C a * X ^ n))) = _
-    rw [endpointCharacter_starC, ih]
-    simp only [eval_mul, eval_X]
+    rw [pow_succ', mul_left_comm, derivProductPowMap_X_mul]
+    exact (endpointCharacter_starC κ j g _).trans (by simp only [ih, eval_mul, eval_X])
 
 /-- Every derivative of a Poisson power-map image is a finite difference of source values. -/
 theorem eval_iterate_derivative_starCPowMap (κ : ℝ) (m : ℕ) (g p : ℝ[X]) :

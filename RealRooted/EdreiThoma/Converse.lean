@@ -83,14 +83,11 @@ private lemma differentiable_tprod_one_add {c : ℕ → ℂ} (hc : Summable fun 
   have hU : IsOpen (Metric.ball (0 : ℂ) R) := Metric.isOpen_ball
   have hprod := Summable.hasProdLocallyUniformlyOn_nat_one_add (f := fun i x => c i * x) hU
     (u := fun i => ‖c i‖ * R) (hc.mul_right R)
-    (Eventually.of_forall fun i x hx => by
-      rw [norm_mul]
-      exact mul_le_mul_of_nonneg_left (by simpa using (Metric.mem_ball.1 hx).le) (norm_nonneg _))
+    (Eventually.of_forall fun i x hx => (norm_mul _ _).trans_le
+      (mul_le_mul_of_nonneg_left (mem_ball_zero_iff.1 hx).le (norm_nonneg _)))
     (fun i => (continuous_const.mul continuous_id).continuousOn)
-  have hd : DifferentiableOn ℂ (fun z => ∏' i, (1 + c i * z)) (Metric.ball 0 R) := by
-    refine hprod.differentiableOn (Eventually.of_forall fun s => ?_) hU
-    exact (Differentiable.differentiableOn (by fun_prop))
-  exact hd.differentiableAt (hU.mem_nhds (by simp [R]))
+  exact (hprod.differentiableOn (Eventually.of_forall fun s => by fun_prop) hU).differentiableAt
+    (hU.mem_nhds (by simp [R]))
 
 private lemma tprod_one_add_ne_zero {c : ℕ → ℂ} (hc : Summable fun i => ‖c i‖) {z : ℂ}
     (h : ∀ i, 1 + c i * z ≠ 0) : ∏' i, (1 + c i * z) ≠ 0 :=

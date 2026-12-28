@@ -125,12 +125,8 @@ theorem endpoint_bound_le_of_betaProduct_self_test {β e ε : ℝ} (hβ : 0 < β
       2 * (ε * g.derivative.eval e) * (g.eval e - r) +
         (ε * g.derivative.eval e) ^ 2 / β := by
   by_cases hder : g.derivative.eval e = 0
-  · have hs : ({r} : Set ℝ) = {g.eval e} :=
-      source_eq_singleton_of_betaProduct_self_tests hβ hg (Set.singleton_nonempty r)
-        (by intro s hs; rw [mem_singleton_iff.mp hs]; exact ht) he hder
-    have hr : r = g.eval e := singleton_injective hs
-    simp only [hr, sub_self, hder, mul_zero, zero_pow, ne_eq, OfNat.ofNat_ne_zero,
-      not_false_eq_true, zero_div, add_zero, le_refl]
+  · simp [singleton_injective (source_eq_singleton_of_betaProduct_self_tests hβ hg
+      (Set.singleton_nonempty r) (by simpa using ht) he hder), hder]
   · exact (endpoint_bound_of_betaProduct_self_test hβ he hg ht hder).le
 
 /-- The strict endpoint bound written as the explicit open source interval. -/

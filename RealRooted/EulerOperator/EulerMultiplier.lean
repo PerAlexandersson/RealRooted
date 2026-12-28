@@ -206,13 +206,9 @@ theorem eulerMultiplier_initial_rows
     eulerShift sigma (F 0) = C sigma ∧
       eulerShift sigma (F 1) =
         C (sigma ^ 2 * gamma 1) + C ((sigma + 1) * beta 1) * X := by
-  constructor
-  · simp [hFzero, eulerShift]
-  · rw [hFsucc 0, hFzero]
-    simp only [eulerShift, scaledEulerInsertionStep, derivative_mul,
-      derivative_C, derivative_X, derivative_one, zero_mul, one_mul, map_add, map_sub,
-      map_mul, map_one, map_pow, derivative_zero]
-    ring
+  refine ⟨by simp [hFzero, eulerShift], ?_⟩
+  simp [hFsucc, hFzero, eulerShift, scaledEulerInsertionStep]
+  ring
 
 /-- The shifted Euler images satisfy the lag-two recurrence obtained by eliminating
 the source sequence. -/

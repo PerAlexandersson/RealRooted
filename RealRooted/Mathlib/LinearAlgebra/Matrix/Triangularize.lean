@@ -47,17 +47,11 @@ theorem exists_mulVec_eq_smul [IsAlgClosed K] {m : Type*} [Fintype m]
     [Nonempty m] (A : Matrix m m K) :
     ∃ (μ : K) (v : m → K), v ≠ 0 ∧ A *ᵥ v = μ • v := by
   classical
-  obtain ⟨μ, hμ⟩ : ∃ μ, A.charpoly.IsRoot μ := by
-    apply IsAlgClosed.exists_root
+  obtain ⟨μ, hμ⟩ := IsAlgClosed.exists_root A.charpoly (by
     rw [Polynomial.degree_eq_natDegree A.charpoly_monic.ne_zero, A.charpoly_natDegree_eq_dim]
-    exact_mod_cast Fintype.card_ne_zero
-  have hdet : (algebraMap K (Matrix m m K) μ - A).det = 0 := by
-    have hspec : μ ∈ spectrum K A := mem_spectrum_of_isRoot_charpoly hμ
-    rwa [spectrum.mem_iff, isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not] at hspec
-  obtain ⟨v, hv0, hv⟩ := (exists_mulVec_eq_zero_iff).2 hdet
-  refine ⟨μ, v, hv0, ?_⟩
-  rw [sub_mulVec, Algebra.algebraMap_eq_smul_one, smul_mulVec, one_mulVec] at hv
-  exact (sub_eq_zero.mp hv).symm
+    exact_mod_cast Fintype.card_ne_zero)
+  obtain ⟨v, hv0, hv⟩ := exists_mulVec_eq_zero_iff.2 (eval_charpoly A μ ▸ hμ.eq_zero)
+  exact ⟨μ, v, hv0, by simpa [sub_mulVec, sub_eq_zero, eq_comm] using hv⟩
 
 /-- Conjugating an eigenvector into a coordinate column clears its off-diagonal entries. -/
 private theorem exists_unitsConj_zero_column [IsAlgClosed K] {m : Type*} [Fintype m]
