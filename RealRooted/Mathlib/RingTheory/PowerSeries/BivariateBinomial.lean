@@ -45,11 +45,7 @@ theorem coeff_finSuccEquiv_subst_add_binomialSeries (r : R) (k : ℕ) :
   intro e
   rw [MvPowerSeries.coeff_coeff_finSuccEquiv, coeff_subst_add_binomialSeries,
     MvPowerSeries.coeff_smul, coeff_subst_single]
-  have he : e = Finsupp.single (0 : Fin 1) (e 0) := by
-    apply Finsupp.ext
-    intro i
-    fin_cases i
-    simp
+  have he : e = Finsupp.single (0 : Fin 1) (e 0) := Finsupp.unique_single e
   simp only [Finsupp.cons_zero, show (1 : Fin 2) = (0 : Fin 1).succ from rfl,
     Finsupp.cons_succ, ite_eq_left he, binomialSeries_coeff, smul_eq_mul, mul_one]
 

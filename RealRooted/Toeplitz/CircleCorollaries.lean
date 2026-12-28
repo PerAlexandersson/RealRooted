@@ -55,18 +55,11 @@ theorem circleNonneg_four_of_radius (c a d R : ℝ) (hR : 0 < R)
     CircleNonneg (Finsupp.single 0 c + Finsupp.single 1 a + Finsupp.single 2 d) R := by
   intro u hu
   rw [circlePolynomial_four_eval]
-  have hdu : -|d| ≤ d * u := by
-    have := abs_mul d u
-    have hu' : |u| ≤ 1 := abs_le.mpr hu
-    have : |d * u| ≤ |d| := by
-      rw [abs_mul]
-      exact mul_le_of_le_one_right (abs_nonneg d) hu'
-    exact (abs_le.mp this).1
-  have hmul : 0 ≤ R * (-R⁻¹ + a * R + 2 * d * R ^ 2 * u) := by
-    have hi : R * R⁻¹ = 1 := mul_inv_cancel₀ hR.ne'
-    nlinarith [mul_nonneg (by nlinarith : 0 ≤ d * u + |d|)
-      (by positivity : 0 ≤ 2 * R ^ 3)]
-  exact nonneg_of_mul_nonneg_right hmul hR
+  have hdu : -|d| ≤ d * u := (abs_le.mp ((abs_mul d u).trans_le
+    (mul_le_of_le_one_right (abs_nonneg d) (abs_le.mpr hu)))).1
+  have hi : R * R⁻¹ = 1 := mul_inv_cancel₀ hR.ne'
+  refine nonneg_of_mul_nonneg_right ?_ hR
+  nlinarith [mul_nonneg (by linarith : 0 ≤ d * u + |d|) (by positivity : 0 ≤ 2 * R ^ 3)]
 
 private lemma exists_radius_four {a d : ℝ} (ha : 0 < a) (h : 27 * d ^ 2 ≤ a ^ 3) :
     ∃ R : ℝ, 0 < R ∧ 1 ≤ a * R ^ 2 - 2 * |d| * R ^ 3 := by

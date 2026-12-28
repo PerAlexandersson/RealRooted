@@ -206,20 +206,10 @@ namespace bernsteinPolynomial
 private lemma choose_add_mul_descFactorial (N j m : ℕ) :
     N.choose (j + m) * (j + m).descFactorial j =
       N.descFactorial j * (N - j).choose m := by
-  by_cases h : j + m ≤ N
-  · rw [Nat.descFactorial_eq_factorial_mul_choose,
-      Nat.descFactorial_eq_factorial_mul_choose]
-    have hchoose := Nat.choose_mul (n := N) (k := j + m) (s := j) (by lia)
-    rw [Nat.add_sub_cancel_left] at hchoose
-    calc
-      N.choose (j + m) * (j.factorial * (j + m).choose j) =
-          j.factorial * (N.choose (j + m) * (j + m).choose j) := by ring
-      _ = j.factorial * (N.choose j * (N - j).choose m) := by rw [hchoose]
-      _ = _ := by ring
-  · rw [Nat.choose_eq_zero_of_lt (by lia : N < j + m), zero_mul]
-    rcases Nat.lt_or_ge N j with hNj | hNj
-    · rw [(Nat.descFactorial_eq_zero_iff_lt).mpr hNj, zero_mul]
-    · rw [Nat.choose_eq_zero_of_lt (by lia : N - j < m), mul_zero]
+  have h := Nat.choose_mul (n := N) (k := j + m) (s := j) (by lia)
+  rw [Nat.add_sub_cancel_left] at h
+  simp only [Nat.descFactorial_eq_factorial_mul_choose]
+  linear_combination j.factorial * h
 
 private lemma sum_descFactorial_mul_bernstein {R : Type*} [CommRing R]
     (N j : ℕ) (hj : j ≤ N) (z : R) :

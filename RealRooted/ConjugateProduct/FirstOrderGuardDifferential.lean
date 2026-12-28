@@ -54,19 +54,14 @@ theorem coeff_det_X_add_C_one (L G : Matrix (Fin k) (Fin k) K) :
     (Matrix.det ((X : K[X]) • L.map C + G.map C)).coeff 1 =
       (G.adjugate * L).trace := by
   have h := eval_derivative_det_eq_trace ((X : K[X]) • L.map C + G.map C) 0
-  rw [← coeff_zero_eq_eval_zero, coeff_derivative] at h
-  simp only [zero_add, Nat.cast_zero, mul_one] at h
   have he : (((X : K[X]) • L.map C + G.map C).map (eval 0)) = G := by
     ext i j
-    simp only [Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
-      eval_add, eval_mul, eval_X, eval_C, zero_mul, zero_add]
-  have hd : (((X : K[X]) • L.map C + G.map C).map
-      (fun p => p.derivative.eval 0)) = L := by
+    simp
+  have hd : (((X : K[X]) • L.map C + G.map C).map (fun p => p.derivative.eval 0)) = L := by
     ext i j
-    simp only [Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
-      derivative_add, derivative_mul, derivative_X, derivative_C, mul_zero,
-      one_mul, add_zero, eval_C]
-  rwa [he, hd] at h
+    simp
+  rw [← coeff_zero_eq_eval_zero, coeff_derivative, he, hd] at h
+  simpa using h
 
 /-- The diagonal conjugation correction subtracts twice its trace from the
 logarithmic determinant variation, including at a singular constant matrix. -/

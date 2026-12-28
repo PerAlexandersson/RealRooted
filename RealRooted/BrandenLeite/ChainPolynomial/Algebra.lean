@@ -48,17 +48,13 @@ theorem chainPolynomial_congr_le
     chainPolynomial A n = chainPolynomial B n := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-      cases n with
-      | zero => simp
-      | succ n =>
-          rw [chainPolynomial_succ, chainPolynomial_succ]
-          congr 1
-          apply Finset.sum_congr rfl
-          intro k _
-          rw [hAB (n + 1) (le_refl _) k (Nat.le_of_lt k.isLt), ih k k.isLt]
-          intro i hi j hji
-          exact hAB i
-            ((hi.trans (Nat.le_of_lt_succ k.isLt)).trans (Nat.le_succ n)) j hji
+    cases n with
+    | zero => simp
+    | succ n =>
+      simp only [chainPolynomial_succ]
+      refine congrArg _ (Finset.sum_congr rfl fun k _ => ?_)
+      rw [hAB (n + 1) le_rfl k k.isLt.le,
+        ih k k.isLt fun i hi => hAB i (hi.trans k.isLt.le)]
 
 /-- The subdivision operator sending `X ^ n` to the `n`th chain polynomial. -/
 def subdivisionOperator {R : Type*} [Semiring R]

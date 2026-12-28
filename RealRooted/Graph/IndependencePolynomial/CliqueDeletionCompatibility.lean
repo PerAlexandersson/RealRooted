@@ -62,12 +62,8 @@ theorem cliqueDeletionFamily_pairwiseCompatible_of_compatible
       Compatible (indepPolyOn G (deleteClosedNeighborSupport G S u))
         (indepPolyOn G (deleteClosedNeighborSupport G S v))) :
     PairwiseCompatible (cliqueDeletionFamily G S K) := by
-  simpa only [weightedCliqueDeletionFamily_one] using
-    weightedCliqueDeletionFamily_pairwiseCompatible_of_compatible
-      G (fun _ => 1) S K
-      (by simpa only [weightedIndepPolyOn_one] using hbase)
-      (by simpa only [weightedIndepPolyOn_one] using hbase_del)
-      (by simpa only [weightedIndepPolyOn_one] using hdel_pair)
+  simpa +contextual [weightedIndepPolyOn_one, weightedCliqueDeletionFamily_one, *] using
+    weightedCliqueDeletionFamily_pairwiseCompatible_of_compatible G (fun _ => 1) S K
 
 /-- Pairwise compatibility of the clique-deletion family can be proved on the
 recursive supports produced by the outside-neighbor cliques. -/

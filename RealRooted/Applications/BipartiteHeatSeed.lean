@@ -30,15 +30,10 @@ theorem coeff_matchingSeed (n k : ℕ) :
     (matchingSeed n).coeff k = (n.choose k : ℝ) ^ 2 * k.factorial := by
   rw [matchingSeed, coeff_reverse, natDegree_generalizedLaguerre]
   by_cases hk : k ≤ n
-  · rw [revAt_le hk, coeff_generalizedLaguerre, ite_eq_left (by lia), Nat.choose_symm hk]
-    have he : (ascPochhammer ℝ (n - (n - k))).eval ((0 : ℝ) + (n - k : ℕ) + 1) =
-        (n.descFactorial k : ℝ) := by
-      rw [Nat.sub_sub_self hk]
-      have harg : (0 : ℝ) + (n - k : ℕ) + 1 = ((n - k + 1 : ℕ) : ℝ) := by
-        push_cast
-        ring
-      rw [harg, ascPochhammer_nat_eq_natCast_descFactorial, show n - k + 1 + k - 1 = n by lia]
-    rw [he, Nat.descFactorial_eq_factorial_mul_choose]
+  · rw [revAt_le hk, coeff_generalizedLaguerre, ite_eq_left (by lia), Nat.choose_symm hk,
+      Nat.sub_sub_self hk, show (0 : ℝ) + (n - k : ℕ) + 1 = ((n - k + 1 : ℕ) : ℝ) by simp,
+      ascPochhammer_nat_eq_natCast_descFactorial, show n - k + 1 + k - 1 = n by lia,
+      Nat.descFactorial_eq_factorial_mul_choose]
     push_cast
     ring
   · rw [revAt_eq_self_of_lt (by lia), coeff_generalizedLaguerre, ite_eq_right hk,

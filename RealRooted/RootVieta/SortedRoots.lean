@@ -27,18 +27,10 @@ theorem coeff_eq_esym_recip_rootSeq {p : ℝ[X]}
     (hnz : ∀ ξ ∈ p.roots, ξ ≠ 0) (hzero : p.coeff 0 = 1) (j : ℕ) :
     p.coeff j = CoefficientDominance.Symmetric.esym
       (fun i => 1 / SortedRoots.rootSeq p i) (SortedRoots.rootMags p).length j := by
-  have hprod := eq_prod_one_add hcard hnz hzero
-  have hroots := SortedRoots.prod_roots_eq_range p
-    (fun m : ℝ => 1 + C (1 / m) * X)
-  have hmap : (p.roots.map (fun ξ => 1 + C (-(1 / ξ)) * X)).prod =
-      ∏ i ∈ Finset.range (SortedRoots.rootMags p).length,
-        (1 + C (1 / SortedRoots.rootSeq p i) * X) := by
-    rw [← hroots]
-    refine congrArg Multiset.prod (Multiset.map_congr rfl fun ξ hξ => ?_)
-    rw [one_div_neg_eq_neg_one_div]
-  have hfac := hprod.trans hmap
-  conv_lhs => rw [hfac]
-  rw [CoefficientDominance.Symmetric.coeff_prod_one_add]
+  conv_lhs => rw [eq_prod_one_add hcard hnz hzero]
+  simp only [← one_div_neg_eq_neg_one_div]
+  rw [SortedRoots.prod_roots_eq_range p (fun m : ℝ => 1 + C (1 / m) * X),
+    CoefficientDominance.Symmetric.coeff_prod_one_add]
 
 /-- Evaluating a polynomial with constant coefficient one at `-s` factors over
 its reciprocal sorted-root sequence. -/

@@ -288,19 +288,13 @@ theorem coe_twoDiagonalBasis (a b : ℕ → K) (E : Finset ℕ)
     (hE : ∀ n, b n = 0 → n ∈ E) (i : twoDiagonalDegrees a b E) :
     (twoDiagonalBasis a b E hE i : K[X]) = twoDiagonalPolynomial a b i := by
   classical
-  have h : twoDiagonalBasis a b E hE i =
-      ⟨twoDiagonalPolynomial a b i,
-        twoDiagonalPolynomial_mem (Finset.mem_filter.mp i.property).2⟩ := by
-    apply (twoDiagonalEquiv a b E hE).injective
-    ext j
-    change (twoDiagonalEquiv a b E hE)
-      ((twoDiagonalEquiv a b E hE).symm (Pi.basisFun K _ i)) j = _
-    rw [LinearEquiv.apply_symm_apply]
-    change Pi.basisFun K _ i j = (twoDiagonalPolynomial a b i).coeff j
-    rw [coeff_twoDiagonalPolynomial_of_eq_zero _ _ _ _
-      (Finset.mem_filter.mp j.property).2.1]
-    simp [Pi.basisFun_apply, Pi.single_apply]
-  exact congrArg Subtype.val h
+  refine congrArg Subtype.val (?_ : twoDiagonalBasis a b E hE i =
+    ⟨_, twoDiagonalPolynomial_mem (Finset.mem_filter.mp i.property).2⟩)
+  apply (twoDiagonalEquiv a b E hE).injective
+  ext j
+  simp [twoDiagonalBasis, twoDiagonalEquiv,
+    coeff_twoDiagonalPolynomial_of_eq_zero _ _ _ _ (Finset.mem_filter.mp j.property).2.1,
+    Pi.single_apply]
 
 /-- Checking the nearest preceding diagonal zero suffices for admissibility. -/
 theorem twoDiagonalDegree_iff_of_previous_zero {a b : ℕ → K} {ℓ n : ℕ}

@@ -185,17 +185,12 @@ private theorem coeff_one_prod_one_add_C_mul_X_pos
     0 < (∏ i ∈ s, (1 + Polynomial.C (α i) * Polynomial.X : ℝ[X])).coeff 1 := by
   classical
   obtain ⟨i, hi⟩ := hs
-  have hrest0 :
-      (∏ j ∈ s.erase i, (1 + Polynomial.C (α j) * Polynomial.X : ℝ[X])).coeff 0 = 1 := by
-    simp [Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_prod]
-  have hrest1 : 0 ≤
-      (∏ j ∈ s.erase i, (1 + Polynomial.C (α j) * Polynomial.X : ℝ[X])).coeff 1 := by
-    exact hasNonnegCoeffs_prod_one_add_C_mul_X (s.erase i) α
-      (fun j hj => (hα j (Finset.mem_of_mem_erase hj)).le) 1
-  rw [← Finset.mul_prod_erase s
-    (fun j => (1 + Polynomial.C (α j) * Polynomial.X : ℝ[X])) hi,
+  have h1 := hasNonnegCoeffs_prod_one_add_C_mul_X (s.erase i) α
+    (fun j hj => (hα j (Finset.mem_of_mem_erase hj)).le) 1
+  rw [← Finset.mul_prod_erase s (fun j => (1 + Polynomial.C (α j) * Polynomial.X : ℝ[X])) hi,
     Polynomial.mul_coeff_one]
-  simpa [hrest0, Polynomial.coeff_one] using add_pos_of_nonneg_of_pos hrest1 (hα i hi)
+  simpa [Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_prod, Polynomial.coeff_one] using
+    add_pos_of_nonneg_of_pos h1 (hα i hi)
 
 /-- Optional strict separation for the valuation-one factored family:
 every root is simple and consecutive polynomials have no common root when

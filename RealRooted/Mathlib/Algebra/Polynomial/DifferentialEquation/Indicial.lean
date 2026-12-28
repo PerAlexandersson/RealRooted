@@ -62,17 +62,13 @@ theorem coeff_mul_iterate_derivative_of_X_pow_dvd
     (A * derivative^[j] p).coeff (m - s) =
       A.coeff (j - s) * (m.descFactorial j : K) * p.coeff m := by
   by_cases hjm : j ≤ m
-  · have hd : ∀ i < m - j, (derivative^[j] p).coeff i = 0 := by
-      intro i hi
+  · have hd : ∀ i < m - j, (derivative^[j] p).coeff i = 0 := fun i hi => by
       rw [coeff_iterate_derivative, hp (i + j) (by lia), smul_zero]
     rw [show m - s = (j - s) + (m - j) by lia,
       coeff_mul_add_of_coeff_eq_zero (X_pow_dvd_iff.mp hA) hd,
-      coeff_iterate_derivative, Nat.sub_add_cancel hjm, nsmul_eq_mul]
-    ring
-  · have hz : (A * derivative^[j] p).coeff (m - s) = 0 := by
-      apply X_pow_dvd_iff.mp (dvd_mul_of_dvd_left hA _) _ (by lia)
-    rw [hz, Nat.descFactorial_of_lt (by lia : m < j)]
-    simp
+      coeff_iterate_derivative, Nat.sub_add_cancel hjm, nsmul_eq_mul, mul_assoc]
+  · rw [Nat.descFactorial_of_lt (by lia : m < j), Nat.cast_zero, mul_zero, zero_mul]
+    exact X_pow_dvd_iff.mp (dvd_mul_of_dvd_left hA _) _ (by lia)
 
 /-- Terms below the indicial order do not contribute to its coefficient. -/
 private theorem coeff_mul_iterate_derivative_eq_zero
