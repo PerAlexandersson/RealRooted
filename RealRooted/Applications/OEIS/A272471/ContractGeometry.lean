@@ -274,16 +274,10 @@ theorem coordinate_lt_of_resolventPolynomial_eq_zero {x₁ x₂ z₁ z₂ : ℝ}
     (e₁ : resolventPolynomial x₁ z₁ = 0) (e₂ : resolventPolynomial x₂ z₂ = 0) :
     x₂ < x₁ := by
   have hpos := resolventPolynomial_pos_of_gt hx₁ hz₁ e₁ hz
-  have hid : resolventPolynomial x₁ z₂ - resolventPolynomial x₂ z₂ =
-      (x₁ - x₂) * (z₂ ^ 2 + 2 * z₂ - x₁ - x₂ - 6) := by
-    dsimp [resolventPolynomial]
-    ring
   have hbr : 0 < z₂ ^ 2 + 2 * z₂ - x₁ - x₂ - 6 := by nlinarith
-  have hmul : 0 < (x₁ - x₂) * (z₂ ^ 2 + 2 * z₂ - x₁ - x₂ - 6) := by rwa [← hid, e₂, sub_zero]
-  have : 0 < x₁ - x₂ := (mul_pos_iff.mp hmul).resolve_right (by
-    rintro ⟨_, h⟩
-    exact (not_lt.mpr hbr.le) h) |>.1
-  linarith
+  by_contra h
+  unfold resolventPolynomial at *
+  nlinarith [mul_nonneg (sub_nonneg.2 (not_lt.1 h)) hbr.le]
 
 /-- The factor parameters of every interior branch node satisfy the strict
 contraction and numerator bounds of the general coefficient theorem. -/

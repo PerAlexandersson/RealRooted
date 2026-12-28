@@ -59,12 +59,8 @@ theorem constantTerm_eval₂ (f : R →+* S) (n : ℕ)
       (constantTermPolynomial n P).eval₂ f x := by
   induction P using MvPolynomial.induction_on' with
   | monomial d a =>
-    rw [constantTermPolynomial_monomial, MvPolynomial.eval₂_monomial,
-      MvPolynomial.eval₂_monomial]
-    have hprod : d.prod (fun i e => C n (x i) ^ e) =
-        C n (d.prod fun i e => x i ^ e) := by
-      simp only [map_finsuppProd, map_pow]
-    rw [hprod, constantTerm_mul_C, constantTerm_map]
+    simp only [constantTermPolynomial_monomial, MvPolynomial.eval₂_monomial, ← map_pow,
+      ← map_finsuppProd, constantTerm_mul_C, constantTerm_map]
   | add P Q hP hQ =>
     rw [constantTermPolynomial_add, MvPolynomial.eval₂_add, MvPolynomial.eval₂_add,
       map_add, hP, hQ]

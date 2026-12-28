@@ -144,15 +144,11 @@ theorem compound_apply_eq_zero_of_blockTriangular {n q : ℕ}
     (h : ¬ ∀ k, powersetEnum s k ≤ powersetEnum t k) :
     compound q T s t = 0 := by
   rw [compound_apply, Matrix.det_apply]
-  refine Finset.sum_eq_zero fun σ _ => ?_
-  by_cases hall : ∀ k, powersetEnum s (σ k) ≤ powersetEnum t k
-  · exact absurd (forall_le_of_perm_le (strictMono_powersetEnum s).monotone
-      (strictMono_powersetEnum t).monotone hall) h
-  · push Not at hall
-    obtain ⟨k, hk⟩ := hall
-    have hprod : ∏ i, T.submatrix (powersetEnum s) (powersetEnum t) (σ i) i = 0 :=
-      Finset.prod_eq_zero (Finset.mem_univ k) (hT hk)
-    rw [hprod, smul_zero]
+  by_contra! hne
+  obtain ⟨σ, -, hσ⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
+  exact h (forall_le_of_perm_le (strictMono_powersetEnum s).monotone
+    (strictMono_powersetEnum t).monotone fun k => not_lt.1 fun hk => hσ <|
+      smul_eq_zero_of_right _ (Finset.prod_eq_zero (Finset.mem_univ k) (hT hk)))
 
 /-- The binary encoding of a selection.  It is injective and monotone for
 pointwise domination, so it linearizes the triangularity of compound matrices. -/

@@ -25,17 +25,11 @@ theorem commonPhaseRestriction_hasNonnegCoeffs {σ : Type*}
     {P : MvPolynomial σ ℝ} (hP : MvPolynomial.HasNonnegCoeffs P)
     (wt : σ → ℝ) (hwt : ∀ i, 0 ≤ wt i) :
     HasNonnegCoeffs (commonPhaseRestriction wt P) := by
-  classical
   rw [MvPolynomial.as_sum P]
-  unfold commonPhaseRestriction
-  rw [map_sum]
-  apply hasNonnegCoeffs_finsetSum
-  intro d hd
-  rw [MvPolynomial.eval₂Hom_monomial]
-  apply (hasNonnegCoeffs_C (hP d)).mul
-  unfold Finsupp.prod
-  apply hasNonnegCoeffs_finsetProd
-  exact fun i hi => (hasNonnegCoeffs_C_mul (hwt i) hasNonnegCoeffs_X).pow (d i)
+  simp only [commonPhaseRestriction, map_sum, MvPolynomial.eval₂Hom_monomial]
+  exact hasNonnegCoeffs_finsetSum _ _ fun d _ => (hasNonnegCoeffs_C (hP d)).mul <|
+    hasNonnegCoeffs_finsetProd _ _ fun i _ =>
+      (hasNonnegCoeffs_C_mul (hwt i) hasNonnegCoeffs_X).pow (d i)
 
 end
 

@@ -343,17 +343,11 @@ theorem contDiff_quadraticInterlacingPencil_eval_prod
     (F G H : ℝ[X]) :
     ContDiff ℝ ∞ (fun z : ℝ × ℝ =>
       (quadraticInterlacingPencil F G H z.1).eval z.2) := by
-  rw [show (fun z : ℝ × ℝ =>
-      (quadraticInterlacingPencil F G H z.1).eval z.2) =
-      fun z => H.eval z.2 + (2 * z.1) * G.eval z.2 +
-        z.1 ^ 2 * F.eval z.2 by
-    funext z
-    simp [quadraticInterlacingPencil]]
-  exact (((Polynomial.contDiff_aeval H ∞).comp contDiff_snd).add
-    ((contDiff_const.mul contDiff_fst).mul
-      ((Polynomial.contDiff_aeval G ∞).comp contDiff_snd))).add
-    ((contDiff_fst.pow 2).mul
-      ((Polynomial.contDiff_aeval F ∞).comp contDiff_snd))
+  have h (P : ℝ[X]) : ContDiff ℝ ∞ fun z : ℝ × ℝ => P.eval z.2 :=
+    (Polynomial.contDiff_aeval P ∞).comp contDiff_snd
+  simp only [quadraticInterlacingPencil, eval_add, eval_mul, eval_C]
+  exact ((h H).add ((contDiff_const.mul contDiff_fst).mul (h G))).add
+    ((contDiff_fst.pow 2).mul (h F))
 
 /-- A simple root of the quadratic pencil admits a local differentiable root
 branch. Its velocity is the implicit quotient of the parameter tangent by the

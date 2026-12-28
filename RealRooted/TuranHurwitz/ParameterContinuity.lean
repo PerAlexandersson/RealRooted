@@ -121,17 +121,10 @@ theorem natDegree_turan_perturb_le (c : Parameters) (ht : c.tau = 0)
 theorem continuous_aeval_turan_perturb (c : Parameters) (ht : c.tau = 0)
     (m n : ℕ) (z : ℂ) :
     Continuous fun e => Polynomial.aeval z (turan m n (family (perturbB₁ c e))) := by
-  have hsum (e : ℝ) : Polynomial.aeval z (turan m n (family (perturbB₁ c e))) =
-      ∑ k ∈ Finset.range (2 * m + 2 * n + 1),
-        ((turan m n (family (perturbB₁ c e))).coeff k : ℂ) * z ^ k := by
-    rw [← Polynomial.eval_map_algebraMap,
-      eval_eq_sum_range' (n := 2 * m + 2 * n + 1)
-        (by rw [natDegree_map]; exact Nat.lt_succ_of_le (natDegree_turan_perturb_le c ht e m n))]
-    have hc (r : ℝ) : algebraMap ℝ ℂ r = (r : ℂ) := rfl
-    simp only [coeff_map, hc]
-  simp only [hsum]
-  exact continuous_finsetSum _ fun k _ =>
-    (Complex.continuous_ofReal.comp (continuous_coeff_turan_perturb c ht m n k)).mul
-      continuous_const
+  refine (continuous_finsetSum (Finset.range (2 * m + 2 * n + 1)) fun k _ =>
+    (continuous_coeff_turan_perturb c ht m n k).smul (continuous_const (y := z ^ k))).congr
+    fun e => ?_
+  exact (Polynomial.aeval_eq_sum_range'
+    (Nat.lt_succ_of_le (natDegree_turan_perturb_le c ht e m n)) z).symm
 
 end RealRooted.TuranHurwitz

@@ -76,18 +76,12 @@ private theorem linear_mul_cofactor (z : Fin 4 → ℂ) (i : Fin 4) :
 private theorem cofactor_eval_ne_zero {z : Fin 4 → ℂ}
     (hz : ∀ i, z i ≠ 0) (hinj : Function.Injective z) (i : Fin 4) :
     (cofactorPolynomial z i).eval (z i)⁻¹ ≠ 0 := by
-  classical
   rw [cofactorPolynomial, Polynomial.eval_prod]
-  apply Finset.prod_ne_zero_iff.mpr
-  intro j _
+  refine Finset.prod_ne_zero_iff.mpr fun j _ => ?_
   by_cases hji : j = i
   · simp [hji]
-  · simp only [ite_eq_right hji, linearPolynomial, Polynomial.eval_sub, Polynomial.eval_one,
-      Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X]
-    intro h
-    have he : z j / z i = 1 := (sub_eq_zero.mp h).symm
-    have heq : z j = z i := by simpa using (div_eq_iff (hz i)).mp he
-    exact hji (hinj heq)
+  · simp [hji, linearPolynomial, sub_eq_zero, eq_comm (a := (1 : ℂ)), mul_inv_eq_one₀ (hz i),
+      hinj.eq_iff]
 
 private theorem cofactor_eval_other {z : Fin 4 → ℂ} (hz : ∀ i, z i ≠ 0)
     {i j : Fin 4} (hij : i ≠ j) : (cofactorPolynomial z j).eval (z i)⁻¹ = 0 := by

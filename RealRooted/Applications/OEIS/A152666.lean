@@ -75,15 +75,8 @@ private lemma coeff_succ_nextRow (n k : ℕ) (p q : ℝ[X]) :
       1 / 2 * p.coeff (k + 1) +
         (1 / 4 * (n : ℝ) + 1 / 4 * (n : ℝ) ^ 2 + (3 / 2 + n) * (k + 1)) * q.coeff (k + 1) +
         (3 / 2 + 9 / 4 * (n : ℝ) + 3 / 4 * (n : ℝ) ^ 2 - (3 / 2 + n) * k) * q.coeff k := by
-  have h : nextRow n p q = C (1 / 2) * p + C (1 / 4 * (n : ℝ) + 1 / 4 * (n : ℝ) ^ 2) * q
-      + C (3 / 2 + 9 / 4 * (n : ℝ) + 3 / 4 * (n : ℝ) ^ 2) * (X * q)
-      + C (3 / 2 + (n : ℝ)) * (X * q.derivative)
-      - C (3 / 2 + (n : ℝ)) * (X * (X * q.derivative)) := by
-    rw [nextRow]
-    ring
-  rw [h]
-  simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, Polynomial.coeff_X_mul_derivative,
-    coeff_derivative]
+  simp only [nextRow, sub_mul, add_mul, pow_two, mul_assoc, coeff_add, coeff_sub, coeff_C_mul,
+    coeff_X_mul, coeff_derivative, Polynomial.coeff_X_mul_derivative]
   ring
 
 private lemma oddPolynomial_succ (a : ℕ) :

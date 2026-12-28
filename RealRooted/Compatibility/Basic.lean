@@ -71,18 +71,9 @@ compatible. -/
 theorem compatible_sum {fs : List ℝ[X]} (hfs : FamilyCompatible fs)
     {s t : List ℝ[X]} (hs_mem : ∀ p ∈ s, p ∈ fs)
     (ht_mem : ∀ p ∈ t, p ∈ fs) : Compatible s.sum t.sum := by
-  have h := hfs.compatible_weightedSum
-    (s := s.map fun p => ((1 : ℝ), p)) (t := t.map fun p => ((1 : ℝ), p))
-    (by
-      intro ap hap
-      rcases List.mem_map.mp hap with ⟨p, hp, rfl⟩
-      exact hs_mem p hp)
-    (by
-      intro ap hap
-      rcases List.mem_map.mp hap with ⟨p, hp, rfl⟩
-      exact ht_mem p hp)
+  simpa using hfs.compatible_weightedSum (s := s.map fun p => ((1 : ℝ), p))
+    (t := t.map fun p => ((1 : ℝ), p)) (by simpa using hs_mem) (by simpa using ht_mem)
     (by simp) (by simp)
-  simpa using h
 
 end FamilyCompatible
 

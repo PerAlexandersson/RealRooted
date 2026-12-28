@@ -56,15 +56,11 @@ theorem complexificationLinearMap_derivProduct (w : ℝ[X]) (c : ℕ → ℝ)
       ∑ k ∈ Finset.range (g.natDegree + 1),
         complexify (C (c k) * w ^ k * (derivative^[k]) g) * (derivative^[k]) p := by
   induction p using Polynomial.induction_on' with
-  | add p q hp hq =>
-    rw [map_add, hp, hq]
-    simp only [iterate_map_add, mul_add, Finset.sum_add_distrib]
+  | add p q hp hq => simp [hp, hq, mul_add, Finset.sum_add_distrib]
   | monomial n a =>
-    rw [complexificationLinearMap_monomial, derivProductLinearMap_apply, derivProduct]
-    simp only [complexify, Polynomial.map_sum, Polynomial.map_mul, ← iterate_derivative_map,
-      ← C_mul_X_pow_eq_monomial, iterate_derivative_C_mul, Finset.mul_sum,
-      Polynomial.map_pow, Polynomial.map_X]
-    exact Finset.sum_congr rfl fun k _ => by ring
+    rw [complexificationLinearMap_monomial]
+    simp [derivProduct, complexify, Polynomial.map_sum, Finset.mul_sum, ← iterate_derivative_map,
+      ← C_mul_X_pow_eq_monomial, mul_left_comm]
 
 /-- The selected-variable derivative product agrees with the univariate complexification. -/
 theorem derivProductAt_toMvPolynomial {σ : Type*} (q : σ) (w : ℝ[X]) (c : ℕ → ℝ)

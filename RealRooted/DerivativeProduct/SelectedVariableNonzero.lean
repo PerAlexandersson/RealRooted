@@ -87,13 +87,7 @@ private theorem coordinateEval_pderiv {σ : Type*} (q : σ) (z : σ → ℂ)
   | C a => simp only [MvPolynomial.pderiv_C, map_zero, coordinateEval_C, derivative_C]
   | add p r hp hr => simp only [map_add, hp, hr]
   | mul_X p i hp =>
-    by_cases hi : i = q
-    · subst i
-      simp only [MvPolynomial.pderiv_mul, MvPolynomial.pderiv_X_self, mul_one, map_add,
-        map_mul, coordinateEval_X, ite_eq_left, derivative_mul, derivative_X, hp]
-    · simp only [MvPolynomial.pderiv_mul, MvPolynomial.pderiv_X_of_ne hi, mul_zero, add_zero,
-        map_mul, coordinateEval_X, hi, ite_false, derivative_mul, derivative_C, mul_zero,
-        add_zero, hp]
+    by_cases hi : i = q <;> simp [MvPolynomial.pderiv_X, hi, coordinateEval_X, hp] <;> ring
 
 private theorem coordinateEval_iteratedPDerivAt {σ : Type*} (q : σ) (z : σ → ℂ)
     (j : ℕ) (p : MvPolynomial σ ℂ) :

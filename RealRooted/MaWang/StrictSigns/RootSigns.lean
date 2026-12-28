@@ -125,16 +125,11 @@ lemma countP_lt_countP_of_exists
     (hpq : ∀ x, p x = true → q x = true)
     {a : ℝ} (ha : a ∈ ts) (hpa : p a = false) (hqa : q a = true) :
     ts.countP p < ts.countP q := by
-  have hcount : (ts.filter q).countP p = ts.countP p := by
-    rw [List.countP_eq_length_filter, List.countP_eq_length_filter]
-    simp_rw [List.filter_filter]
-    congr
-    ext x
-    simp_all
-  have hlt : (ts.filter q).countP p < (ts.filter q).length := by
-    rw [List.countP_lt_length_iff]
-    grind
-  grind
+  obtain ⟨l₁, l₂, rfl⟩ := List.append_of_mem ha
+  have h₁ := List.countP_mono_left (l := l₁) fun x _ => hpq x
+  have h₂ := List.countP_mono_left (l := l₂) fun x _ => hpq x
+  simp [List.countP_append, hpa, hqa]
+  lia
 
 lemma isRoot_of_mem_sorted_roots_eq
     {f : ℝ[X]} {rs pre : List ℝ} {r : ℝ} {rest : List ℝ}
