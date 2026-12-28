@@ -3293,6 +3293,8 @@ public import RealRooted.IntervalPreservers.Weights
 public import RealRooted.IntervalPreservers.ZeroDegreeSeparation
 public import RealRooted.FiniteFreeAdditive.EigenpolynomialFormulas
 public import RealRooted.RootLocation.TriangularNormalization
+public import RealRooted.PositiveInverseAverage.LocalEdge
+public import RealRooted.PositiveInverseAverage.Series
 
 /-!
 # RealRooted production umbrella
