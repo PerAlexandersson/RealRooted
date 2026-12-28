@@ -592,19 +592,10 @@ form that can be fed directly into root-continuity arguments. -/
 lemma continuous_coeff_iterateTDeriv (n : ℕ) (p : ℝ[X]) (i : ℕ) :
     Continuous fun eps : ℝ => (iterateTDeriv eps n p).coeff i := by
   induction n generalizing i with
-  | zero =>
-      simpa using continuous_const
+  | zero => simpa using continuous_const
   | succ n ih =>
-      have hrewrite :
-          (fun eps : ℝ => (iterateTDeriv eps (n + 1) p).coeff i) =
-            fun eps : ℝ =>
-              (iterateTDeriv eps n p).coeff i -
-                eps * ((i + 1 : ℕ) : ℝ) * (iterateTDeriv eps n p).coeff (i + 1) := by
-        funext eps
-        rw [iterateTDeriv_succ, coeff_tDeriv]
-      rw [hrewrite]
-      exact (ih i).sub
-        ((continuous_id.mul continuous_const).mul (ih (i + 1)))
+    simp only [iterateTDeriv_succ, coeff_tDeriv]
+    exact (ih i).sub ((continuous_id.mul continuous_const).mul (ih (i + 1)))
 
 /-- Coefficientwise continuity of `iterateTDeriv` at `eps = 0`. Since
 `iterateTDeriv 0 n = id`, every fixed coefficient approaches the original

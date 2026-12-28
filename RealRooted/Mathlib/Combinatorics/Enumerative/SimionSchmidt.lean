@@ -232,16 +232,12 @@ private lemma contains_pattern_length_three_iff {n : ℕ} (σ : Equiv.Perm (Fin 
     σ.ContainsPattern τ ↔
       ∃ i j k : Fin n, i < j ∧ j < k ∧ R (σ i) (σ j) (σ k) := by
   rw [Equiv.Perm.containsPattern_iff]
-  constructor
-  · rintro ⟨s, hs, hst⟩
-    obtain ⟨a, b, c, rfl⟩ := List.length_eq_three.mp
-      (by simpa only [List.length_ofFn] using List.sameOrderType_length hst)
-    obtain ⟨i, j, k, hij, hjk, ha, hb, hc⟩ := (triple_sublist_ofFn σ a b c).mp hs
-    exact ⟨i, j, k, hij, hjk, (hR _ _ _).mp (by simpa only [ha, hb, hc] using hst)⟩
-  · rintro ⟨i, j, k, hij, hjk, hRijk⟩
-    exact ⟨[σ i, σ j, σ k],
-      (triple_sublist_ofFn σ _ _ _).mpr ⟨i, j, k, hij, hjk, rfl, rfl, rfl⟩,
-      (hR _ _ _).mpr hRijk⟩
+  refine ⟨fun ⟨s, hs, hst⟩ => ?_, fun ⟨i, j, k, hij, hjk, hRijk⟩ =>
+    ⟨[σ i, σ j, σ k], (triple_sublist_ofFn σ _ _ _).mpr ⟨i, j, k, hij, hjk, rfl, rfl, rfl⟩,
+      (hR _ _ _).mpr hRijk⟩⟩
+  obtain ⟨a, b, c, rfl⟩ := List.length_eq_three.mp (by simpa using List.sameOrderType_length hst)
+  obtain ⟨i, j, k, hij, hjk, rfl, rfl, rfl⟩ := (triple_sublist_ofFn σ a b c).mp hs
+  exact ⟨i, j, k, hij, hjk, (hR _ _ _).mp hst⟩
 
 private lemma contains_p132_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     σ.ContainsPattern p132 ↔

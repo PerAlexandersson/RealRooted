@@ -75,17 +75,8 @@ private lemma coeff_rhoGammaOperator_succ (ρ γ : ℝ) (p : ℝ[X]) (k : ℕ) :
     (rhoGammaOperator ρ γ p).coeff (k + 1) =
       (ρ * (k + 1) + γ) * p.coeff (k + 1) + p.coeff k +
         (k + 1) * (k + 2) * p.coeff (k + 2) := by
-  have hform :
-      rhoGammaOperator ρ γ p =
-        (C ρ * X + C 0 * X ^ 2) * p.derivative +
-          (C γ + C 1 * X) * p + X * p.derivative.derivative := by
-    simp only [rhoGammaOperator_eq, map_zero, zero_mul, add_zero, map_one,
-      one_mul]
-    ring
-  rw [hform, coeff_add,
-    Polynomial.coeff_quadratic_derivative_add_linear_mul_succ,
-    coeff_X_mul, coeff_derivative, coeff_derivative]
-  push_cast
+  rw [rhoGammaOperator_eq, mul_assoc (C ρ)]
+  simp [coeff_derivative, coeff_X_mul]
   ring
 
 private lemma coeff_pred_eq_firstMoment {P : ℕ → ℝ[X]} {ρ γ : ℝ}

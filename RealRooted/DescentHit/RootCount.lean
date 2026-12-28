@@ -215,15 +215,11 @@ private theorem card_filter_window_le_one {s : Multiset ℝ} (hs : s.Nodup) {q x
   rw [← Multiset.toFinset_card_of_nodup (hs.filter _), Finset.card_le_one]
   intro a ha b hb
   simp only [Multiset.mem_toFinset, Multiset.mem_filter] at ha hb
-  have key : ∀ {a b : ℝ}, a ∈ s → b ∈ s → (¬ x < b ∧ q * x < a) → a < b → False := by
-    intro a b has hbs ⟨hb1, ha2⟩ hab
-    have h1 := hgap a has b hbs hab
-    have : q * b ≤ q * x := mul_le_mul_of_nonneg_left (not_lt.mp hb1) (by linarith)
-    linarith
-  rcases lt_trichotomy a b with h | h | h
-  · exact (key ha.1 hb.1 ⟨hb.2.1, ha.2.2⟩ h).elim
-  · exact h
-  · exact (key hb.1 ha.1 ⟨ha.2.1, hb.2.2⟩ h).elim
+  by_contra hne
+  wlog hab : a < b generalizing a b
+  · exact this b a hb ha (Ne.symm hne) (lt_of_le_of_ne (not_lt.1 hab) (Ne.symm hne))
+  have h1 := hgap a ha.1 b hb.1 hab
+  nlinarith [mul_le_mul_of_nonneg_left (not_lt.1 hb.2.1) (zero_le_one.trans hq.le)]
 
 /-- At most one root (counted with multiplicity) lies in each window `(q x, x]` when the roots
 are simple and `q`-separated. -/

@@ -86,15 +86,8 @@ private theorem coeff_zero_weightedBell_singleton (β : ℕ → ℝ) (n : ℕ) :
     cases n with
     | zero => simp only [weightedBell_zero, coeff_one, ite_true]
     | succ n =>
-      rw [weightedBell_succ, finsetSum_coeff]
-      simp only [coeff_zero_eq_eval_zero, eval_mul, eval_add, eval_C, eval_X,
-        mul_zero, add_zero]
-      rw [Finset.sum_eq_single 0]
-      · simpa only [Nat.choose_zero_right, Nat.cast_one, zero_add, Nat.reduceEqDiff, ite_true,
-          one_mul, Nat.sub_zero, ← coeff_zero_eq_eval_zero] using ih n (Nat.lt_succ_self n)
-      · intro a _ ha
-        rw [ite_eq_right (by lia : a + 1 ≠ 1), mul_zero, zero_mul]
-      · exact fun h => (h (Finset.mem_range.mpr (Nat.zero_lt_succ n))).elim
+      rw [weightedBell_succ, finsetSum_coeff, Finset.sum_range_succ']
+      simpa [coeff_zero_eq_eval_zero] using ih n (Nat.lt_succ_self n)
 
 /-- The scalar polynomial in the big-block reduction always has constant
 coefficient one; its splitting remains a separate hypothesis. -/

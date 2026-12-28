@@ -271,12 +271,8 @@ private lemma comparison_core {P : Set ℝ} (hP : P.Countable)
     IntervalIntegrable (fun t ↦ deriv g t / g t) volume a b ∧
     ∫ t in a..b, deriv g t / g t = Complex.log (g b) - Complex.log (g a) := by
   refine ⟨hh_int.congr_uIoo fun t ht ↦ (eqOn_uIoo_deriv_div heq ht).symm, ?_⟩
-  calc ∫ t in a..b, deriv g t / g t
-      = ∫ t in a..b, deriv h t / h t :=
-        intervalIntegral.integral_congr_uIoo (eqOn_uIoo_deriv_div heq)
-    _ = Complex.log (h b) - Complex.log (h a) :=
-        integral_eq_of_hasDerivAt_off_countable _ _ hP hlog_cont hlog_diff hh_int
-    _ = Complex.log (g b) - Complex.log (g a) := by rw [heq_a, heq_b]
+  rw [intervalIntegral.integral_congr_uIoo (eqOn_uIoo_deriv_div heq),
+    integral_eq_of_hasDerivAt_off_countable _ _ hP hlog_cont hlog_diff hh_int, heq_a, heq_b]
 
 /-- Endpoint nonvanishing and interior slit-plane confinement keep the comparison function
 zero-free on the whole closed interval. -/

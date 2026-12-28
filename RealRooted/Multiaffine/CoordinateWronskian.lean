@@ -240,16 +240,8 @@ theorem coordinateWronskian_X_mul_left
     coordinateWronskian (X k * P) Q i =
       X k * coordinateWronskian P Q i -
         if i = k then P * Q else 0 := by
-  classical
-  by_cases hik : i = k
-  · subst k
-    simp only [coordinateWronskian, pderiv_mul, pderiv_X_self,
-      one_mul, ite_eq_left]
-    ring
-  · simp only [coordinateWronskian, pderiv_mul,
-      pderiv_X_of_ne (Ne.symm hik), zero_mul, zero_add, ite_eq_right hik,
-      sub_zero]
-    ring
+  by_cases hik : i = k <;>
+    simp [coordinateWronskian, pderiv_X, hik, eq_comm] <;> ring
 
 /-- Multiplying the right argument by a coordinate gives a coordinate-scaled
 Wronskian plus the derivative of that coordinate. -/
@@ -443,16 +435,9 @@ theorem coordinateWronskian_X_mul_pderiv_left
     coordinateWronskian (X j * pderiv j P) P i =
       X j * rayleighDifference P i j -
         if i = j then P * pderiv i P else 0 := by
-  classical
-  by_cases hij : i = j
-  · subst j
-    simp only [coordinateWronskian, rayleighDifference, pderiv_mul,
-      pderiv_X_self, one_mul, ite_eq_left]
-    ring
-  · simp only [coordinateWronskian, rayleighDifference, pderiv_mul,
-      pderiv_X_of_ne (Ne.symm hij), zero_mul, zero_add, ite_eq_right hij,
-      sub_zero, pderiv_comm i]
-    ring
+  by_cases hij : i = j <;>
+    simp [coordinateWronskian, rayleighDifference, pderiv_X, hij,
+      eq_comm, pderiv_comm i] <;> ring
 
 /-- An injectively indexed Euler sum has Wronskian equal to the weighted
 Rayleigh row minus its unique diagonal correction. -/

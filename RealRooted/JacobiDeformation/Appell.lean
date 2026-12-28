@@ -64,17 +64,11 @@ theorem appellKernelCoefficient_recurrence {m i j : ℕ} {b c d : ℝ}
     (hc : 0 < c) (hd : 0 < d) (hijm : i + j + 1 ≤ m) :
     appellLeftOperatorCoefficient m b c d i j =
       appellRightOperatorCoefficient m b c d i j := by
-  have hil : i + 1 + j ≤ m := by lia
-  have hjr : i + (j + 1) ≤ m := by lia
-  have hci : risingFactorial c i ≠ 0 := (risingFactorial_pos i hc).ne'
-  have hdj : risingFactorial d j ≠ 0 := (risingFactorial_pos j hd).ne'
-  have hci_add : (i : ℝ) + c ≠ 0 := by positivity
-  have hdj_add : (j : ℝ) + d ≠ 0 := by positivity
   simp only [appellLeftOperatorCoefficient, appellRightOperatorCoefficient,
-    appellKernelCoefficient, hil, hjr, ite_true]
+    appellKernelCoefficient, show i + 1 + j ≤ m by lia, show i + (j + 1) ≤ m by lia, ite_true]
   rw [risingFactorial_succ c i, risingFactorial_succ d j]
   norm_num [Nat.factorial_succ]
-  field_simp [hci, hdj, hci_add, hdj_add]
+  field_simp [(risingFactorial_pos i hc).ne', (risingFactorial_pos j hd).ne']
   ring_nf
 
 /-- The finite Appell kernel has equal coefficients after the two

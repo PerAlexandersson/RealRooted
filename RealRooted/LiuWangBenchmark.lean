@@ -111,16 +111,7 @@ lemma coeff_liuWangPoly (d n m : Nat) :
         ((Nat.choose n m * Nat.choose d (n - m - 1) : ℕ) : ℝ)
       else 0 := by
   rw [liuWangPoly, finsetSum_coeff]
-  by_cases hm : m < n
-  · rw [Finset.sum_eq_single_of_mem m (Finset.mem_range.mpr hm)]
-    · simp [hm]
-    · intro k hk hkm
-      simp [Polynomial.coeff_monomial, hkm]
-  · simp only [hm, ↓reduceIte]
-    refine Finset.sum_eq_zero ?_
-    intro k hk
-    have hkm : k ≠ m := by grind
-    simp [Polynomial.coeff_monomial, hkm]
+  simp [Finsupp.single_apply]
 
 lemma coeff_liuWangPoly_of_lt (d n m : Nat) (hm : m < n) :
     coeff (liuWangPoly d n) m =

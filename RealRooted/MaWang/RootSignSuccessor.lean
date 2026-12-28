@@ -447,18 +447,13 @@ private lemma coeff_normalizedLagPoly_succ {f g : ℝ[X]} {m : ℕ} {a b c d : �
     (hf_degree : f.natDegree = m) (hg_degree : g.natDegree ≤ m) :
     (normalizedLagPoly f g a b c d).coeff (m + 1) =
       (a - d)⁻¹ * ((b - c * (m : ℝ)) * f.leadingCoeff + d * g.coeff m) := by
-  have hQ_top : ((C c * X + C (-c) * X ^ 2) * f.derivative + (C a + C b * X) * f).coeff
-      (m + 1) = (b - c * (m : ℝ)) * f.leadingCoeff := by
-    rw [← hf_degree]
-    have h := Polynomial.coeff_quadratic_derivative_add_linear_mul_add_natDegree_succ
-      f 0 c (-c) a b (Nat.zero_le _)
-    convert h using 1 <;> ring_nf
-  have hg_above : g.coeff (m + 1) = 0 :=
-    coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hg_degree (Nat.lt_succ_self m))
-  have hXg_top : (C d * X * g).coeff (m + 1) = d * g.coeff m := by
-    rw [mul_assoc, coeff_C_mul, Polynomial.coeff_X_mul g m]
-  simp only [normalizedLagPoly, coeff_C_mul, coeff_add, hQ_top, coeff_sub, hXg_top,
-    hg_above, mul_zero, sub_zero]
+  have h := Polynomial.coeff_quadratic_derivative_add_linear_mul_add_natDegree_succ
+    f 0 c (-c) a b (Nat.zero_le _)
+  rw [hf_degree, add_zero] at h
+  have hg_above : g.coeff (m + 1) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
+  simp only [normalizedLagPoly, mul_assoc (C d) X g, coeff_C_mul, coeff_add, h, coeff_sub,
+    coeff_X_mul, hg_above, mul_zero, sub_zero]
+  ring
 
 private lemma eval_zero_normalizedLagPoly_pos {f g : ℝ[X]} {a b c d : ℝ}
     (hf_zero : f.eval 0 = 1) (hg_zero : g.eval 0 = 1) (ha : d < a) :

@@ -193,19 +193,9 @@ values of absolute value at least one. -/
 theorem centeredEulerOrbit_five_alternation {α : ℝ} (hα : 1 / 2 ≤ α) (i : Fin 6) :
     1 ≤ (-1 : ℝ) ^ (5 - (i : ℕ)) * (centeredEulerOrbit α 5).eval
       (![-1, -5 / 6, -1 / 3, 1 / 3, 5 / 6, 1] i) := by
-  let β := α - 1 / 2
-  have hβ : 0 ≤ β := by
-    dsimp [β]
-    linarith
-  have hβ_two : 0 ≤ β ^ 2 := pow_nonneg hβ 2
-  have hβ_three : 0 ≤ β ^ 3 := pow_nonneg hβ 3
-  have hβ_four : 0 ≤ β ^ 4 := pow_nonneg hβ 4
-  have hα_eq : α = 1 / 2 + β := by
-    dsimp [β]
-    ring
+  obtain ⟨β, hβ, rfl⟩ : ∃ β, 0 ≤ β ∧ α = 1 / 2 + β := ⟨α - 1 / 2, by linarith, by ring⟩
   rw [centeredEulerOrbit_five]
-  fin_cases i <;> norm_num [hα_eq] <;>
-    nlinarith [hβ_two, hβ_three, hβ_four]
+  fin_cases i <;> norm_num <;> nlinarith [pow_nonneg hβ 2, pow_nonneg hβ 3, pow_nonneg hβ 4]
 
 /-- Every row of the centered Euler orbit has positive leading coefficient. -/
 theorem centeredEulerOrbit_hasPosLeadingCoeff {α : ℝ} (hα : 0 < α) (n : ℕ) :

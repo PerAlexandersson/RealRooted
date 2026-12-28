@@ -162,17 +162,12 @@ theorem cutTransformQ_ndCut_eq_staircaseSum {m : ℕ}
     (N D : Fin m → ℝ[X]) (j : Fin m) :
     cutTransformQ (ndCutP N D) (ndCutQ N D) j =
       staircaseSum (ndCutStateOrder N D) (m + j.val + 1) := by
-  rw [show m + j.val + 1 = m + (j.val + 1) from Nat.add_assoc m j.val 1,
-    ndCutStateOrder]
-  have hstair :=
-    staircaseSum_reverse_append_high (List.ofFn N) (List.ofFn D) (j.val + 1)
-  simp only [List.length_ofFn] at hstair
-  rw [hstair]
+  rw [show m + j.val + 1 = (List.ofFn N).length + (j.val + 1) by rw [List.length_ofFn]; lia,
+    ndCutStateOrder, staircaseSum_reverse_append_high]
   simp only [sum_drop_ofFn, List.sum_take_ofFn, List.sum_ofFn,
     filtered_take_eq_cutPrefix, filtered_drop_eq_cutStrictSuffix]
   unfold cutTransformQ ndCutP ndCutQ
-  rw [cutPrefix_add, cutStrictSuffix_add, cutStrictSuffix_X_mul,
-    ← cutPartition N j]
+  rw [cutPrefix_add, cutStrictSuffix_add, cutStrictSuffix_X_mul, ← cutPartition N j]
   ring
 
 /-- Applying the selected thresholds to the structural state list gives

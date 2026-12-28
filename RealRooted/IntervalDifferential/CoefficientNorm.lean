@@ -132,17 +132,11 @@ theorem coefficientNorm_eq_abs_constant_add (r : K) (p : K[X]) :
   classical
   have hs : (p - C (p.coeff 0)).support ⊆ insert 0 p.support := by
     intro i hi
-    by_cases hi0 : i = 0
-    · simp [hi0]
-    · apply mem_insert_of_mem
-      simp only [mem_support_iff] at hi ⊢
-      exact fun hz => hi (by simp [coeff_C, hi0, hz])
-  rw [coefficientNorm_eq_sum (subset_insert 0 p.support), coefficientNorm_eq_sum hs]
+    by_cases hi0 : i = 0 <;> simp_all [coeff_C]
   have hc : (∑ i ∈ insert 0 p.support, if i = 0 then |p.coeff 0| else 0) = |p.coeff 0| := by simp
-  rw [← hc, ← sum_add_distrib]
-  apply sum_congr rfl
-  intro i _
-  by_cases hi : i = 0 <;> simp [hi, coeff_C]
+  rw [coefficientNorm_eq_sum (subset_insert 0 p.support), coefficientNorm_eq_sum hs, ← hc,
+    ← sum_add_distrib]
+  exact sum_congr rfl fun i _ => by by_cases hi : i = 0 <;> simp [hi, coeff_C]
 
 /-- Strict constant dominance survives any perturbation smaller than its
 coefficient margin. -/

@@ -99,19 +99,11 @@ positive, multiplying it by `(-1)^n` makes its leading coefficient positive. -/
 theorem IntervalRootData.hasPosLeadingCoeff_negOnePow_mul
     {p : ℝ[X]} {n : ℕ} (hp : IntervalRootData p n) (hpZero : 0 < p.eval 0) :
     HasPosLeadingCoeff (C ((-1 : ℝ) ^ n) * p) := by
-  have hprod : 0 < p.roots.prod := by
-    apply Multiset.prod_pos
-    exact fun r hr => (hp.roots_mem_Ioo r hr).1
+  have hprod : 0 < p.roots.prod := Multiset.prod_pos fun r hr => (hp.roots_mem_Ioo r hr).1
   have hcoeff := hp.splits.coeff_zero_eq_leadingCoeff_mul_prod_roots
   rw [coeff_zero_eq_eval_zero, hp.natDegree_eq] at hcoeff
-  have hfactor : 0 < (-1 : ℝ) ^ n * p.leadingCoeff := by
-    rw [show (-1 : ℝ) ^ n * p.leadingCoeff = p.eval 0 / p.roots.prod by
-      rw [hcoeff]
-      field_simp [hprod.ne']]
-    exact div_pos hpZero hprod
-  rw [HasPosLeadingCoeff, Polynomial.leadingCoeff_C_mul_of_isUnit
-    (isUnit_iff_ne_zero.mpr (pow_ne_zero n (by norm_num)))]
-  exact hfactor
+  rw [HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_C]
+  exact (mul_pos_iff_of_pos_right hprod).mp (hcoeff ▸ hpZero)
 
 private theorem IntervalRootData.negOnePow_mul_leadingCoeff_pos
     {p : ℝ[X]} {n : ℕ} (hp : IntervalRootData p n) (hpZero : 0 < p.eval 0) :

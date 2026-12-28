@@ -97,17 +97,11 @@ theorem coeff_quadraticInverse_mul_sin_arccos {a b : ℝ} (hb : 0 < b)
     coeff n (quadraticInverse a b) * Real.sin (Real.arccos (a / Real.sqrt b)) =
       Real.sqrt b ^ n * Real.sin (((n : ℝ) + 1) * Real.arccos (a / Real.sqrt b)) := by
   have hs : 0 < Real.sqrt b := Real.sqrt_pos.mpr hb
-  have ha := abs_le.mp (Real.abs_le_sqrt hab)
-  have hlo : -1 ≤ a / Real.sqrt b := by
-    apply (le_div_iff₀ hs).mpr
-    linarith [ha.1]
-  have hhi : a / Real.sqrt b ≤ 1 := (div_le_one hs).mpr ha.2
-  have hparam : Real.sqrt b * Real.cos (Real.arccos (a / Real.sqrt b)) = a := by
-    rw [Real.cos_arccos hlo hhi]
-    field_simp
-  have h := coeff_quadraticInverse_mul_sin (Real.sqrt b)
-    (Real.arccos (a / Real.sqrt b)) n
-  rwa [hparam, Real.sq_sqrt hb.le] at h
+  obtain ⟨hlo, hhi⟩ := abs_le.mp <| show |a / Real.sqrt b| ≤ 1 by
+    rw [abs_div, abs_of_pos hs, div_le_one hs]
+    exact Real.abs_le_sqrt hab
+  have h := coeff_quadraticInverse_mul_sin (Real.sqrt b) (Real.arccos (a / Real.sqrt b)) n
+  rwa [Real.cos_arccos hlo hhi, mul_div_cancel₀ _ hs.ne', Real.sq_sqrt hb.le] at h
 
 /-- Normalizing by the dominant root modulus gives the coefficient identity used by BKW. -/
 theorem sin_mul_inv_sqrt_pow_mul_coeff {a b : ℝ} (hb : 0 < b)

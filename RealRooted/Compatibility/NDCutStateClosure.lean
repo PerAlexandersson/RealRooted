@@ -102,17 +102,10 @@ private theorem cutPrefix_realRooted {m : ℕ} {P Q : Fin m → ℝ[X]}
 private theorem cutStrictSuffix_splits_of_ne {m : ℕ}
     {P Q : Fin m → ℝ[X]} (h : OrderedCutCompatible P Q) (j : Fin m)
     (hne : cutStrictSuffix Q j ≠ 0) : (cutStrictSuffix Q j).Splits := by
-  have hmem : ∀ ap ∈ cutStrictSuffixWeights Q j,
-      ap.2 ∈ List.ofFn P ++ List.ofFn Q := by
-    intro ap hap
-    rcases List.mem_ofFn.mp hap with ⟨i, rfl⟩
-    simp
-  have hnonneg : ∀ ap ∈ cutStrictSuffixWeights Q j, 0 ≤ ap.1 := by
-    intro ap hap
-    rcases List.mem_ofFn.mp hap with ⟨i, rfl⟩
-    by_cases hji : j < i <;> simp [hji]
-  rcases h.familyCompatible_pq (cutStrictSuffixWeights Q j) hmem hnonneg with
-    hzero | hrr
+  have hnonneg : ∀ ap ∈ cutStrictSuffixWeights Q j, 0 ≤ ap.1 :=
+    List.forall_mem_ofFn_iff.2 fun i => by by_cases hji : j < i <;> simp [hji]
+  rcases h.familyCompatible_pq (cutStrictSuffixWeights Q j)
+    (List.forall_mem_ofFn_iff.2 fun i => by simp) hnonneg with hzero | hrr
   · exact False.elim (hne (by simpa [weightedSum_cutStrictSuffixWeights] using hzero))
   · simpa [weightedSum_cutStrictSuffixWeights] using hrr.2
 

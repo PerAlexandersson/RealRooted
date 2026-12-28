@@ -36,15 +36,10 @@ private theorem constantTermCubic_eq_mul {α β γ : ℝ} {x r : ℂ}
     (hdr : (constantTermCubic α β γ x).derivative.eval r = 0) :
     constantTermCubic α β γ x =
       (X - C r) ^ 2 * (X - C (-(α : ℂ) - 2 * r)) := by
-  have hd : 3 * r ^ 2 + 2 * (α : ℂ) * r + (β : ℂ) = 0 := by
-    have hd := hdr
-    norm_num [constantTermCubic, derivative_mul, derivative_pow] at hd
-    linear_combination hd
-  have he : r ^ 3 + (α : ℂ) * r ^ 2 + (β : ℂ) * r + ((γ : ℂ) - x) = 0 := by
-    simpa only [constantTermCubic, eval_add, eval_pow, eval_X, eval_mul, eval_C] using hr
-  have hb : (β : ℂ) = -3 * r ^ 2 - 2 * (α : ℂ) * r := by linear_combination hd
-  have hc : (γ : ℂ) - x = (α : ℂ) * r ^ 2 + 2 * r ^ 3 := by linear_combination he - r * hd
-  rw [constantTermCubic, hb, hc]
+  simp only [constantTermCubic, eval_add, eval_pow, eval_X, eval_mul, eval_C] at hr
+  norm_num [constantTermCubic, derivative_mul, derivative_pow] at hdr
+  rw [constantTermCubic, show (β : ℂ) = -3 * r ^ 2 - 2 * (α : ℂ) * r by linear_combination hdr,
+    show (γ : ℂ) - x = (α : ℂ) * r ^ 2 + 2 * r ^ 3 by linear_combination hr - r * hdr]
   norm_num only [map_add, map_sub, map_mul, map_pow, map_neg, map_ofNat]
   ring
 

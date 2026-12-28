@@ -38,18 +38,11 @@ theorem coeff_laguerreRaisingStep (r : R) (p : R[X]) (k : ℕ) :
     (laguerreRaisingStep r p).coeff k =
       (if k = 0 then 0 else p.coeff (k - 1)) +
         (r + k) * p.coeff k := by
-  have hform : laguerreRaisingStep r p =
-      X * p + C r * p + X * p.derivative := by
-    simp [laguerreRaisingStep]
-    ring
-  rw [hform]
   cases k with
-  | zero => simp [coeff_derivative]
+  | zero => simp [laguerreRaisingStep, coeff_derivative]
   | succ k =>
-      simp only [coeff_add, coeff_C_mul, coeff_X_mul,
-        coeff_derivative, Nat.succ_ne_zero, ite_false,
-        Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
-      ring_nf
+    simp [laguerreRaisingStep, add_mul, coeff_derivative]
+    ring
 
 /-- Adjacent coefficients satisfy the Laguerre differential ratio without
 division. -/

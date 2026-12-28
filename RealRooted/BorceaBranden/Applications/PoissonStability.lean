@@ -165,15 +165,11 @@ private theorem signedWeylSymbol_monomial {τ : Type*}
         (poissonWeylFamilyC (τ := τ) m (MvPolynomial.monomial d c)) =
       poissonSymbol (τ := τ) (MvPolynomial.monomial d c) := by
   classical
-  rw [signedWeylSymbol]
-  simp only [poissonWeylFamilyC, poissonWeylCoeffC_monomial,
+  simp only [signedWeylSymbol, poissonSymbol, poissonWeylFamilyC, poissonWeylCoeffC_monomial,
     map_mul, MvPolynomial.rename_C, MvPolynomial.rename_rename]
-  rw [poissonSymbol, monomial_bool_eq]
-  simp only [map_mul, map_pow, MvPolynomial.bind₁_C_right,
-    MvPolynomial.bind₁_X_right, MvPolynomial.rename_X,
-    Function.comp_apply]
-  rw [MvPolynomial.rename_C, signed_binomial_sum _ _ (d false + d true) m hdm]
-  rw [mul_pow, mul_pow, pow_add]
+  simp only [monomial_bool_eq, map_mul, map_pow, MvPolynomial.bind₁_C_right,
+    MvPolynomial.bind₁_X_right, MvPolynomial.rename_X, Function.comp_apply, MvPolynomial.rename_C]
+  rw [signed_binomial_sum _ _ (d false + d true) m hdm, mul_pow, mul_pow, pow_add]
   ac_rfl
 
 /-- The signed Weyl symbol of the Poisson coefficient family is exactly

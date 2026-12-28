@@ -46,13 +46,9 @@ theorem MvUpperHalfPlaneStable.specializeRight_zero_or_of_degreeOf_le_one
       (_root_.RealRooted.specializeRight (fun _ : sigma => 0) P) := by
   classical
   let := Fintype.ofFinite sigma
-  let l : List (Sum tau sigma) := Finset.univ.toList.map Sum.inr
-  refine MvUpperHalfPlaneStableOrZero.specializeRight_zero_of_specializeZeroList l
-    (fun j => by cases j <;> simp [l]) ?_
-  apply specializeZeroList_zero_or_of_degreeOf_le_one_unrestricted hP l
-  intro j hj
-  obtain ⟨i, _, rfl⟩ := List.mem_map.mp hj
-  exact hdegree i
+  exact MvUpperHalfPlaneStableOrZero.specializeRight_zero_of_specializeZeroList
+    (Finset.univ.toList.map Sum.inr) (fun j => by cases j <;> simp)
+    (specializeZeroList_zero_or_of_degreeOf_le_one_unrestricted hP _ (by simpa using hdegree))
 
 end
 
