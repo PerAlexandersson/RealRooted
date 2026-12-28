@@ -3383,3 +3383,5 @@ public import RealRooted.IntervalPreservers.TwoValueProducts
 public import RealRooted.IntervalPreservers.WeightSupport
 public import RealRooted.IntervalPreservers.Weights
 public import RealRooted.IntervalPreservers.ZeroDegreeSeparation
+public import RealRooted.FiniteFreeAdditive.EigenpolynomialFormulas
+public import RealRooted.RootLocation.TriangularNormalization
