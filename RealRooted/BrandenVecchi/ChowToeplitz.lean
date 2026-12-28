@@ -77,17 +77,13 @@ theorem reflect_chowPolynomial_toeplitz (a : ℕ → R) (n : ℕ) :
       ∑ k ∈ Finset.range (n + 1),
         C (a (n - k)) *
           (chowDerangement (RealRooted.toeplitz a) k * X ^ (n - k)) := by
-  erw [chowPolynomial_eq]
-  rw [Polynomial.reflect_finset_sum_C_mul]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-  rw [RealRooted.toeplitz_apply, ite_eq_left hkn]
-  congr 1
-  simpa [Nat.add_sub_of_le hkn] using
-    Polynomial.reflect_add_right_of_reflect (n - k)
+  erw [chowPolynomial_eq, Polynomial.reflect_finset_sum_C_mul]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  have hkn := Finset.mem_range_succ_iff.mp hk
+  simpa [RealRooted.toeplitz_apply, hkn, Nat.add_sub_of_le hkn] using
+    congrArg (C (a (n - k)) * ·) (Polynomial.reflect_add_right_of_reflect (n - k)
       (natDegree_chowDerangement_le (RealRooted.toeplitz a) k)
-      (reflect_chowDerangement (RealRooted.toeplitz a) k)
+      (reflect_chowDerangement (RealRooted.toeplitz a) k))
 
 /-- The Chow-derangement series of a unit-diagonal Toeplitz matrix satisfies
 the first denominator identity of Brändén--Vecchi, Theorem 8.1. -/

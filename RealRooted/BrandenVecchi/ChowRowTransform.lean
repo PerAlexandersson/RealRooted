@@ -403,17 +403,12 @@ private theorem reflectedReverse_pairwise {n : ℕ} {out : List ℝ[X]}
     (hout_pf : ∀ p ∈ out, IsPFPolynomial p)
     (hout_deg : ∀ p ∈ out, p.natDegree ≤ n + 1) :
     ((out.map fun p => p.reflect (n + 1)).reverse).Pairwise StrictInterl := by
-  have hrev := (isInterlacingSeq_iff_pairwise.mpr hdirect).reverse
-  have hrev' := hrev.imp_of_mem (by
-    intro p q hp hq hpq
-    have hp_mem : p ∈ out := by simpa using hp
-    have hq_mem : q ∈ out := by simpa using hq
-    exact reciprocalShift_reverses_strictInterl
-      (hout_pf q hq_mem) (hout_pf p hp_mem)
-      (hout_deg q hq_mem) (hout_deg p hp_mem) hpq)
-  have hmap := hrev'.map (fun p : ℝ[X] => p.reflect (n + 1)) (by
-    exact fun p q hpq => hpq)
-  simpa [List.map_reverse] using hmap
+  have hrev := (isInterlacingSeq_iff_pairwise.mpr hdirect).reverse.imp_of_mem
+    fun {p q} hp hq hpq => by
+      rw [List.mem_reverse] at hp hq
+      exact reciprocalShift_reverses_strictInterl
+        (hout_pf q hq) (hout_pf p hp) (hout_deg q hq) (hout_deg p hp) hpq
+  simpa [List.map_reverse] using hrev.map (fun p : ℝ[X] => p.reflect (n + 1)) fun _ _ h => h
 
 /-- The first transformed term precedes its reflection, while the last is reflection-fixed. -/
 private theorem chowRowTransform_endpoint_data {n : ℕ} {fs : List ℝ[X]}

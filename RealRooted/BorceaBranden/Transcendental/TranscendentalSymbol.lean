@@ -201,19 +201,14 @@ omit [Fintype τ] [Fintype σ] in
 private theorem rightScaledPolynomial_stableOrZero (r : σ → ℝ) (hr : ∀ i, 0 < r i)
     {p : MvPolynomial (τ ⊕ σ) ℂ} (hp : MvUpperHalfPlaneStableOrZero p) :
     MvUpperHalfPlaneStableOrZero (rightScaledPolynomial r p) := by
-  rcases hp with hp | hp
-  · left
-    subst p
-    simp [rightScaledPolynomial]
-  · right
-    intro x hx
+  rcases hp with rfl | hp
+  · exact Or.inl (by simp [rightScaledPolynomial])
+  · refine Or.inr fun x hx => ?_
     rw [eval_rightScaledPolynomial]
-    apply hp
+    refine hp _ ?_
     rintro (i | i)
     · simpa [rightScaledPoint] using hx (Sum.inl i)
-    · change 0 < ((r i : ℂ) * x (Sum.inr i)).im
-      simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
-      exact mul_pos (hr i) (hx (Sum.inr i))
+    · simpa [rightScaledPoint] using mul_pos (hr i) (hx (Sum.inr i))
 
 /-- The complex stable limit class is closed under positive scaling of the `w` coordinates.
 This is the scaling step used in Borcea--Brändén, arXiv:0809.0401, Theorem 5.1. -/

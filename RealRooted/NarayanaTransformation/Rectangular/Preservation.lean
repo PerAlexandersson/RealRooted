@@ -45,16 +45,10 @@ theorem rectangularAdditiveConvolutionPreservesNonnegRoots_of_mvRealStable_xyLif
     (hflead : 0 < f.leadingCoeff) (hglead : 0 < g.leadingCoeff)
     (hstab : MvRealStable (xyLift (rectangularAdditiveConvolution m n f g))) :
     HasOnlyNonnegRoots (rectangularAdditiveConvolution m n f g) := by
-  have hfn : f.coeff n = f.leadingCoeff := by rw [← hfdeg, Polynomial.coeff_natDegree]
-  have hgn : g.coeff n = g.leadingCoeff := by rw [← hgdeg, Polynomial.coeff_natDegree]
-  have hpos : 0 < (rectangularAdditiveConvolution m n f g).coeff n := by
-    rw [coeff_rectangularAdditiveConvolution_top m n f g, hfn, hgn]
-    exact mul_pos hflead hglead
-  have hne : rectangularAdditiveConvolution m n f g ≠ 0 := by
-    intro h0
-    rw [h0, Polynomial.coeff_zero] at hpos
-    exact lt_irrefl 0 hpos
-  exact (hasOnlyNonnegRoots_iff_mvRealStable_xyLift hne).mpr hstab
+  refine (hasOnlyNonnegRoots_iff_mvRealStable_xyLift fun h0 => ?_).mpr hstab
+  have h := coeff_rectangularAdditiveConvolution_top m n f g
+  rw [h0, coeff_zero] at h
+  exact (mul_pos hflead hglead).ne' (by simpa [leadingCoeff, hfdeg, hgdeg] using h.symm)
 
 /-- Rectangular additive convolution of two exact-degree polynomials with only
 nonnegative roots has a real-stable bivariate lift. -/

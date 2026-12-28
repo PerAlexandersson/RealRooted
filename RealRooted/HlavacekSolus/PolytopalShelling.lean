@@ -101,14 +101,10 @@ private lemma polytopalHPolynomial_unionList_of_pairwise_disjoint
   induction pieces with
   | nil => simp [unionList, polytopalHPolynomial, polytopalFaceCount]
   | cons R pieces ih =>
-      have hdisj : Disjoint R (unionList pieces) := by
-        rw [Finset.disjoint_left]
-        intro F hFR hFU
-        rcases mem_unionList_iff.mp hFU with ⟨S, hS, hFS⟩
-        exact (Finset.disjoint_left.mp ((List.pairwise_cons.mp hpieces).1 S hS)) hFR hFS
-      rw [unionList, polytopalHPolynomial_union_disjoint hdisj,
-        ih (List.pairwise_cons.mp hpieces).2]
-      simp
+      obtain ⟨hR, hrest⟩ := List.pairwise_cons.1 hpieces
+      have hdisj : Disjoint R (unionList pieces) := Finset.disjoint_left.2 fun F hFR hFU =>
+        (mem_unionList_iff.1 hFU).elim fun S ⟨hS, hFS⟩ => Finset.disjoint_left.1 (hR S hS) hFR hFS
+      simp [unionList, polytopalHPolynomial_union_disjoint hdisj, ih hrest]
 
 /-- The h-polynomial is the sum of the h-polynomials of the relative shelling pieces.
 

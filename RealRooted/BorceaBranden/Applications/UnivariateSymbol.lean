@@ -47,12 +47,7 @@ lemma rename_uniqueAlgEquiv_symm_eq_polynomialInFirstMv (p : ℝ[X]) :
       simpa only [map_add, polynomialInFirstMv, Polynomial.eval₂_add] using
         congrArg₂ (· + ·) hp hq
   | monomial n a =>
-      have h := MvPolynomial.uniqueAlgEquiv_symm_monomial
-        (R := ℝ) (σ := Fin 1) (d := Finsupp.single 0 n) (r := a)
-      rw [show (MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)).symm
-        (Polynomial.monomial n a) =
-          MvPolynomial.monomial (Finsupp.single 0 n) a by simpa using h]
-      simp [polynomialInFirstMv, finOneSumToFinTwo, MvPolynomial.monomial_eq]
+      simp [polynomialInFirstMv, finOneSumToFinTwo, ← Polynomial.C_mul_X_pow_eq_monomial]
 
 lemma rename_rightComplementMonomial_finOne (d : ℕ) (m : Fin 1 →₀ ℕ) :
     rename finOneSumToFinTwo

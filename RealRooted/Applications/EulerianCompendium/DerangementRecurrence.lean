@@ -103,19 +103,11 @@ theorem key_sort_strictMono {n N : ℕ} (u : Fin n → Fin N) :
 theorem rank_eq_sort_symm {n N : ℕ} (u : Fin n → Fin N) (x : Fin n) :
     rank u x = ((Tuple.sort u).symm x).val := by
   have hs := key_sort_strictMono u
-  rw [rank]
-  have : (univ.filter (fun w => key u w < key u x)) =
-      (Iio ((Tuple.sort u).symm x)).map (Tuple.sort u).toEmbedding := by
-    ext w
-    simp only [mem_filter, mem_univ, true_and, mem_map, Equiv.toEmbedding_apply, mem_Iio]
-    constructor
-    · intro h
-      refine ⟨(Tuple.sort u).symm w, ?_, by simp⟩
-      rw [← hs.lt_iff_lt]; simpa using h
-    · rintro ⟨i, hi, rfl⟩
-      have := hs hi
-      simpa using this
-  rw [this, card_map, Fin.card_Iio]
+  rw [rank, ← Fin.card_Iio]
+  refine card_equiv (Tuple.sort u).symm fun w => ?_
+  simp only [mem_filter, mem_univ, true_and, mem_Iio]
+  rw [← hs.lt_iff_lt]
+  simp
 
 theorem sort_apply_eq_iff {n N : ℕ} (u : Fin n → Fin N) (x : Fin n) :
     Tuple.sort u x = x ↔ IsFixed u x := by

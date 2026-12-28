@@ -48,16 +48,10 @@ theorem ratio_le {t : ℕ → ℝ} (hpositive : ∀ k, 0 < t k)
   induction d with
   | zero => simp
   | succ d ih =>
-      have hlocal := hlog_concave (j + d)
-      have hterm : 0 < t (j + d) := hpositive _
-      have hnext : 0 < t (j + d + 1) := hpositive _
-      have hj : 0 < t j := hpositive j
-      have hgoal : t (j + d + 1 + 1) * t j ≤ t (j + 1) * t (j + d + 1) := by
-        nlinarith [ih, hlocal, hterm, hnext, hj]
-      calc
-        t (j + (d + 1) + 1) * t j = t (j + d + 1 + 1) * t j := by ring_nf
-        _ ≤ t (j + 1) * t (j + d + 1) := hgoal
-        _ = t (j + 1) * t (j + (d + 1)) := by ring_nf
+      have hlocal : t (j + d) * t (j + d + 1 + 1) ≤ t (j + d + 1) ^ 2 :=
+        hlog_concave (j + d)
+      change t (j + d + 1 + 1) * t j ≤ t (j + 1) * t (j + d + 1)
+      nlinarith [ih, hlocal, hpositive j, hpositive (j + d), hpositive (j + d + 1)]
 
 /-- Upper-tail geometric decay for a positive log-concave sequence. -/
 theorem decay_up {t : ℕ → ℝ} (hpositive : ∀ k, 0 < t k)

@@ -133,16 +133,10 @@ theorem realRootedLevels_eq_singleton_or_empty {φ : ℝ[X]} {c : ℝ}
     realRootedLevels φ =
       if (φ - C (φ.eval c)).Splits then {φ.eval c} else ∅ := by
   split_ifs with hs
-  · ext r
-    constructor
-    · exact fun hr => eq_eval_of_mem_realRootedLevels_of_repeated_critical hd hr hc hc'
-    · intro hr
-      have he : r = φ.eval c := hr
-      simpa only [he, realRootedLevels, Set.mem_ofPred_eq] using hs
-  · apply Set.eq_empty_iff_forall_notMem.mpr
-    intro r hr
-    have he := eq_eval_of_mem_realRootedLevels_of_repeated_critical hd hr hc hc'
-    exact hs (he ▸ hr)
+  · exact Set.eq_singleton_iff_unique_mem.mpr ⟨hs, fun r hr =>
+      eq_eval_of_mem_realRootedLevels_of_repeated_critical hd hr hc hc'⟩
+  · exact Set.eq_empty_of_forall_notMem fun r hr =>
+      hs (eq_eval_of_mem_realRootedLevels_of_repeated_critical hd hr hc hc' ▸ hr)
 
 /-- A nonconstant real polynomial has a nonreal preimage of a complex value exactly
 when the value is nonreal, or its real level is outside the real-rooted level interval. -/

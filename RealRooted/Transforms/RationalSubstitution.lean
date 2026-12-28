@@ -121,17 +121,8 @@ theorem rationalSubstitution_complex_eq_prod (A B p : ℂ[X]) :
       C p.leadingCoeff * (p.roots.map fun r => A - C r * B).prod := by
   have hcard : p.roots.card = p.natDegree :=
     Polynomial.splits_iff_card_roots.mp (IsAlgClosed.splits p)
-  have hp : p = C p.leadingCoeff * (p.roots.map fun r => X - C r).prod :=
-    (C_leadingCoeff_mul_prod_multiset_X_sub_C hcard).symm
-  rw [rationalSubstitution]
-  calc
-    homogenizedSubstitution p.natDegree A B p =
-        homogenizedSubstitution p.roots.card A B p := by rw [hcard]
-    _ = homogenizedSubstitution p.roots.card A B
-          (C p.leadingCoeff * (p.roots.map fun r => X - C r).prod) :=
-      congrArg (homogenizedSubstitution p.roots.card A B) hp
-    _ = C p.leadingCoeff * (p.roots.map fun r => A - C r * B).prod :=
-      homogenizedSubstitution_C_mul_rootFactorProduct A B p.leadingCoeff p.roots
+  rw [rationalSubstitution, ← homogenizedSubstitution_C_mul_rootFactorProduct,
+    C_leadingCoeff_mul_prod_multiset_X_sub_C hcard, hcard]
 
 /-- For a split real source polynomial, substitution factors over its real
 roots. -/

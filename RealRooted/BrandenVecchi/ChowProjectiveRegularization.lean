@@ -73,15 +73,10 @@ theorem projectiveRegularizedSequence_at_zero
   simp only [projectiveRegularizedSequence,
     BrandenLeite.regularizedSequence, natCauchyConvolution,
     BrandenLeite.shiftedPowerCoeffs, geometricScale]
-  rw [Finset.sum_eq_single d]
+  rw [Finset.sum_eq_single d (fun b hb hbd => ?_) (by simp)]
   · rw [Polynomial.coeff_X_add_C_pow]
     simp
-  · intro b hb hbd
-    have hb_lt : b < d := by
-      have := Finset.mem_range.mp hb
-      lia
-    simp [show d - b ≠ 0 by lia]
-  · simp
+  · simp [show d - b ≠ 0 by have := Finset.mem_range.mp hb; lia]
 
 theorem projectiveRegularizedSequence_at_zero_eq_binomial
     {a : ℕ → ℝ} (ha0 : a 0 = 1) (N : ℕ) :

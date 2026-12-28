@@ -154,19 +154,15 @@ theorem reduced_add_three_roots {n : ℕ} (hn : 4 ≤ n) :
 private theorem reduced_add_three_roots_small {n : ℕ} (hn : 0 < n) (hn' : n ≤ 3) :
     (reduced n + 3).Splits ∧ (reduced n + 3).roots.Nodup ∧
       ∀ z ∈ (reduced n + 3).roots, z < 0 := by
-  let x : Fin n → ℝ := fun i => -(i : ℝ) ^ 2 / 2
   apply roots_of_phase_signs hn (shifted_degree_data hn).1
-    (by rw [(shifted_degree_data hn).2]; norm_num) x
+    (by rw [(shifted_degree_data hn).2]; norm_num) fun i : Fin n => -(i : ℝ) ^ 2 / 2
   · intro i j hij
-    have hi : (0 : ℝ) ≤ i := by positivity
-    have hij' : (i : ℝ) < j := by exact_mod_cast hij
-    dsimp [x]
-    nlinarith
+    dsimp only
+    nlinarith [(by exact_mod_cast hij : (i : ℝ) < j), Nat.cast_nonneg (α := ℝ) (i : ℕ)]
   · intro i
-    dsimp [x]
-    exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _)) (by norm_num)
+    linarith [sq_nonneg ((i : ℕ) : ℝ)]
   · intro i
-    interval_cases n <;> fin_cases i <;> norm_num [x, reduced]
+    interval_cases n <;> fin_cases i <;> norm_num [reduced]
 
 /-- Every positive-index reduced row plus three has distinct negative roots. -/
 theorem reduced_add_three_roots_pos {n : ℕ} (hn : 0 < n) :

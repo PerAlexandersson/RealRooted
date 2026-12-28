@@ -164,15 +164,10 @@ theorem posSemidef_map_ofReal [Finite m] {A : Matrix m m ℝ} (hA : A.PosSemidef
   classical
   have := Fintype.ofFinite m
   obtain ⟨S, hSherm, hSS⟩ := exists_isHermitian_mul_self_of_posSemidef hA
-  have hsemi : Function.Semiconj (Complex.ofReal) star star := fun r => by simp
-  have hHerm : (S.map (Complex.ofReal)).IsHermitian := hSherm.map _ hsemi
-  have hmul : (S * S).map (Complex.ofReal)
-      = S.map (Complex.ofReal) * S.map (Complex.ofReal) := by
-    ext i j
-    simp [Matrix.mul_apply, Complex.ofReal_sum]
-  have hmap : A.map (Complex.ofReal)
-      = (S.map (Complex.ofReal))ᴴ * (S.map (Complex.ofReal)) := by
-    rw [hHerm.eq, ← hSS, hmul]
+  have hHerm : (S.map (Complex.ofReal)).IsHermitian := hSherm.map _ fun r => by simp
+  have hmap : A.map (Complex.ofReal) = (S.map (Complex.ofReal))ᴴ * S.map (Complex.ofReal) := by
+    rw [hHerm.eq, ← hSS]
+    exact Complex.ofRealHom.mapMatrix.map_mul S S
   rw [hmap]
   exact posSemidef_conjTranspose_mul_self _
 

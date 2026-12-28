@@ -121,17 +121,10 @@ theorem prefixSum_conjugate_eq_card_filter_snd {n : ℕ}
     mu.conjugate.prefixSum k =
       #{c ∈ (YoungDiagram.ofPartition mu).cells | c.2 < k} := by
   rw [prefixSum_eq_card_filter_fst]
-  let Y := YoungDiagram.ofPartition mu
-  have hconj : YoungDiagram.ofPartition mu.conjugate = Y.transpose := by
-    simp [Nat.Partition.conjugate, Y]
+  have hconj : YoungDiagram.ofPartition mu.conjugate = (YoungDiagram.ofPartition mu).transpose := by
+    simp [Nat.Partition.conjugate]
   rw [hconj]
-  let e : ℕ × ℕ ≃ ℕ × ℕ := Equiv.prodComm ℕ ℕ
-  have hfilter : Y.transpose.cells.filter (fun c => c.1 < k) =
-      e.finsetCongr (Y.cells.filter fun c => c.2 < k) := by
-    ext ⟨i, j⟩
-    simp [e, and_comm]
-  rw [hfilter]
-  simp [Y]
+  exact Finset.card_equiv (Equiv.prodComm ℕ ℕ) fun ⟨i, j⟩ => by simp
 
 /-- A conjugate prefix sum is the sum of the original parts truncated at
 the prefix length. -/
