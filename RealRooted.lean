@@ -3177,6 +3177,7 @@ public import RealRooted.Tactic.Examples.TouchardReplay
 public import RealRooted.Tactic.Examples.TouchardReplayGenerated
 public import RealRooted.Toeplitz.BandedCollision
 public import RealRooted.Toeplitz.BandedCollisionRoots
+public import RealRooted.Toeplitz.BandedCollisionTie
 public import RealRooted.Toeplitz.BandedDominance
 public import RealRooted.Toeplitz.BandedLimits
 public import RealRooted.Toeplitz.BandedLower
