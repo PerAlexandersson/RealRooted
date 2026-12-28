@@ -350,17 +350,12 @@ lemma toPosComboRealRooted_of_natDegree_lt {f g : ℝ[X]}
     (hg : HasPosLeadingCoeff g)
     (hdeg : f.natDegree < g.natDegree) :
     PosComboRealRooted f g := by
-  have hg' : 0 < g.leadingCoeff := hg
   intro lam μ hlam hμ
-  refine ⟨?_, hall lam μ⟩
-  intro hzero
-  have hpos : 0 < μ * g.leadingCoeff := mul_pos hμ hg'
-  have hf0 : f.coeff g.natDegree = 0 := coeff_eq_zero_of_natDegree_lt hdeg
+  refine ⟨fun hzero => ?_, hall lam μ⟩
   have hcoeff : (C lam * f + C μ * g).coeff g.natDegree = μ * g.leadingCoeff := by
-    rw [coeff_add, coeff_C_mul, coeff_C_mul, hf0, mul_zero, zero_add]
-    simp
-  have hzc : (C lam * f + C μ * g).coeff g.natDegree = 0 := by simp_all
-  grind
+    simp [coeff_eq_zero_of_natDegree_lt hdeg]
+  rw [hzero, coeff_zero] at hcoeff
+  exact (mul_pos hμ hg).ne' hcoeff.symm
 
 /-- Symmetric to `toPosComboRealRooted_of_natDegree_lt`: if the left member has
 strictly larger degree and positive leading coefficient, all-combination
@@ -370,17 +365,12 @@ lemma toPosComboRealRooted_of_natDegree_gt {f g : ℝ[X]}
     (hf : HasPosLeadingCoeff f)
     (hdeg : g.natDegree < f.natDegree) :
     PosComboRealRooted f g := by
-  have hf' : 0 < f.leadingCoeff := hf
   intro lam μ hlam hμ
-  refine ⟨?_, hall lam μ⟩
-  intro hzero
-  have hpos : 0 < lam * f.leadingCoeff := mul_pos hlam hf'
-  have hg0 : g.coeff f.natDegree = 0 := coeff_eq_zero_of_natDegree_lt hdeg
+  refine ⟨fun hzero => ?_, hall lam μ⟩
   have hcoeff : (C lam * f + C μ * g).coeff f.natDegree = lam * f.leadingCoeff := by
-    rw [coeff_add, coeff_C_mul, coeff_C_mul, hg0, mul_zero, add_zero]
-    simp
-  have hzc : (C lam * f + C μ * g).coeff f.natDegree = 0 := by simp_all
-  grind
+    simp [coeff_eq_zero_of_natDegree_lt hdeg]
+  rw [hzero, coeff_zero] at hcoeff
+  exact (mul_pos hlam hf).ne' hcoeff.symm
 
 end AllComboRealRooted
 

@@ -44,19 +44,10 @@ theorem sum_le (u : K) (hu : 0 < u) (r N : ℕ) :
 theorem sum_sq_le (u : K) (hu : 0 < u) (r N : ℕ) :
     ∑ k ∈ range N, (u / (u + ((k : K) + 1) * ((k : K) + 2))) ^ (r + 2)
       ≤ u / (2 * ((r : K) + 1)) := by
-  refine le_trans (Finset.sum_le_sum (fun k _ => ?_)) (sum_le u hu r N)
+  refine le_trans (Finset.sum_le_sum fun k _ => ?_) (sum_le u hu r N)
   have hk : (0 : K) ≤ (k : K) := Nat.cast_nonneg k
-  have h1 : (0 : K) < u + 2 * ((k : K) + 1) := by linarith
-  have h2 : u + 2 * ((k : K) + 1)
-      ≤ u + ((k : K) + 1) * ((k : K) + 2) := by
-    nlinarith
-  have hdiv : u / (u + ((k : K) + 1) * ((k : K) + 2))
-      ≤ u / (u + 2 * ((k : K) + 1)) :=
-    div_le_div_of_nonneg_left hu.le h1 h2
-  have hnn : (0 : K) ≤ u / (u + ((k : K) + 1) * ((k : K) + 2)) := by
-    have : (0 : K) < u + ((k : K) + 1) * ((k : K) + 2) := by linarith
-    positivity
-  exact pow_le_pow_left₀ hnn hdiv _
+  gcongr (u / (u + ?_)) ^ _
+  nlinarith
 
 /-- The quadratic reciprocal-power tail is strictly below one in its band. -/
 theorem sum_sq_lt_one (u : K) (hu : 0 < u) (r N : ℕ)

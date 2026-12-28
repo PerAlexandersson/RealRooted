@@ -64,16 +64,7 @@ theorem terminalDescentReal_zero_closed (m : ℕ) (j : Fin m) :
   rw [terminalDescentReal,
     literalWordWeakLeftPeakTerminalDescentRefined_zero,
     Polynomial.map_sum]
-  calc
-    ∑ i : Fin m,
-        map (Int.castRingHom ℝ) (if j < i then 1 else 0) =
-      ∑ i : Fin m, if j < i then (1 : ℝ[X]) else 0 := by
-        apply Fintype.sum_congr
-        intro i
-        by_cases hji : j < i <;> simp [hji]
-    _ = C ((m - (j.val + 1) : ℕ) : ℝ) := by
-      rw [← Finset.sum_filter]
-      simp [card_fin_gt]
+  simp [apply_ite, card_fin_gt]
 
 /-- Every rank-zero unmarked pair mix is the constant alphabet size. -/
 theorem terminalPairMixReal_zero_closed (m : ℕ) (j : Fin m) :

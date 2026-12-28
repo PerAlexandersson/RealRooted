@@ -75,18 +75,14 @@ theorem sum_div_ne_zero_of_one_lt_norm {ι : Type*} (s : Finset ι) (r : ι → 
     (rho : ι → ℝ) (z : ℂ) (hnn : ∀ i ∈ s, 0 ≤ rho i)
     (hpos : 0 < ∑ i ∈ s, rho i) (hr : ∀ i ∈ s, ‖r i‖ ≤ 1) (hz : 1 < ‖z‖) :
     ∑ i ∈ s, (rho i : ℂ) / (z - r i) ≠ 0 := by
-  have hne : ∀ i ∈ s, z ≠ r i := by
-    intro i hi heq
-    rw [heq] at hz
-    linarith [hr i hi]
   intro heq
-  have hm := mem_convexHull_of_sum_div_eq_zero s r rho z hnn hpos hne heq
-  have hsub : convexHull ℝ (r '' (s : Set ι)) ⊆ Metric.closedBall (0 : ℂ) 1 := by
-    apply convexHull_min _ (convex_closedBall _ _)
-    rintro _ ⟨i, hi, rfl⟩
-    simpa using hr i hi
-  have hnorm : ‖z‖ ≤ 1 := by simpa using hsub hm
-  linarith
+  have hm := mem_convexHull_of_sum_div_eq_zero s r rho z hnn hpos
+    (fun i hi h => (hr i hi).not_gt (h ▸ hz)) heq
+  have hsub := convexHull_min (t := Metric.closedBall (0 : ℂ) 1)
+    (by
+      rintro _ ⟨i, hi, rfl⟩
+      simpa using hr i hi) (convex_closedBall _ _) hm
+  exact hz.not_ge (by simpa using hsub)
 
 /-- The disk step used in the coefficient lemma cannot create an exterior zero. -/
 theorem eval_diskStep_ne_zero {p : ℂ[X]} (hp : p ≠ 0)

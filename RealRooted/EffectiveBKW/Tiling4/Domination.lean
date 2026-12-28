@@ -78,21 +78,15 @@ private theorem parameter_lower_bound {a u : ℝ} (ha : -1 < a) (hau : a ≤ u)
 
 /-- At the unbounded left edge the scaled real mode tends to `-1`, without a series expansion. -/
 theorem tendsto_scaledRoot_atBot : Tendsto scaledRoot atBot (𝓝 (-1 : ℝ)) := by
-  apply tendsto_order.mpr
-  constructor
-  · intro a ha
-    filter_upwards [eventually_lt_atBot (0 : ℝ)] with t ht
+  refine tendsto_order.2 ⟨fun a ha => ?_, fun b hb => ?_⟩
+  · filter_upwards [eventually_lt_atBot (0 : ℝ)] with t ht
     exact ha.trans (scaledRoot_mem ht).1
-  · intro b hb
-    filter_upwards [eventually_lt_atBot (min (0 : ℝ) (-8 / (b + 1)))] with t ht
-    have ht0 : t < 0 := ht.trans_le (min_le_left _ _)
-    have hu := scaledRoot_mem ht0
-    have hn := parameter_numerator_neg hu (by rwa [parameter_scaledRoot ht0])
-    have hhalf : scaledRoot t < 1 / 2 := by nlinarith [sq_nonneg (scaledRoot t)]
-    by_contra h
-    have hl := parameter_lower_bound hb (le_of_not_gt h) hhalf
-    rw [parameter_scaledRoot ht0] at hl
-    linarith [ht.trans_le (min_le_right (0 : ℝ) (-8 / (b + 1)))]
+  · filter_upwards [eventually_lt_atBot (min (0 : ℝ) (-8 / (b + 1)))] with t ht
+    obtain ⟨ht0, ht1⟩ := lt_min_iff.mp ht
+    have hn := parameter_numerator_neg (scaledRoot_mem ht0) (by rwa [parameter_scaledRoot ht0])
+    refine lt_of_not_ge fun h => ?_
+    have hl := parameter_lower_bound hb h (by nlinarith [sq_nonneg (scaledRoot t)])
+    linarith [parameter_scaledRoot ht0]
 
 private theorem gap_factor {u : ℝ} (hu : u ∈ Ioo (-1 : ℝ) 1) :
     gapCondition (parameter u) (parameter u * u) =

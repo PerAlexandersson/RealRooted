@@ -104,15 +104,11 @@ private theorem schurSzegoComp_interl_or_reverse
     (hfg : StrictInterl f g) :
     Interl (schurSzegoComp d f p) (schurSzegoComp d g p) ∨
       Interl (schurSzegoComp d g p) (schurSzegoComp d f p) := by
-  apply interl_or_reverse_map_of_pencil (T := schurSzegoRightLinearMap d p)
-    (allComboRealRooted_of_strictInterl hfg)
-  intro a b hab
-  apply schurSzegoRightLinearMap_preservesRealRootedOrZeroUpTo hp hpdeg
-  · exact (Polynomial.natDegree_add_le _ _).trans <|
-      max_le
-        ((Polynomial.natDegree_C_mul_le a f).trans hfdeg)
-        ((Polynomial.natDegree_C_mul_le b g).trans hgdeg)
-  · exact hab
+  refine interl_or_reverse_map_of_pencil (T := schurSzegoRightLinearMap d p)
+    (allComboRealRooted_of_strictInterl hfg) fun a b hab => ?_
+  exact schurSzegoRightLinearMap_preservesRealRootedOrZeroUpTo hp hpdeg _
+    (Polynomial.natDegree_add_le_of_degree_le ((Polynomial.natDegree_C_mul_le a f).trans hfdeg)
+      ((Polynomial.natDegree_C_mul_le b g).trans hgdeg)) hab
 
 @[simp] private theorem coeff_schurSzegoComp_top
     (d : ℕ) (f p : ℝ[X]) :
@@ -450,16 +446,10 @@ private theorem schurSzegoComp_reflect_preservesFullDegreeRootMoves
     (hp0 : p.coeff 0 ≠ 0) (hp1 : 0 < p.coeff 1) :
     PreservesFullDegreeRootMoves d
       (fun f => schurSzegoComp d f (reflect d p)) := by
-  constructor
-  · intro f hfdeg
-    have hf_top : f.coeff d ≠ 0 := by
-      rw [← hfdeg, ← Polynomial.leadingCoeff]
-      exact Polynomial.leadingCoeff_ne_zero.mpr fun h ↦ hd (by simpa [h] using hfdeg.symm)
-    have href_top : (reflect d p).coeff d ≠ 0 := by simpa [coeff_reflect] using hp0
-    exact natDegree_schurSzegoComp_eq_of_coeff_top_ne hf_top href_top
-  · intro f g hfdeg hgdeg hfg
-    exact schurSzegoComp_strictInterl_of_reflect_pf_factor
-      hd hp hpdeg hp0 hp1 hfdeg hgdeg hfg
+  refine ⟨fun {f} hfdeg => ?_, fun {f g} hfdeg hgdeg hfg => ?_⟩
+  · refine natDegree_schurSzegoComp_eq_of_coeff_top_ne ?_ (by simpa [coeff_reflect] using hp0)
+    exact hfdeg ▸ Polynomial.leadingCoeff_ne_zero.mpr fun h ↦ hd (by simpa [h] using hfdeg.symm)
+  · exact schurSzegoComp_strictInterl_of_reflect_pf_factor hd hp hpdeg hp0 hp1 hfdeg hgdeg hfg
 
 private def listMax : List ℝ → ℝ
   | [] => 0

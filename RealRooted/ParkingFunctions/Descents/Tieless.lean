@@ -109,14 +109,9 @@ theorem tielessParkingDescentPolynomial_one :
       tielessParkingFunctions 1 = {(fun _ : Fin 1 => (0 : Fin 1))} := by
     ext w
     simp only [mem_tielessParkingFunctions_iff, Finset.mem_singleton]
-    constructor
-    · intro _
-      funext i
-      exact Subsingleton.elim _ _
-    · intro hw
-      subst w
-      exact ⟨zeroParkingWord_isParkingFunction 1, by
-        exact fun i => Fin.elim0 i⟩
+    refine ⟨fun _ => funext fun i => Subsingleton.elim _ _, ?_⟩
+    rintro rfl
+    exact ⟨zeroParkingWord_isParkingFunction 1, nofun⟩
   rw [tielessParkingDescentPolynomial, hfamily]
   simp [Finset.genPoly, List.descentCount]
 

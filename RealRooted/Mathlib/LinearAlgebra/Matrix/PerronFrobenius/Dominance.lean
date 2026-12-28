@@ -406,14 +406,9 @@ lemma triangle_equality_for_primitive_power
     (h_norm_eq_r : ‖μ‖ = perronRoot A)
     (m : n) (k : ℕ) (hAk_pos : ∀ i j, 0 < (A ^ k) i j) :
     ‖∑ l, ((A ^ k) m l : ℂ) * x l‖ = ∑ l, ‖((A ^ k) m l : ℂ) * x l‖ := by
-  have h_left : ‖∑ l, ((A ^ k) m l : ℂ) * x l‖ = (perronRoot A) ^ k * ‖x m‖ := by
-    have h_eq : ‖∑ l, ((A ^ k) m l : ℂ) * x l‖ = ‖(((A ^ k).map (algebraMap ℝ ℂ)) *ᵥ x) m‖ := by
-      simp [Matrix.mulVec, dotProduct, Matrix.map_apply]
-    rw [h_eq]
-    exact norm_matrix_power_vec_eq_perron_power_norm hx_eig h_norm_eq_r k m
-  have h_right : ∑ l, ‖((A ^ k) m l : ℂ) * x l‖ = (perronRoot A) ^ k * ‖x m‖ :=
-    sum_component_norms_eq_perron_power_norm h_x_abs_eig k m hAk_pos
-  rw [h_left, h_right]
+  rw [sum_component_norms_eq_perron_power_norm h_x_abs_eig k m hAk_pos,
+    ← norm_matrix_power_vec_eq_perron_power_norm hx_eig h_norm_eq_r k m]
+  simp [Matrix.mulVec, dotProduct, Matrix.map_apply]
 
 omit [Nonempty n] in
 /-- Components align with their weighted versions under positive scaling. -/

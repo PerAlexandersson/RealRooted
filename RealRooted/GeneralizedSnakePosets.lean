@@ -606,16 +606,12 @@ theorem sum_nonNestingPlacementsWithFirstColumnCell_eq_mul_partitionPrefix
     ((ferrers lam).nonNestingPlacementsWithCell (i, 1)).sum
       (fun P => (X : ℝ[X]) ^ P.card) =
         X * ferrersRookPolynomial (partitionPrefix (partitionSubOne lam) i) := by
-  classical
   rw [ferrersRookPolynomial, rookPolynomial_eq_nonNestingPlacements_sum,
     ← firstColumnRemainder_image_nonNestingPlacementsWithCell hfirst_cell,
-    Finset.sum_image firstColumnRemainder_injOn_nonNestingPlacementsWithCell,
-    Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro P hP
+    Finset.sum_image firstColumnRemainder_injOn_nonNestingPlacementsWithCell, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun P hP => ?_
   rw [mem_nonNestingPlacementsWithCell] at hP
-  rw [← firstColumnRemainder_card_add_one hP.1 hP.2, pow_succ]
-  ring
+  rw [← firstColumnRemainder_card_add_one hP.1 hP.2, pow_succ']
 
 /-- In an integer partition, every row index in `firstColumnCells` is a genuine
 Ferrers-board first-column cell. -/

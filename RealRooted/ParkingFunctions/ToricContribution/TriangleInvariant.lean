@@ -61,15 +61,11 @@ theorem triangleFamily_intervalRootData
     ∀ t, t ≤ d → IntervalRootData (triangleFamily c J d t) (N - d + t)
   | 0, _ => by simpa using hbase
   | t + 1, ht => by
-      have ht' : t ≤ d := by lia
-      have ih := triangleFamily_intervalRootData hdN hc hbase t ht'
-      have ha : 0 < c + t := by positivity
-      have hba : 0 < (c + d + 1) - (c + t) := by
-        have hcast : (t : ℝ) + 1 ≤ d := by exact_mod_cast ht
-        linarith
+      have ih := triangleFamily_intervalRootData hdN hc hbase t (by lia)
+      have hcast : (t : ℝ) + 1 ≤ d := by exact_mod_cast ht
       rw [triangleFamily_succ]
       simpa [Nat.add_assoc] using
-        ih.insertionOperator (c + t) (c + d + 1) ha hba
+        ih.insertionOperator (c + t) (c + d + 1) (by positivity) (by linarith)
 
 theorem signedTriangleFamily_intervalRootData
     {N d t : ℕ} {c : ℝ} {J : ℝ[X]}

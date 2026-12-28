@@ -305,12 +305,7 @@ theorem tendsto_aswEdreiTruncationSeries
     Tendsto (aswEdreiTruncationSeries gamma alpha beta) atTop
       (𝓝 (aswEdreiSymbol gamma alpha beta)) := by
   obtain ⟨ha, hb⟩ := summable_abs_of_summable_add halpha hbeta hsum
-  rw [show aswEdreiTruncationSeries gamma alpha beta = fun N =>
-      exponentialTruncation gamma N *
-        supersymmetricNumeratorPrefix alpha N *
-          supersymmetricDenominatorPrefix beta N by
-    funext N
-    exact aswEdreiTruncationSeries_eq gamma alpha beta N]
+  refine Tendsto.congr (fun N => (aswEdreiTruncationSeries_eq gamma alpha beta N).symm) ?_
   exact ((tendsto_exponentialTruncation gamma).mul
     (tendsto_supersymmetricNumeratorPrefix alpha ha)).mul
       (tendsto_supersymmetricDenominatorPrefix beta hb)

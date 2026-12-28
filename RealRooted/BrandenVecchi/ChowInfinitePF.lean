@@ -122,14 +122,9 @@ theorem tendsto_coeff_aswEdreiTruncationChowDerangement
       (fun N =>
         (aswEdreiTruncationChowDerangement gamma alpha beta N n).coeff d)
       atTop (𝓝 ((aissenSchoenbergWhitneyEdreiChowDerangement gamma alpha beta n).coeff d)) := by
-  simpa [aswEdreiTruncationChowDerangement,
-    finiteSupersymmetricChowDerangement, finiteSupersymmetricToeplitz,
-    aissenSchoenbergWhitneyEdreiChowDerangement, aswEdreiToeplitz,
-    truncationCoeff_eq_finiteSupersymmetricCoeff] using
-    tendsto_coeff_chowDerangement_toeplitz
-      (fun N => aswEdreiTruncationCoeff gamma alpha beta N)
-      (aswEdreiCoeff gamma alpha beta) n
-      (fun k _ => tendsto_aswEdreiTruncationCoeff halpha hbeta hsum k) d
+  exact tendsto_coeff_chowDerangement_toeplitz
+    (fun N => aswEdreiTruncationCoeff gamma alpha beta N) (aswEdreiCoeff gamma alpha beta) n
+    (fun k _ => tendsto_aswEdreiTruncationCoeff halpha hbeta hsum k) d
 
 theorem natDegree_aswEdreiTruncationChow_le
     (gamma : ℝ) (alpha beta : ℕ → ℝ) (N n : ℕ) :

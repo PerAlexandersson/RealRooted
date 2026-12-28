@@ -183,11 +183,6 @@ theorem thinnedIndicatorPolynomial_choiceMarginal
   unfold thinnedIndicatorPolynomial
   simp_rw [choiceMass_choiceMarginal, map_sum, sum_mul]
   rw [sum_comm]
-  refine sum_congr rfl fun g _ => ?_
-  rw [sum_eq_single (fun i => first i (g i))]
-  · simp
-  · intro f _ hne
-    rw [ite_eq_right (Ne.symm hne), C_0, zero_mul]
-  · exact fun hnot => (hnot (mem_univ _)).elim
+  exact sum_congr rfl fun g _ => by simp [apply_ite C, ite_mul]
 
 end RealRooted.Graph

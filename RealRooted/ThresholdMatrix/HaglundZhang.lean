@@ -86,17 +86,7 @@ private lemma thresholdRow_zero_one_add_X (q : ℕ) :
       if q = 0 then [] else (1 + X) :: List.replicate (q - 1) 1 := by
   cases q with
   | zero => simp [thresholdRow]
-  | succ q =>
-      simp only [Nat.succ_ne_zero, ite_false, Nat.succ_sub_one]
-      apply List.ext_get
-      · simp
-      · intro i hi₁ hi₂
-        rw [show (thresholdRow (q + 1) 0 (1 + X)).get ⟨i, hi₁⟩ =
-            thresholdEntry 0 (1 + X) i by
-              exact get_thresholdRow ⟨i, hi₁⟩]
-        cases i with
-        | zero => simp
-        | succ i => simp [thresholdEntry]
+  | succ q => simp [thresholdRow, List.range_succ_eq_map, Function.comp_def, thresholdEntry]
 
 private lemma replicate_one_zipWith_sum (fs : List ℝ[X]) :
     ((List.replicate fs.length 1).zipWith (fun x₁ x₂ ↦ x₁ * x₂) fs).sum =
