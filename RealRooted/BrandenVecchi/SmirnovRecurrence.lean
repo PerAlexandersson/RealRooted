@@ -93,32 +93,15 @@ theorem smirnovDescentRefinedList_zero (m : ℕ) :
     exact smirnovDescentRefined_zero m i]
   exact List.ofFn_const m 1
 
-private theorem zipWith_mul_ofFn {m : ℕ} (f g : Fin m → ℝ[X]) :
-    (List.ofFn f).zipWith (· * ·) (List.ofFn g) =
-      List.ofFn (fun i => f i * g i) := by
-  apply List.ext_get
-  · simp
-  · intro k hkLeft hkRight
-    let i : Fin m := ⟨k, by simpa using hkRight⟩
-    simp
-
 /-- Matrix-action form of the literal successor recurrence. -/
 theorem smirnovDescentRefinedList_succ (m r : ℕ) :
     smirnovDescentRefinedList m (r + 1) =
       gustafssonSolusAction id (fun _ : Fin m => true)
         (smirnovDescentRefinedList m r) := by
-  apply List.ext_get
-  · simp [smirnovDescentRefinedList, gustafssonSolusAction]
-  · intro k hkLeft hkRight
-    let i : Fin m :=
-      ⟨k, by simpa [smirnovDescentRefinedList] using hkLeft⟩
-    rw [show (smirnovDescentRefinedList m (r + 1)).get ⟨k, hkLeft⟩ =
-        smirnovDescentRefined m (r + 1) i by
-      simp [smirnovDescentRefinedList, i]]
-    rw [smirnovDescentRefined_succ]
-    simp [gustafssonSolusAction, matPolyAction,
-      gustafssonSolusMatrix, gustafssonSolusRow,
-      smirnovDescentRefinedList, zipWith_mul_ofFn, List.sum_ofFn, i]
+  unfold smirnovDescentRefinedList gustafssonSolusAction gustafssonSolusMatrix gustafssonSolusRow
+  rw [matPolyAction_ofFn (fun i j => gustafssonSolusEntry (id i) true j)]
+  exact congrArg List.ofFn (funext fun i => by simp [smirnovDescentRefined_succ, Matrix.mulVec,
+    dotProduct])
 
 /-- Every nonempty literal Smirnov polynomial is the sum of the reversed
 last-letter refinement. -/

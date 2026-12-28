@@ -55,18 +55,12 @@ theorem sign_eval_neg {p : K[X]} (hcard : Multiset.card p.roots = p.natDegree)
     (hlc : 0 < p.leadingCoeff) {s : K} (hns : ∀ ξ ∈ p.roots, ξ ≠ -s) :
     0 < (-1 : K) ^ (Multiset.card (rootsAbove p s)) * p.eval (-s) := by
   classical
-  have hfac := C_leadingCoeff_mul_prod_multiset_X_sub_C hcard
   have heval : p.eval (-s)
       = p.leadingCoeff * ((p.roots.map (fun ξ => -s - ξ)).prod) := by
-    conv_lhs => rw [← hfac]
-    rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_multiset_prod,
-      Multiset.map_map]
-    congr 1
-    refine congrArg Multiset.prod (Multiset.map_congr rfl (fun ξ _ => ?_))
-    simp
+    conv_lhs => rw [← C_leadingCoeff_mul_prod_multiset_X_sub_C hcard]
+    simp [eval_multiset_prod, Multiset.map_map]
   rw [heval, rootsAbove]
-  have hsign := prod_sign (m := p.roots) (s := s) hns
-  nlinarith [hsign, hlc]
+  nlinarith [prod_sign (m := p.roots) (s := s) hns, hlc]
 
 /-- A positive dominant coefficient fixes the sign of the polynomial at `-s`. -/
 theorem sign_of_dominant {p : K[X]} {s : K} (hs : 0 < s) {j N : ℕ}

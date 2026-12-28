@@ -86,15 +86,8 @@ theorem specializeAt_none_add_X_mul_rename_some
         (MvPolynomial.rename some P + MvPolynomial.X none *
           MvPolynomial.rename some Q) =
       MvPolynomial.rename some (P + MvPolynomial.C c * Q) := by
-  classical
-  have hrename (S : MvPolynomial σ R) :
-      MvPolynomial.specializeAt none c (MvPolynomial.rename some S) =
-        MvPolynomial.rename some S := by
-    apply MvPolynomial.specializeAt_eq_of_notMem_vars
-    intro hnone
-    obtain ⟨i, _, hi⟩ := MvPolynomial.mem_vars_rename some S hnone
-    exact (Option.some_ne_none i) hi
-  simp [hrename]
+  simp [MvPolynomial.specializeAt, MvPolynomial.aeval_rename, Function.comp_def]
+  simp [MvPolynomial.rename_eq_aeval, Function.comp_def]
 
 /-- Every real specialization of a weakly stable fresh affine-coordinate
 extension is a weakly stable affine combination of its endpoints. -/

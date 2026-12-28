@@ -128,15 +128,11 @@ theorem source_eq_singleton_of_betaProduct_self_tests {β : ℝ} (hβ : 0 < β)
     (he : e = 0 ∧ ε = 1 ∨ e = -1 ∧ ε = -1) (hzero : g.derivative.eval e = 0) :
     J = {g.eval e} := by
   obtain ⟨hloc, hd⟩ := diamond_self_test_data hβ hg he ht
-  have hall (r : ℝ) (hr : r ∈ J) : r = g.eval e := by
-    by_contra hra
-    exact eval_derivative_ne_zero_of_self_test (betaCoeff_zero β)
-      (diamond_endpoint_data he).1 (diamond_endpoint_data he).2.2.2.1
-      hra (hloc r hr) (hd r hr) hzero
-  obtain ⟨r, hr⟩ := hJ
-  have haJ : g.eval e ∈ J := hall r hr ▸ hr
-  ext r
-  simp only [mem_singleton_iff]
-  exact ⟨hall r, fun h ↦ h ▸ haJ⟩
+  have hall (r : ℝ) (hr : r ∈ J) : r = g.eval e :=
+    by_contra fun hra ↦ eval_derivative_ne_zero_of_self_test (betaCoeff_zero β)
+      (diamond_endpoint_data he).1 (diamond_endpoint_data he).2.2.2.1 hra (hloc r hr) (hd r hr)
+      hzero
+  refine eq_singleton_iff_unique_mem.mpr ⟨?_, hall⟩
+  exact hJ.elim fun r hr ↦ hall r hr ▸ hr
 
 end RealRooted

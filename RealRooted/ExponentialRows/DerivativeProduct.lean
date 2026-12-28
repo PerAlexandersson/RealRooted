@@ -354,15 +354,11 @@ private lemma singletonSeries_derivative (s : ℝ) {B : ℝ[X]} (hB : B.coeff 0 
           singletonSeries s B := by
   rw [singletonSeries, PowerSeries.derivative_subst
     (PowerSeries.HasSubst.of_constantCoeff_zero' (singletonExponent_constantCoeff s hB)),
-    PowerSeries.derivative_exp]
-  have hd : PowerSeries.derivative (singletonExponent s B) =
-      PowerSeries.C (C s) +
-        PowerSeries.C X * Polynomial.coeToPowerSeries.algHom ℝ[X] B.derivative := by
-    simp only [singletonExponent, map_add, PowerSeries.derivative.leibniz,
-      PowerSeries.derivative_C, PowerSeries.derivative_X, smul_eq_mul,
-      mul_zero, add_zero, mul_one, derivative_polynomialSeries]
-  rw [hd]
-  exact mul_comm _ _
+    PowerSeries.derivative_exp, mul_comm]
+  congr 1
+  simp only [singletonExponent, map_add, PowerSeries.derivative.leibniz,
+    PowerSeries.derivative_C, PowerSeries.derivative_X, smul_eq_mul,
+    mul_zero, add_zero, mul_one, derivative_polynomialSeries]
 
 /-- The exponential coefficient recurrence uses the factored marked derivative. -/
 theorem factorialCoeff_singletonSeries_succ (s c : ℝ) (r : ℕ → ℝ) (m : ℕ)

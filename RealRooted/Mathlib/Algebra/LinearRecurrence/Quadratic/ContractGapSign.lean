@@ -62,12 +62,8 @@ theorem sign_add_pos_of_quadratic_cos_of_gap_contract_int
     (huv : |u| + |v| < 1) (hθ0 : 0 < θ) (hθπ : θ < Real.pi)
     {N : ℕ} {j : ℤ} (hN : 2 * s ≤ N) (hnode : (N : ℝ) * θ = j * Real.pi) :
     0 < (-1 : ℝ) ^ j * (D N + S N) := by
-  have hs0 : 0 < s := Nat.pos_of_ne_zero hs
-  have hNR : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by lia)
-  have hjR : (0 : ℝ) < j := by nlinarith [mul_pos hNR hθ0, Real.pi_pos]
-  have hj : 0 ≤ j := by exact_mod_cast hjR.le
-  have hjn : (j.toNat : ℤ) = j := Int.toNat_of_nonneg hj
-  rw [← hjn] at hnode ⊢
+  have hj : (0 : ℝ) < j := by nlinarith [mul_pos (Nat.cast_pos.2 (by lia : 0 < N)) hθ0, Real.pi_pos]
+  obtain ⟨k, rfl⟩ := Int.eq_ofNat_of_zero_le (by exact_mod_cast hj.le : 0 ≤ j)
   simp only [Int.cast_natCast, zpow_natCast] at hnode ⊢
   exact sign_add_pos_of_quadratic_cos_of_gap_contract hD hs hS hA hseed huv hθ0 hθπ hN hnode
 

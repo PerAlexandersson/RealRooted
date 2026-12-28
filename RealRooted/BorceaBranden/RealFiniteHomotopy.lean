@@ -67,16 +67,10 @@ theorem shiftedBoxRealPart_conj {σ : Type*} [Fintype σ]
       shiftedBoxRealPart κ W := by
   classical
   unfold shiftedBoxRealPart
-  apply Finset.sum_congr rfl
-  intro m _hm
+  refine Finset.sum_congr rfl fun m _ => ?_
   congr 1
-  rw [show
-      (MvPolynomial.boxChoose κ m.1 : ℂ) *
-          ∏ i, (starRingEnd ℂ (W i)) ^ (κ i - m.1 i) =
-        starRingEnd ℂ
-          ((MvPolynomial.boxChoose κ m.1 : ℂ) *
-            ∏ i, W i ^ (κ i - m.1 i)) by
-      simp only [map_mul, map_prod, map_pow, map_natCast], Complex.conj_re]
+  simpa only [map_mul, map_prod, map_pow, map_natCast] using
+    Complex.conj_re ((MvPolynomial.boxChoose κ m.1 : ℂ) * ∏ i, W i ^ (κ i - m.1 i))
 
 /-- Conjugating every shift negates the imaginary part of a shifted box. -/
 theorem shiftedBoxImagPart_conj {σ : Type*} [Fintype σ]

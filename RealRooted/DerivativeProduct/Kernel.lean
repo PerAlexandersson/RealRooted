@@ -39,17 +39,13 @@ theorem splits_derivProduct_affine_of_mapsRealRootedIn {w : ℝ[X]} {c : ℕ →
     (h : MapsRealRootedIn (derivProductLinearMap w c g) n univ univ) (α β : ℝ) :
     (derivProduct w c g (C α + C β * X)).Splits := by
   by_cases hp0 : C α + C β * X = 0
-  · rw [hp0, derivProduct_zero_right]
-    exact Polynomial.Splits.zero
+  · simp [hp0]
   have hdeg : (C α + C β * X).natDegree ≤ 1 := by compute_degree
   have hp : IsRealRootedIn univ (C α + C β * X) :=
     IsRealRootedIn.univ_iff.mpr ⟨hp0, Polynomial.Splits.of_natDegree_le_one hdeg⟩
   rcases h _ (hdeg.trans hn) hp with h0 | hr
-  · rw [derivProductLinearMap_apply] at h0
-    rw [h0]
-    exact Polynomial.Splits.zero
-  · rw [derivProductLinearMap_apply] at hr
-    exact (IsRealRootedIn.univ_iff.mp hr).2
+  · simp [← derivProductLinearMap_apply, h0]
+  · exact (IsRealRootedIn.univ_iff.mp (by rwa [derivProductLinearMap_apply] at hr)).2
 
 /-- **Fixed-factor criterion for the associative family** (issue #2369, Theorem 2).  For `a > 0`,
 a quadratic weight `w` with nonnegative `X ^ 2`-coefficient and a nonzero kernel `g`, the

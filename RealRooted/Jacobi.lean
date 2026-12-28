@@ -200,18 +200,12 @@ theorem shiftedJacobi_isRoot_mem_Ioo (n : ℕ) {α β r : ℝ}
     (hα : -1 < α) (hβ : -1 < β)
     (hr : (shiftedJacobi n α β).IsRoot r) :
     r ∈ Set.Ioo (0 : ℝ) 1 := by
-  have hr_nonneg := shiftedJacobi_isRoot_nonneg n hα hβ hr
-  have hr_le_one := shiftedJacobi_isRoot_le_one n hα hβ hr
-  constructor
-  · apply lt_of_le_of_ne hr_nonneg
-    intro hr_zero
-    rw [← hr_zero, Polynomial.IsRoot.def, shiftedJacobi_eval_zero] at hr
-    exact (Polynomial.ring_choose_pos (by linarith : (n : ℝ) - 1 < n + α)).ne' hr
-  · apply lt_of_le_of_ne hr_le_one
-    intro hr_one
-    rw [hr_one, Polynomial.IsRoot.def, shiftedJacobi_eval_one] at hr
-    exact (mul_ne_zero (pow_ne_zero n (by norm_num))
-      (Polynomial.ring_choose_pos (by linarith : (n : ℝ) - 1 < n + β)).ne') hr
+  refine ⟨(shiftedJacobi_isRoot_nonneg n hα hβ hr).lt_of_ne ?_,
+    (shiftedJacobi_isRoot_le_one n hα hβ hr).lt_of_ne ?_⟩
+  · rintro rfl
+    simp [(Polynomial.ring_choose_pos (by linarith : (n : ℝ) - 1 < n + α)).ne'] at hr
+  · rintro rfl
+    simp [(Polynomial.ring_choose_pos (by linarith : (n : ℝ) - 1 < n + β)).ne'] at hr
 
 /-- Initial segments of the monic shifted Jacobi family, listed in reverse
 degree order, form generalized Sturm sequences. -/

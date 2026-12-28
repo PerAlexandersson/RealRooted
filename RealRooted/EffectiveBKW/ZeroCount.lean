@@ -75,15 +75,11 @@ theorem splits_nodup_of_alternating {p : Polynomial ℝ} {J : Set ℝ} {K : ℕ}
     (s : Fin (K + 1) → ℝ) (hs : StrictMono s) (hmem : ∀ j, s j ∈ J)
     (hsign : ∀ j, 0 < (-1 : ℝ) ^ (L + (j.val : ℤ)) * p.eval (s j)) :
     p.natDegree = K ∧ p.Splits ∧ p.roots.Nodup ∧ ∀ z ∈ p.roots, z ∈ J := by
-  have hp : p ≠ 0 := by
-    intro hp
-    have := hsign 0
-    simp [hp] at this
-  have hchange (i : Fin K) : p.eval (s i.castSucc) * p.eval (s i.succ) < 0 := by
-    apply mul_neg_of_alternating (L + (i.val : ℤ)) (hsign i.castSucc)
-    convert hsign i.succ using 1; simp [Nat.cast_add, add_assoc]
+  have hp : p ≠ 0 := fun h ↦ by simpa [h] using hsign 0
   obtain ⟨hdeg, hsplit, hnodup, hroots⟩ :=
-    Polynomial.splits_nodup_roots_of_strict_sign_changes hp hdegree s hs hchange
+    Polynomial.splits_nodup_roots_of_strict_sign_changes hp hdegree s hs fun i ↦
+      mul_neg_of_alternating (L + (i.val : ℤ)) (hsign i.castSucc)
+        (by simpa [add_assoc] using hsign i.succ)
   refine ⟨hdeg, hsplit, hnodup, fun z hz ↦ ?_⟩
   exact hJ.out (hmem 0) (hmem (Fin.last K)) (Ioo_subset_Icc_self (hroots z hz))
 
@@ -93,17 +89,12 @@ theorem splits_nodup_of_strictAnti_alternating {p : Polynomial ℝ} {J : Set ℝ
     (s : Fin (K + 1) → ℝ) (hs : StrictAnti s) (hmem : ∀ j, s j ∈ J)
     (hsign : ∀ j, 0 < (-1 : ℝ) ^ (L + (j.val : ℤ)) * p.eval (s j)) :
     p.natDegree = K ∧ p.Splits ∧ p.roots.Nodup ∧ ∀ z ∈ p.roots, z ∈ J := by
-  have hp : p ≠ 0 := by
-    intro hp
-    have := hsign 0
-    simp [hp] at this
-  let x : Fin (K + 1) → ℝ := fun i ↦ s i.rev
-  have hx : StrictMono x := fun _ _ hij ↦ hs (Fin.rev_strictAnti hij)
-  obtain ⟨hdeg, hsplit, hnodup, hroots⟩ :=
-    Polynomial.splits_nodup_roots_of_strict_sign_changes hp hdegree x hx
-      (eval_mul_eval_rev_neg s hsign)
-  refine ⟨hdeg, hsplit, hnodup, fun z hz ↦ ?_⟩
-  exact hJ.out (hmem _) (hmem _) (Ioo_subset_Icc_self (hroots z hz))
+  refine splits_nodup_of_alternating (L := L + K) hJ hdegree (fun i ↦ s i.rev)
+    (fun _ _ hij ↦ hs (Fin.rev_strictAnti hij)) (fun j ↦ hmem _) fun j ↦ ?_
+  have h : (L + K + j : ℤ) = (L + ((j.rev : ℕ) : ℤ)) + 2 * j := by
+    simp [Fin.val_rev]
+    lia
+  simpa [h, zpow_add₀, zpow_mul] using hsign j.rev
 
 /-- A finite set of distinct real roots reaching the degree accounts for every root.
 This form combines arbitrary interior and exterior root certificates. -/
