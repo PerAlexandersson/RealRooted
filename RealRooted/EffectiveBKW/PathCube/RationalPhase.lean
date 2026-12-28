@@ -39,20 +39,9 @@ theorem residue_zero_eq {a c x y u v w : ℝ}
 
 private theorem unit_root_polar {a c : ℝ} (hu : a ^ 2 + c ^ 2 = 1) (hc : 0 < c) :
     Complex.exp ((Real.arccos a : ℂ) * Complex.I) = (a : ℂ) + c * Complex.I := by
-  let z : ℂ := (a : ℂ) + c * Complex.I
-  have hn : ‖z‖ = 1 := by
-    rw [Complex.norm_def]
-    have hs : Complex.normSq z = 1 := by
-      simp only [z, Complex.normSq_apply, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
-        Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.add_im, Complex.mul_im]
-      nlinarith
-    rw [hs, Real.sqrt_one]
-  have hi : 0 < z.im := by simpa [z] using hc
-  have harg := Complex.arg_of_im_pos hi
-  have he := Complex.norm_mul_exp_arg_mul_I z
-  rw [hn] at he
-  simp only [Complex.ofReal_one, one_mul] at he
-  simpa [harg, hn, z] using he
+  have ha : -1 ≤ a ∧ a ≤ 1 := by constructor <;> nlinarith
+  rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_arccos ha.1 ha.2,
+    Real.sin_arccos, show 1 - a ^ 2 = c ^ 2 by linarith, Real.sqrt_sq hc.le]
 
 /-- Multiplying the paired residue contribution by the normalized sine gives its exact phase. -/
 theorem pair_sine_identity {a c x y u v w : ℝ}

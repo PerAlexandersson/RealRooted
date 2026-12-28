@@ -58,15 +58,10 @@ theorem valueMarkedAcyclicPolynomial_iso {V W : Type*} [Fintype V] [Fintype W]
       valueMarkedAcyclicPolynomial H r a := by
   classical
   unfold valueMarkedAcyclicPolynomial
-  apply Fintype.sum_equiv (Orientation.acyclicOrientationRelabelEquiv f)
-  intro O
-  change DistinctValues.codeMonomial (a ∘ f)
-      (O.1.earlierInDegree (fun x y => r (f x) (f y))) =
-    DistinctValues.codeMonomial a ((O.1.relabel f).earlierInDegree r)
-  rw [← DistinctValues.codeMonomial_equiv f.toEquiv a ((O.1.relabel f).earlierInDegree r)]
-  congr 1
-  funext v
-  exact (Orientation.earlierInDegree_relabel O.1 f r v).symm
+  refine Fintype.sum_equiv (Orientation.acyclicOrientationRelabelEquiv f) _ _ fun O => ?_
+  refine Eq.trans (congrArg (DistinctValues.codeMonomial (a ∘ f)) ?_)
+    (DistinctValues.codeMonomial_equiv f.toEquiv a ((O.1.relabel f).earlierInDegree r))
+  exact funext fun v => (Orientation.earlierInDegree_relabel O.1 f r v).symm
 
 namespace FinReversePerfectEliminationOrder
 

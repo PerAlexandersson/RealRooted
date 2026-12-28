@@ -205,17 +205,12 @@ theorem twoPoint_isRealRooted :
         twoPointPolytopalFaceData.faces ≠ 0 ∧
       (polytopalHPolynomial 0 twoPointPolytopalFaceData.rank
         twoPointPolytopalFaceData.faces).Splits := by
-  apply isRealRooted_polytopalHPolynomial_of_interlacingNonneg
-  · rw [twoPoint_relativeHPolynomials]
-    refine ⟨?_, ?_⟩
-    · intro p hp
-      have hp_one : p = 1 := by simpa using hp
-      subst p
-      exact ⟨by simp, hasNonnegCoeffs_one⟩
-    · rw [isInterlacingSeq_iff_pairwise]
-      simpa using StrictInterl.refl (f := (1 : ℝ[X])) (by simp) (by simp)
-  · rw [twoPoint_hPolynomial]
-    exact C_ne_zero.mpr (by norm_num)
+  refine isRealRooted_polytopalHPolynomial_of_interlacingNonneg _ _ twoPointPolytopalShelling ?_
+    (by simp [twoPoint_hPolynomial])
+  rw [twoPoint_relativeHPolynomials]
+  refine ⟨by simpa using hasNonnegCoeffs_one, ?_⟩
+  simpa [isInterlacingSeq_iff_pairwise] using
+    StrictInterl.refl (f := (1 : ℝ[X])) (by simp) (by simp)
 
 /-- The two-point example satisfies the relative-piece h-polynomial decomposition. -/
 theorem twoPoint_hPolynomial_eq_sum :

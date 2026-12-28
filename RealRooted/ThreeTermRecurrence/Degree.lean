@@ -492,15 +492,11 @@ theorem twoStepProduct_natDegree {P : ℕ → ℝ[X]} {q : ℝ[X]} (hrec : ∀ n
       if P (n % 2) = 0 then 0 else n / 2 * q.natDegree + (P (n % 2)).natDegree := by
   have hrow : P n = q ^ (n / 2) * P (n % 2) := by
     obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
-    · obtain ⟨h, -⟩ := twoStepProduct_rows hrec m
-      simpa only [show 2 * m / 2 = m by lia, show 2 * m % 2 = 0 by lia] using h
-    · obtain ⟨-, h⟩ := twoStepProduct_rows hrec m
-      simpa only [show (2 * m + 1) / 2 = m by lia,
-        show (2 * m + 1) % 2 = 1 by lia] using h
+    · simpa using (twoStepProduct_rows hrec m).1
+    · simpa [show (2 * m + 1) / 2 = m by lia] using (twoStepProduct_rows hrec m).2
   rw [hrow]
-  by_cases hP : P (n % 2) = 0
+  split_ifs with hP
   · simp [hP]
-  · simp only [hP, ↓reduceIte]
-    rw [natDegree_mul (pow_ne_zero _ hq) hP, natDegree_pow]
+  · rw [natDegree_mul (pow_ne_zero _ hq) hP, natDegree_pow]
 
 end RealRooted

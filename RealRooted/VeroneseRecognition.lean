@@ -122,17 +122,13 @@ theorem veroneseSectionPolynomial_X_pow_mul {r k : ℕ} (hr : 0 < r)
     veroneseSectionPolynomial r k (X ^ r * p) =
       X * veroneseSectionPolynomial r k p := by
   ext n
+  rw [coeff_veroneseSectionPolynomial hr, Polynomial.coeff_X_pow_mul']
   cases n with
-  | zero =>
-      rw [coeff_veroneseSectionPolynomial hr]
-      simp [Polynomial.coeff_X_pow_mul', Nat.not_le_of_lt hk]
+  | zero => simp [Nat.not_le_of_lt hk]
   | succ n =>
-      rw [coeff_veroneseSectionPolynomial hr]
-      simp only [Polynomial.coeff_X_mul]
-      rw [Polynomial.coeff_X_pow_mul']
-      have heq : k + r * (n + 1) = k + r * n + r := by simp [Nat.mul_succ, Nat.add_assoc]
-      rw [ite_eq_left (by rw [heq]; lia), heq, Nat.add_sub_cancel,
-        coeff_veroneseSectionPolynomial hr]
+    rw [Polynomial.coeff_X_mul, coeff_veroneseSectionPolynomial hr, ite_eq_left (by lia)]
+    congr 1
+    lia
 
 /-! ## Reconstruction from an indexed difference equation -/
 

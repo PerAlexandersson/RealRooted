@@ -189,12 +189,8 @@ theorem twoDiagonalDegree_euler_residue_iff [CharZero K] (U V : K[X])
           ∃ j ∈ Finset.Ico k n, U.eval ((i + r * j : ℕ) : K) = 0 := by
   unfold TwoDiagonalDegree
   congr! 4 with k hkn hk
-  rw [Finset.prod_eq_zero_iff]
-  apply exists_congr
-  intro j
-  have hfac : (((i + r * j + r).descFactorial r : ℕ) : K) ≠ 0 := by
-    exact_mod_cast (Nat.descFactorial_pos.mpr (by lia : r ≤ i + r * j + r)).ne'
-  simp [hfac]
+  refine Finset.prod_eq_zero_iff.trans (exists_congr fun j => ?_)
+  simp [(Nat.descFactorial_pos.2 (by lia : r ≤ i + r * j + r)).ne']
 
 /-- Complete coordinates for arbitrary derivative order. Each coordinate index
 is exactly an admissible root in its residue class. -/
