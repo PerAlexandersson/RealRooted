@@ -84,19 +84,10 @@ the root-sign assertion in `thm:permutationPeaks`. -/
 theorem peakPolynomial_roots_neg (n : ℕ) (hn : 1 ≤ n) :
     ∀ r ∈ (peakPolynomial n).roots, r < 0 := by
   intro r hr
-  have hle : r ≤ 0 :=
-    roots_nonpos_of_hasNonnegCoeffs (peakPolynomial_hasNonnegCoeffs n) r hr
-  rcases lt_or_eq_of_le hle with h | h
-  · exact h
-  · subst r
-    have hpos := peakPolynomial_coeff_zero_pos n hn
-    have hne : peakPolynomial n ≠ 0 := by
-      intro hz
-      rw [hz] at hpos
-      simp at hpos
-    have hroot : (peakPolynomial n).IsRoot 0 := (mem_roots hne).mp hr
-    rw [Polynomial.IsRoot.def, ← coeff_zero_eq_eval_zero] at hroot
-    linarith
+  refine (roots_nonpos_of_hasNonnegCoeffs (peakPolynomial_hasNonnegCoeffs n) r hr).lt_of_ne ?_
+  rintro rfl
+  exact (peakPolynomial_coeff_zero_pos n hn).ne'
+    ((coeff_zero_eq_eval_zero _).trans (mem_roots'.mp hr).2)
 
 private theorem peakNumber_eq_zero_of_gt (n k : ℕ)
     (hk : (n - 1) / 2 < k) : Equiv.Perm.peakNumber n k = 0 := by

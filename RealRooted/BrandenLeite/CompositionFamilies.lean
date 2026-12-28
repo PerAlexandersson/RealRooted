@@ -114,17 +114,13 @@ theorem one_sub_mul_compositionRowGeneratingSeries
     (hzero : PowerSeries.constantCoeff h = 0) :
     (1 - PowerSeries.C X * polynomialLift h) *
         compositionRowGeneratingSeries h = 1 := by
-  have htwo := one_sub_mul_twoKernelGeneratingSeries
-    (g := (1 : PowerSeries R)) hzero
-  have hseries :
-      twoKernelGeneratingSeries (1 : PowerSeries R) h =
-        compositionRowGeneratingSeries h := by
+  have hseries : twoKernelGeneratingSeries (1 : PowerSeries R) h =
+      compositionRowGeneratingSeries h := by
     ext n
-    rw [coeff_twoKernelGeneratingSeries,
-      coeff_compositionRowGeneratingSeries,
+    rw [coeff_twoKernelGeneratingSeries, coeff_compositionRowGeneratingSeries,
       twoKernelRow_one_eq_compositionRow]
-  rw [← hseries]
-  simpa using htwo
+  simpa [← hseries] using
+    one_sub_mul_twoKernelGeneratingSeries (g := (1 : PowerSeries R)) hzero
 
 /-! ## Binomial numerator families -/
 

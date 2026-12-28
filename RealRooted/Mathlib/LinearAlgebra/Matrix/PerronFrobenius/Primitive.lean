@@ -147,17 +147,9 @@ lemma perron_root_pos_of_primitive
   {v : n → ℝ} (_ : v ∈ RealRooted.standardSimplex ℝ n)
   (hvM : IsMaxOn (collatzWielandtFn A) (RealRooted.standardSimplex ℝ n) v) :
   0 < collatzWielandtFn A v := by
-  let ones_norm : n → ℝ := fun _ => (Fintype.card n : ℝ)⁻¹
-  have h₁ : ones_norm ∈ RealRooted.standardSimplex ℝ n := by
-    simpa [ones_norm] using RealRooted.inv_card_mem_standardSimplex
-  have cw_one_pos : 0 < collatzWielandtFn A (fun _ => 1) :=
-    collatzWielandtFn_of_ones_is_pos (Matrix.IsPrimitive.isIrreducible (A := A) hA_prim) hA_nonneg
-  have cw_le_max : collatzWielandtFn A ones_norm ≤ collatzWielandtFn A v := hvM h₁
-  calc
-    0 < collatzWielandtFn A (fun _ => 1) := cw_one_pos
-    _ = collatzWielandtFn A ones_norm := (by simpa [ones_norm] using
-        (collatzWielandtFn_ones_norm_eq A).symm)
-    _ ≤ collatzWielandtFn A v := cw_le_max
+  have h := collatzWielandtFn_of_ones_is_pos hA_prim.isIrreducible hA_nonneg
+  rw [← collatzWielandtFn_ones_norm_eq] at h
+  exact h.trans_le (hvM RealRooted.inv_card_mem_standardSimplex)
 
 /-- **Perron-Frobenius theorem for primitive matrices - Existence part** -/
 theorem exists_positive_eigenvector_of_primitive

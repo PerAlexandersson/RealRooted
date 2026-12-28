@@ -246,15 +246,10 @@ theorem pfFactorNumerator_isPFPolynomial_of_pos
     {g h : ℕ → ℝ} (hg : IsPolyaFreqSeq g) (hh : IsPolyaFreqSeq h)
     (hg0 : 0 < g 0) (hh0 : 0 < h 0) (n : ℕ) :
     IsPFPolynomial (pfFactorNumerator g h n) := by
-  have hrow := regularizedKernelRow_isPFPolynomial hg0 hh0
-    (finiteToeplitz_isTotallyNonneg hg n)
-    (finiteToeplitz_isTotallyNonneg hh n)
-    (fun i j hij ↦ by
-      rw [finiteToeplitz_apply, ite_eq_right (not_le_of_gt hij)])
-    (fun i j hij ↦ by
-      rw [finiteToeplitz_apply, ite_eq_right (not_le_of_gt hij)])
-    (fun i ↦ by simp)
-    (fun i ↦ by simp)
+  have hlow (f : ℕ → ℝ) (i j : Fin (n + 1)) (hij : i < j) : finiteToeplitz f n i j = 0 := by
+    rw [finiteToeplitz_apply, ite_eq_right (not_le_of_gt hij)]
+  have hrow := regularizedKernelRow_isPFPolynomial hg0 hh0 (finiteToeplitz_isTotallyNonneg hg n)
+    (finiteToeplitz_isTotallyNonneg hh n) (hlow g) (hlow h) (fun i ↦ by simp) (fun i ↦ by simp)
     (Fin.last n)
   rw [← pfFactorNumerator_eq_regularizedKernelRow_fin g h (Fin.last n)] at hrow
   simpa using hrow

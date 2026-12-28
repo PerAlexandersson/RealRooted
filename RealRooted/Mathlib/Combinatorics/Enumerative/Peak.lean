@@ -129,19 +129,7 @@ theorem succ_not_mem_peakSet_of_mem_peakSet {l : List α} {i : ℕ}
 theorem peakSet_map_strictAnti (l : List α) (f : α → β) (hf : StrictAnti f) :
     (l.map f).peakSet = l.valleySet := by
   ext i
-  constructor
-  · intro hi
-    obtain ⟨hi0, h, hlt⟩ := mem_peakSet.mp hi
-    have h' : i + 1 < l.length := by simpa using h
-    refine mem_valleySet.mpr ⟨hi0, h', ?_⟩
-    rw [List.getElem_map, List.getElem_map, List.getElem_map] at hlt
-    simpa only [hf.lt_iff_gt] using hlt
-  · intro hi
-    obtain ⟨hi0, h, hlt⟩ := mem_valleySet.mp hi
-    have h' : i + 1 < (l.map f).length := by simpa using h
-    refine mem_peakSet.mpr ⟨hi0, h', ?_⟩
-    rw [List.getElem_map, List.getElem_map, List.getElem_map]
-    simpa only [hf.lt_iff_gt] using hlt
+  simp [hf.lt_iff_gt]
 
 /-- A strictly antitone map exchanges valleys and peaks. -/
 theorem valleySet_map_strictAnti (l : List α) (f : α → β) (hf : StrictAnti f) :
@@ -165,19 +153,7 @@ theorem valleySet_map_strictAnti (l : List α) (f : α → β) (hf : StrictAnti 
 theorem peakSet_map_strictMono (l : List α) (f : α → β) (hf : StrictMono f) :
     (l.map f).peakSet = l.peakSet := by
   ext i
-  constructor
-  · intro hi
-    obtain ⟨hi0, h, hlt⟩ := mem_peakSet.mp hi
-    have h' : i + 1 < l.length := by simpa using h
-    refine mem_peakSet.mpr ⟨hi0, h', ?_⟩
-    rw [List.getElem_map, List.getElem_map, List.getElem_map] at hlt
-    simpa only [hf.lt_iff_lt] using hlt
-  · intro hi
-    obtain ⟨hi0, h, hlt⟩ := mem_peakSet.mp hi
-    have h' : i + 1 < (l.map f).length := by simpa using h
-    refine mem_peakSet.mpr ⟨hi0, h', ?_⟩
-    rw [List.getElem_map, List.getElem_map, List.getElem_map]
-    simpa only [hf.lt_iff_lt] using hlt
+  simp [hf.lt_iff_lt]
 
 /-- A strictly monotone map preserves interior valleys. -/
 theorem valleySet_map_strictMono (l : List α) (f : α → β) (hf : StrictMono f) :

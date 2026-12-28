@@ -203,16 +203,11 @@ theorem phi_nonneg_of_perturbationA_le {θ : ℝ} (hR : 0 ≤ R)
   have hterm : ∀ j ∈ Finset.Icc 2 s,
       -(j * |c j| * R ^ (j + 1)) ≤ c j * R ^ (j + 1) * chebUPred (Real.cos θ) j := by
     intro j _
-    have hu := abs_chebUPred_le (Real.abs_cos_le_one θ) j
-    have h2 : |c j * R ^ (j + 1) * chebUPred (Real.cos θ) j| ≤ j * |c j| * R ^ (j + 1) := by
-      rw [abs_mul, abs_mul, abs_of_nonneg (pow_nonneg hR _)]
-      calc _ ≤ |c j| * R ^ (j + 1) * j := by gcongr
-        _ = _ := by ring
-    exact (neg_le_neg h2).trans (neg_abs_le _)
+    have h := (abs_mul (c j) (chebUPred (Real.cos θ) j)).trans_le
+      (mul_le_mul_of_nonneg_left (abs_chebUPred_le (Real.abs_cos_le_one θ) j) (abs_nonneg _))
+    nlinarith [(abs_le.1 h).1, pow_nonneg hR (j + 1)]
   have := Finset.sum_le_sum hterm
-  rw [Finset.sum_neg_distrib] at this
-  simp only [phi]
-  unfold perturbationA at hA
+  simp only [Finset.sum_neg_distrib, phi, perturbationA] at this hA ⊢
   linarith
 
 theorem hasDerivAt_phi (θ ρ : ℝ) : HasDerivAt (phi s c θ) (phiρ s c θ ρ) ρ := by

@@ -42,17 +42,11 @@ private lemma peaklessMotzkin_coeff (m k : ℕ) (hk : k ≤ m / 2) :
         (m + 1 - k : ℕ) =
       cubicMultiplier m 1 k * ((m - k).choose k : ℝ) := by
   rw [cubicMultiplier_one m k (by lia), show m + 1 - k = m - k + 1 by lia]
-  have h := Nat.add_one_mul_choose_eq (m - k) k
-  have hc : ((m - k : ℕ) : ℝ) * ((m - k).choose k : ℝ) +
-      ((m - k).choose k : ℝ) =
-      ((m - k + 1).choose (k + 1) : ℝ) * (k + 1) := by
-    have hc := congrArg (fun n : ℕ => (n : ℝ)) h
-    push_cast at hc
-    nlinarith [hc]
-  have hn : ((m - k : ℕ) : ℝ) + 1 ≠ 0 := by positivity
-  simp only [Nat.cast_add, Nat.cast_one]
+  have h : ((m - k + 1 : ℕ) : ℝ) * (m - k).choose k =
+      (m - k + 1).choose (k + 1) * (k + 1 : ℝ) := by
+    exact_mod_cast Nat.add_one_mul_choose_eq (m - k) k
   field_simp
-  linear_combination -((m - k + 1).choose k : ℝ) * hc
+  linear_combination -((m - k + 1).choose k : ℝ) * h
 
 /-- Each positive-index Motzkin row is the unscaled path polynomial's cubic transform. -/
 theorem A089732_add_one_eq_diagonalOperator (m : ℕ) :

@@ -262,16 +262,11 @@ theorem pairwiseDisjoint_nonNestingPlacementsWithCell_rowCells
       (fun a => B.nonNestingPlacementsWithCell a) := by
   classical
   intro a ha b hb hne
-  change Disjoint (B.nonNestingPlacementsWithCell a)
-    (B.nonNestingPlacementsWithCell b)
-  rw [Finset.disjoint_iff_ne]
-  intro P hPa Q hQ hPQ
-  rw [mem_nonNestingPlacementsWithCell] at hPa hQ
-  subst Q
-  have hrow_ne := hPa.1.row_ne hPa.2 hQ.2 hne
-  have ha_row : a.1 = row := (mem_rowCells.mp ha).2
-  have hb_row : b.1 = row := (mem_rowCells.mp hb).2
-  exact hrow_ne (by rw [ha_row, hb_row])
+  rw [Function.onFun, Finset.disjoint_left]
+  intro P hPa hPb
+  rw [mem_nonNestingPlacementsWithCell] at hPa hPb
+  exact hPa.1.row_ne hPa.2 hPb.2 hne
+    ((mem_rowCells.mp ha).2.trans (mem_rowCells.mp hb).2.symm)
 
 /-- The sum over placements using a row is the sum over fixed cells in that
 row. -/
@@ -342,16 +337,11 @@ theorem pairwiseDisjoint_nonNestingPlacementsWithCell_colCells
       (fun a => B.nonNestingPlacementsWithCell a) := by
   classical
   intro a ha b hb hne
-  change Disjoint (B.nonNestingPlacementsWithCell a)
-    (B.nonNestingPlacementsWithCell b)
-  rw [Finset.disjoint_iff_ne]
-  intro P hPa Q hQ hPQ
-  rw [mem_nonNestingPlacementsWithCell] at hPa hQ
-  subst Q
-  have hcol_ne := hPa.1.col_ne hPa.2 hQ.2 hne
-  have ha_col : a.2 = col := (mem_colCells.mp ha).2
-  have hb_col : b.2 = col := (mem_colCells.mp hb).2
-  exact hcol_ne (by rw [ha_col, hb_col])
+  rw [Function.onFun, Finset.disjoint_left]
+  intro P hPa hPb
+  rw [mem_nonNestingPlacementsWithCell] at hPa hPb
+  exact hPa.1.col_ne hPa.2 hPb.2 hne
+    ((mem_colCells.mp ha).2.trans (mem_colCells.mp hb).2.symm)
 
 /-- The sum over placements using a column is the sum over fixed cells in that
 column. -/
