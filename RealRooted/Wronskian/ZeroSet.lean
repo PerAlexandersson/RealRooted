@@ -91,16 +91,10 @@ theorem StrictInterl.wronskian_eval_pos_iff {f g : ℝ[X]}
     (hgpos : HasPosLeadingCoeff g) (x : ℝ) :
     0 < (wronskian f g).eval x ↔
       wronskian f g ≠ 0 ∧ ¬ (f.IsRoot x ∧ g.IsRoot x) := by
-  constructor
-  · intro hpos
-    refine ⟨?_, ?_⟩
-    · intro hzero
-      simp only [hzero, eval_zero, lt_self_iff_false] at hpos
-    · rintro ⟨hfr, hgr⟩
-      simp only [wronskian, eval_sub, eval_mul, hfr.eq_zero, hgr.eq_zero,
-        zero_mul, mul_zero, sub_self, lt_self_iff_false] at hpos
-  · rintro ⟨hW, hx⟩
-    exact hfg.wronskian_eval_pos_of_ne_zero hfpos hgpos hW hx
+  refine ⟨fun hpos => ⟨fun hzero => ?_, fun ⟨hfr, hgr⟩ => ?_⟩, fun ⟨hW, hx⟩ =>
+    hfg.wronskian_eval_pos_of_ne_zero hfpos hgpos hW hx⟩
+  · simp [hzero] at hpos
+  · simp [wronskian, hfr.eq_zero, hgr.eq_zero] at hpos
 
 /-- The real zeros of a nonzero interlacing Wronskian are exactly the
 common real roots of the two inputs. The disjunction includes proportional

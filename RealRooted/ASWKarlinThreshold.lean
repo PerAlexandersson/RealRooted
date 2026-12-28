@@ -84,18 +84,10 @@ strictly below `π`. -/
 lemma aswSectorThreshold_lt_pi (degree order : ℕ) (hdegree : 1 < degree)
     (horder : 0 < order) :
     aswSectorThreshold degree order < Real.pi := by
-  have hden_pos : 0 < (order : ℝ) + degree - 1 :=
-    aswSectorThreshold_denom_pos degree order (by lia) horder
-  have horder_lt_den : (order : ℝ) < (order : ℝ) + degree - 1 := by
-    have hdegree' : (1 : ℝ) < degree := by exact_mod_cast hdegree
-    linarith
-  have hratio : (order : ℝ) / ((order : ℝ) + degree - 1) < 1 := by rwa [div_lt_one hden_pos]
-  have hratio_nonneg : 0 ≤ (order : ℝ) / ((order : ℝ) + degree - 1) :=
-    div_nonneg (by positivity) hden_pos.le
-  have hmain :
-      (order : ℝ) / ((order : ℝ) + degree - 1) * Real.pi < Real.pi := by
-    nlinarith [Real.pi_pos, hratio, hratio_nonneg]
-  simpa [aswSectorThreshold] using hmain
+  have hden_pos := aswSectorThreshold_denom_pos degree order (by lia) horder
+  have hdegree' : (1 : ℝ) < degree := by exact_mod_cast hdegree
+  rw [aswSectorThreshold, div_mul_eq_mul_div, div_lt_iff₀ hden_pos]
+  nlinarith [mul_pos Real.pi_pos (sub_pos.2 hdegree')]
 
 /-- Below Karlin's sector threshold, every repeated sampled final angle is
 strictly below the corresponding integral multiple of `π`. -/

@@ -206,13 +206,9 @@ theorem StrictInterl.eval_mul_eval_neg_of_sandwich_of_no_common
     (hgh_no : ∀ x, g.IsRoot x → ¬h.IsRoot x)
     {r : ℝ} (hr : g.IsRoot r) :
     f.eval r * h.eval r < 0 := by
-  apply hfg.eval_mul_eval_neg_of_sandwich_of_isCoprime
-      hgh hf_pos hg_pos hh_pos
-  · exact isCoprime_of_no_common_real_root_of_isRealRooted
-      hfg.1.1 hfg.1.2 hfg_no
-  · exact isCoprime_of_no_common_real_root_of_isRealRooted
-      hgh.1.1 hgh.1.2 hgh_no
-  · exact hr
+  exact hfg.eval_mul_eval_neg_of_sandwich_of_isCoprime hgh hf_pos hg_pos hh_pos
+    (isCoprime_of_no_common_real_root_of_isRealRooted hfg.1.1 hfg.1.2 hfg_no)
+    (isCoprime_of_no_common_real_root_of_isRealRooted hgh.1.1 hgh.1.2 hgh_no) hr
 
 private theorem natDegree_sub_lower_bound_of_triple
     {f g h : ℝ[X]} (hfg : StrictInterl f g) (hgh : StrictInterl g h) (hfh : StrictInterl f h)

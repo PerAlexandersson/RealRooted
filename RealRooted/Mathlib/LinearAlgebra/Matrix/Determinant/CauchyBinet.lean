@@ -145,14 +145,8 @@ theorem Set.powersetCard.sum_embedding_eq_sum_orderEmb_perm
       ∑ s : Set.powersetCard I q, ∑ p : Equiv.Perm (Fin q),
         g ⟨fun i => Set.powersetCard.ofFinEmbEquiv.symm s (p i),
           (Set.powersetCard.ofFinEmbEquiv.symm s).injective.comp p.injective⟩ := by
-  calc
-    ∑ f : Fin q ↪ I, g f =
-        ∑ z, g (Set.powersetCard.orderEmbPermEquivEmbedding z) :=
-      (Set.powersetCard.orderEmbPermEquivEmbedding.sum_comp g).symm
-    _ = ∑ s : Set.powersetCard I q, ∑ p : Equiv.Perm (Fin q),
-        g (Set.powersetCard.orderEmbPermEquivEmbedding (s, p)) :=
-      Fintype.sum_prod_type _
-    _ = _ := by rfl
+  rw [← Set.powersetCard.orderEmbPermEquivEmbedding.sum_comp g, Fintype.sum_prod_type]
+  rfl
 
 private theorem sum_function_eq_sum_embedding_of_zero_noninjective
     {q : ℕ} {I M : Type*} [Fintype I] [AddCommMonoid M]

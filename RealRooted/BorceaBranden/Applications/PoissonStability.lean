@@ -274,15 +274,8 @@ private theorem actionAlong_eq_mul_add_remainder {σ : Type*}
       MvPolynomial.rename ι f * P + actionRemainder ι f P := by
   classical
   unfold actionAlong actionRemainder
-  rw [MvPolynomial.sum_def, MvPolynomial.sum_def]
-  conv_lhs =>
-    enter [2, d]
-    rw [shiftDeriv_eq_add_remainder, mul_add]
-  rw [Finset.sum_add_distrib]
-  congr 1
-  rw [← Finset.sum_mul]
-  congr 1
-  rw [← map_sum, MvPolynomial.support_sum_monomial_coeff]
+  simp only [MvPolynomial.sum_def, shiftDeriv_eq_add_remainder, mul_add, Finset.sum_add_distrib,
+    ← Finset.sum_mul, ← map_sum, MvPolynomial.support_sum_monomial_coeff]
 
 private theorem totalDegree_pderiv_add_one_le {σ : Type*}
     {P : MvPolynomial σ ℝ} (q : σ)

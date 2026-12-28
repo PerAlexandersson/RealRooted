@@ -149,16 +149,13 @@ theorem a272471Polynomial_roots (n : ℕ) :
     (a272471Polynomial n).Splits ∧ (a272471Polynomial n).roots.Nodup ∧
       (a272471Polynomial n).roots.card = n / 2 + 1 ∧
       ∀ x ∈ (a272471Polynomial n).roots, x < 0 := by
-  have hindex (i : Fin (n / 2 + 1 + 1)) : 2 * (i : ℕ) < n + 3 := by
-    have := i.isLt
-    lia
+  have hindex (i : Fin (n / 2 + 1 + 1)) : 2 * (i : ℕ) < n + 3 := by lia
   have h := splits_nodup_unique_roots_of_strictAnti_alternating
     (a272471Polynomial_natDegree_le n)
     (fun i : Fin (n / 2 + 1 + 1) => A272471.nodePoint n i)
     (fun _ j hij => A272471.nodePoint_lt hij (hindex j))
     (fun i => A272471.signed_eval_nodePoint_pos n i (hindex i))
-  refine ⟨h.2.1, h.2.2.1, h.2.1.natDegree_eq_card_roots.symm.trans h.1, ?_⟩
-  intro z hz
+  refine ⟨h.2.1, h.2.2.1, h.2.1.natDegree_eq_card_roots.symm.trans h.1, fun z hz => ?_⟩
   simpa only [Fin.val_zero, A272471.nodePoint_zero] using (h.2.2.2.1 z hz).2
 
 /-- The native A272471 row has degree `n / 2 + 1`. -/

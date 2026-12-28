@@ -119,18 +119,12 @@ def arrayVWeight (n : ℕ) : ℝ :=
 lemma arrayUScale_succ_div (N r : ℕ) (hr : r + 1 < N + 1) :
     arrayUScale (N := N) ⟨r + 1, hr⟩ / arrayUScale (N := N) ⟨r, by lia⟩ =
       arrayUWeight (r + 2) := by
-  have hf : (Nat.factorial r : ℝ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero r)
-  have hr1 : (r : ℝ) + 1 ≠ 0 := by positivity
-  have hr2 : (r : ℝ) + 2 ≠ 0 := by positivity
   unfold arrayUScale arrayUWeight
   simp only [Nat.cast_add, Nat.cast_ofNat, Nat.factorial_succ]
   push_cast
-  field_simp [hf, hr1, hr2]
-  rw [show (r : ℝ) + 2 - 1 = (r : ℝ) + 1 by ring,
-    show ((r : ℝ) + 1) * ((r : ℝ) + 1 + 1) ^ 2 =
-      ((r : ℝ) + 1) * ((r : ℝ) + 2) ^ 2 by ring,
-    mul_div_cancel_left₀ _ hr1]
+  rw [show (r : ℝ) + 2 - 1 = (r : ℝ) + 1 by ring]
+  field_simp
+  ring
 
 lemma arrayVScale_succ_div (N r : ℕ) (hr : r + 1 < N + 1) :
     arrayVScale (N := N) ⟨r + 1, hr⟩ / arrayVScale (N := N) ⟨r, by lia⟩ =

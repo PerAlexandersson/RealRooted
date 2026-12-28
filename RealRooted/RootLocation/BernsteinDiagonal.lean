@@ -93,15 +93,11 @@ theorem bernsteinDiagonal_basis (D : ℕ) (γ : ℕ → ℝ) {k : ℕ} (hk : k �
       C (γ k * D.choose k) * X ^ k := by
     ext n
     simp only [coeff_diagonalOperator, coeff_C_mul, coeff_X_pow]
-    split_ifs
-    · subst_vars; ring
-    · ring
+    split_ifs <;> simp_all
   rw [bernsteinDiagonal_apply, cayleyTransform_binomialBernsteinBasis hk, hdiag,
     Polynomial.mobiusTransform_C_mul, Polynomial.mobiusTransform_X_pow D 1 0 1 1 hk,
     binomialBernsteinBasis]
-  simp only [map_one, map_zero, one_mul, add_zero, map_mul]
-  rw [add_comm X 1]
-  ring
+  simp [add_comm X 1, mul_assoc]
 
 /-- The Jensen polynomial `∑ choose D k * γ_k X ^ k` is the Cayley transform of the symbol. -/
 theorem bernsteinDiagonalSymbol_eq_mobiusTransform (D : ℕ) (γ : ℕ → ℝ) :

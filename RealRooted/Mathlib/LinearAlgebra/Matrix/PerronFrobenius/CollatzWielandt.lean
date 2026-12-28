@@ -250,16 +250,12 @@ lemma bddAbove (A : Matrix n n ℝ) (hA_nonneg : ∀ i j, 0 ≤ A i j) :
   use Finset.univ.sup' Finset.univ_nonempty (fun i ↦ ∑ j, A i j)
   rintro y ⟨x, ⟨hx_nonneg, hx_ne_zero⟩, rfl⟩
   obtain ⟨m, h_xm_pos, h_xm_max⟩ := Pi.exists_pos_maximal_of_nonneg_of_ne_zero hx_nonneg hx_ne_zero
-  have h_le_ratio : collatzWielandtFn A x ≤ (A *ᵥ x) m / x m :=
-    le_ratio (A := A) m h_xm_pos
-  have h_ratio_le :
-      (A *ᵥ x) m / x m ≤ Finset.univ.sup' Finset.univ_nonempty (fun k ↦ ∑ l, A k l) := by
-    rw [Matrix.mulVec_apply_eq_sum, div_le_iff₀ h_xm_pos]
-    refine le_trans (sum_mul_le_sum_mul_const_of_forall_le (fun j => A m j) x m
-      (fun j => hA_nonneg m j) h_xm_max) ?_
-    apply mul_le_mul_of_nonneg_right _ (le_of_lt h_xm_pos)
-    exact le_sup' (fun k => ∑ l, A k l) (Finset.mem_univ m)
-  exact le_trans h_le_ratio h_ratio_le
+  refine (le_ratio (A := A) m h_xm_pos).trans ?_
+  rw [Matrix.mulVec_apply_eq_sum, div_le_iff₀ h_xm_pos]
+  exact (sum_mul_le_sum_mul_const_of_forall_le (fun j => A m j) x m
+    (fun j => hA_nonneg m j) h_xm_max).trans
+    (mul_le_mul_of_nonneg_right (le_sup' (fun k => ∑ l, A k l) (Finset.mem_univ m))
+      h_xm_pos.le)
 
 /-- The set of values from the Collatz-Wielandt function is non-empty. -/
 lemma set_nonempty :

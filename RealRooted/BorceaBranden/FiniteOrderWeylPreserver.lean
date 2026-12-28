@@ -475,13 +475,8 @@ theorem _root_.RealRooted.MvUpperHalfPlaneStable.finiteOrderWeylOperator
     MvUpperHalfPlaneStableOrZero (finiteOrderWeylOperator q m Q p) := by
   classical
   let _ := Fintype.ofFinite σ
-  let κ : σ → ℕ := fun i => p.degreeOf i
-  have hpκ : p ∈ MvPolynomial.degreeOfLE σ ℂ κ := by
-    rw [MvPolynomial.mem_degreeOfLE_iff_degreeOf]
-    exact fun i => le_rfl
-  let pκ : MvPolynomial.degreeOfLE σ ℂ κ := ⟨p, hpκ⟩
-  exact finiteOrderWeylOperatorDegreeBox_preserves_stability
-    q m (κ q) Q κ rfl pκ hp hW
+  exact finiteOrderWeylOperatorDegreeBox_preserves_stability q m (p.degreeOf q) Q p.degreeOf rfl
+    ⟨p, (MvPolynomial.mem_degreeOfLE_iff_degreeOf _).2 fun i => le_rfl⟩ hp hW
 
 end
 
