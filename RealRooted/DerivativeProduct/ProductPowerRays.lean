@@ -107,13 +107,9 @@ theorem derivProductPowMap_realRooted_iff_empty
       IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p)) ↔
     ∀ p : ℝ[X], IsRealRootedIn J p → p.natDegree ≤ 2 →
       IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p) := by
-  classical
-  refine ⟨fun h p hp _ ↦ h p hp, fun h p hp ↦ ?_⟩
-  refine isRealRootedIn_derivProductPowMap_of_source_cuts ∅ ha hw hA ?_ (by
-    simpa only [Finset.card_empty, Nat.reduceAdd, max_eq_left (by lia : 1 ≤ 2)] using h) hp
-  intro r hr s _ _
-  exact False.elim (not_splits_assocProduct_level_self_of_empty ha hw hA hg hW r
-    (splits_assocProduct_levels_of_degree_two
-      (fun q hq hqd ↦ (h q hq hqd).splits) hr hr))
+  refine ⟨fun h p hp _ ↦ h p hp, fun h p hp ↦ isRealRootedIn_derivProductPowMap_of_source_cuts ∅
+    ha hw hA (fun r hr s _ _ ↦ (not_splits_assocProduct_level_self_of_empty ha hw hA hg hW r
+      (splits_assocProduct_levels_of_degree_two (fun q hq hqd ↦ (h q hq hqd).splits) hr hr)).elim)
+    (by simpa using h) hp⟩
 
 end RealRooted

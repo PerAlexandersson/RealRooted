@@ -171,17 +171,12 @@ private theorem density_lower {s : ℝ} (hs : s ∈ Icc (0 : ℝ) (4 / 5)) :
   have hr : (4 : ℝ) / 5 ≤ radius := by nlinarith [radius_sq, radius_pos]
   rw [density_eq ⟨hs.1, hs.2.trans hr⟩]
   have hd : 0 < 1 - s ^ 2 := by nlinarith [hs.1, hs.2]
-  rw [le_div_iff₀ (mul_pos Real.pi_pos hd)]
-  have hsq : 0 ≤ 4 / 5 - s ^ 2 := by nlinarith [hs.1, hs.2]
-  have hroot := Real.sq_sqrt hsq
   have hpi : Real.pi ^ 2 < 10 := by nlinarith [Real.pi_lt_d2, Real.pi_pos]
-  have hp := mul_nonneg (sq_nonneg s) (show 0 ≤ 3 / 5 - 4 / 5 * s ^ 2 by
-    nlinarith [hs.1, hs.2])
-  have hbound : ((5 / 9 : ℝ) * (Real.pi * (1 - s ^ 2))) ^ 2 <
-      (2 * Real.sqrt (4 / 5 - s ^ 2)) ^ 2 := by
-    nlinarith [sq_nonneg (1 - s ^ 2),
+  have hsq : (5 / 18 * (Real.pi * (1 - s ^ 2))) ^ 2 ≤ 4 / 5 - s ^ 2 := by
+    nlinarith [mul_nonneg (sq_nonneg s) (show 0 ≤ 16 / 25 - s ^ 2 by nlinarith [hs.1, hs.2]),
       mul_nonneg (show 0 ≤ 10 - Real.pi ^ 2 by linarith) (sq_nonneg (1 - s ^ 2))]
-  nlinarith [Real.sqrt_nonneg (4 / 5 - s ^ 2)]
+  rw [le_div_iff₀ (mul_pos Real.pi_pos hd)]
+  linarith [Real.le_sqrt_of_sq_le hsq]
 
 /-- The atom and a uniform subinterval give the strict domination certificate. -/
 theorem lowerMeasure_le_momentMeasure :

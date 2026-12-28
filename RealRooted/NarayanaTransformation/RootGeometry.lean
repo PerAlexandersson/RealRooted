@@ -161,18 +161,13 @@ theorem degreeSignFlip_eq_C_mul_comp_neg_X
     (n : ℕ) {p : ℝ[X]} (hpdeg : p.natDegree ≤ n) :
     degreeSignFlip n p = C ((-1 : ℝ) ^ n) * p.comp (-X) := by
   ext j
+  rw [coeff_C_mul, coeff_comp_neg_X]
   by_cases hj : j ≤ n
-  · rw [coeff_degreeSignFlip_of_le p hj, coeff_C_mul, coeff_comp_neg_X]
-    calc
-      (-1 : ℝ) ^ (n - j) * p.coeff j =
-          ((-1 : ℝ) ^ n * (-1 : ℝ) ^ j) * p.coeff j := by
-        rw [Parity.neg_one_pow_mul_eq_neg_one_pow_sub hj]
-      _ = (-1 : ℝ) ^ n * (p.coeff j * (-1 : ℝ) ^ j) := by ring
-  · have hjlt : n < j := Nat.lt_of_not_ge hj
-    rw [coeff_degreeSignFlip_of_lt p hjlt, coeff_C_mul, coeff_comp_neg_X]
-    have hpzero : p.coeff j = 0 :=
-      Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hpdeg hjlt)
-    simp [hpzero]
+  · rw [coeff_degreeSignFlip_of_le p hj, ← Parity.neg_one_pow_mul_eq_neg_one_pow_sub hj]
+    ring
+  · rw [coeff_degreeSignFlip_of_lt p (not_le.mp hj),
+      coeff_eq_zero_of_natDegree_lt (hpdeg.trans_lt (not_le.mp hj))]
+    simp
 
 theorem natDegree_degreeSignFlip_eq_of_coeff_ne_zero
     {n : ℕ} {p : ℝ[X]} (hcoeff : p.coeff n ≠ 0) :
@@ -246,19 +241,8 @@ theorem HasOnlyNonnegRoots.degreeSignFlip_hasOnlyNonposRoots
 theorem degreeSignFlip_two_quadratic (a b c : ℝ) :
     degreeSignFlip 2 (C a * X ^ 2 + C b * X + C c : ℝ[X]) =
       C a * X ^ 2 + C (-b) * X + C c := by
-  ext j
-  rcases j with _ | j
-  · rw [coeff_degreeSignFlip_of_le _ (by norm_num : 0 ≤ 2)]
-    simp
-  rcases j with _ | j
-  · rw [coeff_degreeSignFlip_of_le _ (by norm_num : 1 ≤ 2)]
-    simp
-  rcases j with _ | j
-  · rw [coeff_degreeSignFlip_of_le _ le_rfl]
-    simp
-  · have hj : 2 < j + 1 + 1 + 1 := by lia
-    rw [coeff_degreeSignFlip_of_lt _ hj]
-    simp
+  rw [degreeSignFlip_eq_C_mul_comp_neg_X 2 (by compute_degree)]
+  simp
 
 
 end RealRooted

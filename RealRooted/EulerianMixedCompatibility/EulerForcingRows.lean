@@ -113,20 +113,10 @@ theorem deflatedRow_natDegree (c : ℕ → ℝ) (n : ℕ) :
 /-- Every positive-rank deflated row has positive leading coefficient. -/
 theorem deflatedRow_hasPosLeadingCoeff (c : ℕ → ℝ) {n : ℕ} (hn : n ≠ 0) :
     HasPosLeadingCoeff (deflatedRow c n) := by
-  have h := row_eq_one_add_X_mul c n
-  have hnonzero : deflatedRow c n ≠ 0 := by
-    intro hz
-    have hdeg := congrArg natDegree h
-    simp only [hz, mul_zero, add_zero, natDegree_one, (row_degree_pos c n).1] at hdeg
-    exact hn hdeg
-  have hlt : (1 : ℝ[X]).degree < (X * deflatedRow c n).degree := by
-    apply degree_lt_degree
-    rw [natDegree_one, natDegree_X_mul hnonzero]
-    lia
   have hp := (row_degree_pos c n).2
-  rw [h] at hp
-  simpa only [HasPosLeadingCoeff, leadingCoeff_add_of_degree_lt hlt,
-    leadingCoeff_mul, leadingCoeff_X, one_mul] using hp
+  rw [HasPosLeadingCoeff, leadingCoeff, (row_degree_pos c n).1] at hp
+  rwa [HasPosLeadingCoeff, leadingCoeff, deflatedRow_natDegree, deflatedRow, coeff_divX,
+    Nat.sub_add_cancel (Nat.pos_of_ne_zero hn)]
 
 /-- Deflation retains coefficient nonnegativity. -/
 theorem deflatedRow_hasNonnegCoeffs {c : ℕ → ℝ} (hc : ∀ n, 0 ≤ c n) (n : ℕ) :

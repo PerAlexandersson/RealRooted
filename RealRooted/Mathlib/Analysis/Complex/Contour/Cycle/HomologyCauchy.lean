@@ -156,18 +156,14 @@ private theorem cycleDixonH2_tendsto_zero {f : ℂ → ℂ} {C : Cycle} {U : Set
     (hf : DifferentiableOn ℂ f U) (hCU : IsIn C U) :
     Tendsto (cycleDixonH2 f C) (cocompact ℂ) (nhds 0) := by
   unfold cycleDixonH2
-  have hterm : ∀ γ ∈ FreeAbelianGroup.support C,
-      Tendsto (fun w ↦ (FreeAbelianGroup.coeff γ C : ℂ) *
-        Complex.Contour.dixonH2 f γ γ.a γ.b w) (cocompact ℂ) (nhds 0) := by
-    intro γ hγ
-    obtain ⟨R, hR⟩ := isCompact_uIcc.exists_bound_of_continuousOn γ.continuousOn
-    have hγU := mapsTo_of_mem_support hCU hγ
-    have hint : IntervalIntegrable (fun t ↦ f (γ t) * deriv γ t) volume γ.a γ.b :=
-      γ.intervalIntegrable_deriv.continuousOn_mul (hf.continuousOn.comp γ.continuousOn hγU)
-    simpa using (tendsto_const_nhds.mul
-      (Complex.Contour.dixonH2_tendsto_zero_of_integrable
-        (fun t ht ↦ hR t (uIoc_subset_uIcc ht)) hint))
-  simpa using tendsto_finsetSum (FreeAbelianGroup.support C) hterm
+  rw [← Finset.sum_const_zero (s := FreeAbelianGroup.support C) (M := ℂ)]
+  refine tendsto_finsetSum _ fun γ hγ ↦ ?_
+  obtain ⟨R, hR⟩ := isCompact_uIcc.exists_bound_of_continuousOn γ.continuousOn
+  simpa using (tendsto_const_nhds.mul
+    (Complex.Contour.dixonH2_tendsto_zero_of_integrable
+      (fun t ht ↦ hR t (uIoc_subset_uIcc ht))
+      (γ.intervalIntegrable_deriv.continuousOn_mul (hf.continuousOn.comp γ.continuousOn
+        (mapsTo_of_mem_support hCU hγ)))))
 
 /-- The cycle Dixon function vanishes by Liouville's theorem. -/
 private theorem cycleDixonFunction_eq_zero {f : ℂ → ℂ} {C : Cycle} {U : Set ℂ}

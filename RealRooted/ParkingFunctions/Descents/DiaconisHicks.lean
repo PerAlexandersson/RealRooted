@@ -141,14 +141,10 @@ theorem cyclicSortChains_injective_of_chainSorted {n : ℕ}
     Function.Injective (fun w : {w : Fin n → Fin (n + 1) // IsChainSorted L w} =>
       cyclicSortChains L c w) := by
   intro w v h
-  apply Subtype.ext
-  have hunshift := congrArg (fun u => sortChains L (cyclicValueUnshift c u)) h
-  calc
-    w.val = sortChains L (cyclicValueUnshift c (cyclicSortChains L c w.val)) :=
-      (sortChains_unshift_cyclicSortChains L hcover hLnodup hnodup hdisj c w.val w.prop).symm
-    _ = sortChains L (cyclicValueUnshift c (cyclicSortChains L c v.val)) := hunshift
-    _ = v.val :=
-      sortChains_unshift_cyclicSortChains L hcover hLnodup hnodup hdisj c v.val v.prop
+  have key := fun u : {w : Fin n → Fin (n + 1) // IsChainSorted L w} =>
+    sortChains_unshift_cyclicSortChains L hcover hLnodup hnodup hdisj c u.val u.prop
+  exact Subtype.ext ((key w).symm.trans
+    ((congrArg (fun u => sortChains L (cyclicValueUnshift c u)) h).trans (key v)))
 
 /-- A fixed cyclic shift-and-sort is a permutation of a finite covering
 disjoint-chain normal-form family. -/
