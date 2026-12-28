@@ -65,17 +65,12 @@ theorem dixonH2_norm_le {R M : ℝ}
     {w : ℂ} (hw : R < ‖w‖) :
     ‖dixonH2 f γ a b w‖ ≤ M / (‖w‖ - R) * |b - a| := by
   rw [dixonH2_def]
-  have hM_nn : 0 ≤ M := (norm_nonneg _).trans (hM a Set.left_mem_uIcc)
-  have h_ptwise : ∀ t ∈ Set.uIoc a b,
-      ‖f (γ t) / (γ t - w) * deriv γ t‖ ≤ M / (‖w‖ - R) := by
-    intro t ht_ui
-    have ht : t ∈ uIcc a b := Set.uIoc_subset_uIcc ht_ui
-    have h_dist_lb : ‖w‖ - R ≤ ‖γ t - w‖ := by
-      linarith [norm_sub_norm_le w (γ t), norm_sub_rev w (γ t), hR t ht]
-    rw [show f (γ t) / (γ t - w) * deriv γ t = f (γ t) * deriv γ t / (γ t - w) by ring, norm_div]
-    gcongr
-    exact hM t ht
-  exact intervalIntegral.norm_integral_le_of_norm_le_const h_ptwise
+  refine intervalIntegral.norm_integral_le_of_norm_le_const fun t ht => ?_
+  have ht' := Set.uIoc_subset_uIcc ht
+  have hlb : ‖w‖ - R ≤ ‖γ t - w‖ := by
+    linarith [norm_sub_norm_le w (γ t), norm_sub_rev w (γ t), hR t ht']
+  rw [div_mul_eq_mul_div, norm_div]
+  exact div_le_div₀ ((norm_nonneg _).trans (hM t ht')) (hM t ht') (by linarith) hlb
 
 /-- **A `C / (‖w‖ - R)` bound forces decay along `cocompact`.** If `‖F w‖ ≤ C / (‖w‖ - R)` for every
 `w` with `R < ‖w‖`, then `F` tends to `0` along `cocompact ℂ`: outside a large closed ball the bound

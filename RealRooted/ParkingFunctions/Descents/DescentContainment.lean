@@ -40,14 +40,8 @@ theorem descentRuns_univ {n : ℕ} :
   · simp
   · rw [List.isChain_ofFn]
     intro i hi
-    simp only [id_eq]
-    simp only [isDescentStep, decide_eq_true_eq, Finset.mem_univ,
-      true_and]
-    refine ⟨⟨i, by lia⟩, ?_, ?_⟩
-    · apply Fin.ext
-      rfl
-    · apply Fin.ext
-      rfl
+    simp only [isDescentStep, id_eq, decide_eq_true_eq, Finset.mem_univ, true_and]
+    exact ⟨⟨i, by lia⟩, Fin.ext rfl, Fin.ext rfl⟩
 
 /-- The composition of the word length formed by the lengths of its
 contiguous prescribed-descent runs. -/

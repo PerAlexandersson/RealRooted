@@ -171,18 +171,13 @@ theorem eq_C_mul_endpoint_factor_of_reflectedJacobiOperator_eq_zero
 theorem endpoint_factor_jacobi_natDegree
     (n m : ℕ) {alpha : ℝ} (halpha : -1 < alpha) (hmn : m ≤ n) :
     ((1 + X) ^ m * (shiftedJacobi (n - m) alpha m).comp (-X)).natDegree = n := by
-  have hm : (-1 : ℝ) < (m : ℝ) := by
-    have hm0 : 0 ≤ (m : ℝ) := by positivity
-    linarith
-  have hqne : (shiftedJacobi (n - m) alpha m).comp (-X) ≠ 0 := by
-    intro hzero
-    exact shiftedJacobi_ne_zero (n - m) halpha hm
-      (Polynomial.comp_neg_X_eq_zero_iff.mp hzero)
+  have hm : (-1 : ℝ) < m := neg_one_lt_zero.trans_le m.cast_nonneg
+  have hqne : (shiftedJacobi (n - m) alpha m).comp (-X) ≠ 0 := fun h =>
+    shiftedJacobi_ne_zero (n - m) halpha hm (comp_neg_X_eq_zero_iff.mp h)
   have hbase : (1 + X : ℝ[X]) ≠ 0 := by simpa [add_comm] using X_add_C_ne_zero (1 : ℝ)
-  have hbasedeg : (1 + X : ℝ[X]).natDegree = 1 := by simp
-  rw [Polynomial.natDegree_mul (pow_ne_zero m hbase) hqne, natDegree_pow,
-    hbasedeg, natDegree_comp_neg_X,
-    Polynomial.natDegree_shiftedJacobi (n - m) halpha hm]
+  rw [natDegree_mul (pow_ne_zero m hbase) hqne, natDegree_pow,
+    natDegree_comp_neg_X, natDegree_shiftedJacobi (n - m) halpha hm]
+  simp
   lia
 
 /-- The endpoint-factor Jacobi polynomial splits over the reals. -/

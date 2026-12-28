@@ -30,14 +30,9 @@ theorem elementarySubstitution_comp_neg_X_eq_checkerboardPencil {ι : Type*} {n 
       checkerboardPencil (elementaryMatrix s a h k)
         (activeMatrix (fun i => (columnIndex h i : ℤ))
           (fun j => (columnIndex k j : ℤ)) r) := by
-  unfold elementarySubstitution
-  change (compRingHom (-X)) _ = _
-  rw [RingHom.map_det]
-  unfold checkerboardPencil
-  rw [activeMatrix_checkerboard_of_odd hpar]
-  congr 1
-  ext i j
-  simp [Matrix.map_apply, Matrix.smul_apply]
+  rw [elementarySubstitution, checkerboardPencil, activeMatrix_checkerboard_of_odd hpar,
+    ← coe_compRingHom_apply, RingHom.map_det]
+  simp [Matrix.det_apply]
 
 variable {ι : Type*} {n : ℕ} (s : Finset ι) (a : ι → ℝ)
   (ha : ∀ i ∈ s, 0 ≤ a i) {h k : Fin n → ℕ} (hh : Antitone h) (hk : Antitone k)

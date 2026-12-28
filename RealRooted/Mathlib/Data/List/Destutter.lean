@@ -42,14 +42,10 @@ private theorem destutter'_prefix_append
   | nil =>
       exact singleton_prefix_destutter' R a t
   | cons b l ih =>
-      simp only [List.cons_append]
-      rw [List.destutter'_cons, List.destutter'_cons]
-      by_cases hab : R a b
-      · rw [ite_eq_left hab, ite_eq_left hab]
-        rcases ih b with ⟨u, hu⟩
-        exact ⟨u, by simpa using congrArg (List.cons a) hu⟩
-      · rw [ite_eq_right hab, ite_eq_right hab]
-        exact ih a
+      rw [List.cons_append, List.destutter'_cons, List.destutter'_cons]
+      split_ifs with hab
+      · exact (List.prefix_cons_inj a).2 (ih b)
+      · exact ih a
 
 private theorem destutter_prefix_append
     {α : Type*} (R : α → α → Prop) [DecidableRel R]

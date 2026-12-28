@@ -156,16 +156,12 @@ theorem diagonal_roots_le_of_mss_induction {m : ℕ}
     (hstable : MvRealStable P) (habove : AboveRoots P (point t δ 0 (Nat.zero_le m)))
     (hbarrier : ∀ i, barrier i P (point t δ 0 (Nat.zero_le m)) ≤ ε / t) :
     ∀ r ∈ (MvPolynomial.diagonal (stage P m (le_refl m))).roots, r ≤ t + δ := by
-  obtain ⟨_, habove_m, _⟩ :=
-    induction_step hδ hthreshold hstable habove hbarrier m (le_refl m)
+  obtain ⟨_, habove_m, _⟩ := induction_step hδ hthreshold hstable habove hbarrier m (le_refl m)
   have habove_const : AboveRoots (stage P m (le_refl m)) (fun _ => t + δ) := by
     simpa only [point_full] using habove_m
-  have hdiag_ne : MvPolynomial.diagonal (stage P m (le_refl m)) ≠ 0 :=
-    diagonal_ne_zero_of_aboveRoots habove_const
   intro r hr
-  by_contra hnot
-  exact diagonal_eval_ne_zero_of_aboveRoots habove_const (lt_of_not_ge hnot)
-    (Polynomial.IsRoot.def.mp ((Polynomial.mem_roots hdiag_ne).mp hr))
+  refine le_of_not_gt fun hnot => diagonal_eval_ne_zero_of_aboveRoots habove_const hnot ?_
+  exact ((Polynomial.mem_roots (diagonal_ne_zero_of_aboveRoots habove_const)).mp hr).eq_zero
 
 /-- The determinant-pencil instance of the ordered MSS root endpoint. -/
 theorem determinant_diagonal_roots_le {n m : ℕ}

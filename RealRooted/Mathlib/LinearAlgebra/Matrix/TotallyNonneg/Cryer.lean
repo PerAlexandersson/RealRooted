@@ -75,17 +75,8 @@ theorem det_eq_firstEntry_mul_det_trailing
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) R)
     (hzero : ∀ j : Fin N, A 0 j.succ = 0) :
     A.det = A 0 0 * (A.submatrix Fin.succ Fin.succ).det := by
-  have h := det_zero_succRows_initialColumns_eq A (Nat.le_refl N) (fun i => i) hzero
-  calc
-    A.det = (A.submatrix (Fin.cases 0 fun i : Fin N => i.succ)
-        (Fin.castLE (Nat.succ_le_succ (Nat.le_refl N)))).det := by
-      congr 1
-      ext i j
-      rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨k, rfl⟩ <;> rfl
-    _ = A 0 0 * ((A.submatrix Fin.succ Fin.succ).submatrix (fun i => i)
-        (Fin.castLE (Nat.le_refl N))).det := h
-    _ = A 0 0 * (A.submatrix Fin.succ Fin.succ).det := by
-      congr 1
+  rw [det_succ_row_zero, Fin.sum_univ_succ]
+  simp [hzero]
 
 /-- Bordering a trailing minor with row and column zero factors its determinant
 when the first row is zero away from the pivot. -/
