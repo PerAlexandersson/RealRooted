@@ -153,19 +153,15 @@ lemma hermiteBiehler_natDegree_of_right_dominant {f g : ℝ[X]} (hg : g ≠ 0)
     (h : f.natDegree < g.natDegree) :
     (hermiteBiehlerPolynomial f g).natDegree = g.natDegree ∧
       (hermiteBiehlerPolynomial f g).leadingCoeff = Complex.I * (g.leadingCoeff : ℂ) := by
-  have hcd : (hermiteBiehlerPolynomial f g).coeff g.natDegree
-      = Complex.I * (g.leadingCoeff : ℂ) := by
-    rw [hermiteBiehler_coeff, coeff_eq_zero_of_natDegree_lt h]
-    simp [coeff_natDegree]
-  have hdeg : (hermiteBiehlerPolynomial f g).natDegree = g.natDegree := by
-    apply le_antisymm
-    · apply natDegree_le_iff_coeff_eq_zero.mpr
-      intro n hn
-      rw [hermiteBiehler_coeff, coeff_eq_zero_of_natDegree_lt (h.trans hn),
-        coeff_eq_zero_of_natDegree_lt hn]
-      simp
-    · exact le_natDegree_of_ne_zero (hcd.symm ▸ by simp [hg])
-  exact ⟨hdeg, by rw [leadingCoeff, hdeg, hcd]⟩
+  have hdeg : (hermiteBiehlerPolynomial f g).natDegree = g.natDegree :=
+    natDegree_eq_of_le_of_coeff_ne_zero
+      (natDegree_le_iff_coeff_eq_zero.mpr fun n hn => by
+        simp [hermiteBiehler_coeff, coeff_eq_zero_of_natDegree_lt (h.trans hn),
+          coeff_eq_zero_of_natDegree_lt hn])
+      (by simp [hermiteBiehler_coeff, coeff_eq_zero_of_natDegree_lt h, hg])
+  refine ⟨hdeg, ?_⟩
+  rw [leadingCoeff, hdeg]
+  simp [hermiteBiehler_coeff, coeff_eq_zero_of_natDegree_lt h]
 
 theorem roots_real_of_stable_sum_im_zero {p : ℂ[X]} (hstab : IsUpperHalfPlaneStable p)
     (hsum : p.roots.sum.im = 0) : ∀ z ∈ p.roots, z.im = 0 := by

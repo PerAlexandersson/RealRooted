@@ -286,18 +286,13 @@ theorem hermiteBiehlerPolynomial_factor_common_root {f g : ℝ[X]} {r : ℝ}
     (hrf : f.IsRoot r) (hrg : g.IsRoot r) :
     hermiteBiehlerPolynomial f g
       = (X - C (r : ℂ)) * hermiteBiehlerPolynomial (f /ₘ (X - C r)) (g /ₘ (X - C r)) := by
-  have hff : f = (X - C r) * (f /ₘ (X - C r)) := (mul_divByMonic_eq_iff_isRoot.mpr hrf).symm
-  have hgg : g = (X - C r) * (g /ₘ (X - C r)) := (mul_divByMonic_eq_iff_isRoot.mpr hrg).symm
+  have hmap (h : ℝ[X]) (hr : h.IsRoot r) :
+      h.map Complex.ofRealHom
+        = (X - C (r : ℂ)) * ((h /ₘ (X - C r)).map Complex.ofRealHom) := by
+    conv_lhs => rw [← mul_divByMonic_eq_iff_isRoot.mpr hr]
+    simp
   unfold hermiteBiehlerPolynomial complexify
-  have hcf : (f.map Complex.ofRealHom)
-      = (X - C (r : ℂ)) * ((f /ₘ (X - C r)).map Complex.ofRealHom) := by
-    conv_lhs => rw [hff]
-    simp
-  have hcg : (g.map Complex.ofRealHom)
-      = (X - C (r : ℂ)) * ((g /ₘ (X - C r)).map Complex.ofRealHom) := by
-    conv_lhs => rw [hgg]
-    simp
-  rw [hcf, hcg]
+  rw [hmap f hrf, hmap g hrg]
   ring
 
 theorem isUpperHalfPlaneStable_of_cofactor {f g : ℝ[X]} {r : ℝ}

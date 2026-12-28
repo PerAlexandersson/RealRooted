@@ -99,17 +99,13 @@ theorem half_pow_le_sum_cos {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 Real.pi) (hR : 0 
   have h := sum_abs_invCoeff_le hθ hR hA hB n
   rw [Finset.sum_range_succ', invCoeff_zero hθ hR hA, abs_one] at h
   rw [Finset.sum_range_succ', invCoeff_zero hθ hR hA]
-  have : -∑ k ∈ Finset.range n, |invCoeff s c R θ (k + 1)| ≤
-      ∑ k ∈ Finset.range n, invCoeff s c R θ (k + 1) * Real.cos (((k + 1 : ℕ) : ℝ) * φ) := by
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_le_sum fun k _ => ?_
-    have h1 := abs_le.mp (Real.abs_cos_le_one (((k + 1 : ℕ) : ℝ) * φ))
-    have h2 : |invCoeff s c R θ (k + 1) * Real.cos (((k + 1 : ℕ) : ℝ) * φ)| ≤
-        |invCoeff s c R θ (k + 1)| := by
-      rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_cos_le_one _)
-    exact (neg_le_neg h2).trans (neg_abs_le _)
+  have hT : |∑ k ∈ Finset.range n, invCoeff s c R θ (k + 1) * Real.cos (((k + 1 : ℕ) : ℝ) * φ)| ≤
+      ∑ k ∈ Finset.range n, |invCoeff s c R θ (k + 1)| :=
+    (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => by
+      rw [abs_mul]
+      exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_cos_le_one _))
   simp only [Nat.cast_zero, zero_mul, Real.cos_zero, mul_one]
-  linarith
+  linarith [(abs_le.mp hT).1]
 
 end Core
 

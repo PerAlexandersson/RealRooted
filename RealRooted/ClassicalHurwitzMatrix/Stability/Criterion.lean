@@ -101,18 +101,10 @@ theorem hurwitz_isTotallyNonneg_of_strictlyStable {p : ℝ[X]}
     (h : IsStrictlyHurwitzStable p) (hlead : HasPosLeadingCoeff p) :
     (hurwitz p.coeff).IsTotallyNonneg := by
   by_cases hdegree : p.natDegree = 0
-  · have hp : p = Polynomial.C (p.coeff 0) :=
-      Polynomial.eq_C_of_natDegree_eq_zero hdegree
-    rw [hp] at hlead ⊢
+  · rw [Polynomial.eq_C_of_natDegree_eq_zero hdegree] at hlead ⊢
     exact hurwitz_C_isTotallyNonneg _ (by simpa using hlead.le)
   · obtain ⟨hodd, heven, hshape⟩ := h.canonicalParityData hlead hdegree
-    have hreconstruct := oddEvenPolynomial_contract_divX_contract p
-    have hstable : IsStrictlyHurwitzStable
-        (oddEvenPolynomial (Polynomial.contract 2 p.divX)
-          (Polynomial.contract 2 p)) := by
-      rwa [hreconstruct]
-    rw [← hreconstruct]
-    exact hurwitz_oddEvenPolynomial_isTotallyNonneg_of_strictlyStable
-      hstable hodd heven hshape
+    rw [← oddEvenPolynomial_contract_divX_contract p] at h ⊢
+    exact hurwitz_oddEvenPolynomial_isTotallyNonneg_of_strictlyStable h hodd heven hshape
 
 end Matrix

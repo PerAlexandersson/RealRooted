@@ -502,19 +502,15 @@ Chebyshev levels split exactly for heights of absolute value at most one. -/
 theorem forall_pos_affineLevel_splits_iff_abs_le_one
     (α lam h : ℝ) (hα : α ≠ 0) (hlam : lam ≠ 0) :
     (∀ n : ℕ, n ≠ 0 → (affineLevel α lam h n).Splits) ↔ |h| ≤ 1 := by
-  have hinner_degree : (1 + C lam * X : ℝ[X]).natDegree = 1 := by compute_degree!
   constructor
   · intro hall
-    apply (forall_pos_T_sub_C_splits_iff_abs_le_one h).mp
-    intro n hn
-    have hscaled := (hall n hn).C_mul α⁻¹
-    have hscale_eq : C α⁻¹ * affineLevel α lam h n =
-        (T ℝ n - C h).comp (1 + C lam * X) := by
-      unfold affineLevel
-      rw [← mul_assoc, ← map_mul]
-      simp [hα]
-    have hcomp : ((T ℝ n - C h).comp (1 + C lam * X)).Splits := by rwa [← hscale_eq]
-    exact (Polynomial.splits_iff_comp_splits_of_natDegree_eq_one hinner_degree).mpr hcomp
+    refine (forall_pos_T_sub_C_splits_iff_abs_le_one h).mp fun n hn => ?_
+    refine (Polynomial.splits_iff_comp_splits_of_natDegree_eq_one
+      (by compute_degree! : (1 + C lam * X : ℝ[X]).natDegree = 1)).mpr ?_
+    convert (hall n hn).C_mul α⁻¹ using 1
+    unfold affineLevel
+    rw [← mul_assoc, ← map_mul]
+    simp [hα]
   · exact fun hh n hn => affineLevel_splits α lam h hn (abs_le.mp hh)
 
 /-- For positive scalar and affine parameters, all positive-index affine

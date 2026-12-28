@@ -651,16 +651,10 @@ theorem graph_clawFree : Graph.ClawFree a.graph := by
   have hvx : a.graph.Adj v x := hs x (by simp)
   have hvy : a.graph.Adj v y := hs y (by simp)
   have hvz : a.graph.Adj v z := hs z (by simp)
-  have sx : x < v ∨ v < x := lt_or_gt_of_ne (a.graph_adj.mp hvx).1.symm
-  have sy : y < v ∨ v < y := lt_or_gt_of_ne (a.graph_adj.mp hvy).1.symm
-  have sz : z < v ∨ v < z := lt_or_gt_of_ne (a.graph_adj.mp hvz).1.symm
   have hnxy : ¬a.graph.Adj x y := fun h ↦ hind.isIndepSet (by simp) (by simp) hxy h
   have hnxz : ¬a.graph.Adj x z := fun h ↦ hind.isIndepSet (by simp) (by simp) hxz h
   have hnyz : ¬a.graph.Adj y z := fun h ↦ hind.isIndepSet (by simp) (by simp) hyz h
-  rcases sx with hxv | hvx' <;>
-    rcases sy with hyv | hvy' <;>
-      rcases sz with hzv | hvz' <;>
-        grind [a.adj_same_left, a.adj_same_right]
+  grind [a.adj_same_left, a.adj_same_right, a.graph_adj]
 
 @[simp]
 theorem prefixSupport_zero : a.prefixSupport 0 = ∅ := by

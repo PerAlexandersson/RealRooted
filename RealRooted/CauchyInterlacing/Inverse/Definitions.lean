@@ -453,16 +453,10 @@ theorem frontier_polytopeF {lam : Fin n → ℝ} (hlam : StrictMono lam) :
   rw [(isClosed_polytopeF lam).frontier_eq, interior_polytopeF hlam]
   ext μ
   simp only [Set.mem_sdiff, Set.mem_ofPred_eq, not_forall, not_and, not_lt]
-  constructor
-  · rintro ⟨hμ, i, hi⟩
-    refine ⟨hμ, i, ?_⟩
-    by_cases hlt : lam i < μ i
-    · obtain ⟨h, hle⟩ := hi hlt
-      exact Or.inr ⟨h, le_antisymm ((hμ i).2 h) hle⟩
-    · exact Or.inl (le_antisymm (le_of_not_gt hlt) (hμ i).1)
-  · rintro ⟨hμ, i, heq | ⟨h, heq⟩⟩
-    · exact ⟨hμ, i, fun hlt ↦ absurd heq hlt.ne'⟩
-    · exact ⟨hμ, i, fun _ ↦ ⟨h, heq.symm.le⟩⟩
+  refine and_congr_right fun hμ => ?_
+  have h1 := fun i => (hμ i).1
+  have h2 := fun i => (hμ i).2
+  grind
 
 /-- Interior of `polytopeG lam` when `lam` is strictly monotone. -/
 theorem interior_polytopeG {lam : Fin n → ℝ} :

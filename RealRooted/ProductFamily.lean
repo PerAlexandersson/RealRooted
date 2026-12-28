@@ -249,19 +249,9 @@ lemma filterLeftNonzero_eq_filter_ne_zero {fs gs : List ℝ[X]}
     (hlen : fs.length = gs.length) :
     filterLeftNonzero fs gs = fs.filter (· ≠ 0) := by
   induction fs generalizing gs with
-  | nil =>
-      cases gs <;> simp [filterLeftNonzero, filterLeftNonzeroPairs] at hlen ⊢
+  | nil => cases gs <;> simp_all [filterLeftNonzero, filterLeftNonzeroPairs]
   | cons f fs ih =>
-      cases gs with
-      | nil =>
-          simp at hlen
-      | cons g gs =>
-          simp at hlen
-          by_cases hf : f = 0
-          · simp [filterLeftNonzero, filterLeftNonzeroPairs, hf]
-            simpa [filterLeftNonzero, filterLeftNonzeroPairs] using ih hlen
-          · simp [filterLeftNonzero, filterLeftNonzeroPairs, hf]
-            simpa [filterLeftNonzero, filterLeftNonzeroPairs] using ih hlen
+    cases gs <;> by_cases hf : f = 0 <;> simp_all [filterLeftNonzero, filterLeftNonzeroPairs]
 
 private lemma map_fst_zip_sublist_left
     {α β : Type*} (as : List α) (bs : List β) :

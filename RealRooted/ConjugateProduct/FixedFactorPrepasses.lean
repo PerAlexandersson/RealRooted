@@ -114,15 +114,9 @@ theorem hasUniqueSimpleDominantRoot_X_pow_mul_iff {f : ℂ[X]} (k : ℕ)
     (X ^ k * f).HasUniqueSimpleDominantRoot ↔ f.HasUniqueSimpleDominantRoot := by
   by_cases hk : k = 0
   · simp only [hk, pow_zero, one_mul]
-  have hf : f.natDegree ≠ 0 := by
-    intro h
-    have he : f.roots = 0 := Multiset.card_eq_zero.mp
-      ((IsAlgClosed.splits f).natDegree_eq_card_roots.symm.trans h)
-    have hR : f.rootRadius = 0 := (rootRadius_eq_zero_iff f).mpr (by
-      intro z hz
-      rw [he] at hz
-      exact (Multiset.notMem_zero z hz).elim)
-    exact (ne_of_gt hr) hR
+  have hf : f.natDegree ≠ 0 := fun h ↦ hr.ne' <| (rootRadius_eq_zero_iff f).mpr fun z hz ↦ by
+    rw [eq_C_of_natDegree_eq_zero h] at hz
+    simp at hz
   rw [hasUniqueSimpleDominantRoot_mul_iff (by simpa only [natDegree_X_pow] using hk) hf,
     rootRadius_X_pow]
   simp only [not_lt_of_ge hr.le, and_false, hr, and_true, false_or]

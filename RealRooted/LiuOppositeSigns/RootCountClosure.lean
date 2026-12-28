@@ -44,14 +44,10 @@ private theorem getD_le_of_forall_pos_exists_close
         List.Forall₂ (fun y y' : ℝ => |y' - y| < ρ) ys ys' ∧
         xs'.getD i 0 ≤ ys'.getD j 0) :
     xs.getD i 0 ≤ ys.getD j 0 := by
-  apply le_of_forall_pos_exists_close_le
-  intro ρ hρ
-  obtain ⟨xs', ys', hxx', hyy', hle⟩ := hclose ρ hρ
-  have hi' : i < xs'.length := by simpa only [hxx'.length_eq] using hi
-  have hj' : j < ys'.length := by simpa only [hyy'.length_eq] using hj
-  exact ⟨xs'.getD i 0, ys'.getD j 0,
-    abs_getD_sub_getD_lt_of_forall₂ hxx' hi hi',
-    abs_getD_sub_getD_lt_of_forall₂ hyy' hj hj', hle⟩
+  exact le_of_forall_pos_exists_close_le fun ρ hρ =>
+    have ⟨xs', ys', hxx', hyy', hle⟩ := hclose ρ hρ
+    ⟨_, _, abs_getD_sub_getD_lt_of_forall₂ hxx' hi (hxx'.length_eq ▸ hi),
+      abs_getD_sub_getD_lt_of_forall₂ hyy' hj (hyy'.length_eq ▸ hj), hle⟩
 
 /-- Same-degree root-count compatibility is closed under close finite crossings. -/
 theorem RootCountCompatible.of_forall_pos_exists_close_sameDegreeCrossing

@@ -202,19 +202,13 @@ private theorem harmonicFactorProduct_no_common_harmonicDerivativeRow (n : ℕ) 
     ∀ r, (harmonicFactorProduct (n + 2)).IsRoot r →
       ¬(harmonicDerivativeRow n).IsRoot r := by
   intro r hG hP
-  have hsimple := harmonicFactorProduct_hasSimpleRoots (n + 2)
-  have hder_ne := hsimple.eval_derivative_ne_zero hG
-  have hb := harmonicFactorProduct_root_lt hG
+  have hder := (harmonicFactorProduct_hasSimpleRoots (n + 2)).eval_derivative_ne_zero hG
   have hval := congrArg (Polynomial.eval r) (harmonicDerivativeRow_eq n)
-  simp only [eval_sub, eval_add, eval_mul, eval_C, eval_X, eval_one] at hval
-  rw [hG.eq_zero, hP.eq_zero] at hval
-  simp only [mul_zero, zero_sub] at hval
+  simp only [eval_sub, eval_add, eval_mul, eval_C, eval_X, eval_one, hG.eq_zero, hP.eq_zero,
+    mul_zero, zero_sub] at hval
+  obtain ⟨hr, hb⟩ := harmonicFactorProduct_root_lt hG
   push_cast at hb
-  have hco : r * (1 + ((n : ℝ) + 2) * r) ≠ 0 := mul_ne_zero (by linarith) (by nlinarith)
-  have hprod : r * (1 + ((n : ℝ) + 2) * r) *
-      (harmonicFactorProduct (n + 2)).derivative.eval r = 0 := by
-    linarith
-  exact hder_ne (mul_eq_zero.mp hprod |>.resolve_left hco)
+  exact hder ((mul_eq_zero.mp (neg_eq_zero.mp hval.symm)).resolve_left (mul_ne_zero hr.ne hb.ne))
 
 /-- Every zero of a derivative-image row lies strictly left of the next
 unused harmonic node. -/

@@ -102,15 +102,9 @@ theorem hasSumUniformlyOn_expGeneratingSeries (gamma : ℕ → ℝ) (R : ℝ)
       (Metric.closedBall 0 R) := by
   apply HasSumUniformlyOn.of_norm_le_summable hsum
   intro k x hx
-  have hxR : ‖x‖ ≤ R := by simpa only [Metric.mem_closedBall, dist_zero_right] using hx
-  calc
-    ‖(gamma k / k.factorial) * x ^ k‖ =
-        (‖gamma k‖ / k.factorial) * ‖x‖ ^ k := by
-      rw [norm_mul, norm_div, Real.norm_natCast, norm_pow]
-    _ ≤ (‖gamma k‖ / k.factorial) * R ^ k :=
-      mul_le_mul_of_nonneg_left
-        (pow_le_pow_left₀ (norm_nonneg x) hxR _) (by positivity)
-    _ = ‖gamma k‖ * R ^ k / k.factorial := by ring
+  have hxR : ‖x‖ ≤ R := mem_closedBall_zero_iff.mp hx
+  rw [norm_mul, norm_div, Real.norm_natCast, norm_pow, div_mul_eq_mul_div]
+  gcongr
 
 private theorem tendstoUniformlyOn_rescaledJensenPolynomial_complex_finset
     (gamma : ℕ → ℝ) (R : ℝ) (hR : 0 ≤ R) (t : Finset ℕ) :

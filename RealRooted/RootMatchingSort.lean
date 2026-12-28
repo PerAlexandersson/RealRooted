@@ -35,18 +35,10 @@ theorem forall₂_sort_ge_of_rel_abs_sub_lt
     (hrel : Multiset.Rel (fun x y : ℝ => |y - x| < ρ) s t) :
     List.Forall₂ (fun x y : ℝ => |y - x| < ρ)
       (s.sort (· ≥ ·)) (t.sort (· ≥ ·)) := by
-  change List.Forall₂
-    (fun x y : OrderDual ℝ =>
-      |OrderDual.ofDual y - OrderDual.ofDual x| < ρ)
-    ((show Multiset (OrderDual ℝ) from s).sort (· ≤ ·))
-    ((show Multiset (OrderDual ℝ) from t).sort (· ≤ ·))
-  apply Multiset.Rel.forall₂_sort
-  · intro a c b d hac hbd had hcb
-    change OrderDual.ofDual c ≤ OrderDual.ofDual a at hac
-    change OrderDual.ofDual d ≤ OrderDual.ofDual b at hbd
-    simp only [abs_lt] at had hcb ⊢
-    constructor <;> constructor <;> linarith
-  · exact hrel
+  refine Multiset.Rel.forall₂_sort (α := ℝᵒᵈ) (R := fun x y : ℝ => |y - x| < ρ) ?_ hrel
+  intro (a : ℝ) (c : ℝ) (b : ℝ) (d : ℝ) (hac : c ≤ a) (hbd : d ≤ b) had hcb
+  simp only [abs_lt] at had hcb ⊢
+  constructor <;> constructor <;> linarith
 
 /-- A largest root is the head of the descending root list. -/
 theorem LiuOppositeSigns.IsLargestRoot.roots_sort_ge_eq_cons

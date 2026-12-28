@@ -49,18 +49,10 @@ theorem homogenizedSubstitution_sum {R ι : Type*} [CommSemiring R]
     (hdeg : ∀ i ∈ s, (p i).natDegree ≤ N) :
     homogenizedSubstitution N A B (∑ i ∈ s, p i) =
       ∑ i ∈ s, homogenizedSubstitution N A B (p i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      rw [homogenizedSubstitution_eq_sum (by simp)]
-      simp
-  | @insert i s hi ih =>
-      rw [Finset.sum_insert hi, Finset.sum_insert hi,
-        homogenizedSubstitution_add (hdeg i (Finset.mem_insert_self i s))]
-      · exact congrArg (homogenizedSubstitution N A B (p i) + ·)
-          (ih fun j hj ↦ hdeg j (Finset.mem_insert_of_mem hj))
-      · exact natDegree_sum_le_of_forall_le s p fun j hj ↦
-          hdeg j (Finset.mem_insert_of_mem hj)
+  rw [homogenizedSubstitution_eq_sum (natDegree_sum_le_of_forall_le s p hdeg),
+    Finset.sum_congr rfl fun i hi ↦ homogenizedSubstitution_eq_sum (hdeg i hi)]
+  simp only [finsetSum_coeff, map_sum, Finset.sum_mul]
+  exact Finset.sum_comm
 
 /-- Raising the ambient degree pads homogeneous substitution by a power of
 the denominator polynomial. -/

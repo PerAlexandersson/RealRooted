@@ -191,11 +191,7 @@ theorem generalizedSnakeRookModel_snakePolynomial_eq_chainPolynomial (w : SnakeW
   · congr 1
     refine (Finset.image_congr fun p hp => ?_).trans Finset.image_id
     have := (mem_snakeIncomparableBoard_cells_le (w := w) (r := p.1) (c := p.2) hp).2
-    simp only [Function.comp_apply, id_eq]
-    ext
-    · rfl
-    · change w.length - (w.length - p.2) = p.2
-      lia
+    exact Prod.ext rfl (by simp; lia)
   · intro p hp
     obtain ⟨q, -, rfl⟩ := Finset.mem_image.mp hp
     exact Nat.sub_le _ _

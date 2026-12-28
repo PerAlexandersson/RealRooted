@@ -37,18 +37,14 @@ theorem hasNonnegCoeffs_of_mixed_symbol {Φ : ℝ[X]} {K α β : ℝ}
     (hP : HasNonnegCoeffs (C K + C α * Φ + C β * (X * Φ.derivative))) :
     HasNonnegCoeffs Φ := by
   intro k
-  cases k with
-  | zero => exact hΦ0.ge
-  | succ k =>
-    have hp := hP (k + 1)
-    simp only [coeff_add, coeff_C_mul, coeff_X_mul_derivative,
-      coeff_C_succ, zero_add] at hp
+  rcases k with _ | k
+  · exact hΦ0.ge
+  · have hp := hP (k + 1)
+    simp only [coeff_add, coeff_C_mul, coeff_X_mul_derivative, coeff_C_succ, zero_add] at hp
     have hc : 0 < α + β * (k + 1 : ℕ) := by
-      have := mul_nonneg hβ (show (0 : ℝ) ≤ k by positivity)
       push_cast
-      linarith
-    apply nonneg_of_mul_nonneg_right (a := α + β * (k + 1 : ℕ)) (b := Φ.coeff (k + 1))
-      (by nlinarith) hc
+      nlinarith [mul_nonneg hβ k.cast_nonneg]
+    exact nonneg_of_mul_nonneg_right (by nlinarith) hc
 
 /-- A zero-constant polynomial is already its zero-constant part as a formal series. -/
 private theorem constantCoeff_polynomial {Φ : ℝ[X]} (hΦ0 : Φ.coeff 0 = 0) :
