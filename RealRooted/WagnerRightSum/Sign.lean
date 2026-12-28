@@ -356,14 +356,12 @@ lemma eval_pos_of_all_roots_gt_of_even {p : ℝ[X]} {r : ℝ}
   by_cases hdeg0 : p.natDegree = 0
   · rw [eq_C_of_natDegree_eq_zero hdeg0] at hp_pos ⊢
     simpa [HasPosLeadingCoeff] using hp_pos
-  · have hdeg : 0 < p.degree := natDegree_pos_iff_degree_pos.mp (Nat.pos_of_ne_zero hdeg0)
-    have ht : Tendsto (fun x => p.eval x) atBot atTop :=
-      tendsto_eval_atBot_atTop_of_posLeadingCoeff_even hp_pos hdeg hpar
-    by_contra hnonpos
-    rcases eq_or_lt_of_le (le_of_not_gt hnonpos) with hzero | hneg
-    · have hr_root : p.IsRoot r := by simp_all
-      exact lt_irrefl r (hgt r ((mem_roots hp_ne).mpr hr_root))
-    · obtain ⟨u, hu_le, hu_root⟩ := exists_isRoot_le_of_eval_neg_of_tendsto_atBot_atTop hneg ht
+  · have ht := tendsto_eval_atBot_atTop_of_posLeadingCoeff_even hp_pos
+      (natDegree_pos_iff_degree_pos.mp (Nat.pos_of_ne_zero hdeg0)) hpar
+    by_contra! hnonpos
+    rcases hnonpos.eq_or_lt with h | h
+    · exact (hgt r ((mem_roots hp_ne).mpr h)).false
+    · obtain ⟨u, hu_le, hu_root⟩ := exists_isRoot_le_of_eval_neg_of_tendsto_atBot_atTop h ht
       exact not_lt_of_ge hu_le (hgt u ((mem_roots hp_ne).mpr hu_root))
 
 lemma eval_neg_of_all_roots_gt_of_odd {p : ℝ[X]} {r : ℝ}

@@ -129,20 +129,16 @@ def delayThreshold (k : ℕ) : ℝ := ((k - 1 : ℕ) / (k : ℝ)) ^ (k - 1) / k
 theorem eval_delayPolynomial_neg_pos {k : ℕ} (hk : 2 ≤ k) {q : ℝ}
     (hq : q ≤ delayThreshold k) (n : ℕ) :
     0 < (delayPolynomial k n).eval (-q) := by
-  let lam : ℝ := (k - 1 : ℕ) / (k : ℝ)
-  have hkpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by lia)
-  have hkcast : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
-    rw [Nat.cast_sub (by lia : 1 ≤ k), Nat.cast_one]
-  have hlam : 0 < lam := div_pos (by exact_mod_cast (show 0 < k - 1 by lia)) hkpos
-  have hlam1 : lam ≤ 1 := by dsimp [lam]; rw [div_le_one hkpos, hkcast]; linarith
-  have hbound : q ≤ lam ^ (k - 1) * (1 - lam) := by
-    have heq : 1 - lam = 1 / (k : ℝ) := by dsimp [lam]; rw [hkcast]; field_simp; ring
-    rw [heq]
-    simpa [delayThreshold, lam, div_eq_mul_inv] using hq
-  exact (pos_and_pow_mul_le_of_delay_recurrence (by lia)
-    (fun m ↦ (delayPolynomial k m).eval (-q)) lam q hlam hlam1 hbound
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by lia⟩
+  exact (pos_and_pow_mul_le_of_delay_recurrence (k := j + 2) (by lia)
+    (fun m ↦ (delayPolynomial (j + 2) m).eval (-q)) ((j + 1) / (j + 2)) q (by positivity)
+    (div_le_one_of_le₀ (by linarith) (by positivity))
+    (hq.trans_eq (by
+      simp [delayThreshold]
+      field_simp
+      ring))
     (fun m hm ↦ by simp [delayPolynomial_of_lt hm])
-    (fun m hm ↦ by simp [delayPolynomial_succ (by lia : k ≠ 0), hm, sub_eq_add_neg]) n).1
+    (fun m hm ↦ by simp [delayPolynomial_succ (by lia : j + 2 ≠ 0), hm, sub_eq_add_neg]) n).1
 
 /-- Every real zero lies strictly beyond the critical endpoint. -/
 theorem isRoot_delayPolynomial_lt {k : ℕ} (hk : 2 ≤ k) {n : ℕ} {y : ℝ}

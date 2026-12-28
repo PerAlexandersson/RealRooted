@@ -155,17 +155,13 @@ theorem exists_X_sub_C_factor_of_pos_natDegree {p : ℝ[X]}
       u ≤ 0 ∧ p = (X - C u) * q ∧ IsPFPolynomial q ∧
         q.natDegree < p.natDegree := by
   have hp0 : p ≠ 0 := by grind
-  have hpsplits : p.Splits := hp.ne_zero_and_splits hp0 |>.2
-  have hroots_pos : 0 < p.roots.card := by rwa [Polynomial.splits_iff_card_roots.mp hpsplits]
-  rcases Multiset.card_pos_iff_exists_mem.mp hroots_pos with ⟨u, hu_mem⟩
-  have hu_root : p.IsRoot u := (mem_roots hp0).mp hu_mem
-  rcases (dvd_iff_isRoot).mpr hu_root with ⟨q, hq⟩
+  obtain ⟨u, hu⟩ := Multiset.card_pos_iff_exists_mem.mp
+    (hdeg.trans_eq (hp.ne_zero_and_splits hp0).2.natDegree_eq_card_roots)
+  obtain ⟨q, hq⟩ := dvd_iff_isRoot.mpr ((mem_roots hp0).mp hu)
   have hq0 : q ≠ 0 := by grind
-  have hqdeg : q.natDegree < p.natDegree := by
-    rw [hq, natDegree_mul (X_sub_C_ne_zero u) hq0, natDegree_X_sub_C]
-    lia
-  exact ⟨u, q, hp.roots_nonpos u hu_mem, hq,
-    hp.of_X_sub_C_mul_factor hq, hqdeg⟩
+  refine ⟨u, q, hp.roots_nonpos u hu, hq, hp.of_X_sub_C_mul_factor hq, ?_⟩
+  rw [hq, natDegree_mul (X_sub_C_ne_zero u) hq0, natDegree_X_sub_C]
+  lia
 
 /-- A PF polynomial with constant coefficient one is a product of normalized
 linear factors with positive coefficients. -/

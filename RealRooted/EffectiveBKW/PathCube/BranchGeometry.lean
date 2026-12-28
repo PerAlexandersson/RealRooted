@@ -136,17 +136,12 @@ theorem exists_collision_interval_of_check (h : branch.check = true) :
       pairReal l (branch.y l) / Real.sqrt (branch.y l) = -1 ∧
       pairReal r (branch.y r) / Real.sqrt (branch.y r) = 1 ∧
       ∀ t ∈ Ioo l r, pairReal t (branch.y t) ^ 2 < branch.y t := by
-  have hle : branch.lo.val ≤ branch.hi.val := by norm_num [branch, QNum.val]
-  obtain ⟨hl, hr⟩ := branch_ratio_endpoints h
-  obtain ⟨l, r, hlr, hsub, hfl, hfr, hinside⟩ :=
-    exists_interval_of_continuousOn_crossing hle (continuousOn_branch_ratio h)
-      (by norm_num : (-1 : ℝ) < 1) hl hr
-  refine ⟨l, r, hlr, hsub, hfl, hfr, ?_⟩
-  intro t ht
+  obtain ⟨l, r, hlr, hsub, hfl, hfr, hinside⟩ := exists_interval_of_continuousOn_crossing
+    (by norm_num [branch, QNum.val]) (continuousOn_branch_ratio h) (by norm_num)
+    (branch_ratio_endpoints h).1 (branch_ratio_endpoints h).2
+  refine ⟨l, r, hlr, hsub, hfl, hfr, fun t ht => ?_⟩
   have hb := branch_pos_of_check h (hsub (Ioo_subset_Icc_self ht))
-  have hi := hinside t ht
-  have hsq : (pairReal t (branch.y t) / Real.sqrt (branch.y t)) ^ 2 < 1 := by nlinarith [hi.1, hi.2]
-  rw [div_pow, Real.sq_sqrt hb.le] at hsq
-  exact (div_lt_one hb).mp hsq
+  have hsq := (sq_lt_one_iff_abs_lt_one _).mpr (abs_lt.mpr (hinside t ht))
+  rwa [div_pow, Real.sq_sqrt hb.le, div_lt_one hb] at hsq
 
 end RealRooted.EffectiveBKW.PathCube

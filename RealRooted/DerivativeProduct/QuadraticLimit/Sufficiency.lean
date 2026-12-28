@@ -128,15 +128,11 @@ theorem eventually_forall_scaledPair_splits {c : ℝ}
   apply eventually_forall_splits_of_isCompact hK
     (fun u => scaledPair u.1 c u.2.1 u.2.2)
     (d := 4) (fun u => scaledPair_natDegree_le _ _ _ _)
-  · intro z _
-    rw [scaledPair_zero, (row_natDegree_leadingCoeff _ _).1]
-  · intro z _
-    rw [scaledPair_zero]
-    exact (row_one_splits_iff _).mpr hc.le
-  · intro z _
-    rw [scaledPair_zero]
-    exact row_one_hasSimpleRoots hc (by intro h; apply h0; linarith)
-      (by intro h; apply h1; linarith)
+  · exact fun z _ => by rw [scaledPair_zero, (row_natDegree_leadingCoeff _ _).1]
+  · exact fun z _ => by simpa only [scaledPair_zero] using (row_one_splits_iff _).mpr hc.le
+  · exact fun z _ => by
+      simpa only [scaledPair_zero] using
+        row_one_hasSimpleRoots hc (fun h => h0 (by linarith)) (fun h => h1 (by linarith))
   · exact fun z _ k => continuousAt_coeff_pair c z.1 z.2 k
 
 /-- Mixed cubic tests pass uniformly on any compact set of source triples. -/

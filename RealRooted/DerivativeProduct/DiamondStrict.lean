@@ -144,19 +144,15 @@ private theorem eval_derivative_betaProduct_one_ne_zero_at_endpoint {f g : ℝ[X
     (hf : HasSimpleRoots f) (hg : IsRealRootedIn (Ioo (-1) 0) g) (hfr : f.IsRoot r)
     (he : r = 0 ∨ r = -1) : (betaProduct 1 g f).derivative.eval r ≠ 0 := by
   have hw : (X * (X + 1) : ℝ[X]).eval r = 0 := by rcases he with rfl | rfl <;> norm_num
-  have hform := eval_derivative_derivProduct_of_eval_eq_zero (c := betaCoeff 1) hw g f
-  change (betaProduct 1 g f).derivative.eval r = _ at hform
+  have hform : (betaProduct 1 g f).derivative.eval r = _ :=
+    eval_derivative_derivProduct_of_eval_eq_zero (c := betaCoeff 1) hw g f
   rw [betaCoeff_zero, betaCoeff_one_param, hfr.eq_zero] at hform
   have hdf := hf.eval_derivative_ne_zero hfr
   intro hder
   rw [hder] at hform
-  rcases he with rfl | rfl
-  · have hne := eval_add_derivative_zero_ne_zero hg
-    norm_num [derivative_mul] at hform
-    exact (mul_ne_zero hdf hne) (by nlinarith [hform])
-  · have hne := eval_sub_derivative_neg_one_ne_zero hg
-    norm_num [derivative_mul] at hform
-    exact (mul_ne_zero hdf hne) (by nlinarith [hform])
+  rcases he with rfl | rfl <;> norm_num [derivative_mul] at hform
+  · exact mul_ne_zero hdf (eval_add_derivative_zero_ne_zero hg) (by linarith)
+  · exact mul_ne_zero hdf (eval_sub_derivative_neg_one_ne_zero hg) (by linarith)
 
 private theorem hasSimpleRoots_betaProduct_one_of_posLeadingCoeff {f g : ℝ[X]}
     (hf : IsSimpleRealRooted f) (hfpos : HasPosLeadingCoeff f)

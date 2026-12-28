@@ -213,17 +213,13 @@ theorem exists_biasedSinkPolynomial_claw (hG : ¬ ClawFree G) :
       (∀ d, law.prob d = 0 ∨ law.prob d = 1 / 2 ∨ law.prob d = 1) ∧
       biasedSinkPolynomial G law (fun _ => 1) =
         C (1 / 8 : ℝ) * X ^ (k + 1) * (X ^ 2 + C 3 * X + C 4) := by
-  unfold ClawFree at hG
-  push Not at hG
+  simp only [ClawFree, not_forall, not_not] at hG
   obtain ⟨c, L, hL, hI⟩ := hG
   obtain ⟨O⟩ := orientation_nonempty G
-  refine ⟨frozenOrientationLaw G (insert c L) O,
-    (frozenOutsideSinks G (insert c L) O).card, frozenOrientationLaw_prob G _ O, ?_⟩
-  rw [biasedSinkPolynomial_frozen_star G c L O hL hI.isIndepSet, hI.card_eq, pow_succ]
-  have hh : C (1 / 2 : ℝ) ^ 3 = C (1 / 8 : ℝ) := by rw [← C_pow]; norm_num
-  simp only [map_ofNat]
-  ring_nf
-  rw [hh]
+  refine ⟨_, (frozenOutsideSinks G (insert c L) O).card,
+    frozenOrientationLaw_prob G (insert c L) O, ?_⟩
+  simp only [biasedSinkPolynomial_frozen_star G c L O hL hI.isIndepSet, hI.card_eq, map_pow,
+    map_ofNat, show C (1 / 8 : ℝ) = C (1 / 2) ^ 3 by norm_num [← C_pow]]
   ring
 
 private theorem quadratic_not_splits : ¬ (X ^ 2 + C 3 * X + C 4 : ℝ[X]).Splits := by

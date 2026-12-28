@@ -152,17 +152,11 @@ theorem exists_ball_analytic_log_ratio {r : ℂ → ℂ} {z₀ : ℂ}
       (∀ z ∈ ball z₀ ε, AnalyticAt ℂ (fun w => log (r w / r z₀)) z) ∧
       (∀ z ∈ ball z₀ ε, exp (log (r z / r z₀)) = r z / r z₀) := by
   have hquot : AnalyticAt ℂ (fun z => r z / r z₀) z₀ := hr.div_const
-  have hquot0 : r z₀ / r z₀ = 1 := div_self hr0
-  have hmem : ∀ᶠ z in 𝓝 z₀, r z / r z₀ ∈ slitPlane :=
-    hquot.continuousAt.eventually_mem
-      (isOpen_slitPlane.mem_nhds (by simp [hquot0]))
-  have han : ∀ᶠ z in 𝓝 z₀, AnalyticAt ℂ (fun w => r w / r z₀) z :=
-    hquot.eventually_analyticAt
-  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp (hmem.and han)
-  refine ⟨ε, hε, ?_, ?_, ?_⟩
-  · exact fun z hz => (hball hz).1
-  · exact fun z hz => (hball hz).2.clog (hball hz).1
-  · exact fun z hz => exp_log (slitPlane_ne_zero (hball hz).1)
+  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp
+    ((hquot.continuousAt.eventually_mem
+      (isOpen_slitPlane.mem_nhds (by simp [div_self hr0]))).and hquot.eventually_analyticAt)
+  exact ⟨ε, hε, fun z hz => (hball hz).1, fun z hz => (hball hz).2.clog (hball hz).1,
+    fun z hz => exp_log (slitPlane_ne_zero (hball hz).1)⟩
 
 private theorem log_ratio_not_locally_constant {r : ℂ → ℂ} {z₀ : ℂ} {ε : ℝ}
     (hε : 0 < ε) (hr0 : r z₀ ≠ 0)
@@ -360,19 +354,11 @@ private theorem exists_ball_tendstoUniformlyOn_mul_pow_zero {a b : ℂ → ℂ} 
     (ha : ContinuousAt a z₀) (hb : ContinuousAt b z₀) (h : ‖b z₀‖ < 1) :
     ∃ r > 0, TendstoUniformlyOn (fun n z => a z * b z ^ n)
       (fun _ => (0 : ℂ)) atTop (ball z₀ r) := by
-  let q := (‖b z₀‖ + 1) / 2
-  let M := ‖a z₀‖ + 1
-  have hq0 : 0 ≤ q := by dsimp [q]; positivity
-  have hq1 : q < 1 := by dsimp [q]; linarith
-  have hM : 0 ≤ M := by dsimp [M]; positivity
-  have hq : ‖b z₀‖ < q := by dsimp [q]; linarith
-  have hMev : ∀ᶠ z in 𝓝 z₀, ‖a z‖ < M :=
-    ha.norm.eventually (eventually_lt_nhds (by dsimp [M]; linarith))
-  have hqev : ∀ᶠ z in 𝓝 z₀, ‖b z‖ < q :=
-    hb.norm.eventually (eventually_lt_nhds hq)
-  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp (hMev.and hqev)
-  exact ⟨r, hr, tendstoUniformlyOn_mul_pow_of_bounds hM hq0 hq1
-    (fun z hz => (hball hz).1.le) (fun z hz => (hball hz).2.le)⟩
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp
+    ((ha.norm.eventually (eventually_lt_nhds (lt_add_one ‖a z₀‖))).and
+      (hb.norm.eventually (eventually_lt_nhds (show ‖b z₀‖ < (‖b z₀‖ + 1) / 2 by linarith))))
+  exact ⟨r, hr, tendstoUniformlyOn_mul_pow_of_bounds (by positivity) (by positivity)
+    (by linarith) (fun z hz => (hball hz).1.le) (fun z hz => (hball hz).2.le)⟩
 
 /-- A finite sum of continuous coefficients times uniformly subunit bases tends uniformly to zero
 on some ball. This is the elementary tail estimate in Sokal, *Combinatorics, Probability and

@@ -87,16 +87,11 @@ theorem eval₂_binomialRay_eq_zero {N K a b : ℕ}
     ∃ w : ℝ, w < 0 ∧ (w : ℂ) = z := by
   have hne : binomialRay N K a b ≠ 0 := by
     intro h
-    have hc := coeff_binomialRay hNK hab hKb 0
-    have hp : (0 : ℝ) < N.choose K := by exact_mod_cast Nat.choose_pos hNK
-    simp [h] at hc
-    linarith
+    simpa [h, eq_comm, (Nat.choose_pos hNK).ne'] using coeff_binomialRay hNK hab hKb 0
   have hs := binomialRay_splits_and_roots_neg hNK hab hKb
-  obtain ⟨w, hw⟩ : z ∈ Complex.ofRealHom.range := hs.1.mem_range_of_isRoot hne
+  obtain ⟨w, rfl⟩ : z ∈ Complex.ofRealHom.range := hs.1.mem_range_of_isRoot hne
     (by simpa [IsRoot.def, eval_map] using hz)
-  have hroot : (binomialRay N K a b).IsRoot w := by
-    rw [← hw, eval₂_at_apply] at hz
-    exact Complex.ofRealHom.injective (by simpa using hz)
-  exact ⟨w, hs.2 w ((mem_roots hne).mpr hroot), hw⟩
+  rw [eval₂_at_apply] at hz
+  exact ⟨w, hs.2 w ((mem_roots hne).mpr (by simpa using hz)), rfl⟩
 
 end RealRooted.Trinomial

@@ -362,18 +362,10 @@ theorem evenTop_odd_rank_recurrence (n : ℕ) (hodd : (n + 1) % 2 ≠ 0) :
     evenTopDescentPolynomial (n + 1) =
       (1 - X) * (evenTopDescentPolynomial n).derivative +
         C ((n + 1 : ℕ) : ℝ) * evenTopDescentPolynomial n := by
-  rw [evenTopDescentPolynomial_succ_as_insertion_sum]
-  have hpoint (π : Equiv.Perm (Fin n)) :
-      (∑ slot : Fin (n + 1),
-        (X : ℝ[X]) ^ evenTopDescentCount (RealRooted.insertMaximum slot π)) =
-        (1 - X) * (X ^ evenTopDescentCount π).derivative +
-          C ((n + 1 : ℕ) : ℝ) * X ^ evenTopDescentCount π := by
-    rw [evenTop_odd_insertion_slot_sum hodd, evenTopDestroySlots_card]
-    exact odd_monomial_recurrence n (evenTopDescentCount π)
-      (evenTopDescentCount_le π)
-  simp_rw [hpoint]
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
-    ← derivative_sum]
+  simp_rw [evenTopDescentPolynomial_succ_as_insertion_sum, evenTop_odd_insertion_slot_sum hodd,
+    evenTopDestroySlots_card,
+    fun π => odd_monomial_recurrence n _ (evenTopDescentCount_le π)]
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, ← derivative_sum]
   rfl
 
 /-- The manuscript's even-rank differential recurrence, proved for the actual
@@ -382,18 +374,9 @@ theorem evenTop_even_rank_recurrence (n : ℕ) (heven : (n + 1) % 2 = 0) :
     evenTopDescentPolynomial (n + 1) =
       X * (1 - X) * (evenTopDescentPolynomial n).derivative +
         (1 + C (n : ℝ) * X) * evenTopDescentPolynomial n := by
-  rw [evenTopDescentPolynomial_succ_as_insertion_sum]
-  have hpoint (π : Equiv.Perm (Fin n)) :
-      (∑ slot : Fin (n + 1),
-        (X : ℝ[X]) ^ evenTopDescentCount (RealRooted.insertMaximum slot π)) =
-        X * (1 - X) * (X ^ evenTopDescentCount π).derivative +
-          (1 + C (n : ℝ) * X) * X ^ evenTopDescentCount π := by
-    rw [evenTop_even_insertion_slot_sum heven]
-    exact even_monomial_recurrence n (evenTopDescentCount π)
-      (evenTopDescentCount_le π)
-  simp_rw [hpoint]
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
-    ← derivative_sum]
+  simp_rw [evenTopDescentPolynomial_succ_as_insertion_sum, evenTop_even_insertion_slot_sum heven,
+    fun π => even_monomial_recurrence n _ (evenTopDescentCount_le π)]
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, ← derivative_sum]
   rfl
 
 /-- The unique permutation of one element contributes one. -/

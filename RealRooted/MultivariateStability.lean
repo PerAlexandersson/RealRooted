@@ -70,17 +70,7 @@ theorem eval_complexifyMv_conj {sigma : Type*}
       starRingEnd Complex
         (MvPolynomial.eval (fun i => starRingEnd Complex (z i))
           (complexifyMv P)) := by
-  induction P using MvPolynomial.induction_on with
-  | C a => simp [complexifyMv]
-  | add P Q hP hQ =>
-      unfold complexifyMv at hP hQ ⊢
-      rw [map_add, MvPolynomial.eval_add, MvPolynomial.eval_add,
-        map_add, hP, hQ]
-  | mul_X P i hP =>
-      unfold complexifyMv at hP ⊢
-      rw [map_mul, MvPolynomial.eval_mul, MvPolynomial.eval_mul,
-        map_mul, hP]
-      simp
+  induction P using MvPolynomial.induction_on <;> simp_all [complexifyMv]
 
 /-- Stability in a coordinate-wise family of subsets of the complex plane. -/
 def MvStableIn {sigma : Type*} (Omega : sigma → Set ℂ)

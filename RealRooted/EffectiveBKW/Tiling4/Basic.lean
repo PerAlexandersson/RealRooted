@@ -99,17 +99,12 @@ theorem coeff_polynomial_self (n : ℕ) :
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     match n with
-    | 0 => norm_num
-    | 1 => norm_num [coeff_one]
-    | 2 => norm_num [polynomial, coeff_one, coeff_X]
+    | 0 | 1 | 2 => norm_num [polynomial, coeff_one, coeff_X]
     | n + 3 =>
-      rw [polynomial_add_three, coeff_step]
-      have ha := natDegree_le_iff_coeff_eq_zero.mp (natDegree_polynomial_le n)
-      have hb := natDegree_le_iff_coeff_eq_zero.mp (natDegree_polynomial_le (n + 1))
-      have hc := natDegree_le_iff_coeff_eq_zero.mp (natDegree_polynomial_le (n + 2))
-      rw [hc _ (by lia), hb _ (by lia), ha _ (by lia),
-        ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
-      simp only [pow_succ]
+      have hz (j : ℕ) : (polynomial j).coeff (j + 1) = 0 :=
+        coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_of_le (natDegree_polynomial_le j))
+      rw [polynomial_add_three, coeff_step, hz, hz, hz, ih (n + 2) (by lia),
+        ih (n + 1) (by lia), ih n (by lia)]
       ring
 
 private theorem coeff_second_step (n : ℕ) :

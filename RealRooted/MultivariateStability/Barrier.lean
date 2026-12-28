@@ -116,17 +116,11 @@ private theorem eval_specializeAtList_coordinate_real {m : ℕ}
         (MvPolynomial.specializeAtList z (coordinateSpectators p i) p) =
       MvPolynomial.eval (Function.update z i (z i + t)) p := by
   rw [MvPolynomial.eval_specializeAtList]
-  apply MvPolynomial.eval_eq_of_eq_on_vars
-  intro k hk
+  refine MvPolynomial.eval_eq_of_eq_on_vars _ _ _ fun k hk => ?_
   by_cases hki : k = i
-  · subst k
-    rw [MvPolynomial.specializeAtListAssignment_eq_of_not_mem]
-    · simp
-    · simp [coordinateSpectators]
-  · rw [MvPolynomial.specializeAtListAssignment_eq_of_mem]
-    · simp [hki]
-    · simpa [coordinateSpectators] using
-        (Finset.mem_toList.mpr (Finset.mem_erase.mpr ⟨hki, hk⟩))
+  · subst hki
+    rw [MvPolynomial.specializeAtListAssignment_eq_of_not_mem] <;> simp [coordinateSpectators]
+  · rw [MvPolynomial.specializeAtListAssignment_eq_of_mem] <;> simp [coordinateSpectators, hki, hk]
 
 private theorem eval_specializeAtList_coordinate_complex {m : ℕ}
     (z : Fin m → ℝ) (i : Fin m) (p : MvPolynomial (Fin m) ℝ) (t : ℂ) :
