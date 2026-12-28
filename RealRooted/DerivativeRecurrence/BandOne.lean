@@ -89,15 +89,8 @@ private theorem coeff_current_succ (hU : U.natDegree ≤ 1) (hV : V.natDegree �
       (U.coeff 0 + ((k : ℝ) + 1) * V.coeff 1) * q.coeff (k + 1) +
         (U.coeff 1 + (k : ℝ) * V.coeff 2) * q.coeff k +
         V.coeff 0 * ((k : ℝ) + 2) * q.coeff (k + 2) := by
-  have heq : U * q + V * q.derivative =
-      ((C (V.coeff 1) * X + C (V.coeff 2) * X ^ 2) * q.derivative +
-        (C (U.coeff 0) + C (U.coeff 1) * X) * q) + C (V.coeff 0) * q.derivative := by
-    conv_lhs => rw [eq_X_add_C_of_natDegree_le_one hU,
-      eq_X_sq_add_X_add_C_of_natDegree_le_two hV]
-    ring
-  rw [heq, coeff_add, coeff_quadratic_derivative_add_linear_mul_succ,
-    coeff_C_mul, coeff_derivative]
-  push_cast
+  conv_lhs => rw [eq_X_add_C_of_natDegree_le_one hU, eq_X_sq_add_X_add_C_of_natDegree_le_two hV]
+  simp [add_mul, mul_assoc, pow_two, coeff_derivative, coeff_X_mul, coeff_X_mul_derivative]
   ring
 
 /-- The lag coefficient immediately below its degree cap. The guarded index

@@ -76,12 +76,7 @@ private lemma char_sum {τ : Type*} [Fintype τ] [DecidableEq τ] {ω r : ℂ} {
   rw [← Fintype.prod_sum (fun i (j : Fin N) =>
     (r * ω ^ (j : ℕ)) ^ α i * ((r * ω ^ (j : ℕ)) ^ m i)⁻¹)]
   simp_rw [geom_char_sum hω hr (hα _) (hm _)]
-  split_ifs with h
-  · subst h
-    simp
-  · obtain ⟨i, hi⟩ : ∃ i, α i ≠ m i :=
-      not_forall.mp fun hc ↦ h (Finsupp.ext hc)
-    exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi])
+  simp [Finset.prod_ite_zero, Finsupp.ext_iff]
 
 /-- A multivariate polynomial coefficient is its average on a product of sufficiently many
 roots of unity, after the usual monomial correction. -/

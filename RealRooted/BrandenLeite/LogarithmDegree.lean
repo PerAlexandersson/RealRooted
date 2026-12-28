@@ -26,13 +26,9 @@ theorem coeff_affineLogCoeff_zero_and_pos
     {n k : ℕ} (hn : n ≠ 0) (hk : k ≠ 0) :
     (n < r * k → (affineLogCoeff Q B n).coeff k = 0) ∧
       (r * k ≤ n → 0 < (affineLogCoeff Q B n).coeff k) := by
-  have hB0 : constantCoeff B = 0 := by
-    rw [← coeff_zero_eq_constantCoeff_apply]
-    exact hBzero 0 (Nat.pos_of_ne_zero hr)
-  rw [coeff_affineLogCoeff_of_ne_zero Q B hQ hB0 hn hk]
-  exact const_mul_coeff_pow_mul_zero_and_pos
-    (one_div_pos.mpr (by exact_mod_cast Nat.pos_of_ne_zero hk)) B _ r hB hBzero hBpos
-    (hQpos k hk) k n
+  rw [coeff_affineLogCoeff_of_ne_zero Q B hQ (by simpa using hBzero 0 (by lia)) hn hk]
+  exact const_mul_coeff_pow_mul_zero_and_pos (by simpa [Nat.pos_iff_ne_zero] using hk) B _ r hB
+    hBzero hBpos (hQpos k hk) k n
 
 /-- A positive logarithmic constant coefficient and positive integer negative
 powers of the denominator give the exact degree and all coefficient signs. -/

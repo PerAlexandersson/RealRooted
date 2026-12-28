@@ -159,17 +159,12 @@ theorem card_sort_eq {n N : ℕ} (π : Equiv.Perm (Fin n)) :
       = (N + n - 1 - des π).choose n := by
   rw [des_eq_card, ← card_compat N (descentSet π) (fun j hj => by
     simp only [descentSet, mem_filter] at hj; exact hj.2.1)]
-  refine Finset.card_bij' (fun u _ => u ∘ π) (fun f _ => f ∘ π.symm) ?_ ?_ ?_ ?_
-  · intro u hu
-    simp only [mem_filter, mem_univ, true_and] at hu ⊢
-    exact (sort_eq_iff_compat u π).1 hu
-  · intro f hf
-    simp only [mem_filter, mem_univ, true_and] at hf ⊢
-    rw [sort_eq_iff_compat]
-    have : (f ∘ π.symm) ∘ π = f := by funext x; simp
-    rw [this]; exact hf
-  · intro u _; funext x; simp
-  · intro f _; funext x; simp
+  refine Finset.card_nbij' (· ∘ π) (· ∘ π.symm) (fun u hu => ?_) (fun f hf => ?_)
+    (fun u _ => ?_) fun f _ => ?_
+  · simpa using (sort_eq_iff_compat u π).1 (by simpa using hu)
+  · simpa [sort_eq_iff_compat, Function.comp_assoc] using hf
+  · simp [Function.comp_assoc]
+  · simp [Function.comp_assoc]
 
 /-! ## The transform -/
 

@@ -242,11 +242,7 @@ theorem chainPolynomial_bandCells_flip (n : ℕ) (ℓ : ℕ → SnakeLetter) :
     ext ⟨i, j⟩
     simp only [Finset.mem_image, mem_bandCells, Prod.exists, Prod.swap_prod_mk, Prod.mk.injEq,
       SnakeLetter.flip_eq_R, SnakeLetter.flip_eq_L]
-    constructor
-    · rintro ⟨a, b, ⟨ha, hb, hR, hL⟩, rfl, rfl⟩
-      exact ⟨hb, ha, hL, hR⟩
-    · rintro ⟨hi, hj, hR, hL⟩
-      exact ⟨j, i, ⟨hj, hi, hL, hR⟩, rfl, rfl⟩
+    aesop
   rw [← himage]
   refine chainPolynomial_image (Prod.swap_injective.injOn) fun a _ b _ => ?_
   simp only [incRel, Prod.fst_swap, Prod.snd_swap]

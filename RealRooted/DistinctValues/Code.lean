@@ -114,16 +114,8 @@ theorem codeMonomial_equiv {V W : Type*} [Fintype V] [Fintype W]
   classical
   have hvalues : codeValues (e ∘ f) = codeValues e := by
     ext i
-    simp only [mem_codeValues, Function.comp_apply]
-    constructor
-    · rintro ⟨v, hv⟩
-      exact ⟨f v, hv⟩
-    · rintro ⟨w, hw⟩
-      exact ⟨f.symm w, by simpa using hw⟩
-  have hprod : (∏ v, if (e ∘ f) v = 0 then (a ∘ f) v else 1) =
-      ∏ w, if e w = 0 then a w else 1 := by
-    simpa only [Function.comp_apply] using f.prod_comp (fun w => if e w = 0 then a w else 1)
-  simp only [codeMonomial, hvalues, hprod]
+    simp [f.symm.exists_congr_left (p := fun w => e w = i + 1)]
+  simp [codeMonomial, hvalues, f.prod_comp (fun w => if e w = 0 then a w else 1)]
 
 /-- On the diagonal, the monomial records the number of distinct positive code values. -/
 theorem diagonal_codeMonomial {V : Type*} [Fintype V] (a : V → ℝ) (e : V → ℕ) :

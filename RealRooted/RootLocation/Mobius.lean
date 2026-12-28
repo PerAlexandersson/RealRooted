@@ -203,16 +203,12 @@ theorem cayleyConj_isRealRootedIn {D : ℕ} {T : ℝ[X] →ₗ[ℝ] ℝ[X]}
     {p : ℝ[X]} (hp : p.natDegree = D) (h : IsRealRootedIn (Icc (-1) 0) p) :
     cayleyConj D T p = 0 ∨
       (IsRealRootedIn (Icc (-1) 0) (cayleyConj D T p) ∧ (cayleyConj D T p).natDegree = D) := by
-  have hJ := h.cayleyTransform_Iic hp
-  have hJdeg : (cayleyTransform D p).natDegree ≤ D := by
-    rw [cayleyTransform_eq_mobiusTransform]
-    exact natDegree_mobiusTransform_le D 1 0 (-1) 1 hp.le
+  have hJdeg : (cayleyTransform D p).natDegree ≤ D :=
+    cayleyTransform_eq_mobiusTransform D p ▸ natDegree_mobiusTransform_le D 1 0 (-1) 1 hp.le
   rw [cayleyConj_apply]
-  rcases hT _ hJdeg hJ with h0 | hr
-  · left
-    rw [h0, mobiusTransform_zero]
-  · right
-    exact IsRealRootedIn.mobiusTransform_one_zero_one_one (hdeg _ hJdeg) hr
+  rcases hT _ hJdeg (h.cayleyTransform_Iic hp) with h0 | hr
+  · exact .inl (by rw [h0, mobiusTransform_zero])
+  · exact .inr (IsRealRootedIn.mobiusTransform_one_zero_one_one (hdeg _ hJdeg) hr)
 
 end Bernstein
 

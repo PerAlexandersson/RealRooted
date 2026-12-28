@@ -302,15 +302,7 @@ theorem coeff_comp_binaryRunTransform_eq_sum_range {n : ℕ} {p : ℝ[X]}
         p.coeff m * (((Nat.choose m k : ℝ) *
           (Nat.choose (n + 1 - m) k : ℝ)) /
             (Nat.choose n k : ℝ)) := by
-  rw [coeff_comp_binaryRunTransform hp, Polynomial.sum_def]
-  apply Finset.sum_subset
-  · intro m hm
-    rw [Finset.mem_range]
-    exact Nat.lt_succ_of_le <|
-      (Polynomial.le_natDegree_of_ne_zero
-        (Polynomial.mem_support_iff.mp hm)).trans hp
-  · intro m hmrange hmsupport
-    rw [Polynomial.notMem_support_iff.mp hmsupport, zero_mul]
+  rw [coeff_comp_binaryRunTransform hp, Polynomial.sum_over_range' _ (by simp) (n + 1) (by lia)]
 
 /-- The shifted binary-run transform has degree at most `⌊(n+1)/2⌋` on the
 degree-`n` input box. -/

@@ -435,16 +435,12 @@ private lemma coeff1_S_zero_shift {a : ℕ → ℝ} (h0 : a 0 = 1)
     (S a 0 (n + 1)).coeff 1 = a 1 := by
   induction n with
   | zero =>
-    have := congrArg (fun p => p.coeff 1) (S_succ_eq hA 0 0)
-    simp only [coeff_add, coeff_CXmul_succ, coeff_S_zero hA, coeff_S_big a 1 0 1 one_pos] at this
-    rw [this, rr, A_one, A_one, A_zero, A_zero, h0]
-    simp
+    simpa [coeff_CXmul_succ, coeff_S_zero hA, coeff_S_big a 1 0 1 one_pos, rr, A_one, A_zero,
+      h0] using congrArg (fun p => p.coeff 1) (S_succ_eq hA 0 0)
   | succ n ih =>
     have h5 := congrArg (fun p => p.coeff 1) (S_succ_eq hA 0 (n + 1))
     have h6 := congrArg (fun p => p.coeff 1) (S_succ_shift_sub_eq hA 0 n)
-    simp only [coeff_add, coeff_sub, coeff_neg, coeff_CXmul_succ, coeff_S_zero hA] at h5 h6
-    have hrg : rr a 0 (n + 1) = gam a 0 n := by simp only [rr, gam, A_shift_zero h0]
-    rw [h5, hrg]
+    simp [coeff_CXmul_succ, coeff_S_zero hA, rr, gam, A_shift_zero h0] at h5 h6
     linarith
 
 /-- Property (P) makes every `γ` ratio strictly positive. -/

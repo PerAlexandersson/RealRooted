@@ -116,18 +116,11 @@ private theorem coeff_even_prefactor_pow {A F : PowerSeries ℝ}
     (hA : PowerSeries.constantCoeff A = 1)
     (hF₀ : PowerSeries.constantCoeff F = 0) (hF₁ : PowerSeries.coeff 1 F = 0) (j : ℕ) :
     PowerSeries.coeff (2 * j) (A * F ^ j) = PowerSeries.coeff 2 F ^ j := by
-  have hdiv : (PowerSeries.X : PowerSeries ℝ) ^ 2 ∣ F := by
-    apply PowerSeries.X_pow_dvd_iff.mpr
-    intro m hm
-    interval_cases m
-    · simpa only [PowerSeries.coeff_zero_eq_constantCoeff_apply] using hF₀
-    · exact hF₁
+  have hdiv : (PowerSeries.X : PowerSeries ℝ) ^ 2 ∣ F :=
+    PowerSeries.X_pow_dvd_iff.mpr fun m hm => by interval_cases m <;> simp [hF₀, hF₁]
   obtain ⟨G, rfl⟩ := hdiv
-  rw [mul_pow, ← pow_mul]
-  have hG : PowerSeries.coeff 2 (PowerSeries.X ^ 2 * G) = PowerSeries.constantCoeff G := by
-    simpa using PowerSeries.coeff_X_pow_mul G 2 0
-  rw [hG, mul_left_comm]
-  simpa [hA] using PowerSeries.coeff_X_pow_mul (A * G ^ j) (2 * j) 0
+  rw [mul_pow, ← pow_mul, mul_left_comm]
+  simp [PowerSeries.coeff_X_pow_mul', hA]
 
 /-- The even top differential coefficients of a Sheffer basis are
 exponential coefficients with parameter `[z²] B`. -/

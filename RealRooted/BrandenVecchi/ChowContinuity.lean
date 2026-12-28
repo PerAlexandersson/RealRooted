@@ -94,16 +94,10 @@ private theorem coeff_divByMonic_X_sub_one_eq_sum_Icc
       ∑ i ∈ Finset.Icc (j + 1) N, q.coeff i := by
   rw [Polynomial.coeff_divByMonic_X_sub_C]
   simp only [one_pow, one_mul]
-  apply Finset.sum_subset
-  · intro i hi
-    exact Finset.mem_Icc.mpr
-      ⟨(Finset.mem_Icc.mp hi).1, (Finset.mem_Icc.mp hi).2.trans hq⟩
-  · intro i hiN hiDegree
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt]
-    by_contra hi
-    apply hiDegree
-    exact Finset.mem_Icc.mpr
-      ⟨(Finset.mem_Icc.mp hiN).1, Nat.le_of_not_gt hi⟩
+  refine Finset.sum_subset (Finset.Icc_subset_Icc_right hq) fun i hi hi' => ?_
+  apply Polynomial.coeff_eq_zero_of_natDegree_lt
+  simp only [Finset.mem_Icc] at hi hi'
+  lia
 
 /-- Each coefficient of `chowS n p` is a finite linear combination of
 coefficients of `p` when `p` has degree at most `n`. -/

@@ -68,10 +68,6 @@ private theorem choose_mul_multiplier_shift (N ℓ k : ℕ) (hN : N ≠ 0) (hk :
     have hi2 : N + 1 + ℓ - 2 * (k + 1) = N + ℓ - 1 - 2 * k := by lia
     rw [multiplier, ite_eq_left (hguard.mpr hsupport), hi, hi2,
       coeff_commonKernel, ite_eq_left hsupport, Nat.cast_choose ℝ hk]
-    have hkfac : (k.factorial : ℝ) ≠ 0 := by positivity
-    have hNfac : ((N - k).factorial : ℝ) ≠ 0 := by positivity
-    have hmfac : ((N + ℓ - 1).factorial : ℝ) ≠ 0 := by positivity
-    have hden : ((N + ℓ - 1 - 2 * k).factorial : ℝ) ≠ 0 := by positivity
     field_simp
   · simp only [multiplier, coeff_commonKernel, hguard, hsupport, ite_false, mul_zero]
 
