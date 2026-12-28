@@ -402,17 +402,13 @@ lemma bernOp_comp_reflect (n : ℕ) (hn : n ≠ 0) (G : ℝ[X]) :
     bernOp n (G.comp (1 - X)) = (bernOp n G).comp (1 - X) := by
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn
   refine Polynomial.funext fun y => ?_
-  rw [eval_comp, bernOp_apply, bernOp_apply, eval_finsetSum, eval_finsetSum]
-  simp only [eval_sub, eval_one, eval_X]
+  simp only [eval_comp, bernOp_apply, eval_finsetSum, eval_sub, eval_one, eval_X]
   rw [← Finset.sum_range_reflect]
   refine Finset.sum_congr rfl fun k hk => ?_
-  rw [Finset.mem_range] at hk
-  have hk' : k ≤ n := by lia
-  rw [show n + 1 - 1 - k = n - k by lia]
-  simp only [bb, eval_mul, eval_C, eval_pow, eval_X, eval_sub, eval_one, eval_comp]
-  rw [Nat.choose_symm hk', show n - (n - k) = k by lia, Nat.cast_sub hk']
+  have hk' : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
   have : 1 - ((n : ℝ) - k) / n = k / n := by field_simp; ring
-  rw [this]
+  simp only [bb, eval_mul, eval_C, eval_pow, eval_X, eval_sub, eval_one,
+    Nat.add_sub_cancel, Nat.choose_symm hk', Nat.sub_sub_self hk', Nat.cast_sub hk', this]
   ring
 
 /-- **Reciprocity of the eigenpolynomials**: `G_m(1 - y) = (-1)^m G_m(y)`. -/

@@ -153,15 +153,11 @@ theorem brandenE_alphabetFactor (Q : ℝ[X]) :
   induction Q using Polynomial.induction_on with
   | C a =>
     rw [mul_comm (X * (X ^ 2 - 1)), brandenE_C_mul, base_alphabet_image,
-      intervalSpectralApply_C, mul_one, C_comp]
-    ring
-  | add A B hA hB =>
-    rw [mul_add, brandenE_add, spectral_add, add_comp, mul_add, hA, hB]
+      intervalSpectralApply_C, mul_one, C_comp, mul_comm]
+  | add A B hA hB => rw [mul_add, brandenE_add, spectral_add, add_comp, mul_add, hA, hB]
   | monomial n a ih =>
-    rw [show X * (X ^ 2 - 1) * (C a * X ^ (n + 1)) =
-        X * (X * (X ^ 2 - 1) * (C a * X ^ n)) by ring,
-      brandenE_X_mul, ih,
-      show C a * X ^ (n + 1) = X * (C a * X ^ n) by ring, spectral_X_mul]
+    rw [show C a * X ^ (n + 1) = X * (C a * X ^ n) by ring, mul_left_comm, brandenE_X_mul, ih,
+      spectral_X_mul]
     exact spectral_conjugation _
 
 /-- Open-unit-disk roots of the residual alphabet polynomial give a split `E` image. -/

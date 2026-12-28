@@ -194,15 +194,11 @@ theorem applyNegDifferential_esymm_left
     RealRooted.applyNegDifferential (MvPolynomial.esymm sigma R i) G =
       MvPolynomial.C ((-1 : R) ^ i) * elementaryDifferential i G := by
   classical
-  rw [MvPolynomial.esymm_eq_sum_monomial,
-    applyNegDifferential_finsetSum_left]
-  unfold elementaryDifferential
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro s hs
-  have hcard : s.card = i := (Finset.mem_powersetCard.mp hs).2
-  rw [← Finsupp.indicator_eq_sum_single,
-    RealRooted.applyNegDifferential_monomial, indicator_totalDegree, hcard]
+  rw [MvPolynomial.esymm_eq_sum_monomial, applyNegDifferential_finsetSum_left,
+    elementaryDifferential, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun s hs => ?_
+  rw [← Finsupp.indicator_eq_sum_single, RealRooted.applyNegDifferential_monomial,
+    indicator_totalDegree, (Finset.mem_powersetCard.mp hs).2]
   simp
 
 /-- An elementary symmetric polynomial in the negative partial derivatives

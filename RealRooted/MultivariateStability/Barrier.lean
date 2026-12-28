@@ -276,18 +276,12 @@ theorem barrier_eq_coordinateRestriction_at {m : ℕ} (z : Fin m → ℝ) (i : F
     (p : MvPolynomial (Fin m) ℝ) (t : ℝ) :
     barrier i p (Function.update z i (z i + t)) =
       univariateBarrier (coordinateRestriction z i p) t := by
-  have hder :
-      (coordinateRestriction z i p).derivative.eval t =
-        MvPolynomial.eval (Function.update z i (z i + t))
-          (MvPolynomial.pderiv i p) := by
-    rw [realAffineLineRestriction_derivative_coordinate,
-      eval_realAffineLineRestriction]
-    apply congrArg
-      (fun f : Fin m → ℝ => MvPolynomial.eval f (MvPolynomial.pderiv i p))
-    funext j
-    by_cases hji : j = i <;> simp [hji]
   unfold barrier univariateBarrier
-  rw [hder, eval_coordinateRestriction]
+  rw [eval_coordinateRestriction, realAffineLineRestriction_derivative_coordinate,
+    eval_realAffineLineRestriction]
+  congr 3
+  funext j
+  by_cases hji : j = i <;> simp [hji]
 
 /-- The barrier decreases along a coordinate ray above the roots. -/
 theorem barrier_antitone_of_aboveRoots_of_realStable {m : ℕ}

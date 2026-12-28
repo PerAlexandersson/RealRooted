@@ -185,19 +185,8 @@ theorem biasedSinkWeight_eq_prod (law : OrientationLaw G) (v : V) :
 theorem biasedSinkWeight_eq_prod_ite (law : OrientationLaw G) (v : V) :
     biasedSinkWeight G law v =
       ∏ u, if h : G.Adj u v then law.prob ⟨(u, v), h⟩ else 1 := by
-  rw [biasedSinkWeight_eq_prod]
-  let f (u : V) : ℝ := if h : G.Adj u v then law.prob ⟨(u, v), h⟩ else 1
-  have hsub : (∏ u ∈ univ.filter (fun u => G.Adj v u), f u) =
-      ∏ u : G.neighborSet v, law.prob ⟨(u.1, v), u.2.symm⟩ := by
-    rw [Finset.prod_subtype (p := fun u => G.Adj v u) _ (by simp)]
-    apply prod_congr rfl
-    intro u _
-    simp only [f, dite_eq_left u.2.symm]
-  rw [← hsub]
-  apply prod_subset (filter_subset _ _)
-  intro u _ hu
-  have hnot : ¬ G.Adj u v := by exact fun h => hu (mem_filter.mpr ⟨mem_univ _, h.symm⟩)
-  exact dite_eq_right hnot
+  rw [biasedSinkWeight_eq_prod, Fintype.prod_dite, prod_const_one, mul_one]
+  exact Fintype.prod_equiv (Equiv.subtypeEquivRight fun u => G.adj_comm v u) _ _ fun _ => rfl
 
 /-- The actual sink-count PGF with optional independent vertex retention. -/
 def biasedSinkPolynomial (law : OrientationLaw G) (r : V → ℝ) : ℝ[X] :=

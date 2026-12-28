@@ -71,17 +71,8 @@ lemma bezoutSeqEntry.coeff_mul_sub_coeff_mul {A : Type*} [CommRing A] (a b : ℕ
     a i * b j - a j * b i =
       (if i ≠ 0 then bezoutSeqEntry a b (i - 1) j else 0) -
         (if j ≠ 0 then bezoutSeqEntry a b i (j - 1) else 0) := by
-  rcases i with _ | i
-  · rcases j with _ | j
-    · simp
-    · simp [bezoutSeqEntry]
-      ring
-  · rcases j with _ | j
-    · simp [bezoutSeqEntry]
-      ring
-    · simp only [ne_eq, Nat.add_eq_zero_iff, one_ne_zero, and_false,
-        not_false_eq_true, ↓reduceIte, add_tsub_cancel_right]
-      rw [← bezoutSeqEntry.telescoping]
+  rcases i with _ | i <;> rcases j with _ | j <;>
+    simp [bezoutSeqEntry, ← bezoutSeqEntry.telescoping] <;> ring
 
 /-- Shifting an index sum by one step multiplies by the variable when the top entry vanishes. -/
 private theorem sum_ite_pred_mul_pow {A : Type*} [CommRing A] (g : ℕ → A) (n : ℕ)

@@ -30,16 +30,10 @@ theorem card_filter_count_eq_count_parts [Fintype σ] [DecidableEq σ]
     #{i : σ | s.1.count i = k} =
       (Nat.Partition.ofSym s).parts.count k := by
   rw [Nat.Partition.ofSym, Multiset.count_map]
-  let t : Finset σ :=
-    ⟨s.1.dedup.filter (fun i => k = s.1.count i),
-      s.1.nodup_dedup.filter _⟩
-  change #(Finset.univ.filter fun i => s.1.count i = k) = #t
+  change _ = #(s.1.toFinset.filter fun i => k = s.1.count i)
   congr 1
   ext i
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  change s.1.count i = k ↔
-    i ∈ s.1.dedup.filter (fun i => k = s.1.count i)
-  rw [Multiset.mem_filter, Multiset.mem_dedup]
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Multiset.mem_toFinset]
   grind [Multiset.count_pos]
 
 /-- Two multisets of variables with the same partition shape differ by a

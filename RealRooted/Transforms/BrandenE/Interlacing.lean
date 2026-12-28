@@ -69,14 +69,9 @@ lemma brandenE_rootPolynomial_degree_pos (s : Multiset ℝ) :
       HasPosLeadingCoeff (brandenE (rootPolynomial s)) := by
   induction s using Multiset.induction_on with
   | empty =>
-      have he : brandenE (rootPolynomial (0 : Multiset ℝ)) = 1 := by
-        rw [show rootPolynomial (0 : Multiset ℝ) = 1 by rfl]
-        rw [show (1 : ℝ[X]) = X ^ 0 by simp, brandenE_X_pow]
-        rfl
-      rw [he]
-      constructor
-      · simp
-      · exact hasPosLeadingCoeff_one
+    have he : brandenE (rootPolynomial (0 : Multiset ℝ)) = 1 := by
+      simpa [rootPolynomial] using brandenE_X_pow 0
+    simpa [he] using hasPosLeadingCoeff_one
   | @cons a s ih =>
       rw [brandenE_rootPolynomial_cons]
       simpa using brandenEulerStep_degree_pos (r := -a) ih.2 ih.1

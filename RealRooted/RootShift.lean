@@ -150,15 +150,9 @@ theorem card_filter_gt_eq_rootMultiplicity_zero {p : ℝ[X]} {t : ℝ}
     (p.roots.filter (t < ·)).card = p.rootMultiplicity 0 := by
   rw [← count_roots, Multiset.count_eq_card_filter_eq]
   congr 1
-  apply Multiset.filter_congr
-  intro r hr
-  rw [eq_comm (a := (0 : ℝ))]
-  constructor
-  · intro htr
-    by_contra hr0
-    have hrneg : r < 0 := lt_of_le_of_ne (hp r hr) hr0
-    exact (not_lt_of_ge (hbound r hr hrneg)) htr
-  · rintro rfl
-    exact ht
+  refine Multiset.filter_congr fun r hr => ?_
+  rcases (hp r hr).lt_or_eq with h | rfl
+  · simp [not_lt.mpr (hbound r hr h), h.ne']
+  · simp [ht]
 
 end RealRooted

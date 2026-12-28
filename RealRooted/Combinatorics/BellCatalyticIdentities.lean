@@ -92,19 +92,11 @@ theorem bellActive_eq_sum {j : ℕ} (hj : 2 ≤ j) (k : ℕ) :
 theorem bellRemainder_eq_sum {j : ℕ} (hj : 2 ≤ j) (k : ℕ) :
     bellRemainder j k = ∑ r ∈ range (k + 1),
       if r < j - 1 then C (k.choose r : ℝ) * thresholdBell j (k - r) else 0 := by
-  rw [bellRemainder]
-  calc
-    _ = ∑ r ∈ range (min k (j - 2) + 1),
-        if r < j - 1 then C (k.choose r : ℝ) * thresholdBell j (k - r) else 0 := by
-      apply sum_congr rfl
-      intro r hr
-      rw [ite_eq_left (by have := mem_range.mp hr; have := min_le_right k (j - 2); lia)]
-    _ = _ := by
-      apply sum_subset (range_mono (Nat.add_le_add_right (min_le_left _ _) 1))
-      intro r hr hnot
-      have := mem_range.mp hr
-      have := not_lt.mp (mt mem_range.mpr hnot)
-      rw [ite_eq_right (by lia)]
+  rw [bellRemainder, ← sum_filter]
+  refine sum_congr ?_ fun _ _ => rfl
+  ext r
+  simp only [mem_range, mem_filter]
+  lia
 
 /-- The terminal Pascal state is the sum of the active and remainder states. -/
 theorem bellPascalState_self {j : ℕ} (hj : 2 ≤ j) (k : ℕ) :

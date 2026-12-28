@@ -183,14 +183,9 @@ private theorem applyMonomialDifferential_mapDomain_inr_mul_rename
         (MvPolynomial.rename Sum.inl G * MvPolynomial.rename Sum.inr K) =
       MvPolynomial.rename Sum.inl G *
         MvPolynomial.rename Sum.inr (applyMonomialDifferential d K) := by
-  induction d using Finsupp.induction with
-  | zero => simp
-  | single_add i n d hi hn ih =>
-      rw [Finsupp.mapDomain_add, applyMonomialDifferential_comp,
-        Finsupp.mapDomain_single, applyMonomialDifferential_single_nat,
-        ih, iteratedPDerivAt_inr_mul_rename,
-        ← applyMonomialDifferential_single_nat,
-        ← applyMonomialDifferential_comp]
+  induction d using Finsupp.induction <;>
+    simp_all [Finsupp.mapDomain_add, applyMonomialDifferential_comp,
+      applyMonomialDifferential_single_nat, iteratedPDerivAt_inr_mul_rename]
 
 private theorem applyNegDifferential_rename_inr_mul_rename
     {R sigma tau : Type*} [CommRing R] [Fintype sigma] [Fintype tau]
@@ -238,14 +233,9 @@ private theorem applyMonomialDifferential_mapDomain_inl_rename_mul
         (MvPolynomial.rename Sum.inl G * MvPolynomial.rename Sum.inr K) =
       MvPolynomial.rename Sum.inl (applyMonomialDifferential d G) *
         MvPolynomial.rename Sum.inr K := by
-  induction d using Finsupp.induction with
-  | zero => simp
-  | single_add i n d hi hn ih =>
-      rw [Finsupp.mapDomain_add, applyMonomialDifferential_comp,
-        Finsupp.mapDomain_single, applyMonomialDifferential_single_nat,
-        ih, iteratedPDerivAt_inl_rename_mul,
-        ← applyMonomialDifferential_single_nat,
-        ← applyMonomialDifferential_comp]
+  induction d using Finsupp.induction <;>
+    simp_all [Finsupp.mapDomain_add, applyMonomialDifferential_comp,
+      applyMonomialDifferential_single_nat, iteratedPDerivAt_inl_rename_mul]
 
 private theorem applyNegDifferential_rename_inl_rename_mul
     {R sigma tau : Type*} [CommRing R] [Fintype sigma] [Fintype tau]
