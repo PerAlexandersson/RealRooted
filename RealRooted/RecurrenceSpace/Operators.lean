@@ -61,12 +61,7 @@ theorem sequenceDerivative_shiftAction (p : Polynomial K[X]) (f : ℕ → K[X]) 
         LinearRecurrence.shiftAction p (sequenceDerivative f) := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
-      rw [show LinearRecurrence.shiftAction (p + q) f =
-        LinearRecurrence.shiftAction p f + LinearRecurrence.shiftAction q f by
-          simp [LinearRecurrence.shiftAction]]
-      rw [sequenceDerivative.map_add, hp, hq, coefficientDerivative_add]
-      simp only [LinearRecurrence.shiftAction, map_add, LinearMap.add_apply]
-      abel
+      simp_all [LinearRecurrence.shiftAction, add_add_add_comm]
   | monomial j a =>
       ext n
       simp [LinearRecurrence.shiftAction_monomial_apply, sequenceDerivative,

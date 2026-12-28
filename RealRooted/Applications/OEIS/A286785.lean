@@ -313,15 +313,9 @@ theorem rowPoly_succ (d : ℕ) :
   have hscale : transitionScale d ≠ 0 := by
     unfold transitionScale
     positivity
-  calc
-    rowPoly (d + 1) = C ((transitionScale d)⁻¹) *
-        (C (transitionScale d) * rowPoly (d + 1)) := by
-      rw [← mul_assoc, ← C_mul]
-      simp [hscale]
-    _ = C ((transitionScale d)⁻¹) * derivativeCoeff d * (rowPoly d).derivative +
-        C ((transitionScale d)⁻¹) * rowCoeffPoly d * rowPoly d := by
-      rw [rowPoly_transition]
-      ring
+  have hinv : C ((transitionScale d)⁻¹) * C (transitionScale d) = 1 := by
+    rw [← C_mul, inv_mul_cancel₀ hscale, C_1]
+  linear_combination C ((transitionScale d)⁻¹) * rowPoly_transition d - rowPoly (d + 1) * hinv
 
 /-- Consecutive A286785 rows strictly interlace. -/
 theorem rowPoly_strictInterl_succ (d : ℕ) :

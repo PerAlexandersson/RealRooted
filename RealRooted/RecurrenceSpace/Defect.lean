@@ -131,17 +131,11 @@ private theorem shiftAction_defectCorrection_eq_smul_lagDefect {k : ℕ}
     (hfactor : defectCorrection a d₁ A₁ B = C gamma * lagCharacteristic a) :
     LinearRecurrence.shiftAction (defectCorrection a d₁ A₁ B) P =
       gamma • lagDefect a P := by
-  rw [hfactor, LinearRecurrence.shiftAction_mul_apply]
-  calc
-    LinearRecurrence.shiftAction (C gamma)
-        (LinearRecurrence.shiftAction (lagCharacteristic a) P) =
-      gamma • LinearRecurrence.shiftAction (lagCharacteristic a) P := by
-        ext n
-        simp [LinearRecurrence.shiftAction]
-    _ = gamma • lagDefect a P := by
-      congr 1
-      funext n
-      exact shiftAction_lagCharacteristic_apply a P n
+  rw [hfactor, LinearRecurrence.shiftAction_mul_apply,
+    show LinearRecurrence.shiftAction (lagCharacteristic a) P = lagDefect a P from
+      funext (shiftAction_lagCharacteristic_apply a P)]
+  ext n
+  simp [LinearRecurrence.shiftAction]
 
 /-- A source recurrence and `k` zero lift-defect seeds imply the differential lift when
 the correction polynomial is a multiple of the source characteristic polynomial. -/

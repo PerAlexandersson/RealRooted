@@ -87,20 +87,16 @@ theorem rowSeries_eq_of_mul_eq_one {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (hk : k ≠ 
 /-- Scaling the series variable multiplies row `n` by the `n`th power of the scale. -/
 theorem row_rescale {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (hk : k ≠ 0) (a b c : R) (n : ℕ) :
     row ℓ k (a * c ^ k) (b * c ^ ℓ) n = c ^ n * row ℓ k a b n := by
-  have hC (v : R) : PowerSeries.rescale c (PowerSeries.C v) = PowerSeries.C v := by
-    ext m
-    simp [PowerSeries.coeff_C]
-    split_ifs with hm <;> simp [hm]
+  have hC (v : R) : PowerSeries.rescale c (PowerSeries.C v) = PowerSeries.C v :=
+    PowerSeries.ext fun m => by
+      by_cases hm : m = 0 <;> simp [PowerSeries.coeff_C, hm]
   have hD : PowerSeries.rescale c (denominator ℓ k a b) =
       denominator ℓ k (a * c ^ k) (b * c ^ ℓ) := by
-    simp only [denominator, map_add, map_one, map_mul, hC, map_pow,
-      PowerSeries.rescale_X, mul_pow]
+    simp only [denominator, map_add, map_one, map_mul, hC, map_pow, PowerSeries.rescale_X, mul_pow]
     simp only [← map_pow, ← mul_assoc, ← map_mul]
   have h := congrArg (PowerSeries.rescale c) (denominator_mul_rowSeries hℓ hk a b)
   rw [map_mul, map_one, hD] at h
-  have hs := rowSeries_eq_of_mul_eq_one hℓ hk _ _ h
-  have hc := congrArg (PowerSeries.coeff n) hs
-  simpa [row] using hc.symm
+  simpa [row] using (congrArg (PowerSeries.coeff n) (rowSeries_eq_of_mul_eq_one hℓ hk _ _ h)).symm
 
 /-- With vanishing high-lag coefficient, the lag-one rows are powers of `-b`. -/
 @[simp] theorem row_oneLag_zero_left {k : ℕ} (hk : k ≠ 0) (b : R) (n : ℕ) :

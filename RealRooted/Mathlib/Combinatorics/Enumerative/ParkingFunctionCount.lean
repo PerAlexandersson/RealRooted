@@ -66,17 +66,12 @@ private lemma shift_count_gt (w : Fin n → Fin (n + 1)) (r : Fin (n + 1))
     countBelow (fun i => w i - r) k + countBelow w r = n + countBelow w j := by
   unfold countBelow
   simp only [Finset.card_filter]
-  rw [← Finset.sum_add_distrib]
-  have key : ∀ i : Fin n,
-      (if ((w i - r : Fin (n + 1)) : ℕ) < k then 1 else 0) +
-          (if ((w i : Fin (n + 1)) : ℕ) < (r : ℕ) then 1 else 0) =
-        1 + (if ((w i : Fin (n + 1)) : ℕ) < j then 1 else 0) := by
-    intro i
-    have h1 := (w i).isLt
+  rw [← Finset.sum_add_distrib, Finset.sum_congr rfl
+    (g := fun i : Fin n => 1 + if (w i : ℕ) < j then 1 else 0) fun i _ => ?_]
+  · simp [Finset.sum_add_distrib]
+  · have h1 := (w i).isLt
     rcases sub_val_cases (w i) r with ⟨h, e⟩ | ⟨h, e⟩ <;>
       simp only [Fin.le_def, Fin.lt_def] at h <;> rw [e] <;> split_ifs <;> lia
-  rw [Finset.sum_congr rfl (fun i _ => key i), Finset.sum_add_distrib]
-  simp
 
 private lemma countBelow_zero (w : Fin n → Fin (n + 1)) : countBelow w 0 = 0 := by
   simp [countBelow]

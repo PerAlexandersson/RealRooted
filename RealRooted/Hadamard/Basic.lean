@@ -119,19 +119,11 @@ composition unchanged. -/
 theorem schurSzegoComp_comp_neg_X_both (n : ℕ) (P Q : ℝ[X]) :
     schurSzegoComp n (P.comp (-X)) (Q.comp (-X)) = schurSzegoComp n P Q := by
   ext k
-  rw [coeff_schurSzegoComp, coeff_schurSzegoComp, coeff_comp_neg_X,
-    coeff_comp_neg_X]
-  by_cases hk : k ≤ n
-  · simp only [ite_eq_left hk]
-    let s : ℝ := (-1 : ℝ) ^ k
-    have hs : s * s = 1 := by simpa [pow_two] using (Parity.neg_one_pow_sq k)
-    change (P.coeff k * s) * (Q.coeff k * s) / (Nat.choose n k : ℝ) =
-      P.coeff k * Q.coeff k / (Nat.choose n k : ℝ)
-    calc
-      (P.coeff k * s) * (Q.coeff k * s) / (Nat.choose n k : ℝ) =
-          (s * s) * (P.coeff k * Q.coeff k / (Nat.choose n k : ℝ)) := by ring
-      _ = P.coeff k * Q.coeff k / (Nat.choose n k : ℝ) := by rw [hs, one_mul]
-  · simp only [ite_eq_right hk]
+  rw [coeff_schurSzegoComp, coeff_schurSzegoComp, coeff_comp_neg_X, coeff_comp_neg_X]
+  split_ifs
+  · rw [mul_mul_mul_comm, ← pow_add, ← two_mul, pow_mul]
+    simp
+  · rfl
 
 /-- The fixed-degree Schur--Szegő composition of two binomial lifts is the
 binomial lift of the coefficientwise Hadamard product of the underlying

@@ -137,16 +137,11 @@ private theorem secondOrderPFOperator_eq_factor
     (hsum : A * (a + b) = B) (hprod : A * a * b = C₀) :
     secondOrderPFOperator A B C₀ E p =
       C A * quadraticPFOperator a b (E / A) p := by
+  have h : C A * C (E / A) = C E := by rw [← map_mul, mul_div_cancel₀ _ hA]
   simp only [secondOrderPFOperator_eq, quadraticPFOperator_eq, affineDerivative,
     derivative_add, derivative_mul, derivative_C, zero_mul]
-  rw [← hsum, ← hprod]
+  rw [← hsum, ← hprod, ← h]
   simp only [map_mul, map_add]
-  ring_nf
-  have hCEA : C A * C (E * A⁻¹) = C E := by
-    rw [← map_mul]
-    congr 1
-    field_simp
-  rw [← hCEA]
   ring
 
 /-- The division-free sufficient criterion from RealRooted issue #2108:
