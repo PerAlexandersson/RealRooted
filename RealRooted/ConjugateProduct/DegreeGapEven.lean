@@ -61,15 +61,7 @@ theorem eval_mul_leading_pos_of_quarter_tail {p : ℝ[X]} {r t : ℝ}
       |p.leadingCoeff| * r ^ p.natDegree) :
     0 < p.eval t * (p.leadingCoeff * t ^ p.natDegree) := by
   have h := abs_eval_sub_leading_lt_of_quarter_tail hr ht htail
-  rcases lt_trichotomy 0 (p.leadingCoeff * t ^ p.natDegree) with hp | he | hn
-  · rw [abs_of_pos hp] at h
-    have heval : 0 < p.eval t := by linarith [(abs_lt.mp h).1]
-    exact mul_pos heval hp
-  · rw [← he, sub_zero, abs_zero] at h
-    exact ((not_lt_of_ge (abs_nonneg _)) h).elim
-  · rw [abs_of_neg hn] at h
-    have heval : p.eval t < 0 := by linarith [(abs_lt.mp h).2]
-    exact mul_pos_of_neg_of_neg heval hn
+  nlinarith [sq_lt_sq.mpr h, sq_nonneg (p.eval t)]
 
 /-- An opposite-sign real level has no real root on either closed outer ray
 when the degree gap is even. `B` is monic, as in the compiler's pencil normal form. -/

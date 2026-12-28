@@ -174,14 +174,10 @@ private theorem descFactorialScale_mem_degreeOfLE
   classical
   rw [MvPolynomial.mem_degreeOfLE]
   intro m hm i
-  by_contra hmi
-  have hzero : (kappa i).descFactorial (m i) = 0 :=
-    Nat.descFactorial_eq_zero_iff_lt.mpr (Nat.lt_of_not_ge hmi)
+  by_contra! hmi
   have hprod : ∏ j, (kappa j).descFactorial (m j) = 0 :=
-    Finset.prod_eq_zero (Finset.mem_univ i) hzero
-  have hcoeff := Finsupp.mem_support_iff.mp hm
-  rw [coeff_descFactorialScale, hprod, Nat.cast_zero, zero_mul] at hcoeff
-  exact hcoeff rfl
+    Finset.prod_eq_zero (Finset.mem_univ i) (Nat.descFactorial_eq_zero_iff_lt.mpr hmi)
+  simp [coeff_descFactorialScale, hprod] at hm
 
 private theorem coeff_fold_coordinateDiagonalOperator
     {sigma : Type*} (kappa : sigma → ℕ)

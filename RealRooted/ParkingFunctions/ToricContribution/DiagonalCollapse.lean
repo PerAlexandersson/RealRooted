@@ -60,16 +60,10 @@ theorem eulerTransformedCoeff_succ_mul (m ε d k : ℕ) :
         eulerTransformedCoeff m ε d (k + 1) =
       (-(m : ℝ) + k) * ((m : ℝ) + 1 + ε + k) *
         eulerTransformedCoeff m ε d k := by
-  simp only [eulerTransformedCoeff]
-  rw [realRisingFactorial_succ, realRisingFactorial_succ,
-    realRisingFactorial_succ, Nat.factorial_succ]
-  have hC : 0 < realRisingFactorial ((ε : ℝ) + d + 2) k := by
-    apply realRisingFactorial_pos
-    positivity
-  have hk : 0 < (k.factorial : ℝ) := by positivity
-  have hsucc : 0 < (k : ℝ) + 1 := by positivity
+  have hC := (realRisingFactorial_pos (a := (ε : ℝ) + d + 2) (k := k) (by positivity)).ne'
+  simp only [eulerTransformedCoeff, realRisingFactorial_succ, Nat.factorial_succ]
   push_cast
-  field_simp [hC.ne', hk.ne', hsucc.ne']
+  field_simp [hC]
 
 theorem eulerTransformedCoeff_succ_degree_eq_zero (m ε d : ℕ) :
     eulerTransformedCoeff m ε d (m + 1) = 0 := by

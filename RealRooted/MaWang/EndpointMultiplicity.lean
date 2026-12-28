@@ -57,16 +57,13 @@ private lemma endpointStep_degree_le (c a b : ℝ) (p : ℝ[X]) :
 private lemma endpointStep_coeff_succ (c a b : ℝ) (p : ℝ[X]) :
     (endpointStep c a b p).coeff (p.natDegree + 1) =
       (a + p.natDegree) * p.leadingCoeff := by
-  rw [endpointStep, coeff_add]
-  have h0 := coeff_mul_iterate_derivative_of_natDegree_le
-    (A := C a * X + C b) (p := p) (d := 1) (j := 0) (D := p.natDegree)
+  have h0 := coeff_mul_iterate_derivative_of_natDegree_le (d := 1) (j := 0) (D := p.natDegree)
     (natDegree_linear_le (a := a) (b := b)) le_rfl
-  have h1 := coeff_mul_iterate_derivative_of_natDegree_le
-    (A := X * (X + C c)) (p := p) (d := 1) (j := 1) (D := p.natDegree)
+  have h1 := coeff_mul_iterate_derivative_of_natDegree_le (d := 1) (j := 1) (D := p.natDegree)
     (natDegree_endpointQuadratic_le c) le_rfl
-  simp only [Function.iterate_zero, id_eq, Nat.descFactorial_zero, Nat.cast_one,
-    mul_one, Function.iterate_one, Nat.descFactorial_one] at h0 h1
-  rw [h0, h1, leadingCoeff]
+  simp only [Function.iterate_zero, id_eq, Nat.descFactorial_zero, Nat.cast_one, mul_one,
+    Function.iterate_one, Nat.descFactorial_one] at h0 h1
+  rw [endpointStep, coeff_add, h0, h1, leadingCoeff]
   simp
   ring
 

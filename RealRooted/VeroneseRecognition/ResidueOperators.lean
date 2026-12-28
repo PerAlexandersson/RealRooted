@@ -199,18 +199,14 @@ theorem differentialSum_top_eq [CharZero K] (d : ℕ) (a b : ℕ → K[X])
 theorem differentialSum_coefficients_eq [CharZero K] (d : ℕ) (a b : ℕ → K[X])
     (h : differentialSum d a = differentialSum d b) : ∀ i ≤ d, a i = b i := by
   induction d generalizing a b with
-  | zero =>
-      intro i hi
-      simpa only [Nat.eq_zero_of_le_zero hi] using differentialSum_top_eq 0 a b h
+  | zero => exact fun i hi => Nat.eq_zero_of_le_zero hi ▸ differentialSum_top_eq 0 a b h
   | succ d ih =>
       intro i hi
       have htop := differentialSum_top_eq (d + 1) a b h
-      by_cases hid : i = d + 1
-      · simpa only [hid] using htop
-      · have hlow : differentialSum d a = differentialSum d b := by
-          rw [differentialSum_succ, differentialSum_succ, htop] at h
-          exact add_right_cancel h
-        exact ih a b hlow i (by lia)
+      rw [differentialSum_succ, differentialSum_succ, htop] at h
+      rcases hi.eq_or_lt with rfl | hlt
+      · exact htop
+      · exact ih a b (add_right_cancel h) i (by lia)
 
 /-- The Weyl commutation identity in the scalar polynomial representation. -/
 theorem commutator_derivative :

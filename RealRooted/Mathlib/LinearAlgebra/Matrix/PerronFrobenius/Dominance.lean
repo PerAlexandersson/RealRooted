@@ -136,16 +136,13 @@ theorem eigenvalue_abs_subinvariant
     {μ : ℂ} {x : n → ℂ} (hx_eig : (A.map (algebraMap ℝ ℂ)) *ᵥ x = μ • x) :
     (‖μ‖ : ℝ) • (fun i => ‖x i‖) ≤ A *ᵥ (fun i => ‖x i‖) := by
   intro i
+  have h := congrArg norm (congrFun hx_eig i)
+  simp only [mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, norm_mul, Matrix.map_apply] at h
   calc
-    (‖μ‖ : ℝ) * ‖x i‖ = ‖μ * x i‖ := by rw [← norm_mul]
-    _ = ‖(μ • x) i‖ := by simp [Pi.smul_apply]
-    _ = ‖((A.map (algebraMap ℝ ℂ)) *ᵥ x) i‖ := by rw [← hx_eig]
-    _ = ‖∑ j, (A i j : ℂ) * x j‖ := by simp; rfl
-    _ ≤ ∑ j, ‖(A i j : ℂ) * x j‖ := by apply norm_sum_le
-    _ = ∑ j, A i j * ‖x j‖ := by
-      simp only [Complex.norm_mul, norm_real, Real.norm_eq_abs, abs_of_nonneg (hA_nonneg _ _)]
+    (‖μ‖ : ℝ) * ‖x i‖ = ‖∑ j, (A i j : ℂ) * x j‖ := h.symm
+    _ ≤ ∑ j, ‖(A i j : ℂ) * x j‖ := norm_sum_le _ _
     _ = (A *ᵥ fun i => ‖x i‖) i := by
-      rfl
+      simp [mulVec, dotProduct, abs_of_nonneg (hA_nonneg _ _)]
 
 omit [DecidableEq n] in
 open scoped Classical in

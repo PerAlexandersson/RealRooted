@@ -173,14 +173,9 @@ lemma edge_factor_of_indep (T : Finset V) (hT : G.IsIndepSet (T : Set V)) (e : G
   obtain ⟨e, he⟩ := e
   induction e using Sym2.ind with
   | _ a b =>
-    have hab : G.Adj a b := he
-    rw [natCard_dart_subtype]
-    simp only
-    rw [card_dart_filter_edge (fun v => v ∉ T) a b hab,
-      card_dart_filter_edge (fun v => v ∈ T) a b hab]
-    have : ¬ (a ∈ T ∧ b ∈ T) := by
-      rintro ⟨ha, hb⟩
-      exact hT (by exact_mod_cast ha) (by exact_mod_cast hb) (G.ne_of_adj hab) hab
+    have : ¬ (a ∈ T ∧ b ∈ T) := fun ⟨ha, hb⟩ => hT ha hb (G.ne_of_adj he) he
+    simp only [natCard_dart_subtype, card_dart_filter_edge (fun v => v ∉ T) a b he,
+      card_dart_filter_edge (fun v => v ∈ T) a b he]
     by_cases ha : a ∈ T <;> by_cases hb : b ∈ T <;> simp_all
 
 lemma exists_edge_factor_zero (T : Finset V) (hT : ¬ G.IsIndepSet (T : Set V)) :

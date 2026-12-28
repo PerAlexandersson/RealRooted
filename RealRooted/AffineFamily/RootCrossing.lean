@@ -307,17 +307,9 @@ theorem eval_pos_iff_of_not_exists_pos_isRoot_add_right
     {f g : ℝ[X]} {x : ℝ} (hfx : f.eval x ≠ 0) (hgx : g.eval x ≠ 0)
     (hno : ¬ ∃ μ : ℝ, 0 < μ ∧ (f + C μ * g).IsRoot x) :
     (0 < f.eval x ↔ 0 < g.eval x) := by
-  have hnot_mul : ¬ f.eval x * g.eval x < 0 := by
-    exact fun hmul => hno ((exists_pos_isRoot_add_right_iff_eval_mul_neg hfx).mpr hmul)
-  constructor
-  · intro hfpos
-    by_contra hnot
-    have hgneg : g.eval x < 0 := lt_of_le_of_ne (le_of_not_gt hnot) hgx
-    exact hnot_mul (by nlinarith)
-  · intro hgpos
-    by_contra hnot
-    have hfneg : f.eval x < 0 := lt_of_le_of_ne (le_of_not_gt hnot) hfx
-    exact hnot_mul (by nlinarith)
+  rw [exists_pos_isRoot_add_right_iff_eval_mul_neg hfx] at hno
+  constructor <;> intro h <;> by_contra! hc <;>
+    nlinarith [lt_of_le_of_ne hc (by assumption)]
 
 /-- Same-sign endpoint evaluations rule out positive right-pencil roots at the
 fixed point. -/

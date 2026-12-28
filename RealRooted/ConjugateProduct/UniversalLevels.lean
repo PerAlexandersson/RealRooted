@@ -113,16 +113,11 @@ theorem eq_eval_of_mem_realRootedLevels_of_repeated_critical {φ : ℝ[X]} {r c 
     (hc : φ.derivative.eval c = 0) (hc' : φ.derivative.derivative.eval c = 0) :
     r = φ.eval c := by
   by_contra hne
-  have hnonzero : (φ - C r).eval c ≠ 0 := by
-    simpa only [eval_sub, eval_C, sub_ne_zero] using Ne.symm hne
-  have hder : (φ - C r).derivative ≠ 0 := by
-    rw [derivative_sub, derivative_C, sub_zero]
-    exact derivative_ne_zero.mpr hd
   have hforms := RealRooted.laguerreForm_eval_nonneg_and_secondLaguerreForm_eval_nonneg hr
-  have hneg := RealRooted.eval_mul_eval_derivative_derivative_neg_of_forms_nonneg hder
-    (fun t => (hforms t).1) (fun t => (hforms t).2)
-    (by simpa only [derivative_sub, derivative_C, sub_zero] using hc) hnonzero
-  simp only [derivative_sub, derivative_C, sub_zero, hc', mul_zero, lt_self_iff_false] at hneg
+  have hneg := RealRooted.eval_mul_eval_derivative_derivative_neg_of_forms_nonneg
+    (by simpa using derivative_ne_zero.mpr hd) (fun t => (hforms t).1) (fun t => (hforms t).2)
+    (by simpa using hc) (by simpa [sub_eq_zero] using Ne.symm hne)
+  simp [hc'] at hneg
 
 open Classical in
 /-- With a repeated real critical point, there is only one possible admissible level;

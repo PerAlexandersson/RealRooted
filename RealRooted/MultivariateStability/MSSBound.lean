@@ -259,14 +259,11 @@ private theorem eval_shift {m : ℕ} (x : ℝ) (P : MvPolynomial (Fin m) ℝ) :
       | Sum.inr _ => 0) (shift P) =
       MvPolynomial.eval (fun _ : Fin m => x) P := by
   induction P using MvPolynomial.induction_on with
-  | C a =>
-      simp only [shift, MvPolynomial.eval₂Hom_C, MvPolynomial.eval_C]
-  | add P Q hP hQ =>
-      simp only [map_add, hP, hQ]
+  | C a => simp [shift]
+  | add P Q hP hQ => simp [hP, hQ]
   | mul_X P i hP =>
       rw [map_mul, MvPolynomial.eval_mul, hP]
-      simp only [shift, MvPolynomial.eval₂Hom_X', map_add,
-        MvPolynomial.eval_X, MvPolynomial.eval_mul, zero_add]
+      simp [shift]
 
 private theorem shift_realDetPencil {n m : ℕ}
     (As : Fin m → Matrix (Fin n) (Fin n) ℝ) (hsum : ∑ i, As i = 1) :

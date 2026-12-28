@@ -77,14 +77,9 @@ theorem eval_causalFwdDiffPolynomial_iter_add (p : ℝ[X]) (k : ℕ) (x : ℝ) :
   induction k generalizing x with
   | zero => simp
   | succ k ih =>
-    rw [Function.iterate_succ_apply', causalFwdDiffPolynomial, eval_sub, eval_comp]
-    have hsucc : x + ((k + 1 : ℕ) : ℝ) = (x + 1) + (k : ℝ) := by
-      push_cast
-      ring
-    have hsub : (X - C 1 : ℝ[X]).eval ((x + 1) + (k : ℝ)) = x + (k : ℝ) := by
-      simp only [eval_sub, eval_X, eval_C]
-      ring
-    rw [hsucc, hsub, ih (x + 1), ih x]
+    rw [Function.iterate_succ_apply', causalFwdDiffPolynomial, eval_sub, eval_comp,
+      show x + ((k + 1 : ℕ) : ℝ) = (x + 1) + k by push_cast; ring,
+      show (X - C 1 : ℝ[X]).eval ((x + 1) + k) = x + k by simp; ring, ih (x + 1), ih x]
     simp only [Function.iterate_succ_apply', fwdDiff]
 
 /-- Before exceeding the natural degree of a nonzero polynomial, iterating

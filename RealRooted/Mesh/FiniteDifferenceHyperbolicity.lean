@@ -223,18 +223,11 @@ namespace PolyFiniteDifferenceOp
 private theorem eq_monomial_of_roots_eq_zero (p : ℂ[X])
     (h : ∀ z : ℂ, p.eval z = 0 → z = 0) :
     p = monomial p.roots.card p.leadingCoeff := by
-  have hm : p.roots.map (fun z => X - C z) =
-      p.roots.map (fun _ => (X : ℂ[X])) := by
-    apply Multiset.map_congr rfl
-    intro z hz
-    rw [h z ((mem_roots (ne_zero_of_mem_roots hz)).1 hz)]
-    simp
-  calc
-    p = C p.leadingCoeff * (p.roots.map (fun z => X - C z)).prod :=
-      (IsAlgClosed.splits p).eq_prod_roots
-    _ = monomial p.roots.card p.leadingCoeff := by
-      rw [hm]
-      simp [C_mul_X_pow_eq_monomial]
+  have hr : p.roots = Multiset.replicate p.roots.card 0 :=
+    Multiset.eq_replicate_card.2 fun z hz =>
+      h z ((mem_roots (ne_zero_of_mem_roots hz)).1 hz)
+  conv_lhs => rw [(IsAlgClosed.splits p).eq_prod_roots, hr]
+  simp [C_mul_X_pow_eq_monomial]
 
 /-- The exponential obstruction in BKS (2016), Lemma 8: a polynomial with two
 nonzero coefficients gives a non-real zero after substitution of the exponential. -/

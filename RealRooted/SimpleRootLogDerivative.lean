@@ -33,11 +33,8 @@ theorem eval_derivative_derivative_div_eval_derivative_of_splits (hs : p.Splits)
   have hq : (p /ₘ (X - C r)).eval r = p.derivative.eval r := by
     conv_rhs => rw [← hfactor]
     simp
-  have hqs : (p /ₘ (X - C r)).Splits := by
-    refine hs.of_dvd ?_ ⟨X - C r, ?_⟩
-    · rintro rfl
-      simp at hr'
-    · rw [mul_comm, hfactor]
+  have hqs : (p /ₘ (X - C r)).Splits :=
+    hs.of_dvd (by rintro rfl; simp at hr') (Dvd.intro_left _ hfactor)
   rw [eval_derivative_derivative_of_isRoot hr, ← hq, mul_div_assoc,
     hqs.eval_derivative_div_eval_of_ne_zero (hq ▸ hr'), roots_divByMonic_X_sub_C hr]
 

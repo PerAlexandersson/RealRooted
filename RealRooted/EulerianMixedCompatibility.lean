@@ -59,13 +59,10 @@ private theorem eval_ratio_eq_sum_residues
       ∑ s ∈ p.roots.toFinset,
         (q.eval s / p.derivative.eval s) / (x - s) := by
   nth_rewrite 1 [← lagInterp_eq_g hp_splits hp_nodup hpdeg hqdeg]
-  unfold lagInterp
-  rw [eval_finsetSum, Finset.sum_div]
+  simp only [lagInterp, eval_finsetSum, Finset.sum_div]
   refine Finset.sum_congr rfl fun s hs => ?_
-  rw [eval_mul, eval_C, mul_div_assoc]
-  rw [eval_divByMonic_X_sub_C_div_eval
-    (isRoot_of_mem_roots (Multiset.mem_toFinset.mp hs)) hx]
-  ring
+  rw [eval_mul, eval_C, mul_div_assoc, eval_divByMonic_X_sub_C_div_eval
+    (isRoot_of_mem_roots (Multiset.mem_toFinset.mp hs)) hx, mul_one_div]
 
 /-- Every nonnegative residue term is bounded by the full positive-axis
 ratio.  This is the exact quantitative input in the mixed Euler argument. -/

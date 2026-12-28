@@ -41,18 +41,13 @@ lemma rowDifference_mul_last (B : Matrix (Fin (n + 1)) (Fin (n + 1)) R) (j : Fin
 lemma det_rowDifference : (rowDifference R n).det = 1 := by
   rw [Matrix.det_of_isUpperTriangular]
   · refine Finset.prod_eq_one fun i _ => ?_
-    induction i using Fin.lastCases with
-    | last => simp [rowDifference]
-    | cast i => simp [rowDifference, (Fin.castSucc_lt_succ).ne]
+    induction i using Fin.lastCases <;> simp [rowDifference, (Fin.castSucc_lt_succ).ne]
   · intro i k hki
     induction i using Fin.lastCases with
-    | last =>
-      have : k ≠ Fin.last n := ne_of_lt hki
-      simp [rowDifference, this]
+    | last => simp [rowDifference, (ne_of_lt hki : k ≠ Fin.last n)]
     | cast i =>
-      have h1 : k ≠ i.castSucc := hki.ne
-      have h2 : k ≠ i.succ := (hki.trans Fin.castSucc_lt_succ).ne
-      simp [rowDifference, h1, h2]
+      simp [rowDifference, (ne_of_lt hki : k ≠ i.castSucc),
+        (ne_of_lt (hki.trans Fin.castSucc_lt_succ) : k ≠ i.succ)]
 
 /-- **Determinant of a matrix with constant upper-triangular columns.** If `B i j = B j j` for
 `i ≤ j`, then `det B = B n n * ∏ i < n, (B i i - B (i + 1) i)`. -/
