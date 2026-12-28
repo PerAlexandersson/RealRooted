@@ -237,18 +237,9 @@ lemma signVariations_eq_zero_of_forall_nonpos (l : List ℝ)
 lemma signVariations_append_nonpos_nonneg_le_one (l₁ l₂ : List ℝ)
     (h₁ : ∀ x ∈ l₁, x ≤ 0) (h₂ : ∀ x ∈ l₂, 0 ≤ x) :
     (l₁ ++ l₂).signVariations ≤ 1 := by
-  have hnonneg : ∀ x ∈ l₁.map Neg.neg, 0 ≤ x := by
-    intro x hx
-    simp only [List.mem_map] at hx
-    rcases hx with ⟨y, hy, rfl⟩
-    exact neg_nonneg.mpr (h₁ y hy)
-  have hnonpos : ∀ x ∈ l₂.map Neg.neg, x ≤ 0 := by
-    intro x hx
-    simp only [List.mem_map] at hx
-    rcases hx with ⟨y, hy, rfl⟩
-    exact neg_nonpos.mpr (h₂ y hy)
-  have h := signVariations_append_nonneg_nonpos_le_one
-    (l₁.map Neg.neg) (l₂.map Neg.neg) hnonneg hnonpos
+  have h := signVariations_append_nonneg_nonpos_le_one (l₁.map Neg.neg) (l₂.map Neg.neg)
+    (by simpa only [List.forall_mem_map, neg_nonneg] using h₁)
+    (by simpa only [List.forall_mem_map, neg_nonpos] using h₂)
   rw [← List.signVariations_neg (l₁ ++ l₂)]
   simpa [List.map_append] using h
 

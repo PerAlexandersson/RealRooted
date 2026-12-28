@@ -415,15 +415,10 @@ theorem sequenceDelta_row_eq_zero_or_splits {r : ℕ} (hr : 0 < r)
     (hseednn : HasNonnegCoeffs (reconstructedVeroneseParent r a b P 0))
     (hseedsplits : (reconstructedVeroneseParent r a b P 0).Splits) (n : ℕ) :
     P n = 0 ∨ (P n).Splits := by
-  let H := reconstructedVeroneseParent r a b P 0
-  have hparentnn : HasNonnegCoeffs (veroneseProductParent a b H n) :=
-    veroneseProductParent_hasNonnegCoeffs ha (fun i ↦ (hb i).le) hseednn n
-  have hparentsplits : (veroneseProductParent a b H n).Splits :=
-    veroneseProductParent_splits (fun i ↦ (hb i).ne') hseedsplits n
   have hsection := splits_veroneseSectionPolynomial_of_splits_nonneg
-    hparentnn hparentsplits hr (by lia : r - 1 < r)
-  have hrow := veroneseSectionPolynomial_seed_mul_prod_eq hr
-    (fun i ↦ (hb i).ne') hcycle n
-  simpa [H, veroneseProductRow, veroneseProductParent, hrow] using hsection
+    (veroneseProductParent_hasNonnegCoeffs ha (fun i ↦ (hb i).le) hseednn n)
+    (veroneseProductParent_splits (fun i ↦ (hb i).ne') hseedsplits n) hr (by lia : r - 1 < r)
+  have hrow := veroneseSectionPolynomial_seed_mul_prod_eq hr (fun i ↦ (hb i).ne') hcycle n
+  simpa [veroneseProductRow, veroneseProductParent, hrow] using hsection
 
 end RealRooted

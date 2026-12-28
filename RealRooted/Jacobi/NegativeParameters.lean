@@ -34,17 +34,13 @@ theorem shiftedJacobi_neg_nat_neg_nat_splits
     (shiftedJacobi n (-(p : ℝ)) (-(q : ℝ))).Splits := by
   by_cases hs : p + q ≤ n
   · rw [shiftedJacobi_neg_nat_neg_nat n p q hs]
-    have hp' : (-1 : ℝ) < p := by have := Nat.cast_nonneg (α := ℝ) p; linarith
-    have hq' : (-1 : ℝ) < q := by have := Nat.cast_nonneg (α := ℝ) q; linarith
-    have hx : (X : ℝ[X]).Splits := Splits.X
     have h1 : (1 - X : ℝ[X]).Splits := by
-      have heq : (1 - X : ℝ[X]) = -(X - C 1) := by simp
-      rw [heq]
+      rw [← map_one C, ← neg_sub]
       exact (Splits.X_sub_C 1).neg
-    exact ((hx.pow p).mul ((h1.pow q).mul (shiftedJacobi_splits _ hp' hq'))).C_mul _
-  · have hz := (shiftedJacobi_eq_zero_iff n (-(p : ℝ)) (-(q : ℝ))).mpr
-      ⟨p, q, by lia, hp, by lia, hq, rfl, rfl, by lia⟩
-    rw [hz]
+    exact ((Splits.X.pow p).mul ((h1.pow q).mul (shiftedJacobi_splits _
+      (neg_one_lt_zero.trans_le p.cast_nonneg) (neg_one_lt_zero.trans_le q.cast_nonneg)))).C_mul _
+  · rw [(shiftedJacobi_eq_zero_iff n (-(p : ℝ)) (-(q : ℝ))).mpr
+      ⟨p, q, by lia, hp, by lia, hq, rfl, rfl, by lia⟩]
     exact Splits.zero
 
 /-- In the nonzero range, every root is an endpoint or belongs to the open unit interval. -/

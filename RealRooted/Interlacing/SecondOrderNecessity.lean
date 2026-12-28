@@ -266,16 +266,10 @@ private theorem secondOrder_upper_expression_pos
     (h2bc : a * d + K < 2 * b * c) :
     0 < b * c ^ 2 - a * d * c +
       f * (a ^ 2 - m * (d ^ 2 - 4 * b * f)) := by
-  have hdiff : 0 < (2 * b * c - a * d) ^ 2 - K ^ 2 := by
-    have hminus : 0 < 2 * b * c - a * d - K := by nlinarith only [h2bc]
-    have hplus : 0 < 2 * b * c - a * d + K := by nlinarith only [h2bc, hK]
-    nlinarith only [mul_pos hminus hplus]
-  have hid : (2 * b * c - a * d) ^ 2 - K ^ 2 =
-      4 * b * (b * c ^ 2 - a * d * c +
-        f * (a ^ 2 - m * (d ^ 2 - 4 * b * f))) := by
-    rw [hKsq, hdisc]
-    ring
-  nlinarith only [hdiff, hid, hb]
+  subst hdisc
+  have h := mul_pos (by linarith : 0 < 2 * b * c - a * d - K)
+    (by linarith : 0 < 2 * b * c - a * d + K)
+  nlinarith only [h, hKsq, hb]
 
 /-- Above the explicit upper threshold, the scalar data have the signs needed
 by the limiting-quadratic obstruction. -/

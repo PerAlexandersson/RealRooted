@@ -80,15 +80,9 @@ theorem sign_add_pos_of_quadratic_cos_of_contract
     (huv : |u| + |v| < 1) (hθ0 : 0 < θ) (hθπ : θ < Real.pi)
     {N j : ℕ} (hN : 2 ≤ N) (hnode : (N : ℝ) * θ = j * Real.pi) :
     0 < (-1 : ℝ) ^ j * (D N + S N) := by
-  have hbound := abs_lt_of_quadratic_of_abs_add_lt_one hS huv hA h0 h1 hN
-  have hval := eq_neg_one_pow_mul_of_quadratic_cos hD hθ0 hθπ hnode
-  have hsq : (-1 : ℝ) ^ j * (-1 : ℝ) ^ j = 1 := by
-    rw [← pow_add, ← two_mul, pow_mul]
-    norm_num
-  have hsmall : |(-1 : ℝ) ^ j * S N| < D 0 := by
-    simpa only [abs_mul, abs_neg_one_pow, one_mul] using hbound
-  rw [hval, mul_add, ← mul_assoc, hsq, one_mul]
-  linarith [(abs_lt.mp hsmall).1]
+  have hb := abs_lt.mp (abs_lt_of_quadratic_of_abs_add_lt_one hS huv hA h0 h1 hN)
+  rw [eq_neg_one_pow_mul_of_quadratic_cos hD hθ0 hθπ hnode]
+  rcases neg_one_pow_eq_or ℝ j with h | h <;> rw [h] <;> linarith [hb.1, hb.2]
 
 /-- Integer-node form of Theorem 1, with exactly the integer indexing in the manuscript. -/
 theorem sign_add_pos_of_quadratic_cos_of_contract_int

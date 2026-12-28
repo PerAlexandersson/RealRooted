@@ -528,16 +528,12 @@ theorem pairExpansion_dom {J : Set ℝ} {r : ℝ → ℝ}
     (hg : ∀ t ∈ J, gapCondition t (r t) < 0)
     (hK : ∀ t ∈ J, 0 < dominationCondition t (r t)) :
     (pairExpansion J r hc hr hy ht₀).Dom J 1 := by
-  apply PairExpansion.dom_of_single_mode _
-    (fun t ↦ (thirdAmplitude t (r t) : ℂ)) (fun t ↦ (r t : ℂ))
-  · intro n t ht
-    simp [pairExpansion, ← Complex.ofReal_pow]
-  · exact fun t ht => norm_real_lt_norm_eigenvalue (hy t ht).le (hg t ht)
-  · intro t ht
-    change ‖(thirdAmplitude t (r t) : ℂ)‖ ≤ 2 * ‖amplitude t (r t)‖
-    rw [Complex.norm_real, Real.norm_eq_abs]
-    exact (abs_thirdAmplitude_lt_two_norm_amplitude (hy t ht) (hK t ht)).le
-  · exact fun _ ht ↦ ht
+  refine PairExpansion.dom_of_single_mode _ (fun t ↦ (thirdAmplitude t (r t) : ℂ))
+    (fun t ↦ (r t : ℂ)) (fun n t ht ↦ by simp [pairExpansion, ← Complex.ofReal_pow])
+    (fun t ht ↦ norm_real_lt_norm_eigenvalue (hy t ht).le (hg t ht)) (fun t ht ↦ by
+      rw [Complex.norm_real, Real.norm_eq_abs]
+      exact (abs_thirdAmplitude_lt_two_norm_amplitude (hy t ht) (hK t ht)).le)
+    fun _ ht ↦ ht
 
 /-- Every continuous real characteristic branch on a negative-discriminant domain
 has an exact pair expansion. -/

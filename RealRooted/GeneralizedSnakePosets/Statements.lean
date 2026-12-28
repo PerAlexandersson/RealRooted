@@ -139,13 +139,7 @@ theorem shiftedDifferenceInterlacing_next_eq_of_narayanaAuxiliaryGRecurrence
     hrec (n := m) (by linarith)
   have hrec_succ : X * G m = P (m + 1) - (1 + X) * P m := by
     simpa using hrec (n := m + 1) (by linarith)
-  rw [show
-      (1 + X) * ((C lam * X + C nu) * P (m - 1) + P m) +
-          X * ((C lam * X + C nu) * G (m - 1) + G m) =
-        (C lam * X + C nu) * ((1 + X) * P (m - 1) + X * G (m - 1)) +
-          ((1 + X) * P m + X * G m) by ring]
-  rw [hrec_m, hrec_succ]
-  ring
+  linear_combination (-(C lam * X + C nu)) * hrec_m - hrec_succ
 
 /-- Bundled root-sum assembly theorem for the shifted difference interlacing claim.
 

@@ -54,20 +54,16 @@ def radialSchurMinor (c : ℕ → ℂ) (d k : ℕ) : ℂ[X] :=
 theorem schurPolynomialMatrix_eq_diagonal_mul (c : ℕ → ℂ) {d k : ℕ} (hk : k ≤ d) :
     schurPolynomialMatrix c d k =
       Matrix.diagonal (fun i : Fin k => (X : ℂ[X]) ^ i.val) * radialSchurMatrix c d k := by
-  apply Matrix.ext
-  intro i j
+  refine Matrix.ext fun i j => ?_
   simp only [Matrix.diagonal_mul, schurPolynomialMatrix, radialSchurMatrix, Finset.mul_sum]
   refine Finset.sum_congr rfl fun l hl => ?_
   have hlj : l ≤ j.val := by
     have := Finset.mem_range.1 hl
     lia
   have hid : i.val ≤ d := i.isLt.le.trans hk
-  have hhigh : i.val + (d + l - i.val) = d + l := by lia
-  have hlow : i.val + (j.val - l) = i.val + j.val - l := by lia
-  simp only [mul_sub]
-  congr 1 <;> rw [← mul_assoc, mul_comm (X ^ i.val), mul_assoc, ← pow_add]
-  · rw [hhigh]
-  · rw [hlow]
+  simp only [mul_sub, mul_left_comm (X ^ i.val), ← pow_add]
+  rw [show i.val + (d + l - i.val) = d + l by lia,
+    show i.val + (j.val - l) = i.val + j.val - l by lia]
 
 /-- Exact radial factorization of every leading determinant, as a polynomial
 identity. In particular it survives specialization at squared radius zero. -/

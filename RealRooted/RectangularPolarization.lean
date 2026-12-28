@@ -34,20 +34,16 @@ def rectangularPolarization (m n : ℕ) (p : ℂ[X]) :
 theorem isMultiaffine_rectangularPolarization (m n : ℕ) (p : ℂ[X]) :
     MvPolynomial.IsMultiaffine (rectangularPolarization m n p) := by
   unfold rectangularPolarization
-  apply MvPolynomial.IsMultiaffine.sum
-  intro k hk
+  refine MvPolynomial.IsMultiaffine.sum fun k _ => ?_
   rw [mul_assoc]
   apply MvPolynomial.IsMultiaffine.C_mul
-  apply MvPolynomial.IsMultiaffine.mul_of_disjoint_vars
-  · exact (MvPolynomial.IsMultiaffine.esymm k).rename Sum.inl_injective
-  · exact (MvPolynomial.IsMultiaffine.esymm (m + k)).rename Sum.inr_injective
-  · rw [Finset.disjoint_left]
-    intro v hvleft hvright
-    obtain ⟨i, hi, hiv⟩ := MvPolynomial.mem_vars_rename Sum.inl
-      (MvPolynomial.esymm (Fin n) ℂ k) hvleft
-    obtain ⟨j, hj, hjv⟩ := MvPolynomial.mem_vars_rename Sum.inr
-      (MvPolynomial.esymm (Fin (m + n)) ℂ (m + k)) hvright
-    exact Sum.inl_ne_inr (hiv.trans hjv.symm)
+  refine MvPolynomial.IsMultiaffine.mul_of_disjoint_vars
+    ((MvPolynomial.IsMultiaffine.esymm k).rename Sum.inl_injective)
+    ((MvPolynomial.IsMultiaffine.esymm (m + k)).rename Sum.inr_injective) ?_
+  refine Finset.disjoint_left.2 fun v hl hr => ?_
+  obtain ⟨i, -, rfl⟩ := MvPolynomial.mem_vars_rename _ _ hl
+  obtain ⟨j, -, hj⟩ := MvPolynomial.mem_vars_rename _ _ hr
+  exact Sum.inl_ne_inr hj.symm
 
 /-- Evaluation formula for the rectangular polarization. -/
 theorem eval_rectangularPolarization (m n : ℕ) (p : ℂ[X])

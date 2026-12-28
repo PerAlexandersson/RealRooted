@@ -162,16 +162,11 @@ theorem shiftedJacobiMonic_noCommonRoot_beta_add_one (n : ℕ) {α β : ℝ}
   cases n with
   | zero => simp [Polynomial.IsRoot.def]
   | succ m =>
-      obtain ⟨a, b, ha, hb, hcombination⟩ :=
+      obtain ⟨a, b, -, hb, hcombination⟩ :=
         exists_shiftedJacobiMonic_beta_add_one_linearCombination m hα hβ
       intro r hf hF
-      have heval := congrArg (Polynomial.eval r) hcombination
-      rw [Polynomial.IsRoot.def] at hf hF
-      simp only [eval_add, eval_mul, eval_C, hf, hF, mul_zero] at heval
-      have hg : (shiftedJacobiMonic m α (β + 1)).IsRoot r := by
-        rw [Polynomial.IsRoot.def]
-        nlinarith
-      exact shiftedJacobiMonic_noCommonRoot_succ m (by linarith) (by linarith) r hg hf
+      refine shiftedJacobiMonic_noCommonRoot_succ m (by linarith) (by linarith) r ?_ hf
+      simpa [hf.eq_zero, hF.eq_zero, hb.ne] using congrArg (Polynomial.eval r) hcombination
 
 /-- Increasing the first Jacobi parameter by one moves the roots to the right
 in the shifted variable. -/
