@@ -27,13 +27,9 @@ theorem isRightHalfPlaneStable_of_monic_tendsto_eval
     (hstable : ∀ k, IsRightHalfPlaneStable (P k))
     (heval : ∀ z : ℂ, Tendsto (fun k => (P k).eval z) atTop (𝓝 (p₀.eval z))) :
     IsRightHalfPlaneStable p₀ := by
-  intro z hz hroot
-  have hzroots : z ∈ p₀.roots := mem_roots'.mpr ⟨hp₀, hroot⟩
-  have hzclosed : z ∈ {w : ℂ | w.re ≤ 0} := by
-    apply Polynomial.roots_mem_of_tendsto_eval (N := N)
-      (isClosed_le Complex.continuous_re continuous_const) hm hdegree
-      (fun k w hw => ?_) heval z hzroots
-    exact le_of_not_gt fun hwre => hstable k w hwre (mem_roots'.mp hw).2
-  exact (not_le_of_gt hz) hzclosed
+  exact fun z hz hroot => not_le_of_gt hz <| roots_mem_of_tendsto_eval
+    (isClosed_le Complex.continuous_re continuous_const) hm hdegree
+    (fun k w hw => le_of_not_gt (hstable k w · (mem_roots'.1 hw).2)) heval z
+    (mem_roots'.2 ⟨hp₀, hroot⟩)
 
 end RealRooted

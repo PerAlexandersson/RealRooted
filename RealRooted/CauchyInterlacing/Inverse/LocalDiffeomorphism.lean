@@ -50,13 +50,9 @@ theorem isProperMap_domRestrict_of_isBounded_preimage {D : Set E} (hD : IsClosed
   have : ProperSpace E := FiniteDimensional.proper_rclike ℝ E
   have : ProperSpace F := FiniteDimensional.proper_rclike ℝ F
   refine isProperMap_iff_isCompact_preimage.mpr ⟨hcont.domRestrict, fun K hK ↦ ?_⟩
-  have hpre_closed : IsClosed (D ∩ H ⁻¹' K) :=
-    hcont.preimage_isClosed_of_isClosed hD hK.isClosed
-  have hpre_bdd : Bornology.IsBounded (D ∩ H ⁻¹' K) := hbdd K hK.isBounded
-  have hcomp : IsCompact (D ∩ H ⁻¹' K) :=
-    Metric.isCompact_of_isClosed_isBounded hpre_closed hpre_bdd
   rw [IsEmbedding.subtypeVal.isCompact_iff]
-  convert hcomp using 1
+  convert Metric.isCompact_of_isClosed_isBounded
+    (hcont.preimage_isClosed_of_isClosed hD hK.isClosed) (hbdd K hK.isBounded) using 1
   ext x
   simp [Set.domRestrict, and_comm]
 

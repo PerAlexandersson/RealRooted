@@ -337,11 +337,8 @@ theorem isLaguerrePolyaTypeI_product {c : ℝ} (hc : 0 ≤ c) (m : ℕ) {σ : �
       ((LaguerrePolya.isPFPolynomial_one_add_C_mul_X (by positivity)).pow n)).mul ?_
     exact Finset.prod_induction _ IsPFPolynomial (fun _ _ => IsPFPolynomial.mul)
       IsPFPolynomial.one fun k _ => LaguerrePolya.isPFPolynomial_one_add_C_mul_X (hy0 k)
-  · refine (LaguerrePolya.tendstoLocallyUniformly_typeIApprox c m σ y hy).congr fun n => ?_
-    intro z
-    simp only [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_prod, Polynomial.map_add,
-      Polynomial.map_one, map_C, map_X, eval_mul, eval_pow, eval_prod, eval_add, eval_one,
-      eval_C, eval_X, Complex.ofRealHom_eq_coe, Complex.ofReal_div, Complex.ofReal_natCast]
+  · refine (LaguerrePolya.tendstoLocallyUniformly_typeIApprox c m σ y hy).congr fun n z => ?_
+    simp [Polynomial.map_prod, eval_prod, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]
     ring
 
 end RealRooted

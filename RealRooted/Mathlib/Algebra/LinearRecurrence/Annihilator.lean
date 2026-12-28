@@ -65,15 +65,7 @@ theorem isSolution_iff_aeval_charPoly_eq_zero (E : LinearRecurrence R) (u : ℕ 
         u (n + E.order) - ∑ i, E.coeffs i * u (n + i) := by
     simp [LinearRecurrence.charPoly, ← C_mul_X_pow_eq_monomial,
       forwardShift_pow_apply]
-  constructor
-  · intro h
-    ext n
-    rw [hcalc]
-    exact sub_eq_zero.mpr (h n)
-  · intro h n
-    have := congr_fun h n
-    rw [hcalc] at this
-    exact sub_eq_zero.mp this
+  simp only [IsSolution, funext_iff, hcalc, Pi.zero_apply, sub_eq_zero]
 
 /-- If a recurrence's characteristic polynomial is a product of coprime
 factors, each solution is a sum of sequences annihilated by the two factors

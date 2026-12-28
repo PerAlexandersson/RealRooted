@@ -31,16 +31,12 @@ theorem isNegativeSimple_generalStep_of_natDegree
     (hQ : ∀ t ≤ 0, comparisonDefect κ a b u v t < 0) :
     IsNegativeSimple (generalStep κ a b u v q) ∧
       (generalStep κ a b u v q).natDegree = m + 1 := by
-  cases m with
-  | zero =>
-      exact isNegativeSimple_generalStep_zero κ a b u v q hκ ha hb (by simpa using hell 0 le_rfl)
-        hq hqdeg
-  | succ m =>
-      have hqcoeff : HasNonnegCoeffs q :=
-        ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hq.2.1).2
-          ⟨hq.2.2.2.1, fun r hr => (hq.2.2.2.2 r hr).le⟩).1
-      exact isNegativeSimple_generalStep_of_pos κ a b u v q (m + 1) (by lia) hq hqdeg hκ ha hb hell
-        hQ hqcoeff
+  rcases m with _ | m
+  · exact isNegativeSimple_generalStep_zero κ a b u v q hκ ha hb (by simpa using hell 0 le_rfl)
+      hq hqdeg
+  · exact isNegativeSimple_generalStep_of_pos κ a b u v q (m + 1) (by lia) hq hqdeg hκ ha hb hell
+      hQ ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hq.2.1).2
+        ⟨hq.2.2.2.1, fun r hr => (hq.2.2.2.2 r hr).le⟩).1
 
 /-- **Lemma B′.** `T ((X - C ρ) * q)` strictly interlaces `T q` on the right, with no common
 root, for every real `ρ`. -/

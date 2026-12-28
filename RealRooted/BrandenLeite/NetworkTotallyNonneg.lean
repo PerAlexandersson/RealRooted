@@ -27,18 +27,13 @@ nonnegativity of the literal path matrix. -/
 theorem isTotallyNonneg_networkMatrix_of_nonneg_le (weights : ℕ → ℕ → ℝ)
     (hweights : ∀ n k, k ≤ n → 0 ≤ weights n k) :
     Matrix.IsTotallyNonneg (networkMatrix weights) := by
-  let extend : ℕ → ℕ → ℝ := fun n k => if k ≤ n then weights n k else 0
-  have hextend : ∀ n k, 0 ≤ extend n k := by
-    intro n k
-    simp only [extend]
-    split
-    · exact hweights _ _ ‹_›
-    · exact le_rfl
-  have hmatrix : networkMatrix extend = networkMatrix weights := by
+  have hmatrix : networkMatrix (fun n k => if k ≤ n then weights n k else 0) =
+      networkMatrix weights := by
     ext n k
-    exact networkPathSum_congr_of_le_lt extend weights n k fun i j hji _ => by
-      simp [extend, hji]
+    exact networkPathSum_congr_of_le_lt _ weights n k fun i j hji _ => by simp [hji]
   rw [← hmatrix]
-  exact isTotallyNonneg_networkMatrix extend hextend
+  exact isTotallyNonneg_networkMatrix _ fun n k => by
+    split_ifs with h
+    exacts [hweights _ _ h, le_rfl]
 
 end RealRooted.BrandenLeite

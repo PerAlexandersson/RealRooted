@@ -170,16 +170,10 @@ private theorem isParkingWord_cyclicValueShift_iff (c : Fin (n + 1)) (s : ℕ) (
     IsParkingWord (cyclicValueShift c w) ↔
       ∀ k < n + 1, parkingHeight w s ≤ parkingHeight w (s + k) := by
   unfold IsParkingWord parkingHeight
-  constructor
-  · intro h k hk
-    have hc := card_filter_cyclicValueShift w c s k hs (by lia) hsc
-    have h1 := h k (by lia)
-    push_cast
-    lia
-  · intro h k hk
-    have hc := card_filter_cyclicValueShift w c s k hs (by lia) hsc
-    have h1 := h k (by lia)
-    push_cast at h1
+  constructor <;> intro h k hk <;>
+    have hc := card_filter_cyclicValueShift w c s k hs (by lia) hsc <;>
+    have h1 := h k (by lia) <;>
+    push_cast at h1 ⊢ <;>
     lia
 
 private def parkingShiftStart (n c : ℕ) : ℕ :=
