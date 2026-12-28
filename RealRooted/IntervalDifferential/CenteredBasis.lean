@@ -136,18 +136,13 @@ theorem zigzagTransform_coeff_sum (D : ℕ) (H : ℝ[X]) :
         (∑ i ∈ range (D + 1), C (H.coeff i) * zigzagBasis i (D - i)) =
       C ((D + 2).factorial : ℝ) *
         ∑ i ∈ range (D + 1), C (H.coeff i) * (X - 1) ^ i * (X + 1) ^ (D - i) := by
-  classical
   rw [zigzagTransform_finsetSum, mul_sum, mul_sum]
-  apply sum_congr rfl
-  intro i hi
+  refine sum_congr rfl fun i hi => ?_
   have hindex : i + (D - i) + 2 = D + 2 := by
     have := mem_range.mp hi
     lia
-  rw [zigzagTransform_C_mul]
-  calc
-    C 2 * (C (H.coeff i) * zigzagTransform (zigzagBasis i (D - i))) =
-        C (H.coeff i) * (C 2 * zigzagTransform (zigzagBasis i (D - i))) := by ring
-    _ = _ := by rw [zigzagBasis_transform, hindex]; ring
+  rw [zigzagTransform_C_mul, mul_left_comm, zigzagBasis_transform, hindex]
+  ring
 
 /-- The evaluation identity for an arbitrary coefficient expansion in the centered basis. -/
 theorem zigzagTransform_coeff_sum_eval (D : ℕ) (H : ℝ[X])

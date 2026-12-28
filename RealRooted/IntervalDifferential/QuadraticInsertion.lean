@@ -106,15 +106,11 @@ theorem zigzagQuadraticFactor_eval_derivative_mul_neg (F : ℝ[X])
     (hlinear : (zigzagLinearFactor a F).eval s = 0) :
     (zigzagQuadraticFactor a b F).eval s *
       (zigzagLinearFactor a F).derivative.eval s < 0 := by
-  have hpos := zigzagLinearFactor_eval_derivative_mul_pos F hF (by lia)
-    hroots a s hFs hlinear
-  have hneg := zigzagQuadraticFactor_eval_mul_neg_of_splits F hF hdeg
-    hroots a b s hdisk hs hFs hlinear
-  rcases lt_or_gt_of_ne hFs with h | h
-  · exact mul_neg_of_pos_of_neg (pos_of_mul_neg_right hneg (le_of_lt h))
-      (neg_of_mul_pos_right hpos (le_of_lt h))
-  · exact mul_neg_of_neg_of_pos (neg_of_mul_neg_right hneg (le_of_lt h))
-      (pos_of_mul_pos_right hpos (le_of_lt h))
+  have h := mul_neg_of_neg_of_pos
+    (zigzagQuadraticFactor_eval_mul_neg_of_splits F hF hdeg hroots a b s hdisk hs hFs hlinear)
+    (zigzagLinearFactor_eval_derivative_mul_pos F hF (by lia) hroots a s hFs hlinear)
+  by_contra! hc
+  nlinarith [mul_nonneg (sq_nonneg (F.eval s)) hc]
 
 /-- The quadratic and linear insertions have the endpoint signs required
 by the strict interval root criterion. -/

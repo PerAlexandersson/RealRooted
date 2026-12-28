@@ -181,18 +181,10 @@ private def A119308CoeffH (n k : ℕ) : ℝ :=
 private lemma A119308Coeff_horizontal_eq (n k : ℕ) (hk : k + 1 < n) :
     A119308Coeff n (k + 1) =
       A119308Coeff n k * A119308CoeffH n k := by
-  have hden :
-      ((k : ℝ) + 1) * ((k : ℝ) + 3) *
-          (2 * (n : ℝ) + 2 - (k : ℝ)) ≠ 0 := by
-    have hkn : (k : ℝ) + 1 < (n : ℝ) := by exact_mod_cast hk
-    have hpos : 0 <
-        ((k : ℝ) + 1) * ((k : ℝ) + 3) *
-          (2 * (n : ℝ) + 2 - (k : ℝ)) := by
-      have : 0 < 2 * (n : ℝ) + 2 - (k : ℝ) := by linarith
-      positivity
-    grind
+  have hkn : (k : ℝ) + 1 < n := by exact_mod_cast hk
+  have hk0 : (0 : ℝ) ≤ k := k.cast_nonneg
   rw [A119308CoeffH, ← mul_div_assoc]
-  apply (eq_div_iff hden).2
+  refine (eq_div_iff (mul_pos (mul_pos (by linarith) (by linarith)) (by linarith)).ne').2 ?_
   linear_combination A119308Coeff_horizontal n k hk
 
 private def A119308CoeffV (n k : ℕ) : ℝ :=

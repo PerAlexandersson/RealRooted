@@ -48,13 +48,9 @@ protected lemma CommonInterleaver.RootSlots.listAlternates_of_index_bounds
       rs.get ⟨k, by
         lia⟩ ≤ ss.get ⟨k + 1, hk⟩) :
     ListAlternates ss rs := by
-  apply listAlternates_of_getD_bounds ss rs hlen
-  · intro k hk
-    rw [getD_eq_get_of_lt ss k hk, getD_eq_get_of_lt rs k (by lia)]
-    exact hlower k hk
-  · intro k hk
-    rw [getD_eq_get_of_lt rs k (by lia), getD_eq_get_of_lt ss (k + 1) hk]
-    exact hupper k hk
+  refine listAlternates_of_getD_bounds ss rs hlen (fun k hk => ?_) fun k hk => ?_
+  · simpa [List.getElem?_eq_getElem, ← hlen, hk] using hlower k hk
+  · simpa [List.getElem?_eq_getElem, ← hlen, hk, Nat.lt_of_succ_lt hk] using hupper k hk
 
 /-- Slot transport from an ascending `StrictInterl` witness to the descending
 Chudnovsky--Seymour interval language. This is the core bridge needed to turn

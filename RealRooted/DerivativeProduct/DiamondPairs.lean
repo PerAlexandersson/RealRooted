@@ -44,16 +44,12 @@ private theorem weighted_coeff_le {l : List (ℝ × ℝ[X])}
   induction l with
   | nil => simp at hap
   | cons bp l ih =>
-    have ht : HasNonnegCoeffs (weightedSum l) :=
-      hasNonnegCoeffs_weightedSum l (fun x hx => hw x (List.mem_cons_of_mem _ hx))
-        (fun x hx => hp x (List.mem_cons_of_mem _ hx))
+    obtain ⟨hb, hl⟩ := List.forall_mem_cons.1 hw
+    obtain ⟨hbp, hpl⟩ := List.forall_mem_cons.1 hp
     rw [weightedSum_cons, coeff_add, coeff_C_mul]
     rcases List.mem_cons.mp hap with rfl | hap
-    · exact le_add_of_nonneg_right (ht n)
-    · have h := ih (fun x hx => hw x (List.mem_cons_of_mem _ hx))
-        (fun x hx => hp x (List.mem_cons_of_mem _ hx)) hap
-      exact h.trans (le_add_of_nonneg_left (mul_nonneg (hw bp (by simp))
-        (hp bp (by simp) n)))
+    · exact le_add_of_nonneg_right (hasNonnegCoeffs_weightedSum l hl hpl n)
+    · exact (ih hl hpl hap).trans (le_add_of_nonneg_left (mul_nonneg hb (hbp n)))
 
 private theorem weightedSum_filter_ne (P : ℝ[X]) :
     ∀ l : List (ℝ × ℝ[X]),

@@ -128,19 +128,11 @@ lemma xSubQuadraticQuadraticSplits_of_common_root
     {r s t μ : ℝ} (hs0 : s ≤ 0) (ht0 : t ≤ 0) (hμ : 0 < μ) :
     (X * ((X - C r) * (X - C s)) -
       C μ * ((X - C r) * (X - C t))).Splits := by
-  have hquad₀ :
-      (((X - C s) * (X - C 0)) - C μ * (X - C t)).Splits :=
-    quadraticSubLinear_splits_of_right_root_le_upper
-      (a := s) (b := 0) (c := t) hs0 ht0 hμ
   have hquad : (X * (X - C s) - C μ * (X - C t)).Splits := by
-    simpa [mul_comm, mul_left_comm, mul_assoc] using hquad₀
-  have hfactor :
-      X * ((X - C r) * (X - C s)) -
-        C μ * ((X - C r) * (X - C t)) =
-          (X - C r) * (X * (X - C s) - C μ * (X - C t)) := by
-    ring
-  rw [hfactor]
-  exact (Polynomial.Splits.X_sub_C r).mul hquad
+    simpa [mul_comm, mul_left_comm, mul_assoc] using
+      quadraticSubLinear_splits_of_right_root_le_upper hs0 ht0 hμ
+  convert (Polynomial.Splits.X_sub_C r).mul hquad using 1
+  ring
 
 /-- The normalized quadratic/quadratic x-subtraction polynomial is a genuine
 cubic. -/

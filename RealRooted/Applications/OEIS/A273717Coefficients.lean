@@ -260,16 +260,12 @@ private lemma A273717Pg_expand_succ (m k j : ℤ) :
     A273717Pg m k (j + 1) =
       -12 * ((m : ℝ) + 1 - k) * ((j : ℝ) + 1) * ((k : ℝ) - j) * ((m : ℝ) + 2 - 2 * k - j) *
         A273717Pat m k j := by
-  rw [A273717Pg, A273717Pat,
-    show m - 2 * k - (j + 1) = m - 2 * k - j - 1 from by ring,
-    show j + 1 - 1 = j from by ring,
-    show k - (j + 1) = k - j - 1 from by ring,
+  rw [A273717Pg, A273717Pat]
+  simp only [add_sub_cancel_right, sub_add_eq_sub_sub, sub_add_cancel, A273717pow_neg,
     show m - 2 * k - j - 1 + 2 = m - 2 * k - j + 1 from by ring,
-    a273717ReciprocalFactorial_shift j, a273717ReciprocalFactorial_shift (k - j - 1),
-    show k - j - 1 + 1 = k - j from by ring,
-    a273717ReciprocalFactorial_shift (m - 2 * k - j + 1),
     show m - 2 * k - j + 1 + 1 = m - 2 * k - j + 2 from by ring,
-    A273717pow_neg]
+    a273717ReciprocalFactorial_shift j, a273717ReciprocalFactorial_shift (k - j - 1),
+    a273717ReciprocalFactorial_shift (m - 2 * k - j + 1)]
   push_cast
   ring
 

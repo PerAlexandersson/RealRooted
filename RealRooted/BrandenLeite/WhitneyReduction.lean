@@ -164,15 +164,10 @@ theorem whitneyReduce_isTotallyNonneg
   apply isTotallyNonneg_of_principalSections
   intro N
   change Matrix.IsTotallyNonneg (principalSection (whitneyReduce R) (N + 1))
-  have hsection : Matrix.IsTotallyNonneg (principalSection R (N + 2)) :=
-    principalSection_isTotallyNonneg hR (N + 2)
-  have hdet : (principalSection R (N + 2)).det ≠ 0 := by
-    rw [det_principalSection_eq_one hunit]
-    exact one_ne_zero
-  have htrailing :=
-    (Matrix.whitneyClearFirst_trailing
-      (principalSection R (N + 2)) hsection hdet).1
-  rwa [whitneyClearFirst_trailing_eq_principalSection_whitneyReduce] at htrailing
+  rw [← whitneyClearFirst_trailing_eq_principalSection_whitneyReduce]
+  exact (Matrix.whitneyClearFirst_trailing (principalSection R (N + 2))
+    (principalSection_isTotallyNonneg hR (N + 2))
+    (by rw [det_principalSection_eq_one hunit]; exact one_ne_zero)).1
 
 theorem whitneyReduce_isLowerUnitriangular
     {R : LowerTriangularMatrix ℝ}
