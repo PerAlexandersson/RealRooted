@@ -84,12 +84,7 @@ theorem polynomial_coeff_quarter_pos {g : ℝ} (hg : g ≤ 1) (n : ℕ) :
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     match n with
-    | 0 => norm_num [polynomial]
-    | 1 => norm_num [polynomial]
-    | 2 => simpa only [polynomial, Nat.reduceDiv, coeff_C_zero] using
-        (show 0 < 2 - g by linarith)
-    | 3 => simpa only [polynomial, Nat.reduceDiv, coeff_C_zero] using
-        (show 0 < 3 - g by linarith)
+    | 0 | 1 | 2 | 3 => exact polynomial_coeff_zero_pos hg _
     | k + 4 =>
       rw [polynomial, coeff_add, coeff_add, show (k + 4) / 4 = k / 4 + 1 by lia,
         coeff_X_mul]

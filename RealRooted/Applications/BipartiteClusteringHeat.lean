@@ -80,20 +80,16 @@ theorem polynomial_no_common_root {c : ℝ} (hc : 0 ≤ c) (n : ℕ) (t : ℝ) :
 theorem polynomial_strictInterl {c : ℝ} (hc : 0 ≤ c) (n : ℕ) :
     StrictInterl (polynomial c n) (polynomial c (n + 1)) := by
   let B := Icc (0 : ℝ) c
-  let left : B := ⟨0, le_rfl, hc⟩
-  let right : B := ⟨c, hc, le_rfl⟩
   have : PreconnectedSpace B := Subtype.preconnectedSpace isPreconnected_Icc
-  have hpos (x : B) (j : ℕ) : HasPosLeadingCoeff (polynomial x j) := by
-    rw [HasPosLeadingCoeff, polynomial_leadingCoeff]
-    exact_mod_cast Nat.factorial_pos j
   have hco (j i : ℕ) : Continuous fun x : B => (polynomial x j).coeff i :=
     (continuous_coeff_heatDiagonal (matchingSeed j) i).comp continuous_subtype_val
   apply strictInterl_of_no_common_root_family (f := fun x : B => polynomial x (n + 1))
     (g := fun x : B => polynomial x n) (d := n + 1) (by lia)
-    (hco _) (hco _) (fun x => hpos x _) (fun x => hpos x _)
+    (hco _) (hco _) (fun x => by simp [HasPosLeadingCoeff, Nat.factorial_pos])
+    (fun x => by simp [HasPosLeadingCoeff, Nat.factorial_pos])
     (fun x => polynomial_natDegree x _) (fun x => by rw [polynomial_natDegree]; lia)
-    (fun x => polynomial_no_common_root x.2.1 n) (x₀ := left) _ right
-  simpa only [polynomial, left, heatDiagonal_zero] using (matchingSeed_interlaces n).toStrictInterl
+    (fun x => polynomial_no_common_root x.2.1 n) (x₀ := ⟨0, le_rfl, hc⟩) _ ⟨c, hc, le_rfl⟩
+  simpa only [polynomial, heatDiagonal_zero] using (matchingSeed_interlaces n).toStrictInterl
 
 /-- Consecutive bipartite heat rows interlace with degree gap one. -/
 theorem polynomial_interlaces {c : ℝ} (hc : 0 ≤ c) (n : ℕ) :

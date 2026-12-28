@@ -36,15 +36,9 @@ private theorem positivePartSeries_mul_pow_X_mul_pow
             PowerSeries.mk (X * R ^ (m - r)).coeff)) =
       ((X * R ^ m : ℝ[X]) : PowerSeries ℝ) := by
   rw [positivePartSeries_eq_mk_of_zero]
-  · rw [mk_coeff_eq, mk_polynomial_coeff, mk_polynomial_coeff,
-      ← Polynomial.coe_mul]
-    congr 1
-    calc
-      R ^ r * (X * R ^ (m - r)) = X * (R ^ r * R ^ (m - r)) := by ring
-      _ = X * R ^ (r + (m - r)) := by rw [pow_add]
-      _ = X * R ^ m := by rw [Nat.add_sub_of_le hrm]
-  · rw [mk_polynomial_coeff, mk_polynomial_coeff]
-    simp
+  · rw [mk_coeff_eq, mk_polynomial_coeff, mk_polynomial_coeff, ← Polynomial.coe_mul,
+      mul_left_comm, ← pow_add, Nat.add_sub_of_le hrm]
+  · simp [mk_polynomial_coeff]
 
 /-- Coefficients of the PF-factor numerator used for a delayed renewal row.
 The first factor is `R ^ r`, while the second is `X * R ^ (m - r)`. -/

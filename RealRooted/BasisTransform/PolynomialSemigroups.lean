@@ -391,19 +391,12 @@ private theorem rayApplicationSource_degree_leadingCoeff
     (kappa : ℝ) (c : ℕ → ℝ) (n : ℕ) :
     (rayApplicationSource kappa c n).natDegree = n ∧
       (rayApplicationSource kappa c n).leadingCoeff = 1 := by
-  let P := rayApplicationSource kappa c
-  have hrec : ∀ m, P (m + 1) =
-      (C kappa * X + C 0 * X ^ 2) * (P m).derivative +
-        (C (c m) + C 1 * X) * P m + 0 := by
-    intro m
-    rw [show P (m + 1) =
-      (X + C (c m)) * P m + C kappa * X * (P m).derivative by rfl]
-    simp only [map_zero, zero_mul, add_zero, map_one, one_mul]
-    ring_nf
-  have h := Polynomial.natDegree_and_leadingCoeff_quadratic_derivative_recurrence_of_ne_zero
-    P (fun _ => 0) (fun _ => kappa) (fun _ => 0) c (fun _ => 1)
-      hrec (by simp [P]) (by intro m; simp [P]) (by intro m; norm_num) n
-  simpa [P] using h
+  simpa using Polynomial.natDegree_and_leadingCoeff_quadratic_derivative_recurrence_of_ne_zero
+    (rayApplicationSource kappa c) (fun _ => 0) (fun _ => kappa) (fun _ => 0) c (fun _ => 1)
+    (fun m => by
+      simp [rayApplicationSource_succ]
+      ring)
+    (by simp) (fun _ => by simp) (fun _ => by norm_num) n
 
 /-- The source row at index `n` has degree `n`. -/
 theorem rayApplicationSource_natDegree (kappa : ℝ) (c : ℕ → ℝ) (n : ℕ) :

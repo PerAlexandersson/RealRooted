@@ -104,15 +104,7 @@ theorem quadratic_telescope {p q β₁ β₂ : R} {S : ℕ → R}
   | zero => simp
   | succ k ih =>
       have h := quadratic_isSolution_iff p q S |>.mp hS k
-      have hstep : S (k + 1 + 1) - β₁ * S (k + 1) =
-          β₂ * (S (k + 1) - β₁ * S k) := by
-        change S (k + 2) - β₁ * S (k + 1) = _
-        rw [h]
-        linear_combination (-(S (k + 1))) * hsum + (S k) * hprod
-      calc
-        S (k + 1 + 1) - β₁ * S (k + 1) = β₂ * (S (k + 1) - β₁ * S k) := hstep
-        _ = β₂ * (β₂ ^ k * (S 1 - β₁ * S 0)) := by rw [ih]
-        _ = β₂ ^ (k + 1) * (S 1 - β₁ * S 0) := by ring
+      linear_combination β₂ * ih + h - S (k + 1) * hsum + S k * hprod
 
 end CommRing
 

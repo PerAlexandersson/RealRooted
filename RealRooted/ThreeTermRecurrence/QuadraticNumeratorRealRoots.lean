@@ -28,17 +28,13 @@ theorem polynomial_eq_chebyshev (s u v : ℝ) (n : ℕ) :
     polynomial s u v (n + 2) =
       (X + C u) * polynomial s 0 0 (n + 1) + C (v - s) * polynomial s 0 0 n := by
   induction n using Nat.twoStepInduction with
-  | zero => simp [polynomial_two]; ring
-  | one =>
-    rw [polynomial_add_three, polynomial_two, polynomial_one, polynomial_two]
-    simp only [polynomial_one, C_0, zero_mul, add_zero, C_sub]
+  | zero | one =>
+    simp [polynomial_add_three, polynomial_two]
     ring
   | more n hprev hnext =>
     have hrec : polynomial s 0 0 (n + 2) =
         X * polynomial s 0 0 (n + 1) - C s * polynomial s 0 0 n := by
-      cases n with
-      | zero => simp [polynomial_two]; ring
-      | succ n => exact polynomial_add_three s 0 0 n
+      cases n <;> simp [polynomial]
     rw [polynomial_add_three, hprev, hnext, polynomial_add_three, hrec]
     ring
 

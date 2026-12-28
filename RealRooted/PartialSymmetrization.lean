@@ -200,16 +200,10 @@ theorem quotient_im_nonneg_of_mvUpperHalfPlaneStable_bivariate
     (hcd : 0 < (c / d).im) (z : ℂ) (hz : 0 < z.im) :
     0 ≤ ((a + b * z) / (c + d * z)).im := by
   by_contra hq
-  let w := -((a + b * z) / (c + d * z))
-  have hw : 0 < w.im := by
-    dsimp [w]
-    simp
-    linarith
-  have hstable := hP ![z, w] (by
-    intro i
-    fin_cases i <;> simp_all)
+  have hw : 0 < (-((a + b * z) / (c + d * z))).im := by simpa using hq
+  have hstable := hP ![z, -((a + b * z) / (c + d * z))] (Fin.forall_fin_two.2 ⟨hz, hw⟩)
   rw [eval_bivariateMultiaffinePolynomial] at hstable
-  exact hstable ((bivariate_eq_zero_iff a b c d z w
+  exact hstable ((bivariate_eq_zero_iff a b c d z _
     (add_mul_ne_zero_of_im_div_pos c d z hcd (le_of_lt hz))).2 rfl)
 
 /-- On the real boundary, positivity of the first quotient imaginary part is

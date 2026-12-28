@@ -439,17 +439,12 @@ private lemma quartic_stationary_gap (A B C c : ℝ) (hA : 0 < A) (hC : 0 < C)
     (hcrit : 2 * c * (2 * A * c ^ 2 - B) = 0) :
     c ^ 4 < |A * c ^ 4 - B * c ^ 2 + C| := by
   rcases mul_eq_zero.mp hcrit with hc | hc
-  · have hc : c = 0 := by linarith
-    subst c
+  · obtain rfl : c = 0 := by linarith
     simpa [abs_of_pos hC] using hC
-  · have hrel : 2 * A * c ^ 2 = B := sub_eq_zero.mp hc
-    have hproduct : 0 < 4 * A ^ 2 * ((A - 1) * c ^ 4 - C) := by
-      calc
-        0 < A * (B ^ 2 - 4 * A * C) - B ^ 2 := hgap
-        _ = 4 * A ^ 2 * ((A - 1) * c ^ 4 - C) := by rw [← hrel]; ring
-    have hmargin := (mul_pos_iff_of_pos_left (by positivity : 0 < 4 * A ^ 2)).mp hproduct
-    have hvalue : A * c ^ 4 - B * c ^ 2 + C = C - A * c ^ 4 := by rw [← hrel]; ring
-    rw [hvalue, abs_of_neg (by nlinarith [show 0 ≤ c ^ 4 by positivity])]
+  · obtain rfl : B = 2 * A * c ^ 2 := by linarith
+    have hmargin := (mul_pos_iff_of_pos_left (by positivity : 0 < 4 * A ^ 2)).mp
+      (by linarith : 0 < 4 * A ^ 2 * ((A - 1) * c ^ 4 - C))
+    rw [abs_of_neg (by nlinarith [show 0 ≤ c ^ 4 by positivity])]
     nlinarith
 
 /-- For the first four nonconstant centered Euler rows, the value at an interior critical

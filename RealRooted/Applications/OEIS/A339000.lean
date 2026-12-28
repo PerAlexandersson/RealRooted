@@ -86,17 +86,11 @@ theorem polynomial_rootGrid_sign (n j : ℕ) (hj : j ≤ n) :
   have hc : 0 < Real.cos (ChebyshevTransform.gridAngle n j) :=
     Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos, hw.1], hw.2⟩
   have he := polynomial_eval_point n hc.ne'
-  have hs := ChebyshevTransform.momentRow_grid_sign momentMeasure_ae_mem
+  have hd := pow_pos (one_sub_point_pos (ChebyshevTransform.gridAngle n j)) n
+  rw [← div_pos_iff_of_pos_right hd, mul_div_assoc, rootGrid, polynomial_eval_point n hc.ne']
+  exact ChebyshevTransform.momentRow_grid_sign momentMeasure_ae_mem
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     lowerMeasure_le_momentMeasure strict_domination n j hj
-  change 0 < (-1 : ℝ) ^ j * (ChebyshevTransform.momentRow momentMeasure n).eval
-    (-4 * Real.sin (ChebyshevTransform.gridAngle n j) ^ 2) at hs
-  rw [← he] at hs
-  have hd := pow_pos (one_sub_point_pos (ChebyshevTransform.gridAngle n j)) n
-  have hprod := mul_pos hs hd
-  convert hprod using 1
-  dsimp [rootGrid]
-  field_simp
 
 /-- Every A339000 row has full degree and only simple real roots, all in `(-4,0)`. -/
 theorem polynomial_roots (n : ℕ) :

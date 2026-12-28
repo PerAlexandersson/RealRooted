@@ -35,17 +35,11 @@ theorem rationalBackgroundDenominator_eq_comp_neg_X (ys : List ℝ) :
   induction ys with
   | nil => simp [rationalBackgroundDenominator, optionalRisePolynomial]
   | cons y ys ih =>
-      have hopt : optionalRisePolynomial 1 (y :: ys) =
-          (1 + C y * X) * optionalRisePolynomial 1 ys := by
-        simp [optionalRisePolynomial]
-      rw [show rationalBackgroundDenominator (y :: ys) =
-          (1 - PowerSeries.C y * PowerSeries.X) *
-            rationalBackgroundDenominator ys by
-          simp [rationalBackgroundDenominator]]
-      rw [hopt, mul_comp, ih, Polynomial.coe_mul]
-      congr 1
-      simp
-      ring
+      have h : rationalBackgroundDenominator (y :: ys) =
+          (1 - PowerSeries.C y * PowerSeries.X) * rationalBackgroundDenominator ys := by
+        simp [rationalBackgroundDenominator]
+      rw [h, ih]
+      simp [optionalRisePolynomial, mul_comp, sub_eq_add_neg]
 
 /-- Denominator coefficients are the alternating coefficients of the positive
 seed polynomial. -/

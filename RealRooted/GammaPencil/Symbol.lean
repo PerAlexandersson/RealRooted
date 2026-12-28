@@ -41,16 +41,10 @@ private theorem polynomialInFirstMv_gammaOperator_X_pow
         MvPolynomial.C ((2 : ℝ) * (n : ℝ) - (4 : ℝ) * (k : ℝ)) *
           MvPolynomial.X 0 ^ (k + 1) := by
   cases k with
-  | zero =>
-      simp [gammaOperator_apply, BorceaBranden.polynomialInFirstMv]
+  | zero => simp [gammaOperator_apply, BorceaBranden.polynomialInFirstMv]
   | succ k =>
-      simp only [gammaOperator_apply, derivative_pow, derivative_X,
-        Nat.cast_add, Nat.cast_one, map_add, map_sub, map_one,
-        BorceaBranden.polynomialInFirstMv, Polynomial.eval₂_add,
-        Polynomial.eval₂_mul, Polynomial.eval₂_sub, Polynomial.eval₂_C,
-        Polynomial.eval₂_X, Polynomial.eval₂_pow]
-      simp
-      ring
+    simp [gammaOperator_apply, derivative_pow, BorceaBranden.polynomialInFirstMv]
+    ring
 
 /-- The degree-zero gamma symbol is the coefficient factor alone.  The
 positive-degree factorization has a genuine `(z + w) ^ (m - 1)` factor, so

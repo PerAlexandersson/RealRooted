@@ -130,19 +130,10 @@ theorem preserves_single
     {n : ℕ} (i : Fin n) {q : ℝ[X]} (hq : q.Splits) :
     PreservesRealRootedOrZero
       (polyFiniteDifferenceOp fun j ↦ if j = i then q else 0) := by
-  apply preserves_of_support_subsingleton
-  · intro j hj k hk
-    have hji : j = i := by
-      by_contra h
-      simp [h] at hj
-    have hki : k = i := by
-      by_contra h
-      simp [h] at hk
-    exact hji.trans hki.symm
-  · intro j hj
-    by_cases hji : j = i
-    · simpa [hji] using hq
-    · simp [hji] at hj
+  have hsub (j : Fin n) (hj : (if j = i then q else 0) ≠ 0) : j = i :=
+    by_contra fun h => hj (ite_eq_right h)
+  exact preserves_of_support_subsingleton (fun j hj k hk => (hsub j hj).trans (hsub k hk).symm)
+    fun j hj => by simpa [hsub j hj] using hq
 
 /-- A concrete quadratic example: multiplication by `(x - 2)(x + 3)` after shifting by one
 preserves real-rootedness. -/
