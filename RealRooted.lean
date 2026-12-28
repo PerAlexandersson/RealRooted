@@ -726,6 +726,7 @@ public import RealRooted.EndpointDerivative.Sequence
 public import RealRooted.EulerBidiagonal
 public import RealRooted.EulerBidiagonal.ComparisonData
 public import RealRooted.EulerBidiagonal.DepRows
+public import RealRooted.EulerBidiagonal.MovingSquare
 public import RealRooted.EulerBidiagonal.QuadraticEulerStep
 public import RealRooted.EulerBidiagonal.GeneralRows
 public import RealRooted.EulerBidiagonal.Location
@@ -805,6 +806,7 @@ public import RealRooted.Favard.Recurrence
 public import RealRooted.FerrersHit.Basic
 public import RealRooted.FerrersHit.Roots
 public import RealRooted.FiniteFreeAdditive
+public import RealRooted.FiniteFreeAdditive.Eigenpolynomials
 public import RealRooted.FiniteFreeAdditive.HalfInteger
 public import RealRooted.FiniteFreeAdditive.HalfIntegerConvolution
 public import RealRooted.FiniteFreeAdditive.HalfIntegerPreservation
@@ -3178,6 +3180,7 @@ public import RealRooted.RootLocation.EvenBoundary
 public import RealRooted.RootLocation.EvenSquare
 public import RealRooted.RootLocation.ExteriorSign
 public import RealRooted.RootLocation.OddSquare
+public import RealRooted.RootLocation.TriangularEigenpolynomial
 public import RealRooted.Tactic.Examples.TouchardProduct
 public import RealRooted.Tactic.Examples.TouchardReplay
 public import RealRooted.Tactic.Examples.TouchardReplayGenerated
