@@ -83,18 +83,9 @@ private theorem eq_zero_of_mul_sq_le {x A B : ℝ} (hx : 0 ≤ x) (hA : 0 ≤ A)
     (h : ∀ R : ℝ, 1 ≤ R → x * R ^ 2 ≤ A + B * R) : x = 0 := by
   by_contra hne
   have hxp : 0 < x := lt_of_le_of_ne hx (Ne.symm hne)
-  set R := (A + B + 1) / x + 1
-  have hR1 : 1 ≤ R := by
-    have : 0 ≤ (A + B + 1) / x := by positivity
-    linarith
-  have hh := h R hR1
-  have hxR : x * R = A + B + 1 + x := by
-    simp only [R]
-    field_simp
-  have hR : x * R ^ 2 = (A + B + 1 + x) * R := by
-    rw [← hxR]
-    ring
-  nlinarith
+  obtain ⟨R, hR1, hxR⟩ : ∃ R : ℝ, 1 ≤ R ∧ x * R = A + B + x :=
+    ⟨(A + B) / x + 1, le_add_of_nonneg_left (by positivity), by field_simp⟩
+  nlinarith [h R hR1, mul_nonneg hA (sub_nonneg.2 hR1), congrArg (· * R) hxR]
 
 private theorem eq_zero_of_mul_sq_le_rpow {x A B : ℝ} (hx : 0 ≤ x) (hA : 0 ≤ A)
     (hB : 0 ≤ B)

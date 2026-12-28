@@ -771,18 +771,10 @@ private lemma eval_line_poly {τ : Type*} (q : MvPolynomial τ ℂ) (z d : τ �
     Polynomial.eval t (MvPolynomial.aeval
       (fun i => Polynomial.C (z i) + Polynomial.C (d i) * Polynomial.X) q) =
       MvPolynomial.eval (z + t • d) q := by
-  have h := congrArg (fun φ => φ q) (MvPolynomial.comp_aeval
-    (fun i => Polynomial.C (z i) + Polynomial.C (d i) * Polynomial.X)
-    (Polynomial.aeval (R := ℂ) t))
-  simp only [AlgHom.comp_apply] at h
-  rw [← Polynomial.coe_aeval_eq_eval, h, ← MvPolynomial.coe_aeval_eq_eval]
-  have hf : (fun i => (Polynomial.aeval t) (Polynomial.C (z i) + Polynomial.C (d i) *
-      Polynomial.X)) = z + t • d := by
-    funext i
-    simp
-    ring
-  rw [hf]
-  rfl
+  induction q using MvPolynomial.induction_on with
+  | C a => simp
+  | add p q hp hq => simp [hp, hq]
+  | mul_X p i hp => simp [hp, mul_comm (d i)]
 
 private lemma differentiable_eval_line {τ : Type*} (q : MvPolynomial τ ℂ) (z d : τ → ℂ) :
     Differentiable ℂ (fun t : ℂ => MvPolynomial.eval (z + t • d) q) := by

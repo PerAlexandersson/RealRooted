@@ -40,13 +40,9 @@ theorem eval_derivProduct_ne_zero {w : ℝ[X]} {c : ℕ → ℝ} {G R : ℝ[X]} 
       c k * (w.eval x) ^ k * (s * ((derivative^[k] G).eval x * (derivative^[k] R).eval x)) := by
     simp only [derivProduct, eval_finsetSum, eval_mul, eval_C, eval_pow, Finset.mul_sum]
     exact Finset.sum_congr rfl fun k _ ↦ by ring
-  rw [h, mul_zero, Finset.sum_range_succ'] at hsum
-  have hnn : 0 ≤ ∑ k ∈ Finset.range G.natDegree,
-      c (k + 1) * (w.eval x) ^ (k + 1) *
-        (s * ((derivative^[k + 1] G).eval x * (derivative^[k + 1] R).eval x)) :=
-    Finset.sum_nonneg fun k _ ↦ mul_nonneg (mul_nonneg (hc _) (pow_nonneg hw _)) (hsign _)
-  simp only [hc0, pow_zero, one_mul, Function.iterate_zero, id] at hsum
-  linarith
+  rw [h, mul_zero] at hsum
+  exact (Finset.sum_pos' (fun k _ ↦ mul_nonneg (mul_nonneg (hc k) (pow_nonneg hw k)) (hsign k))
+    ⟨0, Finset.mem_range.2 (Nat.succ_pos _), by simpa [hc0] using h0⟩).ne hsum
 
 private theorem eval_ne_zero_of_isRealRootedIn_Icc {S : Set ℝ} {q : ℝ[X]}
     (hq : IsRealRootedIn S q) {x : ℝ} (hx : x ∉ S) : q.eval x ≠ 0 := fun h ↦

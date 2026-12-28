@@ -28,15 +28,9 @@ private lemma eval_mul_neg_of_magnitude_dominated
     ∀ r, f.IsRoot r →
       (a * f + b₁ * g₁ + b₂ * g₂).eval r * g₁.eval r < 0 := by
   intro r hr
-  have hf0 : f.eval r = 0 := hr
-  have hcert_r := hcert r hr
-  calc
-    (a * f + b₁ * g₁ + b₂ * g₂).eval r * g₁.eval r
-        = b₁.eval r * (g₁.eval r) ^ 2 +
-            b₂.eval r * (g₂.eval r * g₁.eval r) := by
-          simp only [Polynomial.eval_add, Polynomial.eval_mul, hf0]
-          ring
-    _ < 0 := hcert_r
+  have := hcert r hr
+  simp only [eval_add, eval_mul, hr.eq_zero, mul_zero, zero_add]
+  linarith
 
 /-- Magnitude-dominated lag interlacing criterion in the successor-degree case. -/
 theorem strictInterl_of_magnitude_dominated_succ

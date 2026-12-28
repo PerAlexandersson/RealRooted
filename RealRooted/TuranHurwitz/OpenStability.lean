@@ -22,18 +22,13 @@ namespace RealRooted.TuranHurwitz
 theorem eq_pole_of_normalizationScale_eq_zero {c : Parameters} (ha : c.a₁ ≠ 0) (z : ℂ)
     (hz : normalizationScale c z = 0) :
     c.tau ≠ 0 ∧ z = (((1 / c.tau - c.lam : ℝ)) : ℂ) := by
-  have haC : (c.a₁ : ℂ) / 2 ≠ 0 :=
-    div_ne_zero (Complex.ofReal_ne_zero.mpr ha) (by norm_num)
-  have hzero : 1 - (c.tau : ℂ) * (z + (c.lam : ℂ)) = 0 :=
-    (mul_eq_zero.mp hz).resolve_left haC
+  have hzero := (mul_eq_zero.mp hz).resolve_left (by simpa using ha)
   have ht : c.tau ≠ 0 := by
-    intro heq
-    simp [heq] at hzero
+    rintro h
+    simp [h] at hzero
   refine ⟨ht, ?_⟩
-  have htC : (c.tau : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht
   push_cast
-  apply (mul_left_injective₀ htC)
-  field_simp
+  field_simp [Complex.ofReal_ne_zero.mpr ht]
   linear_combination -hzero
 
 /-- Nonvanishing on the entire half-plane for the nondegenerate parameter range. -/

@@ -51,17 +51,13 @@ theorem eval_specializeZeroList {sigma : Type*} [DecidableEq sigma]
     (P : MvPolynomial sigma ℂ) (z : sigma → ℂ) :
     MvPolynomial.eval z (specializeZeroList l P) =
       MvPolynomial.eval (fun i => if i ∈ l then 0 else z i) P := by
-  classical
   induction l generalizing P with
   | nil => simp
   | cons i l ih =>
       rw [specializeZeroList_cons, ih, MvPolynomial.eval_specializeZero]
-      apply congrArg (fun w : sigma → ℂ => MvPolynomial.eval w P)
+      congr 2
       funext j
-      by_cases hji : j = i
-      · subst j
-        simp
-      · simp [hji]
+      by_cases hji : j = i <;> simp [hji]
 
 /-- Repeated zero specialization preserves multiaffineness. -/
 theorem MvPolynomial.IsMultiaffine.specializeZeroList_preserves

@@ -193,12 +193,8 @@ theorem eq_reduced_of_recurrence (P : ℕ → ℝ[X])
   have h₃ : P 3 = reduced 3 := by rw [hthree]; simp only [reduced]; ring
   have heq := sequence_eq_of_same_lag_three_recurrence
     (P := fun j => P (j + 1)) (Q := fun j => reduced (j + 1))
-    (fun _ a b c => (X + 3) * a - 3 * b + c)
-    hone htwo h₃
-    (fun j => by simpa only [Nat.add_right_comm j 3 1, Nat.add_right_comm j 2 1,
-      Nat.add_right_comm j 1 1] using hrec (j + 1) (by lia))
-    (fun j => by simpa only [Nat.add_right_comm j 3 1, Nat.add_right_comm j 2 1,
-      Nat.add_right_comm j 1 1] using reduced_add_three (j + 1)) (n - 1)
+    (fun _ a b c => (X + 3) * a - 3 * b + c) hone htwo h₃
+    (fun j => hrec (j + 1) (by lia)) (fun j => reduced_add_three (j + 1)) (n - 1)
   simpa only [Nat.sub_add_cancel hn] using heq
 
 /-- Direct replacement for the downstream reduced-factor splitting proof: only

@@ -33,14 +33,9 @@ theorem eval_derivative_complexify_eq_sum {p : ℝ[X]} (hp : p.Splits) {z : ℂ}
   unfold complexify
   rw [(hp.map Complex.ofRealHom).eval_derivative,
     leadingCoeff_map_of_injective (f := Complex.ofRealHom) Complex.ofReal_injective,
-    hp.roots_map Complex.ofRealHom, Multiset.map_map]
-  simp only [Function.comp_apply, Complex.ofRealHom_eq_coe]
-  congr 1
-  apply congrArg Multiset.sum
-  apply Multiset.map_congr rfl
-  intro r hr
-  rw [← Multiset.map_erase Complex.ofReal Complex.ofReal_injective]
-  simp only [Multiset.map_map, Function.comp_apply]
+    hp.roots_map Complex.ofRealHom]
+  simp only [← Multiset.map_erase Complex.ofReal Complex.ofReal_injective, Multiset.map_map,
+    Function.comp_apply, Complex.ofRealHom_eq_coe]
 
 theorem logDeriv_complexify_eq_sum {p : ℝ[X]} (hp : p.Splits) (hp₀ : p ≠ 0)
     {z : ℂ} (hz : 0 < z.im) :
