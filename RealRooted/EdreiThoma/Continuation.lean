@@ -69,21 +69,12 @@ private lemma cp_one (a : ℕ → ℝ) (k : ℕ) : cp a 1 k = a k := by
 
 private lemma cp_C_mul_X_pow (a : ℕ → ℝ) (c : ℝ) (j k : ℕ) :
     cp a (C c * X ^ j) k = c * tc a ((k : ℤ) - j) := by
-  simp only [cp, coeff_C_mul_X_pow]
+  simp only [cp, coeff_C_mul_X_pow, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_range, tc]
   by_cases hj : j ≤ k
-  · rw [Finset.sum_eq_single j]
-    · simp only [ite_true]
-      unfold tc
-      rw [ite_eq_left (by lia)]
-      congr 2
-      lia
-    · intro b _ hb; simp [hb]
-    · intro h; simp at h; lia
-  · rw [Finset.sum_eq_zero]
-    · unfold tc; rw [ite_eq_right (by lia)]; simp
-    · intro b hb
-      simp at hb
-      rw [ite_eq_right (by lia)]; simp
+  · rw [ite_eq_left (by lia), ite_eq_left (by lia)]
+    congr 2
+    lia
+  · rw [ite_eq_right (by lia), ite_eq_right (by lia), mul_zero]
 
 /-- The `n × n` real matrix obtained from Edrei's matrix by deleting row `0` and column `j`. -/
 private def subM (a : ℕ → ℝ) (m n : ℕ) (j : Fin (n + 1)) : Matrix (Fin n) (Fin n) ℝ :=

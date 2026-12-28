@@ -41,19 +41,14 @@ private theorem coeff_prod_linear {R : Type*} [CommRing R] {N : ℕ}
     (α : Fin N → R) (k : ℕ) :
     (∏ i, (1 + C (α i) * X)).coeff k =
       MvPolynomial.eval α (MvPolynomial.esymm (Fin N) R k) := by
-  have hp : ((∏ i, (1 + C (α i) * X) : R[X]) : PowerSeries R) =
-      ∏ i, (1 + PowerSeries.C (α i) * PowerSeries.X) := by
-    change Polynomial.coeToPowerSeries.ringHom _ = _
-    rw [map_prod]
-    simp only [Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coe_add,
-      Polynomial.coe_one, Polynomial.coe_mul, Polynomial.coe_C, Polynomial.coe_X]
-  have h := congrArg (PowerSeries.map (MvPolynomial.eval α))
-    (TauCeti.mk_esymm_eq_prod_one_add_X (σ := Fin N) R)
-  have he := congrArg (PowerSeries.coeff k) h
-  rw [← Polynomial.coeff_coe, hp]
-  simpa only [PowerSeries.coeff_map, PowerSeries.coeff_mk, map_prod, map_add,
-    map_one, map_mul, PowerSeries.map_C, PowerSeries.map_X,
-    MvPolynomial.eval_X] using he.symm
+  have hp := map_prod (Polynomial.coeToPowerSeries.ringHom (R := R))
+    (fun i => 1 + C (α i) * X) Finset.univ
+  have h := congrArg (PowerSeries.coeff k) (congrArg (PowerSeries.map (MvPolynomial.eval α))
+    (TauCeti.mk_esymm_eq_prod_one_add_X (σ := Fin N) R))
+  rw [← Polynomial.coeff_coe]
+  simp only [Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coe_add, Polynomial.coe_one,
+    Polynomial.coe_mul, Polynomial.coe_C, Polynomial.coe_X] at hp
+  simpa [hp, map_prod] using h.symm
 
 /-- The characteristic polynomial of a general banded section is a rectangular Schur
 polynomial. The factorization lists the negative reciprocal inverse roots, with

@@ -59,18 +59,12 @@ private theorem containsPattern_append_cases {a b : List α} {p : List β}
     (h : (a ++ b).ContainsPattern p) :
     a.ContainsPattern p ∨ b.ContainsPattern p ∨
       ∃ s₁ s₂, s₁ <+ a ∧ s₂ <+ b ∧ s₁ ≠ [] ∧ s₂ ≠ [] ∧ (s₁ ++ s₂).SameOrderType p := by
-  rw [containsPattern_iff] at h
-  obtain ⟨s, hs, hsp⟩ := h
+  obtain ⟨s, hs, hsp⟩ := containsPattern_iff.mp h
   obtain ⟨s₁, s₂, rfl, h₁, h₂⟩ := List.sublist_append_iff.mp hs
-  by_cases e₁ : s₁ = []
-  · right
-    left
-    rw [containsPattern_iff]
-    exact ⟨s₂, h₂, by simpa only [e₁, List.nil_append] using hsp⟩
-  by_cases e₂ : s₂ = []
-  · left
-    rw [containsPattern_iff]
-    exact ⟨s₁, h₁, by simpa only [e₂, List.append_nil] using hsp⟩
+  rcases eq_or_ne s₁ [] with rfl | e₁
+  · exact Or.inr (Or.inl (containsPattern_iff.mpr ⟨s₂, h₂, by simpa using hsp⟩))
+  rcases eq_or_ne s₂ [] with rfl | e₂
+  · exact Or.inl (containsPattern_iff.mpr ⟨s₁, h₁, by simpa using hsp⟩)
   exact Or.inr (Or.inr ⟨s₁, s₂, h₁, h₂, e₁, e₂, hsp⟩)
 
 /-- An occurrence of `p` split into two nonempty pieces, the first below the second,

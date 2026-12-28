@@ -218,14 +218,8 @@ theorem contractMappedVariablePairs_paperThreeBlock
         (differentialVariableOrder sigma) (paperThreeBlock T f) =
       MvPolynomial.rename paperTargetInputEmbedding
         (paperDifferentialSum T f) := by
-  classical
-  rw [paperThreeBlock, contractMappedVariablePairs_sum,
-    paperDifferentialSum, map_sum]
-  apply Finset.sum_congr rfl
-  intro m _hm
-  exact contractMappedVariablePairs_paperSummand m
-    (T (MvPolynomial.basisDegreeOfLE
-      (R := ℂ) (fun _ : sigma => 1) m)) f.1
+  rw [paperThreeBlock, contractMappedVariablePairs_sum, paperDifferentialSum, map_sum]
+  exact Finset.sum_congr rfl fun m _ => contractMappedVariablePairs_paperSummand m _ f.1
 
 end BorceaBranden
 

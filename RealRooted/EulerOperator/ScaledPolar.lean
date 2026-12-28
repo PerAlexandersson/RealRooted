@@ -57,18 +57,12 @@ theorem comp_negXsq_splits_of_isPFPolynomial {h : ℝ[X]} (hh : IsPFPolynomial h
   by_cases hzero : h = 0
   · simp [hzero]
   have hsplits : h.Splits := (hh.ne_zero_and_splits hzero).2
-  have hroots_card : h.roots.card = h.natDegree := Polynomial.splits_iff_card_roots.mp hsplits
-  have hfactor : h = C h.leadingCoeff * (h.roots.map fun r => X - C r).prod :=
-    (C_leadingCoeff_mul_prod_multiset_X_sub_C hroots_card).symm
-  rw [hfactor, Polynomial.mul_comp, Polynomial.C_comp, Polynomial.multiset_prod_comp]
-  apply Polynomial.Splits.mul (Polynomial.Splits.C _)
-  rw [Multiset.map_map]
-  refine Multiset.prod_induction (fun q : ℝ[X] => q.Splits) _
-    (fun a b ha hb => Polynomial.Splits.mul ha hb) Polynomial.Splits.one ?_
-  intro q hq
-  simp only [Multiset.mem_map, Function.comp] at hq
-  obtain ⟨r, hr_mem, rfl⟩ := hq
-  exact X_sub_C_comp_negXsq_splits r (hh.roots_nonpos r hr_mem)
+  rw [hsplits.eq_prod_roots, Polynomial.mul_comp, Polynomial.C_comp,
+    Polynomial.multiset_prod_comp]
+  refine (Polynomial.Splits.C _).mul (.multisetProd ?_)
+  simp only [Multiset.map_map, Multiset.mem_map]
+  rintro _ ⟨r, hr, rfl⟩
+  exact X_sub_C_comp_negXsq_splits r (hh.roots_nonpos r hr)
 
 /-- If `P.comp (-X²)` splits, then `P` splits. -/
 theorem splits_of_comp_negXsq_splits {P : ℝ[X]}

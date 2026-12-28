@@ -281,17 +281,12 @@ increasing `lam`, `tildeF lam` is `C^⊤` on `interior (stdOrthant n)`. -/
 theorem contDiffOn_tildeF_interior {n : ℕ} {lam : Fin n → ℝ} (hlam : StrictMono lam) :
     ContDiffOn ℝ ⊤ (tildeF lam) (interior (stdOrthant n)) := by
   intro p hp
-  let A : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ :=
-    fun x ↦ rankOnePerturb (Matrix.diagonal lam) x
-  have hA : ∀ x, (A x).IsHermitian := fun x ↦
+  have hA : ∀ x, (rankOnePerturb (Matrix.diagonal lam) x).IsHermitian := fun x ↦
     isHermitian_rankOnePerturb (Matrix.isHermitian_diagonal lam) x
-  have hsimple : StrictMono (hA p).eigenvaluesInc :=
-    strictMono_eigenvaluesInc_of_mem_interior hlam hp
-  have hpi : ContDiffAt ℝ ⊤ (fun x : EuclideanSpace ℝ (Fin n) ↦ (tildeF lam x).ofLp) p := by
-    rw [contDiffAt_pi]
-    intro i
-    exact contDiffAt_eigenvaluesInc_of_simple hA (contDiff_rankOnePerturb_diagonal lam).contDiffAt
-      hsimple i
+  have hpi : ContDiffAt ℝ ⊤ (fun x : EuclideanSpace ℝ (Fin n) ↦ (tildeF lam x).ofLp) p :=
+    contDiffAt_pi.2 fun i ↦ contDiffAt_eigenvaluesInc_of_simple hA
+      (contDiff_rankOnePerturb_diagonal lam).contDiffAt
+      (strictMono_eigenvaluesInc_of_mem_interior hlam hp) i
   exact ((WithLp.linearEquiv 2 ℝ
     (Fin n → ℝ)).toContinuousLinearEquiv.symm.contDiff.contDiffAt.comp p
     hpi).contDiffWithinAt

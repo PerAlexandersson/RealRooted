@@ -111,21 +111,9 @@ theorem natDegree_cyclicPathDescentPolynomial (n : ℕ) (hn : 0 < n) :
 /-- The cyclic-path polynomial has no repeated real roots. -/
 theorem cyclicPathDescentPolynomial_hasSimpleRoots (n : ℕ) (hn : 0 < n) :
     HasSimpleRoots (cyclicPathDescentPolynomial n) := by
-  let q := (narayanaPolynomial 0 n).derivative
-  have hqSimple : HasSimpleRoots q :=
-    narayanaPolynomial_derivative_hasSimpleRoots 0 n hn
-  have hq0 : ¬ q.IsRoot 0 :=
-    narayanaPolynomial_derivative_eval_zero_ne_zero n hn
-  have hscale : 2 / (n : ℝ) ≠ 0 := by positivity
-  have hXqSimple : HasSimpleRoots (X * q) := hqSimple.X_mul hq0
-  have hXq : X * q ≠ 0 := hXqSimple.ne_zero
-  have hpoly : C (2 / (n : ℝ)) * (X * q) ≠ 0 :=
-    mul_ne_zero (Polynomial.C_ne_zero.mpr hscale) hXq
-  rw [cyclicPathDescentPolynomial_eq_derivative n hn,
-    show C (2 / (n : ℝ)) * X * q = C (2 / (n : ℝ)) * (X * q) by ring]
-  apply HasSimpleRoots.of_roots_nodup hpoly
-  rw [Polynomial.roots_C_mul _ hscale]
-  exact hXqSimple.roots_nodup
+  rw [cyclicPathDescentPolynomial_eq_derivative n hn, mul_assoc]
+  exact ((narayanaPolynomial_derivative_hasSimpleRoots 0 n hn).X_mul
+    (narayanaPolynomial_derivative_eval_zero_ne_zero n hn)).C_mul (by positivity)
 
 /-- Paper theorem `thm:cyclicDescents`: after removing its simple zero at the
 origin, the cyclic-path polynomial has exactly `n - 1` roots, all negative. -/
