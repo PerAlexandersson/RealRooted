@@ -97,12 +97,8 @@ theorem not_hasUniqueSimpleDominantRoot_iff_signPatterns {f : ℂ[X]}
           (weightedHermiteMatrix
             f.realConjugateProduct (X - C R)).charpoly.HasCoefficientSigns s.2 := by
   rw [not_hasUniqueSimpleDominantRoot_iff_coefficientSignatures hd]
-  apply exists_congr
-  intro R
+  refine exists_congr fun R => ?_
   rw [coefficientSignatures_add_eq_iff_signPatterns (n := f.natDegree ^ 2)
-    (by simp only [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin,
-      natDegree_realConjugateProduct, le_refl])
-    (by simp only [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin,
-      natDegree_realConjugateProduct, le_refl])]
+    (by simp [natDegree_realConjugateProduct]) (by simp [natDegree_realConjugateProduct])]
 
 end Polynomial

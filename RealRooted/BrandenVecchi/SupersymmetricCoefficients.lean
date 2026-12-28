@@ -119,12 +119,7 @@ private theorem numeratorFactor_isPolyaFreqSeq
   have hscaled := hbase.geometricScale x hx
   convert hscaled using 1
   funext n
-  cases n with
-  | zero => simp [geometricScale]
-  | succ n =>
-      cases n with
-      | zero => simp [geometricScale, Polynomial.coeff_one]
-      | succ n => simp [geometricScale, coeff_X, coeff_one]
+  rcases n with _ | _ | n <;> simp [geometricScale, coeff_X, coeff_one]
 
 private theorem denominatorFactor_isPolyaFreqSeq
     (y : ℝ) (hy : 0 ≤ y) :

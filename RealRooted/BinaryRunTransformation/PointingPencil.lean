@@ -449,16 +449,12 @@ theorem normalizedDiagonalContraction_binaryRunPointingSource
         (-(signedParityLift (n - 1)
           (shiftedBinaryRunDeformation n p t).derivative))
         (signedParityLift n (binaryRunPointingRemainder n p t)) := by
-  rw [normalizedDiagonalContraction_binaryRunPointingSource_eq_sum hp t]
-  unfold bivariatePencil
-  rw [eval₂_complexify_neg_signedParityLift_derivative_eq_sum hn
-      (shiftedBinaryRunDeformation n p t)
+  rw [normalizedDiagonalContraction_binaryRunPointingSource_eq_sum hp t, bivariatePencil,
+    eval₂_complexify_neg_signedParityLift_derivative_eq_sum hn _
       (natDegree_derivative_shiftedBinaryRunDeformation_le hp t),
-    eval₂_complexify_signedParityLift_eq_sum
-      (natDegree_binaryRunPointingRemainder_le hp t),
+    eval₂_complexify_signedParityLift_eq_sum (natDegree_binaryRunPointingRemainder_le hp t),
     Finset.mul_sum, ← Finset.sum_add_distrib]
-  apply Fintype.sum_congr; intro k
-  ring
+  exact Fintype.sum_congr _ _ fun k => by ring
 
 theorem pderiv_binaryRunHomogenizedSource_eq_sum
     (n : ℕ) (p : ℝ[X]) (t : ℝ) :

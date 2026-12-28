@@ -72,18 +72,11 @@ theorem parkingSmirnovWords_filter_wordContent_eq {n : ℕ}
     (parkingSmirnovWords n).filter (fun w => wordContent w = μ) =
       fixedContentSmirnovWords μ := by
   classical
-  obtain ⟨v, hv, hvμ⟩ := mem_parkingSmirnovContents_iff.mp hμ
+  obtain ⟨v, hv, rfl⟩ := mem_parkingSmirnovContents_iff.mp hμ
   ext w
-  rw [Finset.mem_filter, mem_parkingSmirnovWords_iff,
-    mem_fixedContentSmirnovWords_iff]
-  constructor
-  · rintro ⟨⟨hsmirnov, _⟩, hcontent⟩
-    exact ⟨hsmirnov, hcontent⟩
-  · rintro ⟨hsmirnov, hcontent⟩
-    refine ⟨⟨hsmirnov, ?_⟩, hcontent⟩
-    apply (isParkingWord_iff_of_multiset_eq
-      (hcontent.trans hvμ.symm)).2
-    exact (mem_parkingSmirnovWords_iff.mp hv).2
+  rw [Finset.mem_filter, mem_parkingSmirnovWords_iff, mem_fixedContentSmirnovWords_iff]
+  refine ⟨fun h => ⟨h.1.1, h.2⟩, fun ⟨hsmirnov, hcontent⟩ => ⟨⟨hsmirnov, ?_⟩, hcontent⟩⟩
+  exact (isParkingWord_iff_of_multiset_eq hcontent).2 (mem_parkingSmirnovWords_iff.mp hv).2
 
 /-- The parking Smirnov descent sum is the sum of its represented labeled
 content fibers. -/

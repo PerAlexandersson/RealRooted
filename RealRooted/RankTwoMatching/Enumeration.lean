@@ -246,18 +246,10 @@ theorem orientedMatchingToDisjointEquiv_disjointEquivToOrientedMatching
     orientedMatchingToDisjointEquiv
         (disjointEquivToOrientedMatching y) = y := by
   rcases y with ⟨⟨A, hA⟩, ⟨⟨B, hB⟩, f⟩⟩
-  let hAB : Disjoint A B := (Finset.mem_filter.mp hB).2.2
-  have hleft : orientationLeftVertices
-      (orientationOfDisjointEquiv hAB f) = A :=
-    orientationLeftVertices_ofDisjointEquiv hAB f
-  have hright : orientationRightVertices
-      (orientationOfDisjointEquiv hAB f)
-      (orientationOfDisjointEquiv_mem hAB f) = B :=
-    orientationRightVertices_ofDisjointEquiv hAB f
-  apply disjointEquivIndex_ext hleft hright
-  intro i j hij
-  apply orientationVertexEquiv_ofDisjointEquiv_val hAB f
-  exact hij
+  have hAB : Disjoint A B := (Finset.mem_filter.mp hB).2.2
+  exact disjointEquivIndex_ext (orientationLeftVertices_ofDisjointEquiv hAB f)
+    (orientationRightVertices_ofDisjointEquiv hAB f)
+    (orientationVertexEquiv_ofDisjointEquiv_val hAB f)
 
 /-- The equivalence between oriented `k`-matchings and triples `(A, B, f)` with `f : A ≃ B` for
 disjoint `k`-sets. -/

@@ -143,21 +143,14 @@ theorem natDegree_row_le (h : ℝ) (n : ℕ) : (row h n).natDegree ≤ n / 2 := 
 /-- With positive horizontal weight the degree bound is attained. -/
 theorem natDegree_row {h : ℝ} (hh : 0 < h) (n : ℕ) :
     (row h n).natDegree = n / 2 := by
-  apply Nat.le_antisymm (natDegree_row_le h n)
-  apply le_natDegree_of_ne_zero
-  apply ne_of_gt
+  refine (natDegree_row_le h n).antisymm (le_natDegree_of_ne_zero (ne_of_gt ?_))
   rw [coeff_row, rowCoefficient]
-  apply div_pos _ (by positivity)
-  apply Finset.sum_pos'
-  · intro j _
-    positivity
-  · refine ⟨n / 2, Finset.mem_range.mpr (by lia), ?_⟩
-    have hfirst : 0 < ((n + 1 - n / 2).choose (n / 2) : ℝ) := by
-      exact_mod_cast Nat.choose_pos (by lia : n / 2 ≤ n + 1 - n / 2)
-    have hlast : 0 < ((n - n / 2).choose (n / 2) : ℝ) := by
-      exact_mod_cast Nat.choose_pos (by lia : n / 2 ≤ n - n / 2)
-    have hself : 0 < ((n / 2).choose (n / 2) : ℝ) := by simp
-    positivity
+  refine div_pos (Finset.sum_pos' (fun j _ => by positivity)
+    ⟨n / 2, Finset.mem_range.mpr (by lia), ?_⟩) (by positivity)
+  have h1 : 0 < ((n + 1 - n / 2).choose (n / 2) : ℝ) := mod_cast Nat.choose_pos (by lia)
+  have h2 : 0 < ((n - n / 2).choose (n / 2) : ℝ) := mod_cast Nat.choose_pos (by lia)
+  simp only [Nat.choose_self, Nat.cast_one]
+  positivity
 
 /-- Counting roots with multiplicity, a positive-weight time-`n+1` row has `⌊n/2⌋` roots. -/
 theorem card_roots_row {h : ℝ} (hh : 0 < h) (n : ℕ) :

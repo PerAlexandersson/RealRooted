@@ -135,19 +135,14 @@ lemma natDegree_quadratic_derivative_add_linear_mul_add_le
     (p r : R[X]) (a b c d : R) (hr : r.natDegree ≤ p.natDegree) :
     ((C a * X + C b * X ^ 2) * p.derivative +
       (C c + C d * X) * p + r).natDegree ≤ p.natDegree + 1 := by
-  rw [natDegree_le_iff_coeff_eq_zero]
-  intro n hn
-  cases n with
-  | zero => lia
-  | succ k =>
-      have hk : p.natDegree < k := by lia
-      have hksucc : p.natDegree < k + 1 := by lia
-      have hrzero : r.coeff (k + 1) = 0 :=
-        coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hr hksucc)
-      rw [coeff_add, coeff_quadratic_derivative_add_linear_mul_succ,
-        coeff_eq_zero_of_natDegree_lt hk, coeff_eq_zero_of_natDegree_lt hksucc,
-        hrzero]
-      ring
+  refine natDegree_le_iff_coeff_eq_zero.2 fun n hn => ?_
+  obtain _ | k := n
+  · lia
+  rw [coeff_add, coeff_quadratic_derivative_add_linear_mul_succ,
+    coeff_eq_zero_of_natDegree_lt (show p.natDegree < k by lia),
+    coeff_eq_zero_of_natDegree_lt (show p.natDegree < k + 1 by lia),
+    coeff_eq_zero_of_natDegree_lt (show r.natDegree < k + 1 by lia)]
+  ring
 
 /-- The prospective top coefficient of a quadratic-derivative plus
 linear-multiple step; a bounded remainder does not contribute there. -/

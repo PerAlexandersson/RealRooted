@@ -138,17 +138,13 @@ theorem norm_mem_Icc_of_isRoot_of_coeff_pos {p : ℝ[X]} {m M : ℝ}
     (hm : ∀ i < p.natDegree, m * p.coeff (i + 1) ≤ p.coeff i)
     (hM : ∀ i < p.natDegree, p.coeff i ≤ M * p.coeff (i + 1)) {z : ℂ}
     (hz : (p.map (algebraMap ℝ ℂ)).IsRoot z) : ‖z‖ ∈ Set.Icc m M := by
-  have hn : p.natDegree ≠ 0 := by
-    intro h
-    have hs := sum_eq_zero_of_isRoot hz
-    rw [h, sum_range_one, pow_zero, mul_one] at hs
-    exact (hpos 0 (Nat.zero_le _)).ne' (mod_cast hs)
+  have h0 := hpos 0 (Nat.zero_le _)
+  have hn : p.natDegree ≠ 0 := fun h => by
+    rw [eq_C_of_natDegree_eq_zero h] at hz
+    simp [h0.ne'] at hz
   have hM0 : 0 < M := by
-    have h1 := hM 0 (Nat.pos_of_ne_zero hn)
-    have h2 := hpos 0 (Nat.zero_le _)
-    have h3 := hpos 1 (Nat.one_le_iff_ne_zero.2 hn)
-    nlinarith
+    nlinarith [hM 0 (Nat.pos_of_ne_zero hn), hpos 1 (Nat.one_le_iff_ne_zero.2 hn)]
   exact ⟨le_norm_of_isRoot_of_mul_coeff_le (hpos _ le_rfl) hm hz,
-    norm_le_of_isRoot_of_coeff_le_mul (hpos 0 (Nat.zero_le _)) hM0 hM hz⟩
+    norm_le_of_isRoot_of_coeff_le_mul h0 hM0 hM hz⟩
 
 end Polynomial

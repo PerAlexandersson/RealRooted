@@ -89,18 +89,10 @@ private theorem point_succ {m k : ℕ} (t δ : ℝ) (hk : k + 1 ≤ m) :
       point t δ k (Nat.le_trans (Nat.le_succ k) hk) +
         δ • Function.update (0 : Fin m → ℝ) ⟨k, Nat.lt_of_succ_le hk⟩ 1 := by
   funext i
-  simp only [point, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  by_cases hi : i.1 = k
-  · have hieq : i = ⟨k, Nat.lt_of_succ_le hk⟩ := Fin.ext hi
-    rw [hieq, Function.update_apply]
-    simp only [Nat.lt_irrefl, Nat.lt_succ_self, ↓reduceIte, mul_one, add_zero]
-  · have hij : i ≠ (⟨k, Nat.lt_of_succ_le hk⟩ : Fin m) := by exact fun h => hi (Fin.ext_iff.mp h)
-    rw [Function.update_apply]
-    by_cases hlt : i.1 < k
-    · have hlt' : i.1 < k + 1 := Nat.lt_trans hlt (Nat.lt_succ_self k)
-      simp only [hlt, hlt', ↓reduceIte, hij, Pi.zero_apply, mul_zero, add_zero]
-    · have hlt' : ¬i.1 < k + 1 := by exact fun h => hi (Nat.eq_of_lt_succ_of_not_lt h hlt)
-      simp only [hlt, hlt', ↓reduceIte, hij, Pi.zero_apply, mul_zero, add_zero]
+  rcases lt_trichotomy (i : ℕ) k with h | h | h
+  · simp [point, Fin.ext_iff, h, h.le, h.ne]
+  · simp [point, Function.update_apply, Fin.ext_iff, h]
+  · simp [point, Fin.ext_iff, h.not_gt, h.not_ge, h.ne']
 
 private theorem point_full {m : ℕ} (t δ : ℝ) :
     point t δ m (le_refl m) = fun _ : Fin m => t + δ := by

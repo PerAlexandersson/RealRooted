@@ -25,21 +25,9 @@ namespace RealRooted
 /-- The selected structural cut thresholds are weakly increasing. -/
 theorem pairwise_ndCutThresholds (m : ℕ) :
     (ndCutThresholds m).Pairwise (· ≤ ·) := by
-  unfold ndCutThresholds
-  rw [List.pairwise_append]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [List.pairwise_reverse, List.pairwise_ofFn]
-    intro i j hij
-    lia
-  · rw [List.pairwise_ofFn]
-    intro i j hij
-    lia
-  · intro a ha b hb
-    rw [List.mem_reverse, List.mem_ofFn] at ha
-    rw [List.mem_ofFn] at hb
-    rcases ha with ⟨i, rfl⟩
-    rcases hb with ⟨j, rfl⟩
-    lia
+  simp only [ndCutThresholds, List.pairwise_append, List.pairwise_reverse, List.pairwise_ofFn,
+    List.mem_reverse, List.mem_ofFn, forall_exists_index, forall_apply_eq_imp_iff]
+  refine ⟨fun i j hij => ?_, fun i j hij => ?_, fun i j => ?_⟩ <;> lia
 
 /-- Every selected structural cut row has the nonnegative marker `1`. -/
 theorem ndCutThresholdRows_marker_nonneg {m : ℕ} :

@@ -66,15 +66,10 @@ theorem optionEquivLeft_coeff_succ_mul_X_none_add_new
     (optionEquivLeft R (Option σ)
       ((X none + X (some none)) * rename (Option.map some) p)).coeff
         (d + 1) = C c := by
-  have hzero : (optionEquivLeft R σ p).coeff (d + 1) = 0 := by
-    apply Polynomial.coeff_eq_zero_of_natDegree_lt
-    rw [natDegree_optionEquivLeft]
-    lia
-  rw [map_mul, map_add (optionEquivLeft R (Option σ)), optionEquivLeft_X_none,
-    optionEquivLeft_X_some, optionEquivLeft_rename_option_map, add_mul,
-    Polynomial.coeff_add, Polynomial.coeff_X_mul, Polynomial.coeff_C_mul,
-    Polynomial.coeff_map, htop]
-  simp [hzero]
+  have hzero : (optionEquivLeft R σ p).coeff (d + 1) = 0 :=
+    Polynomial.coeff_eq_zero_of_natDegree_lt
+      ((natDegree_optionEquivLeft R p).trans_lt (Nat.lt_succ_of_le hdeg))
+  simp [optionEquivLeft_rename_option_map, add_mul, Polynomial.coeff_X_mul, htop, hzero]
 
 /-- The degree in the unique variable after converting a univariate polynomial
 to an `MvPolynomial` is its natural degree. -/
