@@ -208,15 +208,11 @@ private theorem fullRoot_dvd_distinctRootTail_erase
     (X - C u) ^ h.rootMultiplicity u ∣
       ∑ x ∈ h.roots.toFinset.erase u,
         C (w x) * (h /ₘ (X - C x)) := by
-  apply Finset.dvd_sum
-  intro x hx
-  have hxroots : x ∈ h.roots.toFinset :=
-    Finset.mem_of_mem_erase hx
-  have hxu : u ≠ x := (Finset.ne_of_mem_erase hx).symm
-  apply dvd_mul_of_dvd_right _ (C (w x))
+  refine Finset.dvd_sum fun x hx => dvd_mul_of_dvd_right ?_ _
   exact kreinDeletedSummand_dvd_fullRootMultiplicity_of_ne hh0
-    ((mul_divByMonic_eq_iff_isRoot.mpr <|
-      (mem_roots hh0).mp (Multiset.mem_toFinset.mp hxroots)).symm) hxu
+    ((mul_divByMonic_eq_iff_isRoot.mpr <| (mem_roots hh0).mp
+      (Multiset.mem_toFinset.mp (Finset.mem_of_mem_erase hx))).symm)
+    (Finset.ne_of_mem_erase hx).symm
 
 /-- In a canonical companion combination, the parent coefficient and all
 coefficients indexed by distinct roots are unique. This includes repeated

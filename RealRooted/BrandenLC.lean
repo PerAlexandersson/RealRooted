@@ -377,17 +377,14 @@ private lemma gN_splits (N : ℕ) : (gN N).Splits := by
   have hF : (FN N).Splits := (Splits.X_pow _).mul ((Splits.X_add_C _).pow _)
   have hFdeg : (FN N).natDegree = N + 1 + N := by
     unfold FN
-    rw [natDegree_mul (pow_ne_zero _ X_ne_zero) (pow_ne_zero _ (X_add_C_ne_zero _)),
-      natDegree_pow, natDegree_pow, natDegree_X, natDegree_X_add_C]
-    ring
+    rw [natDegree_mul (by simp) (by simp [X_add_C_ne_zero])]
+    simp
   have hcard := card_roots_iterate_derivative (FN N) N
   rw [← hF.natDegree_eq_card_roots, hFdeg, iterate_derivative_FN,
     roots_mul (mul_ne_zero X_ne_zero (gN_ne_zero N)), roots_X, Multiset.card_add,
     Multiset.card_singleton] at hcard
   rw [splits_iff_card_roots]
-  have h1 := card_roots' (gN N)
-  have h2 := gN_natDegree_le N
-  lia
+  lia [card_roots' (gN N), gN_natDegree_le N]
 
 private lemma gN_eval_pos (N : ℕ) {x : ℝ} (hx : 0 ≤ x) : 0 < (gN N).eval x := by
   unfold gN
@@ -747,14 +744,8 @@ private lemma factor_ne_zero (r : ℝ) {s : ℂ} (hs : s ≠ 0) :
   have h1 := congrArg (AddMonoidAlgebra.coeff · 1) h
   simp only [coeff_add, coeff_C_mul, coeff_X_zero, mul_zero, add_zero,
     coeff_zero, coeff_C, coeff_X_one, mul_one, one_ne_zero, ite_false, zero_add, ite_true] at h0 h1
-  have hr : (r : ℂ) = 0 := by
-    rcases mul_eq_zero.mp h1 with h | h
-    · exact neg_eq_zero.mp h
-    · exact absurd h hs
-  rw [hr] at h0
-  apply hs
-  have : s ^ 2 = 0 := by linear_combination -h0
-  exact pow_eq_zero_iff (by norm_num) |>.mp this
+  simp [hs] at h1
+  simp_all
 
 private lemma root_im_ge {r : ℝ} (hr : r < 0) {s z : ℂ} (hsim : 0 < s.im)
     (hz : ((r : ℂ) ^ 2 - s ^ 2) + (-(r : ℂ) * s) * z = 0) : s.im / (-r) ≤ z.im := by

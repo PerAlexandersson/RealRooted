@@ -126,13 +126,9 @@ private theorem forall_le_of_perm_le {q n : ℕ} {u v : Fin q → Fin n}
   obtain ⟨j, hji, hij⟩ : ∃ j, j ≤ i ∧ i ≤ σ j := by
     by_contra hc
     push Not at hc
-    have hmaps : ∀ j ∈ Finset.Iic i, σ j ∈ Finset.Iio i := fun j hj =>
-      Finset.mem_Iio.2 (hc j (Finset.mem_Iic.1 hj))
-    have hcard : (Finset.Iio i).card < (Finset.Iic i).card :=
-      Finset.card_lt_card ((Finset.ssubset_iff_of_subset Finset.Iio_subset_Iic_self).2
-        ⟨i, Finset.mem_Iic.2 le_rfl, fun hmem => lt_irrefl i (Finset.mem_Iio.1 hmem)⟩)
-    obtain ⟨x, _, y, _, hxy, hfxy⟩ :=
-      Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard hmaps
+    have hcard : (Finset.Iio i).card < (Finset.Iic i).card := by simp
+    obtain ⟨x, _, y, _, hxy, hfxy⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard
+      fun j hj => Finset.mem_Iio.2 (hc j (Finset.mem_Iic.1 hj))
     exact hxy (σ.injective hfxy)
   exact (hu hij).trans ((h j).trans (hv hji))
 

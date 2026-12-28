@@ -70,16 +70,13 @@ theorem gap_mono_extend (hn : 2 ≤ n)
     ∀ i, gap (extend g n) i ≤ gap (extend g n) (i + 1) := by
   intro i
   rcases Nat.lt_or_ge (i + 2) n with h | h
-  · rw [gap_extend_of_lt g n (by lia), gap_extend_of_lt g n (by lia)]
-    exact hconv i h
-  · rcases Nat.lt_or_ge (i + 1) n with h1 | h1
-    · have hi : i = n - 2 := by lia
-      subst hi
-      rw [gap_extend_of_lt g n (by lia), gap_extend_of_ge g n hn (by lia)]
-      unfold gap lastGap
-      have : n - 2 + 1 = n - 1 := by lia
-      rw [this]
-    · rw [gap_extend_of_ge g n hn (by lia), gap_extend_of_ge g n hn (by lia)]
+  · simpa [gap_extend_of_lt, show i + 1 < n by lia, h] using hconv i h
+  · rw [gap_extend_of_ge g n hn (i := i + 1) (by lia)]
+    rcases Nat.lt_or_ge (i + 1) n with h1 | h1
+    · rw [gap_extend_of_lt g n h1]
+      obtain rfl : i = n - 2 := by lia
+      simp [gap, lastGap, show n - 2 + 1 = n - 1 by lia]
+    · rw [gap_extend_of_ge g n hn (by lia)]
 
 /-- The final gap is positive when the finite part increases. -/
 theorem lastGap_pos (hn : 2 ≤ n) (hsm : ∀ i j, i < j → j < n → g i < g j) :

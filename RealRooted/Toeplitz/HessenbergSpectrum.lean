@@ -62,16 +62,13 @@ theorem frequently_isRoot_iff_hessenbergModulusTie (Q : ℂ[X])
     (∀ δ > 0, ∃ᶠ n in atTop, ∃ t ∈ ball t₀ δ,
       (laurentSection (hessenbergSymbol Q) n).charpoly.eval t = 0) ↔
       HessenbergModulusTie Q t₀ := by
-  constructor
-  · intro hlim
-    by_contra htie
-    obtain ⟨w, hw, hd, hmin⟩ := exists_hessenberg_isolated_root Q hQ hdeg htie
-    obtain ⟨δ, hδ, he⟩ := eventually_ne_zero_hessenbergSymbol_of_isolated_root Q hQ hdeg
-      hw hd (fun z hz hzw => hmin z (by
-        simpa only [eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero] using hz) hzw)
-    obtain ⟨n, ⟨t, ht, hzero⟩, hn⟩ := ((hlim δ hδ).and_eventually he).exists
-    exact hn t ht hzero
-  · exact fun htie δ hδ => (HessenbergModulusTie.isLimitOfZeros Q hQ hdeg htie δ hδ).frequently
+  refine ⟨fun hlim => by_contra fun htie => ?_, fun htie δ hδ =>
+    (HessenbergModulusTie.isLimitOfZeros Q hQ hdeg htie δ hδ).frequently⟩
+  obtain ⟨w, hw, hd, hmin⟩ := exists_hessenberg_isolated_root Q hQ hdeg htie
+  obtain ⟨δ, hδ, he⟩ := eventually_ne_zero_hessenbergSymbol_of_isolated_root Q hQ hdeg hw hd
+    fun z hz => hmin z (by simpa [sub_eq_zero] using hz)
+  obtain ⟨n, ⟨t, ht, hzero⟩, hn⟩ := ((hlim δ hδ).and_eventually he).exists
+  exact hn t ht hzero
 
 /-- Liminf and limsup zero limits agree globally for normalized Hessenberg symbols. -/
 theorem isLimitOfZeros_iff_frequently_hessenbergSymbol (Q : ℂ[X])

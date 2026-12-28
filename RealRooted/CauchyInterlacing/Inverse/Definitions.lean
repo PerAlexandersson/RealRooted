@@ -482,15 +482,11 @@ theorem frontier_polytopeG {lam : Fin n → ℝ} :
   rw [(isClosed_polytopeG lam).frontier_eq, interior_polytopeG]
   ext μ
   simp only [Set.mem_sdiff, Set.mem_ofPred_eq, not_forall, not_and, not_lt]
-  constructor
-  · rintro ⟨hμ, i, hi⟩
-    refine ⟨hμ, i, ?_⟩
-    by_cases hlt : μ i.castSucc < lam i
-    · exact Or.inr (le_antisymm (hi hlt) (hμ i).2)
-    · exact Or.inl (le_antisymm (hμ i).1 (le_of_not_gt hlt))
-  · rintro ⟨hμ, i, heq | heq⟩
-    · exact ⟨hμ, i, fun hlt ↦ absurd heq hlt.ne⟩
-    · exact ⟨hμ, i, fun _ ↦ heq.le⟩
+  refine and_congr_right fun hμ => exists_congr fun i => ?_
+  obtain ⟨h1, h2⟩ := hμ i
+  rcases h1.lt_or_eq with h | h
+  · simp [h, h.ne, le_antisymm_iff, h2]
+  · simp [h]
 
 end OrthantAndPolytopes
 

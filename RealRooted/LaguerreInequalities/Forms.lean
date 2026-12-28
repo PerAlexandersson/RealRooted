@@ -69,11 +69,8 @@ private theorem forms_eval_nonneg_prod (c : ℝ) (s : Multiset ℝ) (t : ℝ) :
   induction s using Multiset.induction_on with
   | empty => simp [laguerreForm]
   | cons a s ih =>
-    have hrw : (C c * ((a ::ₘ s).map fun r => X - C r).prod : ℝ[X]) =
-        (X - C a) * (C c * (s.map fun r => X - C r).prod) := by
-      rw [Multiset.map_cons, Multiset.prod_cons]
-      ring
-    rw [hrw, laguerreForm_X_sub_C_mul, secondLaguerreForm_X_sub_C_mul]
+    rw [Multiset.map_cons, Multiset.prod_cons, mul_left_comm, laguerreForm_X_sub_C_mul,
+      secondLaguerreForm_X_sub_C_mul]
     obtain ⟨h₁, h₂⟩ := ih
     simp only [eval_add, eval_mul, eval_pow, eval_sub, eval_X, eval_C]
     exact ⟨add_nonneg (sq_nonneg _) (mul_nonneg (sq_nonneg _) h₁),

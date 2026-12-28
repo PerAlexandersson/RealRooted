@@ -302,12 +302,8 @@ theorem factorialHadamardProduct_X_sub_C_mul_right (f p : ℝ[X]) (u : ℝ) :
       simp [coeff_factorialHadamardProduct]
       ring
   | succ n =>
-      rw [coeff_factorialHadamardProduct, coeff_X_sub_C_mul, coeff_sub, coeff_X_mul,
-        coeff_C_mul, coeff_factorialHadamardProduct, coeff_derivative,
-        coeff_factorialHadamardProduct]
-      rw [ite_eq_right (Nat.succ_ne_zero n), Nat.succ_sub_one, Nat.factorial_succ]
-      norm_num only [Nat.cast_add, Nat.cast_mul]
-      ring_nf
+      simp [coeff_factorialHadamardProduct, coeff_X_sub_C_mul, coeff_derivative, Nat.factorial_succ]
+      ring
 
 /-- Left-input version of `factorialHadamardProduct_X_sub_C_mul_right`, by
 commutativity. -/

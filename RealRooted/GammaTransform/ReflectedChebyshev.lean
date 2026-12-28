@@ -103,17 +103,14 @@ theorem gammaLift_one (c t : ℝ) :
 theorem gammaLift_step (c t : ℝ) (ht : 0 < t) (n : ℕ) :
     gammaLift c t (n + 2) = ((X + 1) ^ 2 + C (2 * t) * X) * gammaLift c t (n + 1) -
       C (t ^ 2) * X ^ 2 * gammaLift c t n := by
-  have hdeg : (gammaSource c t (n + 1)).natDegree ≤ (2 * (n + 1)) / 2 := by
-    have := gammaSource_degree_le c t ht (n + 1)
-    lia
   dsimp only [gammaLift]
   rw [gammaSource_step, gammaTransform_add, gammaTransform_add,
     gammaTransform_C_mul, gammaTransform_C_mul,
     show 2 * (n + 2) = 2 * (n + 1) + 2 by lia,
-    gammaTransform_pad_two hdeg, gammaTransform_X_mul_two (2 * (n + 1)),
-    show 2 * (n + 1) = 2 * n + 2 by lia,
-    gammaTransform_X_mul_two (2 * n + 2), gammaTransform_X_mul_two (2 * n)]
-  rw [map_neg]
+    gammaTransform_pad_two (d := 2 * (n + 1))
+      ((gammaSource_degree_le c t ht (n + 1)).trans (by lia)),
+    gammaTransform_X_mul_two (2 * (n + 1)), show 2 * (n + 1) = 2 * n + 2 by lia,
+    gammaTransform_X_mul_two (2 * n + 2), gammaTransform_X_mul_two (2 * n), map_neg]
   ring
 
 theorem gammaLift_splits (c t : ℝ) (hc : -1 ≤ c) (ht : 0 < t) (n : ℕ) :

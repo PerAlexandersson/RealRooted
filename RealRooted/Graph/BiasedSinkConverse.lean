@@ -50,14 +50,10 @@ private theorem frozenSinkWeight_inside (H : Finset V) (O : Orientation G) {v : 
   rw [biasedSinkWeight_eq_prod_ite]
   have heq (u : V) :
       (if h : G.Adj u v then (frozenOrientationLaw G H O).prob ⟨(u, v), h⟩ else 1) =
-        if u ∈ H ∧ G.Adj u v then (1 / 2 : ℝ) else 1 := by
+        if u ∈ H.filter (fun u => G.Adj u v) then (1 / 2 : ℝ) else 1 := by
     by_cases hu : u ∈ H <;> by_cases hadj : G.Adj u v <;>
       simp [frozenOrientationLaw, hv, hu, hadj]
-  simp_rw [heq]
-  rw [← prod_filter, prod_const]
-  congr 2
-  ext u
-  simp
+  simp_rw [heq, prod_ite_mem, univ_inter, prod_const]
 
 private theorem frozenSinkWeight_outside (H : Finset V) (O : Orientation G) {v : V}
     (hv : v ∉ H) :

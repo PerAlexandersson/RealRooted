@@ -169,17 +169,10 @@ lemma gammaTransform_X_sub_C_mul_two {d : ℕ} {γ : ℝ[X]}
     (hγ : γ.natDegree ≤ d / 2) (r : ℝ) :
     gammaTransform (d + 2) ((X - C r) * γ) =
       (X - C r * (X + 1) ^ 2) * gammaTransform d γ := by
-  have hmul : (X - C r) * γ = X * γ + C (-r) * γ := by simp [sub_eq_add_neg, add_mul]
-  calc
-    gammaTransform (d + 2) ((X - C r) * γ)
-      = gammaTransform (d + 2) (X * γ + C (-r) * γ) := by lia
-    _ = gammaTransform (d + 2) (X * γ) + C (-r) * gammaTransform (d + 2) γ := by
-          rw [gammaTransform_add, gammaTransform_C_mul]
-    _ = X * gammaTransform d γ + C (-r) * ((X + 1) ^ 2 * gammaTransform d γ) := by
-          rw [gammaTransform_X_mul_two, gammaTransform_pad_two hγ]
-    _ = X * gammaTransform d γ - (C r * (X + 1) ^ 2) * gammaTransform d γ := by
-          simp [sub_eq_add_neg, mul_assoc]
-    _ = (X - C r * (X + 1) ^ 2) * gammaTransform d γ := by grind
+  rw [show (X - C r) * γ = X * γ + C (-r) * γ by simp [sub_eq_add_neg, add_mul],
+    gammaTransform_add, gammaTransform_C_mul, gammaTransform_X_mul_two,
+    gammaTransform_pad_two hγ, map_neg]
+  ring
 
 /-- Iterated form of the quadratic factor in Hoster--Stump, Proposition 2.5,
 equation (2.1). -/

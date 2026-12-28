@@ -56,13 +56,8 @@ theorem finiteFreeAdditiveConvolutionGamma_eq_choose_ratio (d i j : ℕ)
       ((i + j).choose j : ℝ) * (d.choose (i + j) : ℝ) /
         ((d.choose i : ℝ) * (d.choose j : ℝ)) := by
   unfold finiteFreeAdditiveConvolutionGamma
-  have hi : i ≤ d := by lia
-  have hj : j ≤ d := by lia
-  have hji : j ≤ i + j := Nat.le_add_left _ _
-  rw [Nat.cast_choose ℝ hi, Nat.cast_choose ℝ hj,
-    Nat.cast_choose ℝ hij, Nat.cast_choose ℝ hji]
-  have hcancel : i + j - j = i := by lia
-  rw [hcancel]
+  rw [Nat.cast_choose ℝ (by lia : i ≤ d), Nat.cast_choose ℝ (by lia : j ≤ d),
+    Nat.cast_choose ℝ hij, Nat.cast_choose ℝ (Nat.le_add_left j i), Nat.add_sub_cancel]
   field_simp
   rw [Nat.sub_sub]
 
@@ -244,16 +239,12 @@ theorem finiteFreeAdditiveConvolutionCoeff_eq_zero_of_odd (d k : ℕ) (p q : ℝ
     (hq : ∀ r ≤ d, Odd r → q.coeff (d - r) = 0) (hodd : Odd k) :
     finiteFreeAdditiveConvolutionCoeff d p q k = 0 := by
   unfold finiteFreeAdditiveConvolutionCoeff
-  apply Finset.sum_eq_zero
-  intro i hi
+  refine Finset.sum_eq_zero fun i hi => ?_
   have hi_le : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
   rcases Nat.even_or_odd i with hi_even | hi_odd
-  · have hki_odd : Odd (k - i) :=
-      (Nat.odd_sub hi_le).mpr (iff_of_true hodd hi_even)
-    rw [hq (k - i) ((Nat.sub_le k i).trans hk) hki_odd]
-    ring
-  · rw [hp i (hi_le.trans hk) hi_odd]
-    ring
+  · simp [hq (k - i) ((Nat.sub_le k i).trans hk) ((Nat.odd_sub hi_le).mpr
+      (iff_of_true hodd hi_even))]
+  · simp [hp i (hi_le.trans hk) hi_odd]
 
 private theorem coeff_finiteFreeAdditiveEvenLift_of_odd (p : ℝ[X]) {n : ℕ}
     (hn : Odd n) :
