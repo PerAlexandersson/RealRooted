@@ -42,7 +42,7 @@ open Polynomial Filter Topology Metric Set
 namespace RealRooted.Toeplitz
 
 /-- Uniform smallness on the boundary controls the analytic remainder inside a disc. -/
-private theorem tendstoUniformlyOn_closedBall_of_sphere {F : ℕ → ℂ → ℂ}
+theorem tendstoUniformlyOn_closedBall_of_sphere {F : ℕ → ℂ → ℂ}
     {c : ℂ} {r : ℝ} (hr : 0 < r)
     (hF : ∀ n, AnalyticOnNhd ℂ (F n) (closedBall c r))
     (hlim : TendstoUniformlyOn F (fun _ => 0) atTop (sphere c r)) :

@@ -4,6 +4,8 @@ import RealRooted.CommonInterleaver.RootSelection
 import RealRooted.CommonInterleaver.RootSelectionTree
 import RealRooted.FiniteFreeAdditive
 import RealRooted.FiniteFreeAdditive.Preservation
+import RealRooted.FiniteFreeAdditive.LeakeRyderSubmodularity
+import RealRooted.FiniteFreeAdditive.LeakeRyderConcavity
 import RealRooted.FiniteFreeAdditive.RootWindow
 import RealRooted.FiniteFreeMultiplicative
 import RealRooted.FiniteFreeRootCount
@@ -98,6 +100,30 @@ label = "With a common interlacer, some member has largest root at most that of 
 name = "RealRooted.RootSelectionTree.Valid.exists_leaf_largestRoot_le"
 module = "RealRooted.CommonInterleaver.RootSelectionTree"
 label = "Interlacing families: some leaf has largest root at most that of the root polynomial"
+
+[[theorems]]
+objects = ["Finite free additive convolution"]
+name = "RealRooted.largestRoot_finiteFreeAdditiveConvolution_submodular"
+module = "RealRooted.FiniteFreeAdditive.LeakeRyderSubmodularity"
+label = "Leake–Ryder: the largest root is submodular under finite free additive convolution"
+
+[[theorems]]
+objects = ["Finite free additive convolution"]
+name = "RealRooted.largestRoot_convolution_submodular_of_degree_sum"
+module = "RealRooted.FiniteFreeAdditive.LeakeRyderSubmodularity"
+label = "Leake–Ryder submodularity for deficient degrees with degree sum above 2n"
+
+[[theorems]]
+objects = ["Finite free additive convolution"]
+name = "RealRooted.largestRoot_sub_C_mul_derivative_convolution_le"
+module = "RealRooted.FiniteFreeAdditive.LeakeRyderSubmodularity"
+label = "Marcus–Spielman–Srivastava: largest root of (1 − αD)(p ⊞ q) via submodularity"
+
+[[theorems]]
+objects = ["Derivatives of real-rooted polynomials"]
+name = "RealRooted.largestRoot_add_largestRoot_derivative_derivative_le"
+module = "RealRooted.FiniteFreeAdditive.LeakeRyderConcavity"
+label = "Largest roots of successive derivatives are concave: λ₁(F) + λ₁(F'') ≤ 2λ₁(F')"
 -->
 
 <!-- realrooted-catalog-content -->
@@ -129,6 +155,15 @@ $$
 real-rooted of degree at most $d$, then $p\boxplus_dq$ is real-rooted, and so is $p\boxtimes_dq$
 when $q$ has only nonnegative roots. If the roots of $p$ lie in $[A,B]$ and those of $q$ in
 $[a,b]$, then the roots of $p\boxplus_dq$ lie in $[A+a,B+b]$ [@LeakeRyder2018x, Prop. 1.1].
+
+**Theorem (Leake–Ryder).** [@LeakeRyder2018x, Thm. 1.10, Cor. 4.9] Write $\lambda_1$ for the
+largest root. If $p,q,r$ are real-rooted of degree $n\ge1$, then
+$$
+\lambda_1(p\boxplus_nq\boxplus_nr)+\lambda_1(r)\le\lambda_1(p\boxplus_nr)+\lambda_1(q\boxplus_nr).
+$$
+The same holds for nonzero real-rooted inputs of degrees at most $n$ whose degrees sum to more
+than $2n$. Taking $r=x^n-n\alpha x^{n-1}$ gives the bound of Marcus, Spielman and Srivastava
+for the largest root of $(1-\alpha D)(p\boxplus_nq)$ [@LeakeRyder2018x, Thm. 1.9].
 
 **Theorem (Gribinski–Marcus).** [@GribinskiMarcus2022] If $p,q$ have degree $n$, positive
 leading coefficients and only nonnegative roots, then $p\boxplus_{m,n}q$ is zero or real-rooted
@@ -166,9 +201,19 @@ $1-\partial_{z_i}$ preserves real stability. The root bound follows the barrier 
 Spielman and Srivastava, with the Helton–Vinnikov step replaced by a lemma about Pick functions,
 which are analytic on the open upper half-plane and have nonnegative imaginary part.
 
+For submodularity, the defect is maximized over root vectors of $p$ in a compact cube. A
+maximizer with two distinct roots is improved by pinching them together, while the pinching
+remainder has degree $n-1$ and is handled by induction on the ambient degree. The published
+induction on $\deg p$ omits the case $p=(x-c)^k$ with $k<n$; it is equivalent to concavity
+of $j\mapsto\lambda_1(D^jr)$. We prove $\lambda_1(F)+\lambda_1(F'')\le2\lambda_1(F')$ by the same
+pinching argument for the derivative, and deduce a derivative lemma
+$\lambda_1(D(q\boxplus_nr))+\lambda_1(r)\le\lambda_1(q\boxplus_nr)+\lambda_1(r')$ that closes the
+induction ([RealRooted #2362](https://github.com/PerAlexandersson/RealRooted/issues/2362)).
+
 ## References
 
 [@MarcusSpielmanSrivastava2015I; @MarcusSpielmanSrivastava2015II;
-@MarcusSpielmanSrivastava2022]; [@GribinskiMarcus2022]; [@LeakeRyder2018x, Prop. 1.1].
+@MarcusSpielmanSrivastava2022]; [@GribinskiMarcus2022]; [@LeakeRyder2018x, Prop. 1.1,
+Thm. 1.9, Thm. 1.10, Cor. 4.9].
 <!-- /realrooted-catalog-content -->
 -/
