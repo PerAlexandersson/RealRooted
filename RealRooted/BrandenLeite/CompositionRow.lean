@@ -82,16 +82,12 @@ theorem compositionRow_succ {R : Type*} [CommSemiring R]
     compositionRow h (n + 1) =
       X * ∑ j ∈ Finset.range (n + 1),
         C (PowerSeries.coeff (j + 1) h) * compositionRow h (n - j) := by
-  ext k
-  rw [coeff_compositionRow hzero]
-  cases k with
-  | zero =>
-      simp
-  | succ k =>
-      rw [Polynomial.coeff_X_mul, Polynomial.finsetSum_coeff]
-      simp_rw [Polynomial.coeff_C_mul, coeff_compositionRow hzero]
-      rw [← coeff_mul_eq_sum_range_of_constantCoeff_eq_zero hzero (h ^ k) n]
-      simp [pow_succ, mul_comm]
+  ext (_ | k)
+  · simp [coeff_compositionRow hzero]
+  · simp_rw [Polynomial.coeff_X_mul, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul,
+      coeff_compositionRow hzero]
+    rw [← coeff_mul_eq_sum_range_of_constantCoeff_eq_zero hzero (h ^ k) n]
+    simp [pow_succ, mul_comm]
 
 /-- The initial value and positive-order convolution recurrence uniquely
 determine a polynomial sequence. -/

@@ -287,16 +287,12 @@ theorem compositionRow_inversePowerCompositionKernel
     compositionRow (PowerSeries.mk (inversePowerCompositionKernel e)) n =
       ∑ k ∈ Finset.range (n + 1),
         C (inversePowerCompositionRowCoeff e n k) * X ^ k := by
-  rw [compositionRow]
-  apply Finset.sum_congr rfl
-  intro k hk
+  refine Finset.sum_congr rfl fun k hk => ?_
   congr 2
-  by_cases hk0 : k = 0
-  · subst k
-    simp [inversePowerCompositionRowCoeff]
+  rcases eq_or_ne k 0 with rfl | hk0
+  · simp [inversePowerCompositionRowCoeff]
   · rw [inversePowerCompositionRowCoeff, ite_eq_right hk0,
-      coeff_inversePowerCompositionKernel_pow he
-        (Nat.one_le_iff_ne_zero.mpr hk0)
+      coeff_inversePowerCompositionKernel_pow he (Nat.pos_of_ne_zero hk0)
         (Nat.le_of_lt_succ (Finset.mem_range.mp hk))]
 
 /-- A positive-index inverse-power composition row has zero constant

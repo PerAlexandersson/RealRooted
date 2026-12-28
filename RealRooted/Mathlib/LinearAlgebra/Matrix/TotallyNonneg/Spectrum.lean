@@ -117,15 +117,10 @@ theorem compound_eq_zero_of_rank_lt
   ext rows cols
   rw [compound_apply]
   by_contra hminor
-  have hunit : IsUnit
-      (A.submatrix (powersetEnum rows) (powersetEnum cols)) := by
-    rwa [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-  have hrank :
-      (A.submatrix (powersetEnum rows) (powersetEnum cols)).rank = q := by
-    simpa using Matrix.rank_of_isUnit _ hunit
   have hle := Matrix.rank_submatrix_le A (powersetEnum rows) (powersetEnum cols)
-  rw [hrank] at hle
-  exact (not_le_of_gt hq) hle
+  rw [Matrix.rank_of_isUnit _ <| (Matrix.isUnit_iff_isUnit_det _).mpr
+    (isUnit_iff_ne_zero.mpr hminor)] at hle
+  exact hq.not_ge (by simpa using hle)
 
 /-- The leading product of norm-ordered eigenvalues is the compound's Perron root. -/
 private theorem rankPrefix_product_eq_perronRoot

@@ -70,16 +70,12 @@ private theorem conjPairQuadratic_dvd {p : ℝ[X]} {z : ℂ} (hz : z.im ≠ 0)
   rw [← map_dvd_map Complex.ofRealHom Complex.ofReal_injective
     (monic_conjPairQuadratic z)]
   change complexify (conjPairQuadratic z) ∣ complexify p
-  rw [complexify_conjPairQuadratic]
   obtain ⟨r, hr⟩ := dvd_iff_isRoot.mpr hroot
-  rw [hr]
-  refine mul_dvd_mul_left _ (dvd_iff_isRoot.mpr ?_)
   have hconj := complexify_conj_root hroot
+  rw [complexify_conjPairQuadratic, hr]
   rw [hr, eval_mul, eval_sub, eval_X, eval_C] at hconj
-  refine (mul_eq_zero.mp hconj).resolve_left (sub_ne_zero.mpr fun h ↦ hz ?_)
-  have := congrArg Complex.im h
-  simp only [Complex.conj_im] at this
-  linarith
+  exact mul_dvd_mul_left _ (dvd_iff_isRoot.mpr <| (mul_eq_zero.mp hconj).resolve_left
+    (sub_ne_zero.mpr fun h ↦ hz (by simpa [neg_eq_self] using congrArg Complex.im h)))
 
 /-- Induction over the real factorization of a polynomial with positive leading
 coefficient whose complex zeros lie in `S`: positive constants, linear factors

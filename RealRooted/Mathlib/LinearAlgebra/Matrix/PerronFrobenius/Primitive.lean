@@ -135,19 +135,11 @@ open scoped Classical in
 lemma collatzWielandtFn_ones_norm_eq (A : Matrix n n ℝ) :
     collatzWielandtFn A (fun _ => (Fintype.card n : ℝ)⁻¹) =
       collatzWielandtFn A (fun _ : n => (1 : ℝ)) := by
-  let c := (Fintype.card n : ℝ)⁻¹
-  let x : n → ℝ := fun _ => 1
-  have hx_ne_zero : x ≠ 0 := by
-    intro h
-    obtain ⟨i⟩ := ‹Nonempty n›
-    exact one_ne_zero (congr_fun h i)
-  have h_eq : (fun _ : n => (Fintype.card n : ℝ)⁻¹) = c • x := by
-    ext
-    simp [c, x]
-  rw [h_eq]
-  exact CollatzWielandt.collatzWielandtFn_smul
-    (A := A) (c := c) (inv_pos.mpr <| Nat.cast_pos.mpr Fintype.card_pos)
-    (fun _ => zero_le_one) hx_ne_zero
+  obtain ⟨i⟩ := ‹Nonempty n›
+  simpa [Pi.smul_def] using
+    CollatzWielandt.collatzWielandtFn_smul (A := A) (x := fun _ : n => (1 : ℝ))
+    (inv_pos.mpr <| Nat.cast_pos.mpr (Fintype.card_pos (α := n))) (fun _ => zero_le_one)
+    fun h => one_ne_zero (congr_fun h i)
 
 /-- The Perron root `r = collatzWielandtFn A v` is positive. -/
 lemma perron_root_pos_of_primitive
