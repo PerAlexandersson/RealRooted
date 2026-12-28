@@ -44,18 +44,12 @@ theorem prod_sub_sign_pos (M : Multiset ℝ) (s : ℝ) (hs : s ∉ M) :
 theorem deriv_at_root_sign {p : ℝ[X]} (hp : p.Splits) (hlc : 0 < p.leadingCoeff) (s : ℝ)
     (hs : s ∈ p.roots) (hcount : p.roots.count s = 1) :
     0 < p.derivative.eval s * (-1 : ℝ) ^ (p.roots.countP (fun r => s < r)) := by
-  have h_s_M : s ∉ p.roots.erase s := by
-    intro h
-    rw [← Multiset.count_pos, Multiset.count_erase_self] at h
-    lia
   have h_cnt : (p.roots.erase s).countP (fun r ↦ s < r)
       = p.roots.countP (fun r ↦ s < r) := by
     rw [← Multiset.cons_erase hs, Multiset.countP_cons]
     simp
-  rw [hp.eval_derivative_at_root_of_roots_count_one s hs hcount, mul_assoc]
-  have h_pos := prod_sub_sign_pos (p.roots.erase s) s h_s_M
-  rw [h_cnt] at h_pos
-  exact mul_pos hlc h_pos
+  rw [hp.eval_derivative_at_root_of_roots_count_one s hs hcount, mul_assoc, ← h_cnt]
+  exact mul_pos hlc (prod_sub_sign_pos _ s (Multiset.count_eq_zero.mp (by simp [hcount])))
 
 theorem eval_sign {p : ℝ[X]} (hp : p.Splits) (hlc : 0 < p.leadingCoeff) (s : ℝ)
     (hs : s ∉ p.roots) :

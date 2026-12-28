@@ -267,18 +267,12 @@ open scoped Classical in
 lemma collatzWielandtFn_smul {c : ℝ} (hc : 0 < c)
   {x : n → ℝ} (hx_nonneg : ∀ i, 0 ≤ x i) (hx_ne : x ≠ 0) :
   collatzWielandtFn A (c • x) = collatzWielandtFn A x := by
-  dsimp [collatzWielandtFn]
-  let S := {i | 0 < x i}.toFinset
   obtain ⟨i₀, hi₀⟩ := Pi.exists_pos_of_nonneg_of_ne_zero hx_nonneg hx_ne
-  have hS_nonempty : S.Nonempty := ⟨i₀, by simp [S, hi₀]⟩
-  have h_supp_eq : {i | 0 < (c • x) i}.toFinset = S := by
-    ext i
-    simp [S, smul_eq_mul, mul_pos_iff_of_pos_left hc]
-  rw [dite_eq_left (h_supp_eq.symm ▸ hS_nonempty), dite_eq_left hS_nonempty]
-  refine inf'_congr (Eq.symm h_supp_eq ▸ hS_nonempty) h_supp_eq ?_
-  intro i hi
-  simp only [mulVec_smul, smul_eq_mul, Pi.smul_apply]
-  rw [mul_div_mul_left _ _ (ne_of_gt hc)]
+  have h_supp_eq : {i | 0 < (c • x) i}.toFinset = {i | 0 < x i}.toFinset := by
+    simp [mul_pos_iff_of_pos_left hc]
+  have hS : ({i | 0 < x i}.toFinset).Nonempty := ⟨i₀, by simp [hi₀]⟩
+  simp only [collatzWielandtFn, h_supp_eq, dite_eq_left hS]
+  exact inf'_congr hS rfl fun i _ ↦ by simp [mulVec_smul, mul_div_mul_left _ _ hc.ne']
 
 /-- The Perron root as the supremum of the Collatz–Wielandt function over `nonnegNeZero`
 (Seneta). -/

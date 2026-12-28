@@ -402,16 +402,12 @@ theorem exists_aeval_of_commute (d : ℕ) (q : ℕ → ℝ[X])
 theorem derivative_aeval_apply_X (F : ℝ[X]) :
     (aeval weightedDerivative F X).derivative = betaTransform 2 (F.comp (X + 1)) := by
   induction F using Polynomial.induction_on with
-  | C a =>
-    simp only [aeval_C, Module.algebraMap_end_apply, smul_eq_C_mul, derivative_C_mul,
-      derivative_X, mul_one, C_comp, betaTransform_C]
-  | add p q hp hq =>
-    simp only [map_add, LinearMap.add_apply, add_comp, betaTransform_add, hp, hq]
+  | C a => simp [smul_eq_C_mul, betaTransform_C]
+  | add p q hp hq => simp [betaTransform_add, hp, hq]
   | monomial n a ih =>
     rw [show C a * X ^ (n + 1) = X * (C a * X ^ n) by ring, map_mul, aeval_X,
-      mul_apply_eq_comp, weightedDerivative_apply, derivative_weight_mul, ih]
-    conv_rhs => rw [mul_comp, X_comp]
-    rw [add_mul, one_mul, betaTransform_add, betaTransform_X_mul_eq (by norm_num),
+      mul_apply_eq_comp, weightedDerivative_apply, derivative_weight_mul, ih, mul_comp X, X_comp,
+      add_mul, one_mul, betaTransform_add, betaTransform_X_mul_eq (by norm_num),
       betaProduct_add_left, betaProduct_one_left,
       show (2 * X : ℝ[X]) = C 2 * X by rw [map_ofNat], betaProduct_C_mul_left]
 

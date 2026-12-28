@@ -110,16 +110,10 @@ private theorem destutter'_append_cons_self_ne
     (l₁ ++ a :: a :: l₂).destutter' (· ≠ ·) b =
       (l₁ ++ a :: l₂).destutter' (· ≠ ·) b := by
   induction l₁ generalizing b with
-  | nil =>
-      by_cases hba : b = a
-      · subst b
-        simp
-      · simp [hba]
+  | nil => by_cases hba : b = a <;> simp [hba]
   | cons c l ih =>
-      simp only [cons_append, List.destutter'_cons]
-      by_cases hbc : b ≠ c
-      · rw [ite_eq_left hbc, ite_eq_left hbc, ih c]
-      · rw [ite_eq_right hbc, ite_eq_right hbc, ih b]
+    simp only [cons_append, List.destutter'_cons]
+    by_cases hbc : b ≠ c <;> simp [hbc, ih]
 
 /-- Deleting one of two adjacent equal entries does not change disequality destuttering. -/
 theorem destutter_append_cons_self_ne

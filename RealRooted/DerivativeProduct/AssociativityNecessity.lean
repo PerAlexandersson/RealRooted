@@ -227,16 +227,12 @@ theorem derivProduct_assoc_iff {w : ℝ[X]} {c : ℕ → ℝ} (hw : w ≠ 0)
     (∀ f g h, derivProduct w c (derivProduct w c f g) h =
       derivProduct w c f (derivProduct w c g h)) ↔
       w.natDegree ≤ 2 ∧ 0 ≤ w.coeff 2 ∧ c = assocCoeff (c 1) (w.coeff 2) := by
-  constructor
-  · intro h
-    exact ⟨natDegree_le_two_of_derivProduct_assoc hw hc0 hc1.ne' h,
-      coeff_two_nonneg_of_derivProduct_assoc hw hc0 hc1 hc h,
-      derivProduct_coeff_eq_assocCoeff hw hc0 hc1 hc h⟩
-  · rintro ⟨hw2, hA, he⟩
-    apply derivProduct_assoc hw2 hA hc0 hc
-    intro j
-    rw [he]
-    simpa only [assocCoeff_one] using assocCoeff_recurrence hc1.le hA j
+  refine ⟨fun h ↦ ⟨natDegree_le_two_of_derivProduct_assoc hw hc0 hc1.ne' h,
+    coeff_two_nonneg_of_derivProduct_assoc hw hc0 hc1 hc h,
+    derivProduct_coeff_eq_assocCoeff hw hc0 hc1 hc h⟩, ?_⟩
+  rintro ⟨hw2, hA, he⟩
+  exact derivProduct_assoc hw2 hA hc0 hc fun j ↦ by
+    simpa only [← he] using assocCoeff_recurrence hc1.le hA j
 
 /-- If the first coefficient is zero, associativity forces every higher coefficient to
 vanish, regardless of the degree of the nonzero weight. -/

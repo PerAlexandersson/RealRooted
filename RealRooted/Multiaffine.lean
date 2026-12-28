@@ -38,18 +38,10 @@ def IsMultiaffine {R σ : Type*} [CommSemiring R] (p : MvPolynomial σ R) : Prop
 theorem degreeOf_pderiv_le {R σ : Type*} [CommSemiring R]
     (p : MvPolynomial σ R) (i j : σ) :
     (MvPolynomial.pderiv i p).degreeOf j ≤ p.degreeOf j := by
-  conv_lhs => rw [MvPolynomial.as_sum p]
-  simp only [map_sum]
-  refine (MvPolynomial.degreeOf_sum_le j p.support fun d =>
-    MvPolynomial.pderiv i (MvPolynomial.monomial d (p.coeff d))).trans ?_
-  apply Finset.sup_le
-  intro d hd
-  rw [MvPolynomial.pderiv_monomial]
-  by_cases hc : p.coeff d * d i = 0
-  · simp [hc]
-  · rw [MvPolynomial.degreeOf_monomial_eq _ j hc]
-    exact (Nat.sub_le _ _).trans
-      (MvPolynomial.degreeOf_le_iff.mp le_rfl d hd)
+  refine degreeOf_le_iff.mpr fun m hm ↦ ?_
+  rw [mem_support_iff, coeff_pderiv] at hm
+  exact le_trans (by simp)
+    (degreeOf_le_iff.mp le_rfl _ (mem_support_iff.mpr (left_ne_zero_of_mul hm)))
 
 /-- Partial differentiation introduces no new variables. -/
 theorem vars_pderiv_subset {R σ : Type*} [CommSemiring R]

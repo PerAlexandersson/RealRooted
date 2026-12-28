@@ -84,15 +84,10 @@ theorem det_X_smul_one_add_map_eq_C_mul_charpoly_comp_neg_X
     det ((X : R[X]) • (1 : Matrix ι ι R[X]) + A.map C) =
       C ((-1 : R) ^ Fintype.card ι) * A.charpoly.comp (-X) := by
   symm
-  rw [charpoly, ← coe_compRingHom_apply, RingHom.map_det,
-    C_pow, C_neg, C_1, ← Matrix.det_smul]
+  rw [charpoly, ← coe_compRingHom_apply, RingHom.map_det, C_pow, C_neg, C_1, ← Matrix.det_smul]
   congr 1
-  apply Matrix.ext
-  intro i j
-  by_cases hij : i = j
-  · subst j
-    simp [charmatrix, add_comm]
-  · simp [charmatrix, hij]
+  ext i j
+  by_cases hij : i = j <;> simp [charmatrix, hij, add_comm]
 
 
 end Matrix

@@ -59,13 +59,9 @@ theorem darbouxOperator_interlaces_of_roots_mem_Icc
     (hdeg : (darbouxOperator a b p).natDegree = p.natDegree + 1)
     (hroots : ∀ r ∈ p.roots, 0 ≤ r ∧ r ≤ 1) :
     Interlaces p (darbouxOperator a b p) := by
-  have hStrictInterl_neg : StrictInterl p (-darbouxOperator a b p) :=
-    strictInterl_neg_darbouxOperator_of_roots_mem_Icc hp hdegp hp_pos houtput_pos
-      (by rw [natDegree_neg, hdeg]; lia)
-      (by rw [natDegree_neg, hdeg]) hroots
-  have hStrictInterl : StrictInterl p (darbouxOperator a b p) := by
-    simpa using StrictInterl.C_mul_right hStrictInterl_neg (a := (-1 : ℝ)) (by norm_num)
-  exact hStrictInterl.toInterlaces (by rw [hdeg])
+  refine (?_ : StrictInterl p (darbouxOperator a b p)).toInterlaces (by rw [hdeg])
+  simpa using (strictInterl_neg_darbouxOperator_of_roots_mem_Icc hp hdegp hp_pos houtput_pos
+    (by simp [hdeg]) (by simp [hdeg]) hroots).C_mul_right (a := (-1 : ℝ)) (by norm_num)
 
 /-- Moving both Darboux parameters by a nonnegative shift orients the two
 outputs once the shifted output interlaces the input and has roots at most

@@ -225,16 +225,8 @@ private lemma delete_second_long_support (a n : ℕ) :
         (insert (long (a + 1)) (support (a + 3) (n + 1))) (long (a + 1)) =
       support (a + 4) n := by
   ext e
-  cases e with
-  | short i =>
-      simp only [Graph.deleteClosedNeighborSupport, mem_filter, mem_erase,
-        mem_insert, short_mem_support, conflictGraph_adj_long_short, ne_eq]
-      lia
-  | long i =>
-      simp only [Graph.deleteClosedNeighborSupport, mem_filter, mem_erase,
-        mem_insert, PathSquareEdge.long.injEq, long_mem_support,
-        conflictGraph_adj_long_long, ne_eq]
-      lia
+  cases e <;> simp [Graph.deleteClosedNeighborSupport, short_mem_support, long_mem_support,
+    conflictGraph_adj_long_short, conflictGraph_adj_long_long] <;> lia
 
 private lemma initial_edges_clique (a : ℕ) :
     conflictGraph.IsClique (({short a, long a} : Finset PathSquareEdge) : Set _) := by

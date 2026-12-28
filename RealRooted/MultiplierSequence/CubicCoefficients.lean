@@ -135,11 +135,8 @@ private lemma cubicKernel_pow_expansion (N p : ℕ) (w : ℝ) :
     rw [cubicDiagonal_linear, cubicDiagonal_one_add_X, cubicKernel_eq]
     ring
   rw [hk, add_pow, Finset.sum_mul]
-  refine Finset.sum_congr rfl ?_
-  intro i _
-  simp only [map_mul, map_pow, pow_add, mul_pow, pow_mul]
-  rw [cubicDiagonal_linear]
-  simp only [C_eq_natCast, map_mul]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  simp only [map_mul, map_pow, pow_add, mul_pow, pow_mul, cubicDiagonal_linear, C_eq_natCast]
   ring
 
 /-- A coefficient of a cubic power after multiplication by `(1 + wxt)^p`.

@@ -73,12 +73,9 @@ private theorem degree_mul_reference_distance_sum_le (fs : List ℝ[X])
   | nil => simp
   | cons f fs ih =>
     have hb := rootDistance_le_degree_mul_sub (hf f (by simp))
-      (isRealRootedIn_orderedBellPolynomial f.natDegree)
-      (by rw [orderedBellPolynomial_natDegree])
-    have hm := mul_le_mul_of_nonneg_left hb (Nat.cast_nonneg (α := ℝ) f.natDegree)
-    have ht := ih (fun g hg => hf g (List.mem_cons_of_mem _ hg))
+      (isRealRootedIn_orderedBellPolynomial _) (orderedBellPolynomial_natDegree _).symm
     simp only [List.map_cons, List.zipWith_cons_cons, List.sum_cons]
-    nlinarith
+    nlinarith [hb, ih fun g hg ↦ hf g (by simp [hg]), (f.natDegree.cast_nonneg : (0 : ℝ) ≤ _)]
 
 /-- The ordered Bell reference estimate in a division-free form, including constant-only lists. -/
 theorem rootDistance_diamondProductList_orderedBell_mul_le {fs : List ℝ[X]}
