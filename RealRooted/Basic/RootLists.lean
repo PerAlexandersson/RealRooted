@@ -216,18 +216,14 @@ theorem listInterlaces_of_getD_bounds :
       (∀ i, i < ss.length → rs.getD i 0 ≤ ss.getD i 0) →
       (∀ i, i < ss.length → ss.getD i 0 ≤ rs.getD (i + 1) 0) →
       ListInterlaces ss rs
-  | [], [], hlen, _, _ => by simp at hlen
   | [], [_], _, _, _ => trivial
-  | [], _ :: _ :: _, hlen, _, _ => by simp at hlen
-  | _ :: _, [], hlen, _, _ => by simp at hlen
-  | _ :: _, [_], hlen, _, _ => by simp at hlen
+  | [], [], hlen, _, _ | [], _ :: _ :: _, hlen, _, _
+  | _ :: _, [], hlen, _, _ | _ :: _, [_], hlen, _, _ => by simp at hlen
   | _ :: ss', _ :: _ :: rs', hlen, h1, h2 => by
       refine ⟨by simpa using h1 0 (by simp), by simpa using h2 0 (by simp), ?_⟩
-      refine listInterlaces_of_getD_bounds ss' _ (by simpa using hlen) ?_ ?_
-      · intro i hi
-        simpa using h1 (i + 1) (by simpa using hi)
-      · intro i hi
-        simpa using h2 (i + 1) (by simpa using hi)
+      exact listInterlaces_of_getD_bounds ss' _ (by simpa using hlen)
+        (fun i hi => by simpa using h1 (i + 1) (by simpa using hi))
+        (fun i hi => by simpa using h2 (i + 1) (by simpa using hi))
 
 /-- A pair of coordinate bounds constructs a same-degree list alternation. -/
 theorem listAlternates_of_getD_bounds :

@@ -72,15 +72,11 @@ private theorem isNegativeSimple_numerator_of_inv (hq : 0 < q) {D : List ℕ}
   have hc : (0 : ℝ) < q⁻¹ ^ D.sum := by positivity
   have hd : (0 : ℝ) < q⁻¹ ^ D.length := by positivity
   obtain ⟨h₁, h₂⟩ := IsNegativeSimple.comp_C_mul_X (inv_pos.2 hd) h
-  have h₃ := IsNegativeSimple.C_mul hd h₁
-  rw [← e] at h₃
-  have heq : numerator q D = C (q⁻¹ ^ D.sum)⁻¹ * (C (q⁻¹ ^ D.sum) * numerator q D) := by
-    rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ hc.ne', C_1, one_mul]
-  refine ⟨?_, ?_⟩
-  · rw [heq]
-    exact IsNegativeSimple.C_mul (inv_pos.2 hc) h₃
-  · have := congrArg natDegree e
-    rwa [natDegree_C_mul hc.ne', natDegree_C_mul hd.ne', h₂] at this
+  have h₃ := IsNegativeSimple.C_mul (inv_pos.2 hc) (IsNegativeSimple.C_mul hd h₁)
+  rw [← e, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hc.ne', C_1, one_mul] at h₃
+  refine ⟨h₃, ?_⟩
+  have := congrArg natDegree e
+  rwa [natDegree_C_mul hc.ne', natDegree_C_mul hd.ne', h₂] at this
 
 /-- For every `q > 0`, a list of shifts whose distinct values are `1, …, M` has a negative simple
 numerator of degree `|D| - M`. -/

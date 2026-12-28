@@ -124,14 +124,10 @@ theorem isPFPolynomial_fallingFactorial_two_mul {p : ℝ[X]} (hp : p.Monic)
     IsPFPolynomial (basisTransform touchard (fallingFactorialPolynomial 2 * p)) := by
   apply isPFPolynomial_fallingFactorial_mul 2 hp
   · intro r hr
-    have hz : aeval (r : ℂ) p = 0 := by
-      rw [← Complex.coe_algebraMap, aeval_algebraMap_apply_eq_algebraMap_eval, hr.eq_zero,
-        map_zero]
-    have hdisk := hroot (r : ℂ) hz
-    simp only [Complex.ofReal_re, Complex.ofReal_im, zero_pow (by decide : 2 ≠ 0),
-      add_zero] at hdisk
-    change r ≤ 2
-    nlinarith
+    have hdisk := hroot r <| by
+      simpa [← Complex.coe_algebraMap, aeval_algebraMap_apply_eq_algebraMap_eval] using hr.eq_zero
+    norm_num at hdisk ⊢
+    linarith [(abs_le.mp hdisk).2]
   · intro z hz _
     have hdisk := hroot z hz
     norm_num

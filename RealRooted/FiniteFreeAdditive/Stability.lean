@@ -138,19 +138,12 @@ theorem leadingCoeff_finiteFreeAdditiveConvolution_right
     {D : ℕ} {f g : ℝ[X]} (hfdeg : f.natDegree ≤ D) (hf : f ≠ 0)
     (hg : g.Monic) (hgdeg : g.natDegree = D) :
     (finiteFreeAdditiveConvolution D f g).leadingCoeff = f.leadingCoeff := by
-  let m := f.natDegree
-  have hnorm := finiteFreeAdditiveDerivativeNormalization_monic
-    (D := D) (m := m) hfdeg hg hgdeg
-  have hnormDegree := natDegree_finiteFreeAdditiveDerivativeNormalization
-    (D := D) (m := m) hfdeg hg.ne_zero hgdeg
-  have hnormCoeff :
-      (finiteFreeAdditiveDerivativeNormalization D m g).coeff m = 1 := by
-    simpa only [hnormDegree] using hnorm.coeff_natDegree
+  have hnormCoeff := (finiteFreeAdditiveDerivativeNormalization_monic
+    hfdeg hg hgdeg).coeff_natDegree
+  rw [natDegree_finiteFreeAdditiveDerivativeNormalization hfdeg hg.ne_zero hgdeg] at hnormCoeff
   rw [leadingCoeff, natDegree_finiteFreeAdditiveConvolution_right_eq hfdeg hf hg hgdeg,
     finiteFreeAdditiveConvolution_eq_lowerDegree hfdeg le_rfl,
-    coeff_finiteFreeAdditiveConvolution_top, hnormCoeff]
-  simp only [mul_one]
-  rfl
+    coeff_finiteFreeAdditiveConvolution_top, hnormCoeff, mul_one, leadingCoeff]
 
 /-! ### The coordinate operator and its algebraic symbol -/
 

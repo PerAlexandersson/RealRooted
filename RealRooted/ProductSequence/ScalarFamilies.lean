@@ -43,13 +43,9 @@ theorem isRealRooted_of_product_scalar_factor_sequence
     ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits := by
   have heven : ∀ n : Nat, P (2 * n) ≠ 0 ∧ (P (2 * n)).Splits :=
     sequence_of_base_and_step (by simpa using hbase) fun n hP => by
-      have hodd : P (2 * n + 1) ≠ 0 ∧ (P (2 * n + 1)).Splits := by
-        simpa [hscalar n] using isRealRooted_C_mul_of_isRealRooted hP (ha n)
-      simpa [Nat.mul_succ, Nat.succ_eq_add_one, Nat.add_assoc] using
-        (by simpa [hstep n] using isRealRooted_mul_of_isRealRooted (hfactor n) hodd)
-  have hodd : ∀ n : Nat, P (2 * n + 1) ≠ 0 ∧ (P (2 * n + 1)).Splits :=
-    isRealRooted_of_C_lift_sequence heven ha hscalar
-  exact isRealRooted_of_even_odd_sequence heven hodd
+      simpa [Nat.mul_succ, hstep n, hscalar n] using
+        isRealRooted_mul_of_isRealRooted (hfactor n) (isRealRooted_C_mul_of_isRealRooted hP (ha n))
+  exact isRealRooted_of_even_odd_sequence heven (isRealRooted_of_C_lift_sequence heven ha hscalar)
 
 /-- Sequence shell for degree-plateau product families.
 

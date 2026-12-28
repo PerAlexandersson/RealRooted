@@ -36,17 +36,13 @@ lemma listInterlaces_dropLast_lt_zero_of_forall_lt_zero :
       ListInterlaces ss rs →
       (∀ s ∈ ss, s < 0) →
       ∀ r ∈ rs.dropLast, r < 0
-  | [], [], _, _, _, hr => by simp at hr
-  | [], [_], _, _, _, hr => by simp at hr
+  | [], [], _, _, _, hr | [], [_], _, _, _, hr => by simp at hr
   | s :: ss, r₁ :: r₂ :: rs, hint, hss, r, hr => by
-      obtain ⟨hr₁s, _, htail⟩ := hint
-      rw [List.dropLast_cons_cons] at hr
-      rcases List.mem_cons.mp hr with rfl | hr'
-      · exact lt_of_le_of_lt hr₁s (hss s (by simp))
-      · exact listInterlaces_dropLast_lt_zero_of_forall_lt_zero htail
-          (fun x hx => hss x (by simp [hx])) r hr'
-  | [], _ :: _ :: _, hint, _, _, _ => by simp [ListInterlaces] at hint
-  | _ :: _, [], hint, _, _, _ => by simp [ListInterlaces] at hint
+      rw [List.dropLast_cons_cons, List.mem_cons] at hr
+      exact hr.elim (fun h => h ▸ lt_of_le_of_lt hint.1 (hss s (by simp))) fun hr =>
+        listInterlaces_dropLast_lt_zero_of_forall_lt_zero hint.2.2
+          (fun x hx => hss x (by simp [hx])) r hr
+  | [], _ :: _ :: _, hint, _, _, _ | _ :: _, [], hint, _, _, _
   | _ :: _, [_], hint, _, _, _ => by simp [ListInterlaces] at hint
 
 /-- A positive value at zero forces the rightmost root of the longer member
