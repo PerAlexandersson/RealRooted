@@ -30,19 +30,15 @@ namespace RealRooted
 private theorem exists_pair_of_not_nodup_map {α β : Type*} (f : α → β)
     (m : Multiset α) (h : ¬ (m.map f).Nodup) :
     ∃ r s t, m = r ::ₘ s ::ₘ t ∧ f r = f s := by
-  classical
   induction m using Multiset.induction_on with
-  | empty => simp only [Multiset.map_zero, Multiset.nodup_zero, not_true_eq_false] at h
+  | empty => simp at h
   | @cons r m ih =>
-    by_cases hm : (m.map f).Nodup
-    · have hr : f r ∈ m.map f := by
-        simpa only [Multiset.map_cons, Multiset.nodup_cons, hm, and_true, not_not] using h
-      obtain ⟨s, hs, hrs⟩ := Multiset.mem_map.mp hr
-      obtain ⟨t, ht⟩ := Multiset.exists_cons_of_mem hs
-      exact ⟨r, s, t, congrArg (r ::ₘ ·) ht, hrs.symm⟩
-    · obtain ⟨s, t, u, hu, hst⟩ := ih hm
-      refine ⟨s, t, r ::ₘ u, ?_, hst⟩
-      rw [hu, Multiset.cons_swap r s, Multiset.cons_swap r t]
+    by_cases hr : f r ∈ m.map f
+    · obtain ⟨s, hs, hrs⟩ := Multiset.mem_map.mp hr
+      obtain ⟨t, rfl⟩ := Multiset.exists_cons_of_mem hs
+      exact ⟨r, s, t, rfl, hrs.symm⟩
+    · obtain ⟨s, t, u, rfl, hst⟩ := ih fun hn => h (by simp [hr, hn])
+      exact ⟨s, t, r ::ₘ u, by rw [Multiset.cons_swap r s, Multiset.cons_swap r t], hst⟩
 
 /-- A finite partition of the source into `n` classes reduces all input degrees to degrees at
 most `n`, provided each same-class pair image is an admissible preserving factor. -/

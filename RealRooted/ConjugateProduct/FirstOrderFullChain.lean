@@ -56,14 +56,9 @@ theorem eval_firstOrderFullRow_pos_iff {k : ℕ} {G L : Matrix (Fin k) (Fin k) �
     apply Complex.conj_eq_iff_im.mp
     change star (G + ε • L).det = (G + ε • L).det
     rw [← det_conjTranspose, hA.eq]
-  have heps : (ε : ℂ) • L = ε • L := by
-    ext i j
-    exact (RCLike.real_smul_eq_coe_mul ε (L i j)).symm
-  rw [eval_firstOrderFullRow, heps,
-    ← Complex.ofReal_pow, div_eq_mul_inv, ← Complex.ofReal_inv, Complex.mul_re,
-    Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero, ← div_eq_mul_inv,
-    div_pos_iff_of_pos_right (pow_pos hR _)]
-  exact ⟨fun h => RCLike.pos_iff.mpr ⟨h, him⟩, fun h => (RCLike.pos_iff.mp h).1⟩
+  rw [eval_firstOrderFullRow, Complex.coe_smul, ← Complex.ofReal_pow, Complex.div_ofReal_re,
+    div_pos_iff_of_pos_right (pow_pos hR _), Complex.pos_iff]
+  simp [him]
 
 /-- The complete first-nonzero-positive leading-row chain is exactly
 positive definiteness of the affine Hermitian pencil immediately to the right. -/

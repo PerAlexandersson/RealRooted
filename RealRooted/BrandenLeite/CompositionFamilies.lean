@@ -458,14 +458,8 @@ theorem eq_a207327Row_of_finite_denominator
         C (PowerSeries.coeff n
           (1 - PowerSeries.X : PowerSeries ℝ))) :
     P = a207327Row := by
-  apply eq_of_finite_denominator_numerator
-    (D := fun j => PowerSeries.coeff j a207327DenominatorSeries)
-    (E := fun j =>
-      C (PowerSeries.coeff j (1 - PowerSeries.X : PowerSeries ℝ)))
-  · rw [PowerSeries.coeff_zero_eq_constantCoeff]
-    exact constantCoeff_a207327DenominatorSeries
-  · exact hP
-  · exact a207327Row_finite_denominator
+  refine eq_of_finite_denominator_numerator ?_ hP a207327Row_finite_denominator
+  simp [PowerSeries.coeff_zero_eq_constantCoeff]
 
 /-- The homogeneous order-three recurrence after the two numerator indices
 have passed. -/

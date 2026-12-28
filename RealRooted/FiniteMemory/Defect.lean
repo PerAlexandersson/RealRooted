@@ -253,17 +253,12 @@ private theorem exists_lagWord_modEq (r p : ℕ) (active : Set ℕ)
     (hpos : ∀ l ∈ active, 1 ≤ l) (hle : ∀ l ∈ active, l ≤ r) (a : Fin p) :
     ∃ w, IsLagWord r active w ∧ Nat.ModEq p (wordLag w) a.1 := by
   obtain ⟨N, hN⟩ := Nat.exists_mem_closure_of_ge active
-  let m := a.1 + p * N
-  have hNm : N ≤ m := by dsimp only [m]; nlinarith
-  have hm : m ∈ AddSubmonoid.closure active := by
-    apply hN m hNm
-    rw [hsetGcd]
-    exact one_dvd m
+  have hm : a.1 + p * N ∈ AddSubmonoid.closure active :=
+    hN _ (by nlinarith) (by simp [hsetGcd])
   obtain ⟨w, hw, hsum⟩ := AddSubmonoid.exists_list_of_mem_closure hm
-  refine ⟨w, ?_, ?_⟩
-  · exact fun l hl ↦ ⟨hw l hl, hpos l (hw l hl), hle l (hw l hl)⟩
-  · rw [wordLag, hsum]
-    simp [m, Nat.ModEq, Nat.add_mod, Nat.mod_eq_of_lt a.isLt]
+  refine ⟨w, fun l hl ↦ ⟨hw l hl, hpos l (hw l hl), hle l (hw l hl)⟩, ?_⟩
+  rw [wordLag, hsum]
+  simp [Nat.ModEq, Nat.add_mod, Nat.mod_eq_of_lt a.isLt]
 
 private theorem exists_short_lagWord {r p : ℕ} {active : Set ℕ} {δ : ℕ → ℕ}
     (hp : 0 < p) (w : List ℕ) (hw : IsLagWord r active w) :

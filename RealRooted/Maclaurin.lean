@@ -134,18 +134,13 @@ theorem esymm_div_choose_rpow_le (t : Multiset ℝ) {n k : ℕ} (hn : Multiset.c
     (ht : ∀ x ∈ t, 0 ≤ x) (hk : 0 < k) (hkn : k < n) :
     (t.esymm (k + 1) / n.choose (k + 1)) ^ ((1 : ℝ) / (k + 1)) ≤
       (t.esymm k / n.choose k) ^ ((1 : ℝ) / k) := by
-  set E : ℕ → ℝ := fun j => t.esymm j / n.choose j with hE
-  have hnn : ∀ j, 0 ≤ E j := fun j =>
-    div_nonneg (Multiset.esymm_nonneg_of_forall_nonneg ht j) (Nat.cast_nonneg _)
-  have h0 : E 0 = 1 := by simp [hE, Multiset.esymm]
-  have hpos : ∀ j, j < n → 0 < E (j + 1) → 0 < E j := by
-    intro j hj h
-    have h' : 0 < t.esymm (j + 1) := by
-      by_contra! h''
-      exact h.not_ge (div_nonpos_of_nonpos_of_nonneg h'' (Nat.cast_nonneg _))
-    exact div_pos (esymm_pos_of_esymm_succ_pos ht h') (by exact_mod_cast Nat.choose_pos hj.le)
-  exact rpow_inv_succ_le_of_logConcave h0 hnn hpos
-    (fun m hm hmn => newton_normalized t hn hm hmn) hk hkn
+  refine rpow_inv_succ_le_of_logConcave (E := fun j => t.esymm j / n.choose j)
+    (by simp [Multiset.esymm])
+    (fun j => div_nonneg (Multiset.esymm_nonneg_of_forall_nonneg ht j) (Nat.cast_nonneg _))
+    (fun j hj h => ?_) (fun m hm hmn => newton_normalized t hn hm hmn) hk hkn
+  have hc (i : ℕ) (hi : i ≤ n) : (0 : ℝ) < n.choose i := by exact_mod_cast Nat.choose_pos hi
+  exact div_pos (esymm_pos_of_esymm_succ_pos ht ((div_pos_iff_of_pos_right (hc _ hj)).mp h))
+    (hc j hj.le)
 
 /-- For a multiset `t` of `n` nonnegative reals and `E k = e_k(t) / (n choose k)`, we have
 `E j ≤ (E 1) ^ j` for `1 ≤ j ≤ n`: iterate Maclaurin's inequalities. -/

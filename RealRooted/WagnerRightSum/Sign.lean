@@ -369,16 +369,12 @@ lemma eval_neg_of_all_roots_gt_of_odd {p : ℝ[X]} {r : ℝ}
     (hpar : Odd p.natDegree)
     (hgt : ∀ t ∈ p.roots, r < t) :
     p.eval r < 0 := by
-  have hdeg : 0 < p.degree := by
-    have hnatdeg : 0 < p.natDegree := by grind
-    exact natDegree_pos_iff_degree_pos.mp hnatdeg
-  have ht : Tendsto (fun x => p.eval x) atBot atBot :=
-    tendsto_eval_atBot_atBot_of_posLeadingCoeff_odd hp_pos hdeg hpar
-  by_contra hnonneg
-  rcases eq_or_lt_of_le (le_of_not_gt hnonneg) with hzero | hpos
-  · have hr_root : p.IsRoot r := by simp_all
-    exact lt_irrefl r (hgt r ((mem_roots hp_ne).mpr hr_root))
-  · obtain ⟨u, hu_le, hu_root⟩ := exists_isRoot_le_of_eval_pos_of_tendsto_atBot_atBot hpos ht
+  have ht := tendsto_eval_atBot_atBot_of_posLeadingCoeff_odd hp_pos
+    (natDegree_pos_iff_degree_pos.mp hpar.pos) hpar
+  by_contra! hnonneg
+  rcases hnonneg.eq_or_lt with h | h
+  · exact (hgt r ((mem_roots hp_ne).mpr h.symm)).false
+  · obtain ⟨u, hu_le, hu_root⟩ := exists_isRoot_le_of_eval_pos_of_tendsto_atBot_atBot h ht
     exact not_lt_of_ge hu_le (hgt u ((mem_roots hp_ne).mpr hu_root))
 
 end

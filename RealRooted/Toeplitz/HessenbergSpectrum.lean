@@ -156,16 +156,9 @@ theorem eventually_not_splits_of_hessenbergModulusTie (Q : ℝ[X])
     (hQ : Q.coeff 0 = 1) (hdeg : 2 ≤ Q.natDegree) {t₀ : ℂ}
     (htie : HessenbergModulusTie (Q.map Complex.ofRealHom) t₀) (him : t₀.im ≠ 0) :
     ∀ᶠ n in atTop, ¬(laurentSection (hessenbergSymbol Q) n).charpoly.Splits := by
-  have hQ' : (Q.map Complex.ofRealHom).coeff 0 = 1 := by simp [hQ]
-  have hdeg' : 2 ≤ (Q.map Complex.ofRealHom).natDegree := by
-    simpa only [Polynomial.natDegree_map_eq_of_injective (f := Complex.ofRealHom)
-      Complex.ofReal_injective] using hdeg
-  have hlim := HessenbergModulusTie.isLimitOfZeros (Q.map Complex.ofRealHom) hQ' hdeg' htie
-  have hmap (n : ℕ) :
-      (laurentSection (hessenbergSymbol (Q.map Complex.ofRealHom)) n).charpoly =
-        ((laurentSection (hessenbergSymbol Q) n).charpoly).map Complex.ofRealHom := by
-    rw [laurentSection_hessenbergSymbol_map, Matrix.charpoly_map]
-  simp_rw [hmap] at hlim
+  have hlim := HessenbergModulusTie.isLimitOfZeros (Q.map Complex.ofRealHom) (by simp [hQ])
+    (by simpa using hdeg) htie
+  simp only [laurentSection_hessenbergSymbol_map, Matrix.charpoly_map] at hlim
   exact RealRooted.eventually_not_splits_of_nonreal_limit him
     (Filter.Eventually.of_forall fun n => (Matrix.charpoly_monic _).ne_zero) hlim
 

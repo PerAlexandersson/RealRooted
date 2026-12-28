@@ -172,18 +172,7 @@ private lemma eval_approx (c : ℝ) (m : ℕ) (a b : ℝ) (y : ℕ → ℝ) (n :
     ((approx c m a b y n).map Complex.ofRealHom).eval z =
       c * z ^ m * (1 + (-(a : ℂ) * z ^ 2) / n) ^ n * (1 + (b : ℂ) * z / n) ^ n *
         ∏ k ∈ Finset.range n, ((1 - (y k : ℂ) * z) * (1 + (y k : ℂ) * z / n) ^ n) := by
-  simp only [approx, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_add,
-    Polynomial.map_sub, Polynomial.map_prod, Polynomial.map_one, Polynomial.map_C,
-    Polynomial.map_X, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_add,
-    Polynomial.eval_sub, Polynomial.eval_prod, Polynomial.eval_one, Polynomial.eval_C,
-    Polynomial.eval_X, Complex.ofRealHom_eq_coe]
-  push_cast
-  congr 1
-  · congr 1
-    · congr 2; ring
-    · congr 2; ring
-  · refine Finset.prod_congr rfl fun k _ => ?_
-    congr 2; ring
+  simp [approx, Polynomial.eval_prod, Polynomial.map_prod, neg_div, div_mul_eq_mul_div]
 
 private lemma im_eq_zero_of_linear {r : ℝ} {z : ℂ} (h : 1 + (r : ℂ) * z = 0) : z.im = 0 := by
   have h1 : 1 + r * z.re = 0 := by simpa using congrArg Complex.re h

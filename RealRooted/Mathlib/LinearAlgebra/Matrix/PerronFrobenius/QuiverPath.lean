@@ -146,19 +146,12 @@ is at most `Fintype.card V - 1`. -/
 theorem exists_path_length_le_card_sub_one [Fintype V] {a b : V}
     (h : Nonempty (Path a b)) :
     ∃ p : Path a b, p.length ≤ Fintype.card V - 1 := by
-  rcases h with ⟨p_any⟩
-  let lengths : ℕ → Prop := fun len => ∃ p : Path a b, p.length = len
-  have h_lengths_nonempty : ∃ len, lengths len := ⟨p_any.length, ⟨p_any, rfl⟩⟩
   classical
-  obtain ⟨p_shortest, hp_shortest⟩ := Nat.find_spec h_lengths_nonempty
-  have h_shortest : ∀ q : Path a b, p_shortest.length ≤ q.length := by
-    intro q
-    rw [hp_shortest]
-    exact Nat.find_min' h_lengths_nonempty ⟨q, rfl⟩
-  refine ⟨p_shortest, ?_⟩
-  simpa using
-    length_le_card_minus_one_of_isSimple p_shortest
-      (isStrictlySimple_of_shortest p_shortest h_shortest)
+  have hex : ∃ n, ∃ p : Path a b, p.length = n := ⟨_, h.some, rfl⟩
+  obtain ⟨p, hp⟩ := Nat.find_spec hex
+  refine ⟨p, ?_⟩
+  simpa using length_le_card_minus_one_of_isSimple p
+    (isStrictlySimple_of_shortest p fun q => hp.le.trans (Nat.find_min' hex ⟨q, rfl⟩))
 
 end Path
 end Quiver

@@ -47,18 +47,10 @@ theorem exists_pos_le_im_of_roots_im_pos {p : ℂ[X]} (hp : p ≠ 0)
     (hroots : ∀ z, p.IsRoot z → 0 < z.im) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ z, p.IsRoot z → ε ≤ z.im := by
   classical
-  let S := insert 1 (p.roots.toFinset.image Complex.im)
-  have hS : S.Nonempty := ⟨1, mem_insert_self _ _⟩
-  refine ⟨S.min' hS, ?_, ?_⟩
-  · have hm := S.min'_mem hS
-    rcases mem_insert.mp hm with h | h
-    · simp [h]
-    · obtain ⟨z, hz, heq⟩ := mem_image.mp h
-      rw [← heq]
-      exact hroots z (isRoot_of_mem_roots (Multiset.mem_toFinset.mp hz))
-  · intro z hz
-    exact S.min'_le _ (mem_insert_of_mem (mem_image.mpr
-      ⟨z, Multiset.mem_toFinset.mpr ((mem_roots hp).mpr hz), rfl⟩))
+  obtain ⟨ε, hle, hε⟩ := (((Filter.eventually_all_finset p.roots.toFinset).2 fun z hz =>
+    nhdsWithin_le_nhds (s := Set.Ioi 0) (eventually_le_nhds (hroots z
+      (isRoot_of_mem_roots (Multiset.mem_toFinset.mp hz))))).and self_mem_nhdsWithin).exists
+  exact ⟨ε, hε, fun z hz => hle z (Multiset.mem_toFinset.mpr ((mem_roots hp).mpr hz))⟩
 
 /-- Homogeneous Hermite polynomials with negative real quadratic parameter have real roots. -/
 theorem im_eq_zero_of_isRoot_hermiteHomogeneousPoly {c : ℝ} (hc : 0 ≤ c)

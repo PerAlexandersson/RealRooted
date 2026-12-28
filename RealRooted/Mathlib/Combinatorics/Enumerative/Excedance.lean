@@ -86,19 +86,7 @@ theorem excedanceCount_add_fixedPointCount_add_antiExcedanceCount (σ : Perm (Fi
 theorem excedanceCount_inv_eq_antiExcedanceCount (σ : Perm (Fin n)) :
     (σ⁻¹).excedanceCount = σ.antiExcedanceCount := by
   unfold excedanceCount antiExcedanceCount excedanceSet antiExcedanceSet
-  refine card_bij' (fun i _ => σ⁻¹ i) (fun i _ => σ i) ?_ ?_ ?_ ?_
-  · intro i hi
-    simp only [mem_filter, mem_univ, true_and] at hi ⊢
-    change i < Equiv.symm σ i at hi
-    change σ (Equiv.symm σ i) < Equiv.symm σ i
-    simpa only [Equiv.apply_symm_apply] using hi
-  · intro i hi
-    simp only [mem_filter, mem_univ, true_and] at hi ⊢
-    change σ i < i at hi
-    change σ i < Equiv.symm σ (σ i)
-    simpa only [Equiv.symm_apply_apply] using hi
-  · exact fun i hi => Equiv.apply_symm_apply σ i
-  · exact fun i hi => Equiv.symm_apply_apply σ i
+  refine card_bij' (fun i _ => σ⁻¹ i) (fun i _ => σ i) ?_ ?_ ?_ ?_ <;> simp_all
 
 /-- The inversion set of the inverse permutation is equinumerous with the original one. -/
 theorem inversionCount_inv (σ : Perm (Fin n)) :

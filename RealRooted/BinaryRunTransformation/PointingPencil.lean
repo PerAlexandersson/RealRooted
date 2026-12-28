@@ -382,13 +382,8 @@ theorem eval₂_complexify_signedParityLift_eq_sum
         MvPolynomial.C ((-1 : ℂ) ^ (k : ℕ) * p.coeff k) *
           MvPolynomial.X 0 ^ (n - 2 * (k : ℕ)) := by
   rw [signedParityLift_eq_sum_range_succ hp]
-  unfold complexify
-  rw [Polynomial.map_sum, Polynomial.eval₂_finsetSum, ← Fin.sum_univ_eq_sum_range]
-  apply Fintype.sum_congr; intro k
-  rw [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_pow,
-    Polynomial.map_X, Polynomial.eval₂_mul, Polynomial.eval₂_C,
-    Polynomial.eval₂_pow, Polynomial.eval₂_X]
-  simp
+  simp [complexify, Polynomial.map_sum, Polynomial.eval₂_finsetSum, Polynomial.eval₂_pow,
+    ← Fin.sum_univ_eq_sum_range]
 
 theorem eval₂_complexify_neg_signedParityLift_derivative_eq_sum
     {n : ℕ} (hn : 1 ≤ n) (q : ℝ[X])

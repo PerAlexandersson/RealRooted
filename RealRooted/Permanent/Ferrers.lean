@@ -653,18 +653,12 @@ theorem exists_columnPermutation_isFerrers {n : ℕ}
     {A : Matrix (Fin n) (Fin n) ℝ} (hzeroOne : Matrix.IsZeroOne A)
     (hcols : Matrix.HasWeaklyDecreasingColumns A) :
     ∃ τ : Equiv.Perm (Fin n), Matrix.IsFerrers (A.submatrix id τ) := by
-  refine ⟨Tuple.sort (columnHeight A), ?_, ?_, ?_⟩
-  · exact fun i j => hzeroOne _ _
-  · exact fun j i k hik => hcols _ _ _ hik
-  · intro i j k hjk
-    have hmono := Tuple.monotone_sort (columnHeight A) hjk
-    simp only [Function.comp_apply] at hmono
-    simp only [Matrix.submatrix_apply, id]
-    rcases hzeroOne i (Tuple.sort (columnHeight A) j) with h0 | h1
-    · rcases hzeroOne i (Tuple.sort (columnHeight A) k) with h0' | h1'
-      · simp [h0, h0']
-      · simp [h0, h1']
-    · simp [h1, entry_eq_one_of_columnHeight_le hzeroOne hcols hmono h1]
+  refine ⟨Tuple.sort (columnHeight A), fun i j => hzeroOne _ _,
+    fun j i k hik => hcols _ _ _ hik, fun i j k hjk => ?_⟩
+  have h := entry_eq_one_of_columnHeight_le (i := i) hzeroOne hcols
+    (Tuple.monotone_sort (columnHeight A) hjk)
+  rcases hzeroOne i (Tuple.sort (columnHeight A) j) with h0 | h1 <;>
+    rcases hzeroOne i (Tuple.sort (columnHeight A) k) with h0' | h1' <;> simp_all
 
 end
 

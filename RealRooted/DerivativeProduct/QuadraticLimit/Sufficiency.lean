@@ -143,14 +143,10 @@ theorem eventually_forall_scaledTriple_splits {c : ℝ}
   apply eventually_forall_splits_of_isCompact hK
     (fun u => scaledTriple u.1 c u.2.1 u.2.2.1 u.2.2.2)
     (d := 6) (fun u => scaledTriple_natDegree_le _ _ _ _ _)
-  · intro z _
-    rw [scaledTriple_zero, (row_natDegree_leadingCoeff _ _).1]
-  · intro z _
-    rw [scaledTriple_zero]
-    exact (forall_row_splits_iff _).mpr hc.le 2
-  · intro z _
-    rw [scaledTriple_zero]
-    exact row_two_hasSimpleRoots hc h0 h1
+  · exact fun z _ => by rw [scaledTriple_zero, (row_natDegree_leadingCoeff _ _).1]
+  · exact fun z _ => by
+      simpa only [scaledTriple_zero] using (forall_row_splits_iff _).mpr hc.le 2
+  · exact fun z _ => by simpa only [scaledTriple_zero] using row_two_hasSimpleRoots hc h0 h1
   · exact fun z _ k => continuousAt_coeff_scaledTriple c z.1 z.2.1 z.2.2 k
 
 private theorem splits_tests_through_three {β c M : ℝ} (hβ : 0 < β)

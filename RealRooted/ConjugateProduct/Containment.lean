@@ -112,18 +112,13 @@ theorem exists_quadratic_factorization {α β γ : ℂ} (hα : α ≠ 0) :
     ∃ u v : ℂ, β = -α * (u + v) ∧ γ = α * (u * v) ∧
       ∀ z : ℂ, α * z ^ 2 + β * z + γ = 0 ↔ z = u ∨ z = v := by
   obtain ⟨s, hs⟩ := IsAlgClosed.isSquare (discrim α β γ)
-  let u := (-β + s) / (2 * α)
-  let v := (-β - s) / (2 * α)
-  have hb : β = -α * (u + v) := by dsimp [u, v]; field_simp; ring
-  have hg : γ = α * (u * v) := by
-    calc
-      γ = (β ^ 2 - s * s) / (4 * α) := by
-        apply (eq_div_iff (mul_ne_zero (by norm_num) hα)).mpr
-        dsimp [discrim] at hs
-        linear_combination -hs
-      _ = _ := by dsimp [u, v]; field_simp; ring
-  exact ⟨u, v, hb, hg, fun z => by
-    simpa only [pow_two] using quadratic_eq_zero_iff hα hs z⟩
+  refine ⟨(-β + s) / (2 * α), (-β - s) / (2 * α), ?_, ?_, fun z => ?_⟩
+  · field_simp
+    ring
+  · field_simp
+    rw [discrim] at hs
+    linear_combination -hs
+  · simpa only [pow_two] using quadratic_eq_zero_iff hα hs z
 
 /-- A quadratic has all its roots in the closed unit disk exactly when the code's
 three coefficient inequalities hold. No boundary-root assumption is imposed. -/

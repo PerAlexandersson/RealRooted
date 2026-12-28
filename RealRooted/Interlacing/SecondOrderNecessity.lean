@@ -157,17 +157,12 @@ theorem exists_not_splits_secondOrderUpperResidual_of_limit
     {a b c d f t : ℝ} {m : ℕ}
     (hlimit : ¬(secondOrderUpperLimit a b c d f t m).Splits) :
     ∃ n, ¬(secondOrderUpperResidual a b c d f t m n).Splits := by
-  by_contra hall
-  have hsplits : ∀ n, (secondOrderUpperResidual a b c d f t m n).Splits := by
-    exact fun n => Classical.byContradiction fun hn ↦ hall ⟨n, hn⟩
-  have hclosed := Polynomial.eq_zero_or_splits_of_tendsto_eval_of_natDegree_le
+  by_contra! hall
+  rcases Polynomial.eq_zero_or_splits_of_tendsto_eval_of_natDegree_le
     (N := 4) (fun n ↦ secondOrderUpperResidual_natDegree_le a b c d f t m n)
-    (fun n ↦ Or.inr (hsplits n))
-    (secondOrderUpperResidual_tendsto_eval a b c d f t m)
-  rcases hclosed with hzero | hsplits
-  · apply hlimit
-    rw [hzero]
-    exact Polynomial.Splits.zero
+    (fun n ↦ Or.inr (hall n))
+    (secondOrderUpperResidual_tendsto_eval a b c d f t m) with hzero | hsplits
+  · exact hlimit (hzero ▸ Polynomial.Splits.zero)
   · exact hlimit hsplits
 
 /-- A positive upper test parameter gives a finite PF test polynomial. -/

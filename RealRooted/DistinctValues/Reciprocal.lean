@@ -91,15 +91,10 @@ private theorem eval_reciprocal_monomial
     MvPolynomial.eval z (MvPolynomial.monomial (complementExponent d) c) =
       (∏ i, z i) * MvPolynomial.eval (fun i => (z i)⁻¹) (MvPolynomial.monomial d c) := by
   simp only [MvPolynomial.eval_monomial]
-  rw [Finsupp.prod_fintype (complementExponent d) (fun i e => z i ^ e) (by simp),
-    Finsupp.prod_fintype d (fun i e => (z i)⁻¹ ^ e) (by simp)]
-  have hprod : ∏ i, z i ^ (complementExponent d) i =
-      ∏ i, (z i * ((z i)⁻¹ ^ d i)) := by
-    apply Finset.prod_congr rfl
-    intro i hi
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (hd i) with h | h <;> simp [h, hz i]
-  rw [hprod, Finset.prod_mul_distrib]
-  ring
+  rw [Finsupp.prod_fintype _ _ (by simp), Finsupp.prod_fintype _ _ (by simp), mul_left_comm,
+    ← Finset.prod_mul_distrib]
+  refine congrArg (c * ·) (Finset.prod_congr rfl fun i _ => ?_)
+  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (hd i) with h | h <;> simp [h, hz i]
 
 /-- Evaluation of positive reciprocation away from the coordinate hyperplanes. -/
 theorem eval_reciprocal {σ K : Type*} [Fintype σ] [Field K]

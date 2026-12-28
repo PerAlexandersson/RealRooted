@@ -209,16 +209,9 @@ theorem eval_neighbors_mul_neg_of_isSignedRemainderChain_of_linearOrder
     (x : K) (i : ℕ) (hi : i + 2 < l.length)
     (hzero : l[i + 1].eval x = 0) :
     l[i].eval x * l[i + 2].eval x < 0 := by
-  have hne := eval_neighbors_mul_neg_of_isSignedRemainderChain
-    hrem hcop x i hi hzero
-  have hpval := eval_left_eq_neg_right_of_isSignedRemainderChain
-    hrem x i hi hzero
-  have hrne : l[i + 2].eval x ≠ 0 := by
-    intro hr
-    apply hne
-    simp [hr]
-  rw [hpval]
-  linarith [sq_pos_of_ne_zero hrne]
+  have hne := eval_neighbors_mul_neg_of_isSignedRemainderChain hrem hcop x i hi hzero
+  rw [eval_left_eq_neg_right_of_isSignedRemainderChain hrem x i hi hzero] at hne ⊢
+  exact lt_of_le_of_ne (by nlinarith [mul_self_nonneg (l[i + 2].eval x)]) hne
 
 /-- The final entry of a no-common-root signed remainder sequence has no root.
 Equivalently, it is the real-root-free terminal gcd factor relevant to Sturm's

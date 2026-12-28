@@ -91,18 +91,14 @@ theorem eulerCoeff_add (K J : ℕ → R) (hK : K 0 = 0) (hJ : J 0 = 0) (n : ℕ)
     eulerCoeff (K + J) n =
       ∑ i ∈ range (n + 1), eulerCoeff K i * eulerCoeff J (n - i) := by
   have hprod : mk (eulerCoeff (K + J)) = mk (eulerCoeff K) * mk (eulerCoeff J) := by
-    symm
-    apply eq_mk_eulerCoeff (K + J) (by simp [hK, hJ])
-    · simp
-    · have h1 := mk_eulerCoeff_equation K hK
-      have h2 := mk_eulerCoeff_equation J hJ
-      rw [derivative.leibniz]
-      have ha : mk (K + J) = mk K + mk J := by ext; simp
-      rw [ha]
-      linear_combination mk (eulerCoeff J) * h1 + mk (eulerCoeff K) * h2
-  have he := congrArg (coeff n) hprod
-  simpa only [coeff_mk, coeff_mul,
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] using he
+    refine (eq_mk_eulerCoeff (K + J) (by simp [hK, hJ]) _ (by simp) ?_).symm
+    have ha : mk (K + J) = mk K + mk J := by ext; simp
+    rw [derivative.leibniz]
+    linear_combination mk (eulerCoeff J) * mk_eulerCoeff_equation K hK +
+      mk (eulerCoeff K) * mk_eulerCoeff_equation J hJ -
+      mk (eulerCoeff K) * mk (eulerCoeff J) * ha
+  simpa only [coeff_mk, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] using
+    congrArg (coeff n) hprod
 
 end PowerSeries
 

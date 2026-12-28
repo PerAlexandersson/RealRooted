@@ -188,16 +188,11 @@ theorem exists_nonreal_failure_reciprocalParameterPolynomial_iff
       ¬HasUniqueSimpleDominantRoot
         (specialization (reciprocalParameterPolynomial P (reciprocalParameterScaling P)) z)) ↔
       ∃ x : ℂ, x.im ≠ 0 ∧ ¬(specialization P x).HasUniqueSimpleDominantRoot := by
-  constructor
-  · rintro ⟨z, hz, hf⟩
-    refine ⟨z⁻¹, (inv_im_ne_zero_iff z).mpr hz, ?_⟩
-    exact (not_hasUniqueSimpleDominantRoot_reciprocalParameterPolynomial hP
-      (fun h : z = 0 => hz (h ▸ rfl))).mp hf
-  · rintro ⟨x, hx, hf⟩
-    refine ⟨x⁻¹, (inv_im_ne_zero_iff x).mpr hx, ?_⟩
-    apply (not_hasUniqueSimpleDominantRoot_reciprocalParameterPolynomial hP
-      (inv_ne_zero (fun h : x = 0 => hx (h ▸ rfl)))).mpr
-    simpa only [inv_inv] using hf
+  refine Iff.trans ?_ (inv_involutive (G := ℂ)).toPerm.exists_congr_left.symm
+  refine exists_congr fun z => ?_
+  by_cases hz : z = 0
+  · simp [hz]
+  · simp [hz, not_hasUniqueSimpleDominantRoot_reciprocalParameterPolynomial hP hz]
 
 /-- Apply any degree-gap distinct-dominant witness theorem to the transformed
 family, then transfer its conclusion to the original rational family. -/

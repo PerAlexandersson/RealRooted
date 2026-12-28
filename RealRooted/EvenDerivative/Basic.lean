@@ -103,16 +103,10 @@ theorem evenDerivativeOperator_X_pow_comp (N : ℕ) :
       C ((-1) ^ N) * X ^ N * evenDerivativeTest c N := by
   rw [evenDerivativeOperator_X_pow, evenDerivativeTest, sum_comp', Finset.mul_sum]
   refine Finset.sum_congr rfl fun k hk => ?_
-  have hk' : 2 * k ≤ N := by simp only [Finset.mem_range] at hk; lia
-  have h1 : (-1 : ℝ) ^ (N - k) = (-1) ^ N * (-1) ^ k := by
-    have : (-1 : ℝ) ^ N = (-1) ^ (N - k) * (-1) ^ k := by rw [← pow_add]; congr 1; lia
-    rw [this]; ring_nf; simp [mul_comm k 2]
-  have h2 : (X : ℝ[X]) ^ N * X ^ (N - 2 * k) = X ^ (2 * (N - k)) := by rw [← pow_add]; congr 1; lia
-  have h3 : ((-(X ^ 2)) : ℝ[X]) ^ (N - k) = C ((-1) ^ (N - k)) * X ^ (2 * (N - k)) := by
-    rw [show (-(X ^ 2) : ℝ[X]) = C (-1) * X ^ 2 by simp, mul_pow, ← C_pow, ← pow_mul]
-  simp only [mul_comp, C_comp, pow_comp, X_comp, h3, h1]
-  rw [← h2]
-  simp only [C_mul]
+  obtain ⟨m, rfl⟩ : ∃ m, N = 2 * k + m := ⟨N - 2 * k, by simp only [Finset.mem_range] at hk; lia⟩
+  rw [show 2 * k + m - k = k + m by lia, show 2 * k + m - 2 * k = m by lia, pow_add (-1 : ℝ),
+    pow_mul, neg_one_sq, one_pow, one_mul]
+  simp only [mul_comp, C_comp, pow_comp, X_comp, C_mul, C_pow, C_neg, C_1]
   ring
 
 /-- The summand `k = 0` is `c 0 • f`; the remaining summands of `T_c f` have smaller degree. -/
