@@ -112,16 +112,12 @@ theorem phaseAmplitude_ne_zero_of_pointwise {t b : ℝ}
     (hc : curve.eval t b = 0) (hp : 0 < pointwisePlus.eval t b) :
     phaseAmplitude t b ≠ 0 := by
   intro hz
-  have hD := amplitudeDenominator_ne_zero_of_pointwise ht hb hab hc hp
-  change amplitudeNumerator t b / amplitudeDenominator t b = 0 at hz
-  have hN := (div_eq_zero_iff.mp hz).resolve_right hD
-  have he := normSq_amplitudeNumerator hb hab
-  simp only [hN, map_zero] at he
-  have hNN : scalarNn t b = 0 :=
-    (mul_eq_zero.mp he.symm).resolve_left (pow_ne_zero 2 hb.ne')
+  have hN := (div_eq_zero_iff.mp hz).resolve_right
+    (amplitudeDenominator_ne_zero_of_pointwise ht hb hab hc hp)
+  have hNN : scalarNn t b = 0 := by
+    simpa [hN, hb.ne'] using normSq_amplitudeNumerator hb hab
   have hpos := pointwisePlusDifference_pos ht hb hc hp
-  unfold pointwisePlusDifference at hpos
-  rw [hNN, mul_zero, zero_mul, zero_sub] at hpos
+  rw [pointwisePlusDifference, hNN] at hpos
   linarith [mul_nonneg (pairImaginaryNumerator_nonneg hb hab)
     (sq_nonneg (cofactorSumNumerator t b))]
 

@@ -1057,16 +1057,11 @@ theorem rename_partialBlockwisePolarizationBasis_empty
         (partialBlockwisePolarizationBasis κ ∅ m) =
       MvPolynomial.monomial m.1 1 := by
   classical
-  simp only [partialBlockwisePolarizationBasis, Finset.notMem_empty,
-    ↓reduceDIte, map_prod]
-  simp only [map_pow, MvPolynomial.rename_X]
-  simp only [stageRawEmbedding, sourcePolarizationStageEmptyEquiv]
-  change (∏ i, MvPolynomial.X i ^ m.1 i) = MvPolynomial.monomial m.1 1
-  rw [← MvPolynomial.prod_X_pow_eq_monomial]
-  symm
-  apply Finset.prod_subset (Finset.subset_univ m.1.support)
-  intro i _hi hiSupport
-  simp [Finsupp.notMem_support_iff.mp hiSupport]
+  simp only [partialBlockwisePolarizationBasis, Finset.notMem_empty, ↓reduceDIte, map_prod,
+    map_pow, MvPolynomial.rename_X]
+  rw [MvPolynomial.monomial_eq, Finsupp.prod_fintype _ _ (by simp)]
+  simp only [stageRawEmbedding, sourcePolarizationStageEmptyEquiv, map_one, one_mul]
+  rfl
 
 /-- The empty partial stage reconstructs the original degree-box
 polynomial. -/

@@ -150,20 +150,14 @@ theorem rCoeff_offset_zero (m ε k : ℕ) :
 
 theorem rCoeff_offset_zero_succ (m ε k : ℕ) :
     rCoeff m ε 0 (k + 1) = jCoeff m ε (k + 1) - jCoeff m ε k := by
-  rw [rCoeff_offset_zero]
-  simp only [jCoeff]
-  rw [realRisingFactorial_succ_left (-(m : ℝ)) k,
-    realRisingFactorial_succ_left ((m : ℝ) + 1 + ε) k,
-    realRisingFactorial_succ (1 - (m : ℝ)) k,
-    realRisingFactorial_succ ((m : ℝ) + 2 + ε) k,
-    realRisingFactorial_succ ((ε : ℝ) + 2) k, Nat.factorial_succ]
-  have hd : 0 < realRisingFactorial (2 + (ε : ℝ)) k := by
-    apply realRisingFactorial_pos
-    positivity
-  have hk : 0 < (k.factorial : ℝ) := by positivity
-  have hsucc : 0 < (k : ℝ) + 1 := by positivity
+  rw [rCoeff_offset_zero, jCoeff, jCoeff, realRisingFactorial_succ_left (-(m : ℝ)) k,
+    realRisingFactorial_succ_left ((m : ℝ) + 1 + ε) k, realRisingFactorial_succ (1 - (m : ℝ)) k,
+    realRisingFactorial_succ ((m : ℝ) + 2 + ε) k, realRisingFactorial_succ ((ε : ℝ) + 2) k,
+    Nat.factorial_succ]
+  have hd : realRisingFactorial (2 + (ε : ℝ)) k ≠ 0 :=
+    (realRisingFactorial_pos _ (by positivity)).ne'
   push_cast
-  field_simp [hd.ne', hk.ne', hsucc.ne']
+  field_simp [hd]
   ring_nf
 
 theorem jCoeff_self_eq_zero (m ε : ℕ) (hm : 0 < m) :

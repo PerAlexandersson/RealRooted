@@ -139,19 +139,12 @@ theorem orientationLeftVertices_ofDisjointEquiv {A B : Finset V}
     (hAB : Disjoint A B) (f : A ≃ B) :
     orientationLeftVertices (orientationOfDisjointEquiv hAB f) = A := by
   ext x
+  simp only [orientationLeftVertices, Finset.mem_image, Finset.mem_attach, true_and]
   constructor
-  · intro hx
-    rw [orientationLeftVertices, Finset.mem_image] at hx
-    obtain ⟨e, he, rfl⟩ := hx
+  · rintro ⟨e, rfl⟩
     exact ((edgeIndexEquiv hAB f).symm e).2
   · intro hx
-    rw [orientationLeftVertices, Finset.mem_image]
-    let i : A := ⟨x, hx⟩
-    let e : matchingOfDisjointEquiv hAB f := edgeIndexEquiv hAB f i
-    refine ⟨e, by simp, ?_⟩
-    change ((edgeIndexEquiv hAB f).symm e).1 = x
-    rw [show e = edgeIndexEquiv hAB f i from rfl,
-      (edgeIndexEquiv hAB f).symm_apply_apply]
+    exact ⟨edgeIndexEquiv hAB f ⟨x, hx⟩, by simp [orientationOfDisjointEquiv]⟩
 
 omit [Fintype V] in
 theorem other_orientationOfDisjointEquiv {A B : Finset V}

@@ -113,21 +113,9 @@ theorem minimaPolynomialModel_comp_X_add_one (G : _root_.SimpleGraph V) :
 /-- The translated minima model has only real roots. -/
 theorem minimaPolynomialModel_splits (G : _root_.SimpleGraph V) :
     (minimaPolynomialModel G).Splits := by
-  have hwt : ∀ e, 0 ≤ minimaEdgeWeight G e :=
-    minimaEdgeWeight_nonneg G
-  have hμ :
-      (weightedMatchingGeneratingPolynomial G (minimaEdgeWeight G)).Splits :=
-    weightedMatchingGeneratingPolynomial_splits G (minimaEdgeWeight G) hwt
-  have hshift :
-      ((weightedMatchingGeneratingPolynomial G (minimaEdgeWeight G)).comp
-        (X - C 1)).Splits :=
-    hμ.comp_X_sub_C 1
-  have hscaled :
-      (C (minimaNormalization G) *
-        (weightedMatchingGeneratingPolynomial G (minimaEdgeWeight G)).comp
-          (X - C 1)).Splits :=
-    (show (C (minimaNormalization G) : ℝ[X]).Splits by simp).mul hshift
-  simpa [minimaPolynomialModel] using hscaled
+  have hμ := weightedMatchingGeneratingPolynomial_splits G (minimaEdgeWeight G)
+    (minimaEdgeWeight_nonneg G)
+  exact (Splits.C _).mul (hμ.comp_X_sub_C 1)
 
 /-!
 The following is the exact recurrence available without formalizing the

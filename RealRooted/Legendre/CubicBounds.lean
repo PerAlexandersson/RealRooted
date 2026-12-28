@@ -30,19 +30,12 @@ theorem quadratic_head_ge {q z c d D : ℝ} (hq : |q| ≤ 1) (hz : 0 ≤ z)
     (hc : 2 ≤ c) (hd : d ≤ D) (hD : 0 ≤ D) :
     1 - (1 / 2 + D) * (|q| * z) + (|q| * z) ^ 2 / 2 ≤
       1 - q * z / 2 + q ^ 2 * (c * z ^ 2 / 4 - d * z) := by
-  have hqabs := abs_nonneg q
-  have hq_sq : q ^ 2 ≤ |q| := by nlinarith [sq_abs q]
-  have hqz := mul_le_mul_of_nonneg_right (le_abs_self q) hz
-  have hq_sq_z := mul_le_mul_of_nonneg_right hq_sq hz
-  have hfirst := mul_nonneg (sub_nonneg.mpr hc)
-    (mul_nonneg (sq_nonneg q) (sq_nonneg z))
-  have hsecond := mul_nonneg (sub_nonneg.mpr hd) (mul_nonneg (sq_nonneg q) hz)
-  have hthird := mul_le_mul_of_nonneg_left hq_sq_z hD
-  have habs : (|q| * z) ^ 2 = q ^ 2 * z ^ 2 := by
-    calc
-      (|q| * z) ^ 2 = |q| ^ 2 * z ^ 2 := by ring
-      _ = q ^ 2 * z ^ 2 := by rw [sq_abs]
-  nlinarith only [hfirst, hsecond, hthird, hqz, habs]
+  have hq_sq : q ^ 2 ≤ |q| := by nlinarith [sq_abs q, abs_nonneg q]
+  have habs : (|q| * z) ^ 2 = q ^ 2 * z ^ 2 := by rw [mul_pow, sq_abs]
+  nlinarith only [mul_nonneg (sub_nonneg.mpr hc) (mul_nonneg (sq_nonneg q) (sq_nonneg z)),
+    mul_nonneg (sub_nonneg.mpr hd) (mul_nonneg (sq_nonneg q) hz),
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hq_sq hz) hD,
+    mul_le_mul_of_nonneg_right (le_abs_self q) hz, habs]
 
 /-- The uniform lower bound for the first three normalized terms in degrees at least six. -/
 theorem quadratic_head_ge_large {q z c d : ℝ} (hq : |q| ≤ 1) (hz : 0 ≤ z)

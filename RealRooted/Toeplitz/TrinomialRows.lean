@@ -70,14 +70,8 @@ theorem map_row (f : R →+* S) {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (hk : k ≠ 0)
     | zero => simp
     | succ n =>
       rw [row_succ hℓ hk, row_succ hℓ hk]
-      simp only [map_sub, map_neg, map_mul]
-      congr 1
-      · split_ifs with h
-        · rw [ih _ (by lia)]
-        · simp
-      · split_ifs with h
-        · rw [ih _ (by lia)]
-        · simp
+      simp only [map_sub, map_neg, map_mul, apply_ite f, map_zero,
+        ih (n + 1 - ℓ) (by lia), ih (n + 1 - k) (by lia)]
 
 /-- A numerator-one series is determined by its denominator identity. -/
 theorem rowSeries_eq_of_mul_eq_one {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (hk : k ≠ 0)

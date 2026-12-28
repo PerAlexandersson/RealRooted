@@ -256,27 +256,18 @@ theorem roots_reverse_X_sub_C (r : K) (hr : r ≠ 0) :
   · simp
   · grind
 
-private theorem reverse_prod_X_sub_C_ne_zero (s : Multiset K) :
-    ((s.map fun r => (X - C r : K[X])).prod).reverse ≠ 0 := by
-  rw [Ne, Polynomial.reverse_eq_zero]
-  exact (monic_multiset_prod_of_monic _ _ fun r _ => monic_X_sub_C r).ne_zero
-
 private theorem roots_reverse_prod_X_sub_C [DecidableEq K] (s : Multiset K) :
     ((s.map fun r => (X - C r : K[X])).prod).reverse.roots =
       (s.filter fun r => r ≠ 0).map (·⁻¹) := by
   induction s using Multiset.induction_on with
   | empty => simp [Polynomial.reverse]
   | cons a s ih =>
-      rw [Multiset.map_cons, Multiset.prod_cons, Polynomial.reverse_mul_of_domain]
+      rw [Multiset.map_cons, Multiset.prod_cons, Polynomial.reverse_mul_of_domain,
+        Polynomial.roots_mul (by simp [X_sub_C_ne_zero]), ih]
       by_cases ha : a = 0
       · simp_all [Polynomial.reverse]
-      · rw [Multiset.filter_cons_of_pos (p := fun r ↦ r ≠ 0) s ha, Multiset.map_cons]
-        have hleft : (X - C a : K[X]).reverse ≠ 0 := by
-          rw [reverse_X_sub_C_eq a ha]
-          exact mul_ne_zero (Polynomial.C_ne_zero.mpr (neg_ne_zero.mpr ha))
-            (Polynomial.X_sub_C_ne_zero a⁻¹)
-        rw [Polynomial.roots_mul (mul_ne_zero hleft (reverse_prod_X_sub_C_ne_zero s)),
-          roots_reverse_X_sub_C a ha, ih]
+      · rw [Multiset.filter_cons_of_pos (p := fun r ↦ r ≠ 0) s ha, Multiset.map_cons,
+          roots_reverse_X_sub_C a ha]
         simp
 
 /-- If `p` splits over a field, the roots of `p.reverse` are the inverses of

@@ -369,20 +369,10 @@ def a207327Kernel : ℕ → ℝ :=
 theorem mk_a207327Kernel_mul_one_sub :
     PowerSeries.mk a207327Kernel * (1 - PowerSeries.X) =
       PowerSeries.X * (1 + PowerSeries.X) ^ 2 := by
-  rw [a207327Kernel, mk_shiftedFiniteSupersymmetricCoeff]
-  calc
-    (PowerSeries.X * finiteSupersymmetricSeries [1, 1] [1]) *
-          (1 - PowerSeries.X) =
-        PowerSeries.X *
-          (finiteSupersymmetricSeries [1, 1] [1] *
-            (1 - PowerSeries.X)) := by ring
-    _ = PowerSeries.X * (1 + PowerSeries.X) ^ 2 := by
-      rw [show
-          finiteSupersymmetricSeries [1, 1] [1] *
-              (1 - PowerSeries.X) =
-            (1 + PowerSeries.X) ^ 2 by
-        simpa [pow_two, supersymmetricNumeratorFactor] using
-          finiteSupersymmetricSeries_mul_denominators ([1, 1] : List ℝ) ([1] : List ℝ)]
+  rw [a207327Kernel, mk_shiftedFiniteSupersymmetricCoeff, mul_assoc,
+    show finiteSupersymmetricSeries [1, 1] [1] * (1 - PowerSeries.X) = (1 + PowerSeries.X) ^ 2 by
+      simpa [pow_two, supersymmetricNumeratorFactor] using
+        finiteSupersymmetricSeries_mul_denominators ([1, 1] : List ℝ) ([1] : List ℝ)]
 
 /-- The A207327 row polynomial. -/
 def a207327Row (n : ℕ) : ℝ[X] :=

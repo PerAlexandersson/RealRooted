@@ -95,15 +95,11 @@ theorem rootDistance_betaProductList_reference_mul_le_of_degree_le {β : ℝ} (h
           (generalizedGeometricPolynomial β (fs.map natDegree).sum) ≤
       (β + D - 1) * (fs.map natDegree).sum := by
   refine (rootDistance_betaProductList_reference_mul_le hβ hf).trans ?_
-  clear hf
-  induction fs with
-  | nil => simp
-  | cons f fs ih =>
-    have ht := ih (fun g hg => hD g (List.mem_cons_of_mem _ hg))
-    have hd : (f.natDegree : ℝ) ≤ D := by exact_mod_cast hD f (by simp)
-    have hm := mul_le_mul_of_nonneg_left hd (Nat.cast_nonneg (α := ℝ) f.natDegree)
-    simp only [List.map_cons, List.sum_cons, Nat.cast_add]
-    nlinarith
+  calc
+    _ ≤ (fs.map fun f => (f.natDegree : ℝ) * (β + D - 1)).sum :=
+      List.sum_le_sum fun f hf => mul_le_mul_of_nonneg_left
+        (by linarith [(Nat.cast_le (α := ℝ)).2 (hD f hf)]) (Nat.cast_nonneg _)
+    _ = _ := by simp [List.sum_map_mul_left, mul_comm, Function.comp_def]
 
 /-- The finite root-law error for an admissible product with one arbitrary real-rooted
 residual. The first term is the exact residual cost and the second is the admissible

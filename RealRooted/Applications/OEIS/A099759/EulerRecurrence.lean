@@ -26,15 +26,10 @@ theorem row_three_step (n : ℕ) :
       (C 1 + C (5 + 2 * (n : ℝ)) * X) * row (n + 2) +
       (C (-3 + -2 * (n : ℝ)) * X + C (-2 + -2 * (n : ℝ)) * X ^ 2) *
         row (n + 1) + C (2 * (n : ℝ)) * X ^ 2 * row n := by
-  have h0 : row (n + 1) = 1 + X ^ (n + 1) + C (2 * (n : ℝ)) * X * row n +
-      C 2 * X * (1 - X) * (row n).derivative := rfl
-  have h1 : row (n + 2) = 1 + X ^ (n + 2) + C (2 * ((n + 1 : ℕ) : ℝ)) * X *
-      row (n + 1) + C 2 * X * (1 - X) * (row (n + 1)).derivative := rfl
-  have h2 : row (n + 3) = 1 + X ^ (n + 3) + C (2 * ((n + 2 : ℕ) : ℝ)) * X *
-      row (n + 2) + C 2 * X * (1 - X) * (row (n + 2)).derivative := rfl
-  simp only [Nat.cast_add, Nat.cast_one, Nat.cast_ofNat, map_add, map_mul,
-    map_neg, map_ofNat, map_one, pow_succ] at h0 h1 h2 ⊢
-  linear_combination h2 - (1 + X) * h1 + X * h0
+  simp only [row, derivative_mul, derivative_one, derivative_sub, derivative_X, derivative_C,
+    derivative_pow, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat, map_add, map_mul, map_neg,
+    map_ofNat, map_one, pow_succ]
+  ring
 
 /-- Any sequence with the downstream initial rows and recurrence equals the Euler rows. -/
 theorem eq_row_of_recurrence (P : ℕ → ℝ[X])

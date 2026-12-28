@@ -29,16 +29,11 @@ theorem sequence_eq_of_same_finite_recurrence
     (hP : SatisfiesFiniteRecurrence k op P)
     (hQ : SatisfiesFiniteRecurrence k op Q) :
     ∀ n : ℕ, P n = Q n := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      by_cases hn : n < k
-      · exact hinit n hn
-      · obtain ⟨m, rfl⟩ : ∃ m, n = m + k := ⟨n - k, by lia⟩
-        rw [hP m, hQ m]
-        congr 1
-        funext i
-        exact ih (m + i) (by have := i.isLt; lia)
+  refine fun n => Nat.strong_induction_on n fun n ih => ?_
+  obtain hn | ⟨m, rfl⟩ := (lt_or_ge n k).imp_right Nat.exists_eq_add_of_le'
+  · exact hinit n hn
+  · rw [hP m, hQ m]
+    exact congrArg _ (funext fun i => ih _ (Nat.add_lt_add_left i.2 m))
 
 /-- Two sequences with the same initial value and lag-one recurrence agree. -/
 theorem sequence_eq_of_same_lag_one_recurrence

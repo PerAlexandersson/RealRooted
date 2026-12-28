@@ -157,17 +157,11 @@ private lemma mergeInter_component_sublist {ss rs : List ℝ}
   induction ss generalizing rs with
   | nil => simp [mergeInter]
   | cons s ss ih =>
-      cases rs with
-      | nil => simp [ListInterlaces] at hint
-      | cons r₁ rs =>
-        cases rs with
-        | nil => simp [ListInterlaces] at hint
-        | cons r₂ rs =>
-          obtain ⟨_, _, htail⟩ := hint
-          obtain ⟨hleft, hright⟩ := ih htail
-          constructor
-          · exact List.Sublist.cons r₁ (List.Sublist.cons_cons s hleft)
-          · exact List.Sublist.cons_cons r₁ (List.Sublist.cons s hright)
+    rcases rs with _ | ⟨r₁, _ | ⟨r₂, rs⟩⟩
+    · simp [ListInterlaces] at hint
+    · simp [ListInterlaces] at hint
+    · obtain ⟨hleft, hright⟩ := ih hint.2.2
+      exact ⟨(hleft.cons_cons s).cons r₁, (hright.cons s).cons_cons r₁⟩
 
 private lemma mergeAlt_component_sublist {ss rs : List ℝ}
     (halt : ListAlternates ss rs) :

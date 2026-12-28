@@ -695,17 +695,13 @@ theorem separableSkewIndecomposableEnumerator_eq_reflect (R : Type*) [CommSemiri
     separableSkewIndecomposableEnumerator R n =
       (separableSumIndecomposableEnumerator R n).reflect (n - 1) := by
   ext k
-  rw [coeff_reflect]
-  unfold separableSkewIndecomposableEnumerator separableSumIndecomposableEnumerator
-  rw [Finset.coeff_genPoly, Finset.coeff_genPoly]
+  simp only [coeff_reflect, separableSkewIndecomposableEnumerator,
+    separableSumIndecomposableEnumerator, Finset.coeff_genPoly]
   by_cases hk : k ≤ n - 1
   · rw [revAt_le hk, card_skew_fibre_eq hk]
-  · have h0 : ∀ s : Finset (Perm (Fin n)),
-        (s.filter fun σ => σ.descentCount = k).card = 0 := fun s => by
-      rw [Finset.card_eq_zero]
-      refine Finset.filter_eq_empty_iff.mpr fun σ _ hσ => ?_
-      have := descentCount_le σ
-      lia
+  · have h0 (s : Finset (Perm (Fin n))) : (s.filter fun σ => σ.descentCount = k).card = 0 :=
+      Finset.card_eq_zero.2 <| Finset.filter_eq_empty_iff.2
+        fun σ _ hσ => hk (hσ ▸ descentCount_le σ)
     rw [revAt_eq_self_of_lt (by lia), h0, h0]
 
 /-- The enumerator of separable permutations of length one is `1`. -/

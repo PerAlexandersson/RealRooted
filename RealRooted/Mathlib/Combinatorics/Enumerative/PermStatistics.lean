@@ -88,18 +88,10 @@ theorem mem_descentSet {n : ℕ} {σ : Equiv.Perm (Fin (n + 1))} {m : ℕ} :
   rw [descentSet_eq_list, List.mem_descentSet]
   constructor
   · rintro ⟨h, hlt⟩
-    have hm : m < n := by
-      simp only [List.length_ofFn] at h
-      lia
-    let i : Fin n := ⟨m, hm⟩
-    refine ⟨i, rfl, ?_⟩
-    rwa [List.getElem_ofFn, List.getElem_ofFn] at hlt
+    simp only [List.length_ofFn] at h
+    exact ⟨⟨m, by lia⟩, rfl, by rwa [List.getElem_ofFn, List.getElem_ofFn] at hlt⟩
   · rintro ⟨i, rfl, hlt⟩
-    have hi : (i : ℕ) + 1 < (List.ofFn σ).length := by
-      simp only [List.length_ofFn]
-      lia
-    refine ⟨hi, ?_⟩
-    rwa [List.getElem_ofFn, List.getElem_ofFn]
+    exact ⟨by simp, by rwa [List.getElem_ofFn, List.getElem_ofFn]⟩
 
 /-- Every descent position of a permutation of `n + 1` letters is below `n`. -/
 theorem descentSet_subset_range {n : ℕ} (σ : Equiv.Perm (Fin (n + 1))) :

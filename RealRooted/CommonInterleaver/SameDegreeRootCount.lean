@@ -93,17 +93,9 @@ theorem sameDegree_odd_card_roots_gt_add_iff_exists_pos_isRoot_add_right
     {x : ℝ} (hxf : ¬ f.IsRoot x) (hxg : ¬ g.IsRoot x) :
     (Odd ((f.roots.filter (x < ·)).card + (g.roots.filter (x < ·)).card) ↔
       ∃ μ : ℝ, 0 < μ ∧ (f + C μ * g).IsRoot x) := by
-  rw [← Nat.not_even_iff_odd]
-  constructor
-  · intro hodd
-    by_contra hno
-    exact hodd
-      ((sameDegree_even_card_roots_gt_add_iff_not_exists_pos_isRoot_add_right
-        hf hg hf_pos hg_pos hxf hxg).mpr hno)
-  · intro hcross heven
-    exact
-      ((sameDegree_even_card_roots_gt_add_iff_not_exists_pos_isRoot_add_right
-        hf hg hf_pos hg_pos hxf hxg).mp heven) hcross
+  rw [← Nat.not_even_iff_odd,
+    sameDegree_even_card_roots_gt_add_iff_not_exists_pos_isRoot_add_right
+      hf hg hf_pos hg_pos hxf hxg, not_not]
 
 /-- Oddness of the upper root-count difference is equivalent to a positive
 right-pencil crossing at the threshold. -/

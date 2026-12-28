@@ -127,19 +127,9 @@ theorem not_allComboRealRooted_X_mul_quadratic_linear_example :
     ¬ AllComboRealRooted
       (X * ((X + C (1 : ℝ)) * (X + C (3 : ℝ)))) (-(X + C (2 : ℝ))) := by
   intro hall
-  let p : ℝ[X] :=
-    C (1 : ℝ) * (X * ((X + C (1 : ℝ)) * (X + C (3 : ℝ)))) +
-      C (-1 : ℝ) * (-(X + C (2 : ℝ)))
-  have hp_splits : p.Splits := by simpa [p] using hall 1 (-1)
-  have hp_deg : p.natDegree ≤ 3 := by
-    dsimp [p]
-    compute_degree!
-  have hdisc_nonneg : 0 ≤ cubicDiscr p :=
-    cubicDiscr_nonneg_of_splits_natDegree_le_three hp_deg hp_splits
-  have hdisc_neg : cubicDiscr p < 0 := by
-    norm_num [p, cubicDiscr, coeff_add, coeff_C_mul, coeff_neg, coeff_mul,
-      Finset.HasAntidiagonal.antidiagonal, coeff_X, coeff_C, coeff_one]
-  linarith
+  have := cubicDiscr_nonneg_of_splits_natDegree_le_three (by compute_degree!) (hall 1 (-1))
+  norm_num [cubicDiscr, coeff_add, coeff_C_mul, coeff_neg, coeff_mul,
+    Finset.HasAntidiagonal.antidiagonal, coeff_X, coeff_C, coeff_one] at this
 
 /-- The constant endpoint omitted by the source formulation of Corollary 2.2:
 compatibility with an oppositely signed nonzero constant forces degree at most two. -/

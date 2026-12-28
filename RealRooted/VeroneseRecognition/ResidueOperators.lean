@@ -334,19 +334,10 @@ theorem iterate_commutator_residueShift_eq_zero_iff [CharZero K] {r : ℕ} (hr :
     (L : Module.End K (Fin r → K[X])) (d : ℕ) :
     (commutator (residueShift hr))^[d + 1] L = 0 ↔
       ∃ a : ℕ → K[X], L = residueDifferentialSum hr d a := by
-  have h := iterate_commutator_eq_zero_iff ((residueConj hr).symm L) d
-  constructor
-  · intro hz
-    have hs : (commutator (LinearMap.mulLeft K X))^[d + 1]
-        ((residueConj hr).symm L) = 0 := by
-      apply (residueConj hr).injective
-      rw [residueConj_iterate_commutator, RingEquiv.apply_symm_apply, hz, map_zero]
-    obtain ⟨a, ha⟩ := h.mp hs
-    refine ⟨a, ?_⟩
-    rw [← residueConj_differentialSum, ← ha, RingEquiv.apply_symm_apply]
-  · rintro ⟨a, rfl⟩
-    rw [← residueConj_differentialSum, ← residueConj_iterate_commutator,
-      iterate_commutator_differentialSum, map_zero]
+  obtain ⟨T, rfl⟩ := (residueConj hr).surjective L
+  rw [← residueConj_iterate_commutator, map_eq_zero_iff _ (residueConj hr).injective,
+    iterate_commutator_eq_zero_iff]
+  simp only [← residueConj_differentialSum, (residueConj hr).injective.eq_iff]
 
 /-- Recognition of a displayed finite matrix differential operator, with arbitrary matrix
 order `q` and requested scalar order `d`. The criterion is an exact operator identity. -/

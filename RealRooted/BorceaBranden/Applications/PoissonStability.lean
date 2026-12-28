@@ -494,20 +494,9 @@ def leftParameterBadSymbol : MvPolynomial (Fin 3) ℂ :=
 theorem not_stable_leftParameterBadSymbol :
     ¬MvUpperHalfPlaneStable leftParameterBadSymbol := by
   intro hstable
-  let u : Fin 3 → ℂ := fun i =>
-    if i = 0 then -2 + 2 * Complex.I
-    else if i = 1 then 1 + Complex.I
-    else 1 + 2 * Complex.I
-  apply hstable u (by intro i; fin_cases i <;> norm_num [u])
-  simp only [leftParameterBadSymbol, MvPolynomial.eval_add,
-    MvPolynomial.eval_mul, MvPolynomial.eval_X, MvPolynomial.eval_sub,
-    map_one]
-  change (-2 + 2 * Complex.I) +
-    (1 + Complex.I) * (1 - (1 + 2 * Complex.I)) = 0
-  rw [show 1 - (1 + 2 * Complex.I) = -2 * Complex.I by ring]
-  ring_nf
-  rw [pow_two, Complex.I_mul_I]
-  norm_num
+  apply hstable ![-2 + 2 * Complex.I, 1 + Complex.I, 1 + 2 * Complex.I]
+    (by intro i; fin_cases i <;> norm_num)
+  simp [leftParameterBadSymbol, Complex.ext_iff]
 
 end
 

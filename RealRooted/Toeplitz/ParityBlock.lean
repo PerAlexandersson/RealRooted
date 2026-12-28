@@ -131,11 +131,6 @@ end Properties
 
 /-! ### The determinant polynomial -/
 
-private lemma castAdd_eq_natAdd_iff (i j : Fin (n + 1)) :
-    Fin.castAdd (n + 1) i = Fin.natAdd (n + 1) j ↔ False := by
-  simp only [iff_false]
-  exact (castAdd_lt_natAdd i j).ne
-
 /-- The `2 q × 2 q` matrix `1 + X B` is block upper triangular with diagonal blocks `1 + X A`. -/
 private lemma one_add_X_smul_parityBlock (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
     (1 + (X : ℝ[X]) • (parityBlock A).map C) =
@@ -145,15 +140,9 @@ private lemma one_add_X_smul_parityBlock (A : Matrix (Fin (n + 1)) (Fin (n + 1))
   refine Matrix.ext fun i j => ?_
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply]
   induction i using Fin.addCases <;> induction j using Fin.addCases <;>
-    simp only [finSumFinEquiv_symm_apply_castAdd, finSumFinEquiv_symm_apply_natAdd,
-      Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
-      Matrix.fromBlocks_apply₂₂, Matrix.add_apply, Matrix.one_apply, Matrix.smul_apply,
-      Matrix.map_apply, parityBlock_castAdd_castAdd, parityBlock_castAdd_natAdd,
-      parityBlock_natAdd_castAdd, parityBlock_natAdd_natAdd, Fin.castAdd_inj,
-      Fin.natAdd_inj, smul_eq_mul, Matrix.of_apply, Matrix.zero_apply, map_zero, mul_zero]
-  · simp only [castAdd_eq_natAdd_iff, ite_false, zero_add]
-  · simp only [eq_comm (a := Fin.natAdd (n + 1) _), castAdd_eq_natAdd_iff,
-      ite_false, zero_add]
+    simp [Matrix.one_apply, parityBlock_castAdd_natAdd, parityBlock_natAdd_castAdd,
+      parityBlock_natAdd_natAdd, (castAdd_lt_natAdd _ _).ne, (castAdd_lt_natAdd _ _).ne',
+      -Fin.natAdd_eq_addNat]
 
 /-- **The determinant polynomial of the block matrix is a square**:
 `det (I + X B) = det (I + X A) ^ 2`. -/

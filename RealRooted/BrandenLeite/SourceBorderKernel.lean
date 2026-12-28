@@ -152,14 +152,10 @@ theorem regularizedKernelRow_eq_kernelRow_of_diagonal_zero
     (i : Fin (N + 1)) :
     regularizedKernelRow G H i = kernelRow G H i := by
   ext q
-  rw [coeff_regularizedKernelRow, coeff_kernelRow]
-  split
-  next _ =>
-    rw [Matrix.strictLowerPart_eq_self_of_lower_diagonal_zero]
-    · exact congrFun₂ (Matrix.mul_pow_mul_eq_mul_mul_pow G H q) i 0
-    · exact fun a b hab => Matrix.mul_apply_eq_zero_of_lt_of_upper_zero G H hG hH hab
-    · exact hdiag
-  next _ => rfl
+  rw [coeff_regularizedKernelRow, coeff_kernelRow,
+    Matrix.strictLowerPart_eq_self_of_lower_diagonal_zero (G * H)
+      (fun _ _ h => Matrix.mul_apply_eq_zero_of_lt_of_upper_zero G H hG hH h) hdiag,
+    Matrix.mul_pow_mul_eq_mul_mul_pow]
 
 /-! ## Literal source-border chain polynomials -/
 

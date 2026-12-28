@@ -52,15 +52,11 @@ lemma signVariations_sin_mul_le_one_of_cut {θ : ℝ} {m n : ℕ}
     (hright_high : ∀ i : Fin n,
       ((m + (i : ℕ) : ℕ) : ℝ) * θ ≤ 2 * Real.pi) :
     Fin.signVariations (fun j : Fin (m + n) => Real.sin ((j : ℕ) * θ)) ≤ 1 := by
-  apply Fin.signVariations_le_one_of_castAdd_nonneg_natAdd_nonpos
-  · intro i
-    apply Real.sin_nonneg_of_nonneg_of_le_pi
-    · exact mul_nonneg (Nat.cast_nonneg _) hθ0
-    · simpa using hleft i
-  · intro i
-    apply Real.sin_nonpos_of_pi_le_of_le_two_pi
-    · simpa using hright_low i
-    · simpa using hright_high i
+  refine Fin.signVariations_le_one_of_castAdd_nonneg_natAdd_nonpos _ (fun i => ?_) fun i => ?_
+  · exact Real.sin_nonneg_of_nonneg_of_le_pi (mul_nonneg (Nat.cast_nonneg _) hθ0)
+      (by simpa using hleft i)
+  · exact Real.sin_nonpos_of_pi_le_of_le_two_pi (by simpa using hright_low i)
+      (by simpa using hright_high i)
 
 /-- If the last sampled angle is at most `2π`, then the sampled sine vector
 has at most one sign variation. -/
@@ -268,13 +264,8 @@ lemma signVariations_aswKarlinPhasedSineVector_lt_of_last_le_order_pi
     Fin.signVariations
         (aswKarlinPhasedSineVector phase θ degree order blocks) <
       blocks * order := by
-  have horder_bound : 0 < blocks * order := Nat.mul_pos hblocks horder
-  change Fin.signVariations
-      (fun j : Fin (blocks * (degree + order - 1) + 1) =>
-        Real.sin (phase + (j : ℕ) * θ)) <
-    blocks * order
-  exact signVariations_sin_add_mul_lt_of_last_le_nat_mul_pi
-    horder_bound hphase0 hθ0 hlast
+  exact signVariations_sin_add_mul_lt_of_last_le_nat_mul_pi (Nat.mul_pos hblocks horder)
+    hphase0 hθ0 hlast
 
 /-- One-block Karlin sine vectors inherit the general sampled-sine
 sign-variation bound from a last-angle estimate. -/
@@ -314,18 +305,8 @@ lemma signVariations_aswKarlinSineVector_order_one_eq_zero_of_le_threshold
     (hθ : θ ≤ aswSectorThreshold degree 1) :
     Fin.signVariations (aswKarlinSineVector θ degree 1 1) = 0 := by
   apply signVariations_aswKarlinSineVector_eq_zero_of_last_le_pi hθ0
-  have hdegree_pos : (0 : ℝ) < degree := by exact_mod_cast hdegree
-  have hθ_le : θ ≤ Real.pi / degree := by
-    have hthreshold : aswSectorThreshold degree 1 = Real.pi / degree :=
-      aswSectorThreshold_order_one degree hdegree
-    simpa [hthreshold] using hθ
-  have hlast : (degree : ℝ) * θ ≤ Real.pi := by
-    calc
-      (degree : ℝ) * θ ≤ (degree : ℝ) * (Real.pi / degree) :=
-        mul_le_mul_of_nonneg_left hθ_le hdegree_pos.le
-      _ = Real.pi := by field_simp [hdegree_pos.ne']
-  have hN : 1 * (degree + 1 - 1) = degree := by lia
-  simpa [hN] using hlast
+  rw [aswSectorThreshold_order_one degree hdegree, le_div_iff₀ (by exact_mod_cast hdegree)] at hθ
+  simpa [mul_comm] using hθ
 
 /-- Strict upper-bound form of the order-one sine estimate. -/
 lemma signVariations_aswKarlinSineVector_order_one_lt

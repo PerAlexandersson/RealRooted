@@ -39,19 +39,13 @@ theorem rel_of_mem_zip_tail_of_isChain {α : Type*} {r : α → α → Prop}
     {xs : List α} (hxs : xs.IsChain r)
     {a b : α} (hab : (a, b) ∈ xs.zip xs.tail) :
     r a b := by
-  induction xs with
-  | nil =>
-      simp at hab
-  | cons _ xs ih =>
-      cases xs with
-      | nil =>
-          simp at hab
-      | cons _ ys =>
-          simp only [tail_cons, zip_cons_cons, mem_cons] at hab
-          rcases hab with hhead | htail
-          · rcases hhead with ⟨rfl, rfl⟩
-            exact List.IsChain.rel hxs
-          · exact ih (List.IsChain.of_cons hxs) htail
+  induction hxs with
+  | nil | singleton => simp at hab
+  | cons_cons hr _ ih =>
+    simp only [tail_cons, zip_cons_cons, mem_cons, Prod.mk.injEq] at hab
+    rcases hab with ⟨rfl, rfl⟩ | h
+    · exact hr
+    · exact ih h
 
 /-- No member of a strictly increasing list lies strictly between two adjacent
 entries of the list. -/

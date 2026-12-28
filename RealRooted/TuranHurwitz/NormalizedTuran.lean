@@ -74,15 +74,11 @@ theorem normalized_flowRow_pair {d h : ℝ} (hd : 0 < d) (hlo : -d ≤ h) (hhi :
         scalarDiskKernel d (fun j => pairedParameter u (indexedRoots (normalized d h m) j))
           m (u ^ 2) := by
   have hs := normalized_splits hd hlo hhi m
-  have hur : ∀ j < (normalized d h m).natDegree,
-      u - (indexedRoots (normalized d h m) j : ℂ) ≠ 0 := by
-    intro j hj heq
-    have hr := normalized_roots_mem_Icc hd hlo hhi m _ (indexedRoots_mem hs hj)
-    have hnorm : ‖(indexedRoots (normalized d h m) j : ℂ)‖ ≤ 1 := by
-      rwa [Complex.norm_real, Real.norm_eq_abs, abs_le]
-    rw [sub_eq_zero.mp heq] at hu
-    exact (not_le_of_gt hu) hnorm
-  have hp := weighted_polynomial_formalFlow_pair d h hs u hur
+  have hur (j : ℕ) : u - (indexedRoots (normalized d h m) j : ℂ) ≠ 0 := fun heq => by
+    have hr := indexedRoots_mem_Icc hs (normalized_roots_mem_Icc hd hlo hhi m) j
+    rw [sub_eq_zero.mp heq, Complex.norm_real, Real.norm_eq_abs] at hu
+    exact hu.not_ge (abs_le.2 hr)
+  have hp := weighted_polynomial_formalFlow_pair d h hs u fun j _ => hur j
   rwa [(normalized_natDegree_and_leadingCoeff_pos hd h m).1] at hp
 
 /-- The exact normalized Turán kernel identity, stated with the Cauchy-product sign. -/

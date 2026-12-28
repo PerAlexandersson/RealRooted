@@ -31,16 +31,12 @@ theorem rootCountGe_eq_rootCount_add_count (f : ℝ[X]) (x : ℝ) :
   induction s using Multiset.induction_on with
   | empty => simp
   | cons a s ih =>
-    by_cases h1 : x < a
-    · have h2 : x ≠ a := h1.ne
-      simp [h1, h1.le, h2, ih]
+    rcases lt_trichotomy x a with h | rfl | h
+    · simp [h, h.le, h.ne, ih]
       lia
-    · by_cases h3 : x = a
-      · subst h3
-        simp [ih]
-        lia
-      · have h4 : ¬ x ≤ a := fun h => h3 (le_antisymm h (not_lt.mp h1))
-        simp [h1, h4, h3, ih]
+    · simp [ih]
+      lia
+    · simp [h.not_gt, h.ne', not_le.2 h, ih]
 
 /-- Roots strictly above `x` are among the roots at or above `x`. -/
 theorem rootCount_le_rootCountGe (f : ℝ[X]) (x : ℝ) : rootCount f x ≤ rootCountGe f x := by

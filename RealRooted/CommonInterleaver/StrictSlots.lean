@@ -106,19 +106,14 @@ private theorem quotient_at_simple_root {p : ℝ[X]} (hp : p.Splits)
     (hpos : 0 < p.leadingCoeff) (hn : p.roots.Nodup) {c : ℝ} (hc : p.IsRoot c) :
     ∃ q : ℝ[X], p = (X - C c) * q ∧ q.Splits ∧ 0 < q.leadingCoeff ∧
       ¬ q.IsRoot c ∧ (q.roots.filter (c < ·)).card = (p.roots.filter (c < ·)).card := by
-  obtain ⟨q, hq⟩ := dvd_iff_isRoot.mpr hc
-  have hpn : p ≠ 0 := by intro hz; simp [hz] at hpos
-  have hqn : q ≠ 0 := by intro hz; simp only [hz, mul_zero] at hq; exact hpn hq
-  have hr : p.roots = c ::ₘ q.roots := by
-    rw [hq, roots_mul (mul_ne_zero (X_sub_C_ne_zero _) hqn), roots_X_sub_C]
+  obtain ⟨q, rfl⟩ := dvd_iff_isRoot.mpr hc
+  have hqn : q ≠ 0 := right_ne_zero_of_mul (leadingCoeff_ne_zero.mp hpos.ne')
+  have hr : ((X - C c) * q).roots = c ::ₘ q.roots := by
+    rw [roots_mul (mul_ne_zero (X_sub_C_ne_zero _) hqn), roots_X_sub_C]
     rfl
-  have hnc : c ∉ q.roots := by rw [hr, Multiset.nodup_cons] at hn; exact hn.1
-  refine ⟨q, hq, hp.of_dvd hpn (hq ▸ dvd_mul_left q (X - C c)), ?_, ?_, ?_⟩
-  · have he := congrArg leadingCoeff hq
-    simp only [leadingCoeff_mul, leadingCoeff_X_sub_C, one_mul] at he
-    rwa [← he]
-  · exact fun hh => hnc ((mem_roots hqn).mpr hh)
-  · simp [hr]
+  rw [hr, Multiset.nodup_cons] at hn
+  refine ⟨q, rfl, hp.of_dvd (mul_ne_zero (X_sub_C_ne_zero _) hqn) (dvd_mul_left _ _),
+    by simpa using hpos, fun hh => hn.1 ((mem_roots hqn).mpr hh), by simp [hr]⟩
 
 /-- For equally sized compatible nonnegative polynomials, simplicity of all
 positive pencils makes the adjacent cross-slot inequalities strict. -/

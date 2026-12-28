@@ -93,16 +93,12 @@ private lemma mapsTo_interior_of_frontier_avoidance {D : Set E} {P : Set F}
     (h5 : ∀ x ∈ interior D, H x ∉ frontier P) :
     MapsTo H (interior D) (interior P) := by
   intro w hw
-  have hHw_P : H w ∈ P := by
-    by_contra hnot
-    obtain ⟨z, hz, hz_fr⟩ :=
-      image_segment_frontier_of_mem_compl hD_conv hP_closed h2_cont hv₀ hw
-        (interior_subset hHv₀) hnot
-    exact h5 z hz hz_fr
-  have hdiff : interior P = P \ frontier P := by
-    rw [hP_closed.frontier_eq, Set.sdiff_sdiff_cancel_left interior_subset]
-  rw [hdiff]
-  exact ⟨hHw_P, h5 w hw⟩
+  rw [← self_sdiff_frontier]
+  refine ⟨?_, h5 w hw⟩
+  by_contra hnot
+  obtain ⟨z, hz, hz_fr⟩ := image_segment_frontier_of_mem_compl hD_conv hP_closed h2_cont hv₀ hw
+    (interior_subset hHv₀) hnot
+  exact h5 z hz hz_fr
 
 /-- The inverse function theorem supplies local homeomorphisms on the interiors. -/
 private theorem isLocalHomeomorph_interior {D : Set E} {P : Set F}

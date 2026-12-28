@@ -167,19 +167,15 @@ theorem powersetCode_le_of_forall_le {n q : ℕ} {s t : Set.powersetCard (Fin n)
 theorem powersetCode_injective {n q : ℕ} :
     Function.Injective (powersetCode (n := n) (q := q)) := by
   intro s t hst
-  have hsum : ∀ u : Set.powersetCard (Fin n) q,
+  have hsum (u : Set.powersetCard (Fin n) q) :
       powersetCode u = ∑ a ∈ Finset.univ.image fun k => (powersetEnum u k : ℕ), 2 ^ a :=
-    fun u => (Finset.sum_image fun x _ y _ hxy =>
+    (Finset.sum_image fun x _ y _ hxy =>
       (strictMono_powersetEnum u).injective (Fin.val_injective hxy)).symm
-  rw [hsum s, hsum t] at hst
-  have himg := Finset.geomSum_injective le_rfl hst
-  have hmem : ∀ (u : Set.powersetCard (Fin n) q) (i : Fin n),
+  have himg := Finset.geomSum_injective le_rfl ((hsum s).symm.trans (hst.trans (hsum t)))
+  have hmem (u : Set.powersetCard (Fin n) q) (i : Fin n) :
       i ∈ u ↔ (i : ℕ) ∈ Finset.univ.image fun k => (powersetEnum u k : ℕ) := by
-    intro u i
     rw [← Set.powersetCard.mem_range_ofFinEmbEquiv_symm_iff_mem u i]
-    simp only [Finset.mem_image, Finset.mem_univ, true_and, Set.mem_range]
-    exact ⟨fun ⟨k, hk⟩ => ⟨k, by rw [show powersetEnum u k = i from hk]⟩,
-      fun ⟨k, hk⟩ => ⟨k, Fin.val_injective hk⟩⟩
+    simp [powersetEnum, Fin.ext_iff]
   exact SetLike.ext fun i => by rw [hmem s i, hmem t i, himg]
 
 /-- The compound of an upper triangular matrix is upper triangular for the

@@ -324,12 +324,8 @@ private theorem reflect_first {G : ℕ → Polynomial ℝ} {s lam e : ℝ} (l : 
       C (2 * s * ((l : ℝ) + 2) * e) * X * reflectedRescaled e (l + 1) (G (l + 1)) +
       C (3 * ((l : ℝ) + 2) * ((l : ℝ) + 1) * e ^ 2) * X ^ 2 * reflectedRescaled e l (G l) := by
   rw [hr, add_mul]
-  simp only [mul_assoc, ref_add, ref_scale]
-  rw [ref_X e (l + 2) _ (dg _).le, ref_X e (l + 2) _ (by rw [dg]; lia),
-    ref_X e (l + 2) _ (by rw [dg]; lia)]
-  rw [ref_extra e (l + 2) _ (dg _).le, ref_extra e (l + 1) (G (l + 1)) (dg _).le,
-    ref_extra e (l + 1) (G l) (by rw [dg]; lia), ref_extra e l (G l) (dg _).le]
-  simp only [map_mul, map_pow, map_neg]
+  simp (disch := simp [dg]) only [mul_assoc, ref_add, ref_scale, ref_X, ref_extra, map_mul,
+    map_pow, map_neg]
   ring
 
 private theorem reflect_second {G : ℕ → Polynomial ℝ} {s e : ℝ} (l : ℕ)

@@ -55,17 +55,13 @@ private theorem roots_betaProductList_shift_end (β : ℝ) {fs : List ℝ[X]} {D
       (betaProductList β (fs.map fun f => X ^ f.natDegree)).roots := by
   have hmap : fs.map (fun f => polynomialShiftStage f D) =
       fs.map (fun f => C f.leadingCoeff * X ^ f.natDegree) := by
-    apply List.map_congr_left
-    intro f hmem
-    rw [polynomialShiftStage, rootShiftStage_eq_X_pow (by
-      rw [Multiset.length_toList, ← (hf f hmem).2.1.natDegree_eq_card_roots]
-      exact (hf f hmem).2.2), Multiset.length_toList,
-      ← (hf f hmem).2.1.natDegree_eq_card_roots]
+    refine List.map_congr_left fun f hmem => ?_
+    obtain ⟨-, hs, hD⟩ := hf f hmem
+    rw [polynomialShiftStage, rootShiftStage_eq_X_pow
+      (by simpa [← hs.natDegree_eq_card_roots] using hD), Multiset.length_toList,
+      ← hs.natDegree_eq_card_roots]
   rw [hmap, betaProductList_map_C_mul, roots_C_mul]
-  apply List.prod_ne_zero
-  intro hzero
-  obtain ⟨f, hmem, hfzero⟩ := List.mem_map.mp hzero
-  exact (leadingCoeff_ne_zero.mpr (hf f hmem).1) hfzero
+  exact List.prod_ne_zero (by simpa using fun h => (hf 0 h).1 rfl)
 
 
 private theorem rootCountAbove_betaProductList_shift {β : ℝ} (hβ : 0 < β) (hβ1 : β ≤ 1)

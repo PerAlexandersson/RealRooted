@@ -118,19 +118,10 @@ private theorem optionEquivLeft_rename_some {σ : Type*}
     (P : MvPolynomial σ ℂ) :
     MvPolynomial.optionEquivLeft ℂ σ (MvPolynomial.rename some P) =
       Polynomial.C P := by
-  induction P using MvPolynomial.induction_on' with
-  | monomial d r =>
-      classical
-      have hnone : Finsupp.mapDomain some d none = 0 := by
-        rw [Finsupp.mapDomain_apply]
-        simp
-      have hsome : (Finsupp.mapDomain some d).some = d := by
-        ext i
-        exact Finsupp.mapDomain_apply_of_injective (Option.some_injective σ) d i
-      rw [MvPolynomial.rename_monomial some d r,
-        MvPolynomial.optionEquivLeft_monomial, hnone, hsome,
-        Polynomial.monomial_zero_left]
-  | add P R hP hR => simp only [map_add, hP, hR]
+  induction P using MvPolynomial.induction_on with
+  | C r => simp
+  | add P R hP hR => simp [hP, hR]
+  | mul_X P i hP => simp [hP]
 
 private theorem optionEquivLeft_signedWeylSymbol {σ : Type*} (m : ℕ)
     (Q : Fin (m + 1) → MvPolynomial σ ℂ) :

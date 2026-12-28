@@ -110,16 +110,12 @@ private lemma monotone_insertNth_of_split {m : ℕ} {μ' : Fin m → ℝ} (hμ' 
     (hk_ge : ∀ j : Fin m, k.1 ≤ (j : ℕ) → c ≤ μ' j) :
     Monotone (k.insertNth (α := fun _ ↦ ℝ) c μ') := by
   cases m with
-  | zero =>
-    intro a b _
-    have hab : a = b := Fin.ext (by lia)
-    rw [hab]
+  | zero => exact fun a b _ ↦ (congrArg _ (Fin.ext (by lia))).le
   | succ m =>
     rcases k.eq_zero_or_eq_succ with rfl | ⟨k, rfl⟩
     · exact Fin.insertNth_zero_monotone hμ' c (hk_ge 0 (by simp))
     · rcases k.eq_castSucc_or_eq_last with ⟨k, rfl⟩ | rfl
-      · exact Fin.insertNth_monotone hμ' k c
-          (hk_lt k.castSucc (by simp)) (hk_ge k.succ (by simp))
+      · exact Fin.insertNth_monotone hμ' k c (hk_lt k.castSucc (by simp)) (hk_ge k.succ (by simp))
       · exact Fin.insertNth_last_monotone hμ' c (hk_lt (Fin.last m) (by simp))
 
 private lemma toEuclideanLin_single_of_zero_col {m : ℕ}

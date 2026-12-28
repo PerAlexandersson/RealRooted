@@ -195,20 +195,14 @@ degree whenever the original polynomial is nonconstant. -/
 theorem natDegree_sub_comp_X_sub_C_lt {p : ℝ[X]} (hp : p.natDegree ≠ 0) :
     (causalFwdDiffPolynomial p).natDegree < p.natDegree := by
   change (p - p.comp (X - C 1)).natDegree < p.natDegree
-  have hp0 : p ≠ 0 := by
-    intro h
-    apply hp
-    simp [h]
+  have hd : (X - C (1 : ℝ)).natDegree ≠ 0 := (natDegree_X_sub_C (1 : ℝ)).trans_ne one_ne_zero
   by_cases hq : p - p.comp (X - C 1) = 0
-  · rw [hq, natDegree_zero]
-    exact Nat.pos_of_ne_zero hp
-  rw [natDegree_lt_natDegree_iff hq]
-  apply degree_sub_lt_left
-  · symm
-    rw [degree_comp (by rw [degree_X_sub_C]; decide), degree_X_sub_C, mul_one]
-  · exact hp0
-  · rw [leadingCoeff_comp (by rw [natDegree_X_sub_C]; decide),
-      leadingCoeff_X_sub_C, one_pow, mul_one]
+  · simpa only [hq, natDegree_zero] using Nat.pos_of_ne_zero hp
+  refine natDegree_lt_natDegree hq (degree_sub_lt_left ?_
+    (ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero hp)) ?_)
+  · rw [degree_comp (natDegree_pos_iff_degree_pos.1 (Nat.pos_of_ne_zero hd)), degree_X_sub_C,
+      mul_one]
+  · rw [leadingCoeff_comp hd, leadingCoeff_X_sub_C, one_pow, mul_one]
 
 /-- Iterating the polynomial causal-difference transform more often than the
 natural degree produces the zero polynomial. -/

@@ -80,16 +80,12 @@ theorem rationalRodRows_pf_and_interl
     (∀ n, IsPFPolynomial (rationalRodRow ys c r xs n)) ∧
       ∀ n, Interl (rationalRodRow ys c r xs n)
         (rationalRodRow ys c r xs (n + 1)) := by
-  have hg := rationalBackgroundSeries_coeff_isPolyaFreqSeq hys
-  have hh := markedFactorSeries_coeff_isPolyaFreqSeq hc r hxs
-  have hg0 : 0 < PowerSeries.coeff 0 (rationalBackgroundSeries ys) := by
-    rw [PowerSeries.coeff_zero_eq_constantCoeff]
-    simp
-  have hh0 : PowerSeries.coeff 0 (markedFactorSeries c r xs) = 0 := by
-    rw [PowerSeries.coeff_zero_eq_constantCoeff]
-    exact constantCoeff_markedFactorSeries c hr xs
-  simpa [rationalRodRow] using
-    (twoKernelRows_pf_and_interl hg hh hg0 hh0)
+  simpa [rationalRodRow] using twoKernelRows_pf_and_interl
+    (rationalBackgroundSeries_coeff_isPolyaFreqSeq hys)
+    (markedFactorSeries_coeff_isPolyaFreqSeq hc r hxs)
+    (by simp [PowerSeries.coeff_zero_eq_constantCoeff])
+    (by simpa [PowerSeries.coeff_zero_eq_constantCoeff] using
+      constantCoeff_markedFactorSeries c hr xs)
 
 /-- Multiplication by the literal rational denominator recovers one. -/
 theorem rationalRodDenominator_mul_generatingSeries

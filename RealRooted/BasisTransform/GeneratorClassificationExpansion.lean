@@ -70,17 +70,12 @@ theorem natDegree_differentialCoefficient_le
     {n : ℕ} (hn : n ≤ N) : (differentialCoefficient L n).natDegree ≤ n := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-      rw [differentialCoefficient, smul_eq_C_mul]
-      apply (natDegree_C_mul_le _ _).trans
-      apply (natDegree_sub_le _ _).trans
-      apply max_le
+      rw [differentialCoefficient]
+      refine (natDegree_smul_le _ _).trans ((natDegree_sub_le _ _).trans (max_le ?_ ?_))
       · simpa only [natDegree_X_pow] using hL (X ^ n) (by simp; lia)
-      · apply natDegree_sum_le_of_forall_le
-        intro k _
-        have hk := k.isLt
-        have hd := natDegree_iterate_derivative (X ^ n : ℝ[X]) k.val
-        have hq := ih k hk (by lia)
-        exact natDegree_mul_le.trans (by simp only [natDegree_X_pow] at hd; lia)
+      · refine natDegree_sum_le_of_forall_le _ _ fun k _ => natDegree_mul_le.trans ?_
+        exact (add_le_add (ih k k.isLt (by lia)) (natDegree_iterate_derivative _ k)).trans
+          (by simp [Nat.add_sub_of_le k.isLt.le])
 
 /-- The finite differential expansion is unique, with no degree hypotheses on the coefficients. -/
 theorem differentialCoefficient_eq_of_differentialOperator

@@ -57,16 +57,12 @@ private theorem quadratic_trig (q : ℕ → ℝ) (r θ : ℝ) (hr : r ≠ 0)
     ∀ j, q j * sin θ = r ^ j *
       (q 0 * cos ((j : ℝ) * θ) * sin θ +
         (q 1 / r - q 0 * cos θ) * sin ((j : ℝ) * θ)) := by
-  have hsol : (LinearRecurrence.quadratic (2 * cos θ) (-1)).IsSolution
-      (fun j => q j / r ^ j) := by
-    rw [LinearRecurrence.quadratic_isSolution_iff]
-    intro j
-    rw [hq j]
-    field_simp [pow_add, hr]
-    ring
   intro j
-  have h := LinearRecurrence.isSolution_mul_sin_eq_cos hsol j
-  simp only [pow_zero, pow_one, div_one] at h
+  have h := LinearRecurrence.isSolution_mul_sin_eq_cos (E := fun j => q j / r ^ j)
+    ((LinearRecurrence.quadratic_isSolution_iff _ _ _).2 fun k => by
+      rw [hq k]
+      field_simp [pow_add, hr]
+      ring) j
   field_simp [hr] at h ⊢
   linear_combination h
 

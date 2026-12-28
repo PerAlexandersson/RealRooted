@@ -42,21 +42,13 @@ namespace RealRooted
 
 private lemma natDegree_X_mul_secondDerivative_le (p : ℝ[X]) :
     (X * p.derivative.derivative).natDegree ≤ p.natDegree := by
-  by_cases hdeg : 2 ≤ p.natDegree
-  · calc
-      (X * p.derivative.derivative).natDegree ≤
-          X.natDegree + p.derivative.derivative.natDegree := natDegree_mul_le
-      _ ≤ 1 + (p.natDegree - 1 - 1) := by
-        rw [natDegree_X]
-        gcongr
-        exact (natDegree_derivative_le p.derivative).trans
-          (Nat.sub_le_sub_right (natDegree_derivative_le p) 1)
-      _ ≤ p.natDegree := by lia
-  · have hz : p.derivative.derivative = 0 := by
-      simpa only [Function.iterate_succ_apply, Function.iterate_zero_apply] using
-        (iterate_derivative_eq_zero (Nat.lt_of_not_ge hdeg) :
-          derivative^[2] p = 0)
-    simp [hz]
+  by_cases h : p.derivative.derivative = 0
+  · simp [h]
+  · have h1 : p.derivative.natDegree ≠ 0 := fun h0 => h (derivative_of_natDegree_zero h0)
+    have h2 := natDegree_derivative_le p.derivative
+    have h3 := natDegree_derivative_le p
+    rw [natDegree_X_mul h]
+    lia
 
 /-- Every row of a quadratic differential orbit is monic of degree its rank. -/
 theorem IsQuadraticDifferentialOrbit.monic_and_natDegree_eq

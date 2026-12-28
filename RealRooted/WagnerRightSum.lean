@@ -31,16 +31,12 @@ private lemma roots_erase_interlacing_gap {f : ℝ[X]} {s a b : ℝ}
     (hcons : ∀ r ∈ consumed, r ≤ a) (hab : a < b) :
     (∀ r ∈ f.roots.erase s, r ≤ a ∨ b ≤ r) ∧
       (f.roots.erase s).countP (b ≤ ·) = rest.length := by
-  have hrest : ∀ r ∈ (↑rest : Multiset ℝ), b ≤ r :=
-    fun r hr => listInterlaces_all_ge rest rs b hint r (Multiset.mem_coe.mp hr)
-  rw [hroots]
-  constructor
-  · intro r hr
-    exact (Multiset.mem_add.mp hr).elim (fun hr => Or.inr (hrest r hr))
-      (fun hr => Or.inl (hcons r hr))
-  · rw [Multiset.countP_add, Multiset.countP_eq_card.mpr hrest,
-      Multiset.countP_eq_zero.mpr (fun r hr => not_le.mpr ((hcons r hr).trans_lt hab))]
-    simp
+  have hrest := listInterlaces_all_ge rest rs b hint
+  have hcb r (hr : r ∈ consumed) := not_le.mpr ((hcons r hr).trans_lt hab)
+  rw [hroots, Multiset.countP_add, Multiset.countP_eq_zero.mpr hcb, Multiset.coe_countP,
+    List.countP_eq_length.mpr (by simpa using hrest)]
+  simp only [Multiset.mem_add, Multiset.mem_coe, add_zero, and_true]
+  exact fun r hr => hr.symm.imp (hcons r) (hrest r)
 
 /-- A sign-based version of the Wagner (1) root-production helper: if the
     common right-hand roots are not roots of `f + g`, then we can produce the

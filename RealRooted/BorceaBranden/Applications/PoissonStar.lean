@@ -298,20 +298,12 @@ private theorem opV_commute_mulZ {R : Type*} [CommSemiring R] :
 private theorem opZ_commute_euler {R : Type*} [CommSemiring R] :
     opZ * (eulerOp : Module.End R (MvPolynomial Bool R)) = eulerOp * opZ := by
   apply LinearMap.ext; intro P
-  change z * (MvPolynomial.pderiv true
-      (v * (MvPolynomial.pderiv true P + P) +
-        z * MvPolynomial.pderiv false P) +
-      (v * (MvPolynomial.pderiv true P + P) +
-        z * MvPolynomial.pderiv false P)) =
-    v * (MvPolynomial.pderiv true
-      (z * (MvPolynomial.pderiv true P + P)) +
-      z * (MvPolynomial.pderiv true P + P)) +
-    z * MvPolynomial.pderiv false
-      (z * (MvPolynomial.pderiv true P + P))
-  simp only [MvPolynomial.pderiv_mul, MvPolynomial.pderiv_X_self,
-    MvPolynomial.pderiv_X_of_ne (i := true) (j := false) (by decide),
-    one_mul, zero_mul, zero_add, map_add]
-  rw [pderiv_comm_bool]; ring
+  simp only [opZ, eulerOp, opV, mulLinear, shiftMap, mul_apply_eq_comp, LinearMap.add_apply,
+    LinearMap.coe_mk, AddHom.coe_mk, one_apply_eq_self, Derivation.coeFn_coe,
+    MvPolynomial.pderiv_mul, MvPolynomial.pderiv_X_self, map_add, one_mul, zero_mul, zero_add,
+    MvPolynomial.pderiv_X_of_ne (i := true) (j := false) (by decide)]
+  rw [pderiv_comm_bool]
+  ring
 
 private theorem opV_commute_euler {R : Type*} [CommSemiring R] :
     opV * (eulerOp : Module.End R (MvPolynomial Bool R)) = eulerOp * opV := by

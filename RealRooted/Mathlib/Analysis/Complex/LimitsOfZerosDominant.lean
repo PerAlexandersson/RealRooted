@@ -58,18 +58,13 @@ private theorem norm_eq_of_tendsto_pow_div {u : ℕ → ℂ} {p : ℕ → ℕ} {
     (hu : Tendsto u atTop (𝓝 g)) (ha : a ≠ 0) (hb : b ≠ 0)
     (hv : Tendsto (fun n => u n ^ p n / b ^ p n) atTop (𝓝 a)) :
     ‖g‖ = ‖b‖ := by
-  have hinv : Tendsto (fun n => ((p n : ℝ))⁻¹) atTop (𝓝 0) :=
-    tendsto_inv_atTop_nhds_zero_nat.comp hp
-  have hr := hv.norm.rpow hinv (Or.inl (norm_ne_zero_iff.mpr ha))
+  have hr := hv.norm.rpow (tendsto_inv_atTop_nhds_zero_nat.comp hp)
+    (Or.inl (norm_ne_zero_iff.mpr ha))
   simp only [Real.rpow_zero] at hr
-  have heq : ∀ n, ‖u n ^ p n / b ^ p n‖ ^ ((p n : ℝ))⁻¹ = ‖u n‖ / ‖b‖ := by
-    intro n
-    rw [norm_div, norm_pow, norm_pow, ← div_pow, ← Real.rpow_natCast,
-      ← Real.rpow_mul (div_nonneg (norm_nonneg _) (norm_nonneg _)),
-      mul_inv_cancel₀ (Nat.cast_ne_zero.mpr (hp0 n)), Real.rpow_one]
-  have hratio : ‖g‖ / ‖b‖ = 1 :=
-    tendsto_nhds_unique (hu.norm.div_const ‖b‖) (hr.congr (fun n => heq n))
-  exact (div_eq_one_iff_eq (norm_ne_zero_iff.mpr hb)).mp hratio
+  refine (div_eq_one_iff_eq (norm_ne_zero_iff.mpr hb)).mp
+    (tendsto_nhds_unique (hu.norm.div_const ‖b‖) (hr.congr fun n => ?_))
+  rw [Function.comp_apply, norm_div, norm_pow, norm_pow, ← div_pow]
+  exact Real.pow_rpow_inv_natCast (by positivity) (hp0 n)
 
 /-- On a sufficiently small disc the sum of coefficient norms and every base norm have
 one common bound, at least one. -/

@@ -362,16 +362,11 @@ private lemma psd_entry_bound {ι : Type*} [Finite ι] (M : Matrix ι ι ℝ)
     (hM : M.PosSemidef) (a b : ι) : 2 * |M a b| ≤ M a a + M b b := by
   classical
   let _ := Fintype.ofFinite ι
-  have hs : M b a = M a b := by
-    have := congrFun (congrFun hM.1 a) b
-    simpa using this
-  have q : ∀ s : ℝ, 0 ≤ M a a + 2 * s * M a b + s ^ 2 * M b b := by
-    intro s
+  have hs : M b a = M a b := (hM.1.apply b a).symm
+  have q (s : ℝ) : 0 ≤ M a a + 2 * s * M a b + s ^ 2 * M b b := by
     have h := hM.dotProduct_mulVec_nonneg (Pi.single a 1 + Pi.single b s)
-    simp only [star_trivial, mulVec_add, dotProduct_add, add_dotProduct, mulVec_single,
-      single_dotProduct] at h
-    have h' : 0 ≤ M a a + s * M a b + (M a b * s + s * (M b b * s)) := by simpa [hs] using h
-    nlinarith [h']
+    simp [hs, mulVec_add, dotProduct_add, add_dotProduct, mulVec_single, single_dotProduct] at h
+    nlinarith [h]
   have h1 := q 1
   have h2 := q (-1)
   rcases abs_cases (M a b) with ⟨h, _⟩ | ⟨h, _⟩ <;> nlinarith

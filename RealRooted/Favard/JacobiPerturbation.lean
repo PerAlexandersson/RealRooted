@@ -204,18 +204,12 @@ theorem lowerBound_lt_root {a b l c : ℝ} (hb : 0 < b) (hl : 0 < l) (hc : 0 < c
     {m : ℕ} (hm : 1 ≤ m) {r : ℝ} (hr : (perturbation a b l c m).IsRoot r) :
     lowerBound a b l c m < r := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : m ≠ 0)
-  by_contra h
-  have hx : r ≤ lowerBound a b l c (n + 1) := le_of_not_gt h
+  by_contra! hx
   obtain ⟨hk, he⟩ := parameter_signs hc ha hal
   have hratio := (signedRow_ratio hb hl hc hk he (by lia) hx n (by lia)).2
-  have hzero := hr.eq_zero
-  simp only [perturbation, eval_add, eval_mul, eval_C] at hzero
-  have hs : signedRow a b l r (n + 1) =
-      c * (n + 1) * signedRow a b l r n := by
-    dsimp only [signedRow]
-    rw [eq_neg_of_add_eq_zero_left hzero, pow_succ]
-    ring
-  linarith
+  simp only [perturbation, IsRoot.def, eval_add, eval_mul, eval_C] at hr
+  simp only [signedRow, pow_succ] at hratio
+  nlinarith [congrArg ((-1 : ℝ) ^ n * ·) hr]
 
 /-- Positive perturbations interlace consecutively under the sharp conditions,
 with no shared roots. -/

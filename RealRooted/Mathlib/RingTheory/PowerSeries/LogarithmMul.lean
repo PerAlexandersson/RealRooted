@@ -38,16 +38,9 @@ theorem logOf_mul [HasUniqueDiv R] (H K : PowerSeries R)
     logOf (H * K) = logOf H + logOf K := by
   have hHK : constantCoeff (H * K) = 1 := by simp [hH, hK]
   apply derivative.ext
-  · apply (isUnit_iff_constantCoeff.mpr (show IsUnit (constantCoeff (H * K)) by
-      rw [hHK]; exact isUnit_one)).mul_left_cancel
-    rw [mul_derivative_logOf (H * K) hHK, map_add, mul_add]
-    calc
-      derivative (H * K) = K * (H * derivative (logOf H)) +
-          H * (K * derivative (logOf K)) := by
-        rw [mul_derivative_logOf H hH, mul_derivative_logOf K hK,
-          derivative.leibniz]
-        ring
-      _ = _ := by ring
+  · refine (isUnit_iff_constantCoeff.mpr (by simp [hHK]) : IsUnit (H * K)).mul_left_cancel ?_
+    rw [mul_derivative_logOf (H * K) hHK, map_add, mul_add, derivative.leibniz]
+    linear_combination -K * mul_derivative_logOf H hH - H * mul_derivative_logOf K hK
   · rw [constantCoeff_logOf hHK, map_add,
       constantCoeff_logOf hH, constantCoeff_logOf hK, add_zero]
 

@@ -65,19 +65,15 @@ theorem normalFormAt_stable_or_zero {σ : Type*} [Finite σ] (q : σ) {v : ℝ[X
     (hv : IsRealRootedIn (Icc (-1) 0) v) {p : MvPolynomial σ ℂ}
     (hp : MvUpperHalfPlaneStable p) :
     MvUpperHalfPlaneStableOrZero (normalFormAt q 0 v p) := by
-  have hw : MvUpperHalfPlaneStable ((complexify (X * (X + 1))).toMvPolynomial q) := by
-    intro z hz
+  rw [normalFormAt_apply, Complex.ofReal_zero, zero_smul, zero_add]
+  rcases hp.pderiv_zero_or_of_finite q with hd | hs
+  · simp [hd, MvUpperHalfPlaneStableOrZero]
+  · refine MvUpperHalfPlaneStableOrZero.mul (Or.inr fun z hz => ?_)
+      (hs.betaProductAt_or_zero q (by norm_num) hv)
     rw [MvPolynomial.eval_toMvPolynomial]
     exact isUpperHalfPlaneStable_complexify_of_splits
       (Splits.X.mul (Splits.of_natDegree_le_one (by compute_degree)))
-      (mul_ne_zero X_ne_zero (by simpa only [C_1] using (monic_X_add_C (1 : ℝ)).ne_zero))
-      (z q) (hz q)
-  rw [normalFormAt_apply, Complex.ofReal_zero, zero_smul, zero_add]
-  rcases hp.pderiv_zero_or_of_finite q with hd | hs
-  · rw [hd, map_zero, mul_zero]
-    exact Or.inl rfl
-  · exact MvUpperHalfPlaneStableOrZero.mul (Or.inr hw)
-      (hs.betaProductAt_or_zero q (by norm_num) hv)
+      (by simpa using X_add_C_ne_zero (1 : ℝ)) (z q) (hz q)
 
 /-- Preservation of selected-variable stability implies preservation of real-rooted inputs
 in every degree. Only the single-variable specialization is needed for this implication. -/

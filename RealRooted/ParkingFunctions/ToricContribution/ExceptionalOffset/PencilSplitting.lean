@@ -207,19 +207,12 @@ private theorem setIntegral_pos_of_pos_Ioi
     {f : ℝ → ℝ} (hfInt : IntegrableOn f (Ioi 1) volume)
     (hfPos : ∀ x : ℝ, 1 < x → 0 < f x) :
     0 < ∫ x in Ioi (1 : ℝ), f x := by
-  have hfNonneg : 0 ≤ᵐ[volume.restrict (Ioi 1)] f := by
-    rw [Filter.EventuallyLE,
-      MeasureTheory.ae_restrict_iff' measurableSet_Ioi]
-    filter_upwards with x hx
-    exact (hfPos x hx).le
-  apply (MeasureTheory.setIntegral_pos_iff_support_of_nonneg_ae
-    hfNonneg hfInt).mpr
-  have hsubset : Ioo (1 : ℝ) 2 ⊆
-      Function.support f ∩ Ioi 1 := by
-    exact fun x hx => ⟨Function.mem_support.mpr (hfPos x hx.1).ne', hx.1⟩
-  exact ((MeasureTheory.Measure.measure_Ioo_pos _).mpr
-    (show (1 : ℝ) < 2 by norm_num)).trans_le
-      (MeasureTheory.measure_mono hsubset)
+  refine (MeasureTheory.setIntegral_pos_iff_support_of_nonneg_ae
+    (MeasureTheory.ae_restrict_of_forall_mem measurableSet_Ioi fun x hx => (hfPos x hx).le)
+    hfInt).mpr ?_
+  refine ((MeasureTheory.Measure.measure_Ioo_pos _).mpr (by norm_num : (1 : ℝ) < 2)).trans_le
+    (MeasureTheory.measure_mono ?_)
+  exact fun x hx => ⟨Function.mem_support.mpr (hfPos x hx.1).ne', hx.1⟩
 
 /-- Integral form of P6 for an arbitrary signed pencil member. -/
 theorem exceptionalEulerInverse_pencil_signedMomentIdentity

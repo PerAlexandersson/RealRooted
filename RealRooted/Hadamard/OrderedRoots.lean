@@ -59,18 +59,13 @@ private theorem schurSzegoComp_X_add_C_pow (m : ℕ) (H : ℝ[X])
     schurSzegoComp m ((X + C c) ^ m) H =
       C (c ^ m) * H.comp (C c⁻¹ * X) := by
   ext k
-  rw [coeff_schurSzegoComp, coeff_C_mul, Polynomial.comp_C_mul_X_coeff,
-    Polynomial.coeff_X_add_C_pow]
+  rw [coeff_schurSzegoComp, coeff_C_mul, comp_C_mul_X_coeff, coeff_X_add_C_pow]
   by_cases hk : k ≤ m
   · simp only [hk, ite_true]
-    have hchoose : (m.choose k : ℝ) ≠ 0 := Nat.cast_choose_ne_zero hk
-    field_simp [hchoose]
+    field_simp [Nat.cast_choose_ne_zero hk]
     rw [pow_sub₀ c hc.ne' hk]
-    simp only [one_div, inv_pow]
     ring
-  · have hHk : H.coeff k = 0 :=
-      coeff_eq_zero_of_natDegree_lt (hHdeg.trans_lt (Nat.lt_of_not_ge hk))
-    simp [hk, hHk]
+  · simp [hk, coeff_eq_zero_of_natDegree_lt (hHdeg.trans_lt (not_le.1 hk))]
 
 private theorem orderedRoot_schurSzegoComp_X_add_C_pow
     {m : ℕ} {H : ℝ[X]} (hHdeg : H.natDegree = m) (hH0 : H ≠ 0)

@@ -320,15 +320,11 @@ theorem row_preserves_iff_commonInput (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
       IsPFPolynomial (A p + B q)) ↔
     ∀ h, IsPFPolynomial h → ∀ r : ℝ, 0 < r →
       IsPFPolynomial (C r * A h + B (X * h)) := by
-  constructor
-  · intro hrow h hh
-    exact (row_preserves_iff_commonInputUpTo (h.natDegree + 1) A B
-      (fun p hp _ => hA p hp) (fun p hp _ => hB p hp) (fun p hp _ => hP p hp)).mp
-        (fun p q hp hq hpq _ _ => hrow p q hp hq hpq) h hh (by lia)
-  · intro hX p q hp hq hpq
-    exact (row_preserves_iff_commonInputUpTo (max p.natDegree q.natDegree) A B
-      (fun p hp _ => hA p hp) (fun p hp _ => hB p hp) (fun p hp _ => hP p hp)).mpr
-        (fun h hh _ => hX h hh) p q hp hq hpq (le_max_left _ _) (le_max_right _ _)
+  have key N := row_preserves_iff_commonInputUpTo N A B (fun p hp _ => hA p hp)
+    (fun p hp _ => hB p hp) (fun p hp _ => hP p hp)
+  exact ⟨fun hrow h hh => (key _).mp (fun p q hp hq hpq _ _ => hrow p q hp hq hpq) h hh
+    (lt_add_one _), fun hX p q hp hq hpq => (key _).mpr (fun h hh _ => hX h hh) p q hp hq hpq
+    (le_max_left _ _) (le_max_right _ _)⟩
 
 /-- Compatibility form of the bounded row reduction, with the successor test strictly below
 the input cap and no restriction on output degrees. -/
@@ -340,15 +336,9 @@ theorem row_preserves_iff_compatibleUpTo (N : ℕ) (A B : ℝ[X] →ₗ[ℝ] ℝ
       p.natDegree ≤ N → q.natDegree ≤ N → IsPFPolynomial (A p + B q)) ↔
     ∀ h, IsPFPolynomial h → h.natDegree < N → Compatible (A h) (B (X * h)) := by
   rw [row_preserves_iff_commonInputUpTo N A B hA hB hP]
-  constructor
-  · intro hX h hh hhN
-    apply (compatible_iff_isPFPolynomial_pos (hA h hh hhN.le)
-      (hB _ hh.X_mul (natDegree_mul_le.trans (by simp only [natDegree_X]; lia)))).mpr
-    exact hX h hh hhN
-  · intro hX h hh hhN r hr
-    exact (compatible_iff_isPFPolynomial_pos (hA h hh hhN.le)
-      (hB _ hh.X_mul (natDegree_mul_le.trans (by simp only [natDegree_X]; lia)))).mp
-      (hX h hh hhN) r hr
+  refine forall_congr' fun h => forall_congr' fun hh => forall_congr' fun hhN => ?_
+  exact (compatible_iff_isPFPolynomial_pos (hA h hh hhN.le)
+    (hB _ hh.X_mul (natDegree_mul_le.trans (by simp only [natDegree_X]; lia)))).symm
 
 /-- Compatibility form of the unrestricted row reduction. -/
 theorem row_preserves_iff_compatible (A B : ℝ[X] →ₗ[ℝ] ℝ[X])

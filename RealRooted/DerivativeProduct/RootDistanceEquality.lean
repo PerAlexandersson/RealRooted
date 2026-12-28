@@ -127,17 +127,9 @@ theorem rootDistance_poissonProductList_eq_of_downward {fs hs : List ℝ[X]}
     (hh : ∀ h ∈ hs, IsRealRootedIn (Iic 0) h) :
     rootDistance (poissonProductList fs) (poissonProductList hs) =
       (fs.zipWith rootDistance hs).sum := by
-  have hrev : List.Forall₂ (fun h f => RootwiseLE h f ∧ h.natDegree = f.natDegree) hs fs :=
-    hpair.flip.imp (fun _ _ hp => ⟨hp.1, hp.2.symm⟩)
-  calc
-    rootDistance (poissonProductList fs) (poissonProductList hs) =
-        rootDistance (poissonProductList hs) (poissonProductList fs) := rootDistance_comm _ _
-    _ = (hs.zipWith rootDistance fs).sum := rootDistance_poissonProductList_eq hrev hh hf
-    _ = (fs.zipWith rootDistance hs).sum := by
-      congr 1
-      rw [List.zipWith_comm]
-      apply List.zipWith_congr
-      exact hpair.imp (fun f h _ => rootDistance_comm h f)
+  rw [rootDistance_comm, rootDistance_poissonProductList_eq
+    (hpair.flip.imp fun _ _ hp => ⟨hp.1, hp.2.symm⟩) hh hf, List.zipWith_comm]
+  simp [rootDistance_comm]
 
 end Poisson
 

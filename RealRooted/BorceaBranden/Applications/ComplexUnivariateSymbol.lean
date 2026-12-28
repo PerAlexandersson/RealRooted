@@ -50,17 +50,8 @@ lemma rename_uniqueAlgEquiv_symm_eq_complexPolynomialInFirstMv (p : ℂ[X]) :
           ((MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm p)) =
       complexPolynomialInFirstMv p := by
   induction p using Polynomial.induction_on' with
-  | add p q hp hq =>
-      simpa only [map_add, complexPolynomialInFirstMv, Polynomial.eval₂_add] using
-        congrArg₂ (· + ·) hp hq
-  | monomial n a =>
-      have h := MvPolynomial.uniqueAlgEquiv_symm_monomial
-        (R := ℂ) (σ := Fin 1) (d := Finsupp.single 0 n) (r := a)
-      rw [show (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm
-        (Polynomial.monomial n a) =
-          MvPolynomial.monomial (Finsupp.single 0 n) a by simpa using h]
-      simp [complexPolynomialInFirstMv, finOneSumToFinTwo,
-        MvPolynomial.monomial_eq]
+  | add p q hp hq => simp_all [complexPolynomialInFirstMv]
+  | monomial n a => simp [complexPolynomialInFirstMv, finOneSumToFinTwo]
 
 lemma rename_rightComplementMonomial_finOne_complex (d : ℕ)
     (m : Fin 1 →₀ ℕ) :

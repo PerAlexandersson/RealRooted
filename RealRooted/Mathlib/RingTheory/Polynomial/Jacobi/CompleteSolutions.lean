@@ -83,20 +83,14 @@ private theorem jacobi_diagonal_two_zeros (n ℓ u : ℕ) (α β : ℝ)
 theorem prod_jacobi_subdiagonal_eq_zero_iff (ℓ u : ℕ) (α : ℝ) :
     (∏ k ∈ Finset.Ico ℓ u, ((k : ℝ) + 1) * (k + α + 1)) = 0 ↔
       ∃ p : ℕ, ℓ < p ∧ p ≤ u ∧ α = -(p : ℝ) := by
-  rw [Finset.prod_eq_zero_iff]
+  simp only [Finset.prod_eq_zero_iff, Finset.mem_Ico, mul_eq_zero, Nat.cast_add_one_ne_zero,
+    false_or]
   constructor
   · rintro ⟨k, hk, hz⟩
-    have hk' := Finset.mem_Ico.mp hk
-    have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
-    have hz' := (mul_eq_zero.mp hz).resolve_left hk1
-    refine ⟨k + 1, by lia, by lia, ?_⟩
-    push_cast
-    linarith
-  · rintro ⟨p, hℓp, hpu, hα⟩
-    have hp : 0 < p := by lia
-    refine ⟨p - 1, Finset.mem_Ico.mpr ⟨by lia, by lia⟩, ?_⟩
-    rw [hα, Nat.cast_sub (by lia : 1 ≤ p), Nat.cast_one]
-    ring
+    exact ⟨k + 1, by lia, by lia, by linarith [Nat.cast_succ (R := ℝ) k]⟩
+  · rintro ⟨_ | p, hp, hpu, rfl⟩
+    · lia
+    · exact ⟨p, by lia, by linarith [Nat.cast_succ (R := ℝ) p]⟩
 
 open Classical in
 /-- The complete dimension dichotomy for two distinct natural candidate degrees. -/

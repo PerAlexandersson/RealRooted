@@ -150,14 +150,10 @@ theorem shiftedLegendreReal_derivative_eval_center_odd (h : ℕ) :
     have hr := shiftedLegendreReal_derivative_center_recurrence (2 * h + 1)
     rw [ih, show 2 * h + 1 + 1 = 2 * (h + 1) by lia,
       shiftedLegendreReal_eval_center_even] at hr
-    have hb := centralRatio_succ h
-    rw [show 2 * (h + 1) + 1 = 2 * h + 1 + 2 by lia, pow_succ]
-    rw [pow_succ] at hr
-    push_cast at hr ⊢
-    apply mul_left_cancel₀ (by positivity :
-      (2 * (h : ℝ) + 3) * (2 * h + 2) ≠ 0)
-    linear_combination (2 * (h : ℝ) + 2) * hr -
-      2 * (2 * h + 2) ^ 2 * (-1 : ℝ) ^ h * hb
+    rw [show 2 * (h + 1) + 1 = 2 * h + 1 + 2 by lia]
+    push_cast [pow_succ] at hr ⊢
+    linear_combination (norm := (field_simp; ring1))
+      hr / (2 * h + 3) - 2 * (2 * h + 2) * (-1 : ℝ) ^ h * centralRatio_succ h / (2 * h + 3)
 
 /-- The central Sonin energy in even degree is the squared central binomial ratio. -/
 theorem shiftedLegendreReal_energy_center_even (h : ℕ) :

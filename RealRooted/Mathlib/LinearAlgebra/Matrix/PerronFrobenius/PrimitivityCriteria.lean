@@ -84,18 +84,9 @@ lemma positive_mul_vec_pos [Fintype n]
     {x : n → ℝ} (hx_nonneg : ∀ i, 0 ≤ x i) (hx_ne_zero : x ≠ 0) :
     ∀ i, 0 < (A.mulVec x) i := by
   intro i
-  simp only [Matrix.mulVec, dotProduct]
-  apply Finset.sum_pos'
-  · exact fun j _ => mul_nonneg (le_of_lt (hA_pos i j)) (hx_nonneg j)
-  · have : ∃ k, 0 < x k := by
-      by_contra h_all_nonpos
-      push Not at h_all_nonpos
-      have h_zero : x = 0 := funext (fun j => le_antisymm (h_all_nonpos j) (hx_nonneg j))
-      exact hx_ne_zero h_zero
-    rcases this with ⟨k, hk_pos⟩
-    refine ⟨k, ?_, ?_⟩
-    · simp only [Finset.mem_univ]  --  `k ∈ Finset.univ`
-    · exact mul_pos (hA_pos i k) hk_pos
+  obtain ⟨k, hk⟩ := Function.ne_iff.mp hx_ne_zero
+  exact Finset.sum_pos' (fun j _ => mul_nonneg (hA_pos i j).le (hx_nonneg j))
+    ⟨k, Finset.mem_univ k, mul_pos (hA_pos i k) ((hx_nonneg k).lt_of_ne' hk)⟩
 
 variable {A : Matrix n n ℝ} --[DecidableEq n] [Nonempty n]
 

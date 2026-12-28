@@ -279,17 +279,10 @@ theorem roots_pfFactorNumerator_mem_Icc_of_pos
     ∀ x ∈ (pfFactorNumerator g h n).roots,
       x ∈ Set.Icc (-((g 0) * h 0)⁻¹) 0 := by
   have hroots := roots_regularizedKernelRow_mem_Icc hg0 hh0
-    (finiteToeplitz_isTotallyNonneg hg n)
-    (finiteToeplitz_isTotallyNonneg hh n)
-    (fun i j hij ↦ by
-      rw [finiteToeplitz_apply, ite_eq_right (not_le_of_gt hij)])
-    (fun i j hij ↦ by
-      rw [finiteToeplitz_apply, ite_eq_right (not_le_of_gt hij)])
-    (fun i ↦ by simp)
-    (fun i ↦ by simp)
-    (Fin.last n)
-  rw [← pfFactorNumerator_eq_regularizedKernelRow_fin g h (Fin.last n)] at hroots
-  simpa using hroots
+    (finiteToeplitz_isTotallyNonneg hg n) (finiteToeplitz_isTotallyNonneg hh n)
+    (fun i j hij ↦ by simp [not_le_of_gt hij]) (fun i j hij ↦ by simp [not_le_of_gt hij])
+    (fun i ↦ by simp) (fun i ↦ by simp) (Fin.last n)
+  simpa [← pfFactorNumerator_eq_regularizedKernelRow_fin] using hroots
 
 /-- Numerator rows of positive-constant PF factors consecutively interlace in
 the zero-aware weak relation. -/
