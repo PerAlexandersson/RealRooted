@@ -321,18 +321,14 @@ theorem mul_pos_of_forall_ne_zero_Icc
     (hcont : ContinuousOn F (Set.Icc a b))
     (hne : ∀ x ∈ Set.Icc a b, F x ≠ 0) :
     0 < F a * F b := by
-  have ha := hne a ⟨le_refl _, hab⟩
-  have hb := hne b ⟨hab, le_refl _⟩
-  rcases lt_or_gt_of_ne ha with hlt_a | hgt_a <;>
-    rcases lt_or_gt_of_ne hb with hlt_b | hgt_b
-  · exact mul_pos_of_neg_of_neg hlt_a hlt_b
-  · exfalso
-    obtain ⟨c, hc_mem, hc0⟩ := intermediate_value_Icc hab hcont ⟨hlt_a.le, hgt_b.le⟩
-    exact hne c hc_mem hc0
-  · exfalso
-    obtain ⟨c, hc_mem, hc0⟩ := intermediate_value_Icc' hab hcont ⟨hlt_b.le, hgt_a.le⟩
-    exact hne c hc_mem hc0
-  · exact mul_pos hgt_a hgt_b
+  by_contra h
+  have h0 : (0 : ℝ) ∈ Set.uIcc (F a) (F b) := by
+    have := mul_nonpos_iff.1 (not_lt.1 h)
+    rw [Set.mem_uIcc]
+    tauto
+  rw [← Set.uIcc_of_le hab] at hcont hne
+  obtain ⟨c, hc, hc0⟩ := intermediate_value_uIcc hcont h0
+  exact hne c hc hc0
 
 /-- **Endpoint noncrossing / constant sign for a continuous polynomial family.**
 

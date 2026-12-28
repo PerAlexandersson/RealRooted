@@ -37,22 +37,17 @@ private theorem log_radius_hasDerivAt {θ : ℝ} (hθ : θ ∈ Icc 0 π) :
 
 /-- The logarithm of the modulus is concave on the full phase interval. -/
 theorem log_radius_concaveOn : ConcaveOn ℝ (Icc 0 π) (fun θ => log (radius θ)) := by
-  refine AntitoneOn.concaveOn_of_deriv (convex_Icc _ _) ?_ ?_ ?_
-  · exact (continuous_const.mul (continuous_cos.comp
-      ((continuous_const.sub continuous_id).div_const 3))).continuousOn.log
-        (fun θ hθ => ne_of_gt (radius_pos hθ))
-  · intro θ hθ
-    exact (log_radius_hasDerivAt (interior_subset hθ)).differentiableAt.differentiableWithinAt
-  · intro x hx y hy hxy
-    rw [(log_radius_hasDerivAt (interior_subset hx)).deriv,
-      (log_radius_hasDerivAt (interior_subset hy)).deriv]
-    have hx' := interior_subset hx
-    have hy' := interior_subset hy
-    apply div_le_div_of_nonneg_right _ (by norm_num : (0 : ℝ) ≤ 3)
-    rcases hxy.eq_or_lt with rfl | hxy
-    · rfl
-    · exact (tan_lt_tan_of_nonneg_of_lt_pi_div_two
-        (by linarith [hy'.2]) (by linarith [hx'.1, pi_pos]) (by linarith)).le
+  refine AntitoneOn.concaveOn_of_deriv (convex_Icc _ _)
+    (fun θ hθ => (log_radius_hasDerivAt hθ).continuousAt.continuousWithinAt)
+    (fun θ hθ => (log_radius_hasDerivAt (interior_subset hθ)).differentiableAt
+      |>.differentiableWithinAt) ?_
+  intro x hx y hy hxy
+  obtain ⟨hx0, hx1⟩ := interior_subset hx
+  obtain ⟨hy0, hy1⟩ := interior_subset hy
+  rw [(log_radius_hasDerivAt ⟨hx0, hx1⟩).deriv, (log_radius_hasDerivAt ⟨hy0, hy1⟩).deriv]
+  gcongr
+  exact strictMonoOn_tan.monotoneOn ⟨by linarith [pi_pos], by linarith [pi_pos]⟩
+    ⟨by linarith [pi_pos], by linarith [pi_pos]⟩ (by linarith)
 
 private theorem log_radius_nonneg {θ : ℝ} (hθ : θ ∈ Icc 0 π) :
     0 ≤ log (radius θ) := by

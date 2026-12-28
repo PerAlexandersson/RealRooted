@@ -306,15 +306,11 @@ private lemma narayana_eq_cT {n k : ℕ} (h : ¬(n = 1 ∧ k = 0)) : Nat.narayan
     simp only [Nat.narayana, ite_true]
     split_ifs at hc ⊢ <;> lia
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · have h0 : cT n n 0 = 0 := by
-      have : fT n n 0 = 0 := by simp [fT, hn.ne']
-      lia
-    rw [h0, Nat.narayana, ite_eq_right hn.ne']
-    simp only [Nat.choose_zero_right, zero_tsub, mul_one]
-    exact Nat.div_eq_of_lt (by lia)
-  · have h2 := fT_diag hn.ne' hk.ne'
-    rw [← hc] at h2
-    have h3 : n * cT n n k = n.choose k * n.choose (k - 1) := by exact_mod_cast h2
+  · rw [show cT n n 0 = 0 by simpa [fT, hn.ne'] using hc]
+    simp [Nat.narayana, hn.ne']
+    lia
+  · have h3 : n * cT n n k = n.choose k * n.choose (k - 1) := by
+      exact_mod_cast hc ▸ fT_diag hn.ne' hk.ne'
     rw [Nat.narayana, ite_eq_right hn.ne', ← h3, Nat.mul_div_cancel_left _ hn]
 
 private lemma good_of_dyck (p : DyckWord) : Good p.toList := by

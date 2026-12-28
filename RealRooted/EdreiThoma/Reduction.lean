@@ -60,15 +60,11 @@ private lemma minor_conv (a b : ℕ → ℝ) (n : ℕ) (r c : Fin n → ℕ) (N 
           Matrix.det (Matrix.of fun i j => toeplitz b (sEnum S i) (c j)) := by
   let P : Matrix (Fin n) (Fin N) ℝ := Matrix.of fun i l => toeplitz a (r i) l
   let Q : Matrix (Fin N) (Fin n) ℝ := Matrix.of fun l j => toeplitz b l (c j)
-  have hPQ : (Matrix.of fun i j => toeplitz (natCauchyConvolution a b) (r i) (c j)) = P * Q := by
-    ext i j
-    change toeplitz (natCauchyConvolution a b) (r i) (c j) =
-      ∑ l : Fin N, toeplitz a (r i) l * toeplitz b l (c j)
-    exact toeplitz_conv_eq_sum a b (hr i) (c j)
-  rw [hPQ, Matrix.det_mul_eq_sum_minors P Q
-    (fun S => (S.1.orderIsoOfFin (S.2.trans (Fintype.card_fin n))).toEquiv)]
-  refine Finset.sum_congr rfl fun S _ => ?_
-  congr 2
+  rw [show Matrix.of (fun i j => toeplitz (natCauchyConvolution a b) (r i) (c j)) = P * Q from
+    Matrix.ext fun i j => toeplitz_conv_eq_sum a b (hr i) (c j),
+    Matrix.det_mul_eq_sum_minors P Q
+      (fun S => (S.1.orderIsoOfFin (S.2.trans (Fintype.card_fin n))).toEquiv)]
+  exact Finset.sum_congr rfl fun S _ => by congr 2
 
 private lemma tc_eq (a : ℕ → ℝ) (m i j : ℕ) :
     tc a ((m : ℤ) + i - j) = toeplitz a (m + i) j := by

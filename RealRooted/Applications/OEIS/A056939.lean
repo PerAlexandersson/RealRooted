@@ -163,12 +163,8 @@ private lemma modelCoeff_rec_interior {n k : ℕ} (hk₀ : 2 ≤ k) (hk₁ : k �
         + (2 * ((n : ℝ) + 1) * ((n : ℝ) + 2)) *
             (modelCoeff n k + 2 * modelCoeff n (k - 1) +
               modelCoeff n (k - 2)) := by
-  rw [modelCoeff_succ_succ_factor,
-    modelCoeff_succ_factor hk₁,
-    modelCoeff_succ_pred_factor (by lia),
-    modelCoeff_factor hk₁,
-    modelCoeff_pred_factor (by lia) hk₁,
-    modelCoeff_pred_pred_factor hk₀]
+  rw [modelCoeff_succ_succ_factor, modelCoeff_succ_factor hk₁, modelCoeff_succ_pred_factor (by lia),
+    modelCoeff_factor hk₁, modelCoeff_pred_factor (by lia) hk₁, modelCoeff_pred_pred_factor hk₀]
   ring
 
 private lemma coeff_schurModel_eq_coeff {n k : ℕ} (hk : k ≤ n) :

@@ -109,11 +109,7 @@ theorem mul_apply_eq_zero_of_le_of_strictLower_lower
   intro k _
   by_cases hik : i.val ≤ k.val
   · rw [hK i k hik, zero_mul]
-  · have hkj : k < j := by
-      have hki : k < i := Fin.mk_lt_mk.mpr (Nat.lt_of_not_ge hik)
-      have hij' : i ≤ j := Fin.mk_le_mk.mpr hij
-      exact hki.trans_le hij'
-    rw [hG k j hkj, mul_zero]
+  · rw [hG k j (Fin.lt_def.2 (by lia)), mul_zero]
 
 /-- Multiplying a lower triangular matrix on the right by a strictly lower
 triangular matrix preserves strict lower triangularity. -/

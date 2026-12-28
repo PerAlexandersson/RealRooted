@@ -42,17 +42,13 @@ private theorem lowerTwoBandMatrix_mul_upper_succ (ell m u : ℕ → ℝ)
         i ⟨j + 1, hj⟩ =
       lowerTwoBandMatrix ell m n i ⟨j + 1, hj⟩ * u (j + 1) +
         lowerTwoBandMatrix ell m n i ⟨j, by lia⟩ := by
-  rw [Matrix.mul_apply]
-  have he (k : Fin n) :
-      lowerTwoBandMatrix ell m n i k *
-          Matrix.upperBidiagonalFin n u (fun _ => 1) k ⟨j + 1, hj⟩ =
-        (if k = ⟨j + 1, hj⟩ then lowerTwoBandMatrix ell m n i k * u (j + 1)
-          else 0) + (if k = ⟨j, by lia⟩ then lowerTwoBandMatrix ell m n i k else 0) := by
-    simp only [Matrix.upperBidiagonalFin_apply, Fin.ext_iff]
-    split_ifs <;> simp_all
-  simp_rw [he]
-  rw [Finset.sum_add_distrib]
-  simp
+  rw [Matrix.mul_apply, Finset.sum_eq_add ⟨j, by lia⟩ ⟨j + 1, hj⟩ (by simp [Fin.ext_iff])]
+  · simp [add_comm]
+  · rintro k - ⟨h1, h2⟩
+    simp [Fin.ext_iff] at h1 h2
+    simp [Fin.ext_iff, Ne.symm h1, h2]
+  · simp
+  · simp
 
 /-- Multiplication of the lower two-band matrix by the unit-superdiagonal upper
 factor gives exactly the reconstructed bands, including the first-column boundary. -/

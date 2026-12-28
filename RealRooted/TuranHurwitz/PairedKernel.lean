@@ -52,20 +52,16 @@ theorem map_aeval_complexTanhSquare (z : ℂ) :
 theorem map_aeval_diskKernel (d : ℝ) (eta : ℕ → ℂ) (ell : ℕ) (z : ℂ) :
     (diskKernel d eta ell).map (Polynomial.aeval z).toRingHom =
       scalarDiskKernel d eta ell z := by
-  let φ : ℂ[X] →ₐ[ℝ] ℂ := (Polynomial.aeval z).restrictScalars ℝ
-  have hX : (Polynomial.aeval z).toRingHom (X : ℂ[X]) = z := Polynomial.aeval_X _
-  have hC (r : ℂ) : (Polynomial.aeval z).toRingHom (C r) = r := by
-    change Polynomial.aeval z (C r) = r
-    simp
   have hmap (r : ℝ) (g : PowerSeries ℂ[X]) (hg : PowerSeries.constantCoeff g = 0) :
-      PowerSeries.map (Polynomial.aeval z).toRingHom
-          ((PowerSeries.binomialSeries ℝ r).subst g) =
-        (PowerSeries.binomialSeries ℝ r).subst (g.map (Polynomial.aeval z).toRingHom) := by
-    exact map_subst_algebraHom φ _ _ (PowerSeries.HasSubst.of_constantCoeff_zero' hg)
+      PowerSeries.map (Polynomial.aeval z).toRingHom ((PowerSeries.binomialSeries ℝ r).subst g) =
+        (PowerSeries.binomialSeries ℝ r).subst (g.map (Polynomial.aeval z).toRingHom) :=
+    map_subst_algebraHom ((Polynomial.aeval z).restrictScalars ℝ) _ _
+      (PowerSeries.HasSubst.of_constantCoeff_zero' hg)
   rw [diskKernel, diskNumerator_eq_prod, tanhDenominator, map_mul, map_mul]
   rw [hmap _ _ (by simp), hmap _ _ (by simp)]
   simp only [scalarDiskKernel, map_neg, map_mul, map_prod, map_sub, map_one,
-    PowerSeries.map_C, map_aeval_complexTanhSquare, hX, hC]
+    PowerSeries.map_C, map_aeval_complexTanhSquare]
+  simp
 
 /-- Pairing opposite formal times removes the offset parameter from the weight. -/
 theorem flowWeight_pair (d h : ℝ) (u : ℂ) :

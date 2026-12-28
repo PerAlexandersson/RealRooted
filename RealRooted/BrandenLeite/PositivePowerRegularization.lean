@@ -65,16 +65,10 @@ private theorem natDegree_affineNegativePowerCoeff_of_coeff_one_pos
     (hBnn : HasNonnegCoeffs B) (n : ℕ) :
     (affineNegativePowerCoeff κ
       ((∏ i ∈ s, (1 - C (α i) * X) : ℝ[X]) : PowerSeries ℝ) B n).natDegree = n := by
-  have hzero : ∀ j < 1, PowerSeries.coeff j (B : PowerSeries ℝ) = 0 := by
-    intro j hj
-    have hj0 : j = 0 := by lia
-    subst j
-    simpa only [Polynomial.coeff_coe] using hB0
-  have hdegree := affineNegativePowerCoeff_prod_linear_degree_and_pos
-    s hs α hα (B : PowerSeries ℝ) 1 one_ne_zero hκ
-    (fun j => by simpa only [Polynomial.coeff_coe] using hBnn j) hzero
-    (by simpa only [Polynomial.coeff_coe] using hB1) n
-  simpa only [Nat.div_one, ← Polynomial.coe_prod_one_sub_C_mul_X] using hdegree.1
+  simpa only [Nat.div_one, ← Polynomial.coe_prod_one_sub_C_mul_X] using
+    (affineNegativePowerCoeff_prod_linear_degree_and_pos s hs α hα (B : PowerSeries ℝ) 1
+      one_ne_zero hκ (fun j => by simpa using hBnn j)
+      (fun j hj => by simp [Nat.lt_one_iff.1 hj, hB0]) (by simpa using hB1) n).1
 
 /-- Canonical positive-power rows consecutively interlace for every nonzero
 split numerator with nonnegative coefficients and zero constant term. No

@@ -237,15 +237,11 @@ theorem narayanaInterpolation_eq_sum_gamma {θ : ℝ} (hθ : -1 < θ) (n : ℕ) 
           ((j.factorial : ℝ) * (n - 2 * j).factorial *
             (ascPochhammer ℝ j).eval (θ + 1))) *
           X ^ j * (1 + X) ^ (n - 2 * j) := by
-  rw [← gammaTransform_narayanaInterpolationGammaPolynomial hθ n]
-  unfold gammaTransform
-  apply Finset.sum_congr rfl
-  intro j hj
+  rw [← gammaTransform_narayanaInterpolationGammaPolynomial hθ n, gammaTransform]
+  refine Finset.sum_congr rfl fun j hj => ?_
   have hjhalf : j ≤ n / 2 := by simpa using hj
-  have hjtwo : 2 * j ≤ n := by lia
   rw [coeff_narayanaInterpolationGammaPolynomial, ite_eq_left hjhalf,
-    narayanaInterpolationGammaCoeff_eq_factorial hθ hjtwo]
-  simp only [gammaBasisTerm]
+    narayanaInterpolationGammaCoeff_eq_factorial hθ (by lia), gammaBasisTerm]
   ring
 
 private def invPochhammerJensen (θ : ℝ) (n : ℕ) : ℝ[X] :=
@@ -285,20 +281,14 @@ theorem coeff_zero_narayanaInterpolation {θ : ℝ} (hθ : -1 < θ) (n : ℕ) :
 theorem narayanaInterpolation_isPF {θ : ℝ} (hθ : -1 < θ) (n : ℕ) :
     IsPFPolynomial (narayanaInterpolation θ n) := by
   have hα : 0 < θ + 1 := by linarith
-  have hJ : IsPFPolynomial (invPochhammerJensen θ n) := by
-    unfold invPochhammerJensen
-    exact (isPFMultiplierSequence_iff_jensenPolynomial_isPF.mp
+  have hJ : IsPFPolynomial (invPochhammerJensen θ n) :=
+    (isPFMultiplierSequence_iff_jensenPolynomial_isPF.mp
       (isPFMultiplierSequence_inv_ascPochhammer hα)) n
   have hJdeg : (invPochhammerJensen θ n).natDegree ≤ n := natDegree_jensenPolynomial_le n _
-  have href : IsPFPolynomial
-      (Polynomial.reflect n (invPochhammerJensen θ n)) :=
-    isPFPolynomial_reflect hJ hJdeg
-  have hrefdeg :
-      (Polynomial.reflect n (invPochhammerJensen θ n)).natDegree ≤ n :=
-    Polynomial.natDegree_reflect_le.trans (max_le le_rfl hJdeg)
-  have hcomp := hJ.schurSzegoComp href hJdeg hrefdeg
   rw [narayanaInterpolation_eq_schurSzego hθ n]
-  exact hcomp.const_mul (ascPochhammer_pos n (θ + 1) hα)
+  exact (hJ.schurSzegoComp (isPFPolynomial_reflect hJ hJdeg) hJdeg
+    (Polynomial.natDegree_reflect_le.trans (max_le le_rfl hJdeg))).const_mul
+      (ascPochhammer_pos n (θ + 1) hα)
 
 /-- The continuous Narayana polynomial splits over `ℝ` for `θ > -1`. -/
 theorem narayanaInterpolation_splits {θ : ℝ} (hθ : -1 < θ) (n : ℕ) :
