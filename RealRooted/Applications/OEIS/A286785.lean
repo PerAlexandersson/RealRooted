@@ -144,15 +144,8 @@ private lemma discriminant_pos (d : ℕ) {x : ℝ}
   have hd : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   have hb : 3 * (d : ℝ) / 4 + 4 ≤ d + 4 + 2 * d * x := by nlinarith
   have hq : -9 / 16 ≤ 4 * (x * (1 - x)) := by nlinarith
-  have hb_sq :
-      (3 * (d : ℝ) / 4 + 4) ^ 2 ≤ ((d : ℝ) + 4 + 2 * d * x) ^ 2 := by
-    have hnonneg : 0 ≤ 3 * (d : ℝ) / 4 + 4 := by positivity
-    exact pow_le_pow_left₀ hnonneg hb 2
-  have hq_mul :
-      -9 / 16 * ((d : ℝ) * (d + 1)) ≤
-        4 * (x * (1 - x)) * ((d : ℝ) * (d + 1)) :=
-    mul_le_mul_of_nonneg_right hq (by positivity)
-  nlinarith
+  nlinarith [pow_le_pow_left₀ (by positivity) hb 2,
+    mul_le_mul_of_nonneg_right hq (by positivity : 0 ≤ (d : ℝ) * (d + 1))]
 
 /-- Every real root of an A286785 row lies strictly below `-1/8`. -/
 theorem isRoot_lt_neg_one_eighth (d : ℕ) {r : ℝ}

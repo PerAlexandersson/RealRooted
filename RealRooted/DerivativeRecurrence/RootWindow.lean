@@ -69,19 +69,15 @@ theorem derivative_eval_pos_of_roots_le (hs : p.Splits) (hpos : 0 < p.leadingCoe
 theorem derivative_neg_one_pow_mul_eval_pos_of_roots_ge (hs : p.Splits)
     (hpos : 0 < p.leadingCoeff) (hd : p.natDegree ≠ 0) (h : ∀ t ∈ p.roots, L ≤ t)
     (hx : x < L) : 0 < (-1) ^ (p.natDegree + 1) * p.derivative.eval x := by
-  rcases Nat.lt_or_ge p.natDegree 2 with hd2 | hd2
-  · rw [eq_C_of_natDegree_le_zero (p := p.derivative)
-      ((natDegree_derivative_le p).trans (by lia)), eval_C, coeff_derivative,
-      show p.coeff (0 + 1) = p.leadingCoeff by rw [leadingCoeff, show p.natDegree = 1 by lia],
-      show p.natDegree = 1 by lia]
+  have hpow : (-1 : ℝ) ^ (p.natDegree + 1) = (-1) ^ p.derivative.natDegree := by
+    rw [natDegree_derivative, show p.natDegree + 1 = (p.natDegree - 1) + 2 by lia, pow_add]
     norm_num
-    exact hpos
-  · have hpow : (-1 : ℝ) ^ (p.natDegree + 1) = (-1) ^ p.derivative.natDegree := by
-      rw [natDegree_derivative, show p.natDegree + 1 = (p.natDegree - 1) + 2 by lia, pow_add]
-      norm_num
-    rw [hpow]
-    exact neg_one_pow_mul_eval_pos_of_roots_ge hs.derivative
-      (HasPosLeadingCoeff.derivative hpos (by lia)) (le_roots_derivative_of_le_roots hs hd2 h) hx
+  refine hpow ▸ neg_one_pow_mul_eval_pos_of_roots_ge hs.derivative
+    (HasPosLeadingCoeff.derivative hpos hd) (fun t ht => ?_) hx
+  by_cases hd2 : 2 ≤ p.natDegree
+  · exact le_roots_derivative_of_le_roots hs hd2 h t ht
+  · exact absurd (Multiset.card_pos_iff_exists_mem.mpr ⟨t, ht⟩)
+      (not_lt.mpr ((card_roots' _).trans ((natDegree_derivative_le p).trans (by lia))))
 
 theorem derivative_eval_nonneg_of_roots_le (hs : p.Splits) (hpos : 0 < p.leadingCoeff)
     (h : ∀ t ∈ p.roots, t ≤ U) (hx : U < x) : 0 ≤ p.derivative.eval x := by
@@ -119,16 +115,12 @@ theorem derivativeRecurrence_roots_ge_step (hF : F = A * f.derivative + B * f) (
     (hpos : 0 < f.leadingCoeff) (hL : ∀ t ∈ f.roots, L ≤ t)
     (hA : ∀ x, x < L → 0 ≤ A.eval x) (hB : ∀ x, x < L → B.eval x < 0) :
     ∀ t ∈ F.roots, L ≤ t := by
-  intro t ht
-  refine le_of_not_gt fun hlt => ?_
-  have h0 : F.eval t = 0 := (isRoot_of_mem_roots ht)
-  rw [hF, eval_add, eval_mul, eval_mul] at h0
+  refine fun t ht => le_of_not_gt fun hlt => ?_
+  have h0 := (isRoot_of_mem_roots ht).eq_zero
+  simp only [hF, eval_add, eval_mul] at h0
   have h1 := derivative_neg_one_pow_mul_eval_nonneg_of_roots_ge hs hpos hL hlt
   have h2 := neg_one_pow_mul_eval_pos_of_roots_ge hs hpos hL hlt
-  have hsq : ((-1 : ℝ) ^ f.natDegree) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; simp
-  -- multiply `F(t) = 0` by `(-1)^(d+1)`
-  have : (-1 : ℝ) ^ (f.natDegree + 1) * (A.eval t * f.derivative.eval t +
-      B.eval t * f.eval t) = 0 := by rw [h0, mul_zero]
+  have := mul_eq_zero_of_right ((-1 : ℝ) ^ (f.natDegree + 1)) h0
   rw [pow_succ] at this h1
   nlinarith [mul_nonneg (hA t hlt) h1, mul_pos (neg_pos.mpr (hB t hlt)) h2]
 

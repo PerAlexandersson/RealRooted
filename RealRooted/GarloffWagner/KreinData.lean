@@ -186,18 +186,10 @@ theorem dvd_of_roots_fullRootMultiplicity_dvd
     {g h : ℝ[X]} (hg0 : g ≠ 0) (hgs : g.Splits)
     (hdiv : ∀ u ∈ g.roots, (X - C u) ^ g.rootMultiplicity u ∣ h) :
     g ∣ h := by
-  by_cases hh0 : h = 0
-  · simp [hh0]
-  apply hgs.dvd_of_roots_le_roots hg0
-  rw [Multiset.le_iff_count]
-  intro u
-  rw [count_roots g, count_roots h]
+  refine dvd_of_forall_fullRootMultiplicity_dvd hg0 hgs fun u => ?_
   by_cases hu : u ∈ g.roots
-  · exact (le_rootMultiplicity_iff hh0).mpr (hdiv u hu)
-  · have hcount : rootMultiplicity u g = 0 := by
-      rw [← count_roots g]
-      exact Multiset.count_eq_zero.mpr hu
-    simp [hcount]
+  · exact hdiv u hu
+  · simp [rootMultiplicity_eq_zero fun h => hu ((mem_roots hg0).mpr h)]
 
 /-- A summand of the cone in Garloff--Wagner Lemma 7, relative to the right
 polynomial `g`: either `g` itself or the quotient obtained by deleting one

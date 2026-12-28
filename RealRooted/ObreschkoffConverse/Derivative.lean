@@ -55,18 +55,12 @@ theorem derivative_interl_or_reverse_of_strictInterl_sameDegree {f g : ℝ[X]}
     (hfg : StrictInterl f g) (hdeg : f.natDegree = g.natDegree) :
     Interl f.derivative g.derivative ∨ Interl g.derivative f.derivative := by
   rcases derivative_eq_zero_or_ne_zero_and_splits hfg.1.2 with hfzero | hfrr
-  · left
-    rw [hfzero]
-    exact interl_zero_left _
+  · exact Or.inl (hfzero ▸ interl_zero_left _)
   rcases derivative_eq_zero_or_ne_zero_and_splits hfg.2.1.2 with hgzero | hgrr
   · simp_all
-  have hall : AllComboRealRooted f.derivative g.derivative :=
-    (allComboRealRooted_of_strictInterl hfg).derivative
-  have hdeg' : f.derivative.natDegree = g.derivative.natDegree := by simp_all
-  rcases strictInterl_of_allComboRealRooted hfrr.1 hfrr.2 hgrr.1 hgrr.2 hall
-    (Or.inr hdeg') with hstrictInterl | hrev
-  · exact Or.inl hstrictInterl.toInterl
-  · exact Or.inr hrev.toInterl
+  exact (strictInterl_of_allComboRealRooted hfrr.1 hfrr.2 hgrr.1 hgrr.2
+    (allComboRealRooted_of_strictInterl hfg).derivative (Or.inr (by simp_all))).imp
+      StrictInterl.toInterl StrictInterl.toInterl
 
 /-- For monic same-degree polynomials in an interlacing relation, the roots of the
 derivatives have the same forward sum order. -/

@@ -183,18 +183,13 @@ theorem derivativeTransportCoeff_eq_zero_of_lt {R : Type*} [CommRing R]
     (N : ℕ) (A B : R[X]) {r j : ℕ} (hrj : r < j) :
     derivativeTransportCoeff N A B r j = 0 := by
   induction r generalizing j with
-  | zero =>
-      cases j with
-      | zero => exact (Nat.not_lt_zero 0 hrj).elim
-      | succ j => rfl
+  | zero => cases j <;> simp_all
   | succ r ih =>
-      cases j with
-      | zero => exact (Nat.not_lt_zero (r + 1) hrj).elim
-      | succ j =>
-          rw [derivativeTransportCoeff_succ_succ]
-          have hrj' : r < j := Nat.succ_lt_succ_iff.mp hrj
-          rw [ih hrj', ih (hrj'.trans (Nat.lt_succ_self j))]
-          simp
+    cases j with
+    | zero => lia
+    | succ j =>
+      simp [derivativeTransportCoeff_succ_succ, ih (show r < j by lia),
+        ih (show r < j + 1 by lia)]
 
 /-- The diagonal coefficient is the corresponding power of the substitution
 Wronskian. -/

@@ -119,16 +119,9 @@ theorem denominator_mul_generatingSeries (g y : ℝ) :
       PowerSeries.C y * PowerSeries.X ^ 4) * generatingSeries g y =
         1 - PowerSeries.C g * PowerSeries.X ^ 2 := by
   ext n
-  match n with
-  | 0 => simp [generatingSeries, polynomial, PowerSeries.coeff_zero_eq_constantCoeff_apply]
-  | 1 => simp [generatingSeries, polynomial, sub_mul, mul_assoc,
-      PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_C_mul]
-  | 2 => simp [generatingSeries, polynomial, sub_mul, mul_assoc,
-      PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_C_mul]; ring
-  | 3 => simp [generatingSeries, polynomial, sub_mul, mul_assoc,
-      PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_C_mul]; ring
-  | k + 4 =>
-    simp [generatingSeries, sub_mul, mul_assoc, PowerSeries.coeff_X_pow_mul',
-      PowerSeries.coeff_C_mul, polynomial, eval_add, eval_mul, eval_X]; ring
+  rcases n with _ | _ | _ | _ | k <;>
+    simp [generatingSeries, polynomial, sub_mul, mul_assoc, PowerSeries.coeff_X_pow_mul',
+      PowerSeries.coeff_C_mul, PowerSeries.coeff_zero_eq_constantCoeff_apply] <;>
+    ring
 
 end RealRooted.Applications.OEIS.A275442

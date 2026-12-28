@@ -37,11 +37,7 @@ private theorem degree_square_sum_bounds (ds : List ℕ) :
   induction ds with
   | nil => simp
   | cons d ds ih =>
-    have hd : (d : ℝ) ≤ (d : ℝ) ^ 2 := by
-      by_cases hz : d = 0
-      · simp [hz]
-      · have : (1 : ℝ) ≤ d := by exact_mod_cast Nat.pos_of_ne_zero hz
-        nlinarith
+    have hd : (d : ℝ) ≤ (d : ℝ) ^ 2 := by exact_mod_cast Nat.le_self_pow two_ne_zero d
     simp only [List.map_cons, List.sum_cons, Nat.cast_add]
     constructor
     · linarith [ih.1]

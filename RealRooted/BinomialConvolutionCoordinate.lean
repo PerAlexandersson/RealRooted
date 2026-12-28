@@ -99,19 +99,11 @@ theorem sequenceMapAt_mul {σ : Type*} (P : ℕ → ℝ[X]) (q : σ)
 theorem degreeOf_polynomialAt_of_ne {σ : Type*} (q r : σ) (h : r ≠ q) (p : ℝ[X]) :
     (polynomialAt q p).degreeOf r = 0 := by
   classical
-  induction p using Polynomial.induction_on' with
-  | add p t hp ht =>
-      rw [map_add]
-      apply Nat.eq_zero_of_le_zero
-      simpa only [hp, ht, max_self] using
-        MvPolynomial.degreeOf_add_le r (polynomialAt q p) (polynomialAt q t)
-  | monomial n a =>
-      have hm : polynomialAt q (Polynomial.monomial n a) =
-          MvPolynomial.C a * MvPolynomial.X q ^ n := by
-        simp [polynomialAt, ← C_mul_X_pow_eq_monomial]
-      rw [hm]
-      exact Nat.eq_zero_of_le_zero ((MvPolynomial.degreeOf_C_mul_le _ _ _).trans
-        (by rw [MvPolynomial.degreeOf_X_pow_of_ne n h]))
+  have hs : polynomialAt q p ∈ MvPolynomial.supported ℝ {q} := by
+    rw [MvPolynomial.supported_eq_adjoin_X, Set.image_singleton]
+    exact Polynomial.aeval_mem_adjoin_singleton ℝ (MvPolynomial.X q)
+  by_contra hne
+  exact h (MvPolynomial.mem_supported.mp hs (MvPolynomial.mem_vars_iff_degreeOf_ne_zero.mpr hne))
 
 /-- Acting in one coordinate does not increase any spectator degree. -/
 theorem degreeOf_sequenceMapAt_le {σ : Type*} (P : ℕ → ℝ[X]) (q r : σ) (h : r ≠ q)

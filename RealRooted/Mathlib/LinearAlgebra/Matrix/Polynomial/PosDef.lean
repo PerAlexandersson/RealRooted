@@ -262,18 +262,9 @@ private theorem det_updateCol_one_weightedMonomial {n : Type*} [Fintype n] [Deci
     (a : n → ℝ) (d : n → ℕ) (j : n) :
     let v : n → ℝ[X] := fun i ↦ C (a i) * X ^ (d j - d i)
     ((1 : Matrix n n ℝ[X]).updateCol j v).det = C (a j) := by
-  let v : n → ℝ[X] := fun i ↦ C (a i) * X ^ (d j - d i)
-  have hvj : v j = C (a j) := by simp only [v, Nat.sub_self, pow_zero, mul_one]
-  have hcol : (fun k ↦ ∑ i, v i • (1 : Matrix n n ℝ[X]) k i) = v := by
-    funext k
-    simpa only [dotProduct, Matrix.one_apply, Pi.single_apply, smul_eq_mul, eq_comm] using
-      dotProduct_single_one v k
-  calc
-    ((1 : Matrix n n ℝ[X]).updateCol j v).det =
-        ((1 : Matrix n n ℝ[X]).updateCol j
-          (fun k ↦ ∑ i, v i • (1 : Matrix n n ℝ[X]) k i)).det := by rw [hcol]
-    _ = v j • (1 : Matrix n n ℝ[X]).det := det_updateCol_sum _ _ _
-    _ = C (a j) := by simp only [det_one, smul_eq_mul, mul_one, hvj]
+  intro v
+  rw [← cramer_apply, cramer_one]
+  simp [v]
 
 /-- Congruence by an identity matrix with one updated column changes only that diagonal entry. -/
 private theorem congr_updateCol_one_diagonal {n : Type*} [Fintype n] [DecidableEq n]

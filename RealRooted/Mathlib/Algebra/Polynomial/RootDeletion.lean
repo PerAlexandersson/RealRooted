@@ -181,18 +181,10 @@ private lemma derivative_prod_one_add_C_mul_X {ι : Type*} [DecidableEq ι] (s :
     (r : ι → R) :
     (∏ i ∈ s, (1 + C (r i) * X)).derivative =
       ∑ i ∈ s, C (r i) * ∏ k ∈ s.erase i, (1 + C (r k) * X) := by
-  induction s using Finset.induction with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.prod_insert ha, derivative_mul, ih]
-    have hd : (1 + C (r a) * X).derivative = C (r a) := by simp
-    rw [hd, Finset.sum_insert ha, Finset.erase_insert ha, Finset.mul_sum]
-    congr 1
-    refine Finset.sum_congr rfl fun i hi ↦ ?_
-    have hne : a ≠ i := fun h ↦ ha (h ▸ hi)
-    have hna : a ∉ s.erase i := fun h ↦ ha (Finset.mem_of_mem_erase h)
-    rw [Finset.erase_insert_of_ne hne, Finset.prod_insert hna]
-    ring
+  rw [derivative_prod_finset]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [mul_comm]
+  simp
 
 private lemma derivative_rootDeletionPoly {n : ℕ} (r : Fin n → R) (I : Finset (Fin n)) :
     (rootDeletionPoly r I).derivative =

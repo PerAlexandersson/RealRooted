@@ -108,14 +108,8 @@ theorem degreeBoxRestriction_complexificationMvLinearMap
   classical
   apply (MvPolynomial.basisDegreeOfLE (R := ℂ) κ).ext
   intro m
-  simp only [degreeBoxRestriction, LinearMap.comp_apply, Submodule.coe_subtype]
-  rw [show ((MvPolynomial.basisDegreeOfLE (R := ℂ) κ m :
-      MvPolynomial.degreeOfLE σ ℂ κ) : MvPolynomial σ ℂ) =
-        MvPolynomial.monomial m.1 1 by
-      ext e
-      simp [MvPolynomial.coe_basisDegreeOfLE]]
-  rw [complexificationMvLinearMap_monomial_one]
-  simp
+  simp [degreeBoxRestriction, MvPolynomial.coe_basisDegreeOfLE,
+    complexificationMvLinearMap_monomial_one]
 
 /-- The positive transcendental-symbol branch of real Theorem 1.4 preserves
 real stability. -/

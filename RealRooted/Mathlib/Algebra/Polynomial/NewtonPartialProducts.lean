@@ -79,16 +79,8 @@ theorem derivative_prod_eq_sum_newtonDerivativeCoeff (r : ℕ → ℝ) (n : ℕ)
         ∏ k ∈ range j, (X + C (r k)) := by
   rw [derivative_prod_finset]
   simp only [derivative_add, derivative_X, derivative_C, add_zero, mul_one]
-  have hsum :
-      (∑ i ∈ range n, ∏ k ∈ (range n).erase i, (X + C (r k))) =
-        ∑ i ∈ range n, ∑ j ∈ range n, C (newtonOmitCoeff r n j i) *
-          ∏ k ∈ range j, (X + C (r k)) := by
-    apply sum_congr rfl
-    exact fun i hi => prod_erase_eq_sum_newtonOmitCoeff r (mem_range.mp hi)
-  rw [hsum, sum_comm]
-  apply sum_congr rfl
-  intro j hj
-  simp [newtonDerivativeCoeff, map_sum, sum_mul]
+  rw [sum_congr rfl fun i hi => prod_erase_eq_sum_newtonOmitCoeff r (mem_range.mp hi), sum_comm]
+  exact sum_congr rfl fun j _ => by simp [newtonDerivativeCoeff, map_sum, sum_mul]
 
 /-- Omitting a factor to the right of the coefficient index gives a zero coefficient. -/
 theorem newtonOmitCoeff_eq_zero {r : ℕ → ℝ} {n j i : ℕ}

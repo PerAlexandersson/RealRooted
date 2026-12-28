@@ -60,17 +60,13 @@ theorem det_eq_last_mul_prod_of_forall_le {B : Matrix (Fin (n + 1)) (Fin (n + 1)
     (hB : ∀ ⦃i j : Fin (n + 1)⦄, i ≤ j → B i j = B j j) :
     B.det = B (Fin.last n) (Fin.last n) *
       ∏ i : Fin n, (B i.castSucc i.castSucc - B i.succ i.castSucc) := by
-  have hdet : (rowDifference R n * B).det = B.det := by
-    rw [Matrix.det_mul, det_rowDifference, one_mul]
-  rw [← hdet, Matrix.det_of_isLowerTriangular, Fin.prod_univ_castSucc, mul_comm]
+  rw [← one_mul B.det, ← det_rowDifference (R := R) (n := n), ← Matrix.det_mul,
+    Matrix.det_of_isLowerTriangular, Fin.prod_univ_castSucc, mul_comm]
   · simp only [rowDifference_mul_castSucc, rowDifference_mul_last]
-  · intro i j hij
-    have hij' : i < j := OrderDual.toDual_lt_toDual.mp hij
+  · intro i j (hij' : i < j)
     induction i using Fin.lastCases with
     | last => exact absurd hij' (not_lt.mpr (Fin.le_last j))
     | cast i =>
-      have h1 : i.castSucc ≤ j := hij'.le
-      have h2 : i.succ ≤ j := Fin.castSucc_lt_iff_succ_le.mp hij'
-      simp [rowDifference_mul_castSucc, hB h1, hB h2]
+      simp [rowDifference_mul_castSucc, hB hij'.le, hB (Fin.castSucc_lt_iff_succ_le.mp hij')]
 
 end RealRooted

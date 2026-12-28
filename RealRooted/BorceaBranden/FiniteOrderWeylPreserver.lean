@@ -331,19 +331,13 @@ private theorem signedWeylSymbol_descFactorial_eq_zero_imp
 private theorem degreeOf_pderiv_self_le {σ : Type*} (q : σ)
     (P : MvPolynomial σ ℂ) :
     (MvPolynomial.pderiv q P).degreeOf q ≤ P.degreeOf q - 1 := by
-  classical
-  conv_lhs => rw [MvPolynomial.as_sum P]
-  simp only [map_sum]
-  refine (MvPolynomial.degreeOf_sum_le q P.support fun d =>
-    MvPolynomial.pderiv q (MvPolynomial.monomial d (P.coeff d))).trans ?_
-  apply Finset.sup_le
-  intro d hd
-  rw [MvPolynomial.pderiv_monomial]
-  by_cases hc : P.coeff d * d q = 0
-  · simp [hc]
-  · rw [MvPolynomial.degreeOf_monomial_eq _ q hc]
-    simpa using Nat.sub_le_sub_right
-      (MvPolynomial.degreeOf_le_iff.mp le_rfl d hd) 1
+  rw [MvPolynomial.degreeOf_le_iff]
+  intro m hm
+  rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_pderiv] at hm
+  have := (MvPolynomial.degreeOf_le_iff (n := q)).mp le_rfl _
+    (MvPolynomial.mem_support_iff.mpr (left_ne_zero_of_mul hm))
+  simp at this
+  lia
 
 private theorem degreeOf_iteratedPDerivAt_le {σ : Type*} (q : σ)
     (j : ℕ) (P : MvPolynomial σ ℂ) :

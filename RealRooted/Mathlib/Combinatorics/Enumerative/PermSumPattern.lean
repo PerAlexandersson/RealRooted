@@ -161,15 +161,10 @@ theorem directSum_containsPattern_iff {m n k : ℕ} (σ : Perm (Fin m)) (τ : Pe
   unfold ContainsPattern
   rw [directSum_toList, List.containsPattern_append_iff_of_forall_lt _ hp,
     List.containsPattern_map_iff_of_strictMono, List.containsPattern_map_iff_of_strictMono]
-  · intro a b
-    simp only [Fin.lt_def, Fin.val_natAdd, Nat.add_lt_add_iff_left]
-  · intro a b
-    simp only [Fin.lt_def, Fin.val_castAdd]
-  · intro x hx y hy
-    obtain ⟨a, -, rfl⟩ := List.mem_map.mp hx
-    obtain ⟨b, -, rfl⟩ := List.mem_map.mp hy
+  · simp
+  · exact fun _ _ => Iff.rfl
+  · simp
     simp only [Fin.lt_def, Fin.val_castAdd, Fin.val_natAdd]
-    have := a.isLt
     lia
 
 /-- If `p` is not a skew sum word, then `p` occurs in a skew sum exactly when it occurs

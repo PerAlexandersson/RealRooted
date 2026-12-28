@@ -237,18 +237,12 @@ theorem coordinateRestriction_roots_lt_zero_of_aboveRoots {m : ℕ}
     {p : MvPolynomial (Fin m) ℝ} {z : Fin m → ℝ} (i : Fin m)
     (hp : AboveRoots p z) :
     ∀ r ∈ (coordinateRestriction z i p).roots, r < 0 := by
-  let q := coordinateRestriction z i p
-  have hqpos : 0 < q.eval 0 :=
-    coordinateRestriction_eval_pos_of_aboveRoots i hp 0 (by positivity)
-  have hqne : q ≠ 0 := by
-    intro hzero
-    simp [hzero] at hqpos
   intro r hr
-  by_contra hnot
-  have hrnonneg : 0 ≤ r := le_of_not_gt hnot
-  have hrpos := coordinateRestriction_eval_pos_of_aboveRoots i hp r hrnonneg
-  have hrzero : q.eval r = 0 := (Polynomial.mem_roots hqne).mp hr
-  linarith
+  by_contra! hnot
+  have hne : coordinateRestriction z i p ≠ 0 := fun h => by
+    simpa [h] using coordinateRestriction_eval_pos_of_aboveRoots i hp 0 le_rfl
+  have hpos := coordinateRestriction_eval_pos_of_aboveRoots i hp r hnot
+  exact hpos.ne' ((Polynomial.mem_roots hne).mp hr)
 
 private theorem coordinateRestriction_splits_of_realStable_of_aboveRoots {m : ℕ}
     {p : MvPolynomial (Fin m) ℝ} {z : Fin m → ℝ}

@@ -135,16 +135,7 @@ theorem derivative_derivative_one_sub_X_pow_add_two_mul (r : ℕ) (f : ℝ[X]) :
       (1 - X : ℝ[X]) ^ (r + 2) * f.derivative.derivative -
         C (2 * ((r : ℝ) + 2)) * (1 - X : ℝ[X]) ^ (r + 1) * f.derivative +
           C (((r : ℝ) + 2) * (r + 1)) * (1 - X : ℝ[X]) ^ r * f := by
-  rw [show r + 2 = (r + 1) + 1 by lia,
-    derivative_one_sub_X_pow_succ_mul, derivative_sub,
-    derivative_one_sub_X_pow_succ_mul]
-  rw [show C ((r + 1 : ℕ) + 1 : ℝ) * (1 - X) ^ (r + 1) * f =
-      C ((r + 1 : ℕ) + 1 : ℝ) * ((1 - X) ^ (r + 1) * f) by ring,
-    derivative_C_mul, derivative_one_sub_X_pow_succ_mul]
-  push_cast
-  apply Polynomial.funext
-  intro x
-  simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_one, eval_pow]
+  simp [derivative_mul, derivative_pow, derivative_natCast, map_ofNat]
   ring
 
 /-- Multiplication by `(1-X)^(r+1)` gauges a Jacobi differential equation by

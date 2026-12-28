@@ -155,15 +155,11 @@ theorem eq_gSeries_of_mobius (H : ℕ → ℝ⟦X⟧) (h0 : H 0 = 1 + X)
   have hR : ∀ k : ℕ, Riccati (2 * (k : ℝ) + 1) (H k) ∧ constantCoeff (H k) = 1 := by
     intro k
     induction k with
-    | zero =>
-      rw [h0]; refine ⟨by simpa using riccati_one_add_X, by simp⟩
+    | zero => simp [h0, riccati_one_add_X]
     | succ k ih =>
-      refine ⟨?_, ?_⟩
-      · have := riccati_mobius ih.1 (hstep k)
-        have e : (2 * ((k + 1 : ℕ) : ℝ) + 1) = 2 * k + 1 + 2 := by push_cast; ring
-        rw [e]; exact this
-      · have := congrArg constantCoeff (hstep k)
-        simpa [ih.2] using this
+      refine ⟨?_, by simpa [ih.2] using congrArg constantCoeff (hstep k)⟩
+      rw [show 2 * ((k + 1 : ℕ) : ℝ) + 1 = 2 * k + 1 + 2 by push_cast; ring]
+      exact riccati_mobius ih.1 (hstep k)
   exact riccati_unique (hR k).1 (riccati_gSeries _) (by rw [(hR k).2, constantCoeff_gSeries])
 
 end RealRooted.CenteredEulerian

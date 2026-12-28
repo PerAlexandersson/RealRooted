@@ -38,17 +38,13 @@ private theorem derivative_eq_zero_of_coeff_one_two_eq_zero {p : ℝ[X]} (hs : p
     (h0 : p.coeff 0 ≠ 0) (h1 : p.coeff 1 = 0) (h2 : p.coeff 2 = 0) :
     p.derivative = 0 := by
   by_contra hd
-  have hdeg : p.natDegree ≠ 0 := derivative_ne_zero.mp hd
-  have hdiv : (X - C (0 : ℝ)) ^ 2 ∣ p.derivative := by
-    simp only [map_zero, sub_zero, X_pow_dvd_iff]
-    intro i hi
-    interval_cases i <;> simp [coeff_derivative, h1, h2]
-  have hmult : 2 ≤ p.derivative.rootMultiplicity 0 :=
-    (le_rootMultiplicity_iff hd).mpr hdiv
-  have hparent : p.rootMultiplicity 0 = 0 := rootMultiplicity_eq_zero (by
-    simpa only [Polynomial.IsRoot.def, ← coeff_zero_eq_eval_zero] using h0)
-  have hbound := (derivative_interlaces_of_natDegree_ne_zero hs hdeg).toStrictInterl
-    |>.rootMultiplicity_bounds 0
+  have hbound :=
+    (derivative_interlaces_of_natDegree_ne_zero hs (derivative_ne_zero.mp hd)).toStrictInterl
+      |>.rootMultiplicity_bounds 0
+  rw [rootMultiplicity_eq_natTrailingDegree', rootMultiplicity_eq_natTrailingDegree',
+    natTrailingDegree_eq_zero.mpr (Or.inr h0)] at hbound
+  have : 2 ≤ p.derivative.natTrailingDegree := le_natTrailingDegree hd fun m hm => by
+    interval_cases m <;> simp [coeff_derivative, h1, h2]
   lia
 
 /-- A nonzero coefficient immediately before two adjacent zero coefficients

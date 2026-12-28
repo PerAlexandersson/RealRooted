@@ -51,16 +51,8 @@ theorem det_unitSchurMatrix_schurTransform_pos_iff {p : ℂ[X]}
     0 < (unitSchurMatrix p.schurTransform k).det.re ↔
       0 < (unitSchurMatrix p (k + 1)).det.re := by
   have hδ := (schurPivot_pos_iff p).2 h
-  have he := det_unitSchurMatrix_schurTransform_re h hk
-  constructor
-  · intro ht
-    have hp := mul_pos hδ ht
-    rw [he] at hp
-    exact (mul_pos_iff_of_pos_left (pow_pos hδ k)).1 hp
-  · intro hp
-    have ht := mul_pos (pow_pos hδ k) hp
-    rw [← he] at ht
-    exact (mul_pos_iff_of_pos_left hδ).1 ht
+  rw [← mul_pos_iff_of_pos_left hδ, det_unitSchurMatrix_schurTransform_re h hk,
+    mul_pos_iff_of_pos_left (pow_pos hδ k)]
 
 private theorem isSchurStable_iff_minors_degree (n : ℕ) :
     ∀ p : ℂ[X], p ≠ 0 → p.natDegree = n →
