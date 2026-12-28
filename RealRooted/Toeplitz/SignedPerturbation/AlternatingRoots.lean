@@ -46,18 +46,13 @@ theorem roots_eq_of_distinct_roots (hf : f.IsMonicOfDegree n) (r : ℕ → ℝ)
     (hroot : ∀ j, 1 ≤ j → j ≤ n → f.IsRoot (r j)) :
     f.roots = ↑(increasingRoots r n) := by
   have hnd : (increasingRoots r n).Nodup := (increasingRoots_pairwise hanti).imp ne_of_lt
-  have hsub : (↑(increasingRoots r n) : Multiset ℝ) ≤ f.roots := by
-    rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr hnd)]
+  refine (Multiset.eq_of_le_of_card_le ?_ ?_).symm
+  · rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr hnd)]
     intro x hx
-    simp only [increasingRoots, Multiset.mem_coe, List.mem_map, List.mem_range] at hx
-    obtain ⟨i, hi, rfl⟩ := hx
+    obtain ⟨i, hi, rfl⟩ : ∃ i < n, r (n - i) = x := by simpa [increasingRoots] using hx
     rw [mem_roots hf.ne_zero]
     exact hroot _ (by lia) (by lia)
-  symm
-  refine Multiset.eq_of_le_of_card_le hsub ?_
-  simp only [Multiset.coe_card, increasingRoots, List.length_map, List.length_range]
-  have := card_roots' f
-  rwa [hf.natDegree_eq] at this
+  · simpa [increasingRoots, hf.natDegree_eq] using card_roots' f
 
 /-- A monic polynomial of degree `n` with prescribed decreasing roots `r 1 > … > r n` is
 real-rooted with simple roots, and a lower-degree polynomial changing sign between consecutive

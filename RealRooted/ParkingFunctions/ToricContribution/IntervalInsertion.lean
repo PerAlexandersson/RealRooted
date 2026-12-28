@@ -305,16 +305,12 @@ theorem roots_insertionOperator_mem_Ioo_of_simple_roots_Ioo
     (hsimple : ∀ r, f.IsRoot r → f.derivative.eval r ≠ 0)
     (ha : 0 < a) (hba : 0 < b - a) :
     ∀ r ∈ (insertionOperator a b f).roots, r ∈ Set.Ioo (0 : ℝ) 1 := by
-  have hf_ne : f ≠ 0 := by
-    intro hzero
-    simp [hzero] at hdeg
-  rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hf_ne) with hlc | hlc
+  rcases (leadingCoeff_ne_zero.mpr <| ne_zero_of_natDegree_gt (n := 1) hdeg).lt_or_gt with hlc | hlc
   · obtain ⟨hneg_splits, hneg_pos, hneg_roots, hneg_simple⟩ :=
       neg_interval_data hf hlc hroots hsimple
     simpa using roots_insertionOperator_mem_Ioo
       a b hneg_splits hneg_pos (by simpa using hdeg) hneg_roots hneg_simple ha hba
-  · exact roots_insertionOperator_mem_Ioo
-      a b hf hlc hdeg hroots hsimple ha hba
+  · exact roots_insertionOperator_mem_Ioo a b hf hlc hdeg hroots hsimple ha hba
 
 theorem insertionOperator_eval_derivative_ne_zero_of_simple_roots_Ioo
     (a b : ℝ) {f : ℝ[X]}

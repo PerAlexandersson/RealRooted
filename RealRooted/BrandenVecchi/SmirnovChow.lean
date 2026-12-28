@@ -456,15 +456,10 @@ theorem rescale_toeplitzCoefficientSeries_finiteElementaryCoefficient
       ∏ i : Fin m,
         (1 + PowerSeries.C X * smirnovLetterSeries weight i) := by
   rw [toeplitzCoefficientSeries_finiteElementaryCoefficient]
-  simp only [map_prod, map_add, map_one, map_mul,
-    PowerSeries.rescale_X, smirnovLetterSeries]
-  apply Finset.prod_congr rfl
-  intro i _
+  simp only [map_prod, map_add, map_one, map_mul, PowerSeries.rescale_X, smirnovLetterSeries]
+  refine Finset.prod_congr rfl fun i _ => ?_
   rw [show PowerSeries.rescale X (PowerSeries.C (C (weight i))) =
-      PowerSeries.C (C (weight i)) by
-    apply PowerSeries.ext
-    intro n
-    cases n <;> simp]
+    PowerSeries.C (C (weight i)) from PowerSeries.ext fun n => by cases n <;> simp]
   ring
 
 /-- The lower Toeplitz matrix whose symbol is the finite elementary product. -/

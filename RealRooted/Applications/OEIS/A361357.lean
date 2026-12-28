@@ -304,16 +304,9 @@ theorem row_natDegree (n : ℕ) : (row n).natDegree = n := by
   | 1 => simp [row]
   | 2 => rw [row]; compute_degree!
   | n + 3 =>
-      have hn : 1 ≤ n + 1 := by lia
-      have hd := factor_roots hn
-      have hf : factor (n + 1) ≠ 0 := by
-        intro h
-        have heval := hd.2.1
-        rw [h, eval_zero] at heval
-        have : (0 : ℝ) ≤ n + 1 := by positivity
-        linarith
-      rw [show n + 3 = (n + 1) + 2 by lia, row_add_two hn,
-        natDegree_mul (pow_ne_zero 2 X_ne_zero) hf, natDegree_X_pow, hd.1]
+      obtain ⟨h, hc, -⟩ := row_roots (n := n + 1) (by lia)
+      rw [← splits_iff_card_roots.mp (row_splits (n + 3)), h, Multiset.card_add, hc]
+      simp
       lia
 
 /-- The row formula transfers splitting to an independently defined OEIS family,

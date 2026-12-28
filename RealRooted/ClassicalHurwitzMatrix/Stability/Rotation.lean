@@ -85,17 +85,9 @@ theorem rotateLeftHalfPlaneToUpper_oddEvenPolynomial
     rotateLeftHalfPlaneToUpper (oddEvenPolynomial odd even) =
       hermiteBiehlerPolynomial
         (hurwitzRotatedEvenPart even) (hurwitzRotatedOddPart odd) := by
-  have hcomp (p : ℝ[X]) :
-      ((p.map Complex.ofRealHom).comp (X ^ 2)).comp (-(C Complex.I * X)) =
-        (p.map Complex.ofRealHom).comp (-(X ^ 2)) := by
-    rw [Polynomial.comp_assoc]
-    congr 1
-    simp only [pow_comp, X_comp, even_two, Even.neg_pow]
-    rw [mul_pow, ← C_pow, Complex.I_sq]
-    simp
-  simp [rotateLeftHalfPlaneToUpper, hurwitzRotatedEvenPart,
-    hurwitzRotatedOddPart, hermiteBiehlerPolynomial, complexify,
-    oddEvenPolynomial, Polynomial.map_comp, hcomp]
+  refine Polynomial.funext fun z => ?_
+  rw [eval_rotateLeftHalfPlaneToUpper_oddEvenPolynomial, eval_hermiteBiehlerPolynomial]
+  simp [hurwitzRotatedEvenPart, hurwitzRotatedOddPart, complexify, Polynomial.map_comp]
   ring
 
 /-- Strict left-half-plane stability is exactly closed-upper-half-plane

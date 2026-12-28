@@ -392,19 +392,14 @@ private theorem repr_shiftedFalling_ne_zero {t : ℝ} (ht : 0 < t) :
     ∀ k n : ℕ, k ≤ n → (descPochhammerBasis ℝ).repr (shiftedFalling n t) k ≠ 0 := by
   intro k
   induction k with
-  | zero =>
-    intro n _
-    rw [descPochhammerBasis_repr_zero]
-    exact eval_zero_shiftedFalling_ne_zero ht n
+  | zero => simpa [descPochhammerBasis_repr_zero] using eval_zero_shiftedFalling_ne_zero ht
   | succ k ih =>
-    intro n hn
+    intro n hn h0
     obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by lia⟩
     have h := descPochhammerBasis_repr_forwardDifference (shiftedFalling (n' + 1) t) k
-    rw [forwardDifference_shiftedFalling, map_smul, Finsupp.smul_apply, smul_eq_mul] at h
-    have hk := ih n' (by lia)
-    intro h0
-    rw [h0, mul_zero] at h
-    exact mul_ne_zero (by positivity) hk h
+    rw [forwardDifference_shiftedFalling, map_smul, Finsupp.smul_apply, smul_eq_mul, h0,
+      mul_zero] at h
+    exact mul_ne_zero (by positivity) (ih n' (by lia)) h
 
 /-- The coordinates of `[x - 1]_n` are nonzero, and alternate in sign. -/
 private theorem shiftedFalling_sign {n : ℕ} :

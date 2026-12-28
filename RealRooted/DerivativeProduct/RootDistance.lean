@@ -115,17 +115,13 @@ theorem rootDistance_starC_add_le {f h p q : ℝ[X]}
     (hp : IsRealRootedIn (Iic 0) p) (hq : IsRealRootedIn (Iic 0) q)
     (hfh : f.natDegree = h.natDegree) (hpq : p.natDegree = q.natDegree) :
     rootDistance (starC 1 f p) (starC 1 h q) ≤ rootDistance f h + rootDistance p q := by
-  have hfp := isRealRootedIn_Iic_starC zero_le_one hf hp
-  have hhp := isRealRootedIn_Iic_starC zero_le_one hh hp
-  have hhq := isRealRootedIn_Iic_starC zero_le_one hh hq
-  have htri := rootDistance_triangle
-    (f := starC 1 f p) (g := starC 1 h p) (h := starC 1 h q)
-    (by rw [← hfp.splits.natDegree_eq_card_roots, ← hhp.splits.natDegree_eq_card_roots,
-        natDegree_starC hf.ne_zero hp.ne_zero, natDegree_starC hh.ne_zero hp.ne_zero, hfh])
-    (by rw [← hhp.splits.natDegree_eq_card_roots, ← hhq.splits.natDegree_eq_card_roots,
-        natDegree_starC hh.ne_zero hp.ne_zero, natDegree_starC hh.ne_zero hq.ne_zero, hpq])
-  have hleft := rootDistance_starC_le hp hf hh hfh
-  rw [starC_comm 1 p f, starC_comm 1 p h] at hleft
+  have hc {u v : ℝ[X]} (hu : IsRealRootedIn (Iic 0) u) (hv : IsRealRootedIn (Iic 0) v) :
+      (starC 1 u v).roots.card = u.natDegree + v.natDegree := by
+    rw [← (isRealRootedIn_Iic_starC zero_le_one hu hv).splits.natDegree_eq_card_roots,
+      natDegree_starC hu.ne_zero hv.ne_zero]
+  have htri := rootDistance_triangle (f := starC 1 f p) (g := starC 1 h p) (h := starC 1 h q)
+    (by rw [hc hf hp, hc hh hp, hfh]) (by rw [hc hh hp, hc hh hq, hpq])
+  have hleft := starC_comm 1 p f ▸ starC_comm 1 p h ▸ rootDistance_starC_le hp hf hh hfh
   linarith [rootDistance_starC_le hh hp hq hpq]
 
 /-- The finite Poisson distance bound, including empty lists and constant factors. -/
