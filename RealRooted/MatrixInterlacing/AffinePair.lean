@@ -215,16 +215,10 @@ lemma rowPairAffine_combo_eq_zipWith_sum
   induction row₁ generalizing row₂ fs with
   | nil => cases row₂ <;> simp_all [rowPairAffineSeq]
   | cons a row₁ ih =>
-      cases row₂ with
-      | nil => simp at hrows
-      | cons b row₂ =>
-          cases fs with
-          | nil => simp
-          | cons f fs =>
-              simp only [rowPairAffineSeq, List.zipWith_cons_cons, List.sum_cons]
-              have h := ih (row₂ := row₂) (fs := fs) (by simpa using hrows)
-              dsimp only [rowPairAffineSeq] at h
-              linear_combination h
+    rcases row₂ with _ | ⟨b, row₂⟩
+    · simp at hrows
+    cases fs <;> simp [rowPairAffineSeq] at ih ⊢
+    linear_combination ih (by simpa using hrows)
 
 lemma zipWith_mul_sum_reverse_reverse
     {row fs : List ℝ[X]} (hlen : row.length = fs.length) :

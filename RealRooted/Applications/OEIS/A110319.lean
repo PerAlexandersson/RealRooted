@@ -101,22 +101,8 @@ theorem coeff_row (n k : ℕ) :
 /-- The four initial rows of the literal recurrence. -/
 theorem row_initial :
     row 0 = 1 ∧ row 1 = X ∧ row 2 = X + X ^ 2 ∧ row 3 = 3 * X ^ 2 + X ^ 3 := by
-  have h (n : ℕ) (hn : n ≤ 3) : row n =
-      match n with
-      | 0 => 1
-      | 1 => X
-      | 2 => X + X ^ 2
-      | _ => 3 * X ^ 2 + X ^ 3 := by
-    ext k
-    rw [coeff_row]
-    by_cases hk : k ≤ n
-    · interval_cases n <;> interval_cases k <;>
-        norm_num [coeff_add, coeff_mul, coeff_X, coeff_X_pow, Nat.choose]
-    · rw [ite_eq_right hk]
-      interval_cases n <;>
-        simp only [coeff_add, coeff_ofNat_mul, coeff_X, coeff_X_pow, coeff_one] <;>
-        split_ifs <;> simp_all; lia
-  exact ⟨h 0 (by lia), h 1 (by lia), h 2 (by lia), h 3 (by lia)⟩
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> ext (_ | _ | _ | _ | k) <;>
+    norm_num [coeff_row, coeff_X, coeff_X_pow, coeff_one, coeff_ofNat_mul, Nat.choose]
 
 /-- The native four-lag recurrence after clearing its positive denominator. -/
 theorem row_recurrence (n : ℕ) :

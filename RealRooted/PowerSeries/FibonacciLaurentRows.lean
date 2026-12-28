@@ -72,16 +72,12 @@ private theorem row_eq_binomialTransform {h : ℝ} (hh : 0 < h) (n : ℕ) :
     coeff_binomialTransform_of_natDegree_le _ _ (degree_fibonacciInput h n), rowCoefficient,
     ← mul_div_assoc, Finset.mul_sum]
   congr 1
-  apply Finset.sum_congr rfl
-  intro j hj
+  refine Finset.sum_congr rfl fun j hj => ?_
+  have hjN : 2 * j ≤ n + 1 := by have := Finset.mem_range.mp hj; lia
   rw [comp_C_mul_X_coeff, coeff_pathPowerCliquePolynomial]
   simp only [Nat.reduceSub, one_mul]
-  have hjN : 2 * j ≤ n + 1 := by have := Finset.mem_range.mp hj; lia
-  have he : h ^ (n + 1) * ((h ^ 2)⁻¹) ^ j = h ^ (n + 1 - 2 * j) := by
-    rw [inv_pow, ← pow_mul, ← div_eq_mul_inv]
-    exact (pow_sub₀ h hh.ne' hjN).symm
-  linear_combination -((n + 1 - j).choose j : ℝ) *
-    (j.choose k : ℝ) * ((n - j).choose k : ℝ) * he
+  rw [pow_sub₀ _ hh.ne' hjN, pow_mul, inv_pow]
+  field_simp
 
 private theorem row_isPF_of_pos {h : ℝ} (hh : 0 < h) (n : ℕ) :
     IsPFPolynomial (row h n) := by

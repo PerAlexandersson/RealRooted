@@ -93,18 +93,13 @@ theorem resolvedChowRow_reflectionInterlacing
     ∀ n : ℕ, IsReflectionInterlacingSeq n (resolvedChowRow resolution n)
   | 0 => by simpa [resolvedChowRow_zero] using reflectionInterlacing_one
   | n + 1 => by
-      have ih := resolvedChowRow_reflectionInterlacing resolution n
-      have hscale : List.Forall₂ IsNonnegScalarMultiple
-          (resolvedChowRow resolution n)
-          (weightedResolvedChowRow resolution n) := by
-        rw [resolvedChowRow, weightedResolvedChowRow,
-          List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-        exact List.forall₂_same.mpr fun j hj =>
-          IsNonnegScalarMultiple.C_mul _
-            (resolution.lambda_nonneg n j (by simpa using hj))
-      have hweighted := ih.nonnegScalarMultiples hscale
       rw [← chowRowTransform_weightedResolvedChowRow resolution n]
-      exact hweighted.chowRowTransform
+      refine ((resolvedChowRow_reflectionInterlacing resolution n).nonnegScalarMultiples
+        ?_).chowRowTransform
+      rw [resolvedChowRow, weightedResolvedChowRow, List.forall₂_map_left_iff,
+        List.forall₂_map_right_iff]
+      exact List.forall₂_same.mpr fun j hj =>
+        IsNonnegScalarMultiple.C_mul _ (resolution.lambda_nonneg n j (by simpa using hj))
 
 /-- A nonnegative linear combination of one transformed resolving row. -/
 def resolvedChowCombination {A : LowerTriangularMatrix ℝ}

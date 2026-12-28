@@ -82,22 +82,16 @@ theorem hasNonnegCoeffs_jensenPolynomial {A V c : ℝ} {d : ℕ}
 constant, or zero. -/
 theorem residual_splits_iff (A V c : ℝ) {d : ℕ} (hd : 2 ≤ d) :
     (residual A V c d).Splits ↔ 0 ≤ 4 * A * c + d * (V ^ 2 - 4 * A * c) := by
-  have hdpos : 0 < (d : ℝ) := by exact_mod_cast (by lia : 0 < d)
-  constructor
-  · intro hs
-    have h := quadratic_disc_coeff_le_of_splits_natDegree_le_two
-      (p := residual A V c d) (by unfold residual; compute_degree) hs
-    norm_num only [residual, coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C,
-      ite_true, ite_false, zero_add, add_zero, mul_zero, mul_one] at h
-    have hdisc : 0 ≤ d * (4 * A * c + d * (V ^ 2 - 4 * A * c)) := by
-      rw [← residual_discrim]
-      dsimp [discrim]
-      linarith
-    exact nonneg_of_mul_nonneg_right hdisc hdpos
-  · intro h
-    apply quadraticPoly_splits_of_discrim_nonneg_or_linear
-    rw [residual_discrim]
-    exact mul_nonneg hdpos.le h
+  have hdpos : 0 < (d : ℝ) := Nat.cast_pos.mpr (by lia)
+  refine ⟨fun hs => ?_, fun h => quadraticPoly_splits_of_discrim_nonneg_or_linear
+    (residual_discrim A V c d ▸ mul_nonneg hdpos.le h)⟩
+  have h := quadratic_disc_coeff_le_of_splits_natDegree_le_two
+    (p := residual A V c d) (by unfold residual; compute_degree) hs
+  norm_num only [residual, coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C,
+    ite_true, ite_false, zero_add, add_zero, mul_zero, mul_one] at h
+  have e := residual_discrim A V c d
+  dsimp only [discrim] at e
+  exact nonneg_of_mul_nonneg_right (by linarith) hdpos
 
 /-- The forced real factor introduces no additional splitting obstruction. -/
 theorem jensenPolynomial_splits_iff (A V c : ℝ) {d : ℕ} (hd : 2 ≤ d) :

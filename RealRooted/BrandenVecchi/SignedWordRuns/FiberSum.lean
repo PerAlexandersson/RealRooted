@@ -413,13 +413,9 @@ theorem runSummand_runLengthDataOfAssignment
         (runLengthDataOfAssignment skeleton hskeleton lengths hlengths) =
       X ^ skeleton.descentCount *
         signedRunLengthSummand weight skeleton lengths := by
-  rw [RunLengthData.runSummand,
-    representatives_runLengthDataOfAssignment,
-    runWeight_runLengthDataOfAssignment,
-    excess_runLengthDataOfAssignment, signedRunLengthSummand,
-    Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
-  rw [← map_prod]
-  ring
+  simp [RunLengthData.runSummand, signedRunLengthSummand, Finset.prod_mul_distrib,
+    Finset.prod_pow_eq_pow_sum, runWeight_runLengthDataOfAssignment,
+    excess_runLengthDataOfAssignment, mul_comm, mul_assoc]
 
 /-! ## Global finite reindexing by skeleton and run lengths -/
 

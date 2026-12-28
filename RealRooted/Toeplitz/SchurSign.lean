@@ -124,13 +124,9 @@ theorem rectangularSchurQuotient_grid (n j : ℕ) (a c : ℝ)
       (((a ^ (n + 2) - (-1) ^ j) * (c ^ (n + 2) - (-1) ^ j) /
         ((a ^ 2 - 2 * a * Real.cos ((j : ℝ) * Real.pi / (n + 2)) + 1) *
           (c ^ 2 - 2 * c * Real.cos ((j : ℝ) * Real.pi / (n + 2)) + 1)) : ℝ) : ℂ) := by
-  have hd : 0 < (n : ℝ) + 2 := by positivity
-  have hθ : 0 < (j : ℝ) * Real.pi / (n + 2) := by positivity
-  have hπ : (j : ℝ) * Real.pi / (n + 2) < Real.pi := by
-    rw [div_lt_iff₀ hd]
-    have hjn' : (j : ℝ) < (n : ℝ) + 2 := by exact_mod_cast hjn
-    simpa only [mul_comm Real.pi] using mul_lt_mul_of_pos_right hjn' Real.pi_pos
-  rw [rectangularSchurQuotient_exp_eq n a c _ ((-1 : ℂ) ^ j) hac hθ hπ
+  have hjn' : (j : ℝ) < n + 2 := by exact_mod_cast hjn
+  rw [rectangularSchurQuotient_exp_eq n a c _ ((-1 : ℂ) ^ j) hac (by positivity)
+    ((div_lt_iff₀ (by positivity)).2 (by linarith [mul_lt_mul_of_pos_right hjn' Real.pi_pos]))
     (exp_schurGrid_pow n j).1 (exp_schurGrid_pow n j).2]
   push_cast
   rfl

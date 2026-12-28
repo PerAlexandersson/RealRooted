@@ -44,17 +44,9 @@ theorem realDetPencil_aboveRoots
     AboveRoots (realDetPencil 0 As) (fun _ => t) := by
   intro v hv
   rw [realDetPencil_eval]
-  have hpos : (t • (1 : Matrix (Fin n) (Fin n) ℝ) +
-      ∑ i, v i • As i).PosDef := by
-    apply Matrix.PosDef.add_posSemidef
-    · simpa using Matrix.PosDef.smul Matrix.PosDef.one ht
-    · exact Matrix.posSemidef_sum Finset.univ (fun i hi =>
-        Matrix.PosSemidef.smul (hAs i) (hv i))
-  convert hpos.det_pos using 1
-  rw [← hsum]
-  congr 1
-  simp_rw [Pi.add_apply, add_smul]
-  rw [Finset.sum_add_distrib, ← Finset.smul_sum]
+  convert ((Matrix.PosDef.one.smul ht).add_posSemidef (Matrix.posSemidef_sum Finset.univ
+    fun i _ => (hAs i).smul (hv i))).det_pos using 2
+  simp [add_smul, Finset.sum_add_distrib, ← Finset.smul_sum, hsum]
 
 private def coordinateDeterminant {n : ℕ} (t : ℝ)
     (A : Matrix (Fin n) (Fin n) ℝ) : Polynomial ℝ :=

@@ -146,17 +146,12 @@ theorem reciprocal_mvRealStable {σ : Type*} [Fintype σ]
     (hma : MvPolynomial.IsMultiaffine P) : MvRealStable (reciprocal P) := by
   intro z hz
   have hz0 : ∀ i, z i ≠ 0 := fun i h => by simpa [h] using hz i
-  rw [complexifyMv, ← reciprocal_map]
-  have hmap : MvPolynomial.IsMultiaffine (MvPolynomial.map Complex.ofRealHom P) := by
-    intro i
-    apply MvPolynomial.degreeOf_le_iff.mpr
-    intro d hd
-    exact MvPolynomial.degreeOf_le_iff.mp (hma i) d
+  have hmap : MvPolynomial.IsMultiaffine (MvPolynomial.map Complex.ofRealHom P) := fun i =>
+    MvPolynomial.degreeOf_le_iff.mpr fun d hd => MvPolynomial.degreeOf_le_iff.mp (hma i) d
       (MvPolynomial.support_map_subset _ _ hd)
-  rw [eval_reciprocal hmap z hz0]
-  apply mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ => hz0 i)
-  apply hP.eval_ne_zero_of_im_neg
-  intro i
+  rw [complexifyMv, ← reciprocal_map, eval_reciprocal hmap z hz0]
+  refine mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ => hz0 i)
+    (hP.eval_ne_zero_of_im_neg _ fun i => ?_)
   rw [Complex.inv_im]
   exact div_neg_of_neg_of_pos (neg_neg_of_pos (hz i)) (Complex.normSq_pos.mpr (hz0 i))
 

@@ -220,17 +220,12 @@ private theorem reverse_to_ratio {U : ℕ → ℕ → ℝ⟦X⟧} {s lam : ℝ} 
       (U n (j + 1)) (U n (j + 2)) (U n (j + 3))) :
     ∀ j, ∀ᶠ n in atTop, unitRatio U n j = ratioStep s lam (eps n) j (unitRatio U n j)
       (unitRatio U n (j + 1)) (unitRatio U n (j + 2)) := by
-  intro j
-  filter_upwards [hu j] with n hn
-  have h0 := unit_tel hc n j
-  have h1 := unit_tel hc n (j + 1)
-  have h2 := unit_tel hc n (j + 2)
-  change U n (j + 1) * unitRatio U n (j + 1) = U n (j + 2) at h1
-  change U n (j + 2) * unitRatio U n (j + 2) = U n (j + 3) at h2
-  rw [← h2, ← h1, ← h0] at hn
-  apply mul_left_cancel₀ (a := U n j) (by intro hh; have hh' := hc n j; simp [hh] at hh')
-  unfold ratioStep
-  unfold finiteReverseStep at hn
+  refine fun j => (hu j).mono fun n hn => ?_
+  have h1 : U n (j + 1) * unitRatio U n (j + 1) = U n (j + 2) := unit_tel hc n (j + 1)
+  have h2 : U n (j + 2) * unitRatio U n (j + 2) = U n (j + 3) := unit_tel hc n (j + 2)
+  rw [← h2, ← h1, ← unit_tel hc n j] at hn
+  apply mul_left_cancel₀ (a := U n j) (fun hh => by simpa [hh] using hc n j)
+  simp only [ratioStep, finiteReverseStep] at hn ⊢
   linear_combination -hn
 
 /-- The series `B - s (1 - e) X D + (1 - e) (1 - 2 e) X ^ 2 F`. -/

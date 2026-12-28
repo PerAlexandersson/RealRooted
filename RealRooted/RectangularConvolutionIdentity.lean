@@ -315,13 +315,7 @@ private theorem rectangularSeparatedWeight_eq_gamma
         (Nat.choose (m + n) (m + k - i) : ℂ) =
       (rectangularConvolutionGamma m n (n - k) i : ℂ) := by
   rw [← rectangularWeight_eq_gamma m n i k hi hk]
-  have hik : i ≤ n := hi.trans hk
-  have hiM : i ≤ m + n := hik.trans (Nat.le_add_left n m)
-  have hmk : m + k ≤ m + n := Nat.add_le_add_left hk m
-  field_simp [Nat.cast_ne_zero.mpr (Nat.choose_pos hik).ne',
-    Nat.cast_ne_zero.mpr (Nat.choose_pos hiM).ne',
-    Nat.cast_ne_zero.mpr (Nat.choose_pos hk).ne',
-    Nat.cast_ne_zero.mpr (Nat.choose_pos hmk).ne']
+  field_simp [Nat.choose_eq_zero_iff, hi, hk, hi.trans hk, Nat.le_add_left]
 
 private theorem xyLift_rectangularAdditiveConvolution_expansion
     (m n : ℕ) (f g : ℝ[X]) :

@@ -74,17 +74,9 @@ private theorem reflectedDegreeBox_eq_smul_sourceNegated
       (∏ i, (-1 : ℝ) ^ κ i) •
         ((sourceNegatedRealOperator T).comp
           (MvPolynomial.degreeOfLE σ ℝ κ).subtype) := by
-  apply (MvPolynomial.basisDegreeOfLE (R := ℝ) κ).ext
-  intro m
-  simp only [sourceReflectedOperator, LinearMap.comp_apply, Submodule.coe_subtype,
-    sourceNegatedRealOperator, LinearMap.smul_apply]
-  rw [sourceReflectionDegreeBox_basis_explicit, Submodule.coe_smul, map_smul]
-  rw [MvPolynomial.coe_basisDegreeOfLE]
-  change ((∏ i, (-1 : ℝ) ^ κ i) * ∏ i, (-1 : ℝ) ^ m.1 i) •
-      T (MvPolynomial.monomial m.1 1) =
-    (∏ i, (-1 : ℝ) ^ κ i) •
-      T (sourceNegation (MvPolynomial.monomial m.1 1))
-  rw [sourceNegation_monomial_one, map_smul, smul_smul]
+  refine (MvPolynomial.basisDegreeOfLE (R := ℝ) κ).ext fun m => ?_
+  simp [sourceReflectedOperator, sourceNegatedRealOperator, sourceNegationLinear,
+    sourceReflectionDegreeBox_basis_explicit, sourceNegation_monomial_one, smul_smul]
 
 /-- A stable negative-right finite algebraic symbol gives the signed real
 falling-factorial truncation as a real stable-or-zero polynomial. -/

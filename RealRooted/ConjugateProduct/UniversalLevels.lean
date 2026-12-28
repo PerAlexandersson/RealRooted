@@ -101,15 +101,11 @@ theorem realRootedLevels_bounded {φ : ℝ[X]} (hd : 3 ≤ φ.natDegree) :
   have hlc : φ.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr
     (ne_zero_of_natDegree_gt (show 0 < φ.natDegree by lia))
   rcases hlc.lt_or_gt with hneg | hpos
-  · have hpos' : RealRooted.HasPosLeadingCoeff (-φ) := by
-      simpa only [RealRooted.HasPosLeadingCoeff, leadingCoeff_neg, neg_pos] using hneg
-    obtain ⟨⟨U, hU⟩, ⟨L, hL⟩⟩ :=
-      realRootedLevels_bounded_of_pos (by rwa [natDegree_neg]) hpos'
-    have hmem {r : ℝ} (hr : r ∈ realRootedLevels φ) :
-        -r ∈ realRootedLevels (-φ) := by
+  · obtain ⟨⟨U, hU⟩, ⟨L, hL⟩⟩ := realRootedLevels_bounded_of_pos (by rwa [natDegree_neg])
+      (by simpa only [RealRooted.HasPosLeadingCoeff, leadingCoeff_neg, neg_pos] using hneg)
+    have hmem {r : ℝ} (hr : r ∈ realRootedLevels φ) : -r ∈ realRootedLevels (-φ) := by
       change (-φ - C (-r)).Splits
-      have he : -φ - C (-r) = -(φ - C r) := by rw [map_neg]; ring
-      rw [he]
+      rw [show -φ - C (-r) = -(φ - C r) by rw [map_neg]; ring]
       exact hr.neg
     exact ⟨⟨-L, fun r hr => by linarith [hL (hmem hr)]⟩,
       ⟨-U, fun r hr => by linarith [hU (hmem hr)]⟩⟩

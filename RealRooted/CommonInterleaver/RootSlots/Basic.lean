@@ -71,21 +71,14 @@ lemma rootSlotInterval_nonempty (rs : List ℝ) (hrs : rs.Pairwise (· ≥ ·))
 lemma rootSlotInterval_ordConnected (rs : List ℝ) (j : Fin (rs.length + 1)) :
     Set.OrdConnected (rootSlotInterval rs j) := by
   unfold rootSlotInterval
-  by_cases h0 : j.1 = 0
-  · cases rs with
-    | nil =>
-        simpa [h0] using Set.ordConnected_univ
-    | cons r rs =>
-        simpa [h0] using (Set.ordConnected_Ici : Set.OrdConnected (Set.Ici r))
-  · by_cases hj : j.1 = rs.length
-    · by_cases hrs_nil : rs = []
-      · simp_all
-      · obtain ⟨r, tl, hrev⟩ := List.exists_cons_of_ne_nil
-          ((List.reverse_ne_nil_iff.mpr hrs_nil))
-        simpa [h0, hj, hrev, hrs_nil] using (Set.ordConnected_Iic : Set.OrdConnected (Set.Iic r))
-    · simpa [h0, hj] using
-        (Set.ordConnected_Icc : Set.OrdConnected
-          (Set.Icc (rs.get ⟨j.1, by lia⟩) (rs.get ⟨j.1 - 1, by lia⟩)))
+  split_ifs
+  · cases rs
+    · exact Set.ordConnected_univ
+    · exact Set.ordConnected_Ici
+  · split
+    · exact Set.ordConnected_univ
+    · exact Set.ordConnected_Iic
+  · exact Set.ordConnected_Icc
 
 lemma rootSlotInterval_congr
     {xs ys : List ℝ}

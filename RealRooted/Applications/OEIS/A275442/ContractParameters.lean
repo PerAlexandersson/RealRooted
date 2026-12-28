@@ -204,14 +204,10 @@ theorem residual_initial_bounds {k g : ℝ} (hk : 1 < k) (hg0 : 0 ≤ g) (hg1 : 
         residualCoeff k * residualInitial k g) -
         residualCoeff k * (k * (numeratorWeight k g - residualInitial k g))| <
           amplitude k g * (k ^ 3 / 3) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · simpa only [one_mul, mul_one] using abs_lt_of_scaled_signs zero_lt_one
-      (seed_0_add_pos hk) (seed_0_sub_pos hk hg0)
-  · exact abs_lt_of_scaled_signs (by norm_num)
-      (seed_1_add_pos hk hg0 hg1) (seed_1_sub_pos hk hg0 hg1)
-  · exact abs_lt_of_scaled_signs (by linarith)
-      (seed_2_add_pos hk hg0 hg1) (seed_2_sub_pos hk hg0 hg1)
-  · exact abs_lt_of_scaled_signs (by linarith)
-      (seed_3_add_pos hk hg0 hg1) (seed_3_sub_pos hk hg0 hg1)
+  refine ⟨?_,
+    abs_lt_of_scaled_signs (by norm_num) (seed_1_add_pos hk hg0 hg1) (seed_1_sub_pos hk hg0 hg1),
+    abs_lt_of_scaled_signs (by linarith) (seed_2_add_pos hk hg0 hg1) (seed_2_sub_pos hk hg0 hg1),
+    abs_lt_of_scaled_signs (by linarith) (seed_3_add_pos hk hg0 hg1) (seed_3_sub_pos hk hg0 hg1)⟩
+  simpa using abs_lt_of_scaled_signs zero_lt_one (seed_0_add_pos hk) (seed_0_sub_pos hk hg0)
 
 end RealRooted.Applications.OEIS.A275442

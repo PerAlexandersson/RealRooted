@@ -138,21 +138,13 @@ theorem rootDeletionPoly_mul_rootDeletionFactor {n : ℕ} (r : Fin n → R) (I :
 theorem rootDeletionPoly_eq_mul_of_subset {n : ℕ} (r : Fin n → R) {I U : Finset (Fin n)}
     (hIU : I ⊆ U) :
     rootDeletionPoly r I = rootDeletionPoly r U * rootDeletionFactor r (U \ I) := by
-  rw [rootDeletionPoly_def, rootDeletionPoly_def, rootDeletionFactor_def]
-  have hdisj : Disjoint Uᶜ (U \ I) :=
-    Finset.disjoint_left.mpr fun x hxU hxUI ↦ (Finset.mem_compl.mp hxU) (Finset.mem_sdiff.mp hxUI).1
   have hunion : Uᶜ ∪ (U \ I) = Iᶜ := by
     ext x
-    simp only [Finset.mem_union, Finset.mem_compl, Finset.mem_sdiff]
-    constructor
-    · rintro (hxU | ⟨_, hxI⟩)
-      · exact fun hxI ↦ hxU (hIU hxI)
-      · exact hxI
-    · intro hxI
-      by_cases hxU : x ∈ U
-      · exact Or.inr ⟨hxU, hxI⟩
-      · exact Or.inl hxU
-  rw [← Finset.prod_union hdisj, hunion]
+    have := @hIU x
+    simp
+    tauto
+  rw [rootDeletionPoly_def, rootDeletionPoly_def, rootDeletionFactor_def,
+    ← Finset.prod_union (disjoint_compl_left.mono_right Finset.sdiff_subset), hunion]
 
 /-- Insertion formula for `rootDeletionFactor`. -/
 theorem rootDeletionFactor_insert {n : ℕ} (r : Fin n → R) {i : Fin n} {I : Finset (Fin n)}

@@ -48,16 +48,7 @@ lemma riccati_coeff {c : ℝ} {G : ℝ⟦X⟧} (hG : Riccati c G) (m : ℕ) :
   rw [map_add, coeff_one_sub_X_sq_mul, coeff_X_mul', coeff_C_mul, map_sub, map_add,
     coeff_one, coeff_X_pow] at e
   simp only [coeff_derivative] at e
-  rcases m with _ | _ | _ | m
-  · simp at e ⊢; linarith
-  · simp at e ⊢; linarith
-  · simp at e ⊢; norm_num at e ⊢; linarith
-  · simp only [show ¬ (m + 1 + 1 + 1 = 0) by lia, show ¬ (m + 1 + 1 + 1 = 2) by lia,
-      show 2 ≤ m + 1 + 1 + 1 by lia, show 1 ≤ m + 1 + 1 + 1 by lia, ite_true, ite_false,
-      show m + 1 + 1 + 1 - 2 = m + 1 by lia, show m + 1 + 1 + 1 - 1 = m + 1 + 1 by lia]
-      at e ⊢
-    push_cast at e ⊢
-    linarith
+  rcases m with _ | _ | _ | m <;> simp at e ⊢ <;> linarith
 
 /-- Uniqueness of solutions of the Riccati equation. -/
 theorem riccati_unique {c : ℝ} {G H : ℝ⟦X⟧} (hG : Riccati c G) (hH : Riccati c H)
