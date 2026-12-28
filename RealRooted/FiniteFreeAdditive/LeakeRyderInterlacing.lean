@@ -70,12 +70,9 @@ theorem interlaces_finiteFreeAdditiveConvolution_mul_X_sub_C
   have hstep := (interlaces_one_linear (natDegree_X_sub_C a)).toStrictInterl
     |>.mul_common_factor hf hfs
   have hdeg : ((X - C a) * f).natDegree = f.natDegree + 1 := by
-    rw [natDegree_mul (X_sub_C_ne_zero a) hf, natDegree_X_sub_C]
-    lia
-  have hstep' : Interlaces f ((X - C a) * f) := by
-    apply StrictInterl.toInterlaces (hdeg := hdeg.symm)
-    simpa only [mul_one, mul_comm] using hstep
-  exact hstep'.finiteFreeAdditiveConvolution_of_degree_sum
-    (by rw [hdeg]; lia) hgn hg hgs hsum
+    rw [natDegree_mul (X_sub_C_ne_zero a) hf, natDegree_X_sub_C, add_comm]
+  refine Interlaces.finiteFreeAdditiveConvolution_of_degree_sum
+    (StrictInterl.toInterlaces (hdeg := hdeg.symm) ?_) (by rw [hdeg]; lia) hgn hg hgs hsum
+  simpa only [mul_one, mul_comm] using hstep
 
 end RealRooted

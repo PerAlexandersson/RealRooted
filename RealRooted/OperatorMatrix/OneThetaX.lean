@@ -637,18 +637,12 @@ private theorem interl_X_mul_add_X_mul_add_X_mul
     {p q : ℝ[X]} (hp : IsPFPolynomial p) (hq : IsPFPolynomial q)
     (hpq : Interl p q) :
     Interl (X * p + q) (X * p + X * q) := by
-  have hXpXq : Interl (X * p) (X * q) := hpq.mul_X_both
-  have hqXp : Interl q (X * p) := (interl_iff_interl_X_mul hp hq).mp hpq
-  have hqXq : Interl q (X * q) :=
-    (interl_iff_interl_X_mul hq hq).mp hq.interl_self
-  have hXpout : Interl (X * p) (X * p + X * q) :=
-    interl_add_right_of_common_left_of_nonneg hp.X_mul.interl_self hXpXq
-      hp.X_mul.hasNonnegCoeffs hq.X_mul.hasNonnegCoeffs
-  have hqout : Interl q (X * p + X * q) :=
-    interl_add_right_of_common_left_of_nonneg hqXp hqXq
-      hp.X_mul.hasNonnegCoeffs hq.X_mul.hasNonnegCoeffs
-  exact interl_add_left_of_common_right_of_nonneg hXpout hqout
-    hp.X_mul.hasNonnegCoeffs hq.hasNonnegCoeffs
+  have h1 := hp.X_mul.hasNonnegCoeffs
+  have h2 := hq.X_mul.hasNonnegCoeffs
+  exact interl_add_left_of_common_right_of_nonneg
+    (interl_add_right_of_common_left_of_nonneg hp.X_mul.interl_self hpq.mul_X_both h1 h2)
+    (interl_add_right_of_common_left_of_nonneg ((interl_iff_interl_X_mul hp hq).mp hpq)
+      ((interl_iff_interl_X_mul hq hq).mp hq.interl_self) h1 h2) h1 hq.hasNonnegCoeffs
 
 private theorem interl_theta_add_X_mul_add_theta
     {p q : ℝ[X]} (hp : IsPFPolynomial p) (hq : IsPFPolynomial q)

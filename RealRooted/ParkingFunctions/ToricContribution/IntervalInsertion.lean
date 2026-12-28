@@ -288,14 +288,9 @@ theorem insertionOperator_splits_of_simple_roots_Ioo
     (hsimple : ∀ r, f.IsRoot r → f.derivative.eval r ≠ 0)
     (hb : 0 < b) :
     (insertionOperator a b f).Splits := by
-  have hf_ne : f ≠ 0 := by
-    intro hzero
-    simp [hzero] at hdeg
-  rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hf_ne) with hlc | hlc
-  · obtain ⟨hneg_splits, hneg_pos, hneg_roots, hneg_simple⟩ :=
-      neg_interval_data hf hlc hroots hsimple
-    simpa using insertionOperator_splits
-      a b hneg_splits hneg_pos (by simpa using hdeg) hneg_roots hneg_simple hb
+  rcases (leadingCoeff_ne_zero.mpr <| ne_zero_of_natDegree_gt (n := 1) hdeg).lt_or_gt with hlc | hlc
+  · obtain ⟨h₁, h₂, h₃, h₄⟩ := neg_interval_data hf hlc hroots hsimple
+    simpa using insertionOperator_splits a b h₁ h₂ (by simpa using hdeg) h₃ h₄ hb
   · exact insertionOperator_splits a b hf hlc hdeg hroots hsimple hb
 
 theorem roots_insertionOperator_mem_Ioo_of_simple_roots_Ioo

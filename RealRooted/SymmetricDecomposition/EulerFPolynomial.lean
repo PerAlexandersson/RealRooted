@@ -284,16 +284,11 @@ theorem intervalEulerOperator_rootMultiplicity_neg_one {p : ℝ[X]} {n : ℕ}
       X * (1 + X) * p.derivative).rootMultiplicity (-1) = p.rootMultiplicity (-1) := by
   by_cases hp : p = 0
   · simp only [hp, mul_zero, derivative_zero, add_zero]
-  · have hm : (p.rootMultiplicity (-1) : ℝ) ≤ n := by
-      exact_mod_cast (p.rootMultiplicity_le_natDegree (-1)).trans hdeg
+  · have hm : (p.rootMultiplicity (-1) : ℝ) ≤ n :=
+      Nat.cast_le.2 ((p.rootMultiplicity_le_natDegree (-1)).trans hdeg)
     have h := rootMultiplicity_linear_mul_derivative_add
-      (p := p) (A := C a - C (n : ℝ) * X) (B := X) (t := -1) hp
-      (by simp only [eval_sub, eval_C, eval_mul, eval_X, mul_neg_one]
-          linarith)
-    have heq : X * (1 + X) * p.derivative = (X - C (-1 : ℝ)) * X * p.derivative := by
-      simp only [map_neg, map_one, sub_neg_eq_add]
-      ring
-    rwa [heq]
+      (p := p) (A := C a - C (n : ℝ) * X) (B := X) (t := -1) hp (by simp; linarith)
+    simpa [mul_comm X, add_comm X] using h
 
 
 /-- The positive-parameter interval Euler package gives the top-coefficient

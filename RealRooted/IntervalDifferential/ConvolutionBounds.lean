@@ -87,16 +87,12 @@ theorem index_mul_euler_bound (u b : ℕ → ℚ) (hu : ∀ i, 0 ≤ u i)
     {c U : ℚ} (hc : c < 1) (hm : ∀ N, ∑ i ∈ range N, u i / (i : ℚ) ≤ c)
     (hU : ∀ i, u i ≤ U) (n : ℕ) : (n : ℚ) * b n ≤ U / (1 - c) := by
   have hUn : 0 ≤ U := (hu 0).trans (hU 0)
-  by_cases hn : n = 0
-  · simp [hn, div_nonneg hUn (sub_nonneg.mpr hc.le)]
-  · calc
-      _ ≤ ∑ i ∈ range n, u (n - i) * b i := he n hn
-      _ ≤ ∑ i ∈ range n, U * b i :=
-        sum_le_sum (fun i _ => mul_le_mul_of_nonneg_right (hU _) (hb i))
-      _ = U * ∑ i ∈ range n, b i := (mul_sum ..).symm
-      _ ≤ _ := by
-        simpa only [div_eq_mul_inv, one_mul] using
-          mul_le_mul_of_nonneg_left (sum_euler_bound u b hu hb h0 he hc hm n) hUn
+  rcases eq_or_ne n 0 with rfl | hn
+  · simpa using div_nonneg hUn (sub_nonneg.mpr hc.le)
+  · refine (he n hn).trans <|
+      (sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (hU _) (hb i)).trans ?_
+    rw [← mul_sum, ← mul_one_div]
+    exact mul_le_mul_of_nonneg_left (sum_euler_bound u b hu hb h0 he hc hm n) hUn
 
 /-- The factor-two leading-mass comparison turns the Euler bounds into strict
 coefficient dominance. The constants give relative error at most `64/85`. -/

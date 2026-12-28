@@ -303,13 +303,9 @@ theorem increasingEigenvalues_submatrix_le {d N : ℕ}
           have hdN : d ≤ N := by simpa using Fintype.card_le_of_injective f hf
           lia⟩ := by
   have hdN : d ≤ N := by simpa using Fintype.card_le_of_injective f hf
-  have h := sortedEigenvalues_submatrix_le A hA f hf k.rev
-  have hidx : Fin.castLE hdN k.rev =
-      (⟨N - d + (k : ℕ), by lia⟩ : Fin N).rev := by
-    ext
-    simp
-    lia
-  simpa [increasingEigenvalues, hidx] using h
+  unfold increasingEigenvalues
+  convert sortedEigenvalues_submatrix_le A hA f hf k.rev using 2
+  simp [Fin.ext_iff, ← Nat.sub_sub, Nat.sub_sub_self hdN]
 
 /-- The terminal block of an increasing `Fin (N+1)`-tuple beginning at `k`.
 Its length is `N - k + 1`. -/

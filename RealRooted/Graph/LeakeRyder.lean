@@ -80,14 +80,10 @@ theorem indepPolyOn_claw_obstruction
     (hind : G.IsNIndepSet 3 s) :
     indepPolyOn G (insert v s) =
       1 + 4 * X + 3 * X ^ 2 + X ^ 3 := by
-  have hv : v ∉ s := by exact fun hvs => (G.loopless.irrefl v) (hneigh v hvs)
-  have hfilter : s.filter (fun w => ¬ G.Adj v w) = ∅ := by
-    apply Finset.filter_eq_empty_iff.mpr
-    intro w hw
-    simp [hneigh w hw]
+  have hv : v ∉ s := fun hvs => G.loopless.irrefl v (hneigh v hvs)
   rw [indepPolyOn_insert G hv,
-    indepPolyOn_eq_one_add_X_pow_of_isIndepSet G s hind.isIndepSet,
-    hind.card_eq, hfilter, indepPolyOn_empty]
+    indepPolyOn_eq_one_add_X_pow_of_isIndepSet G s hind.isIndepSet, hind.card_eq,
+    Finset.filter_false_of_mem fun w hw => not_not.2 (hneigh w hw), indepPolyOn_empty]
   ring
 
 /-- If every nonnegative weighting has a split independence polynomial, then

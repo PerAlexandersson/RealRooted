@@ -58,11 +58,7 @@ theorem isClosed_realRootedLevels {φ : ℝ[X]} (hd : φ.natDegree ≠ 0) :
     IsClosed (realRootedLevels φ) := by
   apply IsSeqClosed.isClosed
   intro u r hu hr
-  have hne : φ - C r ≠ 0 := by
-    intro h
-    have he := congrArg natDegree h
-    rw [natDegree_sub_C, natDegree_zero] at he
-    exact hd he
+  have hne : φ - C r ≠ 0 := sub_ne_zero.2 fun h => by simp [h] at hd
   apply (eq_zero_or_splits_of_tendsto_eval_of_natDegree_le
     (p := fun n => φ - C (u n)) (p₀ := φ - C r)
     (N := φ.natDegree) (fun _ => by rw [natDegree_sub_C])

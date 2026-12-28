@@ -627,18 +627,9 @@ lemma isInterlacingSeq0Nonneg_map_C_mul
     {c : ℝ} (hc_nonneg : 0 ≤ c) (hc : c ≠ 0) {fs : List ℝ[X]}
     (hfs : IsInterlacingSeq0Nonneg fs) :
     IsInterlacingSeq0Nonneg (fs.map fun q => C c * q) := by
-  refine ⟨?_, ?_⟩
-  · rw [isInterlacingSeq0_iff_pairwise]
-    refine List.pairwise_iff_get.2 ?_
-    intro i j hij
-    let i' : Fin fs.length := ⟨i.1, by grind⟩
-    let j' : Fin fs.length := ⟨j.1, by grind⟩
-    have hij' : i' < j' := by grind
-    have hinterl := hfs.1.interl (i := i') (j := j') hij'
-    simpa [i', j'] using interl_C_mul_both hc hinterl
-  · intro p hp
-    rcases List.mem_map.1 hp with ⟨q, hq, rfl⟩
-    exact hasNonnegCoeffs_C_mul hc_nonneg (hfs.2 q hq)
+  refine ⟨?_, List.forall_mem_map.2 fun q hq => hasNonnegCoeffs_C_mul hc_nonneg (hfs.2 q hq)⟩
+  rw [isInterlacingSeq0_iff_pairwise, List.pairwise_map]
+  exact (isInterlacingSeq0_iff_pairwise.1 hfs.1).imp (interl_C_mul_both hc)
 
 /-- General real-rooted nonnegative-coefficient case: the descending Veronese
 sections are weakly interlacing, and every nonzero section is real-rooted. -/
