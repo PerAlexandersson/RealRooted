@@ -107,18 +107,8 @@ theorem laguerreDifferentialOperator_X_pow (α : R) (n : ℕ) :
     laguerreDifferentialOperator α (X ^ n) =
       C ((n : R) * ((n : R) + α)) * X ^ (n - 1) +
         C (n : R) * X ^ n := by
-  cases n with
-  | zero => simp [laguerreDifferentialOperator]
-  | succ n =>
-      rw [laguerreDifferentialOperator, derivative_X_pow_succ,
-        derivative_mul, derivative_C, zero_mul, zero_add]
-      cases n with
-      | zero => simp; ring
-      | succ n =>
-          rw [derivative_X_pow_succ]
-          push_cast
-          simp only [map_add, map_mul, map_one]
-          ring
+  rcases n with _ | _ | n <;>
+    simp [laguerreDifferentialOperator, map_add, map_mul] <;> ring
 
 /-- The Laguerre differential operator on a coefficient-weighted monomial. -/
 theorem laguerreDifferentialOperator_monomial (α a : R) (n : ℕ) :

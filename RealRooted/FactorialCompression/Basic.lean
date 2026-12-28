@@ -232,16 +232,12 @@ theorem coeff_kernel_of_le (N ℓ : ℕ) (a : ℝ) (k : ℕ) (hN : N ≠ 0) (hgu
 theorem kernel_one_eq (N : ℕ) :
     kernel N 1 (((N : ℝ) + 2) / 2) =
       C (3 / 4 : ℝ) * commonKernel (N + 1) + (C (N : ℝ) * X - C (1 / 4 : ℝ)) * commonKernel N := by
-  have hN1 : (N : ℝ) + 1 ≠ 0 := by positivity
-  have hN2 : (N : ℝ) + 2 ≠ 0 := by positivity
   have hα : kernelAlpha N 1 (((N : ℝ) + 2) / 2) = 3 / 4 := by
-    unfold kernelAlpha
-    push_cast
+    simp [kernelAlpha]
     field_simp
     ring
   have hβ : kernelBeta N 1 (((N : ℝ) + 2) / 2) = N := by
-    unfold kernelBeta
-    push_cast
+    simp [kernelBeta]
     field_simp
     ring
   simp only [kernel, hα, hβ, Nat.add_sub_cancel]

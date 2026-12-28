@@ -72,19 +72,15 @@ Borcea--Brändén, arXiv:0809.0401, Lemma 5.2. -/
 theorem lambdaBar_stableOrZero (β : σ →₀ ℕ) {p : MvPolynomial (τ ⊕ σ) ℂ}
     (hp : MvUpperHalfPlaneStableOrZero p) :
     MvUpperHalfPlaneStableOrZero (lambdaBar β p) := by
-  rcases hp with hp | hp
-  · subst p
-    left
-    ext e
-    simp
+  rcases hp with rfl | hp
+  · exact .inl (by simp [lambdaBar])
   · obtain ⟨g, hg, hcoeff⟩ :=
       exists_coordinateFallingFactorialTransform_stableOrZero β p hp Finset.univ
-    have heq : g = lambdaBar β p := by
-      ext e
-      rw [hcoeff, coeff_lambdaBar]
-      simp only [fall]
-      congr 2
-    rwa [← heq]
+    convert hg using 1
+    ext e
+    rw [hcoeff, coeff_lambdaBar]
+    simp only [fall]
+    congr 2
 
 /-- Restrict a global linear operator to the coordinate degree box `β`. -/
 def degreeBoxRestriction (β : σ → ℕ)

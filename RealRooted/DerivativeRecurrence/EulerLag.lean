@@ -150,17 +150,13 @@ theorem lagTwo_iff_sub_eq_prod_mul {R : Type*} [CommRing R] (q h : ℕ → R) (L
       h (n + 1) * L n (q n)) ↔
     ∀ n, q (n + 1) - L n (q n) =
       (∏ i ∈ Finset.range n, h (i + 1)) * (q 1 - L 0 (q 0)) := by
-  constructor
-  · intro hq n
-    induction n with
+  refine ⟨fun hq n => ?_, fun hr n => ?_⟩
+  · induction n with
     | zero => simp
-    | succ n ih =>
-      rw [Finset.prod_range_succ]
-      linear_combination hq n + h (n + 1) * ih
-  · intro hr n
-    have hs := hr (n + 1)
-    rw [Finset.prod_range_succ] at hs
-    linear_combination hs - h (n + 1) * hr n
+    | succ n ih => linear_combination hq n + h (n + 1) * ih -
+        (q 1 - L 0 (q 0)) * Finset.prod_range_succ (fun i => h (i + 1)) n
+  · linear_combination hr (n + 1) - h (n + 1) * hr n +
+      (q 1 - L 0 (q 0)) * Finset.prod_range_succ (fun i => h (i + 1)) n
 
 /-- Recognize a factored Euler recurrence from its polynomial coefficients.
 Here `a n` and `b n` act on row `n` in the leading operator, and `c n` and

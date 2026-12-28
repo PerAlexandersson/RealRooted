@@ -730,16 +730,9 @@ theorem isRealRooted_of_isRealRooted_fPolynomial_of_hasNonnegCoeffs
     {d : ℕ} {p : ℝ[X]} (hpd : p.natDegree ≤ d)
     (hfp_ne : (fPolynomial d p) ≠ 0) (hfp_splits : (fPolynomial d p).Splits)
     (hpnn : HasNonnegCoeffs p) : (p ≠ 0 ∧ p.Splits) := by
-  have hmin0 : fPolynomial p.natDegree p ≠ 0 := by
-    intro hzero
-    apply hfp_ne
-    rw [fPolynomial_pad_by_X_add_one_pow (m := p.natDegree) (p := p) le_rfl hpd, hzero, mul_zero]
-  have hdiv : fPolynomial p.natDegree p ∣ fPolynomial d p := by
-    refine ⟨(X + 1) ^ (d - p.natDegree), ?_⟩
-    rw [fPolynomial_pad_by_X_add_one_pow (m := p.natDegree) (p := p) le_rfl hpd]
-    grind
-  have hmin_rr : ((fPolynomial p.natDegree p) ≠ 0 ∧ (fPolynomial p.natDegree p).Splits) :=
-    isRealRooted_of_dvd hfp_ne hfp_splits hmin0 hdiv
+  have hpad := fPolynomial_pad_by_X_add_one_pow (m := p.natDegree) (p := p) le_rfl hpd
+  have hmin_rr := isRealRooted_of_dvd hfp_ne hfp_splits
+    (right_ne_zero_of_mul (hpad ▸ hfp_ne)) (Dvd.intro_left _ hpad.symm)
   exact isRealRooted_of_isRealRooted_fPolynomial_natDegree_of_hasNonnegCoeffs
     hmin_rr.1 hmin_rr.2 hpnn
 

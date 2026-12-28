@@ -52,18 +52,13 @@ theorem leadingCoeff_nonneg
     {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     {a b c : K} (h : ∀ x : K, 0 ≤ a * (x * x) + b * x + c) :
     0 ≤ a := by
-  by_contra ha
-  have ha' : a < 0 := lt_of_not_ge ha
+  by_contra! ha
   have ht : Tendsto (fun x => (a * x + b) * x + c) atTop atBot :=
     tendsto_atBot_add_const_right _ c <|
       (tendsto_atBot_add_const_right _ b
-        (tendsto_id.const_mul_atTop_of_neg ha')).atBot_mul_atTop₀ tendsto_id
+        (tendsto_id.const_mul_atTop_of_neg ha)).atBot_mul_atTop₀ tendsto_id
   rcases (ht.eventually (eventually_lt_atBot 0)).exists with ⟨x, hx⟩
-  apply (h x).not_gt
-  calc
-    a * (x * x) + b * x + c = (a * x + b) * x + c := by
-      simp only [add_mul, mul_assoc]
-    _ < 0 := hx
+  linarith [h x]
 
 /-- A quadratic with positive leading coefficient and nonpositive
 discriminant is nonnegative on the whole ordered field. -/

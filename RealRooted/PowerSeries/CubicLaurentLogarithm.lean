@@ -79,15 +79,10 @@ theorem laurentCoeff_subst_pos (f p : PowerSeries R) (hp : constantCoeff p = 0) 
   ext n
   let φ : LaurentPolynomial R →+ R :=
     (Finsupp.applyAddHom (-1)).comp AddMonoidAlgebra.coeffAddEquiv.toAddMonoidHom
-  rw [coeff_laurentCoeff, coeff_subst' hs]
-  change φ (∑ᶠ j, coeff j f • coeff n (laurentMonomial p _ ^ j)) = _
-  rw [φ.map_finsum (coeff_subst_finite' hs f n), map_zero]
-  apply finsum_eq_zero_of_forall_eq_zero
-  intro j
-  change (coeff j f • coeff n (laurentMonomial p 1 ^ j)).coeff (-1) = 0
-  rw [laurentMonomial_pow, AddMonoidAlgebra.coeff_smul]
-  simp only [Finsupp.smul_apply, coeff_laurentMonomial, mul_one]
-  rw [ite_eq_right (by lia : (j : ℤ) ≠ -1), smul_zero]
+  rw [coeff_laurentCoeff, coeff_subst' hs, map_zero]
+  refine (φ.map_finsum (coeff_subst_finite' hs f n)).trans
+    (finsum_eq_zero_of_forall_eq_zero fun j => ?_)
+  simp [φ, laurentMonomial_pow, coeff_laurentMonomial]
 
 /-- In negative Laurent degree, only the linear term contributes to coefficient `-1`. -/
 theorem laurentCoeff_subst_neg (f p : PowerSeries R) (hp : constantCoeff p = 0) :

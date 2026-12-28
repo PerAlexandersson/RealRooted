@@ -125,19 +125,7 @@ lemma coeff_liuWangPoly_of_ge (d n m : Nat) (hm : n ≤ m) :
 lemma liuWangPoly_two (d : Nat) :
     liuWangPoly d 2 = C (d : ℝ) + C (2 : ℝ) * X := by
   ext m
-  cases m with
-  | zero =>
-      rw [coeff_liuWangPoly_of_lt _ _ _ (by lia)]
-      simp
-  | succ m =>
-      cases m with
-      | zero =>
-          rw [coeff_liuWangPoly_of_lt _ _ _ (by lia)]
-          simp
-      | succ m =>
-          have hm : 2 ≤ m + 2 := by lia
-          rw [coeff_liuWangPoly_of_ge _ _ _ hm]
-          simp
+  rcases m with _ | _ | m <;> simp [coeff_liuWangPoly, coeff_X, coeff_C]
 
 lemma coeff_zero_liuWangPoly (d n : Nat) :
     coeff (liuWangPoly d n) 0 =

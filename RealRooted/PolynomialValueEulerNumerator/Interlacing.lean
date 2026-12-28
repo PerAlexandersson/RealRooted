@@ -114,18 +114,13 @@ private lemma listInterlaces_map_cayleyRoot :
     ∀ {ss rs : List ℝ}, ListInterlaces ss rs →
       (∀ x ∈ ss, -1 < x) → (∀ x ∈ rs, -1 < x) →
       ListInterlaces (ss.map cayleyRoot) (rs.map cayleyRoot)
-  | [], [], _, _, _ => by simp [ListInterlaces]
-  | [], [_], _, _, _ => by simp [ListInterlaces]
-  | s :: ss, r₁ :: r₂ :: rs, h, hs, hr => by
-      simp only [ListInterlaces] at h ⊢
-      exact ⟨cayleyRoot_mono (hr r₁ (by simp)) h.1,
-        cayleyRoot_mono (hs s (by simp)) h.2.1,
-        listInterlaces_map_cayleyRoot h.2.2
-          (fun x hx => hs x (by simp [hx]))
+  | s :: ss, r₁ :: r₂ :: rs, ⟨h₁, h₂, h₃⟩, hs, hr =>
+      ⟨cayleyRoot_mono (hr r₁ (by simp)) h₁, cayleyRoot_mono (hs s (by simp)) h₂,
+        listInterlaces_map_cayleyRoot h₃ (fun x hx => hs x (by simp [hx]))
           (fun x hx => hr x (by simp [hx]))⟩
-  | [], _ :: _ :: _, h, _, _ => by simp [ListInterlaces] at h
-  | _ :: _, [], h, _, _ => by simp [ListInterlaces] at h
-  | _ :: _, [_], h, _, _ => by simp [ListInterlaces] at h
+  | [], [], _, _, _ | [], [_], _, _, _ => by simp [ListInterlaces]
+  | [], _ :: _ :: _, h, _, _ | _ :: _, [], h, _, _ | _ :: _, [_], h, _, _ => by
+      simp [ListInterlaces] at h
 
 private lemma listAlternates_map_cayleyRoot :
     ∀ {ss rs : List ℝ}, ListAlternates ss rs →

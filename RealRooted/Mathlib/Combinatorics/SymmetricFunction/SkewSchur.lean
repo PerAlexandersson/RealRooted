@@ -226,19 +226,13 @@ def splitEquiv (d e : ℕ) (outer : YoungDiagram) : BoundedSSYT (d + e) outer �
 theorem mapDomain_finSumFinEquiv_symm_weight_glue {d e : ℕ} (hle : inner ≤ outer) (P : BoundedSSYT d
     inner) (Q : BoundedSkewSSYT e inner outer) : Finsupp.mapDomain finSumFinEquiv.symm (glue hle P
     Q).weight = Finsupp.mapDomain Sum.inl P.weight + Finsupp.mapDomain Sum.inr Q.weight := by
-  ext (i | j)
-  · have hkey : Sum.inl i = finSumFinEquiv.symm (Fin.castAdd e i) := by
-      rw [Equiv.eq_symm_apply, finSumFinEquiv_apply_left]
-    rw [Finsupp.add_apply, Finsupp.mapDomain_apply_of_injective Sum.inl_injective,
-      Finsupp.mapDomain_of_notMem_range Q.weight (Sum.inl i) (by simp), add_zero,
-      ← weight_glue_castAdd hle P Q i, hkey,
-      Finsupp.mapDomain_apply_of_injective finSumFinEquiv.symm.injective]
-  · have hkey : Sum.inr j = finSumFinEquiv.symm (Fin.natAdd d j) := by
-      rw [Equiv.eq_symm_apply, finSumFinEquiv_apply_right]
-    rw [Finsupp.add_apply, Finsupp.mapDomain_of_notMem_range P.weight (Sum.inr j) (by simp),
-      zero_add, Finsupp.mapDomain_apply_of_injective Sum.inr_injective,
-      ← weight_glue_natAdd hle P Q j, hkey,
-      Finsupp.mapDomain_apply_of_injective finSumFinEquiv.symm.injective]
+  ext x
+  obtain ⟨k, rfl⟩ := finSumFinEquiv.symm.surjective x
+  rw [Finsupp.mapDomain_apply_of_injective finSumFinEquiv.symm.injective]
+  induction k using Fin.addCases <;>
+    simp [-weight_apply, weight_glue_castAdd, weight_glue_natAdd, Finsupp.mapDomain_of_notMem_range,
+      Finsupp.mapDomain_apply_of_injective Sum.inl_injective,
+      Finsupp.mapDomain_apply_of_injective Sum.inr_injective]
 
 end Split
 end BoundedSSYT

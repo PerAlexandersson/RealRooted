@@ -24,16 +24,12 @@ theorem leadingCoeff_laguerreFamily {c : LaguerreParameters} (hc : c.Admissible)
     (laguerreFamily c j).leadingCoeff =
       (c.b₂ / c.sigma) ^ j / rising (1 / c.sigma) j := by
   have hratio : c.b₂ / c.a₁ ≠ 0 := (div_pos hc.b₂_pos hc.a₁_pos).ne'
-  have hYdegree : (laguerreVariable c).natDegree = 1 := by
-    rw [laguerreVariable, natDegree_C_mul hratio]
-    exact natDegree_X_add_C _
   have hYleading : (laguerreVariable c).leadingCoeff = c.b₂ / c.a₁ := by
     simp [laguerreVariable, laguerreShift, leadingCoeff_mul]
-  rw [laguerreFamily_eq_generalizedLaguerre hc, leadingCoeff_mul,
-    leadingCoeff_C, leadingCoeff_comp (by rw [hYdegree]; decide),
-    leadingCoeff_generalizedLaguerre, natDegree_generalizedLaguerre,
-    hYleading, one_mul, laguerreScale]
-  rw [div_mul_eq_mul_div, ← mul_pow]
+  rw [laguerreFamily_eq_generalizedLaguerre hc, leadingCoeff_mul, leadingCoeff_C,
+    leadingCoeff_comp (by simp [laguerreVariable, laguerreShift, natDegree_C_mul hratio]),
+    leadingCoeff_generalizedLaguerre, natDegree_generalizedLaguerre, hYleading, one_mul,
+    laguerreScale, div_mul_eq_mul_div, ← mul_pow]
   congr 2
   field_simp [hc.a₁_pos.ne', hc.sigma_pos.ne']
 
