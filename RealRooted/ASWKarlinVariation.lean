@@ -43,11 +43,7 @@ theorem aswSectorThreshold_le_of_signVariation_bounds
       Fin.signVariations (aswKarlinSineVector θ degree order 1) < order) :
     aswSectorThreshold degree order ≤ θ := by
   by_contra hnot
-  have hlt : θ < aswSectorThreshold degree order := lt_of_not_ge hnot
-  have hlower_sine :
-      order ≤ Fin.signVariations (aswKarlinSineVector θ degree order 1) := by
-    simpa [hsign] using hkerLower
-  exact (not_lt_of_ge hlower_sine) (hsineUpper hlt)
+  exact (hsign ▸ hkerLower).not_gt (hsineUpper (not_le.1 hnot))
 
 /-- Nonnegative-angle form of the sign-variation contradiction used in
 Karlin's sector proof. -/
@@ -116,10 +112,7 @@ theorem aswSectorThreshold_le_abs_arg_of_karlin_matrix_kernel_of_threshold
     (hsign : Fin.signVariations v =
       Fin.signVariations (aswKarlinSineVector θ degree order 1)) :
     aswSectorThreshold degree order ≤ |θ| := by
-  apply aswSectorThreshold_le_abs_arg_of_karlin_matrix_kernel
-    hkernelLower hker hvec_ne hsign
-  intro φ hφ0 hφ
-  exact signVariations_aswKarlinSineVector_lt_of_lt_threshold
-    hdegree horder hφ0 hφ
+  exact aswSectorThreshold_le_abs_arg_of_karlin_matrix_kernel hkernelLower hker hvec_ne hsign
+    (signVariations_aswKarlinSineVector_lt_of_lt_threshold hdegree horder)
 
 end RealRooted

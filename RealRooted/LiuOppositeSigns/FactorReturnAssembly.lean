@@ -29,17 +29,13 @@ theorem LeftRootCountBranch.compatible {f g : ℝ[X]} {r s : ℝ}
     (hleft : LeftRootCountBranch f g r s)
     (hf : f.Splits) (hg : g.Splits) (hsgn : OppositeLeadingSigns f g) :
     Compatible f g := by
-  have hright :
-      ∀ μ : ℝ, 0 < μ →
-        (X * (deleteRootFactor f r).comp (X + C r) +
-            C μ * g.comp (X + C r)).Splits := by
-    rcases hleft.natDegree_eq_or_eq_succ_or_eq_succ_succ
-        hsgn.left_ne_zero hf hg with hdeg | hdeg | hdeg
-    · exact hleft.translated_rightFamily_splits_of_natDegree_eq hf hg hsgn hdeg
-    · exact hleft.translated_rightFamily_splits_of_natDegree_eq_succ hf hg hsgn hdeg
-    · exact hleft.translated_rightFamily_splits_of_natDegree_eq_add_two hf hg hsgn hdeg
-  exact hleft.compatible_of_translated_restore
-    (hleft.compatible_translated_of_rightFamily_splits hf hg hsgn hright)
+  refine hleft.compatible_of_translated_restore
+    (hleft.compatible_translated_of_rightFamily_splits hf hg hsgn ?_)
+  rcases hleft.natDegree_eq_or_eq_succ_or_eq_succ_succ hsgn.left_ne_zero hf hg with
+    hdeg | hdeg | hdeg
+  · exact hleft.translated_rightFamily_splits_of_natDegree_eq hf hg hsgn hdeg
+  · exact hleft.translated_rightFamily_splits_of_natDegree_eq_succ hf hg hsgn hdeg
+  · exact hleft.translated_rightFamily_splits_of_natDegree_eq_add_two hf hg hsgn hdeg
 
 /-- A right Liu root-count branch gives compatibility. -/
 theorem RightRootCountBranch.compatible {f g : ℝ[X]} {r s : ℝ}

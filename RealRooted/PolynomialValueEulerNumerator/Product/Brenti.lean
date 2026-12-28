@@ -53,16 +53,13 @@ theorem IsPFPolynomial.polynomialValueEulerNumerator_of_roots_mem_Icc {p : ℝ[X
     (hs : p.Splits) (hlc : 0 ≤ p.leadingCoeff) (hroots : ∀ r ∈ p.roots, -1 ≤ r ∧ r ≤ 0) :
     IsPFPolynomial (polynomialValueEulerNumerator p) := by
   rw [hs.eq_prod_roots]
-  generalize p.roots = s at hroots
-  induction s using Multiset.induction_on with
-  | empty => simpa using IsPFPolynomial.of_C_nonneg hlc
-  | cons r s ih =>
-    have hr := hroots r (Multiset.mem_cons_self r s)
-    rw [Multiset.map_cons, Multiset.prod_cons, mul_left_comm, mul_comm]
-    refine IsPFPolynomial.polynomialValueEulerNumerator_mul
-      (ih fun x hx => hroots x (Multiset.mem_cons_of_mem hx)) ?_
-    simpa [sub_eq_add_neg] using
-      isPFPolynomial_polynomialValueEulerNumerator_X_add_C (a := -r) (by linarith)
-        (by linarith)
+  refine IsPFPolynomial.polynomialValueEulerNumerator_mul
+    (by simpa using IsPFPolynomial.of_C_nonneg hlc)
+    (Multiset.prod_induction (fun q => IsPFPolynomial (polynomialValueEulerNumerator q)) _
+      (fun _ _ => IsPFPolynomial.polynomialValueEulerNumerator_mul)
+      (by simpa using IsPFPolynomial.of_C_nonneg zero_le_one) fun q hq => ?_)
+  obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 hq
+  simpa [sub_eq_add_neg] using isPFPolynomial_polynomialValueEulerNumerator_X_add_C
+    (a := -r) (by linarith [(hroots r hr).2]) (by linarith [(hroots r hr).1])
 
 end RealRooted

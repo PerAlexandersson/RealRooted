@@ -219,16 +219,13 @@ theorem IsRayleigh.specializeAt {σ : Type*} {P : MvPolynomial σ ℝ}
     IsRayleigh (MvPolynomial.specializeAt k c P) := by
   classical
   intro i j x
-  by_cases hik : i = k
-  · subst i
-    rw [rayleighDifference, pderiv_comm k j]
+  obtain rfl | hik := eq_or_ne i k
+  · rw [rayleighDifference, pderiv_comm i j]
     simp
-  · by_cases hjk : j = k
-    · subst j
-      simp [rayleighDifference]
-    · rw [rayleighDifference_specializeAt_of_ne hik hjk,
-        eval_specializeAt]
-      exact hP i j (Function.update x k c)
+  obtain rfl | hjk := eq_or_ne j k
+  · simp [rayleighDifference]
+  rw [rayleighDifference_specializeAt_of_ne hik hjk, eval_specializeAt]
+  exact hP i j (Function.update x k c)
 
 /-- Iterated real scalar specialization preserves the Rayleigh property. -/
 theorem IsRayleigh.specializeAtList {σ : Type*} {P : MvPolynomial σ ℝ}

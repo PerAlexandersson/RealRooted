@@ -240,15 +240,9 @@ theorem aswKarlinPhasedRootVector_zeroFree_of_phaseAvoids
     ∀ j : Fin (blocks * (degree + order - 1) + 1),
       aswKarlinPhasedRootVector z phase degree order blocks j ≠ 0 := by
   intro j hzero
-  have hcoord :
-      ‖z‖ ^ (j : ℕ) * Real.sin (phase + (j : ℕ) * z.arg) = 0 := by
-    simpa [aswKarlinPhasedRootVector,
-      im_phase_mul_pow_eq_norm_pow_mul_sin_add_arg z phase (j : ℕ)] using hzero
-  have hnorm : ‖z‖ ^ (j : ℕ) ≠ 0 :=
-    (pow_pos (norm_pos_iff.mpr hz) (j : ℕ)).ne'
-  have hsine : Real.sin (phase + (j : ℕ) * z.arg) = 0 :=
-    (mul_eq_zero.mp hcoord).resolve_left hnorm
-  exact hphase j (by simpa [aswKarlinPhasedSineVector] using hsine)
+  refine hphase j ?_
+  simpa [aswKarlinPhasedRootVector, aswKarlinPhasedSineVector, hz,
+    im_phase_mul_pow_eq_norm_pow_mul_sin_add_arg z phase (j : ℕ)] using hzero
 
 lemma signVariations_aswKarlinSineVector_neg (θ : ℝ) (degree order blocks : ℕ) :
     Fin.signVariations (aswKarlinSineVector (-θ) degree order blocks) =

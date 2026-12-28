@@ -339,17 +339,14 @@ theorem PreservesInterlacingSeq0.separatedCharacteristicMatrix {h m : ℕ}
     {a : Fin (h + m) → ℝ} {b : Fin m → ℝ}
     (ha : ∀ i, 0 ≤ a i) (hb : ∀ j, b j ≤ 0) :
     PreservesInterlacingSeq0 (h + m) (RealRooted.separatedCharacteristicMatrix a b) := by
-  apply (PreservesInterlacingSeq0.iff_nonneg_and_2x2 _
-    (separatedCharacteristicMatrix_rect a b)).2
-  constructor
+  refine (PreservesInterlacingSeq0.iff_nonneg_and_2x2 _
+    (separatedCharacteristicMatrix_rect a b)).2 ⟨?_, fun i₁ i₂ j₁ j₂ hi hj => ?_⟩
   · simp only [RealRooted.separatedCharacteristicMatrix, List.forall_mem_ofFn_iff]
     exact separatedCharacteristicFinMatrix_hasNonnegCoeffs ha hb
-  · intro i₁ i₂ j₁ j₂ hi hj
-    let i₁' : Fin (h + m) := ⟨i₁, by simpa using i₁.isLt⟩
-    let i₂' : Fin (h + m) := ⟨i₂, by simpa using i₂.isLt⟩
-    dsimp only [RealRooted.separatedCharacteristicMatrix] at i₁ i₂ ⊢
-    simpa only [List.get_eq_getElem, List.getElem_ofFn] using
-      separatedCharacteristicFinMatrix_has2x2 ha hb i₁' i₂' j₁ j₂ hi hj
+  · dsimp only [RealRooted.separatedCharacteristicMatrix] at i₁ i₂ ⊢
+    simp only [List.get_eq_getElem, List.getElem_ofFn]
+    exact separatedCharacteristicFinMatrix_has2x2 ha hb (i₁.cast (by simp)) (i₂.cast (by simp))
+      j₁ j₂ hi hj
 
 /-- Shifted form of the preservation theorem.  The displayed matrix is the
 parameter form of `M - ρ I`; its upper-triangular differences are unchanged by

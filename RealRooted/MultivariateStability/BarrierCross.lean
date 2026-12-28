@@ -81,16 +81,10 @@ private theorem barrierLine_deriv_signs {m : ℕ} {p : MvPolynomial (Fin m) ℝ}
     (i j : Fin m) {t : ℝ} (ht : 0 ≤ t) :
     deriv (barrierLine i j p z) t ≤ 0 ∧
       deriv (deriv (barrierLine i j p z)) t ≥ 0 := by
-  let F := coordinateRestriction z j p
-  let G := coordinateRestriction z j (MvPolynomial.pderiv i p)
-  have hdata := barrierLine_data hstable habove i j
-  have hroot := coordinateRestriction_roots_lt_of_aboveRoots habove j ht
-  have hpick := PickRatio.deriv_nonpos_and_second_deriv_nonneg F G hdata.1 hdata.2.1
-    hdata.2.2 t hroot
-  have hfun : barrierLine i j p z = fun s => G.eval s / F.eval s := by
-    funext s
-    exact barrierLine_eq_ratio i j p z s
-  rwa [hfun]
+  obtain ⟨hF, hsplits, hpick⟩ := barrierLine_data hstable habove i j
+  rw [funext (barrierLine_eq_ratio i j p z)]
+  exact PickRatio.deriv_nonpos_and_second_deriv_nonneg _ _ hF hsplits hpick t
+    (coordinateRestriction_roots_lt_of_aboveRoots habove j ht)
 
 /-- The MSS barrier is antitone along every nonnegative coordinate direction. -/
 theorem barrierLine_antitoneOn_of_aboveRoots {m : ℕ}

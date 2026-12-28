@@ -96,11 +96,8 @@ theorem IsLowerTriangular.leading_det_map_add_X_smul_interlaces
         (X : ℝ[X]) • (A.submatrix Fin.castSucc Fin.castSucc).map C))
       (det (M.map C + (X : ℝ[X]) • A.map C)) := by
   have hdet₀ := hA.isUnit_det_leading_submatrix hdet
-  rw [Matrix.det_map_add_X_smul_eq_det_mul_of_mul_eq_one _ _ _
-      (Matrix.mul_nonsing_inv _ hdet₀),
-    Matrix.det_map_add_X_smul_eq_det_mul_of_mul_eq_one M A A⁻¹
-      (Matrix.mul_nonsing_inv A hdet)]
-  exact (hA.leading_det_X_smul_one_add_inv_mul_interlaces hdet hinv hM).C_mul_both
-    hdet₀.ne_zero hdet.ne_zero
+  simpa [← mul_assoc, ← C_mul, hdet₀.ne_zero, hdet.ne_zero] using
+    (hA.leading_normalized_det_map_add_X_smul_interlaces hdet hinv hM).C_mul_both
+      hdet₀.ne_zero hdet.ne_zero
 
 end Matrix

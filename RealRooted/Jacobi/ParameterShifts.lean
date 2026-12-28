@@ -262,12 +262,8 @@ theorem _root_.RealRooted.JacobiCoefficientPolynomial.eval_eq_risingFactorial_di
     p.eval (k : ℝ) =
       risingFactorial (b + 1) k / risingFactorial (a + 1) k := by
   have hk := congrArg (fun q : ℝ[X] ↦ q.coeff k) (h k)
-  rw [coeff_jacobiCoefficientPolynomial_self,
-    coeff_diagonalOperator, coeff_jacobiCoefficientPolynomial_self] at hk
-  have hb0 : risingFactorial (b + 1) k ≠ 0 :=
-    (risingFactorial_pos k (by linarith)).ne'
-  rw [div_self hb0, mul_one] at hk
-  exact hk.symm
+  simpa [coeff_jacobiCoefficientPolynomial_self, coeff_diagonalOperator,
+    (risingFactorial_pos k (by linarith : 0 < b + 1)).ne'] using hk.symm
 
 private theorem mul_comp_X_add_C_eq_mul_of_diagonalOperator
     {a b : ℝ} {p : ℝ[X]} (ha : -1 < a) (hb : -1 < b)

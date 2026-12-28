@@ -202,16 +202,12 @@ theorem card_filter_roots_lt_of_mul_coeff_one_le {p : ℝ[X]} (hp : IsPFPolynomi
     (h : R * p.coeff 1 ≤ j * p.coeff 0) :
     (p.roots.filter fun r => -R < r).card < j := by
   by_contra! hcard
-  have hν : 0 < (p.roots.filter fun r => -R < r).card :=
-    lt_of_lt_of_le (Nat.pos_of_ne_zero hj) hcard
-  have hlt := card_filter_roots_lt_pow_mul_sum hp h0 hR one_ne_zero hν
+  have hlt := card_filter_roots_lt_pow_mul_sum hp h0 hR one_ne_zero
+    (lt_of_lt_of_le (Nat.pos_of_ne_zero hj) hcard)
   simp only [pow_one] at hlt
   rw [coeff_one_eq_coeff_zero_mul_sum hp h0] at h
-  have hle : R * (p.roots.map fun r => -r⁻¹).sum ≤ j := by
-    refine le_of_mul_le_mul_left ?_ h0
-    linarith
-  have : (j : ℝ) ≤ (p.roots.filter fun r => -R < r).card := by exact_mod_cast hcard
-  linarith
+  have hj' : (j : ℝ) ≤ (p.roots.filter fun r => -R < r).card := by exact_mod_cast hcard
+  nlinarith [mul_pos h0 (sub_pos.2 hlt), mul_le_mul_of_nonneg_left hj' h0.le]
 
 /-- **Number of roots near zero from `c₀, c₁, c₂`.**  If `R² (c₁² - 2 c₀ c₂) ≤ j c₀²` for a
 positive integer `j`, then the interval `(-R, 0)` contains at most `j - 1` roots of `p`, counted

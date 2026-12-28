@@ -192,15 +192,10 @@ lemma IsInterlacingSeq0Nonneg.sublist_of_realRooted_of_ne
     (hreal : ∀ f ∈ fs, f ≠ 0 → (f ≠ 0 ∧ f.Splits))
     (hne : ∀ f ∈ gs, f ≠ 0) :
     IsInterlacingSeqNonneg gs := by
-  refine ⟨?_, ?_⟩
-  · exact fun p hp => ⟨hreal p (hgs.subset hp) (hne p hp), hfs.2 p (hgs.subset hp)⟩
-  · have hgs0 : IsInterlacingSeq0 gs := hfs.1.sublist hgs
-    rw [isInterlacingSeq_iff_pairwise]
-    refine List.pairwise_iff_get.2 ?_
-    intro i j hij
-    have hinterl := hgs0.interl (i := i) (j := j) hij
-    exact hinterl.toStrictInterl_of_ne
-      (hne _ (List.get_mem _ _)) (hne _ (List.get_mem _ _))
+  refine ⟨fun p hp => ⟨hreal p (hgs.subset hp) (hne p hp), hfs.2 p (hgs.subset hp)⟩, ?_⟩
+  rw [isInterlacingSeq_iff_pairwise]
+  exact (isInterlacingSeq0_iff_pairwise.1 (hfs.1.sublist hgs)).imp_of_mem
+    fun ha hb h => h.toStrictInterl_of_ne (hne _ ha) (hne _ hb)
 
 /-- Concatenating two interlacing sequences that are compatible
     (every element of the first interlaces every element of the second). -/

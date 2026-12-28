@@ -40,14 +40,9 @@ theorem Polynomial.continuous_eval_comp_of_continuous_coeff
     (hcoeff : ∀ i : ℕ, Continuous fun t => (p t).coeff i)
     {x : T → ℝ} (hx : Continuous x) :
     Continuous fun t => (p t).eval (x t) := by
-  rw [show (fun t => (p t).eval (x t)) =
-      fun t => ∑ i ∈ Finset.range (N + 1),
-        (p t).coeff i * x t ^ i by
-    funext t
-    exact Polynomial.eval_eq_sum_range'
-      (Nat.lt_succ_of_le (hdegree t)) (x t)]
-  exact continuous_finsetSum _ fun i _ =>
-    (hcoeff i).mul (hx.pow i)
+  refine Continuous.congr (f := fun t => ∑ i ∈ Finset.range (N + 1), (p t).coeff i * x t ^ i)
+    (continuous_finsetSum _ fun i _ => (hcoeff i).mul (hx.pow i)) fun t => ?_
+  exact (Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le (hdegree t)) (x t)).symm
 
 /-- A continuous polynomial family with a uniform degree bound retains its
 maximal degree locally when the top coefficient is initially nonzero. -/

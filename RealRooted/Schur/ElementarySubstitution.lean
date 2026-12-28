@@ -29,18 +29,14 @@ def activeMatrix {n : ℕ} (a b : Fin n → ℤ) (r : ℤ) :
 theorem activeMatrix_isTotallyNonneg {n : ℕ} {a b : Fin n → ℤ}
     (ha : StrictAnti a) (hb : StrictAnti b) (r : ℤ) :
     (activeMatrix a b r).IsTotallyNonneg := by
-  have ha' : StrictMono (fun i ↦ -a i) := fun i j hij ↦ neg_lt_neg (ha hij)
-  have hb' : StrictMono (fun j ↦ -(b j + r)) :=
-    fun i j hij ↦ by
-      have := hb hij
-      dsimp
-      lia
-  have h := (Matrix.IsTotallyNonneg.one (R := ℝ) (ι := ℤ)).submatrix ha' hb'
-  have heq : (1 : Matrix ℤ ℤ ℝ).submatrix (fun i ↦ -a i)
-      (fun j ↦ -(b j + r)) = activeMatrix a b r := by
-    ext i j
-    simp only [Matrix.submatrix_apply, Matrix.one_apply, neg_inj, activeMatrix]
-  rwa [heq] at h
+  have hb' : StrictMono (fun j ↦ -(b j + r)) := fun i j hij ↦ by
+    have := hb hij
+    dsimp
+    lia
+  convert (Matrix.IsTotallyNonneg.one (R := ℝ) (ι := ℤ)).submatrix
+    (fun i j hij ↦ neg_lt_neg (ha hij)) hb' using 1
+  ext i j
+  simp only [Matrix.submatrix_apply, Matrix.one_apply, neg_inj, activeMatrix]
 
 /-- A common checkerboard sign `ε` at the active positions scales the active matrix by `ε`. -/
 theorem activeMatrix_checkerboard_of_sign {n : ℕ} {a b : Fin n → ℤ} {r : ℤ} {ε : ℝ}

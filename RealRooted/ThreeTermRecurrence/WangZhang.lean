@@ -255,19 +255,13 @@ private lemma Wseq_splits_of_lt {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 
 
 private lemma Wseq_continuous (a c d : ℝ) (z : ℂ) :
     ∀ n, Continuous (fun b => aeval z (Wseq a b c d n)) := by
-  have key : ∀ n, Continuous (fun b => aeval z (Wseq a b c d n)) ∧
-      Continuous (fun b => aeval z (Wseq a b c d (n + 1))) := by
-    intro n
-    induction n with
-    | zero =>
-      refine ⟨?_, ?_⟩ <;> simp only [Wseq, map_one, aeval_X] <;> exact continuous_const
-    | succ n ih =>
-      refine ⟨ih.2, ?_⟩
-      simp only [show n + 1 + 1 = n + 2 by ring, Wseq_succ_succ, map_add, map_mul, aeval_C,
-        aeval_X, Complex.coe_algebraMap]
-      have h1 := ih.1; have h2 := ih.2
-      fun_prop
-  exact fun n => (key n).1
+  intro n
+  induction n using Nat.twoStepInduction with
+  | zero => simp [Wseq, continuous_const]
+  | one => simp [Wseq, continuous_const]
+  | more n h1 h2 =>
+    simp only [Wseq_succ_succ, map_add, map_mul, aeval_C, aeval_X, Complex.coe_algebraMap]
+    fun_prop
 
 private lemma Wseq_splits {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (habcd : a * d ≤ b * c) (n : ℕ) : (Wseq a b c d n).Splits := by

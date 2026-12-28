@@ -332,18 +332,13 @@ theorem derivative_factorialHadamardProduct (f g : ℝ[X]) :
 theorem antiderivative_factorialHadamardProduct (f g : ℝ[X]) :
     antiderivative (factorialHadamardProduct f g) =
       factorialHadamardProduct (antiderivative f) (antiderivative g) := by
-  ext n
-  cases n with
-  | zero =>
-      simp
-  | succ n =>
-      rw [coeff_antiderivative_succ, coeff_factorialHadamardProduct, coeff_factorialHadamardProduct,
-        coeff_antiderivative_succ, coeff_antiderivative_succ]
-      rw [Nat.factorial_succ]
-      have hn : (n + 1 : ℝ) ≠ 0 := by positivity
-      field_simp [hn]
-      norm_num only [Nat.cast_add, Nat.cast_mul]
-      ring_nf
+  ext (_ | n)
+  · simp
+  · rw [coeff_antiderivative_succ, coeff_factorialHadamardProduct, coeff_factorialHadamardProduct,
+      coeff_antiderivative_succ, coeff_antiderivative_succ, Nat.factorial_succ]
+    field_simp
+    norm_num only [Nat.cast_add, Nat.cast_mul]
+    ring_nf
 
 /-- Lemma 10(i), first form: `L (f ( g) = f ⊙ g`. -/
 theorem divFactorial_factorialHadamardProduct (p q : ℝ[X]) :

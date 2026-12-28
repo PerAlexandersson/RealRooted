@@ -733,15 +733,8 @@ theorem TranslationLahParameters.atom_mem_Icc
     (hua : (u, a) ∈ atoms) : 0 ≤ u ∧ u ≤ β ∧ 0 ≤ a := by
   induction h with
   | nil => simp at hua
-  | @translation β atoms h a ha ih =>
-      simp only [List.mem_cons, Prod.mk.injEq] at hua
-      rcases hua with hnew | hold
-      · rcases hnew with ⟨rfl, rfl⟩
-        exact ⟨h.beta_nonneg, le_rfl, ha⟩
-      · exact ih hold
-  | @lah β atoms h b hb ih =>
-      obtain ⟨hu0, huβ, ha0⟩ := ih hua
-      exact ⟨hu0, huβ.trans (by linarith), ha0⟩
+  | @translation β atoms h a ha ih => grind [h.beta_nonneg]
+  | @lah β atoms h b hb ih => grind
 
 /-- Every decreasing list of nonnegative atoms supported in `[0, β]` is
 realized by a finite translation--Lah composition. -/
@@ -783,15 +776,9 @@ theorem atomicMoment_succ_le_mul {ι : Type*} {s : Finset ι}
     (j : ℕ) :
     atomicMoment s w u (j + 1) ≤ β * atomicMoment s w u j := by
   rw [atomicMoment, atomicMoment, mul_sum]
-  apply sum_le_sum
-  intro i hi
+  refine sum_le_sum fun i hi => ?_
   rw [pow_succ]
-  have hfactor : 0 ≤ w i * u i ^ j :=
-    mul_nonneg (hw i hi) (pow_nonneg (hu0 i hi) j)
-  calc
-    w i * (u i ^ j * u i) ≤ w i * u i ^ j * β := by
-      simpa [mul_assoc] using mul_le_mul_of_nonneg_left (huβ i hi) hfactor
-    _ = β * (w i * u i ^ j) := by ring
+  nlinarith [mul_le_mul_of_nonneg_left (huβ i hi) (mul_nonneg (hw i hi) (pow_nonneg (hu0 i hi) j))]
 
 /-- The first three moments of a finite positive atomic measure satisfy the
 Hankel determinant inequality `m₁² ≤ m₀ m₂`. -/

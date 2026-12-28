@@ -113,13 +113,9 @@ theorem StrictInterl.sum_left_of_common_left
     (hne : l ≠ []) :
     StrictInterl h l.sum := by
   rw [← weightedSum_map_one l]
-  apply StrictInterl.weightedSum_left_of_common_left (l.map (fun p => ((1 : ℝ), p))) h
-  · simp
-  · simp_all
-  · exact hpos
-  · simp_all
-  · obtain ⟨p, hp⟩ := List.exists_mem_of_ne_nil l hne
-    exact ⟨(1, p), by simp [hp]⟩
+  obtain ⟨p, hp⟩ := List.exists_mem_of_ne_nil l hne
+  exact StrictInterl.weightedSum_left_of_common_left (l.map (fun p => ((1 : ℝ), p))) h
+    (by simp) (by simp_all) hpos (by simp_all) ⟨(1, p), by simp [hp]⟩
 
 /-- Borcea--Brändén left-cone lemma in the nonnegative-coefficients
 specialization, zero-aware form on lists: if `h ≪₀ f_i` for every summand and

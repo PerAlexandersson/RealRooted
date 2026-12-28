@@ -133,13 +133,8 @@ theorem abs_eval_U_le (n : ℕ) {x : K} (hx : |x| ≤ 1) : |(U K n).eval x| ≤ 
     simp only [eval_add, eval_mul, eval_X] at h
     push_cast
     rw [h]
-    calc |x * (U K n).eval x + (T K (n + 1)).eval x|
-        ≤ |x| * |(U K n).eval x| + |(T K (n + 1)).eval x| := by
-          rw [← abs_mul]; exact abs_add_le _ _
-      _ ≤ 1 * (n + 1) + 1 := by
-          gcongr
-          · exact abs_eval_T_le_one _ hx
-      _ = n + 1 + 1 := by ring
+    nlinarith [abs_add_le (x * (U K n).eval x) ((T K (n + 1)).eval x), abs_mul x ((U K n).eval x),
+      abs_eval_T_le_one (n + 1) hx, mul_le_mul_of_nonneg_right hx (abs_nonneg ((U K n).eval x))]
 
 /-- `|U_(2m+1)(x)| ≤ (2m + 2) |x|` for `|x| ≤ 1`. -/
 theorem abs_eval_U_two_mul_add_one_le (m : ℕ) {x : K} (hx : |x| ≤ 1) :

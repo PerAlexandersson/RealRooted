@@ -499,14 +499,7 @@ theorem card_filter_gt_add_two_le_of_two_le_card_filter_Ioo
     (s.filter (b < ·)).card + 2 ≤ (s.filter (a < ·)).card := by
   have hpart :=
     card_filter_Ioo_add_card_filter_gt_eq_card_filter_gt_of_not_mem s hab hb
-  calc
-    (s.filter (b < ·)).card + 2
-        ≤ (s.filter (b < ·)).card +
-            (s.filter (fun r => a < r ∧ r < b)).card :=
-          Nat.add_le_add_left htwo _
-    _ = (s.filter (fun r => a < r ∧ r < b)).card +
-          (s.filter (b < ·)).card := Nat.add_comm _ _
-    _ = (s.filter (a < ·)).card := hpart
+  lia
 
 /-- Polynomial root-count form of
 `card_filter_gt_add_two_le_of_two_le_card_filter_Ioo`. -/

@@ -52,17 +52,12 @@ theorem IsLaguerrePolya.of_tendstoLocallyUniformly {F : ℕ → ℂ → ℂ} {f 
     (hF : ∀ m, IsLaguerrePolya (F m)) (h : TendstoLocallyUniformly F f atTop) :
     IsLaguerrePolya f := by
   refine IsLaguerrePolya.of_forall_approx fun R ε hε => ?_
-  have hU := tendstoLocallyUniformly_iff_forall_isCompact.mp h _
-    (isCompact_closedBall (0 : ℂ) R)
-  rw [Metric.tendstoUniformlyOn_iff] at hU
+  have hU := Metric.tendstoUniformlyOn_iff.mp
+    (tendstoLocallyUniformly_iff_forall_isCompact.mp h _ (isCompact_closedBall (0 : ℂ) R))
   obtain ⟨m, hm⟩ := (hU (ε / 2) (half_pos hε)).exists
   obtain ⟨p, hp, hpd⟩ := (hF m).exists_approx R (half_pos hε)
-  refine ⟨p, hp, fun z hz => ?_⟩
-  calc dist (f z) ((p.map Complex.ofRealHom).eval z)
-      ≤ dist (f z) (F m z) + dist (F m z) ((p.map Complex.ofRealHom).eval z) :=
-        dist_triangle _ _ _
-    _ < ε / 2 + ε / 2 := add_lt_add (hm z (mem_closedBall_zero_iff.mpr hz)) (hpd z hz)
-    _ = ε := add_halves ε
+  exact ⟨p, hp, fun z hz => (dist_triangle _ (F m z) _).trans_lt <| by
+    linarith [hm z (mem_closedBall_zero_iff.mpr hz), hpd z hz]⟩
 
 
 end RealRooted

@@ -90,13 +90,9 @@ theorem IsLowerTriangular.det_submatrix_eq_mul_of_cut {ι R : Type*} [LT ι] [Co
       (M.submatrix (rows ∘ Fin.castAdd b) (cols ∘ Fin.castAdd b)).det *
         (M.submatrix (rows ∘ Fin.natAdd a) (cols ∘ Fin.natAdd a)).det := by
   rw [← Matrix.det_submatrix_equiv_self finSumFinEquiv (M.submatrix rows cols)]
-  rw [← Matrix.fromBlocks_toBlocks
-    ((M.submatrix rows cols).submatrix finSumFinEquiv finSumFinEquiv)]
-  have hzero : ((M.submatrix rows cols).submatrix
-      finSumFinEquiv finSumFinEquiv).toBlocks₁₂ = 0 := by
-    ext i j
-    exact hM (hcut i j)
-  rw [hzero, Matrix.det_fromBlocks_zero₁₂]
+  set N := (M.submatrix rows cols).submatrix finSumFinEquiv finSumFinEquiv
+  have hzero : N.toBlocks₁₂ = 0 := Matrix.ext fun i j => hM (hcut i j)
+  rw [← Matrix.fromBlocks_toBlocks N, hzero, Matrix.det_fromBlocks_zero₁₂]
   rfl
 
 /-- Sharp single-inequality zero-cut factorization: for strictly increasing row and column
