@@ -71,17 +71,8 @@ theorem wordExponent_eq_sum_wordExponent_blocks {N m : ℕ}
     wordExponent w =
       ∑ i : Fin c.length, wordExponent (w ∘ c.embedding i) := by
   unfold wordExponent
-  calc
-    (∑ i, Finsupp.single (w i) 1) =
-        ∑ x : (Σ i : Fin c.length, Fin (c.blocksFun i)),
-          Finsupp.single (w (c.blocksFinEquiv x)) 1 :=
-      (c.blocksFinEquiv.sum_comp
-        (fun j => Finsupp.single (w j) 1)).symm
-    _ = ∑ i : Fin c.length,
-        ∑ j : Fin (c.blocksFun i),
-          Finsupp.single (w (c.embedding i j)) 1 := by
-      rw [Fintype.sum_sigma]
-      rfl
+  rw [← c.blocksFinEquiv.sum_comp, Fintype.sum_sigma]
+  rfl
 
 /-- Reindex blockwise strict words by dependent strict blocks, and split each
 content monomial across the blocks. -/

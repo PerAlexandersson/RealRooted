@@ -282,18 +282,14 @@ private def xf (b : ℕ → ℝ) (d : ℕ) (t : ℕ) : ℝ := b t * (t.factorial
 private theorem xf_lc {d : ℕ} {b : ℕ → ℝ} (hb : IsULC d b) (k : ℕ) :
     xf b d k * xf b d (k + 2) ≤ xf b d (k + 1) ^ 2 := by
   by_cases hk : k + 2 ≤ d
-  · obtain ⟨r, hr⟩ : ∃ r, d = k + 2 + r := ⟨d - k - 2, by lia⟩
+  · obtain ⟨r, rfl⟩ : ∃ r, d = k + 2 + r := ⟨d - k - 2, by lia⟩
     have h := hb.2.2.2 (k + 1) (by lia) (by lia)
-    simp only [add_tsub_cancel_right] at h
-    rw [show d - (k + 1) + 1 = r + 2 by lia, show d - (k + 1) = r + 1 by lia] at h
-    simp only [xf]
-    rw [show d - k = r + 2 by lia, show d - (k + 2) = r by lia,
-      show d - (k + 1) = r + 1 by lia]
-    simp only [Nat.factorial_succ]
+    simp only [xf, add_tsub_cancel_right, show k + 2 + r - (k + 1) = r + 1 by lia,
+      show k + 2 + r - k = r + 2 by lia, show k + 2 + r - (k + 2) = r by lia,
+      Nat.factorial_succ] at h ⊢
     push_cast at h ⊢
-    have := mul_le_mul_of_nonneg_right h (by positivity :
+    linear_combination mul_le_mul_of_nonneg_right h (by positivity :
       (0:ℝ) ≤ ((k:ℝ) + 1) * ((r:ℝ) + 1) * (k.factorial : ℝ) ^ 2 * (r.factorial : ℝ) ^ 2)
-    linear_combination this
   · simp only [xf, hb.2.1 (k + 2) (by lia), zero_mul, mul_zero]; positivity
 
 private theorem xf_nonneg {d : ℕ} {b : ℕ → ℝ} (hb : IsULC d b) (t : ℕ) : 0 ≤ xf b d t := by

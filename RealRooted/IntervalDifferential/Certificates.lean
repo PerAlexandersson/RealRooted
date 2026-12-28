@@ -62,11 +62,7 @@ theorem zigzag_quadratic_certificate (d : ℕ) (a b : ℝ) (F : ℝ[X]) :
         (C ((d + 3 : ℕ) : ℝ) * (C a - X) ^ 2 +
           C ((5 * d + 6 : ℕ) : ℝ) -
           C ((d + 2 : ℕ) : ℝ) * C (a ^ 2 + b ^ 2)) * F ^ 2 := by
-  simp only [zigzagLinearFactor, zigzagQuadraticFactor, zigzagJ, zigzagK,
-    zigzagOperator_apply, derivative_sub, derivative_add, derivative_mul,
-    derivative_pow, derivative_C, derivative_X, derivative_one, zero_mul]
-  simp only [map_add, map_sub, map_mul, map_pow, map_one, map_natCast, map_ofNat,
-    Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+  simp [zigzagLinearFactor, zigzagQuadraticFactor, zigzagJ, zigzagK, zigzagOperator_apply, C_ofNat]
   ring
 
 /-- The certificate makes the quadratic insertion have the opposite sign to

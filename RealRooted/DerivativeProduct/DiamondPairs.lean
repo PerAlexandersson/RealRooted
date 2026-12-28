@@ -129,14 +129,9 @@ theorem IsEndpointReplacement.isRealRootedIn_and_hasPosLeadingCoeff {f q : ℝ[X
   rcases h with rfl | ⟨a, u, _, hfu, rfl⟩
   · exact ⟨hf, hfpos⟩
   · have hu := (IsRealRootedIn.mul_iff.mp (hfu ▸ hf)).2
-    have hupos : HasPosLeadingCoeff u := by
-      change 0 < u.leadingCoeff
-      have hp : 0 < f.leadingCoeff := hfpos
-      simpa only [hfu, leadingCoeff_mul, leadingCoeff_X_add_C, one_mul] using hp
     refine ⟨(IsRealRootedIn.X (by norm_num)).mul hu, ?_⟩
-    change 0 < (X * u).leadingCoeff
-    simpa only [leadingCoeff_mul, leadingCoeff_X, one_mul] using
-      (show 0 < u.leadingCoeff from hupos)
+    simpa only [HasPosLeadingCoeff, hfu, leadingCoeff_mul, leadingCoeff_X_add_C, leadingCoeff_X,
+      one_mul] using hfpos
 
 /-- A single endpoint replacement is an upper equal-degree interlacer. -/
 theorem IsEndpointReplacement.strictInterl {f q : ℝ[X]}

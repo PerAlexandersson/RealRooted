@@ -171,13 +171,9 @@ theorem wronskian_realAffineLineRestriction_pderiv
       realAffineLineRestriction a b
         (∑ j, MvPolynomial.C (b j) *
           MvPolynomial.rayleighDifference P i j) := by
-  rw [Polynomial.wronskian, derivative_realAffineLineRestriction,
-    derivative_realAffineLineRestriction]
-  unfold realAffineLineRestriction
-  rw [← map_mul, ← map_mul, ← map_sub]
-  congr 1
-  rw [mul_comm (directionalPDeriv b (MvPolynomial.pderiv i P)) P,
-    MvPolynomial.pderiv_mul_directionalPDeriv_sub]
+  simp only [Polynomial.wronskian, derivative_realAffineLineRestriction]
+  simp only [realAffineLineRestriction, ← map_mul, ← map_sub]
+  rw [mul_comm _ P, MvPolynomial.pderiv_mul_directionalPDeriv_sub]
 
 /-- Rayleigh nonnegativity orients every affine-line Wronskian between a
 coordinate derivative and the original polynomial. -/

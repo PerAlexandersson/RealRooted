@@ -117,15 +117,10 @@ lemma CoeffLogConcaveUpTo.strict_decrease_next {d : ℕ} {a : ℕ → ℝ}
     (hpos_next : a (k + 1) ≠ 0) :
     a (k + 2) < a (k + 1) := by
   have hlc_k := hlc (k + 1) (by lia) (by lia)
-  rw [show (k + 1) - 1 = k by lia,
-    show (k + 1) + 1 = k + 2 by lia] at hlc_k
-  have hmid_nonneg : 0 ≤ a (k + 1) :=
-    hnonneg (k + 1) (by lia)
-  have hmid_pos : 0 < a (k + 1) :=
-    lt_of_le_of_ne hmid_nonneg (Ne.symm hpos_next)
-  by_contra hnot
-  push Not at hnot
-  nlinarith [hlc_k, hdrop, hmid_pos, hnot]
+  simp only [Nat.add_sub_cancel] at hlc_k
+  have hmid_pos : 0 < a (k + 1) := (hnonneg (k + 1) (by lia)).lt_of_ne' hpos_next
+  by_contra! hnot
+  nlinarith
 
 /-- If a nonnegative log-concave sequence strictly increases at `k`, then it
 strictly increases at the previous adjacent pair, provided the middle term is

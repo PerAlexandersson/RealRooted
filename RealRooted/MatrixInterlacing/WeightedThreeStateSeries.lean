@@ -103,14 +103,10 @@ theorem weightedThreeStateRow_series_mul {a b c eta : ℝ} (hc : c ≠ 0) :
         PowerSeries.mk (weightedThreeStateRow a b c eta) =
       (1 - PowerSeries.C (C c) * PowerSeries.X) ^ 2 -
         PowerSeries.C (C eta * X) * PowerSeries.X ^ 2 := by
-  have h := mk_mul_cubic (weightedThreeStateRow a b c eta) (C (3 * c))
-    (C a * X - C (3 * c ^ 2)) (C (c ^ 3) + C (b - a * c) * X)
-    (weightedThreeStateRow_add_three hc)
-  rcases weightedThreeStateRow_initial a b c eta hc with ⟨h0, h1, h2⟩
-  rw [h0, h1, h2] at h
-  simp only [map_add, map_sub, map_mul, map_one, map_ofNat, map_pow] at h
-  simp only [map_mul]
-  convert h using 1 <;> ring
+  have := mk_mul_cubic (weightedThreeStateRow a b c eta) _ _ _ (weightedThreeStateRow_add_three hc)
+  simp only [weightedThreeStateRow_initial a b c eta hc, map_add, map_sub, map_mul, map_one,
+    map_ofNat, map_pow] at this ⊢
+  convert this using 1 <;> ring
 
 /-- The rational-series identification inherited from issue #2088, in its
 original `u = z / (1-cz)` form. All inverses are formal inverses with constant

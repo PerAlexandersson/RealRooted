@@ -303,18 +303,11 @@ namespace IsPFPolynomial
 theorem C_mul_X_add_C_sub_C {a d u : ℝ}
     (ha : 0 < a) (hd : 0 ≤ d) (hu : u ≤ 0) :
     IsPFPolynomial (C a * X + C d - C u : ℝ[X]) := by
-  have hlin : (C a * X + C d - C u : ℝ[X]) = C a * X + C (d - u) := by
-    rw [sub_eq_add_neg, add_assoc, ← Polynomial.C_neg, ← Polynomial.C_add]
-    simp [sub_eq_add_neg]
-  rw [hlin]
-  have hfactor : (C a * X + C (d - u) : ℝ[X]) =
-      C a * (X + C ((d - u) / a)) := by
-    rw [mul_add, ← Polynomial.C_mul]
-    congr 1
-    field_simp [ha.ne']
+  have hfactor : (C a * X + C d - C u : ℝ[X]) = C a * (X + C ((d - u) / a)) := by
+    rw [mul_add, ← Polynomial.C_mul, mul_div_cancel₀ _ ha.ne', Polynomial.C_sub]
+    ring
   rw [hfactor]
-  have hdsub : 0 ≤ d - u := by linarith
-  exact (isPFPolynomial_X_add_C (div_nonneg hdsub ha.le)).const_mul ha
+  exact (isPFPolynomial_X_add_C (div_nonneg (by linarith) ha.le)).const_mul ha
 
 /-- PF polynomials are closed under positive affine substitution
 `x ↦ a * x + d` with nonnegative constant term. -/

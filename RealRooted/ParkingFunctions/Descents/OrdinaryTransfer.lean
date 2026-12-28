@@ -158,13 +158,7 @@ theorem wordDescentSum_succ_eq_succ_nsmul_parkingWordDescentSum (n : ℕ) :
     (Finset.univ : Finset (Fin (n + 1) → Fin (n + 2)))
     (fun w => (X : ℤ[X]) ^ (List.ofFn w).descentCount)
     (∑ w ∈ parkingWords (n + 1), (X : ℤ[X]) ^ (List.ofFn w).descentCount)
-  intro c
-  unfold cyclicParkingPreimage
-  change
-    (∑ w ∈ (Finset.univ : Finset (Fin (n + 1) → Fin (n + 2))).filter
-        (fun w => IsParkingWord (relabelWord (finCycle c) w)),
-      (X : ℤ[X]) ^ (List.ofFn w).descentCount) = _
-  exact sum_words_filter_isParkingWord_relabelWord n (finCycle c)
+  exact fun c => sum_words_filter_isParkingWord_relabelWord n (finCycle c)
 
 /-- The extra-alphabet parking-word descent sum is the ordinary integral
 parking-function enumerator in positive length. -/

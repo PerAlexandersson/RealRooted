@@ -122,18 +122,8 @@ univariate degree at most `d`. -/
 theorem IsHomogeneous.natDegree_affineLineRestriction_le
     {σ R : Type*} [CommSemiring R] {P : MvPolynomial σ R} {d : ℕ}
     (hP : P.IsHomogeneous d) (a b : σ → R) :
-    (affineLineRestriction a b P).natDegree ≤ d := by
-  classical
-  unfold affineLineRestriction
-  change (MvPolynomial.eval₂ Polynomial.C
-    (fun i => Polynomial.C (a i) +
-      Polynomial.C (b i) * Polynomial.X) P).natDegree ≤ d
-  rw [MvPolynomial.eval₂_eq]
-  apply Polynomial.natDegree_sum_le_of_forall_le
-  intro m hm
-  apply (Polynomial.natDegree_C_mul_le _ _).trans
-  rw [hP.degree_eq_sum_deg_support hm]
-  exact natDegree_prod_affine_pow_le_total m.support a b m
+    (affineLineRestriction a b P).natDegree ≤ d :=
+  (MvPolynomial.natDegree_affineLineRestriction_le a b P).trans hP.totalDegree_le
 
 /-- If the value at the direction vector is nonzero, a homogeneous
 affine-line restriction has exactly the homogeneous degree. -/
