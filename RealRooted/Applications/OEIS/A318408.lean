@@ -52,17 +52,13 @@ theorem generalizedEulerian_noCommonRoot_succ {c : ℝ} (hc : 0 < c) (n : ℕ) (
   | zero => simp [generalizedEulerian]
   | succ n ih =>
     rintro ⟨h1, h2⟩
-    have hsimple := ((interlaces_generalizedEulerian_succ hc n).toStrictInterl
-      |>.hasSimpleRoots_of_no_common_root ih).2
     have hr := generalizedEulerian_isRoot_neg hc (n + 1) h1
-    have hder := hsimple.eval_derivative_ne_zero h1
+    have hder := ((interlaces_generalizedEulerian_succ hc n).toStrictInterl
+      |>.hasSimpleRoots_of_no_common_root ih).2.eval_derivative_ne_zero h1
     rw [IsRoot.def] at h1 h2
     rw [generalizedEulerian_succ] at h2
-    simp only [eval_add, eval_mul, eval_sub, eval_one, eval_C, eval_X, h1, mul_zero,
-      zero_add] at h2
-    have hne : c * r * (1 - r) ≠ 0 :=
-      mul_ne_zero (mul_ne_zero hc.ne' hr.ne) (by linarith)
-    exact (mul_ne_zero hne hder) h2
+    simp [h1, hder, hc.ne', hr.ne] at h2
+    linarith
 
 namespace Applications.OEIS.A318408
 

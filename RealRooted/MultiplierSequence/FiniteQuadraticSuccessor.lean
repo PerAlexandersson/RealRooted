@@ -199,20 +199,13 @@ theorem lateWeight_first_failure_not_splits {m : ℕ} (hm : 1 ≤ m) :
 theorem lateSuccessor_first_failure_not_splits {m : ℕ} (hm : 1 ≤ m) (R : ℝ) :
     ¬ (lateSuccessorLeft m R ((X + 1) ^ (m + 1))).Splits ∧
       ¬ (lateSuccessorRight m R ((X + 1) ^ (m + 1))).Splits := by
-  have hL : (C (2 * R) + X : ℝ[X]) ≠ 0 := by simpa only [add_comm] using X_add_C_ne_zero (2 * R)
-  have hG : (C R + C 2 * X : ℝ[X]) ≠ 0 := by
-    intro hz
-    have hc := congrArg (fun p : ℝ[X] => p.coeff 1) hz
-    norm_num at hc
-  constructor
-  · intro hs
-    rw [lateSuccessorLeft_eq] at hs
-    exact lateWeight_first_failure_not_splits hm
-      ((splits_mul'.mp hs).2.resolve_right hL)
-  · intro hs
-    rw [lateSuccessorRight_eq] at hs
-    exact lateWeight_first_failure_not_splits hm
-      ((splits_mul'.mp hs).2.resolve_right hG)
+  refine ⟨fun hs => ?_, fun hs => ?_⟩
+  · rw [lateSuccessorLeft_eq] at hs
+    exact lateWeight_first_failure_not_splits hm ((splits_mul'.mp hs).2.resolve_right
+      (by simpa only [add_comm] using X_add_C_ne_zero (2 * R)))
+  · rw [lateSuccessorRight_eq] at hs
+    exact lateWeight_first_failure_not_splits hm ((splits_mul'.mp hs).2.resolve_right
+      fun hz => by simpa using congrArg (fun q : ℝ[X] => q.coeff 1) hz)
 
 /-- At the next cap both successor coordinates fail PF. -/
 theorem lateSuccessor_first_failure {m : ℕ} (hm : 1 ≤ m) (R : ℝ) :

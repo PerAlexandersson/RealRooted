@@ -100,13 +100,9 @@ theorem laurentCoeff_subst_neg (f p : PowerSeries R) (hp : constantCoeff p = 0) 
   rw [coeff_laurentCoeff, coeff_subst' hs]
   change φ (∑ᶠ j, coeff j f • coeff n (laurentMonomial p _ ^ j)) = _
   rw [φ.map_finsum (coeff_subst_finite' hs f n), finsum_eq_single _ 1]
-  · change (coeff 1 f • coeff n (laurentMonomial p (-1) ^ 1)).coeff (-1) = _
-    simp only [pow_one, AddMonoidAlgebra.coeff_smul, Finsupp.smul_apply,
-      coeff_laurentMonomial, ite_true, smul_eq_mul, coeff_C_mul]
+  · simp [φ, coeff_laurentMonomial, coeff_C_mul]
   · intro j hj
-    change (coeff j f • coeff n (laurentMonomial p (-1) ^ j)).coeff (-1) = 0
-    rw [laurentMonomial_pow, AddMonoidAlgebra.coeff_smul, Finsupp.smul_apply, coeff_laurentMonomial]
-    rw [ite_eq_right (by lia : (j : ℤ) * -1 ≠ -1), smul_zero]
+    simp [φ, laurentMonomial_pow, coeff_laurentMonomial, hj]
 
 /-- A quadratic with positive-order leading term and normalized linear term
 has at most one formal power-series solution. -/

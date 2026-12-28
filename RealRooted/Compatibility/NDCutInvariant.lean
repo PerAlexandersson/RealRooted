@@ -47,18 +47,14 @@ theorem isInterlacingSeq0NonnegRealRooted_of_mem_C_nonneg
     (fs : List ℝ[X])
     (hfs : ∀ p ∈ fs, ∃ a : ℝ, 0 ≤ a ∧ p = C a) :
     IsInterlacingSeq0NonnegRealRooted fs := by
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [isInterlacingSeq0_iff_pairwise, List.pairwise_iff_get]
-    intro i j _
-    obtain ⟨a, _, ha⟩ := hfs _ (List.get_mem fs i)
-    obtain ⟨b, _, hb⟩ := hfs _ (List.get_mem fs j)
-    rw [ha, hb]
-    exact interl_C_C a b
-  · intro p hp
-    obtain ⟨a, ha, rfl⟩ := hfs p hp
+  refine ⟨⟨isInterlacingSeq0_iff_pairwise.2 (List.pairwise_iff_get.2 fun i j _ => ?_),
+    fun p hp => ?_⟩, fun p hp hp_ne => ?_⟩
+  · obtain ⟨a, -, ha⟩ := hfs _ (List.get_mem fs i)
+    obtain ⟨b, -, hb⟩ := hfs _ (List.get_mem fs j)
+    simpa only [ha, hb] using interl_C_C a b
+  · obtain ⟨a, ha, rfl⟩ := hfs p hp
     exact hasNonnegCoeffs_C ha
-  · intro p hp hp_ne
-    obtain ⟨a, _, rfl⟩ := hfs p hp
+  · obtain ⟨a, -, rfl⟩ := hfs p hp
     exact isRealRooted_of_deg_zero hp_ne (by simp)
 
 /-- Structural data for an ordered two-colour cut recurrence.

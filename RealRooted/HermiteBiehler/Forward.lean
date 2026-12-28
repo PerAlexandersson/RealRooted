@@ -173,17 +173,10 @@ theorem im_partialfraction_nonpos {f g : ℝ[X]} (z : ℂ) (hz : 0 < z.im) (c₀
         = (c₀ : ℂ) + (f.roots.map (fun s => (residue s : ℂ) / (z - (s : ℂ)))).sum) :
     ((complexify g).eval z / (complexify f).eval z).im ≤ 0 := by
   rw [h_id, Complex.add_im, Complex.ofReal_im, zero_add, multiset_sum_im, Multiset.map_map]
-  apply multiset_sum_nonpos
-  intro y hy
-  simp only [Multiset.mem_map] at hy
-  obtain ⟨s, hsf, rfl⟩ := hy
-  simp only [Function.comp_apply]
-  have h_div :
-      (residue s : ℂ) / (z - (s : ℂ)) =
-        (residue s : ℂ) * (1 / (z - (s : ℂ))) := by
-    ring
-  rw [h_div]
-  exact im_real_mul_nonpos (residue s) _ (hres s hsf) (le_of_lt (inv_sub_real_im_neg s hz))
+  refine multiset_sum_nonpos _ fun y hy => ?_
+  obtain ⟨s, hsf, rfl⟩ := Multiset.mem_map.mp hy
+  rw [Function.comp_apply, div_eq_mul_one_div]
+  exact im_real_mul_nonpos _ _ (hres s hsf) (inv_sub_real_im_neg s hz).le
 
 private theorem finset_sum_eq_multiset_map_sum (M : Multiset ℝ) (hnd : M.Nodup)
     (h : ℝ → ℂ) :
@@ -286,18 +279,13 @@ theorem hermiteBiehlerPolynomial_factor_common_root {f g : ℝ[X]} {r : ℝ}
     (hrf : f.IsRoot r) (hrg : g.IsRoot r) :
     hermiteBiehlerPolynomial f g
       = (X - C (r : ℂ)) * hermiteBiehlerPolynomial (f /ₘ (X - C r)) (g /ₘ (X - C r)) := by
-  have hff : f = (X - C r) * (f /ₘ (X - C r)) := (mul_divByMonic_eq_iff_isRoot.mpr hrf).symm
-  have hgg : g = (X - C r) * (g /ₘ (X - C r)) := (mul_divByMonic_eq_iff_isRoot.mpr hrg).symm
+  have hmap (h : ℝ[X]) (hr : h.IsRoot r) :
+      h.map Complex.ofRealHom
+        = (X - C (r : ℂ)) * ((h /ₘ (X - C r)).map Complex.ofRealHom) := by
+    conv_lhs => rw [← mul_divByMonic_eq_iff_isRoot.mpr hr]
+    simp
   unfold hermiteBiehlerPolynomial complexify
-  have hcf : (f.map Complex.ofRealHom)
-      = (X - C (r : ℂ)) * ((f /ₘ (X - C r)).map Complex.ofRealHom) := by
-    conv_lhs => rw [hff]
-    simp
-  have hcg : (g.map Complex.ofRealHom)
-      = (X - C (r : ℂ)) * ((g /ₘ (X - C r)).map Complex.ofRealHom) := by
-    conv_lhs => rw [hgg]
-    simp
-  rw [hcf, hcg]
+  rw [hmap f hrf, hmap g hrg]
   ring
 
 theorem isUpperHalfPlaneStable_of_cofactor {f g : ℝ[X]} {r : ℝ}

@@ -240,19 +240,13 @@ theorem laguerre_eval_eq_eval_sq_mul_rootSumSq_of_splits
     {p : ℝ[X]} (hp : p.Splits) {x : ℝ} (hx : ¬p.IsRoot x) :
     p.derivative.eval x ^ 2 - p.eval x * p.derivative.derivative.eval x =
       p.eval x ^ 2 * (p.roots.map fun r ↦ (x - r)⁻¹ ^ 2).sum := by
-  have hdist : ∀ r ∈ p.roots, x - r ≠ 0 := by
-    intro r hr hzero
-    apply hx
-    have hp0 : p ≠ 0 := by
-      intro hpzero
-      apply hx
-      simp [hpzero, Polynomial.IsRoot.def]
-    have : x = r := sub_eq_zero.mp hzero
-    subst x
-    exact (mem_roots hp0).mp hr
-  have hmain := laguerre_eval_eq_eval_sq_mul_rootSumSq
-    p.leadingCoeff x p.roots hdist
-  simpa only [← hp.eq_prod_roots] using hmain
+  have hp0 : p ≠ 0 := by
+    rintro rfl
+    simp [Polynomial.IsRoot.def] at hx
+  have hdist : ∀ r ∈ p.roots, x - r ≠ 0 := fun r hr hzero =>
+    hx (sub_eq_zero.mp hzero ▸ (mem_roots hp0).mp hr)
+  simpa only [← hp.eq_prod_roots] using
+    laguerre_eval_eq_eval_sq_mul_rootSumSq p.leadingCoeff x p.roots hdist
 
 /-- Formula API for the opaque ray operator, derived from its linear-map
 package and its values on monomials. -/

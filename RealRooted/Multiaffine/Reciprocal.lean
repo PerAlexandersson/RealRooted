@@ -132,14 +132,9 @@ theorem isMultiaffine_signedMultiaffineReciprocal
     {R sigma : Type*} [CommRing R] [Fintype sigma]
     (P : MvPolynomial sigma R) :
     MvPolynomial.IsMultiaffine (signedMultiaffineReciprocal P) := by
-  intro i
   unfold signedMultiaffineReciprocal
   rw [MvPolynomial.sum_def]
-  refine (MvPolynomial.degreeOf_sum_le i P.support fun d =>
-    MvPolynomial.monomial (complementExponent d)
-      ((-1 : R) ^ (d.sum fun _ n => n) * P.coeff d)).trans ?_
-  apply Finset.sup_le
-  intro d hd
+  refine MvPolynomial.IsMultiaffine.sum fun d _ i => ?_
   by_cases hc :
       (-1 : R) ^ (d.sum fun _ n => n) * P.coeff d = 0
   · simp [hc, MvPolynomial.degreeOf_zero]

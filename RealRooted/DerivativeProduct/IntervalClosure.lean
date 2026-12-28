@@ -74,17 +74,13 @@ theorem isRealRootedIn_derivProduct_Icc_of_splits {w : ℝ[X]} {c : ℕ → ℝ}
     (hf : IsRealRootedIn (Icc u v) f) (hg : IsRealRootedIn (Icc u v) g)
     (hne : derivProduct w c f g ≠ 0) (hs : (derivProduct w c f g).Splits) :
     IsRealRootedIn (Icc u v) (derivProduct w c f g) := by
-  refine ⟨hne, hs, fun x hx ↦ ?_⟩
-  by_contra hxn
-  have hroot : (derivProduct w c f g).eval x = 0 := (mem_roots hne).mp hx
-  rcases le_or_gt u x with hux | hxu
-  · have hvx : v < x := by exact lt_of_not_ge (fun hxv ↦ hxn ⟨hux, hxv⟩)
-    exact eval_derivProduct_ne_zero_of_roots_lt hc0 hc
-      (hf.mono fun _ hr ↦ hr.2.trans_lt hvx) (hg.mono fun _ hr ↦ hr.2.trans_lt hvx)
-      (hw x hxn) hroot
-  · exact eval_derivProduct_ne_zero_of_roots_gt hc0 hc
-      (hf.mono fun _ hr ↦ hxu.trans_le hr.1) (hg.mono fun _ hr ↦ hxu.trans_le hr.1)
-      (hw x hxn) hroot
+  refine ⟨hne, hs, fun x hx ↦ of_not_not fun hxn ↦ ?_⟩
+  have hroot := (mem_roots hne).mp hx
+  rcases not_and_or.mp hxn with hxu | hvx
+  · have hgt : ∀ r ∈ Icc u v, x < r := fun r hr ↦ (not_le.mp hxu).trans_le hr.1
+    exact eval_derivProduct_ne_zero_of_roots_gt hc0 hc (hf.mono hgt) (hg.mono hgt) (hw x hxn) hroot
+  · have hlt : ∀ r ∈ Icc u v, r < x := fun r hr ↦ hr.2.trans_lt (not_le.mp hvx)
+    exact eval_derivProduct_ne_zero_of_roots_lt hc0 hc (hf.mono hlt) (hg.mono hlt) (hw x hxn) hroot
 
 /-- A nonzero real-rooted derivative product stays in an interval root set when the weight
 is nonnegative outside that set. Unbounded intervals are allowed. -/

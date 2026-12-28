@@ -83,17 +83,9 @@ lemma exists_zero_to_pos_edge_of_irreducible [Finite n]
     {i₀ : n} (hi₀_zero : v i₀ = 0) :
     ∃ j i : n, v j = 0 ∧ 0 < v i ∧ 0 < A j i := by
   let _ := Fintype.ofFinite n
-  let T : Set n := {i | v i = 0}
-  have hT_nonempty : T.Nonempty := ⟨i₀, by simp [T, hi₀_zero]⟩
-  have hT_ne_univ : T ≠ Set.univ := by
-    intro h_univ
-    exact hv_ne_zero <| funext fun i => by
-      have : i ∈ T := by rw [h_univ]; exact Set.mem_univ i
-      simpa [T] using this
-  obtain ⟨j, hj_T, i, hi_not_T, hAji_pos⟩ :=
-    Irreducible.exists_edge_out (A := A) hA_irred T hT_nonempty hT_ne_univ
-  exact ⟨j, i, by simpa [T] using hj_T,
-    lt_of_le_of_ne (hv_nonneg i) (fun a => hi_not_T (by simpa [T] using a.symm)), hAji_pos⟩
+  obtain ⟨j, hj, i, hi, hAji⟩ := Irreducible.exists_edge_out (A := A) hA_irred {i | v i = 0}
+    ⟨i₀, hi₀_zero⟩ fun h => hv_ne_zero <| funext fun i => (Set.ext_iff.mp h i).mpr trivial
+  exact ⟨j, i, hj, lt_of_le_of_ne (hv_nonneg i) (Ne.symm hi), hAji⟩
 
 omit [DecidableEq n] in
 lemma eigenvector_is_positive_of_irreducible_aux [Fintype n]

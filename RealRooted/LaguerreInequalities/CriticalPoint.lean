@@ -87,14 +87,10 @@ private theorem exists_secondLaguerreForm_eq_pow_mul {f h : ℝ[X]} {ρ : ℝ} {
     ∃ K : ℝ[X], secondLaguerreForm f = C (1 / 12) * ((X - C ρ) ^ k * K) ∧
       K.eval ρ = f.eval ρ * ((k : ℝ) + 1) * ((k : ℝ) + 2) * ((k : ℝ) + 3) * h.eval ρ := by
   obtain ⟨P₁, hf2, hP₁⟩ := exists_derivative_X_sub_C_pow_succ_mul ρ (k + 2) h
-  have hf2' : derivative (derivative f) = (X - C ρ) ^ (k + 1 + 1) * P₁ := by rw [hfd, hf2]
   obtain ⟨P₂, hf3, hP₂⟩ := exists_derivative_X_sub_C_pow_succ_mul ρ (k + 1) P₁
-  have hf3' : derivative (derivative (derivative f)) = (X - C ρ) ^ (k + 1) * P₂ := by rw [hf2', hf3]
   obtain ⟨P₃, hf4, hP₃⟩ := exists_derivative_X_sub_C_pow_succ_mul ρ k P₂
-  have hf4' : derivative (derivative (derivative (derivative f))) = (X - C ρ) ^ k * P₃ := by
-    rw [hf3', hf4]
   refine ⟨3 * (X - C ρ) ^ (k + 4) * P₁ ^ 2 - 4 * (X - C ρ) ^ (k + 4) * h * P₂ + f * P₃, ?_, ?_⟩
-  · rw [secondLaguerreForm, hf4', hf3', hf2', hfd]
+  · rw [secondLaguerreForm, hfd, hf2, hf3, hf4]
     ring
   · simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_X, eval_C, sub_self, hP₃, hP₂, hP₁]
     push_cast

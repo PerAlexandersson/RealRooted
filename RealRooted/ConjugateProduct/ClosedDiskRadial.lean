@@ -82,17 +82,9 @@ theorem forall_isRoot_norm_sq_le_iff_eventually_isSchurStable {p : ℂ[X]}
     (∀ z : ℂ, p.IsRoot z → ‖z‖ ^ 2 ≤ r) ↔
       ∀ᶠ s in 𝓝[>] r, (p.comp (C (Real.sqrt s : ℂ) * X)).IsSchurStable := by
   rw [forall_isRoot_norm_sq_le_iff_eventually_lt]
-  apply eventually_congr
+  refine eventually_congr ?_
   filter_upwards [self_mem_nhdsWithin] with s hs
-  have hspos : 0 < s := hr.trans_lt hs
-  rw [isSchurStable_comp_C_mul_X_iff hp (Real.sqrt_pos.2 hspos)]
-  apply forall_congr'
-  intro z
-  apply imp_congr_right
-  intro _
-  have hsq := Real.sq_sqrt hspos.le
-  have hsqrt := Real.sqrt_nonneg s
-  have hz := norm_nonneg z
-  constructor <;> intro h <;> nlinarith
+  rw [isSchurStable_comp_C_mul_X_iff hp (Real.sqrt_pos.2 (hr.trans_lt hs))]
+  exact forall_congr' fun z => imp_congr_right fun _ => (Real.lt_sqrt (norm_nonneg z)).symm
 
 end Polynomial

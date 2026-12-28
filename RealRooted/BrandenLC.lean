@@ -110,16 +110,12 @@ private lemma im_logDeriv_pos {P : ℂ[X]} (hP : P ≠ 0) {m : ℝ}
   have hne : P.eval z ≠ 0 := fun h => absurd (hroots z h) (not_le.mpr hz)
   refine ⟨hne, ?_⟩
   rw [(IsAlgClosed.splits P).eval_derivative_div_eval_of_ne_zero hne]
-  have hcard : P.roots ≠ 0 := (IsAlgClosed.splits P).roots_ne_zero hdeg.ne'
-  refine im_multiset_sum_pos _ (by simpa using hcard) ?_
-  intro x hx
-  obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hx
+  refine im_multiset_sum_pos _ (by simpa using (IsAlgClosed.splits P).roots_ne_zero hdeg.ne')
+    (Multiset.forall_mem_map_iff.mpr fun r hr => ?_)
   have hrm := hroots r ((mem_roots hP).mp hr)
-  have hzr : z - r ≠ 0 := by rintro h; rw [sub_eq_zero] at h; subst h; linarith
+  have hzr : z - r ≠ 0 := sub_ne_zero.mpr (by rintro rfl; linarith)
   rw [one_div, Complex.inv_im, Complex.sub_im]
-  apply div_pos
-  · linarith
-  · exact Complex.normSq_pos.mpr hzr
+  exact div_pos (by linarith) (Complex.normSq_pos.mpr hzr)
 
 /-- The moment sequence obtained by applying a real first-order shift. -/
 private noncomputable def wstep (w : ℕ → ℂ) (c : ℝ) : ℕ → ℂ :=

@@ -152,14 +152,10 @@ theorem intervalProduct_word_eq_wordMatrix_take_drop
   | zero => simp
   | succ n ih =>
       rw [intervalProduct_succ, ih (by lia),
-        ← List.take_concat_get' (word.drop a) n (by
-          simp only [List.length_drop]
-          lia),
-        wordMatrix_append]
+        ← List.take_concat_get' (word.drop a) n
+          (List.length_drop ▸ Nat.lt_sub_of_add_lt (by lia)), wordMatrix_append]
       congr 1
-      rw [wordMatrix_singleton, chipMatrixNat_word word (a + n) (by lia)]
-      apply congrArg Chip.matrix
-      simp
+      simp [wordMatrix_singleton, chipMatrixNat_word word (a + n) (by lia)]
 
 /-- The chip path sum across a word interval is the corresponding sliced word
 matrix entry. -/

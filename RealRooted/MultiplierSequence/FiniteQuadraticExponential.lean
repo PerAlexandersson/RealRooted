@@ -31,19 +31,13 @@ theorem isFinitePFMultiplierSequence_exp_symmetric_quadratic
     (d : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     IsFinitePFMultiplierSequence d (fun k => Real.exp (t * (k : ℝ) * ((d : ℝ) - k))) := by
   intro p hp hdeg
-  have hstep (n : ℕ) : IsFinitePFMultiplierSequence d
-      (fun k => 1 + (t / (n + 1 : ℕ)) * (k : ℝ) * ((d : ℝ) - k)) := by
-    intro q hq hqdeg
-    exact hq.diagonalOperator_symmetric_quadratic hqdeg zero_le_one
-      (div_nonneg ht (Nat.cast_nonneg _))
-  apply IsPFPolynomial.of_coeff_tendsto
-    (fun n => IsFinitePFMultiplierSequence.pow (hstep n) (n + 1) hp hdeg)
-  intro k
+  refine IsPFPolynomial.of_coeff_tendsto (fun n => IsFinitePFMultiplierSequence.pow
+    (fun hq hqdeg => hq.diagonalOperator_symmetric_quadratic hqdeg zero_le_one
+      (div_nonneg ht (Nat.cast_nonneg (n + 1)))) (n + 1) hp hdeg) fun k => ?_
   simp only [coeff_diagonalOperator]
   apply Filter.Tendsto.mul_const
-  have hlim := Real.tendsto_one_add_div_pow_exp (t * (k : ℝ) * ((d : ℝ) - k))
-  have hshift := (tendsto_add_atTop_iff_nat 1).2 hlim
-  simpa only [div_mul_eq_mul_div] using hshift
+  simpa only [div_mul_eq_mul_div] using (tendsto_add_atTop_iff_nat 1).2
+    (Real.tendsto_one_add_div_pow_exp (t * (k : ℝ) * ((d : ℝ) - k)))
 
 /-- Exponential diagonal operators satisfy the semigroup law for every real generator. -/
 theorem diagonalOperator_exp_add (g : ℕ → ℝ) (s t : ℝ) (p : ℝ[X]) :

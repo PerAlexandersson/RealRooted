@@ -79,15 +79,10 @@ lemma isInterlacingSeq0NonnegRealRooted_oneSupportSeq {n : ℕ} (i : Fin n) :
     split_ifs <;> simp_all only [interl_zero_left, interl_zero_right]; grind
   · simp only [oneSupportSeq, List.forall_mem_ofFn_iff]
     intro k
-    split_ifs
-    · exact hasNonnegCoeffs_one
-    · exact hasNonnegCoeffs_zero
+    split_ifs <;> simp [hasNonnegCoeffs_one, hasNonnegCoeffs_zero]
   · intro p hp hp0
-    refine ⟨hp0, ?_⟩
     obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hp
-    split_ifs
-    · exact Splits.one
-    · exact Splits.zero
+    exact ⟨hp0, by split_ifs <;> simp⟩
 
 lemma isInterlacingSeq0Nonneg_oneSupportSeq {n : ℕ} (i : Fin n) :
     IsInterlacingSeq0Nonneg (oneSupportSeq n i) := by

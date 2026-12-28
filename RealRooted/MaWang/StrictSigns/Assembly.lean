@@ -274,15 +274,11 @@ private lemma listInterlaces_of_interlacing_append_right :
         s ≤ rs.head! →
         (∀ r ∈ rs, r ≤ uR) →
         ListInterlaces rs (s :: ss ++ [uR])
-  | [], [], hrs_ne, _, _, _, _, _ => by lia
-  | [], [r], _, _, _, _, _, _ => by simp_all [ListInterlaces]
-  | [], _ :: _ :: _, _, hint, _, _, _, _
-  | _ :: _, [_], _, hint, _, _, _, _ => by simp [ListInterlaces] at hint
-  | _ :: _, [], hrs_ne, _, _, _, _, _ => by lia
-  | s₂ :: ss, r₁ :: r₂ :: rs, _, hint, s, uR, hs, hR => by
-      obtain ⟨hr₁s₂, hs₂r₂, htail⟩ := hint
-      exact ⟨hs, hr₁s₂, listInterlaces_of_interlacing_append_right
-        (rs := r₂ :: rs) (by lia) htail hs₂r₂ (by simp_all)⟩
+  | [], [], _, _, _, _, _, _ | [], [_], _, _, _, _, _, _ | [], _ :: _ :: _, _, _, _, _, _, _
+  | _ :: _, [], _, _, _, _, _, _ | _ :: _, [_], _, _, _, _, _, _ => by simp_all [ListInterlaces]
+  | s₂ :: ss, r₁ :: r₂ :: rs, _, ⟨hr₁s₂, hs₂r₂, htail⟩, s, uR, hs, hR =>
+      ⟨hs, hr₁s₂, listInterlaces_of_interlacing_append_right (by lia) htail hs₂r₂
+        (by simp_all)⟩
 
 /-- Same-degree assembly: strict sign changes on consecutive roots of `f`
 produce inner roots of `F`; if one additional root of `F` lies strictly to the

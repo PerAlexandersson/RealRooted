@@ -215,18 +215,13 @@ theorem interlaces_of_eq_reflect {P R : ℕ → ℝ[X]} {D₀ : ℕ}
     (hnn : ∀ n, HasNonnegCoeffs (R n)) (hPdeg : ∀ n, (P n).natDegree = D₀ + n)
     (hPpos : ∀ n, 0 < (P n).leadingCoeff)
     (hR : ∀ n, Interlaces (R n) (R (n + 1))) (n : ℕ) : Interlaces (P n) (P (n + 1)) := by
-  have hrev : ∀ m, P m = (R m).reverse := fun m => by rw [hPR, reverse, hdeg]
   have h0 : ∀ m, (R m).coeff 0 ≠ 0 := fun m => by
     have h := hPpos m
     rw [leadingCoeff, hPdeg, hPR, coeff_reflect, revAt_le le_rfl, Nat.sub_self] at h
     exact h.ne'
-  have hneg : ∀ m, ∀ t ∈ (R m).roots, t < 0 := fun m t ht =>
-    lt_of_le_of_ne (roots_nonpos_of_hasNonnegCoeffs (hnn m) t ht) fun h => by
-      have := isRoot_of_mem_roots ht
-      rw [h, IsRoot.def, ← coeff_zero_eq_eval_zero] at this
-      exact h0 m this
-  rw [hrev, hrev]
-  exact interlaces_reverse_of_roots_neg (hR n) (hneg (n + 1)) (hneg n)
+  have hneg := fun m ↦ roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne (hnn m) (h0 m)
+  rw [hPR n, hPR (n + 1)]
+  simpa only [reverse, hdeg] using interlaces_reverse_of_roots_neg (hR n) (hneg (n + 1)) (hneg n)
 
 /-- Splitting of rows from the splitting of their reversals. -/
 theorem splits_of_eq_reflect {P R : ℕ → ℝ[X]} {D₀ : ℕ}

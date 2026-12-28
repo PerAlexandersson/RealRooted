@@ -205,19 +205,14 @@ theorem integral_eq_zero_of_isNullHomologous {f : ℂ → ℂ} {C : Cycle} {U : 
     (hU : IsOpen U)
     (hCU : IsIn C U) (hf : DifferentiableOn ℂ f U) (hnull : IsNullHomologous C U) :
     integral f C = 0 := by
-  by_cases hC : C = 0
-  · subst C
-    simp
-  · obtain ⟨w, hwU, hwtrace⟩ := exists_mem_not_mem_trace hU hCU hC
-    have htwist : DifferentiableOn ℂ (fun z ↦ (z - w) * f z) U :=
-      (differentiableOn_id.sub (differentiableOn_const w)).mul hf
-    have hzero := cycleDixonFunction_eq_zero hU
-      htwist hCU hnull w
-    rw [cycleDixonFunction, ite_eq_left hwU,
-      cycleDixonH1_eq_cycleDixonH2_sub
-        htwist.continuousOn hCU hwtrace,
-      cycleDixonH2_twist_eq_integral hwtrace] at hzero
-    simpa using hzero
+  obtain rfl | hC := eq_or_ne C 0
+  · simp
+  obtain ⟨w, hwU, hwtrace⟩ := exists_mem_not_mem_trace hU hCU hC
+  have htwist : DifferentiableOn ℂ (fun z ↦ (z - w) * f z) U :=
+    (differentiableOn_id.sub_const w).mul hf
+  simpa [cycleDixonFunction, ite_eq_left hwU,
+    cycleDixonH1_eq_cycleDixonH2_sub htwist.continuousOn hCU hwtrace,
+    cycleDixonH2_twist_eq_integral hwtrace] using cycleDixonFunction_eq_zero hU htwist hCU hnull w
 
 /-- Two cycles in an open set have equal integrals against every holomorphic function when their
 winding numbers agree outside the set. -/

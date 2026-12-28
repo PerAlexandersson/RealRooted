@@ -51,19 +51,13 @@ theorem family_turan_stable_of_nondegenerate {c : Parameters} (hc : c.Admissible
     (hcase : c.a₁ = 0 ∨ 0 < c.b₁ + c.tau * c.a₁) (m n : ℕ) :
     turan m n (family c) ≠ 0 ∧
       ∀ z : ℂ, -c.lam < z.re → Polynomial.aeval z (turan m n (family c)) ≠ 0 := by
-  have hnonvanishing : ∀ z : ℂ, -c.lam < z.re →
-      Polynomial.aeval z (turan m n (family c)) ≠ 0 := by
+  have hnv : ∀ z : ℂ, -c.lam < z.re → Polynomial.aeval z (turan m n (family c)) ≠ 0 := by
     intro z hz
-    rcases hcase with ha | hden
+    by_cases ha : c.a₁ = 0
     · exact aeval_family_turan_ne_zero_of_a₁_eq_zero hc ha m n z hz
-    · by_cases ha : c.a₁ = 0
-      · exact aeval_family_turan_ne_zero_of_a₁_eq_zero hc ha m n z hz
-      · exact aeval_family_turan_ne_zero_nondegenerate hc
-          (lt_of_le_of_ne hc.a₁_nonneg (Ne.symm ha)) hden m n z hz
-  refine ⟨?_, hnonvanishing⟩
-  intro heq
-  have h := hnonvanishing (1 - (c.lam : ℂ)) (by simp)
-  simp [heq] at h
+    · exact aeval_family_turan_ne_zero_nondegenerate hc
+        (lt_of_le_of_ne hc.a₁_nonneg (Ne.symm ha)) (hcase.resolve_left ha) m n z hz
+  exact ⟨fun heq => by simpa [heq] using hnv (1 - (c.lam : ℂ)) (by simp), hnv⟩
 
 /-- Admissible parameters outside the completed range have exactly the exponential boundary form. -/
 theorem exponential_boundary_of_not_nondegenerate {c : Parameters} (hc : c.Admissible)

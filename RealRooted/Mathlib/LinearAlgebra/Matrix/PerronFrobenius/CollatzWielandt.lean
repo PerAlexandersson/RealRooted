@@ -356,18 +356,10 @@ lemma le_of_max_le_row_sum
     (hB_nonneg : ∀ i j, 0 ≤ B i j) (h_B_row_sum : ∀ i, ∑ j, B i j = r)
     (hx_nonneg : ∀ i, 0 ≤ x i) (hx_ne_zero : x ≠ 0) (h_le_Bx : c • x ≤ B *ᵥ x) :
     c ≤ r := by
-  classical
   obtain ⟨k, h_xk_pos, h_xk_max⟩ := Pi.exists_pos_maximal_of_nonneg_of_ne_zero hx_nonneg hx_ne_zero
-  have h_le_k := h_le_Bx k
-  simp only [Pi.smul_apply, smul_eq_mul] at h_le_k
-  have h_Bx_le : (B *ᵥ x) k ≤ r * x k := by
-    rw [Matrix.mulVec_apply_eq_sum]
-    calc
-      ∑ j, B k j * x j
-          ≤ (∑ j, B k j) * x k :=
-        sum_mul_le_sum_mul_const_of_forall_le (fun j => B k j) x k (fun j => hB_nonneg k j) h_xk_max
-      _ = r * x k := by rw [h_B_row_sum k]
-  exact le_of_mul_le_mul_right (le_trans h_le_k h_Bx_le) h_xk_pos
+  refine le_of_mul_le_mul_right ((h_le_Bx k).trans ?_) h_xk_pos
+  rw [Matrix.mulVec_apply_eq_sum, ← h_B_row_sum k]
+  exact sum_mul_le_sum_mul_const_of_forall_le (fun j => B k j) x k (fun j => hB_nonneg k j) h_xk_max
 
 omit [Nonempty n] in
 /-- Positive diagonal similarity preserves entrywise nonnegativity. -/

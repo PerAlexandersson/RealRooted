@@ -116,13 +116,9 @@ private theorem foldl_iteratedPDerivAt_single
   induction l generalizing P with
   | nil => simp at hi
   | cons j l ih =>
-    rw [List.foldl_cons]
-    by_cases hji : j = i
-    · subst j
-      simp only [Finsupp.single_eq_same, iteratedPDerivAt]
-      exact foldl_iteratedPDerivAt_single_of_not_mem i l (MvPolynomial.pderiv i P) (by grind)
-    · rw [Finsupp.single_eq_of_ne hji, iteratedPDerivAt]
-      exact ih P (by grind) (by grind)
+    obtain rfl | hji := eq_or_ne j i
+    · simp [iteratedPDerivAt, foldl_iteratedPDerivAt_single_of_not_mem j l _ (by grind)]
+    · simp [Finsupp.single_eq_of_ne hji, iteratedPDerivAt, ih _ (by grind) (by grind)]
 
 @[simp] theorem applyMonomialDifferential_single
     {R sigma : Type*} [CommSemiring R] [Fintype sigma]

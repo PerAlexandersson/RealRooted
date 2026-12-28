@@ -363,14 +363,7 @@ theorem iteratedDerivative_jPolynomial_differentialEquation (m ε d : ℕ) :
     (jPolynomial m ε) (ε + 2) (ε + 4)
     (((m - 1 : ℕ) : ℝ) * ((m - 1 : ℕ) + ε + 3))
     (jPolynomial_differentialEquation m ε) d
-  have hvalue :
-      (((m - 1 : ℕ) : ℝ) - d) * ((m - 1 : ℕ) + d + ε + 3) =
-        ((m - 1 : ℕ) : ℝ) * ((m - 1 : ℕ) + ε + 3) -
-          d * (ε + 4 + d - 1) := by
-    ring
-  have ha : (ε : ℝ) + d + 2 = (ε : ℝ) + 2 + d := by ring
-  have hb : (ε : ℝ) + 2 * d + 4 = (ε : ℝ) + 4 + 2 * d := by ring
-  rwa [hvalue, ha, hb]
+  convert h using 3 <;> ring_nf
 
 /-- The vertical differential identity propagated across every Darboux square
 of the finite-offset triangle. -/

@@ -86,19 +86,11 @@ private theorem exists_seq_ne_add_mem_tendsto (hU : IsOpen U) (hw₀ : w₀ ∈ 
     ∃ s : ℕ → ℂ, (∀ n, s n ≠ 0) ∧ (∀ n, w₀ + s n ∈ U) ∧
       Filter.Tendsto s Filter.atTop (𝓝 0) := by
   obtain ⟨ρ, hρ_pos, hρ_sub⟩ := Metric.isOpen_iff.mp hU w₀ hw₀
-  refine ⟨fun n ↦ ((ρ / 2 / ((n : ℝ) + 1) : ℝ) : ℂ), fun n ↦ ?_, fun n ↦ ?_, ?_⟩
-  · simp only [ne_eq, Complex.ofReal_eq_zero]; positivity
-  · refine hρ_sub ?_
-    rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_pos (by positivity)]
-    linarith [div_le_self (a := ρ / 2) (by linarith)
-      (by linarith [Nat.cast_nonneg (α := ℝ) n] : (1 : ℝ) ≤ (n : ℝ) + 1)]
-  · have h_real : Filter.Tendsto (fun n : ℕ ↦ ρ / 2 / ((n : ℝ) + 1)) Filter.atTop (𝓝 0) := by
-      simpa [div_eq_mul_inv] using
-        ((tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds).inv_tendsto_atTop).const_mul
-          (ρ / 2)
-    have h := (Complex.continuous_ofReal.tendsto (0 : ℝ)).comp h_real
-    rwa [Complex.ofReal_zero] at h
+  obtain ⟨x, -, hx, hx_tendsto⟩ := exists_seq_strictAnti_tendsto' hρ_pos
+  refine ⟨fun n ↦ (x n : ℂ), fun n ↦ ?_, fun n ↦ hρ_sub ?_, ?_⟩
+  · simpa using (hx n).1.ne'
+  · simp [Metric.mem_ball, dist_eq_norm, abs_of_pos (hx n).1, (hx n).2]
+  · exact (Complex.continuous_ofReal.tendsto' 0 0 Complex.ofReal_zero).comp hx_tendsto
 
 /-- Each difference quotient `t ↦ (dslope f (γ t) (w₀ + s) − dslope f (γ t) w₀) / s · deriv γ t`
 is a.e. strongly measurable, being a continuous factor times `deriv γ`. -/

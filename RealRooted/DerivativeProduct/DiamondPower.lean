@@ -50,18 +50,12 @@ theorem isRealRootedIn_sub_C_of_mem_Icc {g : ℝ[X]} {a b r L U : ℝ}
     (hd : g.natDegree ≠ 0) (hr : r ∈ Icc a b)
     (ha : IsRealRootedIn (Icc L U) (g - C a)) (hb : IsRealRootedIn (Icc L U) (g - C b)) :
     IsRealRootedIn (Icc L U) (g - C r) := by
-  have hgne : g ≠ 0 := ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero hd)
-  rcases (leadingCoeff_ne_zero.mpr hgne).lt_or_gt with hneg | hpos
-  · have heq (s : ℝ) : -g - C (-s) = C (-1) * (g - C s) := by
-      simp only [map_neg, C_1]
-      ring
-    have h := isRealRootedIn_sub_C_of_posLeadingCoeff
-      (hasPosLeadingCoeff_neg hneg) (by simpa using hd)
+  rcases ((leadingCoeff_ne_zero (p := g)).2 fun h ↦ hd (by simp [h])).lt_or_gt with hneg | hpos
+  · have heq (s : ℝ) : -g - C (-s) = C (-1) * (g - C s) := by simp [mul_sub]
+    refine (IsRealRootedIn.C_mul_iff (by norm_num : (-1 : ℝ) ≠ 0)).mp (heq r ▸ ?_)
+    exact isRealRootedIn_sub_C_of_posLeadingCoeff (hasPosLeadingCoeff_neg hneg) (by simpa using hd)
       (show -r ∈ Icc (-b) (-a) from ⟨by linarith [hr.2], by linarith [hr.1]⟩)
-      (by rw [heq]; exact hb.C_mul (by norm_num))
-      (by rw [heq]; exact ha.C_mul (by norm_num))
-    rw [heq] at h
-    exact (IsRealRootedIn.C_mul_iff (by norm_num : (-1 : ℝ) ≠ 0)).mp h
+      (heq b ▸ hb.C_mul (by norm_num)) (heq a ▸ ha.C_mul (by norm_num))
   · exact isRealRootedIn_sub_C_of_posLeadingCoeff hpos hd hr ha hb
 
 /-- The all-degree two-endpoint test for diamond power maps, including negative-leading

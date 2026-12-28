@@ -653,15 +653,9 @@ theorem exp_morrisBContinuous_eq_flow (q N : ℕ) (t : ℝ) :
       (Nat.lt_succ_iff.mp i.1.isLt))
     (morrisDegreeSubmodule_eq_elementary q N).symm
   intro i
-  let x := morrisDegreeEquiv q N (morrisElementaryDegree q N i)
-  have hx : (t • morrisBContinuous q N) x =
-      (t * morrisBWeight q i.2.1.conjugate) • x := by
-    rw [smul_apply, morrisBContinuous_morrisElementary]
-    simp only [x, smul_smul]
-  change NormedSpace.exp (t • morrisBContinuous q N) x =
-    morrisBFlowContinuous q N t x
-  rw [ContinuousLinearMap.exp_apply_of_eigenvector _ _ _ hx]
-  exact morrisBFlowContinuous_morrisElementary q N t i |>.symm
+  exact (ContinuousLinearMap.exp_apply_of_eigenvector _ _ _
+    ((congrArg (t • ·) (morrisBContinuous_morrisElementary q N i)).trans (smul_smul ..))).trans
+    (morrisBFlowContinuous_morrisElementary q N t i).symm
 
 /-- The polynomial with coordinate vector `x` in `MorrisDegreeSpace q N`. -/
 def morrisDegreePolynomial (q N : ℕ) (x : MorrisDegreeCoords q N) :

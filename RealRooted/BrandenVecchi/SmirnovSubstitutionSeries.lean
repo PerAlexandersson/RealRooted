@@ -469,16 +469,8 @@ theorem isSmirnovWord_iff_listIsChain {m k : ℕ}
   cases k with
   | zero => simp [IsSmirnovWord]
   | succ k =>
-      rw [List.isChain_ofFn]
-      constructor
-      · intro h n hn
-        let i : Fin k := ⟨n, Nat.lt_of_succ_lt_succ hn⟩
-        simpa [i] using h i
-      · intro h i
-        have hi := h i.val (Nat.succ_lt_succ i.isLt)
-        convert hi using 1
-        · exact congrArg word (Fin.ext rfl)
-        · exact congrArg word (Fin.ext rfl)
+    rw [List.isChain_ofFn, IsSmirnovWord, Fin.forall_iff]
+    simp
 
 /-- The two literal finite sets of Smirnov skeletons agree. -/
 theorem smirnovWords_eq_signedSmirnovWords (q p k : ℕ) :

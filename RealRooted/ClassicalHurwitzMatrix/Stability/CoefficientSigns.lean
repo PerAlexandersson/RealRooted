@@ -149,19 +149,14 @@ theorem hasNonnegCoeffs_of_isRightHalfPlaneStable {p : ℝ[X]}
     (hp : HasPosLeadingCoeff p) (h : IsRightHalfPlaneStable (complexify p)) :
     HasNonnegCoeffs p := by
   refine induction_on_realFactors (S := {z | z.re ≤ 0}) (fun c hc ↦ hasNonnegCoeffs_C hc.le)
-    (fun r q hr hq ↦ ?_) (fun z q hz _ hq ↦ ?_) hp
+    (fun r q hr hq ↦ ?_) (fun z q (hz : z.re ≤ 0) _ hq ↦ ?_) hp
     (fun z hz ↦ not_lt.mp fun hre ↦ h z hre hz)
   · have hr : r ≤ 0 := by simpa using hr
     refine HasNonnegCoeffs.mul (fun k ↦ ?_) hq
     rcases k with _ | _ | k <;> simp [coeff_X, coeff_C, hr]
-  · have hz : z.re ≤ 0 := hz
-    refine HasNonnegCoeffs.mul (fun k ↦ ?_) hq
+  · refine HasNonnegCoeffs.mul (fun k ↦ ?_) hq
     rw [coeff_conjPairQuadratic]
-    split_ifs
-    · exact Complex.normSq_nonneg z
-    · linarith
-    · norm_num
-    · rfl
+    split_ifs <;> first | exact Complex.normSq_nonneg z | linarith
 
 /-- For a real polynomial with positive leading coefficient, the coefficient
 condition in `IsHurwitzStable` is automatic: weak Hurwitz stability is just the

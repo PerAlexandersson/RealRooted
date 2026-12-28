@@ -138,21 +138,10 @@ theorem strictInterl_polynomialShiftStage {f : ℝ[X]}
 /-- Finitely many negative real numbers admit a common negative upper bound. -/
 theorem exists_negative_root_upper_bound (s : Multiset ℝ) :
     ∃ t : ℝ, t < 0 ∧ ∀ r ∈ s, r < 0 → r ≤ t := by
-  induction s using Multiset.induction_on with
-  | empty => exact ⟨-1, by norm_num, by simp⟩
-  | @cons r s ih =>
-    obtain ⟨t, ht, hr⟩ := ih
-    by_cases hr0 : r < 0
-    · refine ⟨max r t, max_lt hr0 ht, ?_⟩
-      intro x hx hx0
-      rcases Multiset.mem_cons.mp hx with rfl | hx
-      · exact le_max_left _ _
-      · exact (hr x hx hx0).trans (le_max_right _ _)
-    · refine ⟨t, ht, ?_⟩
-      intro x hx hx0
-      rcases Multiset.mem_cons.mp hx with rfl | hx
-      · exact (hr0 hx0).elim
-      · exact hr x hx hx0
+  classical
+  have : Nonempty {x : ℝ // x < 0} := ⟨⟨-1, by norm_num⟩⟩
+  obtain ⟨⟨t, ht⟩, hM⟩ := Finset.exists_le (s.toFinset.subtype (· < 0))
+  exact ⟨t, ht, fun r hr hr0 ↦ hM ⟨r, hr0⟩ (by simp [hr])⟩
 
 /-- Above a threshold containing all negative roots, only zero roots remain. -/
 theorem card_filter_gt_eq_rootMultiplicity_zero {p : ℝ[X]} {t : ℝ}

@@ -27,18 +27,12 @@ private theorem factorialHadamardProduct_firstDoubleDeletedTerm_interl
     (hf : IsPFPolynomial f) (hp : IsPFPolynomial p) (hu : u ≤ 0) :
     Interl (factorialHadamardProduct f (divFactorial p))
       (X * factorialHadamardProduct f (divFactorial p - C u * derivative (divFactorial p))) := by
-  have hpL : IsPFPolynomial (divFactorial p) := hp.divFactorial
-  have hT : IsPFPolynomial (divFactorial p - C u * derivative (divFactorial p)) :=
-    divFactorial_sub_C_mul_derivative_pf hp hu
-  have hinterlT :
-      Interl (factorialHadamardProduct f (divFactorial p - C u * derivative (divFactorial p)))
-        (factorialHadamardProduct f (divFactorial p)) :=
-    Interl.factorialHadamardProduct_left hf hT hpL
-      (divFactorial_sub_C_mul_derivative_interl_self hp hu)
-  exact
-    interl_mul_X_of_interl hinterlT
-      (hf.factorialHadamardProduct hT).hasNonnegCoeffs
-      (hf.factorialHadamardProduct hpL).hasNonnegCoeffs
+  have hT := divFactorial_sub_C_mul_derivative_pf hp hu
+  exact interl_mul_X_of_interl
+    (Interl.factorialHadamardProduct_left hf hT hp.divFactorial
+      (divFactorial_sub_C_mul_derivative_interl_self hp hu))
+    (hf.factorialHadamardProduct hT).hasNonnegCoeffs
+    (hf.factorialHadamardProduct hp.divFactorial).hasNonnegCoeffs
 
 /-- Second Schur term in Garloff--Wagner's double-deleted paragraph: the base
 Hadamard product precedes the `JL` transported full right factor. -/

@@ -654,18 +654,12 @@ private theorem interl_theta_add_X_mul_add_theta
     {p q : ℝ[X]} (hp : IsPFPolynomial p) (hq : IsPFPolynomial q)
     (hpq : Interl p q) :
     Interl (RealRooted.theta p + q) (X * p + RealRooted.theta q) := by
-  have hthetaP_Xp : Interl (RealRooted.theta p) (X * p) := hp.interl_theta_X_mul
-  have hthetaP_thetaQ : Interl (RealRooted.theta p) (RealRooted.theta q) :=
-    hpq.theta
-  have hqXp : Interl q (X * p) := (interl_iff_interl_X_mul hp hq).mp hpq
-  have hqthetaQ : Interl q (RealRooted.theta q) := hq.interl_theta
-  have hthetaP_out : Interl (RealRooted.theta p) (X * p + RealRooted.theta q) :=
-    interl_add_right_of_common_left_of_nonneg hthetaP_Xp hthetaP_thetaQ
-      hp.X_mul.hasNonnegCoeffs (theta_preserves_pf hq).hasNonnegCoeffs
-  have hqout : Interl q (X * p + RealRooted.theta q) :=
-    interl_add_right_of_common_left_of_nonneg hqXp hqthetaQ
-      hp.X_mul.hasNonnegCoeffs (theta_preserves_pf hq).hasNonnegCoeffs
-  exact interl_add_left_of_common_right_of_nonneg hthetaP_out hqout
+  have hnn := (theta_preserves_pf hq).hasNonnegCoeffs
+  exact interl_add_left_of_common_right_of_nonneg
+    (interl_add_right_of_common_left_of_nonneg hp.interl_theta_X_mul hpq.theta
+      hp.X_mul.hasNonnegCoeffs hnn)
+    (interl_add_right_of_common_left_of_nonneg ((interl_iff_interl_X_mul hp hq).mp hpq)
+      hq.interl_theta hp.X_mul.hasNonnegCoeffs hnn)
     (theta_preserves_pf hp).hasNonnegCoeffs hq.hasNonnegCoeffs
 
 /-- The constant block `(1,1)/(1,1)` preserves ordered PF pairs. -/

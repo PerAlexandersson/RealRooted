@@ -86,19 +86,15 @@ theorem eq_complexExpGeneratingFunction_of_iteratedDeriv {f : ℂ → ℂ} {gamm
 theorem isLaguerrePolya_iff_jensenPolynomial_splits {f : ℂ → ℂ} {gamma : ℕ → ℝ}
     (hf : Differentiable ℂ f) (hgamma : ∀ k, iteratedDeriv k f 0 = (gamma k : ℂ)) :
     IsLaguerrePolya f ↔ ∀ n, (jensenPolynomial n gamma).Splits := by
-  constructor
-  · intro h n
-    simpa only [hgamma, ofReal_re] using h.jensenPolynomial_splits n
-  · intro h
-    have hsum (R : ℝ) (hR : 0 ≤ R) :
-        Summable (fun k => ‖gamma k‖ * R ^ k / k.factorial) := by
-      simpa only [hgamma, norm_real] using summable_norm_iteratedDeriv_div_factorial hf R hR
-    rw [eq_complexExpGeneratingFunction_of_iteratedDeriv hf hgamma,
-      complexExpGeneratingFunction_eq_tsum]
-    refine ⟨fun n => rescaledJensenPolynomial n gamma, fun n => Or.inr ?_,
-      tendstoLocallyUniformly_eval_complex_rescaledJensenPolynomial_of_summable gamma hsum⟩
-    dsimp only
-    rw [rescaledJensenPolynomial_eq_jensenPolynomial_comp]
-    exact (h n).comp_of_natDegree_le_one ((natDegree_C_mul_le _ _).trans (by simp))
+  refine ⟨fun h n ↦ by simpa only [hgamma, ofReal_re] using h.jensenPolynomial_splits n,
+    fun h ↦ ?_⟩
+  rw [eq_complexExpGeneratingFunction_of_iteratedDeriv hf hgamma,
+    complexExpGeneratingFunction_eq_tsum]
+  refine ⟨fun n => rescaledJensenPolynomial n gamma, fun n => Or.inr ?_,
+    tendstoLocallyUniformly_eval_complex_rescaledJensenPolynomial_of_summable gamma
+      fun R hR ↦ by simpa only [hgamma, norm_real] using
+        summable_norm_iteratedDeriv_div_factorial hf R hR⟩
+  simp only [rescaledJensenPolynomial_eq_jensenPolynomial_comp]
+  exact (h n).comp_of_natDegree_le_one ((natDegree_C_mul_le _ _).trans (by simp))
 
 end RealRooted

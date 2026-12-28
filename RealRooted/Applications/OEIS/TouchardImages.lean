@@ -78,14 +78,10 @@ theorem interlaces_of_touchardDerivativeRow_recurrence
         X ^ 2 * (P n).derivative - X ^ 2 * P n)
     (n : ℕ) :
     Interlaces (P n) (P (n + 1)) := by
-  let nextRow : ℕ → ℝ[X] → ℝ[X] → ℝ[X] := fun _ f g ↦
-    X * f.derivative + (1 + 2 * X) * f - X ^ 2 * g.derivative - X ^ 2 * g
-  have heq := sequence_eq_of_same_lag_two_recurrence nextRow
-    (hzero.trans touchardDerivativeRow_zero.symm)
-    (hone.trans touchardDerivativeRow_one.symm)
-    hrec touchardDerivativeRow_add_two
-  rw [heq n, heq (n + 1)]
-  exact touchardDerivativeRow_interlaces n
+  simpa only [sequence_eq_of_same_lag_two_recurrence
+    (fun _ f g ↦ X * f.derivative + (1 + 2 * X) * f - X ^ 2 * g.derivative - X ^ 2 * g)
+    (hzero.trans touchardDerivativeRow_zero.symm) (hone.trans touchardDerivativeRow_one.symm)
+    hrec touchardDerivativeRow_add_two] using touchardDerivativeRow_interlaces n
 
 /-- The quotient by `X` of the Euler image of a positive-index Touchard row. -/
 def touchardEulerQuotientRow (n : ℕ) : ℝ[X] :=

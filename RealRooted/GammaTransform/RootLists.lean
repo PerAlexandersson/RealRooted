@@ -93,15 +93,10 @@ private lemma interleave_reciprocalCenterRoots_same
       ((ss.interleave rs).reverse.map fun x => x⁻¹) ++
         (List.replicate (2 * m + 1) (-1) ++ ss.interleave rs) := by
   unfold reciprocalCenterRoots
-  rw [List.interleave_append_append_of_length_eq_length]
-  · rw [List.interleave_append_append_of_length_eq_length_add_one]
-    · rw [interleave_replicate_succ]
-      congr 1
-      simpa only [map_interleave, List.map_reverse] using
-        (List.reverse_interleave_of_length_eq_length
-          (l₁ := ss.map fun x => x⁻¹) (l₂ := rs.map fun x => x⁻¹)
-          (by simpa only [List.length_map] using hlen)).symm
-    · simp
+  rw [List.interleave_append_append_of_length_eq_length,
+    List.interleave_append_append_of_length_eq_length_add_one, interleave_replicate_succ]
+  · simp [map_interleave, List.reverse_interleave_of_length_eq_length, hlen]
+  · simp
   · simp [hlen]
 
 private lemma interleave_reciprocalCenterRoots_succ
@@ -111,15 +106,10 @@ private lemma interleave_reciprocalCenterRoots_succ
       ((rs.interleave ss).reverse.map fun x => x⁻¹) ++
         (List.replicate (2 * m + 1) (-1) ++ rs.interleave ss) := by
   unfold reciprocalCenterRoots
-  rw [List.interleave_append_append_of_length_eq_length_add_one]
-  · rw [List.interleave_append_append_of_length_eq_length_add_one]
-    · rw [interleave_replicate_succ]
-      congr 1
-      simpa only [map_interleave, List.map_reverse] using
-        (List.reverse_interleave_of_length_eq_length_add_one
-          (l₁ := rs.map fun x => x⁻¹) (l₂ := ss.map fun x => x⁻¹)
-          (by simpa only [List.length_map] using hlen.symm)).symm
-    · simp
+  rw [List.interleave_append_append_of_length_eq_length_add_one,
+    List.interleave_append_append_of_length_eq_length_add_one, interleave_replicate_succ]
+  · simp [map_interleave, List.reverse_interleave_of_length_eq_length_add_one, hlen]
+  · simp
   · simp [hlen]
 
 /-- Equal gamma degrees give one additional central root on the right transform.

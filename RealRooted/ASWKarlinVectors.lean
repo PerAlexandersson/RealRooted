@@ -99,15 +99,10 @@ theorem exists_phase_avoidsZeros_with_last_lt_nat_mul_pi
       AswKarlinPhaseAvoidsZeros phase θ degree order blocks ∧
         0 < phase ∧
           phase + (N : ℝ) * θ < (orderBound : ℝ) * Real.pi := by
-  let ε := (orderBound : ℝ) * Real.pi - (N : ℝ) * θ
-  have hε : 0 < ε := sub_pos.mpr hmargin
   obtain ⟨phase, hphase_mem, havoid⟩ :=
     exists_phase_mem_Ioo_avoidsZeros_aswKarlinPhasedSineVector
-      (ε := ε) (θ := θ) hε degree order blocks
-  refine ⟨phase, havoid, hphase_mem.1, ?_⟩
-  have hphase_lt : phase < ε := hphase_mem.2
-  dsimp [ε] at hphase_lt
-  linarith
+      (θ := θ) (sub_pos.mpr hmargin) degree order blocks
+  exact ⟨phase, havoid, hphase_mem.1, by linarith [hphase_mem.2]⟩
 
 /-- ASW-indexed form of
 `exists_phase_avoidsZeros_with_last_lt_nat_mul_pi`, using the final sampled

@@ -156,17 +156,7 @@ theorem insertionRow_strictInterl_cubic_add_two {a b : ℝ}
     let w := markedBlockWeights (C a * X ^ 2 + C b * X ^ 3)
     StrictInterl (insertionRow w n) (insertionRow w (n + 2)) ∧
       ∀ x, ¬ ((insertionRow w n).IsRoot x ∧ (insertionRow w (n + 2)).IsRoot x) := by
-  have hsucc : ∀ j,
-      StrictInterl (insertionRow (markedBlockWeights
-        (C a * X ^ 2 + C b * X ^ 3 + C (0 : ℝ) * X ^ 4)) j)
-        (insertionRow (markedBlockWeights
-          (C a * X ^ 2 + C b * X ^ 3 + C (0 : ℝ) * X ^ 4)) (j + 1)) ∧
-      ∀ x, ¬ ((insertionRow (markedBlockWeights
-        (C a * X ^ 2 + C b * X ^ 3 + C (0 : ℝ) * X ^ 4)) j).IsRoot x ∧
-        (insertionRow (markedBlockWeights
-          (C a * X ^ 2 + C b * X ^ 3 + C (0 : ℝ) * X ^ 4)) (j + 1)).IsRoot x) := by
-    intro j
-    simpa using insertionRow_strictInterl_cubic ha hb j
-  simpa using insertionRow_strictInterl_quartic_add_two_of_succ ha hb le_rfl hsucc n
+  simpa using insertionRow_strictInterl_quartic_add_two_of_succ (c := 0) ha hb le_rfl
+    (fun j => by simpa using insertionRow_strictInterl_cubic ha hb j) n
 
 end RealRooted.ExponentialRows

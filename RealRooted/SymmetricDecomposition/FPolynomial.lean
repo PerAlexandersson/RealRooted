@@ -140,19 +140,13 @@ lemma fPolynomial_X_mul_succ (d : ℕ) (p : ℝ[X]) :
     fPolynomial (d + 1) (X * p) = X * fPolynomial d p := by
   refine Polynomial.induction_on' p ?_ ?_
   · intro p q hp hq
-    rw [show X * (p + q) = X * p + X * q by grind, fPolynomial_add, fPolynomial_add, hp, hq]
-    ring
+    rw [mul_add, fPolynomial_add, fPolynomial_add, hp, hq, mul_add]
   · intro n a
-    by_cases h : n ≤ d
-    · have hs : n + 1 ≤ d + 1 := Nat.succ_le_succ h
-      have hf : fPolynomial d (monomial n a) = C a * X ^ n * (X + 1) ^ (d - n) := by
-        simpa [h] using (fPolynomial_monomial d n a)
-      rw [Polynomial.X_mul_monomial, fPolynomial_monomial, hf]
-      grind
-    · have hs : ¬ n + 1 ≤ d + 1 := by lia
-      rw [Polynomial.X_mul_monomial, fPolynomial_monomial]
-      rw [show fPolynomial d (monomial n a) = 0 by simpa [h] using (fPolynomial_monomial d n a)]
-      lia
+    rw [Polynomial.X_mul_monomial, fPolynomial_monomial, fPolynomial_monomial]
+    simp only [Nat.add_le_add_iff_right, Nat.add_sub_add_right]
+    split_ifs
+    · ring
+    · simp
 
 lemma fPolynomial_pad_by_X_add_one_pow {m d : ℕ} {p : ℝ[X]}
     (hm : p.natDegree ≤ m) (hmd : m ≤ d) :

@@ -239,14 +239,8 @@ private lemma fekete_rows_step {m n s : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
       StrictMono rows →
         0 < (A.submatrix rows (fun b : Fin (s + 2) ↦ ⟨j₀ + b.1, by lia⟩)).det := by
   intro rows j₀ hj hrows
-  let M : Matrix (Fin m) (Fin (s + 2)) ℝ :=
-    A.submatrix id (fun b ↦ ⟨j₀ + b.1, by lia⟩)
-  change 0 < (M.submatrix rows id).det
-  apply det_submatrix_pos_of_fekete (M := M) _ _ hrows
-  · intro rows' hrows'
-    exact hsmall (j₀ := j₀) (by lia) hrows'
-  · intro i₀ hi
-    exact hcontig hi hj
+  exact det_submatrix_pos_of_fekete (M := A.submatrix id fun b ↦ ⟨j₀ + b.1, by lia⟩)
+    (fun _ hrows' ↦ by exact hsmall (j₀ := j₀) (by lia) hrows') (fun _ hi ↦ hcontig hi hj) hrows
 
 theorem isTotallyPositiveOfOrder_iff_hasPosContiguousMinorsOfOrder {m n : ℕ} (r : ℕ)
     (A : Matrix (Fin m) (Fin n) ℝ) :

@@ -63,15 +63,11 @@ theorem factorialHadamardProduct_div_X_pow_eq_C {f p : ℝ[X]} {m : ℕ}
       monomial m ((m.factorial : ℝ) * f.coeff m * p.coeff m) := by
     ext k
     rw [coeff_factorialHadamardProduct, coeff_monomial]
-    by_cases hkm : k = m
-    · subst k
-      simp only [Finsupp.single_eq_same]
-    · rw [Finsupp.single_eq_of_ne hkm]
-      rcases lt_or_gt_of_ne hkm with hk | hk
-      · rw [X_pow_dvd_iff.mp hf k hk, mul_zero, zero_mul]
-      · rw [coeff_eq_zero_of_natDegree_lt (hp.trans_lt hk), mul_zero]
-  rw [heq, ← C_mul_X_pow_eq_monomial, mul_comm (C _) (X ^ m),
-    mul_divByMonic_cancel_left _ (monic_X.pow m)]
+    rcases lt_trichotomy k m with hk | rfl | hk
+    · simp [X_pow_dvd_iff.mp hf k hk, hk.ne]
+    · simp
+    · simp [coeff_eq_zero_of_natDegree_lt (hp.trans_lt hk), hk.ne']
+  rw [heq, ← C_mul_X_pow_eq_monomial, mul_comm (C _), mul_divByMonic_cancel_left _ (monic_X.pow m)]
 
 /-- A nonzero PF polynomial has no gaps between its first and last nonzero
 coefficients. The first coefficient need not be the constant coefficient. -/

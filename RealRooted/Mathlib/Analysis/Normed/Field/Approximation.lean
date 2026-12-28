@@ -194,12 +194,8 @@ theorem isClopen_forall_isRoot_im_neg
     p hmonic hdegree hd hcoeff (fun t => IsAlgClosed.splits (p t))
     (isOpen_lt Complex.continuous_im continuous_const)
     (isOpen_lt continuous_const Complex.continuous_im)
-  · exact Set.disjoint_left.mpr (by
-      intro z hzneg hzpos
-      change z.im < 0 at hzneg
-      change 0 < z.im at hzpos
-      exact (not_lt_of_ge hzpos.le) hzneg)
-  · exact fun t z hz => lt_or_gt_of_ne (havoid t z hz)
+    (Set.disjoint_left.mpr fun _ h₁ h₂ => lt_asymm h₁ h₂)
+    (fun t z hz => lt_or_gt_of_ne (havoid t z hz))
 
 /-- Roots of a continuous monic fixed-degree family cannot move from the open
 lower half-plane to the open upper half-plane along a preconnected parameter

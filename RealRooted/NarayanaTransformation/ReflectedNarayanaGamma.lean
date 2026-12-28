@@ -255,14 +255,9 @@ theorem isRoot_reflectedNarayanaGamma_neg_of_ne_zero
   have hroot : (continuousNarayanaGamma theta n).IsRoot r⁻¹ := by
     apply (DegreeDropReversal.isRoot_reflect_inv_iff (inv_ne_zero hr0) hdeg).1
     simpa [reflectedNarayanaGamma] using hr
-  have hGne : continuousNarayanaGamma theta n ≠ 0 := by
-    intro hzero
-    have hcoeff := congrArg (fun p : ℝ[X] ↦ p.coeff 0) hzero
-    rw [continuousNarayanaGamma_coeff_zero] at hcoeff
-    norm_num at hcoeff
-  have hmem : r⁻¹ ∈ (continuousNarayanaGamma theta n).roots :=
-    (mem_roots hGne).2 hroot
-  exact inv_lt_zero'.mp (continuousNarayanaGamma_roots_neg htheta n r⁻¹ hmem)
+  have hGne := (continuousNarayanaGamma_hasPosLeadingCoeff htheta n).ne_zero
+  exact inv_lt_zero'.mp
+    (continuousNarayanaGamma_roots_neg htheta n r⁻¹ ((mem_roots hGne).2 hroot))
 
 /-- Every nonzero root of a reflected continuous Narayana gamma polynomial
 is simple. -/

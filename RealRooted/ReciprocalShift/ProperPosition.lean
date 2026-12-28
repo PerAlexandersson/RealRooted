@@ -34,13 +34,8 @@ private theorem filtered_inverse_data (l : List ℝ)
       ∀ x ∈ inv, x ≤ 0 := by
   dsimp only
   have hdecomp := List.eq_filter_ne_append_replicate_count hsorted hnonpos
-  refine ⟨hdecomp, ?_, by grind, ?_⟩
-  · grind
-  · intro x hx
-    rw [List.mem_map] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    rw [List.mem_reverse] at hy
-    exact (one_div_neg.mpr (by grind)).le
+  refine ⟨hdecomp, by grind, by grind, ?_⟩
+  grind [inv_nonpos]
 
 /-- Inverting interleaved lists allows equal padding or one extra zero on the first list. -/
 private theorem padded_inverse_shapes {ss rs : List ℝ} (k : ℕ)
