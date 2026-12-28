@@ -198,17 +198,13 @@ theorem PreservesOrderedPFPair.iff_commonInput (A B C D : ℝ[X] →ₗ[ℝ] ℝ
     PreservesOrderedPFPair A B C D ↔
       CommonInputColumns A B C D ∧ CommonInputProportional A B C D ∧
         CommonInputSuccessor A B C D := by
-  constructor
-  · intro hpres
-    have htests (N : ℕ) :=
+  refine ⟨fun hpres => ?_, fun ⟨hC, hP, hX⟩ => ?_⟩
+  · have htests (N : ℕ) :=
       (PreservesOrderedPFPairUpTo.iff_commonInput N A B C D).mp (hpres.upTo N)
-    refine ⟨fun h hh => (htests h.natDegree).1 h hh le_rfl,
-      fun h hh => (htests h.natDegree).2.1 h hh le_rfl,
+    exact ⟨fun h hh => (htests _).1 h hh le_rfl, fun h hh => (htests _).2.1 h hh le_rfl,
       fun h hh => (htests (h.natDegree + 1)).2.2 h hh (by lia)⟩
-  · rintro ⟨hC, hP, hX⟩
-    rw [preservesOrderedPFPair_iff_forall_upTo]
-    intro N
-    exact (PreservesOrderedPFPairUpTo.iff_commonInput N A B C D).mpr
+  · rw [preservesOrderedPFPair_iff_forall_upTo]
+    exact fun N => (PreservesOrderedPFPairUpTo.iff_commonInput N A B C D).mpr
       ⟨fun h hh _ => hC h hh, fun h hh _ => hP h hh, fun h hh _ => hX h hh⟩
 
 /-- For at least two rows and columns the three tests on every ordered rectangle characterize

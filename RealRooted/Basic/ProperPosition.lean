@@ -262,15 +262,11 @@ theorem StrictInterl.of_reverse_of_roots_sum_le {f g : ℝ[X]}
   rcases hgf with ⟨hg, hf, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩
   have hss_len := hg.2.length_eq_natDegree_of_coe_eq_roots hss_eq
   have hrs_len := hf.2.length_eq_natDegree_of_coe_eq_roots hrs_eq
-  have hsum_ss : ss.sum = g.roots.sum := by rw [← Multiset.sum_coe, hss_eq]
-  have hsum_rs : rs.sum = f.roots.sum := by rw [← Multiset.sum_coe, hrs_eq]
   rcases hshape with ⟨hlen, _⟩ | ⟨hlen, halt⟩
-  · exfalso
-    lia
-  · refine ⟨hf, hg, rs, ss, hrs, hss, hrs_eq, hss_eq, Or.inr ⟨?_, ?_⟩⟩
-    · lia
-    · apply listAlternates_symm_of_sum_le halt
-      linarith
+  · lia
+  · refine ⟨hf, hg, rs, ss, hrs, hss, hrs_eq, hss_eq, Or.inr ⟨by lia, ?_⟩⟩
+    apply listAlternates_symm_of_sum_le halt
+    rwa [← Multiset.sum_coe, ← Multiset.sum_coe ss, hss_eq, hrs_eq]
 
 /-- Relaxed interlacing convention used in some recursive arguments:
 `Interl f g` holds if either side is zero, or if `StrictInterl f g` holds in the

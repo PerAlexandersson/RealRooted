@@ -32,13 +32,9 @@ theorem Rel.card_filter_eq {α β : Type*} {R : α → β → Prop}
   | zero => simp
   | @cons a b s t hab hrel ih =>
       have hpq : P a ↔ Q b := hpred a (by simp) b (by simp) hab
-      have htail : ∀ c ∈ s, ∀ d ∈ t, R c d → (P c ↔ Q d) :=
-        fun c hc d hd hcd => hpred c (by simp [hc]) d (by simp [hd]) hcd
-      by_cases ha : P a
-      · have hb : Q b := hpq.mp ha
-        simp [ha, hb, ih htail]
-      · have hb : ¬Q b := fun hb => ha (hpq.mpr hb)
-        simp [ha, hb, ih htail]
+      simp only [Multiset.filter_cons, hpq, Multiset.card_add,
+        ih fun c hc d hd => hpred c (by simp [hc]) d (by simp [hd])]
+      split_ifs <;> simp
 
 private theorem rel_uncross_min_cons {α : Type*} [LinearOrder α]
     {R : α → α → Prop} {a b : α} {as bs : Multiset α}

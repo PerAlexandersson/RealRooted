@@ -181,17 +181,13 @@ theorem abs_le_of_isRoot_matchingPolyOn {Δ : ℕ} (hΔ : 2 ≤ Δ) (S : Finset 
     (hS : ∀ w ∈ S, (S.filter (G.Adj w)).card ≤ Δ) {r : ℝ}
     (hr : (G.matchingPolyOn S).IsRoot r) : |r| ≤ 2 * Real.sqrt (Δ - 1) := by
   set t := Real.sqrt (Δ - 1)
-  have hΔ' : (1 : ℝ) < Δ := by exact_mod_cast hΔ
-  have ht : 0 < t := Real.sqrt_pos.mpr (by linarith)
-  have htΔ : t ^ 2 = (Δ : ℝ) - 1 := Real.sq_sqrt (by linarith)
+  have ht : 0 < t := Real.sqrt_pos.mpr (sub_pos.mpr (by exact_mod_cast hΔ))
+  have htΔ : t ^ 2 = (Δ : ℝ) - 1 := Real.sq_sqrt (Real.sqrt_pos.mp ht).le
   have hpos : ∀ x, 2 * t < x → (G.matchingPolyOn S).eval x ≠ 0 := fun x hx =>
     (matchingPolyOn_ratio G ht htΔ hx S hS).1.ne'
-  rw [abs_le]
-  constructor
-  · by_contra h
-    apply hpos (-r) (by linarith)
-    rw [eval_neg_matchingPolyOn, hr.eq_zero, mul_zero]
-  · by_contra h
-    exact hpos r (by linarith) hr.eq_zero
+  refine not_lt.mp fun h => ?_
+  rcases lt_abs.mp h with h | h
+  · exact hpos r (by linarith) hr.eq_zero
+  · exact hpos (-r) (by linarith) (by rw [eval_neg_matchingPolyOn, hr.eq_zero, mul_zero])
 
 end RealRooted

@@ -110,17 +110,13 @@ theorem StrictInterl.wronskian_eval_eq_zero_iff {f g : ℝ[X]}
     (hgpos : HasPosLeadingCoeff g) (x : ℝ) :
     (wronskian f g).eval x = 0 ↔
       wronskian f g = 0 ∨ f.IsRoot x ∧ g.IsRoot x := by
-  constructor
-  · intro hzero
-    by_cases hW : wronskian f g = 0
-    · exact Or.inl hW
-    · right
-      by_contra hx
-      exact (hfg.wronskian_eval_pos_of_ne_zero hfpos hgpos hW hx).ne' hzero
+  refine ⟨fun hzero => ?_, ?_⟩
+  · by_contra hne
+    rw [not_or] at hne
+    exact (hfg.wronskian_eval_pos_of_ne_zero hfpos hgpos hne.1 hne.2).ne' hzero
   · rintro (hW | ⟨hfr, hgr⟩)
-    · simp only [hW, eval_zero]
-    · simp only [wronskian, eval_sub, eval_mul, hfr.eq_zero, hgr.eq_zero,
-        zero_mul, mul_zero, sub_self]
+    · simp [hW]
+    · simp [wronskian, hfr.eq_zero, hgr.eq_zero]
 
 /-- If the left constant coefficient is nonzero, equality of the first
 coefficient ratios of an interlacing pair forces proportionality. -/

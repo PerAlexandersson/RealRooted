@@ -238,18 +238,12 @@ theorem MvRealStable.morrisBFlow {q : ℕ} {t : ℝ} (ht : 0 ≤ t)
     {P : symmetricSubalgebra (Fin q) ℝ}
     (hP : MvRealStable (P : MvPolynomial (Fin q) ℝ)) :
     MvRealStable (morrisBFlow q t P : MvPolynomial (Fin q) ℝ) := by
-  let G := (morrisElementaryEquiv q).symm P
-  have hG : MvRealStable ((esymmAlgHom (Fin q) ℝ q G :
-      symmetricSubalgebra (Fin q) ℝ) : MvPolynomial (Fin q) ℝ) := by
-    rwa [← morrisElementaryEquiv_apply, (morrisElementaryEquiv q).apply_symm_apply]
+  rw [← (morrisElementaryEquiv q).apply_symm_apply P, morrisElementaryEquiv_apply] at hP
   intro x hx
   obtain ⟨y, hy, hxy⟩ := exists_morrisBRootLift ht x hx
-  have hflow := aeval_morrisBFlow t x y hxy G
-  rw [← aeval_complex_eq_eval_complexifyMv] at ⊢
-  change aeval x ((morrisBFlowCoordinates q t G :
-    symmetricSubalgebra (Fin q) ℝ) : MvPolynomial (Fin q) ℝ) ≠ 0
-  rw [hflow, aeval_complex_eq_eval_complexifyMv]
-  exact hG y hy
+  rw [← aeval_complex_eq_eval_complexifyMv]
+  exact (aeval_morrisBFlow t x y hxy _).trans_ne
+    ((aeval_complex_eq_eval_complexifyMv y _).trans_ne (hP y hy))
 
 end
 

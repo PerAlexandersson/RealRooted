@@ -160,15 +160,11 @@ lemma StrictMono.prod_sub_mul_prod_sub_pos_of_interlacing {n : ℕ}
     (k : Fin n) :
     0 < (∏ j : Fin n, (r k - s j)) *
     (∏ j ∈ Finset.univ.erase k, (r k - r j)) := by
-  rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ k)]
-  have h_prod : 0 < (∏ j ∈ Finset.univ.erase k, (r k - r j)) *
-      (∏ j ∈ Finset.univ.erase k, (r k - s j)) := by
-    rw [← Finset.prod_mul_distrib]
-    refine Finset.prod_pos fun x hx ↦ ?_
-    rcases lt_or_gt_of_ne (Finset.ne_of_mem_erase hx) with h | h
-    · exact mul_pos (sub_pos.mpr (hr h)) (sub_pos.mpr (lt_trans (hint x) (hr h)))
-    · exact mul_pos_of_neg_of_neg (sub_neg.mpr (hr h)) (sub_neg.mpr (hint' k x h))
-  nlinarith [hint k]
+  rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ k), mul_right_comm, ← Finset.prod_mul_distrib]
+  refine mul_pos (Finset.prod_pos fun x hx ↦ ?_) (sub_pos.mpr (hint k))
+  rcases lt_or_gt_of_ne (Finset.ne_of_mem_erase hx) with h | h
+  · nlinarith [hr h, hint x]
+  · nlinarith [hr h, hint' k x h]
 
 lemma StrictMono.prod_sub_mul_prod_sub_neg_of_interlacing {n : ℕ}
     (s r : Fin n → ℝ) (hs : StrictMono s)
@@ -212,15 +208,10 @@ lemma Polynomial.roots_sort_eq_of_isRoot {n : ℕ} {p : ℝ[X]} (hp_ne : p ≠ 0
   have hp_eq : p = C p.leadingCoeff * ∏ j : Fin n, (X - C (s j)) :=
     splits_eq_C_mul_prod hp_ne hp_deg s hs_roots hs_sorted.injective
   have hp_roots_eq : p.roots = Multiset.ofList (List.map s (List.finRange n)) := by
-    rw [hp_eq, roots_C_mul _ (mt leadingCoeff_eq_zero.mp hp_ne), roots_prod]
-    · norm_num [List.map]
-      rw [List.ofFn_eq_map]
-    · grind
-  rw [hp_roots_eq, Multiset.coe_sort, List.mergeSort_eq_self]
-  simp only [List.pairwise_iff_get, List.get_eq_getElem, List.getElem_map,
-    List.getElem_finRange, Fin.cast_mk, hs_sorted.le_iff_le, Fin.mk_le_mk,
-    Fin.val_fin_le]
-  grind
+    rw [hp_eq, roots_C_mul _ (mt leadingCoeff_eq_zero.mp hp_ne), roots_prod _ _ (by grind)]
+    simp [List.ofFn_eq_map]
+  rw [hp_roots_eq, Multiset.coe_sort, ← List.ofFn_eq_map, List.mergeSort_eq_self]
+  exact (List.sortedLE_ofFn_iff.2 hs_sorted.monotone).pairwise
 
 lemma StrictInterlSameDegree.interlacing_fin {n : ℕ}
     {p q : ℝ[X]} (h : StrictInterlSameDegree p q)
