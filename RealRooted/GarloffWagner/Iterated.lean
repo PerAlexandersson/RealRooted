@@ -234,14 +234,10 @@ theorem divFactorialShift_factor_strictInterl_of_common_factor
     (hrq : StrictInterl r q) (hq_pos : HasPosLeadingCoeff q)
     (hr_pos : HasPosLeadingCoeff r) :
     StrictInterl (divFactorialShift k f) (divFactorialShift k ((X - C u) * f)) := by
-  have hdeg : 1 ≤ (divFactorialShift (k + 1) f).natDegree := by
-    rw [natDegree_divFactorialShift (k + 1) hf0]
-    lia
-  simpa only [derivative_divFactorialShift_succ,
-    divFactorialShift_X_sub_C_mul_eq_tDeriv] using
-    derivative_strictInterl_tDeriv_of_nonpos_of_common_factor
-      (eps := u) (p := divFactorialShift (k + 1) f) (d := d) (q := q) (r := r)
-      hu hFs hdeg hd_ne hd_splits hF_def hFder_def hrq hq_pos hr_pos
+  simpa only [derivative_divFactorialShift_succ, divFactorialShift_X_sub_C_mul_eq_tDeriv] using
+    derivative_strictInterl_tDeriv_of_nonpos_of_common_factor hu hFs
+      (natDegree_divFactorialShift (k + 1) hf0 ▸ Nat.le_add_left 1 _) hd_ne hd_splits hF_def
+      hFder_def hrq hq_pos hr_pos
 
 theorem antiderivative_C_mul_X_pow (a : ℝ) (k : ℕ) :
     antiderivative (C a * X ^ k) = C (a * (k + 1 : ℝ)⁻¹) * X ^ (k + 1) := by

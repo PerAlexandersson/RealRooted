@@ -134,20 +134,9 @@ namespace Matrix
 lemma dotProduct_pos_of_pos_of_nonneg_ne_zero {n : Type*} [Fintype n]
     {u v : n → ℝ} (hu_pos : ∀ i, 0 < u i) (hv_nonneg : ∀ i, 0 ≤ v i) (hv_ne_zero : v ≠ 0) :
     0 < u ⬝ᵥ v := by
-  change 0 < ∑ i, u i * v i
-  have h_exists_pos : ∃ i, 0 < v i := by
-    by_contra h
-    push Not at h
-    have h_all_zero : ∀ i, v i = 0 := fun i =>
-      le_antisymm (h i) (hv_nonneg i)
-    have h_zero : v = 0 := funext h_all_zero
-    contradiction
-  have h_nonneg : ∀ i ∈ Finset.univ, 0 ≤ u i * v i :=
-    fun i _ => mul_nonneg (le_of_lt (hu_pos i)) (hv_nonneg i)
-  rcases h_exists_pos with ⟨i, hi⟩
-  have hi_mem : i ∈ Finset.univ := Finset.mem_univ i
-  have h_pos : 0 < u i * v i := mul_pos (hu_pos i) hi
-  exact Finset.sum_pos' h_nonneg ⟨i, hi_mem, h_pos⟩
+  obtain ⟨i, hi⟩ := Function.ne_iff.mp hv_ne_zero
+  exact Finset.sum_pos' (fun j _ => mul_nonneg (hu_pos j).le (hv_nonneg j))
+    ⟨i, Finset.mem_univ i, mul_pos (hu_pos i) ((hv_nonneg i).lt_of_ne' hi)⟩
 
 -- This could be a general lemma in the Matrix API
 lemma diagonal_mulVec_ones [DecidableEq n] [Fintype n] (d : n → ℝ) :

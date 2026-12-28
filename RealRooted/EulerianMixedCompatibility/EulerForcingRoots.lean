@@ -62,14 +62,10 @@ private theorem deflatedRow_seed_bound {c : ℕ → ℝ} (hc : ∀ n, 2 ≤ c n)
   · left
     nlinarith [mul_pos ht (by linarith : 0 < c 1 + 2 - t)]
   · right
-    have hW : 27 ≤ (-t + (c 1 + 3)) ^ 2 + (c 1 + 3) * (c 1 + 4) - 3 := by
+    have hW : 10 ≤ (-t + (c 1 + 3)) ^ 2 + (c 1 + 3) * (c 1 + 4) - 3 := by
       nlinarith [sq_nonneg (-t + (c 1 + 3))]
-    have hfac : 4 ≤ t * (1 + t) ^ 2 := by
-      have ht' : 1 ≤ t := le_of_lt (lt_of_not_ge ht1)
-      nlinarith [sq_nonneg (t - 1), mul_nonneg (sub_nonneg.mpr ht')
-        (sq_nonneg (1 + t))]
-    have h := mul_le_mul hfac hW (by norm_num) (by nlinarith)
-    nlinarith only [h]
+    have hfac : 4 ≤ t * (1 + t) ^ 2 := by nlinarith [not_le.mp ht1, sq_nonneg (t - 1)]
+    nlinarith [mul_le_mul hfac hW (by norm_num) (by positivity)]
 
 /-- The complete strict-root package for every positive-rank deflated row.
 In particular, rank `n` has `n - 1` distinct negative roots, and consecutive

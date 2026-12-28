@@ -36,15 +36,11 @@ private theorem derivative_eval_of_raise {n : ℕ}
       (1 - 2 * x) * (shiftedLegendreReal n).derivative.eval x -
         2 * ((n : ℝ) + 1) * (shiftedLegendreReal n).eval x := by
   have hd := congrArg (fun q : ℝ[X] => q.derivative.eval x) hraise
-  have ho := congrArg (fun q : ℝ[X] => q.eval x)
-    (shiftedLegendreReal_differential_equation n)
-  simp only [derivative_add, derivative_mul, derivative_C, derivative_sub,
-    derivative_one, derivative_ofNat, derivative_X, eval_add, eval_mul,
-    eval_sub, eval_C, eval_one, eval_ofNat, eval_X, eval_zero] at hd
-  simp only [eval_add, eval_mul, eval_sub, eval_one, eval_ofNat, eval_X,
-    eval_C, eval_zero] at ho
-  apply mul_left_cancel₀ (by positivity : (n : ℝ) + 1 ≠ 0)
-  linear_combination hd + 2 * ho
+  have ho := congrArg (fun q : ℝ[X] => q.eval x) (shiftedLegendreReal_differential_equation n)
+  simp only [derivative_add, derivative_mul, derivative_C, derivative_sub, derivative_one,
+    derivative_ofNat, derivative_X, eval_add, eval_mul, eval_sub, eval_C, eval_one, eval_ofNat,
+    eval_X, eval_zero] at hd ho
+  exact mul_left_cancel₀ (by positivity : (n : ℝ) + 1 ≠ 0) (by linear_combination hd + 2 * ho)
 
 /-- The first-order degree-raising identity for shifted Legendre polynomials. -/
 theorem shiftedLegendreReal_raise (n : ℕ) :

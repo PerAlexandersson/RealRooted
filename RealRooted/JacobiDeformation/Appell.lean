@@ -409,12 +409,8 @@ private theorem diagonal_action_difference (m : ℕ) (b c d r z : ℝ) :
         appellKernelCoefficient m b c d i j * r ^ i * (1 - r) ^ j *
           (((i + j : ℕ) : ℝ) * ((i + j : ℕ) + c + d - 1)) *
             (jacobiBernstein i j).eval z) = 0 := by
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_eq_zero
-  intro i _
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_eq_zero
-  intro j _
+  simp only [← Finset.sum_sub_distrib]
+  refine Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun j _ => ?_
   simp only [jacobiBernstein, eval_mul, eval_pow, eval_X, eval_sub, eval_one]
   ring
 

@@ -385,18 +385,11 @@ theorem disjointEquivWeightSum_eq_factorial_mul
     disjointEquivWeightSum a b k =
       (k.factorial : ℝ) * disjointSelectionWeight a b k := by
   classical
-  simp only [disjointEquivWeightSum, disjointSelectionWeight]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro A hA
-  have hAcard : A.card = k := Finset.mem_filter.mp hA |>.2
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro B hB
-  have hAB : Disjoint A B := (Finset.mem_filter.mp hB).2.2
-  have hBcard : B.card = k := (Finset.mem_filter.mp hB).2.1
-  have f : A ≃ B := Fintype.equivOfCardEq (by simp [hAcard, hBcard])
-  rw [sum_finsetEquiv_const A B f, hAcard]
+  simp only [disjointEquivWeightSum, disjointSelectionWeight, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun A hA => Finset.sum_congr rfl fun B hB => ?_
+  obtain rfl := (Finset.mem_filter.mp hA).2
+  have f : A ≃ B := Fintype.equivOfCardEq (by simp [(Finset.mem_filter.mp hB).2.1])
+  rw [sum_finsetEquiv_const A B f]
 
 theorem disjointSelectionWeight_eq_disjointSubsetWeight
     (a b : V → ℝ) (k : ℕ) :

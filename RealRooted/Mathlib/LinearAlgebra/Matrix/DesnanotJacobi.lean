@@ -116,18 +116,14 @@ private lemma det_submatrix_mul_swap {R : Type*} [CommRing R] {ι κ : Type*}
     (X Y : Matrix κ κ R) (σ τ : ι ≃ κ) :
     (X.submatrix σ τ).det * (Y.submatrix τ σ).det = X.det * Y.det := by
   set π : Equiv.Perm κ := τ.symm.trans σ
-  have hX : X.submatrix σ τ = (X.submatrix π id).submatrix τ τ := by
-    ext i j
-    simp [π]
-  have hY : Y.submatrix τ σ = (Y.submatrix id π).submatrix τ τ := by
-    ext i j
-    simp [π]
+  have hX : X.submatrix σ τ = (X.submatrix π id).submatrix τ τ :=
+    Matrix.ext fun i j => by simp [π]
+  have hY : Y.submatrix τ σ = (Y.submatrix id π).submatrix τ τ :=
+    Matrix.ext fun i j => by simp [π]
   rw [hX, hY, det_submatrix_equiv_self, det_submatrix_equiv_self, det_permute,
     det_permute']
-  have hsign : ((Equiv.Perm.sign π : ℤ) : R) * (Equiv.Perm.sign π : ℤ) = 1 := by
-    rw [← Int.cast_mul, ← Units.val_mul, Int.units_mul_self]
-    simp
-  linear_combination (X.det * Y.det) * hsign
+  rw [mul_mul_mul_comm, ← Int.cast_mul, ← Units.val_mul, Int.units_mul_self]
+  simp
 
 private def interior (n : ℕ) : Fin n → Fin (n + 2) := fun i => i.castSucc.succ
 

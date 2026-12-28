@@ -584,16 +584,12 @@ private theorem diagonalOperator_discrim_nonneg_of_natDegree_two
     (hpdisc : 4 * (p.coeff 0 * p.coeff 2) ≤ p.coeff 1 ^ 2) :
     0 ≤ discrim ((diagonalOperator gamma p).coeff 2)
       ((diagonalOperator gamma p).coeff 1) ((diagonalOperator gamma p).coeff 0) := by
-  rw [coeff_diagonalOperator, coeff_diagonalOperator, coeff_diagonalOperator]
-  unfold discrim
+  simp only [coeff_diagonalOperator, discrim]
   ring_nf
   by_cases hprod : 0 ≤ p.coeff 0 * p.coeff 2
   · nlinarith [hlog, hpdisc, hprod, sq_nonneg (gamma 1), sq_nonneg (p.coeff 1)]
-  · have hp_nonpos : p.coeff 0 * p.coeff 2 ≤ 0 := le_of_lt (not_le.mp hprod)
-    have hgamma_nonneg : 0 ≤ gamma 0 * gamma 2 := mul_nonneg hgamma0 hgamma2
-    have hmul_nonpos : (gamma 0 * gamma 2) * (p.coeff 0 * p.coeff 2) ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos hgamma_nonneg hp_nonpos
-    linarith [hmul_nonpos, sq_nonneg (gamma 1 * p.coeff 1)]
+  · nlinarith [mul_nonneg (mul_nonneg hgamma0 hgamma2) (neg_nonneg.2 (not_le.mp hprod).le),
+      sq_nonneg (gamma 1 * p.coeff 1)]
 
 /-- Degree at most two case of the backward finite Pólya--Schur direction.
 

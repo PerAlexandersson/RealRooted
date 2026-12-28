@@ -32,20 +32,11 @@ def columnDifference {R : Type*} [AddGroup R] {N : ℕ}
 theorem det_columnDifference {R : Type*} [CommRing R] {N : ℕ}
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) R) :
     (columnDifference A).det = A.det := by
-  have hdet := det_eq_of_forall_col_eq_smul_add_pred
+  simpa using (det_eq_of_forall_col_eq_smul_add_pred
     (A := A.submatrix Fin.revPerm Fin.revPerm)
-    (B := (columnDifference A).submatrix Fin.revPerm Fin.revPerm)
-    (fun _ => (1 : R))
-    (by
-      intro i
-      simp [columnDifference])
-    (by
-      intro i j
-      change A i.rev j.succ.rev =
-        columnDifference A i.rev j.succ.rev + 1 * A i.rev j.castSucc.rev
-      rw [Fin.rev_succ, Fin.rev_castSucc]
-      simp [columnDifference])
-  simpa using hdet.symm
+    (B := (columnDifference A).submatrix Fin.revPerm Fin.revPerm) (fun _ => (1 : R))
+    (fun i => by simp [columnDifference])
+    (fun i j => by simp [columnDifference, Fin.rev_succ, Fin.rev_castSucc])).symm
 
 /-- Expanding a matrix with constant final row after simultaneous adjacent
 column differences. -/

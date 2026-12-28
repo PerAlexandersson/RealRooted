@@ -344,20 +344,10 @@ lemma roots_sum_tDeriv (eps : ℝ) {p : ℝ[X]} (hp_ne : p ≠ 0)
 theorem derivative_strictInterl_tDeriv_of_natDegree_one {eps : ℝ} {p : ℝ[X]}
     (hdeg : p.natDegree = 1) :
     StrictInterl p.derivative (tDeriv eps p) := by
-  have hbase : StrictInterl (1 : ℝ[X]) (tDeriv eps p) :=
+  obtain ⟨a, ha, b, rfl⟩ := natDegree_eq_one.mp hdeg
+  have hbase : StrictInterl (1 : ℝ[X]) (tDeriv eps (C a * X + C b)) :=
     (interlaces_one_linear (by simp [hdeg])).toStrictInterl
-  have hder_deg : p.derivative.natDegree = 0 := by rw [p.natDegree_derivative, hdeg]
-  have hder_C : p.derivative = C (p.derivative.coeff 0) :=
-    eq_C_of_natDegree_eq_zero hder_deg
-  have hder_ne : p.derivative ≠ 0 :=
-    Polynomial.derivative_ne_zero.mpr (by rw [hdeg]; norm_num)
-  have hcoeff_ne : p.derivative.coeff 0 ≠ 0 := by
-    intro hcoeff
-    exact hder_ne (by rw [hder_C, hcoeff]; simp)
-  have hleft : C (p.derivative.coeff 0) * (1 : ℝ[X]) = p.derivative := by
-    rw [hder_C]
-    simp
-  simpa [hleft] using StrictInterl.C_mul_left hbase hcoeff_ne
+  simpa using StrictInterl.C_mul_left hbase ha
 
 /-- Common-left Wagner form for `T_ε`: if `ε ≤ 0`, then `p'` precedes
 `p - ε p'`.  This is the Garloff--Wagner Theorem 11 induction step; no

@@ -219,19 +219,15 @@ theorem derivativeProductRow_interl_add {s c : ℝ} (hs : 0 ≤ s) (hc : 0 ≤ c
     {r : ℕ → ℝ} (hr : ∀ k, 0 ≤ r k) (m n j : ℕ) (hj : j ≤ m + 1)
     (hz : ∀ l, m + 2 - j ≤ l → l ≤ m → r l = 0) :
     Interl (derivativeProductRow s c r m n) (derivativeProductRow s c r m (n + j)) := by
-  by_cases hj0 : j = 0
-  · subst j
-    exact Interl.refl (fun _ => derivativeProductRow_splits hs hc hr m n)
+  rcases Nat.eq_zero_or_pos j with rfl | hj0
+  · exact Interl.refl (fun _ => derivativeProductRow_splits hs hc hr m n)
   have hv := (derivativeProductVector_interlacing hs hc hr m (n + j)).interlacingSeq0
   rw [isInterlacingSeq0_iff_pairwise, List.pairwise_ofFn] at hv
-  have h := hv (i := ⟨m + 1 - j, by lia⟩) (j := Fin.last (m + 1)) (by
-    change m + 1 - j < m + 1
-    lia)
-  rw [derivativeProductVector_eq_earlier_row s c r m n j hj hz] at h
-  have hpos : 0 < ((n + 1).ascFactorial j : ℝ) := by exact_mod_cast Nat.ascFactorial_pos n j
-  have hscaled := h.C_mul_left_of_nonneg (inv_nonneg.mpr hpos.le)
-  simpa only [← mul_assoc, ← map_mul, inv_mul_cancel₀ hpos.ne', map_one, one_mul,
-    derivativeProductRow] using hscaled
+  have h := hv (i := ⟨m + 1 - j, by lia⟩) (j := Fin.last (m + 1)) (Nat.sub_lt m.succ_pos hj0)
+  have hpos : 0 < ((n + 1).ascFactorial j : ℝ) := by positivity
+  simpa only [derivativeProductVector_eq_earlier_row s c r m n j hj hz, ← mul_assoc, ← map_mul,
+    inv_mul_cancel₀ hpos.ne', map_one, one_mul, derivativeProductRow] using
+    h.C_mul_left_of_nonneg (inv_nonneg.mpr hpos.le)
 
 /-- The derivative polynomial, with its scalar coefficient omitted. -/
 noncomputable def derivativeProductFactor (r : ℕ → ℝ) (m : ℕ) : ℝ[X] :=

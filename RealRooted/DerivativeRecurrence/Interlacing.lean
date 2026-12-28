@@ -304,16 +304,10 @@ theorem derivLag_hasNonnegCoeffs_of_mult {d : ℕ}
       0 ≤ (V n).coeff (i + 1) * j + (U n).coeff i)
     (hW : ∀ n, HasNonnegCoeffs (W n)) (h0 : HasNonnegCoeffs (P 0))
     (h1 : HasNonnegCoeffs (P 1)) : ∀ n, HasNonnegCoeffs (P n) := by
-  have key : ∀ n, HasNonnegCoeffs (P n) ∧ HasNonnegCoeffs (P (n + 1)) := by
-    intro n
-    induction n with
-    | zero => exact ⟨h0, h1⟩
-    | succ n ih =>
-      refine ⟨ih.2, ?_⟩
-      rw [hrec n]
-      exact (hasNonnegCoeffs_mul_add_mul_derivative (hdeg (n + 1)) (hV0 n) (hmult n) ih.2).add
-        ((hW n).mul ih.1)
-  exact fun n => (key n).1
+  refine Nat.twoStepInduction h0 h1 fun n ih ih' => ?_
+  rw [hrec n]
+  exact (hasNonnegCoeffs_mul_add_mul_derivative (hdeg (n + 1)) (hV0 n) (hmult n) ih').add
+    ((hW n).mul ih)
 
 /-- Rows of `P (n + 1) = A n * (P n).derivative` split when the multipliers and the first row
 do, since differentiation preserves splitting over `ℝ`. -/

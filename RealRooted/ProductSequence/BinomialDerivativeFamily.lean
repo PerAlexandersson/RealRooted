@@ -67,19 +67,7 @@ private lemma derivative_X_pow_mul_one_add_X_pow_euler (r n : ℕ) :
     X * (X ^ r * (1 + X) ^ (n + 1)).derivative +
         C (n + 1 : ℝ) * (X ^ r * (1 + X) ^ n) =
       C (n + r + 1 : ℝ) * (X ^ r * (1 + X) ^ (n + 1)) := by
-  cases r with
-  | zero =>
-      simp only [pow_zero, one_mul, derivative_pow, derivative_add, derivative_one,
-        derivative_X, zero_add, mul_one, Nat.add_sub_cancel]
-      push_cast
-      rw [map_add, map_add, map_add, map_zero, map_one, pow_succ]
-      ring
-  | succ r =>
-      rw [derivative_mul, derivative_X_pow_succ, derivative_pow]
-      simp only [derivative_add, derivative_one, derivative_X, zero_add, mul_one]
-      push_cast
-      simp only [map_add, map_one]
-      ring
+  cases r <;> simp [derivative_mul, derivative_pow, C_add, mul_add] <;> ring
 
 private lemma iterate_derivative_euler (r n : ℕ) :
     X * derivative^[r + 1] (X ^ (r + 1) * (1 + X) ^ (n + 1)) +

@@ -591,17 +591,13 @@ theorem derivative_eval_mul_sub_le_of_roots_ge (hs : f.Splits) (hpos : 0 < f.lea
     (-1) ^ (f.natDegree + 1) * f.derivative.eval x * (L - x) ≤
       f.natDegree * ((-1) ^ f.natDegree * f.eval x) := by
   have hf := neg_one_pow_mul_eval_pos_of_roots_ge hs hpos hL hx
-  have hne : f.eval x ≠ 0 := fun h => by simp [h] at hf
-  rw [hs.eval_derivative_eq_eval_mul_sum hne]
+  rw [pow_succ, hs.eval_derivative_eq_eval_mul_sum fun h => by simp [h] at hf]
   have hle : (x - L) * (f.roots.map fun z => 1 / (x - z)).sum ≤ f.natDegree := by
     rw [← Multiset.sum_map_mul_left, ← Polynomial.splits_iff_card_roots.mp hs]
     refine (Multiset.sum_le_card_nsmul _ (1 : ℝ) fun y hy => ?_).trans (by simp)
     obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.mp hy
-    have := hL z hz
-    rw [mul_one_div, div_le_one_of_neg (by linarith)]
-    linarith
-  generalize (f.roots.map fun z => 1 / (x - z)).sum = S at hle
-  rw [pow_succ]
+    rw [mul_one_div, div_le_one_of_neg (by linarith [hL z hz])]
+    linarith [hL z hz]
   nlinarith [mul_nonneg hf.le (sub_nonneg.2 hle)]
 
 end Bounds

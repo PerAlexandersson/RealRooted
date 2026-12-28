@@ -120,14 +120,10 @@ theorem det_toeplitz_prod_linear_pos {ι : Type*} (s : Finset ι) (a : ι → �
   cases n with
   | zero => simp
   | succ n =>
-    let N := max (rows (Fin.last n)) (cols (Fin.last n))
-    let r : Fin (n + 1) → Fin (N + 1) := fun i =>
-      ⟨rows i, Nat.lt_succ_of_le
-        ((hrows.monotone (Fin.le_last i)).trans (le_max_left _ _))⟩
-    let c : Fin (n + 1) → Fin (N + 1) := fun i =>
-      ⟨cols i, Nat.lt_succ_of_le
-        ((hcols.monotone (Fin.le_last i)).trans (le_max_right _ _))⟩
-    exact det_toeplitzFin_prod_linear_pos s a ha r c
+    exact det_toeplitzFin_prod_linear_pos (N := max (rows (Fin.last n)) (cols (Fin.last n)))
+      s a ha
+      (fun i => ⟨rows i, Nat.lt_succ_of_le ((hrows.monotone i.le_last).trans (le_max_left _ _))⟩)
+      (fun i => ⟨cols i, Nat.lt_succ_of_le ((hcols.monotone i.le_last).trans (le_max_right _ _))⟩)
       (fun _ _ hij => hrows hij) (fun _ _ hij => hcols hij) hlo hhi
 
 end RealRooted.Schur
