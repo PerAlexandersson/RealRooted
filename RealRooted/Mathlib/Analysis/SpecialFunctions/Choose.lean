@@ -35,20 +35,12 @@ theorem tendsto_descFactorial_div_pow_atTop (k : ℕ) :
 theorem tendsto_choose_mul_inv_pow_atTop (k : ℕ) :
     Tendsto (fun n : ℕ => (n.choose k : ℝ) * ((n : ℝ)⁻¹) ^ k) atTop
       (𝓝 (1 / (k.factorial : ℝ))) := by
-  have hmul : Tendsto (fun n : ℕ => (n : ℝ) * (n : ℝ)⁻¹) atTop (𝓝 1) := by
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [eventually_ge_atTop 1] with n hn
-    field_simp
-  have hequiv : (fun n : ℕ => (n.choose k : ℝ) * ((n : ℝ)⁻¹) ^ k) ~[atTop]
-      (fun n : ℕ => ((n : ℝ) * (n : ℝ)⁻¹) ^ k / k.factorial) := by
-    calc
-      _ ~[atTop] (fun n : ℕ => ((n : ℝ) ^ k / k.factorial) * ((n : ℝ)⁻¹) ^ k) :=
-        (isEquivalent_choose k).mul
-          (IsEquivalent.refl : (fun n : ℕ => ((n : ℝ)⁻¹) ^ k) ~[atTop]
-            (fun n : ℕ => ((n : ℝ)⁻¹) ^ k))
-      _ ~[atTop] _ := EventuallyEq.isEquivalent (.of_eq (by ext n; field))
-  refine (IsEquivalent.tendsto_nhds_iff hequiv).mpr ?_
-  simpa [div_eq_mul_inv] using (hmul.pow k).mul_const ((k.factorial : ℝ)⁻¹)
+  refine ((isEquivalent_choose k).mul
+    (IsEquivalent.refl (u := fun n : ℕ => ((n : ℝ)⁻¹) ^ k))).symm.tendsto_nhds ?_
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  have : (n : ℝ) ≠ 0 := by positivity
+  simp [div_mul_eq_mul_div, this]
 
 /-- The rescaled fixed-degree binomial coefficient is bounded by `1 / k!`. -/
 theorem norm_choose_mul_inv_pow_le (n k : ℕ) :

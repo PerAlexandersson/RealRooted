@@ -61,15 +61,9 @@ theorem trinomial_comp_scale {d m : ℕ} (hmd : m ≤ d) {b c σ : ℂ}
     (hd : σ ^ d = c) (hk : σ ^ (d - m) = -(-1 : ℂ) ^ (d * m) * b) :
     (trinomial 0 m d c b 1).comp (C σ * X) =
       C c * trinomial 0 m d 1 (-(-1 : ℂ) ^ (d * m)) 1 := by
-  have hs : (-1 : ℂ) ^ (d * m) * (-1 : ℂ) ^ (d * m) = 1 := by
-    rcases neg_one_pow_eq_or ℂ (d * m) with h | h <;> simp [h]
-  have he : c = -(-1 : ℂ) ^ (d * m) * b * σ ^ m := by
-    rw [← hd, ← hk, ← pow_add, Nat.sub_add_cancel hmd]
   have hb : b * σ ^ m = -(-1 : ℂ) ^ (d * m) * c := by
-    calc
-      b * σ ^ m = ((-1 : ℂ) ^ (d * m) * (-1 : ℂ) ^ (d * m)) * (b * σ ^ m) := by
-        rw [hs, one_mul]
-      _ = -(-1 : ℂ) ^ (d * m) * c := by rw [he]; ring
+    rw [← hd, ← pow_sub_mul_pow σ hmd, hk]
+    simp [← mul_assoc, ← pow_add]
   simp only [trinomial_def, add_comp, mul_comp, C_comp, pow_comp, X_comp,
     pow_zero, mul_one, C_1, one_mul, mul_pow, ← C_pow, ← mul_assoc, ← C_mul, hd, hb]
   simp only [map_neg, map_mul]

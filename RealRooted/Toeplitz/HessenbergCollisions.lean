@@ -47,18 +47,14 @@ private theorem tendstoUniformlyOn_closedBall_of_sphere {F : ℕ → ℂ → ℂ
     (hF : ∀ n, AnalyticOnNhd ℂ (F n) (closedBall c r))
     (hlim : TendstoUniformlyOn F (fun _ => 0) atTop (sphere c r)) :
     TendstoUniformlyOn F (fun _ => 0) atTop (closedBall c r) := by
-  rw [Metric.tendstoUniformlyOn_iff] at hlim ⊢
-  intro ε hε
-  filter_upwards [hlim (ε / 2) (half_pos hε)] with n hn z hz
-  have hbound : ‖F n z‖ ≤ ε / 2 := by
-    apply Complex.norm_le_of_forall_mem_frontier_norm_le (isBounded_ball (x := c) (r := r))
-      (((hF n).differentiableOn.mono closure_ball_subset_closedBall).diffContOnCl) ?_ ?_
-    · intro w hw
-      have hw' := frontier_ball_subset_sphere hw
-      have hwNorm : ‖F n w‖ < ε / 2 := by simpa only [dist_zero_left] using hn w hw'
-      exact hwNorm.le
-    · rwa [_root_.closure_ball c hr.ne']
-  simpa only [dist_zero_left] using hbound.trans_lt (half_lt_self hε)
+  refine Metric.tendstoUniformlyOn_iff.mpr fun ε hε => ?_
+  filter_upwards [Metric.tendstoUniformlyOn_iff.mp hlim (ε / 2) (half_pos hε)] with n hn z hz
+  simpa only [dist_zero_left] using
+    (Complex.norm_le_of_forall_mem_frontier_norm_le (isBounded_ball (x := c) (r := r))
+      ((hF n).differentiableOn.mono closure_ball_subset_closedBall).diffContOnCl
+      (fun w hw => by
+        simpa only [dist_zero_left] using (hn w (frontier_ball_subset_sphere hw)).le)
+      (by rwa [_root_.closure_ball c hr.ne'])).trans_lt (half_lt_self hε)
 
 /-- The nonzero fibers of the Hessenberg denominator have fixed degree. -/
 theorem natDegree_hessenberg_denominator (Q : ℂ[X]) (hdeg : 2 ≤ Q.natDegree)

@@ -110,15 +110,11 @@ theorem tendsto_newtonSum_of_coeff_tendsto
   induction k using Nat.strong_induction_on with
   | ind k ih =>
     rcases Nat.eq_zero_or_pos k with rfl | hk
-    · simp only [newtonSum_zero]
-      exact tendsto_const_nhds
+    · simpa only [newtonSum_zero] using tendsto_const_nhds
     · simp_rw [newtonSum_of_pos _ hk]
-      apply Tendsto.sub (tendsto_const_nhds.mul (h k))
-      apply tendsto_finsetSum
-      intro q hq
-      have hq' := mem_filter.mp hq
-      have hsum := Finset.HasAntidiagonal.mem_antidiagonal.mp hq'.1
-      exact (tendsto_const_nhds.mul (h q.1)).mul (ih q.2 (by have := hq'.2.1; lia))
+      refine (tendsto_const_nhds.mul (h k)).sub (tendsto_finsetSum _ fun q hq => ?_)
+      simp only [mem_filter, Finset.HasAntidiagonal.mem_antidiagonal, Set.mem_Ioo] at hq
+      exact (tendsto_const_nhds.mul (h q.1)).mul (ih q.2 (by lia))
 
 /-- The elementary symmetric series after adjoining one variable. -/
 theorem mk_esymm_cons (x : R) (s : Multiset R) :
@@ -156,17 +152,9 @@ theorem tendsto_coeff_logOf_of_coeff_tendsto
     (ha : ∀ i, constantCoeff (a i) = 1) (hb : constantCoeff b = 1)
     (h : ∀ j, Tendsto (fun i => coeff j (a i)) l (𝓝 (coeff j b))) (k : ℕ) :
     Tendsto (fun i => coeff k (logOf (a i))) l (𝓝 (coeff k (logOf b))) := by
-  have hfa (i : ι) := coeff_subst_eq_sum_range_mul (a i - 1) (log ℝ)
-    (by simp [ha i]) k
-  have hfb := coeff_subst_eq_sum_range_mul (b - 1) (log ℝ) (by simp [hb]) k
-  simp only [logOf_eq]
-  simp_rw [hfa]
-  rw [hfb]
-  apply tendsto_finsetSum
-  intro j hj
-  apply Tendsto.const_mul
-  apply WithPiTopology.tendsto_coeff_pow_of_coeff_tendsto
-  intro n
+  simp only [logOf_eq, coeff_subst_eq_sum_range_mul, map_sub, map_one, ha, hb, sub_self]
+  refine tendsto_finsetSum _ fun j _ => Tendsto.const_mul _
+    (WithPiTopology.tendsto_coeff_pow_of_coeff_tendsto (fun n => ?_) _ _)
   simpa only [map_sub] using (h n).sub tendsto_const_nhds
 
 end PowerSeries

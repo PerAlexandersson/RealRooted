@@ -226,21 +226,15 @@ private theorem isLimitOfZeros_of_auxiliary {F G : ℕ → ℂ → ℂ} {g : ℂ
 
 private theorem tendsto_log_rotated_div_nat (ω h : ℂ) (hω : ‖ω‖ = 1) :
     Tendsto (fun n : ℕ => log (ω⁻¹ ^ n * h) / (n : ℂ)) atTop (𝓝 0) := by
-  have hnorm (n : ℕ) : ‖ω⁻¹ ^ n * h‖ = ‖h‖ := by simp [norm_pow, hω]
   have hbound (n : ℕ) : ‖log (ω⁻¹ ^ n * h)‖ ≤ |Real.log ‖h‖| + Real.pi := by
-    calc
-      ‖log (ω⁻¹ ^ n * h)‖ ≤ |(log (ω⁻¹ ^ n * h)).re| +
-          |(log (ω⁻¹ ^ n * h)).im| := norm_le_abs_re_add_abs_im _
-      _ = |Real.log ‖h‖| + |arg (ω⁻¹ ^ n * h)| := by
-        rw [log_re, log_im, hnorm]
-      _ ≤ |Real.log ‖h‖| + Real.pi := by gcongr; exact abs_arg_le_pi _
-  have ht : Tendsto (fun n : ℕ => ‖log (ω⁻¹ ^ n * h)‖ / (n : ℝ))
-      atTop (𝓝 0) :=
-    tendsto_bdd_div_atTop_nhds_zero
-      (Eventually.of_forall fun n => norm_nonneg _)
-      (Eventually.of_forall hbound) tendsto_natCast_atTop_atTop
-  apply tendsto_zero_iff_norm_tendsto_zero.mpr
-  simpa [norm_div] using ht
+    refine (norm_le_abs_re_add_abs_im _).trans ?_
+    simp only [log_re, log_im, norm_mul, norm_pow, norm_inv, hω, inv_one, one_pow, one_mul]
+    gcongr
+    exact abs_arg_le_pi _
+  refine tendsto_zero_iff_norm_tendsto_zero.mpr ?_
+  simpa [norm_div] using tendsto_bdd_div_atTop_nhds_zero
+    (Eventually.of_forall fun n => norm_nonneg _) (Eventually.of_forall hbound)
+    tendsto_natCast_atTop_atTop
 
 private theorem tendstoLocallyUniformlyOn_varying_log_auxiliary
     {r : ℂ → ℂ} {h₀ : ℂ} {K : ℕ → ℂ → ℂ} {k : ℂ → ℂ}

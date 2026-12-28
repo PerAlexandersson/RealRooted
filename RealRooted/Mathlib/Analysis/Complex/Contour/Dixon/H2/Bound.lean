@@ -83,20 +83,12 @@ drops below any `ε > 0`. Shared scaffolding for the uniform and `L¹` decay lem
 private theorem tendsto_zero_cocompact_of_norm_le_div {F : ℂ → ℂ} {R C : ℝ}
     (hbound : ∀ w : ℂ, R < ‖w‖ → ‖F w‖ ≤ C / (‖w‖ - R)) :
     Tendsto F (cocompact ℂ) (nhds 0) := by
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  simp only [dist_zero_right]
-  filter_upwards [(isCompact_closedBall (0 : ℂ)
-      (max R (R + C / ε))).compl_mem_cocompact] with w hw
-  rw [Set.mem_compl_iff, Metric.mem_closedBall, dist_zero_right, not_le] at hw
-  have hRw : R < ‖w‖ := lt_of_le_of_lt (le_max_left _ _) hw
-  have hpos : 0 < ‖w‖ - R := by linarith
-  calc ‖F w‖ ≤ C / (‖w‖ - R) := hbound w hRw
-    _ < ε := by
-        rw [div_lt_iff₀ hpos]
-        have h2 : C / ε < ‖w‖ - R := by linarith [lt_of_le_of_lt (le_max_right _ _) hw]
-        rw [div_lt_iff₀ hε] at h2
-        linarith [mul_comm ε (‖w‖ - R)]
+  have hn := tendsto_norm_cocompact_atTop (E := ℂ)
+  refine squeeze_zero_norm' (a := fun w => C / (‖w‖ - R)) ?_ ?_
+  · filter_upwards [hn.eventually_gt_atTop R] with w hw
+    simpa only [norm_norm] using hbound w hw
+  · simpa only [sub_eq_add_neg] using
+      tendsto_const_nhds.div_atTop (tendsto_atTop_add_const_right _ (-R) hn)
 
 /-- **`dixonH2 f γ a b` tends to `0` along `cocompact ℂ`.** The norm bound `dixonH2_norm_le` has the
 form `C / (‖w‖ - R)` with `C = M * |b - a|`, so `tendsto_zero_cocompact_of_norm_le_div` applies. -/
