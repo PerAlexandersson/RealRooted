@@ -220,16 +220,11 @@ theorem choose_three_div_choose_eq_six_mul_descFactorial_div_factorial
     (Nat.choose 3 k : ℝ) / (Nat.choose n k : ℝ) =
       (6 : ℝ) * ((n - k).descFactorial (n - 3) : ℝ) /
         Nat.factorial n := by
-  have hchoose : (Nat.choose n k : ℝ) ≠ 0 :=
-    Nat.cast_choose_ne_zero (R := ℝ) (hk.trans hn)
-  have hfact : (Nat.factorial n : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
-  field_simp [hchoose, hfact]
-  have h : (6 : ℝ) * ((Nat.choose n k : ℝ) *
-      ((n - k).descFactorial (n - 3) : ℝ)) =
-      (Nat.choose 3 k : ℝ) * Nat.factorial n := by
-    exact_mod_cast
-      six_mul_choose_mul_descFactorial_sub_three_eq_choose_three_mul_factorial hn hk
-  simpa [mul_assoc, mul_comm, mul_left_comm] using h.symm
+  have h := congrArg (Nat.cast : ℕ → ℝ)
+    (six_mul_choose_mul_descFactorial_sub_three_eq_choose_three_mul_factorial hn hk)
+  push_cast at h
+  rw [div_eq_div_iff (Nat.cast_choose_ne_zero (R := ℝ) (hk.trans hn)) (by positivity)]
+  linarith
 
 /-- Coefficient form of
 `choose_three_div_choose_eq_six_mul_descFactorial_div_factorial`, matching the

@@ -626,14 +626,9 @@ private theorem cast_column_weight_eq_sum (q c : ℕ) (hc : c ≤ q) :
   induction c with
   | zero => simp
   | succ c ih =>
-      have hc' : c ≤ q := (Nat.le_succ c).trans hc
-      rw [sum_range_succ, ← ih hc']
-      have hfirst : c + 1 ≤ 2 * q := by lia
-      have hsecond : 1 ≤ 2 * q - (c + 1) := by lia
-      have hfirst' : c ≤ 2 * q := by lia
-      have hsecond' : 1 ≤ 2 * q - c := by lia
-      push_cast [Nat.cast_sub hsecond, Nat.cast_sub hfirst,
-        Nat.cast_sub hsecond', Nat.cast_sub hfirst']
+      rw [sum_range_succ, ← ih (by lia)]
+      zify [show c ≤ 2 * q by lia, show c + 1 ≤ 2 * q by lia, show 1 ≤ 2 * q - c by lia,
+        show 1 ≤ 2 * q - (c + 1) by lia]
       ring
 
 private theorem cast_row_weight_eq_sum (c : ℕ) :

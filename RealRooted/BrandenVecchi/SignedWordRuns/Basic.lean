@@ -238,13 +238,9 @@ private theorem blocksToRuns_map_replicate {α : Type*} :
   | [], _, _ => by simp [blocksToRuns]
   | run :: runs, hpos, hnil => by
       have hrun_pos : 0 < run.2 := hpos run (by simp)
-      have htail_pos : ∀ current ∈ runs, 0 < current.2 :=
-        fun current hcurrent => hpos current (by simp [hcurrent])
-      have htail_nil :
-          [] ∉ runs.map fun current => List.replicate current.2 current.1 := by
-        exact fun h => hnil (by simp [h])
-      have htail := blocksToRuns_map_replicate runs htail_pos htail_nil
-      simpa [blocksToRuns, hrun_pos.ne'] using htail
+      simpa [blocksToRuns, hrun_pos.ne'] using blocksToRuns_map_replicate runs
+        (fun current hcurrent => hpos current (by simp [hcurrent]))
+        (fun h => hnil (by simp [h]))
 
 private theorem blocksToRuns_congr {α : Type*}
     {left right : List (List α)} (heq : left = right)

@@ -70,18 +70,13 @@ theorem coeff_one_add_C_mul_X_mul_succ {R : Type*} [Semiring R] (a : R) (q : R[X
 /-- The coefficient of `(1 - X) ^ n` is the signed binomial coefficient. -/
 theorem coeff_one_sub_X_pow {R : Type*} [CommRing R] (n k : ℕ) :
     ((1 - X : R[X]) ^ n).coeff k = (-1 : R) ^ k * (n.choose k : R) := by
-  rw [show (1 - X : R[X]) = -(X + C (-1 : R)) by
-    ext m
-    simp [sub_eq_add_neg]]
-  rw [neg_pow, show ((-1 : R[X]) ^ n) = C ((-1 : R) ^ n) by simp, coeff_C_mul]
-  rw [Polynomial.coeff_X_add_C_pow]
+  rw [show (1 - X : R[X]) = C (-1) * (X + C (-1)) by simp [mul_add, sub_eq_neg_add],
+    mul_pow, ← C_pow, coeff_C_mul, coeff_X_add_C_pow]
   by_cases hk : k ≤ n
-  · have hsign : (-1 : R) ^ n * (-1 : R) ^ (n - k) = (-1 : R) ^ k := by
-      nth_rw 1 [← Nat.add_sub_of_le hk]
-      rw [pow_add, mul_assoc, ← pow_add]
-      simp
-    grind
-  · have hchoose : n.choose k = 0 := Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hk)
-    simp [hchoose]
+  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hk
+    rw [← mul_assoc, ← pow_add, Nat.add_sub_cancel_left, add_assoc, ← two_mul, pow_add,
+      pow_mul]
+    simp
+  · simp [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hk)]
 
 end Polynomial

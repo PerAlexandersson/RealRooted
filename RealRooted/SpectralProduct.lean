@@ -344,17 +344,10 @@ theorem charpoly_eq_rootsProduct_increasingEigenvalues {N : ℕ}
     (A : Matrix (Fin N) (Fin N) ℝ) (hA : A.IsHermitian) :
     A.charpoly = rootsProduct
       (List.ofFn fun k : Fin N => increasingEigenvalues A hA k) := by
-  have hroots :
-      (↑(List.ofFn fun k : Fin N => increasingEigenvalues A hA k) : Multiset ℝ) =
-        A.charpoly.roots := by
-    rw [sortedEigenvalues_charpoly_roots A hA, ← Fin.univ_val_map]
-    conv_rhs =>
-      rw [← Finset.map_univ_equiv (Fin.revPerm (n := N)), Finset.map_val,
-        Multiset.map_map]
-    rfl
-  have hsplits : A.charpoly.Splits := hA.splits_charpoly
-  rw [hsplits.eq_prod_roots_of_monic A.charpoly_monic, ← hroots]
-  exact (rootsProduct_eq_map_prod _).symm
+  rw [hA.splits_charpoly.eq_prod_roots_of_monic A.charpoly_monic,
+    sortedEigenvalues_charpoly_roots A hA, rootsProduct_eq_map_prod, List.map_ofFn,
+    List.prod_ofFn, Multiset.map_map]
+  exact (Equiv.prod_comp Fin.revPerm fun i => X - C (sortedEigenvalues A hA i)).symm
 
 /-- Every principal-submatrix characteristic polynomial has nonnegative
 divided difference on a terminal block of a simple full spectrum.  This is the

@@ -64,14 +64,9 @@ theorem coeff_mul_eq_sum_range_of_constantCoeff_eq_zero
     PowerSeries.coeff (n + 1) (h * g) =
       ∑ j ∈ Finset.range (n + 1),
         PowerSeries.coeff (j + 1) h * PowerSeries.coeff (n - j) g := by
-  rw [PowerSeries.coeff_mul,
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
-    Finset.sum_range_succ']
-  rw [PowerSeries.coeff_zero_eq_constantCoeff, hzero, zero_mul, add_zero]
-  apply Finset.sum_congr rfl
-  intro j hj
-  congr 2
-  lia
+  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+    Finset.sum_range_succ', PowerSeries.coeff_zero_eq_constantCoeff, hzero]
+  simp
 
 /-- Positive-order composition rows satisfy the exact finite convolution
 recurrence.  Writing the row index as `n + 1` keeps every natural subtraction

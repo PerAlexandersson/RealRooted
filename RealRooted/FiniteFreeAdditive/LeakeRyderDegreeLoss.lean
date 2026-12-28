@@ -49,12 +49,9 @@ theorem coeff_pred_nonneg_of_tendsto {B : Type*} {l : Filter B} [l.NeBot]
     (hU : ∀ᶠ x in l, ∀ t ∈ (F x).roots, t ≤ U)
     (htop : Tendsto (fun x => (F x).coeff n) l (𝓝 0))
     (hpred : Tendsto (fun x => (F x).coeff (n - 1)) l (𝓝 c)) : 0 ≤ c := by
-  have hlim : Tendsto (fun x => (F x).coeff (n - 1) +
-      (n : ℝ) * U * (F x).coeff n) l (𝓝 c) := by
-    simpa only [mul_zero, add_zero] using hpred.add (tendsto_const_nhds.mul htop)
-  apply ge_of_tendsto hlim
-  filter_upwards [hdeg, hs, hpos, hU] with x hx hsx hpx hUx
-  have hbound := nextCoeff_add_mul_leadingCoeff_nonneg hsx hpx hUx
-  simpa only [nextCoeff, hx, Nat.ne_of_gt hn, ite_false, leadingCoeff] using hbound
+  suffices 0 ≤ c + (n : ℝ) * U * 0 by simpa using this
+  refine ge_of_tendsto (hpred.add (tendsto_const_nhds.mul htop)) ?_
+  filter_upwards [hdeg, hs, hpos, hU] with x hx hs' hp hu
+  simpa [nextCoeff, hx, hn.ne', leadingCoeff] using nextCoeff_add_mul_leadingCoeff_nonneg hs' hp hu
 
 end RealRooted

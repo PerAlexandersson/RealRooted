@@ -362,10 +362,7 @@ theorem coeff_signedRightBoxReciprocal (β : σ →₀ ℕ)
               (β - (Finsupp.sumFinsuppEquivProdFinsupp e).2))
       else 0 := by
   classical
-  rw [signedRightBoxReciprocal, coeff_glue]
-  unfold seriesCoeff
-  rw [MvPolynomial.coeff_coeffPoly]
-  split_ifs <;> push_cast <;> simp_all
+  simp [signedRightBoxReciprocal, coeff_glue, seriesCoeff, MvPolynomial.coeff_coeffPoly]
 
 /-- The direct complement/sign formula agrees with the finite right-coordinate
 composition of `invertVariable`. -/
@@ -398,10 +395,7 @@ theorem coeff_paperRightBoxReciprocal (β : σ →₀ ℕ)
               (β - (Finsupp.sumFinsuppEquivProdFinsupp e).2))
       else 0 := by
   classical
-  rw [paperRightBoxReciprocal, coeff_glue]
-  unfold seriesCoeff
-  rw [MvPolynomial.coeff_coeffPoly]
-  split_ifs <;> push_cast <;> simp_all
+  simp [paperRightBoxReciprocal, coeff_glue, seriesCoeff, MvPolynomial.coeff_coeffPoly]
 
 private theorem neg_one_pow_box_sub (β α : σ →₀ ℕ) (hαβ : α ≤ β) :
     (-1 : ℂ) ^ (∑ i, β i) * (-1 : ℂ) ^ (∑ i, (β i - α i)) =

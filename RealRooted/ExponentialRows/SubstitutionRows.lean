@@ -50,13 +50,10 @@ theorem blockWeightSeries_affineBlockWeights {A B : PowerSeries ℝ}
     blockWeightSeries (affineBlockWeights A B) =
       PowerSeries.map C A + PowerSeries.C X * PowerSeries.map C B := by
   apply factorialCoeff_ext
-  intro n
-  cases n with
-  | zero =>
-    simp [factorialCoeff, PowerSeries.coeff_zero_eq_constantCoeff_apply,
+  rintro (_ | n)
+  · simp [factorialCoeff, PowerSeries.coeff_zero_eq_constantCoeff_apply,
       constantCoeff_map_C, hA, hB]
-  | succ n =>
-    rw [factorialCoeff_blockWeightSeries]
+  · rw [factorialCoeff_blockWeightSeries]
     simp only [affineBlockWeights, factorialCoeff, map_add, PowerSeries.coeff_C_mul,
       PowerSeries.coeff_map, map_mul]
     ring

@@ -124,14 +124,11 @@ theorem coeff_polynomial_succ (n : ℕ) :
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     match n with
-    | 0 => norm_num
-    | 1 => norm_num [polynomial, coeff_one]
-    | 2 => norm_num [polynomial, add_mul, mul_add, mul_assoc, coeff_one, coeff_X]
+    | 0 | 1 | 2 => norm_num [polynomial, add_mul, mul_add, mul_assoc, coeff_one, coeff_X]
     | n + 3 =>
-      rw [show n + 3 + 1 = n + 4 by lia, coeff_second_step,
-        coeff_polynomial_self, coeff_polynomial_self, coeff_polynomial_self,
+      rw [coeff_second_step, coeff_polynomial_self, coeff_polynomial_self, coeff_polynomial_self,
         ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
-      simp only [Nat.cast_add, Nat.cast_ofNat, Nat.cast_one, pow_succ]
+      push_cast
       ring
 
 /-- Every even row has top coefficient one. -/

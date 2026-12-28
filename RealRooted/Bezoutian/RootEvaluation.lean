@@ -335,15 +335,10 @@ lemma bezoutMatrix.wronskian_pos_of_posDef
     (hq_deg : q.natDegree ≤ n + 1) (hp_deg : p.natDegree ≤ n + 1)
     (h : (bezoutMatrix (n + 1) q p).PosDef) (t : ℝ) :
     0 < q.derivative.eval t * p.eval t - q.eval t * p.derivative.eval t := by
-  have hvec_ne : (fun i : Fin (n + 1) ↦ t ^ (i : ℕ)) ≠ 0 := fun hzero ↦
-    (one_ne_zero : (1 : ℝ) ≠ 0) (by simpa using congr_fun hzero 0)
-  have h_sum_pos := Matrix.PosDef.sum_pos h hvec_ne
-  have h_sum_eq :
-      (∑ i : Fin (n + 1), ∑ j : Fin (n + 1),
-        bezoutMatrix (n + 1) q p i j * t ^ (i : ℕ) * t ^ (j : ℕ)) =
-      q.derivative.eval t * p.eval t - q.eval t * p.derivative.eval t := by
-    simp_rw [bezoutMatrix, mul_assoc, ← pow_add]
-    exact bezoutEntry.wronskian q p (n + 1) t hq_deg hp_deg
-  simp_all
+  have hvec_ne : (fun i : Fin (n + 1) ↦ t ^ (i : ℕ)) ≠ 0 := fun hzero ↦ by
+    simpa using congr_fun hzero 0
+  refine (Matrix.PosDef.sum_pos h hvec_ne).trans_eq ?_
+  simp_rw [bezoutMatrix, mul_assoc, ← pow_add]
+  exact bezoutEntry.wronskian q p (n + 1) t hq_deg hp_deg
 
 end RealRooted

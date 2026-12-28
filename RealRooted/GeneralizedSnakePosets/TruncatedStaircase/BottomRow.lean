@@ -442,16 +442,10 @@ theorem bottomRookRemainder_injOn_nonNestingPlacementsWithCell
     Set.InjOn (bottomRookRemainder i c)
       ↑((truncatedStaircase n (i + 1)).nonNestingPlacementsWithCell (i, c)) := by
   intro P hP Q hQ hrem
-  change P ∈ (truncatedStaircase n (i + 1)).nonNestingPlacementsWithCell (i, c)
-    at hP
-  change Q ∈ (truncatedStaircase n (i + 1)).nonNestingPlacementsWithCell (i, c)
-    at hQ
-  rw [mem_nonNestingPlacementsWithCell] at hP hQ
-  calc
-    P = bottomRookExtension i c (bottomRookRemainder i c P) :=
-      (bottomRookExtension_bottomRookRemainder hP.1 hP.2).symm
-    _ = bottomRookExtension i c (bottomRookRemainder i c Q) := by rw [hrem]
-    _ = Q := bottomRookExtension_bottomRookRemainder hQ.1 hQ.2
+  rw [Finset.mem_coe, mem_nonNestingPlacementsWithCell] at hP hQ
+  have := congrArg (bottomRookExtension i c) hrem
+  rwa [bottomRookExtension_bottomRookRemainder hP.1 hP.2,
+    bottomRookExtension_bottomRookRemainder hQ.1 hQ.2] at this
 
 /-- For a fixed bottom-row cell `(i,c)`, shifted remainders of valid
 placements containing that cell are exactly the valid placements on the

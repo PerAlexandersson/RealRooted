@@ -33,11 +33,7 @@ theorem circleNonneg_iff_scaled (b : ℕ →₀ ℝ) (R : ℝ) (hR : 0 < R) :
         (Chebyshev.U ℝ ((k : ℤ) - 1)).eval u) := by
     simp only [circlePolynomial, Finsupp.sum, eval_add, eval_neg, eval_C,
       eval_finsetSum, eval_mul, mul_add, mul_neg, mul_inv_cancel₀ hR.ne', Finset.mul_sum]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [pow_succ]
-    ring_nf
+    exact congrArg _ (Finset.sum_congr rfl fun k _ => by ring)
   simp only [CircleNonneg, ← heq, mul_nonneg_iff_of_pos_left hR]
 
 private lemma circlePolynomial_four_eval (c a d R u : ℝ) :

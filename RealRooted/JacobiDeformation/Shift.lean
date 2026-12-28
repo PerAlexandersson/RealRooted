@@ -51,15 +51,10 @@ theorem coeff_polynomial_shift (m k : ℕ) (δ c d U V : ℝ) :
       ((m : ℝ) + c + d - 1 + δ + (m - k : ℕ)) *
         (polynomial m δ c d U V).coeff k := by
   by_cases hk : k ≤ m
-  · rw [coeff_polynomial, coeff_polynomial, ite_eq_left hk, ite_eq_left hk,
-      Finset.mul_sum, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro ij hij
-    have hijsum : ij.1 + ij.2 = m - k :=
-      HasAntidiagonal.mem_antidiagonal.mp hij
-    simpa [hijsum] using summand_shift m ij.1 ij.2 δ c d U V
-  · rw [coeff_polynomial, coeff_polynomial, ite_eq_right hk, ite_eq_right hk]
-    ring
+  · simp only [coeff_polynomial, ite_eq_left hk, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun ij hij => ?_
+    simpa [HasAntidiagonal.mem_antidiagonal.mp hij] using summand_shift m ij.1 ij.2 δ c d U V
+  · simp [coeff_polynomial, hk]
 
 /-- The unit shift identity without division by its scalar denominator. -/
 theorem polynomial_shift_cleared (m : ℕ) (δ c d U V : ℝ) :

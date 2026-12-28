@@ -134,13 +134,10 @@ theorem coeff_generalizedEulerian_one_eq_sum (k j : ℕ) :
   have h := congrArg (PowerSeries.coeff (j + 1)) (eulerianPowerSumSeries_mul_one_sub_X_pow k)
   rw [PowerSeries.coeff_mul, PowerSeries.coeff_succ_X_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Polynomial.coeff_coe] at h
-  rw [← h]
-  refine Finset.sum_congr rfl (fun i _ => ?_)
-  rw [coeff_eulerianPowerSumSeries]
-  have hcoe : (1 - PowerSeries.X : PowerSeries ℝ) ^ (k + 2) =
-      (↑((1 - Polynomial.X : ℝ[X]) ^ (k + 2)) : PowerSeries ℝ) := by
-    simp
-  rw [hcoe, Polynomial.coeff_coe, Polynomial.coeff_one_sub_X_pow]
+  refine h.symm.trans (Finset.sum_congr rfl fun i _ => ?_)
+  rw [coeff_eulerianPowerSumSeries, ← Polynomial.coe_one, ← Polynomial.coe_X,
+    ← Polynomial.coe_sub, ← Polynomial.coe_pow, Polynomial.coeff_coe,
+    Polynomial.coeff_one_sub_X_pow]
 
 end Formal
 

@@ -33,18 +33,14 @@ theorem rescale_aeval_series (a : ℂ) (p : ℝ[X]) (g : PowerSeries ℂ) :
 theorem binomial_subst_neg_one (g : PowerSeries ℂ)
     (hg : PowerSeries.constantCoeff g = 0) :
     (PowerSeries.binomialSeries ℝ (-1 : ℝ)).subst g = (1 + g)⁻¹ := by
-  have hne : (1 + g) ≠ 0 := by
-    intro heq
-    have h := congrArg PowerSeries.constantCoeff heq
-    simp [hg] at h
+  have hne : (1 + g) ≠ 0 := fun heq => by
+    simpa [hg] using congrArg PowerSeries.constantCoeff heq
   apply mul_left_cancel₀ hne
   have h := binomial_subst_shift (0 : ℝ) g hg
   rw [show (0 : ℝ) - 1 = -1 by ring, PowerSeries.binomialSeries_zero] at h
   rw [PowerSeries.mul_inv_cancel _ (by simp [hg])]
-  have hone : (1 : PowerSeries ℝ).subst g = (1 : PowerSeries ℂ) := by
-    simpa using subst_C_algebra (1 : ℝ) g
-      (PowerSeries.HasSubst.of_constantCoeff_zero' hg)
-  rwa [hone] at h
+  refine h.trans ?_
+  simpa using subst_C_algebra (1 : ℝ) g (PowerSeries.HasSubst.of_constantCoeff_zero' hg)
 
 /-- Negative natural exponents are powers of the inverse formal base. -/
 theorem binomial_subst_neg_nat (k : ℕ) (g : PowerSeries ℂ)

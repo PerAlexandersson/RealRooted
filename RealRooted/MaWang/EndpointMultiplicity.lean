@@ -349,19 +349,13 @@ def affineEndpointMultiplicity (L r n : ℕ) : ℕ := (n - r) ⌈/⌉ L
 /-- Ceiling division after a successor either stays fixed or increases by one. -/
 theorem ceilDiv_succ (L k : ℕ) (hL : 0 < L) :
     (k + 1) ⌈/⌉ L = if k = L * (k ⌈/⌉ L) then k ⌈/⌉ L + 1 else k ⌈/⌉ L := by
-  let m := k ⌈/⌉ L
-  have hkm : k ≤ L * m := le_smul_ceilDiv hL
+  have hkm : k ≤ L * (k ⌈/⌉ L) := le_smul_ceilDiv hL
   split_ifs with heq
-  · apply le_antisymm
-    · rw [ceilDiv_le_iff_le_mul hL]
-      nlinarith
-    · rw [Nat.succ_le_iff, ← not_le, ceilDiv_le_iff_le_mul hL]
-      nlinarith
-  · have hlt : k < L * m := lt_of_le_of_ne hkm heq
-    apply le_antisymm
-    · rw [ceilDiv_le_iff_le_mul hL]
-      lia
-    · exact (gc_mul_ceilDiv hL).monotone_l (Nat.le_add_right k 1)
+  · refine le_antisymm ((ceilDiv_le_iff_le_mul hL).2 (by nlinarith)) ?_
+    rw [Nat.succ_le_iff, ← not_le, ceilDiv_le_iff_le_mul hL]
+    nlinarith
+  · exact le_antisymm ((ceilDiv_le_iff_le_mul hL).2 (by lia))
+      ((gc_mul_ceilDiv hL).monotone_l (Nat.le_add_right k 1))
 
 /-- The affine hit counter always dominates the current threshold. -/
 theorem affineEndpointMultiplicity_threshold (L r n : ℕ) (hL : 0 < L) :

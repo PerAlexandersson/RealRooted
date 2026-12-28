@@ -203,16 +203,12 @@ theorem coe_numerator (q : ℝ) (D : List ℕ) :
       (qPochhammer q (D.length + 1) : PowerSeries ℝ) * hitSeries q D := by
   induction D with
   | nil =>
-    have hH : hitSeries q [] = PowerSeries.mk 1 := by
-      ext
-      simp [hitSeries]
-    have hQ : (qPochhammer q 1 : PowerSeries ℝ) = 1 - PowerSeries.X := by
-      simp [qPochhammer]
+    have hH : hitSeries q [] = PowerSeries.mk 1 := PowerSeries.ext fun _ => by simp [hitSeries]
+    have hQ : (qPochhammer q 1 : PowerSeries ℝ) = 1 - PowerSeries.X := by simp [qPochhammer]
     rw [numerator, List.length_nil, zero_add, hH, hQ, mul_comm,
       PowerSeries.mk_one_mul_one_sub_eq_one, PowerSeries.trunc_one, coe_one]
   | cons h D ih =>
-    rw [numerator_cons_of_coe q h ih, List.length_cons]
-    exact (coe_insertPoly_numerator q h ih).symm
+    rw [numerator_cons_of_coe q h ih, List.length_cons, coe_insertPoly_numerator q h ih]
 
 /-- The insertion recurrence: prepending a shift `h` to a list `D` acts on numerators by
 `insertPoly q (|D| + 1) h`, both for `q ≠ 1` and for `q = 1`. -/

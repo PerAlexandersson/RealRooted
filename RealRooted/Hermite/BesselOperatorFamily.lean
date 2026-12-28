@@ -239,12 +239,9 @@ private theorem cast_choose_mul_choose (m k r : ℕ) :
   rw [show 2 * k + r - k = k + r by lia,
     Nat.descFactorial_eq_factorial_mul_choose,
     Nat.descFactorial_eq_factorial_mul_choose] at h
-  have hc := congrArg (fun n : ℕ => (n : ℂ)) h
-  push_cast at hc
-  apply (eq_div_iff (mul_ne_zero
-    (Nat.cast_ne_zero.mpr k.factorial_ne_zero)
-    (Nat.cast_ne_zero.mpr (k + r).factorial_ne_zero))).mpr
-  linear_combination hc
+  rw [eq_div_iff (by simp [Nat.factorial_ne_zero]), ← h]
+  push_cast
+  ring
 
 private def complexBesselOperatorBound (N : ℕ) (lambda : ℝ) (r : ℕ)
     (p : ℂ[X]) : ℂ[X] :=

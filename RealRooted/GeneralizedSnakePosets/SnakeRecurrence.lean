@@ -145,15 +145,11 @@ theorem chainPolynomial_bandCells_split {m : ℕ} {b : SnakeLetter}
       chainPolynomial incRel (bandCells (m + 1) fun g => ℓ (g + s)) *
           truncatedStaircaseRookPolynomial s s +
         X * chainPolynomial incRel (bandCells m fun g => ℓ (g + (s + 1))) * rookSum s := by
-  cases b with
-  | R =>
-      refine chainPolynomial_bandCells_split_R htail ?_
-      cases h : ℓ s <;> simp_all
-  | L =>
-      have hR : ℓ s = .R := by cases h : ℓ s <;> simp_all
-      have h := chainPolynomial_bandCells_split_R (ℓ := fun g => (ℓ g).flip) (m := m) (s := s)
-        (fun g hg => SnakeLetter.flip_eq_R.mpr (htail g hg)) (SnakeLetter.flip_eq_L.mpr hR)
-      simpa only [chainPolynomial_bandCells_flip] using h
+  cases b
+  · simpa only [chainPolynomial_bandCells_flip] using chainPolynomial_bandCells_split_R
+      (ℓ := fun g => (ℓ g).flip) (m := m) (s := s) (by simpa using htail)
+      (by cases h : ℓ s <;> simp_all)
+  · exact chainPolynomial_bandCells_split_R htail (by cases h : ℓ s <;> simp_all)
 
 end Split
 

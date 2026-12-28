@@ -52,18 +52,14 @@ private theorem generalizedGeometricPolynomial_eq_pow {β : ℝ} (hβ : 0 < β) 
 theorem betaTransform_injective {β : ℝ} (hβ : 0 < β) :
     Function.Injective (betaTransform β) := by
   have hne : C β * X ≠ (0 : ℝ[X]) := mul_ne_zero (C_ne_zero.mpr hβ.ne') X_ne_zero
-  apply basisTransform_injective_of_natDegree_eq
-  · intro n
-    rw [generalizedGeometricPolynomial_eq_pow hβ,
-      natDegree_derivProductPow natDegree_X_mul_X_add_one_le
-        (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-        (betaCoeff_zero β) (betaCoeff_nonneg hβ) hne,
-      natDegree_C_mul_X β hβ.ne', mul_one]
-  · intro n
+  have h2 : 0 ≤ (X * (X + 1) : ℝ[X]).coeff 2 :=
+    zero_le_one.trans coeff_two_X_mul_X_add_one.ge
+  apply basisTransform_injective_of_natDegree_eq <;> intro n <;>
     rw [generalizedGeometricPolynomial_eq_pow hβ]
-    exact derivProductPow_ne_zero natDegree_X_mul_X_add_one_le
-      (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-      (betaCoeff_zero β) (betaCoeff_nonneg hβ) hne n
+  · rw [natDegree_derivProductPow natDegree_X_mul_X_add_one_le h2 (betaCoeff_zero β)
+      (betaCoeff_nonneg hβ) hne, natDegree_C_mul_X β hβ.ne', mul_one]
+  · exact derivProductPow_ne_zero natDegree_X_mul_X_add_one_le h2 (betaCoeff_zero β)
+      (betaCoeff_nonneg hβ) hne n
 
 /-- The inverse generalized geometric transform is also a left inverse. -/
 theorem betaPreimage_betaTransform {β : ℝ} (hβ : 0 < β) (u : ℝ[X]) :

@@ -193,11 +193,8 @@ private theorem coeff_fold_coordinateDiagonalOperator
         P.coeff m := by
   induction l generalizing P with
   | nil => simp
-  | cons i l ih =>
-      rw [List.foldl_cons, ih,
-        BorceaBranden.coeff_coordinateDiagonalOperator]
-      simp only [List.map_cons, List.prod_cons, Complex.ofReal_natCast]
-      ring
+  | cons i l ih => simp [ih, BorceaBranden.coeff_coordinateDiagonalOperator, mul_assoc,
+      mul_left_comm]
 
 private theorem descFactorialScale_eq_fold
     {sigma : Type*} [Fintype sigma] (kappa : sigma → ℕ)
@@ -284,15 +281,10 @@ private theorem blockwisePolarizationBasis_eq_normalizedFactors
     BorceaBranden.blockwisePolarizationBasis kappa m =
       normalizedPolarizationFactors kappa m.1 := by
   classical
-  unfold BorceaBranden.blockwisePolarizationBasis
-  unfold normalizedPolarizationFactors
-  apply Finset.prod_congr rfl
-  intro i _hi
-  rw [polarization_X_pow (m.2 i), map_mul, MvPolynomial.rename_C]
-  change _ * MvPolynomial.rename
-      (fun x : Fin (kappa i) ↦
-        (⟨i, x⟩ : BorceaBranden.PolarizedSource kappa)) _ = _
-  rw [map_mul, MvPolynomial.rename_C]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  simp only [polarization_X_pow (m.2 i), map_mul, MvPolynomial.algHom_C,
+    MvPolynomial.algebraMap_eq]
+  rfl
 
 private theorem descFactorialScale_monomial
     {sigma : Type*} [Fintype sigma] (kappa : sigma → ℕ)
