@@ -582,19 +582,11 @@ private theorem tprod_one_sub_eq (a : ℕ → ℝ) (z : ℂ) :
 private theorem odd_quadratic_is_linear {g : ℂ → ℂ} (hodd : ∀ z, g (-z) = -g z)
     {p : Polynomial ℂ} (hp : p.natDegree ≤ 2) (hgp : ∀ z, g z = p.eval z) :
     ∃ c : ℂ, ∀ z, g z = 2 * c * z := by
-  have hev : ∀ z, g z = p.coeff 0 + p.coeff 1 * z + p.coeff 2 * z ^ 2 := by
-    intro z
-    rw [hgp, Polynomial.eval_eq_sum_range' (n := 3) (by lia)]
-    simp [Finset.sum_range_succ]
-  have h0 : p.coeff 0 = 0 := by
-    have h := hodd 0; rw [neg_zero] at h
-    have hg0 : g 0 = 0 := by linear_combination h / 2
-    simpa [hg0] using (hev 0).symm
-  have h2 : p.coeff 2 = 0 := by
-    have a := hodd 1; rw [hev, hev, h0] at a
-    linear_combination a / 2
+  have hev : ∀ z, g z = p.coeff 0 + p.coeff 1 * z + p.coeff 2 * z ^ 2 := fun z => by
+    simp [hgp, Polynomial.eval_eq_sum_range' (show p.natDegree < 3 by lia) z,
+      Finset.sum_range_succ]
   refine ⟨p.coeff 1 / 2, fun z => ?_⟩
-  rw [hev, h0, h2]; ring
+  linear_combination hev z / 2 - hev (-z) / 2 + hodd z / 2
 
 /-- The identity of `odd_part_linear`, cleared of denominators, holds everywhere. -/
 private theorem entire_identity {φ φs : ℂ → ℂ} (hφ : Differentiable ℂ φ)

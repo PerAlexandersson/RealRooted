@@ -249,14 +249,9 @@ private theorem negativeLagEulerRow_eq_closed (r s : ℕ → ℝ)
   apply sequence_eq_of_same_lag_one_recurrence
     (fun n p ↦ C (s (n + 1)) * negativeLagEulerOperator p +
       C (negativeLagProduct r (n + 1)))
-  · rw [negativeLagEulerRow_zero, negativeLagClosedRow]
-    simp only [negativeLagProduct, negativeLagInput, negativeLagRatioProduct,
-      Finset.range_zero, Finset.prod_empty,
-      Finset.sum_range_succ, Finset.sum_empty, zero_add,
-      Nat.zero_sub, pow_zero, C_1, one_mul]
-    change (1 : ℝ[X]) = brandenE (X ^ 0 : ℝ[X])
-    rw [brandenE_X_pow]
-    rfl
+  · have h1 : brandenE (1 : ℝ[X]) = 1 := by simpa using brandenE_X_pow (R := ℝ) 0
+    simp [negativeLagEulerRow_zero, negativeLagClosedRow, negativeLagProduct, negativeLagInput,
+      negativeLagRatioProduct, h1]
   · exact negativeLagEulerRow_succ r s
   · exact negativeLagClosedRow_succ r s hs
 

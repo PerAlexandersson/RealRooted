@@ -424,20 +424,9 @@ lemma natDegree_gammaBasisTerm_le (d i : ℕ) (hi : i ≤ d / 2) :
 
 lemma natDegree_gammaTransform_le (d : ℕ) (γ : ℝ[X]) :
     (gammaTransform d γ).natDegree ≤ d := by
-  classical
-  refine Polynomial.natDegree_le_iff_coeff_eq_zero.mpr ?_
-  intro n hn
-  unfold gammaTransform
-  rw [Polynomial.finsetSum_coeff]
-  refine Finset.sum_eq_zero ?_
-  intro i hi
-  have hi_le : i ≤ d / 2 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  by_cases hcoeff : γ.coeff i = 0
-  · simp [hcoeff]
-  · apply Polynomial.coeff_eq_zero_of_natDegree_lt
-    refine lt_of_le_of_lt ?_ hn
-    rw [Polynomial.natDegree_C_mul hcoeff]
-    exact natDegree_gammaBasisTerm_le d i hi_le
+  refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun i hi => ?_
+  exact (Polynomial.natDegree_C_mul_le _ _).trans
+    (natDegree_gammaBasisTerm_le d i (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)))
 
 @[simp] lemma gammaTransform_eval_zero (d : ℕ) (γ : ℝ[X]) :
     (gammaTransform d γ).eval 0 = γ.coeff 0 := by

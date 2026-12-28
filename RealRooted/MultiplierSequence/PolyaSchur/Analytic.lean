@@ -79,18 +79,10 @@ theorem norm_coeff_rescaledJensenPolynomial_le (n k : ℕ) (gamma : ℕ → ℝ)
     ‖(rescaledJensenPolynomial n gamma).coeff k‖ ≤ ‖gamma k‖ / k.factorial := by
   rw [coeff_rescaledJensenPolynomial]
   split
-  · calc
-      ‖(n.choose k : ℝ) * gamma k * ((n : ℝ)⁻¹) ^ k‖ =
-          ‖(n.choose k : ℝ) * ((n : ℝ)⁻¹) ^ k‖ * ‖gamma k‖ := by
-        have hreorder : (n.choose k : ℝ) * gamma k * ((n : ℝ)⁻¹) ^ k =
-            ((n.choose k : ℝ) * ((n : ℝ)⁻¹) ^ k) * gamma k := by
-          ring
-        rw [hreorder, norm_mul]
-      _ ≤ (1 / (k.factorial : ℝ)) * ‖gamma k‖ :=
-        mul_le_mul_of_nonneg_right (Nat.norm_choose_mul_inv_pow_le n k) (norm_nonneg _)
-      _ = ‖gamma k‖ / k.factorial := by ring
-  · simp only [norm_zero]
-    exact div_nonneg (norm_nonneg _) (by positivity)
+  · rw [mul_right_comm, norm_mul, ← one_div_mul_eq_div]
+    exact mul_le_mul_of_nonneg_right (Nat.norm_choose_mul_inv_pow_le n k) (norm_nonneg _)
+  · rw [norm_zero]
+    positivity
 
 /-- A summable exponential-generating majorant gives uniform convergence of
 the limiting series on the indicated closed ball. -/

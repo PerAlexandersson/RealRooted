@@ -394,15 +394,10 @@ private theorem natDegree_sub_leadingCoeff_ratio_lt {f g : ℝ[X]}
     (hdeg : f.natDegree = g.natDegree) :
     (f - C (f.leadingCoeff / g.leadingCoeff) * g).natDegree < g.natDegree := by
   have hg_lc_ne : g.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hg0
-  apply natDegree_lt_of_le_of_coeff_eq_zero hgdeg
-  · simpa using natDegree_sub_le_of_le hdeg.le
-      (natDegree_C_mul_le (f.leadingCoeff / g.leadingCoeff) g)
-  · have hfcoeff : f.coeff g.natDegree = f.leadingCoeff := by
-      rw [← hdeg]
-      rfl
-    rw [coeff_sub, coeff_C_mul, hfcoeff]
-    change f.leadingCoeff -
-      (f.leadingCoeff / g.leadingCoeff) * g.leadingCoeff = 0
+  refine natDegree_lt_of_le_of_coeff_eq_zero hgdeg ?_ ?_
+  · simpa using natDegree_sub_le_of_le hdeg.le (natDegree_C_mul_le _ g)
+  · have hfcoeff : f.coeff g.natDegree = f.leadingCoeff := by rw [leadingCoeff, hdeg]
+    rw [coeff_sub, coeff_C_mul, hfcoeff, ← leadingCoeff]
     field_simp
     ring
 

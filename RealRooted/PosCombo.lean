@@ -358,17 +358,11 @@ lemma of_commonLeftInterleaver {f g h : ℝ[X]}
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g) :
     PosComboRealRooted f g := by
   intro lam μ hlam hμ
-  have hhf' : StrictInterl h (C lam * f) := hhf.C_mul_right hlam.ne'
-  have hhg' : StrictInterl h (C μ * g) := hhg.C_mul_right hμ.ne'
-  have hlam_pos : HasPosLeadingCoeff (C lam * f) := hasPosLeadingCoeff_C_mul hlam hf_pos
-  have hμ_pos : HasPosLeadingCoeff (C μ * g) := hasPosLeadingCoeff_C_mul hμ hg_pos
-  have hstrictInterl :
-      StrictInterl h ([C lam * f, C μ * g].sum) := by
-    apply StrictInterl.sum_left_of_common_left_signed
-    · simp_all
-    · simp_all
-    · lia
-  simpa using hstrictInterl.2.1
+  have hsum := StrictInterl.sum_left_of_common_left_signed [C lam * f, C μ * g] h
+    (by simp [hhf.C_mul_right hlam.ne', hhg.C_mul_right hμ.ne'])
+    (by simp [hasPosLeadingCoeff_C_mul hlam hf_pos, hasPosLeadingCoeff_C_mul hμ hg_pos])
+    (by simp)
+  simpa using hsum.2.1
 
 /-- A common right interleaver for `f` and `g` forces every strictly positive
 linear combination of `f` and `g` to be real-rooted. -/
@@ -426,13 +420,9 @@ theorem of_aissenSchoenbergWhitney_right_pencil
     (hpf : ∀ {z : ℝ}, 0 ≤ z → IsPolyaFreqSeq (f + C z * g).coeff) :
     PosComboRealRooted f g := by
   intro a b ha hb
-  let z : ℝ := b / a
-  have hz : 0 ≤ z := div_nonneg hb.le ha.le
-  have haz : a * z = b := by grind
-  have hterm : C a * (C z * g) = C (a * z) * g := by grind
-  have hscale :
-      C a * (f + C z * g) = C a * f + C b * g := by
-    grind
+  have hz : 0 ≤ b / a := div_nonneg hb.le ha.le
+  have hscale : C a * (f + C (b / a) * g) = C a * f + C b * g := by
+    rw [mul_add, ← mul_assoc, ← C_mul, mul_div_cancel₀ _ ha.ne']
   rw [← hscale]
   exact ⟨mul_ne_zero (C_ne_zero.mpr ha.ne') (hne hz),
     .mul (.C _) <| (aissenSchoenbergWhitneyForward (hpf hz)).1⟩

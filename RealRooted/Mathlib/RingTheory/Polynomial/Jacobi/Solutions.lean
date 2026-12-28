@@ -32,13 +32,9 @@ theorem natDegree_eq_or_add_eq_zero_of_jacobi_equation
   rw [coeff_jacobiDifferentialOperator_add_C_mul,
     coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_self _), mul_zero, zero_add,
     coeff_natDegree, coeff_zero, mul_eq_zero] at hc
-  have hc' := hc.resolve_right (leadingCoeff_ne_zero.mpr hp)
-  have hfactor : ((p.natDegree : ℝ) - n) *
-      ((p.natDegree : ℝ) + n + α + β + 1) = 0 := by
-    linear_combination -hc'
-  rcases mul_eq_zero.mp hfactor with h | h
-  · exact Or.inl (Nat.cast_injective (R := ℝ) (sub_eq_zero.mp h))
-  · exact Or.inr h
+  have hfactor : (p.natDegree - n : ℝ) * (p.natDegree + n + α + β + 1) = 0 := by
+    linear_combination -(hc.resolve_right (leadingCoeff_ne_zero.mpr hp))
+  exact (mul_eq_zero.mp hfactor).imp (fun h => by exact_mod_cast sub_eq_zero.mp h) id
 
 /-- When the second candidate degree is absent, the degree of every nonzero
 polynomial solution is exactly `n`; no endpoint regularity is assumed. -/

@@ -127,16 +127,12 @@ theorem not_isRoot_op_of_isRoot {a b : ℝ} {G : ℝ[X]} (hG : HasPosLeadingCoef
   intro h
   rw [IsRoot.def, eval_op_of_isRoot hr] at h
   have hr1 := hint r ((mem_roots hG.ne_zero).mpr hr)
-  have h1 : r ^ 2 - 1 ≠ 0 := by nlinarith [hr1.1, hr1.2]
-  have h2 : G.derivative.eval r ≠ 0 := by
-    intro hd
-    have hder : G.derivative.IsRoot r := hd
-    have hmult : 1 < G.rootMultiplicity r :=
-      (one_lt_rootMultiplicity_iff_isRoot hG.ne_zero).2 ⟨hr, hder⟩
+  rcases mul_eq_zero.1 h with h1 | hd
+  · nlinarith [hr1.1, hr1.2]
+  · have := (one_lt_rootMultiplicity_iff_isRoot hG.ne_zero).2 ⟨hr, hd⟩
     have hle := Multiset.nodup_iff_count_le_one.mp hn r
     rw [count_roots] at hle
     lia
-  exact mul_ne_zero h1 h2 h
 
 /-- The roots of `op a b G` are simple. -/
 theorem roots_nodup_op {a b : ℝ} {G : ℝ[X]} (ha : 0 < a) (hb : 0 < b)

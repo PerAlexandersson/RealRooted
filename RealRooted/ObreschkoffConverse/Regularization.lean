@@ -70,14 +70,9 @@ private lemma no_common_root_linear_change
     (hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r) :
     ∀ r, p.IsRoot r → ¬ q.IsRoot r := by
   intro r hpr hqr
-  have hp_eval : p.eval r = 0 := by simp_all
-  have hq_eval : q.eval r = 0 := by simp_all
-  rw [hp, eval_add, eval_mul, eval_mul, eval_C, eval_C] at hp_eval
-  rw [hq, eval_add, eval_mul, eval_mul, eval_C, eval_C] at hq_eval
-  have hdet_eval :
-      (a * d - b * c) * f.eval r = 0 := by
-    grind
-  simp_all
+  simp only [hp, hq, IsRoot.def, eval_add, eval_mul, eval_C] at hpr hqr
+  have hf : f.eval r = 0 := mul_left_cancel₀ hdet (by linear_combination d * hpr - b * hqr)
+  exact hno r hf (mul_left_cancel₀ hdet (by linear_combination a * hqr - c * hpr))
 
 private lemma wronskian_eval_ne_zero_of_eq_zero_or_simple_combo
     {f g : ℝ[X]}

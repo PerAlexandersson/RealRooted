@@ -51,12 +51,8 @@ theorem noCommonRoot_of_auxiliary_sign_add_tail
       t.eval r * f.derivative.eval r ≤ 0) :
     ∀ r, f.IsRoot r → ¬ F.IsRoot r := by
   intro r hfr hFr
-  have hsign :=
-    eval_mul_derivative_neg_of_auxiliary_sign_add_tail
-      hrec hq_sign hv_neg ht_nonpos hfr
-  have hFzero : F.eval r = 0 := hFr
-  rw [hFzero, zero_mul] at hsign
-  exact (lt_irrefl 0) hsign
+  simpa [hFr.eq_zero] using
+    eval_mul_derivative_neg_of_auxiliary_sign_add_tail hrec hq_sign hv_neg ht_nonpos hfr
 
 /-- The strict auxiliary sign also prevents `f` and its successor `F` from
 sharing a real root. -/

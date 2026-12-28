@@ -101,19 +101,9 @@ def oddPart (a : ℝ[X]) : ℝ[X] := contract 2 a.divX
 theorem oddEvenPolynomial_oddPart_evenPart (a : ℝ[X]) :
     oddEvenPolynomial (oddPart a) (evenPart a) = a := by
   ext n
-  simp only [oddEvenPolynomial, oddPart, evenPart, ← expand_eq_comp_X_pow, coeff_add]
   obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
-  · rw [coeff_expand_mul' two_pos, coeff_contract two_ne_zero, mul_comm k]
-    cases k with
-    | zero => simp
-    | succ k =>
-      have hk : ¬ 2 ∣ 2 * k + 1 := by lia
-      rw [show 2 * (k + 1) = (2 * k + 1) + 1 by lia, coeff_X_mul, coeff_expand two_pos]
-      simp [hk]
-  · have hk : ¬ 2 ∣ 2 * k + 1 := by lia
-    rw [coeff_X_mul, coeff_expand_mul' two_pos, coeff_contract two_ne_zero, coeff_divX,
-      coeff_expand two_pos, mul_comm k]
-    simp [hk]
+  · simp [evenPart, coeff_contract, mul_comm k]
+  · simp [oddPart, coeff_contract, coeff_divX, mul_comm k]
 
 theorem exists_oddEvenPolynomial (a : ℝ[X]) : ∃ p q : ℝ[X], oddEvenPolynomial p q = a :=
   ⟨oddPart a, evenPart a, oddEvenPolynomial_oddPart_evenPart a⟩

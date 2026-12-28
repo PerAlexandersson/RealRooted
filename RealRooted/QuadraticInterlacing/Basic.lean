@@ -156,13 +156,9 @@ theorem natDegree_quadraticInterlacingPencil_eq
     (quadraticInterlacingPencil F G H a).natDegree = H.natDegree := by
   apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
   · exact natDegree_quadraticInterlacingPencil_le hFdeg hGdeg le_rfl a
-  · have hHlead : 0 < H.coeff H.natDegree := by
-      have hlead := hH.pos_leadingCoeff hHne
-      rwa [HasPosLeadingCoeff, leadingCoeff] at hlead
-    have hGcoeff : 0 ≤ G.coeff H.natDegree := hG H.natDegree
-    have hFcoeff : 0 ≤ F.coeff H.natDegree := hF H.natDegree
+  · have hHlead : 0 < H.coeff H.natDegree := hH.pos_leadingCoeff hHne
     simp only [quadraticInterlacingPencil, coeff_add, coeff_C_mul]
-    nlinarith [mul_nonneg ha hGcoeff, mul_nonneg (sq_nonneg a) hFcoeff]
+    nlinarith [mul_nonneg ha (hG H.natDegree), mul_nonneg (sq_nonneg a) (hF H.natDegree)]
 
 /-- The compactified pencil has degree at most its reflection degree. -/
 theorem natDegree_compactifiedQuadraticInterlacingPencil_le

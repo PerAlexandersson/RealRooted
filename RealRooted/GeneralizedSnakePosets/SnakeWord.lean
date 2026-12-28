@@ -202,18 +202,10 @@ theorem not_isConstant_of_mem_changeIndices {w : SnakeWord} {k : ℕ}
     (hk : k ∈ w.changeIndices) :
     ¬ w.IsConstant := by
   intro hconst
-  rcases SnakeWord.mem_changeIndices.mp hk with ⟨hklt, hne⟩
-  have hlen_ne : w.length ≠ 0 :=
-    Nat.ne_of_gt (Nat.lt_of_le_of_lt (Nat.zero_le k) hklt)
-  have hlast_lt : w.length - 1 < w.length := Nat.sub_one_lt hlen_ne
-  have hget : w[k]? = some w[k] := List.getElem?_eq_getElem hklt
-  have hlast : w[w.length - 1]? = some w[w.length - 1] :=
-    List.getElem?_eq_getElem hlast_lt
-  have hmem_k : w[k] ∈ w := List.getElem_mem _
-  have hmem_last : w[w.length - 1] ∈ w := List.getElem_mem _
-  have heq : w[k] = w[w.length - 1] :=
-    hconst w[k] hmem_k w[w.length - 1] hmem_last
-  exact hne (by simp [hget, hlast, heq])
+  obtain ⟨hklt, hne⟩ := SnakeWord.mem_changeIndices.mp hk
+  refine hne ?_
+  rw [List.getElem?_eq_getElem hklt, List.getElem?_eq_getElem (by lia),
+    hconst _ (List.getElem_mem _) _ (List.getElem_mem _)]
 
 /-- Constant words have no final-letter change indices. -/
 theorem changeIndices_eq_nil_of_isConstant {w : SnakeWord}
