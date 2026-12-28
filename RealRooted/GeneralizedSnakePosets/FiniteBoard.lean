@@ -481,16 +481,8 @@ private lemma finsetAllBool_iff {α : Type*} (s : Finset α) (p : α → Bool) :
   induction s using Finset.induction with
   | empty => simp [finsetAllBool]
   | insert a s ha ih =>
-      rw [finsetAllBool, Finset.fold_insert ha, Bool.and_eq_true_iff]
-      constructor
-      · rintro ⟨hpa, hall⟩ b hb
-        rw [Finset.mem_insert] at hb
-        rcases hb with rfl | hb
-        · exact hpa
-        · exact ih.mp hall b hb
-      · intro hall
-        exact ⟨hall a (Finset.mem_insert_self a s), ih.mpr fun b hb =>
-          hall b (Finset.mem_insert_of_mem hb)⟩
+      rw [finsetAllBool, Finset.fold_insert ha, Bool.and_eq_true_iff, Finset.forall_mem_insert]
+      exact and_congr_right fun _ => ih
 
 /-- The Boolean test for `B.IsNonNestingPlacement P`; see `isNonNestingPlacementBool_iff`. -/
 def isNonNestingPlacementBool (B : FiniteSkewBoard)

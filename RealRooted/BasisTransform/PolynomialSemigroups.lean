@@ -187,14 +187,10 @@ theorem fallingFactorialTransform_comp_C_mul_X (c : ℝ) (p : ℝ[X]) :
       rw [Poisson.fallingFactorialTransform_add, add_comp, add_comp,
         Polynomial.basisTransform_add, hp, hq]
   | monomial n a =>
-      rw [Poisson.fallingFactorialTransform, Polynomial.basisTransform_monomial,
-        mul_comp, stepFallingFactorial_comp_C_mul_X]
-      have hcomp : (monomial n a).comp (C c * X) = C (a * c ^ n) * X ^ n := by
-        rw [← Polynomial.C_mul_X_pow_eq_monomial, mul_comp, pow_comp,
-          C_comp, X_comp, mul_pow, ← map_pow, ← mul_assoc, ← map_mul]
-      rw [hcomp, Polynomial.basisTransform_C_mul_X_pow]
-      simp only [C_comp]
-      rw [← mul_assoc, ← map_mul]
+      rw [Poisson.fallingFactorialTransform, Polynomial.basisTransform_monomial, mul_comp,
+        stepFallingFactorial_comp_C_mul_X, ← C_mul_X_pow_eq_monomial, mul_comp, pow_comp, X_comp,
+        C_comp, mul_pow, ← map_pow, ← mul_assoc (C a) (C (c ^ n)) (X ^ n), ← map_mul,
+        Polynomial.basisTransform_C_mul_X_pow, map_mul, mul_assoc]
 
 private theorem basisTransform_risingFactorial_zero (p : ℝ[X]) :
     basisTransform (risingFactorialPolynomial 0) p = p := by

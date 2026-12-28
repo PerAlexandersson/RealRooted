@@ -149,18 +149,13 @@ theorem factor_apply_tail (q : ℕ → ℕ → ℝ) (n s i j : ℕ)
     (hi : s + n < i) :
     factor q n s i j = if i = j then 1 else 0 := by
   by_cases hj : j < s
-  · have hij : i ≠ j := by lia
-    simp [factor, prefixIdentity, hj, hij]
-  · rw [factor, prefixIdentity_apply_ge _ (by lia) (not_lt.mp hj)]
-    have htail : ¬i - s < n + 1 := by lia
+  · simp [factor, prefixIdentity, hj, (by lia : i ≠ j)]
+  · have htail : ¬i - s < n + 1 := by lia
+    rw [factor, prefixIdentity_apply_ge _ (by lia) (not_lt.mp hj)]
     by_cases hij : i = j
     · subst j
       simp [Matrix.diagonalTail, htail]
-    · have hsub : i - s ≠ j - s := by
-        intro h
-        apply hij
-        lia
-      simp [Matrix.diagonalTail, htail, hij, hsub]
+    · simp [Matrix.diagonalTail, htail, hij, (by lia : i - s ≠ j - s)]
 
 /-- Rows before the active block agree with the identity matrix. -/
 @[simp]

@@ -265,17 +265,11 @@ private lemma exists_single_of_sum_eq_succ {α : σ →₀ ℕ} {n : ℕ}
     ∃ i, ∃ α' : σ →₀ ℕ, α = Finsupp.single i 1 + α' ∧ ∑ i, α' i = n := by
   classical
   obtain ⟨i, hi⟩ : ∃ i, α i ≠ 0 := by by_contra hc; push Not at hc; simp [hc] at h
-  refine ⟨i, α - Finsupp.single i 1, ?_, ?_⟩
-  · rw [add_tsub_cancel_of_le]
-    rw [Finsupp.single_le_iff]; lia
-  · have : ∀ j,
-        (α - Finsupp.single i 1 : σ →₀ ℕ) j +
-          (Finsupp.single i 1 : σ →₀ ℕ) j = α j := by
-      intro j; simp only [Finsupp.coe_tsub, Pi.sub_apply, Finsupp.single_apply]
-      split_ifs with hj <;> subst_vars <;> lia
-    have h2 := Finset.sum_congr rfl (fun j (_ : j ∈ Finset.univ) => this j)
-    have h3 : ∑ j, (Finsupp.single i 1 : σ →₀ ℕ) j = 1 := by simp [Finsupp.single_apply]
-    rw [Finset.sum_add_distrib, h, h3] at h2; lia
+  obtain ⟨α', rfl⟩ := le_iff_exists_add.1
+    (Finsupp.single_le_iff.2 (Nat.pos_of_ne_zero hi) : Finsupp.single i 1 ≤ α)
+  refine ⟨i, α', rfl, ?_⟩
+  simp [Finset.sum_add_distrib, Finsupp.single_apply] at h
+  lia
 
 private lemma exists_single_of_sum_eq_one {α : σ →₀ ℕ} (h : ∑ i, α i = 1) :
     ∃ i, α = Finsupp.single i 1 := by

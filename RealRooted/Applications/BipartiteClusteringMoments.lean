@@ -58,14 +58,9 @@ theorem factorialFunctional_X_mul (m : ℝ) (p : ℝ[X]) :
     simp only [mul_add, map_add, hp, hq]
     ring
   | monomial k c =>
-    rw [X_mul_monomial, factorialFunctional_monomial, derivative_monomial]
-    cases k with
-    | zero => simp
-    | succ k =>
-      rw [X_mul_monomial, Nat.succ_sub_one, factorialFunctional_monomial,
-        factorialFunctional_monomial, descPochhammer_succ_eval]
-      push_cast
-      ring
+    rw [X_mul_monomial, derivative_monomial]
+    rcases k with _ | k <;> simp [X_mul_monomial, descPochhammer_succ_eval]
+    ring
 
 /-- Center the falling-factorial functional at `m` and divide the variable by `s`. -/
 def centeredFactorialFunctional (m s : ℝ) : ℝ[X] →ₗ[ℝ] ℝ :=

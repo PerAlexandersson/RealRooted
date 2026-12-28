@@ -153,18 +153,12 @@ theorem fallingFactorialTransform_X_mul (c : ℝ) (p : ℝ[X]) :
     fallingFactorialTransform c (X * p) =
       X * fallingFactorialTransform c p -
         C c * fallingFactorialTransform c (X * p.derivative) := by
-  have hsucc : ∀ n : ℕ, stepFallingFactorial c (n + 1) =
-      X * stepFallingFactorial c n +
-        C (-c) * (C (n : ℝ) * stepFallingFactorial c n) +
-          0 * (stepFallingFactorial c n).derivative := by
-    intro n
-    rw [stepFallingFactorial_succ]
-    simp only [map_mul, map_neg, zero_mul, add_zero]
-    ring
   simpa only [fallingFactorialTransform, C_neg, neg_mul, zero_mul, add_zero,
     sub_eq_add_neg]
     using Polynomial.basisTransform_X_mul_of_succ_index_derivative
-      (stepFallingFactorial c) X (C (-c)) 0 hsucc p
+      (stepFallingFactorial c) X (C (-c)) 0 (fun n => by
+        simp only [stepFallingFactorial_succ, map_mul, map_neg, zero_mul, add_zero]
+        ring) p
 
 /-- The falling-factorial transform conjugates Poisson multiplication by `X`
 to ordinary multiplication by `X`. -/

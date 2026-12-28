@@ -234,18 +234,12 @@ theorem finiteEndomorphismLog_raySemigroupEnd_X (a b : ℝ) :
     finiteEndomorphismLog 2 (raySemigroupEnd a b 1) X = C a := by
   let U := raySemigroupEnd a b 1 - 1
   have hU : U X = C a := by
-    simp only [U, LinearMap.sub_apply, one_apply_eq_self, raySemigroupEnd_apply]
-    rw [raySemigroupTransform_X]
-    simp
+    simp [U, raySemigroupEnd_apply, raySemigroupTransform_X]
   have hUtwo : (U ^ 2 : Module.End ℝ ℝ[X]) X = 0 := by
-    rw [pow_two, mul_apply_eq_comp, hU]
-    simp only [U, LinearMap.sub_apply, one_apply_eq_self, raySemigroupEnd_apply]
-    rw [raySemigroupTransform_C]
-    simp
+    simp [pow_two, hU, U, raySemigroupEnd_apply, raySemigroupTransform_C]
   rw [finiteEndomorphismLog_two_apply]
   change U X - C (1 / 2 : ℝ) * ((U ^ 2 : Module.End ℝ ℝ[X]) X) = C a
-  rw [hU, hUtwo]
-  simp
+  simp [hU, hUtwo]
 
 /-- On the two-dimensional truncation, the finite logarithm recovers the
 `X D²` parameter from the image of `X²`. -/

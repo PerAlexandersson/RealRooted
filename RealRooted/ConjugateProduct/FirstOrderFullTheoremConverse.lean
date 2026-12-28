@@ -77,17 +77,13 @@ theorem firstOrderFullSchurRow_of_forall_isRoot_and_simple
     (hdisk : ∀ z : ℂ, p.IsRoot z → ‖z‖ ^ 2 ≤ R)
     (hsimple : ∀ z : ℂ, p.IsRoot z → ‖z‖ ^ 2 = R → p.rootMultiplicity z = 1) :
     ∀ k, 0 < k → k ≤ p.natDegree → (firstOrderFullSchurRow p k R).RightPositive 0 := by
-  let G := schurPolynomialMatrix p.coeff p.natDegree p.natDegree
   have hpos := eventually_posDef_schurPolynomialMatrix hp hR hdisk
-  have hA := isHermitian_eval_schurPolynomialMatrix p.coeff p.natDegree p.natDegree R
-  have horder := Matrix.rootMultiplicity_det_eq_finrank_ker_iff_pos_on_kernel G R hA hpos
-  have hlower := sum_le_finrank_ker_schurPolynomialMatrix hp hR
-  have hupper := det_order_le_sum_of_boundary_simple hp hR hdisk hsimple
-  have heq := le_antisymm (hupper.trans hlower) horder.1
-  have hker := horder.2.mp heq
-  have hPSD := Matrix.posSemidef_eval_of_eventually_posDef G R hpos
+  have horder := Matrix.rootMultiplicity_det_eq_finrank_ker_iff_pos_on_kernel _ R
+    (isHermitian_eval_schurPolynomialMatrix p.coeff p.natDegree p.natDegree R) hpos
   exact (forall_rightPositive_firstOrderFullSchurRow_iff_pos_on_kernel p hR).mpr
-    ⟨hPSD, hker⟩
+    ⟨Matrix.posSemidef_eval_of_eventually_posDef _ R hpos,
+      horder.2.mp (le_antisymm ((det_order_le_sum_of_boundary_simple hp hR hdisk hsimple).trans
+        (sum_le_finrank_ker_schurPolynomialMatrix hp hR)) horder.1)⟩
 
 /-- Theorem FO, with every coefficient of each full row: at positive
 squared radius, the row chain is equivalent to containment with simple

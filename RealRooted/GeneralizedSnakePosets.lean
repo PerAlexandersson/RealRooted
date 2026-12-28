@@ -559,17 +559,10 @@ theorem firstColumnExtension_firstColumnRemainder
     (hP : (ferrers lam).IsNonNestingPlacement P)
     (hfirst : (i, 1) ∈ P) :
     firstColumnExtension i (firstColumnRemainder i P) = P := by
-  rw [firstColumnExtension, firstColumnRemainder]
-  have hcol : ∀ a ∈ P.erase (i, 1), 1 < a.2 :=
-    one_lt_col_of_mem_erase_firstColumn hP hfirst
-  have hrecover :
-      ((P.erase (i, 1)).image fun a => (a.1, a.2 - 1)).image
-          (fun a => (a.1, a.2 + 1)) =
-        P.erase (i, 1) := by
-    simpa [addFirstColumnPlacement, deleteFirstColumnPlacement]
-      using addFirstColumnPlacement_deleteFirstColumnPlacement hcol
-  rw [hrecover]
-  exact Finset.insert_erase hfirst
+  have h := addFirstColumnPlacement_deleteFirstColumnPlacement
+    (one_lt_col_of_mem_erase_firstColumn hP hfirst)
+  rw [addFirstColumnPlacement, deleteFirstColumnPlacement] at h
+  rw [firstColumnExtension, firstColumnRemainder, h, Finset.insert_erase hfirst]
 
 /-- On placements containing a fixed first-column rook, taking shifted
 remainder is injective. -/

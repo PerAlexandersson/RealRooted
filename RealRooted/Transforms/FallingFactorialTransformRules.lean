@@ -34,16 +34,10 @@ private theorem falling_shift (k : ℕ) :
   induction k with
   | zero => simp [fallingFactorialPolynomial]
   | succ k ih =>
-      rw [fallingFactorialPolynomial_succ_mul, mul_comp, sub_comp, X_comp, C_comp]
-      calc
-        X * ((X - 1 - C (k : ℝ)) *
-            (fallingFactorialPolynomial k).comp (X - 1)) =
-            (X - C ((k + 1 : ℕ) : ℝ)) *
-              (X * (fallingFactorialPolynomial k).comp (X - 1)) := by
-                simp only [Nat.cast_add, Nat.cast_one, map_add, map_one]
-                ring
-        _ = fallingFactorialPolynomial (k + 1 + 1) := by
-          rw [ih, ← fallingFactorialPolynomial_succ_mul]
+      rw [fallingFactorialPolynomial_succ_mul, mul_comp, sub_comp, X_comp, C_comp,
+        fallingFactorialPolynomial_succ_mul (k + 1), ← ih]
+      simp only [Nat.cast_add, Nat.cast_one, map_add, map_one]
+      ring
 
 private theorem falling_euler (k : ℕ) :
     C (k : ℝ) * fallingFactorialPolynomial k =
