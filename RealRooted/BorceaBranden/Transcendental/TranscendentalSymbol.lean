@@ -222,17 +222,11 @@ theorem IsComplexStableLimit.rightScaledFamily (r : σ → ℝ) (hr : ∀ i, 0 <
     IsComplexStableLimit (rightScaledFamily r P) := by
   obtain ⟨F, hFstable, hsum, hconv⟩ := hP
   refine ⟨fun k => rightScaledPolynomial r (F k),
-    fun k => rightScaledPolynomial_stableOrZero r hr (hFstable k), ?_, ?_⟩
-  · intro x
-    exact (hsum (rightScaledPoint r x)).congr fun e => by
-      rw [seriesTerm_rightScaledFamily]
-  · have hcontinuous : Continuous (rightScaledPoint (τ := τ) r) := by
-      apply continuous_pi
-      rintro (i | i)
-      · exact continuous_apply (Sum.inl i)
-      · exact continuous_const.mul (continuous_apply (Sum.inr i))
-    have hc := hconv.comp (rightScaledPoint r) hcontinuous
-    simpa only [Function.comp_def, eval_rightScaledPolynomial,
-      series_rightScaledFamily] using hc
+    fun k => rightScaledPolynomial_stableOrZero r hr (hFstable k),
+    fun x => (hsum (rightScaledPoint r x)).congr fun e => by
+      rw [seriesTerm_rightScaledFamily], ?_⟩
+  have hc := hconv.comp (rightScaledPoint r) <| continuous_pi <| by
+    rintro (i | i) <;> simp only [rightScaledPoint, Sum.elim_inl, Sum.elim_inr] <;> fun_prop
+  simpa only [Function.comp_def, eval_rightScaledPolynomial, series_rightScaledFamily] using hc
 
 end RealRooted.BorceaBranden

@@ -365,18 +365,12 @@ theorem MvPolynomial.HyperbolicAt.of_joinedIn
     (he : P.HyperbolicAt e) (hhom : P.IsHomogeneous d)
     (hjoin : JoinedIn {x | MvPolynomial.eval x P ≠ 0} e u) :
     P.HyperbolicAt u := by
-  by_cases hd : d = 0
-  · subst d
-    have hP0 : P ≠ 0 := fun hzero => he.1 (by simp [hzero])
-    have hconst : P = MvPolynomial.C (P.coeff 0) :=
-      MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp (hhom.totalDegree hP0)
-    rw [hconst] at he ⊢
-    simpa [MvPolynomial.HyperbolicAt,
-      MvPolynomial.affineLineRestriction] using he
-  · apply MvPolynomial.HyperbolicAt.of_affineLineRestriction_isRoot_neg
-      he hhom hd
-    exact MvPolynomial.HyperbolicAt.affineLineRestriction_isRoot_neg_of_joinedIn
-      he hhom hd hjoin
+  rcases eq_or_ne d 0 with rfl | hd
+  · rw [MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp
+      (hhom.totalDegree fun h => he.1 (by simp [h]))] at he ⊢
+    simpa [MvPolynomial.HyperbolicAt, MvPolynomial.affineLineRestriction] using he
+  · exact MvPolynomial.HyperbolicAt.of_affineLineRestriction_isRoot_neg he hhom hd
+      (MvPolynomial.HyperbolicAt.affineLineRestriction_isRoot_neg_of_joinedIn he hhom hd hjoin)
 
 /-- A homogeneous real stable polynomial is hyperbolic in every strictly
 positive direction. -/
@@ -532,18 +526,13 @@ theorem MvRealStable.ordinaryHomogenization
     (hnn : MvPolynomial.HasNonnegCoeffs P) (hP : P ≠ 0) :
     MvRealStable
       (MvPolynomial.ordinaryHomogenization P P.totalDegree) := by
-  let H := MvPolynomial.ordinaryHomogenization P P.totalDegree
-  have hhom : H.IsHomogeneous P.totalDegree :=
-    MvPolynomial.ordinaryHomogenization_isHomogeneous P P.totalDegree
-  apply mvRealStable_of_forall_hyperbolicAt_pos hhom
-  intro u hu
-  let b : σ → ℝ := fun i => u (some i)
-  have hb : ∀ i, 0 < b i := fun i => hu (some i)
-  have he : H.HyperbolicAt (fun o => Option.elim o 0 b) :=
-    hst.ordinaryHomogenization_hyperbolicAt_boundary_of_hasNonnegCoeffs hnn hP b hb
-  apply MvPolynomial.HyperbolicAt.of_joinedIn he hhom
-  exact MvPolynomial.HasNonnegCoeffs.ordinaryHomogenization_boundary_joinedIn_positive
-    hnn hP b hb u hu
+  have hhom := MvPolynomial.ordinaryHomogenization_isHomogeneous P P.totalDegree
+  refine mvRealStable_of_forall_hyperbolicAt_pos hhom fun u hu => ?_
+  have hb : ∀ i, 0 < u (some i) := fun i => hu (some i)
+  exact MvPolynomial.HyperbolicAt.of_joinedIn
+    (hst.ordinaryHomogenization_hyperbolicAt_boundary_of_hasNonnegCoeffs hnn hP _ hb) hhom
+    (MvPolynomial.HasNonnegCoeffs.ordinaryHomogenization_boundary_joinedIn_positive
+      hnn hP _ hb u hu)
 
 /-- A real-stable polynomial with nonnegative coefficients is nonvanishing
 on the common-rotation region after complexification. -/

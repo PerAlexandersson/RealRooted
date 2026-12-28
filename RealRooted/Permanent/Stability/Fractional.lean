@@ -26,18 +26,10 @@ theorem MvRealStable.eval_ne_zero_of_im_neg
     (hP : MvRealStable P) (z : sigma → Complex)
     (hz : ∀ i, (z i).im < 0) :
     MvPolynomial.eval z (complexifyMv P) ≠ 0 := by
-  let w : sigma → Complex := fun i => starRingEnd Complex (z i)
-  have hw : ∀ i, 0 < (w i).im := by
-    intro i
-    simpa [w] using hz i
-  have hne := hP w hw
   intro hzero
-  apply hne
-  have heval := eval_complexifyMv_conj P z
-  have hwEq : (fun i => starRingEnd Complex (z i)) = w := rfl
-  rw [hwEq] at heval
-  rw [heval] at hzero
-  simpa using hzero
+  rw [eval_complexifyMv_conj P z] at hzero
+  exact hP (fun i => starRingEnd Complex (z i)) (fun i => by simpa using hz i)
+    (by simpa using hzero)
 
 namespace Permanent
 

@@ -115,20 +115,16 @@ theorem IsLaguerrePolya.exists_tendsto_sum_inv_sq_sub_roots {f : ℂ → ℂ}
 theorem IsLaguerrePolya.exists_pos_ne_zero_ofReal {f : ℂ → ℂ} (hf : IsLaguerrePolya f)
     (hne : f ≠ 0) : ∃ x : ℝ, 0 < x ∧ f (x : ℂ) ≠ 0 := by
   have ha := hf.analyticOnNhd
-  have hpunct : ∀ᶠ z in 𝓝[≠] (0 : ℂ), f z ≠ 0 := by
-    rcases (ha 0 (Set.mem_univ _)).eventually_eq_zero_or_eventually_ne_zero with h | h
-    · exact (hne (funext fun z =>
-        ha.eqOn_zero_of_preconnected_of_eventuallyEq_zero
-          isPreconnected_univ (Set.mem_univ _) h (Set.mem_univ z))).elim
-    · exact h
-  rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hpunct
-  obtain ⟨ε, hε, hball⟩ := hpunct
-  refine ⟨ε / 2, half_pos hε, hball ?_ ?_⟩
-  · simp only [dist_zero_right, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_pos (half_pos hε)]
-    linarith
-  · simpa only [Set.mem_compl_iff, Set.mem_singleton_iff, Complex.ofReal_eq_zero] using
-      (half_pos hε).ne'
+  have hpunct : ∀ᶠ z in 𝓝[≠] (0 : ℂ), f z ≠ 0 :=
+    (ha 0 (Set.mem_univ _)).eventually_eq_zero_or_eventually_ne_zero.resolve_left fun h =>
+      hne (funext fun z => ha.eqOn_zero_of_preconnected_of_eventuallyEq_zero
+        isPreconnected_univ (Set.mem_univ _) h (Set.mem_univ z))
+  have hlim : Tendsto ((↑) : ℝ → ℂ) (𝓝[>] 0) (𝓝[≠] 0) :=
+    tendsto_nhdsWithin_iff.2
+      ⟨(Complex.continuous_ofReal.tendsto' 0 0 Complex.ofReal_zero).mono_left nhdsWithin_le_nhds,
+        eventually_nhdsWithin_of_forall fun x hx => by simpa using hx.ne'⟩
+  obtain ⟨x, hx, hx0⟩ := ((hlim.eventually hpunct).and self_mem_nhdsWithin).exists
+  exact ⟨x, hx0, hx⟩
 
 /-- Every Laguerre–Pólya function has a global quadratic exponential growth bound. -/
 theorem IsLaguerrePolya.exists_norm_le_exp_sq {f : ℂ → ℂ} (hf : IsLaguerrePolya f) :

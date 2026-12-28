@@ -215,15 +215,10 @@ theorem Splits.eval_mul_eval_neg_of_odd_card_roots_gt_add
       Odd ((p.roots.filter (x < ·)).card +
         (q.roots.filter (y < ·)).card)) :
     p.eval x * q.eval y < 0 := by
-  have hp_eval_ne : p.eval x ≠ 0 := by simpa [Polynomial.IsRoot.def] using hxp
-  have hq_eval_ne : q.eval y ≠ 0 := by simpa [Polynomial.IsRoot.def] using hyq
   have hp_even := hp.eval_pos_iff_even_card_roots_gt hp_pos hxp
   have hq_even := hq.eval_pos_iff_even_card_roots_gt hq_pos hyq
-  have hp_odd := hp.eval_neg_iff_odd_card_roots_gt hp_pos hxp
-  have hq_odd := hq.eval_neg_iff_odd_card_roots_gt hq_pos hyq
-  by_cases hpx_pos : 0 < p.eval x
-  · exact mul_neg_of_pos_of_neg hpx_pos (by grind [Nat.odd_add])
-  · exact mul_neg_of_neg_of_pos (by grind) (by grind [Nat.odd_add])
+  rw [mul_neg_iff]
+  grind [Nat.odd_add, Polynomial.IsRoot.def, Nat.not_even_iff_odd]
 
 /-- Upper-threshold difference form of the sign/parity bridge.
 

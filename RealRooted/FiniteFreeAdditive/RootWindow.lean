@@ -258,15 +258,11 @@ theorem IsRealRootedIn.finiteFreeAdditiveConvolution_Ici {d : ℕ} {p q : ℝ[X]
     (by rw [natDegree_comp_neg_X, hpd]) (by rw [natDegree_comp_neg_X, hqd]) hp.comp_neg_X_Ici
     hq.comp_neg_X_Ici
   rw [finiteFreeAdditiveConvolution_comp_neg_X] at hmain
-  refine ⟨finiteFreeAdditiveConvolution_ne_zero_of_natDegree_eq d hpd hqd hp.ne_zero hq.ne_zero,
-    splits_finiteFreeAdditiveConvolution d hp.splits hq.splits hpd.le hqd.le, fun r hr => ?_⟩
-  have hroot := hmain.mem_of_isRoot (r := -r) (by
-    have hr' := (mem_roots (finiteFreeAdditiveConvolution_ne_zero_of_natDegree_eq d hpd hqd
-      hp.ne_zero hq.ne_zero)).1 hr
-    simp [IsRoot.def, eval_comp, hr'.eq_zero])
-  simp only [mem_Iic] at hroot
-  simp only [mem_Ici]
-  linarith
+  have hne := finiteFreeAdditiveConvolution_ne_zero_of_natDegree_eq d hpd hqd hp.ne_zero hq.ne_zero
+  refine ⟨hne, splits_finiteFreeAdditiveConvolution d hp.splits hq.splits hpd.le hqd.le,
+    fun r hr => ?_⟩
+  exact mem_Ici.2 (by linarith [mem_Iic.1 (hmain.mem_of_isRoot (r := -r)
+    (by simp [IsRoot.def, eval_comp, ((mem_roots hne).1 hr).eq_zero]))])
 
 /-- **Walsh's coincidence-type window for the finite-free additive convolution.**  If `p` and `q`
 have degree `d`, `p` is rooted in `[A, B]` and `q` is rooted in `[a, b]`, then `p ⊞_d q` is

@@ -53,18 +53,8 @@ theorem MvRealStable.C_mul_X_add_C_mul_X {σ : Type*} (i j : σ)
     MvRealStable
       (MvPolynomial.C a * MvPolynomial.X i +
         MvPolynomial.C b * MvPolynomial.X j) := by
-  let weight : Fin 2 → Real := fun k => if k = 0 then a else b
-  let label : Fin 2 → σ := fun k => if k = 0 then i else j
-  have hstable := MvRealStable.finset_sum_C_mul_X
-    (Finset.univ : Finset (Fin 2)) weight label (by
-      intro k hk
-      fin_cases k
-      · exact ha
-      · exact hb) (by
-        rcases hpos with ha | hb
-        · exact ⟨0, Finset.mem_univ _, by simpa [weight]⟩
-        · exact ⟨1, Finset.mem_univ _, by simpa [weight]⟩)
-  simpa [weight, label, Fin.sum_univ_two] using hstable
+  simpa [Fin.sum_univ_two] using MvRealStable.finset_sum_C_mul_X Finset.univ ![a, b] ![i, j]
+    (by simp [Fin.forall_fin_two, ha, hb]) (by simpa [Fin.exists_fin_two] using hpos)
 
 end
 
