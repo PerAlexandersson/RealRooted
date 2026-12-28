@@ -254,16 +254,9 @@ private lemma derivativeProductAux_last (r : ℕ → ℝ) (m n : ℕ)
     derivativeProductAux r m n v (Fin.last m) =
       C (n + 1 : ℝ) * v (Fin.last (m + 1)) := by
   unfold derivativeProductAux
-  rw [Fin.sum_univ_castSucc]
-  have hz : (∑ j : Fin (m + 1),
-      C (partialProductMatrix r (m + 1) (n + 1) (Fin.last m) j.castSucc) *
-        v j.castSucc) = 0 := by
-    apply sum_eq_zero
-    intro j _
-    have hj : ¬ m < (j : ℕ) := by have := j.isLt; lia
-    simp [partialProductMatrix, hj]
-  rw [hz, zero_add]
-  simp [partialProductMatrix]
+  rw [Fin.sum_univ_castSucc, sum_eq_zero fun j _ => ?_, zero_add]
+  · simp [partialProductMatrix]
+  · simp [partialProductMatrix, show ¬ m < (j : ℕ) by lia]
 
 /-- New auxiliary coordinates are brackets of their prescribed polynomial
 factors whenever the old vector is. -/

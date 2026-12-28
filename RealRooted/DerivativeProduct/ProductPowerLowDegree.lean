@@ -37,15 +37,11 @@ theorem derivProductPowMap_degree_tests_iff {w g : ℝ[X]} {c : ℕ → ℝ}
       IsRealRootedIn univ (derivProductPowMap w c g p)) ↔
     ∀ m : Multiset ℝ, (∀ r ∈ m, r ∈ J) → m.card ≤ n → IsRealRootedIn univ
       (derivProductPowMap w c g (m.map fun r ↦ X - C r).prod) := by
-  constructor
-  · intro h m hm hcard
-    exact h _ (IsRealRootedIn.multiset_prod_X_sub_C hm)
-      (by rwa [natDegree_multiset_prod_X_sub_C_eq_card])
-  · intro h p hp hpd
-    rw [hp.splits.eq_prod_roots, linearMap_C_mul]
-    exact (h p.roots (fun r hr ↦ hp.mem_of_mem_roots hr)
-      (by rwa [← hp.splits.natDegree_eq_card_roots])).C_mul
-      (leadingCoeff_ne_zero.mpr hp.ne_zero)
+  refine ⟨fun h m hm hcard ↦ h _ (IsRealRootedIn.multiset_prod_X_sub_C hm)
+    (by rwa [natDegree_multiset_prod_X_sub_C_eq_card]), fun h p hp hpd ↦ ?_⟩
+  rw [hp.splits.eq_prod_roots, linearMap_C_mul]
+  exact (h p.roots (fun _ ↦ hp.mem_of_mem_roots)
+    (hp.splits.natDegree_eq_card_roots ▸ hpd)).C_mul (leadingCoeff_ne_zero.2 hp.ne_zero)
 
 /-- The parameterized quadratic image is `G₂ - (r+s)g + rs`. -/
 theorem assocProduct_levels_eq (a : ℝ) (w g : ℝ[X]) (r s : ℝ) :

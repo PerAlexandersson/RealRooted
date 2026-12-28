@@ -560,12 +560,7 @@ theorem card_roots_signedReciprocal_filter_gt
       (F.roots.filter (-s⁻¹ < ·)).card := by
   rw [card_filter_roots_signedReciprocal hF.splits hFdeg hF0 (s < ·)
     (not_lt_of_ge hs.le)]
-  apply congrArg Multiset.card
-  refine Multiset.filter_congr fun x hx ↦ ?_
-  have hxneg : x < 0 := hF.roots_neg_of_coeff_zero_ne hF0 x hx
-  have hnegpos : 0 < -x := neg_pos.mpr hxneg
-  change (s < (-x)⁻¹) ↔ -s⁻¹ < x
-  rw [lt_inv_comm₀ hs hnegpos]
-  constructor <;> intro h <;> linarith
+  refine congrArg Multiset.card (Multiset.filter_congr fun x hx ↦ ?_)
+  rw [lt_inv_comm₀ hs (neg_pos.2 (hF.roots_neg_of_coeff_zero_ne hF0 x hx)), neg_lt]
 
 end RealRooted

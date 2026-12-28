@@ -183,17 +183,10 @@ theorem descendingWeightProduct_self_eq_prod_range
     (b : ℕ → ℝ) (n : ℕ) :
     descendingWeightProduct b n n =
       ∏ k ∈ Finset.range n, b (k + 1) := by
-  rw [descendingWeightProduct]
-  calc
-    ∏ t ∈ Finset.range n, b (n - t) =
-        ∏ t ∈ Finset.range n, b ((n - 1 - t) + 1) := by
-      apply Finset.prod_congr rfl
-      intro t ht
-      congr 1
-      have htn := Finset.mem_range.mp ht
-      lia
-    _ = ∏ k ∈ Finset.range n, b (k + 1) :=
-      Finset.prod_range_reflect (fun k => b (k + 1)) n
+  rw [descendingWeightProduct, ← Finset.prod_range_reflect (fun k => b (k + 1)) n]
+  refine Finset.prod_congr rfl fun t ht => congr_arg b ?_
+  have := Finset.mem_range.mp ht
+  lia
 
 /-- Extending a descending path appends its new terminal weight. -/
 theorem descendingWeightProduct_succ_length

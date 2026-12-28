@@ -56,17 +56,9 @@ theorem cubicEndpointStep_coeff_add_two (a b kappa : ℝ) (n j : ℕ) (f : ℝ[X
     (cubicEndpointStep a b kappa n f).coeff (j + 2) =
       (a + kappa * (j + 2)) * f.coeff (j + 2) + b * f.coeff (j + 1) +
         kappa * ((n : ℝ) - j) * f.coeff j := by
-  cases j with
-  | zero =>
-    simp only [cubicEndpointStep_expand, coeff_add, coeff_sub, coeff_C_mul,
-      coeff_X_mul, coeff_X_pow_mul', coeff_derivative]
-    simp
-    ring
-  | succ j =>
-    simp only [cubicEndpointStep_expand, coeff_add, coeff_sub, coeff_C_mul,
-      coeff_X_mul, coeff_X_pow_mul', coeff_derivative]
-    simp [Nat.add_assoc]
-    ring
+  simp only [cubicEndpointStep_expand, coeff_add, coeff_sub, coeff_C_mul,
+    coeff_X_mul, coeff_X_pow_mul', coeff_derivative]
+  cases j <;> simp [Nat.add_assoc] <;> ring
 
 /-- Cubic top cancellation gives degree at most `n+1` on a degree-at-most-`n` input. -/
 theorem cubicEndpointStep_natDegree_le {a b kappa : ℝ} {n : ℕ} {f : ℝ[X]}

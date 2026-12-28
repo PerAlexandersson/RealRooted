@@ -134,13 +134,10 @@ private lemma det_Mk_nonneg {a : ℕ → ℝ} (hpf : IsPolyaFreqSeq a)
     {m n k : ℕ} (hk : k ≤ m) :
     0 ≤ Matrix.det (Mk a m n k) := by
   set r : Fin (n + 1) → ℕ := fun i => if (i : ℕ) = 0 then k else m + i with hr
-  have hrm : StrictMono r := by
-    intro i i' hii'
-    have : (i : ℕ) < i' := hii'
+  have hrm : StrictMono r := fun i i' hii' => by
     simp only [hr]
     split_ifs <;> lia
-  have hcm : StrictMono (fun j : Fin (n + 1) => (j : ℕ)) := fun _ _ h => h
-  have h := hpf (rows := r) (cols := fun j => (j : ℕ)) hrm hcm
+  have h := hpf (rows := r) (cols := fun j => (j : ℕ)) hrm fun _ _ h => h
   convert h using 2
   ext i j
   simp only [Mk, Matrix.of_apply, Matrix.submatrix_apply, toeplitz_eq_tc, hr]

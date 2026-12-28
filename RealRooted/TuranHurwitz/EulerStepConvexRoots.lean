@@ -29,17 +29,11 @@ theorem derivative_roots_mem_convex {S : Set ℂ} (hS : Convex ℝ S) {p : ℂ[X
     (hp : ∀ z ∈ p.roots, z ∈ S) : ∀ z ∈ p.derivative.roots, z ∈ S := by
   intro z hz
   by_cases hdegree : p.natDegree = 0
-  · simp only [derivative_of_natDegree_zero hdegree, roots_zero, Multiset.notMem_zero] at hz
-  · have hpos : 0 < p.degree := natDegree_pos_iff_degree_pos.mp (Nat.pos_of_ne_zero hdegree)
-    have hzset : z ∈ p.derivative.rootSet ℂ := by
-      rw [Polynomial.mem_rootSet, Polynomial.coe_aeval_eq_eval]
-      exact Polynomial.mem_roots'.mp hz
-    have hsub : p.rootSet ℂ ⊆ S := by
-      intro w hw
-      rw [Polynomial.mem_rootSet, Polynomial.coe_aeval_eq_eval] at hw
-      exact hp w (Polynomial.mem_roots'.mpr hw)
-    exact (convexHull_min hsub hS)
-      (Polynomial.rootSet_derivative_subset_convexHull_rootSet hpos hzset)
+  · simp [derivative_of_natDegree_zero hdegree] at hz
+  · exact convexHull_min (fun w hw => hp w (by simpa [mem_rootSet, mem_roots'] using hw)) hS
+      (rootSet_derivative_subset_convexHull_rootSet
+        (natDegree_pos_iff_degree_pos.mp (Nat.pos_of_ne_zero hdegree))
+        (by simpa [mem_rootSet, mem_roots'] using hz))
 
 /-- Positive Euler steps preserve any convex root region containing the origin. -/
 theorem eulerStep_roots_mem_convex {S : Set ℂ} (hS : Convex ℝ S) (hzero : 0 ∈ S)

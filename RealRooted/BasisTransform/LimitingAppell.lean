@@ -326,12 +326,9 @@ private theorem derivative_limitingAppellSummand (d : ℕ → ℝ) (N j : ℕ) :
       C (N + 1 : ℝ) *
         (C ((-1 : ℝ) ^ j * (N.descFactorial (2 * j) : ℝ) * d j) *
           X ^ (N - 2 * j)) := by
-  rw [derivative_C_mul, derivative_X_pow]
-  have hdf : ((N + 1 - 2 * j : ℕ) : ℝ) *
-      ((N + 1).descFactorial (2 * j) : ℝ) =
-      (N + 1 : ℝ) * (N.descFactorial (2 * j) : ℝ) := by
-    exact_mod_cast Nat.succ_descFactorial N (2 * j)
-  rw [show N + 1 - 2 * j - 1 = N - 2 * j by lia]
+  rw [derivative_C_mul, derivative_X_pow, show N + 1 - 2 * j - 1 = N - 2 * j by lia]
+  have hdf : ((N + 1 - 2 * j : ℕ) : ℝ) * (N + 1).descFactorial (2 * j) =
+      (N + 1) * N.descFactorial (2 * j) := by exact_mod_cast Nat.succ_descFactorial N (2 * j)
   simp only [← mul_assoc, ← C_mul]
   congr 2
   linear_combination (-1 : ℝ) ^ j * d j * hdf

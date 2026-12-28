@@ -267,10 +267,7 @@ theorem cubicTransitionIterate_natDegree {α γ w : ℝ}
       have hstep := cubicTransitionStep_natDegree hα hγ hw
         (cubicTransitionIterate_isOrderedPFTriple hα hγ.le hw.le n)
         (cubicTransitionIterate_ne_zero hα hγ hw.le n)
-      simp only [cubicTransitionIterate]
-      refine ⟨hstep.1.trans ih.2.1, hstep.2.1.trans ih.2.2, ?_⟩
-      rw [hstep.2.2, ih.1]
-      simp [Nat.add_assoc]
+      simp [cubicTransitionIterate, hstep, ih, Nat.add_assoc]
 
 /-- For positive `γ` and `w`, the `n`th row has degree `⌊n / 3⌋`. -/
 theorem cubicTransitionFamily_natDegree {α γ w : ℝ}
