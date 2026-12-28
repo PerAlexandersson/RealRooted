@@ -141,15 +141,11 @@ theorem forall_isFinitePFMultiplierSequence_exp_iff_local_jensen
     (∀ t : ℝ, 0 ≤ t → IsFinitePFMultiplierSequence d (fun k => Real.exp (t * g k))) ↔
       ∃ τ : ℕ → ℝ, (∀ n, 0 < τ n) ∧ Tendsto τ atTop (𝓝 0) ∧
         ∀ n, (jensenPolynomial d (fun k => Real.exp (τ n * g k))).Splits := by
-  constructor
-  · intro h
-    refine ⟨fun n => 1 / (n + 1 : ℕ), fun n => by positivity,
-      (by simpa only [Nat.cast_add, Nat.cast_one] using
-        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))), ?_⟩
-    intro n
-    exact (isPFPolynomial_jensenPolynomial_of_finitePFMultiplierSequence
-      (h _ (by positivity))).splits
-  · rintro ⟨τ, hpos, hτ, hs⟩ t ht
-    exact isFinitePFMultiplierSequence_exp_of_local_jensen g hpos hτ hs ht
+  refine ⟨fun h => ⟨fun n => 1 / ((n : ℝ) + 1), fun n => by positivity,
+    tendsto_one_div_add_atTop_nhds_zero_nat, fun n =>
+    (isPFPolynomial_jensenPolynomial_of_finitePFMultiplierSequence
+      (h _ (by positivity))).splits⟩,
+    fun ⟨τ, hpos, hτ, hs⟩ t ht =>
+      isFinitePFMultiplierSequence_exp_of_local_jensen g hpos hτ hs ht⟩
 
 end RealRooted

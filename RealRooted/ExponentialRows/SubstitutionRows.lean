@@ -139,18 +139,13 @@ private theorem linearMap_coeff_scalar_mul (T : ℝ[X] →ₗ[ℝ] ℝ[X])
 theorem exponentialKernel_subst {B P : PowerSeries ℝ}
     (hB : PowerSeries.constantCoeff B = 0) (hP : PowerSeries.constantCoeff P = 0) :
     (exponentialKernel P).subst (PowerSeries.map C B) = exponentialKernel (P.subst B) := by
-  have hBmap : PowerSeries.constantCoeff (PowerSeries.map C B) = 0 := by
-    simp [constantCoeff_map_C, hB]
-  have hsB := PowerSeries.HasSubst.of_constantCoeff_zero' hBmap
-  have hsP := PowerSeries.HasSubst.of_constantCoeff_zero' (constantCoeff_kernelArgument hP)
-  have hmap : PowerSeries.map C (P.subst B) =
-      (PowerSeries.map C P).subst (PowerSeries.map C B) := by
-    change MvPowerSeries.map C (P.subst B) = _
-    rw [PowerSeries.map_subst (PowerSeries.HasSubst.of_constantCoeff_zero' hB)]
-    rfl
-  rw [exponentialKernel, PowerSeries.subst_comp_subst_apply hsP hsB]
-  rw [PowerSeries.subst_mul hsB, PowerSeries.subst_C, ← hmap]
-  rfl
+  have hsB := PowerSeries.HasSubst.of_constantCoeff_zero'
+    (show PowerSeries.constantCoeff (PowerSeries.map C B) = 0 by simp [constantCoeff_map_C, hB])
+  rw [exponentialKernel, PowerSeries.subst_comp_subst_apply
+      (PowerSeries.HasSubst.of_constantCoeff_zero' (constantCoeff_kernelArgument hP)) hsB,
+    PowerSeries.subst_mul hsB, PowerSeries.subst_C]
+  exact congrArg (fun F => PowerSeries.subst (MvPowerSeries.C X * F) (PowerSeries.exp ℝ[X]))
+    (PowerSeries.map_subst (PowerSeries.HasSubst.of_constantCoeff_zero' hB) P).symm
 
 /-- Applying the exponential substitution operator to an affine insertion row
 replaces its marked series by `P(B)`, with the same unmarked series. -/

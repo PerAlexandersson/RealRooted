@@ -90,11 +90,7 @@ theorem factorialLinearEquiv_eq_brandenE (p : ℝ[X]) :
       Poisson.fallingFactorialTransform_C_mul, Poisson.fallingFactorialTransform_X_pow,
       stepFallingFactorial_eq_descPochhammer, brandenE_C_mul, brandenE_descPochhammer]
     ext k
-    simp only [coeff_C_mul, coeff_factorialLinearEquiv, coeff_X_pow]
-    split_ifs with h
-    · subst k
-      ring
-    · ring
+    simp +contextual [coeff_factorialLinearEquiv, coeff_X_pow]
 
 /-- Brändén's transform factors as the Touchard transform followed by factorial scaling. -/
 theorem factorialLinearEquiv_touchard (p : ℝ[X]) :

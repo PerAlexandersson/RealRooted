@@ -92,13 +92,10 @@ theorem finiteEndomorphismPower_add_apply
       finiteEndomorphismPower N s T (finiteEndomorphismPower N t T p) := by
   let B := IsNilpotent.log (monicTriangularRestriction N T hT)
   have hB : IsNilpotent B := ⟨N + 1, log_monicTriangularRestriction_pow_eq_zero N T hT⟩
-  have hcomm : Commute (s • B) (t • B) := ((Commute.refl B).smul_left s).smul_right t
-  have heq := IsNilpotent.exp_add_of_commute hcomm (hB.smul s) (hB.smul t)
-  have h := congrArg (fun L : Module.End ℝ (degreeLT ℝ (N + 1)) =>
-    (L ⟨p, hp⟩ : ℝ[X])) heq
-  rw [← add_smul] at h
-  simp only [mul_apply_eq_comp] at h
-  simpa only [B, coe_exp_smul_log_monicTriangularRestriction_apply] using h
+  have h := congr_arg Subtype.val (LinearMap.congr_fun (IsNilpotent.exp_add_of_commute
+    (((Commute.refl B).smul_left s).smul_right t) (hB.smul s) (hB.smul t)) ⟨p, hp⟩)
+  simpa only [← add_smul, mul_apply_eq_comp, B, coe_exp_smul_log_monicTriangularRestriction_apply]
+    using h
 
 /-- Time zero is the identity for the finite powers of a monic triangular map. -/
 theorem finiteEndomorphismPower_zero_apply

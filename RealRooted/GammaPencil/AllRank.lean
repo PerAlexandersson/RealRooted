@@ -39,9 +39,6 @@ theorem gammaUV_allComboRealRooted_add_two (n : ℕ) :
       simpa [gammaU, gammaV] using
         (Polynomial.natDegree_C_mul_le b X).trans (by simp)
   | succ n ih =>
-      change AllComboRealRooted
-        (gammaOperator (n + 2) (gammaU (n + 2)))
-        (gammaOperator (n + 2) (gammaV (n + 2)))
       exact gammaOperator_allComboRealRooted (by lia)
         (gammaU_natDegree_le (n + 2) (by lia))
         (gammaV_natDegree_le (n + 2) (by lia)) ih

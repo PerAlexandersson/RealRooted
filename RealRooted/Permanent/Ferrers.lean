@@ -299,13 +299,8 @@ private theorem ferrersPermutationTerm_extendLast {n : ℕ}
       MvPolynomial.X (Sum.inl (Fin.last n)) *
         MvPolynomial.rename embedSmallVariable
           (ferrersPermutationTerm (Matrix.deleteLast A) σ) := by
-  rw [ferrersPermutationTerm_eq_prod_entry,
-    ferrersPermutationTerm_eq_prod_entry, Fin.prod_univ_castSucc,
-    map_prod, mul_comm]
-  congr 1
-  · simp [ferrersEntry, hcorner]
-  · refine Finset.prod_congr rfl fun i _ => ?_
-    simp [ferrersEntry, Matrix.deleteLast, embedSmallVariable]
+  simp [ferrersPermutationTerm_eq_prod_entry, Fin.prod_univ_castSucc, map_prod, ferrersEntry,
+    hcorner, Matrix.deleteLast, embedSmallVariable, mul_comm]
 
 private theorem sum_ferrersPermutationTerm_fixing_last {n : ℕ}
     {A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}

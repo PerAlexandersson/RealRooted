@@ -152,14 +152,11 @@ theorem fallingFactorialTransform_raySemigroupTransform
         (X + C (t * a)) := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
-      rw [raySemigroupTransform_add, Poisson.fallingFactorialTransform_add,
-        Polynomial.basisTransform_add, add_comp, hp, hq]
+      simp [raySemigroupTransform_add, Poisson.fallingFactorialTransform_add,
+        Polynomial.basisTransform_add, hp, hq]
   | monomial n c =>
-      rw [raySemigroupTransform, Polynomial.basisTransform_monomial,
-        Poisson.fallingFactorialTransform_C_mul,
-        fallingFactorialTransform_raySemigroupBasis,
-        Polynomial.basisTransform_monomial, mul_comp]
-      simp
+      simp [raySemigroupTransform, Polynomial.basisTransform_monomial,
+        Poisson.fallingFactorialTransform_C_mul, fallingFactorialTransform_raySemigroupBasis]
 
 /-- Scaling a step falling factorial by its step recovers the ordinary
 falling factorial, with the expected homogeneous factor.

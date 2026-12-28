@@ -180,15 +180,11 @@ private theorem finite_of_count {z : ℕ → ℂ} {A : ℝ}
     {k | ‖z k‖ ≤ r}.Finite := by
   classical
   by_contra hinf
-  set r' := max r 1 with hr'
-  obtain ⟨t, ht, hcard⟩ := Set.Infinite.exists_subset_card_eq hinf (⌈A * r'⌉₊ + 1)
-  have h1 := hcount t r' (le_max_right _ _)
-  have hfilt : t.filter (fun k => ‖z k‖ ≤ r') = t :=
-    Finset.filter_true_of_mem fun k hk =>
-      (show ‖z k‖ ≤ r from ht hk).trans (le_max_left _ _)
-  rw [hfilt, hcard] at h1
+  obtain ⟨t, ht, hcard⟩ := Set.Infinite.exists_subset_card_eq hinf (⌈A * max r 1⌉₊ + 1)
+  have h1 := hcount t (max r 1) (le_max_right _ _)
+  rw [Finset.filter_true_of_mem fun k hk => (ht hk).trans (le_max_left _ _), hcard] at h1
   push_cast at h1
-  linarith [Nat.le_ceil (A * r')]
+  linarith [Nat.le_ceil (A * max r 1)]
 
 private theorem weierstrassFactorOne_ne_zero {u : ℂ} (hu : u ≠ 1) :
     weierstrassFactorOne u ≠ 0 :=

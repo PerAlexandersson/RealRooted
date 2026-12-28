@@ -110,15 +110,11 @@ theorem factoredBipartiteRow_eq_factorialHadamardProduct {B D : PowerSeries ℝ}
     (m n : ℕ) :
     factoredBipartiteRow B D m n =
       factorialHadamardProduct (singletonExponentialRow B m) (singletonExponentialRow D n) := by
-  rw [← coefficient_markedEvaluation hD]
-  rw [factoredBipartiteRow, factoredBipartiteSeries, ← map_singleton_exponential hB]
-  simp only [PowerSeries.coeff_C_mul, PowerSeries.coeff_map,
-    singletonExponentialRow, map_mul]
-  have heval : markedEvaluation D (C (m.factorial : ℝ)) =
-      PowerSeries.C (C (m.factorial : ℝ)) := by
-    change (C (m.factorial : ℝ)).eval₂ _ _ = _
-    rw [eval₂_C, RingHom.comp_apply]
-  rw [heval, mul_left_comm _ (PowerSeries.C _), PowerSeries.coeff_C_mul]
+  rw [← coefficient_markedEvaluation hD, factoredBipartiteRow, factoredBipartiteSeries,
+    ← map_singleton_exponential hB]
+  simp only [PowerSeries.coeff_C_mul, PowerSeries.coeff_map, singletonExponentialRow, map_mul,
+    markedEvaluation, coe_eval₂RingHom, eval₂_C, RingHom.comp_apply]
+  rw [mul_left_comm _ (PowerSeries.C _), PowerSeries.coeff_C_mul]
   ring
 
 /-- Swapping the two vertex classes does not change the factorial EGF row. -/

@@ -210,17 +210,13 @@ multiplies its gamma transform by `(X + 1) ^ 2`. -/
 lemma gammaTransform_pad_two {d : ℕ} {γ : ℝ[X]} (hγ : γ.natDegree ≤ d / 2) :
     gammaTransform (d + 2) γ = (X + 1) ^ 2 * gammaTransform d γ := by
   unfold gammaTransform
-  have hhalf : (d + 2) / 2 + 1 = d / 2 + 2 := by lia
-  have htop : γ.coeff (d / 2 + 1) = 0 :=
-    Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hγ (Nat.lt_succ_self _))
-  rw [hhalf, Finset.sum_range_succ, htop]
+  rw [show (d + 2) / 2 + 1 = d / 2 + 2 by lia, Finset.sum_range_succ,
+    coeff_eq_zero_of_natDegree_lt (n := d / 2 + 1) (by lia)]
   simp only [map_zero, zero_mul, add_zero]
   rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hi_le : i ≤ d / 2 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  have hsub : d + 2 - 2 * i = (d - 2 * i) + 2 := by lia
-  rw [gammaBasisTerm, gammaBasisTerm, hsub, pow_add]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [Finset.mem_range] at hi
+  rw [gammaBasisTerm, gammaBasisTerm, show d + 2 - 2 * i = (d - 2 * i) + 2 by lia, pow_add]
   ring
 
 lemma gammaTransform_odd (m : ℕ) (γ : ℝ[X]) :
@@ -268,18 +264,14 @@ theorem gammaTransform_eq_X_add_one_pow_mul_minimal
 lemma gammaTransform_even_succ (m : ℕ) (γ : ℝ[X]) :
     gammaTransform (2 * (m + 1)) γ =
       (X + 1) * gammaTransform (2 * m + 1) γ + C (γ.coeff (m + 1)) * X ^ (m + 1) := by
-  have hhalf_even : (2 * (m + 1)) / 2 = m + 1 := by lia
-  have hhalf_odd : (2 * m + 1) / 2 = m := by lia
   unfold gammaTransform
-  rw [hhalf_even, hhalf_odd, Finset.sum_range_succ, Finset.mul_sum]
-  congr 1
-  · apply Finset.sum_congr rfl
-    intro i hi
-    have hi_le : i ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-    have hsub : 2 * (m + 1) - 2 * i = (2 * m + 1 - 2 * i) + 1 := by lia
-    rw [gammaBasisTerm, gammaBasisTerm, hsub, pow_succ]
-    ring
-  · simp [gammaBasisTerm]
+  rw [show 2 * (m + 1) / 2 = m + 1 by lia, show (2 * m + 1) / 2 = m by lia,
+    Finset.sum_range_succ, Finset.mul_sum]
+  refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun i hi => ?_) (by simp [gammaBasisTerm])
+  rw [Finset.mem_range] at hi
+  rw [gammaBasisTerm, gammaBasisTerm,
+    show 2 * (m + 1) - 2 * i = (2 * m + 1 - 2 * i) + 1 by lia, pow_succ]
+  ring
 
 /-- Increasing the ambient degree by one factors off one copy of `X + 1`
 when the gamma polynomial fits the old degree box. -/

@@ -113,13 +113,10 @@ private theorem fPolynomial_staircaseSum_range_map
         (1 + X) * ∑ j ∈ Finset.Ico k q, fPolynomial d (f j) := by
   rw [staircaseSum_range_map f hk, fPolynomial_add, fPolynomial_X_mul_succ,
     fPolynomial_finset_sum, fPolynomial_finset_sum]
-  apply congrArg (X * (∑ j ∈ Finset.range k, fPolynomial d (f j)) + ·)
+  congr 1
   rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [fPolynomial_succ_of_natDegree_le]
-  · ring
-  · exact hdeg j (Finset.mem_Ico.mp hj).2
+  refine Finset.sum_congr rfl fun j hj => ?_
+  rw [fPolynomial_succ_of_natDegree_le (hdeg j (Finset.mem_Ico.mp hj).2), add_comm]
 
 private theorem scale_range_interlacing
     {q : ℕ} {f : ℕ → ℝ[X]} {a : ℕ → ℝ}

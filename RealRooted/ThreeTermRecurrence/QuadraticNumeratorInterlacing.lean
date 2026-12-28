@@ -114,17 +114,9 @@ theorem forall_strictInterl_no_common_root_iff {s u v : ℝ} (hs : 0 < s) :
     (∀ n, StrictInterl (polynomial s u v n) (polynomial s u v (n + 1)) ∧
       ∀ r, ¬ ((polynomial s u v n).IsRoot r ∧
         (polynomial s u v (n + 1)).IsRoot r)) ↔ v < s := by
-  constructor
-  · intro h
-    have hv := le_of_strictInterl (h 1).1
-    have hne : v ≠ s := by
-      intro heq
-      apply (h 1).2 (-u)
-      constructor
-      · simp
-      · rw [Polynomial.IsRoot.def, polynomial_two_eval_neg, heq, sub_self]
-    exact lt_of_le_of_ne hv hne
-  · exact fun hv n => ⟨strictInterl_of_lt hs hv u n, no_common_root_of_lt hs hv u n⟩
+  refine ⟨fun h => lt_of_le_of_ne (le_of_strictInterl (h 1).1) fun heq => (h 1).2 (-u)
+    ⟨by simp, ?_⟩, fun hv n => ⟨strictInterl_of_lt hs hv u n, no_common_root_of_lt hs hv u n⟩⟩
+  rw [Polynomial.IsRoot.def, polynomial_two_eval_neg, heq, sub_self]
 
 /-- Factoring the numerator expresses the rows as a pencil of a positive Favard family. -/
 theorem polynomial_eq_pencil (s a b : ℝ) (n : ℕ) :

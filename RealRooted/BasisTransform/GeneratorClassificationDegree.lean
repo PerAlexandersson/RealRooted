@@ -98,11 +98,7 @@ theorem finiteEndomorphismPower_natDegree
     mem_degreeLT.mpr (degree_le_natDegree.trans_lt (by exact_mod_cast Nat.lt_succ_self _))
   have hdiff := mem_degreeLT.mp
     (finiteEndomorphismPower_sub_mem_degreeLT T N hT t hpdeg hpin)
-  have hsum : finiteEndomorphismPower N t T p =
-      (finiteEndomorphismPower N t T p - p) + p := by abel
-  apply natDegree_eq_of_degree_eq
-  conv_lhs => rw [hsum]
-  exact degree_add_eq_right_of_degree_lt (by
-    rwa [degree_eq_natDegree hp.ne_zero])
+  rw [← sub_add_cancel (finiteEndomorphismPower N t T p) p,
+    natDegree_add_eq_right_of_degree_lt (by rwa [degree_eq_natDegree hp.ne_zero])]
 
 end RealRooted.GeneratorClassification

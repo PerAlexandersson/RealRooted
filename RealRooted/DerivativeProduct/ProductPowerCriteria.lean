@@ -165,14 +165,11 @@ theorem forall_isRealRootedIn_derivProductPowMap_singleton_iff (ha : 0 < a)
       (g - C r).Splits ∧ (assocProduct a w (g - C r) (g - C r)).Splits := by
   have hc0 := assocCoeff_zero a (w.coeff 2)
   rw [← forall_isRealRootedIn_derivProductPow_iff ha hw hA hgr]
-  constructor
-  · intro h n
-    have := h _ ((IsRealRootedIn.X_sub_C (mem_singleton r)).pow n)
-    rwa [derivProductPowMap_X_sub_C_pow hc0] at this
-  · intro h p hp
-    obtain ⟨b, hb, n, rfl⟩ := exists_eq_C_mul_X_sub_C_pow_of_isRealRootedIn_singleton hp
-    rw [← smul_eq_C_mul, map_smul, derivProductPowMap_X_sub_C_pow hc0, smul_eq_C_mul]
-    exact (h n).C_mul hb
+  refine ⟨fun h n => ?_, fun h p hp => ?_⟩
+  · simpa only [derivProductPowMap_X_sub_C_pow hc0] using
+      h _ ((IsRealRootedIn.X_sub_C (mem_singleton r)).pow n)
+  · obtain ⟨b, hb, n, rfl⟩ := exists_eq_C_mul_X_sub_C_pow_of_isRealRootedIn_singleton hp
+    simpa only [← smul_eq_C_mul, map_smul, derivProductPowMap_X_sub_C_pow hc0] using (h n).C_mul hb
 
 /-- **Weights with `W = ℝ`.**  If the weight is nonpositive everywhere, then `S_g` sends the
 polynomials rooted in `J` to real-rooted polynomials if and only if every level `g - r`, `r ∈ J`,
