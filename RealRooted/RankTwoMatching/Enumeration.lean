@@ -36,16 +36,8 @@ theorem weightedMatchingNumber_eq_sum_sizeK (a b : V → ℝ) (k : ℕ) :
       ∑ M ∈ sizeKMatchings k,
         ∏ e ∈ M, completeGraphRankTwoWeight a b e := by
   classical
-  simp only [weightedMatchingNumber, sizeKMatchings, Finset.sum_filter]
-  simp only [SimpleGraph.completeGraph_eq_top]
-  apply Finset.sum_bij (fun M _ ↦ M)
-  · simp
-  · exact fun M _ N _ hMN => hMN
-  · exact fun M _ => ⟨M, by simp, rfl⟩
-  · intro M _
-    by_cases hm : IsMatchingEdgeFinset (_root_.SimpleGraph.completeGraph V) M
-    · by_cases hc : M.card = k <;> simp [hm, hc]
-    · simp [hm]
+  simp only [weightedMatchingNumber, sizeKMatchings, ← Finset.sum_filter, Finset.filter_filter]
+  exact Finset.sum_congr (by ext; simp) fun _ _ => rfl
 
 /-- The sum, over `k`-matchings `M` and endpoint choices on `M`, of the product of
 `edgeOrientationWeight`. -/

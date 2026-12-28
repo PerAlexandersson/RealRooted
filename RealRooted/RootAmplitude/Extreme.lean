@@ -84,18 +84,9 @@ theorem two_sq_le_sum_sq {ι : Type*} (s : Finset ι) (x : ι → K)
     {i0 i1 : ι} (h0 : i0 ∈ s) (h1 : i1 ∈ s) (hne : i0 ≠ i1) :
     (x i0) ^ 2 + (x i1) ^ 2 ≤ ∑ i ∈ s, (x i) ^ 2 := by
   classical
-  have hsub : ({i0, i1} : Finset ι) ⊆ s := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    rcases ha with rfl | rfl
-    · exact h0
-    · exact h1
-  have hpair : ∑ i ∈ ({i0, i1} : Finset ι), (x i) ^ 2 = (x i0) ^ 2 + (x i1) ^ 2 :=
-    Finset.sum_pair hne
-  rw [← hpair]
-  refine Finset.sum_le_sum_of_subset_of_nonneg hsub ?_
-  intro i _ _
-  positivity
+  rw [← Finset.sum_pair (f := fun i => x i ^ 2) hne]
+  exact Finset.sum_le_sum_of_subset_of_nonneg
+    (Finset.insert_subset h0 (Finset.singleton_subset_iff.2 h1)) fun i _ _ => by positivity
 
 /-- The extreme-ratio bound for a finite nonnegative family. -/
 theorem ratio_sq_ge_of_family {ι : Type*} (s : Finset ι) (x : ι → K)

@@ -277,19 +277,10 @@ private theorem negativeLagInput_eq_bernsteinExpansion (r s : ℕ → ℝ) (n : 
 private theorem weightedSum_negativeLagWeights (r s : ℕ → ℝ) (n : ℕ) :
     weightedSum (negativeLagWeights r s n) = brandenE (negativeLagInput r s n) := by
   let q := Polynomial.cayleyTransform n (negativeLagInput r s n)
-  rw [negativeLagInput_eq_bernsteinExpansion r s n]
-  change weightedSum (List.ofFn fun k : Fin (n + 1) ↦
-      (q.coeff k, brandenBasisImage n k)) = brandenE (Polynomial.bernsteinExpansion n q)
-  rw [weightedSum_ofFn]
-  calc
-    ∑ k : Fin (n + 1), C (q.coeff k) * brandenBasisImage n k =
-        ∑ k ∈ Finset.range (n + 1), C (q.coeff k) * brandenBasisImage n k := by
-      simpa using Fin.sum_univ_eq_sum_range
-        (fun k ↦ C (q.coeff k) * brandenBasisImage n k) (n + 1)
-    _ = brandenE (Polynomial.bernsteinExpansion n q) := by
-      simpa [brandenE, brandenBasisImage, brandenBinomialBasis, add_comm] using
-        (Polynomial.basisTransform_bernsteinExpansion
-          (orderedBellPolynomial (R := ℝ)) n q).symm
+  rw [negativeLagInput_eq_bernsteinExpansion r s n, negativeLagWeights, weightedSum_ofFn,
+    Fin.sum_univ_eq_sum_range (fun k ↦ C (q.coeff k) * brandenBasisImage n k) (n + 1)]
+  simpa [brandenE, brandenBasisImage, brandenBinomialBasis, add_comm] using
+    (Polynomial.basisTransform_bernsteinExpansion (orderedBellPolynomial (R := ℝ)) n q).symm
 
 private theorem negativeLagProduct_pos (s : ℕ → ℝ)
     (hs : ∀ n, 1 ≤ n → 0 < s n) (n : ℕ) : 0 < negativeLagProduct s n := by

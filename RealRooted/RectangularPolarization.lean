@@ -152,16 +152,9 @@ theorem upperHalfPlaneStable_rectangularRightSlice
     ∀ y : ℂ, 0 < y.im → (rectangularRightSlice m n p x).eval y ≠ 0 := by
   intro y hy
   rw [eval_rectangularRightSlice hpdeg]
-  apply mul_ne_zero
-  · exact pow_ne_zero m (fun hzero => by
-      rw [hzero] at hy
-      simp at hy)
-  · have hxy := hstable ![x, y] (by
-      intro i
-      fin_cases i
-      · simpa using hx
-      · simpa using hy)
-    simpa using hxy
+  refine mul_ne_zero (pow_ne_zero m fun h => ?_) ?_
+  · simp [h] at hy
+  · simpa using hstable ![x, y] (Fin.forall_fin_two.2 ⟨hx, hy⟩)
 
 /-- The left slice is obtained by evaluating the polarization of the right
 slice at the fixed right variables. -/

@@ -135,19 +135,7 @@ theorem peakSet_map_strictAnti (l : List α) (f : α → β) (hf : StrictAnti f)
 theorem valleySet_map_strictAnti (l : List α) (f : α → β) (hf : StrictAnti f) :
     (l.map f).valleySet = l.peakSet := by
   ext i
-  constructor
-  · intro hi
-    obtain ⟨hi0, h, hlt⟩ := mem_valleySet.mp hi
-    have h' : i + 1 < l.length := by simpa using h
-    refine mem_peakSet.mpr ⟨hi0, h', ?_⟩
-    rw [List.getElem_map, List.getElem_map, List.getElem_map] at hlt
-    simpa only [hf.lt_iff_gt] using hlt
-  · intro hi
-    obtain ⟨hi0, h, hlt⟩ := mem_peakSet.mp hi
-    have h' : i + 1 < (l.map f).length := by simpa using h
-    refine mem_valleySet.mpr ⟨hi0, h', ?_⟩
-    rw [List.getElem_map, List.getElem_map, List.getElem_map]
-    simpa only [hf.lt_iff_gt] using hlt
+  simp [hf.lt_iff_gt]
 
 /-- A strictly monotone map preserves interior peaks. -/
 theorem peakSet_map_strictMono (l : List α) (f : α → β) (hf : StrictMono f) :
@@ -159,19 +147,7 @@ theorem peakSet_map_strictMono (l : List α) (f : α → β) (hf : StrictMono f)
 theorem valleySet_map_strictMono (l : List α) (f : α → β) (hf : StrictMono f) :
     (l.map f).valleySet = l.valleySet := by
   ext i
-  constructor
-  · intro hi
-    obtain ⟨hi0, h, hlt⟩ := mem_valleySet.mp hi
-    have h' : i + 1 < l.length := by simpa using h
-    refine mem_valleySet.mpr ⟨hi0, h', ?_⟩
-    rw [List.getElem_map, List.getElem_map, List.getElem_map] at hlt
-    simpa only [hf.lt_iff_lt] using hlt
-  · intro hi
-    obtain ⟨hi0, h, hlt⟩ := mem_valleySet.mp hi
-    have h' : i + 1 < (l.map f).length := by simpa using h
-    refine mem_valleySet.mpr ⟨hi0, h', ?_⟩
-    rw [List.getElem_map, List.getElem_map, List.getElem_map]
-    simpa only [hf.lt_iff_lt] using hlt
+  simp [hf.lt_iff_lt]
 
 /-- Interior peaks occupy at most half of the positions before the last entry. -/
 theorem peakCount_le (l : List α) : 2 * l.peakCount ≤ l.length - 1 := by

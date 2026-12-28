@@ -242,18 +242,14 @@ theorem union_nonNestingPlacementsWithoutRow_withRow
     (B : FiniteSkewBoard) (row : ℕ) :
     B.nonNestingPlacementsWithoutRow row ∪ B.nonNestingPlacementsWithRow row =
       B.nonNestingPlacements := by
-  classical
   ext P
-  rw [Finset.mem_union, mem_nonNestingPlacementsWithoutRow,
+  simp only [Finset.mem_union, mem_nonNestingPlacementsWithoutRow,
     mem_nonNestingPlacementsWithRow, mem_nonNestingPlacements]
-  constructor
-  · rintro (h | h) <;> exact h.1
-  · intro hP
-    by_cases hrow : ∃ c, (row, c) ∈ P
-    · rcases hrow with ⟨c, hcP⟩
-      have hcell := hP.1 hcP
-      exact Or.inr ⟨hP, ⟨(row, c), by simp [hcell], hcP⟩⟩
-    · exact Or.inl ⟨hP, fun c hc => hrow ⟨c, hc⟩⟩
+  refine ⟨fun h => h.elim And.left And.left, fun hP => ?_⟩
+  by_cases hrow : ∃ c, (row, c) ∈ P
+  · obtain ⟨c, hc⟩ := hrow
+    exact Or.inr ⟨hP, (row, c), by simp [hP.1 hc], hc⟩
+  · exact Or.inl ⟨hP, fun c hc => hrow ⟨c, hc⟩⟩
 
 /-- A valid placement can contain at most one cell in a fixed row. -/
 theorem pairwiseDisjoint_nonNestingPlacementsWithCell_rowCells
@@ -317,18 +313,14 @@ theorem union_nonNestingPlacementsWithoutCol_withCol
     (B : FiniteSkewBoard) (col : ℕ) :
     B.nonNestingPlacementsWithoutCol col ∪ B.nonNestingPlacementsWithCol col =
       B.nonNestingPlacements := by
-  classical
   ext P
-  rw [Finset.mem_union, mem_nonNestingPlacementsWithoutCol,
+  simp only [Finset.mem_union, mem_nonNestingPlacementsWithoutCol,
     mem_nonNestingPlacementsWithCol, mem_nonNestingPlacements]
-  constructor
-  · rintro (h | h) <;> exact h.1
-  · intro hP
-    by_cases hcol : ∃ r, (r, col) ∈ P
-    · rcases hcol with ⟨r, hrP⟩
-      have hcell := hP.1 hrP
-      exact Or.inr ⟨hP, ⟨(r, col), by simp [hcell], hrP⟩⟩
-    · exact Or.inl ⟨hP, fun r hr => hcol ⟨r, hr⟩⟩
+  refine ⟨fun h => h.elim And.left And.left, fun hP => ?_⟩
+  by_cases hcol : ∃ r, (r, col) ∈ P
+  · obtain ⟨r, hc⟩ := hcol
+    exact Or.inr ⟨hP, (r, col), by simp [hP.1 hc], hc⟩
+  · exact Or.inl ⟨hP, fun r hc => hcol ⟨r, hc⟩⟩
 
 /-- A valid placement can contain at most one cell in a fixed column. -/
 theorem pairwiseDisjoint_nonNestingPlacementsWithCell_colCells

@@ -49,16 +49,9 @@ theorem weightedIndepPoly_eq_indepPolyOn_indicator
     weightedIndepPoly G (fun v => if v ∈ T then 1 else 0) =
       indepPolyOn G T := by
   rw [weightedIndepPoly_eq_weightedIndepPolyOn_univ]
-  calc
-    weightedIndepPolyOn G Finset.univ
-        (fun v => if v ∈ T then 1 else 0) =
-        weightedIndepPolyOn G T
-          (fun v => if v ∈ T then 1 else 0) := by
-      apply weightedIndepPolyOn_eq_of_subset_of_eq_zero G <;> simp
-    _ = weightedIndepPolyOn G T (fun _ => 1) := by
-      apply weightedIndepPolyOn_congr G
-      simp
-    _ = indepPolyOn G T := weightedIndepPolyOn_one G T
+  refine (weightedIndepPolyOn_eq_of_subset_of_eq_zero G T.subset_univ ?_).trans
+    ((weightedIndepPolyOn_congr G (wt' := fun _ => 1) ?_).trans (weightedIndepPolyOn_one G T))
+  <;> simp
 
 /-- The independence polynomial on an independent support is a binomial
 power. -/

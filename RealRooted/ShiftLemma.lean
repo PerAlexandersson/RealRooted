@@ -49,13 +49,9 @@ theorem strictInterl_shift_of_interlaces
     (hdeg_lo : f.natDegree ≤ (f + (X - C 1) * h).natDegree)
     (hdeg_hi : (f + (X - C 1) * h).natDegree ≤ f.natDegree + 1) :
     StrictInterl f (f + (X - C 1) * h) := by
-  have hrewrite : f + (X - C 1) * h = C 1 * f + (X - C 1) * h := by simp [map_one]
-  rw [hrewrite]
-  refine strictInterl_of_interlaces_evalCoeff_nonpos hinterl hh_pos (by lia) (by lia) (by lia) ?_
-  intro r hr
-  simp [eval_sub, eval_X]
-  have hf_ne : f ≠ 0 := hinterl.1.1
-  linarith [hf_nonpos r ((mem_roots hf_ne).mpr hr)]
+  simpa only [one_mul] using strictInterl_of_interlaces_evalCoeff_nonpos (a := 1) (b := X - C 1)
+    hinterl hh_pos (by simpa using hg_pos) (by simpa using hdeg_lo) (by simpa using hdeg_hi)
+    fun r hr => by simpa using (hf_nonpos r ((mem_roots hinterl.1.1).mpr hr)).trans zero_le_one
 
 /-! ## Degree and leading-coefficient lemmas for the shift combination -/
 

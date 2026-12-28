@@ -34,14 +34,10 @@ theorem weightedThreeState_P_interl_succ
     Interl (weightedThreeState b alpha d eta n).P
       (weightedThreeState b alpha d eta (n + 1)).P := by
   have hstate := weightedThreeState_interlacing hb halpha hd heta hdb halpha_b n
-  have hPD : Interl (weightedThreeState b alpha d eta n).P
-      (weightedThreeState b alpha d eta n).D :=
-    hstate.interl_of_le (i := ⟨1, by simp [WeightedThreeState.toList]⟩)
-      (j := ⟨2, by simp [WeightedThreeState.toList]⟩) (by change (1 : ℕ) ≤ 2; norm_num)
-  have hPP : Interl (weightedThreeState b alpha d eta n).P
-      (weightedThreeState b alpha d eta n).P :=
-    hstate.interl_of_le (i := ⟨1, by simp [WeightedThreeState.toList]⟩) le_rfl
-  exact interl_add_right_of_common_left_of_nonneg hPP hPD
+  have hlen : (weightedThreeState b alpha d eta n).toList.length = 3 := rfl
+  exact interl_add_right_of_common_left_of_nonneg
+    (hstate.interl_of_le (i := ⟨1, by lia⟩) le_rfl)
+    (hstate.interl_of_le (i := ⟨1, by lia⟩) (j := ⟨2, by lia⟩) (by norm_num))
     (hstate.nonnegCoeffs _ (by simp [WeightedThreeState.toList]))
     (hstate.nonnegCoeffs _ (by simp [WeightedThreeState.toList]))
 

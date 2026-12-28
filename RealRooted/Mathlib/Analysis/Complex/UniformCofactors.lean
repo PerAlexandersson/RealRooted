@@ -30,18 +30,14 @@ open Complex Filter Metric Set Topology
 theorem Differentiable.exists_lt_forall_mem_sphere_ne_zero {f : ℂ → ℂ}
     (hf : Differentiable ℂ f) (hf0 : f 0 ≠ 0) (R : ℝ) :
     ∃ r : ℝ, R < r ∧ 0 < r ∧ ∀ z ∈ sphere (0 : ℂ) r, f z ≠ 0 := by
-  let a := max R 0
-  have ha : AnalyticOnNhd ℂ f univ := fun z _ => hf.analyticAt z
-  have hfin := ha.finite_setOf_mem_and_eq_zero_of_isCompact
-    isPreconnected_univ (mem_univ 0) hf0
-      (isCompact_closedBall (0 : ℂ) (a + 1)) (subset_univ _)
-  have hinf := Ioo_infinite (show a < a + 1 by linarith)
-  obtain ⟨r, hr, hnot⟩ := hinf.exists_notMem_finite (hfin.image fun z : ℂ => ‖z‖)
-  refine ⟨r, (le_max_left R 0).trans_lt hr.1,
-    (le_max_right R 0).trans_lt hr.1, fun z hz hzero => ?_⟩
-  have hnorm : ‖z‖ = r := by simpa only [mem_sphere, dist_zero_right] using hz
-  exact hnot ⟨z, ⟨by simpa only [mem_closedBall, dist_zero_right, hnorm] using hr.2.le,
-    hzero⟩, hnorm⟩
+  have hfin := (analyticOnNhd_univ_iff_differentiable.mpr hf)
+    |>.finite_setOf_mem_and_eq_zero_of_isCompact isPreconnected_univ (mem_univ 0) hf0
+      (isCompact_closedBall (0 : ℂ) (max R 0 + 1)) (subset_univ _)
+  obtain ⟨r, hr, hnot⟩ := (Ioo_infinite (lt_add_one (max R 0))).exists_notMem_finite
+    (hfin.image fun z : ℂ => ‖z‖)
+  obtain ⟨hRr, hr0⟩ := max_lt_iff.mp hr.1
+  refine ⟨r, hRr, hr0, fun z hz hzero => hnot ⟨z, ⟨?_, hzero⟩, mem_sphere_zero_iff_norm.mp hz⟩⟩
+  exact mem_closedBall_zero_iff.mpr (mem_sphere_zero_iff_norm.mp hz ▸ hr.2.le)
 
 /-- Entire cofactors of a fixed nonzero entire function converge locally uniformly
 when their complementary factors do. The maximum-modulus principle fills shared zeros. -/

@@ -96,19 +96,11 @@ theorem weightedStripPhaseRoot_continuous (rho : ℝ) :
 theorem weightedStripPhaseAmplitude_continuousOn {rho : ℝ} (hrho : 0 < rho) (e : ℝ) :
     ContinuousOn (weightedStripPhaseAmplitude rho e) (Set.Icc 0 rho) := by
   have hA := weightedStripAmplitude_continuousOn hrho e
-  have hi : ContinuousOn (fun r : ℝ =>
-      (1 - 3 * weightedStripAmplitude rho e r) * Real.sqrt (rho - r) /
-        (4 * Real.sqrt ((3 * rho + r) / 4))) (Set.Icc 0 rho) := by
-    refine ((continuousOn_const.sub (hA.const_mul 3)).mul (by fun_prop)).div
-      (by fun_prop) ?_
-    intro r hr
-    have hs : 0 < (3 * rho + r) / 4 := by linarith [hr.1]
-    exact (mul_pos (by norm_num) (Real.sqrt_pos.mpr hs)).ne'
+  have hs : ∀ r ∈ Set.Icc 0 rho, 4 * Real.sqrt ((3 * rho + r) / 4) ≠ 0 := fun r hr =>
+    (mul_pos (by norm_num) (Real.sqrt_pos.mpr (by linarith [hr.1]))).ne'
   unfold weightedStripPhaseAmplitude
   simp_rw [Complex.mk_eq_add_mul_I]
-  exact (Complex.continuous_ofReal.comp_continuousOn
-    ((continuousOn_const.sub hA).div_const 2)).add
-      ((Complex.continuous_ofReal.comp_continuousOn hi).mul continuousOn_const)
+  fun_prop (disch := assumption)
 
 /-- The row phase is continuous on the closed characteristic interval. -/
 theorem weightedStripPhase_continuousOn {rho e : ℝ} (hrho : 0 < rho)

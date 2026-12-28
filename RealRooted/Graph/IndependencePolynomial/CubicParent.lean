@@ -151,17 +151,12 @@ private lemma unsignedPolynomial_add_three (m : ℕ) :
     unsignedPolynomial (m + 3) =
       unsignedPolynomial (m + 2) + X * unsignedPolynomial (m + 1) +
         X * unsignedPolynomial m := by
-  have heven := prefixPolynomial_succ_even (2 * m + 2) (by
-    simp)
-  have hodd := prefixPolynomial_succ_odd (2 * m + 1) (by
-    simp [Nat.add_mod])
+  have heven := prefixPolynomial_succ_even (2 * m + 2) (by simp)
+  have hodd := prefixPolynomial_succ_odd (2 * m + 1) (by simp [Nat.add_mod])
   rw [show 2 * m + 2 = (2 * m + 1) + 1 by lia, hodd] at heven
   unfold unsignedPolynomial
-  rw [show 2 * (m + 3) - 3 = (2 * m + 2) + 1 by lia,
-    show 2 * (m + 2) - 3 = 2 * m + 1 by lia,
-    show 2 * (m + 1) - 3 = (2 * m + 2) - 3 by lia,
-    show 2 * m - 3 = (2 * m + 1) - 4 by lia,
-    heven]
+  rw [show 2 * (m + 3) - 3 = (2 * m + 2) + 1 by lia, show 2 * (m + 2) - 3 = 2 * m + 1 by lia,
+    show 2 * (m + 1) - 3 = (2 * m + 2) - 3 by lia, show 2 * m - 3 = (2 * m + 1) - 4 by lia, heven]
   ring
 
 /-- The coefficient polynomials of `1 / (1 + t - X t² + X t³)`.

@@ -47,18 +47,13 @@ theorem window_succ_eq_companionStep {k : ℕ} {m : ℕ → ℕ → ℝ} {c : �
     (hc : IsSolution k m c) (n : ℕ) :
     window k c (n + 1) = companionStep k m n (window k c n) := by
   funext i
+  have := i.2
   simp only [window, companionStep]
   split_ifs with hi
   · congr 1
     lia
-  · have hilast : i.1 + 1 = k := by
-      have := i.2
-      lia
-    have hindex : n + 1 + i.1 = n + k := by lia
-    rw [hindex, hc n, Finset.sum_fin_eq_sum_range]
-    refine Finset.sum_congr rfl fun j hj => ?_
-    simp only [Finset.mem_range] at hj
-    simp only [dite_eq_left hj]
+  · rw [show n + 1 + i.1 = n + k by lia, hc n, Finset.sum_fin_eq_sum_range]
+    exact Finset.sum_congr rfl fun j hj => by simp [Finset.mem_range.1 hj]
 
 /-- A closed cone cut out by finitely many linear forms contains every window of a
 scalar recurrence if it contains the initial window and every companion step preserves it. -/

@@ -181,13 +181,7 @@ theorem Fin.StrictlyAlternates.matrix_mulVec_add_smul
     (t : ℝ) :
     StrictlyAlternates (fun i => A.mulVec (c + t • z) (rows i)) := by
   intro i
-  change
-    A.mulVec (c + t • z) (rows i.castSucc) *
-      A.mulVec (c + t • z) (rows i.succ) < 0
-  rw [A.mulVec_add_smul_apply_eq_of_submatrix_mulVec_eq_zero
-      rows c z hz t i.castSucc,
-    A.mulVec_add_smul_apply_eq_of_submatrix_mulVec_eq_zero rows c z hz t i.succ]
-  exact h i
+  simpa only [A.mulVec_add_smul_apply_eq_of_submatrix_mulVec_eq_zero rows c z hz t] using h i
 
 /-- Karlin's nonzero-cofactor branch contradicts the full-rank variation
 bound after the source-prescribed coefficient cancellation and column

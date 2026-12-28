@@ -239,14 +239,10 @@ private theorem turan_eq_mul_turanQuotient (n : ℕ) (x : ℝ) :
   simp only [eval_mul, eval_sub, eval_pow, eval_one, eval_X, eval_C] at h1 h2
   simp only [turanQuotient, eval_add, eval_sub, eval_mul, eval_pow, eval_C, eval_X, eval_one]
   push_cast at h2
-  have hc : (((n : ℝ) + 1) * (n + 2))⁻¹ * (((n : ℝ) + 1) * (n + 2)) = 1 :=
-    inv_mul_cancel₀ (by positivity)
-  set c := (((n : ℝ) + 1) * (n + 2))⁻¹
-  set p := (legendreReal (n + 1)).eval x
-  set d := (legendreReal (n + 1)).derivative.eval x
-  linear_combination c * ((n : ℝ) + 2) * (legendreReal (n + 2)).eval x * h1 -
-    c * ((1 - x ^ 2) * d + ((n : ℝ) + 1) * x * p) * h2 -
-    (x ^ 2 * p ^ 2 - (legendreReal (n + 2)).eval x * (legendreReal n).eval x) * hc
+  field_simp
+  linear_combination ((n : ℝ) + 2) * (legendreReal (n + 2)).eval x * h1 -
+    ((1 - x ^ 2) * (legendreReal (n + 1)).derivative.eval x +
+      ((n : ℝ) + 1) * x * (legendreReal (n + 1)).eval x) * h2
 
 /-- The identity `(1 + x²) Qₙ = Pₙ₊₁² + (1 - x²) Pₙ₊₁'² / λ + x (1 - x²) Qₙ'`. -/
 private theorem turanQuotient_identity (n : ℕ) (x : ℝ) :

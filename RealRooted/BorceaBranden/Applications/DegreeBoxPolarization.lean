@@ -470,13 +470,9 @@ private theorem sum_finset_card_prod_eq_sum_esymm
         rename (Sum.inl : τ → τ ⊕ Fin n) (q (n - r)) *
           rename Sum.inr (esymm (Fin n) ℂ r) := by
   rw [sum_finset_eq_sum_powersetCard]
-  apply Finset.sum_congr rfl
-  intro r _
+  refine Finset.sum_congr rfl fun r _ => ?_
   rw [esymm, map_sum, Finset.mul_sum]
-  simp only [map_prod, rename_X]
-  apply Finset.sum_congr rfl
-  intro s hs
-  rw [(Finset.mem_powersetCard.mp hs).2]
+  exact Finset.sum_congr rfl fun s hs => by simp [(Finset.mem_powersetCard.mp hs).2]
 
 /-- Complementing zero-one exponent supports and grouping by cardinality gives
 the elementary-symmetric expansion used in Borcea--Branden, Lemma 2.5. -/

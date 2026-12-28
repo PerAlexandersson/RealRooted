@@ -442,13 +442,9 @@ theorem weightedStripRow_one_fourth_half_example :
     2 * weightedStripRow (1 / 4) (1 / 2) 4 = 2 + 8 * X + X ^ 2 ∧
       8 * weightedStripRow (1 / 4) (1 / 2) 5 = 8 + 60 * X + 23 * X ^ 2 := by
   have hhalf : (2 : ℝ[X]) * C (1 / 2 : ℝ) = 1 := by
-    change C (2 : ℝ) * C (1 / 2 : ℝ) = C 1
-    rw [← C_mul]
-    norm_num
+    simp [← map_ofNat C 2, ← C_mul]
   have hquarter : (4 : ℝ[X]) * C (1 / 4 : ℝ) = 1 := by
-    change C (4 : ℝ) * C (1 / 4 : ℝ) = C 1
-    rw [← C_mul]
-    norm_num
+    simp [← map_ofNat C 4, ← C_mul]
   norm_num [weightedStripRow, weightedThreeState, weightedThreeStateStep]
   constructor
   · linear_combination (6 * X + X ^ 2) * hhalf + 2 * X * hquarter

@@ -128,17 +128,10 @@ lemma two_le_card_roots_filter_ge_of_X_mul_of_one_root_ge
     {R : ℝ[X]} (hR_ne : R ≠ 0) {a c : ℝ}
     (ha0 : a ≤ 0) (hac : a ≤ c) (hc : R.IsRoot c) :
     2 ≤ ((X * R).roots.filter (fun x => a ≤ x)).card := by
-  have hXR_ne : X * R ≠ 0 := mul_ne_zero X_ne_zero hR_ne
-  have hone : 1 ≤ (R.roots.filter (fun x => a ≤ x)).card :=
-    one_le_card_roots_filter_ge_of_isRoot hR_ne hac hc
-  have hcard :
-      ((X * R).roots.filter (fun x => a ≤ x)).card =
-        1 + (R.roots.filter (fun x => a ≤ x)).card := by
-    rw [Polynomial.roots_mul hXR_ne, Polynomial.roots_X, Multiset.filter_add,
-      Multiset.card_add]
-    rw [Multiset.filter_singleton]
-    simp [ha0]
-  rw [hcard]
+  have hone := one_le_card_roots_filter_ge_of_isRoot hR_ne hac hc
+  rw [Polynomial.roots_mul (mul_ne_zero X_ne_zero hR_ne), Polynomial.roots_X, Multiset.filter_add,
+    Multiset.card_add, Multiset.filter_singleton]
+  simp [ha0]
   lia
 
 /-- A left-endpoint root with nonnegative right-endpoint value and divergence

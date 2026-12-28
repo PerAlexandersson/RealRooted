@@ -688,16 +688,11 @@ private lemma Fpol_natDegree_le (p : ℝ[X]) (hs : p.Splits) (s : ℂ) :
   unfold Fpol
   refine (natDegree_multiset_prod_le _).trans ?_
   rw [Multiset.map_map, hs.natDegree_eq_card_roots]
-  have := Multiset.sum_le_card_nsmul
-    (p.roots.map (natDegree ∘ fun r : ℝ =>
-      C ((r : ℂ) ^ 2 - s ^ 2) + C (-(r : ℂ) * s) * X)) 1
-    (by
-      intro x hx
-      obtain ⟨r, _, rfl⟩ := Multiset.mem_map.mp hx
-      simp only [Function.comp_apply]
-      rw [add_comm]
-      exact natDegree_linear_le)
-  simpa using this
+  refine (Multiset.sum_le_card_nsmul _ 1 ?_).trans (by simp)
+  simp only [Multiset.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+  intro r _
+  rw [Function.comp_apply, add_comm]
+  exact natDegree_linear_le
 
 private lemma eval_map_eq_prod (p : ℝ[X]) (hs : p.Splits) (w : ℂ) :
     (p.map Complex.ofRealHom).eval w =

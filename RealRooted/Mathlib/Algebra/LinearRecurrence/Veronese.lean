@@ -115,15 +115,11 @@ theorem veronese_recurrence_of_eventually (E : LinearRecurrence A[X])
     (R (n + r * E.order)).veroneseSection r i =
       ∑ j : Fin (r * E.order), (E.veronese r).coeffs j *
         (R (n + j)).veroneseSection r i := by
-  have hshift : E.IsSolution (fun m => R (s + m)) := by
-    intro m
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
+  have hshift : E.IsSolution (fun m => R (s + m)) := fun m => by
     simpa only [Nat.add_assoc] using hR (s + m) (Nat.le_add_right s m)
-  have hsection := hshift.veronese hr hi (n - s)
-  change (R (s + (n - s + r * E.order))).veroneseSection r i =
-    ∑ j : Fin (r * E.order), (E.veronese r).coeffs j *
-      (R (s + (n - s + j))).veroneseSection r i at hsection
-  have hns : s + (n - s) = n := by lia
-  simpa only [← Nat.add_assoc, hns] using hsection
+  simp only [Nat.add_assoc]
+  exact hshift.veronese hr hi m
 
 end
 

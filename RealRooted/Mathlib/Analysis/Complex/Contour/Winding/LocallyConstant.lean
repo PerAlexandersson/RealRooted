@@ -124,16 +124,12 @@ theorem windingNumber_eq_of_mem_connectedComponentIn {γ : ℝ → ℂ} {a b : �
     (hderiv_int : IntervalIntegrable (fun t ↦ deriv γ t) volume a b)
     {w₀ w₁ : ℂ} (hw₁ : w₁ ∈ connectedComponentIn ((γ '' uIcc a b)ᶜ) w₀) :
     windingNumber γ a b w₁ = windingNumber γ a b w₀ := by
-  have hw₀ : w₀ ∈ (γ '' uIcc a b)ᶜ := by
-    by_contra hw₀
-    rwa [connectedComponentIn_eq_empty hw₀] at hw₁
+  have hw₀ := connectedComponentIn_nonempty_iff.1 ⟨_, hw₁⟩
   rw [← setOf_forall_ne_eq_compl_image] at hw₀ hw₁
-  rw [connectedComponentIn_eq_image hw₀] at hw₁
-  obtain ⟨w₁, hw₁, rfl⟩ := hw₁
-  exact
-    (isLocallyConstant_windingNumber_of_closed hclosed hP hγ_cont hγ_diff
-      hderiv_int).apply_eq_of_isPreconnected isPreconnected_connectedComponent hw₁
-        mem_connectedComponent
+  obtain ⟨w, hw, rfl⟩ := (connectedComponentIn_eq_image hw₀).subset hw₁
+  exact (isLocallyConstant_windingNumber_of_closed hclosed hP hγ_cont hγ_diff
+    hderiv_int).apply_eq_of_isPreconnected isPreconnected_connectedComponent hw
+      mem_connectedComponent
 
 /-- **Piecewise-`C¹` form of componentwise constancy.** For a closed piecewise-`C¹` curve, two
 points in the same connected component of the curve complement have the same winding number. -/
