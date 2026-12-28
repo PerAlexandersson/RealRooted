@@ -278,16 +278,9 @@ private theorem rootMove_chain_append {left right : List (Multiset ℝ)} {s : Mu
     (hlast : left.getLast? = some s) (hhead : right.head? = some s)
     (hs0 : s ≠ 0) (hsbox : rootsInUnitBox s) :
     (left ++ right).IsChain IsRootMove := by
-  apply List.IsChain.append hl hr
-  intro a ha b hb
-  have ha' := Option.mem_def.mp ha
-  have hb' := Option.mem_def.mp hb
-  rw [hlast] at ha'
-  rw [hhead] at hb'
-  have ha_eq := Option.some.inj ha'.symm
-  have hb_eq := Option.some.inj hb'.symm
-  subst a
-  subst b
+  refine hl.append hr fun a ha b hb => ?_
+  simp only [Option.mem_def, hlast, hhead, Option.some.injEq] at ha hb
+  subst ha hb
   exact IsRootMove.refl_of_ne_zero hs0 hsbox
 
 /-- Locate both ends of the middle segment in a concatenated root-move chain. -/

@@ -227,14 +227,10 @@ theorem rootCount_diff_le_one_of_posCombo_sameDegree_natDegree_eq_two
     (hfdeg : f.natDegree = 2) (x : ℝ) :
       ((f.roots.filter (· ≤ x)).card : ℤ) - (g.roots.filter (· ≤ x)).card ≤ 1 ∧
       ((g.roots.filter (· ≤ x)).card : ℤ) - (f.roots.filter (· ≤ x)).card ≤ 1 := by
-  have hgdeg : g.natDegree = 2 := by rw [hdeg, hfdeg]
-  exact sameDegree_quadratic_rootCount_le_one
-    hfdeg hgdeg
+  exact sameDegree_quadratic_rootCount_le_one hfdeg (hdeg.trans hfdeg)
     (hfg.isRealRooted_left_of_sameDegree hf_pos hg_pos hdeg).2
-    (hfg.isRealRooted_right_of_sameDegree hf_pos hg_pos hdeg).2
-    hf_pos hg_pos
-    (fun {lam μ} hlam hμ => (hfg hlam hμ).2)
-    x
+    (hfg.isRealRooted_right_of_sameDegree hf_pos hg_pos hdeg).2 hf_pos hg_pos
+    (fun hlam hμ => (hfg hlam hμ).2) x
 
 /-- Degree-two base case for the upper-threshold same-degree analytic
 root-count target in the positive-combination setting. -/
@@ -248,12 +244,8 @@ theorem rootCountAbove_diff_le_one_of_posCombo_sameDegree_natDegree_eq_two
       ((g.roots.filter (x < ·)).card : ℤ) - (f.roots.filter (x < ·)).card ≤ 1 :=
   sameDegreeRootCountAbove_of_rootCount
     (hfg.isRealRooted_left_of_sameDegree hf_pos hg_pos hdeg).2
-    (hfg.isRealRooted_right_of_sameDegree hf_pos hg_pos hdeg).2
-    hdeg
-    (fun y =>
-      rootCount_diff_le_one_of_posCombo_sameDegree_natDegree_eq_two
-        hf_pos hg_pos hfg hdeg hfdeg y)
-    x
+    (hfg.isRealRooted_right_of_sameDegree hf_pos hg_pos hdeg).2 hdeg
+    (rootCount_diff_le_one_of_posCombo_sameDegree_natDegree_eq_two hf_pos hg_pos hfg hdeg hfdeg) x
 
 /-- Degree-`≤ 2` base case for the same-degree analytic root-count target in
 the positive-combination/equal-degree setting. -/

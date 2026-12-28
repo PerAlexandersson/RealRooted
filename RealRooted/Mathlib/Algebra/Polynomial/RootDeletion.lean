@@ -163,19 +163,9 @@ theorem rootDeletionWeight_insert {n : ℕ} (r : Fin n → R) {i : Fin n} {I : F
 theorem rootDeletionPoly_eq_mul_insert {n : ℕ} (r : Fin n → R) {i : Fin n} {I : Finset (Fin n)}
     (hi : i ∉ I) :
     rootDeletionPoly r I = (1 + C (r i) * X) * rootDeletionPoly r (insert i I) := by
-  have hsub : I ⊆ insert i I := Finset.subset_insert i I
-  rw [rootDeletionPoly_eq_mul_of_subset r hsub, mul_comm]
+  rw [rootDeletionPoly_eq_mul_of_subset r (Finset.subset_insert i I), mul_comm]
   congr 1
-  have hsdiff : insert i I \ I = {i} := by
-    ext x
-    simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro ⟨rfl | hxI, hnot⟩
-      · rfl
-      · exact absurd hxI hnot
-    · rintro rfl
-      exact ⟨Or.inl rfl, hi⟩
-  rw [hsdiff, rootDeletionFactor_def, Finset.prod_singleton]
+  rw [show insert i I \ I = {i} by simp [hi], rootDeletionFactor_def, Finset.prod_singleton]
 
 private lemma derivative_prod_one_add_C_mul_X {ι : Type*} [DecidableEq ι] (s : Finset ι)
     (r : ι → R) :

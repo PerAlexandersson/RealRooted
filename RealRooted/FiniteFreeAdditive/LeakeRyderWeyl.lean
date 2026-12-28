@@ -64,18 +64,14 @@ private theorem rootPolynomial_take_isRealRootedIn
     {xs : List ℝ} (hs : xs.Pairwise (· ≤ ·)) {k : ℕ} (hk : k < xs.length) :
     IsRealRootedIn (Iic (xs.getD k 0))
       (rootPolynomial (xs.take (k + 1) : Multiset ℝ)) := by
-  refine ⟨rootPolynomial_ne_zero _, rootPolynomial_splits _, ?_⟩
-  intro r hr
+  refine ⟨rootPolynomial_ne_zero _, rootPolynomial_splits _, fun r hr => ?_⟩
   rw [roots_rootPolynomial, Multiset.mem_coe, List.mem_take_iff_getElem] at hr
   obtain ⟨j, hj, rfl⟩ := hr
-  have hjlen : j < xs.length := lt_of_lt_of_le hj (min_le_right _ _)
-  have hjk : j ≤ k := by have := lt_of_lt_of_le hj (min_le_left _ _); lia
-  change xs[j] ≤ xs.getD k 0
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Option.getD_some]
-  rcases hjk.eq_or_lt with heq | hlt
-  · subst j
-    rfl
+  obtain ⟨hjk, hjlen⟩ := lt_min_iff.mp hj
+  rw [Set.mem_Iic, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Option.getD_some]
+  rcases Nat.lt_succ_iff_lt_or_eq.mp hjk with hlt | rfl
   · exact hs.rel_getElem_of_lt hjlen hk hlt
+  · exact le_rfl
 
 /-- Scalar normalizations of the input polynomials do not affect convolution roots. -/
 private theorem roots_convolution_rootPolynomial

@@ -116,14 +116,9 @@ theorem rightFamily_card_roots_Ioo_eq_zero_param
     (hbroot : ∀ η ∈ Set.Icc (0 : ℝ) μ, ¬ (f + C η * g).IsRoot b) :
     ((f + C μ * g).roots.filter (fun r ↦ a < r ∧ r < b)).card =
       (f.roots.filter (fun r ↦ a < r ∧ r < b)).card := by
-  apply rightFamily_card_roots_Ioo_eq_zero_param_of_degree_bound
-    (N := max f.natDegree g.natDegree) hab hμ
-  · intro η _
-    exact (Polynomial.natDegree_add_le _ _).trans
-      (max_le (le_max_left _ _)
-        ((Polynomial.natDegree_C_mul_le η g).trans (le_max_right _ _)))
-  · exact haroot
-  · exact hsplit
-  · exact hbroot
+  refine rightFamily_card_roots_Ioo_eq_zero_param_of_degree_bound
+    (N := max f.natDegree g.natDegree) hab hμ (fun η _ => ?_) haroot hsplit hbroot
+  exact Polynomial.natDegree_add_le_of_degree_le (le_max_left _ _)
+    ((Polynomial.natDegree_C_mul_le _ _).trans (le_max_right _ _))
 
 end RealRooted

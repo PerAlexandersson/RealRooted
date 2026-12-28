@@ -94,19 +94,12 @@ theorem rootRadius_eq_zero_iff_eq_X_pow {f : ℂ[X]} (hf : f.Monic) :
 theorem rootRadius_eq_zero_iff_coeff_eq_zero {f : ℂ[X]} (hf : f.Monic) :
     f.rootRadius = 0 ↔ ∀ i < f.natDegree, f.coeff i = 0 := by
   rw [rootRadius_eq_zero_iff_eq_X_pow hf]
-  constructor
-  · intro h i hi
-    rw [h, coeff_X_pow]
-    exact ite_eq_right (by lia)
-  · intro h
-    ext i
-    rw [coeff_X_pow]
-    split_ifs with hi
-    · subst i
-      exact hf.coeff_natDegree
-    · rcases lt_or_gt_of_ne hi with hi | hi
-      · exact h i hi
-      · exact coeff_eq_zero_of_natDegree_lt hi
+  refine ⟨fun h i hi => by rw [h]; simp [coeff_X_pow, hi.ne], fun h => ?_⟩
+  ext i
+  rcases lt_trichotomy i f.natDegree with hi | rfl | hi
+  · simp [h i hi, coeff_X_pow, hi.ne]
+  · simp [hf.coeff_natDegree]
+  · simp [coeff_eq_zero_of_natDegree_lt hi, coeff_X_pow, hi.ne']
 
 /-- Removing `t^k` preserves unique simple dominance at positive radius. -/
 theorem hasUniqueSimpleDominantRoot_X_pow_mul_iff {f : ℂ[X]} (k : ℕ)

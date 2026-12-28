@@ -89,17 +89,13 @@ theorem rootMultiplicity_zero_shiftedJacobi_eq_iff
     (n m : ℕ) (α β : ℝ) (hne : shiftedJacobi n α β ≠ 0)
     (hm : 1 ≤ m) (hmn : m ≤ n) :
     (shiftedJacobi n α β).rootMultiplicity 0 = m ↔ α = -(m : ℝ) := by
-  constructor
-  · intro h
-    have hr := (rootMultiplicity_pos hne).mp (by rw [h]; lia)
-    have := rootMultiplicity_zero_add_shiftedJacobi n α β hne hr
-    rw [h] at this
+  refine ⟨?_, fun hα => ?_⟩
+  · rintro rfl
+    have := rootMultiplicity_zero_add_shiftedJacobi n α β hne
+      ((rootMultiplicity_pos hne).mp (by lia))
     linarith
-  · intro hα
-    have hr : (shiftedJacobi n α β).IsRoot 0 := by
-      rw [IsRoot.def, shiftedJacobi_eval_zero]
-      exact (choose_add_nat_eq_zero_iff n α).mpr ⟨m, hm, hmn, hα⟩
-    have := rootMultiplicity_zero_add_shiftedJacobi n α β hne hr
+  · have := rootMultiplicity_zero_add_shiftedJacobi n α β hne
+      ((isRoot_zero_shiftedJacobi_iff n α β).mpr ⟨m, hm, hmn, hα⟩)
     exact Nat.cast_injective (R := ℝ) (by linarith)
 
 /-- Exact right endpoint multiplicity for every nonzero shifted Jacobi polynomial. -/
@@ -107,17 +103,13 @@ theorem rootMultiplicity_one_shiftedJacobi_eq_iff
     (n m : ℕ) (α β : ℝ) (hne : shiftedJacobi n α β ≠ 0)
     (hm : 1 ≤ m) (hmn : m ≤ n) :
     (shiftedJacobi n α β).rootMultiplicity 1 = m ↔ β = -(m : ℝ) := by
-  constructor
-  · intro h
-    have hr := (rootMultiplicity_pos hne).mp (by rw [h]; lia)
-    have := rootMultiplicity_one_add_shiftedJacobi n α β hne hr
-    rw [h] at this
+  refine ⟨?_, fun hβ => ?_⟩
+  · rintro rfl
+    have := rootMultiplicity_one_add_shiftedJacobi n α β hne
+      ((rootMultiplicity_pos hne).mp (by lia))
     linarith
-  · intro hβ
-    have hr : (shiftedJacobi n α β).IsRoot 1 := by
-      rw [IsRoot.def, shiftedJacobi_eval_one,
-        (choose_add_nat_eq_zero_iff n β).mpr ⟨m, hm, hmn, hβ⟩, mul_zero]
-    have := rootMultiplicity_one_add_shiftedJacobi n α β hne hr
+  · have := rootMultiplicity_one_add_shiftedJacobi n α β hne
+      ((isRoot_one_shiftedJacobi_iff n α β).mpr ⟨m, hm, hmn, hβ⟩)
     exact Nat.cast_injective (R := ℝ) (by linarith)
 
 /-- A nonzero Jacobi polynomial has zero left multiplicity outside the negative endpoint set. -/

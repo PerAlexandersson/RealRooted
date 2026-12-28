@@ -106,14 +106,8 @@ theorem reflectedJacobiOperator_shiftedJacobi_comp_neg_X
   intro k
   rw [coeff_reflectedJacobiOperator, coeff_zero, coeff_comp_neg_X,
     coeff_comp_neg_X, pow_succ]
-  have hode :
-      jacobiDifferentialOperator (alpha + 1) (alpha + beta + 2)
-          (shiftedJacobi n alpha beta) +
-        C (n * (n + alpha + beta + 1)) * shiftedJacobi n alpha beta = 0 := by
-    simpa [jacobiDifferentialOperator] using
-      shiftedJacobi_differential_equation n alpha beta
-  have hcoeff := congrArg (fun p : ℝ[X] => p.coeff k) hode
-  rw [coeff_jacobiDifferentialOperator_add_C_mul, coeff_zero] at hcoeff
+  have hcoeff := congrArg (·.coeff k) (shiftedJacobi_differential_equation n alpha beta)
+  erw [coeff_jacobiDifferentialOperator_add_C_mul, coeff_zero] at hcoeff
   linear_combination -((-1 : ℝ) ^ k) * hcoeff
 
 /-- Multiplication by an endpoint power conjugates a negative-integer Jacobi parameter

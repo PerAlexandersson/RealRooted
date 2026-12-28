@@ -220,14 +220,10 @@ theorem pow_mul_apply_eq_zero_of_lt_add_of_strictLower_lower
     {i j : Fin N} (hij : i.val < j.val + q) :
     (K ^ q * G) i j = 0 := by
   rw [Matrix.mul_apply]
-  apply Finset.sum_eq_zero
-  intro k _
+  refine Finset.sum_eq_zero fun k _ => ?_
   by_cases hkj : k < j
   · rw [hG k j hkj, mul_zero]
-  · have hik : i.val < k.val + q := by
-      have hjk : j.val ≤ k.val := Fin.mk_le_mk.mp (le_of_not_gt hkj)
-      exact lt_of_lt_of_le hij (Nat.add_le_add_right hjk q)
-    rw [pow_apply_eq_zero_of_lt_add_of_strictLower K hK hik, zero_mul]
+  · rw [pow_apply_eq_zero_of_lt_add_of_strictLower K hK (by lia), zero_mul]
 
 /-- Moving the terminal factor through a power interchanges the two possible
 orders of a matrix product. -/

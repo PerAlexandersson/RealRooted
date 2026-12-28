@@ -97,17 +97,10 @@ theorem rootMultiplicity_X_pow_mul_shiftedJacobi
     (X ^ p * shiftedJacobi (u - p) p β).rootMultiplicity 0 = p := by
   have heval : (shiftedJacobi (u - p) p β).eval 0 ≠ 0 := by
     rw [shiftedJacobi_eval_zero]
-    apply ne_of_gt
-    apply ring_choose_pos
-    have : (0 : ℝ) ≤ p := Nat.cast_nonneg p
-    linarith
-  have hne : shiftedJacobi (u - p) p β ≠ 0 := by
-    intro hz
-    simp [hz] at heval
-  have hx : (X ^ p : ℝ[X]).rootMultiplicity 0 = p := by
-    simpa using rootMultiplicity_X_sub_C_pow (0 : ℝ) p
-  rw [rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ X_ne_zero) hne), hx,
-    rootMultiplicity_eq_zero (by simpa [IsRoot.def] using heval), add_zero]
+    exact (ring_choose_pos (by linarith)).ne'
+  rw [mul_comm, ← sub_zero (X : ℝ[X]), ← C_0,
+    rootMultiplicity_mul_X_sub_C_pow (fun hz => heval (by simp [hz])),
+    rootMultiplicity_eq_zero heval, zero_add]
 
 /-- The explicit exceptional pair spans the entire polynomial solution space. -/
 theorem mem_jacobiSolutionSpace_iff_exists_eq_sum

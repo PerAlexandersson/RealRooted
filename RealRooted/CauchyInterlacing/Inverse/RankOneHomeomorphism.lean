@@ -38,16 +38,10 @@ private lemma removeIdx_mem_polytopeF {n : ℕ} {lam : Fin (n + 1) → ℝ} (hla
   intro r
   simp only [removeIdx_apply, Function.comp_apply]
   refine ⟨(hμ (k.succAbove r)).1, fun hr ↦ ?_⟩
-  let a : Fin (n + 1) := k.succAbove r
-  let b : Fin (n + 1) := k.succAbove ⟨r.1 + 1, hr⟩
-  have hab : a < b := Fin.strictMono_succAbove k (Fin.lt_def.mpr (by simp))
-  have ha1 : a.1 + 1 < n + 1 := by
-    have hlt := Fin.lt_def.mp hab
-    have hb := b.2
-    lia
-  have hle_b : (⟨a.1 + 1, ha1⟩ : Fin (n + 1)) ≤ b :=
-    Fin.le_def.mpr (Nat.succ_le_of_lt (Fin.lt_def.mp hab))
-  exact ((hμ a).2 ha1).trans (hlam.monotone hle_b)
+  have hlt : (k.succAbove r).1 < (k.succAbove ⟨r.1 + 1, hr⟩).1 :=
+    Fin.lt_def.mp (Fin.strictMono_succAbove k (Fin.lt_def.mpr (by simp)))
+  exact ((hμ (k.succAbove r)).2 (lt_of_le_of_lt hlt (Fin.is_lt _))).trans
+    (hlam.monotone (Fin.le_def.mpr hlt))
 
 private theorem removeIdx_pred_mem_polytopeF {n : ℕ} {lam : Fin (n + 1) → ℝ}
     (hlam : StrictMono lam) (k : Fin (n + 1)) (hk : k.1 + 1 < n + 1)
