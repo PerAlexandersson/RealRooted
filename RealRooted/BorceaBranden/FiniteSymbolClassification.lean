@@ -95,16 +95,13 @@ theorem mvUpperHalfPlaneStable_shiftedBoxPolynomial
     MvUpperHalfPlaneStable (shiftedBoxPolynomial κ W).1 := by
   rw [shiftedBoxPolynomial_eq_prod]
   intro z hz
-  simp only [MvPolynomial.eval_prod, Finset.prod_ne_zero_iff,
-    MvPolynomial.eval_pow, MvPolynomial.eval_add, MvPolynomial.eval_X,
-    MvPolynomial.eval_C, ne_eq]
-  intro i _hi
-  apply pow_ne_zero
-  intro hzero
-  have him := congrArg Complex.im hzero
-  have hzi : 0 < (z i).im := hz i
-  simp only [Complex.add_im, Complex.zero_im] at him
-  linarith [hzi, hW i]
+  rw [MvPolynomial.eval_prod]
+  refine Finset.prod_ne_zero_iff.2 fun i _ => ?_
+  rw [MvPolynomial.eval_pow]
+  refine pow_ne_zero _ fun hzero => ?_
+  have := congrArg Complex.im hzero
+  simp at this
+  linarith [hW i, show 0 < (z i).im from hz i]
 
 /-- The robust perturbation property for a shifted box: every polynomial in
 the same degree box can be added with some nonzero scalar while preserving

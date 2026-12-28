@@ -51,18 +51,13 @@ theorem modifiedNarayanaPencil_leadingCoeff {m : ℕ} {lam nu : ℝ}
     (hm : 1 ≤ m) (hlam : 0 ≤ lam) :
     ((C lam * X + C nu) * modifiedNarayanaPolynomial (m - 1) +
       modifiedNarayanaPolynomial m).leadingCoeff = lam + 1 := by
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by lia⟩
   have htop (n : ℕ) : (modifiedNarayanaPolynomial n).coeff n = 1 := by
     simpa only [modifiedNarayanaPolynomial_natDegree, modifiedNarayanaPolynomial_leadingCoeff]
       using (coeff_natDegree (p := modifiedNarayanaPolynomial n))
-  have habove : (modifiedNarayanaPolynomial (m - 1)).coeff m = 0 :=
-    coeff_eq_zero_of_natDegree_lt (by rw [modifiedNarayanaPolynomial_natDegree]; lia)
   rw [← coeff_natDegree, modifiedNarayanaPencil_natDegree hm hlam]
-  rw [show (C lam * X + C nu) * modifiedNarayanaPolynomial (m - 1) =
-      C lam * (X * modifiedNarayanaPolynomial (m - 1)) +
-        C nu * modifiedNarayanaPolynomial (m - 1) by ring]
-  simp only [coeff_add, coeff_C_mul, habove, mul_zero, add_zero, htop]
-  rw [show m = (m - 1) + 1 by lia, coeff_X_mul, Nat.add_sub_cancel, htop]
-  ring
+  simp [add_mul, mul_assoc, coeff_X_mul, htop, coeff_eq_zero_of_natDegree_lt,
+    modifiedNarayanaPolynomial_natDegree]
 
 /-- The leading coefficient of the auxiliary-G pencil. -/
 theorem auxiliaryGPencil_leadingCoeff_of_narayanaRecurrence

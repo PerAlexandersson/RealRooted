@@ -66,15 +66,9 @@ theorem markedShiftKernel_apply_eq_orderedOptionalRiseCoefficient
         orderedOptionalRiseCoefficient as i.val (i.val - (j.val + r))
       else 0 := by
   rw [markedShiftKernel_apply]
-  by_cases hji : j.val + r ≤ i.val
-  · have hbound : j.val + r < N + 1 := hji.trans_lt i.isLt
-    rw [dite_eq_left hbound, ite_eq_left hji, optionalRiseMatrix_apply]
-    simp [hji]
-  · rw [ite_eq_right hji]
-    by_cases hbound : j.val + r < N + 1
-    · rw [dite_eq_left hbound, optionalRiseMatrix_apply]
-      simp [hji]
-    · rw [dite_eq_right hbound]
+  have := i.isLt
+  split_ifs <;> simp_all [optionalRiseMatrix_apply]
+  lia
 
 /-- The finite nonstationary tiling row with background weights `b`, ordered
 optional-rise weights `as`, and marked shift order `r`. -/

@@ -400,16 +400,12 @@ private theorem mixedEulerStep_splits_of_tendsto {P : ℝ[X]} {Q : ℕ → ℝ[X
       (Q M).leadingCoeff = P.leadingCoeff)
     (hc : ∀ i, Filter.Tendsto (fun M ↦ (Q M).coeff i) Filter.atTop (nhds (P.coeff i))) :
     P.Splits := by
-  have hl := inv_ne_zero hP.ne'
-  have hmon {R : ℝ[X]} (hR : R.leadingCoeff = P.leadingCoeff) :
-      (C P.leadingCoeff⁻¹ * R).Monic :=
-    monic_C_mul_of_mul_leadingCoeff_eq_one (by rw [hR, inv_mul_cancel₀ hP.ne'])
-  have := (splits_of_monic_of_coeff_tendsto (hmon rfl)
+  have hmon {R : ℝ[X]} (hR : R.leadingCoeff = P.leadingCoeff) : (C P.leadingCoeff⁻¹ * R).Monic := by
+    simp [Monic, hR, hP.ne']
+  simpa [← mul_assoc, ← C_mul, hP.ne'] using (splits_of_monic_of_coeff_tendsto (hmon rfl)
     (g := fun M ↦ C P.leadingCoeff⁻¹ * Q M) (fun M ↦ hmon (hQ M).2.2)
-    (fun M ↦ by rw [natDegree_C_mul hl, natDegree_C_mul hl, (hQ M).2.1])
-    (fun M ↦ (hQ M).1.C_mul _)
-    fun i ↦ by simpa only [coeff_C_mul] using tendsto_const_nhds.mul (hc i)).C_mul P.leadingCoeff
-  rwa [← mul_assoc, ← C_mul, mul_inv_cancel₀ hP.ne', C_1, one_mul] at this
+    (fun M ↦ by simp [natDegree_C_mul, hP.ne', (hQ M).2.1]) (fun M ↦ (hQ M).1.C_mul _)
+    fun i ↦ by simpa using (hc i).const_mul _).C_mul P.leadingCoeff
 
 /-- The mixed adjacent Euler output is real-rooted for every positive mixing
 parameter.  Multiple and common roots are handled by the coefficientwise

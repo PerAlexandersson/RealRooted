@@ -139,14 +139,10 @@ theorem mul_apply_eq_zero_of_lt_add_of_drop_lower
     {i j : Fin N} (hij : i.val < j.val + r) :
     (K * G) i j = 0 := by
   rw [Matrix.mul_apply]
-  apply Finset.sum_eq_zero
-  intro k _
+  refine Finset.sum_eq_zero fun k _ => ?_
   by_cases hik : i.val < k.val + r
   · rw [hK i k hik, zero_mul]
-  · have hkj : k < j := by
-      apply Fin.mk_lt_mk.mpr
-      lia
-    rw [hG k j hkj, mul_zero]
+  · rw [hG k j (by lia), mul_zero]
 
 /-- The `q`th power of a matrix whose entries drop by at least `r` drops by
 at least `q * r`. -/

@@ -220,16 +220,11 @@ theorem mvUpperHalfPlaneStable_rectangularPolarization
     (hstable : MvUpperHalfPlaneStable (xyLift p)) :
     MvUpperHalfPlaneStable (rectangularPolarization m n p) := by
   intro z hz
-  have hz_elim : z = Sum.elim (z ∘ Sum.inl) (z ∘ Sum.inr) := by
-    funext i
-    cases i <;> rfl
-  rw [hz_elim, eval_rectangularPolarization_eq_eval_polarization_leftSlice]
-  apply mvUpperHalfPlaneStable_polarization
-  · exact (natDegree_rectangularLeftSlice_eq hpdeg hplead
-      (fun i => hz (Sum.inr i))).le
-  · exact upperHalfPlaneStable_rectangularLeftSlice hpdeg hplead hstable
-      (fun i => hz (Sum.inr i))
-  · exact fun i => hz (Sum.inl i)
+  rw [← Sum.elim_comp_inl_inr z, eval_rectangularPolarization_eq_eval_polarization_leftSlice]
+  exact mvUpperHalfPlaneStable_polarization
+    (natDegree_rectangularLeftSlice_eq hpdeg hplead fun i => hz (Sum.inr i)).le
+    (upperHalfPlaneStable_rectangularLeftSlice hpdeg hplead hstable fun i => hz (Sum.inr i))
+    _ fun i => hz (Sum.inl i)
 
 end
 

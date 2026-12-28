@@ -461,17 +461,9 @@ private theorem natDegree_C_mul_X_mul_prod_le {ι : Type*}
     (hmonic : ∀ i ∈ s, (p i).Monic)
     (hdegree : ∀ i ∈ s, (p i).natDegree ≤ 1) :
     (C a * X * ∏ i ∈ s, p i).natDegree ≤ s.card + 1 := by
-  classical
-  calc
-    (C a * X * ∏ i ∈ s, p i).natDegree ≤
-        (C a * X).natDegree + (∏ i ∈ s, p i).natDegree :=
-      Polynomial.natDegree_mul_le
-    _ ≤ 1 + s.card := by
-      apply Nat.add_le_add
-      · exact Polynomial.natDegree_mul_le.trans (by simp)
-      · rw [Polynomial.natDegree_prod_of_monic _ _ hmonic]
-        simpa using Finset.sum_le_sum hdegree
-    _ = s.card + 1 := Nat.add_comm _ _
+  refine (natDegree_mul_le_of_le (natDegree_mul_le.trans (by simp)) ?_).trans_eq (add_comm 1 _)
+  rw [natDegree_prod_of_monic _ _ hmonic]
+  simpa using Finset.sum_le_sum hdegree
 
 private theorem natDegree_exceptionalEndpointNumerator_le
     (m ε : ℕ) :

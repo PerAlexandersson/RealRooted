@@ -295,11 +295,7 @@ theorem matrix_commute_iff_existsUnique {r : ℕ} (hr : 0 < r)
       matrixOperator (veroneseMulMatrix r X) * matrixOperator M = 0
     rw [sub_eq_zero, ← matrixOperator_mul, ← matrixOperator_mul, matrixOperator_injective.eq_iff]
   rw [hcomm, commutator_residueShift_eq_zero_iff hr]
-  constructor
-  · rintro ⟨p, hp, hu⟩
-    exact ⟨p, matrixOperator_injective hp, fun q hq => hu q (congrArg matrixOperator hq)⟩
-  · rintro ⟨p, hp, hu⟩
-    exact ⟨p, congrArg matrixOperator hp, fun q hq => hu q (matrixOperator_injective hq)⟩
+  simp only [matrixOperator_injective.eq_iff]
 
 /-- The reconstructed scalar multiplier is the recomposition of the first matrix column. -/
 theorem eq_recompose_first_column {r : ℕ} (hr : 0 < r)

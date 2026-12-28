@@ -322,19 +322,7 @@ theorem natDegree_comp_binaryRunTransform_le {n : ℕ} {p : ℝ[X]}
 theorem natDegree_binaryRunTransform_le {n : ℕ} {p : ℝ[X]}
     (hp : p.natDegree ≤ n) :
     (binaryRunTransform n p).natDegree ≤ (n + 1) / 2 := by
-  let q := binaryRunTransform n p
-  have hrecover : q = (q.comp (X + 1)).comp (X - 1) := by simp [Polynomial.comp_assoc, q]
-  change q.natDegree ≤ (n + 1) / 2
-  rw [hrecover]
-  calc
-    ((q.comp (X + 1)).comp (X - 1)).natDegree ≤
-        (q.comp (X + 1)).natDegree * (X - 1 : ℝ[X]).natDegree :=
-      Polynomial.natDegree_comp_le
-    _ ≤ ((n + 1) / 2) * 1 := by
-      gcongr
-      · exact natDegree_comp_binaryRunTransform_le hp
-      · simpa only [C_1] using (natDegree_X_sub_C (R := ℝ) 1).le
-    _ = (n + 1) / 2 := by simp
+  simpa [natDegree_comp] using natDegree_comp_binaryRunTransform_le hp
 
 /-- Reflection symmetry of the nonconstant binary-run basis images. -/
 theorem binaryRunPolynomial_reflection (n m : ℕ)

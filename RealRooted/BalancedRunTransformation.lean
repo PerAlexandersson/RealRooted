@@ -96,18 +96,11 @@ theorem natDegree_balancedRunPolynomial_eq (n m : ℕ) (hmid : 2 * m ≤ n) :
     (balancedRunPolynomial n m).natDegree = m := by
   have hm : m ≤ n := by lia
   apply natDegree_eq_of_le_of_coeff_ne_zero
-  · rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-    intro k hmk
-    rw [coeff_balancedRunPolynomial n m k hm,
-      Nat.choose_eq_zero_of_lt hmk]
-    simp
+  · refine natDegree_le_iff_coeff_eq_zero.2 fun k hmk => ?_
+    simp [coeff_balancedRunPolynomial n m k hm, Nat.choose_eq_zero_of_lt hmk]
   · rw [coeff_balancedRunPolynomial n m m hm]
-    have hmnm : m ≤ n - m := by lia
-    have hleft : (Nat.choose m m : ℝ) ≠ 0 := by simp
-    have hright : (Nat.choose (n - m) m : ℝ) ≠ 0 :=
-      Nat.cast_choose_ne_zero hmnm
-    have hden : (Nat.choose n m : ℝ) ≠ 0 := Nat.cast_choose_ne_zero hm
-    exact div_ne_zero (mul_ne_zero hleft hright) hden
+    exact div_ne_zero (mul_ne_zero (by simp) (Nat.cast_choose_ne_zero (by lia)))
+      (Nat.cast_choose_ne_zero hm)
 
 /-- Before the midpoint, every balanced run kernel has positive leading
 coefficient. -/

@@ -359,17 +359,13 @@ theorem minimaPolynomial_eq_ordinaryAcyclicSinkPolynomial_lineGraph
     letI : Fintype F.edgeSet := Fintype.ofFinite _
     minimaPolynomial F = ordinaryAcyclicSinkPolynomial F.lineGraph := by
   unfold minimaPolynomial ordinaryAcyclicSinkPolynomial
-  classical
   refine Fintype.sum_bijective (κ := Orientation.AcyclicOrientation F.lineGraph)
     (fun L ↦ (⟨L.lineOrientation, L.lineOrientation_isAcyclic hF⟩ :
-      Orientation.AcyclicOrientation F.lineGraph)) ⟨?_, ?_⟩ _ _ ?_
-  · exact fun L L' h => LocalOrder.lineOrientation_injective (congrArg Subtype.val h)
-  · intro O
-    exact ⟨LocalOrder.ofAcyclicOrientation O,
-      Subtype.ext (LocalOrder.lineOrientation_ofAcyclicOrientation O)⟩
-  · intro L
-    let : Fintype F.edgeSet := Fintype.ofFinite _
-    rw [LocalOrder.sinkCount_lineOrientation]
+      Orientation.AcyclicOrientation F.lineGraph))
+    ⟨fun L L' h => LocalOrder.lineOrientation_injective (congrArg Subtype.val h),
+      fun O => ⟨LocalOrder.ofAcyclicOrientation O,
+        Subtype.ext (LocalOrder.lineOrientation_ofAcyclicOrientation O)⟩⟩ _ _ fun L => ?_
+  simp only [LocalOrder.sinkCount_lineOrientation]
 
 /-- Line graphs of forests have real-rooted acyclic sink polynomials: by
 `minimaPolynomial_eq_ordinaryAcyclicSinkPolynomial_lineGraph` the polynomial is the minima

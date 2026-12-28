@@ -67,17 +67,11 @@ theorem mul_pow_le (ha : ∀ k, 0 < a k) (h : ∀ k, 4 * a k * a (k + 2) ≤ a (
   induction k with
   | zero => rw [pow_zero, mul_one, mul_comm]
   | succ k ih =>
-    have hk := ha k
-    have h1 := ha (k + 1)
-    have h0 := ha 0
-    have key : a k * (a (k + 2) * a 0 * 4 ^ (k + 1)) ≤ a k * (a 1 * a (k + 1)) :=
-      calc a k * (a (k + 2) * a 0 * 4 ^ (k + 1)) = (4 * a k * a (k + 2)) * (a 0 * 4 ^ k) := by
-            ring
-        _ ≤ a (k + 1) ^ 2 * (a 0 * 4 ^ k) := mul_le_mul_of_nonneg_right (h k) (by positivity)
-        _ = a (k + 1) * (a (k + 1) * a 0 * 4 ^ k) := by ring
-        _ ≤ a (k + 1) * (a 1 * a k) := mul_le_mul_of_nonneg_left ih h1.le
-        _ = a k * (a 1 * a (k + 1)) := by ring
-    exact le_of_mul_le_mul_left key hk
+    refine le_of_mul_le_mul_left ?_ (ha k)
+    have h0 : 0 ≤ a 0 * 4 ^ k := by have := ha 0; positivity
+    change a k * (a (k + 2) * a 0 * 4 ^ (k + 1)) ≤ a k * (a 1 * a (k + 1))
+    rw [pow_succ]
+    nlinarith [mul_le_mul_of_nonneg_right (h k) h0, mul_le_mul_of_nonneg_left ih (ha (k + 1)).le]
 
 /-- Under Hutchinson's inequalities, `∑ a_k ρ^k` converges for every `ρ ≥ 0`. -/
 theorem summable_mul_pow (ha : ∀ k, 0 < a k) (h : ∀ k, 4 * a k * a (k + 2) ≤ a (k + 1) ^ 2)
