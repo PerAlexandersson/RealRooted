@@ -3176,12 +3176,14 @@ public import RealRooted.Tactic.Examples.TouchardProduct
 public import RealRooted.Tactic.Examples.TouchardReplay
 public import RealRooted.Tactic.Examples.TouchardReplayGenerated
 public import RealRooted.Toeplitz.BandedCollision
+public import RealRooted.Toeplitz.BandedCollisionGap
 public import RealRooted.Toeplitz.BandedCollisionRoots
 public import RealRooted.Toeplitz.BandedCollisionTie
 public import RealRooted.Toeplitz.BandedDominance
 public import RealRooted.Toeplitz.BandedLimits
 public import RealRooted.Toeplitz.BandedLower
 public import RealRooted.Toeplitz.BandedRoots
+public import RealRooted.Toeplitz.BandedSchmidtSpitzer
 public import RealRooted.Toeplitz.BandedSchur
 public import RealRooted.Toeplitz.BandedSpectrum
 public import RealRooted.Toeplitz.BandedSpectrumDilation

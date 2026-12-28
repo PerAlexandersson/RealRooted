@@ -37,7 +37,8 @@ the original roots. A central tie therefore descends to the primitive symbol,
 and its zero limits lift through the residue blocks in `BandedSpectrumDilation`.
 A nonreal tie for a real symbol forces every sufficiently late characteristic
 polynomial to fail to split over the reals.
-Root-collision parameters remain open in the general-band extension of issue #2529.
+Root-collision parameters are handled in `BandedCollisionGap` and `BandedCollisionTie`;
+the unrestricted statements are in `BandedSchmidtSpitzer` (issue #2529).
 
 The full spectral target is P. Schmidt and F. Spitzer, *The Toeplitz matrices
 of an arbitrary Laurent polynomial*, Math. Scand. 8 (1960), 15–38,
