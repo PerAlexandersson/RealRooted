@@ -60,15 +60,9 @@ private lemma bandedLowerHessenbergPenultimateCofactor_lastColumn
       if i = Fin.last (n + 1) then x else 0 := by
   simp only [bandedLowerHessenbergPenultimateCofactor, Matrix.submatrix_apply,
     bandedLowerHessenberg_apply, Fin.val_castSucc]
-  by_cases hi : i = Fin.last (n + 1)
-  · subst i
-    simp
-  · have hval : i.val ≠ n + 1 := fun h => hi (Fin.ext (by simpa using h))
-    have hil : i.val < n + 1 := by
-      have := i.isLt
-      lia
-    simp [hi]
-    lia
+  have := i.isLt
+  simp [Fin.ext_iff]
+  lia
 
 private lemma bandedLowerHessenbergPenultimateCofactor_castSucc
     {R : Type*} [CommRing R] (d a b : ℕ → R) (x : R) (n : ℕ) :
@@ -104,15 +98,9 @@ private lemma bandedLowerHessenbergAntepenultimateCofactor_lastColumn
       if i = Fin.last (n + 1) then x else 0 := by
   simp only [bandedLowerHessenbergAntepenultimateCofactor,
     Matrix.submatrix_apply, bandedLowerHessenberg_apply, Fin.val_castSucc]
-  by_cases hi : i = Fin.last (n + 1)
-  · subst i
-    simp
-  · have hval : i.val ≠ n + 1 := fun h => hi (Fin.ext (by simpa using h))
-    have hil : i.val < n + 1 := by
-      have := i.isLt
-      lia
-    simp [hi]
-    lia
+  have := i.isLt
+  simp [Fin.ext_iff, Fin.succAbove, Fin.lt_def]
+  lia
 
 private def bandedLowerHessenbergAntepenultimateInnerCofactor
     {R : Type*} [CommRing R] (d a b : ℕ → R) (x : R) (n : ℕ) :

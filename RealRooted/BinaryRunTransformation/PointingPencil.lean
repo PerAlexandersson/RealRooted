@@ -176,15 +176,11 @@ theorem binaryRunHomogenizedSource_diagonal_scalar
           (Nat.choose (n + 1 - m) k : ℝ)) =
       (Nat.choose n k : ℝ) *
         (shiftedBinaryRunDeformation n p t).coeff k := by
-  have hdegree : (scalePolynomial t p).natDegree ≤ n :=
-    (natDegree_scalePolynomial_le t p).trans hp
-  have htop : (scalePolynomial t p).coeff (n + 1) = 0 :=
-    coeff_eq_zero_of_natDegree_lt (by lia)
-  rw [Finset.sum_range_succ, htop]; simp only [zero_mul, add_zero]
-  rw [coeff_shiftedBinaryRunDeformation_eq_sum_range hp, Finset.mul_sum]
-  apply Finset.sum_congr rfl; intro m hm
-  have hchoose : (Nat.choose n k : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hk)
-  field_simp
+  rw [Finset.sum_range_succ, coeff_eq_zero_of_natDegree_lt (n := n + 1)
+    ((natDegree_scalePolynomial_le t p).trans_lt (by lia)), zero_mul, zero_mul, add_zero,
+    coeff_shiftedBinaryRunDeformation_eq_sum_range hp, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  field_simp [(Nat.choose_pos hk).ne']
 
 theorem sourceCoefficientGeneral_binaryRunHomogenizedSource_diagonal
     {n : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤ n) (t : ℝ)
@@ -627,14 +623,9 @@ theorem binaryRunDeformation_critical_sign_of_neg
       (shiftedBinaryRunDeformation n p t).derivative.eval y = 0) :
     (shiftedBinaryRunPointing n p t).eval y *
       (shiftedBinaryRunDeformation n p t).derivative.derivative.eval y ≤ 0 := by
-  let r : ℝ := Real.sqrt (-y)⁻¹
-  have hinv : 0 < (-y)⁻¹ := inv_pos.mpr (neg_pos.mpr hy)
-  have hr : 0 < r := Real.sqrt_pos.mpr hinv
-  have hr_sq : r ^ 2 = (-y)⁻¹ := Real.sq_sqrt hinv.le
-  have hcoord : -(r ^ 2)⁻¹ = y := by
-    rw [hr_sq, inv_inv]
-    ring
-  rw [← hcoord] at hcritical ⊢
+  have hinv : 0 < (-y)⁻¹ := by simpa using hy
+  obtain ⟨r, hr, rfl⟩ : ∃ r : ℝ, 0 < r ∧ -(r ^ 2)⁻¹ = y :=
+    ⟨Real.sqrt (-y)⁻¹, Real.sqrt_pos.mpr hinv, by rw [Real.sq_sqrt hinv.le, inv_inv, neg_neg]⟩
   exact binaryRunDeformation_critical_sign hn hp hp0 hdegree ht hr hcritical
 
 end

@@ -29,19 +29,15 @@ theorem binaryRunTransform_ne_zero {n : ℕ} {p : ℝ[X]}
     (hp : HasNonnegCoeffs p) (hp0 : p ≠ 0)
     (hdeg : 2 * p.natDegree ≤ n + 1) :
     binaryRunTransform n p ≠ 0 := by
-  intro hzero
-  have htop : 0 < (binaryRunTransform n p).coeff p.natDegree := by
-    rw [binaryRunTransform, Polynomial.coeff_basisTransform, Polynomial.sum_def]
-    refine Finset.sum_pos' (fun m _ =>
-      mul_nonneg (hp m) (hasNonnegCoeffs_binaryRunPolynomial n m _))
-      ⟨p.natDegree, natDegree_mem_support_of_ne_zero hp0, mul_pos ?_ ?_⟩
-    · exact (hp _).lt_of_ne' (leadingCoeff_ne_zero.mpr hp0)
-    · rcases Nat.eq_zero_or_pos p.natDegree with h0 | h0
-      · simp [h0]
-      · have hlead := hasPosLeadingCoeff_binaryRunPolynomial n _ h0 hdeg
-        rwa [HasPosLeadingCoeff, leadingCoeff,
-          natDegree_binaryRunPolynomial_eq n _ h0 hdeg] at hlead
-  simp [hzero] at htop
+  refine fun hzero => (?_ : 0 < (binaryRunTransform n p).coeff p.natDegree).ne' (by simp [hzero])
+  rw [binaryRunTransform, coeff_basisTransform, sum_def]
+  refine Finset.sum_pos' (fun m _ => mul_nonneg (hp m) (hasNonnegCoeffs_binaryRunPolynomial ..))
+    ⟨p.natDegree, natDegree_mem_support_of_ne_zero hp0,
+      mul_pos ((hp _).lt_of_ne' (leadingCoeff_ne_zero.mpr hp0)) ?_⟩
+  rcases Nat.eq_zero_or_pos p.natDegree with h0 | h0
+  · simp [h0]
+  · simpa [HasPosLeadingCoeff, leadingCoeff, natDegree_binaryRunPolynomial_eq n _ h0 hdeg] using
+      hasPosLeadingCoeff_binaryRunPolynomial n _ h0 hdeg
 
 /-- The binary-run transform preserves oriented interlacing on its
 increasing-degree range. -/

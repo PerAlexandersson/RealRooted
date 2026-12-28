@@ -185,16 +185,8 @@ theorem binomialShiftedRodRow_three_add_three (n : ℕ) :
         X * binomialShiftedRodRow 3 (n + 1) +
           (X + C 4) * binomialShiftedRodRow 3 n := by
   have h := binomialShiftedRodRow_recurrence 3 (n + 3)
-  have htail : ∑ j ∈ Finset.range n,
-      binomialShiftedRecurrenceCoefficient 3 (3 + j + 1) *
-        binomialShiftedRodRow 3 (3 + n - (3 + j + 1)) = 0 := by
-    apply Finset.sum_eq_zero
-    intro j _
-    rw [binomialShiftedRecurrenceCoefficient_three (by lia)]
-    simp only [(show 3 + j + 1 ≠ 1 by lia), (show 3 + j + 1 ≠ 2 by lia),
-      (show 3 + j + 1 ≠ 3 by lia), ↓reduceIte, zero_mul]
-  rw [show n + 3 = 3 + n by lia, Finset.sum_range_add, htail] at h
-  simpa [Finset.sum_range_succ, binomialShiftedRecurrenceCoefficient_three,
+  rw [show n + 3 = 3 + n by lia, Finset.sum_range_add] at h
+  simpa +arith [Finset.sum_range_succ, binomialShiftedRecurrenceCoefficient_three,
     Nat.add_comm 3 n, add_assoc] using h
 
 /-- The displayed quartic recurrence from the binomial two-seed

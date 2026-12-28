@@ -351,17 +351,8 @@ theorem applyNegDifferential_C_mul_left
     applyNegDifferential (MvPolynomial.C c * F) G =
       MvPolynomial.C c * applyNegDifferential F G := by
   induction F using MvPolynomial.induction_on' with
-  | monomial d a =>
-      rw [MvPolynomial.C_mul_monomial, applyNegDifferential_monomial,
-        applyNegDifferential_monomial]
-      conv_rhs => rw [← mul_assoc]
-      apply congrArg (· * applyMonomialDifferential d G)
-      rw [← map_mul]
-      congr 1
-      ring
-  | add F H hF hH =>
-      rw [mul_add, applyNegDifferential_add_left, hF, hH,
-        applyNegDifferential_add_left, mul_add]
+  | monomial d a => simp [MvPolynomial.C_mul_monomial, mul_assoc, mul_left_comm]
+  | add F H hF hH => simp [mul_add, applyNegDifferential_add_left, hF, hH]
 
 theorem isMultiaffine_iteratedPDerivAt
     {R sigma : Type*} [CommSemiring R] {P : MvPolynomial sigma R}

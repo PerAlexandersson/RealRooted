@@ -135,16 +135,11 @@ theorem applyNegDifferential_mul
       applyNegDifferential F (applyNegDifferential H G) := by
   induction F using MvPolynomial.induction_on' with
   | monomial d c =>
-      induction H using MvPolynomial.induction_on' with
-      | monomial e a =>
-          exact applyNegDifferential_monomial_mul_monomial d e c a G
-      | add H K hH hK =>
-          rw [mul_add, applyNegDifferential_add_left,
-            applyNegDifferential_add_left, applyNegDifferential_add_right,
-            hH, hK]
-  | add F K hF hK =>
-      rw [add_mul, applyNegDifferential_add_left,
-        applyNegDifferential_add_left, hF, hK]
+    induction H using MvPolynomial.induction_on' with
+    | monomial e a => exact applyNegDifferential_monomial_mul_monomial d e c a G
+    | add H K hH hK =>
+      simp [mul_add, applyNegDifferential_add_left, applyNegDifferential_add_right, hH, hK]
+  | add F K hF hK => simp [add_mul, applyNegDifferential_add_left, hF, hK]
 
 /-- The monomial differential `∂ᵢⁿ` is the `n`-fold partial derivative in `i`. -/
 theorem applyMonomialDifferential_single_nat

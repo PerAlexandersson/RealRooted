@@ -176,12 +176,8 @@ theorem borderedMatrix_conjTranspose_mul_mul {S Q : Matrix (Fin n) (Fin n) 𝕜}
   simp only [Matrix.conjTranspose_zero, Matrix.conjTranspose_one, Matrix.zero_mul,
     Matrix.mul_zero, add_zero, zero_add, Matrix.one_mul, Matrix.mul_one]
   congr 1
-  · ext i j
-    change ∑ k : Fin n, star (v.ofLp k) * Q k j =
-      star (∑ k : Fin n, star (Q k j) * v.ofLp k)
-    rw [star_sum]
-    refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [star_mul', star_star, mul_comm]
+  ext i j
+  simp [Matrix.mul_apply, Matrix.mulVec, dotProduct, star_sum, mul_comm]
 
 /-- Coordinatewise scaling of `EuclideanSpace ℝ (Fin m)` by nonzero factors `α i`, as a linear
 equivalence. -/

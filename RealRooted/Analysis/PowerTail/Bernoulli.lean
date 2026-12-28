@@ -19,21 +19,15 @@ variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- A positive shifted power dominates its first Bernoulli term. -/
 theorem binom_step_w {A w : K} (hA : 0 < A) (hw : 0 < w) (r : ℕ) :
     A ^ (r + 1) + w * ((r : K) + 1) * A ^ r ≤ (A + w) ^ (r + 1) := by
-  have hb : 1 + ((r : K) + 1) * (w / A) ≤ (1 + w / A) ^ (r + 1) := by
-    have hge : (-2 : K) ≤ w / A := by
-      have : (0 : K) < w / A := by positivity
-      linarith
-    simpa using one_add_mul_le_pow (a := w / A) hge (r + 1)
-  have hApos : (0 : K) < A ^ (r + 1) := by positivity
-  have hmul := mul_le_mul_of_nonneg_right hb hApos.le
-  have hrw : (1 + w / A) ^ (r + 1) * A ^ (r + 1) = (A + w) ^ (r + 1) := by
-    rw [← mul_pow]
-    congr 1
-    field_simp
-  rw [hrw] at hmul
-  refine le_trans (le_of_eq ?_) hmul
-  field_simp
-  ring
+  induction r with
+  | zero => simp
+  | succ r ih =>
+    have h : 0 ≤ w * w * ((r : K) + 1) * A ^ r := by positivity
+    have := mul_le_mul_of_nonneg_left ih (add_pos hA hw).le
+    push_cast
+    rw [pow_succ (A + w) (r + 1)]
+    simp only [pow_succ A] at this ih ⊢
+    nlinarith
 
 /-- The reciprocal-power difference supplied by one positive step. -/
 theorem step_ineq_w {A w : K} (hA : 0 < A) (hw : 0 < w) (r : ℕ) :

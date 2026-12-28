@@ -63,12 +63,8 @@ theorem basisTransform_splits_or_zero_of_finiteSymbol_stable
     (hpdeg : p.natDegree ≤ d) (hp : p.Splits) :
     Polynomial.basisTransform P p = 0 ∨
       (Polynomial.basisTransform P p).Splits := by
-  have hfinite : MvUpperHalfPlaneStable
-      (complexifyMv
-        (finiteAlgebraicSymbol d (Polynomial.basisTransformₗ P))) := by
-    rwa [finiteAlgebraicSymbol_basisTransformₗ]
-  simpa using
-    (PreservesRealRootedUpTo.of_finiteSymbol hfinite hpdeg hp)
+  rw [← finiteAlgebraicSymbol_basisTransformₗ] at hSymbol
+  simpa using PreservesRealRootedUpTo.of_finiteSymbol hSymbol hpdeg hp
 
 /-- If the explicit finite symbol is stable and the basis images in its degree
 box have nonnegative coefficients, the basis transform sends every PF

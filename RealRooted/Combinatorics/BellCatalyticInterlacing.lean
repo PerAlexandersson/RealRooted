@@ -75,16 +75,12 @@ private theorem bellPascalState_interl_of_endpoints {j : ℕ} (hj : 2 ≤ j) (m 
       IsPFPolynomial (bellActive j s) ∧ IsPFPolynomial (bellRemainder j s) ∧
         Interl (bellActive j s) (bellRemainder j s)) :
     ∀ i, i ≤ m → Interl (bellPascalState j m i) (thresholdBell j (m + 1)) := by
-  apply interl_pascalState_of_prefix (thresholdBell j) (bellPascalState j) m
-    (fun k _ => ⟨thresholdBell_ne_zero hj k, (hadj k).1⟩)
-    (fun k _ => (hadj k).2)
-    (fun k _ => bellPascalState_zero j k)
-    (fun k _ i _ => bellPascalState_succ j k i)
-    (fun k _ i _ => bellPascalState_hasNonnegCoeffs j k i) ?_ m le_rfl
-  intro k hk
+  refine interl_pascalState_of_prefix (thresholdBell j) (bellPascalState j) m
+    (fun k _ => ⟨thresholdBell_ne_zero hj k, (hadj k).1⟩) (fun k _ => (hadj k).2)
+    (fun k _ => bellPascalState_zero j k) (fun k _ i _ => bellPascalState_succ j k i)
+    (fun k _ i _ => bellPascalState_hasNonnegCoeffs j k i) (fun k hk => ?_) m le_rfl
   rw [bellPascalState_self hj, thresholdBell_succ_eq_active_remainder hj]
-  exact bellCatalyticEndpoints_interl_of_active_remainder j k
-    (hend k hk).1 (hend k hk).2.1 (hend k hk).2.2
+  exact (fun ⟨a, b, c⟩ => bellCatalyticEndpoints_interl_of_active_remainder j k a b c) (hend k hk)
 
 /-- Ordinary ordered-PF adjacency implies active/remainder order by delayed strong induction.
 At rank `k ≥ j`, the Pascal endpoint step uses earlier catalytic packets only through `k - j`. -/
