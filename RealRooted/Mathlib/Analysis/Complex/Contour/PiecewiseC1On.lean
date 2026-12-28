@@ -135,19 +135,13 @@ down to the smaller interior. -/
 theorem IsPiecewiseC1On.mono (h : IsPiecewiseC1On γ a b) {c d : ℝ}
     (hsub : uIcc c d ⊆ uIcc a b) : IsPiecewiseC1On γ c d := by
   obtain ⟨p, _, hC1⟩ := h.exists_breakpoints
-  refine ⟨h.continuousOn.mono hsub, p.filter (fun x => x ∈ Ioo (min c d) (max c d)), ?_, ?_⟩
-  · intro x hx
-    simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hx
-    exact hx.2
-  · intro u v huv hdis
-    refine hC1 u v (huv.trans hsub) ?_
-    rw [Set.disjoint_left] at hdis ⊢
-    intro x hxp hxuv
-    rw [← Set.Icc_min_max] at huv
-    obtain ⟨hlu, hvu⟩ := (Set.Icc_subset_Icc_iff (hxuv.1.trans hxuv.2).le).1 huv
-    refine hdis ?_ hxuv
-    simp only [Finset.coe_filter, Set.mem_ofPred_eq]
-    exact ⟨hxp, lt_of_le_of_lt hlu hxuv.1, lt_of_lt_of_le hxuv.2 hvu⟩
+  refine ⟨h.continuousOn.mono hsub, p.filter (· ∈ Ioo (min c d) (max c d)),
+    fun x hx => (Finset.mem_filter.1 hx).2, fun u v huv hdis => hC1 u v (huv.trans hsub) ?_⟩
+  refine Set.disjoint_left.2 fun x hxp hxuv => ?_
+  have hu := huv ⟨le_rfl, (hxuv.1.trans hxuv.2).le⟩
+  have hv := huv ⟨(hxuv.1.trans hxuv.2).le, le_rfl⟩
+  exact Set.disjoint_left.1 hdis
+    (Finset.mem_filter.2 ⟨hxp, hu.1.trans_lt hxuv.1, hxuv.2.trans_le hv.2⟩) hxuv
 
 /-- Piecewise-`C¹` regularity is symmetric in the endpoints, since `[[a, b]] = [[b, a]]`. -/
 theorem isPiecewiseC1On_comm : IsPiecewiseC1On γ a b ↔ IsPiecewiseC1On γ b a := by

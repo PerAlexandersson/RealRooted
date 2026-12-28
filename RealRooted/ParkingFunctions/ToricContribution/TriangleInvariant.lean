@@ -36,14 +36,10 @@ theorem IntervalRootData.insertionOperator
     {p : ℝ[X]} {n : ℕ} (hp : IntervalRootData p n)
     (a b : ℝ) (ha : 0 < a) (hba : 0 < b - a) :
     IntervalRootData (insertionOperator a b p) (n + 1) := by
-  have hp_ne : p ≠ 0 := by
-    intro hzero
-    apply hp.eval_zero_ne
-    simp [hzero]
   obtain ⟨hdeg, hsplits, hroots, hsimple⟩ :=
     insertionOperator_data_of_simple_roots_Ioo
       a b hp.splits hp.eval_zero_ne
-      (fun r hr => hp.roots_mem_Ioo r ((mem_roots hp_ne).mpr hr))
+      (fun r hr => hp.roots_mem_Ioo r ((mem_roots hp.ne_zero).mpr hr))
       hp.eval_derivative_ne_zero ha hba
   refine ⟨hp.natDegree_eq ▸ hdeg, ?_, hsplits, hroots, hsimple⟩
   rw [insertionOperator_eval_zero]

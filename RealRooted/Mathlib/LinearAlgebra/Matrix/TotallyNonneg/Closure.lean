@@ -37,16 +37,10 @@ theorem IsTotallyNonneg.of_tendsto
     (hlim : ∀ i j, Tendsto (fun k => A k i j) atTop (𝓝 (A₀ i j))) :
     A₀.IsTotallyNonneg := by
   intro n rows cols hrows hcols
-  have hmatrix : Tendsto
-      (fun k => (A k).submatrix rows cols) atTop
-      (𝓝 (A₀.submatrix rows cols)) :=
-    tendsto_pi_nhds.mpr fun i =>
-      tendsto_pi_nhds.mpr fun j => hlim (rows i) (cols j)
-  have hdet : Tendsto
-      (fun k => ((A k).submatrix rows cols).det) atTop
-      (𝓝 ((A₀.submatrix rows cols).det)) :=
-    continuous_id.matrix_det.continuousAt.tendsto.comp hmatrix
-  exact ge_of_tendsto hdet <| Eventually.of_forall fun k => hA k hrows hcols
+  exact ge_of_tendsto
+    (continuous_id.matrix_det.continuousAt.tendsto.comp
+      (tendsto_pi_nhds.mpr fun i => tendsto_pi_nhds.mpr fun j => hlim (rows i) (cols j)))
+    (Eventually.of_forall fun k => hA k hrows hcols)
 
 /-- A continuous curve of totally nonnegative real matrices for positive
 parameters has a totally nonnegative value at zero. -/

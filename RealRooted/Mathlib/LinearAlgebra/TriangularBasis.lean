@@ -75,12 +75,8 @@ theorem IsTriangularOn.change_generators {f : M →ₗ[R] M}
   intro i
   have hmap := hf.mapsTo_lowerSpan i (hchange i)
   rw [map_sub] at hmap
-  have hsmul : c i • (d i - b i) ∈ lowerSpan (R := R) b i :=
-    (lowerSpan (R := R) b i).smul_mem (c i) (hchange i)
   rw [← hspan i]
-  have hbase := hf i
-  convert (lowerSpan (R := R) b i).add_mem hbase
-    ((lowerSpan (R := R) b i).sub_mem hmap hsmul) using 1
+  convert add_mem (hf i) (sub_mem hmap (Submodule.smul_mem _ (c i) (hchange i))) using 1
   rw [smul_sub]
   abel
 

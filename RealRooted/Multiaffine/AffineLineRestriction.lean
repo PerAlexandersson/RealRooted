@@ -209,12 +209,8 @@ theorem MvPolynomial.IsRayleigh.laguerre_realAffineLineRestriction
   classical
   let := Fintype.ofFinite σ
   rw [eval_derivative_sq_sub_realAffineLineRestriction]
-  apply Finset.sum_nonneg
-  intro i hi
-  apply Finset.sum_nonneg
-  intro j hj
-  exact mul_nonneg (mul_nonneg (hb i) (hb j))
-    (hP i j fun k => a k + b k * t)
+  exact Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ =>
+    mul_nonneg (mul_nonneg (hb i) (hb j)) (hP i j fun k => a k + b k * t)
 
 end
 

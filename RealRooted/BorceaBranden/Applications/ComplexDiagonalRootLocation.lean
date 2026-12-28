@@ -129,17 +129,13 @@ theorem IsPFMultiplierSequence.roots_im_nonneg_complexDiagonal
     (hgamma0 : ∀ n, gamma n ≠ 0) {p : ℂ[X]} (hp : p ≠ 0)
     (hroots : ∀ z ∈ p.roots, 0 ≤ z.im) :
     ∀ z ∈ (realDiagonalOperator gamma p).roots, 0 ≤ z.im := by
-  have hreflected :=
-    IsPFMultiplierSequence.isUpperHalfPlaneStable_complexDiagonal
-      hgamma hgamma0
-      (isUpperHalfPlaneStable_comp_neg_X_of_roots_im_nonneg hp hroots)
+  have hreflected := IsPFMultiplierSequence.isUpperHalfPlaneStable_complexDiagonal hgamma hgamma0
+    (isUpperHalfPlaneStable_comp_neg_X_of_roots_im_nonneg hp hroots)
   rw [realDiagonalOperator_comp_neg_X] at hreflected
   intro z hz
-  by_contra hnonneg
-  have hzneg : z.im < 0 := lt_of_not_ge hnonneg
-  have hroot := Polynomial.isRoot_of_mem_roots hz
-  apply hreflected (-z) (by simpa)
-  simpa [Polynomial.eval_comp, Polynomial.IsRoot.def] using hroot
+  by_contra! hneg
+  exact hreflected (-z) (by simpa)
+    (by simpa [Polynomial.eval_comp] using Polynomial.isRoot_of_mem_roots hz)
 
 /-- The quadratic exponential multiplier preserves closed upper-half-plane
 root location. -/

@@ -132,16 +132,12 @@ theorem IsStrictlyHurwitzStable.coeff_zero_pos_parts_of_evenShape
     (hodd : HasPosLeadingCoeff odd) (heven : HasPosLeadingCoeff even)
     (hdegree : even.natDegree = odd.natDegree + 1) :
     0 < odd.coeff 0 ∧ 0 < even.coeff 0 := by
-  have hparts := h.hasNonnegCoeffs_parts_of_evenShape hodd heven hdegree
-  have hfull := h.hasNonnegCoeffs_of_evenShape hodd heven hdegree
   have heven0 : 0 < even.coeff 0 := by
-    have hzero := h.coeff_zero_pos hfull
-    rw [← coeff_oddEvenPolynomial_even odd even 0]
-    simpa using hzero
-  have hodd0ne := coeff_zero_ne_of_strictInterl_rotatedParts
-    (Or.inl (h.strictInterl_rotatedParts_of_evenShape hodd heven hdegree))
-      heven0.ne'
-  exact ⟨lt_of_le_of_ne (hparts.1 0) hodd0ne.symm, heven0⟩
+    simpa [← coeff_oddEvenPolynomial_even odd even 0] using
+      h.coeff_zero_pos (h.hasNonnegCoeffs_of_evenShape hodd heven hdegree)
+  exact ⟨((h.hasNonnegCoeffs_parts_of_evenShape hodd heven hdegree).1 0).lt_of_ne'
+    (coeff_zero_ne_of_strictInterl_rotatedParts
+      (Or.inl (h.strictInterl_rotatedParts_of_evenShape hodd heven hdegree)) heven0.ne'), heven0⟩
 
 /-- In the odd-degree parity shape, strict stability forces positive constant
 coefficients in both parity inputs. -/
@@ -151,16 +147,12 @@ theorem IsStrictlyHurwitzStable.coeff_zero_pos_parts_of_oddShape
     (hodd : HasPosLeadingCoeff odd) (heven : HasPosLeadingCoeff even)
     (hdegree : even.natDegree = odd.natDegree) :
     0 < odd.coeff 0 ∧ 0 < even.coeff 0 := by
-  have hparts := h.hasNonnegCoeffs_parts_of_oddShape hodd heven hdegree
-  have hfull := h.hasNonnegCoeffs_of_oddShape hodd heven hdegree
   have heven0 : 0 < even.coeff 0 := by
-    have hzero := h.coeff_zero_pos hfull
-    rw [← coeff_oddEvenPolynomial_even odd even 0]
-    simpa using hzero
-  have hodd0ne := coeff_zero_ne_of_strictInterl_rotatedParts
-    (Or.inr (h.strictInterl_rotatedParts_of_oddShape hodd heven hdegree))
-      heven0.ne'
-  exact ⟨lt_of_le_of_ne (hparts.1 0) hodd0ne.symm, heven0⟩
+    simpa [← coeff_oddEvenPolynomial_even odd even 0] using
+      h.coeff_zero_pos (h.hasNonnegCoeffs_of_oddShape hodd heven hdegree)
+  exact ⟨((h.hasNonnegCoeffs_parts_of_oddShape hodd heven hdegree).1 0).lt_of_ne'
+    (coeff_zero_ne_of_strictInterl_rotatedParts
+      (Or.inr (h.strictInterl_rotatedParts_of_oddShape hodd heven hdegree)) heven0.ne'), heven0⟩
 
 /-- The first Routh pivot of an even-shape strictly stable polynomial is
 positive. -/

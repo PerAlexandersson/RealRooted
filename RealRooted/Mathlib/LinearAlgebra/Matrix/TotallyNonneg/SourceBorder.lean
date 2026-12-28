@@ -182,17 +182,7 @@ protected theorem IsTotallyNonneg.isolateFirstCoordinate
     {N : ℕ} {G : Matrix (Fin (N + 1)) (Fin (N + 1)) R}
     (hG : G.IsTotallyNonneg) :
     (isolateFirstCoordinate G).IsTotallyNonneg := by
-  apply IsTotallyNonneg.of_zero_border (isolateFirstCoordinate G)
-  · intro j
-    rfl
-  · intro i
-    rfl
-  · simp
-  · have htrail :
-        (isolateFirstCoordinate G).submatrix Fin.succ Fin.succ = G := by
-      ext i j
-      rfl
-    rwa [htrail]
+  exact IsTotallyNonneg.of_zero_border _ (fun _ => rfl) (fun _ => rfl) (by simp) hG
 
 /-- A nonnegative scalar source step over a nonempty totally nonnegative
 matrix is totally nonnegative. -/
