@@ -489,17 +489,11 @@ private theorem eulerOp_v_pow {R : Type*} [CommRing R] (b : ℕ) :
       v ^ (b + 1) + (b : R) • v ^ b := by
   change v * (MvPolynomial.pderiv true (v ^ b) + v ^ b) +
     z * MvPolynomial.pderiv false (v ^ b) = _
-  rw [MvPolynomial.pderiv_pow,
-    MvPolynomial.pderiv_X_self,
-    MvPolynomial.pderiv_pow,
-    MvPolynomial.pderiv_X_of_ne (i := false) (j := true) (by decide)]
   cases b with
   | zero => simp
   | succ b =>
-      simp only [Nat.succ_sub_one, pow_succ]
-      push_cast
-      rw [MvPolynomial.smul_eq_C_mul]
-      simp only [map_add, map_one, map_natCast]; ring
+    simp [MvPolynomial.pderiv_X, MvPolynomial.smul_eq_C_mul]
+    ring
 
 private theorem end_eq_on_v_pow {R : Type*} [CommRing R]
     (A B : Module.End R (MvPolynomial Bool R))

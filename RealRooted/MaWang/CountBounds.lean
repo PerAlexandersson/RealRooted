@@ -123,15 +123,11 @@ private lemma exists_mem_drop_le_of_lt_countP
     ∃ u, u ∈ ts.drop k ∧ u ≤ s := by
   by_contra hnot
   have hdrop_zero : (ts.drop k).countP (· ≤ s) = 0 := by simp_all
-  have hsplit :
-      ts.countP (· ≤ s) =
-        (ts.take k).countP (· ≤ s) + (ts.drop k).countP (· ≤ s) := by
-    simpa [List.take_append_drop] using List.countP_append
-      (p := fun x => decide (x ≤ s)) (l₁ := ts.take k) (l₂ := ts.drop k)
-  rw [hsplit, hdrop_zero] at hcount
-  have htake_le : (ts.take k).countP (· ≤ s) ≤ k := by
-    simpa using (List.countP_le_length (p := fun x => decide (x ≤ s)) (l := ts.take k)).trans
-      (List.length_take_le k ts)
+  have hsplit := List.countP_append (p := fun x => decide (x ≤ s)) (l₁ := ts.take k)
+    (l₂ := ts.drop k)
+  have htake : (ts.take k).countP (· ≤ s) ≤ (ts.take k).length := List.countP_le_length
+  have hlen := List.length_take_le k ts
+  rw [List.take_append_drop, hdrop_zero] at hsplit
   lia
 
 /-- Count-based ordered matching for the differ-by-1 case. If the sorted

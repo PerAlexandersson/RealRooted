@@ -84,16 +84,12 @@ theorem exactReduction_isHomogeneous
     (hH : H.IsHomogeneous d) : (exactReduction H).IsHomogeneous d := by
   unfold exactReduction
   have h := hH.aeval exactReductionPolynomialMap fun o => by
-        cases o with
-        | none => exact MvPolynomial.isHomogeneous_X ℝ (none : Option (Fin 2))
-        | some i =>
-            fin_cases i
-            · simpa [exactReductionPolynomialMap] using
-                (MvPolynomial.isHomogeneous_X ℝ (some 0)).add
-                  (MvPolynomial.isHomogeneous_X ℝ (some 1))
-            · simpa [exactReductionPolynomialMap] using
-                (MvPolynomial.isHomogeneous_X ℝ (some 0)).sub
-                  (MvPolynomial.isHomogeneous_X ℝ (some 1))
+    rcases o with _ | i
+    · exact MvPolynomial.isHomogeneous_X ℝ none
+    · rw [exactReductionPolynomialMap]
+      split_ifs
+      · exact (MvPolynomial.isHomogeneous_X ℝ _).add (MvPolynomial.isHomogeneous_X ℝ _)
+      · exact (MvPolynomial.isHomogeneous_X ℝ _).sub (MvPolynomial.isHomogeneous_X ℝ _)
   rwa [one_mul] at h
 
 /-- The normalized coordinate reduction is homogeneous of the total degree. -/

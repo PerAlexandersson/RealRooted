@@ -56,13 +56,10 @@ theorem exists_finiteMeasure_integral_eq_of_tendsto
       atTop (𝓝 (m k))) :
     ∃ μ : FiniteMeasure α, μ.mass ≤ C ∧
       ∀ k, (∫ x, f k x ∂(μ : Measure α)) = m k := by
-  let U := Ultrafilter.of (atTop : Filter ℕ)
-  obtain ⟨μ, hμ, ht⟩ := IsCompact.exists_tendsto_of_eventually_mem
-    (isCompact_setOfPred_finiteMeasure_le_of_compactSpace α C)
-    (show ∀ᶠ i in U, (μs i).mass ≤ C from .of_forall hmass)
-  refine ⟨μ, hμ, fun k => ?_⟩
-  have ht' := (FiniteMeasure.continuous_integral_continuousMap (f k)).tendsto μ
-  exact tendsto_nhds_unique (ht'.comp ht) ((hlim k).mono_left (Ultrafilter.of_le _))
+  obtain ⟨μ, hμ, ht⟩ := IsCompact.exists_tendsto_of_eventually_mem (U := Ultrafilter.of atTop)
+    (isCompact_setOfPred_finiteMeasure_le_of_compactSpace α C) (.of_forall hmass)
+  exact ⟨μ, hμ, fun k => (tendsto_nhds_unique ((hlim k).mono_left (Ultrafilter.of_le _))
+    (FiniteMeasure.tendsto_iff_forall_integral_tendsto.1 ht (.mkOfCompact (f k)))).symm⟩
 
 /-- A coefficientwise limit of moment sequences on a compact interval has
 a finite positive representing measure on that same interval. -/

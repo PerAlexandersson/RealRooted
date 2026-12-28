@@ -516,17 +516,10 @@ theorem exists_binomialLift_eq {n : Nat} (Q : ℂ[X]) (hQ : Q.natDegree ≤ n) :
   refine ⟨∑ k ∈ Finset.range (n + 1),
     Polynomial.monomial k (Q.coeff k / Nat.choose n k), ?_⟩
   ext k
-  rw [coeff_binomialLift]
+  rw [coeff_binomialLift, coeff_sum_range_monomial]
   by_cases hk : k ≤ n
-  · rw [ite_eq_left hk, Polynomial.finsetSum_coeff, Finset.sum_eq_single k]
-    · simp only [coeff_monomial_same]
-      rw [mul_div_cancel₀ _ (Nat.cast_choose_ne_zero (R := ℂ) hk)]
-    · intro b _ hbk
-      simp [Polynomial.coeff_monomial, hbk]
-    · exact fun hknot => (hknot (by simpa [Finset.mem_range, Nat.lt_succ_iff] using hk)).elim
-  · rw [ite_eq_right hk]
-    exact (Polynomial.coeff_eq_zero_of_natDegree_lt
-      (hQ.trans_lt (Nat.lt_of_not_ge hk))).symm
+  · simp [hk, mul_div_cancel₀ _ (Nat.cast_choose_ne_zero (R := ℂ) hk)]
+  · simp [hk, coeff_eq_zero_of_natDegree_lt (hQ.trans_lt (Nat.lt_of_not_ge hk))]
 
 private theorem convex_multiset_avg_mem {s : Set ℂ} (hs : Convex ℝ s)
     {S : Multiset ℂ} (hS : S ≠ 0) (hz : ∀ z ∈ S, z ∈ s) :

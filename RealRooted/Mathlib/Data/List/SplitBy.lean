@@ -63,15 +63,11 @@ private theorem exists_infix_splitByLoop_of_infix_current {α : Type*} (r : α �
     {x y : α} (hxy : [x, y] <:+: (a :: g).reverse) :
     ∃ q ∈ splitBy.loop r l a g acc, [x, y] <:+: q := by
   induction l generalizing a g acc with
-  | nil =>
-      exact ⟨(a :: g).reverse, by simp [splitBy.loop], hxy⟩
+  | nil => exact ⟨(a :: g).reverse, by simp [splitBy.loop], hxy⟩
   | cons b l ih =>
       simp only [splitBy.loop]
       split
-      · apply ih
-        rcases hxy with ⟨s, t, hst⟩
-        refine ⟨s, t ++ [b], ?_⟩
-        simpa [reverse_cons, append_assoc] using congrArg (fun u => u ++ [b]) hst
+      · exact ih _ _ _ (hxy.trans ⟨[], [b], by simp⟩)
       · exact ⟨(a :: g).reverse,
           mem_splitByLoop_of_mem_acc r l b [] ((a :: g).reverse :: acc) (by simp), hxy⟩
 

@@ -73,14 +73,10 @@ theorem eventually_ne_zero_bandedSymbol_of_modulus_gap {r s : ℕ} (Q : ℂ[X])
     (hgap : ‖w ⟨r - 1, by lia⟩‖ < ‖w ⟨r, by lia⟩‖) :
     ∃ δ > 0, ∀ᶠ n in atTop, ∀ t ∈ ball t₀ δ,
       (laurentSection (bandedSymbol Q r) n).charpoly.eval t ≠ 0 := by
-  apply eventually_ne_zero_bandedSymbol_of_simple_roots Q hN hr (by lia) hQ t₀ w hinj hf
-    (largestRootSubset r s) (card_largestRootSubset r s)
-  intro i hi j hj
+  refine eventually_ne_zero_bandedSymbol_of_simple_roots Q hN hr (by lia) hQ t₀ w hinj hf
+    (largestRootSubset r s) (card_largestRootSubset r s) fun i hi j hj => ?_
   rw [mem_largestRootSubset] at hi hj
-  exact (hmono (show i ≤ (⟨r - 1, by lia⟩ : Fin (r + s)) by
-    change i.val ≤ r - 1; lia)).trans_lt
-    (hgap.trans_le (hmono (show (⟨r, by lia⟩ : Fin (r + s)) ≤ j by
-      change r ≤ j.val; lia)))
+  exact (hmono (Fin.le_def.2 (by lia))).trans_lt (hgap.trans_le (hmono (Fin.le_def.2 (by lia))))
 
 /-- Contraction inverts expansion when all supported exponents are divisible. -/
 private theorem expand_contract_of_dvd_support (Q : ℂ[X]) {d : ℕ} (hd : 0 < d)

@@ -145,15 +145,10 @@ private theorem exists_eq_C_mul_X_pow_add_X_sub_C_mul {a : ℝ} (ha : a ≠ 0) {
     ∃ q' : ℝ[X], q'.natDegree ≤ d ∧
       q = C (q.eval a / a ^ (d + 1)) * X ^ (d + 1) + (X - C a) * q' := by
   set r := q - C (q.eval a / a ^ (d + 1)) * X ^ (d + 1) with hr
-  have hroot : r.IsRoot a := by
-    rw [IsRoot, hr, eval_sub, eval_mul, eval_C, eval_pow, eval_X]
-    field_simp
-    ring
+  have hroot : r.IsRoot a := by simp [hr, ha]
   refine ⟨r /ₘ (X - C a), ?_, ?_⟩
-  · rw [natDegree_divByMonic _ (monic_X_sub_C a), natDegree_X_sub_C]
-    have : r.natDegree ≤ d + 1 :=
-      (natDegree_sub_le _ _).trans (max_le hq (natDegree_C_mul_X_pow_le _ _))
-    lia
+  · rw [natDegree_divByMonic _ (monic_X_sub_C a), natDegree_X_sub_C, tsub_le_iff_right]
+    exact (natDegree_sub_le _ _).trans (max_le hq (natDegree_C_mul_X_pow_le _ _))
   · rw [mul_divByMonic_eq_iff_isRoot.mpr hroot, hr]
     ring
 

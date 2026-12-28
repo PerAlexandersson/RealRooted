@@ -363,14 +363,10 @@ private theorem exceptionalEulerInverse_lower_endpoint_data
     let U := exceptionalEulerInverse m ε γ
     0 < A ∧ 0 < γ ∧
       L.coeff m * U.coeff (m - 1) - U.coeff m * L.coeff (m - 1) ≠ 0 := by
-  dsimp only
-  have hmCast : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have hε : 0 ≤ (ε : ℝ) := by positivity
-  have hA : 0 < (ε : ℝ) + 1 / 2 + m - 1 := by linarith
-  refine ⟨hA, hA.trans hγ, ?_⟩
-  rw [sub_ne_zero]
-  exact exceptionalEulerInverse_topCoeff_det_ne_zero
-    m ε hm hA (hA.trans hγ) hγ.ne
+  have hA : 0 < (ε : ℝ) + 1 / 2 + m - 1 := by
+    linarith [(Nat.one_le_cast (α := ℝ)).2 hm, (ε.cast_nonneg : (0 : ℝ) ≤ ε)]
+  exact ⟨hA, hA.trans hγ, sub_ne_zero.2 <|
+    exceptionalEulerInverse_topCoeff_det_ne_zero m ε hm hA (hA.trans hγ) hγ.ne⟩
 
 /-- The pencil between the lower distinguished parameter and any larger
 parameter is real-rooted.  Approximants preserve the top two coefficients,
