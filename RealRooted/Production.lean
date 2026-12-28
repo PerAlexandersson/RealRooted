@@ -1634,6 +1634,7 @@ public import RealRooted.PolynomialValueEulerNumerator.PF.Causal
 public import RealRooted.PolynomialValueEulerNumerator.Product
 public import RealRooted.PolynomialValueEulerNumerator.Product.Brenti
 public import RealRooted.PolynomialValueEulerNumerator.Product.PF
+public import RealRooted.PolynomialValueEulerNumerator.ShiftedBinomial
 public import RealRooted.PolynomialValueEulerNumerator.Product.PF.Causal
 public import RealRooted.PosCombo
 public import RealRooted.PosCombo.Degree
@@ -1910,6 +1911,7 @@ public import RealRooted.Transforms.BrandenE.IntegerFactors
 public import RealRooted.Transforms.BrandenE.IntervalPreserver
 public import RealRooted.Transforms.BrandenE.Inverse
 public import RealRooted.Transforms.BrandenE.OrderedBell
+public import RealRooted.Transforms.BrandenE.PascalEulerian
 public import RealRooted.Transforms.BrandenE.ProperPosition
 public import RealRooted.Transforms.BrandenE.RootDomain
 public import RealRooted.Transforms.BrandenE.WeightedSum
