@@ -343,17 +343,9 @@ theorem sum_count_positiveQuadraticParameterRoots_eq_positiveRootCount
     ((positiveQuadraticParameterRoots F G H r).map fun a =>
         (quadraticParameterEvaluation F G H r).roots.count a).sum =
       (quadraticParameterEvaluation F G H r).positiveRootCount := by
-  let q := quadraticParameterEvaluation F G H r
-  let S := q.roots.toFinset.filter (0 < ·)
-  have hperm : List.Perm
-      ((S.sort (· ≤ ·)).map fun a => q.roots.count a)
-        (S.toList.map fun a => q.roots.count a) :=
-    (Finset.sort_perm_toList S (· ≤ ·)).map _
-  rw [show positiveQuadraticParameterRoots F G H r = S.sort (· ≤ ·) by
-    rfl]
-  rw [hperm.sum_eq]
-  simpa [q, S, Polynomial.positiveRootCount] using
-    (sum_count_filter_toFinset_eq_countP q.roots (0 < ·))
+  rw [positiveQuadraticParameterRoots, ((Finset.sort_perm_toList _ _).map _).sum_eq]
+  simpa [Polynomial.positiveRootCount] using
+    sum_count_filter_toFinset_eq_countP (quadraticParameterEvaluation F G H r).roots (0 < ·)
 
 /-- Consecutive entries of the ordered positive-crossing list delimit a
 parameter chamber with no crossing in its interior. -/

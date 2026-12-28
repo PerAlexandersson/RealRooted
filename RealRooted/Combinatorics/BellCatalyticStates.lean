@@ -63,18 +63,13 @@ theorem thresholdBell_hasNonnegCoeffs (j n : ℕ) :
     HasNonnegCoeffs (thresholdBell j n) := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-      cases n with
-      | zero =>
-          simpa [thresholdBell] using hasNonnegCoeffs_one
-      | succ n =>
-          rw [thresholdBell]
-          apply hasNonnegCoeffs_finsetSum
-          intro a ha
-          have ha_le : a ≤ n := by simpa using ha
-          have hrec : HasNonnegCoeffs (thresholdBell j (n - a)) :=
-            ih (n - a) (by lia)
-          exact ((hasNonnegCoeffs_C (a := ((n.choose a : ℕ) : ℝ)) (by positivity)).mul
-            (hasNonnegCoeffs_X.pow _)).mul hrec
+    cases n with
+    | zero => simpa [thresholdBell] using hasNonnegCoeffs_one
+    | succ n =>
+      rw [thresholdBell]
+      refine hasNonnegCoeffs_finsetSum _ _ fun a ha => ?_
+      exact ((hasNonnegCoeffs_C (by positivity)).mul (hasNonnegCoeffs_X.pow _)).mul
+        (ih _ (by lia))
 
 /-- Every active catalytic state has nonnegative coefficients. -/
 theorem bellActive_hasNonnegCoeffs (j k : ℕ) :

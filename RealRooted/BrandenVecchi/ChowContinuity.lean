@@ -185,13 +185,9 @@ theorem tendsto_coeff_chowPolynomial_of_block
     (d : ℕ) :
     Tendsto (fun a => (chowPolynomial (A a) n).coeff d) l
       (𝓝 ((chowPolynomial A₀ n).coeff d)) := by
-  simp only [chowPolynomial_eq, Polynomial.finsetSum_coeff,
-    Polynomial.coeff_C_mul]
-  refine tendsto_finsetSum _ fun k hk => ?_
-  have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  exact (hA n le_rfl k hkn).mul
-    (tendsto_coeff_chowDerangement_of_block A A₀ k
-      (fun i hi j hj => hA i (hi.trans hkn) j hj) d)
+  simp_rw [chowPolynomial_eq, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul, Finset.sum_range]
+  exact tendsto_finsetSum _ fun k _ => (hA n le_rfl k k.is_le).mul
+    (tendsto_coeff_chowDerangement_of_block A A₀ k (fun i hi => hA i (hi.trans k.is_le)) d)
 
 /-- Coordinatewise convergence of a Toeplitz symbol through index `n` gives
 coefficientwise convergence of its rank-`n` Chow-derangement polynomial. -/

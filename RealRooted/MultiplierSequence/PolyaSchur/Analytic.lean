@@ -205,15 +205,10 @@ theorem tendstoLocallyUniformly_eval_complex_rescaledJensenPolynomial_of_summabl
       (fun n (z : ℂ) => (rescaledJensenPolynomial n gamma).map Complex.ofRealHom |>.eval z)
       (fun z => ∑' k, ((gamma k / k.factorial : ℝ) : ℂ) * z ^ k) atTop := by
   intro u hu z
-  let R : ℝ := ‖z‖ + 1
-  have hR : 0 ≤ R := by
-    dsimp [R]
-    positivity
-  have hz : z ∈ Metric.ball 0 R := by
-    simpa only [Metric.mem_ball, dist_zero_right] using lt_add_one ‖z‖
-  have hU := tendstoUniformlyOn_eval_complex_rescaledJensenPolynomial_of_summable
-    gamma R hR (hsum R hR)
-  exact ⟨Metric.closedBall 0 R, Metric.closedBall_mem_nhds_of_mem hz, hU u hu⟩
+  have hR : 0 ≤ ‖z‖ + 1 := by positivity
+  exact ⟨Metric.closedBall 0 (‖z‖ + 1), Metric.closedBall_mem_nhds_of_mem (by simp),
+    tendstoUniformlyOn_eval_complex_rescaledJensenPolynomial_of_summable gamma _ hR
+      (hsum _ hR) u hu⟩
 
 /-- The complex exponential-generating function of a real sequence. -/
 def complexExpGeneratingFunction (gamma : ℕ → ℝ) : ℂ → ℂ :=

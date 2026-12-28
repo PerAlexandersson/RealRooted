@@ -308,17 +308,13 @@ theorem splits_of_row_identity (P : ℕ → ℝ[X]) (hzero : P 0 = 1) (hone : P 
     (hrow : ∀ n, 1 ≤ n → P (n + 2) =
       X ^ 2 * C (((n : ℝ) + 3) / 4) * ((reduced n).comp (C 2 * X) + 3))
     (n : ℕ) : (P n).Splits := by
-  have heq : P n = row n := by
-    match n with
-    | 0 => exact hzero
-    | 1 => exact hone
-    | 2 => exact htwo
-    | n + 3 =>
-        rw [show n + 3 = (n + 1) + 2 by lia, hrow (n + 1) (by lia)]
-        simp only [Nat.cast_add, Nat.cast_one, row]
-        ring
-  rw [heq]
-  exact row_splits n
+  suffices P n = row n from this ▸ row_splits n
+  rcases n with _ | _ | _ | n
+  · exact hzero
+  · exact hone
+  · exact htwo
+  · refine (hrow (n + 1) (by lia)).trans ?_
+    norm_num [row, add_assoc]
 
 /-- The downstream splitting interface, combining the existing recurrence seeds
 and the established row identity. -/

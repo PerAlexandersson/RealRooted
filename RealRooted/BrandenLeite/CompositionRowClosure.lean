@@ -42,13 +42,8 @@ theorem tendsto_coeff_compositionRow
       (𝓝 (PowerSeries.coeff i h₀))) (n i : ℕ) :
     Tendsto (fun k => (compositionRow (h k) n).coeff i) l
       (𝓝 ((compositionRow h₀ n).coeff i)) := by
-  have hleft : (fun k => (compositionRow (h k) n).coeff i) =
-      fun k => PowerSeries.coeff n ((h k) ^ i) := by
-    funext k
-    exact coeff_compositionRow (hzero k) n i
-  rw [hleft, coeff_compositionRow hzero₀]
-  exact PowerSeries.WithPiTopology.tendsto_coeff_pow_of_coeff_tendsto
-    hcoeff i n
+  simpa only [coeff_compositionRow (hzero _), coeff_compositionRow hzero₀] using
+    PowerSeries.WithPiTopology.tendsto_coeff_pow_of_coeff_tendsto hcoeff i n
 
 /-- Pointwise limits of sequences induce coefficientwise limits of the
 composition rows of their positive-order power series. -/
@@ -59,14 +54,10 @@ theorem tendsto_coeff_compositionRow_positivePartSeries
     (n i : ℕ) :
     Tendsto (fun k => (compositionRow (positivePartSeries (a k)) n).coeff i)
       l (𝓝 ((compositionRow (positivePartSeries a₀) n).coeff i)) := by
-  apply tendsto_coeff_compositionRow
-  · exact fun k => constantCoeff_positivePartSeries (a k)
-  · exact constantCoeff_positivePartSeries a₀
-  · intro d
-    by_cases hd : d = 0
-    · subst d
-      simpa using (tendsto_const_nhds :
-        Tendsto (fun _ : ι => (0 : R)) l (𝓝 0))
-    · simpa [coeff_positivePartSeries, hd] using ha d
+  refine tendsto_coeff_compositionRow (fun k => constantCoeff_positivePartSeries (a k))
+    (constantCoeff_positivePartSeries a₀) (fun d => ?_) n i
+  rcases d.eq_zero_or_pos with rfl | hd
+  · simpa using tendsto_const_nhds
+  · simpa [coeff_positivePartSeries, hd.ne'] using ha d
 
 end RealRooted.BrandenLeite

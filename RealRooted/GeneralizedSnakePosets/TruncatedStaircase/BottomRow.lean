@@ -173,17 +173,12 @@ theorem truncatedStaircase_isNonNestingPlacement_of_succ_of_no_bottom
     (hP : (truncatedStaircase n (i + 1)).IsNonNestingPlacement P)
     (hno_bottom : ∀ c, (i, c) ∉ P) :
     (truncatedStaircase n i).IsNonNestingPlacement P := by
-  refine ⟨?_, hP.2.1, hP.2.2⟩
-  intro a ha
-  have ha_cell := hP.1 ha
-  rw [mem_truncatedStaircase_cells] at ha_cell ⊢
-  refine ⟨?_, ha_cell.2⟩
-  have hrow_le : a.1 ≤ i := Nat.lt_succ_iff.mp ha_cell.1
-  have hrow_ne : a.1 ≠ i := by
-    intro hrow
-    have hcell : (i, a.2) = a := by ext <;> simp [hrow]
-    exact hno_bottom a.2 (by simpa [hcell] using ha)
-  exact lt_of_le_of_ne hrow_le hrow_ne
+  refine ⟨fun a ha => ?_, hP.2.1, hP.2.2⟩
+  have ha_cell := mem_truncatedStaircase_cells.mp (hP.1 ha)
+  rw [mem_truncatedStaircase_cells]
+  refine ⟨lt_of_le_of_ne (Nat.lt_succ_iff.mp ha_cell.1) fun hrow => hno_bottom a.2 ?_,
+    ha_cell.2⟩
+  simpa [← hrow] using ha
 
 /-- Valid placements in `mu_{n,i+1}` with no bottom-row rook. -/
 def nonNestingPlacementsWithoutBottomRow (n i : ℕ) :

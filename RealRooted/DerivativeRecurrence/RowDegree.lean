@@ -75,15 +75,11 @@ private theorem sum_map_eq_sum_lag {k : ℕ} (f : ℕ × ℕ × (ℕ → ℝ[X])
         ∑ j ∈ Finset.range k, ((terms.filter fun t => t.1 = j).map f).sum * g j
   | [], _ => by simp
   | t :: ts, hlag => by
-      rw [List.map_cons, List.sum_cons,
-        sum_map_eq_sum_lag f g ts (fun s hs => hlag s (by simp [hs]))]
       have hj : t.1 ∈ Finset.range k := Finset.mem_range.mpr (hlag t (by simp))
-      simp only [List.filter_cons, decide_eq_true_eq]
-      rw [← Finset.add_sum_erase _ _ hj, ← Finset.add_sum_erase _ _ hj, ← add_assoc]
-      congr 1
-      · simp [add_mul]
-      · refine Finset.sum_congr rfl fun j hj' => ?_
-        simp [Ne.symm (Finset.ne_of_mem_erase hj')]
+      have key (P : Prop) [Decidable P] (a b : ℝ) : ite P (a + b) b = ite P a 0 + b := by
+        split_ifs <;> simp
+      simp [List.filter_cons, apply_ite, add_mul, key, Finset.sum_add_distrib, hj,
+        sum_map_eq_sum_lag f g ts (fun s hs => hlag s (by simp [hs]))]
 
 end RealRooted.LinRec
 

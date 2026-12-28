@@ -110,11 +110,7 @@ theorem thinnedIndicatorPolynomial_comp_eq_weightedIndepPoly
   rw [thinnedIndicatorPolynomial_comp_X_add_one, weightedIndepPoly, weightedIndepPolyOn,
     indepSetsOn, powerset_univ, sum_filter]
   refine sum_congr rfl fun S _ => ?_
-  rw [hjoint]
-  split_ifs
-  · simp only [map_mul, prod_mul_distrib, ← map_prod]
-    ring
-  · simp
+  simp [hjoint, apply_ite C, prod_mul_distrib, ← map_prod, mul_comm]
 
 omit [Fintype V] in
 /-- The claw-free weighted independence theorem applies to any such finite indicator family. -/

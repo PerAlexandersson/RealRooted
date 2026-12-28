@@ -70,11 +70,7 @@ theorem truncatedStaircaseRookPolynomial_succ_cols (n : ℕ) :
       have ih := truncatedStaircaseRookPolynomial_succ_cols n i (by lia)
       rw [bottomRow (n + 1) i, bottomRow n i, ih, show n + 1 - i = (n - i) + 1 by lia,
         Finset.sum_range_succ', Finset.sum_range_succ]
-      have hshift : ∀ c ∈ Finset.range (n - i),
-          truncatedStaircaseRookPolynomial (n + 1 - (c + 1) - 1) i =
-            truncatedStaircaseRookPolynomial (n - c - 1) i := fun c _ => by
-        rw [show n + 1 - (c + 1) - 1 = n - c - 1 by lia]
-      rw [Finset.sum_congr rfl hshift, show n + 1 - 0 - 1 = n by lia]
+      simp only [Nat.add_sub_add_right, Nat.sub_zero, Nat.add_sub_cancel]
       ring
 
 /-- **The auxiliary recurrence** for every `n`:

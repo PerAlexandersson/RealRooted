@@ -53,15 +53,9 @@ theorem truncatedStaircaseRookPolynomial_eq_chainPolynomial (n i : ℕ) :
     ext ⟨r, j⟩
     simp only [Finset.mem_image, mem_stairCells, Prod.exists, Prod.mk.injEq,
       mem_truncatedStaircase_cells]
-    constructor
-    · rintro ⟨a, b, ⟨ha, hb⟩, rfl, rfl⟩
-      lia
-    · rintro ⟨hr, hj, hrj⟩
-      exact ⟨r, n - 1 - j, ⟨hr, by lia⟩, rfl, by lia⟩
-  · rintro ⟨a, b⟩ hp
-    have := mem_truncatedStaircase_cells.mp hp
-    simp only
-    lia
+    exact ⟨fun ⟨a, b, h⟩ => by lia, fun h => ⟨r, n - 1 - j, by lia⟩⟩
+  · exact fun ⟨a, b⟩ hp =>
+      Nat.le_sub_one_of_lt ((mem_truncatedStaircase_cells.mp hp).2.trans_le (Nat.sub_le _ _))
 
 section Split
 

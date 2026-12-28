@@ -292,12 +292,8 @@ private theorem turanQuotient_pos (n : ℕ) {x : ℝ} (hx : x ∈ Set.Icc (-1 : 
     · simp [← h]
     rcases eq_or_lt_of_le hz.2 with h' | h'
     · simp [h']
-    have hloc : IsLocalMin (fun t => (turanQuotient n).eval t) z :=
-      hmin.isLocalMin (Icc_mem_nhds h h')
-    rw [hloc.hasDerivAt_eq_zero ((turanQuotient n).hasDerivAt z), mul_zero]
-  have hid := turanQuotient_identity n z
-  have hE := turan_energy_pos n hz
-  nlinarith [sq_nonneg z]
+    rw [← Polynomial.deriv, (hmin.isLocalMin (Icc_mem_nhds h h')).deriv_eq_zero, mul_zero]
+  nlinarith [sq_nonneg z, turanQuotient_identity n z, turan_energy_pos n hz]
 
 /-- **Turán's inequality** for the Legendre polynomials (Turán 1950; Szegő 1948, *On an inequality
 of P. Turán concerning Legendre polynomials*): `Pₙ₊₁(x)² - Pₙ₊₂(x) Pₙ(x) > 0` for `-1 < x < 1`. -/

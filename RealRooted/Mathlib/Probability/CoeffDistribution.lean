@@ -402,16 +402,12 @@ theorem tendsto_standardizedCoeffDistribution {P : ℕ → ℝ[X]} (hs : ∀ n, 
     Tendsto (fun n => (P n).standardizedCoeffDistribution) atTop
       (𝓝 ⟨gaussianReal 0 1, inferInstance⟩) := by
   refine ProbabilityMeasure.tendsto_iff_tendsto_charFun.2 fun t => ?_
-  have hσ : Tendsto (fun n => (P n).coeffStdDev) atTop atTop :=
-    Real.tendsto_sqrt_atTop.comp hvar
-  have hg : charFun (gaussianReal 0 1) t = cexp ((-(t ^ 2 / 2) : ℝ)) := by
-    rw [charFun_gaussianReal]
-    congr 1; push_cast; ring
-  change Tendsto _ atTop (𝓝 (charFun (gaussianReal 0 1) t))
-  rw [hg, ← tendsto_sub_nhds_zero_iff]
+  have hσ := Real.tendsto_sqrt_atTop.comp hvar
+  rw [← tendsto_sub_nhds_zero_iff]
   refine squeeze_zero_norm' ?_ ((tendsto_const_nhds (x := 2 * |t| ^ 3)).div_atTop hσ)
   filter_upwards [hvar.eventually_gt_atTop 0, hσ.eventually_ge_atTop |t|] with n h1 h2
-  exact norm_charFun_standardizedCoeffDistribution_sub_le (hs n) (hnn n) h1 h2
+  simpa [charFun_gaussianReal, coeffStdDev] using
+    norm_charFun_standardizedCoeffDistribution_sub_le (hs n) (hnn n) h1 h2
 
 /-- The binomial distribution `(1 + X) ^ n` has variance `n / 4`. -/
 theorem coeffVariance_one_add_X_pow (n : ℕ) :

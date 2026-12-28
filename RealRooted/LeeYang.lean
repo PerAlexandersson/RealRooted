@@ -292,14 +292,10 @@ theorem sum_eq_prod_mul_sum_inv {a : ι → ι → ℝ} (ha : ∀ i j, a i j = a
       (∏ i, z i) * ((∏ i ∈ S, ∏ j ∈ Sᶜ, (a i j : ℂ)) * ∏ i ∈ S, (z i)⁻¹) =
         (∏ i ∈ Sᶜ, ∏ j ∈ Sᶜᶜ, (a i j : ℂ)) * ∏ i ∈ Sᶜ, z i := by
     intro S
-    have h2 : (∏ i ∈ S, z i) * ∏ i ∈ S, (z i)⁻¹ = 1 := by
-      rw [← Finset.prod_mul_distrib]
-      exact Finset.prod_eq_one fun i _ => mul_inv_cancel₀ (hz i)
-    rw [prod_prod_compl_compl ha S, ← Finset.prod_mul_prod_compl S z]
-    linear_combination ((∏ i ∈ S, ∏ j ∈ Sᶜ, (a i j : ℂ)) * ∏ i ∈ Sᶜ, z i) * h2
+    rw [prod_prod_compl_compl ha S, ← Finset.prod_mul_prod_compl S z, Finset.prod_inv_distrib]
+    field_simp [Finset.prod_ne_zero_iff, hz]
   rw [Finset.mul_sum, Finset.sum_congr rfl fun S _ => hS S]
-  let e : Finset ι ≃ Finset ι := ⟨compl, compl, compl_compl, compl_compl⟩
-  exact (Equiv.sum_comp e fun S => (∏ i ∈ S, ∏ j ∈ Sᶜ, (a i j : ℂ)) * ∏ i ∈ S, z i).symm
+  exact (Fintype.sum_equiv (compl_involutive.toPerm _) _ _ fun S => rfl).symm
 
 /-- **Lee–Yang theorem**, exterior form: the Lee–Yang polynomial has no zero when every
 `‖z i‖ > 1`. -/

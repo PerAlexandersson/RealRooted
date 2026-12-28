@@ -171,12 +171,8 @@ private theorem sum_coordinateSymbolFactor_eq_add_pow
         _root_.MvPolynomial.X (Sum.inr i)) ^ κ i := by
   classical
   simp only [coordinateSymbolFactor, hi, ↓reduceIte, mul_one]
-  rw [Fin.sum_univ_eq_sum_range
-    (fun k : ℕ => _root_.MvPolynomial.C ((κ i).choose k : ℂ) *
-      _root_.MvPolynomial.X (Sum.inl i) ^ k *
-        _root_.MvPolynomial.X (Sum.inr i) ^ (κ i - k)), add_pow]
-  apply Finset.sum_congr rfl
-  intro k _
+  rw [add_pow, Finset.sum_range]
+  refine Finset.sum_congr rfl fun k _ => ?_
   simp only [map_natCast]
   ring
 
