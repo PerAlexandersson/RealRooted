@@ -74,16 +74,12 @@ theorem betaProductPowMap_realRooted_iff_degree_two {β : ℝ} (hβ : 1 ≤ β)
       IsRealRootedIn univ (derivProductPowMap (X * (X + 1)) (betaCoeff β) g p)) ↔
     ∀ p : ℝ[X], IsRealRootedIn J p → p.natDegree ≤ 2 →
       IsRealRootedIn univ (derivProductPowMap (X * (X + 1)) (betaCoeff β) g p) := by
-  have hne : g.coeff 2 ≠ 0 := by
-    rw [← hd, coeff_natDegree]
-    exact leadingCoeff_ne_zero.mpr (ne_zero_of_natDegree_gt (n := 0) (by lia))
-  rcases lt_or_gt_of_ne hne with hn | hp
-  · have hi := betaProductPowMap_criterion_of_pos hβ (g := -g)
-      (by rwa [natDegree_neg]) (by simpa only [coeff_neg, neg_pos] using hn)
-      (hJ.preimage_anti (fun _ _ h ↦ neg_le_neg h))
-    rw [derivProductPowMap_realRooted_neg_iff,
-      derivProductPowMap_realRooted_neg_degree_iff] at hi
-    exact hi
+  rcases lt_or_gt_of_ne (a := g.coeff 2) (b := 0)
+    (by simpa [← hd] using ne_zero_of_natDegree_gt (n := 0) (p := g) (by lia)) with hn | hp
+  · simpa only [derivProductPowMap_realRooted_neg_iff,
+      derivProductPowMap_realRooted_neg_degree_iff] using betaProductPowMap_criterion_of_pos hβ
+      (g := -g) (by rwa [natDegree_neg]) (by simpa using hn)
+      (hJ.preimage_anti fun _ _ ↦ neg_le_neg)
   · exact betaProductPowMap_criterion_of_pos hβ hd hp hJ
 
 end RealRooted

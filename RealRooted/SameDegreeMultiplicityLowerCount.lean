@@ -288,15 +288,11 @@ private lemma abs_coeff_le_sum_add_one_of_natDegree_le
     ∀ i, |p.coeff i| ≤ ∑ k ∈ Finset.range (n + 1), (|p0.coeff k| + 1) := by
   intro i
   by_cases hi : i ≤ n
-  · have hterm : |p0.coeff i| + 1 ≤
-        ∑ k ∈ Finset.range (n + 1), (|p0.coeff k| + 1) :=
+  · have hterm : |p0.coeff i| + 1 ≤ ∑ k ∈ Finset.range (n + 1), (|p0.coeff k| + 1) :=
       Finset.single_le_sum (f := fun k => |p0.coeff k| + 1)
         (fun k _ => by positivity) (Finset.mem_range.mpr (by lia))
-    have htri : |p.coeff i| ≤ |p.coeff i - p0.coeff i| + |p0.coeff i| := by
-      calc
-        |p.coeff i| = |(p.coeff i - p0.coeff i) + p0.coeff i| := by ring_nf
-        _ ≤ |p.coeff i - p0.coeff i| + |p0.coeff i| := abs_add_le _ _
-    linarith [hclose i (Finset.mem_range.mpr (by lia))]
+    linarith [hclose i (Finset.mem_range.mpr (by lia)),
+      abs_sub_abs_le_abs_sub (p.coeff i) (p0.coeff i)]
   · rw [coeff_eq_zero_of_natDegree_lt (by lia), abs_zero]
     exact Finset.sum_nonneg fun k _ => by positivity
 

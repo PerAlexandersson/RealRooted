@@ -34,14 +34,10 @@ theorem abs_le_of_quadratic_of_abs_add_le_one {u v A : ℝ} {S : ℕ → ℝ}
   | one => exact h1
   | more k hk hk1 =>
     rw [quadratic_isSolution_iff u v S |>.mp hS k]
-    calc
-      |u * S (k + 1) + v * S k| ≤ |u * S (k + 1)| + |v * S k| := abs_add_le _ _
-      _ = |u| * |S (k + 1)| + |v| * |S k| := by rw [abs_mul, abs_mul]
-      _ ≤ |u| * A + |v| * A := add_le_add
-        (mul_le_mul_of_nonneg_left hk1 (abs_nonneg _))
-        (mul_le_mul_of_nonneg_left hk (abs_nonneg _))
-      _ = (|u| + |v|) * A := by ring
-      _ ≤ A := by nlinarith
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_mul]
+    nlinarith [mul_le_mul_of_nonneg_left hk1 (abs_nonneg u),
+      mul_le_mul_of_nonneg_left hk (abs_nonneg v)]
 
 /-- A strictly contracting quadratic recurrence lies strictly inside the initial
 bound from its third term onward, including the case of zero recurrence coefficients. -/

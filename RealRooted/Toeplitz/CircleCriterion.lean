@@ -199,19 +199,14 @@ private lemma coeff_skew_mul_invert (S g : ℝ[T;T⁻¹]) :
     (S * (LaurentPolynomial.T 1 - LaurentPolynomial.T (-1)) *
       LaurentPolynomial.invert g).coeff 0 =
         g.coeff.sum fun j a => (S.coeff (j - 1) - S.coeff (j + 1)) * a := by
-  have hi := LaurentPolynomial.invert_apply
-    (S * (LaurentPolynomial.T 1 - LaurentPolynomial.T (-1)) *
-      LaurentPolynomial.invert g) 0
-  simp only [neg_zero] at hi
-  rw [← hi]
-  simp only [map_mul, map_sub, LaurentPolynomial.invert_T, neg_neg]
-  rw [LaurentPolynomial.involutive_invert g, AddMonoidAlgebra.coeff_mul_apply_right]
-  simp only [mul_sub, AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply,
-    LaurentPolynomial.T, AddMonoidAlgebra.coeff_mul_single_apply,
-    LaurentPolynomial.invert_apply, mul_one]
-  congr 1
-  funext j a
-  congr 2 <;> congr 1 <;> lia
+  rw [← neg_zero (G := ℤ), ← LaurentPolynomial.invert_apply]
+  simp only [map_mul, map_sub, LaurentPolynomial.invert_T, neg_neg,
+    LaurentPolynomial.involutive_invert g]
+  rw [AddMonoidAlgebra.coeff_mul_apply_right]
+  simp only [mul_sub, AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, LaurentPolynomial.T,
+    AddMonoidAlgebra.coeff_mul_single_apply, LaurentPolynomial.invert_apply, mul_one]
+  congr! 3
+  lia
 
 /-- The finite autocorrelation of the real coefficients of a Laurent polynomial. -/
 def correlation (g : ℝ[T;T⁻¹]) (k : ℤ) : ℝ :=

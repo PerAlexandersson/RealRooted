@@ -44,19 +44,15 @@ theorem coeff_sum_range_C_mul_X_pow_sub {R : Type*} [Semiring R] (a : ℕ → R)
     (n j : ℕ) :
     (∑ k ∈ Finset.range (n + 1), C (a k) * X ^ (n - k)).coeff j =
       if j ≤ n then a (n - j) else 0 := by
-  by_cases hj : j ≤ n
-  · rw [finsetSum_coeff]
-    rw [Finset.sum_eq_single_of_mem (n - j)
-        (Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Nat.sub_le n j)))]
-    · rw [coeff_C_mul, coeff_X_pow, Nat.sub_sub_self hj, ite_eq_left rfl, mul_one,
-        ite_eq_left hj]
-    · intro k hk hkne
-      have hk' : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-      rw [coeff_C_mul, coeff_X_pow, ite_eq_right (fun h => hkne (by lia)), mul_zero]
-  · rw [finsetSum_coeff, ite_eq_right hj]
-    apply Finset.sum_eq_zero
-    intro k hk
-    rw [coeff_C_mul, coeff_X_pow, ite_eq_right (fun _ => by lia), mul_zero]
+  simp only [finsetSum_coeff, coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero]
+  split_ifs with hj
+  · rw [Finset.sum_eq_single_of_mem (n - j) (by simp) fun k hk hne => ?_]
+    · simp [Nat.sub_sub_self hj]
+    · rw [Finset.mem_range] at hk
+      exact ite_eq_right (by lia)
+  · refine Finset.sum_eq_zero fun k hk => ite_eq_right ?_
+    rw [Finset.mem_range] at hk
+    lia
 
 theorem coeff_one_sub_X_mul_zero {R : Type*} [Ring R] (p : R[X]) :
     ((1 - X) * p).coeff 0 = p.coeff 0 := by

@@ -92,13 +92,9 @@ lemma A273717_above : ∀ n : ℕ, ∀ m, n / 2 < m → (A273717 n).coeff m = 0 
              ite_eq_right (by lia)]
     | (k + 2) =>
         intro m hm
-        have hk1 : (A273717 (k + 1)).coeff m = 0 := ih (k + 1) (by lia) m (by lia)
-        have hk : (A273717 k).coeff m = 0 := ih k (by lia) m (by lia)
-        have hk' : (A273717 k).coeff (m - 1) = 0 := ih k (by lia) (m - 1) (by lia)
-        have hkey := A273717_coeff_succ k m
-        rw [hk1, hk, hk', ite_eq_left (by lia : 1 ≤ m)] at hkey
-        have h5 : ((k : ℝ) + 5) ≠ 0 := by positivity
-        simp_all
+        refine (mul_eq_zero_iff_left (by positivity : ((k : ℝ) + 5) ≠ 0)).mp ?_
+        simp [A273717_coeff_succ, ih (k + 1) (by lia) m (by lia), ih k (by lia) m (by lia),
+          ih k (by lia) (m - 1) (by lia)]
 
 /-- The factorial extended by zero to negative integers. -/
 def a273717Factorial (z : ℤ) : ℝ :=

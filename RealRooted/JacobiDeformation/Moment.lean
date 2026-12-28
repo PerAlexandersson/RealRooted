@@ -195,19 +195,10 @@ private theorem choose_mul_factorial_eq_risingFactorial
     (j : ℕ) {c d : ℝ} (i : ℕ) :
     Ring.choose ((j : ℝ) + c + d - 2 + i) i * (i.factorial : ℝ) =
       risingFactorial ((j : ℝ) + c + d - 1) i := by
-  rw [Ring.choose_eq_smul, smul_eq_mul]
-  change (i.factorial : ℝ)⁻¹ *
-      (descPochhammer ℤ i).smeval ((j : ℝ) + c + d - 2 + i) *
-        (i.factorial : ℝ) =
-      risingFactorial ((j : ℝ) + c + d - 1) i
-  field_simp [Nat.factorial_ne_zero]
-  rw [descPochhammer_smeval_eq_ascPochhammer,
-    ascPochhammer_smeval_eq_eval]
-  change (ascPochhammer ℝ i).eval
-      ((j : ℝ) + c + d - 2 + (i : ℝ) - (i : ℝ) + 1) =
-    (ascPochhammer ℝ i).eval ((j : ℝ) + c + d - 1)
-  congr 1
-  ring
+  have h := Ring.factorial_nsmul_multichoose_eq_ascPochhammer ((j : ℝ) + c + d - 1) i
+  rw [Ring.multichoose_eq, nsmul_eq_mul, ascPochhammer_smeval_eq_eval] at h
+  rw [show (j : ℝ) + c + d - 2 + i = (j : ℝ) + c + d - 1 + i - 1 by ring, mul_comm, h]
+  rfl
 
 /-- The in-range coefficient of the shifted Jacobi polynomial normalized at
 zero, in the positive parameters `c,d`. -/

@@ -43,16 +43,12 @@ theorem appellJacobiKernel_delta_zero_eq_top
         (normalizedShiftedJacobi m c d).eval z) *
         normalizedShiftedJacobi m c d := by
   rw [show (m : ℝ) + c + d - 1 = (m : ℝ) + c + d - 1 + 0 by ring,
-    appellJacobiKernel_eq_normalizedShiftedJacobi_sum m 0 hc hd z]
-  rw [Finset.sum_eq_single (Fin.last m)]
-  · simp only [Fin.val_last]
+    appellJacobiKernel_eq_normalizedShiftedJacobi_sum m 0 hc hd z,
+    Finset.sum_eq_single (Fin.last m)]
+  · simp
   · intro a _ ha
-    have halt : (a : ℕ) < m := by
-      have hale : (a : ℕ) ≤ m := Nat.le_of_lt_succ a.isLt
-      exact lt_of_le_of_ne hale fun h => ha (Fin.ext (h.trans (Fin.val_last m).symm))
-    rw [kernelWeight_zero_of_lt halt]
-    simp
-  · exact fun h => absurd (Finset.mem_univ (Fin.last m)) h
+    simp [kernelWeight_zero_of_lt (Fin.val_lt_last ha)]
+  · simp
 
 private def baseProductScalar (m : ℕ) (c d : ℝ) (t : Fin m → ℝ) : ℝ :=
   kernelWeight m 0 (c + d) m / normalizedJacobiNorm c d m /

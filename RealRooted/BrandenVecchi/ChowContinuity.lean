@@ -36,19 +36,15 @@ theorem chowDerangement_eq_of_blockEq {R : Type*} [CommRing R]
     {A B : LowerTriangularMatrix R} :
     ∀ n, ChowBlockEq n A B →
       chowDerangement A n = chowDerangement B n := by
-  intro n
+  intro n hblock
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-      intro hblock
-      cases n with
-      | zero => simp
-      | succ n =>
-          rw [chowDerangement_succ, chowDerangement_succ]
-          apply congrArg (fun p : R[X] => X * chowS n p)
-          apply Finset.sum_congr rfl
-          intro k hk
-          rw [hblock (n + 1) le_rfl k (Nat.le_of_lt k.isLt)]
-          rw [ih k k.isLt (hblock.mono (Nat.le_of_lt k.isLt))]
+    cases n with
+    | zero => simp
+    | succ n =>
+      simp only [chowDerangement_succ]
+      refine congrArg (fun p : R[X] => X * chowS n p) (Finset.sum_congr rfl fun k _ => ?_)
+      rw [hblock (n + 1) le_rfl k k.isLt.le, ih k k.isLt (hblock.mono k.isLt.le)]
 
 /-- The rank-`n` Chow polynomial depends only on the finite block through row
 `n`. -/

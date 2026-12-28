@@ -188,15 +188,11 @@ theorem MvRealStable.eval_coordinateWronskian_directionalPDeriv_one_twice_nonneg
     ∀ i x, 0 ≤ MvPolynomial.eval x
       (MvPolynomial.coordinateWronskian
         (directionalPDeriv (fun _ : σ => (1 : Real)) D) D i) := by
-  let D := directionalPDeriv (fun _ : σ => (1 : Real)) H
-  have hDhom : D.IsHomogeneous (d - 1) :=
-    MvPolynomial.IsHomogeneous.directionalPDeriv_one hhom
-  have hDnn : MvPolynomial.HasNonnegCoeffs D :=
-    MvPolynomial.HasNonnegCoeffs.directionalPDeriv_one hnn
-  have hDstable : MvRealStable D :=
-    hstable.directionalPDeriv_one hnn hhom (by lia)
-  exact hDstable.eval_coordinateWronskian_directionalPDeriv_one_nonneg
-    hDnn hDhom (by lia)
+  intro _
+  exact MvRealStable.eval_coordinateWronskian_directionalPDeriv_one_nonneg
+    (hstable.directionalPDeriv_one hnn hhom (by lia))
+    (MvPolynomial.HasNonnegCoeffs.directionalPDeriv_one hnn)
+    (MvPolynomial.IsHomogeneous.directionalPDeriv_one hhom) (by lia)
 
 /-- The first two all-ones derivatives form oriented affine pencils over a
 positive-degree homogeneous stable polynomial with nonnegative coefficients. -/

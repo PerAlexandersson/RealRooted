@@ -78,18 +78,12 @@ theorem IsPFMultiplierSequence.isUpperHalfPlaneStableOrZero_complexDiagonal
     {p : ℂ[X]} (hp : IsUpperHalfPlaneStable p) :
     realDiagonalOperator gamma p = 0 ∨
       IsUpperHalfPlaneStable (realDiagonalOperator gamma p) := by
-  have hpMv := (isUpperHalfPlaneStable_iff_mvUpperHalfPlaneStable p).mp hp
-  have hout :=
-    IsPFMultiplierSequence.coordinateDiagonalOperator_preserves_stability
-      hgamma p.natDegree 0
-      (degreeOf_uniqueAlgEquiv_symm_le_natDegree p) hpMv
+  have hout := IsPFMultiplierSequence.coordinateDiagonalOperator_preserves_stability
+    hgamma p.natDegree 0 (degreeOf_uniqueAlgEquiv_symm_le_natDegree p)
+    ((isUpperHalfPlaneStable_iff_mvUpperHalfPlaneStable p).mp hp)
   rw [← uniqueAlgEquiv_realDiagonalOperator] at hout
-  rcases hout with hzero | hstable
-  · left
-    exact (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm.injective
-      (by simpa using hzero)
-  · right
-    exact (isUpperHalfPlaneStable_iff_mvUpperHalfPlaneStable _).mpr hstable
+  exact hout.imp (fun hzero => (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm.injective
+    (by simpa using hzero)) (isUpperHalfPlaneStable_iff_mvUpperHalfPlaneStable _).mpr
 
 /-- A nowhere-zero PF multiplier preserves univariate upper-half-plane
 stability. -/

@@ -27,15 +27,9 @@ theorem coeff_neg_logOf_one_sub_C_mul_X (α : ℝ) {n : ℕ} (hn : n ≠ 0) :
   rw [map_neg, logOf_eq, harg, ← rescale_eq_subst, coeff_rescale, coeff_log,
     ite_eq_right hn]
   simp only [map_div₀, map_pow, map_neg, map_one, map_natCast]
-  have hpow : (-α) ^ n = (-1 : ℝ) ^ n * α ^ n := by
-    rw [← mul_pow]
-    congr 1
-    ring
-  have hsign : (-1 : ℝ) ^ n * (-1 : ℝ) ^ n = 1 := by rw [← mul_pow]; simp
-  rw [hpow, pow_succ, div_eq_mul_inv, div_eq_mul_inv]
-  calc
-    _ = ((-1 : ℝ) ^ n * (-1 : ℝ) ^ n) * (α ^ n * (n : ℝ)⁻¹) := by ring
-    _ = _ := by rw [hsign, one_mul]
+  have hsign : (-1 : ℝ) ^ n * (-1 : ℝ) ^ n = 1 := by rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
+  rw [neg_pow, pow_succ]
+  linear_combination (α ^ n / n) * hsign
 
 /-- The negative formal logarithm of a finite normalized linear product has
 coefficients given by the power sums of its parameters divided by the degree. -/

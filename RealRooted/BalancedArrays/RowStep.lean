@@ -393,19 +393,15 @@ theorem Board.Claims.rootCount_mono_ind {B : Board ρ κ} (hB : B.Claims) {a : �
     (hne : ∀ S, B.poly (a + ind S) ≠ 0) (x : ℝ) (S D : Finset κ) :
     Disjoint S D → rootCount (B.poly (a + ind S)) x ≤ rootCount (B.poly (a + ind (S ∪ D))) x := by
   induction D using Finset.induction_on with
-  | empty =>
-    intro _
-    simp
+  | empty => simp
   | insert i D hi ih =>
     intro hSD
     rw [disjoint_insert_right] at hSD
-    have hiS : i ∉ S ∪ D := by
-      rw [mem_union, not_or]
-      exact ⟨hSD.1, hi⟩
-    have hstep := rootCount_bounds_of_strictInterl (hB.shift (a + ind (S ∪ D)) i (hne _)
-      (by rw [add_assoc, ← ind_insert hiS]; exact hne _)) x
+    have hiS : i ∉ S ∪ D := by simp [hSD.1, hi]
     rw [union_insert, ind_insert hiS, ← add_assoc]
-    exact (ih hSD.2).trans hstep.1
+    exact (ih hSD.2).trans (rootCount_bounds_of_strictInterl
+      (hB.shift (a + ind (S ∪ D)) i (hne _)
+        (by rw [add_assoc, ← ind_insert hiS]; exact hne _)) x).1
 
 /-- **Chain.** On a board satisfying the claims, `F_a ≪ F_{a + d}` for every `0/1` offset
 vector `d` with both sides nonzero. -/

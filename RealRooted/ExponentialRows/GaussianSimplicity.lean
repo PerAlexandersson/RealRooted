@@ -45,20 +45,16 @@ theorem coeff_taylorDifferentialOperator_natDegree {φ : ℂ → ℂ} (hφ : φ 
 theorem IsLaguerrePolya.isSimpleRealRooted_taylorDifferentialOperator {φ : ℂ → ℂ}
     (hφ : IsLaguerrePolya φ) (h₀ : φ 0 = 1) {p : ℝ[X]} (hp : IsSimpleRealRooted p) :
     IsSimpleRealRooted (taylorDifferentialOperator φ p) := by
-  have hne : taylorDifferentialOperator φ p ≠ 0 := by
-    intro he
-    have hh := coeff_taylorDifferentialOperator_natDegree h₀ p
-    rw [he, coeff_zero] at hh
-    exact (leadingCoeff_ne_zero.mpr hp.1) hh.symm
+  have hne : taylorDifferentialOperator φ p ≠ 0 := fun he => leadingCoeff_ne_zero.mpr hp.1 <| by
+    simpa [he] using (coeff_taylorDifferentialOperator_natDegree h₀ p).symm
   obtain ⟨δ, hδ, hb⟩ := Metric.mem_nhds_iff.mp hp.eventually_splits_add_C
   have hs (u : ℝ) (hu : |u| < δ) : (taylorDifferentialOperator φ p + C u).Splits := by
     rw [← taylorDifferentialOperator_add_C h₀]
     exact hφ.taylorDifferentialOperator_splits (hb (by simpa [Real.dist_eq] using hu))
-  have hhalf := half_pos hδ
-  refine ⟨hne, hφ.taylorDifferentialOperator_splits hp.2.1,
-    hasSimpleRoots_of_splits_add_C_of_splits_sub_C hne hhalf.ne' ?_ ?_⟩
-  · exact hs _ (by simpa [abs_of_pos hhalf] using half_lt_self hδ)
-  · exact hs _ (by simpa [abs_of_pos hhalf] using half_lt_self hδ)
+  have hu : |δ / 2| < δ := by simpa [abs_of_pos (half_pos hδ)] using half_lt_self hδ
+  exact ⟨hne, hφ.taylorDifferentialOperator_splits hp.2.1,
+    hasSimpleRoots_of_splits_add_C_of_splits_sub_C hne (half_pos hδ).ne' (hs _ hu)
+      (hs _ (by rwa [abs_neg]))⟩
 
 /-- Backward heat preserves simplicity of all the real zeros, including at time zero. -/
 theorem isSimpleRealRooted_taylorDifferentialOperator_exp_neg_mul_sq {h : ℝ} (hh : 0 ≤ h)

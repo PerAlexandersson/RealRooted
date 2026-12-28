@@ -141,19 +141,10 @@ theorem IsPolyaFreqSeq.of_forall_pos_add_mul {a b : ℕ → ℝ}
     (h : ∀ {μ : ℝ}, 0 < μ → IsPolyaFreqSeq (fun n => a n + μ * b n)) :
     IsPolyaFreqSeq a := by
   intro n rows cols hrows hcols
-  let D : ℝ → ℝ := fun μ =>
-    ((toeplitz (fun k => a k + μ * b k)).submatrix rows cols).det
-  have hD_nonneg : ∀ μ : ℝ, 0 < μ → 0 ≤ D μ :=
-    fun μ hμ => h hμ hrows hcols
-  have hD_lim :
-      Tendsto D (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (nhds (D 0)) :=
-    (continuous_toeplitz_minor_det_add_mul (a := a) (b := b) rows cols).continuousAt
-      |>.continuousWithinAt
-  have hD0 : 0 ≤ D 0 :=
-    ge_of_tendsto hD_lim (by
-      filter_upwards [self_mem_nhdsWithin] with μ hμ
-      exact hD_nonneg μ hμ)
-  simpa [D, toeplitz] using hD0
+  have hc := (continuous_toeplitz_minor_det_add_mul (a := a) (b := b) rows cols).tendsto 0
+  have hD0 := ge_of_tendsto (hc.mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0)))
+    (eventually_nhdsWithin_of_forall fun μ (hμ : 0 < μ) => h hμ hrows hcols)
+  simpa [toeplitz] using hD0
 
 /-! ### Karlin sector endgame -/
 

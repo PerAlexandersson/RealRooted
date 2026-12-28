@@ -497,13 +497,8 @@ theorem coeff_smirnovSubstitutionFixed_signedRunSeries
         X ^ (List.ofFn skeleton).descentCount *
           PowerSeries.coeff n
             (signedTupleSkeletonRunSeries weight skeleton) := by
-  classical
-  rw [smirnovSubstitutionFixed, map_sum,
-    smirnovWords_eq_signedSmirnovWords]
-  apply Finset.sum_congr rfl
-  intro skeleton hskeleton
-  rw [PowerSeries.coeff_C_mul]
-  simp [signedTupleSkeletonRunSeries]
+  rw [smirnovSubstitutionFixed, map_sum, smirnovWords_eq_signedSmirnovWords]
+  simp [-map_pow, PowerSeries.coeff_C_mul, signedTupleSkeletonRunSeries]
 
 /-- The locally finite substitution coefficient is exactly the coefficient
 defined by the signed-word run decomposition. -/

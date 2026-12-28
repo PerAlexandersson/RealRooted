@@ -105,16 +105,11 @@ theorem ClawFree.neighborSetOn_sdiff_commonClosedNeighbor_simplicial
     IsSimplicialCliqueOn G (S \ commonClosedNeighborSetOn G S u v)
       (neighborSetOn G (S \ commonClosedNeighborSetOn G S u v) u) := by
   classical
-  refine ⟨Finset.filter_subset _ _, ?_, ?_⟩
-  · intro x hx y hy hxy
-    simp only [neighborSetOn, commonClosedNeighborSetOn, closedNeighborSetOn,
-      Finset.mem_coe, Finset.mem_filter, Finset.mem_sdiff, Finset.mem_inter] at hx hy
-    apply hG.adj_of_forced_triangle huv hx.2 hy.2 <;> grind
-  · intro n hn x hx y hy hxy
-    simp only [neighborOutsideCliqueOn, neighborSetOn, commonClosedNeighborSetOn,
-      closedNeighborSetOn, Finset.mem_sdiff, Finset.mem_inter,
-      Finset.mem_coe, Finset.mem_filter] at hn hx hy
-    apply hG.adj_of_forced_triangle hn.2.symm hx.1.2 hy.1.2 <;> grind [G.adj_comm]
+  refine ⟨Finset.filter_subset _ _, fun x hx y hy hxy => ?_, fun n hn x hx y hy hxy => ?_⟩
+  · grind [hG.adj_of_forced_triangle, neighborSetOn, commonClosedNeighborSetOn,
+      closedNeighborSetOn]
+  · grind [hG.adj_of_forced_triangle, neighborOutsideCliqueOn, neighborSetOn,
+      commonClosedNeighborSetOn, closedNeighborSetOn, G.adj_comm]
 
 /-- Symmetric version of
 `ClawFree.neighborSetOn_sdiff_commonClosedNeighbor_simplicial`. -/

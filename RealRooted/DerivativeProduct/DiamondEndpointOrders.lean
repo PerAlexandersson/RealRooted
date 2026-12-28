@@ -144,15 +144,10 @@ theorem character_level_not_mem_of_betaProduct_self_tests {β e ε : ℝ} (hβ :
     (ht : ∀ r ∈ J, (betaProduct β (g - C r) (g - C r)).Splits) :
     g.eval e + ε ^ m * ((derivative^[m]) g).eval e /
       (ascPochhammer ℝ m).eval β ∉ J := by
-  let δ := ε ^ m * ((derivative^[m]) g).eval e / (ascPochhammer ℝ m).eval β
   have hε : ε ≠ 0 := by rcases he with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> norm_num
-  have hδ : δ ≠ 0 := div_ne_zero (mul_ne_zero (pow_ne_zero m hε) hmne)
-    (ascPochhammer_pos m β hβ).ne'
   intro hb
   have h := sq_sub_eval_le_sq_sub_character_of_self_tests hβ he hg hm hz (ht _ hb)
-  change (g.eval e - (g.eval e + δ)) ^ 2 ≤
-    (g.eval e + δ - (g.eval e + δ)) ^ 2 at h
-  nlinarith [sq_pos_of_ne_zero hδ]
+  simp [hε, hmne, (ascPochhammer_pos m β hβ).ne'] at h
 
 /-- Exact endpoint orders under square tests, including singleton source sets and kernels
 of arbitrary endpoint order. Source multiplicities and image splitting are unrestricted. -/

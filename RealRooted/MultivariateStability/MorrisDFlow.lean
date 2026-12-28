@@ -252,15 +252,9 @@ private theorem coeff_coordinateDiagonalList {sigma : Type*}
   induction l with
   | nil => simp [coordinateDiagonalList]
   | cons i l ih =>
-      change (realCoordinateDiagonalLinearMap gamma i
-        (coordinateDiagonalList gamma l P)).coeff m = _
-      rw [show (realCoordinateDiagonalLinearMap gamma i
-          (coordinateDiagonalList gamma l P)).coeff m =
-        gamma (m i) * (coordinateDiagonalList gamma l P).coeff m by
-          exact BorceaBranden.coeff_realCoordinateDiagonalOperator _ _ _ _]
-      rw [ih]
-      simp only [List.map_cons, List.prod_cons]
-      ring
+    refine (BorceaBranden.coeff_realCoordinateDiagonalOperator gamma i
+      (coordinateDiagonalList gamma l P) m).trans ?_
+    rw [ih, List.map_cons, List.prod_cons, mul_assoc]
 
 private theorem prod_exp_list {alpha : Type*} (l : List alpha)
     (f : alpha → ℝ) :

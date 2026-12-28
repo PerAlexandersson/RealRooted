@@ -216,16 +216,11 @@ theorem IsNonNestingPlacement.fullStaircaseReflectedRowList_nodup
   rw [fullStaircaseReflectedRowList]
   refine List.Nodup.map_on ?_ (fullStaircaseReflectedPairLexList_nodup n P)
   intro x hx y hy hrow
-  have hxP : x ∈ fullStaircaseReflectedPairs n P :=
-    mem_fullStaircaseReflectedPairLexList.mp hx
-  have hyP : y ∈ fullStaircaseReflectedPairs n P :=
-    mem_fullStaircaseReflectedPairLexList.mp hy
-  rcases mem_fullStaircaseReflectedPairs.mp hxP with ⟨a, ha, rfl⟩
-  rcases mem_fullStaircaseReflectedPairs.mp hyP with ⟨b, hb, rfl⟩
-  by_cases hab : a = b
-  · subst b
-    rfl
-  · exact (hP.row_ne ha hb hab hrow).elim
+  obtain ⟨a, ha, rfl⟩ :=
+    mem_fullStaircaseReflectedPairs.mp (mem_fullStaircaseReflectedPairLexList.mp hx)
+  obtain ⟨b, hb, rfl⟩ :=
+    mem_fullStaircaseReflectedPairs.mp (mem_fullStaircaseReflectedPairLexList.mp hy)
+  rw [show a = b from by_contra (hP.row_ne ha hb · hrow)]
 
 /-- The reflected-column list of the lexicographically sorted reflected pairs
 has no duplicates for a valid full-staircase placement. -/
@@ -236,16 +231,11 @@ theorem IsNonNestingPlacement.fullStaircaseReflectedColumnList_nodup
   rw [fullStaircaseReflectedColumnList]
   refine List.Nodup.map_on ?_ (fullStaircaseReflectedPairLexList_nodup n P)
   intro x hx y hy hcol
-  have hxP : x ∈ fullStaircaseReflectedPairs n P :=
-    mem_fullStaircaseReflectedPairLexList.mp hx
-  have hyP : y ∈ fullStaircaseReflectedPairs n P :=
-    mem_fullStaircaseReflectedPairLexList.mp hy
-  rcases mem_fullStaircaseReflectedPairs.mp hxP with ⟨a, ha, rfl⟩
-  rcases mem_fullStaircaseReflectedPairs.mp hyP with ⟨b, hb, rfl⟩
-  by_cases hab : a = b
-  · subst b
-    rfl
-  · exact (hP.full_reflectedColumn_ne ha hb hab hcol).elim
+  obtain ⟨a, ha, rfl⟩ :=
+    mem_fullStaircaseReflectedPairs.mp (mem_fullStaircaseReflectedPairLexList.mp hx)
+  obtain ⟨b, hb, rfl⟩ :=
+    mem_fullStaircaseReflectedPairs.mp (mem_fullStaircaseReflectedPairLexList.mp hy)
+  rw [show a = b from by_contra (hP.full_reflectedColumn_ne ha hb · hcol)]
 
 /-- The reflected-pair row projection of a full-staircase placement lies in
 `range n`. -/

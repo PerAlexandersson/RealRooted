@@ -58,18 +58,12 @@ theorem chainCount_succ_of_isSimplicialPoset {n : ℕ} {rk : P → ℕ}
     chainCount rk s = fVec rk (s (Fin.last k) + 1) *
       gapMultinomial (s (Fin.last k) + 1) (univ.image fun j : Fin k => s j.castSucc) := by
   classical
-  rw [chainCount_succ rk s hs]
-  have hstep : ∀ x ∈ (univ.filter fun x : P => rk x = s (Fin.last k) + 1),
-      chainCountBelow rk (fun j : Fin k => s j.castSucc) x =
-        gapMultinomial (s (Fin.last k) + 1) (univ.image fun j : Fin k => s j.castSucc) := by
-    intro x hx
-    have hx' : rk x = s (Fin.last k) + 1 := (Finset.mem_filter.1 hx).2
-    obtain ⟨e⟩ := hP.iic x
-    rw [chainCountBelow_eq_of_orderIso rk _ x e (card_orderIso_eq_rk hP x e),
-      chainCount_finset_eq_gapMultinomial (rk x) (fun j : Fin k => s j.castSucc)
-        (hs.comp Fin.strictMono_castSucc), hx']
-  rw [Finset.sum_congr rfl hstep, Finset.sum_const, smul_eq_mul]
-  rfl
+  rw [chainCount_succ rk s hs, Finset.sum_const_nat fun x hx => ?_]
+  · rfl
+  obtain ⟨e⟩ := hP.iic x
+  rw [chainCountBelow_eq_of_orderIso rk _ x e (card_orderIso_eq_rk hP x e),
+    chainCount_finset_eq_gapMultinomial (rk x) (fun j : Fin k => s j.castSucc)
+      (hs.comp Fin.strictMono_castSucc), (Finset.mem_filter.1 hx).2]
 
 /-- The chain count for a nonempty set of ranks in a graded simplicial poset. -/
 theorem chainCount_eq_fVec_mul {n : ℕ} {rk : P → ℕ} (hP : IsSimplicialPoset P n rk)

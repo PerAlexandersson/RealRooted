@@ -320,16 +320,11 @@ theorem contDiffOn_tildeG_interior {n : ℕ} {lam : Fin n → ℝ} (hlam : Stric
     fun x ↦ borderedMatrix (Matrix.diagonal lam) x.1 x.2
   have hA : ∀ x, (A x).IsHermitian := fun x ↦
     isHermitian_borderedMatrix (Matrix.isHermitian_diagonal lam) x.1 x.2
-  have hsimple : StrictMono (hA pc).eigenvaluesInc :=
-    strictMono_eigenvaluesInc_of_mem_interior hlam hpc
-  have hpi : ContDiffAt ℝ ⊤ (fun x : EuclideanSpace ℝ (Fin n) × ℝ ↦ (tildeG lam x).ofLp) pc := by
-    rw [contDiffAt_pi]
-    intro j
-    exact contDiffAt_eigenvaluesInc_of_simple hA (contDiff_borderedMatrix_diagonal lam).contDiffAt
-      hsimple j
   exact ((WithLp.linearEquiv 2 ℝ
     (Fin (n + 1) → ℝ)).toContinuousLinearEquiv.symm.contDiff.contDiffAt.comp pc
-    hpi).contDiffWithinAt
+    (contDiffAt_pi.2 fun j ↦ contDiffAt_eigenvaluesInc_of_simple hA
+      (contDiff_borderedMatrix_diagonal lam).contDiffAt
+      (strictMono_eigenvaluesInc_of_mem_interior hlam hpc) j)).contDiffWithinAt
 
 /-- **Hellmann–Feynman derivative formula for `tildeG`**: at
 any interior point `pc ∈ interior (domainG n)` and for any orthonormal eigenbasis `w` of

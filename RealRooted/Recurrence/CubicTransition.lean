@@ -369,19 +369,12 @@ theorem cubicTransitionFamily_residue_interlaces {α γ w : ℝ}
     (hα : 0 ≤ α) (hγ : 0 < γ) (hw : 0 < w) {j : ℕ} (hj : j < 3) (n : ℕ) :
     Interlaces (cubicTransitionFamily α γ w (3 * n + j))
       (cubicTransitionFamily α γ w (3 * (n + 1) + j)) := by
-  have hinterl := cubicTransitionFamily_interl_add_three hα hγ.le hw.le (3 * n + j)
-  have hstrict := hinterl.toStrictInterl_of_ne
-    (cubicTransitionFamily_ne_zero_of_pos hγ (3 * n + j))
-    (cubicTransitionFamily_ne_zero_of_pos hγ (3 * n + j + 3))
-  have hdegree :
-      (cubicTransitionFamily α γ w (3 * n + j)).natDegree + 1 =
-        (cubicTransitionFamily α γ w (3 * n + j + 3)).natDegree := by
-    rw [cubicTransitionFamily_natDegree hα hγ hw,
-      cubicTransitionFamily_natDegree hα hγ hw]
-    simp [Nat.mul_add_div (by norm_num : 0 < 3), Nat.div_eq_of_lt hj]
-  convert hstrict.toInterlaces hdegree using 1
-  congr 1
-  lia
+  rw [show 3 * (n + 1) + j = 3 * n + j + 3 by lia]
+  refine ((cubicTransitionFamily_interl_add_three hα hγ.le hw.le _).toStrictInterl_of_ne
+    (cubicTransitionFamily_ne_zero_of_pos hγ _)
+    (cubicTransitionFamily_ne_zero_of_pos hγ _)).toInterlaces ?_
+  rw [cubicTransitionFamily_natDegree hα hγ hw, cubicTransitionFamily_natDegree hα hγ hw]
+  simp [Nat.mul_add_div (by norm_num : 0 < 3), Nat.div_eq_of_lt hj]
 
 /-- The fixed-residue subsequences of `cubicTransitionFamily` satisfy the
 explicit cubic recurrence obtained from the characteristic certificate. -/

@@ -159,12 +159,8 @@ theorem MvRealStable.of_linearMap_coeff_tendsto_of_totalDegree_le
       Tendsto (fun k => (Tn k P).coeff m) atTop (nhds ((T P).coeff m)))
     (hinj : Function.Injective T) :
     MvRealStable (T P) := by
-  apply MvRealStable.of_coeff_tendsto_of_totalDegree_le
-    hstable hdeg hdegT hcoeff
-  intro hzero
-  apply hP.ne_zero
-  apply hinj
-  simpa using hzero
+  exact MvRealStable.of_coeff_tendsto_of_totalDegree_le hstable hdeg hdegT hcoeff
+    fun hzero => hP.ne_zero (hinj (by simpa using hzero))
 
 end
 

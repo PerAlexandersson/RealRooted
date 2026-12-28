@@ -64,19 +64,11 @@ is `(c - d)` times the leading coefficient of `f`. -/
 lemma coeff_affineDeriv {f : ℝ[X]} (hdeg : 1 ≤ f.natDegree) (c : ℝ) :
     (C c * f + (1 - X) * f.derivative).coeff f.natDegree =
       (c - f.natDegree) * f.leadingCoeff := by
-  set d := f.natDegree
-  have hd1 : d - 1 + 1 = d := Nat.sub_add_cancel hdeg
-  have hrw : (1 - X : ℝ[X]) * f.derivative = f.derivative - X * f.derivative := by ring
-  rw [hrw, coeff_add, coeff_sub, coeff_C_mul]
-  have hf'd : f.derivative.coeff d = 0 :=
-    coeff_eq_zero_of_natDegree_lt (by rw [f.natDegree_derivative]; lia)
-  have hXf'd : (X * f.derivative).coeff d = f.derivative.coeff (d - 1) := by
-    conv_lhs => rw [← hd1]
-    rw [coeff_X_mul]
-  have hcoeff_deriv : f.derivative.coeff (d - 1) = (↑(d - 1) + 1) * f.coeff d := by
-    rw [coeff_derivative, hd1, mul_comm]
-  have hcast : (↑(d - 1) : ℝ) + 1 = (↑d : ℝ) := by simp_all
-  rw [hf'd, hXf'd, hcoeff_deriv, hcast, show f.leadingCoeff = f.coeff d from rfl]
+  obtain ⟨e, he⟩ : ∃ e, f.natDegree = e + 1 := ⟨_, (Nat.sub_add_cancel hdeg).symm⟩
+  have h2 : f.coeff (e + 2) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
+  rw [leadingCoeff, he, sub_mul, one_mul, coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul,
+    coeff_derivative, coeff_derivative, h2]
+  push_cast
   ring
 
 /-- The affine derivative of a nonzero positive-degree polynomial has the same

@@ -180,16 +180,12 @@ private theorem coeff_eval₂_C_mul_X {σ : Type*} (P : MvPolynomial σ ℚ)
   classical
   induction P using MvPolynomial.induction_on' with
   | monomial e r =>
-    rw [eval₂_monomial]
-    simp only [Finsupp.prod, mul_pow, prod_mul_distrib, ← map_pow, ← map_prod,
+    simp only [eval₂_monomial, Finsupp.prod, mul_pow, prod_mul_distrib, ← map_pow, ← map_prod,
       prod_pow_eq_pow_sum, prod_X_pow_eq_monomial, C_mul_monomial, coeff_monomial]
     split_ifs with h
-    · subst d
-      rw [Finsupp.degree_apply]
-      ring
+    · simp [← h, Finsupp.degree_apply, mul_comm]
     · rw [mul_zero]
-  | add P Q hP hQ =>
-    simp only [eval₂_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hP, hQ, mul_add]
+  | add P Q hP hQ => simp [hP, hQ, mul_add]
 
 /-- The actual ordered constant-term polynomial is homogeneous of degree `m(m-1)`,
 the homogeneity assertion of Liu--Zhang Lemma 5.1. -/

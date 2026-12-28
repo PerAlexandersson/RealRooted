@@ -25,17 +25,12 @@ theorem coeff_normalized_generalizedLaguerre {alpha : ℝ} (halpha : 0 < alpha)
       (k.choose r : ℝ) / rising alpha r := by
   rw [coeff_C_mul, coeff_generalizedLaguerre]
   by_cases hr : r ≤ k
-  · rw [ite_eq_left hr]
-    have hsplit := rising_add alpha r (k - r)
+  · have hsplit := rising_add alpha r (k - r)
     rw [Nat.add_sub_of_le hr] at hsplit
-    have hshift : alpha - 1 + (r : ℝ) + 1 = alpha + r := by ring
-    rw [hshift]
-    change (rising alpha k)⁻¹ *
-      ((k.choose r : ℝ) * rising (alpha + r) (k - r)) = _
+    rw [ite_eq_left hr, show alpha - 1 + (r : ℝ) + 1 = alpha + r by ring, ← rising]
     field_simp [(rising_pos halpha k).ne', (rising_pos halpha r).ne']
     linear_combination -(k.choose r : ℝ) * hsplit
-  · rw [ite_eq_right hr, Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hr)]
-    simp
+  · simp [hr, Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hr)]
 
 /-- The normalized Laguerre row is its finite coefficient expansion. -/
 theorem normalized_generalizedLaguerre_eq_sum {alpha : ℝ} (halpha : 0 < alpha)

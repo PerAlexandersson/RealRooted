@@ -45,14 +45,9 @@ lemma Interleaves.map_of_mem
   induction h with
   | nil_nil | nil_singleton => simp
   | cons_symm hab h ih =>
-      simp only [map_cons]
-      refine .cons_symm (hφ (Or.inr (by simp)) (Or.inl (by simp)) hab) ?_
-      apply ih
-      intro x y hx hy hxy
-      apply hφ
-      · rcases hx with hx | hx <;> simp_all
-      · rcases hy with hy | hy <;> simp_all
-      · exact hxy
+      exact .cons_symm (hφ (by simp) (by simp) hab)
+        (ih fun x y hx hy hxy => hφ (hx.symm.imp_right (mem_cons_of_mem _))
+          (hy.symm.imp_right (mem_cons_of_mem _)) hxy)
 
 end UpstreamCandidates
 

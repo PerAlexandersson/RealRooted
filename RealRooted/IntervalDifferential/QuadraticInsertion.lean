@@ -88,17 +88,12 @@ theorem zigzagQuadraticFactor_eval_mul_neg_of_splits (F : ℝ[X])
     (hs : -1 < s ∧ s < 1) (hFs : F.eval s ≠ 0)
     (hlinear : (zigzagLinearFactor a F).eval s = 0) :
     F.eval s * (zigzagQuadraticFactor a b F).eval s < 0 := by
-  apply zigzag_quadratic_eval_mul_neg F.natDegree a b s F
-  · nlinarith [mul_pos (show 0 < 1 - s by linarith [hs.2])
-      (show 0 < 1 + s by linarith [hs.1])]
-  · exact zigzagJ_eval_pos_of_splits F hF (by lia) hroots s hFs
-  · exact zigzagK_eval_nonneg_of_splits F hF s
-  · have hd : (4 : ℝ) ≤ F.natDegree := by exact_mod_cast hdeg
-    have hgap : 0 ≤ ((F.natDegree : ℝ) + 2) *
-        (13 / 3 - (a ^ 2 + b ^ 2)) := mul_nonneg (by positivity) (by linarith)
-    have hsq : 0 ≤ ((F.natDegree : ℝ) + 3) * (a - s) ^ 2 := by positivity
-    nlinarith
-  · exact hlinear
+  have hd : (4 : ℝ) ≤ F.natDegree := by exact_mod_cast hdeg
+  exact zigzag_quadratic_eval_mul_neg F.natDegree a b s F
+    (by nlinarith [mul_pos (sub_pos.2 hs.2) (neg_lt_iff_pos_add.1 hs.1)])
+    (zigzagJ_eval_pos_of_splits F hF (by lia) hroots s hFs) (zigzagK_eval_nonneg_of_splits F hF s)
+    (by nlinarith [mul_nonneg (by positivity : (0 : ℝ) ≤ F.natDegree + 2) (sub_nonneg.2 hdisk),
+      mul_nonneg (by positivity : (0 : ℝ) ≤ F.natDegree + 3) (sq_nonneg (a - s))]) hlinear
 
 /-- At each interior root of the linear insertion, the quadratic insertion
 has the opposite sign to its derivative. This is the strict sign input for

@@ -90,19 +90,11 @@ theorem card_filter_Ioc_add_card_filter_gt_eq_card_filter_gt
     {α : Type*} [LinearOrder α] (s : Multiset α) {a b : α} (hab : a ≤ b) :
     (s.filter (fun r => a < r ∧ r ≤ b)).card + (s.filter (b < ·)).card =
       (s.filter (a < ·)).card := by
-  have hIoc :
-      s.filter (fun r => a < r ∧ r ≤ b) =
-        (s.filter (a < ·)).filter (· ≤ b) := by
-    ext r
-    by_cases har : a < r <;> by_cases hrb : r ≤ b <;> simp [har, hrb]
-  have hgt :
-      s.filter (b < ·) =
-        (s.filter (a < ·)).filter (fun r => ¬ r ≤ b) := by
-    ext r
-    by_cases hbr : b < r
-    · simp [hbr, lt_of_le_of_lt hab hbr]
-    · simp [hbr, not_le]
-  rw [hIoc, hgt, ← Multiset.card_add, Multiset.filter_add_not]
+  rw [← Multiset.filter_add_not (b < ·) (s.filter (a < ·)), Multiset.card_add, add_comm,
+    Multiset.filter_filter, Multiset.filter_filter]
+  congr 2
+  · exact Multiset.filter_congr fun r _ => by simpa using hab.trans_lt
+  · exact Multiset.filter_congr fun r _ => by simp [and_comm]
 
 /-- The strict-upper count at `a` is the strict-upper count at `b` plus the
 count in the half-open window `(a, b]`. -/

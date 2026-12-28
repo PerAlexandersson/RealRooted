@@ -35,17 +35,8 @@ theorem coefficientStage_top (N : ℕ) :
   by_cases hi : i.val < N
   · simp [coefficientStage, hi]
   · have hiN : i.val = N := by lia
-    simp only [coefficientStage, hi, ite_false]
-    rw [hiN, resolution.diagonal]
-    simp only [Polynomial.coeff_X_pow, Matrix.one_apply]
-    by_cases hij : i = j
-    · rw [ite_eq_left hij, ite_eq_left]
-      simpa [hij] using hiN
-    · rw [ite_eq_right hij, ite_eq_right]
-      intro hNj
-      apply hij
-      apply Fin.ext
-      simpa [hiN] using hNj.symm
+    simp [coefficientStage, hiN, resolution.diagonal, Matrix.one_apply,
+      Polynomial.coeff_X_pow, Fin.ext_iff, eq_comm]
 
 theorem coefficientStage_succ_apply_of_le (N k : ℕ)
     (i j : Fin (N + 1)) (hi : i.val ≤ k) :

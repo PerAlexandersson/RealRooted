@@ -53,13 +53,9 @@ private theorem aeval_forwardShift_apply_eq_mulVec {k : ℕ}
       simp only [map_add, LinearMap.add_apply, Pi.add_apply, hq, hr,
         Matrix.add_mulVec]
   | monomial n a =>
-      rw [Polynomial.aeval_monomial, Polynomial.aeval_monomial]
-      simp only [mul_apply_eq_comp, Module.algebraMap_end_apply,
-        Matrix.algebraMap_eq_diagonal, Pi.smul_apply, smul_eq_mul]
-      rw [LinearRecurrence.forwardShift_pow_apply,
-        state_add_eq_pow_mulVec hv m n]
-      rw [← Matrix.mulVec_mulVec, Matrix.mulVec_diagonal]
-      simp
+      simp [Polynomial.aeval_monomial, mul_apply_eq_comp, Matrix.algebraMap_eq_diagonal,
+        LinearRecurrence.forwardShift_pow_apply, state_add_eq_pow_mulVec hv m n,
+        ← Matrix.mulVec_mulVec, Matrix.mulVec_diagonal]
 
 /-- The characteristic polynomial of the recurrence encoded by a matrix is
 the characteristic polynomial of that matrix. -/

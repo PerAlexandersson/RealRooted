@@ -214,16 +214,10 @@ theorem Equiv.Perm.patternCount_12_add_inversionCount {n : ℕ}
     (σ : Equiv.Perm (Fin n)) :
     σ.patternCount pattern12 + σ.inversionCount = n.choose 2 := by
   unfold Equiv.Perm.patternCount
-  have hp : List.ofFn pattern12 = ([0, 1] : List (Fin 2)) := by decide
-  rw [hp]
-  have hpat :
-      (List.ofFn σ).patternCount ([0, 1] : List (Fin 2)) =
-        (List.ofFn σ).patternCount ([0, 1] : List Nat) := by
-    convert patternCount_fin_two_nat σ (0 : Fin 2) 1 using 1; norm_num
-  rw [hpat]
-  have hnodup : (List.ofFn σ).Nodup := List.nodup_ofFn.mpr σ.injective
-  have hlist := List.patternCount_12_add_inversion (List.ofFn σ) hnodup
-  rw [← σ.inversionCount_toWord]
-  change (List.ofFn σ).patternCount ([0, 1] : List Nat) +
-      (List.ofFn σ).inversionCount = n.choose 2
-  simpa only [List.length_ofFn] using hlist
+  rw [show List.ofFn pattern12 = ([0, 1] : List (Fin 2)) by decide,
+    show (List.ofFn σ).patternCount ([0, 1] : List (Fin 2)) =
+      (List.ofFn σ).patternCount ([0, 1] : List Nat) by
+        simpa using patternCount_fin_two_nat σ 0 1,
+    ← σ.inversionCount_toWord]
+  simpa only [List.length_ofFn, Equiv.Perm.toWord] using
+    List.patternCount_12_add_inversion (List.ofFn σ) (List.nodup_ofFn.mpr σ.injective)

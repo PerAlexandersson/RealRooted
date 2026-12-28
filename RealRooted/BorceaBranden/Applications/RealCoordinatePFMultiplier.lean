@@ -80,16 +80,10 @@ theorem IsPFMultiplierSequence.mvRealStableOrZero_realCoordinateDiagonalOperator
     MvRealStableOrZero (realCoordinateDiagonalOperator gamma q p) := by
   rw [mvRealStableOrZero_iff_complexifyMv,
     complexifyMv_realCoordinateDiagonalOperator]
-  apply IsPFMultiplierSequence.coordinateDiagonalOperator_preserves_stability
-    hgamma (p.degreeOf q) q
-  · have hpq : p.degreeOf q ≤ p.degreeOf q := le_rfl
-    rw [_root_.MvPolynomial.degreeOf_le_iff] at hpq ⊢
-    intro m hm
-    apply hpq m
-    simpa [complexifyMv,
-      _root_.MvPolynomial.support_map_of_injective p
-        Complex.ofRealHom.injective] using hm
-  · exact hp
+  exact IsPFMultiplierSequence.coordinateDiagonalOperator_preserves_stability hgamma
+    (p.degreeOf q) q (_root_.MvPolynomial.degreeOf_le_iff.mpr fun m hm =>
+      _root_.MvPolynomial.degreeOf_le_iff.mp le_rfl m
+        (_root_.MvPolynomial.support_map_subset _ _ hm)) hp
 
 /-- A nowhere-zero PF multiplier sequence preserves strict real stability in
 one coordinate. -/

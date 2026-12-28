@@ -239,21 +239,16 @@ private lemma geom_sq_mul_phiS_pow (m : ℕ) : geom ^ 2 * phiS ^ (m + 1) =
 
 private lemma coeff_coeff_geom_sq_mul_phiS_pow (m k : ℕ) :
     coeff k (coeff m (geom ^ 2 * phiS ^ (m + 1))) = ((m + 1).choose k : ℝ) * coeff m (Fk k) := by
+  have key (j : ℕ) : sA ^ j * ((m + 1).choose j : Q) * C (coeff m (Fk j)) =
+      C (((m + 1).choose j : ℝ) * coeff m (Fk j)) * X ^ j := by
+    rw [sA, map_mul, map_natCast]
+    ring
   rw [geom_sq_mul_phiS_pow, map_sum, map_sum]
-  simp only [coeff_C_mul, coeff_map]
-  have : ∀ j ∈ range (m + 1 + 1), coeff k (sA ^ j * ((m + 1).choose j : Q) *
-      C (coeff m (Fk j))) = if k = j then ((m + 1).choose k : ℝ) * coeff m (Fk k) else 0 := by
-    intro j _
-    rw [show sA ^ j * ((m + 1).choose j : Q) * C (coeff m (Fk j)) =
-      C (((m + 1).choose j : ℝ) * coeff m (Fk j)) * X ^ j by
-        rw [sA, map_mul, map_natCast]
-        ring, coeff_C_mul_X_pow]
-    split_ifs with h <;> simp_all
-  rw [sum_congr rfl this, sum_ite_eq]
+  simp only [coeff_C_mul, coeff_map, key, coeff_X_pow, mul_ite, mul_one, mul_zero, sum_ite_eq,
+    mem_range]
   split_ifs with h
   · rfl
-  · rw [mem_range] at h
-    rw [Nat.choose_eq_zero_of_lt (by lia), Nat.cast_zero, zero_mul]
+  · rw [Nat.choose_eq_zero_of_lt (by lia), Nat.cast_zero, zero_mul]
 
 open CatalanWordPeaks.GeneratingFunction in
 private theorem exists_series_gammaPolynomial : ∃ G : (Polynomial ℝ)⟦X⟧,

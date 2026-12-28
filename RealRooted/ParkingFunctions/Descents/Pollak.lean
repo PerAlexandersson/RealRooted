@@ -159,15 +159,10 @@ private theorem card_filter_cyclicValueShift (c : Fin (n + 1)) (s k : ℕ) (hs :
   rw [Finset.card_filter]
   simp only [parkingPointCount, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
-  have hv : (w i : ℕ) ≤ n := by have := (w i).isLt; lia
-  have hc : (c : ℕ) ≤ n := by have := c.isLt; lia
   change (if (finCycle c (w i)).val < k then 1 else 0) +
     (s + n - (w i : ℕ)) / (n + 1) = _
-  rw [finCycle_apply]
-  have hval : ((w i + c : Fin (n + 1)) : ℕ) =
-      ((w i : ℕ) + (c : ℕ)) % (n + 1) := Fin.val_add _ _
-  rw [hval, parking_point_div (w i : ℕ) s k _ hv hs hk
-    (parking_shift_residue_cases (w i : ℕ) s (c : ℕ) hv hc hsc)]
+  rw [finCycle_apply, Fin.val_add, parking_point_div (w i : ℕ) s k _ (w i).is_le hs hk
+    (parking_shift_residue_cases (w i : ℕ) s (c : ℕ) (w i).is_le c.is_le hsc)]
   lia
 
 private theorem isParkingWord_cyclicValueShift_iff (c : Fin (n + 1)) (s : ℕ) (hs : s ≤ n)

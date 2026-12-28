@@ -28,19 +28,12 @@ private theorem characteristicDeriv_rightEdge_pos :
     0 < characteristicDeriv rightEdge (realRoot rightEdge) := by
   have hm := realRoot_mem rightEdge_neg
   have hb := rightEdge_mem
-  by_cases hr : 0 ≤ realRoot rightEdge
-  · have hp : 0 ≤ realRoot rightEdge * (realRoot rightEdge - rightEdge) :=
-      mul_nonneg hr (sub_nonneg.mpr hm.1.le)
-    have hR := realCondition_realRoot_pos rightEdge_neg
-    dsimp [realCondition] at hR
-    linarith
-  · have hr0 : realRoot rightEdge ≤ 0 := le_of_not_ge hr
-    have hp : (1 + rightEdge) * realRoot rightEdge ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos (by linarith [hb.1]) hr0
-    have ht : rightEdge * (2 + rightEdge) < 0 :=
-      mul_neg_of_neg_of_pos rightEdge_neg (by linarith [hb.1])
-    dsimp [characteristicDeriv]
-    nlinarith [sq_nonneg (realRoot rightEdge)]
+  have hR := realCondition_realRoot_pos rightEdge_neg
+  dsimp [realCondition, characteristicDeriv] at hR ⊢
+  rcases le_total 0 (realRoot rightEdge) with hr | hr
+  · nlinarith [mul_nonneg hr (sub_nonneg.mpr hm.1.le)]
+  · nlinarith [mul_nonneg (neg_nonneg.mpr hr) (by linarith [hb.1] : 0 ≤ 1 + rightEdge),
+      mul_neg_of_neg_of_pos rightEdge_neg (by linarith [hb.1] : 0 < 2 + rightEdge)]
 
 private theorem pairImagSq_rightEdge : pairImagSq rightEdge (realRoot rightEdge) = 0 := by
   have h := characteristicDeriv_sq_mul_pairImagSq (characteristic_realRoot rightEdge_neg)

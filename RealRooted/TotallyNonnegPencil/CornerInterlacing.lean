@@ -47,14 +47,10 @@ theorem checkerboardPencil_add_single_left {n : ℕ}
         (B.submatrix Fin.succ Fin.succ) := by
   have hm : (A + single 0 0 c).map C + (X : ℝ[X]) • (checkerboard B).map C =
       A.map C + (X : ℝ[X]) • (checkerboard B).map C + single 0 0 (C c) := by
-    apply Matrix.ext
-    intro i j
-    by_cases hi : i = 0 <;> by_cases hj : j = 0 <;>
-      simp [hi, hj, eq_comm, add_comm, add_assoc]
-  unfold checkerboardPencil
-  rw [hm, det_add_single_zero_zero]
-  congr 2
-  congr 1
+    ext i j
+    by_cases hi : i = 0 <;> by_cases hj : j = 0 <;> simp [hi, hj, eq_comm, add_comm, add_assoc]
+  simp only [checkerboardPencil, hm, det_add_single_zero_zero]
+  congr 3
   ext i j
   simp [checkerboard, pow_succ]
 

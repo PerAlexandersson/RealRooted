@@ -52,15 +52,9 @@ theorem compression_eq_schurSzegoComp (N ℓ : ℕ) (p : ℝ[X]) :
   ext k
   rw [coeff_compression, coeff_C_mul, coeff_schurSzegoComp]
   by_cases hk : k ≤ N
-  · rw [ite_eq_left hk, ite_eq_left hk]
-    have hchoose : (Nat.choose N k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
-    have hmu : multiplier N ℓ k =
-        (((N.factorial : ℝ) / ((N + ℓ).factorial : ℝ)) *
-          (commonKernel (N + ℓ)).coeff k) / (Nat.choose N k : ℝ) := by
-      apply (eq_div_iff hchoose).mpr
-      simpa only [mul_comm] using choose_mul_multiplier N ℓ k hk
-    rw [hmu]
-    ring
+  · rw [ite_eq_left hk, ite_eq_left hk, ← mul_div_assoc,
+      eq_div_iff (Nat.cast_ne_zero.2 (Nat.choose_pos hk).ne')]
+    linear_combination p.coeff k * choose_mul_multiplier N ℓ k hk
   · simp only [hk, ite_false, mul_zero]
 
 /-- Normalization of the shifted multiplier. -/

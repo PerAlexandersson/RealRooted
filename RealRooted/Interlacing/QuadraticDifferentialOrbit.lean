@@ -156,14 +156,9 @@ theorem IsQuadraticDifferentialOrbit.newtonSum_two_eq
       (hshape.2.symm ▸ hn), hshape.2,
       coeff_pred_eq_firstMoment hP (by lia), coeff_pred_pred_eq_moments hP hn]
     ring
-  · interval_cases n
-    · rw [hP.1]
-      norm_num [newtonSum, complexNewtonSum, complexRoots,
-        quadraticOrbitSecondMoment, Multiset.powerSum]
-    · rw [hP.2 0, hP.1]
-      norm_num [rhoGammaOperator_eq, newtonSum, complexNewtonSum,
-        complexRoots, quadraticOrbitSecondMoment, Multiset.powerSum]
-      norm_cast
+  · interval_cases n <;> norm_num [hP.1, hP.2 0, rhoGammaOperator_eq, newtonSum, complexNewtonSum,
+      complexRoots, quadraticOrbitSecondMoment, Multiset.powerSum]
+    norm_cast
 
 /-- Cauchy--Schwarz for the first two Newton sums of a real-splitting polynomial. -/
 theorem newtonSum_one_sq_le_natDegree_mul_newtonSum_two_of_splits

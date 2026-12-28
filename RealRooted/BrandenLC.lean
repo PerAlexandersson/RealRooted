@@ -616,17 +616,11 @@ private lemma coeff_UVX2 (n : ℕ) (a : ℕ → ℂ) (s : ℂ) (m : ℕ) :
         if m = i + (n - l) + 2 then (a i * s ^ i) * (a l * (-s) ^ l) else 0 := by
   have : Upol n a s * Vpol n a s * X ^ 2 = ∑ i ∈ range (n + 1), ∑ l ∈ range (n + 1),
       C ((a i * s ^ i) * (a l * (-s) ^ l)) * X ^ (i + (n - l) + 2) := by
-    rw [Upol, Vpol, sum_mul_sum, sum_mul]
-    refine sum_congr rfl fun i _ => ?_
-    rw [sum_mul]
-    refine sum_congr rfl fun l _ => ?_
+    simp_rw [Upol, Vpol, sum_mul_sum, sum_mul]
+    refine sum_congr rfl fun i _ => sum_congr rfl fun l _ => ?_
     simp only [map_mul, map_pow, map_neg, pow_add]
     ring
-  rw [this, finsetSum_coeff]
-  refine sum_congr rfl fun i _ => ?_
-  rw [finsetSum_coeff]
-  refine sum_congr rfl fun l _ => ?_
-  rw [coeff_C_mul_X_pow]
+  simp only [this, finsetSum_coeff, coeff_C_mul_X_pow]
 
 /-- Evaluate `kappa` on the product of the two coefficient polynomials. -/
 private theorem kappa_UV (n : ℕ) (a : ℕ → ℂ) (ha : ∀ k, n < k → a k = 0) (s : ℂ) :

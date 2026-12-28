@@ -177,16 +177,11 @@ lemma StrictMono.prod_sub_mul_prod_sub_neg_of_interlacing {n : ℕ}
     (k : Fin n) :
     (∏ j ∈ Finset.univ.erase k, (s k - s j)) *
       (∏ j : Fin n, (s k - r j)) < 0 := by
-  rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ k)]
-  have h_prod : 0 < (∏ j ∈ Finset.univ.erase k, (s k - s j)) *
-      (∏ j ∈ Finset.univ.erase k, (s k - r j)) := by
-    rw [← Finset.prod_mul_distrib]
-    refine Finset.prod_pos fun x hx ↦ ?_
-    rcases lt_or_gt_of_ne (Finset.ne_of_mem_erase hx) with h | h
-    · exact mul_pos (sub_pos.mpr (hs h)) (sub_pos.mpr (hint' x k h))
-    · exact mul_pos_of_neg_of_neg (sub_neg.mpr (hs h))
-        (sub_neg.mpr (lt_trans (hs h) (hint x)))
-  nlinarith [hint k]
+  rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ k), ← mul_assoc, ← Finset.prod_mul_distrib]
+  refine mul_neg_of_pos_of_neg (Finset.prod_pos fun x hx ↦ ?_) (sub_neg.mpr (hint k))
+  rcases lt_or_gt_of_ne (Finset.ne_of_mem_erase hx) with h | h
+  · nlinarith [hs h, hint' x k h]
+  · nlinarith [hs h, hint x]
 
 lemma Polynomial.eval_derivative_prod_X_sub_C_univ_at_root {n : ℕ} (r : Fin n → ℝ)
     (k : Fin n) :

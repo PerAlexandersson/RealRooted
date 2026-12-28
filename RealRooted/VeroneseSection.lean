@@ -431,17 +431,9 @@ theorem VeronesePairFullyInterlacing.sectionPair {a b : ℕ → ℝ} {r i j : �
     FullyInterlacingPair (veronesePairSectionSeq r a b i)
       (veronesePairSectionSeq r a b j) :=
   fun n rows cols hrows hcols => by
-  let rows' : Fin n → ℕ := fun row => veronesePairSelectRowMap r i j (rows row)
-  have hi : i < 2 * r := lt_trans hij hj
-  have hrows' : StrictMono rows' := (strictMono_veronesePairSelectRowMap hr hij hj).comp hrows
-  have hminor :
-      submatrix
-          (lacePair (veronesePairSectionSeq r a b i)
-            (veronesePairSectionSeq r a b j)) rows cols =
-        submatrix (veronesePairLace r a b) rows' cols := by
-    ext row col
-    simp [submatrix, rows', lacePair_veronesePairSectionSeq hi hj]
-  simpa [hminor] using h hrows' hcols
+  convert h ((strictMono_veronesePairSelectRowMap hr hij hj).comp hrows) hcols using 2
+  ext row col
+  simp [submatrix, lacePair_veronesePairSectionSeq (lt_trans hij hj) hj]
 
 /-- Pairwise version of `fullyInterlacingPair_veronesePair`: starting from a
 fully interlacing pair, any ordered pair in the interleaved Veronese sequence

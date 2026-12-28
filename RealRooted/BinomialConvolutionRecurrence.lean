@@ -63,15 +63,11 @@ theorem binomialConvolution_parameter_addition (w : ℝ[X]) {θ η : ℝ}
     (hR : ∀ n, R (n + 1) = X * R n + C (θ + η)⁻¹ * w * (R n).derivative)
     (n : ℕ) :
     binomialConvolution P Q (θ / (θ + η)) (η / (θ + η)) n = R n := by
-  have ht : θ + η ≠ 0 := (add_pos hθ hη).ne'
-  have ha : θ / (θ + η) * θ⁻¹ = (θ + η)⁻¹ := by field_simp
-  have hb : η / (θ + η) * η⁻¹ = (θ + η)⁻¹ := by field_simp
-  have hab : θ / (θ + η) + η / (θ + η) = 1 := by rw [← add_div, div_self ht]
   induction n with
   | zero => simp [hP0, hQ0, hR0]
   | succ n ih =>
-      rw [binomialConvolution_succ_derivative w θ⁻¹ η⁻¹ _ _ _ hP hQ ha hb,
-        hab, C_1, one_mul, ih, hR]
+    rw [binomialConvolution_succ_derivative w _ _ (θ / (θ + η)) (η / (θ + η)) (θ + η)⁻¹ hP hQ
+      (by field_simp) (by field_simp), ← add_div, div_self (by positivity), C_1, one_mul, ih, hR]
 
 /-- Parameter addition uses the existing derivative-product powers of `X`;
 only coefficients zero and one of the derivative products affect these rows. -/

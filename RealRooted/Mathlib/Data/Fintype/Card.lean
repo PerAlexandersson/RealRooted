@@ -33,17 +33,13 @@ theorem card_eq_card_mul_card_subtype_of_existsUnique_equiv
     (P : X → Prop) [DecidablePred P]
     (h : ∀ x : X, ∃! c : C, P (act c x)) :
     Fintype.card X = Fintype.card C * Fintype.card {x : X // P x} := by
-  classical
-  have hc (x : X) : Fintype.card {c : C // P (act c x)} = 1 :=
-    (Fintype.card_subtype _).trans ((existsUnique_iff_card_one _).mp (h x))
   calc
-    Fintype.card X = ∑ x : X, Fintype.card {c : C // P (act c x)} := by simp [hc]
+    Fintype.card X = ∑ x : X, Fintype.card {c : C // P (act c x)} := by
+      simp [fun x => (Fintype.card_subtype _).trans ((existsUnique_iff_card_one _).mp (h x))]
     _ = ∑ c : C, Fintype.card {x : X // P (act c x)} := by
-      simp only [Fintype.card_subtype, Finset.card_filter]
-      exact Finset.sum_comm
-    _ = ∑ _c : C, Fintype.card {x : X // P x} := by
-      apply Finset.sum_congr rfl
-      exact fun c _ => Fintype.card_congr (act c).subtypeEquivOfSubtype
-    _ = Fintype.card C * Fintype.card {x : X // P x} := by simp
+      simpa only [Fintype.card_subtype, Finset.card_filter] using Finset.sum_comm
+    _ = Fintype.card C * Fintype.card {x : X // P x} := by
+      rw [Finset.sum_const_nat fun c _ => Fintype.card_congr (act c).subtypeEquivOfSubtype,
+        Finset.card_univ]
 
 end Fintype

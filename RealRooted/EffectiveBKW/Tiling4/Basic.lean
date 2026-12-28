@@ -420,11 +420,7 @@ theorem amplitude_ne_zero {t r : ℝ} (hr : characteristic t r = 0)
   rw [h0, one_mul] at h1
   subst r
   have hp : t * (t + 3) = 0 := by nlinarith [h2]
-  have ht3 : t = -3 := by
-    rcases mul_eq_zero.mp hp with h | h
-    · exact (ht h).elim
-    · linarith
-  subst t
+  obtain rfl : t = -3 := by linarith [(mul_eq_zero.mp hp).resolve_left ht]
   norm_num [characteristic] at hr
 
 /-- The chosen eigenvalue varies continuously with any continuous real-root branch. -/

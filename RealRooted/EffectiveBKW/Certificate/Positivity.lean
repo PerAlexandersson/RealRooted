@@ -54,16 +54,12 @@ theorem bernsteinEval_pos {p : List ℝ} (hne : p ≠ []) (hp : ∀ a ∈ p, 0 <
   | nil => exact (hne rfl).elim
   | cons a p ih =>
     have ha := hp a (by simp)
-    have ht : ∀ b ∈ p, 0 < b := fun b hb => hp b (by simp [hb])
     cases p with
     | nil => simpa [bernsteinEval] using ha
     | cons b p =>
-      by_cases hz' : 0 < z
-      · exact add_pos_of_pos_of_nonneg (mul_pos ha (pow_pos hz' _))
-          (mul_nonneg hx (bernsteinEval_nonneg (fun c hc => (ht c hc).le) hx hz))
-      · have hx' : 0 < x := by linarith
-        exact add_pos_of_nonneg_of_pos (mul_nonneg ha.le (pow_nonneg hz _))
-          (mul_pos hx' (ih (by simp) ht))
+      have := ih (by simp) fun c hc => hp c (by simp [hc])
+      rw [bernsteinEval]
+      rcases (show 0 < x ∨ 0 < z by contrapose! hs; linarith) with h | h <;> positivity
 
 /-- The denominator-cleared coordinates of a rational interval form a positive simplex. -/
 private theorem bernsteinEval_pos_on_interval {p : List ℝ} (hne : p ≠ [])

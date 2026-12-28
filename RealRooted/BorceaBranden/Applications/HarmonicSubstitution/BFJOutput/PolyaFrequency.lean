@@ -28,16 +28,12 @@ theorem MvRealStable.bfjOutput_isPF
     (hPnn : MvPolynomial.HasNonnegCoeffs P)
     (hQnn : MvPolynomial.HasNonnegCoeffs Q) :
     IsPFPolynomial (MvPolynomial.bfjOutput P Q b) := by
-  apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
-    (hPnn.bfjOutput hQnn b)
-  change MvUpperHalfPlaneStable (MvPolynomial.map Complex.ofRealHom P) at hPstable
-  change MvUpperHalfPlaneStable (MvPolynomial.map Complex.ofRealHom Q) at hQstable
-  have hout := hPstable.bfjOutput_zero_or hQstable
+  refine IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits (hPnn.bfjOutput hQnn b) ?_
+  have hout := MvUpperHalfPlaneStable.bfjOutput_zero_or hPstable hQstable
     (hQhom.map Complex.ofRealHom)
-  rw [← MvPolynomial.map_bfjOutput] at hout
-  rcases hout with hzero | hstable
-  · exact Or.inl ((Polynomial.map_eq_zero_iff Complex.ofReal_injective).mp hzero)
-  · exact Or.inr hstable.splits_complexify
+  rw [complexifyMv, complexifyMv, ← MvPolynomial.map_bfjOutput] at hout
+  exact hout.imp (Polynomial.map_eq_zero_iff Complex.ofReal_injective).mp
+    IsUpperHalfPlaneStable.splits_complexify
 
 end
 

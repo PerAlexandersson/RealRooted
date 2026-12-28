@@ -227,19 +227,13 @@ private theorem Lvl.mid_cons (h : Lvl n A B C) {k : ℕ} (hk : k ≤ n) :
 private theorem Lvl.mid_end (h : Lvl n A B C) :
     Interl (X * ∑ j ∈ Finset.range 0, A j + ∑ j ∈ Finset.Ico 0 (n + 1), B j)
       (X * ∑ j ∈ Finset.range (n + 1), A j + ∑ j ∈ Finset.Ico (n + 1) (n + 1), B j) := by
-  have hsum : ∑ j ∈ Finset.Ico 0 (n + 1), B j =
-      ∑ j ∈ Finset.range (n + 1), A j + ∑ j ∈ Finset.range (n + 1), C j := by
-    rw [← Finset.sum_add_distrib, ← Finset.range_eq_Ico]
-    exact Finset.sum_congr rfl fun j _ => h.add j
   have hAC : Interl (∑ j ∈ Finset.range (n + 1), A j) (∑ j ∈ Finset.range (n + 1), C j) :=
     Interl.finsetSum_pairwise_of_nonneg _ _ _ _ (fun l hl m hm => h.AC l m
-      (by have := Finset.mem_range.1 hl; lia) (by have := Finset.mem_range.1 hm; lia))
+      (Nat.le_of_lt_succ (Finset.mem_range.1 hl)) (Nat.le_of_lt_succ (Finset.mem_range.1 hm)))
       (fun _ _ => h.nnA _) fun _ _ => h.nnC _
-  have hAB : Interl (∑ j ∈ Finset.range (n + 1), A j)
-      (∑ j ∈ Finset.Ico 0 (n + 1), B j) := by
-    rw [hsum]
-    exact interl_add_right_of_common_left_of_nonneg (Interl.refl (h.splitsSA le_rfl)) hAC
-      (h.nnSA _) (h.nnSC _)
+  have hAB := interl_add_right_of_common_left_of_nonneg (Interl.refl (h.splitsSA le_rfl)) hAC
+    (h.nnSA _) (h.nnSC _)
+  simp only [← Finset.sum_add_distrib, ← h.add] at hAB
   simpa using interl_mul_X_of_interl hAB (h.nnSA _) (h.nnSB _)
 
 private theorem Lvl.mid_row (h : Lvl n A B C) {i j : ℕ} (hij : i < j) (hj : j ≤ n + 1) :

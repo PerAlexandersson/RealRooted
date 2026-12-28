@@ -143,17 +143,11 @@ lemma StrictInterl.fPolynomial_pad_of_mul_X_add_one
     (hmk : m ≤ k)
     (huv : StrictInterl (fPolynomial m u) ((X + 1) * fPolynomial m v)) :
     StrictInterl (fPolynomial k u) (fPolynomial (k + 1) v) := by
-  have hcommon :=
+  rw [fPolynomial_pad_by_X_add_one_pow hu_deg hmk,
+    fPolynomial_pad_by_X_add_one_pow hv_deg (by lia),
+    show k + 1 - m = (k - m) + 1 by lia, pow_succ, mul_assoc]
+  simpa [sub_eq_add_neg] using
     (strictInterl_iff_strictInterl_mul_X_add_one_pow_both (n := k - m)).mpr huv
-  have hleft : fPolynomial k u = (X + 1) ^ (k - m) * fPolynomial m u :=
-    fPolynomial_pad_by_X_add_one_pow hu_deg hmk
-  have hright : fPolynomial (k + 1) v =
-      (X + 1) ^ (k - m) * ((X + 1) * fPolynomial m v) := by
-    rw [fPolynomial_pad_by_X_add_one_pow hv_deg (by lia)]
-    rw [show k + 1 - m = (k - m) + 1 by lia, pow_succ]
-    ring
-  rw [hleft, hright]
-  simpa [sub_eq_add_neg] using hcommon
 
 private lemma fPolynomial_roots_ge_neg_one
     {d : ℕ} {p : ℝ[X]}
@@ -243,12 +237,7 @@ theorem StrictInterl.fPolynomial_sequence_pred
     {n : ℕ} :
     StrictInterl (fPolynomial n (q n))
       (fPolynomial (n + 1) (q (n + 1))) := by
-  have hqn_deg : (q n).natDegree ≤ n := by rw [hq_deg]; grind
-  have hqnext_deg : (q (n + 1)).natDegree ≤ n := by rw [hq_deg]; grind
-  have hmax : n = max (q n).natDegree (q (n + 1)).natDegree := by
-    rw [hq_deg, hq_deg]
-    grind
   exact StrictInterl.fPolynomial_sequence_of_box q hq_nonneg hq_ne hq_splits hq_interl
-    hqn_deg hqnext_deg hmax le_rfl
+    (m := n) (by simp [hq_deg]) (by simp [hq_deg]) (by simp [hq_deg]) le_rfl
 
 end RealRooted

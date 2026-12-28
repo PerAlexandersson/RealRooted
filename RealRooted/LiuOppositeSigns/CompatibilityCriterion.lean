@@ -95,16 +95,11 @@ theorem compatible_iff_rootCountBranchesReduced
     (hsgn : OppositeLeadingSigns f g)
     (hf_deg : f.natDegree ≠ 0) (hg_deg : g.natDegree ≠ 0) :
     Compatible f g ↔ RootCountBranchesReduced f g := by
-  constructor
-  · intro hcompat
-    by_cases hno : NoCommonRoots f g
-    · exact Or.inl ⟨hno, RootCountBranches.of_compatible_of_noCommonRoots
-        hf hg hsgn hno hf_deg hg_deg hcompat⟩
-    · exact Or.inr
-        (CommonRootDeletionCompatibleBranch.of_compatible_of_not_noCommonRoots
-          hcompat hno)
-  · intro hbranches
-    rcases hbranches with hbranches | hcommon
+  refine ⟨fun hcompat => ?_, ?_⟩
+  · by_cases hno : NoCommonRoots f g
+    · exact Or.inl ⟨hno, .of_compatible_of_noCommonRoots hf hg hsgn hno hf_deg hg_deg hcompat⟩
+    · exact Or.inr (.of_compatible_of_not_noCommonRoots hcompat hno)
+  · rintro (hbranches | hcommon)
     · exact RootCountBranches.compatible hf hg hsgn hbranches.2
     · exact hcommon.compatible
 

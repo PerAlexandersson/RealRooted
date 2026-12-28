@@ -97,18 +97,9 @@ theorem coeff_binaryRunTransform_eq_sum_range
     (binaryRunTransform n p).coeff k =
       ∑ m ∈ Finset.range (n + 1),
         p.coeff m * (binaryRunPolynomial n m).coeff k := by
-  rw [binaryRunTransform, Polynomial.basisTransform, Polynomial.sum_def,
-    Polynomial.finsetSum_coeff]
+  rw [binaryRunTransform, Polynomial.basisTransform,
+    Polynomial.sum_over_range' _ (by simp) _ (Nat.lt_succ_of_le hp), Polynomial.finsetSum_coeff]
   simp only [Polynomial.coeff_C_mul]
-  apply Finset.sum_subset
-  · intro m hm
-    rw [Finset.mem_range]
-    exact Nat.lt_succ_of_le <|
-      (Polynomial.le_natDegree_of_ne_zero
-        (Polynomial.mem_support_iff.mp hm)).trans hp
-  · intro m hmrange hmsupport
-    rw [Polynomial.notMem_support_iff.mp hmsupport]
-    simp
 
 /-- Away from the constant basis image, the coefficient of `X^k` in
 `J_{n,m}` is the defining normalized binary-run count. -/
@@ -163,17 +154,8 @@ theorem coeff_comp_binaryRunPolynomial (n m k : ℕ) (hm0 : 0 < m) :
         (((Nat.choose (m - 1) (r - 1) : ℝ) *
             (Nat.choose (n + 1 - m) r : ℝ)) /
           (Nat.choose n m : ℝ)) * (Nat.choose r k : ℝ) := by
-  rw [binaryRunPolynomial, ite_eq_right (ne_of_gt hm0)]
-  change ((Polynomial.compRingHom (X + 1))
-    (∑ r ∈ Finset.Icc 1 n,
-      monomial r
-        (((Nat.choose (m - 1) (r - 1) : ℝ) *
-            (Nat.choose (n + 1 - m) r : ℝ)) /
-          (Nat.choose n m : ℝ)))).coeff k = _
-  rw [map_sum]
-  simp only [Polynomial.coe_compRingHom_apply,
-    Polynomial.finsetSum_coeff, monomial_comp, coeff_C_mul,
-    coeff_X_add_one_pow]
+  rw [binaryRunPolynomial, ite_eq_right hm0.ne', Polynomial.sum_comp, finsetSum_coeff]
+  simp only [monomial_comp, coeff_C_mul, coeff_X_add_one_pow]
 
 private theorem binaryRun_weighted_sum_pos (n m k : ℕ) (hm0 : 0 < m)
     (hm : m ≤ n) (hk : k ≤ m) (hkA : k ≤ n + 1 - m)
@@ -366,19 +348,13 @@ theorem natDegree_binaryRunTransform_le {n : ℕ} {p : ℝ[X]}
 theorem binaryRunPolynomial_reflection (n m : ℕ)
     (hm0 : 0 < m) (hm : m ≤ n) :
     binaryRunPolynomial n (n + 1 - m) = binaryRunPolynomial n m := by
-  have hreflect0 : 0 < n + 1 - m := by lia
-  have hreflect_le : n + 1 - m ≤ n := by lia
-  have hshift :
-      (binaryRunPolynomial n (n + 1 - m)).comp (X + 1) =
-        (binaryRunPolynomial n m).comp (X + 1) := by
+  have hshift : (binaryRunPolynomial n (n + 1 - m)).comp (X + 1) =
+      (binaryRunPolynomial n m).comp (X + 1) := by
     ext k
-    rw [coeff_comp_binaryRunPolynomial_all n (n + 1 - m) k
-        hreflect0 hreflect_le,
-      coeff_comp_binaryRunPolynomial_all n m k hm0 hm]
-    have hsub : n + 1 - (n + 1 - m) = m := by lia
-    rw [hsub]
+    rw [coeff_comp_binaryRunPolynomial_all n (n + 1 - m) k (by lia) (by lia),
+      coeff_comp_binaryRunPolynomial_all n m k hm0 hm, show n + 1 - (n + 1 - m) = m by lia]
     ring
-  have hinverse := congrArg (fun p : ℝ[X] => p.comp (X - 1)) hshift
-  simpa [Polynomial.comp_assoc] using hinverse
+  have := congrArg (fun p : ℝ[X] => p.comp (X - 1)) hshift
+  simpa [Polynomial.comp_assoc] using this
 
 end RealRooted

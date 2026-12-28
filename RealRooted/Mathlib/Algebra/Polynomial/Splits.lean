@@ -152,20 +152,13 @@ above `x` have positive normalized product. -/
 theorem Splits.eval_mul_leadingCoeff_neg_one_pow_pos
     {p : ℝ[X]} (hp_ne : p ≠ 0) (hp : p.Splits) {x : ℝ} (hx : ¬ p.IsRoot x) :
     0 < p.eval x * p.leadingCoeff * (-1) ^ (p.roots.filter (x < ·)).card := by
-  have hlc_ne : p.leadingCoeff ≠ 0 :=
-    Polynomial.leadingCoeff_ne_zero.mpr hp_ne
   have hroots : ∀ r ∈ p.roots, r ≠ x := by
-    intro r hr hrx
+    rintro r hr rfl
     simp_all
-  have hkey : p.eval x * p.leadingCoeff * (-1) ^ (p.roots.filter (x < ·)).card =
-      (p.leadingCoeff * p.leadingCoeff) *
-        ((p.roots.map (fun r ↦ x - r)).prod *
-          (-1) ^ (p.roots.filter (x < ·)).card) := by
-    rw [hp.eval_eq_prod_roots x]
-    ring
-  rw [hkey]
-  exact mul_pos (mul_self_pos.mpr hlc_ne)
-    (prod_sub_mul_neg_one_pow_pos p.roots x hroots)
+  convert mul_pos (mul_self_pos.mpr (leadingCoeff_ne_zero.mpr hp_ne))
+    (prod_sub_mul_neg_one_pow_pos p.roots x hroots) using 1
+  rw [hp.eval_eq_prod_roots x]
+  ring
 
 /-- Sign of a splitting polynomial at a non-root, counted by roots strictly
 above the point. -/
@@ -215,15 +208,10 @@ theorem Splits.eval_mul_eval_neg_of_odd_card_roots_gt_add
       Odd ((p.roots.filter (x < ·)).card +
         (q.roots.filter (y < ·)).card)) :
     p.eval x * q.eval y < 0 := by
-  have hp_eval_ne : p.eval x ≠ 0 := by simpa [Polynomial.IsRoot.def] using hxp
-  have hq_eval_ne : q.eval y ≠ 0 := by simpa [Polynomial.IsRoot.def] using hyq
   have hp_even := hp.eval_pos_iff_even_card_roots_gt hp_pos hxp
   have hq_even := hq.eval_pos_iff_even_card_roots_gt hq_pos hyq
-  have hp_odd := hp.eval_neg_iff_odd_card_roots_gt hp_pos hxp
-  have hq_odd := hq.eval_neg_iff_odd_card_roots_gt hq_pos hyq
-  by_cases hpx_pos : 0 < p.eval x
-  · exact mul_neg_of_pos_of_neg hpx_pos (by grind [Nat.odd_add])
-  · exact mul_neg_of_neg_of_pos (by grind) (by grind [Nat.odd_add])
+  rw [mul_neg_iff]
+  grind [Nat.odd_add, Polynomial.IsRoot.def, Nat.not_even_iff_odd]
 
 /-- Upper-threshold difference form of the sign/parity bridge.
 

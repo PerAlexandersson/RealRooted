@@ -51,18 +51,14 @@ private theorem coeff_rootDeletionFactor_eq_zero_of_lt {n : ℕ} (r : Fin n → 
     (rootDeletionFactor r S).coeff j = 0 := by
   classical
   induction S using Finset.induction generalizing j with
-  | empty =>
-    rw [rootDeletionFactor_empty]
-    have hj0 : j ≠ 0 := by simp only [Finset.card_empty] at hj; lia
-    simp [Polynomial.coeff_one, hj0]
+  | empty => simp_all [rootDeletionFactor_empty, Polynomial.coeff_one, Nat.pos_iff_ne_zero]
   | insert a S ha ih =>
     rw [rootDeletionFactor_insert r ha, Polynomial.coeff_mul]
     refine Finset.sum_eq_zero fun x hx ↦ ?_
     have hsum : x.1 + x.2 = j := Finset.mem_antidiagonal.mp hx
     by_cases hx1 : 2 ≤ x.1
     · rw [coeff_one_add_C_mul_X_of_ge_two (r a) hx1, zero_mul]
-    · have hcard : (insert a S).card = S.card + 1 := Finset.card_insert_of_notMem ha
-      rw [ih (by lia), mul_zero]
+    · rw [ih (by lia [Finset.card_insert_of_notMem ha]), mul_zero]
 
 private theorem rootDeletionFactor_singleton {n : ℕ} (r : Fin n → ℝ) (i : Fin n) :
     rootDeletionFactor r {i} = 1 + Polynomial.C (r i) * Polynomial.X := by

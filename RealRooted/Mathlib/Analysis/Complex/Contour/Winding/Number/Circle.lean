@@ -52,17 +52,12 @@ theorem windingNumber_circleMap_eq_circleIntegral {c w : ℂ} {R : ℝ}
   have hcont : ContinuousOn (circleMap c R) (Set.uIcc 0 (2 * Real.pi)) :=
     (continuous_circleMap c R).continuousOn
   have hderiv : Continuous (fun θ => deriv (circleMap c R) θ) := by
-    simp only [deriv_circleMap]
-    exact (continuous_circleMap 0 R).mul continuous_const
-  have hint : IntervalIntegrable
-      (fun t => (circleMap c R t - w)⁻¹ * deriv (circleMap c R) t)
-      MeasureTheory.volume 0 (2 * Real.pi) :=
-    intervalIntegrable_inv_sub_mul_deriv hcont (fun t _ => havoid t)
-      (hderiv.intervalIntegrable _ _)
-  rw [windingNumber_eq_integral_of_avoidance hcont (fun t _ => havoid t) hint]
+    simpa only [deriv_circleMap] using (continuous_circleMap 0 R).mul_const _
+  rw [windingNumber_eq_integral_of_avoidance hcont (fun t _ => havoid t)
+    (intervalIntegrable_inv_sub_mul_deriv hcont (fun t _ => havoid t)
+      (hderiv.intervalIntegrable _ _))]
   congr 1
-  simp only [circleIntegral, smul_eq_mul]
-  exact intervalIntegral.integral_congr fun θ _ => mul_comm _ _
+  simp [circleIntegral, mul_comm]
 
 /-- A positively oriented circle has winding number one about every point in its interior. -/
 theorem windingNumber_circleMap_eq_one_of_dist_lt {c w : ℂ} {R : ℝ}

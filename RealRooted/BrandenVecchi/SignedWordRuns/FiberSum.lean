@@ -264,13 +264,9 @@ theorem coeff_signedSkeletonRunSeries
         signedRunLengthSummand weight skeleton lengths := by
   classical
   rw [signedSkeletonRunSeries, signedRunLengthFiber]
-  apply coeff_prod_eq_sum_filter
-  · intro lengths hvalid
-    rw [signedRunLengthSummand]
-    exact Finset.prod_congr rfl fun i _ =>
-      coeff_signedRunSeries_of_assignment weight hvalid i
-  · intro lengths hinvalid
-    obtain ⟨i, hi⟩ := exists_coeff_signedRunSeries_eq_zero_of_not_assignment weight hinvalid
+  refine coeff_prod_eq_sum_filter _ _ _ (fun lengths hvalid => ?_) (fun lengths hinvalid => ?_) n
+  · exact Finset.prod_congr rfl fun i _ => coeff_signedRunSeries_of_assignment weight hvalid i
+  · obtain ⟨i, hi⟩ := exists_coeff_signedRunSeries_eq_zero_of_not_assignment weight hinvalid
     exact Finset.prod_eq_zero (Finset.mem_univ i) hi
 
 /-! ## Realizing a fiber as canonical run data -/

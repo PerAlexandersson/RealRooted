@@ -72,19 +72,13 @@ theorem cauchy_interlacing_forward {S : Matrix (Fin n) (Fin n) 𝕜} (hS : S.IsH
     (v : EuclideanSpace 𝕜 (Fin n)) (c : ℝ) :
     mapG S hS (v, c) ∈
       polytopeG (fun i ↦ hS.eigenvaluesInc (Fin.cast (Fintype.card_fin n).symm i)) := by
-  let T := borderedMatrix S v c
-  have hT : T.IsHermitian := isHermitian_borderedMatrix hS v c
-  have hsub : T.submatrix (Fin.last n).succAbove (Fin.last n).succAbove = S := by
+  have hsub : (borderedMatrix S v c).submatrix (Fin.last n).succAbove
+      (Fin.last n).succAbove = S := by
     simpa only [Fin.succAbove_last] using borderedMatrix_submatrix_castSucc S v c
   intro i
-  have h := RealRooted.cauchy_interlacing 𝕜 T hT (Fin.last n) i.rev
-  have h' : RealRooted.sortedEigenvalues T hT i.rev.succ ≤
-      RealRooted.sortedEigenvalues S hS i.rev ∧
-      RealRooted.sortedEigenvalues S hS i.rev ≤
-        RealRooted.sortedEigenvalues T hT i.rev.castSucc := by
-    simpa only [hsub] using h
-  simpa only [mapG_apply, eigenvaluesInc_eq_sortedEigenvalues_rev,
-    Fin.rev_castSucc, Fin.rev_succ] using h'
+  simpa only [hsub, mapG_apply, eigenvaluesInc_eq_sortedEigenvalues_rev, Fin.rev_castSucc,
+    Fin.rev_succ] using RealRooted.cauchy_interlacing 𝕜 _ (isHermitian_borderedMatrix hS v c)
+      (Fin.last n) i.rev
 
 /-- Along an eigenbasis matrix `Q` with monotone eigenvalue tuple `lam`, the ascending eigenvalues
 of `S` agree with `lam`. -/
