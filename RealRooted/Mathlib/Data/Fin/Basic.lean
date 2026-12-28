@@ -25,16 +25,9 @@ theorem succAbove_triple_eq_castSucc_of_right_lt
     p.succAbove i.castSucc.castSucc = i.castSucc.castSucc.castSucc ∧
       p.succAbove i.succ.castSucc = i.succ.castSucc.castSucc ∧
       p.succAbove i.succ.succ = i.succ.succ.castSucc := by
-  change (i : ℕ) + 2 < (p : ℕ) at h
-  have hleft : i.castSucc.castSucc.castSucc < p := by
-    change (i : ℕ) < (p : ℕ)
-    lia
-  have hcenter : i.succ.castSucc.castSucc < p := by
-    change (i : ℕ) + 1 < (p : ℕ)
-    lia
-  exact ⟨Fin.succAbove_of_castSucc_lt p _ hleft,
-    Fin.succAbove_of_castSucc_lt p _ hcenter,
-    Fin.succAbove_of_castSucc_lt p _ h⟩
+  refine ⟨Fin.succAbove_of_castSucc_lt p _ ?_, Fin.succAbove_of_castSucc_lt p _ ?_,
+    Fin.succAbove_of_castSucc_lt p _ h⟩ <;>
+  simp only [Fin.lt_def, Fin.val_castSucc, Fin.val_succ] at h ⊢ <;> lia
 
 /-- `succAbove` shifts three consecutive coordinates lying after the omitted index. -/
 theorem succAbove_triple_eq_succ_of_le_left
@@ -43,16 +36,9 @@ theorem succAbove_triple_eq_succ_of_le_left
     p.succAbove i.castSucc.castSucc = i.castSucc.castSucc.succ ∧
       p.succAbove i.succ.castSucc = i.succ.castSucc.succ ∧
       p.succAbove i.succ.succ = i.succ.succ.succ := by
-  change (p : ℕ) ≤ (i : ℕ) at h
-  have hcenter : p ≤ i.succ.castSucc.castSucc := by
-    change (p : ℕ) ≤ (i : ℕ) + 1
-    lia
-  have hright : p ≤ i.succ.succ.castSucc := by
-    change (p : ℕ) ≤ (i : ℕ) + 2
-    lia
-  exact ⟨Fin.succAbove_of_le_castSucc p _ h,
-    Fin.succAbove_of_le_castSucc p _ hcenter,
-    Fin.succAbove_of_le_castSucc p _ hright⟩
+  refine ⟨Fin.succAbove_of_le_castSucc p _ h, Fin.succAbove_of_le_castSucc p _ ?_,
+    Fin.succAbove_of_le_castSucc p _ ?_⟩ <;>
+  simp only [Fin.le_def, Fin.val_castSucc, Fin.val_succ] at h ⊢ <;> lia
 
 /-- Omitting an interior center sends the corresponding new center to its old right
 neighbor. -/

@@ -62,14 +62,9 @@ private lemma submatrix_appendSingle_dropFirstCol {R : Type*} [CommRing R] {s : 
       Matrix.of fun i : Fin (s + 2) ↦
         Fin.snoc ((B.submatrix f Fin.succ) i) (if i = q' then (1 : R) else 0) := by
   ext i j
-  simp only [submatrix_apply, Fin.zero_succAbove, Matrix.of_apply]
   refine Fin.lastCases ?_ (fun j' ↦ ?_) j
-  · have hlast : (Fin.last (s + 1)).succ = Fin.last (s + 2) := rfl
-    rw [hlast, Fin.snoc_last, Fin.snoc_last]; simp [hiff]
-  · have hcast : j'.castSucc.succ = j'.succ.castSucc := (Fin.succ_castSucc j').symm
-    change Fin.snoc (α := fun _ ↦ R) (B (f i)) _ j'.castSucc.succ =
-      Fin.snoc (α := fun _ ↦ R) (B.submatrix f Fin.succ i) _ j'.castSucc
-    rw [hcast, Fin.snoc_castSucc, Fin.snoc_castSucc]; rfl
+  · simp [Fin.snoc, hiff]
+  · simp [Fin.succ_castSucc, -Fin.castSucc_succ]
 
 private theorem det_three_term_rows {R : Type*} [CommRing R] {s : ℕ}
     (B : Matrix (Fin (s + 3)) (Fin (s + 2)) R) (q : Fin (s + 1)) :

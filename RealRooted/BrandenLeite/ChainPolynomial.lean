@@ -207,18 +207,13 @@ theorem subdivisionRow_interlacing {R : LowerTriangularMatrix ℝ}
     (resolution : Resolution R) (n : ℕ) :
     IsInterlacingSeq0NonnegRealRooted (subdivisionRow resolution n) := by
   rcases exists_fPolynomial_preimage_row resolution n with ⟨h, hdeg, hrow, heq⟩
-  have himage := isInterlacingSeq0NonnegRealRooted_map_fPolynomial hrow
-    (fun p hp => by
-      rcases List.mem_map.mp hp with ⟨j, hj, rfl⟩
-      exact hdeg j (by simpa using hj))
-  have hlist :
-      (List.range (n + 1)).map
-          (fun k => subdivisionOperator R (resolution.polynomial n k)) =
-        ((List.range (n + 1)).map h).map (fPolynomial n) := by
-    rw [List.map_map]
-    apply List.map_congr_left
-    exact fun j hj => heq j (by simpa using hj)
-  rwa [subdivisionRow, hlist]
+  have hlist : subdivisionRow resolution n = ((List.range (n + 1)).map h).map (fPolynomial n) := by
+    rw [subdivisionRow, List.map_map]
+    exact List.map_congr_left fun j hj => heq j (by simpa using hj)
+  rw [hlist]
+  refine isInterlacingSeq0NonnegRealRooted_map_fPolynomial hrow fun p hp => ?_
+  rcases List.mem_map.mp hp with ⟨j, hj, rfl⟩
+  exact hdeg j (by simpa using hj)
 
 /-- Every root in a transformed resolving row lies in the closed interval
 `[-1, 0]`.  The assertion is also valid for a zero output, whose root multiset

@@ -188,19 +188,10 @@ theorem eq_of_mem_vertices_of_stage_eq {v w x y : Vertex S N}
 theorem stage_vertexAt {v w : Vertex S N} (p : Quiver.Path v w)
     (r : Fin (p.length + 1)) :
     stage (vertexAt p r) = stage v + r.val := by
-  obtain ⟨x, p₁, p₂, hp, hp₁, hx⟩ :=
-    p.exists_eq_comp_and_length_eq_of_lt_length r.val (by
-      simpa using r.isLt)
-  have hstage := stage_add_length p₁
-  rw [hp₁] at hstage
-  let i : Fin p.vertices.length := ⟨r.val, by simpa using r.isLt⟩
-  have hi : Fin.cast p.vertices_length.symm r = i := Fin.ext rfl
-  change stage (p.vertices.get (Fin.cast p.vertices_length.symm r)) =
-    stage v + r.val
-  rw [hi]
-  change stage p.vertices[r.val] = stage v + r.val
-  rw [← hx]
-  exact hstage.symm
+  obtain ⟨x, p₁, -, -, hp₁, hx⟩ :=
+    p.exists_eq_comp_and_length_eq_of_lt_length r.val (by simpa using r.isLt)
+  rw [show vertexAt p r = x by simpa [vertexAt] using hx.symm, ← hp₁]
+  exact (stage_add_length p₁).symm
 
 @[simp]
 theorem vertexAt_last {v w : Vertex S N} (p : Quiver.Path v w) :

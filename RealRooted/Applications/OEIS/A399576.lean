@@ -101,16 +101,12 @@ theorem strictInterl_quotientPolynomial (n : ℕ) :
   refine derivLag_strictInterl_of_nonnegCoeffs_half (D₀ := 0) (e := 1) (fun _ => rfl)
     natDegree_quotientPolynomial (by lia) (fun n => ?_) hasNonnegCoeffs_quotientPolynomial
     (fun n => ?_) (fun n x hx => ?_) (fun n x hx => ?_) ?_ (fun r _ => ?_) n
-  · rw [leadingCoeff, natDegree_quotientPolynomial, Nat.zero_add]
-    exact (coeff_pos_and_eq_zero n).1 _ le_rfl
-  · rw [← coeff_zero_eq_eval_zero]
-    exact (coeff_pos_and_eq_zero n).1 0 (by lia)
-  · simp only [eval_sub, eval_X, eval_mul, eval_C, eval_pow]
+  · simpa [leadingCoeff, natDegree_quotientPolynomial] using (coeff_pos_and_eq_zero n).1 _ le_rfl
+  · simpa [← coeff_zero_eq_eval_zero] using (coeff_pos_and_eq_zero n).1 0 (by lia)
+  · simp
     nlinarith [sq_nonneg x]
-  · simp only [eval_mul, eval_C, eval_X]
-    exact mul_nonpos_of_nonneg_of_nonpos (by positivity) hx.le
-  · refine (interlaces_one_linear ?_).toStrictInterl
-    exact (natDegree_quotientPolynomial 1).trans (by lia)
+  · simpa using mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg (n + 4)) hx.le
+  · exact (interlaces_one_linear ((natDegree_quotientPolynomial 1).trans (by lia))).toStrictInterl
   · simp [quotientPolynomial]
 
 /-- A sequence with the initial rows and recurrence of A399576 has split rows. -/

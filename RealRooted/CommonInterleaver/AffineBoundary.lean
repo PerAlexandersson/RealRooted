@@ -34,15 +34,11 @@ theorem strictInterl_boundary_right_pair_of_strictInterl_nonneg
     (hgnn : HasNonnegCoeffs g)
     {t : ℝ} (ht : 0 < t) :
     StrictInterl (C t * f + g) (X * f) := by
-  have hgfX : StrictInterl g (X * f) :=
-    strictInterl_mul_X_of_strictInterl_of_nonneg hstrictInterl hfnn hgnn
-  have hfX : StrictInterl f (X * f) :=
-    strictInterl_self_X_mul_of_nonneg hstrictInterl.1.1 hstrictInterl.1.2 hfnn
-  have htfX : StrictInterl (C t * f) (X * f) := StrictInterl.C_mul_left hfX ht.ne'
-  have htf_pos : HasPosLeadingCoeff (C t * f) :=
-    hasPosLeadingCoeff_C_mul ht (hfnn.pos_leadingCoeff hstrictInterl.1.1)
-  have hg_pos : HasPosLeadingCoeff g := hgnn.pos_leadingCoeff hstrictInterl.2.1.1
-  exact StrictInterl.add_of_right_of_posLeadingCoeff htfX hgfX htf_pos hg_pos
+  exact StrictInterl.add_of_right_of_posLeadingCoeff
+    ((strictInterl_self_X_mul_of_nonneg hstrictInterl.1.1 hstrictInterl.1.2 hfnn).C_mul_left ht.ne')
+    (strictInterl_mul_X_of_strictInterl_of_nonneg hstrictInterl hfnn hgnn)
+    (hasPosLeadingCoeff_C_mul ht (hfnn.pos_leadingCoeff hstrictInterl.1.1))
+    (hgnn.pos_leadingCoeff hstrictInterl.2.1.1)
 
 /-- Once the fixed right-hand pair `(g, X * f)` is oriented, the polynomial
 `X * f` itself is already a common right interleaver for `f` and `g`. -/

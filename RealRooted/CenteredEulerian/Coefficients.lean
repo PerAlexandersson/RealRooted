@@ -174,20 +174,16 @@ lemma sum_abs_coeff_qS_le (K : ℕ) :
 /-- `∑_{n=2}^{K+1} |(qf)_n| ≤ 1`. -/
 lemma sum_abs_coeff_qf_le (K : ℕ) :
     ∑ n ∈ Finset.range K, |coeff (n + 2) (qS * fS)| ≤ 1 := by
-  have key : ∀ K, ∑ n ∈ Finset.range K, |coeff (n + 2) (qS * fS)| =
+  have key (K : ℕ) : ∑ n ∈ Finset.range K, |coeff (n + 2) (qS * fS)| =
       uc 0 + uc 1 - uc K - uc (K + 1) := by
-    intro K
     induction K with
     | zero => simp
     | succ K ih =>
-      rw [Finset.sum_range_succ, ih, coeff_qf_eq]
-      simp only [show 2 ≤ K + 2 by lia, ite_true, show K + 2 - 2 = K by lia]
-      have := (uc_props K).2
-      rw [abs_of_nonpos (by linarith)]
+      rw [Finset.sum_range_succ, ih, coeff_qf_eq, ite_eq_left (by lia), show K + 2 - 2 = K by lia,
+        abs_of_nonpos (by linarith [(uc_props K).2])]
       ring
   rw [key, uc_zero, uc_one]
-  have := (uc_props K).1; have := (uc_props (K + 1)).1
-  linarith
+  linarith [(uc_props K).1, (uc_props (K + 1)).1]
 
 lemma coeff_qS_two : coeff 2 qS = -1 / 2 := by
   rw [coeff_qS_eq, ite_eq_left le_rfl, ic_rec, ic_zero]; norm_num

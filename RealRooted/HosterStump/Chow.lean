@@ -219,18 +219,12 @@ private lemma sum_C_mul_refined_eq (n : ℕ) (h : ℕ → ℝ) (T : Finset ℕ) 
     ∑ k ∈ Finset.range (n + 1), C (h k) * refined n k ∅ T =
       ∑ D ∈ isolatedSubsets T,
         C (∑ k ∈ Finset.range (n + 1), h k * (desCount n k D : ℝ)) * X ^ D.card := by
-  calc ∑ k ∈ Finset.range (n + 1), C (h k) * refined n k ∅ T
-      = ∑ k ∈ Finset.range (n + 1), ∑ D ∈ isolatedSubsets T,
-          C (h k * (desCount n k D : ℝ)) * X ^ D.card := by
-        refine Finset.sum_congr rfl fun k hk => ?_
-        rw [refined_empty_eq_sum_isolatedSubsets (by have := Finset.mem_range.1 hk; lia),
-          Finset.mul_sum]
-        refine Finset.sum_congr rfl fun D _ => ?_
-        rw [map_mul, mul_assoc]
-    _ = _ := by
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun D _ => ?_
-        rw [map_sum, Finset.sum_mul]
+  simp only [map_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  rw [refined_empty_eq_sum_isolatedSubsets (by have := Finset.mem_range.1 hk; lia),
+    Finset.mul_sum]
+  simp [map_mul, mul_assoc]
 
 
 /-! ### Lemma 3.1: the gamma-polynomials of the Chow polynomials -/
@@ -508,18 +502,12 @@ private theorem strictInterl_sum_refined_Icc_sum_refined_range_one {h : ℕ → 
     (hh : ∀ k, 0 ≤ h k) (h0 : 0 < h 0) :
     StrictInterl (∑ k ∈ Finset.range (1 + 1), C (h k) * refined 1 k ∅ (Finset.Icc 1 (1 - 1)))
       (∑ k ∈ Finset.range (1 + 1), C (h k) * refined 1 k ∅ (Finset.range 1)) := by
-  have e3 : ∑ k ∈ Finset.range (1 + 1), C (h k) * refined 1 k ∅ (Finset.Icc 1 (1 - 1)) =
-      C (h 0) := by
-    simp [refined]
-  have e2 : ∑ k ∈ Finset.range (1 + 1), C (h k) * refined 1 k ∅ (Finset.range 1) =
-      C (h 1) * X + C (h 0) := by
-    simp [Finset.sum_range_succ, refined, add_comm]
-  rw [e3, e2]
+  suffices StrictInterl (C (h 0)) (C (h 1) * X + C (h 0)) by
+    simpa [Finset.sum_range_succ, refined, add_comm] using this
   rcases (hh 1).eq_or_lt with h1 | h1
   · simpa [← h1] using StrictInterl.refl (by simpa using h0.ne') (Polynomial.Splits.C _)
-  · have hdeg : (C (h 1) * X + C (h 0)).natDegree = 1 := natDegree_linear h1.ne'
-    have := ((interlaces_one_linear hdeg).toStrictInterl).C_mul_left h0.ne'
-    simpa using this
+  · simpa using ((interlaces_one_linear (natDegree_linear h1.ne')).toStrictInterl).C_mul_left
+      h0.ne'
 
 /-- Hoster--Stump, Theorem 1.2 (interlacing part): the roots of the Chow polynomial of the dual
 poset interlace the roots of the augmented Chow polynomial, that is,
