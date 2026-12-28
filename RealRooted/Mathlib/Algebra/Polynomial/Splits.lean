@@ -152,20 +152,13 @@ above `x` have positive normalized product. -/
 theorem Splits.eval_mul_leadingCoeff_neg_one_pow_pos
     {p : ℝ[X]} (hp_ne : p ≠ 0) (hp : p.Splits) {x : ℝ} (hx : ¬ p.IsRoot x) :
     0 < p.eval x * p.leadingCoeff * (-1) ^ (p.roots.filter (x < ·)).card := by
-  have hlc_ne : p.leadingCoeff ≠ 0 :=
-    Polynomial.leadingCoeff_ne_zero.mpr hp_ne
   have hroots : ∀ r ∈ p.roots, r ≠ x := by
-    intro r hr hrx
+    rintro r hr rfl
     simp_all
-  have hkey : p.eval x * p.leadingCoeff * (-1) ^ (p.roots.filter (x < ·)).card =
-      (p.leadingCoeff * p.leadingCoeff) *
-        ((p.roots.map (fun r ↦ x - r)).prod *
-          (-1) ^ (p.roots.filter (x < ·)).card) := by
-    rw [hp.eval_eq_prod_roots x]
-    ring
-  rw [hkey]
-  exact mul_pos (mul_self_pos.mpr hlc_ne)
-    (prod_sub_mul_neg_one_pow_pos p.roots x hroots)
+  convert mul_pos (mul_self_pos.mpr (leadingCoeff_ne_zero.mpr hp_ne))
+    (prod_sub_mul_neg_one_pow_pos p.roots x hroots) using 1
+  rw [hp.eval_eq_prod_roots x]
+  ring
 
 /-- Sign of a splitting polynomial at a non-root, counted by roots strictly
 above the point. -/

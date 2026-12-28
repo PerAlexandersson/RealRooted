@@ -529,7 +529,7 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 18 | `Polynomial.basisTransform_C` | `RealRooted.Mathlib.Algebra.Polynomial.BasisTransform` |  |
 | 16 | `RealRooted.derivProductPowMap_X_sub_C` | `RealRooted.DerivativeProduct.ProductPowerRoots` | `S_g` sends the linear polynomial `X - r` to the level `g - r`. |
 | 15 | `RealRooted.sequence_eq_of_same_lag_three_recurrence` | `RealRooted.Recurrence.Uniqueness` | Two sequences with the same first three values and lag-three recurrence agree. |
-| 13 | `MvPolynomial.diagonal_mul` | `RealRooted.Mathlib.Algebra.MvPolynomial.Diagonal` |  |
+| 12 | `MvPolynomial.diagonal_mul` | `RealRooted.Mathlib.Algebra.MvPolynomial.Diagonal` |  |
 | 12 | `RealRooted.brandenE_X_pow` | `RealRooted.Transforms.BrandenE.Basic` |  |
 | 12 | `RealRooted.derivProductPowMap_C` | `RealRooted.DerivativeProduct.ProductPower` | `S_g` fixes constants. |
 | 11 | `Polynomial.basisTransform_C_mul_X_pow` | `RealRooted.Mathlib.Algebra.Polynomial.BasisTransform` | A scalar monomial is sent to the corresponding scalar basis element. |

@@ -232,17 +232,12 @@ theorem StrictInterl.lagTwoEulerCore_adjacent {d : ℕ} {p q : ℝ[X]}
     (hp : SimpleNegRooted p d) (hq : SimpleNegRooted q (d + 1))
     (hpq : StrictInterl p q) :
     StrictInterl (lagTwoEulerCore d p) (lagTwoEulerCore (d + 1) q) := by
-  have hpf : IsPFPolynomial p :=
-    IsPFPolynomial.of_realRooted_nonneg hp.nonneg hp.splits
-  have hqf : IsPFPolynomial q :=
-    IsPFPolynomial.of_realRooted_nonneg hq.nonneg hq.splits
   have hpTheta := simpleNegRooted_thetaPlusOne hp
   have hqTheta := simpleNegRooted_thetaPlusOne hq
-  have htheta : StrictInterl (thetaPlusOne p) (thetaPlusOne q) :=
-    (hpq.toInterl.thetaPlusOne).toStrictInterl_of_ne
-      hpTheta.pos.ne_zero hqTheta.pos.ne_zero
   exact strictInterl_polarTheta_adjacent
-    (thetaPlusOne_preserves_pf hpf) (thetaPlusOne_preserves_pf hqf) htheta
+    (thetaPlusOne_preserves_pf (.of_realRooted_nonneg hp.nonneg hp.splits))
+    (thetaPlusOne_preserves_pf (.of_realRooted_nonneg hq.nonneg hq.splits))
+    (hpq.toInterl.thetaPlusOne.toStrictInterl_of_ne hpTheta.pos.ne_zero hqTheta.pos.ne_zero)
     hpTheta.natDegree_eq hqTheta.natDegree_eq
     hpTheta.coeff_zero_pos.ne' hqTheta.coeff_zero_pos.ne'
 

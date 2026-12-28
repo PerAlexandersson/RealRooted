@@ -240,17 +240,13 @@ theorem allComboRealRooted_of_strictInterl {f g : ℝ[X]}
     (hfg : StrictInterl f g) :
     AllComboRealRooted f g := by
   rcases hfg.natDegree_eq_or_eq_succ with hsame | hsucc
-  · refine allComboRealRooted_of_strictInterl_sameDegree_of_no_common ?_ hfg hsame.symm
-    intro f g hfg hdeg hno
-    refine allComboRealRooted_of_pos_leadingCoeff hfg ?_
-    intro a b ha hb hfg₀ hf hg
-    apply allComboRealRooted_of_strictInterl_sameDegree_pos_of_no_common hfg₀ _ hf hg
-    · intro r hr hs
-      exact hno r (by simpa [Polynomial.IsRoot.def, ha] using hr)
-        (by simpa [Polynomial.IsRoot.def, hb] using hs)
-    · simpa [natDegree_C_mul ha, natDegree_C_mul hb] using hdeg
-  · refine allComboRealRooted_of_pos_leadingCoeff hfg ?_
-    intro a b ha hb hfg₀ hf hg
+  · refine allComboRealRooted_of_strictInterl_sameDegree_of_no_common
+      (fun hfg hdeg hno => ?_) hfg hsame.symm
+    refine allComboRealRooted_of_pos_leadingCoeff hfg fun a b ha hb hfg₀ hf hg => ?_
+    exact allComboRealRooted_of_strictInterl_sameDegree_pos_of_no_common hfg₀
+      (by simpa [natDegree_C_mul ha, natDegree_C_mul hb] using hdeg) hf hg
+      fun r hr hs => hno r (by simpa [IsRoot.def, ha] using hr) (by simpa [IsRoot.def, hb] using hs)
+  · refine allComboRealRooted_of_pos_leadingCoeff hfg fun a b ha hb hfg₀ hf hg => ?_
     exact allComboRealRooted_of_strictInterl_succDegree_pos hfg₀
       (by simpa [natDegree_C_mul ha, natDegree_C_mul hb] using hsucc.symm) hf hg
 

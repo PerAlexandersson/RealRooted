@@ -246,12 +246,8 @@ theorem aeval_quasiJacobiCollocationMatrix_apply
         quasiJacobiEigenvectorMatrix q α β τ x i n *
           p.eval (eigenvalue (α + β + 2) n) *
           quasiJacobiEigenvectorMatrixInv q α β τ x n j := by
-  rw [aeval_quasiJacobiCollocationMatrix_eq hq hα hβ x hx hroot,
-    mul_assoc, Matrix.mul_apply]
-  apply Finset.sum_congr rfl
-  intro n _
-  rw [Matrix.diagonal_mul]
-  ring
+  rw [aeval_quasiJacobiCollocationMatrix_eq hq hα hβ x hx hroot, Matrix.mul_apply]
+  simp [Matrix.mul_diagonal]
 
 /-- The spectral kernel expansion of `Φ(A)`: the raw quadrature expansion
 rewritten using the common

@@ -52,14 +52,10 @@ theorem allComboRealRooted_map_of_pencil
           (T (C α * f + C β * g)).Splits) :
     AllComboRealRooted (T f) (T g) := by
   intro α β
-  have hmap : C α * T f + C β * T g = T (C α * f + C β * g) := by
-    simp only [← Polynomial.smul_eq_C_mul]
-    rw [T.map_add, T.map_smul, T.map_smul]
+  rw [show C α * T f + C β * T g = T (C α * f + C β * g) by simp [← smul_eq_C_mul]]
   by_cases hzero : C α * f + C β * g = 0
-  · simp [hmap, hzero]
-  · rcases hT α β ⟨hzero, hall α β⟩ with hTzero | hrr
-    · simp [hmap, hTzero]
-    · simpa [hmap] using hrr
+  · simp [hzero]
+  · exact (hT α β ⟨hzero, hall α β⟩).elim (fun h => by simp [h]) id
 
 /-- Any linear operator that preserves real-rootedness (up to the natural zero
 escape) preserves the full Obreschkoff plane of a pair. -/

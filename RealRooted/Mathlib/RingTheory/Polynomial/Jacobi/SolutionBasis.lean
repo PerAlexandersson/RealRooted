@@ -55,19 +55,14 @@ theorem X_pow_mul_shiftedJacobi_mem_jacobiSolutionSpace
     (u p : ℕ) (β : ℝ) (hpu : p ≤ u) :
     X ^ p * shiftedJacobi (u - p) p β ∈ jacobiSolutionSpace u (-(p : ℝ)) β := by
   apply (mem_jacobiSolutionSpace_iff u (-(p : ℝ)) β _).mpr
-  have ht : ((u - p : ℕ) : ℝ) = u - p := Nat.cast_sub hpu
-  rw [show -(p : ℝ) + 1 = 1 - (p : ℝ) by ring,
-    jacobiDifferentialOperator_X_pow_mul]
-  have hc : -(p : ℝ) + β + 2 + 2 * p = (p : ℝ) + β + 2 := by ring
-  have hD : (u : ℝ) * (u + -(p : ℝ) + β + 1) -
-      p * (p + (-(p : ℝ) + β + 2) - 1) =
-        (u - p : ℕ) * ((u - p : ℕ) + (p : ℝ) + β + 1) := by
-    rw [ht]
-    ring
-  rw [hc, hD]
-  have h := (mem_jacobiSolutionSpace_iff (u - p) p β _).mp
-    (shiftedJacobi_mem_jacobiSolutionSpace (u - p) p β)
-  rw [h, mul_zero]
+  rw [show -(p : ℝ) + 1 = 1 - (p : ℝ) by ring, jacobiDifferentialOperator_X_pow_mul,
+    show -(p : ℝ) + β + 2 + 2 * p = (p : ℝ) + β + 2 by ring,
+    show (u : ℝ) * (u + -(p : ℝ) + β + 1) - p * (p + (-(p : ℝ) + β + 2) - 1) =
+      (u - p : ℕ) * ((u - p : ℕ) + (p : ℝ) + β + 1) by
+      rw [Nat.cast_sub hpu]
+      ring,
+    (mem_jacobiSolutionSpace_iff (u - p) p β _).mp
+      (shiftedJacobi_mem_jacobiSolutionSpace (u - p) p β), mul_zero]
 
 /-- The exceptional upper model has a nonzero highest coefficient. -/
 theorem coeff_X_pow_mul_shiftedJacobi_ne_zero

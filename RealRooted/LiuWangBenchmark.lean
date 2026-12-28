@@ -83,21 +83,12 @@ lemma X_dvd_liuWangRec_threshold (d : Nat) :
 
 lemma X_dvd_liuWangRec_of_ge_threshold (d n : Nat) (hn : d + 2 ≤ n) :
     X ∣ liuWangRec d n := by
-  revert hn
-  refine Nat.strong_induction_on n ?_
-  intro n ihn hn
-  rcases Nat.eq_or_lt_of_le hn with rfl | hlt
-  · exact X_dvd_liuWangRec_threshold d
-  have htwo : 2 ≤ n := by lia
-  rcases Nat.exists_eq_add_of_lt htwo with ⟨m, rfl⟩
-  have hm2 : 1 + m + 1 = m + 2 := by lia
-  rw [hm2, liuWangRec_succ_succ]
-  refine dvd_add ?_ ?_
-  · have hprev : d + 2 ≤ m + 1 := by lia
-    obtain ⟨q, hq⟩ := ihn (m + 1) (by lia) hprev
-    refine ⟨(C (((d : ℝ) - m) / (m + 1 : ℝ)) + C (2 : ℝ) * X) * q, by
-      grind⟩
-  · simp [mul_assoc]
+  induction n, hn using Nat.le_induction with
+  | base => exact X_dvd_liuWangRec_threshold d
+  | succ n hn ih =>
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+    rw [liuWangRec_succ_succ]
+    exact dvd_add (dvd_mul_of_dvd_right ih _) (dvd_mul_of_dvd_left (dvd_mul_right X _) _)
 
 lemma eval_zero_liuWangRec_of_ge_threshold (d n : Nat) (hn : d + 2 ≤ n) :
     (liuWangRec d n).eval 0 = 0 := by

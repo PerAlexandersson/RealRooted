@@ -101,18 +101,14 @@ theorem a275442Polynomial_roots (n : ℕ) :
       (a275442Polynomial n).roots.card = n / 4 ∧
         ∀ x ∈ (a275442Polynomial n).roots, x < 0 := by
   obtain ⟨hs, hn, hcard, _⟩ := A275442.polynomial_roots (by norm_num : (0 : ℝ) ≤ 1) le_rfl n
-  have hu : IsUnit (2 : ℝ) := isUnit_iff_ne_zero.mpr (by norm_num)
-  have hmap := map_roots_comp_C_mul_X_add_C (A275442.polynomial 1 n) 2 (-1) hu
+  have hmap := map_roots_comp_C_mul_X_add_C (A275442.polynomial 1 n) 2 (-1) (.mk0 _ two_ne_zero)
   rw [← a275442Polynomial_eq_comp] at hmap
-  have hs' : (a275442Polynomial n).Splits := by
-    rw [a275442Polynomial_eq_comp]
-    exact hs.comp_of_natDegree_le_one (by compute_degree)
-  refine ⟨hs', ?_, ?_, roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
+  refine ⟨?_, ?_, ?_, roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
     (a275442Polynomial_hasNonnegCoeffs n) (a275442Polynomial_coeff_zero_pos n).ne'⟩
-  · have hm : ((a275442Polynomial n).roots.map (fun x : ℝ ↦ 2 * x + -1)).Nodup := by rwa [hmap]
-    exact Multiset.Nodup.of_map (fun x : ℝ ↦ 2 * x + -1) hm
-  · have hm := congrArg Multiset.card hmap
-    simpa only [Multiset.card_map, hcard] using hm
+  · rw [a275442Polynomial_eq_comp]
+    exact hs.comp_of_natDegree_le_one (by compute_degree)
+  · exact Multiset.Nodup.of_map (fun x : ℝ ↦ 2 * x + -1) (by rwa [hmap])
+  · simpa only [Multiset.card_map, hcard] using congrArg Multiset.card hmap
 
 /-- Every native A275442 row splits over the reals. -/
 theorem a275442Polynomial_splits (n : ℕ) : (a275442Polynomial n).Splits :=

@@ -62,14 +62,10 @@ private lemma affine_cross_nonneg_of_interl {u v U V : ℝ}
     (hu : 0 ≤ u) (hv : 0 ≤ v) (hU : 0 ≤ U) (hV : 0 ≤ V)
     (h : Interl (C u * X + C v) (C U * X + C V)) : u * V ≤ U * v := by
   rcases h with h | h | h
-  · have hcoeff := congrArg (fun p : ℝ[X] => p.coeff 1) h
-    simp only [coeff_add, coeff_C_mul, coeff_X_one, coeff_C_succ, mul_one,
-      add_zero, coeff_zero] at hcoeff
-    simp [hcoeff, mul_nonneg hU hv]
-  · have hcoeff := congrArg (fun p : ℝ[X] => p.coeff 0) h
-    simp only [coeff_add, coeff_C_mul, coeff_X_zero, mul_zero, coeff_C_zero,
-      zero_add, coeff_zero] at hcoeff
-    simp [hcoeff, mul_nonneg hU hv]
+  · have hu0 : u = 0 := by simpa using congrArg (·.coeff 1) h
+    simp [hu0, mul_nonneg hU hv]
+  · have hV0 : V = 0 := by simpa using congrArg (·.coeff 0) h
+    simp [hV0, mul_nonneg hU hv]
   · have hW := wronskian_eval_nonneg_of_strictInterl
       ((hasNonnegCoeffs_affine_linear hU hV).pos_leadingCoeff h.2.1.1)
       ((hasNonnegCoeffs_affine_linear hu hv).pos_leadingCoeff h.1.1) h 0

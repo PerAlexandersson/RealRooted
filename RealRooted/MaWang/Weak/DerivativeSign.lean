@@ -49,15 +49,11 @@ theorem StrictInterl.of_natDegree_eq_zero_left {f F : ℝ[X]} (hf_ne : f ≠ 0)
   have hf_splits : f.Splits := Splits.of_natDegree_le_one (by lia)
   have hF_splits : F.Splits := Splits.of_natDegree_le_one hF_deg
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hF_deg with hF0 | hF1
-  · have hc : f.coeff 0 ≠ 0 := by
-      exact fun h0 => hf_ne (by rw [eq_C_of_natDegree_eq_zero hf_deg, h0, C_0])
-    have hd : F.coeff 0 ≠ 0 := by
-      exact fun h0 => hF_ne (by rw [eq_C_of_natDegree_eq_zero hF0, h0, C_0])
-    have hF_eq : F = C (F.coeff 0 / f.coeff 0) * f := by
-      rw [eq_C_of_natDegree_eq_zero hF0, eq_C_of_natDegree_eq_zero hf_deg, ← C_mul,
-        coeff_C_zero, coeff_C_zero, div_mul_cancel₀ _ hc]
-    rw [hF_eq]
-    exact (StrictInterl.refl hf_ne hf_splits).C_mul_right (div_ne_zero hd hc)
+  · obtain ⟨a, rfl⟩ : ∃ a, f = C a := ⟨_, eq_C_of_natDegree_eq_zero hf_deg⟩
+    obtain ⟨b, rfl⟩ : ∃ b, F = C b := ⟨_, eq_C_of_natDegree_eq_zero hF0⟩
+    have := (StrictInterl.refl hf_ne hf_splits).C_mul_right
+      (div_ne_zero (C_ne_zero.mp hF_ne) (C_ne_zero.mp hf_ne))
+    simpa [← C_mul, div_mul_cancel₀ _ (C_ne_zero.mp hf_ne)] using this
   · exact StrictInterl.of_degree_zero_right_of_degree_one hf_ne hf_splits hF_ne hF_splits
       hf_deg hF1
 
