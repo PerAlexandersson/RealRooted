@@ -119,19 +119,11 @@ lemma sum_component_norms_eq_perron_power_norm
     (h_x_abs_eig : A *ᵥ (fun i ↦ ‖x i‖) = (perronRoot A) • (fun i ↦ ‖x i‖))
     (k : ℕ) (m : n) (hAk_pos : ∀ i j, 0 < (A ^ k) i j) :
     ∑ l, ‖((A ^ k) m l : ℂ) * x l‖ = (perronRoot A) ^ k * ‖x m‖ := by
-  have h_pow_eig : (A ^ k) *ᵥ (fun i ↦ ‖x i‖) = (perronRoot A) ^ k • (fun i ↦ ‖x i‖) :=
-    mulVec_pow_eq_smul_pow_of_mulVec_smul h_x_abs_eig k
-  calc ∑ l, ‖((A ^ k) m l : ℂ) * x l‖
-    = ∑ l, |(A ^ k) m l| * ‖x l‖ := by
-        apply Finset.sum_congr rfl
-        intro l _
-        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-    _ = ∑ l, (A ^ k) m l * ‖x l‖ := by
-      simp_rw [abs_of_pos (hAk_pos m _)]
-    _ = ((A ^ k) *ᵥ (fun i ↦ ‖x i‖)) m := by
-      rfl
-    _ = ((perronRoot A) ^ k • (fun i ↦ ‖x i‖)) m := by rw [h_pow_eig]
-    _ = (perronRoot A) ^ k * ‖x m‖ := by simp [Pi.smul_apply, smul_eq_mul]
+  have h := congrFun (mulVec_pow_eq_smul_pow_of_mulVec_smul h_x_abs_eig k) m
+  simp only [mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at h
+  rw [← h]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (hAk_pos m l)]
 
 omit [DecidableEq n] [Nonempty n] in
 /--

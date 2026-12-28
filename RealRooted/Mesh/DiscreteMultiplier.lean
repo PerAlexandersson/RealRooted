@@ -59,20 +59,10 @@ private theorem stablePencil_left_sub_of_stable {p q : ℝ[X]}
     (h : IsUpperHalfPlaneStablePencil q p) :
     IsUpperHalfPlaneStablePencil q (p - q) := by
   intro z w hz hw hzero
-  have hv : 0 < (w - 1).im := by simpa using hw
-  have hv0 : w - 1 ≠ 0 := by
-    intro h0
-    rw [h0] at hv
-    simp at hv
-  have hu : 0 < (-(w - 1)⁻¹ - 1).im := by simpa using neg_inv_im_pos hv
-  apply h z (-(w - 1)⁻¹ - 1) hz hu
-  have hmap : complexify (p - q) = complexify p - complexify q := by simp [complexify]
-  rw [hmap, eval_sub] at hzero
-  have hinv : (w - 1) * (w - 1)⁻¹ = 1 := mul_inv_cancel₀ hv0
-  have hmul : (w - 1) * ((complexify q).eval z +
-      (-(w - 1)⁻¹ - 1) * (complexify p).eval z) = 0 := by
-    linear_combination (-1 : ℂ) * hzero + (-(complexify p).eval z) * hinv
-  exact (mul_eq_zero.mp hmul).resolve_left hv0
+  refine stablePencil_sub_of_stable h z (w - 1) hz (by simpa using hw) ?_
+  have hmap : complexify p = complexify q + complexify (p - q) := by simp [complexify]
+  rw [hmap, eval_add]
+  linear_combination hzero
 
 private theorem natDegree_comp_X_sub_C_one (p : ℝ[X]) :
     (p.comp (X - C 1)).natDegree = p.natDegree := by

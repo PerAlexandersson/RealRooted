@@ -352,14 +352,9 @@ private theorem tendstoUniformlyOn_mul_pow_of_bounds {a b : ℂ → ℂ}
     simpa using tendsto_const_nhds.mul
       (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1)
   filter_upwards [ht.eventually (eventually_lt_nhds hε)] with n hn z hz
-  rw [dist_zero_left]
-  calc
-    ‖a z * b z ^ n‖ = ‖a z‖ * ‖b z‖ ^ n := by simp
-    _ ≤ M * q ^ n := by
-      gcongr
-      · exact ha z hz
-      · exact hb z hz
-    _ < ε := hn
+  rw [dist_zero_left, norm_mul, norm_pow]
+  exact (mul_le_mul (ha z hz) (pow_le_pow_left₀ (norm_nonneg _) (hb z hz) n) (by positivity)
+    hM).trans_lt hn
 
 private theorem exists_ball_tendstoUniformlyOn_mul_pow_zero {a b : ℂ → ℂ} {z₀ : ℂ}
     (ha : ContinuousAt a z₀) (hb : ContinuousAt b z₀) (h : ‖b z₀‖ < 1) :

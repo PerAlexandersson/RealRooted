@@ -31,18 +31,12 @@ theorem top_coefficients (s u v : ℝ) (n : ℕ) :
   induction n with
   | zero => simp [polynomial_two]
   | succ n ih =>
-    rw [polynomial_add_three]
-    have hhigh : (polynomial s u v (n + 1)).coeff (n + 2) = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by
-        rw [(isMonicOfDegree s u v (n + 1)).natDegree_eq]; lia)
+    have hm := isMonicOfDegree s u v (n + 1)
     have htop : (polynomial s u v (n + 1)).coeff (n + 1) = 1 := by
-      simpa [(isMonicOfDegree s u v (n + 1)).natDegree_eq] using
-        (isMonicOfDegree s u v (n + 1)).monic.coeff_natDegree
-    constructor
-    · simpa only [coeff_sub, coeff_C_mul, coeff_X_mul, hhigh, mul_zero, sub_zero] using ih.1
-    · simp only [coeff_sub, coeff_C_mul, coeff_X_mul, htop, mul_one, ih.2]
-      push_cast
-      ring
+      simpa [hm.natDegree_eq] using hm.monic.coeff_natDegree
+    rw [polynomial_add_three]
+    simp [coeff_eq_zero_of_natDegree_lt, hm.natDegree_eq, htop, ih.1, ih.2]
+    ring
 
 /-- A split row satisfies the sharp Newton sum-of-squares necessary inequality. -/
 theorem newton_nonneg {s u v : ℝ} (n : ℕ)

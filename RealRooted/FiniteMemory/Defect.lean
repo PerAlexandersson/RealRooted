@@ -132,19 +132,16 @@ theorem symbolRow_hasNonnegCoeffs {r : ℕ} {p : Fin r → ℝ[X]}
     HasNonnegCoeffs (symbolRow p n) := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-      by_cases hn : n = 0
-      · subst n
-        simpa only [symbolRow_zero] using hasNonnegCoeffs_one
-      · rw [symbolRow_eq_sum_mul_coeff_lagSeries p hn]
-        apply hasNonnegCoeffs_finsetSum
-        intro x hx
-        by_cases hx2 : x.2 = 0
-        · rw [hx2, PowerSeries.coeff_zero_eq_constantCoeff_apply,
-            constantCoeff_lagSeries, mul_zero]
-          exact hasNonnegCoeffs_zero
-        · apply (ih x.1 ?_).mul (hasNonnegCoeffs_coeff_lagSeries hp x.2)
-          rw [Finset.mem_antidiagonal] at hx
-          lia
+    rcases eq_or_ne n 0 with rfl | hn
+    · simpa only [symbolRow_zero] using hasNonnegCoeffs_one
+    · rw [symbolRow_eq_sum_mul_coeff_lagSeries p hn]
+      apply hasNonnegCoeffs_finsetSum
+      intro x hx
+      by_cases hx2 : x.2 = 0
+      · simp [hx2, PowerSeries.coeff_zero_eq_constantCoeff_apply, constantCoeff_lagSeries,
+          hasNonnegCoeffs_zero]
+      · exact (ih x.1 (by lia [Finset.mem_antidiagonal.mp hx])).mul
+          (hasNonnegCoeffs_coeff_lagSeries hp x.2)
 
 /-! ## Finite residue bridges -/
 

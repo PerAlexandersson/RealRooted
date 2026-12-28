@@ -201,14 +201,10 @@ theorem sequenceDelta_affine_row_roots_le {r : ℕ} (hr : 0 < r)
     (hseedsplits : (reconstructedAffineVeroneseSeed r α β a b P).Splits) (n : ℕ)
     {x : ℝ} (hx : x ∈ (P n).roots) :
     x ≤ -α / β := by
-  obtain ⟨H, hrow, _⟩ :=
-    (iterate_sequenceDelta_eq_affine_mul_iff_existsUnique_seed hr
-      (fun i ↦ (hb i).ne') hβ.ne' P).mp hcycle
-  have hH : IsPFPolynomial H := by
-    rw [eq_reconstructedAffineVeroneseSeed_of_affineProductRow_eq hr
-      (fun i ↦ (hb i).ne') hβ.ne' hrow]
-    exact IsPFPolynomial.of_realRooted_nonneg hseednn hseedsplits
-  rw [← hrow n] at hx
-  exact roots_affineVeroneseProductRow_le hr (by lia) hβ ha hb hH n hx
+  obtain ⟨H, hrow, -⟩ :=
+    (iterate_sequenceDelta_eq_affine_mul_iff_existsUnique_seed hr (hb · |>.ne') hβ.ne' P).mp hcycle
+  exact roots_affineVeroneseProductRow_le hr (by lia) hβ ha hb
+    (eq_reconstructedAffineVeroneseSeed_of_affineProductRow_eq hr (hb · |>.ne') hβ.ne' hrow ▸
+      .of_realRooted_nonneg hseednn hseedsplits) n (hrow n ▸ hx)
 
 end RealRooted

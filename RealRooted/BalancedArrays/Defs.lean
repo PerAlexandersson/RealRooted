@@ -597,17 +597,13 @@ theorem theta_identity [Nonempty κ] (a : κ → ℕ) (i : κ) :
         ((B.eraseCell e).shiftRow e.1).poly (a + Pi.single e.2 1) := by
   ext k
   simp only [coeff_sub, coeff_X_mul_derivative, coeff_C_mul, finsetSum_coeff, coeff_poly]
-  have hmem : ∀ e ∈ B.colCells i, e ∈ B.cells := fun e he => (mem_filter.1 he).1
-  rw [sum_congr rfl fun e he => B.cellWeight_mul_coeffAt_eq_sum (hmem e he) a k,
+  rw [sum_congr rfl fun e (he : e ∈ B.colCells i) =>
+      B.cellWeight_mul_coeffAt_eq_sum (mem_filter.1 he).1 a k,
     sum_comm, ← sub_mul, coeffAt_eq_sum_ite, mul_sum]
   refine sum_congr rfl fun A hA => ?_
-  have hA' := mem_powerset.1 hA
   by_cases hl : IsLevel a k A
-  · have hc : (colSize A i : ℝ) + a i = k := by exact_mod_cast hl i
-    simp only [hl, true_and, ite_true]
-    rw [B.sum_colCells_ite hA' i]
-    congr 1
-    linarith
+  · simp only [hl, true_and, ite_true, B.sum_colCells_ite (mem_powerset.1 hA) i]
+    simp [← hl i]
   · simp [hl]
 
 end Coefficients

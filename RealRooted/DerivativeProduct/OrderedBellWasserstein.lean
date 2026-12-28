@@ -139,17 +139,10 @@ theorem wasserstein_derivProductPow_orderedBell_le {f : ℝ[X]} {n : ℕ}
       (empiricalRootMeasure (derivProductPow (X * (X + 1)) (betaCoeff 1) f n))
       (empiricalRootMeasure (orderedBellPolynomial (n * f.natDegree)))).toReal ≤
         1 / (n : ℝ) := by
-  have h := wasserstein_diamondProductList_orderedBell_le_div
-    (fs := List.replicate n f) (D := f.natDegree)
-    (fun p hp => (List.eq_of_mem_replicate hp) ▸ hf)
-    (fun p hp => (List.eq_of_mem_replicate hp) ▸ le_refl _)
-    (by simpa only [List.map_replicate, List.sum_replicate, nsmul_eq_mul, Nat.cast_id] using
-      Nat.mul_ne_zero hn hpos)
-  have he : (f.natDegree : ℝ) / ((n : ℝ) * f.natDegree) = 1 / (n : ℝ) := by
-    have hdR : (f.natDegree : ℝ) ≠ 0 := by exact_mod_cast hpos
-    field_simp
-  simpa only [diamondProductList_replicate, List.map_replicate, List.sum_replicate,
-    nsmul_eq_mul, Nat.cast_id, Nat.cast_mul, he] using h
+  have h := wasserstein_diamondProductList_orderedBell_le_div (fs := List.replicate n f)
+    (D := f.natDegree) (by simp [hf]) (by simp) (by simp [hn, hpos])
+  simpa [diamondProductList_replicate, div_mul_cancel_right₀ (Nat.cast_ne_zero (R := ℝ).2 hpos)]
+    using h
 
 /-- The empirical comparison error tends to zero whenever the largest factor degree
 is negligible relative to the total degree. This compares to the finite ordered Bell

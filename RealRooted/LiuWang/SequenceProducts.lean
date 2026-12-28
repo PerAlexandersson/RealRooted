@@ -35,14 +35,10 @@ theorem strictInterl_positive_X_mul_lag_sequence {P : Nat → ℝ[X]}
     (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree)
     (hno : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) :
     ∀ n : Nat, StrictInterl (P n) (P (n + 1)) :=
-  strictInterl_nonpos_lag_sequence_of_inductive_nonpos
-    (B := fun n => X * Q n) hbase hpos
-    (fun n hsource r hr =>
-      eval_X_mul_nonpos_of_nonpos_of_nonneg
-        (roots_nonpos_of_realrooted_of_nonneg_coeffs
-          hsource (hnonneg (n + 1)) r hr)
-        (hQ_nonneg n r hr))
-    hrec hdeg_succ hno
+  strictInterl_nonpos_lag_sequence_of_inductive_nonpos (B := fun n => X * Q n) hbase hpos
+    (fun n hsource r hr => eval_X_mul_nonpos_of_nonpos_of_nonneg
+      (roots_nonpos_of_realrooted_of_nonneg_coeffs hsource (hnonneg (n + 1)) r hr)
+      (hQ_nonneg n r hr)) hrec hdeg_succ hno
 
 /-- Sequence-level positive `t`-lag induction for current factor `1+X`. -/
 theorem strictInterl_current_one_add_X_positive_t_lag_sequence {P : Nat → ℝ[X]}

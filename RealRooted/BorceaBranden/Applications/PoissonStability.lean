@@ -154,13 +154,8 @@ private theorem signed_binomial_sum {σ : Type*} (R W : MvPolynomial σ ℂ)
     (fun j => R * (MvPolynomial.C (-1 : ℂ) ^ j * W ^ j))
   simp only [mul_assoc]
   rw [hsum, show 1 - W = -W + 1 by ring, add_pow, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [one_pow, mul_one, neg_pow]
-  have hchoose : (MvPolynomial.C (n.choose j : ℂ) : MvPolynomial σ ℂ) =
-      (n.choose j : MvPolynomial σ ℂ) := by rw [map_natCast]
-  have hminus : (MvPolynomial.C (-1 : ℂ) : MvPolynomial σ ℂ) = -1 := by rw [map_neg, map_one]
-  rw [hchoose, hminus]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [one_pow, mul_one, neg_pow, map_natCast, map_neg, map_one]
   ac_rfl
 
 private theorem signedWeylSymbol_monomial {τ : Type*}

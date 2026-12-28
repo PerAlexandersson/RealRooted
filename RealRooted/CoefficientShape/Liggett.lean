@@ -92,17 +92,12 @@ private theorem spread {f : ℕ → ℝ} (hnn : ∀ k, 0 ≤ f k)
   wlog hqr : q ≤ r generalizing q r
   · rw [mul_comm (f q)]
     exact this hpr hpq hrs hqs (by lia) (by lia)
-  obtain ⟨d, rfl⟩ : ∃ d, q = p + d := ⟨q - p, by lia⟩
+  obtain ⟨d, hd⟩ : ∃ d, q = p + d := ⟨q - p, by lia⟩
   induction d generalizing p s with
-  | zero =>
-    obtain rfl : r = s := by lia
-    rfl
+  | zero => rw [show q = p by lia, show r = s by lia]
   | succ d ih =>
-    have hstep := mul_le_mul_of_logConcave hnn hlc hnz p (s - p - 1)
-    rw [show p + (s - p - 1) + 1 = s by lia, show p + (s - p - 1) = s - 1 by lia] at hstep
-    have := ih (p := p + 1) (s := s - 1) (by lia) (by lia) (by lia) (by lia) (by lia) (by lia)
-    rw [show p + 1 + d = p + (d + 1) by lia] at this
-    exact hstep.trans this
+    obtain ⟨e, rfl⟩ : ∃ e, s = p + e + 1 := ⟨s - p - 1, by lia⟩
+    refine (mul_le_mul_of_logConcave hnn hlc hnz p e).trans (ih ?_ ?_ ?_ ?_ ?_ ?_) <;> lia
 
 /-! ### Convolution with a log-concave sequence preserves the likelihood-ratio order -/
 

@@ -154,17 +154,10 @@ lemma signVariations_aswKarlinSineVector_le_floor_div_pi_abs
         Real.pi⌋₊ := by
   by_cases hθ : 0 ≤ θ
   · rw [abs_of_nonneg hθ]
-    change Fin.signVariations
-        (fun j : Fin (blocks * (degree + order - 1) + 1) =>
-          Real.sin ((j : ℕ) * θ)) ≤ _
     exact signVariations_sin_mul_le_floor_div_pi hθ
-  · have hθneg : θ < 0 := lt_of_not_ge hθ
-    rw [← signVariations_aswKarlinSineVector_neg θ degree order blocks,
-      abs_of_neg hθneg]
-    change Fin.signVariations
-        (fun j : Fin (blocks * (degree + order - 1) + 1) =>
-          Real.sin ((j : ℕ) * -θ)) ≤ _
-    exact signVariations_sin_mul_le_floor_div_pi (neg_nonneg.mpr hθneg.le)
+  · rw [← signVariations_aswKarlinSineVector_neg θ degree order blocks,
+      abs_of_neg (lt_of_not_ge hθ)]
+    exact signVariations_sin_mul_le_floor_div_pi (neg_nonneg.mpr (lt_of_not_ge hθ).le)
 
 /-- Samples lying in one interval between consecutive multiples of `π` have
 no sign variations. -/

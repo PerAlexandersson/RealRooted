@@ -351,15 +351,10 @@ theorem strictInterl_shifted_pair_of_affine_family_nonneg
       ∀ {s t : ℝ}, 0 < s → 0 < t →
         ((((C s * X + C t) * f) + g) ≠ 0 ∧ (((C s * X + C t) * f) + g).Splits)) :
     StrictInterl f (g + X * f) := by
-  have hshift_nonneg : HasNonnegCoeffs (g + X * f) :=
-    hgnn.add hfnn.X_mul
-  have hshift_ne : g + X * f ≠ 0 :=
-    add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
-      hgnn hfnn.X_mul (mul_ne_zero X_ne_zero hf0)
-  exact
-    strictInterl_of_affine_family_nonneg
-      hf0 hshift_ne hfnn hshift_nonneg
-      (shifted_affine_family_of_affine_family haff)
+  exact strictInterl_of_affine_family_nonneg hf0
+    (add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hgnn hfnn.X_mul
+      (mul_ne_zero X_ne_zero hf0))
+    hfnn (hgnn.add hfnn.X_mul) (shifted_affine_family_of_affine_family haff)
 
 /-- Symmetric degree closeness for positive-combination real-rooted pairs with
 nonnegative coefficients. -/

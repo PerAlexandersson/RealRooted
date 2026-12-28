@@ -146,20 +146,14 @@ lemma sum_true_cons (a b : ℕ) :
     ∑ l ∈ words a (b + 1), (X : ℝ[X]) ^ ldes (true :: l) = P a (b + 1) + (X - 1) * P a b := by
   cases a with
   | zero =>
-    rw [sum_words_zero_succ, P_zero_left, P_zero_left]
-    simp only [ldes_true_false, pow_succ, ← Finset.sum_mul]
-    rw [show ∑ l ∈ words 0 b, (X : ℝ[X]) ^ ldes l = P 0 b from rfl, P_zero_left]
-    ring
+    simp [P, words_zero_left, List.replicate_succ, ldes_true_false, ldes_false_cons,
+      ldes_replicate_false]
   | succ a =>
+    have h := sum_words_succ_succ (fun l => (X : ℝ[X]) ^ ldes l) a b
     rw [sum_words_succ_succ]
-    have h1 : P (a + 1) (b + 1) = ∑ l ∈ words a (b + 1), (X : ℝ[X]) ^ ldes (true :: l) +
-        P (a + 1) b := by
-      rw [P, sum_words_succ_succ]
-      simp [ldes_false_cons, P]
-    simp only [ldes_true_true, ldes_true_false, pow_succ, ← Finset.sum_mul]
-    rw [h1]
-    simp only [P]
-    ring
+    simp only [ldes_true_true, ldes_true_false, ldes_false_cons, pow_succ, ← Finset.sum_mul,
+      P] at h ⊢
+    linear_combination -h
 
 lemma P_succ_succ (a b : ℕ) :
     P (a + 1) (b + 1) = P a (b + 1) + (X - 1) * P a b + P (a + 1) b := by

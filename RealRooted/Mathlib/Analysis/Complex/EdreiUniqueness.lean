@@ -127,19 +127,15 @@ private lemma tendsto_moment_remainder_zero (D : ℝ → ℝ) (t₀ : ℝ) (e : 
     (hbig : ∀ s, t₀ < s → D s = 0) (ht₀ : 0 < t₀) (R : ℕ → ℝ → ℝ)
     (hRdef : R = fun j s => if s = t₀ then 0 else D s * (s / t₀) ^ (e j)) :
     ∀ s, Tendsto (fun j => R j s) atTop (𝓝 0) := by
+  subst hRdef
   intro s
-  simp only [hRdef]
-  by_cases hs : s = t₀
-  · simp [hs]
-  by_cases hDs : D s = 0
-  · simp [hs, hDs]
-  simp only [hs, ite_false]
-  have h0 := hpos s hDs
-  have hle : s ≤ t₀ := le_of_not_gt fun hst => hDs (hbig s hst)
-  have hlt : s / t₀ < 1 := (div_lt_one ht₀).mpr (lt_of_le_of_ne hle hs)
-  have hlim := (tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg h0 ht₀.le) hlt).comp
+  by_cases h : s = t₀ ∨ D s = 0
+  · rcases h with rfl | h <;> simp [*]
+  push Not at h
+  have hlim := (tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg (hpos s h.2) ht₀.le)
+    ((div_lt_one ht₀).2 (lt_of_le_of_ne (le_of_not_gt fun hst => h.2 (hbig s hst)) h.1))).comp
     he.tendsto_atTop
-  simpa using hlim.const_mul (D s)
+  simpa [h.1] using hlim.const_mul (D s)
 
 /-- Moment uniqueness. -/
 private theorem moment_unique {u₁ u₂ v₁ v₂ : ℕ → ℝ}

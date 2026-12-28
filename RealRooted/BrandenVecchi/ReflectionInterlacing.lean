@@ -70,15 +70,9 @@ private theorem splits_add_of_interl_of_nonneg {f g : ℝ[X]}
     (hg : HasNonnegCoeffs g) (hfr : f ≠ 0 → f.Splits)
     (hgr : g ≠ 0 → g.Splits) (hsum : f + g ≠ 0) :
     (f + g).Splits := by
-  rcases hfg with hf_zero | hg_zero | hstrictInterl
-  · simpa [hf_zero] using
-      (show g.Splits from by
-        have hg_ne : g ≠ 0 := by simpa [hf_zero] using hsum
-        exact hgr hg_ne)
-  · simpa [hg_zero] using
-      (show f.Splits from by
-        have hf_ne : f ≠ 0 := by simpa [hg_zero] using hsum
-        exact hfr hf_ne)
+  rcases hfg with rfl | rfl | hstrictInterl
+  · simpa using hgr (by simpa using hsum)
+  · simpa using hfr (by simpa using hsum)
   · exact (PosComboRealRooted.isRealRooted_add
       (PosComboRealRooted.of_strictInterl hstrictInterl
         (hf.pos_leadingCoeff hstrictInterl.1.1)

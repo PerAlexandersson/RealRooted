@@ -88,15 +88,11 @@ private theorem sepSeries_eq_sumSeries_add_skewSeries :
     PowerSeries.coeff_X, shiftedSeparableEnumerator, shiftedSumIndecomposableEnumerator,
     shiftedSkewIndecomposableEnumerator]
   rcases Nat.lt_or_ge n 2 with hn | hn
-  · interval_cases n
-    · simp only [↓reduceIte, add_zero, sub_zero, zero_ne_one]
-    · simp only [one_ne_zero, ↓reduceIte, separableDescentEnumerator_one,
-        separableSumIndecomposableEnumerator_one, separableSkewIndecomposableEnumerator_one]
-      ring
-  · have h0 : n ≠ 0 := by lia
-    have h1 : n ≠ 1 := by lia
-    simp only [h0, h1, ↓reduceIte, sub_zero, separableDescentEnumerator_recurrence R hn,
-      separableSumIndecomposableEnumerator_recurrence R hn,
+  · interval_cases n <;>
+      simp [separableDescentEnumerator_one, separableSumIndecomposableEnumerator_one,
+        separableSkewIndecomposableEnumerator_one]
+  · simp only [separableDescentEnumerator_recurrence R hn, show n ≠ 0 by lia, ↓reduceIte,
+      separableSumIndecomposableEnumerator_recurrence R hn, show n ≠ 1 by lia, sub_zero,
       separableSkewIndecomposableEnumerator_recurrence R hn]
     ring
 

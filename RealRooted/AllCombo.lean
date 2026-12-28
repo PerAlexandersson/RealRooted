@@ -334,16 +334,11 @@ lemma toPosComboRealRooted_of_sameDegree {f g : ℝ[X]}
   have hf' : 0 < f.leadingCoeff := hf
   have hg' : 0 < g.leadingCoeff := hg
   intro lam μ hlam hμ
-  refine ⟨?_, hall lam μ⟩
-  intro hzero
-  have hpos : 0 < lam * f.leadingCoeff + μ * g.leadingCoeff :=
-    add_pos (mul_pos hlam hf') (mul_pos hμ hg')
+  refine ⟨fun hzero => ?_, hall lam μ⟩
   have hg2 : g.coeff f.natDegree = g.leadingCoeff := by simp_all
-  have hcoeff : (C lam * f + C μ * g).coeff f.natDegree
-      = lam * f.leadingCoeff + μ * g.leadingCoeff := by
-    rw [coeff_add, coeff_C_mul, coeff_C_mul, hg2]
-    simp
-  simp_all
+  have := congrArg (·.coeff f.natDegree) hzero
+  simp only [coeff_add, coeff_C_mul, hg2, coeff_natDegree, coeff_zero] at this
+  nlinarith [mul_pos hlam hf', mul_pos hμ hg']
 
 /-- If the right member has strictly larger degree and positive leading
 coefficient, all-combination real-rootedness upgrades to

@@ -110,16 +110,12 @@ theorem siteRunSum_runKernel (A : Matrix (Fin (n + 1)) (Fin (n + 1)) R) (k : ℕ
   | zero => simp [runKernel, Matrix.mulVec, dotProduct, runVector]
   | succ N ih =>
     rw [siteRunSum_succ, ih, ih]
-    have hk : runKernel A k = ∑ i, (A ^ k) 0 i := by simp [runKernel, Matrix.mulVec, dotProduct]
-    have h0 : ∑ j, (A ^ 0) 0 j * runVector A N (Fin.init z) j = runVector A N (Fin.init z) 0 := by
-      simp [Matrix.one_apply]
-    have hmul : ∀ j, (A ^ (k + 1)) 0 j = ∑ i, (A ^ k) 0 i * A i j := fun j => by
-      rw [pow_succ, Matrix.mul_apply]
-    simp only [runVector_succ_apply, h0, hk, mul_add, Finset.sum_add_distrib, hmul,
-      Finset.mul_sum, Finset.sum_mul]
-    rw [add_comm]
+    simp only [runVector_succ_apply, mul_add, Finset.sum_add_distrib, Finset.mul_sum,
+      Finset.sum_mul, pow_succ, Matrix.mul_apply, pow_zero, Matrix.one_apply, runKernel,
+      Matrix.mulVec, dotProduct, ite_mul, one_mul, mul_one, zero_mul,
+      Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+    rw [add_comm, Finset.sum_comm]
     congr 1
-    rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
 /-- The kernel commutes with ring homomorphisms. -/

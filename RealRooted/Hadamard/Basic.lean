@@ -314,12 +314,8 @@ theorem schurSzegoComp_eq_jensenPolynomial_three_normalized
   · by_cases hkn : k ≤ n
     · simp only [hk3, hkn, ite_true]
       field_simp [Nat.cast_choose_ne_zero (R := ℝ) hk3]
-    · have hnlt : n < k := Nat.lt_of_not_le hkn
-      simp [hk3, hkn, Nat.choose_eq_zero_of_lt hnlt]
-  · have hklt : 3 < k := Nat.lt_of_not_le hk3
-    have hfcoeff : f.coeff k = 0 :=
-      coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hfdeg hklt)
-    simp [hk3, hfcoeff]
+    · simp [hk3, hkn, Nat.choose_eq_zero_of_lt (not_le.mp hkn)]
+  · simp [hk3, coeff_eq_zero_of_natDegree_lt (hfdeg.trans_lt (not_le.mp hk3))]
 
 /-- Cubic-discriminant form of
 `schurSzegoComp_eq_jensenPolynomial_three_normalized`. -/

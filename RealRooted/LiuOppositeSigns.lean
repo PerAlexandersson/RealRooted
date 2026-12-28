@@ -219,14 +219,9 @@ private lemma odd_rootCountAbove_sub_of_sameOwned_consecutive_roots
     Odd (((f.roots.filter (b < ·)).card : ℤ) -
       (g.roots.filter (b < ·)).card) := by
   by_contra hnot_odd
-  have howners := hcross c d b hcb hbd hcroot hdroot hbetween hnot_odd
-  rcases hsame with ⟨hfc, hfd⟩ | ⟨hgc, hgd⟩
-  · rcases howners with ⟨_, hgd⟩ | ⟨hgc, _⟩
-    · exact hdisj d hfd hgd
-    · exact hdisj c hfc hgc
-  · rcases howners with ⟨hfc, _⟩ | ⟨_, hfd⟩
-    · exact hdisj c hfc hgc
-    · exact hdisj d hfd hgd
+  have := And.intro (hdisj c) (hdisj d)
+  have := hcross c d b hcb hbd hcroot hdroot hbetween hnot_odd
+  tauto
 
 /-- Crossing the least combined root changes the root-count difference by one,
 with sign determined by the polynomial that owns the root. -/

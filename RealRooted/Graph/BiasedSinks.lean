@@ -84,17 +84,12 @@ private theorem sum_direction_prob (law : OrientationLaw G) (e : G.edgeSet) :
   induction e using Sym2.ind with
   | _ u v =>
     let d : EdgeDirection G ⟨s(u, v), he⟩ := ⟨⟨(u, v), he⟩, rfl⟩
-    let d' : EdgeDirection G ⟨s(u, v), he⟩ :=
-      ⟨d.1.symm, by rw [SimpleGraph.Dart.edge_symm]; exact d.2⟩
-    have hne : d ≠ d' := fun h => d.1.symm_ne (congrArg Subtype.val h).symm
-    have huniv : (univ : Finset (EdgeDirection G ⟨s(u, v), he⟩)) = {d, d'} := by
-      ext a
-      simp only [mem_univ, mem_insert, mem_singleton, true_iff]
-      rcases (SimpleGraph.dart_edge_eq_iff a.1 d.1).mp a.2 with h | h
-      · exact Or.inl (Subtype.ext h)
-      · exact Or.inr (Subtype.ext h)
-    rw [huniv, sum_pair hne]
-    exact law.add_symm d.1
+    refine (Fintype.sum_eq_add d ⟨d.1.symm, by simpa using d.2⟩
+      (fun h => d.1.symm_ne (congrArg Subtype.val h).symm) fun a ha => ?_).trans
+        (law.add_symm d.1)
+    rcases (SimpleGraph.dart_edge_eq_iff a.1 d.1).mp a.2 with h | h
+    · exact (ha.1 (Subtype.ext h)).elim
+    · exact (ha.2 (Subtype.ext h)).elim
 
 private theorem sinkRequest_separate (u v : V) (hne : u ≠ v) (hnadj : ¬ G.Adj u v)
     (e : G.edgeSet) (a b : EdgeDirection G e)

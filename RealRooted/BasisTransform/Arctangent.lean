@@ -187,11 +187,7 @@ theorem transform_X_pow_mul_sub_isSimpleRealRooted (n : ℕ) (r : ℝ) :
     rw [mul_sub, ← pow_succ, mul_comm (X ^ n) (C r), map_sub,
       linearMap_C_mul, transform_X_pow, transform_X_pow]
     have hc : C ((2 : ℝ)⁻¹ ^ n) = C ((2 : ℝ)⁻¹ ^ (n + 1)) * C 2 := by
-      rw [← C_mul]
-      congr 1
-      rw [pow_succ]
-      norm_num
-      ring
+      rw [← C_mul, pow_succ, inv_mul_cancel_right₀ two_ne_zero]
     simp only [row, hc, C_mul, C_neg]
     ring
   rw [he]

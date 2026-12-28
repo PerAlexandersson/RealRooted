@@ -79,17 +79,11 @@ theorem shiftDeriv_monomial {R σ : Type*} [CommSemiring R]
         MvPolynomial.monomial (d - Finsupp.single q j)
           ((n.choose j : R) * (d q).descFactorial j * c) := by
   rw [shiftDeriv, shiftMap,
-    Commute.add_pow (Commute.one_right (MvPolynomial.pderiv q).toLinearMap)]
-  rw [LinearMap.sum_apply]
-  apply Finset.sum_congr rfl; intro j hj
-  rw [mul_apply_eq_comp, one_pow, mul_one]
-  change ((MvPolynomial.pderiv q).toLinearMap ^ j)
-      (n.choose j • MvPolynomial.monomial d c) = _
-  rw [map_nsmul, iteratedPDerivAt_eq_pow, iteratedPDerivAt_monomial, nsmul_eq_mul]
-  change MvPolynomial.C (n.choose j : R) *
-      MvPolynomial.monomial (d - Finsupp.single q j)
-        ((d q).descFactorial j * c) = _
-  rw [MvPolynomial.C_mul_monomial, mul_assoc]
+    Commute.add_pow (Commute.one_right (MvPolynomial.pderiv q).toLinearMap), LinearMap.sum_apply]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [mul_apply_eq_comp, one_pow, mul_one, natCast_apply_eq_smul, map_nsmul,
+    iteratedPDerivAt_eq_pow, iteratedPDerivAt_monomial, MvPolynomial.smul_monomial,
+    nsmul_eq_mul, mul_assoc]
 
 /-- Expand the binomial shift derivative into ordinary iterated
 derivatives. -/

@@ -103,18 +103,13 @@ theorem two_site_ne_zero {c : ℝ} (hc : |c| ≤ 1) {v₁ v₂ : ℂ} (h₁ : �
   intro h
   have e : 1 + (c : ℂ) * v₂ = -(v₁ * (c + v₂)) := by linear_combination h
   have hle := norm_ofReal_add_le_norm_one_add_mul hc h₂.le
-  have hn : ‖1 + (c : ℂ) * v₂‖ = ‖v₁‖ * ‖(c : ℂ) + v₂‖ := by rw [e, norm_neg, norm_mul]
-  have h0 : ‖(c : ℂ) + v₂‖ = 0 := by
-    refine le_antisymm ?_ (norm_nonneg _)
+  have hz : (c : ℂ) + v₂ = 0 := by
+    refine norm_eq_zero.mp (le_antisymm ?_ (norm_nonneg _))
+    rw [e, norm_neg, norm_mul] at hle
     nlinarith [norm_nonneg ((c : ℂ) + v₂), norm_nonneg v₁]
-  have hv : v₂ = -c := by linear_combination norm_eq_zero.mp h0
-  have h1 : (1 : ℂ) + c * v₂ = 0 := norm_eq_zero.mp (by rw [hn, h0, mul_zero])
-  rw [hv] at h1 h₂
-  have hc1 : ((1 - c ^ 2 : ℝ) : ℂ) = 0 := by
-    push_cast
-    linear_combination h1
-  have hc1' : (1 - c ^ 2 : ℝ) = 0 := by exact_mod_cast hc1
-  rw [norm_neg, Complex.norm_real, Real.norm_eq_abs] at h₂
+  have h1 : (1 - c ^ 2 : ℝ) = 0 := by
+    exact_mod_cast (by linear_combination e - (v₁ + c) * hz : (1 : ℂ) - c ^ 2 = 0)
+  rw [show v₂ = -c by linear_combination hz, norm_neg, Complex.norm_real, Real.norm_eq_abs] at h₂
   nlinarith [abs_nonneg c, sq_abs c]
 
 /-- **Edge contraction.** Multiplying a two-variable nonvanishing polynomial by a Lee–Yang

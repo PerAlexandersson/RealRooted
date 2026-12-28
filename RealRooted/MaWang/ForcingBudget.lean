@@ -89,15 +89,11 @@ theorem strictInterl_sub_theta_iff_div {f q : ℝ[X]} {c : ℝ}
     StrictInterl f (q - C c * theta f) ↔
       ∀ r, f.IsRoot r → c * (-r) ≤ -q.eval r / f.derivative.eval r := by
   rw [strictInterl_sub_theta_iff hf hs hn hq hlo hhi]
-  apply forall_congr'
-  intro r
-  apply imp_congr_right
-  intro hr
+  refine forall_congr' fun r => imp_congr_right fun hr => ?_
   have hd := (HasSimpleRoots.of_roots_nodup hf.ne_zero hn).eval_derivative_ne_zero hr
-  have heq : -q.eval r / f.derivative.eval r =
-      -(q.eval r * f.derivative.eval r) / (f.derivative.eval r) ^ 2 := by
-    field_simp [hd]
-  rw [heq, le_div_iff₀ (sq_pos_iff.mpr hd)]
+  rw [show -q.eval r / f.derivative.eval r =
+      -(q.eval r * f.derivative.eval r) / (f.derivative.eval r) ^ 2 by field_simp,
+    le_div_iff₀ (sq_pos_iff.mpr hd)]
   constructor <;> intro h <;> nlinarith [h]
 
 /-- Adding any scalar multiple of the current row leaves its relative-motion margin unchanged.
@@ -114,11 +110,7 @@ theorem strictInterl_add_C_mul_sub_theta_iff {f q : ℝ[X]} {a c : ℝ}
       StrictInterl f (q - C c * theta f) := by
   rw [strictInterl_sub_theta_iff hf hs hn hq' hlo' hhi',
     strictInterl_sub_theta_iff hf hs hn hq hlo hhi]
-  simp only [eval_add, eval_mul, eval_C]
-  apply forall_congr'
-  intro r
-  apply imp_congr_right
-  intro hr
+  refine forall_congr' fun r => imp_congr_right fun hr => ?_
   simp [hr.eq_zero]
 
 /-- Positive simultaneous scaling preserves the relative-motion margin.

@@ -221,18 +221,12 @@ lemma tendsto_eval_xSubQuadraticCubic_atTop_atTop_of_mu_lt_one
       (fun x =>
         (xSubQuadraticCubic a b c d e μ).eval x)
       atTop atTop := by
-  let P : ℝ[X] := xSubQuadraticCubic a b c d e μ
-  have hP_pos : HasPosLeadingCoeff P := by
-    dsimp [P]
-    exact hasPosLeadingCoeff_xSubQuadraticCubic_of_mu_lt_one a b c d e μ hμ
-  have hP_deg_pos : 0 < P.degree := by
-    have hnat : 0 < P.natDegree := by
-      dsimp [P]
-      rw [natDegree_xSubQuadraticCubic_of_mu_ne_one]
-      · norm_num
-      · exact ne_of_lt hμ
-    exact natDegree_pos_iff_degree_pos.mp hnat
-  exact P.tendsto_atTop_of_leadingCoeff_nonneg hP_deg_pos hP_pos.le
+  have hdeg : 0 < (xSubQuadraticCubic a b c d e μ).natDegree := by
+    rw [natDegree_xSubQuadraticCubic_of_mu_ne_one a b c d e μ hμ.ne]
+    norm_num
+  exact (xSubQuadraticCubic a b c d e μ).tendsto_atTop_of_leadingCoeff_nonneg
+    (natDegree_pos_iff_degree_pos.mp hdeg)
+    (hasPosLeadingCoeff_xSubQuadraticCubic_of_mu_lt_one a b c d e μ hμ).le
 
 /-- If `1 < μ`, the normalized quadratic/cubic endpoint polynomial tends to
 `+∞` at `-∞`. -/

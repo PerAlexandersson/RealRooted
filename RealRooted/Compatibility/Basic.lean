@@ -235,16 +235,10 @@ lemma toPosComboRealRooted {f g : ℝ[X]} (h : Compatible f g)
   intro α β hα hβ
   rcases h α β hα.le hβ.le with hzero | hrr
   · have hsum_pos : HasPosLeadingCoeff (C α * f + C β * g) := by
-      by_cases hdeg : f.natDegree ≤ g.natDegree
-      · exact
-          hasPosLeadingCoeff_pos_combo_of_natDegree_le_right
-            hdeg hf_pos hg_pos hα hβ
-      · exact
-          hasPosLeadingCoeff_pos_combo_of_natDegree_le_left
-            (le_of_not_ge hdeg) hf_pos hg_pos hα hβ
-    have hsum_ne : C α * f + C β * g ≠ 0 := by
-      intro hsum
-      simp [HasPosLeadingCoeff, hsum] at hsum_pos
+      rcases le_total f.natDegree g.natDegree with hdeg | hdeg
+      · exact hasPosLeadingCoeff_pos_combo_of_natDegree_le_right hdeg hf_pos hg_pos hα hβ
+      · exact hasPosLeadingCoeff_pos_combo_of_natDegree_le_left hdeg hf_pos hg_pos hα hβ
+    have := hsum_pos.ne_zero
     lia
   · lia
 

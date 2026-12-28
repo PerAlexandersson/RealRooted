@@ -196,16 +196,11 @@ theorem strictRootShift_insertPoly (hq : 1 ≤ q) (hP : RootInv q P)
   obtain ⟨hGA, hnoA⟩ := strictInterl_comp_insertPoly hq hP hN hh
   obtain ⟨hGB, -⟩ := strictInterl_comp_insertPoly (h := h - 1) hq hP hN (by lia)
   obtain ⟨-, -, hBlc⟩ := natDegree_bounds (h := h - 1) hq hP.1 hN (by lia)
-  have hG := (IsNegativeSimple.comp_C_mul_X hq0 hP.1).1
-  have hA := (rootInv_insertPoly hq hP hN hh h1).1
-  have hB : insertPoly q N (h - 1) P =
-      insertPoly q N h P - C (q ^ (h - 1)) * (1 - X) * P.comp (C q * X) := by
-    have := insertPoly_succ_sub q N (h - 1) P
-    rw [Nat.sub_add_cancel h1] at this
-    rw [← this]
-    ring
   intro x _
-  exact rootCountGe_le_of_eq_sub hGA (fun y hy hGy => hnoA y hGy hy) hGB hG.2.2.2.1 hBlc
-    (pow_pos hq0 _) hB (fun r hr => by linarith [hA.2.2.2.2 r hr]) x
+  refine rootCountGe_le_of_eq_sub hGA (fun y hy hGy => hnoA y hGy hy) hGB
+    (IsNegativeSimple.comp_C_mul_X hq0 hP.1).1.2.2.2.1 hBlc (pow_pos hq0 (h - 1)) ?_
+    (fun r hr => by linarith [(rootInv_insertPoly hq hP hN hh h1).1.2.2.2.2 r hr]) x
+  rw [← insertPoly_succ_sub, Nat.sub_add_cancel h1]
+  ring
 
 end RealRooted.DescentHit

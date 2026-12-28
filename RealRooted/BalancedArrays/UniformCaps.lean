@@ -477,16 +477,14 @@ theorem tendsto_coeff_powBoard_lastEmptyExp (hd : 0 < d) (k : ℕ) :
   congr 2
   refine filter_congr fun A _ => and_assoc.trans (and_congr_right fun _ => ?_)
   simp only [lastEmptyExp]
-  constructor
-  · rintro ⟨hr, hl⟩ h
-    split_ifs with hh
-    · subst hh
-      simp [hl]
-    · exact Nat.sub_eq_zero_of_le (hr h)
-  · intro h
-    refine ⟨fun g => ?_, by have := h (Fin.last n); simp only [↓reduceIte] at this; lia⟩
-    have := h g
+  refine ⟨fun ⟨hr, hl⟩ h => ?_, fun h => ⟨fun g => ?_, ?_⟩⟩
+  · have := hr h
+    split_ifs <;> simp_all
+  · have := h g
     split_ifs at this <;> lia
+  · have := h (Fin.last n)
+    simp only [↓reduceIte] at this
+    lia
 
 /-- A convex exponent sequence gives a log-concave weight sequence for `0 < ε ≤ 1`. -/
 theorem weightLogConcave_pow {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) {e : ℕ → ℕ}

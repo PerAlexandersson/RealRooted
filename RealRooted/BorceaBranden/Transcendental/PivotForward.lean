@@ -73,13 +73,9 @@ private theorem tendstoLocallyUniformly_finset_sum
   | empty =>
       simpa using tendstoLocallyUniformly_const_function (fun _ : X => 0) l
   | @insert a s has ih =>
-      have ha := h a (Finset.mem_insert_self a s)
-      have hs := ih fun b hb => h b (Finset.mem_insert_of_mem hb)
       simp only [Finset.sum_insert has]
-      change TendstoLocallyUniformly
-        ((f a) + fun n x => ∑ b ∈ s, f b n x)
-        ((g a) + fun x => ∑ b ∈ s, g b x) l
-      exact ha.add hs
+      exact (h a (Finset.mem_insert_self a s)).add
+        (ih fun b hb => h b (Finset.mem_insert_of_mem hb))
 
 /-- Applying `Λbar_β` to approximating polynomials commutes with the explicit locally uniform
 series limit.  This is the coefficient-extraction step in Borcea--Brändén,

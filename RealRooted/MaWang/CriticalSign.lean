@@ -78,13 +78,9 @@ theorem strictInterl_of_eval_mul_derivative_neg
     (hsign : ∀ r, f.IsRoot r →
       F.eval r * f.derivative.eval r < 0) :
     StrictInterl f F := by
-  have hf_ne : f ≠ 0 := by
-    intro hf_zero
-    subst f
-    simp at hdegf
   exact strictInterl_of_eval_mul_derivative_nonpos hf_pos hf
-    (roots_nodup_of_eval_mul_derivative_neg hf_ne hsign) hF_pos hdeg_lo hdeg_hi
-    fun r hr ↦ (hsign r hr).le
+    (roots_nodup_of_eval_mul_derivative_neg (fun h ↦ hdegf (by simp [h])) hsign) hF_pos
+    hdeg_lo hdeg_hi fun r hr ↦ (hsign r hr).le
 
 /- Same-degree regression: `X + 1` strictly interlaces `X - 1`, although the right polynomial
 has a negative value at zero, so no endpoint sign belongs among the hypotheses. -/

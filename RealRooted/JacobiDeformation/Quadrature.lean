@@ -97,13 +97,9 @@ theorem shiftedJacobi_quadrature_exact {q : ℕ} (hq : 2 ≤ q)
         Lagrange.quadratureWeight
           (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x i *
             f.eval (x i) := by
-  let L := Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)
-  apply Lagrange.quadrature_exact hq L x hx
-  · intro g hg
-    change shiftedJacobiInner α β (Lagrange.nodal Finset.univ x) g = 0
-    rw [hnodal]
-    exact shiftedJacobiInner_quasiJacobiPolynomial_eq_zero hq hα hβ g hg
-  · exact hf
+  exact Lagrange.quadrature_exact hq (Polynomial.momentFunctionalLinearMap
+      (shiftedJacobiMoment α β)) x hx
+    (fun g hg ↦ hnodal ▸ shiftedJacobiInner_quasiJacobiPolynomial_eq_zero hq hα hβ g hg) hf
 
 /-- Every quadrature weight at explicit distinct quasi-Jacobi nodes is
 strictly positive. -/

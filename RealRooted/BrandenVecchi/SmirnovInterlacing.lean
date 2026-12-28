@@ -54,20 +54,10 @@ private theorem smirnovDescentRefinedList_zero_data (m : ℕ) :
     IsInterlacingSeq0NonnegRealRooted
       (smirnovDescentRefinedList m 0) := by
   rw [smirnovDescentRefinedList_zero]
-  constructor
-  · constructor
-    · rw [isInterlacingSeq0_iff_pairwise]
-      have hinterl : Interl (1 : ℝ[X]) 1 :=
-        Interl.refl fun _ => Polynomial.Splits.one
-      simp [hinterl]
-    · intro f hf
-      simp only [List.mem_replicate] at hf
-      rcases hf with ⟨hm, rfl⟩
-      exact hasNonnegCoeffs_one
-  · intro f hf hne
-    simp only [List.mem_replicate] at hf
-    rcases hf with ⟨hm, rfl⟩
-    exact ⟨one_ne_zero, Polynomial.Splits.one⟩
+  refine ⟨⟨isInterlacingSeq0_iff_pairwise.2 ?_, ?_⟩, ?_⟩
+  · simp [Interl.refl fun _ => Polynomial.Splits.one]
+  · simp +contextual [List.mem_replicate, hasNonnegCoeffs_one]
+  · simp +contextual [List.mem_replicate, Polynomial.Splits.one]
 
 private theorem smirnovDescentRefinedList_step
     (m r : ℕ)
@@ -76,17 +66,10 @@ private theorem smirnovDescentRefinedList_step
     IsInterlacingSeq0NonnegRealRooted
       (smirnovDescentRefinedList m (r + 1)) := by
   rw [smirnovDescentRefinedList_succ]
-  exact matrix_preserves_interlacing_seq0_of_2x2_weak
-    (gustafssonSolusMatrix (id : Fin m → Fin m) (fun _ => true))
-    (gustafssonSolusMatrix_rect _ _)
-    (smirnovRecurrenceMatrix_nonneg m)
-    (gustafssonSolusHas2x2_of_noSwitch
-      (id : Fin m → Fin m) (fun _ => true)
-      (smirnovThreshold_weaklyIncreasing m)
-      (smirnovDropPivot_noSwitchAfterDrop m))
-    (smirnovDescentRefinedList m r)
-    (length_smirnovDescentRefinedList m r)
-    hdata.1 hdata.2
+  exact matrix_preserves_interlacing_seq0_of_2x2_weak _ (gustafssonSolusMatrix_rect _ _)
+    (smirnovRecurrenceMatrix_nonneg m) (gustafssonSolusHas2x2_of_noSwitch _ _
+      (smirnovThreshold_weaklyIncreasing m) (smirnovDropPivot_noSwitchAfterDrop m)) _
+    (length_smirnovDescentRefinedList m r) hdata.1 hdata.2
 
 /-- Every reversed-last-letter vector is zero-aware nonnegatively
 interlacing, and every nonzero component splits over the reals. -/

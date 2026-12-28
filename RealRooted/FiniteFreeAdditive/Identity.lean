@@ -31,15 +31,11 @@ private theorem signedMultiaffineReciprocal_polarization_eq_sum
           ((-1 : ℂ) ^ (d - i) * p.coeff (d - i) / (d.choose i : ℂ)) *
           MvPolynomial.esymm (Fin d) ℂ i := by
   rw [polarization_eq_sum, signedMultiaffineReciprocal_sum, ← Finset.sum_range_reflect]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hi' : i ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  simp only [Nat.add_sub_cancel]
-  rw [signedMultiaffineReciprocal_C_mul
-      (MvPolynomial.IsMultiaffine.esymm _),
-    signedMultiaffineReciprocal_esymm d (d - i) (by lia)]
-  rw [Nat.sub_sub_self hi', Nat.choose_symm hi', ← mul_assoc, ← MvPolynomial.C_mul]
-  congr 1
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hi' : i ≤ d := Finset.mem_range_succ_iff.mp hi
+  rw [Nat.add_sub_cancel, signedMultiaffineReciprocal_C_mul (MvPolynomial.IsMultiaffine.esymm _),
+    signedMultiaffineReciprocal_esymm d (d - i) (by lia), Nat.sub_sub_self hi', Nat.choose_symm hi',
+    ← mul_assoc, ← MvPolynomial.C_mul]
   ring_nf
 
 private theorem polarization_reflect_eq_sum (d : ℕ) (p : ℂ[X]) :

@@ -372,14 +372,9 @@ theorem sum_val_ne_one_comparisonBottomMonomial_step_of_startsWithAscent
         MvPolynomial.X 1 *
           MvPolynomial.rename succEmbedding
             (comparisonBottomInsertionCore (R := R) w.tail) := by
-  cases w with
-  | nil => simp [StartsWithAscent] at hw
-  | cons a w =>
-      cases w with
-      | nil => simp [StartsWithAscent] at hw
-      | cons b w =>
-          exact sum_val_ne_one_comparisonBottomMonomial_step
-            hpos hnodup hw
+  match w, hpos, hnodup, hw with
+  | _ :: _ :: _, hpos, hnodup, hw =>
+    exact sum_val_ne_one_comparisonBottomMonomial_step hpos hnodup hw
 
 /-- An exceptional pair shifts every old comparison bottom by two and adds
 the new bottom `2`. -/
