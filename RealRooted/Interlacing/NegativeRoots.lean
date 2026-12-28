@@ -103,17 +103,13 @@ lemma listInterlaces_left_lt_of_right_lt :
       ListInterlaces ss rs →
       (∀ r ∈ rs, r < 0) →
       ∀ s ∈ ss, s < 0
-  | [], [], _, _, _, hs => by simp at hs
-  | [], [_], _, _, _, hs => by simp at hs
-  | s :: ss, r₁ :: r₂ :: rs, hint, hrs_neg, t, ht => by
-      obtain ⟨_, hs_r₂, htail⟩ := hint
+  | [], _, _, _, _, hs => by simp at hs
+  | s :: ss, r₁ :: r₂ :: rs, ⟨_, hs_r₂, htail⟩, hrs_neg, t, ht => by
       rcases List.mem_cons.mp ht with rfl | ht'
       · exact lt_of_le_of_lt hs_r₂ (hrs_neg r₂ (by simp))
       · exact listInterlaces_left_lt_of_right_lt htail
           (fun u hu => hrs_neg u (by simp [hu])) t ht'
-  | [], _ :: _ :: _, hint, _, _, _ => by simp [ListInterlaces] at hint
-  | _ :: _, [], hint, _, _, _ => by cases hint
-  | _ :: _, [_], hint, _, _, _ => by cases hint
+  | _ :: _, [], hint, _, _, _ | _ :: _, [_], hint, _, _, _ => by cases hint
 
 /-- Strict negativity of every root of the longer member of an interlacing
 forces strict negativity of every root of the shorter member. -/

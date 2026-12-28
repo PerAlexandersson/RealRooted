@@ -137,19 +137,10 @@ theorem quadraticBidiagonalJensenPencil_eq_factor_residual_one
 theorem natDegree_bidiagonalJensenPencil_le
     (alpha beta : ℕ → ℝ) (d : ℕ) (lam : ℝ) :
     (bidiagonalJensenPencil alpha beta d lam).natDegree ≤ d + 1 := by
-  rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro n hn
-  have halpha : (jensenPolynomial d alpha).coeff n = 0 :=
-    coeff_eq_zero_of_natDegree_lt
-      (lt_of_le_of_lt (natDegree_jensenPolynomial_le d alpha) (by lia))
-  cases n with
-  | zero =>
-      simp [bidiagonalJensenPencil, halpha]
-  | succ n =>
-      have hbeta : (jensenPolynomial d beta).coeff n = 0 :=
-        coeff_eq_zero_of_natDegree_lt
-          (lt_of_le_of_lt (natDegree_jensenPolynomial_le d beta) (by lia))
-      simp [bidiagonalJensenPencil, halpha, mul_assoc, hbeta]
+  refine natDegree_add_le_of_degree_le
+    ((natDegree_jensenPolynomial_le d alpha).trans d.le_succ) ?_
+  exact (natDegree_mul_le_of_le (natDegree_mul_le.trans (by simp))
+    (natDegree_jensenPolynomial_le d beta)).trans_eq (add_comm 1 d)
 
 /-- Small explicit PF certificate for a residual cubic.
 

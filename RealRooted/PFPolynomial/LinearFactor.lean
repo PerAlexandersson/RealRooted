@@ -48,17 +48,12 @@ theorem linearFactorStep_isPF {D F : ℝ[X]} {r : ℝ}
     (hr : 0 ≤ r) (hDF : Interl D F)
     (hD : IsPFPolynomial D) (hF : IsPFPolynomial F) :
     IsPFPolynomial (linearFactorStep r D F) := by
-  have hinterl := interl_linearFactorStep hr hDF hD hF
-  have hnn : HasNonnegCoeffs (linearFactorStep r D F) := by
-    rw [linearFactorStep]
-    exact ((isPFPolynomial_X_add_C hr).mul hF).hasNonnegCoeffs.add
-      hD.X_mul.hasNonnegCoeffs
-  by_cases hF0 : F = 0
+  rcases interl_linearFactorStep hr hDF hD hF with hF0 | hzero | hstrict
   · rw [linearFactorStep, hF0, mul_zero, zero_add]
     exact hD.X_mul
-  rcases hinterl with hleft0 | hright0 | hstrict
-  · exact False.elim (hF0 hleft0)
-  · simpa [hright0] using IsPFPolynomial.zero
-  · exact IsPFPolynomial.of_realRooted_nonneg hnn hstrict.2.1.2
+  · simpa [hzero] using IsPFPolynomial.zero
+  · exact IsPFPolynomial.of_realRooted_nonneg
+      (((isPFPolynomial_X_add_C hr).mul hF).hasNonnegCoeffs.add hD.X_mul.hasNonnegCoeffs)
+      hstrict.2.1.2
 
 end RealRooted

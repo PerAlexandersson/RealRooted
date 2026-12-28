@@ -250,13 +250,9 @@ theorem kreinSummandExpansion_of_summand {g q : ℝ[X]}
         ∃ ap ∈ l, 0 < ap.1 := by
   refine ⟨[(1, q)], ?_, ?_, ?_, ?_⟩
   · simp [weightedSum_cons]
-  · intro ap hap
-    rcases List.mem_singleton.mp hap with rfl
-    norm_num
-  · intro ap hap
-    rcases List.mem_singleton.mp hap with rfl
-    exact h
-  · exact ⟨(1, q), List.mem_singleton_self _, by norm_num⟩
+  · simp
+  · simpa using h
+  · simp
 
 /-- Package raw list data as a Krein summand expansion.  This is the shape the
 eventual coefficient proof of Lemma 7 should hand back once the coefficients

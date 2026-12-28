@@ -324,15 +324,12 @@ theorem narayanaInterpolation_two_right {θ : ℝ} (hθ : -1 < θ) :
   rw [narayanaInterpolation_eq_sum_gamma hθ]
   have hne : θ + 1 ≠ 0 := by linarith
   norm_num [Finset.sum_range_succ, ascPochhammer]
-  have hscalar :
-      (2 : ℝ) + 2 / (θ + 1) = 2 * (θ + 2) / (θ + 1) := by
+  have hscalar : C (2 * (θ + 2) / (θ + 1)) = 2 + C (2 / (θ + 1)) := by
+    rw [← C_ofNat, ← C_add]
+    congr 1
     field_simp
     ring
-  calc
-    (1 + X) ^ 2 + C (2 / (θ + 1)) * X =
-        1 + C (2 + 2 / (θ + 1)) * X + X ^ 2 := by
-          rw [map_add, C_ofNat]
-          ring
-    _ = 1 + C (2 * (θ + 2) / (θ + 1)) * X + X ^ 2 := by rw [hscalar]
+  rw [hscalar]
+  ring
 
 end RealRooted

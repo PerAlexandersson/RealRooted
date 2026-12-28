@@ -253,19 +253,13 @@ theorem markedPolynomial_ne_zero (columns : List (ℕ × ℝ))
 theorem markedPolynomial_one_mvRealStable (heights : List ℕ)
     (hsorted : heights.Pairwise (· ≤ ·)) :
     MvRealStable (markedPolynomial (heights.map fun h => (h, 1))) := by
-  have hs : (heights.map fun h => (h, (1 : ℝ))).Pairwise (fun c d => c.1 ≤ d.1) := by
-    simpa only [List.pairwise_map] using hsorted
-  have ha : ∀ c ∈ heights.map (fun h => (h, (1 : ℝ))), 0 ≤ c.2 := by
-    intro c hc
-    obtain ⟨h, _, rfl⟩ := List.mem_map.mp hc
-    exact zero_le_one
-  rcases markedPolynomial_mvRealStableOrZero _ hs ha with hzero | hstable
-  · exfalso
-    apply markedPolynomial_ne_zero _ _ hzero
-    intro c hc
-    obtain ⟨h, _, rfl⟩ := List.mem_map.mp hc
+  refine (markedPolynomial_mvRealStableOrZero _ ?_ ?_).resolve_left
+    (markedPolynomial_ne_zero _ ?_)
+  · simpa only [List.pairwise_map] using hsorted
+  · simp
+  · simp only [List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+    intro h _
     positivity
-  · exact hstable
 
 /-- Positive total weights remove the zero alternative from the marked stability theorem. -/
 theorem markedPolynomial_mvRealStable (columns : List (ℕ × ℝ))

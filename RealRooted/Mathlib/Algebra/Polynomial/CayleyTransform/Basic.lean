@@ -39,20 +39,14 @@ def cayleyTransform (n : ℕ) (p : R[X]) : R[X] :=
 
 theorem map_cayleyTransform (f : R →+* S) (n : ℕ) (p : R[X]) :
     (cayleyTransform n p).map f = cayleyTransform n (p.map f) := by
-  have h := MvPolynomial.map_eval₂Hom
-    (Polynomial.C : R →+* R[X])
-    (![(X : R[X]), (1 - X : R[X])] : Fin 2 → R[X])
-    (Polynomial.mapRingHom f) (p.homogenize n)
   rw [cayleyTransform, cayleyTransform, Polynomial.homogenize_map]
-  simp only [MvPolynomial.aeval_def]
-  rw [MvPolynomial.eval₂_map]
-  convert h using 1
-  · simp
-  · congr 1
-    · ext r
-      simp
-    · funext i
-      fin_cases i <;> simp
+  simp only [MvPolynomial.aeval_def, MvPolynomial.eval₂_map]
+  rw [show map f = mapRingHom f from rfl, MvPolynomial.hom_eval₂]
+  congr 1
+  · ext r
+    simp
+  · funext i
+    fin_cases i <;> simp
 
 theorem cayleyTransform_sub (n : ℕ) (p q : R[X]) :
     cayleyTransform n (p - q) = cayleyTransform n p - cayleyTransform n q := by

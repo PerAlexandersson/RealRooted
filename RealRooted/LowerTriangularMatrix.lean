@@ -162,17 +162,8 @@ theorem mul_identity_of_isLowerTriangular [Semiring R]
     mul A identity = A := by
   funext i j
   rcases le_or_gt j i with hji | hij
-  · rw [mul_apply, Finset.sum_eq_single j]
-    · simp
-    · intro k hk hkj
-      simp [identity, hkj]
-    · exact fun hj => (hj (Finset.mem_Icc.mpr ⟨le_rfl, hji⟩)).elim
-  · rw [hA hij, mul_apply]
-    apply Finset.sum_eq_zero
-    intro k hk
-    have hjk : j ≤ k := (Finset.mem_Icc.mp hk).1
-    have hki : k ≤ i := (Finset.mem_Icc.mp hk).2
-    exact (not_lt_of_ge hki (lt_of_lt_of_le hij hjk)).elim
+  · simp [hji]
+  · simp [hA hij, hij.not_ge]
 
 theorem identity_mul_of_isLowerTriangular [Semiring R]
     {A : LowerTriangularMatrix R} (hA : IsLowerTriangular A) :

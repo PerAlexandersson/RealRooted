@@ -155,15 +155,12 @@ private theorem narayanaTransformCoeff_add_two_eq_scale
       ((n : ℝ) + 2) * (n + 1) * (n + 2 + m) * (n + 1 + m) *
         narayanaPureRecScale m n k := by
   rw [narayanaTransformCoeff_eq_factorial m (n + 2) k (by lia)]
-  have h₁ := factorial_succ_succ_cast n
-  have h₂ : ((n + 2 + m).factorial : ℝ) =
-      (n + 2 + m) * (n + 1 + m) * (n + m).factorial := by
-    rw [show n + 2 + m = n + m + 2 by ring, factorial_succ_succ_cast]
-    push_cast
-    ring
+  have h₂ := factorial_succ_succ_cast (n + m)
+  rw [show n + m + 2 = n + 2 + m by ring] at h₂
   dsimp only [narayanaPureRecScale]
   field_simp [factorial_cast_ne_zero]
-  rw [h₁, h₂]
+  rw [factorial_succ_succ_cast n, h₂]
+  push_cast
   ring
 
 /-- Peel one factor off `(c - k)!` when `c = a + 1` and `k ≤ a`. -/

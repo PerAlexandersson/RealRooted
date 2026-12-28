@@ -192,17 +192,9 @@ private theorem lowerReentrantCorner_shifted_recurrence (n : ℕ) :
       C ((n : ℝ) + 4) * lowerReentrantCorner (n + 2) +
         (C ((n : ℝ) + 3) * X - C ((n : ℝ) + 2)) *
           lowerReentrantCorner (n + 1) := by
-  have hc4 : (((n + 1 : ℕ) : ℝ) + 3) = (n : ℝ) + 4 := by
-    push_cast
-    ring
-  have hc3 : (((n + 1 : ℕ) : ℝ) + 2) = (n : ℝ) + 3 := by
-    push_cast
-    ring
-  have hc2 : (((n + 1 : ℕ) : ℝ) + 1) = (n : ℝ) + 2 := by
-    push_cast
-    ring
-  simpa only [Nat.add_assoc, hc4, hc3, hc2] using
-    lowerReentrantCorner_recurrence (n + 1)
+  rw [lowerReentrantCorner_recurrence (n + 1)]
+  push_cast
+  ring_nf
 
 private theorem lowerReentrantCorner_one_strictInterl_two :
     StrictInterl (lowerReentrantCorner 1) (lowerReentrantCorner 2) := by

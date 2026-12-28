@@ -43,18 +43,10 @@ theorem coeff_hyperbolicKernel_step (d : ℝ) (k : ℕ) :
 theorem kernelEvenRow_succ (d : ℝ) (n : ℕ) :
     kernelEvenRow d (n + 1) = X * intervalOperator d (kernelEvenRow d n) := by
   have h := coeff_hyperbolicKernel_step d (2 * n)
-  have hfac : ((2 * (n + 1)).factorial : ℝ) =
-      ((2 * n).factorial : ℝ) * (2 * n + 1 : ℝ) * (2 * n + 2 : ℝ) := by
-    rw [show 2 * (n + 1) = (2 * n + 1) + 1 by lia,
-      Nat.factorial_succ, Nat.factorial_succ]
-    push_cast
-    ring
-  rw [kernelEvenRow, hfac]
-  simp only [map_mul]
-  change C ((2 * n).factorial : ℝ) * C (2 * n + 1 : ℝ) * C (2 * n + 2 : ℝ) *
-      PowerSeries.coeff (2 * n + 2) (hyperbolicKernel d) = _
-  rw [kernelEvenRow, intervalOperator_C_mul]
-  simp only [Nat.cast_mul, Nat.cast_ofNat, map_mul] at h ⊢
+  rw [kernelEvenRow, kernelEvenRow, intervalOperator_C_mul,
+    show 2 * (n + 1) = 2 * n + 2 by lia, Nat.factorial_succ, Nat.factorial_succ]
+  simp only [Nat.cast_mul, Nat.cast_ofNat, map_mul, Nat.cast_add, Nat.cast_one,
+    add_assoc, one_add_one_eq_two] at h ⊢
   linear_combination C ((2 * n).factorial : ℝ) * h
 
 /-- The paper's coefficient identification, proved without Taylor convergence. -/

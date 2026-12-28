@@ -58,16 +58,10 @@ theorem matchingOrientation_injective
     (o : ∀ e, e ∈ M → V)
     (ho : ∀ e (he : e ∈ M), o e he ∈ e.1) :
     Function.Injective (fun e : M ↦ o e.1 e.2) := by
-  classical
   intro e f hef
-  apply Subtype.ext
   by_contra hne
-  have hdis := hM e.2 f.2 hne
-  apply hdis
-  refine ⟨o e.1 e.2, ?_⟩
-  constructor
-  · exact ho e.1 e.2
-  · simpa [hef] using ho f.1 f.2
+  exact hM e.2 f.2 (fun h => hne (Subtype.ext h))
+    ⟨o e.1 e.2, ho e.1 e.2, by simpa [hef] using ho f.1 f.2⟩
 
 omit [Fintype V] in
 theorem matchingOrientation_other_injective

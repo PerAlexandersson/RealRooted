@@ -127,19 +127,13 @@ degree-`n` input box. -/
 theorem natDegree_comp_balancedRunTransform_le
     {n : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤ n) :
     ((balancedRunTransform n p).comp (X + 1)).natDegree ≤ n / 2 := by
-  rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro k hk
+  refine natDegree_le_iff_coeff_eq_zero.2 fun k hk => ?_
   rw [coeff_comp_balancedRunTransform_eq_sum_range hp]
-  apply Finset.sum_eq_zero
-  intro m hm
-  have hmle : m ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hm)
-  have htwok : n < 2 * k := by lia
-  by_cases hmk : k ≤ m
-  · have hother : n - m < k := by lia
-    rw [Nat.choose_eq_zero_of_lt hother]
-    simp
-  · rw [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hmk)]
-    simp
+  refine Finset.sum_eq_zero fun m hm => ?_
+  have := Finset.mem_range.1 hm
+  rcases le_or_gt k m with hmk | hmk
+  · simp [Nat.choose_eq_zero_of_lt (show n - m < k by lia)]
+  · simp [Nat.choose_eq_zero_of_lt hmk]
 
 /-- The balanced run transform preserves evaluation at one on its natural
 degree box. -/

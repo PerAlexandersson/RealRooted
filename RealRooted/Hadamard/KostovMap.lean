@@ -112,19 +112,11 @@ private theorem kostov_ratio_eq_choose_ratio {n : ℕ} (hn : 2 ≤ n)
 
 private theorem kostov_ratio_strict {n : ℕ}
     {i j : Fin (n - 1)} (hlt : i < j) : ratio n j < ratio n i := by
-  have hlt' : i.1 + 1 < j.1 + 1 := by lia
-  have hik : (i.1 + 1 : ℝ) < (j.1 + 1 : ℝ) := by exact_mod_cast hlt'
-  have hkn : i.1 + 1 ≤ n := by lia
-  have hkn' : j.1 + 1 ≤ n := by lia
-  have hi0 : (i.1 + 1 : ℝ) > 0 := by positivity
-  have hj0 : (j.1 + 1 : ℝ) > 0 := by positivity
-  simp only [ratio]
-  rw [Nat.cast_sub hkn, Nat.cast_sub hkn']
-  norm_num only [Nat.cast_add, Nat.cast_one]
-  refine (div_lt_div_iff₀ (a := (n : ℝ) - ((j.1 : ℝ) + 1))
-    (c := (n : ℝ) - ((i.1 : ℝ) + 1)) hj0 hi0).2 ?_
-  have hn0 : 0 < n := by lia
-  have hn0' : (0 : ℝ) < n := by exact_mod_cast hn0
+  have hij : (i.1 : ℝ) < j.1 := by exact_mod_cast hlt
+  have hn : (0 : ℝ) < n := by exact_mod_cast (by lia : 0 < n)
+  simp only [ratio, Nat.cast_sub (by lia : i.1 + 1 ≤ n), Nat.cast_sub (by lia : j.1 + 1 ≤ n),
+    Nat.cast_add, Nat.cast_one]
+  rw [div_lt_div_iff₀ (by positivity) (by positivity)]
   nlinarith
 
 private theorem ratio_injective {n : ℕ} :

@@ -135,14 +135,10 @@ private lemma mapsTo_frontier_tildeG {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam
   let q : EuclideanSpace ℝ (Fin n) := removeIdx i pc.1
   have hpc_eq : pc = (insertZero i q, pc.2) :=
     Prod.ext (insertZero_removeIdx_of_apply_eq_zero i hi.2).symm rfl
-  rw [hpc_eq]
+  rw [hpc_eq, frontier_polytopeG]
   rcases le_total (tildeG (lam ∘ i.succAbove) (q, pc.2) i) (lam i) with hle | hge
-  · obtain ⟨hpoly, hcoord⟩ := tildeG_insertZero_of_le_mem hlam i q pc.2 hle
-    rw [frontier_polytopeG]
-    exact ⟨hpoly, i, Or.inr hcoord⟩
-  · obtain ⟨hpoly, hcoord⟩ := tildeG_insertZero_of_ge_mem hlam i q pc.2 hge
-    rw [frontier_polytopeG]
-    exact ⟨hpoly, i, Or.inl hcoord⟩
+  · exact (tildeG_insertZero_of_le_mem hlam i q pc.2 hle).imp_right fun h => ⟨i, .inr h⟩
+  · exact (tildeG_insertZero_of_ge_mem hlam i q pc.2 hge).imp_right fun h => ⟨i, .inl h⟩
 
 /-- Boundary surjectivity follows by deleting a shared eigenvalue. -/
 private theorem surjOn_frontier_tildeG {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)

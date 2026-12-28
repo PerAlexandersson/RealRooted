@@ -164,18 +164,10 @@ theorem morrisA_mem_morrisDegreeSubmodule {q N : ℕ}
     {P : MvPolynomial (Fin q) ℝ}
     (hP : P ∈ morrisDegreeSubmodule q N) :
     morrisA q P ∈ morrisDegreeSubmodule q N := by
-  induction hP using Submodule.span_induction with
-  | mem P hP =>
-      obtain ⟨i, rfl⟩ := hP
-      rw [morrisMsymm, morrisA_msymm, ← Nat.cast_smul_eq_nsmul ℝ]
-      exact Submodule.smul_mem _ _ (morrisMsymm_mem q N i)
-  | zero => simp
-  | add P Q _ _ hP hQ =>
-      rw [map_add]
-      exact Submodule.add_mem _ hP hQ
-  | smul r P _ hP =>
-      rw [map_smul]
-      exact Submodule.smul_mem _ r hP
+  refine (Submodule.map_span_le (morrisA q) _ _).2 ?_ (Submodule.mem_map_of_mem hP)
+  rintro _ ⟨i, rfl⟩
+  rw [morrisMsymm, morrisA_msymm, ← Nat.cast_smul_eq_nsmul ℝ]
+  exact Submodule.smul_mem _ _ (morrisMsymm_mem q N i)
 
 theorem morrisB_mem_morrisDegreeSubmodule {q N : ℕ}
     {P : MvPolynomial (Fin q) ℝ}
@@ -332,18 +324,10 @@ theorem morrisAFlow_mem_morrisDegreeSubmodule {q N : ℕ}
     (t : ℝ) {P : MvPolynomial (Fin q) ℝ}
     (hP : P ∈ morrisDegreeSubmodule q N) :
     morrisAFlow q t P ∈ morrisDegreeSubmodule q N := by
-  induction hP using Submodule.span_induction with
-  | mem P hP =>
-      obtain ⟨i, rfl⟩ := hP
-      rw [morrisMsymm, morrisAFlow_msymm]
-      exact Submodule.smul_mem _ _ (morrisMsymm_mem q N i)
-  | zero => simp
-  | add P Q _ _ hP hQ =>
-      rw [map_add]
-      exact Submodule.add_mem _ hP hQ
-  | smul r P _ hP =>
-      rw [map_smul]
-      exact Submodule.smul_mem _ r hP
+  refine (Submodule.map_span_le (morrisAFlow q t) _ _).2 ?_ (Submodule.mem_map_of_mem hP)
+  rintro _ ⟨i, rfl⟩
+  rw [morrisMsymm, morrisAFlow_msymm]
+  exact Submodule.smul_mem _ _ (morrisMsymm_mem q N i)
 
 /-- The flow of `-A_q` at time `t`, restricted to `MorrisDegreeSpace q N`. -/
 def morrisAFlowOnDegree (q N : ℕ) (t : ℝ) :

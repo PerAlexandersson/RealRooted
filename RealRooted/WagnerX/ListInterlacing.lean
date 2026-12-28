@@ -245,16 +245,11 @@ lemma listInterlaces_append_zero_both :
     ListInterlaces ss rs →
     (∀ r ∈ rs, r ≤ 0) →
     ListInterlaces (ss ++ [0]) (rs ++ [0])
-  | [], [r], _, _, hrs => by
-      simp [ListInterlaces, hrs r (by simp)]
-  | _ :: _, [_], hlen, _, _ => by simp at hlen
-  | s :: ss', r₁ :: r₂ :: rs', hlen, hint, hrs => by
-      obtain ⟨hr₁s, hsr₂, htail⟩ := hint
-      simp only [List.cons_append, ListInterlaces, hr₁s, hsr₂, true_and]
-      exact listInterlaces_append_zero_both ss' (r₂ :: rs') (by simp_all) htail
-        (List.forall_mem_of_forall_mem_cons hrs)
-  | [], _ :: _ :: _, hlen, _, _ => by simp at hlen
-  | _ :: _, [], hlen, _, _ => by simp at hlen
+  | [], [r], _, _, hrs => by simp [ListInterlaces, hrs r (by simp)]
+  | s :: ss', r₁ :: r₂ :: rs', hlen, ⟨hr₁s, hsr₂, htail⟩, hrs =>
+      ⟨hr₁s, hsr₂, listInterlaces_append_zero_both ss' (r₂ :: rs') (by simp_all) htail
+        (List.forall_mem_of_forall_mem_cons hrs)⟩
+  | _, [], hlen, _, _ | _ :: _, [_], hlen, _, _ | [], _ :: _ :: _, hlen, _, _ => by simp at hlen
 
 lemma listAlternates_append_zero_both :
     ∀ (ss rs : List ℝ),

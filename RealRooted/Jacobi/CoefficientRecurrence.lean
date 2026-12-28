@@ -83,15 +83,11 @@ private lemma jacobi_three_term_zero {a b : ℝ} (ha : -1 < a) :
         C ((a + b + 3) * ((a + b + 2) * (a + b + 4) - a ^ 2 + b ^ 2)) * X) *
         jacobiCoefficientPolynomial 1 a b -
       C (2 * (b + 1) * (a + b + 4)) * (1 - X) ^ 2 := by
-  have ha₁ : a + 1 ≠ 0 := by linarith
-  have ha₂ : a + 2 ≠ 0 := by linarith
-  apply Polynomial.funext
-  intro z
+  refine Polynomial.funext fun z => ?_
   norm_num [jacobiCoefficientPolynomial, Finset.sum_range_succ, jacobiCoefficient,
     Ring.choose_eq_smul, smul_eq_mul, descPochhammer_succ_left, smeval_mul,
-    smeval_X, smeval_comp, smeval_sub, smeval_one]
-  rw [show a + 2 - 1 = a + 1 by ring]
-  field_simp [ha₁, ha₂]
+    smeval_X, smeval_comp, smeval_sub, smeval_one, show a + 2 - 1 = a + 1 by ring]
+  field_simp [(by linarith : a + 1 ≠ 0), (by linarith : a + 2 ≠ 0)]
   ring
 
 /-- The Jacobi coefficient family satisfies its denominator-cleared three-term recurrence

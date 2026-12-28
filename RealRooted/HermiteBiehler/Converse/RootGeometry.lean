@@ -51,19 +51,15 @@ lemma multiset_prod_norm_conj_le {z : ℂ} (hz : 0 < z.im) (S : Multiset ℂ)
 lemma multiset_prod_norm_conj_lt {z : ℂ} (hz : 0 < z.im) (S : Multiset ℂ)
     (hS : ∀ w ∈ S, w.im ≤ 0) {w₀ : ℂ} (hw₀ : w₀ ∈ S) (hneg : w₀.im < 0) :
     ‖(S.map fun w => (starRingEnd ℂ) z - w).prod‖ < ‖(S.map fun w => z - w).prod‖ := by
-  obtain ⟨T, rfl⟩ : ∃ T, S = w₀ ::ₘ T :=
-    ⟨S.erase w₀, (Multiset.cons_erase hw₀).symm⟩
+  obtain ⟨T, rfl⟩ := Multiset.exists_cons_of_mem hw₀
   have hT : ∀ w ∈ T, w.im ≤ 0 := fun w hw => hS w (Multiset.mem_cons_of_mem hw)
-  have hpos : 0 < ‖(T.map fun w => z - w).prod‖ := by
-    rw [norm_pos_iff]
-    refine Multiset.prod_ne_zero fun h => ?_
-    obtain ⟨w, hw, hzw⟩ := Multiset.mem_map.1 h
-    exact absurd (hT w hw) (by simp [sub_eq_zero.1 hzw] at hz ⊢; linarith)
+  have hpos : 0 < ‖(T.map fun w => z - w).prod‖ := norm_pos_iff.2 <|
+    Multiset.prod_ne_zero fun h => by
+      obtain ⟨w, hw, hzw⟩ := Multiset.mem_map.1 h
+      linarith [hT w hw, congrArg Complex.im (sub_eq_zero.1 hzw)]
   simp only [Multiset.map_cons, Multiset.prod_cons, norm_mul]
-  have h1 := norm_conj_sub_lt hz hneg
-  have h2 := multiset_prod_norm_conj_le hz T hT
-  nlinarith [norm_nonneg ((T.map fun w => (starRingEnd ℂ) z - w).prod),
-    norm_nonneg ((starRingEnd ℂ) z - w₀)]
+  exact mul_lt_mul_of_lt_of_le_of_nonneg_of_pos (norm_conj_sub_lt hz hneg)
+    (multiset_prod_norm_conj_le hz T hT) (norm_nonneg _) hpos
 
 lemma eval_eq_prod_roots_complex (p : ℂ[X]) (x : ℂ) :
     p.eval x = p.leadingCoeff * (p.roots.map fun a => x - a).prod :=
