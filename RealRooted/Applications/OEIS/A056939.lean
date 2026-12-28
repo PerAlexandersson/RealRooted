@@ -173,15 +173,9 @@ private lemma coeff_schurModel_eq_coeff {n k : ℕ} (hk : k ≤ n) :
     coeff_narayanaPolynomial_of_le hk, coeff_narayanaPolynomial_of_le hk,
     narayanaTransformCoeff_eq_factorial 1 n k hk,
     narayanaTransformCoeff_eq_factorial 2 n k hk,
-    Nat.cast_choose ℝ hk, modelCoeff]
-  have hfac : ∀ m : ℕ, (Nat.factorial m : ℝ) ≠ 0 :=
-    fun m => Nat.cast_ne_zero.mpr (Nat.factorial_pos m).ne'
-  have hk₁ := factorial_succ_cast k
-  have hk₂ := factorial_succ_cast (k + 1)
-  push_cast at hk₁ hk₂
-  norm_num [Nat.factorial_succ]
-  field_simp [hfac]
-  grind
+    Nat.cast_choose ℝ hk, modelCoeff, add_comm 1 k, add_comm 2 k]
+  field_simp
+  norm_num [Nat.factorial_two]
 
 private lemma coeff_schurModel_eq_zero_of_lt {n k : ℕ} (hk : n < k) :
     (schurModel n).coeff k = 0 := by

@@ -217,16 +217,10 @@ theorem closedSegment_not_isRoot_add_right_of_nonneg
     (hseg : ∀ {β : ℝ}, 0 ≤ β → β ≤ 1 →
       ¬ (C (1 - β) * f + C β * g).IsRoot x) :
     ¬ (f + C μ * g).IsRoot x := by
-  have hden_pos : 0 < μ + 1 := by linarith
-  have hβ0 : 0 ≤ μ / (μ + 1) := div_nonneg hμ hden_pos.le
-  have hβ1 : μ / (μ + 1) ≤ 1 := by
-    rw [div_le_one hden_pos]
-    linarith
   intro hroot
-  have hseg_root : (C (1 - μ / (μ + 1)) * f + C (μ / (μ + 1)) * g).IsRoot x :=
-    (closedSegment_isRoot_iff_add_right_of_nonneg (f := f) (g := g)
-      (x := x) hμ).2 hroot
-  exact hseg hβ0 hβ1 hseg_root
+  have hden_pos : 0 < μ + 1 := by linarith
+  exact hseg (div_nonneg hμ hden_pos.le) ((div_le_one hden_pos).2 (by linarith))
+    ((closedSegment_isRoot_iff_add_right_of_nonneg hμ).2 hroot)
 
 /-- Splitting descends through translation by `X + r`. -/
 lemma splits_of_comp_X_add_C_splits

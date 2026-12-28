@@ -158,13 +158,10 @@ private lemma coeff_succ_degree_eq (M : ℕ)
         (q - 1)⁻¹ * (q ^ N - q ^ (h + P.natDegree))) := by
   have hz : P.coeff (P.natDegree + 1) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
   split_ifs with h1
-  · subst h1
-    rw [coeff_insertPoly_one_succ, hz, hN]
+  · rw [h1, coeff_insertPoly_one_succ, hz, hN, leadingCoeff]
     push_cast
-    simp only [leadingCoeff, mul_zero, zero_add]
     ring
-  · rw [coeff_insertPoly_succ_of_ne_one h1, hz]
-    simp only [leadingCoeff]
+  · rw [coeff_insertPoly_succ_of_ne_one h1, hz, leadingCoeff]
     ring
 
 private lemma coeff_succ_degree_pos (hq : 1 ≤ q) (hP : IsNegativeSimple P) {M : ℕ}

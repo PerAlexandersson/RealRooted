@@ -220,13 +220,9 @@ theorem coeff_shiftedBinaryRunPointing_eq_sum_range
           (((Nat.choose m k : ℝ) *
             (Nat.choose (n + 1 - m) k : ℝ)) /
               (Nat.choose n k : ℝ)) := by
-  rw [shiftedBinaryRunPointing]
-  rw [coeff_comp_binaryRunTransform_eq_sum_range
-    ((natDegree_pointPolynomial_le (scalePolynomial t p)).trans
-      ((natDegree_scalePolynomial_le t p).trans hp))]
-  apply Finset.sum_congr rfl
-  intro m _
-  rw [pointPolynomial, Polynomial.coeff_X_mul_derivative]
+  rw [shiftedBinaryRunPointing, coeff_comp_binaryRunTransform_eq_sum_range
+    ((natDegree_pointPolynomial_le _).trans ((natDegree_scalePolynomial_le t p).trans hp))]
+  exact Finset.sum_congr rfl fun m _ => by rw [pointPolynomial, Polynomial.coeff_X_mul_derivative]
 
 theorem natDegree_shiftedBinaryRunDeformation_le
     {n : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤ n) (t : ℝ) :

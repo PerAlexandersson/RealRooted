@@ -125,13 +125,10 @@ private theorem coeff_prod_at_sum_of_natDegree_le {R ι : Type*} [CommSemiring R
   induction s using Finset.induction_on with
   | empty => simp
   | @insert a s ha ih =>
-      have hs : ∀ i ∈ s, (f i).natDegree ≤ d i :=
-        fun i hi => h i (Finset.mem_insert_of_mem hi)
-      have hsdeg : (s.prod f).natDegree ≤ s.sum d :=
-        (natDegree_prod_le s f).trans (Finset.sum_le_sum hs)
-      rw [Finset.prod_insert ha, Finset.sum_insert ha,
-        coeff_mul_add_eq_of_natDegree_le (h a (Finset.mem_insert_self a s)) hsdeg,
-        ih hs, Finset.prod_insert ha]
+    have hs i (hi : i ∈ s) := h i (Finset.mem_insert_of_mem hi)
+    rw [Finset.prod_insert ha, Finset.sum_insert ha,
+      coeff_mul_add_eq_of_natDegree_le (h a (Finset.mem_insert_self a s))
+        ((natDegree_prod_le s f).trans (Finset.sum_le_sum hs)), ih hs, Finset.prod_insert ha]
 
 end Polynomial
 
@@ -146,13 +143,9 @@ theorem coeff_det_eq_det_coeff_of_natDegree_le {R n : Type*} [CommRing R]
       (of fun i j => (M i j).coeff (r i + c j)).det := by
   classical
   simp only [det_apply', finsetSum_coeff, coeff_intCast_mul, of_apply]
-  apply Finset.sum_congr rfl
-  intro σ _
+  refine Finset.sum_congr rfl fun σ _ => ?_
   congr 1
-  have hsum : (∑ i : n, (r (σ i) + c i)) =
-      (∑ i : n, r i) + (∑ i : n, c i) := by
-    rw [Finset.sum_add_distrib, Equiv.sum_comp σ r]
-  rw [← hsum, Polynomial.coeff_prod_at_sum_of_natDegree_le]
+  rw [← Equiv.sum_comp σ r, ← Finset.sum_add_distrib, Polynomial.coeff_prod_at_sum_of_natDegree_le]
   exact fun i _ => hM (σ i) i
 
 private theorem PosDef.apply_sq_le_mul_apply_diag {n : Type*} [Finite n]

@@ -62,14 +62,9 @@ theorem coeff_kernelRow_eq_zero_of_row_lt
     (hK : ∀ i j, i.val ≤ j.val → K i j = 0)
     (i : Fin (N + 1)) {q : ℕ} (hiq : i.val < q) :
     (kernelRow G K i).coeff q = 0 := by
-  rw [coeff_kernelRow]
-  split
-  next _ =>
-    apply Matrix.mul_pow_apply_eq_zero_of_lt_add_of_lower_strictLower
-      G (K * G) hG
-    · exact fun a b hab => Matrix.mul_apply_eq_zero_of_le_of_strictLower_lower K G hK hG hab
-    · simpa using hiq
-  next _ => rfl
+  rw [coeff_kernelRow, ite_eq_right_iff]
+  exact fun _ => Matrix.mul_pow_apply_eq_zero_of_lt_add_of_lower_strictLower G (K * G) hG
+    (fun _ _ => Matrix.mul_apply_eq_zero_of_le_of_strictLower_lower K G hK hG) (by simpa using hiq)
 
 /-- For lower `G` and strictly lower `K`, row `i` has degree at most `i`. -/
 theorem natDegree_kernelRow_le_row

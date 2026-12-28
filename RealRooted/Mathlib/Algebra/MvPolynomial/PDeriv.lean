@@ -29,11 +29,8 @@ theorem coeff_iterate_pderiv_eq_zero_of_degreeOf_lt
       exact notMem_support_iff.mp
         (notMem_support_of_degreeOf_lt q (by simpa using h))
   | succ k ih =>
-      rw [Function.iterate_succ_apply', coeff_pderiv]
-      have hd : p.degreeOf q < (d + Finsupp.single q 1 : σ →₀ ℕ) q + k := by
-        simpa only [Finsupp.add_apply, Finsupp.single_eq_same,
-          Nat.add_assoc, Nat.add_comm 1 k] using h
-      rw [ih _ hd, zero_mul]
+      rw [Function.iterate_succ_apply', coeff_pderiv,
+        ih (d + Finsupp.single q 1) (by simpa [add_assoc, add_comm] using h), zero_mul]
 
 /-- The partial derivative of a numeral constant is zero. Once Tau Ceti's general
 `Derivation.map_ofNat` is imported, `simp` proves this directly; the lemma stays `simp` for

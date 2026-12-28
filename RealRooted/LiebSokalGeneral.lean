@@ -193,11 +193,8 @@ private theorem coeff_fold_coordinateDiagonalOperator
         P.coeff m := by
   induction l generalizing P with
   | nil => simp
-  | cons i l ih =>
-      rw [List.foldl_cons, ih,
-        BorceaBranden.coeff_coordinateDiagonalOperator]
-      simp only [List.map_cons, List.prod_cons, Complex.ofReal_natCast]
-      ring
+  | cons i l ih => simp [ih, BorceaBranden.coeff_coordinateDiagonalOperator, mul_assoc,
+      mul_left_comm]
 
 private theorem descFactorialScale_eq_fold
     {sigma : Type*} [Fintype sigma] (kappa : sigma → ℕ)

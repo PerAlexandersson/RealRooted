@@ -433,14 +433,11 @@ theorem coeffUltraLogConcaveUpTo_mul {p q : ℝ[X]} (hp : ∀ k, 0 ≤ p.coeff k
     (hqulc : CoeffUltraLogConcaveUpTo q.natDegree q.coeff)
     (hqniz : CoeffNoInternalZerosUpTo q.natDegree q.coeff) :
     CoeffUltraLogConcaveUpTo (p * q).natDegree (p * q).coeff := by
-  rcases eq_or_ne p 0 with rfl | hp0
-  · simp [CoeffUltraLogConcaveUpTo]
-  rcases eq_or_ne q 0 with rfl | hq0
-  · simp [CoeffUltraLogConcaveUpTo]
-  have hcoeff : (p * q).coeff = fun k => ∑ i ∈ range (k + 1), p.coeff i * q.coeff (k - i) :=
-    funext (Hoggar.coeff_mul_eq_conv p q)
-  rw [hcoeff, natDegree_mul hp0 hq0]
-  exact (coeffUltraLogConcaveUpTo_conv hp (fun k hk => coeff_eq_zero_of_natDegree_lt hk) hpulc
-    hpniz hq (fun k hk => coeff_eq_zero_of_natDegree_lt hk) hqulc hqniz).1
+  rcases eq_or_ne (p * q) 0 with h0 | h0
+  · simp [CoeffUltraLogConcaveUpTo, h0]
+  obtain ⟨hp0, hq0⟩ := mul_ne_zero_iff.mp h0
+  rw [funext (Hoggar.coeff_mul_eq_conv p q), natDegree_mul hp0 hq0]
+  exact (coeffUltraLogConcaveUpTo_conv hp (fun _ => coeff_eq_zero_of_natDegree_lt) hpulc hpniz
+    hq (fun _ => coeff_eq_zero_of_natDegree_lt) hqulc hqniz).1
 
 end RealRooted
