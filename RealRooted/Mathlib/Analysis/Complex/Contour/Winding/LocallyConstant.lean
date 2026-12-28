@@ -71,13 +71,9 @@ private theorem exists_int_windingNumber_of_closed_of_dist_lt {γ : ℝ → ℂ}
     (h_dist : ∀ t ∈ uIcc a b, ρ ≤ ‖γ t - w₀‖) (hw : dist w w₀ < ρ / 2) :
     ∃ n : ℤ, windingNumber γ a b w = n := by
   rw [Complex.dist_eq] at hw
-  have h_avoid : ∀ t ∈ uIcc a b, γ t ≠ w := by
-    intro t ht heq
-    have hle := h_dist t ht
-    rw [heq] at hle
-    -- `‖w - w₀‖ = dist w w₀ ≥ 0`, which is what rules out a negative `ρ`.
-    have := norm_nonneg (w - w₀)
-    linarith
+  have h_avoid : ∀ t ∈ uIcc a b, γ t ≠ w := fun t ht heq ↦ by
+    subst heq
+    linarith [h_dist t ht, norm_nonneg (γ t - w₀)]
   exact exists_int_windingNumber_of_closed hclosed hP hγ_cont hγ_diff h_avoid
     (intervalIntegrable_inv_sub_mul_deriv hγ_cont h_avoid hderiv_int)
 

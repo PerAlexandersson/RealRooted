@@ -275,15 +275,11 @@ lemma exists_root_between_consecutive_of_wronskian_pos {n : ℕ}
     (k : Fin n) (hk : k.val + 1 < n) :
     ∃ x, p.IsRoot x ∧ r k < x ∧ x < r ⟨k.val + 1, hk⟩ := by
   have hlt : r k < r ⟨k.val + 1, hk⟩ := hr_mono (Nat.lt_succ_self k.val)
-  rcases mul_neg_iff.mp
-      (sign_change_p_of_wronskian_pos' hq_pos hq_deg hW r hr_mono hr_roots k hk) with
-    h | h
-  · obtain ⟨c, hc, hc0⟩ := intermediate_value_Ioo' hlt.le p.continuous.continuousOn
-      (Set.mem_Ioo.mpr ⟨h.2, h.1⟩)
-    exact ⟨c, hc0, hc⟩
-  · obtain ⟨c, hc, hc0⟩ := intermediate_value_Ioo hlt.le p.continuous.continuousOn
-      (Set.mem_Ioo.mpr ⟨h.1, h.2⟩)
-    exact ⟨c, hc0, hc⟩
+  obtain ⟨c, hc, hc0⟩ := (mul_neg_iff.mp
+    (sign_change_p_of_wronskian_pos' hq_pos hq_deg hW r hr_mono hr_roots k hk)).elim
+    (fun h => intermediate_value_Ioo' hlt.le p.continuous.continuousOn ⟨h.2, h.1⟩)
+    fun h => intermediate_value_Ioo hlt.le p.continuous.continuousOn ⟨h.1, h.2⟩
+  exact ⟨c, hc0, hc⟩
 
 lemma exists_root_below_min_of_wronskian_pos {n : ℕ} (hn : n ≠ 0)
     {p q : ℝ[X]} (hp_pos : HasPosLeadingCoeff p) (hq_pos : HasPosLeadingCoeff q)

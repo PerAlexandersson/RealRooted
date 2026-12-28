@@ -38,13 +38,8 @@ theorem exists_nat_quarter_tail_radius {K : Type*} [NormedField K]
   let a := 4 * coefficientMagnitudeBound A.eraseLead 1 / ‖A.leadingCoeff‖
   let b := 4 * coefficientMagnitudeBound B.eraseLead 1 / ‖B.leadingCoeff‖
   obtain ⟨n, hn⟩ := exists_nat_gt (max R₀ (max 1 (max a b)))
-  have hnR : R₀ < (n : ℝ) := (le_max_left _ _).trans_lt hn
-  have hn₁ : 1 < (n : ℝ) := (le_max_left 1 (max a b)).trans
-    (le_max_right R₀ (max 1 (max a b))) |>.trans_lt hn
-  have hna : a < (n : ℝ) := (le_max_left a b).trans (le_max_right 1 (max a b))
-    |>.trans (le_max_right R₀ (max 1 (max a b))) |>.trans_lt hn
-  have hnb : b < (n : ℝ) := (le_max_right a b).trans (le_max_right 1 (max a b))
-    |>.trans (le_max_right R₀ (max 1 (max a b))) |>.trans_lt hn
+  simp only [max_lt_iff] at hn
+  obtain ⟨hnR, hn₁, hna, hnb⟩ := hn
   exact ⟨n, hnR, hn₁, quarter_tail_of_large_radius hA hn₁.le hna,
     quarter_tail_of_large_radius hB hn₁.le hnb⟩
 
