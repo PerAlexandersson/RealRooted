@@ -227,15 +227,10 @@ private lemma id2 {a b : ℕ} (hab : a + 1 ≤ b) (k : ℕ) :
   obtain ⟨b, rfl⟩ : ∃ b', b = b' + 1 := ⟨b - 1, by lia⟩
   rcases k with _ | k
   · simp [fU]
-  rcases Nat.eq_zero_or_pos a with rfl | ha
-  · rcases k with _ | k
-    · simp [fU, fD, fT]
-    · simp [fU, fD, fT, Nat.choose_eq_zero_of_lt (by lia : 1 < k + 1 + 1)]
-  obtain ⟨a, rfl⟩ : ∃ a', a = a' + 1 := ⟨a - 1, by lia⟩
-  have h1 := Nat.choose_succ_succ a k
-  have h2 := Nat.choose_succ_succ (a+1) k
+  rcases a with _ | a
+  · rcases k with _ | k <;> simp [fU, fD, fT, Nat.choose_eq_zero_of_lt]
   simp only [fU, fD, fT, Nat.add_one_ne_zero, ite_false, or_self, add_tsub_cancel_right]
-  rw [h2, h1]
+  rw [Nat.choose_succ_succ (a + 1) k, Nat.choose_succ_succ a k]
   push_cast
   ring
 

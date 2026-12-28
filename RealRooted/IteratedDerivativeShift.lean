@@ -944,15 +944,10 @@ lemma hasSimpleRootsExcept_tDeriv
     (heps : eps ≠ 0) (hp0 : p ≠ 0) (hp : p.Splits) :
     HasSimpleRootsExcept (tDeriv eps p) a := by
   intro x hx_ne hx_root
-  have hT0 : tDeriv eps p ≠ 0 := tDeriv_ne_zero hp0
-  have hx_mult_pos : 1 ≤ (tDeriv eps p).rootMultiplicity x :=
-    (rootMultiplicity_pos hT0).mpr hx_root
   by_contra hx_mult_ne
-  have hx_mult_ge : 2 ≤ (tDeriv eps p).rootMultiplicity x := by lia
-  have hsucc := rootMultiplicity_eq_succ_of_tDeriv_ge_two_of_ne heps hp hx_mult_ge
-  have hp_root : p.IsRoot x :=
-    (rootMultiplicity_pos hp0).mp (by lia)
-  have hp_mult : p.rootMultiplicity x = 1 := hsimple x hx_ne hp_root
+  have hpos := (rootMultiplicity_pos (tDeriv_ne_zero hp0)).mpr hx_root
+  have hsucc := rootMultiplicity_eq_succ_of_tDeriv_ge_two_of_ne (a := x) heps hp (by lia)
+  have := hsimple x hx_ne ((rootMultiplicity_pos hp0).mp (by lia))
   lia
 
 /-- Exact multiplicity transport along the `iterateTDeriv` chain as long as the

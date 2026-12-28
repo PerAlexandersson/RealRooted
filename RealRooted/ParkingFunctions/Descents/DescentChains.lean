@@ -103,13 +103,9 @@ theorem hasDescentsAt_of_isStrictChainSorted_descentChains {n : ℕ}
   obtain ⟨run, hrun, hinfix⟩ :=
     List.exists_infix_splitBy_of_rel_of_infix (isDescentStep S) (List.ofFn id)
       k.castSucc k.succ (infix_adjacent_positions k) (isDescentStep_castSucc_succ S hk)
-  have hsortedRun : ((run.reverse).map w).SortedLT := by
-    apply hsorted run.reverse
-    simp only [descentChains, List.mem_map]
-    exact ⟨run, hrun, rfl⟩
-  have hpair : ([w k.succ, w k.castSucc] : List (Fin (n + 2))).Pairwise (· < ·) :=
-    hsortedRun.pairwise.sublist (hinfix.reverse.map w).sublist
-  exact List.pairwise_pair.mp hpair
+  exact List.pairwise_pair.mp
+    ((hsorted run.reverse (List.mem_map.2 ⟨run, hrun, rfl⟩)).pairwise.sublist
+      (hinfix.reverse.map w).sublist)
 
 /-- Every prescribed descent makes the corresponding reversed runs strictly
 increasing. -/

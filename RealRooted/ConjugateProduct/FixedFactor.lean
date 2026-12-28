@@ -95,17 +95,12 @@ theorem hasUniqueSimpleDominantRoot_mul_iff {f g : ℂ[X]}
     (f * g).HasUniqueSimpleDominantRoot ↔
       (f.HasUniqueSimpleDominantRoot ∧ g.rootRadius < f.rootRadius) ∨
       (g.HasUniqueSimpleDominantRoot ∧ f.rootRadius < g.rootRadius) := by
+  have hf0 : f ≠ 0 := by rintro rfl; simp at hf
+  have hg0 : g ≠ 0 := by rintro rfl; simp at hg
   rcases lt_trichotomy f.rootRadius g.rootRadius with h | h | h
-  · rw [mul_comm f g, unique_mul_of_radius_lt
-      (ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero hg))
-      (ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero hf)) h]
-    simp only [h, and_true, not_lt_of_gt h, and_false, false_or]
-  · simp only [not_unique_mul_of_radius_eq hf hg h, h, lt_self_iff_false,
-      and_false, or_self]
-  · rw [unique_mul_of_radius_lt
-      (ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero hf))
-      (ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero hg)) h]
-    simp only [h, and_true, not_lt_of_gt h, and_false, or_false]
+  · simp [mul_comm f g, unique_mul_of_radius_lt hg0 hf0 h, h, h.not_gt]
+  · simp [not_unique_mul_of_radius_eq hf hg h, h]
+  · simp [unique_mul_of_radius_lt hf0 hg0 h, h, h.not_gt]
 
 /-- The exact fixed-factor failure formula, with `α = ρ_G²` and `E = ρ₁²`.
 Here failure includes a repeated dominant value, as in the radial compiler. -/

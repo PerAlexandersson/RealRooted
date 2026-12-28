@@ -136,18 +136,14 @@ lemma hermiteBiehler_natDegree_of_left_dominant {f g : ℝ[X]} (hf : f ≠ 0)
     (h : g.natDegree < f.natDegree) :
     (hermiteBiehlerPolynomial f g).natDegree = f.natDegree ∧
       (hermiteBiehlerPolynomial f g).leadingCoeff = (f.leadingCoeff : ℂ) := by
-  have hcd : (hermiteBiehlerPolynomial f g).coeff f.natDegree = (f.leadingCoeff : ℂ) := by
-    rw [hermiteBiehler_coeff, coeff_eq_zero_of_natDegree_lt h]
-    simp [coeff_natDegree]
-  have hdeg : (hermiteBiehlerPolynomial f g).natDegree = f.natDegree := by
-    apply le_antisymm
-    · apply natDegree_le_iff_coeff_eq_zero.mpr
-      intro n hn
-      rw [hermiteBiehler_coeff, coeff_eq_zero_of_natDegree_lt hn,
-        coeff_eq_zero_of_natDegree_lt (h.trans hn)]
-      simp
-    · exact le_natDegree_of_ne_zero (hcd.symm ▸ by simp [hf])
-  exact ⟨hdeg, by rw [leadingCoeff, hdeg, hcd]⟩
+  have hdeg : (hermiteBiehlerPolynomial f g).natDegree = f.natDegree :=
+    natDegree_eq_of_le_of_coeff_ne_zero
+      (natDegree_le_iff_coeff_eq_zero.mpr fun n hn => by
+        simp [hermiteBiehler_coeff, coeff_eq_zero_of_natDegree_lt hn,
+          coeff_eq_zero_of_natDegree_lt (h.trans hn)])
+      (by simp [hermiteBiehler_coeff, coeff_eq_zero_of_natDegree_lt h, hf])
+  exact ⟨hdeg, by simp [-coeff_natDegree, leadingCoeff, hdeg, hermiteBiehler_coeff,
+    coeff_eq_zero_of_natDegree_lt h]⟩
 
 lemma hermiteBiehler_natDegree_of_right_dominant {f g : ℝ[X]} (hg : g ≠ 0)
     (h : f.natDegree < g.natDegree) :

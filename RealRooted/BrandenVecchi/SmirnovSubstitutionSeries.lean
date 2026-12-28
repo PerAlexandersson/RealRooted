@@ -186,15 +186,10 @@ theorem hasSum_smirnovSubstitutionEndingFixed [TopologicalSpace A]
     (i : Fin m) :
     HasSum (fun k ↦ smirnovSubstitutionEndingFixed t weight k i)
       (smirnovSubstitutionEndingSeries t weight i) := by
-  rw [PowerSeries.WithPiTopology.hasSum_iff_hasSum_coeff]
-  intro n
-  simpa using
-    (hasSum_sum_of_ne_finset_zero
-      (s := Finset.range n)
-      (fun k hk ↦
-        coeff_smirnovSubstitutionEndingFixed_eq_zero_of_lt
-          t weight hweight i
-          (Nat.lt_succ_of_le (Nat.le_of_not_gt (by simpa using hk)))))
+  refine (PowerSeries.WithPiTopology.hasSum_iff_hasSum_coeff A).2 fun n => ?_
+  simpa using hasSum_sum_of_ne_finset_zero (s := Finset.range n) fun k hk ↦
+    coeff_smirnovSubstitutionEndingFixed_eq_zero_of_lt t weight hweight i
+      (Nat.lt_succ_of_le (Nat.le_of_not_gt (by simpa using hk)))
 
 /-- Topological-sum presentation of a last-letter series in the discrete
 coefficient topology. -/

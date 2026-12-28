@@ -40,17 +40,13 @@ private lemma hasSum_conv_mul {a b : ℕ → ℝ} {z : ℂ}
     (hb : Summable fun n => ‖(b n : ℂ) * z ^ n‖) :
     HasSum (fun n => (natCauchyConvolution a b n : ℂ) * z ^ n)
       ((∑' n, (a n : ℂ) * z ^ n) * ∑' n, (b n : ℂ) * z ^ n) := by
-  have e : (fun n => (natCauchyConvolution a b n : ℂ) * z ^ n) =
-      fun n => ∑ k ∈ Finset.range (n + 1),
-        ((a k : ℂ) * z ^ k) * ((b (n - k) : ℂ) * z ^ (n - k)) := by
-    funext n
+  convert (summable_norm_sum_mul_range_of_summable_norm ha hb).of_norm.hasSum using 1
+  · funext n
     simp only [natCauchyConvolution, Complex.ofReal_sum, Complex.ofReal_mul, Finset.sum_mul]
     refine Finset.sum_congr rfl fun k hk => ?_
-    rw [show z ^ n = z ^ k * z ^ (n - k) by
-      rw [← pow_add, Nat.add_sub_cancel' (Nat.lt_succ_iff.1 (Finset.mem_range.1 hk))]]
+    rw [← pow_mul_pow_sub z (Finset.mem_range_succ_iff.1 hk)]
     ring
-  rw [e, tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm ha hb]
-  exact (summable_norm_sum_mul_range_of_summable_norm ha hb).of_norm.hasSum
+  · exact tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm ha hb
 
 private lemma hasSum_expSeq (ε : ℝ) (z : ℂ) :
     HasSum (fun n => (expSeq ε n : ℂ) * z ^ n) (Complex.exp (ε * z)) := by

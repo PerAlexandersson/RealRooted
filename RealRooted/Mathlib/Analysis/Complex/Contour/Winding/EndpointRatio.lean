@@ -174,13 +174,6 @@ theorem IsPiecewiseC1On.exp_two_pi_I_mul_windingNumber (hγ : IsPiecewiseC1On γ
   exact exp_two_pi_I_mul_windingNumber_of_avoidance hQ hγ.continuousOn hγ_diff h_avoid
     (intervalIntegrable_inv_sub_mul_deriv hγ.continuousOn h_avoid hγ.intervalIntegrable_deriv)
 
-/-- The exponent `2πi · n` of the endpoint-ratio identity has real part `-2π · Im n`. -/
-private lemma re_two_pi_I_mul (z : ℂ) :
-    (2 * (Real.pi : ℂ) * Complex.I * z).re = -(2 * Real.pi * z.im) := by
-  simp only [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re,
-    Complex.ofReal_im, Complex.re_ofNat, Complex.im_ofNat]
-  ring
-
 /-- The exponent `2πi · n` of the endpoint-ratio identity has imaginary part `2π · Re n`. -/
 private lemma im_two_pi_I_mul (z : ℂ) :
     (2 * (Real.pi : ℂ) * Complex.I * z).im = 2 * Real.pi * z.re := by
@@ -202,15 +195,11 @@ theorem im_windingNumber_of_avoidance
     (h_int : IntervalIntegrable (fun t ↦ (γ t - w)⁻¹ * deriv γ t) volume a b) :
     (windingNumber γ a b w).im
       = (Real.log ‖γ a - w‖ - Real.log ‖γ b - w‖) / (2 * Real.pi) := by
-  have hua : γ a - w ≠ 0 := sub_ne_zero.mpr (h_avoid a left_mem_uIcc)
-  have hub : γ b - w ≠ 0 := sub_ne_zero.mpr (h_avoid b right_mem_uIcc)
-  have h := congrArg (‖·‖) (exp_two_pi_I_mul_windingNumber_of_avoidance hP hγ_cont hγ_diff
-    h_avoid h_int)
-  rw [Complex.norm_exp, re_two_pi_I_mul, norm_div] at h
-  have hlog := congrArg Real.log h
-  rw [Real.log_exp, Real.log_div (norm_ne_zero_iff.mpr hub) (norm_ne_zero_iff.mpr hua)] at hlog
-  rw [eq_div_iff (by positivity : (2 : ℝ) * Real.pi ≠ 0)]
-  linarith
+  have h := congrArg (fun z : ℂ => Real.log ‖z‖) (exp_two_pi_I_mul_windingNumber_of_avoidance hP
+    hγ_cont hγ_diff h_avoid h_int)
+  simp [Complex.norm_exp, Real.log_div, h_avoid a left_mem_uIcc,
+    h_avoid b right_mem_uIcc, sub_eq_zero, norm_eq_zero] at h
+  exact (eq_div_iff (by positivity)).2 (by linarith)
 
 /-- **Piecewise-`C¹` form of the imaginary-part formula.** -/
 theorem IsPiecewiseC1On.im_windingNumber (hγ : IsPiecewiseC1On γ a b)

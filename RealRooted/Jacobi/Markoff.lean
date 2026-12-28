@@ -83,13 +83,7 @@ theorem hasDerivAt_jacobiBetaOneFunctional {α : ℝ} (hα : -1 < α)
       (jacobiBetaOneLogFunctional α p) α := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
-      simp only [jacobiBetaOneFunctional_add,
-        jacobiBetaOneLogFunctional_add]
-      change HasDerivAt
-        ((fun a => jacobiBetaOneFunctional a p) +
-          fun a => jacobiBetaOneFunctional a q)
-        (jacobiBetaOneLogFunctional α p +
-          jacobiBetaOneLogFunctional α q) α
+      simp only [jacobiBetaOneFunctional_add, jacobiBetaOneLogFunctional_add]
       exact hp.add hq
   | monomial n c =>
       simpa using (hasDerivAt_jacobiBetaOneMoment hα n).const_mul c
