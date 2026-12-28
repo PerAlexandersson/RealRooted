@@ -72,17 +72,12 @@ theorem amplitudeBudget_forcing {n : ℕ} (hn : 8 ≤ n) {t : ℝ}
     (ht : t ∈ amplitudeDomain n) :
     |(C (2 * ((n : ℝ) + 1)) * (1 + X ^ n)).eval (-t)| ≤ amplitudeBudget n t := by
   have ht0 : 0 < t := (amplitudeDomain_nonempty hn).1.trans_le ht.1
-  have hpow : t ^ n ≤ 1 := pow_le_one₀ ht0.le ht.2
-  have habs : |1 + (-t) ^ n| ≤ 2 := by
-    have he := abs_add_le (1 : ℝ) ((-t) ^ n)
-    rw [abs_one, abs_pow, abs_neg, abs_of_pos ht0] at he
-    linarith
-  simp only [eval_mul, eval_C, eval_add, eval_one, eval_pow, eval_X, abs_mul]
-  rw [abs_of_pos (by norm_num : (0 : ℝ) < 2),
-    abs_of_pos (by positivity : 0 < (n : ℝ) + 1)]
-  have hmul := mul_le_mul_of_nonneg_left habs
-    (show 0 ≤ 2 * ((n : ℝ) + 1) by positivity)
-  dsimp only [amplitudeBudget]
+  have habs : |1 + (-t) ^ n| ≤ 2 := (abs_add_le _ _).trans (by
+    simpa [abs_pow, abs_of_pos ht0, one_add_one_eq_two] using
+      add_le_add_right (pow_le_one₀ ht0.le ht.2) 1)
+  have hmul := mul_le_mul_of_nonneg_left habs (by positivity : (0 : ℝ) ≤ 2 * ((n : ℝ) + 1))
+  simp only [eval_mul, eval_C, eval_add, eval_one, eval_pow, eval_X, amplitudeBudget]
+  rw [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * ((n : ℝ) + 1))]
   linarith [inv_pos.mpr ht0]
 
 /-- The stored budget grows within the three-halves squared allowance. -/

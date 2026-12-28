@@ -450,15 +450,10 @@ theorem affineModifiedNarayanaShifted_left_no_common_prev
         narayanaDifference modifiedNarayanaPolynomial m).IsRoot r) →
         ¬ (modifiedNarayanaPolynomial (m - 1)).IsRoot r := by
   intro r hr hprev
-  have hprev_eval : (modifiedNarayanaPolynomial (m - 1)).eval r = 0 :=
-    Polynomial.IsRoot.def.mp hprev
-  have hm_root : (modifiedNarayanaPolynomial m).IsRoot r := by
-    rw [Polynomial.IsRoot.def]
-    have hr_eval := Polynomial.IsRoot.def.mp hr
-    simpa [narayanaDifference, eval_add, eval_sub, eval_mul, hprev_eval] using hr_eval
   obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by lia⟩
-  exact modifiedNarayanaPolynomial_no_common_root n r (by simpa using hm_root)
-    (by simpa using hprev)
+  rw [Nat.add_sub_cancel] at hr hprev
+  exact modifiedNarayanaPolynomial_no_common_root n r
+    (by simpa [narayanaDifference, hprev.eq_zero] using hr) hprev
 
 /-- The right-hand polynomial in Braun--Jal's shifted affine Narayana interlacing lemma has
 nonnegative coefficients. -/

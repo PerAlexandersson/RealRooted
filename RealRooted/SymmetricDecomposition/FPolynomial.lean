@@ -360,19 +360,15 @@ private lemma listInterlaces_map_transformedRoot_of_lt_one :
     ∀ {ss rs : List ℝ}, ListInterlaces ss rs → (∀ r ∈ rs, r < 1) →
       ListInterlaces (ss.map (fun r : ℝ => r / (1 - r)))
         (rs.map (fun r : ℝ => r / (1 - r)))
-  | [], [], _, _ => by simp [ListInterlaces]
-  | [], [_], _, _ => by simp [ListInterlaces]
-  | s :: ss, r₁ :: r₂ :: rs, h, hbound => by
-      rcases h with ⟨hr₁s, hsr₂, htail⟩
-      have hs_bound : s < 1 := lt_of_le_of_lt hsr₂ (hbound r₂ (by simp))
-      refine ⟨?_, ?_, ?_⟩
-      · exact transformedRoot_mono_of_lt_one hr₁s hs_bound
-      · exact transformedRoot_mono_of_lt_one hsr₂ (hbound r₂ (by simp))
-      · exact listInterlaces_map_transformedRoot_of_lt_one htail
-          (fun r hr => hbound r (by simp_all))
-  | [], _ :: _ :: _, h, _ => by simp [ListInterlaces] at h
-  | _ :: _, [], h, _ => by simp [ListInterlaces] at h
-  | _ :: _ :: _, [_], h, _ => by simp [ListInterlaces] at h
+  | [], [], _, _ | [], [_], _, _ => by simp [ListInterlaces]
+  | s :: ss, r₁ :: r₂ :: rs, ⟨hr₁s, hsr₂, htail⟩, hbound =>
+      have hr₂ := hbound r₂ (by simp)
+      ⟨transformedRoot_mono_of_lt_one hr₁s (hsr₂.trans_lt hr₂),
+        transformedRoot_mono_of_lt_one hsr₂ hr₂,
+        listInterlaces_map_transformedRoot_of_lt_one htail
+          (fun r hr => hbound r (by simp_all))⟩
+  | [], _ :: _ :: _, h, _ | _ :: _, [], h, _ | _ :: _ :: _, [_], h, _ =>
+      by simp [ListInterlaces] at h
 
 private lemma listAlternates_map_transformedRoot_of_lt_one :
     ∀ {ss rs : List ℝ}, ListAlternates ss rs → (∀ r ∈ rs, r < 1) →

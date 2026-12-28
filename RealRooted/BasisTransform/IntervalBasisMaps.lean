@@ -191,12 +191,9 @@ private theorem affineEndpointSequence_step {P : ℕ → ℝ[X]} {a b d : ℝ}
       ((∀ r ∈ (P (m + 1)).roots, r ∈ Icc (-1 : ℝ) 0) ↔
         0 ≤ b - d * m + (P m).rootMultiplicity 0 ∧
           0 ≤ a + (P m).rootMultiplicity (-1) - (b - d * m)) := by
-  have hpack := affineEndpointStep_closed (c := b - d * m) ha h.1 h.2.1 h.2.2
-  have hcpos : 0 < ((m : ℝ) + 1)⁻¹ := by positivity
-  rw [hrec m, roots_C_mul _ hcpos.ne']
-  refine ⟨?_, hpack.2.2.1.C_mul _, hpack.2.2.2.2.1⟩
-  rw [HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_C]
-  exact mul_pos hcpos hpack.2.1
+  obtain ⟨-, hp, hs, -, hr, -⟩ := affineEndpointStep_closed (c := b - d * m) ha h.1 h.2.1 h.2.2
+  rw [hrec m, roots_C_mul _ (by positivity)]
+  exact ⟨hasPosLeadingCoeff_C_mul (by positivity) hp, hs.C_mul _, hr⟩
 
 /-- For the normalized affine endpoint recurrence, confinement of every row
 to `[-1, 0]` is equivalent to the two sharp endpoint inequalities at every

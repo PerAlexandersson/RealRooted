@@ -70,13 +70,8 @@ theorem adjugate_apply_succAbove {n : ℕ}
   let e : Fin (n + 2) ≃ Fin (n + 2) :=
     (finSuccEquiv (n + 1)).trans (finSuccEquiv' i).symm
   have h := adjugate_zero_succ (A.submatrix e e) j
-  have he : e ∘ Fin.succ = i.succAbove := by
-    funext k
-    simp [e]
-  simpa only [adjugate_submatrix_equiv_self, Matrix.submatrix_apply,
-    Matrix.submatrix_submatrix, Function.comp_apply, he, e, Equiv.trans_apply,
-    finSuccEquiv_zero, finSuccEquiv_succ, finSuccEquiv'_symm_none,
-    finSuccEquiv'_symm_some] using h
+  rw [adjugate_submatrix_equiv_self] at h
+  simpa [e, Function.comp_def] using h
 
 /-- The arbitrary-initial-vertex characteristic-matrix recurrence.  This is
 the one-step form of the positive simple-path/cofactor expansion. -/

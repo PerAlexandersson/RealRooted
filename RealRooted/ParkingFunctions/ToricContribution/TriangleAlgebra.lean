@@ -178,19 +178,15 @@ theorem shiftedJacobi_intervalRootData
     (n : ℕ) {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) :
     IntervalRootData (shiftedJacobi n α β) n := by
   have hp_ne := shiftedJacobi_ne_zero n hα hβ
-  refine ⟨natDegree_shiftedJacobi n hα hβ, ?_, shiftedJacobi_splits n hα hβ,
-    ?_, ?_⟩
+  refine ⟨natDegree_shiftedJacobi n hα hβ, ?_, shiftedJacobi_splits n hα hβ, ?_, ?_⟩
   · rw [shiftedJacobi_eval_zero]
-    apply ne_of_gt
-    apply Polynomial.ring_choose_pos
-    linarith
+    exact (Polynomial.ring_choose_pos (by linarith)).ne'
   · exact fun r hr => shiftedJacobi_isRoot_mem_Ioo n hα hβ ((mem_roots hp_ne).mp hr)
   · intro r hr
     apply eval_derivative_ne_zero_of_rootMultiplicity_eq_one hr
-    have hcount : (shiftedJacobi n α β).roots.count r = 1 :=
-      Multiset.count_eq_one_of_mem (shiftedJacobi_roots_nodup n hα hβ)
-        ((mem_roots hp_ne).mpr hr)
-    simpa [count_roots] using hcount
+    rw [← count_roots]
+    exact Multiset.count_eq_one_of_mem (shiftedJacobi_roots_nodup n hα hβ)
+      ((mem_roots hp_ne).mpr hr)
 
 /-- Each derivative of `J` is a nonzero scalar multiple of the corresponding
 shifted Jacobi polynomial. -/
@@ -279,17 +275,9 @@ theorem negOnePow_mul_realRisingFactorial_one_sub_nat_pos
   induction d with
   | zero => simp
   | succ d ih =>
-      have hd' : d ≤ m - 1 := by lia
-      have hfactor : 1 - (m : ℝ) + d < 0 := by
-        have hdm : d + 1 < m := by lia
-        have hdmR : (d : ℝ) + 1 < m := by exact_mod_cast hdm
-        linarith
+      have hfactor : (d : ℝ) + 1 < m := by exact_mod_cast (by lia : d + 1 < m)
       rw [realRisingFactorial_succ, pow_succ]
-      rw [show (-1 : ℝ) ^ d * -1 *
-          (realRisingFactorial (1 - (m : ℝ)) d * (1 - (m : ℝ) + d)) =
-        ((-1 : ℝ) ^ d * realRisingFactorial (1 - (m : ℝ)) d) *
-          -(1 - (m : ℝ) + d) by ring]
-      exact mul_pos (ih hd') (neg_pos.mpr hfactor)
+      nlinarith [mul_pos (ih (by lia)) (sub_pos.mpr hfactor)]
 
 /-- The derivative tower has the sign removed by the normalization
 `(-1)^d`. -/

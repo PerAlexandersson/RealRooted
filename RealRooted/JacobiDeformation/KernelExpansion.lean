@@ -177,15 +177,10 @@ theorem appellJacobiKernel_eq_appellKernelCoefficientMatrix
         C (appellKernelCoefficientMatrix m b c d hc hd a e *
           (shiftedJacobiMonic e (c - 1) (d - 1)).eval z) *
           shiftedJacobiMonic a (c - 1) (d - 1) := by
-  apply Polynomial.funext
-  intro r
+  refine Polynomial.funext fun r => ?_
   rw [eval_appellJacobiKernel_eq_appellKernelCoefficientMatrix m b hc hd]
   simp_rw [eval_finsetSum, eval_mul, eval_C]
-  apply Finset.sum_congr rfl
-  intro a _
-  apply Finset.sum_congr rfl
-  intro e _
-  ring
+  exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun e _ => by ring
 
 theorem appellKernelCoefficientMatrix_comm (m : ℕ) (b c d : ℝ)
     (hc : 0 < c) (hd : 0 < d) (a e : Fin (m + 1)) :

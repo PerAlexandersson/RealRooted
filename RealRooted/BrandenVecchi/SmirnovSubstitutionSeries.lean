@@ -73,15 +73,8 @@ theorem smirnovSubstitutionEndingFixed_succ {m : ℕ} (t : A)
             smirnovSubstitutionEndingFixed t weight n j) +
           PowerSeries.C t * ∑ j ∈ Finset.Ioi i,
             smirnovSubstitutionEndingFixed t weight n j) := by
-  rw [smirnovSubstitutionEndingFixed,
-    weightedSmirnovEnding_succ_split]
-  change (Polynomial.evalRingHom (PowerSeries.C t))
-      (C (weight i) *
-        ((∑ j ∈ Finset.Iio i, weightedSmirnovEnding weight n j) +
-          X * ∑ j ∈ Finset.Ioi i,
-            weightedSmirnovEnding weight n j)) = _
-  simp only [map_mul, map_add, map_sum]
-  simp [smirnovSubstitutionEndingFixed]
+  simp [smirnovSubstitutionEndingFixed, weightedSmirnovEnding_succ_split,
+    Polynomial.eval_finsetSum]
 
 /-- Every nonempty fixed-length contribution is the sum of its final-letter
 refinements. -/

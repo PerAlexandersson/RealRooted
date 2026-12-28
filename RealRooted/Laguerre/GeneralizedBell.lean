@@ -217,14 +217,10 @@ private theorem aeval_laguerreAuxiliary_eq_sum
       ∑ j ∈ Finset.range (K + 1),
         C ((-1 : ℝ) ^ j * gamma j) * generalizedLaguerre (n - j) alpha := by
   rw [laguerrePochhammerSum, map_sum, LinearMap.sum_apply]
-  apply Finset.sum_congr rfl
-  intro j hj
-  simp only [Finset.mem_range] at hj
-  rw [map_mul, mul_apply_eq_comp,
-    aeval_ascPochhammer_laguerreRaisingEndomorphism]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  rw [map_mul, mul_apply_eq_comp, aeval_ascPochhammer_laguerreRaisingEndomorphism]
   simp only [aeval_C, Module.algebraMap_end_apply, smul_eq_C_mul]
-  congr 2
-  lia
+  rw [show n - K + (K - j) = n - j by have := Finset.mem_range.1 hj; lia]
 
 private theorem aeval_prod_X_sub_C_eq_laguerreRaisingSteps
     (roots : List ℝ) (s : ℝ) (p : ℝ[X]) :
