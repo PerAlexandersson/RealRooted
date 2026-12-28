@@ -56,16 +56,7 @@ theorem coeff_negativeRunSeries_succ {R : Type*} [CommSemiring R]
     (weight : R) (n : ℕ) :
     PowerSeries.coeff (n + 1) (negativeRunSeries weight) =
       C (weight ^ (n + 1)) * (1 + X) ^ n := by
-  rw [negativeRunSeries, mul_assoc, PowerSeries.coeff_C_mul]
-  rw [show PowerSeries.coeff (n + 1)
-      (PowerSeries.X * PowerSeries.rescale (C weight * (1 + X))
-        (PowerSeries.mk 1)) =
-      PowerSeries.coeff n
-        (PowerSeries.rescale (C weight * (1 + X))
-          (PowerSeries.mk 1)) by
-    simp]
-  simp only [PowerSeries.coeff_rescale, PowerSeries.coeff_mk,
-    Pi.one_apply, mul_one]
+  rw [negativeRunSeries, mul_assoc, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul]
   simp [mul_pow, pow_succ']
   ac_rfl
 

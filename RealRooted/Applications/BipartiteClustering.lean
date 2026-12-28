@@ -517,15 +517,10 @@ theorem coeff_polynomial (n j : ℕ) :
       compressedRow_natDegree, Polynomial.revAt_le hj, compressedRow,
       coeff_diagonalOperator, rescaledPolynomial, Polynomial.coeff_reverse,
       row_natDegree, Polynomial.revAt_le hj]
-    have hfac : ((n - j).factorial : ℝ) ≠ 0 := by positivity
-    have heq : ((n - j).factorial : ℝ) * (n.descFactorial j : ℝ) =
-        (n.factorial : ℝ) := by
-      exact_mod_cast Nat.factorial_mul_descFactorial hj
-    rw [← heq]
+    rw [← Nat.factorial_mul_descFactorial hj, Nat.cast_mul]
     field_simp
-  · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by rw [polynomial_natDegree]; lia),
-      Polynomial.coeff_eq_zero_of_natDegree_lt (by rw [rescaledPolynomial_natDegree]; lia),
-      mul_zero]
+  · simp [Polynomial.coeff_eq_zero_of_natDegree_lt, polynomial_natDegree,
+      rescaledPolynomial_natDegree, lt_of_not_ge hj]
 
 /-- Dividing by the falling factorial recovers precisely the rescaled candidate row. -/
 theorem coeff_rescaledPolynomial (n j : ℕ) :

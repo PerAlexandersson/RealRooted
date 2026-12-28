@@ -88,17 +88,13 @@ theorem coeff_subst_congr_of_le {R A : Type*} [CommRing R] [CommRing A] [Algebra
     {f h : PowerSeries R} (n : ℕ)
     (heq : ∀ k ≤ n, PowerSeries.coeff k f = PowerSeries.coeff k h) :
     PowerSeries.coeff n (f.subst g) = PowerSeries.coeff n (h.subst g) := by
-  have hsubst := PowerSeries.HasSubst.of_constantCoeff_zero' hg
-  rw [PowerSeries.coeff_subst' hsubst, PowerSeries.coeff_subst' hsubst]
-  apply finsum_congr
-  intro k
+  simp only [PowerSeries.coeff_subst' (PowerSeries.HasSubst.of_constantCoeff_zero' hg)]
+  refine finsum_congr fun k => ?_
   by_cases hk : k ≤ n
   · rw [heq k hk]
-  · have hzero : PowerSeries.coeff n (g ^ k) = 0 := by
-      apply PowerSeries.coeff_of_lt_order
-      exact lt_of_lt_of_le (by exact_mod_cast (lt_of_not_ge hk))
-        (PowerSeries.le_order_pow_of_constantCoeff_eq_zero k hg)
-    simp only [hzero, smul_zero]
+  · rw [PowerSeries.coeff_of_lt_order n (lt_of_lt_of_le (by exact_mod_cast not_le.1 hk)
+      (PowerSeries.le_order_pow_of_constantCoeff_eq_zero k hg))]
+    simp
 
 /-- Coefficientwise differentiation commutes with scalar formal substitution by the chain rule. -/
 theorem mapDerivation_subst {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]

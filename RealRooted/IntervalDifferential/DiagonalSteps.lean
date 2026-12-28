@@ -103,14 +103,9 @@ private theorem cofactor_diagonal_mul_pos (c a d b s r : ℝ) {E : ℝ[X]}
     0 < (intervalLinearFactor c a (E /ₘ (X - C r))).eval s * E.eval s := by
   have hid := cofactor_diagonal_identity c a d b s r hEr
   rw [hR, mul_zero, zero_add] at hid
-  have hk := diagonal_kernel_pos hs hr hw
-  have hpos := mul_pos (sq_pos_of_ne_zero hEs) hk
-  have heq : (s - r) ^ 2 *
-      ((intervalLinearFactor c a (E /ₘ (X - C r))).eval s * E.eval s) =
-      E.eval s ^ 2 * (1 - s ^ 2 + (c * s - a - (d * s - b)) * (s - r)) := by
-    linear_combination E.eval s * hid
-  rw [← heq] at hpos
-  exact pos_of_mul_pos_right hpos (sq_nonneg (s - r))
+  have hpos := mul_pos (sq_pos_of_ne_zero hEs) (diagonal_kernel_pos hs hr hw)
+  refine pos_of_mul_pos_right (a := (s - r) ^ 2) (hpos.trans_eq ?_) (sq_nonneg _)
+  linear_combination (-E.eval s) * hid
 
 /-- Insertion commutes with the finite Lagrange residue expansion. -/
 private theorem intervalLinearFactor_lagInterp (c a : ℝ) (E F : ℝ[X]) :

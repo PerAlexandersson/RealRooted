@@ -115,13 +115,7 @@ private lemma card_nil (a b k : ℕ) :
       if a = 0 ∧ b = 0 ∧ k = 0 then 1 else 0 := by
   split_ifs with h
   · obtain ⟨rfl, rfl, rfl⟩ := h
-    rw [Finset.card_eq_one]
-    refine ⟨[], ?_⟩
-    ext l
-    simp only [Finset.mem_filter, mem_S, Finset.mem_singleton]
-    constructor
-    · exact fun h => h.2.1
-    · rintro rfl; simp [good_nil, peakCountList]
+    simp [S, Finset.filter_singleton, peakCountList]
   · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     rintro l hl ⟨rfl, hk⟩
     simp only [mem_S, count_nil, peakCountList] at hl hk

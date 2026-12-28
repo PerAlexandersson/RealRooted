@@ -51,19 +51,12 @@ coefficients. -/
 theorem coeff_starC_natDegree_add (c : ℝ) (f g : ℝ[X]) :
     (starC c f g).coeff (f.natDegree + g.natDegree) =
       f.leadingCoeff * g.leadingCoeff := by
-  rw [starC_eq_sum_starCTerm, finsetSum_coeff, Finset.sum_range_succ']
-  have htail :
-      ∑ j ∈ Finset.range f.natDegree,
-          (starCTerm c f g (j + 1)).coeff (f.natDegree + g.natDegree) = 0 := by
-    apply Finset.sum_eq_zero
-    intro j hj
-    apply coeff_eq_zero_of_natDegree_lt
-    have hjf : j + 1 ≤ f.natDegree := Nat.succ_le_iff.mpr (Finset.mem_range.mp hj)
-    exact (natDegree_starCTerm_le_sub hjf).trans_lt (by lia)
-  rw [htail, zero_add]
-  simp only [starCTerm, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one,
-    map_one, Function.iterate_zero_apply, one_mul]
-  exact coeff_mul_add_eq_of_natDegree_le le_rfl le_rfl
+  rw [starC_eq_sum_starCTerm, finsetSum_coeff, Finset.sum_range_succ', Finset.sum_eq_zero,
+    zero_add]
+  · simp [starCTerm]
+  · intro j hj
+    have hjf : j + 1 ≤ f.natDegree := Finset.mem_range.mp hj
+    exact coeff_eq_zero_of_natDegree_lt ((natDegree_starCTerm_le_sub hjf).trans_lt (by lia))
 
 /-- The Poisson product of two nonzero polynomials has degree equal to the sum of their
 degrees. -/

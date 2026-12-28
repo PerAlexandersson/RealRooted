@@ -373,13 +373,8 @@ theorem IsRealStableLimit.exists_split_limit_slice
         (realSeriesSlice P x) atTop := by
   obtain ⟨F, hF, _, hconv⟩ := hP
   refine ⟨fun k => slicePolynomial (F k) x, fun k => slicePolynomial_splits (hF k) x, ?_⟩
-  have hh := hconv.comp (fun y : ℂ => Sum.elim (fun _ : Fin 1 => (x : ℂ))
-      (fun _ : Fin 1 => y)) (by
-        apply continuous_pi
-        intro i
-        cases i with
-        | inl i => exact continuous_const
-        | inr i => exact continuous_id)
+  have hh := hconv.comp (fun y : ℂ => Sum.elim (fun _ : Fin 1 => (x : ℂ)) fun _ => y)
+    (continuous_pi (Sum.forall.2 ⟨fun _ => continuous_const, fun _ => continuous_id⟩))
   unfold realSeriesSlice
   simpa only [Function.comp_def, eval_slicePolynomial, complexifyMv] using hh
 
@@ -438,17 +433,11 @@ private theorem shift_ratio_not_constant {a b : ℂ} (hab : a ≠ b) {z : ℂ}
     (hzb : z - b ≠ 0) :
     ¬∀ᶠ w in 𝓝 z, (w - a) / (w - b) = (z - a) / (z - b) := by
   let p : ℂ[X] := (X - C a) * C (z - b) - (X - C b) * C (z - a)
-  have hp : p ≠ 0 := by
-    intro hp
-    have hh := congrArg (fun f : ℂ[X] => f.coeff 1) hp
-    simp only [p, coeff_sub, coeff_mul_C] at hh
-    norm_num at hh
-    exact hab (by linear_combination hh)
+  have hp : p ≠ 0 := fun hp => by
+    simpa [p, sub_eq_zero, hab.symm, sub_ne_zero.1 hzb] using congrArg (eval b) hp
   intro h
-  apply polynomial_not_zero_germ hp z
-  have hev : ∀ᶠ w in 𝓝 z, w - b ≠ 0 :=
-    (continuousAt_id.sub continuousAt_const).eventually_ne hzb
-  filter_upwards [h, hev] with w hw hwb
+  refine polynomial_not_zero_germ hp z ?_
+  filter_upwards [h, (continuousAt_id.sub continuousAt_const).eventually_ne hzb] with w hw hwb
   have hh := (div_eq_div_iff hwb hzb).1 hw
   simpa [p, sub_eq_zero, mul_comm] using hh
 

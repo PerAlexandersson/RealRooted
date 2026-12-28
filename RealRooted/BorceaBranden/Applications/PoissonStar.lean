@@ -559,19 +559,14 @@ symbols. -/
 theorem action_comp {R : Type*} [CommRing R]
     (f g P : MvPolynomial Bool R) :
     star f (star g P) = star (star f g) P := by
-  let A := actionEnd f * actionEnd g
-  let B := actionEnd (star f g)
-  have hAZ : Commute A (mulZ : Module.End R (MvPolynomial Bool R)) :=
-    Commute.mul_left (actionEnd_commute_mulZ f) (actionEnd_commute_mulZ g)
-  have hBZ : Commute B (mulZ : Module.End R (MvPolynomial Bool R)) :=
-    actionEnd_commute_mulZ (star f g)
-  have hAD : Commute A (eulerOp : Module.End R (MvPolynomial Bool R)) :=
-    Commute.mul_left (actionEnd_commute_euler f) (actionEnd_commute_euler g)
-  have hBD : Commute B (eulerOp : Module.End R (MvPolynomial Bool R)) :=
-    actionEnd_commute_euler (star f g)
-  have h1 : A 1 = B 1 := by simp [A, B, mul_apply_eq_comp, actionEnd_apply, star_one_right]
-  have hP := LinearMap.congr_fun (end_eq_of_commute A B hAZ hBZ hAD hBD h1) P
-  simpa [A, B, mul_apply_eq_comp, actionEnd_apply] using hP
+  have hP := LinearMap.congr_fun (end_eq_of_commute (actionEnd f * actionEnd g)
+    (actionEnd (star f g))
+    (Commute.mul_left (actionEnd_commute_mulZ f) (actionEnd_commute_mulZ g))
+    (actionEnd_commute_mulZ (star f g))
+    (Commute.mul_left (actionEnd_commute_euler f) (actionEnd_commute_euler g))
+    (actionEnd_commute_euler (star f g))
+    (by simp [mul_apply_eq_comp, actionEnd_apply, star_one_right])) P
+  simpa [mul_apply_eq_comp, actionEnd_apply] using hP
 
 /-- The Poisson star product is associative. -/
 theorem star_assoc {R : Type*} [CommRing R]

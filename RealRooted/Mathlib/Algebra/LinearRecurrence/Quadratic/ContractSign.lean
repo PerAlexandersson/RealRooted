@@ -47,16 +47,12 @@ theorem abs_lt_of_quadratic_of_abs_add_lt_one {u v A : ℝ} {S : ℕ → ℝ}
     {N : ℕ} (hN : 2 ≤ N) : |S N| < A := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hN
   rw [Nat.add_comm 2 k, quadratic_isSolution_iff u v S |>.mp hS k]
-  calc
-    |u * S (k + 1) + v * S k| ≤ |u * S (k + 1)| + |v * S k| := abs_add_le _ _
-    _ = |u| * |S (k + 1)| + |v| * |S k| := by rw [abs_mul, abs_mul]
-    _ ≤ |u| * A + |v| * A := add_le_add
-      (mul_le_mul_of_nonneg_left
-        (abs_le_of_quadratic_of_abs_add_le_one hS huv.le h0 h1 _) (abs_nonneg _))
-      (mul_le_mul_of_nonneg_left
-        (abs_le_of_quadratic_of_abs_add_le_one hS huv.le h0 h1 _) (abs_nonneg _))
-    _ = (|u| + |v|) * A := by ring
-    _ < A := by nlinarith
+  have hk := abs_le_of_quadratic_of_abs_add_le_one hS huv.le h0 h1 k
+  have hk1 := abs_le_of_quadratic_of_abs_add_le_one hS huv.le h0 h1 (k + 1)
+  have := abs_add_le (u * S (k + 1)) (v * S k)
+  rw [abs_mul, abs_mul] at this
+  nlinarith [mul_le_mul_of_nonneg_left hk1 (abs_nonneg u),
+    mul_le_mul_of_nonneg_left hk (abs_nonneg v)]
 
 /-- At an interior multiple-of-pi node, a normalized quadratic recurrence has
 value `(-1)^j` times its first value; its second value is arbitrary. -/

@@ -438,20 +438,15 @@ private lemma functional_repr {n : ℕ} (g : E n →L[ℝ] ℝ) :
 private lemma scalar_lead_nonneg (a b c : ℝ)
     (h : ∀ t : ℝ, 0 ≤ t → 0 ≤ a + t * b + t ^ 2 * c) :
     0 ≤ c := by
-  by_contra hc
-  rw [not_le] at hc
+  by_contra! hc
   set T := (|a| + |b| + 1) / (-c) + 1 with hT
-  have hT1 : 1 ≤ T := by
-    have : 0 ≤ (|a| + |b| + 1) / (-c) := div_nonneg (by positivity) (by linarith)
-    linarith
+  have hr : 0 ≤ (|a| + |b| + 1) / (-c) := div_nonneg (by positivity) (by linarith)
   have hcT : c * T ≤ -(|a| + |b| + 1) := by
-    have hc0 : c ≠ 0 := ne_of_lt hc
-    have : (|a| + |b| + 1) / (-c) * c = -(|a| + |b| + 1) := by field_simp
+    have := div_mul_cancel₀ (|a| + |b| + 1) (neg_ne_zero.2 hc.ne)
     nlinarith
   have := h T (by linarith)
-  have ha := le_abs_self a
-  have hb : T * b ≤ T * |b| := mul_le_mul_of_nonneg_left (le_abs_self b) (by linarith)
-  nlinarith [abs_nonneg a, abs_nonneg b]
+  nlinarith [le_abs_self a, mul_le_mul_of_nonneg_left (le_abs_self b) (by linarith : 0 ≤ T),
+    abs_nonneg a, abs_nonneg b]
 
 private lemma pair_sym {n : ℕ} (Y A : Matrix (Fin n) (Fin n) ℝ) (hA : Aᵀ = A) :
     pair ((1 / 2 : ℝ) • (Y + Yᵀ)) A = pair Y A := by

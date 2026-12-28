@@ -226,20 +226,15 @@ lemma irreducible_one_element_implies_diagonal_pos [Fintype n]
 lemma row_sum_pos_of_irreducible_nonneg [Fintype n] [Nonempty n]
     {A : Matrix n n ℝ} (hA_irred : IsIrreducible A) (hA_nonneg : ∀ i j, 0 ≤ A i j) (i : n) :
     0 < ∑ j, A i j := by
-  rw [lt_iff_le_and_ne]
-  refine ⟨Finset.sum_nonneg fun j _ => hA_nonneg i j, ?_⟩
-  intro h0
-  have h_sum0 : ∑ j, A i j = 0 := Eq.symm h0
-  have h_zero_row : ∀ j, A i j = 0 := fun j =>
-    forall_eq_zero_of_finset_sum_eq_zero_of_nonneg (fun k => hA_nonneg i k) h_sum0 j
+  refine (Finset.sum_nonneg fun j _ => hA_nonneg i j).lt_of_ne fun h0 => ?_
+  have h_zero_row := forall_eq_zero_of_finset_sum_eq_zero_of_nonneg
+    (fun k => hA_nonneg i k) h0.symm
   by_cases h_card_one : Fintype.card n = 1
-  · exact lt_irrefl (0 : ℝ) <|
-      (h_zero_row i).symm ▸ irreducible_one_element_implies_diagonal_pos hA_irred h_card_one i
-  · have h_card_gt_one : 1 < Fintype.card n :=
-      Nat.lt_of_le_of_ne (Nat.succ_le_iff.mpr Fintype.card_pos) (Ne.symm h_card_one)
-    have : Nontrivial n := Fintype.one_lt_card_iff_nontrivial.1 h_card_gt_one
+  · exact (irreducible_one_element_implies_diagonal_pos hA_irred h_card_one i).ne' (h_zero_row i)
+  · have : Nontrivial n := Fintype.one_lt_card_iff_nontrivial.1
+      (Nat.lt_of_le_of_ne Fintype.card_pos (Ne.symm h_card_one))
     obtain ⟨j, hj_pos⟩ := Matrix.IsIrreducible.exists_pos (A := A) hA_irred i
-    exact lt_irrefl (0 : ℝ) <| (h_zero_row j).symm ▸ hj_pos
+    exact hj_pos.ne' (h_zero_row j)
 
 /-- An irreducible matrix with a positive diagonal is primitive. -/
 theorem IsPrimitive.of_irreducible_pos_diagonal [Fintype n] [Nonempty n] [DecidableEq n]
