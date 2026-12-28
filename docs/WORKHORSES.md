@@ -169,7 +169,6 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 4 | `RealRooted.MvRealStable.specializeAtList_zero_or_general` | `RealRooted.MultivariateStability.Specialization` | Real stability is preserved, up to the zero polynomial, by specializing an ordered list of coordinates at real values. |
 | 3 | `RealRooted.MvRealStable.X_add_X` | `RealRooted.MultivariateStability` | The sum of two real coordinate variables is multivariate real stable. |
 | 3 | `RealRooted.MvRealStable.finset_prod` | `RealRooted.MultivariateStability` | A finite product of multivariate real-stable polynomials is real stable. |
-| 3 | `RealRooted.mvRealStable_realDetPencil` | `RealRooted.DeterminantalStability` | The real pencil determinant is `MvRealStable` as soon as it is nonzero. |
 | 2 | `RealRooted.LiuZhang.MvRealStable.morrisElementary` | `RealRooted.MultivariateStability.MorrisEigenfunction` | The elementary product `E_lambda` in Liu--Zhang (4.3) is real stable. |
 | 2 | `RealRooted.MvRealStable.C_mul_X_add_C_mul_X` | `RealRooted.MultivariateStability.LinearForm` | A nontrivial nonnegative combination of two coordinate variables is multivariate real stable. |
 | 2 | `RealRooted.MvRealStable.X` | `RealRooted.MultivariateStability` | Each real coordinate variable is multivariate real stable. |
@@ -177,6 +176,7 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 2 | `RealRooted.MvRealStable.ordinaryHomogenization_of_totalDegree_le` | `RealRooted.Hyperbolicity` | Ordinary homogenization in any degree at least the total degree preserves real stability for nonzero polynomials with nonnegative coefficients. |
 | 2 | `RealRooted.MvRealStable.specializeAt_zero_or_general` | `RealRooted.MultivariateStability.Specialization` | Real stability is preserved, up to the zero polynomial, by specializing one coordinate at a real value. |
 | 2 | `RealRooted.mvRealStable_of_forall_realAffineLineRestriction` | `RealRooted.AffineLineRestriction` | If every positive-direction real affine restriction is nonzero and real-rooted, then the multivariate polynomial is real stable. |
+| 2 | `RealRooted.mvRealStable_realDetPencil` | `RealRooted.DeterminantalStability` | The real pencil determinant is `MvRealStable` as soon as it is nonzero. |
 | 2 | `RealRooted.peakValuePolynomial_mvRealStable` | `RealRooted.CombinatorialExamples.PeakValues.Stability` | The peak-value enumerator is multivariate real stable in every rank. |
 | 1 | `RealRooted.BorceaBranden.IsPFMultiplierSequence.mvRealStable_realCoordinateDiagonalOperator` | `RealRooted.BorceaBranden.Applications.RealCoordinatePFMultiplier` | A nowhere-zero PF multiplier sequence preserves strict real stability in one coordinate. |
 | 1 | `RealRooted.BorceaBranden.MvRealStable.sourceNegation` | `RealRooted.BorceaBranden.RealFiniteClassificationIff` | Simultaneous source negation preserves real stability. |

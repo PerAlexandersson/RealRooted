@@ -110,15 +110,10 @@ theorem partialProductMatrix_action_succ (r : ℕ → ℝ) {m i : ℕ} (hi : i +
       C (r (i + 1)) * (∑ j, C (partialProductMatrix r m N ⟨i + 1, hi⟩ j) * f j) +
         C N * f ⟨i + 1, by lia⟩ := by
   classical
-  simp_rw [partialProductMatrix_row_succ r hi N, map_add, map_mul, add_mul]
-  simp only [mul_assoc]
+  simp_rw [partialProductMatrix_row_succ r hi N, map_add, map_mul, add_mul, mul_assoc]
   rw [sum_add_distrib, ← mul_sum]
   congr 1
-  rw [sum_eq_single (⟨i + 1, by lia⟩ : Fin (m + 1))]
-  · simp
-  · intro j _ hj
-    have hj' : (j : ℕ) ≠ i + 1 := fun h => hj (Fin.ext h)
-    simp [hj']
-  · simp
+  refine (Fintype.sum_eq_single (⟨i + 1, by lia⟩ : Fin (m + 1)) fun j hj => ?_).trans (by simp)
+  simp [(Fin.val_ne_of_ne hj : (j : ℕ) ≠ i + 1)]
 
 end RealRooted

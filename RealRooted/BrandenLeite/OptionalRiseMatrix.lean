@@ -133,18 +133,14 @@ theorem orderedOptionalRiseCoefficient_eq_zero_of_lt
     (as : List (ℕ → ℝ)) {n j : ℕ} (h : n < j) :
     orderedOptionalRiseCoefficient as n j = 0 := by
   induction as generalizing n j with
-  | nil =>
-      cases j with
-      | zero => simp at h
-      | succ j => rfl
+  | nil => cases j <;> simp_all [orderedOptionalRiseCoefficient]
   | cons a as ih =>
       cases j with
       | zero => simp at h
       | succ j =>
-          rw [orderedOptionalRiseCoefficient, ih h]
-          by_cases hn : 0 < n
-          · rw [ite_eq_left hn, ih (by lia), mul_zero, add_zero]
-          · rw [ite_eq_right hn, add_zero]
+          rcases n with _ | n
+          · simp [orderedOptionalRiseCoefficient, ih h]
+          · simp [orderedOptionalRiseCoefficient, ih h, ih (n := n) (j := j) (by lia)]
 
 /-- Positive-lag coefficients vanish when every optional-rise weight is zero. -/
 theorem orderedOptionalRiseCoefficient_eq_zero_of_weights

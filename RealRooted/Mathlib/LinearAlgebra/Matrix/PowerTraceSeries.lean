@@ -54,16 +54,12 @@ private def powerResolvent (M : Matrix ι ι R) : Matrix ι ι (PowerSeries R) :
 
 private theorem one_sub_X_mul_powerResolvent (M : Matrix ι ι R) :
     (1 - (PowerSeries.X : PowerSeries R) • M.map PowerSeries.C) * powerResolvent M = 1 := by
-  apply Matrix.ext
-  intro i j
-  apply PowerSeries.ext
-  intro r
+  ext i j r
   rw [Matrix.sub_mul, Matrix.one_mul, Matrix.smul_mul]
   simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, powerResolvent,
     Matrix.of_apply, map_sub, PowerSeries.coeff_mk, Matrix.mul_apply]
   cases r with
-  | zero =>
-    by_cases hij : i = j <;> simp [Matrix.one_apply, hij]
+  | zero => by_cases hij : i = j <;> simp [Matrix.one_apply, hij]
   | succ r =>
     rw [PowerSeries.coeff_succ_X_mul]
     simp only [map_sum, pow_succ', Matrix.mul_apply]

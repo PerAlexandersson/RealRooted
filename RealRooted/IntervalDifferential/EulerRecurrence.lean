@@ -112,17 +112,11 @@ theorem natDegree_eulerCoeff_le (K : ℕ → ℚ[X])
     (PowerSeries.eulerCoeff K n).natDegree ≤ n := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-    cases n with
-    | zero => simp
-    | succ n =>
-      rw [PowerSeries.eulerCoeff, smul_eq_C_mul]
-      apply (natDegree_C_mul_le _ _).trans
-      apply natDegree_sum_le_of_forall_le
-      intro i _
-      apply natDegree_mul_le.trans
-      have h1 := hK (n + 1 - i.val)
-      have h2 := ih i.val i.isLt
-      lia
+    rcases n with _ | n
+    · simp
+    rw [PowerSeries.eulerCoeff, smul_eq_C_mul]
+    refine (natDegree_C_mul_le _ _).trans (natDegree_sum_le_of_forall_le _ _ fun i _ => ?_)
+    exact natDegree_mul_le.trans ((Nat.add_le_add (hK (n + 1 - i)) (ih i i.isLt)).trans (by lia))
 
 /-- The coefficient norm satisfies the scalar Euler convolution inequality. -/
 theorem coefficientNorm_eulerCoeff_equation {r : ℚ} (hr : 0 ≤ r)

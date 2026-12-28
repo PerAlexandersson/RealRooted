@@ -216,14 +216,7 @@ private theorem orderedRoot_finite_eq_signedDiagonalRoot
   have hSdata := signedTriangleFamily_self_intervalRootData m ε d hm hd
   rw [RealRooted.orderedRoot, finite_roots_sort m ε d hm hd,
     signedDiagonalRoot, RealRooted.orderedRoot]
-  have hi : i.val <
-      ((signedTriangleFamily ((ε : ℝ) + 1 / 2) (jPolynomial m ε)
-        d d).roots.sort (· ≤ ·)).length := by
-    rw [hSdata.roots_sort_length]
-    exact i.isLt
-  simpa using List.getD_append
-    ((signedTriangleFamily ((ε : ℝ) + 1 / 2) (jPolynomial m ε)
-      d d).roots.sort (· ≤ ·)) [(1 : ℝ)] 0 i.val hi
+  simpa using List.getD_append _ [(1 : ℝ)] 0 i.val (i.isLt.trans_eq hSdata.roots_sort_length.symm)
 
 private theorem orderedRoot_finite_eq_signedDiagonalRoot_of_val_lt
     (m ε d : ℕ) (hm : 0 < m) (hd : d ≤ m - 1) (i : Fin m)

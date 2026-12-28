@@ -640,18 +640,11 @@ theorem normalForm_eq_differentialSum (c : ℝ) (v : ℝ[X]) :
     normalForm c v = Veronese.differentialSum (v.natDegree + 1)
       (fun j => if j = 0 then C c else
         C (betaCoeff 2 (j - 1)) * (X * (X + 1)) ^ j * (derivative^[j - 1]) v) := by
-  apply LinearMap.ext
-  intro p
+  refine LinearMap.ext fun p => ?_
   simp only [Veronese.differentialSum, LinearMap.sum_apply, Veronese.differentialTerm_apply]
   rw [Finset.sum_range_succ']
-  simp only [ite_true, Function.iterate_zero, id_eq, Nat.add_eq_zero_iff, Nat.one_ne_zero,
-    and_false, ite_false, Nat.add_sub_cancel]
-  rw [normalForm_apply, betaProduct, derivProduct, Finset.mul_sum, add_comm _ (C c * p)]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [Function.iterate_succ_apply, pow_succ]
-  ring
+  simp [normalForm_apply, betaProduct, derivProduct, Finset.mul_sum, Function.iterate_succ_apply,
+    pow_succ, add_comm, mul_assoc, mul_comm]
 
 /-- The order-zero coefficient is the value of a differential operator at `1`. -/
 theorem differentialSum_apply_one (d : ℕ) (q : ℕ → ℝ[X]) :

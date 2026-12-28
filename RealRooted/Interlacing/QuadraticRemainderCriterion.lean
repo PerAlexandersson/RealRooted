@@ -549,18 +549,14 @@ theorem normalizedQuadraticFamily_interlaces_mul_X_add_one_iff
     {y z : ℝ} (hy₀ : 0 ≤ y) (hy₁ : y ≤ 1 / 3) (hz₀ : 0 ≤ z) (hz₁ : z ≤ 1 / 3) :
     Interlaces (normalizedQuadraticFamily y)
       ((X + C 1) * normalizedQuadraticFamily z) ↔ z ≤ y := by
-  constructor
-  · intro h
-    have hzdata := isRealRootedIn_and_hasSimpleRoots_iff.mp
-      (NormalizedQuadraticFamily.isRealRootedIn_Ico_and_hasSimpleRoots hz₀ hz₁)
-    have hz0 : normalizedQuadraticFamily z ≠ 0 :=
-      ne_zero_of_natDegree_gt (n := 0)
-        (by rw [normalizedQuadraticFamily_natDegree]; norm_num)
-    have hsame := strictInterl_of_interlaces_mul_X_add_one h hz0 hzdata.1
-      (normalizedQuadraticFamily_natDegree y) (normalizedQuadraticFamily_natDegree z)
-      (fun r hr ↦ (hzdata.2.2 r hr).1)
-    exact (normalizedQuadraticFamily_strictInterl_iff hy₀ hy₁ hz₀ hz₁).mp hsame
-  · exact normalizedQuadraticFamily_interlaces_mul_X_add_one_of_le hy₀ hy₁ hz₀ hz₁
+  refine ⟨fun h => ?_, normalizedQuadraticFamily_interlaces_mul_X_add_one_of_le hy₀ hy₁ hz₀ hz₁⟩
+  have hzdata := isRealRootedIn_and_hasSimpleRoots_iff.mp
+    (NormalizedQuadraticFamily.isRealRootedIn_Ico_and_hasSimpleRoots hz₀ hz₁)
+  exact (normalizedQuadraticFamily_strictInterl_iff hy₀ hy₁ hz₀ hz₁).mp
+    (strictInterl_of_interlaces_mul_X_add_one h
+      (ne_zero_of_natDegree_gt (n := 0) (by simp [normalizedQuadraticFamily_natDegree]))
+      hzdata.1 (normalizedQuadraticFamily_natDegree y) (normalizedQuadraticFamily_natDegree z)
+      fun r hr ↦ (hzdata.2.2 r hr).1)
 
 /-- Consecutive rows `(X + 1)^n H_{y_n}` and `(X + 1)^(n+1) H_{y_{n+1}}`
 interlace exactly when the parameter sequence decreases at `n`. -/

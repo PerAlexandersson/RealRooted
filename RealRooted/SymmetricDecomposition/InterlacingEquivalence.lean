@@ -201,15 +201,11 @@ private lemma not_isRoot_zero_of_idTransform_fixed_top_of_hasNonnegCoeffs
     (hp_nonneg : HasNonnegCoeffs p)
     (hp0 : p ≠ 0) :
     ¬ p.IsRoot 0 := by
-  intro hp_root0
   have hcoeff : p.coeff 0 = p.coeff d := by
-    simpa [idTransform, Polynomial.coeff_reflect, Polynomial.revAt_zero] using
-      (congrArg (fun q => q.coeff 0) hfix).symm
-  have htop : 0 < p.coeff d := by
-    rw [← hdeg, Polynomial.coeff_natDegree]
-    exact hp_nonneg.pos_leadingCoeff hp0
-  rw [Polynomial.IsRoot.def, ← Polynomial.coeff_zero_eq_eval_zero] at hp_root0
-  simp_all
+    simpa [idTransform, coeff_reflect, revAt_zero] using (congrArg (·.coeff 0) hfix).symm
+  have htop : 0 < p.coeff d := hdeg ▸ hp_nonneg.pos_leadingCoeff hp0
+  rw [IsRoot.def, ← coeff_zero_eq_eval_zero, hcoeff]
+  exact htop.ne'
 
 private lemma exists_root_upper_bound_lt_zero_of_hasNonnegCoeffs_of_not_isRoot_zero
     {p : ℝ[X]}

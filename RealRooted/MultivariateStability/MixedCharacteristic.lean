@@ -176,18 +176,11 @@ private theorem pencil_real_stable
     (As : Fin m → Matrix (Fin n) (Fin n) ℝ)
     (hAs : ∀ i, (As i).PosSemidef) :
     MvRealStable (pencil As) := by
-  apply mvRealStable_realDetPencil
-    (A := 0)
-    (B := pencilMatrices As)
-  · simp [Matrix.IsHermitian]
-  · intro i
-    cases i with
-    | inl i => exact Matrix.PosSemidef.one
-    | inr i => exact hAs i
-  exact fun hzero => pencil_ne_zero As (by
-    simpa only [complexifyMv] using
-      (MvPolynomial.map_injective Complex.ofRealHom
-        Complex.ofRealHom.injective (by rw [map_zero]; exact hzero)))
+  refine mvRealStable_realDetPencil_of_ne (A := 0) (B := pencilMatrices As)
+    (by simp [Matrix.IsHermitian]) ?_ (pencil_ne_zero As)
+  rintro (i | i)
+  · exact Matrix.PosSemidef.one
+  · exact hAs i
 
 /-- The determinantal input is real stable for positive semidefinite data. -/
 theorem mvRealStable_mixedCharacteristicMv

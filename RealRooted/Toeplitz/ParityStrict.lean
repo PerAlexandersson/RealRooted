@@ -312,15 +312,11 @@ theorem parityRow_certificate (γ : ℝ) (k : ℕ) :
       Interlaces (parityRow A γ k) (parityRow A γ (k + 1)) ∧
       IsCoprime (parityRow A γ k) (parityRow A γ (k + 1)) := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := H.parityRow_certificate_zero k
-  have hsub : (X - C γ : ℝ[X]) = C 1 * X + C (-γ) := by simp [sub_eq_add_neg]
-  have hdeg : (X - C γ : ℝ[X]).natDegree = 1 := natDegree_X_sub_C γ
   rw [parityRow_eq_comp A γ k, parityRow_eq_comp A γ (k + 1)]
-  refine ⟨h1.comp (monic_X_sub_C γ) (by lia), ?_, h3.comp_X_sub_C γ, ?_, ?_, ?_⟩
-  · rw [natDegree_comp, h2, hdeg, mul_one]
-  · rw [hsub]
-    exact h4.comp_C_mul_X_add_C (a := 1) (b := -γ) one_ne_zero
-  · have := interlaces_comp_X_add_C h5 (-γ)
-    simpa [sub_eq_add_neg] using this
+  refine ⟨h1.comp (monic_X_sub_C γ) (by simp), by simp [natDegree_comp, h2],
+    h3.comp_X_sub_C γ, ?_, ?_, ?_⟩
+  · simpa [sub_eq_add_neg] using h4.comp_C_mul_X_add_C (a := 1) (b := -γ) one_ne_zero
+  · simpa [sub_eq_add_neg] using interlaces_comp_X_add_C h5 (-γ)
   · simpa using h6.map (Polynomial.compRingHom (X - C γ))
 
 end IsParityKernel

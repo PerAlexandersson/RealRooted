@@ -360,17 +360,10 @@ theorem orientedMatchingWeightSum_eq_disjointEquivWeightSum
     orientedMatchingWeightSum a b k = disjointEquivWeightSum a b k := by
   rw [orientedMatchingWeightSum_eq_piOrientedKMatching_sum,
     disjointEquivWeightSum_eq_disjointEquivIndex_sum]
-  calc
-    (∑ x : PiOrientedKMatching (V := V) k,
-        piOrientedKMatchingWeight a b x) =
-        ∑ x : OrientedKMatching (V := V) k,
-          orientedKMatchingWeight a b x := by
-      apply Fintype.sum_equiv (piOrientedKMatchingEquiv k)
-      exact fun x => piOrientedKMatchingEquiv_weight a b x
-    _ = ∑ y : DisjointEquivIndex (V := V) k,
-          disjointEquivIndexWeight a b y := by
-      apply Fintype.sum_equiv (orientedKMatchingEquivDisjointEquiv k)
-      exact fun x => orientedKMatchingEquivDisjointEquiv_weight a b x
+  exact (Fintype.sum_equiv (piOrientedKMatchingEquiv k) _ _
+    (piOrientedKMatchingEquiv_weight a b)).trans
+    (Fintype.sum_equiv (orientedKMatchingEquivDisjointEquiv k) _ _
+      (orientedKMatchingEquivDisjointEquiv_weight a b))
 
 theorem disjointEquivWeightSum_eq_factorial_mul
     (a b : V → ℝ) (k : ℕ) :

@@ -131,18 +131,10 @@ private lemma perturb_mem_polytopeG {n : ℕ} {lam : Fin n → ℝ}
     {μ : EuclideanSpace ℝ (Fin (n + 1))} (hμ : μ ∈ polytopeG lam) (m : ℕ) :
     perturbVec μ m ∈ polytopeG (perturbLam lam m) := by
   intro i
-  refine ⟨?_, ?_⟩
-  · have hcast : perturbShift (n + 1) m i.castSucc = perturbShift n m i := rfl
-    change μ i.castSucc + perturbShift (n + 1) m i.castSucc ≤ lam i + perturbShift n m i
-    linarith [(hμ i).1]
-  · have hsucc : perturbShift n m i ≤ perturbShift (n + 1) m i.succ := by
-      dsimp only [perturbShift]
-      have hle : (i.1 : ℝ) + 1 ≤ ((i.succ.1 : ℝ) + 1) := by
-        simp only [Fin.val_succ, Nat.cast_add, Nat.cast_one]
-        linarith
-      exact mul_le_mul_of_nonneg_right hle (perturbEps_pos m).le
-    change lam i + perturbShift n m i ≤ μ i.succ + perturbShift (n + 1) m i.succ
-    linarith [(hμ i).2]
+  have hsucc : perturbShift n m i ≤ perturbShift (n + 1) m i.succ := by
+    dsimp only [perturbShift]
+    exact mul_le_mul_of_nonneg_right (by simp) (perturbEps_pos m).le
+  exact ⟨add_le_add_left (hμ i).1 _, add_le_add (hμ i).2 hsucc⟩
 
 private lemma tendsto_perturbLam {n : ℕ} (lam : Fin n → ℝ) {φ : ℕ → ℕ}
     (hφ : StrictMono φ) :

@@ -71,18 +71,12 @@ theorem norm_leadingCoeff_diskCoefficient_step {d : ℝ} (hd : 0 < d) (eta : ℕ
     (n ell : ℕ) (hp : diskCoefficient d eta n ell ≠ 0) :
     ‖(diskCoefficient d eta n ell).leadingCoeff‖ ≤
       ‖(diskCoefficient d eta n (ell + 1)).leadingCoeff‖ := by
-  have ha : 0 < d + (ell : ℝ) := add_pos_of_pos_of_nonneg hd (Nat.cast_nonneg _)
+  have ha : 0 < d + (ell : ℝ) := by positivity
   rw [diskCoefficient_succ hd, (diskStep_natDegree_and_leadingCoeff ha _ hp).2, norm_mul]
-  have hc : ‖(1 + ((diskCoefficient d eta n ell).natDegree : ℂ) /
-      ((d + ell : ℝ) : ℂ))‖ =
-      1 + ((diskCoefficient d eta n ell).natDegree : ℝ) / (d + ell) := by
-    rw [← Complex.ofReal_natCast, ← Complex.ofReal_div, ← Complex.ofReal_one,
-      ← Complex.ofReal_add, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg]
-    positivity
-  rw [hc]
-  have hnn := div_nonneg (Nat.cast_nonneg (α := ℝ)
-    (diskCoefficient d eta n ell).natDegree) ha.le
-  nlinarith [norm_nonneg (diskCoefficient d eta n ell).leadingCoeff]
+  refine le_mul_of_one_le_left (norm_nonneg _) (le_trans ?_ (Complex.re_le_norm _))
+  rw [Complex.add_re, Complex.one_re, Complex.div_ofReal_re, Complex.natCast_re,
+    le_add_iff_nonneg_right]
+  positivity
 
 /-- The norm of every disk coefficient's leader has a uniform positive power lower bound. -/
 theorem pow_div_factorial_le_norm_leadingCoeff_diskCoefficient {d : ℝ} (hd : 0 < d)

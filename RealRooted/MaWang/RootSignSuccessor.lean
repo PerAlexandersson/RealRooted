@@ -431,17 +431,13 @@ private lemma natDegree_normalizedLagPoly_le {f g : ℝ[X]} {m : ℕ} {a b c d :
     (normalizedLagPoly f g a b c d).natDegree ≤ m + 1 := by
   have hQ : ((C c * X + C (-c) * X ^ 2) * f.derivative + (C a + C b * X) * f).natDegree ≤
       m + 1 := by
-    rw [← hf_degree]
-    simpa using Polynomial.natDegree_quadratic_derivative_add_linear_mul_add_le
+    simpa [hf_degree] using Polynomial.natDegree_quadratic_derivative_add_linear_mul_add_le
       f 0 c (-c) a b (Nat.zero_le _)
   have hXg : (C d * X * g).natDegree ≤ m + 1 :=
-    natDegree_mul_le.trans <| by
-      have := Nat.add_le_add ((natDegree_C_mul_le d X).trans natDegree_X_le) hg_degree
-      lia
-  have hCg : (C d * g).natDegree ≤ m + 1 :=
-    (natDegree_C_mul_le d g).trans (hg_degree.trans (Nat.le_add_right m 1))
+    (natDegree_mul_le_of_le (m := 1) (by compute_degree) hg_degree).trans (by lia)
   exact (natDegree_C_mul_le _ _).trans <| (natDegree_add_le _ _).trans <|
-    max_le hQ ((natDegree_sub_le _ _).trans (max_le hXg hCg))
+    max_le hQ ((natDegree_sub_le _ _).trans
+      (max_le hXg ((natDegree_C_mul_le d g).trans (hg_degree.trans m.le_succ))))
 
 private lemma coeff_normalizedLagPoly_succ {f g : ℝ[X]} {m : ℕ} {a b c d : ℝ}
     (hf_degree : f.natDegree = m) (hg_degree : g.natDegree ≤ m) :

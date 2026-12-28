@@ -33,16 +33,11 @@ theorem pairHasCommonInterleaver_comp_X_add_C_iff
       StrictInterl (f.comp (X + C r)) h ∧
         StrictInterl (g.comp (X + C r)) h) ↔
       ∃ h : ℝ[X], StrictInterl f h ∧ StrictInterl g h := by
-  constructor
-  · rintro ⟨h, hf, hg⟩
-    have key : (h.comp (X + C (-r))).comp (X + C r) = h := by
-      rw [comp_assoc]
-      simp
-    exact ⟨h.comp (X + C (-r)),
-      (StrictInterl.comp_X_add_C_iff r).mp (by rw [key]; exact hf),
-      (StrictInterl.comp_X_add_C_iff r).mp (by rw [key]; exact hg)⟩
-  · rintro ⟨h, hf, hg⟩
-    exact ⟨h.comp (X + C r), hf.comp_X_add_C r, hg.comp_X_add_C r⟩
+  refine ⟨fun ⟨h, hf, hg⟩ => ?_, fun ⟨h, hf, hg⟩ => ⟨h.comp (X + C r), hf.comp_X_add_C r,
+    hg.comp_X_add_C r⟩⟩
+  have key : (h.comp (X + C (-r))).comp (X + C r) = h := by simp [comp_assoc]
+  exact ⟨h.comp (X + C (-r)), (StrictInterl.comp_X_add_C_iff r).mp (by rwa [key]),
+    (StrictInterl.comp_X_add_C_iff r).mp (by rwa [key])⟩
 
 private theorem posComboPairHasCommonInterleaver_via_nonnegShift
     {f g : ℝ[X]}

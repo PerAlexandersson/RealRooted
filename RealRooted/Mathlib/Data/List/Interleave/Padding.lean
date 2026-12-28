@@ -138,14 +138,9 @@ private lemma not_interleaves_append_replicate_succ_left
     [LinearOrder α] (l₁ l₂ : List α) (k : ℕ) (hlt : ∀ x ∈ l₂, x < a)
     (hlen : (l₁ ++ List.replicate (k + 1) a).length + 1 = l₂.length)
     (h : Interleaves (· ≤ ·) (l₁ ++ List.replicate (k + 1) a) l₂) : False := by
-  have hlength : l₂.length ≥ 1 := by lia
-  obtain ⟨l₂', b, rfl⟩ : ∃ l₂' b, l₂ = l₂' ++ [b] := by
-    rcases eq_nil_or_concat l₂ with hnil | ⟨l₂', b, h₂⟩
-    · simp [hnil] at hlength
-    · exact ⟨l₂', b, by simpa only [concat_eq_append] using h₂⟩
-  rw [show l₁ ++ List.replicate (k + 1) a =
-        (l₁ ++ List.replicate k a) ++ [a] by
-      rw [append_assoc, ← replicate_succ']] at h hlen
+  rcases eq_nil_or_concat l₂ with rfl | ⟨l₂', b, rfl⟩
+  · simp at hlen
+  simp only [concat_eq_append, replicate_succ', ← append_assoc] at h hlen hlt
   have hlength' : (l₁ ++ List.replicate k a).length + 1 = l₂'.length := by grind
   rw [interleaves_append_singleton_append_singleton_of_length_eq_length_add_one hlength'] at h
   have hb : b ∈ l₂' ++ [b] := by simp

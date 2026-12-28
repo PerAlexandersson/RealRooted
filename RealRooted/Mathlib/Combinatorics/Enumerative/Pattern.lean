@@ -301,19 +301,9 @@ def complement {n : ℕ} (σ : Perm (Fin n)) : Perm (Fin n) := σ.trans Fin.revP
 theorem ofFn_reverse {n : ℕ} (σ : Perm (Fin n)) :
     List.ofFn (reverse σ) = (List.ofFn σ).reverse := by
   change List.ofFn (fun i : Fin n => σ i.rev) = (List.ofFn σ).reverse
-  apply List.ext_get
-  · simp
-  · intro i hi hj
-    have hlen : (List.ofFn σ).length = n := List.length_ofFn
-    have hi_n : i < n := by simpa only [List.length_ofFn] using hi
-    have hbound : (List.ofFn σ).length - 1 - i < (List.ofFn σ).length := by
-      simpa only [hlen] using (show n - 1 - i < n by lia)
-    rw [List.get_ofFn, List.get_reverse' _ _ hbound, List.get_ofFn]
-    apply congrArg σ
-    apply Fin.ext
-    rw [Fin.val_rev, Fin.val_cast, Fin.val_cast]
-    simp only [hlen]
-    lia
+  refine List.ext_getElem (by simp) fun i hi hj => ?_
+  rw [List.getElem_ofFn, List.getElem_reverse, List.getElem_ofFn]
+  exact congrArg σ (Fin.ext (by simp; lia))
 
 /-- The one-line word of a complemented permutation is pointwise complemented. -/
 theorem ofFn_complement {n : ℕ} (σ : Perm (Fin n)) :

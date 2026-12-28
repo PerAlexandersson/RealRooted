@@ -62,18 +62,14 @@ private lemma norm_le_one_of_sum_eq_zero {a : ℕ → ℝ} {n : ℕ} (h0 : 0 < a
 private lemma norm_le_of_sum_eq_zero {a : ℕ → ℝ} {n : ℕ} {M : ℝ} (h0 : 0 < a 0)
     (hM0 : 0 < M) (hM : ∀ i < n, a i ≤ M * a (i + 1)) {z : ℂ}
     (hz : ∑ k ∈ range (n + 1), (a k : ℂ) * z ^ k = 0) : ‖z‖ ≤ M := by
-  have hM0' : (M : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hM0.ne'
   have h := norm_le_one_of_sum_eq_zero (a := fun k => a k * M ^ k) (n := n) (z := z / M)
-    (by simpa using h0) (fun i hi => by
-      calc a i * M ^ i ≤ M * a (i + 1) * M ^ i :=
-            mul_le_mul_of_nonneg_right (hM i hi) (by positivity)
-        _ = a (i + 1) * M ^ (i + 1) := by ring)
+    (by simpa using h0)
+    (fun i hi ↦ (mul_le_mul_of_nonneg_right (hM i hi) (pow_nonneg hM0.le i)).trans_eq (by ring))
     (by
-      rw [← hz]
-      refine sum_congr rfl fun k _ => ?_
+      refine Eq.trans (sum_congr rfl fun k _ => ?_) hz
       push_cast
       rw [div_pow]
-      field_simp)
+      field_simp [Complex.ofReal_ne_zero.2 hM0.ne'])
   rwa [norm_div, Complex.norm_real, Real.norm_of_nonneg hM0.le, div_le_one hM0] at h
 
 private theorem le_norm_of_sum_eq_zero {a : ℕ → ℝ} {n : ℕ} {m : ℝ} (hn : 0 < a n)

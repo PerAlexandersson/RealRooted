@@ -91,13 +91,9 @@ theorem ne_zero_of_latest_evaluation_recurrence {P : ℕ → ℝ[X]} (x sign : �
     (hseed : ∀ i < order, 0 ≤ sign * (P i).eval x)
     (hstart : 0 < sign * (P (order - 1)).eval x)
     (n : ℕ) (hn : order - 1 ≤ n) : P n ≠ 0 := by
-  refine ne_zero_of_evaluation_recurrence (P := P) x sign order (order - 1)
-    ⟨order - 1, by lia⟩ (by exact Nat.le_refl (order - 1)) 1 0
-    (by simp only [Nat.mod_one]) a hrec ha hlast hseed ?_ n hn (Nat.mod_one n)
-  intro i hi hlo _
-  have : i = order - 1 := by lia
-  subst i
-  exact hstart
+  exact ne_zero_of_evaluation_recurrence x sign order (order - 1) ⟨order - 1, by lia⟩ le_rfl 1 0
+    (by simp only [Nat.mod_one]) a hrec ha hlast hseed
+    (fun i _ _ _ ↦ (by lia : i = order - 1) ▸ hstart) n hn (Nat.mod_one n)
 
 /-- A positive lower bound on consecutive ratios allows a negative older-row coefficient. -/
 theorem positive_and_ratio_of_recurrence (f a b : ℕ → ℝ) (c : ℝ)

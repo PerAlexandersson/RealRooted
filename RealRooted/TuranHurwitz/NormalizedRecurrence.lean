@@ -88,15 +88,11 @@ theorem normalized_roots_mem_Icc {d h : ℝ} (hd : 0 < d) (hlo : -d ≤ h) (hhi 
   | succ j ih =>
       have hs := normalized_splits hd hlo hhi j
       have hp := (normalized_natDegree_and_leadingCoeff_pos hd h j).2
-      have hupper := derivativeRecurrence_roots_le_step (normalized_succ d h j) hs hp
-        (fun t ht => (ih t ht).2)
-        (fun x hx => by simp only [eval_sub, eval_pow, eval_X, eval_one]; nlinarith)
-        (fun x hx => by simp only [eval_add, eval_mul, eval_C, eval_X]; nlinarith)
-      have hlower := derivativeRecurrence_roots_ge_step (normalized_succ d h j) hs hp
-        (fun t ht => (ih t ht).1)
-        (fun x hx => by simp only [eval_sub, eval_pow, eval_X, eval_one]; nlinarith)
-        (fun x hx => by simp only [eval_add, eval_mul, eval_C, eval_X]; nlinarith)
-      exact fun x hx => ⟨hlower x hx, hupper x hx⟩
+      refine fun x hx => ⟨derivativeRecurrence_roots_ge_step (normalized_succ d h j) hs hp
+          (fun t ht => (ih t ht).1) (fun x hx => ?_) (fun x hx => ?_) x hx,
+        derivativeRecurrence_roots_le_step (normalized_succ d h j) hs hp
+          (fun t ht => (ih t ht).2) (fun x hx => ?_) (fun x hx => ?_) x hx⟩ <;>
+        simp only [eval_sub, eval_pow, eval_X, eval_one, eval_add, eval_mul, eval_C] <;> nlinarith
 
 /-- The normalized rows at the right endpoint. -/
 theorem eval_normalized_one (d h : ℝ) (j : ℕ) :

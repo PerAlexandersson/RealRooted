@@ -370,16 +370,10 @@ private theorem networkPathSumFrom_same_target {R : Type*} [CommSemiring R]
     networkPathSumFrom weights (n + 1) k k =
       weights n k * networkPathSumFrom weights n k k +
         networkPathSumFrom weights (n + 1) (k + 1) k := by
-  have hzero := networkPathSumFrom_eq_zero_of_lt_left weights
-    (n := n + 1) (k := k + 1) (j := k) (by lia)
-  rw [hzero]
+  rw [networkPathSumFrom_eq_zero_of_lt_left weights (n := n + 1) (j := k) (Nat.lt_succ_self k)]
   unfold networkPathSumFrom
-  rw [networkPathsFrom_eq_powersetCard_of_le_left (Nat.le_succ_of_le hkn) le_rfl]
-  rw [networkPathsFrom_eq_powersetCard_of_le_left hkn le_rfl]
-  simp only [Nat.succ_eq_add_one, tsub_self, Finset.powersetCard_zero,
-    Finset.sum_singleton, add_zero]
-  have hlen1 : n + 1 - k = n - k + 1 := by simpa only [Nat.succ_eq_add_one] using Nat.succ_sub hkn
-  rw [hlen1]
+  rw [networkPathsFrom_eq_powersetCard_of_le_left (Nat.le_succ_of_le hkn) le_rfl,
+    networkPathsFrom_eq_powersetCard_of_le_left hkn le_rfl, show n + 1 - k = n - k + 1 by lia]
   simpa using networkPathWeightFrom_succ_map weights n k (∅ : Finset (Fin (n - k)))
 
 /-- A path count satisfies the first-step resolution recurrence. -/
@@ -469,15 +463,11 @@ theorem networkPathSum_zero_implies_weight_zero_of_normalized
     ∀ n, networkPathSum weights n 0 = 0 → weights n 0 = 0 := by
   intro n
   induction n with
-  | zero =>
-      rw [networkPathSum_self weights 0]
-      exact fun hzero => (one_ne_zero hzero).elim
+  | zero => simp [networkPathSum_self]
   | succ n ih =>
-      rw [networkPathSum_succ_zero]
-      intro hzero
-      rcases mul_eq_zero.mp hzero with hweight | hpath
-      · exact hnormalized n 0 (Nat.zero_le n) hweight
-      · exact hnormalized n 0 (Nat.zero_le n) (ih hpath)
+    rw [networkPathSum_succ_zero]
+    have := hnormalized n 0 n.zero_le
+    exact fun hzero => (mul_eq_zero.mp hzero).elim this (this ∘ ih)
 
 /-- The only path from `(n, n)` to the diagonal is the empty path. -/
 theorem networkPathSumFrom_self {R : Type*} [CommSemiring R]

@@ -390,15 +390,11 @@ theorem natDegree_routhReducedPolynomial_add_one_of_evenShape
     (hdegree : even.natDegree = odd.natDegree + 1) :
     (routhReducedPolynomial c odd even).natDegree + 1 =
       (oddEvenPolynomial odd even).natDegree := by
-  have hredPos :=
-    hasPosLeadingCoeff_routhReducedOddPart_of_evenShape c heven hdegree
   rw [routhReducedPolynomial,
-    natDegree_oddEvenPolynomial hredPos.ne_zero,
+    natDegree_oddEvenPolynomial
+      (hasPosLeadingCoeff_routhReducedOddPart_of_evenShape c heven hdegree).ne_zero,
     natDegree_oddEvenPolynomial hodd.ne_zero,
     natDegree_routhReducedOddPart_of_evenShape c hdegree, hdegree]
-  rw [max_eq_right (by lia : 2 * odd.natDegree ≤ 2 * odd.natDegree + 1)]
-  rw [max_eq_left
-    (by lia : 2 * odd.natDegree + 1 ≤ 2 * (odd.natDegree + 1))]
   lia
 
 /-- In an odd-shape Routh step, constant-term cancellation makes the reduced

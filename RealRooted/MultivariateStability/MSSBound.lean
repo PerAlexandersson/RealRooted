@@ -192,19 +192,11 @@ theorem determinant_diagonal_roots_le {n m : ℕ}
 private theorem optimized_endpoint {ε : ℝ} (hε : 0 < ε) :
     ε + Real.sqrt ε + 1 / (1 - ε / (ε + Real.sqrt ε)) =
       (1 + Real.sqrt ε) ^ 2 := by
-  have hs : 0 < Real.sqrt ε := Real.sqrt_pos.2 hε
-  have hsquare : (Real.sqrt ε) ^ 2 = ε := Real.sq_sqrt hε.le
-  have ht : 0 < ε + Real.sqrt ε := by positivity
-  have hratio : ε / (ε + Real.sqrt ε) < 1 := by
-    apply (div_lt_one ht).2
-    linarith
-  have hden : 0 < 1 - ε / (ε + Real.sqrt ε) := sub_pos.mpr hratio
-  have hδ : 1 / (1 - ε / (ε + Real.sqrt ε)) = 1 + Real.sqrt ε := by
-    apply (div_eq_iff hden.ne').2
-    field_simp [ht.ne']
-    nlinarith
-  rw [hδ]
-  nlinarith
+  obtain ⟨s, hs, rfl⟩ : ∃ s, 0 < s ∧ ε = s ^ 2 :=
+    ⟨Real.sqrt ε, Real.sqrt_pos.2 hε, by simp [hε.le]⟩
+  rw [Real.sqrt_sq hs.le]
+  field_simp
+  ring
 
 /-! The exact reciprocal choice in MSS gives the threshold required above. -/
 

@@ -158,18 +158,12 @@ theorem nonnegScalarMultiples {n : ℕ} {fs gs : List ℝ[X]}
     (hfs : IsReflectionInterlacingSeq n fs)
     (hscale : List.Forall₂ IsNonnegScalarMultiple fs gs) :
     IsReflectionInterlacingSeq n gs := by
-  have hlen : fs.length = gs.length := hscale.length_eq
-  refine ⟨?_, ?_⟩
-  · intro g hg
-    rcases List.get_of_mem hg with ⟨i, rfl⟩
-    have hi : i.val < fs.length := by simp [hlen]
-    rcases hscale.get hi i.isLt with ⟨a, _, hia⟩
-    rw [hia]
-    exact (natDegree_C_mul_le a _).trans
-      (hfs.1 _ (List.get_mem _ _))
-  · apply hfs.2.nonnegScalarMultiples
-    apply List.rel_append hscale
-    exact List.rel_reverse (List.rel_map (fun _ _ h => h.reflect n) hscale)
+  refine ⟨fun g hg => ?_, hfs.2.nonnegScalarMultiples
+    (List.rel_append hscale (List.rel_reverse (List.rel_map (fun _ _ h => h.reflect n) hscale)))⟩
+  obtain ⟨i, rfl⟩ := List.get_of_mem hg
+  obtain ⟨a, -, ha⟩ := hscale.get (i.isLt.trans_eq hscale.length_eq.symm) i.isLt
+  rw [ha]
+  exact (natDegree_C_mul_le a _).trans (hfs.1 _ (List.get_mem _ _))
 
 theorem sublist {n : ℕ} {fs gs : List ℝ[X]}
     (hfs : IsReflectionInterlacingSeq n fs) (hgs : gs.Sublist fs) :
