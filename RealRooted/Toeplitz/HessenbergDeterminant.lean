@@ -42,11 +42,6 @@ theorem det_one_add_smul_eq_of_lower (w : R) (c : Fin n → R) (L A' : Matrix (F
     ring
   rw [hsum, Matrix.det_add_replicateCol_mul_replicateRow (by simp [hB]), hB, one_mul,
     Matrix.det_unique]
-  simp only [PUnit.default_eq_unit, Matrix.add_apply, one_apply_eq, Matrix.mul_apply,
-    replicateRow_apply, replicateCol_apply, dotProduct, mulVec, mul_one, Finset.mul_sum,
-    add_right_inj]
-  simp only [Finset.sum_mul]
-  rw [Finset.sum_comm]
-  simp only [mul_comm]
+  simpa [Matrix.mul_apply, dotProduct, mulVec, Finset.mul_sum, mul_comm] using Finset.sum_comm
 
 end RealRooted

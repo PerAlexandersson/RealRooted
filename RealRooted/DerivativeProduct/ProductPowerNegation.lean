@@ -58,15 +58,10 @@ theorem derivProductPowMap_realRooted_neg_degree_iff
     ∀ p : ℝ[X], IsRealRootedIn J p → p.natDegree ≤ n →
       IsRealRootedIn univ (derivProductPowMap w c g p) := by
   have hd (p : ℝ[X]) : (p.comp (-X)).natDegree = p.natDegree := by
-    rw [natDegree_comp, natDegree_neg, natDegree_X, mul_one]
-  constructor
-  · intro h p hp hpd
-    have hi := h _ hp.comp_neg_X (by rw [hd]; exact hpd)
-    rwa [derivProductPowMap_neg, comp_assoc, neg_comp, X_comp, neg_neg, comp_X] at hi
-  · intro h p hp hpd
-    rw [derivProductPowMap_neg]
-    apply h _ (hp.comp_neg_X.mono fun x hx ↦ by
-      simpa only [mem_preimage, neg_neg] using hx)
-    rwa [hd]
+    simp [natDegree_comp]
+  refine ⟨fun h p hp hpd => ?_, fun h p hp hpd => ?_⟩
+  · simpa [derivProductPowMap_neg, comp_assoc] using h _ hp.comp_neg_X ((hd p).trans_le hpd)
+  · rw [derivProductPowMap_neg]
+    exact h _ (hp.comp_neg_X.mono fun x hx ↦ by simpa using hx) ((hd p).trans_le hpd)
 
 end RealRooted

@@ -55,19 +55,15 @@ theorem derivative_affineNegativePowerCoeff_succ (κ : ℝ) (Q : PowerSeries ℝ
     (hQ : constantCoeff Q = 1) (n : ℕ) :
     Polynomial.derivative (affineNegativePowerCoeff κ Q PowerSeries.X (n + 1)) =
       Polynomial.C κ * affineNegativePowerCoeff (κ + 1) Q PowerSeries.X n := by
-  unfold affineNegativePowerCoeff
   ext k
-  rw [Polynomial.coeff_derivative, Polynomial.coeff_C_mul,
+  rw [affineNegativePowerCoeff, affineNegativePowerCoeff, Polynomial.coeff_derivative,
+    Polynomial.coeff_C_mul,
     coeff_coeff_subst_binomialSeries_neg Q PowerSeries.X hQ (by simp) κ (n + 1) (k + 1),
-    coeff_coeff_subst_binomialSeries_neg Q PowerSeries.X hQ (by simp) (κ + 1) n k]
-  have hexp : -κ - ((k + 1 : ℕ) : ℝ) = -(κ + 1) - (k : ℝ) := by push_cast; ring
-  have hX (T : PowerSeries ℝ) :
-      coeff (n + 1) (PowerSeries.X ^ (k + 1) * T) = coeff n (PowerSeries.X ^ k * T) := by
-    rw [pow_succ', mul_assoc, coeff_succ_X_mul]
-  rw [hexp, hX]
-  have h := succ_mul_multichoose_succ κ k
-  linear_combination
-    coeff n (PowerSeries.X ^ k * subst (Q - 1) (binomialSeries ℝ (-(κ + 1) - (k : ℝ)))) * h
+    coeff_coeff_subst_binomialSeries_neg Q PowerSeries.X hQ (by simp) (κ + 1) n k,
+    Nat.cast_succ, show -κ - ((k : ℝ) + 1) = -(κ + 1) - (k : ℝ) by ring, pow_succ',
+    mul_assoc PowerSeries.X, coeff_succ_X_mul]
+  rw [← mul_assoc κ, ← succ_mul_multichoose_succ κ k]
+  ring
 
 /-- On nonnegative indices the signed row is the canonical coefficient row. -/
 theorem affineNegativePowerRow_natCast (κ : ℝ) (Q : PowerSeries ℝ) (n : ℕ) :

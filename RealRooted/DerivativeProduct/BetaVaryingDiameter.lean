@@ -126,11 +126,7 @@ theorem div_total_le_betaDegreeDiameter {β : ℝ} (hβ : 0 < β) {ds : List ℕ
     have := div_pos (diameter_den_pos hβ hN) hn
     simpa only [add_div, sub_div, div_self hn.ne', add_comm β] using this
   have he := (eq_div_iff hd.ne').mp (betaDegreeDiameter_eq_normalized (β := β) hN)
-  have hq : 0 ≤ (ds.map fun d : ℕ => (d : ℝ) ^ 2).sum / (ds.sum : ℝ) ^ 2 := by
-    apply div_nonneg _ (sq_nonneg _)
-    exact List.sum_nonneg (fun d hd => by
-      obtain ⟨_, _, rfl⟩ := List.mem_map.mp hd
-      positivity)
+  have hq := div_nonneg (hn.le.trans (degree_square_sum_bounds ds).1) (sq_nonneg (ds.sum : ℝ))
   rw [le_div_iff₀ (sub_pos.mpr hδ)]
   nlinarith [mul_nonneg (betaDegreeDiameter_nonneg hβ hN)
     (show 0 ≤ 1 / (ds.sum : ℝ) by positivity)]

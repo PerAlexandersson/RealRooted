@@ -553,19 +553,10 @@ private theorem derivative_sub_leadingCoeffRatio_eq_zero_of_natDegree_eq_zero
     {p g : ℝ[X]} (hdeg : g.natDegree = p.natDegree + 1)
     (hp_pos : HasPosLeadingCoeff p) (hpdeg : p.natDegree = 0) :
     g.derivative - C (g.leadingCoeff / p.leadingCoeff) * p = 0 := by
-  have hgdeg : g.natDegree = 1 := by lia
-  have hpC : p = C p.leadingCoeff := by
-    have hpC' := eq_C_of_natDegree_eq_zero hpdeg
-    simpa [leadingCoeff, hpdeg] using hpC'
-  have hgder : g.derivative = C g.leadingCoeff := by
-    rw [eq_C_of_natDegree_eq_zero (p := g.derivative)
-      (by simp only [natDegree_derivative, hgdeg, Nat.sub_self]),
-      coeff_derivative]
-    simp only [Nat.cast_zero, zero_add, mul_one]
-    rw [← hgdeg, coeff_natDegree]
-  rw [hgder]
-  nth_rw 2 [hpC]
-  rw [← C_mul, div_mul_cancel₀ _ hp_pos.ne', sub_self]
+  obtain ⟨a, rfl⟩ := natDegree_eq_zero.mp hpdeg
+  obtain ⟨b, hb, c, rfl⟩ := natDegree_eq_one.mp (by lia : g.natDegree = 1)
+  have ha : a ≠ 0 := by simpa using hp_pos.ne'
+  simp [hb, ha, ← C_mul]
 
 /-- The derivative-minus-interlacer conclusion for a nonconstant left
 polynomial, obtained by common regularization and coefficientwise closure. -/

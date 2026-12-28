@@ -53,15 +53,10 @@ private theorem diagonal_weight_sum_shift (j n : ℕ) (b s : ℝ) :
         ((-1 : ℝ) ^ (j + l) * ((j + n).choose (j + l) : ℝ) *
           risingFactorial b (j + l) * fallingFactorial ((j + l : ℕ) : ℝ) j /
             risingFactorial s ((j + l) + j)) := by
-  have hrw : j + n + 1 = j + (n + 1) := by lia
-  rw [hrw, Finset.sum_range_add]
-  have hzero : ∑ k ∈ Finset.range j,
-      ((-1 : ℝ) ^ k * ((j + n).choose k : ℝ) * risingFactorial b k *
-        fallingFactorial (k : ℝ) j / risingFactorial s (k + j)) = 0 := by
-    refine Finset.sum_eq_zero fun k hk => ?_
-    rw [fallingFactorial_natCast_eq_zero_of_lt (Finset.mem_range.mp hk)]
-    ring
-  rw [hzero, zero_add]
+  rw [show j + n + 1 = j + (n + 1) by lia, Finset.sum_range_add,
+    Finset.sum_eq_zero (s := Finset.range j) fun k hk => ?_, zero_add]
+  rw [fallingFactorial_natCast_eq_zero_of_lt (Finset.mem_range.mp hk)]
+  ring
 
 /-- Each shifted summand factors into a constant part and a Vandermonde term. -/
 private theorem diagonal_weight_summand_factorization
