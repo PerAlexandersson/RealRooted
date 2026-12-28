@@ -237,19 +237,14 @@ theorem tsum_inv_sq_add_int_pi_eq {z : ℂ} (hz : z ≠ 0) (hznorm : ‖z‖ < R
     (∑' n : ℤ, 1 / (z + (Real.pi : ℂ) * n) ^ 2) = 1 / sin z ^ 2 := by
   have hpi : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   have hnorm : ‖z / (Real.pi : ℂ)‖ < 1 := by
-    rw [norm_div, norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos,
-      div_lt_one Real.pi_pos]
-    exact hznorm
+    simpa [norm_div, abs_of_pos Real.pi_pos, div_lt_one Real.pi_pos] using hznorm
   have h := tsum_inv_sq_add_int_eq (div_pi_mem_integerComplement hz hznorm) hnorm
-  have harg : (Real.pi : ℂ) * (z / Real.pi) = z := by field_simp
-  rw [harg] at h
-  calc
-    _ = (Real.pi : ℂ)⁻¹ ^ 2 * ∑' n : ℤ, 1 / (z / Real.pi + n) ^ 2 := by
-      rw [← tsum_mul_left]
-      apply tsum_congr
-      intro n
-      field_simp
-    _ = _ := by rw [h]; field_simp
+  rw [show (Real.pi : ℂ) * (z / Real.pi) = z by field_simp] at h
+  have hn (n : ℤ) : 1 / (z + (Real.pi : ℂ) * n) ^ 2 =
+      (Real.pi : ℂ)⁻¹ ^ 2 * (1 / (z / Real.pi + n) ^ 2) := by
+    field_simp
+  simp_rw [hn, tsum_mul_left, h]
+  field_simp
 
 /-- A second derivative of a convergent inverse-power pole sum raises its power by two. -/
 theorem iteratedDeriv_two_tsum_inv_pow_add_int (k : ℕ) (hk : 1 ≤ k) {z : ℂ}

@@ -40,13 +40,9 @@ theorem strictInterl_derivative_of_nonpos_of_splits {f u v : ℝ[X]}
     StrictInterl f (u * f + v * f.derivative) := by
   by_cases hdeg0 : f.natDegree = 0
   · exact StrictInterl.of_natDegree_eq_zero_left hf_pos.ne_zero hdeg0 hF_pos.ne_zero (by lia)
-  · have hder : Interlaces f.derivative f :=
-      derivative_interlaces_of_natDegree_ne_zero hf hdeg0
-    have hf'_pos : HasPosLeadingCoeff f.derivative := hf_pos.derivative (by lia)
-    exact
-      strictInterl_of_interlaces_evalCoeff_nonpos
-        (f := f) (g := f.derivative) (a := u) (b := v)
-        hder hf'_pos hF_pos hdeg_lo hdeg_hi hv_nonpos
+  · exact strictInterl_of_interlaces_evalCoeff_nonpos
+      (derivative_interlaces_of_natDegree_ne_zero hf hdeg0) (hf_pos.derivative (by lia))
+      hF_pos hdeg_lo hdeg_hi hv_nonpos
 
 /-- Ma--Wang derivative step where the target leading-coefficient and degree
 side goals are supplied through a normalized recurrence identity.  No degree

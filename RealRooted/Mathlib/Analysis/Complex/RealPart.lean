@@ -66,12 +66,8 @@ theorem IsPreconnected.lt_re_of_sq_pos {X : Type*} [TopologicalSpace X] {S : Set
     {x₀ : X} (hx₀ : x₀ ∈ S) (h0 : 0 < (H x₀).re) :
     ∀ x ∈ S, h < (H x).re := by
   intro x hx
-  have habs := (Complex.lt_abs_re_iff_sq (H x) hh).2 (hpos x hx)
-  by_contra hle
-  push Not at hle
-  have hneg : (H x).re < 0 := by rcases lt_abs.1 habs with h1 | h1 <;> linarith
+  by_contra! hle
+  have hneg : (H x).re < 0 := by
+    rcases lt_abs.1 ((Complex.lt_abs_re_iff_sq (H x) hh).2 (hpos x hx)) with h1 | h1 <;> linarith
   obtain ⟨y, hy, hy0⟩ := hS.intermediate_value hx hx₀ hc ⟨hneg.le, h0.le⟩
-  have := (Complex.lt_abs_re_iff_sq (H y) hh).2 (hpos y hy)
-  simp only at hy0
-  rw [hy0, abs_zero] at this
-  linarith
+  exact absurd ((Complex.lt_abs_re_iff_sq (H y) hh).2 (hpos y hy)) (by simp [hy0, hh.not_gt])

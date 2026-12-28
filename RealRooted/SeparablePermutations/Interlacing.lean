@@ -57,15 +57,10 @@ private theorem strictInterl_gammaPolynomial_add_two {N : ℕ} (hN : N ≠ 0) :
     compression_one_nextPolynomial_strictInterl hN
       (natDegree_compressionSourcePolynomial N) hB.1.1.2
       (hasPosLeadingCoeff_compressionSourcePolynomial N) (roots_compressionSourcePolynomial_neg N)
-  have hc : ∀ M : ℕ, (2 : ℝ) ^ M / (M.factorial : ℝ) ≠ 0 := fun M => by positivity
-  have hnext : compressionSourcePolynomial (N + 1) =
-      nextPolynomial (((N : ℝ) + 2) / 2) (compressionSourcePolynomial N) := rfl
-  rw [← hnext] at hint hno
   rw [show N + 3 = (N + 1) + 2 by lia, gammaPolynomial_add_two, gammaPolynomial_add_two]
-  refine ⟨(hint.C_mul_left (hc N)).C_mul_right (hc (N + 1)), ?_⟩
-  rintro r ⟨h1, h2⟩
+  refine ⟨(hint.C_mul_left (by positivity)).C_mul_right (by positivity), fun r ⟨h1, h2⟩ => ?_⟩
   rw [IsRoot, eval_mul, eval_C, mul_eq_zero] at h1 h2
-  exact hno r (h1.resolve_left (hc N)) (h2.resolve_left (hc (N + 1)))
+  exact hno r (h1.resolve_left (by positivity)) (h2.resolve_left (by positivity))
 
 /-- Consecutive gamma-polynomials `Γ_n`, `Γ_{n+1}` (`n ≥ 2`) strictly interlace and have no
 common root (Zhang, SSRN 7510941). -/

@@ -48,21 +48,9 @@ private lemma mulVec_rankOnePerturb_real {m : ℕ} (S : Matrix (Fin m) (Fin m) �
 
 private lemma strictMono_fin_of_lt_add_one {m : ℕ} {f : Fin m → ℝ}
     (h : ∀ i : Fin m, ∀ hi : i.1 + 1 < m, f i < f ⟨i.1 + 1, hi⟩) : StrictMono f := by
-  have hstep : ∀ (k d : ℕ) (hk : k + d + 1 < m),
-      f ⟨k, by lia⟩ < f ⟨k + d + 1, hk⟩ := by
-    intro k d
-    induction d with
-    | zero => intro hk; exact h ⟨k, by lia⟩ hk
-    | succ d ih =>
-      intro hk
-      have h1 := ih (by lia)
-      have h2 := h ⟨k + d + 1, by lia⟩ hk
-      exact h1.trans h2
-  intro a b hab
-  obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt (Fin.lt_def.mp hab)
-  have hb : b = ⟨a.1 + d + 1, by lia⟩ := Fin.ext (by lia)
-  rw [hb]
-  exact hstep a.1 d (by lia)
+  cases m with
+  | zero => exact fun a => a.elim0
+  | succ n => exact Fin.strictMono_iff_lt_succ.2 fun i => h i.castSucc (Nat.succ_lt_succ i.2)
 
 end RankOneHelpers
 

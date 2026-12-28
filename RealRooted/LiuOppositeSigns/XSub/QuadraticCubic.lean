@@ -362,19 +362,10 @@ lemma xSubQuadraticCubicSplits_of_right_root_zero
     {a b c d μ : ℝ} (hab : a ≤ b) (hcd : c ≤ d)
     (hca : c ≤ a) (hdb : d ≤ b) (hμ : 0 < μ) :
     (xSubQuadraticCubic a b c d 0 μ).Splits := by
-  have hquad :
-      (((X - C a) * (X - C b)) -
-        C μ * ((X - C c) * (X - C d))).Splits :=
-    quadraticSubQuadratic_splits_of_roots_le hab hcd hca hdb hμ
-  have hfactor :
-      xSubQuadraticCubic a b c d 0 μ =
-          X * (((X - C a) * (X - C b)) -
-            C μ * ((X - C c) * (X - C d))) := by
-    unfold xSubQuadraticCubic
-    simp only [map_zero, sub_zero]
-    ring
-  rw [hfactor]
-  exact Polynomial.Splits.X.mul hquad
+  convert Polynomial.Splits.X.mul
+    (quadraticSubQuadratic_splits_of_roots_le hab hcd hca hdb hμ) using 1
+  simp only [xSubQuadraticCubic, map_zero, sub_zero]
+  ring
 
 /-- Common-root boundary for the normalized quadratic/cubic leaf.  Factoring
 out the shared linear factor leaves the already proved linear/quadratic

@@ -152,15 +152,11 @@ private theorem Multiset.eventually_card_filter_le_eq_of_not_mem
   induction s using Multiset.induction_on with
   | empty => simp
   | @cons a s ih =>
-      have hax : a ≠ x := fun h ↦ hx (by simp [h])
-      have hxs : x ∉ s := fun h ↦ hx (by simp [h])
-      rcases lt_or_gt_of_ne hax with hax | hxa
-      · filter_upwards [ih hxs, Ioi_mem_nhds hax] with y hy hay
-        change a < y at hay
-        simp [hy, hax.le, hay.le]
-      · filter_upwards [ih hxs, Iio_mem_nhds hxa] with y hy hya
-        change y < a at hya
-        simp [hy, not_le.mpr hxa, not_le.mpr hya]
+      rcases lt_or_gt_of_ne (fun h : a = x ↦ hx (by simp [h])) with hax | hxa
+      · filter_upwards [ih fun h ↦ hx (by simp [h]), Ioi_mem_nhds hax] with y hy hay
+        simp [hy, hax.le, (show a < y from hay).le]
+      · filter_upwards [ih fun h ↦ hx (by simp [h]), Iio_mem_nhds hxa] with y hy hya
+        simp [hy, not_le.mpr hxa, not_le.mpr (show y < a from hya)]
 
 private theorem Multiset.eventually_card_filter_le_root_formula
     (s : Multiset ℝ) {x : ℝ} (hx : x ∈ s) (hcount : s.count x = 1) :

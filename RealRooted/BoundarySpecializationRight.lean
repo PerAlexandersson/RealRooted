@@ -29,13 +29,9 @@ private theorem specializeZeroList_zero_or_of_degreeOf_le_one_unrestricted
   induction l generalizing P with
   | nil => exact Or.inr hP
   | cons i l ih =>
-      rcases hP.specializeZero_zero_or_of_degreeOf_le_one i (hdegree i (by simp)) with
-        hzero | hstable
-      · left
-        simp [specializeZeroList_cons, hzero]
-      · apply ih hstable
-        intro j hj
-        exact (MvPolynomial.degreeOf_specializeZero_le P i j).trans
+      rcases hP.specializeZero_zero_or_of_degreeOf_le_one i (hdegree i (by simp)) with hz | hs
+      · simp [specializeZeroList_cons, hz]
+      · exact ih hs fun j hj => (MvPolynomial.degreeOf_specializeZero_le P i j).trans
           (hdegree j (by simp [hj]))
 
 /-- Specializing a finite right block at zero preserves upper-half-plane

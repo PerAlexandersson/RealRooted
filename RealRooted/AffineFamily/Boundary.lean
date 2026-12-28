@@ -146,16 +146,11 @@ protected theorem AffineFamily.isRealRooted_of_add_C_mul_right_family_of_natDegr
     (hf_pos : HasPosLeadingCoeff f)
     (hg_pos : HasPosLeadingCoeff g)
     (hdeg : f.natDegree ≤ g.natDegree) : (g ≠ 0 ∧ g.Splits) := by
-  rcases lt_or_eq_of_le hdeg with hlt | heq
-  · exact
-      AffineFamily.isRealRooted_of_add_C_mul_right_family_of_natDegree_lt
-        hfamily hf_pos hg_pos hlt
-  · have hcombo : PosComboRealRooted g f := by
-      rw [PosComboRealRooted.iff_add_right]
-      grind
-    exact
-      PosComboRealRooted.isRealRooted_left_of_sameDegree
-        (f := g) (g := f) hcombo hg_pos hf_pos heq
+  rcases hdeg.lt_or_eq with hlt | heq
+  · exact AffineFamily.isRealRooted_of_add_C_mul_right_family_of_natDegree_lt
+      hfamily hf_pos hg_pos hlt
+  · exact PosComboRealRooted.isRealRooted_left_of_sameDegree (f := g) (g := f)
+      (PosComboRealRooted.of_add_right hfamily) hg_pos hf_pos heq
 
 /-- In a positive-combination family, if the right summand has degree at least
 that of the left summand, then the right summand is real-rooted. -/

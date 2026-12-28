@@ -45,13 +45,9 @@ theorem abs_eval_deriv_root_div_eval_zero_eq_amplitude
     |(-SortedRoots.rootSeq p k) *
         p.derivative.eval (-SortedRoots.rootSeq p k) / p.eval 0|
       = amplitude (SortedRoots.rootSeq p) (SortedRoots.rootMags p).length k := by
-  classical
-  have hroot : -SortedRoots.rootSeq p k ∈ p.roots :=
-    SortedRoots.rootSeq_mem p hk
-  have hcount : p.roots.count (-SortedRoots.rootSeq p k) = 1 :=
-    Multiset.count_eq_one_of_mem hnd hroot
-  have hvalue := eval_deriv_root_div_eval_zero hp hroot hcount hzero
-  rw [hvalue, abs_neg,
+  have hroot := SortedRoots.rootSeq_mem p hk
+  rw [eval_deriv_root_div_eval_zero hp hroot (Multiset.count_eq_one_of_mem hnd hroot) hzero,
+    abs_neg,
     multiset_prod_eq_finset hnd (fun r => 1 - (-SortedRoots.rootSeq p k) / r),
     Finset.abs_prod, ← amplitude_rootSeq_eq_prod_roots hnd hk]
 

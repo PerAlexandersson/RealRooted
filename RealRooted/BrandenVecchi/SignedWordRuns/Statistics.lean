@@ -83,12 +83,8 @@ theorem adjacentCount_append_singleton {α : Type*}
   | [a], _ => by
       by_cases h : relation a x <;> simp [h]
   | a :: b :: rest, _ => by
-      have htail := adjacentCount_append_singleton relation x
-        (b :: rest) (by simp)
-      simp only [List.cons_append] at htail
-      change adjacentCount relation (a :: b :: (rest ++ [x])) = _
-      rw [adjacentCount_cons_cons, htail, adjacentCount_cons_cons]
-      simp [Nat.add_assoc]
+      have htail := adjacentCount_append_singleton relation x (b :: rest) (by simp)
+      simp_all [adjacentCount_cons_cons, Nat.add_assoc]
 
 /-- Adjacent-pair counting on a nonempty tuple is the corresponding sum over
 its adjacent indices. -/

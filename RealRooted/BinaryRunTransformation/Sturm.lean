@@ -276,18 +276,9 @@ theorem strictInterl_binaryRunPolynomial_divX_succ (n m : ℕ)
     (hm0 : 0 < m) (hmid : 2 * m < n) :
     StrictInterl (binaryRunPolynomial n m).divX
       (binaryRunPolynomial n (m + 1)).divX := by
-  have hmfac :
-      (X - C 0) * (binaryRunPolynomial n m).divX =
-        binaryRunPolynomial n m := by
-    simpa [coeff_zero_binaryRunPolynomial_of_pos n m hm0] using
-      Polynomial.X_mul_divX_add (binaryRunPolynomial n m)
-  have hsuccfac :
-      (X - C 0) * (binaryRunPolynomial n (m + 1)).divX =
-        binaryRunPolynomial n (m + 1) := by
-    simpa [coeff_zero_binaryRunPolynomial_of_pos n (m + 1) (by lia)] using
-      Polynomial.X_mul_divX_add (binaryRunPolynomial n (m + 1))
   apply StrictInterl.of_mul_X_sub_C_both (r := 0)
-  rw [hmfac, hsuccfac]
+  rw [C_0, sub_zero, X_mul_divX_binaryRunPolynomial n m hm0,
+    X_mul_divX_binaryRunPolynomial n (m + 1) (by lia)]
   exact strictInterl_binaryRunPolynomial_succ n m hm0 hmid
 
 private theorem noCommonRoot_binaryRunPolynomial_divX_succ_of_simple

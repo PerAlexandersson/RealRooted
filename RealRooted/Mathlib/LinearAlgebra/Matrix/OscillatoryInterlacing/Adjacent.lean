@@ -94,16 +94,11 @@ theorem IsTotallyNonneg.isPrimitive_of_det_ne_zero_of_adjacent_pos
     (hsuper : ∀ i : Fin n, 0 < A i.castSucc i.succ)
     (hsub : ∀ i : Fin n, 0 < A i.succ i.castSucc) :
     A.IsPrimitive := by
-  cases n with
-  | zero =>
-      apply IsPrimitive.of_irreducible_pos_diagonal A hA.nonneg
-        (hA.isIrreducible_of_det_ne_zero_of_adjacent_pos hdet hsuper hsub)
-      intro i
-      rw [Fin.eq_zero i]
-      have hne : A 0 0 ≠ 0 := by simpa [Matrix.det_fin_one] using hdet
-      exact lt_of_le_of_ne (hA.nonneg 0 0) hne.symm
-  | succ n =>
-      exact hA.isPrimitive_of_adjacent_pos hsuper hsub
+  rcases n with _ | n
+  · exact IsPrimitive.of_irreducible_pos_diagonal A hA.nonneg
+      (hA.isIrreducible_of_det_ne_zero_of_adjacent_pos hdet hsuper hsub) fun i =>
+      Fin.eq_zero i ▸ (hA.nonneg 0 0).lt_of_ne' (by simpa [Matrix.det_fin_one] using hdet)
+  · exact hA.isPrimitive_of_adjacent_pos hsuper hsub
 
 /-- The leading principal section of a TN matrix with positive adjacent
 off-diagonal entries is primitive. -/

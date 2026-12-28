@@ -260,21 +260,11 @@ theorem polydiscNonvanishing_weight {a : ι → ι → ℝ} (ha : ∀ i j, a i j
 /-- On the full vertex set, the weight is `∏ i ∈ S, ∏ j ∈ Sᶜ, a i j`. -/
 theorem weight_univ (a : ι → ι → ℝ) (S : Finset ι) :
     weight a univ S = ∏ i ∈ S, ∏ j ∈ Sᶜ, (a i j : ℂ) := by
-  have h1 : ∀ i, (∏ j, if i ∈ S ∧ j ∉ S then (a i j : ℂ) else 1) =
+  have h1 (i) : (∏ j, if i ∈ S ∧ j ∉ S then (a i j : ℂ) else 1) =
       if i ∈ S then ∏ j ∈ Sᶜ, (a i j : ℂ) else 1 := by
-    intro i
-    by_cases hi : i ∈ S
-    · simp only [hi, true_and, ↓reduceIte]
-      rw [← Finset.prod_filter]
-      congr 1
-      ext j
-      simp
-    · simp [hi]
-  simp only [weight, h1]
-  rw [← Finset.prod_filter]
-  congr 1
-  ext i
-  simp
+    by_cases hi : i ∈ S <;>
+      simp [hi, Finset.prod_ite, Finset.filter_not, Finset.compl_eq_univ_sdiff]
+  simp [weight, h1]
 
 /-! ### The Lee–Yang theorem -/
 

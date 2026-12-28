@@ -184,17 +184,11 @@ theorem tendsto_centeredFactorialFunctional_of_coeff_tendsto
     (hcoeff : ∀ k ≤ N, Tendsto (fun m => (p m).coeff k) atTop (𝓝 (q.coeff k))) :
     Tendsto (fun m : ℕ => centeredFactorialFunctional m (Real.sqrt m) (p m)) atTop
       (𝓝 (∑ k ∈ Finset.range (N + 1), q.coeff k * (hermiteReal k).eval 0)) := by
-  have he (m : ℕ) : centeredFactorialFunctional m (Real.sqrt m) (p m) =
-      ∑ k ∈ Finset.range (N + 1),
-        (p m).coeff k * centeredFactorialFunctional m (Real.sqrt m) (X ^ k) := by
-    conv_lhs => rw [(p m).as_sum_range' (N + 1) (Nat.lt_succ_of_le (hdeg m))]
-    rw [map_sum]
-    apply Finset.sum_congr rfl
-    exact fun k _ => centeredFactorialFunctional_monomial _ _ _ _
-  simp_rw [he]
-  exact tendsto_finsetSum _ fun k hk =>
-    (hcoeff k (by have := Finset.mem_range.mp hk; lia)).mul
-      (tendsto_centeredFactorialFunctional_X_pow k)
+  refine (tendsto_finsetSum _ fun k hk =>
+    (hcoeff k (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))).mul
+      (tendsto_centeredFactorialFunctional_X_pow k)).congr fun m => ?_
+  conv_rhs => rw [(p m).as_sum_range' (N + 1) (Nat.lt_succ_of_le (hdeg m))]
+  simp only [map_sum, centeredFactorialFunctional_monomial]
 
 /-- Each centered moment is exactly a polynomial in the reciprocal square-root
 scale. Its value at zero is the limiting Hermite moment. -/

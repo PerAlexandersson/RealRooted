@@ -98,17 +98,13 @@ theorem PreservesStabilityAt.preservesRealRootedUpTo {N : ℕ} {P : ℕ → ℝ[
     BorceaBranden.PreservesRealRootedUpTo N (basisTransformₗ P) := by
   intro p hdeg hp
   by_cases hz : p = 0
-  · left
-    simp [hz]
+  · simp [hz]
   have hs := hP (Fin 1) 0 (polynomialAt 0 p)
     (by rwa [degreeOf_polynomialAt_finOne]) (polynomialAt_stable 0 hp hz)
   rw [sequenceMapAt_polynomialAt] at hs
-  rcases hs with hzero | hstable
-  · left
-    have he := congrArg (MvPolynomial.eval₂Hom (Polynomial.C : ℝ →+* ℝ[X]) (fun _ => X)) hzero
-    simpa [polynomialAt, Polynomial.aeval_def, Polynomial.hom_eval₂] using he
-  · right
-    exact splits_of_polynomialAt_stable 0 hstable
+  refine hs.imp (fun hzero => ?_) (splits_of_polynomialAt_stable 0)
+  simpa [polynomialAt, Polynomial.aeval_def, Polynomial.hom_eval₂] using
+    congrArg (MvPolynomial.eval₂Hom (Polynomial.C : ℝ →+* ℝ[X]) (fun _ => X)) hzero
 
 /-- A degree-triangular basis with positive leading coefficients preserves
 nonvanishing, exact degree, and the sign of a nonzero input's leading coefficient

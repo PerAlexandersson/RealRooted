@@ -99,17 +99,9 @@ theorem weightedWordEndingSummand_snoc {R : Type*} [CommSemiring R]
     weightedWordEndingSummand weight (Fin.snoc word j) i =
       C (weight i) * (if i < j then X else 1) *
         weightedWordEndingSummand weight word j := by
-  classical
   unfold weightedWordEndingSummand
   rw [wordWeight_snoc, List.descentCount_ofFn_snoc]
-  simp only [Fin.snoc_last]
-  by_cases hij : i < j
-  · rw [ite_eq_left hij, ite_eq_left hij, pow_succ]
-    simp
-    ring
-  · rw [ite_eq_right hij, ite_eq_right hij]
-    simp
-    ring
+  by_cases hij : i < j <;> simp [hij, pow_succ] <;> ring
 
 /-- Last-letter recurrence for weighted ordinary words. -/
 theorem weightedWordEnding_succ {R : Type*} [CommSemiring R] {m : ℕ}

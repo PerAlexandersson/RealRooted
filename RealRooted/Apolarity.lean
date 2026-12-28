@@ -852,17 +852,12 @@ theorem apolarPairing_apolarTwist {R : Type*} [CommRing R]
     apolarPairing n f (apolarTwist n z g) =
       ∑ k ∈ Finset.range (n + 1),
         (Nat.choose n k : R) * f.coeff k * g.coeff k * z ^ k := by
-  rw [apolarTwist, apolarPairing_sum_right,
-    ← Finset.sum_range_reflect
-      (fun k => (Nat.choose n k : R) * f.coeff k * g.coeff k * z ^ k) (n + 1)]
-  refine Finset.sum_congr rfl fun j hj => ?_
-  have hj' : j ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-  simp only [Nat.add_sub_cancel]
-  rw [apolarPairing_monomial_right, ite_eq_left hj']
-  have h1 := neg_one_pow_mul_self (R := R) (n - j)
-  linear_combination
-    ((n.choose (n - j) : R) * f.coeff (n - j) *
-        g.coeff (n - j) * z ^ (n - j)) * h1
+  rw [apolarTwist, apolarPairing_sum_right]
+  refine (Finset.sum_congr rfl fun j hj => ?_).trans (Finset.sum_range_reflect _ (n + 1))
+  simp only [Nat.add_sub_cancel, apolarPairing_monomial_right,
+    Nat.le_of_lt_succ (Finset.mem_range.mp hj), ↓reduceIte]
+  linear_combination ((n.choose (n - j) : R) * f.coeff (n - j) * g.coeff (n - j) *
+    z ^ (n - j)) * neg_one_pow_mul_self (R := R) (n - j)
 
 /-- `f` is apolar to the apolar twist of `g` by `z` exactly when `z` is a zero
 of the binomial-normalized Schur--Szegő composition of `f` and `g`. -/

@@ -36,14 +36,9 @@ theorem HasNonnegCoeffs.natDegree_add_eq_max {p q : ℝ[X]}
   · rw [Polynomial.coeff_add]
     rcases le_total p.natDegree q.natDegree with hpq | hqp
     · rw [max_eq_right hpq]
-      exact (add_pos_of_nonneg_of_pos (hp q.natDegree)
-        (lt_of_le_of_ne (hq q.natDegree)
-          (Ne.symm (Polynomial.leadingCoeff_ne_zero.mpr hq0)))).ne'
+      exact (add_pos_of_nonneg_of_pos (hp _) (hq.pos_leadingCoeff hq0)).ne'
     · rw [max_eq_left hqp]
-      exact (add_pos_of_pos_of_nonneg
-        (lt_of_le_of_ne (hp p.natDegree)
-          (Ne.symm (Polynomial.leadingCoeff_ne_zero.mpr hp0)))
-        (hq p.natDegree)).ne'
+      exact (add_pos_of_pos_of_nonneg (hp.pos_leadingCoeff hp0) (hq _)).ne'
 
 /-- The trailing degree of a sum of two nonzero polynomials with nonnegative coefficients is
 the minimum of their trailing degrees. -/

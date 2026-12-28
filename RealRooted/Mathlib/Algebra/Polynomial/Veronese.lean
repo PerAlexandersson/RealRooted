@@ -149,20 +149,16 @@ private theorem not_dvd_sub_add_mul {r i j n : ℕ} (hi : i < r) (hj : j < r)
 theorem veroneseSection_X_pow_mul_expand {r : ℕ} (hr : 0 < r)
     (i j : Fin r) (p : A[X]) :
     (X ^ (j : ℕ) * expand A r p).veroneseSection r i = if i = j then p else 0 := by
+  ext n
+  rw [coeff_veroneseSection hr, coeff_X_pow_mul']
   by_cases hij : i = j
-  · subst j
-    rw [ite_eq_left rfl]
-    ext n
-    rw [coeff_veroneseSection hr, coeff_X_pow_mul', ite_eq_left (by lia)]
+  · subst hij
     simp [coeff_expand_mul' hr]
-  · rw [ite_eq_right hij]
-    ext n
-    rw [coeff_veroneseSection hr, coeff_X_pow_mul']
+  · rw [ite_eq_right hij, coeff_zero]
     split_ifs with hle
     · rw [coeff_expand hr, ite_eq_right (not_dvd_sub_add_mul j.isLt i.isLt
         (fun h => hij (Fin.ext h.symm)) hle)]
-      simp
-    · simp
+    · rfl
 
 /-- Recompose a vector of residue polynomials by expansion and residue shifts. -/
 def veroneseRecompose (r : ℕ) (v : Fin r → A[X]) : A[X] :=

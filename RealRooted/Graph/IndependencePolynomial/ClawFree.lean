@@ -507,14 +507,10 @@ theorem supportSimplicialPairCompatible_of_smaller
     (hXSmall : ∀ T : Finset V, T.card < S.card →
       SupportSimplicialXCompatible G T) :
     SupportSimplicialPairCompatible G S := by
-  apply (weightedSupportSimplicialPairCompatible_one_iff G S).mp
-  apply weightedSupportSimplicialPairCompatible_of_smaller hG (fun _ => 1)
-  · simp
-  · exact (weightedSupportIndepPolySplits_one_iff G S).mpr hSplit
-  · simpa only [WeightedSupportSimplicialPairCompatible,
-      SupportSimplicialPairCompatible, weightedIndepPolyOn_one] using hPairSmall
-  · simpa only [WeightedSupportSimplicialXCompatible,
-      SupportSimplicialXCompatible, weightedIndepPolyOn_one] using hXSmall
+  simp only [← weightedSupportSimplicialPairCompatible_one_iff,
+    ← weightedSupportSimplicialXCompatible_one_iff, ← weightedSupportIndepPolySplits_one_iff] at *
+  exact weightedSupportSimplicialPairCompatible_of_smaller hG (fun _ => 1) (by simp) hSplit
+    hPairSmall hXSmall
 
 /-- Chudnovsky--Seymour Lemma 2.5.2, specialized from the weighted
 support-level induction step. -/

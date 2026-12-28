@@ -48,18 +48,11 @@ private theorem splits_sq_sub {q : ℝ[X]} (hq : q.Splits) {c a : ℝ}
     (c • derivative (derivative q) - a • q).Splits := by
   set s := Real.sqrt (a / c)
   have hs : c * s ^ 2 = a := by
-    rw [Real.sq_sqrt (div_nonneg ha hc.le)]
-    field_simp
-  have h := splits_derivative_sub (splits_derivative_sub hq (-s)) s
-  have heq :
-      c • derivative (derivative q) - a • q =
-        C c * (derivative (derivative q - C (-s) * q) -
-          C s * (derivative q - C (-s) * q)) := by
-    simp only [derivative_sub, derivative_mul, derivative_C, smul_eq_C_mul,
-      ← hs, map_mul, map_pow, map_neg]
-    ring
-  rw [heq]
-  exact h.C_mul c
+    rw [Real.sq_sqrt (div_nonneg ha hc.le), mul_div_cancel₀ _ hc.ne']
+  convert (splits_derivative_sub (splits_derivative_sub hq (-s)) s).C_mul c using 1
+  simp only [derivative_sub, derivative_mul, derivative_C, smul_eq_C_mul, ← hs, map_mul,
+    map_pow, map_neg]
+  ring
 
 private theorem aeval_sqDifferentialOperator_prod_splits
     (s : Multiset ℝ) (hr : ∀ r ∈ s, 0 ≤ r) {c : ℝ} (hc : 0 < c)

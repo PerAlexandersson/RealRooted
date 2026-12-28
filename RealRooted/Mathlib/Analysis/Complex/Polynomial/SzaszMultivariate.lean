@@ -89,20 +89,16 @@ open Polynomial in
 /-- AM–GM in the form `(∏ x_j)` ≤ `(∑ x_j / k)^k`. -/
 private lemma amgm_fin {k : ℕ} (x : Fin k → ℝ) (hx : ∀ j, 0 ≤ x j) :
     ∏ j, x j ≤ ((∑ j, x j) / k) ^ k := by
-  rcases Nat.eq_zero_or_pos k with hk | hk
-  · subst hk; simp
-  have hk' : (0 : ℝ) < k := by exact_mod_cast hk
-  have h := Real.geom_mean_le_arith_mean_weighted Finset.univ (fun _ => (1 / k : ℝ)) x
-    (fun _ _ => by positivity) (by simp [Finset.card_univ]; field_simp) (fun j _ => hx j)
-  have h2 : ∏ j, x j = (∏ j, x j ^ (1 / k : ℝ)) ^ k := by
-    rw [← Finset.prod_pow]
-    refine Finset.prod_congr rfl fun j _ => ?_
-    rw [← Real.rpow_natCast, ← Real.rpow_mul (hx j)]
-    field_simp; simp
-  rw [h2]
-  have h3 : ∑ j, (1 / k : ℝ) * x j = (∑ j, x j) / k := by rw [← Finset.mul_sum]; ring
-  rw [← h3]
-  exact pow_le_pow_left₀ (Finset.prod_nonneg fun j _ => by have := hx j; positivity) h k
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · simp
+  have h : (∏ j, x j) ^ (k : ℝ)⁻¹ ≤ (∑ j, x j) / k := by
+    simpa using Real.geom_mean_le_arith_mean Finset.univ (fun _ => (1 : ℝ)) x
+      (fun _ _ => zero_le_one) (by simpa using hk) (fun j _ => hx j)
+  have hp : 0 ≤ ∏ j, x j := Finset.prod_nonneg fun j _ => hx j
+  calc ∏ j, x j = ((∏ j, x j) ^ (k : ℝ)⁻¹) ^ k := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hp]
+        simp [hk.ne']
+    _ ≤ _ := pow_le_pow_left₀ (Real.rpow_nonneg hp _) h k
 
 open Polynomial in
 /-- Coefficients of `∏ (1 + ξ_j X)`. -/

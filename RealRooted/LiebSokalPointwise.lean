@@ -265,17 +265,11 @@ theorem MvRealStable.pderiv_zero_or_of_degreeOf_le_one
     {sigma : Type*} {P : MvPolynomial sigma ℝ} (hP : MvRealStable P)
     (i : sigma) (hi : P.degreeOf i ≤ 1) :
     MvRealStableOrZero (MvPolynomial.pderiv i P) := by
-  classical
   rw [mvRealStableOrZero_iff_complexifyMv]
-  unfold MvRealStable at hP
   have hdegree : (complexifyMv P).degreeOf i = P.degreeOf i := by
-    unfold complexifyMv
-    rw [MvPolynomial.degreeOf_eq_sup, MvPolynomial.degreeOf_eq_sup,
+    simp [complexifyMv, MvPolynomial.degreeOf_eq_sup,
       MvPolynomial.support_map_of_injective _ Complex.ofRealHom.injective]
-  have h := hP.pderiv_zero_or_of_degreeOf_le_one i (by
-    rw [hdegree]
-    exact hi)
-  change MvUpperHalfPlaneStableOrZero (complexifyMv (MvPolynomial.pderiv i P))
+  have h := MvUpperHalfPlaneStable.pderiv_zero_or_of_degreeOf_le_one hP i (hdegree ▸ hi)
   rwa [complexifyMv, ← MvPolynomial.pderiv_map]
 
 /-- A partial derivative of a multiaffine real stable polynomial is either

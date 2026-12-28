@@ -138,16 +138,9 @@ theorem aeval_turan_ne_zero_of_rising_values (P : ℕ → ℝ[X]) (z s : ℂ) {d
     (hP : ∀ j, Polynomial.aeval z (P j) = s ^ j * (rising d j : ℂ)) (m n : ℕ) :
     Polynomial.aeval z (turan m n P) ≠ 0 := by
   have hv : ∀ j, Polynomial.aeval z (P j) = s ^ j *
-      Polynomial.aeval (0 : ℂ) (risingFamily d j) := by
-    intro j
-    simpa [risingFamily] using hP j
+      Polynomial.aeval (0 : ℂ) (risingFamily d j) := fun j => by simpa [risingFamily] using hP j
   rw [aeval_turan_scaling P (risingFamily d) z 0 s hv, turan_risingFamily]
-  apply mul_ne_zero (pow_ne_zero _ hs)
-  rw [Polynomial.aeval_C]
-  apply (map_ne_zero (algebraMap ℝ ℂ)).mpr
-  exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ (by norm_num))
-    (pow_ne_zero 2 (rising_pos hd m).ne'))
-    (div_ne_zero (rising_pos (add_pos_of_pos_of_nonneg hd (Nat.cast_nonneg m)) n).ne'
-      (by exact_mod_cast Nat.factorial_ne_zero n))
+  have hd' : 0 < d + (m : ℝ) := by positivity
+  simp [hs, (rising_pos hd m).ne', (rising_pos hd' n).ne', Nat.factorial_ne_zero]
 
 end RealRooted.TuranHurwitz

@@ -202,16 +202,11 @@ theorem MvPolynomial.HyperbolicAt.linearPlaneRestriction_mvRealStable
     (hroots : ∀ r ∈ (MvPolynomial.affineLineRestriction u e P).roots,
       r ≤ 0) :
     MvRealStable (MvPolynomial.linearPlaneRestriction e u P) := by
-  let q := MvPolynomial.affineLineRestriction u e P
-  have hq0 : q ≠ 0 :=
-    (MvPolynomial.HyperbolicAt.affineLineRestriction_splits_ne_zero
-      he hhom u).2
-  have hqd : q.natDegree = d := by
-    simpa only [q] using hhom.natDegree_affineLineRestriction_eq u e he.1
-  rw [MvPolynomial.IsHomogeneous.linearPlaneRestriction_eq_homogenize
-    hhom e u, ← hqd]
+  rw [MvPolynomial.IsHomogeneous.linearPlaneRestriction_eq_homogenize hhom e u,
+    ← hhom.natDegree_affineLineRestriction_eq u e he.1]
   exact BorceaBranden.homogenizeBivariate_stable_of_splits_nonpos
-    hq0 (he.2 u) hroots
+    (MvPolynomial.HyperbolicAt.affineLineRestriction_splits_ne_zero he hhom u).2
+    (he.2 u) hroots
 
 /-- A zero at a positively imaginary shift cannot have a real line parameter. -/
 private theorem shifted_eval_eq_zero_im_ne_zero

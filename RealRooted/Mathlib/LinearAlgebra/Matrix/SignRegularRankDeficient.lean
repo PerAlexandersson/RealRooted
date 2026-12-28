@@ -236,15 +236,11 @@ theorem Matrix.mulVec_extend_eq_submatrix_mulVec
     (hcols : Function.Injective cols) (d : κ' → R) :
     A.mulVec (Function.extend cols d 0) =
       (A.submatrix id cols).mulVec d := by
-  classical
   funext i
   simp only [Matrix.mulVec, dotProduct, Matrix.submatrix_apply, id_eq]
-  symm
-  apply Fintype.sum_of_injective cols hcols
-  · intro j hj
-    simp [Function.extend_apply' d (0 : κ → R) j hj]
-  · intro j
-    rw [hcols.extend_apply d (0 : κ → R) j]
+  exact (Fintype.sum_of_injective cols hcols _ _
+    (fun j hj => by simp [Function.extend_apply' d (0 : κ → R) j hj])
+    fun j => by rw [hcols.extend_apply d (0 : κ → R) j]).symm
 
 /-- Karlin's repaired Case B relation after coordinates of the omitted column
 in the retained column basis have been chosen. The relation is explicitly

@@ -488,19 +488,9 @@ private theorem sum_range_reverse_antidiagonal (m : ℕ) (xi : ℝ)
     (f : ℕ → ℕ → ℝ) :
     (∑ k ∈ range (m + 1), ∑ ij ∈ antidiagonal (m - k), f ij.1 ij.2 * xi ^ k) =
       ∑ l ∈ range (m + 1), ∑ ij ∈ antidiagonal l, f ij.1 ij.2 * xi ^ (m - l) := by
-  let g : ℕ → ℝ := fun l => ∑ ij ∈ antidiagonal l, f ij.1 ij.2 * xi ^ (m - l)
-  calc
-    (∑ k ∈ range (m + 1), ∑ ij ∈ antidiagonal (m - k), f ij.1 ij.2 * xi ^ k) =
-        ∑ k ∈ range (m + 1), g (m - k) := by
-      refine Finset.sum_congr rfl ?_
-      intro k hk
-      simp only [g]
-      have hkm : k ≤ m := by simpa only [Finset.mem_range, Nat.lt_succ_iff] using hk
-      rw [Nat.sub_sub_self hkm]
-    _ = ∑ l ∈ range (m + 1), g l := by
-      simpa only [Nat.add_sub_cancel] using Finset.sum_range_reflect g (m + 1)
-    _ = ∑ l ∈ range (m + 1), ∑ ij ∈ antidiagonal l, f ij.1 ij.2 * xi ^ (m - l) := by
-      rfl
+  refine (Finset.sum_congr rfl fun k hk => ?_).trans
+    (Finset.sum_range_reflect (fun l => ∑ ij ∈ antidiagonal l, f ij.1 ij.2 * xi ^ (m - l)) (m + 1))
+  rw [Nat.add_sub_cancel, Nat.sub_sub_self (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))]
 
 /-- The Jacobi deformation evaluated at `xi` is the Appell
 Jacobi kernel at the scalar coordinate substitution. -/

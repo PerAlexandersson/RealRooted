@@ -54,15 +54,9 @@ private theorem a275442Polynomial_add_four_sum (n : ℕ) :
   induction n with
   | zero => norm_num [a275442Polynomial]; ring
   | succ n ih =>
-    change a275442Polynomial (n + 5) = a275442Polynomial (n + 3) +
-      a275442Polynomial (n + 2) + 2 * X * ∑ i ∈ Finset.range (n + 2), a275442Polynomial i
-    rw [show a275442Polynomial (n + 5) = a275442Polynomial (n + 4) +
+    rw [show a275442Polynomial (n + 1 + 4) = a275442Polynomial (n + 4) +
       a275442Polynomial (n + 3) + (-1 + 2 * X) * a275442Polynomial (n + 1) from rfl,
-      ih]
-    have hsum : (∑ i ∈ Finset.range (n + 2), a275442Polynomial i) =
-        (∑ i ∈ Finset.range (n + 1), a275442Polynomial i) + a275442Polynomial (n + 1) :=
-      Finset.sum_range_succ _ _
-    rw [hsum]
+      Finset.sum_range_succ, ih]
     ring
 
 /-- The native specialization has nonnegative coefficients. A telescoped recurrence

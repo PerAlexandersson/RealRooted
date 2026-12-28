@@ -93,15 +93,9 @@ private theorem upper_root_eq {s u v : ℝ} {n : ℕ} {z w : ℂ}
     (hp : ((polynomial s u v n).map (algebraMap ℝ ℂ)).roots.filter
       (fun r => r.im ≠ 0) = {z, starRingEnd ℂ z})
     (hroot : aeval w (polynomial s u v n) = 0) : w = z := by
-  have hne := (isMonicOfDegree s u v n).monic.map (algebraMap ℝ ℂ) |>.ne_zero
-  have hmem := (mem_roots hne).2
-    (show ((polynomial s u v n).map (algebraMap ℝ ℂ)).IsRoot w from by
-      simpa only [Polynomial.IsRoot.def, aeval_def, eval₂_eq_eval_map] using hroot)
-  have he : w ∈ ((polynomial s u v n).map (algebraMap ℝ ℂ)).roots.filter
-      (fun r => r.im ≠ 0) := Multiset.mem_filter.2 ⟨hmem, hw.ne'⟩
-  rw [hp] at he
-  have heq : w = z ∨ w = starRingEnd ℂ z := by simpa using he
-  rcases heq with heq | heq
+  have he : w ∈ ({z, starRingEnd ℂ z} : Multiset ℂ) := hp ▸ Multiset.mem_filter.2
+    ⟨(mem_roots_map (isMonicOfDegree s u v n).monic.ne_zero).2 hroot, hw.ne'⟩
+  rcases (by simpa using he : w = z ∨ w = starRingEnd ℂ z) with heq | heq
   · exact heq
   · rw [heq, Complex.conj_im] at hw
     linarith

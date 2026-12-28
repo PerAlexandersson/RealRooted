@@ -602,17 +602,9 @@ theorem sqrtRow_natDegree_le (n : ℕ) : (sqrtRow n).natDegree ≤ n := by
   | one => simp only [sqrtRow]; compute_degree
   | more n ih ih1 =>
     rw [sqrtRow]
-    apply (natDegree_C_mul_le _ _).trans
-    apply (natDegree_sub_le _ _).trans
-    apply max_le
-    · apply natDegree_mul_le.trans
-      have hd : ((1 + X : ℝ[X]) * C (2 * (n : ℝ) + 1)).natDegree ≤ 1 :=
-        (natDegree_mul_C_le _ _).trans (by compute_degree)
-      lia
-    · apply natDegree_mul_le.trans
-      have hd : (((1 - X : ℝ[X]) ^ 2) * C ((n : ℝ) - 1)).natDegree ≤ 2 :=
-        (natDegree_mul_C_le _ _).trans (by compute_degree)
-      lia
+    refine (natDegree_C_mul_le _ _).trans ((natDegree_sub_le _ _).trans (max_le ?_ ?_))
+    · exact (natDegree_mul_le_of_le (by compute_degree) ih1).trans_eq (by lia)
+    · exact (natDegree_mul_le_of_le (by compute_degree) ih).trans_eq (by lia)
 
 /-- The denominator recurrence preserves the row-index degree bound. -/
 theorem polynomial_natDegree_le (n : ℕ) : (polynomial n).natDegree ≤ n := by

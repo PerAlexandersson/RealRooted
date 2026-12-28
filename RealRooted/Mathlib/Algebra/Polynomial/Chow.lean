@@ -63,16 +63,8 @@ theorem X_sub_one_mul_chowS {R : Type*} [CommRing R]
   let _ := invertibleOne (α := R)
   have heval : (p.reflect n).eval 1 = p.eval 1 := by
     simpa using eval₂_reflect_mul_pow (RingHom.id R) (1 : R) n p hdegree
-  have hmod : (p.reflect n - p) %ₘ (X - 1) = 0 := by
-    change (p.reflect n - p) %ₘ (X - C (1 : R)) = 0
-    rw [modByMonic_X_sub_C_eq_C_eval]
-    simp [heval]
-  change (X - 1) * ((p.reflect n - p) /ₘ (X - 1)) = p.reflect n - p
-  calc
-    (X - 1) * ((p.reflect n - p) /ₘ (X - 1)) =
-        (p.reflect n - p) %ₘ (X - 1) + (X - 1) * ((p.reflect n - p) /ₘ (X - 1)) := by
-      rw [hmod, zero_add]
-    _ = p.reflect n - p := modByMonic_add_div _ _
+  simpa [chowS] using
+    (mul_divByMonic_eq_iff_isRoot (a := (1 : R)) (p := p.reflect n - p)).mpr (by simp [heval])
 
 /-- The Chow operator commutes with multiplication by a constant when its
 input lies in the stated degree slice. -/

@@ -179,15 +179,10 @@ private theorem whitney_hard_minor_nonneg
     (hplucker : D0 * DA = P * Q + E * DC)
     (hsmallEq : pivot * small = pivot * E - lower * D0) :
     0 ≤ DA - (lower / pivot) * DC := by
-  have hfactor : 0 < pivot * D0 := mul_pos hpivot hD0
-  have hnonneg :
-      0 ≤ pivot * (P * Q) + DC * (pivot * small) :=
-    add_nonneg (mul_nonneg hpivot.le (mul_nonneg hP hQ))
-      (mul_nonneg hDC (mul_nonneg hpivot.le hsmall))
-  have hid : pivot * D0 * (DA - (lower / pivot) * DC) =
-      pivot * (P * Q) + DC * (pivot * small) := by
-    field_simp [hpivot.ne']; nlinarith [hplucker, hsmallEq]
-  nlinarith
+  have hid : pivot * D0 * (DA - lower / pivot * DC) = pivot * (P * Q) + DC * (pivot * small) := by
+    field_simp
+    linear_combination pivot * hplucker - DC * hsmallEq
+  exact nonneg_of_mul_nonneg_right (hid ▸ by positivity) (mul_pos hpivot hD0)
 
 private theorem exists_pos_deleted_minor_of_det_pos {q : ℕ}
     (M : Matrix (Fin (q + 1)) (Fin (q + 1)) ℝ) (r : Fin (q + 1))

@@ -322,13 +322,9 @@ theorem MvRealStable.homogeneousDiagonal_desc_div_ascPochhammer
     MvRealStable (_root_.MvPolynomial.homogeneousDiagonal
       (fun j => q ^ j * ((_root_.descPochhammer ℝ j).eval C /
         (_root_.ascPochhammer ℝ j).eval A)) P) := by
-  apply hP.homogeneousDiagonal hnn hd
-    (isPFPolynomial_jensenPolynomial_hypergeometric hA hC hq).1
-  intro j hj
-  have hCj : (j : ℝ) - 1 < C := by
-    have hj' : (j : ℝ) ≤ d := by exact_mod_cast hj
-    linarith
-  exact (mul_pos (pow_pos hq j) (div_pos (_root_.descPochhammer_pos hCj)
-    (_root_.ascPochhammer_pos j A hA))).ne'
+  exact hP.homogeneousDiagonal hnn hd
+    (isPFPolynomial_jensenPolynomial_hypergeometric hA hC hq).1 fun j hj =>
+    (mul_pos (pow_pos hq j) (div_pos (descPochhammer_pos
+      ((sub_le_sub_right (by exact_mod_cast hj) 1).trans_lt hC)) (ascPochhammer_pos j A hA))).ne'
 
 end RealRooted

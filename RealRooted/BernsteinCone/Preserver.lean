@@ -43,19 +43,10 @@ private theorem weightedSum_bernsteinBasisImageWeights
     (B : ℕ → ℝ[X]) (d : ℕ) (q : ℝ[X]) :
     weightedSum (bernsteinBasisImageWeights B d q) =
       Polynomial.basisTransform B (Polynomial.bernsteinExpansion d q) := by
-  rw [bernsteinBasisImageWeights, weightedSum_ofFn]
-  calc
-    ∑ k : Fin (d + 1),
-          C (q.coeff k) * Polynomial.basisTransform B
-            (X ^ (k : ℕ) * (1 + X) ^ (d - (k : ℕ))) =
-        ∑ k ∈ Finset.range (d + 1),
-          C (q.coeff k) * Polynomial.basisTransform B
-            (X ^ k * (1 + X) ^ (d - k)) := by
-      simpa using Fin.sum_univ_eq_sum_range
-        (fun k ↦ C (q.coeff k) * Polynomial.basisTransform B
-          (X ^ k * (1 + X) ^ (d - k))) (d + 1)
-    _ = Polynomial.basisTransform B (Polynomial.bernsteinExpansion d q) :=
-      (Polynomial.basisTransform_bernsteinExpansion B d q).symm
+  rw [bernsteinBasisImageWeights, weightedSum_ofFn,
+    Polynomial.basisTransform_bernsteinExpansion]
+  exact Fin.sum_univ_eq_sum_range
+    (fun k ↦ C (q.coeff k) * Polynomial.basisTransform B (X ^ k * (1 + X) ^ (d - k))) (d + 1)
 
 /-- A compatible Bernstein-image row with nonnegative members sends every
 nonnegative Bernstein expansion to a Pólya-frequency polynomial. -/

@@ -135,17 +135,12 @@ private theorem tendsto_coeff_eulerInsertionStep_iterateTDeriv
     Filter.Tendsto
       (fun M ↦ (eulerInsertionStep c d (iterateTDeriv (eps M) iterations p)).coeff i)
       Filter.atTop (nhds ((eulerInsertionStep c d p).coeff i)) := by
-  have hcoeff (j : ℕ) :
-      Filter.Tendsto (fun M ↦ (iterateTDeriv (eps M) iterations p).coeff j)
-        Filter.atTop (nhds (p.coeff j)) := by
-    simpa [Function.comp_def, iterateTDeriv_zero_eps] using
-      (continuousAt_coeff_iterateTDeriv_zero iterations p j).tendsto.comp heps
+  have hcoeff (j : ℕ) := (continuousAt_coeff_iterateTDeriv_zero iterations p j).tendsto.comp heps
+  simp only [Function.comp_def, iterateTDeriv_zero_eps] at hcoeff
   cases i with
-  | zero => simpa only [coeff_eulerInsertionStep_zero] using
-      tendsto_const_nhds.mul (hcoeff 0)
+  | zero => simpa only [coeff_eulerInsertionStep_zero] using tendsto_const_nhds.mul (hcoeff 0)
   | succ i => simpa only [coeff_eulerInsertionStep_succ] using
-      ((tendsto_const_nhds.mul (hcoeff (i + 1))).add
-        (tendsto_const_nhds.mul (hcoeff i)))
+      (tendsto_const_nhds.mul (hcoeff (i + 1))).add (tendsto_const_nhds.mul (hcoeff i))
 
 /-- Applying the same nonnegative derivative regularization to a succ-degree
 strictly interlacing pair preserves its orientation and removes every common root.

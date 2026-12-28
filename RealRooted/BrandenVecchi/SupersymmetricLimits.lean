@@ -199,18 +199,8 @@ theorem supersymmetricDenominatorPrefix_eq_inv
     supersymmetricDenominatorPrefix beta N =
       (∏ i ∈ Finset.range N,
         (1 + PowerSeries.C (-beta i) * PowerSeries.X))⁻¹ := by
-  let q : PowerSeries ℝ := ∏ i ∈ Finset.range N,
-    (1 + PowerSeries.C (-beta i) * PowerSeries.X)
-  have hq : PowerSeries.constantCoeff q = 1 := by simp [q]
-  calc
-    supersymmetricDenominatorPrefix beta N =
-        supersymmetricDenominatorPrefix beta N * 1 := by rw [mul_one]
-    _ = supersymmetricDenominatorPrefix beta N * (q * q⁻¹) := by
-      rw [PowerSeries.mul_inv_cancel q (by simp [hq])]
-    _ = (supersymmetricDenominatorPrefix beta N * q) * q⁻¹ := by
-      rw [mul_assoc]
-    _ = q⁻¹ := by
-      rw [denominatorPrefix_mul_linearPrefix, one_mul]
+  rw [PowerSeries.eq_inv_iff_mul_eq_one (by simp)]
+  exact denominatorPrefix_mul_linearPrefix beta N
 
 /-- Denominator prefixes converge coefficientwise to the inverse infinite
 linear-factor product. -/

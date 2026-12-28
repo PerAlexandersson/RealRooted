@@ -186,16 +186,12 @@ theorem signedWordEnumerator_one_zero_negative_eq_smirnov
   classical
   unfold signedWordEnumerator signedWords weightedSmirnovPolynomial smirnovWords
   simp only [Finset.sum_filter]
-  apply Fintype.sum_equiv (positiveWordEquiv m n)
-  intro w
-  by_cases hw : IsSignedWord n w
-  · rw [ite_eq_left hw, ite_eq_left ((isSignedWord_zero_negative_iff_isSmirnovWord w).mp hw)]
-    rw [signedWordWeight_one, signedCollisionNumber_eq_zero_of_isSignedWord_zero_negative hw]
-    rw [descentCount_positiveWordEquiv]
-    simp [wordWeight]
-  · rw [ite_eq_right hw]
-    rw [ite_eq_right (by
-      simpa [isSignedWord_zero_negative_iff_isSmirnovWord] using hw)]
+  refine Fintype.sum_equiv (positiveWordEquiv m n) _ _ fun w => ?_
+  simp only [← isSignedWord_zero_negative_iff_isSmirnovWord]
+  refine ite_congr rfl (fun hw => ?_) fun _ => rfl
+  rw [signedWordWeight_one, signedCollisionNumber_eq_zero_of_isSignedWord_zero_negative hw,
+    descentCount_positiveWordEquiv]
+  simp [wordWeight]
 
 /-- The list-based all-one positive specialization agrees with the literal
 Smirnov enumerator on its definitionally indexed alphabet. -/

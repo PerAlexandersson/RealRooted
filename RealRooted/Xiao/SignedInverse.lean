@@ -76,19 +76,15 @@ theorem sum_mul_unitriangularInverse {A : LowerTriangularMatrix R}
     (hA : IsLowerUnitriangular A) (i j : ℕ) :
     ∑ k ∈ Finset.range (i + 1), A i k * unitriangularInverse A k j =
       if i = j then 1 else 0 := by
-  rw [Finset.sum_range_succ, hA.diagonal, one_mul]
-  by_cases hij : i = j
+  rw [Finset.sum_range_succ, hA.diagonal, one_mul, unitriangularInverse_apply A i j]
+  split_ifs with hij
   · subst hij
-    rw [unitriangularInverse_self, ite_eq_left rfl, add_eq_right]
-    refine Finset.sum_eq_zero fun k hk => ?_
-    rw [unitriangularInverse_of_lt A (Finset.mem_range.mp hk), mul_zero]
-  · rw [unitriangularInverse_apply A i j, ite_eq_right hij, ite_eq_right hij,
-      Fin.sum_univ_eq_sum_range (fun k => if j ≤ k then A i k * unitriangularInverse A k j
-        else 0) i, ← sub_eq_add_neg, sub_eq_zero]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    split_ifs with hjk
-    · rfl
-    · rw [unitriangularInverse_of_lt A (by lia), mul_zero]
+    exact add_eq_right.mpr <| Finset.sum_eq_zero fun k hk => by
+      rw [unitriangularInverse_of_lt A (Finset.mem_range.mp hk), mul_zero]
+  · rw [Fin.sum_univ_eq_sum_range (fun k => if j ≤ k then A i k * unitriangularInverse A k j
+      else 0) i, add_neg_eq_zero]
+    exact Finset.sum_congr rfl fun k _ => (ite_eq_left_iff.mpr fun hjk => by
+      rw [unitriangularInverse_of_lt A (by lia), mul_zero]).symm
 
 /-- A leading block of a lower-triangular product only sees the leading blocks. -/
 private theorem sum_fin_eq_sum_range {A B : LowerTriangularMatrix R}

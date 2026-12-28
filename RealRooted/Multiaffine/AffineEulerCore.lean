@@ -75,12 +75,8 @@ theorem affineEulerCore_X_mul
   simp only [affineEulerCore, pderiv_mul, pderiv_X, Pi.single_apply,
     he.eq_iff, mul_add, ite_mul, mul_ite, one_mul, zero_mul, mul_zero,
     Finset.sum_add_distrib, Finset.sum_ite_eq,
-    Finset.mem_univ, ite_true, map_sub, map_one]
-  have hfactor : (∑ x : ι, X (e x) * (X (e i) * pderiv (e x) B)) =
-      X (e i) * ∑ x : ι, X (e x) * pderiv (e x) B := by
-    simp only [Finset.mul_sum, mul_left_comm]
-  rw [hfactor, ← Finset.mul_sum]
-  ring
+    Finset.mem_univ, ite_true, map_sub, map_one, Finset.mul_sum, mul_sub, ← mul_assoc]
+  ring_nf
 
 /-- The affine Euler core of an affine extension splits into its base core,
 its slope, and the lowered-coefficient slope core. -/
@@ -114,13 +110,9 @@ theorem affineEulerCore_rename_succ
         (rename (fun j : Nat => j + 1) P) =
       rename (fun j : Nat => j + 1)
         (affineEulerCore (Fin.valEmbedding : Fin m → Nat) c P) := by
-  classical
   have hderivZero : pderiv 0 (rename (fun j : Nat => j + 1) P) = 0 :=
-    pderiv_eq_zero_of_notMem_vars (by
-      intro h
-      obtain ⟨j, _, hj⟩ := mem_vars_rename (fun k : Nat => k + 1) P h
-      lia)
-  rw [rename_affineEulerCore _ (by intro a b h; lia)]
+    pderiv_eq_zero_of_notMem_vars fun h => by simpa using vars_rename _ _ h
+  rw [rename_affineEulerCore _ (add_left_injective 1)]
   simp only [affineEulerCore, Fin.valEmbedding_apply, Fin.sum_univ_succ,
     Fin.val_zero, hderivZero, mul_zero, zero_add, Fin.val_succ, Function.comp_apply]
 

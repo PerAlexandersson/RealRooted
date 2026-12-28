@@ -102,16 +102,10 @@ lemma StrictInterl.of_degree_zero_degree_zero
     (hg_ne : g ≠ 0) (hg_splits : g.Splits)
     (hf_deg0 : f.natDegree = 0) (hg_deg0 : g.natDegree = 0) :
     StrictInterl f g := by
-  have hroots_f : f.roots = 0 := by
-    apply Multiset.card_eq_zero.mp
-    rw [Polynomial.splits_iff_card_roots.mp hf_splits, hf_deg0]
-  have hroots_g : g.roots = 0 := by
-    apply Multiset.card_eq_zero.mp
-    rw [Polynomial.splits_iff_card_roots.mp hg_splits, hg_deg0]
-  refine ⟨⟨hf_ne, hf_splits⟩, ⟨hg_ne, hg_splits⟩, [], [], by simp, by simp, ?_, ?_, ?_⟩
-  · simp [hroots_f]
-  · simp [hroots_g]
-  · exact Or.inr ⟨by lia, by simp [ListAlternates]⟩
+  obtain ⟨a, rfl⟩ := natDegree_eq_zero.mp hf_deg0
+  obtain ⟨b, rfl⟩ := natDegree_eq_zero.mp hg_deg0
+  exact ⟨⟨hf_ne, hf_splits⟩, ⟨hg_ne, hg_splits⟩, [], [], by simp, by simp, by simp, by simp,
+    Or.inr ⟨by simp, by simp [ListAlternates]⟩⟩
 
 /-- Monic degree-at-least-two same-degree branch of the standard fact that
 differentiation preserves oriented weak interlacing. -/

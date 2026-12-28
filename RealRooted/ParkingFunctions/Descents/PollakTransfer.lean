@@ -65,13 +65,9 @@ theorem sum_eq_succ_nsmul_of_cyclicValueShift_filter_sum
   classical
   simpa only [Finset.card_univ, Fintype.card_fin] using
     Finset.sum_eq_card_nsmul_of_existsUnique_mem_and_filter_sum
-      words (Finset.univ : Finset (Fin (n + 1)))
-      (fun c w => IsParkingWord (cyclicValueShift c w)) weight fiberSum
-      (by
-        intro w _
-        simpa using existsUnique_isParkingWord_cyclicValueShift w)
-      (by
-        exact fun c _ => hfiber c)
+      words Finset.univ (fun c w => IsParkingWord (cyclicValueShift c w)) weight fiberSum
+      (fun w _ => by simpa using existsUnique_isParkingWord_cyclicValueShift w)
+      fun c _ => hfiber c
 
 end
 

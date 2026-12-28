@@ -71,17 +71,10 @@ theorem tanhKernel_eq_shifted_sinhKernel (d : ℝ) :
   let T := tanhSquarePolynomialSeries
   let W := sinhSquarePolynomialSeries
   have hT : PowerSeries.constantCoeff (-T) = 0 := by simp [T]
-  have hW : PowerSeries.constantCoeff (-(Z - 1) * W) = 0 := by simp [W]
-  have hbase : -T + (-(Z - 1) * W) + (-T) * (-(Z - 1) * W) = -Z * T := by
-    have h := tanhSquare_mul_one_add_sinhSquare
-    change T * (1 + W) = W at h
-    linear_combination (Z - 1) * h
-  have hm := binomial_subst_mul (-d) (-T) (-(Z - 1) * W) hT hW
-  rw [hbase] at hm
-  have hc := binomial_subst_mul_neg d (-T) hT
-  change (PowerSeries.binomialSeries ℝ d).subst (-T) *
-    (PowerSeries.binomialSeries ℝ (-d)).subst (-Z * T) = _
-  rw [← hm, ← mul_assoc, hc, one_mul]
+  have hm := binomial_subst_mul (-d) (-T) (-(Z - 1) * W) hT (by simp [W])
+  rw [show -T + (-(Z - 1) * W) + (-T) * (-(Z - 1) * W) = -Z * T by
+    linear_combination (Z - 1) * (tanhSquare_mul_one_add_sinhSquare : T * (1 + W) = W)] at hm
+  rw [tanhKernel, ← hm, ← mul_assoc, binomial_subst_mul_neg d _ hT, one_mul]
 
 /-- Coefficientwise composition by `X - 1` realizes the sinh-to-tanh change of variables. -/
 theorem tanhKernel_eq_map_hyperbolicKernel (d : ℝ) :

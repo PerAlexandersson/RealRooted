@@ -79,17 +79,10 @@ theorem aeval_newtonPolynomial_succ_eq_zero {N : ℕ}
     (s : ℝ)
     (hspectrum : ∀ k, increasingEigenvalues A hA k = eigenvalue s k) :
     aeval A (newtonPolynomial s (N + 1)) = 0 := by
-  have hpoly : newtonPolynomial s (N + 1) = A.charpoly := by
-    calc
-      newtonPolynomial s (N + 1) =
-          rootsProduct (List.ofFn fun k : Fin (N + 1) => eigenvalue s k) :=
-        newtonPolynomial_eq_rootsProduct s (N + 1)
-      _ = rootsProduct
-          (List.ofFn fun k : Fin (N + 1) => increasingEigenvalues A hA k) := by
-        congr 2
-        exact funext fun k => (hspectrum k).symm
-      _ = A.charpoly := (charpoly_eq_rootsProduct_increasingEigenvalues A hA).symm
-  rw [hpoly, Matrix.aeval_self_charpoly]
+  rw [newtonPolynomial_eq_rootsProduct,
+    show (fun k : Fin (N + 1) => eigenvalue s k) = increasingEigenvalues A hA from
+      funext fun k => (hspectrum k).symm,
+    ← charpoly_eq_rootsProduct_increasingEigenvalues, Matrix.aeval_self_charpoly]
 
 private theorem aeval_C_mul_apply {n : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℝ) (c : ℝ) (p : ℝ[X]) (i j : n) :

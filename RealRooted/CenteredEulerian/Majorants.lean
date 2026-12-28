@@ -98,17 +98,11 @@ lemma sum_coeff_pow_le {P : ℝ⟦X⟧} (hP : NonnegPS P) {x : ℝ} (hx : 0 ≤ 
       (∑ k ∈ Finset.range K, coeff k P * x ^ k) ^ j := by
   induction j with
   | zero =>
-    rw [pow_zero, pow_zero]
-    rcases K with _ | K
-    · simp
-    · rw [Finset.sum_range_succ']
-      simp only [coeff_one, pow_zero, mul_one, ite_true]
-      rw [Finset.sum_eq_zero (fun k _ => by rw [ite_eq_right (by lia), zero_mul])]
-      norm_num
+    simp [coeff_one]
+    split_ifs <;> simp
   | succ j ih =>
     rw [pow_succ, pow_succ]
-    refine (sum_coeff_mul_le (hP.pow j) hP hx K).trans ?_
-    apply mul_le_mul_of_nonneg_right ih
-    exact Finset.sum_nonneg (fun k _ => mul_nonneg (hP _) (pow_nonneg hx _))
+    exact (sum_coeff_mul_le (hP.pow j) hP hx K).trans <| mul_le_mul_of_nonneg_right ih <|
+      Finset.sum_nonneg fun k _ => mul_nonneg (hP _) (pow_nonneg hx _)
 
 end RealRooted.CenteredEulerian

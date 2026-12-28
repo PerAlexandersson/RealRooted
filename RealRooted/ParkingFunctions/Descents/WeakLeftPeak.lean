@@ -75,15 +75,10 @@ theorem weakLeftPeakSetFromDescentSet_extend_last {r : ℕ}
       (weakLeftPeakSetFromDescentSet D).map Fin.castSuccEmb ∪
         if h ∧ Fin.last r ∉ D then {Fin.last (r + 1)} else ∅ := by
   ext i
-  refine Fin.lastCases ?_ (fun j => ?_) i
-  · by_cases hh : h <;>
-      by_cases hD : Fin.last r ∈ D <;>
-        simp [hh, hD, mem_weakLeftPeakSetFromDescentSet_iff,
-          previousPosition_last]
-  · by_cases hh : h <;>
-      by_cases hD : Fin.last r ∈ D <;>
-        simp [hh, hD, mem_weakLeftPeakSetFromDescentSet_iff,
-          previousPosition_castSucc, Fin.castSucc_ne_last]
+  refine Fin.lastCases ?_ (fun j => ?_) i <;>
+    by_cases hh : h <;> by_cases hD : Fin.last r ∈ D <;>
+      simp [hh, hD, mem_weakLeftPeakSetFromDescentSet_iff, previousPosition_last,
+        previousPosition_castSucc, Fin.castSucc_ne_last]
 
 /-- The cardinal form of extending a positive-width descent set at the right. -/
 theorem weakLeftPeakNumberFromDescentSet_extend_last {r : ℕ}

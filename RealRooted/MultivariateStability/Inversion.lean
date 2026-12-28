@@ -34,18 +34,13 @@ theorem IsUpperHalfPlaneStable.reflect_comp_neg_X {p : ℂ[X]} {d : ℕ}
     (hd : p.natDegree ≤ d) (hp : IsUpperHalfPlaneStable p) :
     IsUpperHalfPlaneStable (reflect d (p.comp (-X))) := by
   intro z hz
-  have hz0 : z ≠ 0 := by
-    rintro rfl
-    simp at hz
+  have hz0 : z ≠ 0 := fun h => by simp [h] at hz
   let _ : Invertible z⁻¹ := invertibleOfNonzero (inv_ne_zero hz0)
-  have hdeg : (p.comp (-X)).natDegree ≤ d := by
-    rw [natDegree_comp]
-    simpa using hd
-  have h := eval₂_reflect_eq_zero_iff (RingHom.id ℂ) z⁻¹ d (p.comp (-X)) hdeg
+  have h := eval₂_reflect_eq_zero_iff (RingHom.id ℂ) z⁻¹ d (p.comp (-X))
+    (natDegree_comp_le.trans (by simpa using hd))
   simp only [invOf_eq_inv, inv_inv, eval₂_id] at h
   rw [Ne, h, eval_comp]
-  apply hp
-  simpa using im_neg_inv_pos hz
+  exact hp _ (by simpa using im_neg_inv_pos hz)
 
 /-- Inversion in the variable `none`: `P ↦ z^d P(-1/z, …)`, where `z` is the
 variable `none`. -/

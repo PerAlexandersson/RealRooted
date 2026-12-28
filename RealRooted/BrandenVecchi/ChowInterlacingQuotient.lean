@@ -196,38 +196,25 @@ has nonnegative coefficients, including when the quotient vanishes. -/
 theorem IsReflectionInterlacingSeq.chowS_nonnegCoeffs
     {n : ℕ} {f g : ℝ[X]} (h : IsReflectionInterlacingSeq n [f, g]) :
     HasNonnegCoeffs (Polynomial.chowS n f) := by
-  by_cases hf_ne : f ≠ 0
-  · by_cases hS_ne : Polynomial.chowS n f ≠ 0
-    · have hfref := h.strictSelfReflect hf_ne
-      exact (chowS_nonnegCoeffs_and_strictInterl_of_triple
-        (h.natDegree_le (by simp))
-        (h.closedSequence.nonnegCoeffs f (by simp [reflectionClosure]))
-        (h.closedSequence.nonnegCoeffs f (by simp [reflectionClosure]))
-        (StrictInterl.refl hf_ne hfref.1.2) hfref hfref hS_ne).1
-    · rw [not_ne_iff.mp hS_ne]
-      exact hasNonnegCoeffs_zero
-  · have hf_zero : f = 0 := not_ne_iff.mp hf_ne
-    subst f
-    simp [Polynomial.chowS, hasNonnegCoeffs_zero]
+  by_cases hS : Polynomial.chowS n f = 0
+  · exact hS ▸ hasNonnegCoeffs_zero
+  have hf_ne : f ≠ 0 := fun hf => hS (by simp [hf, Polynomial.chowS])
+  have hfref := h.strictSelfReflect hf_ne
+  have hfnn := h.closedSequence.nonnegCoeffs f (by simp [reflectionClosure])
+  exact (chowS_nonnegCoeffs_and_strictInterl_of_triple (h.natDegree_le (by simp)) hfnn hfnn
+    (StrictInterl.refl hf_ne hfref.1.2) hfref hfref hS).1
 
 /-- Zero-aware Chow-quotient endpoint for a two-member
 reflection-interlacing sequence. -/
 theorem IsReflectionInterlacingSeq.chowS_interl
     {n : ℕ} {f g : ℝ[X]} (h : IsReflectionInterlacingSeq n [f, g]) :
     Interl (Polynomial.chowS n f) g := by
-  by_cases hS_ne : Polynomial.chowS n f ≠ 0
-  · by_cases hg_ne : g ≠ 0
-    · have hf_ne : f ≠ 0 := by
-        intro hf_zero
-        subst f
-        simp [Polynomial.chowS] at hS_ne
-      exact (h.chowS_nonnegCoeffs_and_strictInterl hf_ne hg_ne hS_ne).2.toInterl
-    · have hg_zero : g = 0 := not_ne_iff.mp hg_ne
-      rw [hg_zero]
-      exact interl_zero_right _
-  · have hS_zero : Polynomial.chowS n f = 0 := not_ne_iff.mp hS_ne
-    rw [hS_zero]
-    exact interl_zero_left g
+  by_cases hS : Polynomial.chowS n f = 0
+  · exact hS ▸ interl_zero_left g
+  by_cases hg : g = 0
+  · exact hg ▸ interl_zero_right _
+  have hf_ne : f ≠ 0 := fun hf => hS (by simp [hf, Polynomial.chowS])
+  exact (h.chowS_nonnegCoeffs_and_strictInterl hf_ne hg hS).2.toInterl
 
 /-- Complete zero-aware quotient package: the Chow quotient has nonnegative
 coefficients and precedes the second member in `Interl`. -/

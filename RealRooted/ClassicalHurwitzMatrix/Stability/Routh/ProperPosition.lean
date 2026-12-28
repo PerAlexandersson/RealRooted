@@ -192,14 +192,10 @@ theorem IsStrictlyHurwitzStable.natDegree_routhReducedOddPart_add_one_of_oddShap
     (hdegreePos : 0 < odd.natDegree) :
     (routhReducedOddPart (routhCoefficient odd even) odd even).natDegree + 1 =
       odd.natDegree := by
-  have hstrictInterl :=
-    (h.strictInterl_routhReducedOddPart_of_oddShape
-      hodd heven hdegree hdegreePos).1
   have hle := natDegree_routhReducedOddPart_le_pred_of_oddShape
     (routhCoefficient odd even) hdegree
-  rcases hstrictInterl.natDegree_eq_or_eq_succ with hsame | hsucc
-  · lia
-  · exact hsucc.symm
+  rcases (h.strictInterl_routhReducedOddPart_of_oddShape
+    hodd heven hdegree hdegreePos).1.natDegree_eq_or_eq_succ with hsame | hsucc <;> lia
 
 /-- A stable Routh remainder and the old odd input have no common real root.
 Otherwise the defining recurrence would give a common root of both original

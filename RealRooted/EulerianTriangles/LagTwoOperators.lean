@@ -215,14 +215,8 @@ protected theorem SimpleNegRooted.lagTwoEulerCore {d : ℕ} {p : ℝ[X]}
   have htheta := simpleNegRooted_thetaPlusOne hp
   cases d with
   | zero =>
-      have hder : (thetaPlusOne p).derivative = 0 :=
-        derivative_eq_zero.mpr htheta.natDegree_eq
-      have heq : RealRooted.lagTwoEulerCore 0 p = thetaPlusOne p := by
-        change polarTheta 1 (thetaPlusOne p) = thetaPlusOne p
-        unfold polarTheta theta
-        rw [hder]
-        simp
-      rwa [heq]
+      have hder : (thetaPlusOne p).derivative = 0 := derivative_eq_zero.mpr htheta.natDegree_eq
+      simpa [RealRooted.lagTwoEulerCore, polarTheta, theta, hder] using htheta
   | succ d =>
       exact simpleNegRooted_polarTheta_succ (by lia) htheta
 

@@ -51,14 +51,10 @@ theorem tendsto_mean_roots_starCPow {g : ℝ[X]}
       (derivProductPow X (fun k => 1 ^ k / (k.factorial : ℝ)) g n).roots.sum /
         (derivProductPow X (fun k => 1 ^ k / (k.factorial : ℝ)) g n).natDegree)
       atTop atBot := by
-  have hdR : (0 : ℝ) < g.natDegree := by exact_mod_cast Nat.pos_of_ne_zero hd
-  have hneg : -(g.natDegree : ℝ) / 2 < 0 := by linarith
-  have ht : Tendsto (fun n : ℕ =>
-      (-(g.natDegree : ℝ) / 2) * n + (g.roots.sum / g.natDegree + g.natDegree / 2))
-      atTop atBot :=
-    tendsto_atBot_add_const_right _ _
-      (tendsto_natCast_atTop_atTop.const_mul_atTop_of_neg hneg)
-  apply ht.congr'
+  have hdR : (0 : ℝ) < g.natDegree := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hd)
+  refine (tendsto_atBot_add_const_right _ (g.roots.sum / g.natDegree + g.natDegree / 2)
+    (tendsto_natCast_atTop_atTop.const_mul_atTop_of_neg
+      (by linarith : -(g.natDegree : ℝ) / 2 < 0))).congr' ?_
   filter_upwards [eventually_ge_atTop 1] with n hn
   rw [roots_sum_div_natDegree_starCPow hg hd (by lia)]
   ring

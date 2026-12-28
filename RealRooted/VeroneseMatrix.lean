@@ -440,19 +440,13 @@ theorem veroneseLinearFactorMatrixDesc_has2x2
     {r : ℕ} {a : ℝ} (ha : 0 ≤ a) :
     VeroneseLinearFactorMatrixDescHas2x2 r a := by
   intro i₁ i₂ j₁ j₂ hi hj
-  by_cases hr1 : r = 1
-  · subst r
-    exact veroneseLinearFactorMatrixDesc_has2x2_one a i₁ i₂ j₁ j₂ hi hj
-  · have hr2 : 2 ≤ r := by lia
-    by_cases hrow₂ : i₂.1 + 1 < r
-    · have hrow₁ : i₁.1 + 1 < r := by lia
-      exact veroneseLinearFactorMatrixDesc_has2x2_nonlast
-        ha hi hj hrow₁ hrow₂
-    · by_cases hrow₁ : i₁.1 + 1 < r
-      · exact veroneseLinearFactorMatrixDesc_has2x2_mixed
-          ha hr2 hj hrow₁ hrow₂
-      · exact veroneseLinearFactorMatrixDesc_has2x2_last_last
-          ha hr2 hj hrow₁ hrow₂
+  obtain rfl | hr2 : r = 1 ∨ 2 ≤ r := by lia
+  · exact veroneseLinearFactorMatrixDesc_has2x2_one a i₁ i₂ j₁ j₂ hi hj
+  by_cases hrow₂ : i₂.1 + 1 < r
+  · exact veroneseLinearFactorMatrixDesc_has2x2_nonlast ha hi hj (by lia) hrow₂
+  by_cases hrow₁ : i₁.1 + 1 < r
+  · exact veroneseLinearFactorMatrixDesc_has2x2_mixed ha hr2 hj hrow₁ hrow₂
+  · exact veroneseLinearFactorMatrixDesc_has2x2_last_last ha hr2 hj hrow₁ hrow₂
 
 theorem hasNonnegCoeffs_veroneseLinearFactorRowDesc_entry
     {r : ℕ} {a : ℝ} (ha : 0 ≤ a) (i : Fin r)

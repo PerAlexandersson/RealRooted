@@ -301,13 +301,8 @@ theorem threeBidiagonalProduction_charpoly_simple_pos (n : ℕ) :
       have hp := threeBidiagonalProduction_charpoly_interlaces_and_isCoprime
         d₀ s₀ d₁ s₁ d₂ s₂ h hdet hsuper hsub n
       intro x hx
-      have hn :=
-        (threeBidiagonalProduction d₀ s₀ d₁ s₁ d₂ s₂ (n + 1)).charpoly_monic.ne_zero
-      have hxmem : x ∈
-          (threeBidiagonalProduction d₀ s₀ d₁ s₁ d₂ s₂ (n + 1)).charpoly.roots :=
-        (Polynomial.mem_roots hn).2 hx
       exact ⟨(hp.1.toStrictInterl.hasSimpleRoots_of_isCoprime hp.2.1).2 x hx,
-        hp.2.2 x hxmem⟩
+        hp.2.2 x ((Polynomial.mem_roots (Matrix.charpoly_monic _).ne_zero).2 hx)⟩
 
 end Oscillation
 
@@ -323,13 +318,7 @@ theorem threeBidiagonalProduction_eq_tetradiagonalMatrix
   ext i j
   simp only [threeBidiagonalProduction_apply, RealRooted.tetradiagonalMatrix,
     bandedLowerHessenberg_apply, hu]
-  split_ifs with hdiag hsuper hsub hsubtwo
-  · rfl
-  · rfl
-  · congr 1
-    lia
-  · rw [show i.val - 1 = j.val + 1 by lia, show i.val - 2 = j.val by lia]
-  · rfl
+  split_ifs <;> simp_all
 
 /-- Leading characteristic polynomials of a unit-superdiagonal weighted product
 satisfy the four-term determinant recurrence. -/

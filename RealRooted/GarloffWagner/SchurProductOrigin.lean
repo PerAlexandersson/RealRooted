@@ -131,14 +131,9 @@ theorem IsPFPolynomial.natDegree_factorialHadamardProduct {f p : ℝ[X]}
         (fun k => f.coeff k ≠ 0)).max'
           (by rw [← hp.support_factorialHadamardProduct hpne]; exact support_nonempty.mpr hne) := by
   classical
-  apply le_antisymm
-  · apply Finset.le_max'
-    rw [← hp.support_factorialHadamardProduct hpne, mem_support_iff, coeff_natDegree]
-    exact leadingCoeff_ne_zero.mpr hne
-  · apply Finset.max'_le
-    intro k hk
-    exact le_natDegree_of_ne_zero (mem_support_iff.mp
-      (by rwa [hp.support_factorialHadamardProduct hpne]))
+  rw [natDegree_eq_support_max' hne]
+  congr 1
+  exact hp.support_factorialHadamardProduct hpne
 
 /-- With a positive constant kernel, the product vanishes exactly when the
 left input starts beyond the kernel degree. No splitting assumption is needed. -/

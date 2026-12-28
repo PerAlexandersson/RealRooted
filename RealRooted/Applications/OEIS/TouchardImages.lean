@@ -158,18 +158,12 @@ theorem touchardEulerQuotientRow_interlaces (n : ℕ) :
       (touchardEulerQuotientRow (n + 1)) := by
   have hstrict := touchardEulerQuotientRow_strictInterl_succ n
   apply hstrict.toInterlaces
-  have hleft := hstrict.1.1
-  have hright := hstrict.2.1.1
-  have hdegree :
-      (X * touchardEulerQuotientRow n).natDegree + 1 =
-        (X * touchardEulerQuotientRow (n + 1)).natDegree := by
-    rw [X_mul_touchardEulerQuotientRow, X_mul_touchardEulerQuotientRow,
-      natDegree_thetaPlusOne_of_ne_zero (touchard_ne_zero (n + 1)),
-      natDegree_thetaPlusOne_of_ne_zero (touchard_ne_zero (n + 2)),
-      natDegree_touchard, natDegree_touchard]
-  rw [natDegree_mul X_ne_zero hleft, natDegree_mul X_ne_zero hright,
-    natDegree_X] at hdegree
-  lia
+  apply Nat.add_right_cancel (m := 1)
+  rw [← natDegree_X_mul hstrict.1.1, ← natDegree_X_mul hstrict.2.1.1,
+    X_mul_touchardEulerQuotientRow, X_mul_touchardEulerQuotientRow,
+    natDegree_thetaPlusOne_of_ne_zero (touchard_ne_zero (n + 1)),
+    natDegree_thetaPlusOne_of_ne_zero (touchard_ne_zero (n + 2)),
+    natDegree_touchard, natDegree_touchard]
 
 /-- A sequence with the Euler-quotient Touchard initial rows and recurrence has interlacing
 consecutive rows. -/

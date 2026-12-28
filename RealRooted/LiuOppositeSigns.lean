@@ -536,14 +536,10 @@ theorem RootCountBranches.of_crossOwned_consecutive_roots
     (hdisj : ∀ c : ℝ, f.IsRoot c → ¬ g.IsRoot c)
     (hcross : CrossOwnedNotOddGaps f g) :
     RootCountBranches f g :=
-  RootCountBranches.of_leftBranch_orientations (r := r) (s := s)
-    (fun hsr =>
-      LeftRootCountBranch.of_crossOwned_consecutive_roots
-        hf_ne hg_ne hr hs hsr hsimple_f hsimple_g hdisj hcross)
-    (fun hrs =>
-      LeftRootCountBranch.of_crossOwned_consecutive_roots
-        hg_ne hf_ne hs hr hrs.le hsimple_g hsimple_f
-        (fun c hgc hfc => hdisj c hfc hgc) hcross.symm)
+  .of_leftBranch_orientations (r := r) (s := s)
+    (.of_crossOwned_consecutive_roots hf_ne hg_ne hr hs · hsimple_f hsimple_g hdisj hcross)
+    (.of_crossOwned_consecutive_roots hg_ne hf_ne hs hr ·.le hsimple_g hsimple_f
+      (fun c hgc hfc => hdisj c hfc hgc) hcross.symm)
 
 theorem RootCountBranches.natDegree_abs_sub_le_two {f g : ℝ[X]}
     (hf_splits : f.Splits) (hg_splits : g.Splits)

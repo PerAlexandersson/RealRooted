@@ -68,15 +68,11 @@ theorem IsRealRootedIn.exists_monic_square_strictInterl {J : Set ℝ} {p : ℝ[X
       StrictInterl p (q ^ 2) ∧ (q ^ 2).natDegree = p.natDegree := by
   let xs := p.roots.sort (· ≤ ·)
   have hxs : (↑xs : Multiset ℝ) = p.roots := Multiset.sort_eq _ _
-  have hlen : xs.length = p.natDegree := by
-    simp only [xs, Multiset.length_sort, ← hp.splits.natDegree_eq_card_roots]
+  have hlen : xs.length = p.natDegree := by simp [xs, hp.splits.natDegree_eq_card_roots]
   obtain ⟨q, ys, hqm, hqJ, hys, hyroot, hxy, halt, _⟩ := exists_square_root_list J xs
-    (Multiset.pairwise_sort _ _) (hlen ▸ he) (fun r hr ↦ hp.mem_of_mem_roots (by
-      rw [← hxs]
-      exact hr))
-  have hq := hqJ.pow 2
-  refine ⟨q, hqm, hqJ, ⟨⟨hp.ne_zero, hp.splits⟩, ⟨hq.ne_zero, hq.splits⟩,
+    (Multiset.pairwise_sort _ _) (hlen ▸ he) (fun r hr ↦ hp.mem_of_mem_roots (hxs ▸ hr))
+  refine ⟨q, hqm, hqJ, ⟨⟨hp.ne_zero, hp.splits⟩, ⟨(hqJ.pow 2).ne_zero, (hqJ.pow 2).splits⟩,
     xs, ys, Multiset.pairwise_sort _ _, hys, hxs, hyroot, Or.inr ⟨hxy, halt⟩⟩, ?_⟩
-  rw [hq.splits.natDegree_eq_card_roots, ← hyroot, Multiset.coe_card, ← hxy, hlen]
+  rw [(hqJ.pow 2).splits.natDegree_eq_card_roots, ← hyroot, Multiset.coe_card, ← hxy, hlen]
 
 end RealRooted

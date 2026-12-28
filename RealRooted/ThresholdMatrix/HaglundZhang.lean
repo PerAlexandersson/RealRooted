@@ -415,12 +415,8 @@ lemma RowData.entry_has2x2 {q : ℕ} {rows : List (ℕ × ℝ[X])}
         (entry (rows.get i₂).1 (rows.get i₂).2 j₁.1)
         (entry (rows.get i₂).1 (rows.get i₂).2 j₂.1) := by
   intro i₁ i₂ j₁ j₂ hi hj
-  exact has2x2InterlacingProperty0_entry
-    (hrows.alpha_mem (rows.get i₁) (List.get_mem rows i₁))
-    (hrows.alpha_mem (rows.get i₂) (List.get_mem rows i₂))
-    (hrows.thresh_mono i₁ i₂ hi)
-    hj
-    (hrows.compat i₁ i₂ hi)
+  exact has2x2InterlacingProperty0_entry (hrows.alpha_mem _ (rows.get_mem i₁))
+    (hrows.alpha_mem _ (rows.get_mem i₂)) (hrows.thresh_mono i₁ i₂ hi) hj (hrows.compat i₁ i₂ hi)
 
 /-- Haglund--Zhang threshold matrices preserve nonnegative interlacing
 sequences. -/

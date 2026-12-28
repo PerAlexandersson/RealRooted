@@ -320,15 +320,8 @@ theorem _root_.RealRooted.ReflectedJacobi.eq_neg_one_or_mem_Ioo_of_isRoot
     r = -1 ∨ r ∈ Set.Ioo (-1 : ℝ) 0 := by
   rw [eq_C_mul_endpoint_factor_of_reflectedJacobiOperator_eq_zero n m halpha hmn hp]
     at hpne hr
-  have hs : p.coeff 0 * (Ring.choose ((n - m : ℕ) + alpha) (n - m))⁻¹ ≠ 0 := by
-    intro hzero
-    apply hpne
-    rw [hzero, C_0, zero_mul]
-  have hcandidate :
-      ((1 + X) ^ m * (shiftedJacobi (n - m) alpha m).comp (-X)).IsRoot r := by
-    rw [Polynomial.IsRoot.def] at hr ⊢
-    simpa [eval_mul, hs] using hr
-  exact endpoint_factor_jacobi_isRoot n m halpha hcandidate
+  have hs := C_ne_zero.mp (left_ne_zero_of_mul hpne)
+  exact endpoint_factor_jacobi_isRoot n m halpha (by simpa [hs] using hr)
 
 /-- A solution with nonnegative constant coefficient has a Pólya-frequency coefficient
 sequence; this includes the zero solution. -/
