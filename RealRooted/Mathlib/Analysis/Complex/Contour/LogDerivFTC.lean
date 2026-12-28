@@ -134,17 +134,13 @@ theorem integral_deriv_div_sub_eq_log {γ γ' : ℝ → ℂ} {w : ℂ} {a b : �
     (h_slit : ∀ t ∈ uIcc a b, (γ t - w) / (γ a - w) ∈ slitPlane)
     (h_int : IntervalIntegrable (fun t ↦ γ' t / (γ t - w)) volume a b) :
     ∫ t in a..b, γ' t / (γ t - w) = Complex.log ((γ b - w) / (γ a - w)) := by
-  have h_a_ne : γ a - w ≠ 0 := by
-    intro h0
-    have h1 := h_slit a left_mem_uIcc
-    rw [h0, div_zero] at h1
-    exact zero_notMem_slitPlane h1
-  have hfun : (fun t ↦ γ' t / (γ a - w) / ((γ t - w) / (γ a - w)))
-      = fun t ↦ γ' t / (γ t - w) := funext fun t ↦ div_div_div_cancel_right₀ h_a_ne _ _
-  have hgen := integral_deriv_div_eq_log_sub_log (f := fun t ↦ (γ t - w) / (γ a - w))
-    (f' := fun t ↦ γ' t / (γ a - w)) hP ((hγ_cont.sub continuousOn_const).div_const _)
-    (fun t ht ↦ ((hγ_diff t ht).sub_const w).div_const _) h_slit (by rw [hfun]; exact h_int)
-  rwa [hfun, div_self h_a_ne, Complex.log_one, sub_zero] at hgen
+  have h_a_ne : γ a - w ≠ 0 := fun h0 ↦
+    zero_notMem_slitPlane (by simpa [h0] using h_slit a left_mem_uIcc)
+  simpa only [div_div_div_cancel_right₀ h_a_ne, div_self h_a_ne, Complex.log_one, sub_zero] using
+    integral_deriv_div_eq_log_sub_log (f := fun t ↦ (γ t - w) / (γ a - w))
+      (f' := fun t ↦ γ' t / (γ a - w)) hP ((hγ_cont.sub continuousOn_const).div_const _)
+      (fun t ht ↦ ((hγ_diff t ht).sub_const w).div_const _) h_slit
+      (by simpa only [div_div_div_cancel_right₀ h_a_ne] using h_int)
 
 /-- **Winding-integrand form of the contour log-derivative FTC.** The `γ' = deriv γ` specialization
 of `integral_deriv_div_sub_eq_log`, stated with the winding-integral integrand

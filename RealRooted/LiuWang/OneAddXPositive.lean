@@ -104,14 +104,10 @@ theorem interlaces_of_one_add_X_positive_coeff
     (hc_pos : ∀ n, 0 < c n)
     (n : ℕ) :
     Interlaces (P n) (P (n + 1)) := by
-  have hbase : StrictInterl (P 0) (P 1) := by
-    rw [h0]
-    apply Interlaces.toStrictInterl
-    apply interlaces_one_linear
-    rw [h1]
-    compute_degree!
-  exact interlaces_of_one_add_X_positive_coeff_with_base P c h0 hrec hdeg hc_pos hbase
+  refine interlaces_of_one_add_X_positive_coeff_with_base P c h0 hrec hdeg hc_pos ?_
     (by simp_all) (by rw [h1]; exact hasNonnegCoeffs_one.add hasNonnegCoeffs_X) n
+  rw [h0]
+  exact (interlaces_one_linear (by rw [h1]; compute_degree!)).toStrictInterl
 
 
 end RealRooted

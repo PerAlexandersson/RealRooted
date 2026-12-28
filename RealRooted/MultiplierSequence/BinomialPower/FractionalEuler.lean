@@ -81,19 +81,15 @@ arXiv:2611.40129, Lemma 2.1. -/
 theorem integral_eval_mul_theta_div (p : ℝ[X]) (r : ℝ) :
     (∫ x in 0..r, p.eval x * (theta p).eval x / x) =
       (p.eval r ^ 2 - p.eval 0 ^ 2) / 2 := by
-  have heq : (∫ x in 0..r, p.eval x * (theta p).eval x / x) =
-      ∫ x in 0..r, p.eval x * p.derivative.eval x := by
-    apply intervalIntegral.integral_congr_ae
-    filter_upwards [Measure.ae_ne _ (0 : ℝ)] with x hx
-    intro _
-    simp only [theta, eval_mul, eval_X]
-    field_simp [hx]
-  have hderiv (x : ℝ) : HasDerivAt (fun t => p.eval t ^ 2 / 2)
-      (p.eval x * p.derivative.eval x) x := by
-    convert ((p.hasDerivAt x).pow 2).div_const 2 using 1
-    ring
-  rw [heq, intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hderiv x)
-    ((p.continuous.mul p.derivative.continuous).intervalIntegrable 0 r)]
+  have heq : ∀ᵐ x ∂volume, x ∈ Set.uIoc 0 r →
+      p.eval x * (theta p).eval x / x = p.eval x * p.derivative.eval x := by
+    filter_upwards [Measure.ae_ne _ (0 : ℝ)] with x hx _
+    simp [theta, mul_left_comm, hx]
+  rw [intervalIntegral.integral_congr_ae heq,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun t => p.eval t ^ 2 / 2)
+      (f' := fun x => p.eval x * p.derivative.eval x)
+      (fun x _ => (((p.hasDerivAt x).pow 2).div_const 2).congr_deriv (by ring))
+      ((p.continuous.mul p.derivative.continuous).intervalIntegrable 0 r)]
   ring
 
 /-- Orthogonality to the Euler derivative under the two boundary conditions in

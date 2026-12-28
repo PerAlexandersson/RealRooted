@@ -62,20 +62,8 @@ private theorem interiorRow_three_coeff_one : (interiorRow 3).coeff 1 = 12 := by
 private theorem interiorRow_eight_coefficients :
     (interiorRow 8).coeff 0 = 622 ∧ (interiorRow 8).coeff 1 = 54288 := by
   have ha2 : (interiorRow 2).coeff 0 = 4 := by rw [interiorRow_two, coeff_C_zero]
-  have ha3 := interiorRow_coeff_zero_succ (n := 2) (by decide)
-  have ha4 := interiorRow_coeff_zero_succ (n := 3) (by decide)
-  have ha5 := interiorRow_coeff_zero_succ (n := 4) (by decide)
-  have ha6 := interiorRow_coeff_zero_succ (n := 5) (by decide)
-  have ha7 := interiorRow_coeff_zero_succ (n := 6) (by decide)
-  have ha8 := interiorRow_coeff_zero_succ (n := 7) (by decide)
-  have hb3 := interiorRow_three_coeff_one
-  have hb4 := interiorRow_coeff_one_succ (n := 3) (by decide)
-  have hb5 := interiorRow_coeff_one_succ (n := 4) (by decide)
-  have hb6 := interiorRow_coeff_one_succ (n := 5) (by decide)
-  have hb7 := interiorRow_coeff_one_succ (n := 6) (by decide)
-  have hb8 := interiorRow_coeff_one_succ (n := 7) (by decide)
-  norm_num at ha3 ha4 ha5 ha6 ha7 ha8 hb4 hb5 hb6 hb7 hb8
-  constructor <;> linarith
+  norm_num [interiorRow_coeff_zero_succ, interiorRow_coeff_one_succ, ha2,
+    interiorRow_three_coeff_one]
 
 /-- A stronger joint invariant implies the required coefficient and growth bounds. -/
 theorem interiorRow_low_coefficient_invariant {n : ℕ} (hn : 8 ≤ n) :

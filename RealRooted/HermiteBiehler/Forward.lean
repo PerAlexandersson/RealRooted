@@ -173,17 +173,10 @@ theorem im_partialfraction_nonpos {f g : ℝ[X]} (z : ℂ) (hz : 0 < z.im) (c₀
         = (c₀ : ℂ) + (f.roots.map (fun s => (residue s : ℂ) / (z - (s : ℂ)))).sum) :
     ((complexify g).eval z / (complexify f).eval z).im ≤ 0 := by
   rw [h_id, Complex.add_im, Complex.ofReal_im, zero_add, multiset_sum_im, Multiset.map_map]
-  apply multiset_sum_nonpos
-  intro y hy
-  simp only [Multiset.mem_map] at hy
-  obtain ⟨s, hsf, rfl⟩ := hy
-  simp only [Function.comp_apply]
-  have h_div :
-      (residue s : ℂ) / (z - (s : ℂ)) =
-        (residue s : ℂ) * (1 / (z - (s : ℂ))) := by
-    ring
-  rw [h_div]
-  exact im_real_mul_nonpos (residue s) _ (hres s hsf) (le_of_lt (inv_sub_real_im_neg s hz))
+  refine multiset_sum_nonpos _ fun y hy => ?_
+  obtain ⟨s, hsf, rfl⟩ := Multiset.mem_map.mp hy
+  rw [Function.comp_apply, div_eq_mul_one_div]
+  exact im_real_mul_nonpos _ _ (hres s hsf) (inv_sub_real_im_neg s hz).le
 
 private theorem finset_sum_eq_multiset_map_sum (M : Multiset ℝ) (hnd : M.Nodup)
     (h : ℝ → ℂ) :

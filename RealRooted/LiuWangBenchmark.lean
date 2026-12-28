@@ -542,17 +542,9 @@ lemma interlaces_liuWangRec_of_nonnegCoeffs (d n : Nat)
     (hn : 1 ≤ n)
     (hnonneg : ∀ m, HasNonnegCoeffs (liuWangRec d m)) :
     Interlaces (liuWangRec d n) (liuWangRec d (n + 1)) := by
-  by_cases hthr : n + 1 ≤ d + 2
-  · rcases Nat.lt_or_eq_of_le hthr with hlt | hEq
-    · have hlt' : n + 1 ≤ d + 1 := by lia
-      exact interlaces_liuWangRec_of_lt_threshold d n hn hlt'
-    · have hn_eq : n = d + 1 := by lia
-      subst hn_eq
-      simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using interlaces_liuWangRec_threshold d
-  · have hge : d + 2 ≤ n + 1 := by lia
-    obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hge
-    have hn_eq : n = d + 1 + k := by lia
-    subst hn_eq
+  rcases lt_or_ge n (d + 1) with hlt | hge
+  · exact interlaces_liuWangRec_of_lt_threshold d n hn hlt
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hge
     simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
       interlaces_liuWangRec_of_ge_threshold_of_nonnegCoeffs d k hnonneg
 
