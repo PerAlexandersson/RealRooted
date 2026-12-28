@@ -11,7 +11,7 @@ import RealRooted.EffectiveBKW.Tiling4.Roots
 import RealRooted.EffectiveBKW.PathCube.Roots
 import RealRooted.Toeplitz.HessenbergSpectrum
 import RealRooted.Toeplitz.HessenbergNormalization
-import RealRooted.Toeplitz.BandedSpectrum
+import RealRooted.Toeplitz.BandedSchmidtSpitzer
 
 /-!
 # Limits of zeros of recursive families
@@ -134,27 +134,27 @@ label = "A nonreal smallest-modulus tie forces late real Hessenberg sections to 
 objects = ["Hessenberg Toeplitz matrices"]
 
 [[theorems]]
-name = "RealRooted.Toeplitz.isLimitOfZeros_bandedSymbol_iff_of_simple_roots"
-module = "RealRooted.Toeplitz.BandedSpectrum"
-label = "Schmidt–Spitzer for arbitrary bands at simple-root parameters"
+name = "RealRooted.Toeplitz.isLimitOfZeros_bandedSymbol_iff"
+module = "RealRooted.Toeplitz.BandedSchmidtSpitzer"
+label = "Schmidt–Spitzer for arbitrary bands, including root collisions"
 objects = ["Banded Toeplitz matrices"]
 
 [[theorems]]
-name = "RealRooted.Toeplitz.frequently_isRoot_bandedSymbol_iff_of_simple_roots"
-module = "RealRooted.Toeplitz.BandedSpectrum"
-label = "The limsup zero-limit set at simple-root parameters is the central-modulus tie set"
+name = "RealRooted.Toeplitz.frequently_isRoot_bandedSymbol_iff"
+module = "RealRooted.Toeplitz.BandedSchmidtSpitzer"
+label = "The limsup zero-limit set of arbitrary bands is the central-modulus tie set"
 objects = ["Banded Toeplitz matrices"]
 
 [[theorems]]
-name = "RealRooted.Toeplitz.isLimitOfZeros_iff_frequently_bandedSymbol_of_simple_roots"
-module = "RealRooted.Toeplitz.BandedSpectrum"
-label = "Liminf and limsup zero limits agree for arbitrary bands at simple-root parameters"
+name = "RealRooted.Toeplitz.isLimitOfZeros_iff_frequently_bandedSymbol"
+module = "RealRooted.Toeplitz.BandedSchmidtSpitzer"
+label = "Liminf and limsup zero limits agree for arbitrary bands"
 objects = ["Banded Toeplitz matrices"]
 
 [[theorems]]
-name = "RealRooted.Toeplitz.eventually_not_splits_bandedSymbol_of_simple_roots"
-module = "RealRooted.Toeplitz.BandedSpectrum"
-label = "A nonreal simple-root central tie forces late real banded sections to be nonsplit"
+name = "RealRooted.Toeplitz.eventually_not_splits_bandedSymbol"
+module = "RealRooted.Toeplitz.BandedSchmidtSpitzer"
+label = "A nonreal central tie forces late real banded sections to be nonsplit"
 objects = ["Banded Toeplitz matrices"]
 
 -->
@@ -213,16 +213,22 @@ so the modulus ties are preserved. No exceptional parameters or root-branch hypo
 
 For general bands $b(z)=Q(z)/z^r$ with $r,s\ge1$, $Q(0)\ne0$, and $\deg Q=r+s$,
 let $P_n(t)$ be the characteristic polynomial of the $n\times n$ Toeplitz section.
-We prove the spectral characterization at every parameter where $Q(z)-tz^r$ has simple roots:
-ordering these roots by modulus, $t$ is a limit of zeros exactly when
-$|z_r(t)|=|z_{r+1}(t)|$. The liminf and subsequential limsup notions agree at such parameters.
-For real $Q$, a nonreal central tie at a simple-root parameter forces every sufficiently late
+We prove the spectral characterization at every parameter, including root collisions:
+ordering the roots of $Q(z)-tz^r$ by modulus, $t$ is a limit of zeros exactly when
+$|z_r(t)|=|z_{r+1}(t)|$. The liminf and subsequential limsup notions agree.
+For real $Q$, a nonreal central tie forces every sufficiently late
 $P_n$ to fail to split over $\mathbb R$.
-We apply BKW to the Widom expansion for primitive symbols. For arbitrary support, we write
-$Q(z)=Q_0(z^d)$ and $r=d r_0$, where $d=\gcd(r,\gcd\operatorname{supp}Q)$.
+At simple-root parameters we apply BKW to the Widom expansion for primitive symbols. For
+arbitrary support, we write $Q(z)=Q_0(z^d)$ and $r=d r_0$, where
+$d=\gcd(r,\gcd\operatorname{supp}Q)$.
 Each reduced inverse root has $d$ distinct lifts of equal modulus, so the central tie descends
 to the reduced symbol. The Toeplitz section separates into residue blocks, which lift the reduced
-zero limits to the original symbol. Both inclusions at root collisions for $r>1$ remain open
+zero limits to the original symbol. At a collision we pass to the coordinate $t=t_0+u^{N!}$, in
+which the roots are analytic. The Widom coefficient of a subset $I$ equals
+$\prod_{i\in I}\alpha_i^s/\prod_{i\in I,\,j\notin I}(\alpha_i-\alpha_j)$, so at a strict
+central gap it stays analytic and nonzero, and the maximum modulus principle excludes late zeros.
+At a central tie, ties at simple-root parameters accumulate at $t_0$: otherwise the ratio of two
+subset products would have an interior maximum of modulus one
 ([RealRooted #2529](https://github.com/PerAlexandersson/RealRooted/issues/2529)).
 
 **Theorem (Wang–Zhang).** [@WangZhang2017RootGeometryIII, Thm. 2.1] Let $a,b,c,d>0$, $W_0=1$,
