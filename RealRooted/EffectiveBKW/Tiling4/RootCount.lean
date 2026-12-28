@@ -31,16 +31,11 @@ private theorem splits_nodup_lt_of_left_sign {p : ℝ[X]} {K : ℕ} {β : ℝ}
     (hsign : p.eval a * p.eval (x 0) < 0) :
     p.Splits ∧ p.roots.Nodup ∧ ∀ z ∈ p.roots, z < β := by
   have hp : p ≠ 0 := by intro hp; simp [hp] at hsign
-  let q : Fin (K + 1 + 1) → ℝ := Fin.cons a x
-  have hq : StrictMono q := Fin.strictMono_cons.mpr
+  have hq : StrictMono (Fin.cons a x : Fin (K + 1 + 1) → ℝ) := Fin.strictMono_cons.mpr
     ⟨fun j ↦ ha.trans_le (hx.monotone (Fin.zero_le j)), hx⟩
-  have hc (i : Fin (K + 1)) : p.eval (q i.castSucc) * p.eval (q i.succ) < 0 := by
-    refine Fin.cases ?_ (fun j ↦ ?_) i
-    · simpa [q] using hsign
-    · simpa [q] using hchange j
-  have h := Polynomial.splits_nodup_roots_of_strict_sign_changes hp hdegree q hq hc
-  refine ⟨h.2.1, h.2.2.1, fun z hz ↦ ((h.2.2.2 z hz).2).trans ?_⟩
-  simpa [q] using hbound
+  have h := Polynomial.splits_nodup_roots_of_strict_sign_changes hp hdegree _ hq
+    (Fin.forall_fin_succ.2 ⟨by simpa using hsign, fun j ↦ by simpa using hchange j⟩)
+  exact ⟨h.2.1, h.2.2.1, fun z hz ↦ ((h.2.2.2 z hz).2).trans (by simpa using hbound)⟩
 
 /-- The odd row has exactly the number of roots furnished by its interior sample gaps. -/
 theorem splits_nodup_odd_of_alternating (k : ℕ)

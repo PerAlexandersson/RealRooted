@@ -521,18 +521,12 @@ theorem signedDiagonalRoot_le_of_le
     (i : Fin (m - 1)) :
     signedDiagonalRoot m ε e i ≤ signedDiagonalRoot m ε d i := by
   induction e generalizing d with
-  | zero =>
-      have hd : d = 0 := by lia
-      subst d
-      exact le_rfl
+  | zero => rw [Nat.le_zero.mp hde]
   | succ e ih =>
-      by_cases hd : d = e + 1
-      · subst d
-        exact le_rfl
-      · have hde' : d ≤ e := by lia
-        have he' : e ≤ m - 2 := by lia
-        exact ((consecutive_signedDiagonalRoot_interlacing m ε e hm he').1 i).le.trans
-          (ih d hde' (by lia))
+      rcases hde.eq_or_lt with rfl | hlt
+      · exact le_rfl
+      · exact ((consecutive_signedDiagonalRoot_interlacing m ε e hm (by lia)).1 i).le.trans
+          (ih d (by lia) (by lia))
 
 /-- Every nonzero nonexceptional diagonal has its roots in the exact gaps of
 the Jacobi interlacer. The proof uses fixed-index chains through the adjacent

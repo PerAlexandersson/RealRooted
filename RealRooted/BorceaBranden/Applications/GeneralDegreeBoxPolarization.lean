@@ -318,15 +318,11 @@ theorem sourceCoefficientGeneral_monomial_sumElim
   classical
   ext d
   rw [coeff_sourceCoefficientGeneral]
+  have h : u.sumElim a = d.sumElim r ↔ u = d ∧ a = r := by simp [Finsupp.ext_iff, Sum.forall]
   by_cases hra : r = a
-  · subst r
-    have hleft : u.sumElim a = d.sumElim a ↔ u = d :=
-      ⟨fun h => Finsupp.ext fun i => DFunLike.congr_fun h (Sum.inl i),
-        fun h => congrArg (fun v => v.sumElim a) h⟩
-    simp [MvPolynomial.coeff_monomial, hleft]
-  · have hne : d.sumElim r ≠ u.sumElim a := fun h => hra <| Finsupp.ext fun i =>
-      DFunLike.congr_fun h (Sum.inr i)
-    simp [MvPolynomial.coeff_monomial, hra, hne.symm]
+  · subst hra
+    simp [MvPolynomial.coeff_monomial, h]
+  · simp [MvPolynomial.coeff_monomial, h, hra, Ne.symm hra]
 
 @[simp] theorem sourceCoefficientGeneral_add
     {σ τ : Type*} (P Q : MvPolynomial (τ ⊕ σ) ℂ) (r : σ →₀ ℕ) :
@@ -537,13 +533,9 @@ theorem sourceBlockwisePolarizationGeneral_monomial_sumElim
           MvPolynomial.rename Sum.inr (blockElementarySymmetric κ a) := by
   classical
   unfold sourceBlockwisePolarizationGeneral
-  rw [Fintype.sum_eq_single ⟨a, ha⟩]
-  · rw [sourceCoefficientGeneral_monomial_sumElim]
-    simp
-  · intro r hra
-    have hr_ne : r.1 ≠ a := fun h => hra (Subtype.ext h)
-    rw [sourceCoefficientGeneral_monomial_sumElim]
-    simp [hr_ne]
+  rw [Fintype.sum_eq_single ⟨a, ha⟩ fun r hra => ?_]
+  · simp [sourceCoefficientGeneral_monomial_sumElim]
+  · simp [sourceCoefficientGeneral_monomial_sumElim, mt Subtype.ext hra]
 
 private theorem coeff_specializeLeft_eq_eval_sourceCoefficientGeneral
     {σ τ : Type*} (P : MvPolynomial (τ ⊕ σ) ℂ)

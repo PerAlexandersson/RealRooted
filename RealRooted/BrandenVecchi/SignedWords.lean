@@ -298,19 +298,10 @@ theorem signedCollisionNumber_snoc {q p n : ℕ}
     (w : Fin (n + 1) → SignedLetter q p) (x : SignedLetter q p) :
     signedCollisionNumber (Fin.snoc w x) =
       signedCollisionNumber w + if w (Fin.last n) = x then 1 else 0 := by
-  simp only [signedCollisionNumber_succ]
-  rw [collisionSet_snoc]
-  by_cases h : w (Fin.last n) = x
-  · rw [ite_eq_left h]
-    have hdisjoint :
-        Disjoint ((collisionSet w).map Fin.castSuccEmb) {Fin.last n} := by
-      rw [Finset.disjoint_singleton_right]
-      simp
-    rw [Finset.card_union_of_disjoint hdisjoint, Finset.card_map,
-      Finset.card_singleton]
-    simp [h]
-  · rw [ite_eq_right h]
-    simp [h]
+  simp only [signedCollisionNumber_succ, collisionSet_snoc]
+  split_ifs
+  · rw [Finset.card_union_of_disjoint (by simp), Finset.card_map, Finset.card_singleton]
+  · simp
 
 theorem signedCollisionNumber_le {q p n : ℕ}
     (w : Fin n → SignedLetter q p) : signedCollisionNumber w ≤ n - 1 := by

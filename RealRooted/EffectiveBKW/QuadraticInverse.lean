@@ -115,18 +115,12 @@ theorem sin_mul_inv_sqrt_pow_mul_coeff {a b : ℝ} (hb : 0 < b)
     Real.sin (Real.arccos (a / Real.sqrt b)) * (Real.sqrt b)⁻¹ ^ n *
         coeff n (quadraticInverse a b) =
       Real.sin (((n : ℝ) + 1) * Real.arccos (a / Real.sqrt b)) := by
-  have hs : Real.sqrt b ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hb)
-  have hp : (Real.sqrt b)⁻¹ ^ n * Real.sqrt b ^ n = 1 := by
-    rw [← mul_pow, inv_mul_cancel₀ hs, one_pow]
+  have hs : Real.sqrt b ^ n ≠ 0 := pow_ne_zero _ (Real.sqrt_pos.mpr hb).ne'
   calc
-    _ = (Real.sqrt b)⁻¹ ^ n *
+    _ = (Real.sqrt b ^ n)⁻¹ *
         (coeff n (quadraticInverse a b) * Real.sin (Real.arccos (a / Real.sqrt b))) := by
       ring
-    _ = (Real.sqrt b)⁻¹ ^ n *
-        (Real.sqrt b ^ n *
-          Real.sin (((n : ℝ) + 1) * Real.arccos (a / Real.sqrt b))) := by
-      rw [coeff_quadraticInverse_mul_sin_arccos hb hab]
-    _ = _ := by rw [← mul_assoc, hp, one_mul]
+    _ = _ := by rw [coeff_quadraticInverse_mul_sin_arccos hb hab, inv_mul_cancel_left₀ hs]
 
 /-- In the interior, the inverse quadratic coefficient is the usual sine quotient. -/
 theorem coeff_quadraticInverse_eq_sin_div {a b : ℝ} (hb : 0 < b)

@@ -144,19 +144,15 @@ theorem splits_of_stable {f g : ℝ[X]}
     (hf : HasPosLeadingCoeff f) (hg : HasPosLeadingCoeff g)
     (hstab : IsUpperHalfPlaneStable (hermiteBiehlerPolynomial f g)) :
     f.Splits ∧ g.Splits := by
-  constructor
-  · apply Polynomial.splits_of_all_roots_real
+  have key {p : ℝ[X]} (h : ∀ z : ℂ, 0 < z.im → (complexify p).eval z = 0 → False) :
+      p.Splits := by
+    apply Polynomial.splits_of_all_roots_real
     intro z hz
     by_contra him
-    rcases lt_or_gt_of_ne him with hlt | hgt
-    · exact no_upper_root_left_of_stable hstab hf (by simp [*]) (complexify_conj_root hz)
-    · exact no_upper_root_left_of_stable hstab hf hgt hz
-  · apply Polynomial.splits_of_all_roots_real
-    intro z hz
-    by_contra him
-    rcases lt_or_gt_of_ne him with hlt | hgt
-    · exact no_upper_root_right_of_stable hstab hg (by simp [*]) (complexify_conj_root hz)
-    · exact no_upper_root_right_of_stable hstab hg hgt hz
+    exact (lt_or_gt_of_ne him).elim (fun hlt => h _ (by simp [*]) (complexify_conj_root hz))
+      fun hgt => h z hgt hz
+  exact ⟨key fun _ hz => no_upper_root_left_of_stable hstab hf hz,
+    key fun _ hz => no_upper_root_right_of_stable hstab hg hz⟩
 
 /-- The real component of a stable Hermite--Biehler polynomial is either zero
 or split over the reals. No leading-sign hypothesis is needed. -/

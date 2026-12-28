@@ -27,14 +27,8 @@ private theorem staircaseSum_ofFn (m : ℕ) (f : Fin m → ℝ[X]) (i : Fin m) :
   | succ m ih =>
       refine Fin.cases ?_ (fun i => ?_) i
       · simp [List.ofFn_succ, List.sum_ofFn, staircaseSum, Fin.sum_univ_succ]
-      · change staircaseSum (List.ofFn f) (i.val + 1) = _
-        rw [List.ofFn_succ]
-        unfold staircaseSum
-        rw [List.take_succ_cons, List.drop_succ_cons, List.sum_cons,
-          Fin.sum_univ_succ]
-        simp only [Fin.succ_lt_succ_iff]
-        rw [← ih (fun j => f j.succ) i, ite_eq_left i.succ_pos]
-        unfold staircaseSum
+      · simp only [Fin.sum_univ_succ, Fin.succ_lt_succ_iff, ← ih (fun j => f j.succ) i]
+        simp [staircaseSum, List.ofFn_succ]
         ring
 
 /-- The list `[literalWordDescentRefined m r i]` over `i : Fin m`. -/

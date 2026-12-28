@@ -667,18 +667,13 @@ theorem smallParameterPreserving_singleton_zero {c : ℝ} (hc : c = 0 ∨ c = 1)
     SmallParameterPreserving c {0} := by
   refine ⟨1, zero_lt_one, fun β hβ _ p hp => ?_⟩
   have hkernel : IsRealRootedIn (Set.Icc (-1) 0) (kernel c) := by
-    rcases hc with rfl | rfl
-    · simpa only [kernel, map_zero, add_zero] using
-        (IsRealRootedIn.X (by norm_num : (0 : ℝ) ∈ Set.Icc (-1) 0)).pow 2
-    · have hlin := IsRealRootedIn.X_sub_C
-        (by norm_num : (-1 : ℝ) ∈ Set.Icc (-1) 0)
-      simpa only [kernel, map_one, map_neg, sub_neg_eq_add] using hlin.pow 2
+    have hr : -c ∈ Set.Icc (-1 : ℝ) 0 := by rcases hc with rfl | rfl <;> norm_num
+    simpa [kernel, sub_neg_eq_add] using (IsRealRootedIn.X_sub_C hr).pow 2
   have ht := (forall_isRealRootedIn_derivProductPowMap_iff (betaCoeff_zero β)
     (J := ({0} : Set ℝ)) (g := kernel c)
     (fun f q hf hq => betaProduct_isRealRootedIn_Icc hβ hf hq)).mpr (by
       intro r hr
-      have : r = 0 := Set.mem_singleton_iff.mp hr
-      simpa only [this, map_zero, sub_zero] using hkernel)
+      simpa only [Set.mem_singleton_iff.mp hr, map_zero, sub_zero] using hkernel)
   exact (ht p hp).splits
 
 /-- The two degenerate rows of the source-set classification hold exactly, for arbitrary
