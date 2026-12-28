@@ -3065,11 +3065,14 @@ public import RealRooted.ExponentialRows.SubstitutionMixedExamples
 public import RealRooted.ExponentialRows.SubstitutionMixedPreserver
 public import RealRooted.ExponentialRows.SubstitutionSubproducts
 public import RealRooted.Favard.JacobiPerturbation
+public import RealRooted.FiniteFreeAdditive.LeakeRyderConcavity
 public import RealRooted.FiniteFreeAdditive.LeakeRyderContinuity
 public import RealRooted.FiniteFreeAdditive.LeakeRyderDeformation
 public import RealRooted.FiniteFreeAdditive.LeakeRyderDegreeLoss
 public import RealRooted.FiniteFreeAdditive.LeakeRyderDegrees
+public import RealRooted.FiniteFreeAdditive.LeakeRyderDerivativePinching
 public import RealRooted.FiniteFreeAdditive.LeakeRyderDifferential
+public import RealRooted.FiniteFreeAdditive.LeakeRyderExtremal
 public import RealRooted.FiniteFreeAdditive.LeakeRyderInterlacing
 public import RealRooted.FiniteFreeAdditive.LeakeRyderLargestRoot
 public import RealRooted.FiniteFreeAdditive.LeakeRyderMatchedPinching
@@ -3078,6 +3081,7 @@ public import RealRooted.FiniteFreeAdditive.LeakeRyderPinchingBounds
 public import RealRooted.FiniteFreeAdditive.LeakeRyderRemainder
 public import RealRooted.FiniteFreeAdditive.LeakeRyderRootSign
 public import RealRooted.FiniteFreeAdditive.LeakeRyderRootWindow
+public import RealRooted.FiniteFreeAdditive.LeakeRyderSubmodularity
 public import RealRooted.FiniteFreeAdditive.LeakeRyderWeyl
 public import RealRooted.Hypergeometric.Hypergeometric3F2
 public import RealRooted.Hypergeometric.Hypergeometric3F2Coefficients
