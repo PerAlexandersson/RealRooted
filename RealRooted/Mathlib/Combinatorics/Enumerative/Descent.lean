@@ -169,19 +169,7 @@ theorem descentSet_map_strictAnti (l : List α) (f : α → β) (hf : StrictAnti
 theorem ascentSet_map_strictAnti (l : List α) (f : α → β) (hf : StrictAnti f) :
     (l.map f).ascentSet = l.descentSet := by
   ext i
-  constructor
-  · intro hi
-    obtain ⟨h, hlt⟩ := mem_ascentSet.mp hi
-    have h' : i + 1 < l.length := by simpa using h
-    refine mem_descentSet.mpr ⟨h', ?_⟩
-    rw [List.getElem_map, List.getElem_map] at hlt
-    exact hf.lt_iff_gt.mp hlt
-  · intro hi
-    obtain ⟨h, hlt⟩ := mem_descentSet.mp hi
-    have h' : i + 1 < (l.map f).length := by simpa using h
-    refine mem_ascentSet.mpr ⟨h', ?_⟩
-    rw [List.getElem_map, List.getElem_map]
-    exact hf hlt
+  simp [mem_ascentSet, mem_descentSet, hf.lt_iff_gt]
 
 /-- A strictly monotone map preserves descents. -/
 theorem descentSet_map_strictMono (l : List α) (f : α → β) (hf : StrictMono f) :
@@ -205,19 +193,7 @@ theorem descentSet_map_strictMono (l : List α) (f : α → β) (hf : StrictMono
 theorem ascentSet_map_strictMono (l : List α) (f : α → β) (hf : StrictMono f) :
     (l.map f).ascentSet = l.ascentSet := by
   ext i
-  constructor
-  · intro hi
-    obtain ⟨h, hlt⟩ := mem_ascentSet.mp hi
-    have h' : i + 1 < l.length := by simpa using h
-    refine mem_ascentSet.mpr ⟨h', ?_⟩
-    rw [List.getElem_map, List.getElem_map] at hlt
-    exact hf.lt_iff_lt.mp hlt
-  · intro hi
-    obtain ⟨h, hlt⟩ := mem_ascentSet.mp hi
-    have h' : i + 1 < (l.map f).length := by simpa using h
-    refine mem_ascentSet.mpr ⟨h', ?_⟩
-    rw [List.getElem_map, List.getElem_map]
-    exact hf hlt
+  simp [mem_ascentSet, hf.lt_iff_lt]
 
 /-- For a word with unequal adjacent letters, every adjacent position is an ascent or descent. -/
 theorem descentCount_add_ascentCount (l : List α) (hchain : l.IsChain (· ≠ ·)) :

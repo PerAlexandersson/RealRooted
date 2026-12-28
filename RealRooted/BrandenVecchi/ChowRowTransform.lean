@@ -286,15 +286,11 @@ private theorem chowRowTerm_isPF
   let a := (fs.take k).sum
   let b := (fs.drop k).sum
   have hab : IsReflectionInterlacingSeq n [a, b] := by simpa [a, b] using h.twoBlockSums k
-  have hadeg := hab.natDegree_le (f := a) (by simp)
   have hsum : fs.sum = a + b := by rw [← List.take_append_drop k fs, List.sum_append]
-  have hbdeg := hab.natDegree_le (f := b) (by simp)
-  have heq : X * chowS n fs.sum + (fs.drop k).sum =
-      (X * chowS n b + b) + X * chowS n a := by
-    rw [hsum, chowS_add_of_degree_le hadeg hbdeg]
-    simp only [a, b]
-    ring
-  exact heq.symm ▸ chowEndpointSum_isPF hab
+  convert chowEndpointSum_isPF hab using 1
+  rw [hsum, chowS_add_of_degree_le (hab.natDegree_le (f := a) (by simp))
+    (hab.natDegree_le (f := b) (by simp))]
+  ring
 
 /-- The direct transformed row is always a zero-aware nonnegative
 real-rooted interlacing sequence. -/

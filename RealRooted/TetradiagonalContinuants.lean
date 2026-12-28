@@ -151,15 +151,11 @@ theorem canonicalSecondFactor_nonneg_on_of_continuants {ell m : ℕ → ℝ} {N 
       (n + 1 < N → canonicalSecondFactor ell m n = 0 → m (n + 1) = 0) := by
   intro n hn
   obtain ⟨r, k, hrk, hpos, heq⟩ := canonicalSecondFactor_continuant hm hK n hn
-  refine ⟨?_, ?_⟩
-  · nlinarith [hK r (k + 1) (by lia)]
-  · intro hn' hz
-    have hcur : lowerContinuant ell m r (k + 1) = 0 := by
-      rw [hz, zero_mul] at heq
-      exact heq.symm
-    have hnext := hK r (k + 2) (by lia)
-    rw [lowerContinuant_add_two, hcur, mul_zero, zero_sub, hrk] at hnext
-    nlinarith [hm (n + 1) (by lia)]
+  refine ⟨by nlinarith [hK r (k + 1) (by lia)], fun hn' hz => ?_⟩
+  have hcur : lowerContinuant ell m r (k + 1) = 0 := by simpa [hz] using heq.symm
+  have hnext := hK r (k + 2) (by lia)
+  rw [lowerContinuant_add_two, hcur, mul_zero, zero_sub, hrk] at hnext
+  nlinarith [hm (n + 1) (by lia)]
 
 /-- The finite all-interval criterion, including all zero-pivot restart cases. -/
 theorem exists_nonnegativeLowerSplitOn_iff_continuants {ell m : ℕ → ℝ} (N : ℕ)

@@ -251,20 +251,15 @@ theorem negComp_binomialLift (n : Nat) (p : ℂ[X]) :
 
 theorem areApolar_negComp_iff (n : Nat) (f g : ℂ[X]) :
     AreApolar n (negComp f) (negComp g) ↔ AreApolar n f g := by
-  have : apolarPairing n (negComp f) (negComp g)
+  have key : apolarPairing n (negComp f) (negComp g)
       = (-1) ^ n * apolarPairing n f g := by
     simp only [apolarPairing, coeff_negComp, Finset.mul_sum]
     refine Finset.sum_congr rfl fun k hk ↦ ?_
-    have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-    have : (-1 : ℂ) ^ k * (-1 : ℂ) ^ k = 1 := by
-      rw [← pow_add, ← two_mul, pow_mul]
-      simp [*]
-    have : (-1 : ℂ) ^ (n - k) = (-1) ^ n * (-1) ^ k := by
-      have : (-1 : ℂ) ^ n = (-1) ^ (n - k) * (-1) ^ k := by rw [← pow_add, Nat.sub_add_cancel hkn]
-      grind
-    grind
-  unfold AreApolar
-  simp [*]
+    have : (-1 : ℂ) ^ n = (-1) ^ (n - k) * (-1) ^ k := by
+      rw [← pow_add, Nat.sub_add_cancel (Nat.le_of_lt_succ (Finset.mem_range.mp hk))]
+    rw [this]
+    ring
+  simp [AreApolar, key]
 
 theorem grace_apolarity_upperHalf {n : Nat} {b : ℝ} {f g : ℂ[X]}
     (hf : (binomialLift n f).natDegree = n) (hg : (binomialLift n g).natDegree = n)

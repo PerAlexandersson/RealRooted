@@ -22,18 +22,10 @@ theorem card_rootsAbove_eq_filter (p : ℝ[X]) (s : ℝ) :
     Multiset.card (rootsAbove p s)
       = ((rootMags p).filter (fun x => x < s)).length := by
   classical
-  have hcoe : ((rootMags p : List ℝ) : Multiset ℝ)
-      = p.roots.map (fun r : ℝ => -r) := by
-    rw [rootMags, Multiset.sort_eq]
-  have h₁ : ((rootMags p).filter (fun x => x < s)).length
-      = Multiset.card ((p.roots.map (fun r : ℝ => -r)).filter (fun x => x < s)) := by
-    rw [← hcoe]
-    rfl
-  rw [h₁, Multiset.filter_map, Multiset.card_map, rootsAbove]
+  rw [rootsAbove, rootMags, ← Multiset.coe_card, ← Multiset.filter_coe, Multiset.sort_eq,
+    Multiset.filter_map, Multiset.card_map]
   congr 1
-  refine Multiset.filter_congr (fun ξ _ => ?_)
-  simp only [Function.comp_apply]
-  constructor <;> intro h <;> linarith
+  exact Multiset.filter_congr fun ξ _ => by simp [neg_lt]
 
 /-- A sorted root magnitude at least `s` bounds the thresholded count by its index. -/
 theorem card_le_of_rootSeq_ge {p : ℝ[X]} {s : ℝ} {i : ℕ}

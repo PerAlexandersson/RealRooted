@@ -136,18 +136,13 @@ theorem card_roots_reflect_Ioi {p : K[X]} (hp : p.Splits) (h0 : p.coeff 0 ≠ 0)
     {N : ℕ} (hN : p.natDegree ≤ N) {a : K} (ha : 0 < a) :
     ((reflect N p).roots.filter (fun x => a < x)).card =
       (p.roots.filter (fun r => 0 < r ∧ r < a⁻¹)).card := by
-  have hpad : Multiset.filter (fun x => a < x)
-      ((N - p.natDegree) • ({0} : Multiset K)) = 0 := by
-    rw [Multiset.filter_nsmul, Multiset.filter_singleton,
-      ite_eq_right (not_lt_of_ge ha.le)]
-    simp
   rw [Polynomial.reflect_eq_X_pow_mul_reverse p hN,
     Polynomial.roots_mul
       (mul_ne_zero (pow_ne_zero _ Polynomial.X_ne_zero)
         (reverse_ne_zero_of_coeff_zero_ne h0)),
     Multiset.filter_add, Multiset.card_add, Polynomial.roots_pow,
-    Polynomial.roots_X, card_roots_reverse_Ioi hp h0 ha, hpad,
-    Multiset.card_zero, zero_add]
+    Polynomial.roots_X, card_roots_reverse_Ioi hp h0 ha]
+  simp [Multiset.filter_nsmul, Multiset.filter_singleton, not_lt_of_ge ha.le]
 
 /-- Strict-upper root-count transport under reversal at a negative threshold,
 assuming all original roots are strictly negative. -/

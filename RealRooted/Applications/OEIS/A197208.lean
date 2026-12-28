@@ -95,12 +95,8 @@ private lemma coeff_eq_coefficientValue (n k : ℕ) :
       coefficientValue n k := by
     rw [h, h, h, coefficientValue]
     push_cast
-    rw [show ((n : ℤ) + 2 - (k + 2)) = n - k by ring,
-      show ((n : ℤ) + 3 - (k + 1)) = n + 2 - k by ring]
-    ring
-  rw [coeff_hexagonPolynomial, ← hq]
-  push_cast
-  ring
+    ring_nf
+  simp [coeff_hexagonPolynomial, ← hq]
 
 private lemma reciprocalFactorial_eq (a : ℤ) :
     reciprocalFactorial a = ((a : ℚ) + 1) * reciprocalFactorial (a + 1) := by

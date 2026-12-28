@@ -49,14 +49,9 @@ private theorem applyMonomialDifferential_mapDomain_rename_mul
     applyMonomialDifferential (d.mapDomain f)
         (MvPolynomial.rename f G * K) =
       MvPolynomial.rename f (applyMonomialDifferential d G) * K := by
-  induction d using Finsupp.induction with
-  | zero => simp
-  | single_add i n d hi hn ih =>
-      rw [Finsupp.mapDomain_add, applyMonomialDifferential_comp,
-        Finsupp.mapDomain_single, applyMonomialDifferential_single_nat,
-        ih, iteratedPDerivAt_rename_mul_of_notMem f hf i n _ K (hK i),
-        ← applyMonomialDifferential_single_nat,
-        ← applyMonomialDifferential_comp]
+  induction d using Finsupp.induction <;>
+    simp_all [Finsupp.mapDomain_add, applyMonomialDifferential_comp,
+      applyMonomialDifferential_single_nat, iteratedPDerivAt_rename_mul_of_notMem f hf]
 
 private theorem applyNegDifferential_rename_mul
     {R sigma tau : Type*} [CommRing R] [Fintype sigma] [Fintype tau]

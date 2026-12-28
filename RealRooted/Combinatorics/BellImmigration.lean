@@ -97,17 +97,12 @@ theorem bellImmigration_interl_of_adjacency {j : ℕ} (hj : 3 ≤ j)
       Interl (thresholdBell j k) (thresholdBell j (k + 1)))
     (k : ℕ) {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 1) :
     Interl (bellImmigration j k t) (thresholdBell j (k + 1)) := by
+  have := sub_nonneg.mpr ht1
   rw [bellImmigration_eq_sum_bernstein]
-  apply Interl.finsetSum_right_of_nonneg
-  · intro i hi
-    exact (bellPascalState_interl_of_adjacency hj hadj k i
-      (by have := mem_range.mp hi; lia)).C_mul_left_of_nonneg
-      (mul_nonneg (mul_nonneg (by positivity) (pow_nonneg ht _))
-        (pow_nonneg (sub_nonneg.mpr ht1) _))
-  · intro i _
-    exact hasNonnegCoeffs_C_mul
-      (mul_nonneg (mul_nonneg (by positivity) (pow_nonneg ht _))
-        (pow_nonneg (sub_nonneg.mpr ht1) _)) (bellPascalState_hasNonnegCoeffs j k i)
+  exact Interl.finsetSum_right_of_nonneg _ _ _
+    (fun i hi => (bellPascalState_interl_of_adjacency hj hadj k i
+      (by have := mem_range.mp hi; lia)).C_mul_left_of_nonneg (by positivity))
+    fun i _ => hasNonnegCoeffs_C_mul (by positivity) (bellPascalState_hasNonnegCoeffs j k i)
 
 /-- The entire singleton-immigration interval consists of PF polynomials. -/
 theorem bellImmigration_isPFPolynomial_of_adjacency {j : ℕ} (hj : 3 ≤ j)

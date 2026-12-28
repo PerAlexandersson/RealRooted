@@ -37,20 +37,16 @@ omit [Fintype P] in
 lattice sends an element to a set of cardinality its rank. -/
 private theorem card_orderIso_eq_rk {n : ℕ} {rk : P → ℕ} (hP : IsSimplicialPoset P n rk)
     (x : P) (e : Set.Iic x ≃o Finset (Fin (rk x))) (y : Set.Iic x) : (e y).card = rk y := by
-  have h1 : Nat.card (Set.Iic y.1) = 2 ^ rk y.1 := hP.natCard_Iic y.1
-  have h2 : Nat.card (Set.Iic y.1) = Nat.card {z : Set.Iic x // z ≤ y} :=
+  have h1 : Nat.card {z : Set.Iic x // z ≤ y} = Nat.card (Set.Iic y.1) :=
     Nat.card_congr
-      { toFun := fun w => ⟨⟨w.1, w.2.trans y.2⟩, w.2⟩
-        invFun := fun z => ⟨z.1.1, z.2⟩
-        left_inv := fun w => rfl
-        right_inv := fun z => rfl }
-  have h3 : Nat.card {z : Set.Iic x // z ≤ y} = Nat.card {d : Finset (Fin (rk x)) // d ≤ e y} :=
+      (Equiv.subtypeSubtypeEquivSubtype (q := (· ≤ y.1)) fun hw => hw.trans y.2)
+  have h2 : Nat.card {z : Set.Iic x // z ≤ y} = Nat.card {d : Finset (Fin (rk x)) // d ≤ e y} :=
     Nat.card_congr (e.toEquiv.subtypeEquiv fun z => e.le_iff_le.symm)
-  have h4 : Nat.card {d : Finset (Fin (rk x)) // d ≤ e y} = 2 ^ (e y).card := by
+  have h3 : Nat.card {d : Finset (Fin (rk x)) // d ≤ e y} = 2 ^ (e y).card := by
     rw [← Finset.card_powerset, ← Fintype.card_coe, ← Nat.card_eq_fintype_card]
     exact Nat.card_congr (Equiv.subtypeEquivRight fun d => Finset.mem_powerset.symm)
-  have h5 : 2 ^ (e y).card = 2 ^ rk y.1 := by rw [← h4, ← h3, ← h2, h1]
-  exact Nat.pow_right_injective (le_refl 2) h5
+  exact Nat.pow_right_injective (le_refl 2)
+    (h3.symm.trans (h2.symm.trans (h1.trans (hP.natCard_Iic y.1))))
 
 /-- The recursion for chain counts in a graded simplicial poset. -/
 theorem chainCount_succ_of_isSimplicialPoset {n : ℕ} {rk : P → ℕ}

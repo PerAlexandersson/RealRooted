@@ -65,15 +65,9 @@ theorem coeff_gammaPolynomial_add_two (N k : ℕ) :
           (((N - k).factorial : ℝ) / ((N + 1 - 2 * k).factorial : ℝ) *
             (compressionSourcePolynomial N).coeff k)
       else 0 := by
-  rw [gammaPolynomial_add_two, coeff_C_mul, coeff_compression]
-  by_cases h : 2 * k ≤ N + 1
-  · rw [ite_eq_left h, ite_eq_left (by lia), multiplier, ite_eq_left (by lia)]
-  · rw [ite_eq_right h]
-    by_cases hk : k ≤ N
-    · rw [ite_eq_left hk, multiplier, ite_eq_right (by lia)]
-      simp
-    · rw [ite_eq_right hk]
-      simp
+  rw [gammaPolynomial_add_two, coeff_C_mul, coeff_compression, multiplier]
+  split_ifs <;> simp
+  lia
 
 /-- The coefficients of `Γ_{N+2}` of index `k` with `2 k ≤ N + 1` are positive. -/
 theorem coeff_gammaPolynomial_add_two_pos {N k : ℕ} (hk : 2 * k ≤ N + 1) :

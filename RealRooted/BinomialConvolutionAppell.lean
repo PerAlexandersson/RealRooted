@@ -27,17 +27,12 @@ theorem binomialConvolution_normalized (P Q : ℕ → ℝ[X]) (a b : ℝ) (n : �
     binomialConvolution P Q (a / (a + b)) (b / (a + b)) n =
       C (((a + b) ^ n)⁻¹) * binomialConvolution P Q a b n := by
   rw [binomialConvolution, binomialConvolution, mul_sum]
-  apply sum_congr rfl
-  intro k hk
-  have hkn : k ≤ n := mem_range_succ_iff.mp hk
-  have hs : (a / (a + b)) ^ k * (b / (a + b)) ^ (n - k) =
-      ((a + b) ^ n)⁻¹ * a ^ k * b ^ (n - k) := by
-    rw [div_pow, div_pow, div_mul_div_comm, ← pow_add, Nat.add_sub_of_le hkn]
-    ring
-  rw [show (n.choose k : ℝ) * (a / (a + b)) ^ k * (b / (a + b)) ^ (n - k) =
-      (n.choose k : ℝ) * ((a / (a + b)) ^ k * (b / (a + b)) ^ (n - k)) by ring,
-    hs]
-  simp only [map_mul]
+  refine sum_congr rfl fun k hk => ?_
+  have hn : (a + b) ^ n = (a + b) ^ k * (a + b) ^ (n - k) := by
+    rw [← pow_add, Nat.add_sub_of_le (mem_range_succ_iff.mp hk)]
+  rw [← mul_assoc, ← mul_assoc, ← C_mul]
+  congr 3
+  rw [hn]
   ring
 
 /-- The Appell derivative recurrence through degree `N`, including a constant zeroth row.

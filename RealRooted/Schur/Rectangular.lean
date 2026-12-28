@@ -33,13 +33,9 @@ theorem checkerboard_activeMatrix_rectangular (r j n : ℕ) :
       (fun i => (columnIndex (fun _ : Fin n => 0) i : ℤ)) j := by
   apply activeMatrix_checkerboard_of_sign
   intro p q hactive
-  have hp := p.isLt
-  have hq := q.isLt
-  have hrel : r + q.val = j + p.val := by
-    dsimp [columnIndex] at hactive
-    lia
   apply neg_one_pow_congr
   simp only [Nat.even_iff]
+  dsimp [columnIndex] at hactive
   lia
 
 /-- The checkerboard definition is exactly substitution of the signed moving

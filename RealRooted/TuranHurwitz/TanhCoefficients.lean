@@ -34,13 +34,9 @@ theorem coeff_even_tanhKernel_roots {d : ℝ} (hd : 0 < d) (n : ℕ) :
   obtain ⟨hp, hs, hr⟩ := coeff_even_hyperbolicKernel_roots hd n
   rw [coeff_even_tanhKernel]
   have hne : (PowerSeries.coeff (2 * n) (hyperbolicKernel d)).comp (X - 1) ≠ 0 := by
-    simpa only [map_neg, map_one, sub_eq_add_neg] using
-      (comp_X_add_C_ne_zero_iff (t := (-1 : ℝ))).mpr hp
-  refine ⟨hne, by simpa using hs.comp_X_sub_C 1, ?_⟩
-  intro r hroot
-  have heval := (mem_roots hne).mp hroot
-  rw [IsRoot.def, eval_comp, eval_sub, eval_X, eval_one] at heval
-  have h := hr (r - 1) ((mem_roots hp).mpr heval)
+    simpa [sub_eq_add_neg] using (comp_X_add_C_ne_zero_iff (t := (-1 : ℝ))).mpr hp
+  refine ⟨hne, by simpa using hs.comp_X_sub_C 1, fun r hroot => ?_⟩
+  have h := hr (r - 1) ((mem_roots hp).mpr (by simpa using (mem_roots hne).mp hroot))
   constructor <;> linarith [h.1, h.2]
 
 /-- Extending a split interval-rooted real polynomial gives roots in the unit disk. -/

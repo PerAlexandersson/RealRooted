@@ -44,15 +44,9 @@ theorem coeff_coeff_subst_binomialSeries_neg_div_eq_sum
       ∑ j ∈ (Finset.range (n + 1)).erase 0,
         Ring.multichoose a j / a *
           ((-1 : ℝ) ^ j * (coeff n ((H - 1) ^ j)).coeff k) := by
-  have hG : constantCoeff (H - 1) = 0 := by simp [hH]
-  rw [coeff_coeff_subst_binomialSeries_neg_eq_sum_range (H - 1) hG]
-  have hz : ((-1 : ℝ) ^ (0 : ℕ) * Ring.multichoose a 0) *
-      (coeff n ((H - 1) ^ (0 : ℕ))).coeff k = 0 := by simp [hn]
-  rw [← Finset.sum_erase_add _ _ (show 0 ∈ Finset.range (n + 1) by simp), hz, add_zero,
-    Finset.sum_div]
-  apply Finset.sum_congr rfl
-  intro j _
-  ring
+  rw [coeff_coeff_subst_binomialSeries_neg_eq_sum_range (H - 1) (by simp [hH]),
+    Finset.sum_erase _ (by simp [hn]), Finset.sum_div]
+  exact Finset.sum_congr rfl fun j _ => by ring
 
 /-- The parameter coefficients of a formal negative power, normalized by
 its positive exponent parameter, converge to the coefficients of the
