@@ -166,14 +166,10 @@ private theorem iteratedPDerivAt_inr_mul_rename
         (MvPolynomial.rename Sum.inl G * MvPolynomial.rename Sum.inr K) =
       MvPolynomial.rename Sum.inl G *
         MvPolynomial.rename Sum.inr (iteratedPDerivAt j n K) := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      simp only [iteratedPDerivAt, ih, MvPolynomial.pderiv_mul,
-        MvPolynomial.pderiv_eq_zero_of_notMem_vars
-          (MvPolynomial.inr_notMem_vars_rename_inl j G),
-        MvPolynomial.pderiv_rename Sum.inr_injective]
-      simp
+  induction n <;>
+    simp [iteratedPDerivAt, *,
+      MvPolynomial.pderiv_eq_zero_of_notMem_vars (MvPolynomial.inr_notMem_vars_rename_inl j G),
+      MvPolynomial.pderiv_rename Sum.inr_injective]
 
 private theorem applyMonomialDifferential_mapDomain_inr_mul_rename
     {R sigma tau : Type*} [CommRing R] [Fintype sigma] [Fintype tau]
@@ -216,14 +212,9 @@ private theorem iteratedPDerivAt_inl_rename_mul
         (MvPolynomial.rename Sum.inl G * MvPolynomial.rename Sum.inr K) =
       MvPolynomial.rename Sum.inl (iteratedPDerivAt i n G) *
         MvPolynomial.rename Sum.inr K := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      simp only [iteratedPDerivAt, ih, MvPolynomial.pderiv_mul,
-        MvPolynomial.pderiv_rename Sum.inl_injective,
-        MvPolynomial.pderiv_eq_zero_of_notMem_vars
-          (MvPolynomial.inl_notMem_vars_rename_inr i K)]
-      simp
+  induction n <;>
+    simp [iteratedPDerivAt, *, MvPolynomial.pderiv_rename Sum.inl_injective, mul_comm,
+      MvPolynomial.pderiv_eq_zero_of_notMem_vars (MvPolynomial.inl_notMem_vars_rename_inr i K)]
 
 private theorem applyMonomialDifferential_mapDomain_inl_rename_mul
     {R sigma tau : Type*} [CommRing R] [Fintype sigma] [Fintype tau]

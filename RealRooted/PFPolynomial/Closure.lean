@@ -83,15 +83,11 @@ theorem isUpperHalfPlaneStable_of_tendsto_eval_of_natDegree_le
     (heval : ∀ z, Tendsto (fun k => (p k).eval z) atTop (𝓝 (p₀.eval z))) :
     IsUpperHalfPlaneStable p₀ := by
   intro z hz hzero
-  have hzroot : z ∈ p₀.roots := mem_roots'.mpr ⟨hp₀, hzero⟩
-  have hzclosed : z ∈ {w : ℂ | w.im ≤ 0} := by
-    apply Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le
-      (isClosed_le Complex.continuous_im continuous_const) hdeg
-      (fun k w hw => ?_) heval z hzroot
-    rcases hstable k with hkzero | hkstable
-    · simp [hkzero] at hw
-    · exact le_of_not_gt fun hwim => hkstable w hwim (mem_roots'.mp hw).2
-  exact (not_le_of_gt hz) hzclosed
+  refine not_le_of_gt hz (Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le
+    (S := {w : ℂ | w.im ≤ 0}) (isClosed_le Complex.continuous_im continuous_const) hdeg
+    (fun k w hw => (hstable k).elim (fun hk => by simp [hk] at hw) fun hk =>
+      le_of_not_gt fun hwim => hk w hwim (mem_roots'.mp hw).2)
+    heval z (mem_roots'.mpr ⟨hp₀, hzero⟩))
 
 private theorem interl_of_pf_coeff_tendsto_of_natDegree_le_stable {f : ℝ[X]}
     (hf : IsPFPolynomial f) {c : ℂ} (hc : c ≠ 0) :

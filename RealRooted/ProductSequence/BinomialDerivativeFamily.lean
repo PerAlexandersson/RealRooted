@@ -73,17 +73,11 @@ private lemma iterate_derivative_euler (r n : ℕ) :
     X * derivative^[r + 1] (X ^ (r + 1) * (1 + X) ^ (n + 1)) +
         C (n + 1 : ℝ) * derivative^[r] (X ^ (r + 1) * (1 + X) ^ n) =
       C (n + 2 : ℝ) * derivative^[r] (X ^ (r + 1) * (1 + X) ^ (n + 1)) := by
-  have hbase := derivative_X_pow_mul_one_add_X_pow_euler (r + 1) n
-  nth_rewrite 1 [mul_comm] at hbase
-  have h := congrArg (derivative^[r]) hbase
-  rw [iterate_derivative_add_real,
-    Polynomial.iterate_derivative_derivative_mul_X,
-    Polynomial.iterate_derivative_C_mul,
-    Polynomial.iterate_derivative_C_mul] at h
+  have h := congrArg (derivative^[r]) (derivative_X_pow_mul_one_add_X_pow_euler (r + 1) n)
+  rw [mul_comm X, iterate_derivative_add_real, Polynomial.iterate_derivative_derivative_mul_X,
+    Polynomial.iterate_derivative_C_mul, Polynomial.iterate_derivative_C_mul] at h
   push_cast at h
-  simp only [map_add, map_one, nsmul_eq_mul] at h
-  simp only [map_add, map_one]
-  simp only [Polynomial.C_eq_natCast, Polynomial.C_ofNat] at h ⊢
+  simp only [map_add, map_one, nsmul_eq_mul, Polynomial.C_eq_natCast, Polynomial.C_ofNat] at h ⊢
   linear_combination h
 
 private theorem iterate_derivative_X_pow_mul_one_add_X_pow_add_two (r n : ℕ) :

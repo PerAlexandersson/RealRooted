@@ -315,18 +315,14 @@ theorem isSigned_iff_repeated_isNegative {q p : ℕ}
     (data : RunLengthData (SignedLetter q p)) :
     data.IsSigned ↔
       ∀ run ∈ data.runs, 1 < run.2 → run.1.IsNegative := by
-  constructor
-  · intro hsigned run hrun hrepeated
-    rcases SignedLetter.isNegative_or_isPositive run.1 with hnegative | hpositive
-    · exact hnegative
-    · have hone := hsigned run hrun hpositive
-      lia
-  · intro hrepeated run hrun hpositive
-    by_contra hone
-    have hpos := data.lengths_pos run hrun
-    have hnegative := hrepeated run hrun (by lia)
+  refine ⟨fun hsigned run hrun hrepeated => ?_, fun hrepeated run hrun hpositive => ?_⟩
+  · refine (SignedLetter.isNegative_or_isPositive run.1).resolve_right fun hpositive => ?_
+    have := hsigned run hrun hpositive
+    lia
+  · by_contra hone
+    have := data.lengths_pos run hrun
     exact SignedLetter.not_isNegative_and_isPositive run.1
-      ⟨hnegative, hpositive⟩
+      ⟨hrepeated run hrun (by lia), hpositive⟩
 
 private theorem blocks_isChain_signedAdjacent {q p : ℕ}
     (data : RunLengthData (SignedLetter q p)) :

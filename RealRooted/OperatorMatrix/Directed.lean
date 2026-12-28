@@ -243,18 +243,13 @@ theorem isPFPolynomial_add_X_mul_derivative_of_interl
     {p q : ℝ[X]} (hp : IsPFPolynomial p) (hq : IsPFPolynomial q)
     (hpq : Interl p q) :
     IsPFPolynomial (q + X * p.derivative) := by
+  by_cases hp0 : p = 0
+  · simpa [hp0, theta] using hq
+  have hnn := (theta_preserves_pf hp).hasNonnegCoeffs
   have hinterl : Interl p (q + theta p) :=
-    interl_add_right_of_common_left_of_nonneg hpq hp.interl_theta hq.hasNonnegCoeffs
-      (theta_preserves_pf hp).hasNonnegCoeffs
-  have hpf : IsPFPolynomial (q + theta p) := by
-    by_cases hp0 : p = 0
-    · simpa [hp0, theta] using hq
-    apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
-      (hq.hasNonnegCoeffs.add (theta_preserves_pf hp).hasNonnegCoeffs)
-    by_cases hzero : q + theta p = 0
-    · exact Or.inl hzero
-    · exact Or.inr (hinterl.toStrictInterl_of_ne hp0 hzero).2.1.2
-  simpa [theta] using hpf
+    interl_add_right_of_common_left_of_nonneg hpq hp.interl_theta hq.hasNonnegCoeffs hnn
+  simpa [theta] using IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits (hq.hasNonnegCoeffs.add hnn)
+    ((eq_or_ne (q + theta p) 0).imp_right fun hz => (hinterl.toStrictInterl_of_ne hp0 hz).2.1.2)
 
 /-- Coprime, strictly negative inputs satisfy the directed mixed differential lemma. -/
 theorem interl_derivative_add_derivative_add_X_mul_derivative_of_isCoprime

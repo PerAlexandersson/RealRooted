@@ -59,18 +59,13 @@ private theorem ite_add_ite_sign_le {a b : ℝ} (ha : a ≠ 0) {d e : ℕ} (hde 
     ((if SignType.sign a = -SignType.sign b then 1 else 0) +
       if SignType.sign ((-1) ^ d * a) = -SignType.sign ((-1) ^ e * b) then 1 else 0) ≤
       d - e := by
-  rcases Nat.lt_or_ge (e + 1) d with h | h
+  obtain h | rfl : e + 1 < d ∨ d = e + 1 := by lia
   · split_ifs <;> lia
-  · obtain rfl : d = e + 1 := by lia
-    have hs : SignType.sign a ≠ 0 := by simpa using ha
-    rw [pow_succ, mul_neg_one, neg_mul]
+  · have hs : SignType.sign a ≠ 0 := by simpa using ha
     rcases neg_one_pow_eq_or ℝ e with he | he <;>
-      · rw [he, Nat.add_sub_cancel_left]
-        simp only [one_mul, neg_mul, neg_neg, Left.sign_neg]
-        generalize SignType.sign a = s at hs
-        generalize SignType.sign b = t
-        revert hs
-        cases s <;> cases t <;> decide
+      simp only [pow_succ, he, mul_neg_one, neg_mul, one_mul, neg_neg, Left.sign_neg,
+        Nat.add_sub_cancel_left] <;>
+      generalize SignType.sign a = s at hs <;> generalize SignType.sign b = t <;> decide +revert
 
 /-- Descartes-type bound: the sign variations of `p` and of `p(-X)`, together with the
 multiplicity of the root `0`, do not exceed the degree. -/

@@ -149,19 +149,12 @@ def jacobi11NormalizedPolynomial (n : ℕ) : ℝ[X] :=
 `1` at `1`. -/
 theorem jacobi11NormalizedPolynomial_eval_one (n : ℕ) :
     (jacobi11NormalizedPolynomial n).eval 1 = 1 := by
-  rw [jacobi11NormalizedPolynomial]
-  simp only [Polynomial.eval_finsetSum, Polynomial.eval_mul,
-    Polynomial.eval_pow, Polynomial.eval_C, Polynomial.eval_sub,
-    Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-  rw [Finset.sum_eq_single n]
-  · rw [jacobi11TransportCoeff, Nat.choose_succ_self_right]
-    norm_num
-    positivity
-  · intro k hkmem hk_ne
-    have hk_le : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hkmem)
-    have hk_lt : k < n := lt_of_le_of_ne hk_le hk_ne
-    have hsub_pos : 0 < n - k := Nat.sub_pos_of_lt hk_lt
-    simp [hsub_pos.ne']
+  rw [jacobi11NormalizedPolynomial, Polynomial.eval_finsetSum, Finset.sum_eq_single n]
+  · norm_num [jacobi11TransportCoeff, Nat.choose_succ_self_right,
+      div_self (Nat.cast_add_one_ne_zero n : (n + 1 : ℝ) ≠ 0)]
+  · intro k hk hkn
+    have : k < n := (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)).lt_of_ne hkn
+    simp [Nat.sub_ne_zero_of_lt this]
   · simp
 
 private theorem jacobi11Transport_denominator_cancel

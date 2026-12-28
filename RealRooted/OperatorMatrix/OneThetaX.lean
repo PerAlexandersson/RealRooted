@@ -598,16 +598,11 @@ private theorem isPFPolynomial_theta_add_right
     IsPFPolynomial (RealRooted.theta p + q) := by
   by_cases hp0 : p = 0
   · simpa [hp0, RealRooted.theta] using hq
-  have htheta := theta_preserves_pf hp
-  have hnonneg : HasNonnegCoeffs (RealRooted.theta p + q) :=
-    htheta.hasNonnegCoeffs.add hq.hasNonnegCoeffs
+  have htheta := (theta_preserves_pf hp).hasNonnegCoeffs
   have hinterl : Interl p (RealRooted.theta p + q) :=
-    interl_add_right_of_common_left_of_nonneg hp.interl_theta hpq
-      htheta.hasNonnegCoeffs hq.hasNonnegCoeffs
-  apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits hnonneg
-  by_cases hzero : RealRooted.theta p + q = 0
-  · exact Or.inl hzero
-  · exact Or.inr (hinterl.toStrictInterl_of_ne hp0 hzero).2.1.2
+    interl_add_right_of_common_left_of_nonneg hp.interl_theta hpq htheta hq.hasNonnegCoeffs
+  exact IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits (htheta.add hq.hasNonnegCoeffs)
+    ((eq_or_ne _ 0).imp_right fun hz => (hinterl.toStrictInterl_of_ne hp0 hz).2.1.2)
 
 private theorem isPFPolynomial_add_derivative_of_interl
     {p q : ℝ[X]} (hp : IsPFPolynomial p) (hq : IsPFPolynomial q)
@@ -615,16 +610,12 @@ private theorem isPFPolynomial_add_derivative_of_interl
     IsPFPolynomial (p + q.derivative) := by
   by_cases hq0 : q = 0
   · simpa [hq0] using hp
-  have hqder := hq.derivative
-  have hnonneg : HasNonnegCoeffs (p + q.derivative) :=
-    hp.hasNonnegCoeffs.add hqder.hasNonnegCoeffs
+  have hqder := hq.derivative.hasNonnegCoeffs
   have hinterl : Interl (p + q.derivative) q :=
     interl_add_left_of_common_right_of_nonneg hpq hq.derivative_interl_self
-      hp.hasNonnegCoeffs hqder.hasNonnegCoeffs
-  apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits hnonneg
-  by_cases hzero : p + q.derivative = 0
-  · exact Or.inl hzero
-  · exact Or.inr (hinterl.toStrictInterl_of_ne hzero hq0).1.2
+      hp.hasNonnegCoeffs hqder
+  exact IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits (hp.hasNonnegCoeffs.add hqder)
+    ((eq_or_ne _ 0).imp_right fun hz => (hinterl.toStrictInterl_of_ne hz hq0).1.2)
 
 private theorem isPFPolynomial_X_mul_add_right
     {p q : ℝ[X]} (hp : IsPFPolynomial p) (hq : IsPFPolynomial q)

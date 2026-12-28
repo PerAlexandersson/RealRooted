@@ -364,14 +364,10 @@ theorem isLimitOfZeros_hessenbergSymbol_of_simple_roots {ι : Type*}
     (hmini : ∀ k ∈ s, ‖w i‖ ≤ ‖w k‖) (hminj : ∀ k ∈ s, ‖w j‖ ≤ ‖w k‖) :
     Complex.IsLimitOfZeros
       (fun n t => (laurentSection (hessenbergSymbol Q) n).charpoly.eval t) t₀ := by
-  obtain ⟨r, hr, z, hz0, hza, hzi, hzf⟩ :=
-    exists_ball_hessenberg_roots Q hQ hdeg s w t₀ a hinj hf
-  apply isLimitOfZeros_hessenbergSymbol_of_roots Q hQ s z (fun _ => a) hr
-    hza hzi hzf hi hj hij
-  · intro k hk
-    simpa only [hz0 i hi, hz0 k hk] using hmini k hk
-  · intro k hk
-    simpa only [hz0 j hj, hz0 k hk] using hminj k hk
+  obtain ⟨r, hr, z, hz0, hza, hzi, hzf⟩ := exists_ball_hessenberg_roots Q hQ hdeg s w t₀ a hinj hf
+  exact isLimitOfZeros_hessenbergSymbol_of_roots Q hQ s z (fun _ => a) hr hza hzi hzf hi hj hij
+    (fun k hk => by simpa only [hz0 i hi, hz0 k hk] using hmini k hk)
+    fun k hk => by simpa only [hz0 j hj, hz0 k hk] using hminj k hk
 
 /-- At a parameter with simple inverse roots, a unique smallest root gives an eventually
 zero-free neighborhood for the actual Toeplitz characteristic polynomials. -/

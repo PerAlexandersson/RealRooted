@@ -384,17 +384,10 @@ theorem isRoot_add_right_iff_parameter_eq_of_no_common
     (hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r)
     (hmu : 0 < mu) :
     (f + C mu * g).IsRoot x ↔ mu = -f.eval x / g.eval x := by
-  constructor
-  · intro hroot
-    exact
-      (isRoot_add_right_iff_parameter_eq
-        (eval_right_ne_zero_of_isRoot_add_right_of_no_common hno hroot)).mp hroot
-  · intro hmu_eq
-    have hgx : g.eval x ≠ 0 := by
-      intro hgx
-      have hmu0 : mu = 0 := by simpa [hgx] using hmu_eq
-      exact hmu.ne' hmu0
-    exact (isRoot_add_right_iff_parameter_eq hgx).mpr hmu_eq
+  refine ⟨fun hroot => (isRoot_add_right_iff_parameter_eq
+    (eval_right_ne_zero_of_isRoot_add_right_of_no_common hno hroot)).mp hroot, fun hmu_eq => ?_⟩
+  exact (isRoot_add_right_iff_parameter_eq
+    fun hgx => hmu.ne' (by simpa [hgx] using hmu_eq)).mpr hmu_eq
 
 /-- A fixed threshold can be a root of a no-common right pencil for at most one
 parameter. -/

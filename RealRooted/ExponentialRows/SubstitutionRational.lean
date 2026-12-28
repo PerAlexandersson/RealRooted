@@ -35,14 +35,11 @@ theorem isPFPolynomial_exponentialSubstitution_of_rational_ode
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hl : 0 ≤ l) (hd : 0 ≤ d)
     {p : ℝ[X]} (hp : IsPFPolynomial p) :
     IsPFPolynomial (exponentialSubstitution P p) := by
-  apply isPFPolynomial_map_of_rational_substitution_rule (exponentialSubstitution P) hb hl hd
-  · intro q hq
-    exact hasNonnegCoeffs_exponentialSubstitution hP
-      (coeff_nonneg_of_rational_substitution_ode hP hode ha hb hl hd) hq
-  · exact coeff_zero_exponentialSubstitution hP
-  · exact exponentialSubstitution_one hP
-  · exact exponentialSubstitution_linear_mul_of_rational_ode hP hode
-  · exact hp
+  exact isPFPolynomial_map_of_rational_substitution_rule (exponentialSubstitution P) hb hl hd
+    (fun _ => hasNonnegCoeffs_exponentialSubstitution hP
+      (coeff_nonneg_of_rational_substitution_ode hP hode ha hb hl hd))
+    (coeff_zero_exponentialSubstitution hP) (exponentialSubstitution_one hP)
+    (exponentialSubstitution_linear_mul_of_rational_ode hP hode) hp
 
 /-- Rational-ODE substitution preserves every directed weak PF interlacing,
 including vanishing images. -/
