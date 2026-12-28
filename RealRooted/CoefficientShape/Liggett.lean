@@ -106,21 +106,12 @@ private def ker (a : ℕ → ℝ) (k j : ℕ) : ℝ := if j ≤ k then a (k - j)
 
 private theorem conv_eq_ker_sum (a u : ℕ → ℝ) (k L : ℕ) (hL : k < L) :
     conv a u k = ∑ j ∈ range L, ker a k j * u j := by
-  have h1 : conv a u k = ∑ j ∈ range (k + 1), ker a k j * u j := by
-    unfold conv natCauchyConvolution
-    rw [← sum_range_reflect]
-    refine sum_congr rfl fun j hj => ?_
-    rw [mem_range] at hj
-    unfold ker
-    rw [ite_eq_left (by lia)]
-    have e1 : k + 1 - 1 - j = k - j := by lia
-    have e2 : k - (k - j) = j := by lia
-    rw [e1, e2]
-  rw [h1]
-  refine sum_subset (range_subset_range.2 (by lia)) fun j _ hj => ?_
+  unfold conv natCauchyConvolution
+  rw [← sum_range_reflect, ← sum_subset (range_subset_range.2 (by lia : k + 1 ≤ L))
+    fun j _ hj => by rw [ker, ite_eq_right (by simpa using hj), zero_mul]]
+  refine sum_congr rfl fun j hj => ?_
   rw [mem_range] at hj
-  unfold ker
-  rw [ite_eq_right (by lia), zero_mul]
+  rw [ker, ite_eq_left (by lia), show k + 1 - 1 - j = k - j by lia, show k - (k - j) = j by lia]
 
 private theorem ker_tp2 {a : ℕ → ℝ} (ha0 : ∀ k, 0 ≤ a k)
     (hsp : ∀ p q r s, p ≤ q → p ≤ r → q ≤ s → r ≤ s → p + s = q + r → a p * a s ≤ a q * a r)

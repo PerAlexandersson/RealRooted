@@ -125,13 +125,7 @@ theorem IsTranslationLahWordClosure.isPFPolynomial_basisTransform
     (p := fun M => translationLahWordTransform (words M) p)
   · exact fun M => translationLahWordTransform_isPFPolynomial (hvalid M) hp
   · intro i
-    rw [show (fun M => (translationLahWordTransform (words M) p).coeff i) =
-        fun M => ∑ n ∈ p.support,
-          p.coeff n * (translationLahWordBasis (words M) n).coeff i by
-      funext M
-      rw [translationLahWordTransform, coeff_basisTransform,
-        Polynomial.sum_def]]
-    rw [coeff_basisTransform, Polynomial.sum_def]
+    simp only [translationLahWordTransform, coeff_basisTransform, Polynomial.sum_def]
     exact tendsto_finsetSum _ fun n _ => (hlimit n i).const_mul (p.coeff n)
 
 /-! ## Coefficientwise formal exponential generating functions -/

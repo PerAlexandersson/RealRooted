@@ -116,19 +116,15 @@ theorem eval_derivative_prod_div_eval_prod {K ι : Type*} [Field K] (u : Finset 
     (g : ι → K[X]) (x : K) (h : ∀ i ∈ u, (g i).eval x ≠ 0) :
     (derivative (∏ i ∈ u, g i)).eval x / (∏ i ∈ u, g i).eval x =
       ∑ i ∈ u, (derivative (g i)).eval x / (g i).eval x := by
-  classical
-  induction u using Finset.induction_on with
+  induction u using Finset.cons_induction with
   | empty => simp
-  | insert i u hi ih =>
-      have hprod : (∏ j ∈ u, g j).eval x ≠ 0 := by
-        rw [Polynomial.eval_prod]
-        exact Finset.prod_ne_zero_iff.mpr fun j hj =>
-          h j (Finset.mem_insert_of_mem hj)
-      have hgi : (g i).eval x ≠ 0 := h i (Finset.mem_insert_self i u)
-      rw [Finset.prod_insert hi, Finset.sum_insert hi, Polynomial.derivative_mul]
-      simp only [Polynomial.eval_add, Polynomial.eval_mul]
-      rw [← ih fun j hj => h j (Finset.mem_insert_of_mem hj)]
-      field_simp
+  | cons i u hi ih =>
+    have hu j (hj : j ∈ u) := h j (Finset.mem_cons_of_mem hj)
+    have hgi := h i (Finset.mem_cons_self i u)
+    have hprod : (∏ j ∈ u, g j).eval x ≠ 0 := by simpa [eval_prod, Finset.prod_ne_zero_iff] using hu
+    rw [Finset.prod_cons, Finset.sum_cons, derivative_mul, ← ih hu]
+    simp only [eval_add, eval_mul]
+    field_simp
 
 end Field
 

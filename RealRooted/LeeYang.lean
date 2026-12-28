@@ -120,18 +120,14 @@ theorem edge_contraction {A B C D : ℂ} {c : ℝ} (hc : |c| ≤ 1)
     {z₁ z₂ : ℂ} (hz₁ : ‖z₁‖ < 1) (hz₂ : ‖z₂‖ < 1) :
     A + c * B * z₁ + c * C * z₂ + D * (z₁ * z₂) ≠ 0 := by
   have step₁ : ∀ u₂ v₂ : ℂ, ‖u₂‖ < 1 → ‖v₂‖ < 1 →
-      (A + C * u₂) * (1 + c * v₂) + (B + D * u₂) * (c + v₂) * z₁ ≠ 0 := by
-    intro u₂ v₂ hu₂ hv₂
-    refine asano_contraction (β := (B + D * u₂) * (1 + c * v₂))
-      (γ := (A + C * u₂) * (c + v₂)) ?_ hz₁
-    intro u₁ v₁ hu₁ hv₁ h0
-    refine mul_ne_zero (h u₁ u₂ hu₁ hu₂) (two_site_ne_zero hc hv₁ hv₂) ?_
-    linear_combination h0
-  have step₂ : ∀ u₂ v₂ : ℂ, ‖u₂‖ < 1 → ‖v₂‖ < 1 →
-      (A + c * B * z₁) + (C + c * D * z₁) * u₂ + (c * A + B * z₁) * v₂ +
-        (c * C + D * z₁) * (u₂ * v₂) ≠ 0 := by
-    exact fun u₂ v₂ hu₂ hv₂ h0 => step₁ u₂ v₂ hu₂ hv₂ (by linear_combination h0)
-  exact fun h0 => asano_contraction step₂ hz₂ (by linear_combination h0)
+      (A + C * u₂) * (1 + c * v₂) + (B + D * u₂) * (c + v₂) * z₁ ≠ 0 := fun u₂ v₂ hu₂ hv₂ =>
+    asano_contraction (β := (B + D * u₂) * (1 + c * v₂)) (γ := (A + C * u₂) * (c + v₂))
+      (fun u₁ v₁ hu₁ hv₁ h0 => mul_ne_zero (h u₁ u₂ hu₁ hu₂) (two_site_ne_zero hc hv₁ hv₂)
+        (by linear_combination h0)) hz₁
+  exact fun h0 => asano_contraction (α := A + c * B * z₁) (β := C + c * D * z₁)
+    (γ := c * A + B * z₁) (δ := c * C + D * z₁)
+    (fun u₂ v₂ hu₂ hv₂ h0 => step₁ u₂ v₂ hu₂ hv₂ (by linear_combination h0)) hz₂
+    (by linear_combination h0)
 
 /-! ### Multiaffine polynomials -/
 

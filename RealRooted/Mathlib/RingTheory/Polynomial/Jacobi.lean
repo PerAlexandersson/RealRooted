@@ -309,14 +309,10 @@ private lemma choose_product_alpha_base (n k : ℕ) (α β : ℝ) (hk : k < n) :
       (n - k) * (n + α + β + 1) * Ring.choose (n + α + 1) (n - k) *
         Ring.choose (n + α + β + k + 1) k := by
   have hA := succ_mul_ringChoose (n + α + 1) (n - k - 1)
-  rw [show n - k - 1 + 1 = n - k by lia,
-    show (n : ℝ) + α + 1 - 1 = n + α by ring] at hA
   have hB := succ_mul_choose_add (n + α + β + 1) k
+  rw [show n - k - 1 + 1 = n - k by lia, show (n : ℝ) + α + 1 - 1 = n + α by ring,
+    Nat.cast_sub (by lia : 1 ≤ n - k), Nat.cast_sub hk.le, Nat.cast_one] at hA
   rw [show (n : ℝ) + α + β + 1 + k = n + α + β + k + 1 by ring] at hB
-  have hcastPred : ((n - k - 1 : ℕ) : ℝ) = n - k - 1 := by
-    rw [Nat.cast_sub (by lia : 1 ≤ n - k), Nat.cast_sub hk.le]
-    norm_num
-  rw [hcastPred] at hA
   linear_combination
     -((k + 1) * Ring.choose (n + α + β + k + 1) (k + 1)) * hA +
       ((n - k) * Ring.choose (n + α + 1) (n - k)) * hB

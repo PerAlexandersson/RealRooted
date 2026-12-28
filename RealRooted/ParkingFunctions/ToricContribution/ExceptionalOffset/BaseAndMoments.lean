@@ -416,19 +416,10 @@ theorem exceptional_realRisingFactorial_neg_nat_eq_factorial_div
     (m r : ℕ) (hr : r ≤ m) :
     realRisingFactorial (-(m : ℝ)) r =
       (-1 : ℝ) ^ r * m.factorial / (m - r).factorial := by
-  rw [realRisingFactorial_neg_nat_eq_descFactorial m r hr]
-  have hfactorial := Nat.factorial_mul_descFactorial hr
-  have hden : (0 : ℝ) < (m - r).factorial := by positivity
-  have hfactorialCast :
-      ((m - r).factorial : ℝ) * m.descFactorial r = m.factorial := by
-    exact_mod_cast hfactorial
-  have hdesc :
-      (m.descFactorial r : ℝ) =
-        m.factorial / (m - r).factorial := by
-    rw [eq_div_iff hden.ne']
-    linarith
-  rw [hdesc]
-  ring
+  rw [realRisingFactorial_neg_nat_eq_descFactorial m r hr, mul_div_assoc]
+  congr 1
+  rw [eq_div_iff (by positivity)]
+  exact_mod_cast (mul_comm _ _).trans (Nat.factorial_mul_descFactorial hr)
 
 private theorem prod_range_add_eq_realRisingFactorial
     (a : ℝ) (m : ℕ) :

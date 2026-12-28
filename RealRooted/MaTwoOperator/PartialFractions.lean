@@ -76,15 +76,10 @@ theorem eval_derivative_divByMonic_X_sub_C_mul_sub {g : ℝ[X]} {u x : ℝ} (hu 
         (g /ₘ (X - C u)).eval x * g.derivative.eval x =
       -(g.eval x ^ 2 / (x - u) ^ 2) := by
   have hg : (X - C u) * (g /ₘ (X - C u)) = g := mul_divByMonic_eq_iff_isRoot.2 hu
-  have h0 : g.eval x = (x - u) * (g /ₘ (X - C u)).eval x := by
-    nth_rw 1 [← hg]
-    simp
-  have h1 : g.derivative.eval x =
-      (g /ₘ (X - C u)).eval x + (x - u) * (g /ₘ (X - C u)).derivative.eval x := by
-    nth_rw 1 [← hg]
-    simp [derivative_mul]
+  generalize g /ₘ (X - C u) = q at hg ⊢
+  subst hg
   have hxu : x - u ≠ 0 := sub_ne_zero.2 hx
-  rw [h0, h1]
+  simp [derivative_mul]
   field_simp
   ring
 
@@ -118,18 +113,13 @@ theorem eval_div_eval_eq_sum {f g : ℝ[X]} (hgs : g.Splits) (hgn : g.roots.Nodu
     (hdeg : f.natDegree < g.natDegree) {x : ℝ} (hx : g.eval x ≠ 0) :
     f.eval x / g.eval x =
       ∑ u ∈ g.roots.toFinset, f.eval u / g.derivative.eval u / (x - u) := by
-  have hg0 : g ≠ 0 := by
-    rintro rfl
-    simp at hdeg
+  have hg0 : g ≠ 0 := fun h => by simp [h] at hdeg
   conv_lhs => rw [eq_sum_C_mul_divByMonic hgs hgn hdeg]
   rw [eval_finsetSum, Finset.sum_div]
   refine Finset.sum_congr rfl fun u hu => ?_
   have hur : g.IsRoot u := (mem_roots hg0).1 (Multiset.mem_toFinset.1 hu)
-  have hxu : x ≠ u := by
-    rintro rfl
-    exact hx hur
-  have hxu' : x - u ≠ 0 := sub_ne_zero.2 hxu
-  rw [eval_mul, eval_C, eval_divByMonic_X_sub_C_of_ne hur hxu]
+  have hxu : x - u ≠ 0 := sub_ne_zero.2 fun h => hx (h ▸ hur)
+  rw [eval_mul, eval_C, eval_divByMonic_X_sub_C_of_ne hur (sub_ne_zero.1 hxu)]
   field_simp
 
 /-- Partial fractions for the derivative: if `g` has simple real roots, `deg f < deg g` and

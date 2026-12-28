@@ -160,21 +160,13 @@ theorem rootMultiplicity_map_shiftedJacobi_le_one
 /-- Multiplicities at distinct points use disjoint occurrences in the root multiset. -/
 private theorem endpoint_multiplicities_le_natDegree (p : ℝ[X]) :
     p.rootMultiplicity 0 + p.rootMultiplicity 1 ≤ p.natDegree := by
-  classical
-  have h : Multiset.replicate (p.rootMultiplicity 0) (0 : ℝ) +
-      Multiset.replicate (p.rootMultiplicity 1) (1 : ℝ) ≤ p.roots := by
-    rw [Multiset.le_iff_count]
-    intro r
-    by_cases h0 : r = 0
-    · subst r
-      simp [Multiset.count_replicate, count_roots]
-    by_cases h1 : r = 1
-    · subst r
-      simp [Multiset.count_replicate, count_roots]
-    · simp [Multiset.count_replicate, Ne.symm h0, Ne.symm h1]
-  have hc := Multiset.card_le_card h
-  simp only [Multiset.card_add, Multiset.card_replicate] at hc
-  exact hc.trans (card_roots' p)
+  rcases eq_or_ne p 0 with rfl | hp
+  · simp
+  have hd := IsCoprime.mul_dvd
+    (isCoprime_X_sub_C_of_isUnit_sub (a := (0 : ℝ)) (b := 1) (by simp)).pow
+    (pow_rootMultiplicity_dvd p 0) (pow_rootMultiplicity_dvd p 1)
+  simpa only [natDegree_mul (pow_ne_zero _ (X_sub_C_ne_zero _)) (pow_ne_zero _ (X_sub_C_ne_zero _)),
+    natDegree_pow, natDegree_X_sub_C, mul_one] using natDegree_le_of_dvd hd hp
 
 /-- The standard shifted Jacobi polynomial vanishes identically exactly when
 both parameters are negative integers in range whose absolute values sum above `n`. -/

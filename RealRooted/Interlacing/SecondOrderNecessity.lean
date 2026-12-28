@@ -445,17 +445,12 @@ theorem cubicDiscr_secondOrderLowerPerturbedCubic_neg
     (hb : 0 < b) (hu : 0 < u) (hh : 0 < h) (hhu : h < 2 * u)
     (hs : 0 < s) :
     cubicDiscr (secondOrderLowerPerturbedCubic b u h s r) < 0 := by
-  let A := h ^ 2 + 20 * u * h - 8 * u ^ 2
-  let B := 4 * b ^ 2 * u * (u + h) ^ 3 - b * A * s + 4 * s ^ 2
   have hgap : 0 < 8 * u - h := by linarith
   have htail : 0 < b ^ 2 / 4 * h * (8 * u - h) ^ 3 := by positivity
-  have hid : 4 * B = (4 * s - b * A / 2) ^ 2 +
-      b ^ 2 / 4 * h * (8 * u - h) ^ 3 := by
-    dsimp [A, B]
-    ring
-  have hB : 0 < B := by nlinarith [sq_nonneg (4 * s - b * A / 2)]
+  have hB : 0 < 4 * b ^ 2 * u * (u + h) ^ 3 - b * (h ^ 2 + 20 * u * h - 8 * u ^ 2) * s +
+      4 * s ^ 2 := by
+    nlinarith [sq_nonneg (4 * s - b * (h ^ 2 + 20 * u * h - 8 * u ^ 2) / 2)]
   rw [cubicDiscr_secondOrderLowerPerturbedCubic]
-  dsimp only [A, B] at hB
   nlinarith [mul_pos (mul_pos hb hs) hB]
 
 /-- The lower perturbed cubic has degree three and only one coefficient sign

@@ -95,18 +95,11 @@ theorem eval_rectangularPolarization_eq_eval_polarization_leftSlice
     MvPolynomial.eval (Sum.elim x y) (rectangularPolarization m n p) =
       MvPolynomial.eval x (polarization n (rectangularLeftSlice m n p y)) := by
   rw [eval_rectangularPolarization, polarization, eval_reducedPolarization]
-  apply Finset.sum_congr rfl
-  intro k hk
+  refine Finset.sum_congr rfl fun k hk => ?_
   have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-  unfold binomialUnlift
-  rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single k]
-  · rw [Polynomial.coeff_monomial_same,
-      coeff_rectangularLeftSlice_of_le m n p y hkn]
-    change _ * (Multiset.map x _).esymm k * (Multiset.map y _).esymm (m + k) = _
-    ring
-  · intro j hj hjk
-    simp [Polynomial.coeff_monomial, hjk]
-  · simp [hkn]
+  simp only [coeff_binomialUnlift_of_le _ _ hkn, coeff_rectangularLeftSlice_of_le m n p y hkn,
+    Sum.elim_comp_inl, Sum.elim_comp_inr]
+  ring
 
 /-- The right-variable polynomial obtained after setting all left variables
 equal to `x`. -/

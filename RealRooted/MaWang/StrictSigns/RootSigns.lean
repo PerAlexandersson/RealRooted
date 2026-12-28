@@ -184,15 +184,10 @@ lemma eval_mul_eval_nonpos_of_interlacing_consecutive {g : ℝ[X]}
     (hint : ListInterlaces ss rs)
     (hEq : rs = pre ++ r₁ :: r₂ :: rest) :
     g.eval r₁ * g.eval r₂ ≤ 0 := by
-  rw [Polynomial.Splits.eval_eq_prod_roots hg_splits r₁,
-      Polynomial.Splits.eval_eq_prod_roots hg_splits r₂, ← hss_eq]
-  have hprod_nonpos :
-      (ss.map (fun x => r₁ - x)).prod * (ss.map (fun x => r₂ - x)).prod ≤ 0 :=
-    listInterlaces_prod_mul_prod_nonpos_of_consecutive hrs_sorted hint hEq
-  change (g.leadingCoeff * (ss.map (fun x => r₁ - x)).prod) *
-    (g.leadingCoeff * (ss.map (fun x => r₂ - x)).prod) ≤ 0
-  convert mul_nonpos_of_nonneg_of_nonpos (sq_nonneg g.leadingCoeff) hprod_nonpos using 1
-  ring
+  rw [Splits.eval_eq_prod_roots hg_splits r₁, Splits.eval_eq_prod_roots hg_splits r₂, ← hss_eq]
+  have := listInterlaces_prod_mul_prod_nonpos_of_consecutive hrs_sorted hint hEq
+  simp only [Multiset.map_coe, Multiset.prod_coe]
+  nlinarith [mul_nonpos_of_nonneg_of_nonpos (sq_nonneg g.leadingCoeff) this]
 
 /-- Strict IVT bridge: strictly opposite endpoint signs give a real root in the
 open interval. -/

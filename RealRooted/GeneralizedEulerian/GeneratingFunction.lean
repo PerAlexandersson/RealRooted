@@ -98,21 +98,13 @@ theorem coe_generalizedEulerian_one_succ (k : ℕ) :
 
 private theorem eulerianPowerSumSeries_one_mul :
     eulerianPowerSumSeries 1 * (1 - PowerSeries.X) ^ 2 = (PowerSeries.X : PowerSeries ℝ) := by
-  have hrw : eulerianPowerSumSeries 1 * (1 - PowerSeries.X) ^ 2 =
-      eulerianPowerSumSeries 1 - PowerSeries.X * eulerianPowerSumSeries 1 -
-        (PowerSeries.X * eulerianPowerSumSeries 1 -
-          PowerSeries.X * (PowerSeries.X * eulerianPowerSumSeries 1)) := by ring
-  rw [hrw]
+  rw [show (1 - PowerSeries.X : PowerSeries ℝ) ^ 2 = 1 - PowerSeries.X - PowerSeries.X +
+    PowerSeries.X * PowerSeries.X by ring]
   ext m
-  cases m with
-  | zero => simp [eulerianPowerSumSeries]
-  | succ j =>
-      cases j with
-      | zero => simp [eulerianPowerSumSeries]
-      | succ i =>
-          simp only [map_sub, PowerSeries.coeff_succ_X_mul, coeff_eulerianPowerSumSeries,
-            PowerSeries.coeff_X]
-          norm_num
+  rcases m with _ | _ | m
+  · simp [eulerianPowerSumSeries]
+  · simp [mul_add, mul_sub, ← mul_assoc, PowerSeries.coeff_X]
+  · simp [mul_add, mul_sub, ← mul_assoc, PowerSeries.coeff_succ_mul_X, PowerSeries.coeff_X]
 
 /-- **The Eulerian generating function, formally.**
 `(sum_m m^(k+1) X^m) (1 - X)^(k+2) = X E_k(X)`. -/

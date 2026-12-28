@@ -208,20 +208,14 @@ theorem sum_min_part_fin_eq_sum_min_parts {n q : ℕ}
 theorem eq_of_forall_prefixSum_eq {n : ℕ}
     {mu lambda : n.Partition}
     (h : ∀ k, mu.prefixSum k = lambda.prefixSum k) : mu = lambda := by
-  have hpart : ∀ i, mu.part i = lambda.part i := by
-    intro i
-    have hi := h i
-    have his := h (i + 1)
-    rw [prefixSum_succ, prefixSum_succ, hi] at his
-    exact Nat.add_left_cancel his
-  have hdiagram : YoungDiagram.ofPartition mu =
-      YoungDiagram.ofPartition lambda := by
-    ext ⟨i, j⟩
-    simp only [YoungDiagram.mem_cells, YoungDiagram.mem_iff_lt_rowLen]
-    change j < mu.part i ↔ j < lambda.part i
-    rw [hpart i]
-  apply YoungDiagram.equivPartition.symm.injective
-  exact Subtype.ext hdiagram
+  have hpart (i : ℕ) : mu.part i = lambda.part i := by
+    have := h (i + 1)
+    rw [prefixSum_succ, prefixSum_succ, h i] at this
+    lia
+  refine YoungDiagram.equivPartition.symm.injective (Subtype.ext (YoungDiagram.ext ?_))
+  ext ⟨i, j⟩
+  simp only [YoungDiagram.mem_cells, YoungDiagram.mem_iff_lt_rowLen]
+  exact iff_of_eq (congrArg (j < ·) (hpart i))
 
 instance {n : ℕ} : PartialOrder (n.Partition) where
   le_refl mu k := le_rfl
