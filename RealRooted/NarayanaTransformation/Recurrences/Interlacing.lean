@@ -40,16 +40,10 @@ theorem strictInterl_narayanaPolynomial_one_two (m : ℕ) :
     hasPosLeadingCoeff_one (hasPosLeadingCoeff_narayanaPolynomial m 2)
     (by simp only [natDegree_narayanaPolynomial])
   intro r hr
-  have hr' : r = -1 := by
-    simp only [narayanaPolynomial_one, IsRoot.def, eval_add, eval_X, eval_C] at hr
-    linarith
-  subst r
-  have hm : (0 : ℝ) < (m : ℝ) + 1 := by positivity
-  simp only [narayanaPolynomial_two, eval_add, eval_pow, eval_X, eval_mul, eval_C,
-    eval_one, mul_one]
-  have hratio : 2 < 2 * ((m : ℝ) + 2) / ((m : ℝ) + 1) :=
-    (lt_div_iff₀ hm).mpr (by linarith)
-  nlinarith
+  obtain rfl : r = -1 := by simpa [narayanaPolynomial_one, eq_neg_iff_add_eq_zero] using hr
+  simp [narayanaPolynomial_two]
+  field_simp
+  linarith
 
 lemma two_mul_sub_two_mul_sq_nonpos_of_nonpos {r : ℝ} (hr : r ≤ 0) :
     (C (2 : ℝ) * X - C (2 : ℝ) * X ^ 2).eval r ≤ 0 := by

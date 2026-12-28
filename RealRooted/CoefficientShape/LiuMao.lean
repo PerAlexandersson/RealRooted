@@ -159,20 +159,13 @@ theorem choose_mul_choose_eq_sum_kern {d₁ d₂ i j : ℕ}
 theorem sum_range_eq_sum_range_of_support {g : ℕ → ℝ} {a b : ℕ}
     (h : ∀ i, g i ≠ 0 → i ≤ a ∧ i ≤ b) :
     ∑ i ∈ range (a + 1), g i = ∑ i ∈ range (b + 1), g i := by
-  have key : ∀ c, c ≤ a + b → (∀ i, g i ≠ 0 → i ≤ c) →
-      ∑ i ∈ range (c + 1), g i = ∑ i ∈ range (a + b + 1), g i := by
-    intro c hcab hc
-    refine sum_subset ?_ ?_
-    · intro i
-      simp only [mem_range]
-      intro hi
-      lia
-    · intro i hi hi2
-      simp only [mem_range] at hi hi2
-      by_contra hne
-      have := hc i hne
-      lia
-  rw [key a (by lia) (fun i hi => (h i hi).1), key b (by lia) (fun i hi => (h i hi).2)]
+  rw [← sum_filter_ne_zero, ← sum_filter_ne_zero (s := range (b + 1))]
+  refine sum_congr ?_ fun _ _ => rfl
+  ext i
+  simp only [mem_filter, mem_range]
+  refine and_congr_left fun hi => ?_
+  have := h i hi
+  lia
 
 /-- The coefficient formula for the Euler numerator of a product (Liu–Mao, Lemma 2.1). -/
 theorem coeff_polynomialValueEulerNumerator_mul {p q : ℝ[X]} (hp : p ≠ 0) (hq : q ≠ 0)

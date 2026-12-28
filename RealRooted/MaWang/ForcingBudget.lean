@@ -181,12 +181,8 @@ theorem strictInterl_iff_of_root_identity
         -(v r * (f.derivative.eval r) ^ 2 +
           ∑ i ∈ s, ell i r * (g i).eval r * f.derivative.eval r) := by
   rw [strictInterl_iff_eval_mul_derivative_nonpos hf hs hn hq hlo hhi]
-  apply forall_congr'
-  intro r
-  apply imp_congr_right
-  intro hr
-  rw [eval_mul_derivative_eq hrec hr]
-  constructor <;> intro h <;> linarith
+  refine forall_congr' fun r => imp_congr_right fun hr => ?_
+  rw [eval_mul_derivative_eq hrec hr, le_neg_iff_add_nonpos_left]
 
 /-- Strict finite-family forcing budget, with coprimality as part of the exact conclusion. -/
 theorem strictInterl_isCoprime_iff_of_root_identity
@@ -200,12 +196,8 @@ theorem strictInterl_isCoprime_iff_of_root_identity
         -(v r * (f.derivative.eval r) ^ 2 +
           ∑ i ∈ s, ell i r * (g i).eval r * f.derivative.eval r) := by
   rw [strictInterl_isCoprime_iff_eval_mul_derivative_neg hf hs hn hq hlo hhi]
-  apply forall_congr'
-  intro r
-  apply imp_congr_right
-  intro hr
-  rw [eval_mul_derivative_eq hrec hr]
-  constructor <;> intro h <;> linarith
+  refine forall_congr' fun r => imp_congr_right fun hr => ?_
+  rw [eval_mul_derivative_eq hrec hr, lt_neg_iff_add_neg']
 
 /-- A polynomial recurrence supplies the pointwise identity; its current-row term vanishes. -/
 theorem root_identity_of_recurrence {U V : ℝ[X]} {L : ι → ℝ[X]}

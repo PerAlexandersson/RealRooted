@@ -92,17 +92,13 @@ theorem strictInterl_transform_X_pow {w s : ι → ℝ} {h : ℝ}
     StrictInterl (transform w s hsum h (X ^ n))
       (transform w s hsum h (X ^ (n + 1))) := by
   have hall := allComboRealRooted_transform_X_pow hw hsum hs hh n
-  have hfn := transform_ne_zero w s hsum h (pow_ne_zero n X_ne_zero)
-  have hgn := transform_ne_zero w s hsum h (pow_ne_zero (n + 1) X_ne_zero)
-  have hfd : (transform w s hsum h (X ^ n)).natDegree = n := by
-    rw [natDegree_transform, natDegree_X_pow]
-  have hgd : (transform w s hsum h (X ^ (n + 1))).natDegree = n + 1 := by
-    rw [natDegree_transform, natDegree_X_pow]
-  rcases strictInterl_of_allComboRealRooted hfn hall.left_splits hgn hall.right_splits hall
-    (Or.inl (by lia)) with hfg | hgf
-  · exact hfg
-  · have := hgf.natDegree_le
-    lia
+  refine (strictInterl_of_allComboRealRooted
+    (transform_ne_zero w s hsum h (pow_ne_zero n X_ne_zero)) hall.left_splits
+    (transform_ne_zero w s hsum h (pow_ne_zero (n + 1) X_ne_zero)) hall.right_splits hall
+    (Or.inl (by simp only [natDegree_transform, natDegree_X_pow]))).resolve_right fun hgf => ?_
+  have := hgf.natDegree_le
+  simp only [natDegree_transform, natDegree_X_pow] at this
+  lia
 
 /-- The finite inverse-average transform is the basis transform of its monomial images. -/
 theorem transform_eq_basisTransform (w s : ι → ℝ) (hsum : ∑ i, w i = 1)

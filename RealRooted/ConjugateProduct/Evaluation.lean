@@ -29,19 +29,13 @@ namespace Polynomial
 private theorem sum_re_coeff_mul_pow {q : ℂ[X]} {n : ℕ} (hq : q.natDegree < n) (z : ℂ) :
     (∑ i : Fin n, ((q.coeff i).re : ℂ) * z ^ i.val) =
       (q.eval z + conj (q.eval (conj z))) / 2 := by
-  have he (z : ℂ) : q.eval z = ∑ i : Fin n, q.coeff i * z ^ i.val := by
-    rw [q.eval_eq_sum_range' hq]
-    exact (Fin.sum_univ_eq_sum_range (fun i : ℕ => q.coeff i * z ^ i) n).symm
-  have hre (w : ℂ) : (w.re : ℂ) = (w + conj w) / 2 := by
-    rw [Complex.add_conj, Complex.ofReal_mul]
-    norm_num
-  rw [he z, he (conj z), map_sum]
-  simp only [map_mul, map_pow, starRingEnd_apply, star_star]
-  simp_rw [hre]
-  rw [← Finset.sum_add_distrib, Finset.sum_div]
-  apply Finset.sum_congr rfl
-  intro i _
-  simp only [starRingEnd_apply]
+  have he (z : ℂ) : q.eval z = ∑ i : Fin n, q.coeff i * z ^ i.val :=
+    (q.eval_eq_sum_range' hq z).trans
+      (Fin.sum_univ_eq_sum_range (fun i : ℕ => q.coeff i * z ^ i) n).symm
+  rw [he z, he (conj z), map_sum, ← Finset.sum_add_distrib, Finset.sum_div]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp only [map_mul, map_pow, Complex.conj_conj, ← add_mul, Complex.add_conj]
+  push_cast
   ring
 
 /-- Evaluation of real coefficient vectors at real nodes and one member of each

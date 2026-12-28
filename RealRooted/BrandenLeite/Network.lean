@@ -178,17 +178,13 @@ private theorem sum_powersetCard_succ_insert {α M : Type*} [DecidableEq α]
     ∑ t ∈ (insert x s).powersetCard r.succ, f t =
       (∑ t ∈ s.powersetCard r.succ, f t) +
         ∑ t ∈ s.powersetCard r, f (insert x t) := by
-  rw [Finset.powersetCard_succ_insert hx, Finset.sum_union]
-  · rw [Finset.sum_image]
-    intro u hu v hv huv
-    have hxu : x ∉ u := fun hxu => hx ((Finset.mem_powersetCard.mp hu).1 hxu)
-    have hxv : x ∉ v := fun hxv => hx ((Finset.mem_powersetCard.mp hv).1 hxv)
-    simpa only [Finset.erase_insert hxu, Finset.erase_insert hxv] using
-      congrArg (fun z : Finset α => z.erase x) huv
-  · refine Finset.disjoint_left.mpr ?_
-    intro t ht hs
+  have hxs {u : Finset α} {n : ℕ} (hu : u ∈ s.powersetCard n) : x ∉ u := fun h =>
+    hx ((Finset.mem_powersetCard.mp hu).1 h)
+  rw [Finset.powersetCard_succ_insert hx, Finset.sum_union, Finset.sum_image]
+  · exact (Finset.insert_injOn_notMem x).mono fun u hu => hxs hu
+  · refine Finset.disjoint_left.mpr fun t ht hs => ?_
     obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hs
-    exact hx ((Finset.mem_powersetCard.mp ht).1 (Finset.mem_insert_self _ _))
+    exact hxs ht (Finset.mem_insert_self _ _)
 
 private theorem univ_succ_eq_insert_succ_map (n : ℕ) :
     (Finset.univ : Finset (Fin (n + 1))) =
