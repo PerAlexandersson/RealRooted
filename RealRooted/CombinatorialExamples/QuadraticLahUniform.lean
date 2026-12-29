@@ -35,7 +35,7 @@ Write `Y_n = log (U/(1-U))` with `U ~ Beta(n, n)`, `g_n(v) = v Q_n(-v²/S²)` an
 
 The root statements are proved on the real axis (sign changes on the half-integer grid, Rolle
 and the exact curvature recurrence); the Rouché count excluding nonreal roots of small modulus
-is not formalized here.
+is in `QuadraticLahRouche`.
 -/
 
 @[expose] public section
