@@ -3411,3 +3411,4 @@ public import RealRooted.BinomialConvolutionInvariantIntervals
 public import RealRooted.MultivariateStability.MorrisReduced
 public import RealRooted.Recurrence.Triangularization
 public import RealRooted.Transforms.StirlingRootRegions.SharpTheta
+public import RealRooted.Chebyshev.CubicFamily
