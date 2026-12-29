@@ -3386,6 +3386,10 @@ public import RealRooted.DerivativeRecurrence.DerivativePair
 public import RealRooted.EulerBidiagonal.QuadraticStep
 public import RealRooted.Recurrence.PFTripleMatrixVaryingScale
 public import RealRooted.Recurrence.SquareCharacteristic
+public import RealRooted.MultiplierSequence.CoefficientMultiplier
+public import RealRooted.MultiplierSequence.JensenRatio
+public import RealRooted.PFPolynomial.FactorialProduct
+public import RealRooted.Recurrence.HypergeometricPower
 
 /-!
 # RealRooted production umbrella
