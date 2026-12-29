@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Algebra.Polynomial.OfFn
+import Mathlib.Algebra.Polynomial.OfFn
 public import RealRooted.MultiplierSequence.CoefficientRatio
 import Mathlib.Tactic
 import RealRooted.Mathlib.Algebra.Polynomial.Derivative

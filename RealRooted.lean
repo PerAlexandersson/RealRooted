@@ -3482,3 +3482,4 @@ public import RealRooted.MultiplierSequence.CoefficientMultiplier
 public import RealRooted.MultiplierSequence.JensenRatio
 public import RealRooted.PFPolynomial.FactorialProduct
 public import RealRooted.Recurrence.HypergeometricPower
+public import RealRooted.Toeplitz.FiveDiagonalPhase
