@@ -3413,3 +3413,5 @@ public import RealRooted.Recurrence.Triangularization
 public import RealRooted.Transforms.StirlingRootRegions.SharpTheta
 public import RealRooted.Chebyshev.CubicFamily
 public import RealRooted.DerivativeProduct.OrderedBellLimit
+public import RealRooted.EdreiThoma.CoeffRepresentation
+public import RealRooted.Toeplitz.SiteWeightedRunPF
