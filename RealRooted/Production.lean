@@ -3305,6 +3305,9 @@ public import RealRooted.CombinatorialExamples.QuadraticLahUniform
 public import RealRooted.BasisTransform.IntervalBasisRationality
 public import RealRooted.CombinatorialExamples.CombClusteringFive
 public import RealRooted.CombinatorialExamples.CombClusteringFiveBase
+public import RealRooted.Toeplitz.FiveDiagonalSchur
+public import RealRooted.Recurrence.CubicNewtonPowers
+public import RealRooted.Recurrence.CubicNewtonSums
 
 /-!
 # RealRooted production umbrella
