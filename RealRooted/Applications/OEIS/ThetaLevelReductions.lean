@@ -29,7 +29,8 @@ polynomial with its leading monomial deleted (`A366159.eulerianRow`). The OEIS r
 real-rooted if and only if `A_{N+2} - 1` is (`A366159.eulerianRow_splits_iff`), if and only if
 `A_{N+2}(ξ) ≥ 1` at every positive local maximum `ξ` of `A_{N+2}`
 (`A366159.eulerianRow_splits_iff_critical`). Here `generalizedEulerian 1 m` is the Eulerian
-polynomial `A_{m+1}` of degree `m`.
+polynomial `A_{m+1}` of degree `m`. The link to the OEIS rows and the A157012 recurrence in `u`
+are in `ThetaLevelTransforms`.
 -/
 
 public section
