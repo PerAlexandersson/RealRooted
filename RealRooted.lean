@@ -3432,3 +3432,6 @@ public import RealRooted.BasisTransform.GeneratorClassificationRay
 public import RealRooted.FiniteFreeAdditive.JointStability
 public import RealRooted.OperatorMatrix.CouplingPreservation
 public import RealRooted.OperatorMatrix.CouplingRates
+public import RealRooted.DerivativeProduct.ProductPowerRootLawKolmogorov
+public import RealRooted.DerivativeProduct.ProductPowerRootLawLimit
+public import RealRooted.Interlacing.QuadraticOrbitLimitMoments
