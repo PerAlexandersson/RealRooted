@@ -3458,3 +3458,4 @@ public import RealRooted.Transforms.BrandenE.ConsecutiveInterlacing
 public import RealRooted.BasisTransform.AffineOrderTwoMatrix
 public import RealRooted.Recurrence.LogDenominatorNewtonSums
 public import RealRooted.OperatorMatrix.CouplingBoundary
+public import RealRooted.Chebyshev.CubicFamilyLimit
