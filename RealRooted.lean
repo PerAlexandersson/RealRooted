@@ -3446,3 +3446,5 @@ public import RealRooted.DerivativeProduct.OrderedBellLimitDensity
 public import RealRooted.DerivativeProduct.PoissonPowerWasserstein
 public import RealRooted.DerivativeProduct.BetaLargeParameter
 public import RealRooted.DerivativeProduct.LogPotentialComparison
+public import RealRooted.MatrixInterlacing.WeightedThreeStateStripEffective
+public import RealRooted.MatrixInterlacing.WeightedThreeStateStripEffectivePrefix
