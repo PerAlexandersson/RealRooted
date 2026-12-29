@@ -3464,3 +3464,4 @@ public import RealRooted.PositiveInverseAverage.DiffOpComp
 public import RealRooted.PositiveInverseAverage.Uniform
 public import RealRooted.Applications.BipartiteClusteringPieces
 public import RealRooted.Applications.BipartiteClusteringRootError
+public import RealRooted.CombinatorialExamples.QuadraticLahRouche
