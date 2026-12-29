@@ -27,7 +27,7 @@ All statements concern the scalar `CouplingRayCriterion`; the operator-preservat
 equivalence of issue #2150 is not asserted.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
