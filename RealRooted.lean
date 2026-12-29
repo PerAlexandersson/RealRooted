@@ -3439,3 +3439,6 @@ public import RealRooted.Interlacing.QuadraticOrbitLimitMeasure
 public import RealRooted.Interlacing.QuadraticOrbitPringsheim
 public import RealRooted.DerivativeProduct.BetaVaryingRootLaw
 public import RealRooted.Toeplitz.FiveDiagonalCrossing
+public import RealRooted.DerivativeRecurrence.LagParameterStrict
+public import RealRooted.DerivativeProduct.OrderedBellMelotti
+public import RealRooted.DerivativeProduct.OrderedBellMoments

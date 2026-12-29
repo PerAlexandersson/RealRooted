@@ -30,7 +30,7 @@ the universal root law of all such outputs, independently of `g` and the source 
 At `β = 1` the references are the ordered Bell polynomials, and the limit law of the issue,
 with density `1 / ((-x) (1 + x) (π ^ 2 + log ^ 2 (-x / (1 + x))))` on `(-1, 0)`, follows from
 the ordered Bell root limit `OrderedBellRootLimit` (Melotti, arXiv:2507.15908, Theorem 1,
-after Möbius transport), which is recorded as a hypothesis and not formalized.
+after Möbius transport), recorded here as a hypothesis and proved in `OrderedBellMelotti`.
 
 Source: unpublished manuscript,
 [RealRooted #2374](https://github.com/PerAlexandersson/RealRooted/issues/2374),
