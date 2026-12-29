@@ -22,7 +22,7 @@ coefficients and simple negative real roots.
 * `cubicNewtonSum_normalize` reduces to the normalized parameters `β = b / a ^ 2`,
   `λ = d / (a c)`, for which the condition reads `β λ ≤ λ + 1`.
 * `eval_cubicNewtonSum_phase` is the cosine trace formula
-  `Ĉ_n(ξ) = ρ ^ n (2 cos (n θ) + (-q) ^ n)` from the three real characteristic identities.
+  `Cnorm_n(ξ) = ρ ^ n (2 cos (n θ) + (-q) ^ n)` from the three real characteristic identities.
 * For each node cosine, the characteristic real root `-u` solves a cubic phase equation.  Both
   phase branches (`β < λ ^ 2 + λ` and `β > λ ^ 2 + λ`) and the factorization case
   `β = λ ^ 2 + λ` are treated uniformly, including the boundary `β λ = λ + 1`; no limiting
@@ -80,7 +80,8 @@ private lemma cos_succ_succ (m θ : ℝ) :
 
 /-- **Cosine trace formula** (issue #2314, (5)).  If `ρ`, `q`, `θ` satisfy the three real
 characteristic identities at `y = ξ`, then the normalized Newton sums evaluate as
-`Ĉ_n(ξ) = ρ ^ n (2 cos (n θ) + (-q) ^ n)`; the characteristic roots are `-q ρ` and `ρ e^{± i θ}`.
+`Cnorm_n(ξ) = ρ ^ n (2 cos (n θ) + (-q) ^ n)`; the characteristic roots are `-q ρ` and
+`ρ e^{± i θ}`.
 -/
 theorem eval_cubicNewtonSum_phase {β l ξ ρ q θ : ℝ}
     (h1 : ρ * (2 * cos θ - q) = 1) (h2 : ρ ^ 2 * (2 * q * cos θ - 1) = β + ξ)
@@ -590,7 +591,7 @@ theorem cubicNewtonSum_normalized_roots {β l : ℝ} (hβ : 0 ≤ β) (hl : 0 < 
 
 /-! ### Normalization -/
 
-/-- Evaluation form of the normalization `C_n(x) = a ^ n Ĉ_n(c x / a ^ 2)`. -/
+/-- Evaluation form of the normalization `C_n(x) = a ^ n Cnorm_n(c x / a ^ 2)`. -/
 theorem eval_cubicNewtonSum_normalize {a b c d : ℝ} (ha : a ≠ 0) (hc : c ≠ 0) (x : ℝ) (n : ℕ) :
     (cubicNewtonSum a b c d n).eval x =
       a ^ n * (cubicNewtonSum 1 (b / a ^ 2) 1 (d / (a * c)) n).eval (c * x / a ^ 2) := by
@@ -609,7 +610,7 @@ theorem eval_cubicNewtonSum_normalize {a b c d : ℝ} (ha : a ≠ 0) (hc : c ≠
       field_simp
       ring
 
-/-- **Parameter normalization** (issue #2314): `C_n(x) = a ^ n Ĉ_n(c x / a ^ 2)`, where `Ĉ`
+/-- **Parameter normalization** (issue #2314): `C_n(x) = a ^ n Cnorm_n(c x / a ^ 2)`, where `Cnorm`
 uses the parameters `β = b / a ^ 2` and `λ = d / (a c)`. -/
 theorem cubicNewtonSum_normalize {a b c d : ℝ} (ha : a ≠ 0) (hc : c ≠ 0) (n : ℕ) :
     cubicNewtonSum a b c d n = C (a ^ n) *
