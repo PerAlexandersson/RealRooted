@@ -274,9 +274,9 @@ def orderedBellLimitMap (u : ℝ) : ℝ :=
   -(1 + Real.exp (-u))⁻¹
 
 /-- The limit law of issue #2367: the image of the Cauchy law with center `0` and scale `π`
-under `orderedBellLimitMap`. By the change of variables `u = log (-x / (1 + x))` (not
-formalized here) it has density `1 / ((-x) (1 + x) (π ^ 2 + log (-x / (1 + x)) ^ 2))`
-on `(-1, 0)`. -/
+under `orderedBellLimitMap`. By the change of variables `u = log (-x / (1 + x))` it has
+density `1 / ((-x) (1 + x) (π ^ 2 + log (-x / (1 + x)) ^ 2))` on `(-1, 0)`; see
+`orderedBellLimitLaw_eq_withDensity` in `OrderedBellLimitDensity`. -/
 def orderedBellLimitLaw : ProbabilityMeasure ℝ :=
   ProbabilityMeasure.map ⟨cauchyMeasure 0 NNReal.pi, inferInstance⟩ orderedBellLimitMap
 
