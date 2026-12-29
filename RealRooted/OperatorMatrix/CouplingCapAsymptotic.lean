@@ -14,7 +14,7 @@ coefficient grow affinely with the degree cap, `k_N = s + N δ`.  With
 
 * `tendsto_leastCoupling_cap_sub`: for `δ ≠ 0`,
   `W_N = (N δ + C₀ - h 1_{δ > 0})² / (4 h) + eta + o(1)`, the expansion (6) of
-  RealRooted issue #2150 with an `o(1)` remainder in place of `O(N⁻¹)`;
+  RealRooted issue #2150 with an `o(1)` remainder (the `O(N⁻¹)` form is in `CouplingRates`);
 * `tendsto_leastCoupling_cap_div_sq`: `W_N / N² → δ² / (4 h)` for every `δ`;
 * `tendsto_leastCoupling_couplingS_div_sq`: the limit (7) for the original diagonal
   operators `a_i I + b_i theta + X (c_i I + e_i (N I - theta))` with `b_i, e_i > 0`,
@@ -24,7 +24,7 @@ coefficient grow affinely with the degree cap, `k_N = s + N δ`.  With
   `W_N - (N - 1)² / 4 → 1 / 2`.
 
 All statements concern the scalar `CouplingRayCriterion`; the operator-preservation
-equivalence of issue #2150 is not asserted.
+equivalence of issue #2150 is in `CouplingPreservation`.
 -/
 
 public section

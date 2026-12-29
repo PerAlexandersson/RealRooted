@@ -31,15 +31,15 @@ This module formalizes the scalar results of the last comment of RealRooted issu
 * `leastCoupling` with `couplingRayCriterion_iff_leastCoupling_le`, and the bounds
   `uniform_bound_le_leastCoupling`, `leastCoupling_le_uniform_bound`;
 * `tendsto_leastCoupling_sub_atTop`, `tendsto_leastCoupling_sub_atBot`: sharpness (2), in
-  the form `W(k) - D(k) → eta` (the `O(|k|⁻¹)` rate is not formalized);
+  the form `W(k) - D(k) → eta` (the `O(|k|⁻¹)` rate is in `CouplingRates`);
 * `couplingRayCriterion_zero_iff`, `leastCoupling_quadratic_eq_zero_iff`: the zero-coupling
   range (5);
 * `couplingRayCriterion_singular_iff`: the singular boundary `h = 0`, where the criterion is
   `C = 0` together with `a b (theta₀ - theta₂)² ≤ 4 w`.
 
 The proofs avoid square roots by writing `j₀ = a²`, `j₂ = b²`.  These are statements about the
-scalar `CouplingRayCriterion`; they do not assert the operator-preservation equivalence that is
-still open in issue #2150.
+scalar `CouplingRayCriterion`; the operator-preservation equivalence is in
+`CouplingPreservation`.
 -/
 
 @[expose] public section
