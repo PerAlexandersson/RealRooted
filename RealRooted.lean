@@ -3427,3 +3427,5 @@ public import RealRooted.BasisTransform.AffineOrderTwoOriginal
 public import RealRooted.BasisTransform.AffineOrderTwoSource
 public import RealRooted.FiniteFreeAdditive.EigenpolynomialLogarithm
 public import RealRooted.Transforms.BrandenE.Eigenpolynomials
+public import RealRooted.BasisTransform.GeneratorClassificationLine
+public import RealRooted.BasisTransform.GeneratorClassificationRay
