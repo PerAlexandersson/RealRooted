@@ -17,8 +17,9 @@ Lemma 5.1), and the algebraic identity in Proposition 5.7:
 
 The polynomial identity is over `ℚ` and includes zero parameters. Both sides
 use the fixed iterated Laurent tower, rather than a hypothesized identification.
-Theorem 5.6 (identification with the stable eigenfunction), the stability
-conclusion of Proposition 5.7, and Theorem 5.8 remain separate obligations.
+Theorem 5.6 (identification with the stable eigenfunction) and the stability
+conclusion of Proposition 5.7 are in `MorrisEigenEquation`; Theorem 5.8 is in
+`MorrisReduced`.
 
 Laurent scaling is obtained by extending Mathlib's `PowerSeries.rescale` to
 the fraction field. The localization of power series at powers of `X` proves
