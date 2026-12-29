@@ -308,7 +308,7 @@ private theorem dotProduct_fiveDiagonal {n : ℕ} (d a s : ℝ) (v : Fin n → �
     convert h using 1
     · ext m
       simp only [fiveDiagonalCoeff]
-      split_ifs <;> (try subst_vars) <;> first | ring1 | lia
+      split_ifs <;> first | ring1 | lia | (subst_vars; ring1)
     · ring
   have hmul : laurentSection (fiveDiagonalCoeff d a s) n *ᵥ v = fun i : Fin n => R (i : ℕ) := by
     ext i
