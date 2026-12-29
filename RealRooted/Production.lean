@@ -3295,6 +3295,8 @@ public import RealRooted.FiniteFreeAdditive.EigenpolynomialFormulas
 public import RealRooted.RootLocation.TriangularNormalization
 public import RealRooted.PositiveInverseAverage.LocalEdge
 public import RealRooted.PositiveInverseAverage.Series
+public import RealRooted.OperatorMatrix.CouplingCapAsymptotic
+public import RealRooted.OperatorMatrix.CouplingUniformBound
 
 /-!
 # RealRooted production umbrella
