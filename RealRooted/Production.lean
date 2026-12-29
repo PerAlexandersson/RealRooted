@@ -3370,6 +3370,8 @@ public import RealRooted.Chebyshev.CubicFamilyLimit
 public import RealRooted.Interlacing.QuadraticOrbitEndpoint
 public import RealRooted.PositiveInverseAverage.DiffOpComp
 public import RealRooted.PositiveInverseAverage.Uniform
+public import RealRooted.Applications.BipartiteClusteringPieces
+public import RealRooted.Applications.BipartiteClusteringRootError
 
 /-!
 # RealRooted production umbrella
