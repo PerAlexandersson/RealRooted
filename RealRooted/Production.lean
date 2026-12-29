@@ -3299,6 +3299,9 @@ public import RealRooted.OperatorMatrix.CouplingCapAsymptotic
 public import RealRooted.OperatorMatrix.CouplingUniformBound
 public import RealRooted.BasisTransform.AffineOrderTwoInterlacer
 public import RealRooted.BasisTransform.AffineOrderTwoTarget
+public import RealRooted.Applications.BipartiteClusteringLimit
+public import RealRooted.CombinatorialExamples.QuadraticLahRepresentation
+public import RealRooted.CombinatorialExamples.QuadraticLahUniform
 
 /-!
 # RealRooted production umbrella
