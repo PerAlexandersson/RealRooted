@@ -37,9 +37,9 @@ We define the limit law of the issue, the image of the Cauchy law of scale `π` 
 and check that the means of the ordered Bell root laws converge to its mean `-1/2`.
 The analytic identification of the limit of the ordered Bell root laws (Melotti,
 *Distribution of the roots of Eulerian polynomials*, arXiv:2507.15908, Theorem 1,
-pushed forward by `t ↦ -t / (1 + t)`) is not formalized. It is recorded as the
-proposition `OrderedBellRootLimit`, from which the universality statement of the
-issue follows.
+pushed forward by `t ↦ -t / (1 + t)`) is recorded here as the proposition
+`OrderedBellRootLimit`, from which the universality statement of the issue follows.
+It is proved in `OrderedBellMelotti` (`orderedBellRootLimit`).
 -/
 
 @[expose] public section
@@ -367,7 +367,8 @@ theorem tendsto_integral_id_empiricalRootLaw_orderedBell :
 
 /-- The ordered Bell root-limit statement of issue #2367: the empirical root laws of the
 ordered Bell polynomials converge weakly to `orderedBellLimitLaw`. This is Melotti's
-Theorem 1 on Eulerian roots transported by `t ↦ -t / (1 + t)`; it is not proved here. -/
+Theorem 1 on Eulerian roots transported by `t ↦ -t / (1 + t)`; it is proved in
+`OrderedBellMelotti` as `orderedBellRootLimit`. -/
 def OrderedBellRootLimit : Prop :=
   Tendsto (fun N => empiricalRootLaw (orderedBellPolynomial N)) atTop (𝓝 orderedBellLimitLaw)
 

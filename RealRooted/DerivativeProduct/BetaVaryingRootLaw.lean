@@ -46,9 +46,10 @@ distance of empirical root measures, prove the uniform comparison of all admissi
 with the ordered Bell references, and derive the varying-parameter limit laws: equation (8)
 and the universal product-limit equivalence of Theorem 4, preserving the quantifier over every
 choice of factors. The weak convergence of the ordered Bell root laws to the explicit law
-(Melotti, arXiv:2507.15908, Theorem 1) is not formalized; the sufficiency directions assume it
-as the hypothesis `OrderedBellRootLimit`. The necessity directions are unconditional, and so
-is the statement that a common limit for all factor choices forces `β = o(N)` and `D = o(N)`.
+(Melotti, arXiv:2507.15908, Theorem 1) enters the sufficiency directions as the
+hypothesis `OrderedBellRootLimit`, proved in `OrderedBellMelotti`. The necessity directions
+are unconditional, and so is the statement that a common limit for all factor choices forces
+`β = o(N)` and `D = o(N)`.
 
 The large-parameter comparison with ordinary multiplication (Theorem 5) and the general
 logarithmic-potential comparison (Lemma 1) are not formalized here.
