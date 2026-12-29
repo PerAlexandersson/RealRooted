@@ -2424,6 +2424,16 @@
     },
     {
       "sources": [
+        "RealRooted/Mathlib/Probability/CDFPolya.lean"
+      ],
+      "modules": [
+        "Mathlib.Probability.CDFPolya"
+      ],
+      "note": "Speculative target module generated from the shim tree; no upstream PR or attribution has been recorded yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
         "RealRooted/Mathlib/RingTheory/MvPolynomial/BooleanSwapOrbit.lean"
       ],
       "modules": [

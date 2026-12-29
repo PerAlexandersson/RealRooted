@@ -3465,3 +3465,5 @@ public import RealRooted.PositiveInverseAverage.Uniform
 public import RealRooted.Applications.BipartiteClusteringPieces
 public import RealRooted.Applications.BipartiteClusteringRootError
 public import RealRooted.CombinatorialExamples.QuadraticLahRouche
+public import RealRooted.DerivativeProduct.ProductPowerRootLawUniform
+public import RealRooted.Mathlib.Probability.CDFPolya
