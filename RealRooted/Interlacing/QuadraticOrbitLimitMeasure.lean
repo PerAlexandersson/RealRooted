@@ -41,8 +41,8 @@ compact support `[0, 4 ρ]` in place of the sharp support `[0, b(ρ)]` of the is
   to infinity, the root distributions converge weakly to a probability measure on `[0, 4 ρ]` with
   moments `m_j`; `IsQuadraticDifferentialOrbit.limit_eq`: the limit does not depend on `γ`.
 
-The sharp endpoint `b(ρ)`, full support, the edge densities and the critical strip of the issue
-are not formalized here.
+The sharp endpoint `b(ρ)` is in `QuadraticOrbitEndpoint`.  Full support, the edge densities and
+the critical strip of the issue are not formalized.
 -/
 
 public section
