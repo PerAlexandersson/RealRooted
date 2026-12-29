@@ -3455,3 +3455,4 @@ public import RealRooted.DerivativeProduct.ProductPowerHermite
 public import RealRooted.DerivativeProduct.ProductPowerSecondIterate
 public import RealRooted.FiniteFreeAdditive.EigenpolynomialConvolutionLimit
 public import RealRooted.Transforms.BrandenE.ConsecutiveInterlacing
+public import RealRooted.BasisTransform.AffineOrderTwoMatrix
