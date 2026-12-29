@@ -3403,6 +3403,8 @@ public import RealRooted.DerivativeRecurrence.InverseDerivative
 public import RealRooted.SelectedBranchCrossing
 public import RealRooted.CombinatorialExamples.RossiPermutohedron
 public import RealRooted.CombinatorialExamples.RossiPermutohedronPerm
+public import RealRooted.Interlacing.QuadraticOrbitEndpointAsymptotics
+public import RealRooted.Interlacing.QuadraticOrbitMarchenkoPastur
 
 /-!
 # RealRooted production umbrella
