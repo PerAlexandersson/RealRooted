@@ -3333,6 +3333,8 @@ public import RealRooted.Applications.OEIS.A156654
 public import RealRooted.Applications.OEIS.A262226
 public import RealRooted.BasisTransform.AffineOrderTwoOriginal
 public import RealRooted.BasisTransform.AffineOrderTwoSource
+public import RealRooted.FiniteFreeAdditive.EigenpolynomialLogarithm
+public import RealRooted.Transforms.BrandenE.Eigenpolynomials
 
 /-!
 # RealRooted production umbrella
