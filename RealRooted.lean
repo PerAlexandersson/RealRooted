@@ -3497,3 +3497,5 @@ public import RealRooted.CombinatorialExamples.RossiPermutohedron
 public import RealRooted.CombinatorialExamples.RossiPermutohedronPerm
 public import RealRooted.Interlacing.QuadraticOrbitEndpointAsymptotics
 public import RealRooted.Interlacing.QuadraticOrbitMarchenkoPastur
+public import RealRooted.CombinatorialExamples.CaoFu.ComparisonNodes
+public import RealRooted.CombinatorialExamples.CaoFu.InteriorComparison
