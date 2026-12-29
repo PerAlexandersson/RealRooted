@@ -3389,3 +3389,5 @@ public import RealRooted.PositiveInverseAverage.LocalEdge
 public import RealRooted.PositiveInverseAverage.Series
 public import RealRooted.OperatorMatrix.CouplingCapAsymptotic
 public import RealRooted.OperatorMatrix.CouplingUniformBound
+public import RealRooted.BasisTransform.AffineOrderTwoInterlacer
+public import RealRooted.BasisTransform.AffineOrderTwoTarget
