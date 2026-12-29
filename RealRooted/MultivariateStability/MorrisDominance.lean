@@ -2,7 +2,7 @@ module
 
 public import RealRooted.MultivariateStability.MorrisConstantTerm
 public import RealRooted.MultivariateStability.MorrisEigenfunction
-public import RealRooted.Mathlib.RingTheory.IteratedLaurentSeries.Coeff
+import RealRooted.Mathlib.RingTheory.IteratedLaurentSeries.Coeff
 import RealRooted.MultivariateStability.MorrisSpecialization
 import RealRooted.Mathlib.RingTheory.LaurentSeries.Geometric
 import RealRooted.Mathlib.RingTheory.MvPolynomial.Symmetric.Monomial
@@ -653,7 +653,7 @@ theorem coeff_morrisConstantTermPolynomial_morrisLambdaExp {m q : ℕ} (hq : 2 *
 /-! ### The dominance downset over `ℝ` -/
 
 /-- Liu--Zhang Lemma 5.2 over `ℝ`: the image of `F_{m,q}` lies in the span of the monomial
-symmetric polynomials `m_ν` with `ν ⪯ λ`, the space of Liu--Zhang Theorem 4.12. -/
+symmetric polynomials `m_ν` with `ν` dominated by `λ`, the space of Liu--Zhang Theorem 4.12. -/
 theorem map_morrisConstantTermPolynomial_mem_downset {m q : ℕ} (hq : 2 * (m - 1) ≤ q) :
     MvPolynomial.map (algebraMap ℚ ℝ) (morrisConstantTermPolynomial m q) ∈
       morrisDownsetSubmodule q (morrisLambda m) := by
