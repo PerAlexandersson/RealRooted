@@ -3395,6 +3395,8 @@ public import RealRooted.Analysis.EndpointOscillation
 public import RealRooted.Interlacing.EulerSmallForcing
 public import RealRooted.Interlacing.OuterRootCurvature
 public import RealRooted.Recurrence.Projective
+public import RealRooted.PositiveInverseAverage.Measure
+public import RealRooted.PositiveInverseAverage.MeasureRoots
 
 /-!
 # RealRooted production umbrella
