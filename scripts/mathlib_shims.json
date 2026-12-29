@@ -3827,6 +3827,16 @@
     },
     {
       "sources": [
+        "RealRooted/Mathlib/RingTheory/IteratedLaurentSeries/Coeff.lean"
+      ],
+      "modules": [
+        "Mathlib.RingTheory.IteratedLaurentSeries.Coeff"
+      ],
+      "note": "Multi-indexed coefficients of iterated Laurent series for #2017; no upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
         "RealRooted/Mathlib/RingTheory/LaurentSeries/Geometric.lean"
       ],
       "modules": [
