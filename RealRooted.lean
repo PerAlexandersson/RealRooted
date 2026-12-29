@@ -3437,3 +3437,5 @@ public import RealRooted.DerivativeProduct.ProductPowerRootLawLimit
 public import RealRooted.Interlacing.QuadraticOrbitLimitMoments
 public import RealRooted.Interlacing.QuadraticOrbitLimitMeasure
 public import RealRooted.Interlacing.QuadraticOrbitPringsheim
+public import RealRooted.DerivativeProduct.BetaVaryingRootLaw
+public import RealRooted.Toeplitz.FiveDiagonalCrossing
