@@ -3337,6 +3337,7 @@ public import RealRooted.FiniteFreeAdditive.EigenpolynomialLogarithm
 public import RealRooted.Transforms.BrandenE.Eigenpolynomials
 public import RealRooted.BasisTransform.GeneratorClassificationLine
 public import RealRooted.BasisTransform.GeneratorClassificationRay
+public import RealRooted.FiniteFreeAdditive.JointStability
 
 /-!
 # RealRooted production umbrella
