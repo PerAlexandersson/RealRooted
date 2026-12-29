@@ -3417,3 +3417,5 @@ public import RealRooted.EdreiThoma.CoeffRepresentation
 public import RealRooted.Toeplitz.SiteWeightedRunPF
 public import RealRooted.DerivativeProduct.ProductPowerGenerators
 public import RealRooted.DerivativeProduct.ProductPowerMixedCounterexample
+public import RealRooted.CombinatorialExamples.CaoFu.BinomialBound
+public import RealRooted.CombinatorialExamples.CaoFu.PencilCertificates
