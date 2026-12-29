@@ -3448,3 +3448,4 @@ public import RealRooted.DerivativeProduct.BetaLargeParameter
 public import RealRooted.DerivativeProduct.LogPotentialComparison
 public import RealRooted.MatrixInterlacing.WeightedThreeStateStripEffective
 public import RealRooted.MatrixInterlacing.WeightedThreeStateStripEffectivePrefix
+public import RealRooted.Toeplitz.FiveDiagonalCentral
