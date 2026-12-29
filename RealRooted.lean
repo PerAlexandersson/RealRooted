@@ -3429,3 +3429,6 @@ public import RealRooted.FiniteFreeAdditive.EigenpolynomialLogarithm
 public import RealRooted.Transforms.BrandenE.Eigenpolynomials
 public import RealRooted.BasisTransform.GeneratorClassificationLine
 public import RealRooted.BasisTransform.GeneratorClassificationRay
+public import RealRooted.FiniteFreeAdditive.JointStability
+public import RealRooted.OperatorMatrix.CouplingPreservation
+public import RealRooted.OperatorMatrix.CouplingRates
