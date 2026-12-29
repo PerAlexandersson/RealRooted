@@ -47,8 +47,8 @@ admissible pieces on such an interval as its coefficient at `z ^ j`:
 Then `row K 0 = 1` and `row K (n + 1) = row K n + t ∑_{j ≤ n} [z^(n-j)]K · row K j`, so
 the ordinary generating function is `1 / (1 - z - t z K(z))`
 (`rowSeries_mul_denominator`). The counting bridge, i.e. the identification of
-these rows with the graph-packing enumerators, is out of scope here: it is a
-separate combinatorial bijection and is not assumed anywhere.
+these rows with the graph-packing enumerators, is proved separately in
+`CombClusteringPacking` and is not used here.
 
 ## Main results
 
@@ -565,7 +565,7 @@ monic of degree `n` with simple negative roots. Consecutive rows interlace and
 have disjoint root sets, so all interlacing inequalities are strict.
 
 This is the cap-two and cap-three statement of RealRooted issue #2648 for the
-recurrence rows; the graph-packing counting bridge is out of scope. -/
+recurrence rows; the graph-packing counting bridge is in `CombClusteringPacking`. -/
 theorem polynomial_roots_of_two_or_three {s : ℕ} (hs : s = 2 ∨ s = 3) (n : ℕ) :
     (polynomial s n).Monic ∧ (polynomial s n).natDegree = n ∧
       (polynomial s n).Splits ∧ HasSimpleRoots (polynomial s n) ∧
