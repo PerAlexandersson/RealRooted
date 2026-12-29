@@ -3457,3 +3457,4 @@ public import RealRooted.FiniteFreeAdditive.EigenpolynomialConvolutionLimit
 public import RealRooted.Transforms.BrandenE.ConsecutiveInterlacing
 public import RealRooted.BasisTransform.AffineOrderTwoMatrix
 public import RealRooted.Recurrence.LogDenominatorNewtonSums
+public import RealRooted.OperatorMatrix.CouplingBoundary
