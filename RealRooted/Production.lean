@@ -3382,6 +3382,10 @@ public import RealRooted.BinomialConvolutionMatchingSource
 public import RealRooted.CombinatorialExamples.CombClusteringPacking
 public import RealRooted.BasisTransform.GeneratorClassificationEuler
 public import RealRooted.BasisTransform.GeneratorClassificationSemigroup
+public import RealRooted.DerivativeRecurrence.DerivativePair
+public import RealRooted.EulerBidiagonal.QuadraticStep
+public import RealRooted.Recurrence.PFTripleMatrixVaryingScale
+public import RealRooted.Recurrence.SquareCharacteristic
 
 /-!
 # RealRooted production umbrella
