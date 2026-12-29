@@ -3398,6 +3398,7 @@ public import RealRooted.Recurrence.Projective
 public import RealRooted.PositiveInverseAverage.Measure
 public import RealRooted.PositiveInverseAverage.MeasureRoots
 public import RealRooted.Applications.OEIS.A099759.WeightedRows
+public import RealRooted.Applications.OEIS.ThetaLevelTransforms
 
 /-!
 # RealRooted production umbrella
