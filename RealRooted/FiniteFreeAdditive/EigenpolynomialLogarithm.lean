@@ -33,7 +33,8 @@ Write `log H (t) = ∑_{k ≥ 1} ℓ_k t ^ k` (`PowerSeries.logOf`) and
 
 The convergence statement concerns the coefficients of the formal product.  The issue's further
 reading of the partial products as finite additive convolutions of the rescaled kernels
-`c ^ (-j D) g (c ^ j x)` is not formalized here.
+`c ^ (-j D) g (c ^ j x)` is in `EigenpolynomialConvolutionLimit`, as a limit statement for the
+nested convolutions.
 -/
 
 public section

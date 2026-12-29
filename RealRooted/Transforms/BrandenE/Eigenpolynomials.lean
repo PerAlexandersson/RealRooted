@@ -38,9 +38,8 @@ statement and the classical application of
   barycentric-subdivision eigenpolynomials studied by Delucchi–Pixton–Sabalka
   (arXiv:1002.3201, §§3–4); they are not a new family.
 
-Interlacing of consecutive `E_n` for Brändén's transform is not proved here: it would require
-`E` to preserve directed interlacing of `[-1, 0]`-rooted pairs of consecutive degrees, which is
-not available in the library.
+Interlacing of consecutive `E_n` for Brändén's transform needs `E` to preserve interlacing of
+`[-1, 0]`-rooted pairs; both are proved in `BrandenE/ConsecutiveInterlacing`.
 -/
 
 public section
