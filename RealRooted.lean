@@ -3394,3 +3394,6 @@ public import RealRooted.BasisTransform.AffineOrderTwoTarget
 public import RealRooted.Applications.BipartiteClusteringLimit
 public import RealRooted.CombinatorialExamples.QuadraticLahRepresentation
 public import RealRooted.CombinatorialExamples.QuadraticLahUniform
+public import RealRooted.BasisTransform.IntervalBasisRationality
+public import RealRooted.CombinatorialExamples.CombClusteringFive
+public import RealRooted.CombinatorialExamples.CombClusteringFiveBase
