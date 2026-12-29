@@ -3379,6 +3379,9 @@ public import RealRooted.Applications.OEIS.ThetaLevelReductions
 public import RealRooted.EulerianMixedCompatibility.LevelConvexity
 public import RealRooted.BinomialConvolutionMatchingBound
 public import RealRooted.BinomialConvolutionMatchingSource
+public import RealRooted.CombinatorialExamples.CombClusteringPacking
+public import RealRooted.BasisTransform.GeneratorClassificationEuler
+public import RealRooted.BasisTransform.GeneratorClassificationSemigroup
 
 /-!
 # RealRooted production umbrella
