@@ -55,8 +55,8 @@ real axis. If `θ'(x) = 0` then `F'(x) = 0`, and the isolated zeros theorem writ
 around `x` the function `‖F‖² - 1` then changes sign, which produces nonreal points of `Λ`.
 
 The global part of Lemma 8 (strict monotonicity of `θ` on the interior and its limits `0`, `π`
-at the endpoints) and the assembly of the balanced real-limit implication are not formalized
-here.
+at the endpoints) and the real-limit implication on a real interval of `Λ` are in
+`FiveDiagonalPhase`; Ullman connectedness is not formalized.
 -/
 
 public section
