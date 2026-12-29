@@ -3357,6 +3357,8 @@ public import RealRooted.DerivativeProduct.LogPotentialComparison
 public import RealRooted.MatrixInterlacing.WeightedThreeStateStripEffective
 public import RealRooted.MatrixInterlacing.WeightedThreeStateStripEffectivePrefix
 public import RealRooted.Toeplitz.FiveDiagonalCentral
+public import RealRooted.Interlacing.ResidueExpansion
+public import RealRooted.Toeplitz.SiteWeightedRunRatio
 
 /-!
 # RealRooted production umbrella
