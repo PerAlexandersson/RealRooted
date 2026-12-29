@@ -3323,6 +3323,10 @@ public import RealRooted.Chebyshev.CubicFamily
 public import RealRooted.DerivativeProduct.OrderedBellLimit
 public import RealRooted.EdreiThoma.CoeffRepresentation
 public import RealRooted.Toeplitz.SiteWeightedRunPF
+public import RealRooted.DerivativeProduct.ProductPowerGenerators
+public import RealRooted.DerivativeProduct.ProductPowerMixedCounterexample
+public import RealRooted.CombinatorialExamples.CaoFu.BinomialBound
+public import RealRooted.CombinatorialExamples.CaoFu.PencilCertificates
 
 /-!
 # RealRooted production umbrella
