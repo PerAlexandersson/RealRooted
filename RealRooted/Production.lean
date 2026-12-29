@@ -3329,6 +3329,10 @@ public import RealRooted.CombinatorialExamples.CaoFu.BinomialBound
 public import RealRooted.CombinatorialExamples.CaoFu.PencilCertificates
 public import RealRooted.Interlacing.QuadraticOrbitRootMeasure
 public import RealRooted.BasisTransform.LimitingAppellProduct
+public import RealRooted.Applications.OEIS.A156654
+public import RealRooted.Applications.OEIS.A262226
+public import RealRooted.BasisTransform.AffineOrderTwoOriginal
+public import RealRooted.BasisTransform.AffineOrderTwoSource
 
 /-!
 # RealRooted production umbrella
