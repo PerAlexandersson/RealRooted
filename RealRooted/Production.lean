@@ -3350,6 +3350,8 @@ public import RealRooted.Toeplitz.FiveDiagonalCrossing
 public import RealRooted.DerivativeRecurrence.LagParameterStrict
 public import RealRooted.DerivativeProduct.OrderedBellMelotti
 public import RealRooted.DerivativeProduct.OrderedBellMoments
+public import RealRooted.DerivativeProduct.OrderedBellLimitDensity
+public import RealRooted.DerivativeProduct.PoissonPowerWasserstein
 
 /-!
 # RealRooted production umbrella
