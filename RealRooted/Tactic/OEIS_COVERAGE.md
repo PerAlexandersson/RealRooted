@@ -19,7 +19,7 @@ sequence formalization:
 - `fragment`: only a sign or root-window subcertificate is exercised;
 - `documented`: the ID is mentioned, but no executable route was associated.
 
-Current totals: **213 IDs**; **47 formalized**, **154 shells**, **1 fragments**, and **11 documented-only**.
+Current totals: **214 IDs**; **49 formalized**, **153 shells**, **1 fragments**, and **11 documented-only**.
 
 | OEIS ID | Status | Recurrence shape / test intent | Tactic route | Required certificates | Missing blocker |
 |---|---|---|---|---|---|
@@ -151,6 +151,7 @@ Current totals: **213 IDs**; **47 formalized**, **154 shells**, **1 fragments**,
 | A155495 | `shell` | The original downstream recurrence for .<br>def : ℕ → ℝ[X]<br>+7 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A156289 | `shell` | The downstream rows.<br>def : ℕ → ℝ[X]<br>+7 additional test intents | `rr_row_interlaces` | `thm` | concrete row definition and proofs of the listed certificates |
 | A156308 | `shell` | The downstream recurrence for OEIS .<br>Split-row transfer for the three-lag presentation.<br>+1 additional test intents | `rr_row_model`, `rr_row_natDegree`, `rr_row_splits` | `heq`, `n` | concrete row definition and proofs of the listed certificates |
+| A156654 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A156919 | `shell` | Dirichlet-eta table: `v_n(t) = 2t(1 - t)` ().<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A157012 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A158909 | `shell` | ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
@@ -188,7 +189,7 @@ Current totals: **213 IDs**; **47 formalized**, **154 shells**, **1 fragments**,
 | A243662 | `shell` | the reversed Fuss--Narayana rows evaluated at `X + 1`. | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A257620 | `shell` | Scaled Eulerian rows `3ⁿ A(n + 1, k + 1)`: `v_n(t) = 3t(1 - t)` ().<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A259454 | `formalized` | public import RealRooted.Applications.OEIS.<br># Literal downstream regression for OEIS<br>+22 additional test intents | `rr_row_interlaces`, `rr_row_natDegree` | `via` | none |
-| A262226 | `shell` | The original downstream recurrence for .<br>def : ℕ → ℝ[X]<br>+5 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
+| A262226 | `formalized` | The original downstream recurrence for .<br>def : ℕ → ℝ[X]<br>+5 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | none |
 | A263789 | `shell` | The downstream recurrence used to regress the remaining degree route.<br>def : ℕ → ℝ[X]<br>+9 additional test intents | `rr_row_natDegree`, `rr_row_splits` | `via` | concrete row definition and proofs of the listed certificates |
 | A265644 | `shell` | before factorial normalization, with rational recurrence coefficients.<br>def : ℕ → ℝ[X]<br>+6 additional test intents | `rr_row_leadingCoeff_pos` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A266178 | `shell` | has alternating degrees, but every leading coefficient is positive. | `rr_row_natDegree`, `rr_row_side`, `rr_row_splits` | `leadingCoeff` | concrete row definition and proofs of the listed certificates |
