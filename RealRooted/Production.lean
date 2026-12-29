@@ -3315,6 +3315,8 @@ public import RealRooted.Toeplitz.TrinomialDominantPair
 public import RealRooted.Toeplitz.FiveDiagonalLimit
 public import RealRooted.Mathlib.RingTheory.IteratedLaurentSeries.Derivation
 public import RealRooted.MultivariateStability.MorrisEigenEquation
+public import RealRooted.BinomialConvolutionInvariantIntervals
+public import RealRooted.MultivariateStability.MorrisReduced
 
 /-!
 # RealRooted production umbrella

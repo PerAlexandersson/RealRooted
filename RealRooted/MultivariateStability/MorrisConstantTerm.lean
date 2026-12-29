@@ -12,10 +12,9 @@ is represented by a polynomial over `ℚ` in its alphabet. The order is fixed:
 `zₘ` is outermost and its coefficient of zero is extracted first.
 
 The definitions are Liu--Zhang, arXiv:2609.15201v3, (5.2). Polynomiality over `ℚ`
-is part of Lemma 5.1; the stronger integral and nonnegative coefficient claims
-are not established here. Lemma 5.2 is in `MorrisDominance`; Proposition 5.5,
-Theorem 5.6 and the stability part of Proposition 5.7 are in `MorrisEigenEquation`.
-Theorem 5.8 is not formalized.
+is part of Lemma 5.1; natural-number coefficients and Theorem 5.8 are in `MorrisReduced`.
+Lemma 5.2 is in `MorrisDominance`; Proposition 5.5, Theorem 5.6 and the stability part
+of Proposition 5.7 are in `MorrisEigenEquation`.
 -/
 
 @[expose] public section
