@@ -3361,6 +3361,8 @@ public import RealRooted.Interlacing.ResidueExpansion
 public import RealRooted.Toeplitz.SiteWeightedRunRatio
 public import RealRooted.DerivativeProduct.ProductPowerHermite
 public import RealRooted.DerivativeProduct.ProductPowerSecondIterate
+public import RealRooted.FiniteFreeAdditive.EigenpolynomialConvolutionLimit
+public import RealRooted.Transforms.BrandenE.ConsecutiveInterlacing
 
 /-!
 # RealRooted production umbrella
