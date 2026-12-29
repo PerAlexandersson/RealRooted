@@ -3343,6 +3343,7 @@ public import RealRooted.OperatorMatrix.CouplingRates
 public import RealRooted.DerivativeProduct.ProductPowerRootLawKolmogorov
 public import RealRooted.DerivativeProduct.ProductPowerRootLawLimit
 public import RealRooted.Interlacing.QuadraticOrbitLimitMoments
+public import RealRooted.Interlacing.QuadraticOrbitLimitMeasure
 
 /-!
 # RealRooted production umbrella
