@@ -3837,6 +3837,16 @@
     },
     {
       "sources": [
+        "RealRooted/Mathlib/RingTheory/IteratedLaurentSeries/Derivation.lean"
+      ],
+      "modules": [
+        "Mathlib.RingTheory.IteratedLaurentSeries.Derivation"
+      ],
+      "note": "Euler derivations in every variable of iterated Laurent series for #2017; no upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
         "RealRooted/Mathlib/RingTheory/LaurentSeries/Geometric.lean"
       ],
       "modules": [

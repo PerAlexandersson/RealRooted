@@ -16,7 +16,7 @@ constant term `F_{m,q}` of `MorrisConstantTerm`: when `q ≥ 2m - 2`,
 says that `F_{m,q}` lies in the dominance downset of `λ` used by Theorem 4.12, with
 top coefficient one. This is the support and normalization half of the
 identification in Theorem 5.6 (RealRooted issue #2017). The eigenvalue equation of
-Proposition 5.5 is not proved here.
+Proposition 5.5 and Theorem 5.6 itself are in `MorrisEigenEquation`.
 
 The proof expands `∏ (1 + b_r zᵢ)` over sets of cells and reads the iterated
 coefficients of `Δₘ(z)⁻²` through a recursion in the outermost variable: after
