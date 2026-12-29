@@ -3391,6 +3391,10 @@ public import RealRooted.MultiplierSequence.JensenRatio
 public import RealRooted.PFPolynomial.FactorialProduct
 public import RealRooted.Recurrence.HypergeometricPower
 public import RealRooted.Toeplitz.FiveDiagonalPhase
+public import RealRooted.Analysis.EndpointOscillation
+public import RealRooted.Interlacing.EulerSmallForcing
+public import RealRooted.Interlacing.OuterRootCurvature
+public import RealRooted.Recurrence.Projective
 
 /-!
 # RealRooted production umbrella
