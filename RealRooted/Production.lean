@@ -3328,6 +3328,7 @@ public import RealRooted.DerivativeProduct.ProductPowerMixedCounterexample
 public import RealRooted.CombinatorialExamples.CaoFu.BinomialBound
 public import RealRooted.CombinatorialExamples.CaoFu.PencilCertificates
 public import RealRooted.Interlacing.QuadraticOrbitRootMeasure
+public import RealRooted.BasisTransform.LimitingAppellProduct
 
 /-!
 # RealRooted production umbrella
