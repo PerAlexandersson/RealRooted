@@ -3402,3 +3402,5 @@ public import RealRooted.Recurrence.CubicNewtonPowers
 public import RealRooted.Recurrence.CubicNewtonSums
 public import RealRooted.Mathlib.RingTheory.IteratedLaurentSeries.Coeff
 public import RealRooted.MultivariateStability.MorrisDominance
+public import RealRooted.Toeplitz.TrinomialAccumulation
+public import RealRooted.Toeplitz.TrinomialDominantPair
