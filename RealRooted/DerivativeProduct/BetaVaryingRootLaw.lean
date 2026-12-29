@@ -51,8 +51,9 @@ hypothesis `OrderedBellRootLimit`, proved in `OrderedBellMelotti`. The necessity
 are unconditional, and so is the statement that a common limit for all factor choices forces
 `β = o(N)` and `D = o(N)`.
 
-The large-parameter comparison with ordinary multiplication (Theorem 5) and the general
-logarithmic-potential comparison (Lemma 1) are not formalized here.
+The large-parameter comparison with ordinary multiplication (Theorem 5) is in
+`BetaLargeParameter`, and the logarithmic-potential comparison (Lemma 1) is in
+`LogPotentialComparison`.
 -/
 
 public section
