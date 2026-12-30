@@ -257,17 +257,9 @@ theorem sum_homogeneousComponent_range_of_totalDegree_le
     {σ R : Type*} [CommSemiring R] (p : MvPolynomial σ R) {d : ℕ}
     (hdeg : p.totalDegree ≤ d) :
     (∑ k ∈ Finset.range (d + 1), homogeneousComponent k p) = p := by
-  calc
-    _ = ∑ k ∈ Finset.range (p.totalDegree + 1),
-        homogeneousComponent k p := by
-      symm
-      apply Finset.sum_subset
-        (Finset.range_mono (Nat.add_le_add_right hdeg 1))
-      intro k _ hk
-      rw [homogeneousComponent_eq_zero]
-      simp only [Finset.mem_range, Nat.not_lt] at hk
-      exact lt_of_lt_of_le (Nat.lt_succ_self p.totalDegree) hk
-    _ = p := sum_homogeneousComponent p
+  refine (Finset.sum_subset (Finset.range_mono (Nat.add_le_add_right hdeg 1))
+    fun k _ hk => homogeneousComponent_eq_zero _ _ (by simpa using hk)).symm.trans
+    (sum_homogeneousComponent p)
 
 /-- Raising the requested homogenization degree only adds a power of the
 distinguished variable. -/

@@ -150,16 +150,12 @@ theorem strictInterl_polynomial_two_step (n : ℕ) :
     StrictInterl (polynomial n) ((1 + X) * polynomial n) ∧
       StrictInterl ((1 + X) * polynomial n) (polynomial (n + 1)) := by
   have h := strictInterl_gammaTransform_two_step
-    (n := n) (natDegree_gammaPolynomial n).le
-    (by rw [natDegree_gammaPolynomial])
-    (hasNonnegCoeffs_gammaPolynomial n)
-    (hasNonnegCoeffs_gammaPolynomial (n + 1))
-    (by rw [gammaPolynomial_coeff_zero]; norm_num)
-    (by rw [gammaPolynomial_coeff_zero]; norm_num)
+    (n := n) (natDegree_gammaPolynomial n).le (by rw [natDegree_gammaPolynomial])
+    (hasNonnegCoeffs_gammaPolynomial n) (hasNonnegCoeffs_gammaPolynomial (n + 1))
+    ((gammaPolynomial_coeff_zero _).trans_ne one_ne_zero)
+    ((gammaPolynomial_coeff_zero _).trans_ne one_ne_zero)
     (strictInterl_gammaPolynomial_succ n)
-  rw [← polynomial_eq_gammaTransform n] at h
-  have hambient : 2 * n + 2 = 2 * (n + 1) := by lia
-  rw [hambient, ← polynomial_eq_gammaTransform (n + 1)] at h
+  rw [polynomial_eq_gammaTransform n, polynomial_eq_gammaTransform (n + 1), mul_add_one]
   simpa only [add_comm] using h
 
 

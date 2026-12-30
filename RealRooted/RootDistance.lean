@@ -124,14 +124,10 @@ private theorem sum_max_sub_min {xs ys : List ℝ} (hlen : xs.length = ys.length
   induction xs generalizing ys with
   | nil => simp
   | cons x xs ih =>
-    cases ys with
-    | nil => simp only [List.length_nil, List.length_cons] at hlen; lia
-    | cons y ys =>
-      simp only [List.zipWith_cons_cons, List.sum_cons]
-      rw [← ih (by
-        simpa only [List.length_cons, Nat.add_right_cancel_iff] using hlen),
-        ← max_sub_min_eq_abs]
-      rw [max_comm y x, min_comm y x]
+    rcases ys with _ | ⟨y, ys⟩
+    · simp at hlen
+    · simp only [List.zipWith_cons_cons, List.sum_cons]
+      rw [← ih (by simpa using hlen), ← max_sub_min_eq_abs, max_comm y x, min_comm y x]
       ring
 
 /-- The componentwise minimum and maximum roots give admissible brackets of the same degree,

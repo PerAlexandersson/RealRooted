@@ -147,16 +147,11 @@ end Coefficients
 theorem succ_mul_coeff_zero_mul_coeff_succ_le {p : ℝ[X]} (hp : IsPFPolynomial p)
     (h0 : 0 < p.coeff 0) (j : ℕ) :
     ((j : ℝ) + 1) * p.coeff 0 * p.coeff (j + 1) ≤ p.coeff 1 * p.coeff j := by
-  have hL : ∀ l ∈ p.roots.map (fun r => -r⁻¹), 0 ≤ l := by
-    intro l hl
-    obtain ⟨s, hs, rfl⟩ := Multiset.mem_map.1 hl
-    exact (neg_inv_pos_of_mem_roots hp h0 hs).le
-  have key := (succ_mul_coeff_succ_le_sum_mul_coeff _ hL).2 j
-  have hp' := eq_C_mul_prod_one_add hp h0
+  have key := (succ_mul_coeff_succ_le_sum_mul_coeff _ <| Multiset.forall_mem_map_iff.2
+    fun s hs => (neg_inv_pos_of_mem_roots hp h0 hs).le).2 j
   have hc : ∀ n, p.coeff n = p.coeff 0 *
-      ((p.roots.map fun r => -r⁻¹).map fun c => 1 + C c * X).prod.coeff n := fun n => by
-    conv_lhs => rw [hp']
-    rw [coeff_C_mul]
+      ((p.roots.map fun r => -r⁻¹).map fun c => 1 + C c * X).prod.coeff n := fun n =>
+    (congrArg (·.coeff n) (eq_C_mul_prod_one_add hp h0)).trans (coeff_C_mul _)
   rw [hc (j + 1), hc j, coeff_one_eq_coeff_zero_mul_sum hp h0]
   nlinarith [mul_le_mul_of_nonneg_left key (sq_nonneg (p.coeff 0))]
 

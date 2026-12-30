@@ -113,16 +113,13 @@ theorem sum_unitriangularInverse_mul {A : LowerTriangularMatrix R}
     ∑ k ∈ Finset.range (i + 1), unitriangularInverse A i k * A k j =
       if i = j then 1 else 0 := by
   by_cases hji : j ≤ i
-  · have hcomm := mul_eq_one_comm.mp (submatrix_mul_submatrix_unitriangularInverse hA
-      (i + 1))
-    have hentry := congrFun (congrFun hcomm ⟨i, by lia⟩) ⟨j, by lia⟩
-    simp only [Matrix.mul_apply, Matrix.one_apply, Matrix.of_apply] at hentry
-    rw [sum_fin_eq_sum_range (isLowerUnitriangular_unitriangularInverse A).lower
-      (Nat.lt_succ_self i)] at hentry
-    simpa [Fin.ext_iff] using hentry
+  · have hentry := Matrix.ext_iff.mpr (mul_eq_one_comm.mp
+      (submatrix_mul_submatrix_unitriangularInverse hA (i + 1))) ⟨i, by lia⟩ ⟨j, by lia⟩
+    simpa [Matrix.mul_apply, Matrix.one_apply, Fin.ext_iff, sum_fin_eq_sum_range
+      (isLowerUnitriangular_unitriangularInverse A).lower (Nat.lt_succ_self i)] using hentry
   · rw [ite_eq_right (by lia)]
-    refine Finset.sum_eq_zero fun k hk => ?_
-    rw [hA.lower (by simp only [Finset.mem_range] at hk; lia), mul_zero]
+    exact Finset.sum_eq_zero fun k hk => by
+      rw [hA.lower ((Finset.mem_range.mp hk).trans_le (by lia)), mul_zero]
 
 /-- A lower-triangular right inverse of a matrix with unit diagonal is its row-by-row
 inverse. -/
