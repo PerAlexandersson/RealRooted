@@ -39,14 +39,10 @@ theorem map_conj_schurPolynomialMatrix_entry (c : ℕ → ℂ) (d k : ℕ)
 theorem map_conj_radialSchurMinor (c : ℕ → ℂ) {d k : ℕ} (hk : k ≤ d) :
     (radialSchurMinor c d k).map (starRingEnd ℂ) = radialSchurMinor c d k := by
   have hG : ((schurPolynomialMatrix c d k).det).map (starRingEnd ℂ) =
-      (schurPolynomialMatrix c d k).det := by
-    change (mapRingHom (starRingEnd ℂ)) (schurPolynomialMatrix c d k).det = _
-    rw [RingHom.map_det]
-    have he : (mapRingHom (starRingEnd ℂ)).mapMatrix (schurPolynomialMatrix c d k) =
-        (schurPolynomialMatrix c d k).transpose := by
-      apply Matrix.ext
-      exact fun i j => map_conj_schurPolynomialMatrix_entry c d k i j
-    rw [he, Matrix.det_transpose]
+      (schurPolynomialMatrix c d k).det :=
+    (RingHom.map_det (mapRingHom (starRingEnd ℂ)) _).trans
+      ((congrArg Matrix.det (Matrix.ext (map_conj_schurPolynomialMatrix_entry c d k))).trans
+        (Matrix.det_transpose _))
   have he := congrArg (Polynomial.map (starRingEnd ℂ)) (det_schurPolynomialMatrix c hk)
   rw [hG, Polynomial.map_mul, Polynomial.map_pow, map_X,
     det_schurPolynomialMatrix c hk] at he

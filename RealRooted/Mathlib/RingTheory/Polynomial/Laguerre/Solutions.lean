@@ -55,16 +55,12 @@ theorem laguerre_equation_iff_eq_C_mul_generalizedLaguerre
     (n : ℕ) (α : K) (p : K[X]) :
     laguerreDifferentialOperator α p = C (n : K) * p ↔
       p = C (p.coeff n) * generalizedLaguerre n α := by
-  constructor
-  · intro hp
-    apply eq_of_laguerre_equation_of_coeff_eq n α hp
-    · rw [laguerreDifferentialOperator_C_mul, generalizedLaguerre_ode]
-      ring
-    · simp
-  · intro hp
-    conv_lhs => rw [hp]
+  have key (c : K) : laguerreDifferentialOperator α (C c * generalizedLaguerre n α) =
+      C (n : K) * (C c * generalizedLaguerre n α) := by
     rw [laguerreDifferentialOperator_C_mul, generalizedLaguerre_ode]
-    conv_rhs => rw [hp]
     ring
+  refine ⟨fun hp => eq_of_laguerre_equation_of_coeff_eq n α hp (key _) (by simp),
+    fun hp => ?_⟩
+  simpa only [← hp] using key (p.coeff n)
 
 end Polynomial

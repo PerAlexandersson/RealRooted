@@ -49,13 +49,9 @@ theorem linear_closedDisk_boundary_iff {α γ : ℂ} (hα : α ≠ 0) :
     constructor <;> intro h <;> linear_combination h
   simp only [hr, forall_eq, exists_eq_left, norm_div, norm_neg]
   rw [div_eq_one_iff_eq (norm_ne_zero_iff.mpr hα)]
-  constructor
-  · rintro ⟨_, h⟩
-    rw [h]
-    ring
-  · intro h
-    have he : ‖γ‖ = ‖α‖ := by nlinarith [norm_nonneg α, norm_nonneg γ]
-    exact ⟨by rw [he, div_self (norm_ne_zero_iff.mpr hα)], he⟩
+  refine ⟨fun h => by rw [h.2]; ring, fun h => ?_⟩
+  have he : ‖γ‖ = ‖α‖ := by nlinarith [norm_nonneg α, norm_nonneg γ]
+  exact ⟨by rw [he, div_self (norm_ne_zero_iff.mpr hα)], he⟩
 
 private theorem disk_pair {a b c d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hc : c ^ 2 + d ^ 2 = a * b) :

@@ -77,14 +77,9 @@ theorem mem_snakeIncomparableBoard_suffix_R_cells_row_le_col
     (hcell : (r, c) ∈ (snakeIncomparableBoard w).cells) :
     r ≤ c := by
   by_contra hnot
-  have hcr : c < r := Nat.lt_of_not_ge hnot
-  rw [snakeIncomparableBoard, Finset.mem_filter] at hcell
-  rcases hcell with ⟨_hbound, hcell⟩
-  rw [Bool.and_eq_true] at hcell
-  rcases hcell with ⟨_hrow_col, hcol_row⟩
   have hreach := snakeElementReachable_suffix_R_colCode_rowCode_of_lt
-    (w := w) (last := last) (c := c) (r := r) hlast hcr hr hfinal
-  simp [hreach] at hcol_row
+    (w := w) (last := last) (c := c) (r := r) hlast (Nat.lt_of_not_ge hnot) hr hfinal
+  simp [snakeIncomparableBoard, hreach] at hcell
 
 /-- In a final `R` suffix after a last-change index, the suffix-coordinate
 cells are exactly the all-`R` triangular block. -/
@@ -112,14 +107,9 @@ theorem mem_snakeIncomparableBoard_suffix_L_cells_col_le_row
     (hcell : (r, c) ∈ (snakeIncomparableBoard w).cells) :
     c ≤ r := by
   by_contra hnot
-  have hrc : r < c := Nat.lt_of_not_ge hnot
-  rw [snakeIncomparableBoard, Finset.mem_filter] at hcell
-  rcases hcell with ⟨_hbound, hcell⟩
-  rw [Bool.and_eq_true] at hcell
-  rcases hcell with ⟨hrow_col, _hcol_row⟩
   have hreach := snakeElementReachable_suffix_L_rowCode_colCode_of_lt
-    (w := w) (last := last) (r := r) (c := c) hlast hrc hc hfinal
-  simp [hreach] at hrow_col
+    (w := w) (last := last) (r := r) (c := c) hlast (Nat.lt_of_not_ge hnot) hc hfinal
+  simp [snakeIncomparableBoard, hreach] at hcell
 
 /-- In a final `L` suffix after a last-change index, the suffix-coordinate
 cells are exactly the all-`L` triangular block. -/
@@ -165,18 +155,13 @@ theorem mem_snakeIncomparableBoard_cells_le {w : SnakeWord} {r c : ℕ}
 theorem mem_generalizedSnakeBoard_cells {w : SnakeWord} {r c : ℕ} :
     (r, c) ∈ (generalizedSnakeBoard w).cells ↔
       c ≤ w.length ∧ (r, w.length - c) ∈ (snakeIncomparableBoard w).cells := by
+  simp only [generalizedSnakeBoard, Finset.mem_image, Prod.mk.injEq]
   constructor
-  · intro h
-    rw [generalizedSnakeBoard, Finset.mem_image] at h
-    obtain ⟨⟨r', c'⟩, hmem, hEq⟩ := h
-    simp only [Prod.mk.injEq] at hEq
-    obtain ⟨rfl, rfl⟩ := hEq
-    have hc := (mem_snakeIncomparableBoard_cells_le hmem).2
-    refine ⟨Nat.sub_le _ _, ?_⟩
-    rwa [Nat.sub_sub_self hc]
+  · rintro ⟨⟨r', c'⟩, hmem, rfl, rfl⟩
+    exact ⟨Nat.sub_le _ _,
+      by rwa [Nat.sub_sub_self (mem_snakeIncomparableBoard_cells_le hmem).2]⟩
   · rintro ⟨hc, hmem⟩
-    rw [generalizedSnakeBoard, Finset.mem_image]
-    exact ⟨(r, w.length - c), hmem, by simp [Nat.sub_sub_self hc]⟩
+    exact ⟨(r, w.length - c), hmem, rfl, by lia⟩
 
 /-- The concrete finite-board squarecase model for generalized snake words. -/
 def generalizedSnakeRookModel : SquarecaseRookModel :=

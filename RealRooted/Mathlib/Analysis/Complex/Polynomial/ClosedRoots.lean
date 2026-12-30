@@ -34,12 +34,9 @@ private lemma le_norm_eval_multiset (μ : ℂ) {ε : ℝ} (hε : 0 ≤ ε) :
   | cons a s ih =>
     intro hfar
     rw [Multiset.map_cons, Multiset.prod_cons, Polynomial.eval_mul, norm_mul,
-      Multiset.card_cons, pow_succ, mul_comm (ε ^ Multiset.card s) ε]
-    have ha : ε ≤ ‖μ - a‖ := hfar a (Multiset.mem_cons_self a s)
-    have hs := ih fun r hr => hfar r (Multiset.mem_cons_of_mem hr)
-    have h1 : ‖Polynomial.eval μ (X - C a)‖ = ‖μ - a‖ := by simp
-    rw [h1]
-    exact mul_le_mul ha hs (pow_nonneg hε _) (norm_nonneg _)
+      Multiset.card_cons, pow_succ']
+    exact mul_le_mul (by simpa using hfar a (Multiset.mem_cons_self a s))
+      (ih fun r hr => hfar r (Multiset.mem_cons_of_mem hr)) (pow_nonneg hε _) (norm_nonneg _)
 
 /-- A monic complex polynomial whose roots all stay at distance at least `ε`
 from `μ` satisfies `ε ^ natDegree ≤ ‖p.eval μ‖`. -/

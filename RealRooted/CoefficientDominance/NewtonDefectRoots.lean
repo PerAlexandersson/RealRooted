@@ -493,15 +493,12 @@ theorem leadingRatio_tendsto_one
     (hkn : ∀ᶠ a in l, k ≤ n a)
     (hdefect : Filter.Tendsto (fun a => localDefect (x a) (n a) k) l (𝓝 0)) :
     Filter.Tendsto (fun a => leadingRatio (x a) (n a) k) l (𝓝 1) := by
-  have hlower : Filter.Tendsto
-      (fun a => 1 - 2 * localDefect (x a) (n a) k) l (𝓝 1) := by
-    simpa only [mul_zero, sub_zero] using
-      tendsto_const_nhds.sub (tendsto_const_nhds.mul hdefect)
-  apply hlower.squeeze' tendsto_const_nhds
-  · filter_upwards [hkn] with a ha
-    exact (leadingRatio_mem_linear_box (x a) (hpos a) (hanti a) ha).1
-  · filter_upwards [hkn] with a ha
-    exact (leadingRatio_mem_linear_box (x a) (hpos a) (hanti a) ha).2
+  have hlower := (tendsto_const_nhds (x := (1 : ℝ))).sub
+    ((tendsto_const_nhds (x := (2 : ℝ))).mul hdefect)
+  rw [mul_zero, sub_zero] at hlower
+  exact hlower.squeeze' tendsto_const_nhds
+    (hkn.mono fun a ha => (leadingRatio_mem_linear_box (x a) (hpos a) (hanti a) ha).1)
+    (hkn.mono fun a ha => (leadingRatio_mem_linear_box (x a) (hpos a) (hanti a) ha).2)
 
 /-- Sequence corollary: vanishing defects at the two adjacent coefficient
 indices make the fixed ordered factor parameter asymptotic to its coefficient

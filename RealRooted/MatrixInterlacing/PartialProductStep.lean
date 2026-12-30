@@ -58,13 +58,8 @@ private lemma le_mul_prod_of_succ_le {r q : ℕ → ℝ}
   induction k, hjk using Nat.le_induction with
   | base => simp
   | succ k hjk ih =>
-    have hprev := ih (by lia)
-    rw [prod_Ico_succ_top hjk]
-    calc
-      q (k + 1) ≤ r k * q k := hstep k hk
-      _ ≤ r k * ((∏ l ∈ Ico j k, r l) * q j) :=
-        mul_le_mul_of_nonneg_left hprev (hr k)
-      _ = ((∏ l ∈ Ico j k, r l) * r k) * q j := by ring
+    rw [prod_Ico_succ_top hjk, mul_comm _ (r k), mul_assoc]
+    exact (hstep k hk).trans (mul_le_mul_of_nonneg_left (ih (by lia)) (hr k))
 
 /-- The monotone weight condition certifies the full partial-product matrix step. -/
 theorem partialProductMatrix_variableLastRow_preserves {r q : ℕ → ℝ}

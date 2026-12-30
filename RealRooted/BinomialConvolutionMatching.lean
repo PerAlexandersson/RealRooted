@@ -50,16 +50,12 @@ theorem matchingDerivativeMap_eq_sum {a : ℝ} (ha : a ≠ 0) (b : ℝ) (p : ℝ
       C ((k.factorial : ℝ)⁻¹) * (C b * X) ^ k *
         ((derivative^[2 * k]) p).comp (C a * X) := by
   rw [matchingDerivativeMap_apply, evenDerivativeOperator, Polynomial.sum_comp]
-  apply sum_congr rfl
-  intro k _
-  simp only [mul_comp, C_comp, pow_comp, X_comp, mul_pow, ← C_pow]
+  refine sum_congr rfl fun k _ => ?_
+  simp only [mul_comp, C_comp, pow_comp, X_comp, mul_pow, ← C_pow, ← mul_assoc, ← C_mul]
   have hs : (b / a) ^ k / k.factorial * a ^ k = (k.factorial : ℝ)⁻¹ * b ^ k := by
-    rw [div_eq_mul_inv, mul_right_comm, ← mul_pow, div_mul_cancel₀ _ ha]
-    ring
-  calc
-    _ = C ((b / a) ^ k / k.factorial * a ^ k) * X ^ k *
-        ((derivative^[2 * k]) p).comp (C a * X) := by rw [map_mul]; ring
-    _ = _ := by rw [hs, map_mul]; ring
+    rw [div_pow]
+    field_simp
+  rw [hs]
 
 /-- The matching-map test polynomials are backward-heat images of monomials. -/
 theorem evenDerivativeTest_eq_gaussianHeat (c : ℝ) (n : ℕ) :

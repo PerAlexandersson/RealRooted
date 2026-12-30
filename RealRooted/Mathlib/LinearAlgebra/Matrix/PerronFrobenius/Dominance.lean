@@ -287,16 +287,11 @@ lemma mem_spectrum_of_eigenvalue
     {A : Matrix n n K} {μ : K} {v : n → K}
     (hv_ne_zero : v ≠ 0) (h_eig : A *ᵥ v = μ • v) :
     μ ∈ spectrum K A := by
-  let f := toLin' A
-  have h_eig_f : f v = μ • v := by simpa [toLin'_apply, f] using h_eig
-  have h_has_eigvec : Module.End.HasEigenvector f μ v :=
-    ⟨by
-      rwa [← Module.End.mem_eigenspace_iff] at h_eig_f,
-      hv_ne_zero⟩
-  have h_mem_f : μ ∈ spectrum K f :=
-    Module.End.hasEigenvalue_iff_mem_spectrum.mp
-      (Module.End.hasEigenvalue_of_hasEigenvector h_has_eigvec)
-  simpa [f, Matrix.spectrum_toLin'] using h_mem_f
+  rw [← Matrix.spectrum_toLin' A]
+  refine Module.End.hasEigenvalue_iff_mem_spectrum.mp
+    (Module.End.hasEigenvalue_of_hasEigenvector ⟨?_, hv_ne_zero⟩)
+  rw [Module.End.mem_eigenspace_iff]
+  simpa [toLin'_apply] using h_eig
 
 /-- The Perron root of an irreducible, non-negative matrix is an eigenvalue. -/
 theorem perron_root_is_eigenvalue (hA_irred : A.IsIrreducible) (hA_nonneg : ∀ i j, 0 ≤ A i j) :
