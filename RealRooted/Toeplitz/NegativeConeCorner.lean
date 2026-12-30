@@ -30,7 +30,7 @@ complete homogeneous series of the triple `P, c ± i d` after translation by `c`
 outer pair, and the alternating ratio bounds.
 
 The radial zero barrier and the Bernstein certificate, which establish the separation premise
-on the whole interval `0 < x < L`, are not formalized here.
+on the whole interval `0 < x < L`, are in `RealRooted.Toeplitz.NegativeConeSeparation`.
 -/
 
 public section
