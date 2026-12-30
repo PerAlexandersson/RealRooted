@@ -56,7 +56,7 @@ around `x` the function `‖F‖² - 1` then changes sign, which produces nonrea
 
 The global part of Lemma 8 (strict monotonicity of `θ` on the interior and its limits `0`, `π`
 at the endpoints) and the real-limit implication on a real interval of `Λ` are in
-`FiveDiagonalPhase`; Ullman connectedness is not formalized.
+`FiveDiagonalPhase`; the connectedness of real `Λ` is proved in `FiveDiagonalUllman`.
 -/
 
 public section
