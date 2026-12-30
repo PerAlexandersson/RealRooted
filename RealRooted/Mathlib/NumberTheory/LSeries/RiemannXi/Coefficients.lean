@@ -34,16 +34,12 @@ theorem riemannXiCoeff_eq (n : ℕ) :
       (iteratedDeriv (2 * n) riemannXi (1 / 2)).re := by
   have h := iteratedDeriv_comp_pow_zero (differentiable_riemannXiTheta.analyticAt 0)
     (by norm_num : 0 < 2) n
-  have heq : (fun z : ℂ => riemannXiTheta (z ^ 2)) = fun z => riemannXi (1 / 2 + z) :=
-    funext riemannXiTheta_sq
-  rw [heq, iteratedDeriv_comp_const_add] at h
+  rw [show (fun z : ℂ => riemannXiTheta (z ^ 2)) = fun z => riemannXi (1 / 2 + z) from
+    funext riemannXiTheta_sq, iteratedDeriv_comp_const_add, ← ofReal_riemannXiCoeff] at h
   simp only [add_zero] at h
-  have hc : (riemannXiCoeff n : ℂ) = (n.factorial : ℂ) / (2 * n).factorial *
-      iteratedDeriv (2 * n) riemannXi (1 / 2) := by
-    rw [h, ofReal_riemannXiCoeff]
-    field_simp [Nat.factorial_ne_zero]
-  have hr := congrArg Complex.re hc
-  simpa using hr
+  rw [h, ← Complex.ofReal_natCast, ← Complex.ofReal_natCast, ← Complex.ofReal_div,
+    ← Complex.ofReal_mul, Complex.ofReal_re]
+  field_simp
 
 /-- The constant normalized coefficient is nonzero. -/
 theorem riemannXiCoeff_zero_ne_zero : riemannXiCoeff 0 ≠ 0 := by

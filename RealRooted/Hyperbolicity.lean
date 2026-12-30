@@ -429,14 +429,11 @@ private theorem restriction_ordinaryHomogenization_eq_of_none_eq_zero
         (MvPolynomial.ordinaryHomogenization P P.totalDegree) =
       realAffineLineRestriction (fun i => x (some i)) b
         (MvPolynomial.homogeneousComponent P.totalDegree P) := by
-  apply Polynomial.funext
-  intro t
-  rw [eval_realAffineLineRestriction, eval_realAffineLineRestriction]
-  rw [show (fun o => x o + Option.elim o 0 b * t) =
-      fun o => Option.elim o 0 (fun i => x (some i) + b i * t) by
-        funext o
-        cases o <;> simp [hx],
-    MvPolynomial.eval_ordinaryHomogenization_zero]
+  refine Polynomial.funext fun t => ?_
+  rw [eval_realAffineLineRestriction, eval_realAffineLineRestriction,
+    ← MvPolynomial.eval_ordinaryHomogenization_zero]
+  congr! 3 with o
+  cases o <;> simp [hx]
 
 private theorem realAffineLineRestriction_neg_direction
     {σ : Type*} (P : MvPolynomial σ ℝ) (a b : σ → ℝ) :

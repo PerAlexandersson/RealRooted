@@ -243,18 +243,12 @@ def nonNestingPlacementsWithBottomRow (n i : ℕ) : Finset (Finset (ℕ × ℕ))
 theorem pairwiseDisjoint_nonNestingPlacementsWithCell_bottomRow (n i : ℕ) :
     (↑(bottomRowCells n i) : Set (ℕ × ℕ)).PairwiseDisjoint
       (fun a => (truncatedStaircase n (i + 1)).nonNestingPlacementsWithCell a) := by
-  classical
   intro a ha b hb hne
-  change Disjoint ((truncatedStaircase n (i + 1)).nonNestingPlacementsWithCell a)
-    ((truncatedStaircase n (i + 1)).nonNestingPlacementsWithCell b)
-  rw [Finset.disjoint_iff_ne]
-  intro P hPa Q hQ hPQ
+  refine Finset.disjoint_iff_ne.2 fun P hPa Q hQ hPQ => ?_
   rw [mem_nonNestingPlacementsWithCell] at hPa hQ
-  subst Q
-  have hrow_ne := hPa.1.2.1 a hPa.2 b hQ.2 hne
-  have ha_row : a.1 = i := (mem_bottomRowCells.mp ha).1
-  have hb_row : b.1 = i := (mem_bottomRowCells.mp hb).1
-  exact hrow_ne (by rw [ha_row, hb_row])
+  subst hPQ
+  exact hPa.1.2.1 a hPa.2 b hQ.2 hne
+    ((mem_bottomRowCells.mp ha).1.trans (mem_bottomRowCells.mp hb).1.symm)
 
 /-- The no-bottom-row and with-bottom-row placement slices are disjoint. -/
 theorem disjoint_nonNestingPlacementsWithoutBottomRow_withBottomRow

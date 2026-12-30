@@ -175,16 +175,13 @@ theorem rootMultiplicity_derivativeStep_le_one {f u v : ℝ[X]} {r : ℝ}
     (hinter : StrictInterl f (u * f + v * f.derivative)) (hv : v.eval r ≠ 0)
     (hsimple : f.rootMultiplicity r ≤ 1) :
     (u * f + v * f.derivative).rootMultiplicity r ≤ 1 := by
-  by_contra h
-  have hlarge : 1 < (u * f + v * f.derivative).rootMultiplicity r := by lia
-  have hfroot := hinter.isRoot_of_one_lt_rootMultiplicity hlarge
+  by_contra! h
+  have hfroot := hinter.isRoot_of_one_lt_rootMultiplicity h
   have hFroot := (rootMultiplicity_pos hinter.2.1.1).mp (by lia :
     0 < (u * f + v * f.derivative).rootMultiplicity r)
   have hder : f.derivative.IsRoot r := by
-    rw [IsRoot.def] at hfroot hFroot ⊢
-    simpa only [eval_add, eval_mul, hfroot, mul_zero, zero_add,
-      mul_eq_zero, or_iff_right hv] using hFroot
-  have hm := (one_lt_rootMultiplicity_iff_isRoot hinter.1.1).mpr ⟨hfroot, hder⟩
+    simpa [IsRoot.def, hfroot.eq_zero, hv] using hFroot
+  have := (one_lt_rootMultiplicity_iff_isRoot hinter.1.1).mpr ⟨hfroot, hder⟩
   lia
 
 end RealRooted
