@@ -38,13 +38,10 @@ theorem raySemigroupTransform_add_time (a b s t : ℝ) (p : ℝ[X]) :
       rw [raySemigroupTransform_add, raySemigroupTransform_add,
         raySemigroupTransform_add, hp, hq]
   | monomial n c =>
-      rw [raySemigroupTransform, Polynomial.basisTransform_monomial]
-      rw [show raySemigroupTransform a b t (monomial n c) =
-          C c * raySemigroupBasis a b t n by
-        rw [raySemigroupTransform, Polynomial.basisTransform_monomial]]
-      rw [show C c * raySemigroupBasis a b t n = c • raySemigroupBasis a b t n by
-        rw [Polynomial.smul_eq_C_mul], raySemigroupTransform_smul]
-      rw [raySemigroupTransform_basis_add]
+      simp only [← Polynomial.smul_X_eq_monomial, raySemigroupTransform_smul,
+        raySemigroupTransform_X_pow]
+      rw [Polynomial.C_mul' c (raySemigroupBasis a b t n),
+        raySemigroupTransform_smul, raySemigroupTransform_basis_add]
 
 /-- Time zero is the identity ray transform. -/
 @[simp] theorem raySemigroupTransform_time_zero (a b : ℝ) (p : ℝ[X]) :

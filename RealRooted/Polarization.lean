@@ -207,14 +207,8 @@ theorem rename_polarization_const {n : ℕ} {p : ℂ[X]}
       (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm p := by
   apply (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).injective
   rw [AlgEquiv.apply_symm_apply]
-  apply Polynomial.funext
-  intro w
-  change Polynomial.eval₂ (RingHom.id ℂ) w
-    ((MvPolynomial.uniqueAlgEquiv ℂ (Fin 1))
-      (MvPolynomial.rename (fun _ : Fin n ↦ (0 : Fin 1))
-        (polarization n p))) = p.eval w
-  rw [MvPolynomial.eval₂_const_uniqueAlgEquiv, MvPolynomial.eval₂_rename]
-  change MvPolynomial.eval (fun _ : Fin n ↦ w) (polarization n p) = p.eval w
+  refine Polynomial.funext fun w => ?_
+  rw [Polynomial.eval, MvPolynomial.eval₂_const_uniqueAlgEquiv, MvPolynomial.eval₂_rename]
   exact eval_polarization_const hp w
 
 /-- Package polarization as the multiaffine source polynomial

@@ -75,16 +75,8 @@ theorem ratio_eq_I_of_hermiteBiehler_root {f g : ℝ[X]} {z : ℂ}
     (hf : (complexify f).eval z ≠ 0) :
     (complexify g).eval z / (complexify f).eval z = Complex.I := by
   rw [eval_hermiteBiehlerPolynomial] at h
-  set F := (complexify f).eval z
-  set G := (complexify g).eval z
-  have h_I_sq : Complex.I * Complex.I = -1 := Complex.I_mul_I
-  have h_G : G = Complex.I * F := by
-    have h_eq : G - Complex.I * F = 0 := by
-      have h_step : G - Complex.I * F = -(Complex.I * (F + Complex.I * G)) := by
-        rw [mul_add, ← mul_assoc, h_I_sq]; ring
-      simp [*]
-    exact sub_eq_zero.mp h_eq
-  simp [*]
+  rw [div_eq_iff hf]
+  linear_combination (-Complex.I) * h + (complexify g).eval z * Complex.I_mul_I
 
 theorem im_real_mul_nonpos (c : ℝ) (w : ℂ) (hc : 0 ≤ c) (hw : w.im ≤ 0) :
     ((c : ℂ) * w).im ≤ 0 := by

@@ -274,12 +274,8 @@ theorem raySemigroupTransform_X_mul (a b t : ℝ) (p : ℝ[X]) :
   apply Polynomial.basisTransform_X_mul_of_succ_index_derivative
     (raySemigroupBasis a b t) (X + C (t * a)) (C (b * t)) (C (b * t) * X)
   intro n
-  have hC : C (t * (a + b * n)) =
-      C (t * a) + C (b * t) * C (n : ℝ) := by
-    simp only [map_mul, map_add, map_natCast]
-    ring
-  rw [raySemigroupBasis_succ, hC]
-  simp only [map_mul, map_natCast]
+  rw [raySemigroupBasis_succ]
+  simp only [map_mul, map_add, map_natCast]
   ring
 
 /-- The ray semigroup basis satisfies the differential equation

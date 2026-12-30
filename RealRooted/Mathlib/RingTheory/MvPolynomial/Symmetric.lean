@@ -34,17 +34,10 @@ theorem rename_esymm_const
     {R sigma tau : Type*} [CommSemiring R] [Fintype sigma] (r : ℕ) (v : tau) :
     rename (fun _ : sigma => v) (esymm sigma R r) =
       Nat.choose (Fintype.card sigma) r • X v ^ r := by
-  rw [esymm]
-  simp only [map_sum, map_prod, rename_X]
-  calc
-    ∑ t ∈ Finset.univ.powersetCard r,
-        ∏ _x ∈ t, X v =
-      ∑ _t ∈ Finset.univ.powersetCard r, X v ^ r := by
-          apply Finset.sum_congr rfl
-          intro t ht
-          rw [Finset.prod_const, (Finset.mem_powersetCard.mp ht).2]
-    _ = _ := by
-      rw [Finset.sum_const, Finset.card_powersetCard, Finset.card_univ]
+  simp only [esymm, map_sum, map_prod, rename_X]
+  rw [Finset.sum_congr rfl fun t ht => by
+      rw [Finset.prod_const, (Finset.mem_powersetCard.mp ht).2],
+    Finset.sum_const, Finset.card_powersetCard, Finset.card_univ]
 
 /-- A symmetric polynomial of degree at most one in each variable is a linear
 combination of elementary symmetric polynomials. The coefficient of `esymm k`

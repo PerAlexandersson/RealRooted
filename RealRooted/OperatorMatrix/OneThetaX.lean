@@ -767,14 +767,11 @@ theorem preservesOrderedPFPair_theta_one_theta_theta :
   intro p q hp hq hpq
   have htop := isPFPolynomial_add_X_mul_derivative_of_interl hp hq hpq
   have hsum := isPFPolynomial_derivative_add_derivative_of_interl hp hq hpq
-  have hdual := (interl_iff_interl_X_mul hsum htop).mp
-    (interl_derivative_add_derivative_add_X_mul_derivative hp hq hpq)
-  refine ⟨?_, ?_, ?_⟩
-  · simpa only [Letter.linearMap_theta, Letter.linearMap_one, RealRooted.theta,
-      add_comm (X * p.derivative)] using htop
-  · simpa only [Letter.linearMap_theta, RealRooted.theta, mul_add] using hsum.X_mul
-  · simpa only [Letter.linearMap_theta, Letter.linearMap_one, RealRooted.theta, mul_add,
-      add_comm (X * p.derivative) q] using hdual
+  simp only [Letter.linearMap_theta, Letter.linearMap_one, RealRooted.theta,
+    add_comm (X * p.derivative) q]
+  exact ⟨htop, by simpa only [mul_add] using hsum.X_mul,
+    by simpa only [mul_add] using ((interl_iff_interl_X_mul hsum htop).mp
+      (interl_derivative_add_derivative_add_X_mul_derivative hp hq hpq))⟩
 
 /-- **Classification.** A two-by-two block over `{1, θ, X}` preserves ordered PF pairs if and only
 if it is one of the thirteen blocks of `Letter.IsAllowedBlock`. -/

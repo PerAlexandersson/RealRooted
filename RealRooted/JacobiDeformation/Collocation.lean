@@ -258,12 +258,9 @@ theorem quasiJacobiCollocationMatrix_offdiag_pos_of_mem_Ioo
     {i j : Fin q} (hij : i ≠ j)
     (hi : x i ∈ Set.Ioo (0 : ℝ) 1) (hj : x j ∈ Set.Ioo (0 : ℝ) 1) :
     0 < quasiJacobiCollocationMatrix q α β τ x i j := by
-  apply quasiJacobiCollocationMatrix_offdiag_pos_of_numerator
-    hq hα hβ x hx hroot hij
-  exact add_pos
-    (mul_pos (mul_pos hi.1 (sub_pos.mpr hi.2))
-      (quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot i))
-    (mul_pos (mul_pos hj.1 (sub_pos.mpr hj.2))
-      (quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot j))
+  have hη := quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot
+  exact quasiJacobiCollocationMatrix_offdiag_pos_of_numerator hq hα hβ x hx hroot hij
+    (add_pos (mul_pos (mul_pos hi.1 (sub_pos.mpr hi.2)) (hη i))
+      (mul_pos (mul_pos hj.1 (sub_pos.mpr hj.2)) (hη j)))
 
 end RealRooted.JacobiDeformation
