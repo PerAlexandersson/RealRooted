@@ -47,8 +47,8 @@ Write `G(y) = ∫ (y - x)⁻¹ dμ(x)` for the (real) Cauchy transform at real `
 
 The exponents `3 / 2` and `1 / 2` are the ones of the issue (the integrated densities
 `(2 / 3) τ / (π √A) s^{3/2}` and `(2 / π) √(s / h)`); the constants are not sharp.  The
-pointwise density asymptotics themselves need the Stieltjes inversion formula and the
-continuous extension of `G` from the upper half-plane to `(0, b)`, which are not formalized.
+pointwise density asymptotics are in `QuadraticOrbitDensity`, via the Stieltjes inversion
+formula and the continuous extension of `G` from the upper half-plane to `(0, b)`.
 
 ## Proof
 

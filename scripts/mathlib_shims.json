@@ -3717,6 +3717,16 @@
     },
     {
       "sources": [
+        "RealRooted/Mathlib/MeasureTheory/Measure/StieltjesInversion.lean"
+      ],
+      "modules": [
+        "Mathlib.MeasureTheory.Measure.StieltjesInversion"
+      ],
+      "note": "Stieltjes inversion for the Cauchy transform of a finite measure on the real line: boundary values from the upper half-plane on an interval give no atoms and an explicit density (#2114). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
         "RealRooted/Mathlib/RingTheory/PowerSeries/ExponentialSubstitution.lean"
       ],
       "modules": [

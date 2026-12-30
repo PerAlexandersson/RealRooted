@@ -3430,6 +3430,8 @@ public import RealRooted.Interlacing.QuadraticOrbitEdges
 public import RealRooted.DerivativeRecurrence.LogDerivative
 public import RealRooted.Interlacing.EuclidScaled
 public import RealRooted.ThreeTermRecurrence.ExceptionalRoot
+public import RealRooted.Interlacing.QuadraticOrbitDensity
+public import RealRooted.Mathlib.MeasureTheory.Measure.StieltjesInversion
 
 /-!
 # RealRooted production umbrella
