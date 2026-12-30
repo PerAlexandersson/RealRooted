@@ -33,8 +33,8 @@ rows `Q_n = weightedStripRow rho e n`, writing `δ = 1 - e`.
   `n ∈ {7, 8, 9, 10}` fail to split.  The good rows are certified by exact sign changes,
   evaluated in `ℚ` by the kernel; the bad rows violate the polar Laguerre inequality.
 
-Not formalized here: the analytic tail for `1/2 < e ≤ 1`, which would extend the prefix to
-all rows (Theorem B) and the failure set to all `n ≥ 16`.
+The analytic tail for `1/2 < e ≤ 1`, which extends the prefix to all rows (Theorem B) and the
+failure set to all `n ≥ 16`, is in `WeightedThreeStateStripEventual`.
 -/
 
 public section
