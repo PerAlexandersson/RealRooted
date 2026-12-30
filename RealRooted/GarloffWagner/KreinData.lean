@@ -91,16 +91,11 @@ theorem kreinDeletedSummand_dvd_fullRootMultiplicity_of_ne
     (hfactor : g = (X - C u) * q) (hvu : v ≠ u) :
     (X - C v) ^ (g.rootMultiplicity v) ∣ q := by
   have hq0 : q ≠ 0 := by
-    intro hq0
-    rw [hq0, mul_zero] at hfactor
-    exact hg0 hfactor
-  have hmul0 : (X - C u) * q ≠ 0 := by rwa [← hfactor]
-  have hmul := rootMultiplicity_mul (x := v) hmul0
-  have hlin : (X - C u : ℝ[X]).rootMultiplicity v = 0 := by
-    rw [rootMultiplicity_X_sub_C]
-    simp [hvu]
-  have hmult : g.rootMultiplicity v = q.rootMultiplicity v := by rw [hfactor, hmul, hlin, zero_add]
-  exact (le_rootMultiplicity_iff hq0).mp hmult.le
+    rintro rfl
+    simp_all
+  refine (le_rootMultiplicity_iff hq0).mp ?_
+  rw [hfactor, rootMultiplicity_mul (by rwa [← hfactor]), rootMultiplicity_X_sub_C]
+  simp [hvu]
 
 /-- Subtracting a multiple of a root-deleted summand preserves full-power
 divisibility at every other root. -/

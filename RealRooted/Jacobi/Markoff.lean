@@ -427,16 +427,10 @@ theorem jacobiBetaOneInner_alphaDeriv_add_logFunctional_eq_zero (n : ℕ)
     jacobiBetaOneInner α (shiftedJacobiMonicAlphaDeriv n α 1) q +
         jacobiBetaOneLogFunctional α
           (shiftedJacobiMonic n α 1 * q) = 0 := by
-  have hevent : Filter.EventuallyEq (nhds α)
-      (fun a => jacobiBetaOneInner a (shiftedJacobiMonic n a 1) q)
-      (fun _ => 0) := by
-    filter_upwards [Ioi_mem_nhds hα] with a ha
-    exact shiftedJacobiMonic_betaOneInner_eq_zero ha q hq
-  have hzero : HasDerivAt
-      (fun a => jacobiBetaOneInner a (shiftedJacobiMonic n a 1) q) 0 α :=
-    (hasDerivAt_const α 0).congr_of_eventuallyEq hevent
-  exact HasDerivAt.unique
-    (hasDerivAt_jacobiBetaOneInner_shiftedJacobiMonic_alpha n hα q) hzero
+  refine HasDerivAt.unique (hasDerivAt_jacobiBetaOneInner_shiftedJacobiMonic_alpha n hα q) ?_
+  refine (hasDerivAt_const α 0).congr_of_eventuallyEq ?_
+  filter_upwards [Ioi_mem_nhds hα] with a ha
+  exact shiftedJacobiMonic_betaOneInner_eq_zero ha q hq
 
 /-- The beta-one moment functional is strictly positive on the square of a
 nonzero real polynomial. -/

@@ -360,17 +360,14 @@ theorem jensenDifferentialTest_capNormalizedDifferentialSymbol
     (N : ℕ) (q : ℝ[X]) (hqdeg : q.natDegree ≤ N) :
     jensenDifferentialTest N (capNormalizedDifferentialSymbol N q) = q := by
   ext j
-  by_cases hj : j ≤ N
-  · rw [coeff_jensenDifferentialTest_of_le N _ hj,
-      coeff_capNormalizedDifferentialSymbol, ← mul_assoc]
-    have hfall : (N.descFactorial j : ℝ) ≠ 0 := by
-      exact_mod_cast Nat.ne_of_gt (Nat.descFactorial_pos.mpr hj)
-    rw [mul_inv_cancel₀ hfall, one_mul]
-  · have hjN : N < j := Nat.lt_of_not_ge hj
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt,
-      Polynomial.coeff_eq_zero_of_natDegree_lt (hqdeg.trans_lt hjN)]
+  rcases le_or_gt j N with hj | hj
+  · rw [coeff_jensenDifferentialTest_of_le N _ hj, coeff_capNormalizedDifferentialSymbol,
+      ← mul_assoc, mul_inv_cancel₀ (by exact_mod_cast (Nat.descFactorial_pos.mpr hj).ne'),
+      one_mul]
+  · rw [Polynomial.coeff_eq_zero_of_natDegree_lt,
+      Polynomial.coeff_eq_zero_of_natDegree_lt (hqdeg.trans_lt hj)]
     exact (Polynomial.natDegree_reflect_le.trans
-      (max_le le_rfl (natDegree_finiteDifferentialTest_le N _))).trans_lt hjN
+      (max_le le_rfl (natDegree_finiteDifferentialTest_le N _))).trans_lt hj
 
 /-- Any PF pair in reversed Jensen order gives a finite-cap companion pair
 after coefficientwise division by falling factorials. -/

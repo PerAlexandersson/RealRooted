@@ -25,12 +25,8 @@ theorem iteratedDeriv_comp_pow_zero {𝕜 : Type*} [NontriviallyNormedField 𝕜
     iteratedDeriv (m * k) (fun z => f (z ^ m)) 0 =
       ((m * k).factorial : 𝕜) * (iteratedDeriv k f 0 / k.factorial) := by
   obtain ⟨r, hr⟩ := hf.hasFPowerSeriesAt
-  have hc := (hr.mono (lt_min hr.r_pos zero_lt_one) (min_le_left r 1)).comp_pow_ofScalars
-    (min_le_right r 1) hm
-  have h := hc.factorial_smul (1 : 𝕜) (m * k)
-  simp only [FormalMultilinearSeries.apply_eq_prod_smul_coeff, Finset.prod_const,
-    Finset.card_univ, Fintype.card_fin, one_pow, one_smul,
-    FormalMultilinearSeries.coeff_ofScalars, dvd_mul_right, ite_eq_left,
-    Nat.mul_div_cancel_left _ hm, nsmul_eq_mul] at h
-  rw [← iteratedDeriv_eq_iteratedFDeriv] at h
+  have h := ((hr.mono (lt_min hr.r_pos zero_lt_one) (min_le_left r 1)).comp_pow_ofScalars
+    (min_le_right r 1) hm).factorial_smul (1 : 𝕜) (m * k)
+  simp [FormalMultilinearSeries.apply_eq_prod_smul_coeff, FormalMultilinearSeries.coeff_ofScalars,
+    Nat.mul_div_cancel_left _ hm, ← iteratedDeriv_eq_iteratedFDeriv] at h
   exact h.symm

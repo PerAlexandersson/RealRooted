@@ -356,11 +356,8 @@ private theorem jLowering_difference (m : ℕ) (b c d r z : ℝ) :
           ((j : ℝ) * ((j : ℝ) + d - 1)) *
             (jacobiBernstein i (j - 1)).eval z) =
       (r - z) * appellYOperatorValue m b c d (r * z) ((1 - r) * (1 - z)) := by
-  rw [← Finset.sum_sub_distrib]
-  unfold appellYOperatorValue
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  exact fun i _ => jLowering_fixed_first_coordinate m b c d r z i
+  rw [← Finset.sum_sub_distrib, appellYOperatorValue, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => jLowering_fixed_first_coordinate m b c d r z i
 
 private theorem eval_jacobiDifferentialOperator_appellJacobiKernel
     (m : ℕ) (b c d r z : ℝ) :

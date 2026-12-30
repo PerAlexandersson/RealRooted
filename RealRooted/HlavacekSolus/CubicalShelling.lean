@@ -41,15 +41,8 @@ theorem isRealRooted_sum_of_mem_isInterlacingSeqNonneg
     {fs pieces : List ℝ[X]} (hfs : IsInterlacingSeqNonneg fs)
     (hmem : ∀ p ∈ pieces, p ∈ fs) (hsum : pieces.sum ≠ 0) :
     pieces.sum ≠ 0 ∧ pieces.sum.Splits := by
-  have hpf : IsPFPolynomial
-      (weightedSum (pieces.map fun p => ((1 : ℝ), p))) :=
-    hfs.weightedSum_isPFPolynomial
-      (pieces.map fun p => ((1 : ℝ), p))
-      (by
-        intro ap hap
-        rcases List.mem_map.mp hap with ⟨p, hp, rfl⟩
-        exact hmem p hp)
-      (by simp)
+  have hpf := hfs.weightedSum_isPFPolynomial (pieces.map fun p => ((1 : ℝ), p))
+    (by simpa using hmem) (by simp)
   rw [weightedSum_map_one] at hpf
   exact hpf.ne_zero_and_splits hsum
 

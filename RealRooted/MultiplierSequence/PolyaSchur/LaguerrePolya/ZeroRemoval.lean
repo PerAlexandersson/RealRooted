@@ -44,18 +44,15 @@ theorem isLaguerrePolya_aeval {p : ℝ[X]} (hp : p.Splits) :
 private theorem jensenPolynomial_mul_coordinate (gamma : ℕ → ℝ) (n : ℕ) :
     jensenPolynomial (n + 1) (fun k => (k : ℝ) * gamma (k - 1)) =
       C (n + 1 : ℝ) * (X * jensenPolynomial n gamma) := by
-  ext k
-  cases k with
-  | zero => simp
-  | succ k =>
-    simp only [coeff_jensenPolynomial, Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel,
-      coeff_C_mul, coeff_X_mul]
-    by_cases hk : k ≤ n
-    · rw [ite_eq_left (by lia), ite_eq_left hk]
-      have h := congrArg (fun m : ℕ => (m : ℝ)) (Nat.add_one_mul_choose_eq n k)
+  ext (_ | k)
+  · simp
+  · simp only [coeff_jensenPolynomial, Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel,
+      coeff_C_mul, coeff_X_mul, add_le_add_iff_right]
+    split_ifs
+    · have h := congrArg (Nat.cast : ℕ → ℝ) (Nat.add_one_mul_choose_eq n k)
       push_cast at h
-      rw [← mul_assoc, ← h, mul_assoc]
-    · rw [ite_eq_right (by lia), ite_eq_right hk, mul_zero]
+      linear_combination (-gamma k) * h
+    · simp
 
 /-- Cancelling the coordinate from an entire Laguerre–Pólya function preserves the class. -/
 theorem IsLaguerrePolya.of_id_mul {g : ℂ → ℂ}

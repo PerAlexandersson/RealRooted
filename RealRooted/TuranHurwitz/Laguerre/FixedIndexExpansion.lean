@@ -52,13 +52,9 @@ theorem laguerreFamily_eq_factorial_sum {c : LaguerreParameters} (hc : c.Admissi
           C ((1 / ((j - r).factorial : ℝ)) * (c.a₁ / c.sigma) ^ (j - r) *
             (1 / (r.factorial : ℝ) / rising (c.a₂ / c.a₁) r) *
               (c.b₂ / c.sigma) ^ r) * laguerreShift c ^ r := by
-  rw [laguerreFamily_eq_sum hc]
-  simp only [Finset.mul_sum, ← mul_assoc, ← map_mul]
-  apply Finset.sum_congr rfl
-  intro r hr
-  have hrj : r ≤ j := Nat.le_of_lt_succ (Finset.mem_range.mp hr)
-  rw [Nat.cast_choose ℝ hrj]
-  congr 2
-  ring
+  simp only [laguerreFamily_eq_sum hc, Finset.mul_sum, ← mul_assoc, ← map_mul]
+  refine Finset.sum_congr rfl fun r hr => ?_
+  rw [Nat.cast_choose ℝ (Finset.mem_range_succ_iff.mp hr)]
+  ring_nf
 
 end RealRooted.TuranHurwitz

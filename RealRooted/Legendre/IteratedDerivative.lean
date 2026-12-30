@@ -256,12 +256,9 @@ theorem iterate_derivative_legendreReal_eval_neg_one_ne_zero {k n : ℕ} (h : k 
     simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_one, eval_X, eval_C,
       eval_zero] at hode
     have hk : (k : ℝ) + 1 ≤ n := by exact_mod_cast h
-    intro h0
-    rw [h0] at hode
-    refine ih (by lia) ?_
-    have hc : ((n : ℝ) - k) * ((n : ℝ) + k + 1) ≠ 0 := by refine mul_ne_zero ?_ ?_ <;> linarith
-    refine (mul_eq_zero.1 ?_).resolve_left hc
-    linear_combination hode
+    have hc : ((n : ℝ) - k) * ((n : ℝ) + k + 1) ≠ 0 := (mul_pos (by linarith) (by positivity)).ne'
+    refine fun h0 => ih (by lia) ((mul_eq_zero.1 ?_).resolve_left hc)
+    linear_combination hode - 2 * ((k : ℝ) + 1) * h0
 
 /-! ### Roots -/
 

@@ -106,13 +106,9 @@ theorem iteratedPDerivAt_X_add_X_pow {σ : Type*} (q r : σ) (hqr : q ≠ r) (j 
   induction j generalizing n with
   | zero => simp [iteratedPDerivAt]
   | succ j ih =>
-    rw [iteratedPDerivAt, ih, MvPolynomial.pderiv_C_mul, MvPolynomial.pderiv_pow, map_add,
-      MvPolynomial.pderiv_X_self, MvPolynomial.pderiv_X_of_ne (Ne.symm hqr)]
-    simp only [add_zero, mul_one, Nat.descFactorial_succ]
-    rw [← Nat.sub_sub, Nat.cast_mul]
-    simp only [map_mul]
-    norm_num
-    ring_nf
+    simp [iteratedPDerivAt, ih, MvPolynomial.pderiv_X_of_ne (Ne.symm hqr), Nat.descFactorial_succ,
+      ← Nat.sub_sub]
+    ring
 
 /-- The factors `(x_i + y_i) ^ κ i` with `i ≠ q` do not involve `x_q`. -/
 theorem pderiv_inl_prod_erase_X_add_X_pow {σ : Type*} [Fintype σ] [DecidableEq σ] (q : σ)

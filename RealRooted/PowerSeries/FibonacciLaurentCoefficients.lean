@@ -120,15 +120,12 @@ theorem kernel_eq (h : ℝ) :
       map LaurentPolynomial.C (1 - C Polynomial.X * X ^ 2 - (C (Polynomial.C h) * X + X ^ 2)) -
         laurentMonomial (C Polynomial.X * X ^ 2) 1 -
         laurentMonomial (C (Polynomial.C h) * X + X ^ 2) (-1) := by
-  have hT : (LaurentPolynomial.T 1 : LaurentPolynomial (Polynomial ℝ)) *
-      LaurentPolynomial.T (-1) = 1 := by
-    rw [← LaurentPolynomial.T_add]
-    norm_num
+  have ht : C (LaurentPolynomial.T 1 : LaurentPolynomial (Polynomial ℝ)) *
+      C (LaurentPolynomial.T (-1)) = 1 := by
+    rw [← map_mul, ← LaurentPolynomial.T_add]
+    simp
   simp only [kernel, upFactor, pairFactor, laurentMonomial, map_sub, map_mul, map_add,
     map_one, map_pow, map_C, map_X]
-  have ht := congrArg (C : LaurentPolynomial (Polynomial ℝ) →+*
-    PowerSeries (LaurentPolynomial (Polynomial ℝ))) hT
-  simp only [map_mul, map_one] at ht
   linear_combination -(X ^ 2 * C (LaurentPolynomial.C Polynomial.X)) * ht
 
 /-- The Laurent branch satisfies the fixed-point equation of Theorem 1. -/

@@ -230,15 +230,8 @@ theorem kreinSummandExpansion_self (g : ℝ[X]) :
         (∀ ap ∈ l, 0 ≤ ap.1) ∧
         (∀ ap ∈ l, IsKreinSummand g ap.2) ∧
         ∃ ap ∈ l, 0 < ap.1 := by
-  refine ⟨[(1, g)], ?_, ?_, ?_, ?_⟩
-  · simp [weightedSum_cons]
-  · intro ap hap
-    rcases List.mem_singleton.mp hap with rfl
-    norm_num
-  · intro ap hap
-    rcases List.mem_singleton.mp hap with rfl
-    exact Or.inl rfl
-  · exact ⟨(1, g), List.mem_singleton_self _, by norm_num⟩
+  refine ⟨[(1, g)], by simp [weightedSum_cons], by simp, ?_, (1, g), by simp⟩
+  simp [IsKreinSummand]
 
 /-- Any individual Krein summand gives a one-term nonnegative expansion. -/
 theorem kreinSummandExpansion_of_summand {g q : ℝ[X]}

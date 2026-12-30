@@ -89,18 +89,14 @@ with a bottom element is `∑ k, h_k · desCount n k (n + 1 - S)`. -/
 theorem isSimplicialFlagH_flagH [OrderBot P] (hP : IsSimplicialPoset P n rk) :
     IsSimplicialFlagH n (hVec n rk) (flagH rk) := by
   intro S hS
-  calc flagH rk S
-      = ∑ T ∈ S.powerset, (-1 : ℝ) ^ (S \ T).card *
-          ∑ k ∈ range (n + 1), hVec n rk k * (desLeCount n k (reflectSet n T) : ℝ) :=
-        Finset.sum_congr rfl fun T hT => by
-          rw [flagF_eq_sum_hVec_mul_desLeCount hP ((Finset.mem_powerset.mp hT).trans hS)]
-    _ = ∑ k ∈ range (n + 1), hVec n rk k * ∑ T ∈ S.powerset,
-          (-1 : ℝ) ^ (S \ T).card * (desLeCount n k (reflectSet n T) : ℝ) := by
-        simp_rw [Finset.mul_sum]
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun T _ => by ring
-    _ = ∑ k ∈ range (n + 1), hVec n rk k * (desCount n k (reflectSet n S) : ℝ) :=
-        Finset.sum_congr rfl fun k _ => by rw [desCount_reflectSet_eq_sum n k hS]
+  have h : ∀ T ∈ S.powerset, (-1 : ℝ) ^ (S \ T).card * flagF rk T =
+      ∑ k ∈ range (n + 1), hVec n rk k *
+        ((-1 : ℝ) ^ (S \ T).card * desLeCount n k (reflectSet n T)) := fun T hT => by
+    rw [flagF_eq_sum_hVec_mul_desLeCount hP ((Finset.mem_powerset.mp hT).trans hS),
+      Finset.mul_sum]
+    exact Finset.sum_congr rfl fun k _ => by ring
+  rw [flagH, Finset.sum_congr rfl h, Finset.sum_comm]
+  exact Finset.sum_congr rfl fun k _ => by rw [desCount_reflectSet_eq_sum n k hS, Finset.mul_sum]
 
 /-- Hoster--Stump, Theorem 1.1: a graded simplicial poset with nonnegative `h`-vector has a
 real-rooted Chow polynomial `H_{P̂}`. -/

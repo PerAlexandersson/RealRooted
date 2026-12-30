@@ -496,16 +496,11 @@ theorem jacobiCoefficientPolynomial_isRoot_neg
     (n : ℕ) {a b x : ℝ} (ha : -1 < a) (hb : -1 < b)
     (hx : (jacobiCoefficientPolynomial n a b).IsRoot x) :
     x < 0 := by
-  have hpos := jacobiCoefficientPolynomial_hasPosLeadingCoeff n ha hb
-  have hxle : x ≤ 0 := roots_nonpos_of_realrooted_of_nonneg_coeffs
-    ⟨hpos.ne_zero, jacobiCoefficientPolynomial_splits n ha hb⟩
-    (jacobiCoefficientPolynomial_hasNonnegCoeffs n ha hb) x hx
-  have hxne : x ≠ 0 := by
-    intro hx0
-    subst x
-    rw [Polynomial.IsRoot.def, ← coeff_zero_eq_eval_zero,
-      jacobiCoefficientPolynomial_coeff_zero] at hx
-    exact one_ne_zero hx
-  exact lt_of_le_of_ne hxle hxne
+  refine (roots_nonpos_of_realrooted_of_nonneg_coeffs
+    ⟨(jacobiCoefficientPolynomial_hasPosLeadingCoeff n ha hb).ne_zero,
+      jacobiCoefficientPolynomial_splits n ha hb⟩
+    (jacobiCoefficientPolynomial_hasNonnegCoeffs n ha hb) x hx).lt_of_ne ?_
+  rintro rfl
+  simp [IsRoot.def, ← coeff_zero_eq_eval_zero, jacobiCoefficientPolynomial_coeff_zero] at hx
 
 end RealRooted

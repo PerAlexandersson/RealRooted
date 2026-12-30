@@ -136,12 +136,9 @@ theorem isRealRooted_polytopalHPolynomial_of_perm_interlacingNonneg
     polytopalHPolynomial d C.rank C.faces ≠ 0 ∧
       (polytopalHPolynomial d C.rank C.faces).Splits := by
   rw [polytopalHPolynomial_eq_sum_relativePieces d C sh] at hpoly_ne ⊢
-  have hordered_ne : (ordered.sum : ℝ[X]) ≠ 0 := by
-    intro hzero
-    apply hpoly_ne
-    rw [← hperm.sum_eq, hzero]
-  have hreal := isRealRooted_sum_of_isInterlacingSeqNonneg hseq hordered_ne
-  rwa [hperm.sum_eq] at hreal
+  have := isRealRooted_sum_of_isInterlacingSeqNonneg hseq
+    fun h => hpoly_ne (by rw [← hperm.sum_eq, h])
+  rwa [hperm.sum_eq] at this
 
 /-- The polytopal shelling criterion for a permuted bare interlacing sequence.
 

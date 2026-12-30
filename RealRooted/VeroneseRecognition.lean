@@ -310,17 +310,11 @@ theorem iterate_sequenceDelta_veroneseProductRow_last_eq {r : ℕ}
     (hr : 0 < r) {a b : ℕ → ℝ} (hb : ∀ n, b n ≠ 0) (H : ℝ[X]) :
     (sequenceDelta a b)^[r] (veroneseProductRow r (r - 1) a b H) =
       fun n ↦ X * veroneseProductRow r (r - 1) a b H n := by
-  have hsucc :
-      (sequenceDelta a b)^[r] (veroneseProductRow r (r - 1) a b H) =
-        sequenceDelta a b
-          ((sequenceDelta a b)^[r - 1]
-            (veroneseProductRow r (r - 1) a b H)) := by
-    simpa only [Nat.succ_eq_add_one, show r - 1 + 1 = r by lia] using
-      Function.iterate_succ_apply' (sequenceDelta a b) (r - 1)
-        (veroneseProductRow r (r - 1) a b H)
-  rw [hsucc, iterate_sequenceDelta_veroneseProductRow_last hr (le_refl _) hb]
-  rw [show r - 1 - (r - 1) = 0 by lia]
-  exact sequenceDelta_veroneseProductRow_zero (a := a) (b := b) hr hb H
+  have hsucc := Function.iterate_succ_apply' (sequenceDelta a b) (r - 1)
+    (veroneseProductRow r (r - 1) a b H)
+  rw [Nat.succ_eq_add_one, Nat.sub_add_cancel hr] at hsucc
+  rw [hsucc, iterate_sequenceDelta_veroneseProductRow_last hr (le_refl _) hb, Nat.sub_self]
+  exact sequenceDelta_veroneseProductRow_zero hr hb H
 
 /-- A seed representing `P` is forced to equal the explicit reconstruction
 from the first `r` differences of `P` at zero. -/
