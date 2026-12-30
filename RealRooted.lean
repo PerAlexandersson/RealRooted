@@ -3499,3 +3499,8 @@ public import RealRooted.Interlacing.QuadraticOrbitEndpointAsymptotics
 public import RealRooted.Interlacing.QuadraticOrbitMarchenkoPastur
 public import RealRooted.CombinatorialExamples.CaoFu.ComparisonNodes
 public import RealRooted.CombinatorialExamples.CaoFu.InteriorComparison
+public import RealRooted.BinaryRunTransformation.WeightedFactorial
+public import RealRooted.MultiplierSequence.CubicPath
+public import RealRooted.PowerSeries.FibonacciLaurentRecurrence
+public import RealRooted.CombinatorialExamples.CaoFu.CentralCoefficients
+public import RealRooted.CombinatorialExamples.CaoFu.CentralComparison
