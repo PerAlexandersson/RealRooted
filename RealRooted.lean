@@ -3542,3 +3542,7 @@ public import RealRooted.IntervalDifferential.DiagonalQuadraticPair
 public import RealRooted.SelectedBranchCollision
 public import RealRooted.Toeplitz.NegativeConeCertificate
 public import RealRooted.Toeplitz.NegativeConeSeparation
+public import RealRooted.DerivativeRecurrence.InverseSeriesLagrange
+public import RealRooted.DerivativeRecurrence.LagRatio
+public import RealRooted.Recurrence.FourStateTransfer
+public import RealRooted.Toeplitz.MixedSignCorner
