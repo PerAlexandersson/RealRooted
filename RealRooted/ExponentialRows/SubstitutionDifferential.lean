@@ -58,17 +58,10 @@ private theorem ne_zero_of_differential_chain_endpoint
     (Q : ℕ → ℝ[X]) (c : ℕ → ℝ) (m : ℕ)
     (hstep : ∀ j < m, Q (j + 1) = (Q j).derivative + C (c j) * Q j)
     (hend : Q m ≠ 0) : ∀ j ≤ m, Q j ≠ 0 := by
-  intro j hj
-  have hback : ∀ k, k ≤ m → Q (m - k) ≠ 0 := by
-    intro k
-    induction k with
-    | zero => simpa only [Nat.sub_zero] using fun _ => hend
-    | succ k ih =>
-      intro hk hz
-      have hidx : m - (k + 1) + 1 = m - k := by lia
-      apply ih (by lia)
-      rw [← hidx, hstep _ (by lia), hz, derivative_zero, mul_zero, add_zero]
-  simpa only [Nat.sub_sub_self hj] using hback (m - j) (Nat.sub_le _ _)
+  intro j hj hz
+  exact hend (Nat.le_induction (motive := fun i _ => i ≤ m → Q i = 0) (fun _ => hz)
+    (fun i _ ih hi => by rw [hstep i (by lia), ih (by lia), derivative_zero, mul_zero, add_zero])
+    m hj le_rfl)
 
 /-- Reading a differential-factor chain backwards, endpoint interlacing puts
 every intermediate image before the original image. The images are nonzero

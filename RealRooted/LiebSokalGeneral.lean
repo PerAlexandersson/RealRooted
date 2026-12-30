@@ -355,16 +355,11 @@ private theorem normalized_differential_coefficient
     (k.factorial : ℂ) * ((d.choose j : ℂ)⁻¹) *
         ((d + k - j).choose k : ℂ) * (d.choose (j - k) : ℂ) =
       (j.descFactorial k : ℂ) := by
-  have hchoose : (d.choose j : ℂ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.choose_pos hj).ne'
-  have hnat := choose_differential_identity hj hk
-  have hcast :
-      (k.factorial : ℂ) * ((d + k - j).choose k : ℂ) *
-          (d.choose (j - k) : ℂ) =
-        (d.choose j : ℂ) * (j.descFactorial k : ℂ) := by
-    exact_mod_cast hnat
+  have hchoose : (d.choose j : ℂ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hj).ne'
+  have h := congrArg (Nat.cast : ℕ → ℂ) (choose_differential_identity hj hk)
+  push_cast at h
   field_simp
-  linear_combination hcast
+  linear_combination h
 
 private theorem diagonal_applyNegDifferential_factor
     {tau : Type*} (v : tau) (d j k : ℕ) (hj : j ≤ d) :

@@ -143,18 +143,12 @@ theorem kernelWeight_pos {m j : ℕ} {δ s : ℝ}
 theorem newtonCoefficient_pos {m k : ℕ} {δ s : ℝ}
     (hkm : k ≤ m) (hδ : 0 < δ) (hδ1 : δ < 1) (hs : 0 < s) :
     0 < newtonCoefficient m δ s k := by
-  have hfall : 0 <
-      (descPochhammer ℝ k).eval ((m : ℝ) + δ - 1) := by
-    apply descPochhammer_pos
-    have hcast : (k : ℝ) ≤ m := by exact_mod_cast hkm
-    linarith
-  have hms : 0 < (m : ℝ) + s := by
-    have hm : 0 ≤ (m : ℝ) := by positivity
-    linarith
-  have hfac : 0 < (k.factorial : ℝ) := by positivity
+  have hfall : 0 < (descPochhammer ℝ k).eval ((m : ℝ) + δ - 1) :=
+    descPochhammer_pos (by linarith [(by exact_mod_cast hkm : (k : ℝ) ≤ m)])
+  have := risingFactorial_pos k (sub_pos.mpr hδ1)
+  have := risingFactorial_pos k (by positivity : 0 < (m : ℝ) + s)
   unfold newtonCoefficient
-  exact div_pos (risingFactorial_pos _ (sub_pos.mpr hδ1))
-    (mul_pos (mul_pos hfall (risingFactorial_pos _ hms)) hfac)
+  positivity
 
 @[simp]
 theorem newtonCoefficient_zero (m : ℕ) (δ s : ℝ) :

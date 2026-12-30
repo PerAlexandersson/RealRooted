@@ -52,20 +52,17 @@ theorem exchangeMatrix_mul {m n : ℕ} {R : Type*} [NonAssocSemiring R]
   · intro hi; exact absurd (Finset.mem_univ (Fin.rev i)) hi
 
 private lemma neg_one_pow_choose_two (n : ℕ) : (-1 : ℤˣ) ^ n.choose 2 = (-1 : ℤˣ) ^ (n / 2) := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    match n with
-    | 0 => simp
-    | 1 => simp
-    | k + 2 =>
-      have hchoose : (k + 2).choose 2 = k.choose 2 + 2 * k + 1 := by
-        rw [Nat.choose_succ_succ (k + 1) 1, Nat.choose_succ_succ k 1, Nat.choose_one_right,
-          Nat.choose_one_right]
-        simp only [Nat.succ_eq_add_one, Nat.reduceAdd]
-        lia
-      have hdiv : (k + 2) / 2 = k / 2 + 1 := by lia
-      rw [hchoose, hdiv, pow_add, pow_add, pow_mul, neg_one_sq, one_pow, mul_one,
-        pow_add, pow_one, ih k (by lia)]
+  induction n using Nat.twoStepInduction with
+  | zero => simp
+  | one => simp
+  | more k ih _ =>
+    have : (k + 2).choose 2 = k.choose 2 + (2 * k + 1) := by
+      rw [Nat.choose_succ_succ' (k + 1) 1, Nat.choose_succ_succ' k 1, Nat.choose_one_right,
+        Nat.choose_one_right]
+      lia
+    rw [this, show (k + 2) / 2 = k / 2 + 1 by lia, pow_add, pow_add, ih, pow_succ, pow_succ,
+      pow_mul, neg_one_sq]
+    simp
 
 @[simp] theorem det_exchangeMatrix (n : ℕ) (R : Type*) [CommRing R] :
     (exchangeMatrix n R).det = (-1 : R) ^ (n / 2) := by
