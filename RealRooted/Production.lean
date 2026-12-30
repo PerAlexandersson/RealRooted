@@ -3434,6 +3434,8 @@ public import RealRooted.Interlacing.QuadraticOrbitDensity
 public import RealRooted.Mathlib.MeasureTheory.Measure.StieltjesInversion
 public import RealRooted.DerivativeRecurrence.InverseSeriesCoeff
 public import RealRooted.SelectedBranchMultiplicity
+public import RealRooted.IntervalDifferential.DiagonalNecessity
+public import RealRooted.IntervalDifferential.WeakCone
 
 /-!
 # RealRooted production umbrella

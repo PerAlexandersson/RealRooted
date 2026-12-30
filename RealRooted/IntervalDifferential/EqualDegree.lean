@@ -34,7 +34,8 @@ summands have strictly negative signs at the roots of `T F`; this reduces the
 result to the existing Ma--Wang derivative-sign theorem.
 
 The paper classification and necessity constructions are recorded in
-RealRooted issue #2669, comment 7307105863. This file proves sufficiency.
+RealRooted issue #2669, comment 7307105863. This file proves sufficiency; successor-degree
+necessity is in `DiagonalNecessity` and the closed-interval classification in `WeakCone`.
 -/
 
 public noncomputable section
