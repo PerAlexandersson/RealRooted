@@ -142,16 +142,13 @@ private theorem hermite_eq_zero_of_matching_root {v : ℝ} (hv : 0 < v) {n : ℕ
     {x y : ℂ} (hxy : x ^ 2 + (2 * v : ℂ) * y = 0) :
     hermiteHomogeneous x y n = 0 := by
   rw [matching_eval_hermite] at hroot
-  have hc := congrArg Complex.ofRealHom hroot
-  rw [map_hermiteHomogeneous] at hc
-  simp only [map_one, map_div₀, map_neg, map_inv₀, map_ofNat, map_zero,
-    Complex.ofRealHom_eq_coe] at hc
-  have hvC : (v : ℂ) ≠ 0 := by exact_mod_cast hv.ne'
+  have hc : hermiteHomogeneous 1 (-(v : ℂ)⁻¹ / 2) n = 0 := by
+    simpa [map_hermiteHomogeneous] using congrArg Complex.ofRealHom hroot
   have hy : y = x ^ 2 * (-(v : ℂ)⁻¹ / 2) := by
-    field_simp
+    field_simp [hv.ne']
     linear_combination hxy
-  rw [hy]
-  simpa only [mul_one, hc, mul_zero] using hermite_scaled x 1 (-(v : ℂ)⁻¹ / 2) n
+  have := hermite_scaled x 1 (-(v : ℂ)⁻¹ / 2) n
+  rwa [mul_one, ← hy, hc, mul_zero] at this
 
 /-- Outside the affine boundary, every sufficiently small positive pencil
 parameter gives a nonsplitting quadratic. -/

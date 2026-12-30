@@ -240,17 +240,9 @@ private lemma generalRows_nonneg : ∀ n : ℕ,
     HasNonnegCoeffs (EulerBidiagonal.generalRows 1 1 1 2 1 n)
   | 0 => by
       simpa [EulerBidiagonal.generalRows] using hasNonnegCoeffs_one
-  | n + 1 => by
-      rw [EulerBidiagonal.generalRows]
-      apply EulerBidiagonal.hasNonnegCoeffs_generalStep 1 1 1 2 1
-        (EulerBidiagonal.generalRows 1 1 1 2 1 n) n
-      · exact (generalRows_data n).2.1
-      · norm_num
-      · norm_num
-      · norm_num
-      · intro k hk
-        positivity
-      · exact generalRows_nonneg n
+  | n + 1 =>
+      EulerBidiagonal.hasNonnegCoeffs_generalStep 1 1 1 2 1 _ n (generalRows_data n).2.1
+        zero_le_one zero_le_one zero_le_one (fun k _ => by positivity) (generalRows_nonneg n)
 
 /-- Consecutive A394813 recurrence rows interlace. -/
 theorem polynomial_interlaces (n : ℕ) :

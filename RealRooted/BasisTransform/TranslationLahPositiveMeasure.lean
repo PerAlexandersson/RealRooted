@@ -658,14 +658,8 @@ theorem hasTranslationLahEGF_word (w : List TranslationLahGenerator) :
   | nil => exact hasTranslationLahEGF_nil
   | cons g w ih =>
       cases g with
-      | translation a =>
-          simpa [translationLahWordBasis, translationLahWordBeta,
-            translationLahWordAtoms, TranslationLahGenerator.basis] using
-            ih.translation_cons a
-      | lah b =>
-          simpa [translationLahWordBasis, translationLahWordBeta,
-            translationLahWordAtoms, TranslationLahGenerator.basis] using
-            ih.lah_cons b
+      | translation a => exact ih.translation_cons a
+      | lah b => exact ih.lah_cons b
 
 /-- Reachable EGF parameters for finite translation--Lah compositions.
 

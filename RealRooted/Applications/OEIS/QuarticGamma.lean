@@ -158,18 +158,11 @@ private lemma natDegree_gammaPolynomial_le_half (a b : ℝ) (n : ℕ) :
 private lemma hasNonnegCoeffs_gammaPolynomial {a b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (n : ℕ) :
     HasNonnegCoeffs (gammaPolynomial a b n) := by
+  intro k
   match n with
-  | 0 => exact hasNonnegCoeffs_one
-  | 1 => exact hasNonnegCoeffs_one
-  | 2 =>
-      exact ((hasNonnegCoeffs_C ha).mul hasNonnegCoeffs_X).add hasNonnegCoeffs_one
-  | 3 =>
-      exact ((hasNonnegCoeffs_C (by positivity)).mul hasNonnegCoeffs_X).add
-        hasNonnegCoeffs_one
-  | k + 4 =>
-      exact (((hasNonnegCoeffs_C (by positivity)).mul (hasNonnegCoeffs_X.pow 2)).add
-        ((hasNonnegCoeffs_C (by positivity)).mul hasNonnegCoeffs_X)).add
-          hasNonnegCoeffs_one
+  | 0 | 1 | 2 | 3 | n + 4 =>
+    simp only [gammaPolynomial, coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_one]
+    split_ifs <;> positivity
 
 private lemma coeff_zero_gammaPolynomial (a b : ℝ) (n : ℕ) :
     (gammaPolynomial a b n).coeff 0 = 1 := by

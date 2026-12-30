@@ -97,15 +97,11 @@ theorem hasSimpleRoots_applyTDerivList_of_natDegree_le_length
     (hp : p ≠ 0) (hsplit : p.Splits) (hdeg : p.natDegree ≤ epss.length) :
     HasSimpleRoots (applyTDerivList epss p) := by
   intro a ha
-  have hfinal_ne : applyTDerivList epss p ≠ 0 := applyTDerivList_ne_zero hp
-  have hmult_pos : 0 < (applyTDerivList epss p).rootMultiplicity a :=
-    (rootMultiplicity_pos hfinal_ne).mpr ha
   by_contra hne
-  have hmult : 2 ≤ (applyTDerivList epss p).rootMultiplicity a := by lia
-  have hback :=
-    rootMultiplicity_applyTDerivList_eq_add_length_of_ge_two hpos hsplit hmult
-  have hmult_le : p.rootMultiplicity a ≤ p.natDegree :=
-    Polynomial.rootMultiplicity_le_natDegree p a
+  have hmult := (rootMultiplicity_pos (applyTDerivList_ne_zero hp)).mpr ha
+  have hback := rootMultiplicity_applyTDerivList_eq_add_length_of_ge_two hpos hsplit
+    (a := a) (by lia : 2 ≤ (applyTDerivList epss p).rootMultiplicity a)
+  have := Polynomial.rootMultiplicity_le_natDegree p a
   lia
 
 end

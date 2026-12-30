@@ -58,16 +58,11 @@ theorem im_eq_zero_of_isRoot_hermiteHomogeneousPoly {c : ℝ} (hc : 0 ≤ c)
   have hz' : hermiteHomogeneous z (-(c : ℂ)) n = 0 := by
     simpa only [IsRoot.def, hermiteHomogeneousPoly, eval_hermiteHomogeneous] using hz
   obtain ⟨ν, hν, he⟩ := exists_nonneg_sq_add_eq_zero_of_hermiteHomogeneous_eq_zero hz'
-  have hr := congrArg Complex.re he
-  have hi := congrArg Complex.im he
-  simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
-    Complex.neg_re, Complex.neg_im, Complex.ofReal_re, Complex.ofReal_im,
-    Complex.zero_re, Complex.zero_im, pow_two, neg_zero, zero_mul,
-    mul_zero, sub_zero, add_zero] at hr hi
-  have hm : z.re * z.im = 0 := by nlinarith [hi]
-  rcases mul_eq_zero.mp hm with h | h
-  · nlinarith [mul_nonneg hν hc, sq_nonneg z.im]
-  · exact h
+  have h : z ^ 2 = ((√(ν * c) : ℝ) : ℂ) ^ 2 := by
+    rw [← Complex.ofReal_pow, Real.sq_sqrt (mul_nonneg hν hc)]
+    push_cast
+    linear_combination he
+  rcases sq_eq_sq_iff_eq_or_eq_neg.mp h with h | h <;> simp [h]
 
 /-- Backward Gaussian evaluation of a polynomial whose roots are in the open
 upper half-plane is nonzero. This is a finite consequence of Grace's theorem. -/

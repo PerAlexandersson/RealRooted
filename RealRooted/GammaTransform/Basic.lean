@@ -102,15 +102,8 @@ lemma idTransform_X_pow_mul {m k : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤ m) :
   | zero =>
       lia
   | succ k ih =>
-      have hkdeg : (X ^ k * p).natDegree ≤ k + m := by
-        calc
-          (X ^ k * p).natDegree ≤ (X ^ k).natDegree + p.natDegree := Polynomial.natDegree_mul_le
-          _ ≤ k + m := by simp_all
-      calc
-        idTransform (k.succ + m) (X ^ k.succ * p) = idTransform (k + m) (X ^ k * p) := by
-          simpa [pow_succ', Nat.add_assoc, Nat.add_left_comm, Nat.add_comm, mul_assoc] using
-            (idTransform_X_mul_succ (d := k + m) (p := X ^ k * p) hkdeg)
-        _ = idTransform m p := ih
+      rw [Nat.succ_add, pow_succ', mul_assoc,
+        idTransform_X_mul_succ (natDegree_mul_le.trans (by simp_all)), ih]
 
 lemma idTransform_X_add_one_pow (n : ℕ) :
     idTransform n ((X + 1 : ℝ[X]) ^ n) = (X + 1) ^ n := by

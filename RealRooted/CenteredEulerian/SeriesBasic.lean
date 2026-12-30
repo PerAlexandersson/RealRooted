@@ -63,18 +63,14 @@ lemma eulerS_mul_cosS : eulerS * cosS = 1 + sinS := by
 lemma hasSum_coeff_cosS (z : ℝ) :
     HasSum (fun n => coeff n cosS * z ^ n) (Real.cos z) := by
   have h := Real.hasSum_cos z
-  have hinj : Function.Injective (fun n : ℕ => 2 * n) := fun a b h => by simpa using h
-  rw [← hinj.hasSum_iff]
+  rw [← (mul_right_injective₀ (two_ne_zero (α := ℕ))).hasSum_iff]
   · convert h using 1
     funext n
-    simp only [Function.comp, coeff_cosS]
-    rw [ite_eq_left (by simp)]
-    simp [Nat.mul_div_cancel_left n two_pos]
+    simp [coeff_cosS, Nat.mul_div_cancel_left n two_pos]
     ring
   · intro m hm
-    rw [coeff_cosS, ite_eq_right]
-    · simp
-    · rintro ⟨r, rfl⟩; exact hm ⟨r, by ring⟩
+    have : ¬Even m := fun ⟨r, hr⟩ => hm ⟨r, by lia⟩
+    simp [coeff_cosS, this]
 
 /-- The sine series evaluated at a real point. -/
 lemma hasSum_coeff_sinS (z : ℝ) :

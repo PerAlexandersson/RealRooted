@@ -92,18 +92,8 @@ theorem equalityRuns_separated {α : Type*} [DecidableEq α] (word : List α) :
 private theorem head_eq_getLast_of_isChain_eq {α : Type*} {block : List α}
     (hblock : block ≠ []) (hchain : block.IsChain (· = ·)) :
     block.head hblock = block.getLast hblock := by
-  have hrep : block = List.replicate block.length (block.head hblock) :=
-    (List.isChain_eq_iff_eq_replicate.mp hchain) _ (List.head_mem_head? _)
-  have hoptions : block.head? = block.getLast? := by
-    rw [hrep]
-    have hlength : 0 < block.length := List.length_pos_iff_ne_nil.mpr hblock
-    obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero hlength.ne'
-    rw [hn]
-    simp only [List.head?_replicate, List.getLast?_replicate,
-      Nat.succ_ne_zero, ↓reduceIte]
-  rw [List.head?_eq_some_head hblock,
-    List.getLast?_eq_some_getLast hblock] at hoptions
-  exact Option.some.inj hoptions
+  have hrep := (List.isChain_eq_iff_eq_replicate.mp hchain) _ (List.head_mem_head? hblock)
+  exact (List.eq_of_mem_replicate (by rw [← hrep]; exact List.getLast_mem hblock)).symm
 
 /-- Replace each nonempty block of a list of blocks by its first entry and its length. -/
 def blocksToRuns {α : Type*} :

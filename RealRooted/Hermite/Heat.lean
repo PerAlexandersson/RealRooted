@@ -144,14 +144,11 @@ theorem gaussianHeat_eq_sum_even (s : ℝ) (p : ℝ[X]) :
     (N := 2 * (p.natDegree + 1) - 1) (by lia),
     show 2 * (p.natDegree + 1) - 1 + 1 = 2 * (p.natDegree + 1) by lia,
     sum_range_double]
-  apply sum_congr rfl
-  intro j _
-  simp only [iteratedDeriv_exp_mul_sq_zero, hermiteHomogeneous_zero_odd, zero_div,
-    Complex.zero_re, map_zero, zero_mul, add_zero]
+  refine sum_congr rfl fun j _ => ?_
   have hm := map_hermiteHomogeneous Complex.ofRealHom 0 s (2 * j)
   simp only [Complex.ofRealHom_eq_coe, Complex.ofReal_zero] at hm
-  rw [← hm, ← Complex.ofReal_natCast (2 * j).factorial, ← Complex.ofReal_div,
-    Complex.ofReal_re, hermiteHomogeneous_zero_even_div_factorial]
+  simp [iteratedDeriv_exp_mul_sq_zero, hermiteHomogeneous_zero_odd, Complex.div_natCast_re, ← hm,
+    hermiteHomogeneous_zero_even_div_factorial]
 
 /-- The finite diagonal `exp(c X D²) p`, with the time variable specialized after acting. -/
 def heatDiagonal (c : ℝ) (p : ℝ[X]) : ℝ[X] :=

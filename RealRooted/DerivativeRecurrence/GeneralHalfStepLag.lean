@@ -187,10 +187,7 @@ theorem halfStepWindow_of_nonneg_X_lag {H : ℕ → ℝ[X]} {k : ℕ}
     (hself : ∀ p, p ≠ 0 → p.Splits → HasNonnegCoeffs p → StrictInterl p (L p))
     (hpres : ∀ p q, StrictInterl p q → HasNonnegCoeffs p → HasNonnegCoeffs q →
       StrictInterl (L p) (L q)) : ∀ n, HalfStepWindow H k n := by
-  intro n
-  induction n with
-  | zero => exact hbase
-  | succ n ih => exact ih.succ_of_nonneg_X_lag hk hodd heven hr hc hnn hself hpres
+  exact Nat.rec hbase (fun _ ih => ih.succ_of_nonneg_X_lag hk hodd heven hr hc hnn hself hpres)
 
 /-- Positive constant seeds and weighted affine Euler steps at a fixed positive lag. -/
 structure GeneralHalfStepRows (P : ℕ → ℝ[X]) (k : ℕ) (a b : ℝ)

@@ -46,12 +46,8 @@ theorem homogenize_rootFactorProduct {R : Type*} [CommRing R] [IsDomain R]
   induction roots using Multiset.induction_on with
   | empty => simp
   | @cons r roots ih =>
-      have hdeg :
-          (roots.map (fun r => X - C r)).prod.natDegree ≤ roots.card := by
-        simp
-      rw [Multiset.map_cons, Multiset.prod_cons, Multiset.card_cons,
-        Nat.add_comm roots.card 1,
-        homogenize_mul _ _ (natDegree_X_sub_C_le r) hdeg, ih]
+      rw [Multiset.map_cons, Multiset.prod_cons, Multiset.card_cons, Nat.add_comm _ 1,
+        homogenize_mul _ _ (natDegree_X_sub_C_le r) (natDegree_rootFactorProduct roots).le, ih]
       simp
 
 /-- Homogenization in a larger degree box adds a power of the second
@@ -74,13 +70,8 @@ theorem homogenize_eq_sum_range_C_mul_X_pow
       ∑ k ∈ Finset.range (n + 1),
         MvPolynomial.C (p.coeff k) *
           (MvPolynomial.X 0 ^ k * MvPolynomial.X 1 ^ (n - k)) := by
-  have hp := p.as_sum_range_C_mul_X_pow' (n := n + 1) (by lia)
-  conv_lhs => rw [hp]
-  rw [Polynomial.homogenize_finsetSum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [Polynomial.homogenize_C_mul, Polynomial.homogenize_X_pow]
-  rw [Finset.mem_range] at hk
-  lia
+  conv_lhs => rw [p.as_sum_range_C_mul_X_pow' (n := n + 1) (by lia), homogenize_finsetSum]
+  exact Finset.sum_congr rfl fun k hk => by
+    rw [homogenize_C_mul, homogenize_X_pow (Nat.le_of_lt_succ (Finset.mem_range.mp hk))]
 
 end Polynomial

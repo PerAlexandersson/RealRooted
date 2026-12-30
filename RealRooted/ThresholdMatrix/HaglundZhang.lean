@@ -379,11 +379,8 @@ private lemma hzEntry_shape
       (entry t₁ α₁ j₁) (entry t₁ α₁ j₂)
       (entry t₂ α₂ j₁) (entry t₂ α₂ j₂) := by
   rcases hα₁ with rfl | rfl <;> rcases hα₂ with rfl | rfl <;>
-    simp at hcompat <;>
-    unfold HZ2x2EntryShape Threshold2x2EntryTuple <;>
-    simp only [thresholdEntry] <;>
-    split_ifs <;>
-    lia
+    simp_all [HZ2x2EntryShape, Threshold2x2EntryTuple, thresholdEntry] <;>
+    split_ifs <;> lia
 
 /-- The finite entrywise Haglund--Zhang `2 x 2` threshold check. -/
 theorem has2x2InterlacingProperty0_entry {t₁ t₂ j₁ j₂ : ℕ} {α₁ α₂ : ℝ[X]}
