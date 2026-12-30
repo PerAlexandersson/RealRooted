@@ -141,17 +141,12 @@ theorem natDegree_binaryRunPolynomial_eq (n m : ℕ)
     (hm0 : 0 < m) (hmid : 2 * m ≤ n + 1) :
     (binaryRunPolynomial n m).natDegree = m := by
   apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
-  · rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-    intro k hk
+  · refine Polynomial.natDegree_le_iff_coeff_eq_zero.2 fun k hk => ?_
     rw [coeff_binaryRunPolynomial_of_pos n m k hm0 (by lia)]
-    simp [binaryRunCoeff,
-      Nat.choose_eq_zero_of_lt (by lia : m - 1 < k - 1)]
+    simp [binaryRunCoeff, Nat.choose_eq_zero_of_lt (by lia : m - 1 < k - 1)]
   · rw [coeff_binaryRunPolynomial_of_pos n m m hm0 hm0]
-    have hnum : (Nat.choose (n + 1 - m) m : ℝ) ≠ 0 :=
-      Nat.cast_choose_ne_zero (by lia)
-    have hden : (Nat.choose n m : ℝ) ≠ 0 :=
-      Nat.cast_choose_ne_zero (by lia)
-    simp [binaryRunCoeff, hnum, hden]
+    simp [binaryRunCoeff, Nat.cast_choose_ne_zero (by lia : m ≤ n + 1 - m),
+      Nat.cast_choose_ne_zero (by lia : m ≤ n)]
 
 theorem hasPosLeadingCoeff_binaryRunPolynomial (n m : ℕ)
     (hm0 : 0 < m) (hmid : 2 * m ≤ n + 1) :

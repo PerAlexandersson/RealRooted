@@ -94,18 +94,11 @@ private theorem narayanaPolynomial_derivative_eval_zero_ne_zero
 /-- The cyclic-path polynomial has degree `n` at every paper rank `n > 0`. -/
 theorem natDegree_cyclicPathDescentPolynomial (n : ℕ) (hn : 0 < n) :
     (cyclicPathDescentPolynomial n).natDegree = n := by
-  have hscale : 2 / (n : ℝ) ≠ 0 := by positivity
   have hder : (narayanaPolynomial 0 n).derivative ≠ 0 :=
-    Polynomial.derivative_ne_zero.mpr (by
-      rw [natDegree_narayanaPolynomial]
-      lia)
-  rw [cyclicPathDescentPolynomial_eq_derivative n hn,
-    show C (2 / (n : ℝ)) * X * (narayanaPolynomial 0 n).derivative =
-      C (2 / (n : ℝ)) * (X * (narayanaPolynomial 0 n).derivative) by ring,
-    Polynomial.natDegree_C_mul hscale,
-    Polynomial.natDegree_mul Polynomial.X_ne_zero hder,
-    Polynomial.natDegree_X, Polynomial.natDegree_derivative,
-    natDegree_narayanaPolynomial]
+    Polynomial.derivative_ne_zero.mpr ((natDegree_narayanaPolynomial 0 n).symm ▸ hn.ne')
+  rw [cyclicPathDescentPolynomial_eq_derivative n hn, mul_assoc,
+    Polynomial.natDegree_C_mul (by positivity), Polynomial.natDegree_X_mul hder,
+    Polynomial.natDegree_derivative, natDegree_narayanaPolynomial]
   lia
 
 /-- The cyclic-path polynomial has no repeated real roots. -/

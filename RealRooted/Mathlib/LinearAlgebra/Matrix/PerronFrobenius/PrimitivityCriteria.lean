@@ -288,17 +288,10 @@ lemma mulVec_map_pow_eq_smul_pow_of_mulVec_map_smul
     (h : (A.map f) *ᵥ v = μ • v) (m : ℕ) :
     ((A ^ m).map f) *ᵥ v = (μ ^ m) • v := by
   induction m with
-  | zero => simp [pow_zero, Matrix.map_one, one_mulVec, one_smul]
+  | zero => simp
   | succ m ih =>
-    calc
-      ((A ^ (m + 1)).map f) *ᵥ v = ((A * A ^ m).map f) *ᵥ v := by simp [pow_succ']
-      _ = ((A.map f) * ((A ^ m).map f)) *ᵥ v := by rw [Matrix.map_mul]
-      _ = (A.map f) *ᵥ (((A ^ m).map f) *ᵥ v) := by rw [Matrix.mulVec_mulVec]
-      _ = (A.map f) *ᵥ ((μ ^ m) • v) := by rw [ih]
-      _ = (μ ^ m) • ((A.map f) *ᵥ v) := by rw [mulVec_smul]
-      _ = (μ ^ m) • (μ • v) := by rw [h]
-      _ = ((μ ^ m) * μ) • v := by rw [smul_smul]
-      _ = (μ ^ (m + 1)) • v := by rw [← pow_succ]
+    rw [pow_succ', Matrix.map_mul, ← Matrix.mulVec_mulVec, ih, mulVec_smul, h, smul_smul,
+      pow_succ]
 
 end MulVecPowMap
 

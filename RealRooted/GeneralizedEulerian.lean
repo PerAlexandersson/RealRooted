@@ -269,13 +269,9 @@ private theorem mul_two_pow_le_three_pow (n : ℕ) :
       rcases Nat.eq_zero_or_pos n with rfl | hn
       · norm_num
       · have hbound := two_pow_le_three_pow n hn
-        have htwo : (2 : ℝ) ^ (n + 1 + 1) = 2 * 2 ^ (n + 1) := by ring
-        have hthree : (3 : ℝ) ^ (n + 1 + 1) = 3 * 3 ^ (n + 1) := by ring
-        have htwo' : (2 : ℝ) ^ (n + 2) = 2 * 2 ^ (n + 1) := by ring
-        rw [htwo'] at hbound
         push_cast
-        rw [htwo, hthree]
-        nlinarith [ih, hbound]
+        rw [pow_succ 2 (n + 1), pow_succ 3 (n + 1)]
+        nlinarith [ih, hbound, pow_succ (2 : ℝ) (n + 1)]
 
 /-- The quadratic coefficient of an ordinary Eulerian polynomial is at most
 `n * 3^n`. -/

@@ -91,17 +91,14 @@ spanning tree, its spanning-tree polynomial is real stable. -/
 theorem mvRealStable_spanningTreePoly (hG : G.spanningTrees.Nonempty) :
     MvRealStable (spanningTreePoly G) := by
   classical
-  obtain ⟨r⟩ : Nonempty V := by
-    obtain ⟨T, hT⟩ := hG
-    exact ((G.mem_spanningTrees.mp hT).2.connected).nonempty
+  obtain ⟨r⟩ : Nonempty V :=
+    hG.elim fun T hT => (G.mem_spanningTrees.mp hT).2.connected.nonempty
   rw [spanningTreePoly_eq_realDetPencil G r]
   refine mvRealStable_realDetPencil 0 _ isHermitian_zero (posSemidef_edgePencilMatrix G r) ?_
   rw [← spanningTreePoly_eq_realDetPencil G r]
   intro h
   have h0 : spanningTreePoly G = 0 :=
     map_injective _ Complex.ofReal_injective (by simpa [complexifyMv] using h)
-  have h1 := eval_one_spanningTreePoly G
-  rw [h0, map_zero] at h1
-  exact (Nat.cast_ne_zero.mpr hG.card_pos.ne') h1.symm
+  exact hG.card_pos.ne' (by simpa [h0] using (eval_one_spanningTreePoly G).symm)
 
 end RealRooted

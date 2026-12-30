@@ -88,16 +88,12 @@ private lemma modelCoeff_succ_factor {n k : ℕ} (hk : k ≤ n) :
       ((n : ℝ) + 1) * ((n : ℝ) + 2) * ((n : ℝ) + 3) *
         ((n : ℝ) + 4 - k) * ((n : ℝ) + 3 - k) * ((n : ℝ) + 2 - k) *
           commonFactor n k := by
-  rw [modelCoeff, commonFactor]
-  simp only [show n + 1 + 1 = n + 2 by lia,
-    show n + 1 + 2 = n + 3 by lia]
-  rw [show n + 4 - k = (n + 3 - k) + 1 by lia,
-    show n + 3 - k = (n + 2 - k) + 1 by lia,
-    show n + 2 - k = (n + 1 - k) + 1 by lia]
-  simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk
+  simp only [modelCoeff, commonFactor, show k + m + 1 - k = m + 1 by lia,
+    show k + m + 1 + 1 - k = m + 2 by lia, show k + m + 1 + 2 - k = m + 3 by lia,
+    show k + m + 4 - k = m + 4 by lia, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
   field_simp
-  rw [Nat.cast_sub (by lia : k ≤ n + 1)]
-  grind
+  ring
 
 private lemma modelCoeff_succ_pred_factor {n k : ℕ} (hk : 1 ≤ k) :
     modelCoeff (n + 1) (k - 1) =
