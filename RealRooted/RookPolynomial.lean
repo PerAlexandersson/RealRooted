@@ -127,15 +127,8 @@ theorem weightedRookPolynomial_eq_weightedMatchingPolynomialByEdges
     weightedRookPolynomial A =
       Graph.weightedMatchingPolynomialByEdges
         (_root_.completeBipartiteGraph Row Column) (matrixEdgeWeight A) := by
-  classical
-  rw [weightedRookPolynomial, Graph.weightedMatchingPolynomialByEdges]
-  apply Finset.sum_equiv (Equiv.finsetCongr completeBipartiteEdgeEquiv)
-  · intro P
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-      Equiv.finsetCongr_apply]
-    exact isRookPlacement_iff_isMatching P
-  · intro P _hP
-    simp
+  exact Finset.sum_equiv (Equiv.finsetCongr completeBipartiteEdgeEquiv)
+    (fun P => by simpa using isRookPlacement_iff_isMatching P) (fun P _ => by simp)
 
 /-- Nijenhuis's signed normalization, in which a placement of size `k`
 contributes a factor `(-X)^k`. -/

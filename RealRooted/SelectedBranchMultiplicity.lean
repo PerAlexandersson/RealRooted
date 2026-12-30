@@ -174,19 +174,13 @@ theorem card_le_rootMultiplicity_of_lipschitz {d : ℕ} {p : ℝ[X]} {r : Fin d 
     (hv : ∀ t ∈ Ioo a b, |v t| ≤ B)
     (hpH : ∀ t ∈ Ioo a b, p.eval t = v t * ∏ i, (σ t - r i t)) (hp : p ≠ 0)
     {t₀ : ℝ} (ht₀ : t₀ ∈ Ioo a b) : #{i | σ t₀ = r i t₀} ≤ p.rootMultiplicity t₀ := by
-  classical
-  have hB : 0 ≤ B := (abs_nonneg _).trans (hv t₀ ht₀)
-  have hKL : 0 ≤ (K : ℝ) + L := by positivity
   have hbd : ∀ i, ∀ t ∈ Icc a b, |σ t - r i t| ≤ |σ t₀ - r i t₀| + ((K : ℝ) + L) * |t - t₀| := by
     intro i t ht
     have h1 := hσ.dist_le_mul t ht t₀ (Ioo_subset_Icc_self ht₀)
-    have h2 := (hr i).dist_le_mul t₀ (Ioo_subset_Icc_self ht₀) t ht
-    rw [Real.dist_eq, Real.dist_eq] at h1 h2
-    rw [abs_sub_comm t₀ t] at h2
-    calc |σ t - r i t| = |(σ t - σ t₀) + (σ t₀ - r i t₀) + (r i t₀ - r i t)| := by ring_nf
-      _ ≤ |σ t - σ t₀| + |σ t₀ - r i t₀| + |r i t₀ - r i t| := abs_add_three _ _ _
-      _ ≤ _ := by linarith
-  set c : Fin d → ℝ := fun i ↦ |σ t₀ - r i t₀| + ((K : ℝ) + L) * (b - a) with hc
+    have h2 := (hr i).dist_le_mul t ht t₀ (Ioo_subset_Icc_self ht₀)
+    simp only [Real.dist_eq, abs_le] at h1 h2 ⊢
+    constructor <;> linarith [neg_abs_le (σ t₀ - r i t₀), le_abs_self (σ t₀ - r i t₀)]
+  set c : Fin d → ℝ := fun i ↦ |σ t₀ - r i t₀| + ((K : ℝ) + L) * (b - a)
   refine le_rootMultiplicity_of_abs_eval_le hp
     (M := B * (((K : ℝ) + L) ^ #{i | σ t₀ = r i t₀} * ∏ i ∈ {i | ¬σ t₀ = r i t₀}, c i)) ?_
   filter_upwards [nhdsWithin_le_nhds (Ioo_mem_nhds ht₀.1 ht₀.2)] with t ht
@@ -198,15 +192,13 @@ theorem card_le_rootMultiplicity_of_lipschitz {d : ℕ} {p : ℝ[X]} {r : Fin d 
     have h := hbd i t (Ioo_subset_Icc_self ht)
     split_ifs with hi
     · rwa [hi, sub_self, abs_zero, zero_add] at h
-    · exact h.trans (by simp only [hc]; linarith [mul_le_mul_of_nonneg_left hdist hKL])
+    · exact h.trans (add_le_add_right
+        (mul_le_mul_of_nonneg_left hdist (by positivity : (0 : ℝ) ≤ K + L)) _)
   rw [hpH t ht, abs_mul, Finset.abs_prod]
-  calc |v t| * ∏ i, |σ t - r i t|
-      ≤ B * ∏ i, (if σ t₀ = r i t₀ then ((K : ℝ) + L) * |t - t₀| else c i) :=
-        mul_le_mul (hv t ht) (Finset.prod_le_prod₀ (fun i _ ↦ abs_nonneg _) fun i _ ↦ hfac i)
-          (Finset.prod_nonneg fun i _ ↦ abs_nonneg _) hB
-    _ = _ := by
-        rw [Finset.prod_ite, Finset.prod_const, mul_pow]
-        ring
+  refine (mul_le_mul (hv t ht) (Finset.prod_le_prod₀ (fun i _ ↦ abs_nonneg _) fun i _ ↦ hfac i)
+    (Finset.prod_nonneg fun i _ ↦ abs_nonneg _) ((abs_nonneg _).trans (hv t₀ ht₀))).trans_eq ?_
+  rw [Finset.prod_ite, Finset.prod_const, mul_pow]
+  ring
 
 /-- **Selected-branch crossing with multiplicities** (issue #2736, Section 1).
 

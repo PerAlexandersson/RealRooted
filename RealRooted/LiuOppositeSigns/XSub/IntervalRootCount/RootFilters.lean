@@ -82,16 +82,10 @@ lemma two_le_card_roots_filter_Ioo_of_two_isRoot_ordered
     (hac₁ : a < c₁) (hc₁c₂ : c₁ < c₂) (hc₂b : c₂ < b)
     (hc₁ : P.IsRoot c₁) (hc₂ : P.IsRoot c₂) :
     2 ≤ (P.roots.filter (fun r => a < r ∧ r < b)).card := by
-  let s := P.roots.filter (fun r => a < r ∧ r < b)
-  have hc₁b : c₁ < b := lt_trans hc₁c₂ hc₂b
-  have hac₂ : a < c₂ := lt_trans hac₁ hc₁c₂
-  have hc₁_mem : c₁ ∈ s :=
-    Multiset.mem_filter.mpr
-      ⟨(Polynomial.mem_roots hP_ne).mpr hc₁, ⟨hac₁, hc₁b⟩⟩
-  have hc₂_mem : c₂ ∈ s :=
-    Multiset.mem_filter.mpr
-      ⟨(Polynomial.mem_roots hP_ne).mpr hc₂, ⟨hac₂, hc₂b⟩⟩
-  exact Multiset.two_le_card_of_mem_of_ne hc₁_mem hc₂_mem (ne_of_lt hc₁c₂)
+  exact Multiset.two_le_card_of_mem_of_ne
+    (Multiset.mem_filter.mpr ⟨(Polynomial.mem_roots hP_ne).mpr hc₁, hac₁, hc₁c₂.trans hc₂b⟩)
+    (Multiset.mem_filter.mpr ⟨(Polynomial.mem_roots hP_ne).mpr hc₂, hac₁.trans hc₁c₂, hc₂b⟩)
+    hc₁c₂.ne
 
 /-- Two distinct roots of `P` satisfying `S` give two roots in the root filter for `S`. -/
 private theorem two_le_card_roots_filter_of_two_isRoot

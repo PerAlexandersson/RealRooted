@@ -88,13 +88,10 @@ theorem twoSeedRecurrenceCoefficient_hasNonnegCoeffs_of_finite_even_bound
       b j ≤ γ * a (j - 2)) :
     HasNonnegCoeffs
       (twoSeedRecurrenceCoefficient (a k) (b (k + 2)) γ (k + 2)) := by
-  apply twoSeedRecurrenceCoefficient_hasNonnegCoeffs
-    (ha k) (hb (k + 2)) hγ (k + 2)
-  intro heven
-  by_cases hle : k + 2 ≤ m
-  · exact hbound (k + 2) (by lia) hle heven
-  · rw [hb_tail (k + 2) (Nat.lt_of_not_ge hle)]
-    exact mul_nonneg hγ (ha k)
+  refine twoSeedRecurrenceCoefficient_hasNonnegCoeffs (ha k) (hb (k + 2)) hγ _ fun heven => ?_
+  rcases le_or_gt (k + 2) m with hle | hlt
+  · exact hbound _ (by lia) hle heven
+  · exact (hb_tail _ hlt).symm ▸ mul_nonneg hγ (ha k)
 
 /-- The finite even-lag bound for factored seed polynomials makes every
 positive-lag coefficient in the guarded recurrence nonnegative. -/

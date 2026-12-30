@@ -79,15 +79,12 @@ theorem twoPointCompression_numerator_pos_of_right_exterior
     (hidentity : τ * (b * r * (1 - r) + a * z * (1 - z)) =
       r * z * detOneSubC - (1 - r) * (1 - z) * detC) :
     0 < b * r * (1 - r) + a * z * (1 - z) := by
-  have hz' : 0 < z := lt_of_lt_of_le zero_lt_one hz
-  have hfirst : 0 < r * z * detOneSubC := mul_pos (mul_pos hr hz') hdetOneSubC
-  have hsecond : (1 - r) * (1 - z) * detC ≤ 0 :=
-    mul_nonpos_of_nonpos_of_nonneg
-      (mul_nonpos_of_nonneg_of_nonpos (sub_pos.mpr hr').le (sub_nonpos.mpr hz)) hdetC.le
-  have hright : 0 < r * z * detOneSubC - (1 - r) * (1 - z) * detC :=
-    sub_pos.mpr (lt_of_le_of_lt hsecond hfirst)
-  have hproduct : 0 < τ * (b * r * (1 - r) + a * z * (1 - z)) := hidentity.symm ▸ hright
-  exact pos_of_mul_pos_right hproduct hτ.le
+  have hz' : 0 < z := zero_lt_one.trans_le hz
+  have h : 0 < τ * (b * r * (1 - r) + a * z * (1 - z)) := by
+    rw [hidentity]
+    nlinarith [mul_pos (mul_pos hr hz') hdetOneSubC,
+      mul_nonneg (mul_nonneg (sub_pos.2 hr').le (sub_nonneg.2 hz)) hdetC.le]
+  exact pos_of_mul_pos_right h hτ.le
 
 /-- A negative rank-one parameter gives the required numerator when the first point is on
 or to the left of `0`.  The weak inequality deliberately includes the boundary `r = 0`. -/

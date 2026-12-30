@@ -45,18 +45,14 @@ theorem laguerre_inv_re_pos {x : ℂ} (hx : 0 < x.re) : 0 < x⁻¹.re := by
 theorem twoRaySector_re_neg {x z : ℂ} (hx : 0 < x.re) (hz : z ∈ twoRaySector x)
     (hne : z ≠ 0) : z.re < 0 := by
   obtain ⟨a, b, ha, hb, rfl⟩ := hz
-  have hpos : 0 < a + b := by
-    by_contra h
-    have hab : a = 0 ∧ b = 0 := by constructor <;> linarith
-    simp [hab.1, hab.2] at hne
   have hinv := laguerre_inv_re_pos hx
   simp only [div_eq_mul_inv, Complex.neg_re, Complex.add_re, Complex.mul_re,
     Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-  by_cases hbzero : b = 0
-  · simp only [hbzero, zero_mul, add_zero]
-    linarith
-  · have hbpos : 0 < b := lt_of_le_of_ne hb (Ne.symm hbzero)
-    nlinarith [mul_pos hbpos hinv]
+  rcases hb.eq_or_lt with rfl | hb
+  · rcases ha.eq_or_lt with rfl | ha
+    · simp at hne
+    · simpa using ha
+  · nlinarith [mul_pos hb hinv]
 
 /-- Squaring a cone point and multiplying by the parameter gives positive real part. -/
 theorem twoRaySector_mul_sq_re_pos {x z : ℂ} (hx : 0 < x.re) (hz : z ∈ twoRaySector x)

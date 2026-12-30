@@ -821,38 +821,27 @@ theorem abs_integral_mul_deriv_mul_cos_le {μ μ' φ φ' : ℝ → ℝ} {A B K :
     |∫ x in A..B, μ x * φ' x * Real.cos (K * φ x)| ≤ (∫ x in A..B, |μ' x|) / K := by
   have hμc : Continuous μ := continuous_iff_continuousAt.2 fun x => (hμ x).continuousAt
   have hφc : Continuous φ := continuous_iff_continuousAt.2 fun x => (hφ x).continuousAt
-  have hF (x : ℝ) : HasDerivAt (fun x => μ x * Real.sin (K * φ x))
-      (μ' x * Real.sin (K * φ x) + μ x * (Real.cos (K * φ x) * (K * φ' x))) x :=
-    (hμ x).mul (((hφ x).const_mul K).sin)
-  have i1 : IntervalIntegrable (fun x => μ' x * Real.sin (K * φ x)) volume A B :=
-    (by fun_prop : Continuous fun x => μ' x * Real.sin (K * φ x)).intervalIntegrable _ _
-  have i2 : IntervalIntegrable (fun x => μ x * (Real.cos (K * φ x) * (K * φ' x))) volume A B :=
-    (by fun_prop : Continuous fun x => μ x * (Real.cos (K * φ x) * (K * φ' x))).intervalIntegrable
-      _ _
-  have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hF x) (i1.add i2)
-  rw [hA, hB, sub_zero, intervalIntegral.integral_add i1 i2] at hint
+  have hint := intervalIntegral.integral_mul_deriv_eq_deriv_mul (a := A) (b := B) (fun x _ => hμ x)
+    (fun x _ => ((hφ x).const_mul K).sin) (hμ'.intervalIntegrable _ _)
+    ((by fun_prop : Continuous fun x => Real.cos (K * φ x) * (K * φ' x)).intervalIntegrable _ _)
   have h2 : (∫ x in A..B, μ x * (Real.cos (K * φ x) * (K * φ' x))) =
       K * ∫ x in A..B, μ x * φ' x * Real.cos (K * φ x) := by
     rw [← intervalIntegral.integral_const_mul]
     congr 1
     ext x
     ring
-  have hbound : |∫ x in A..B, μ' x * Real.sin (K * φ x)| ≤ ∫ x in A..B, |μ' x| := by
-    refine (intervalIntegral.abs_integral_le_integral_abs hAB).trans ?_
-    apply intervalIntegral.integral_mono_on hAB
-    · exact (by fun_prop : Continuous fun x => |μ' x * Real.sin (K * φ x)|).intervalIntegrable
-        _ _
-    · exact (by fun_prop : Continuous fun x => |μ' x|).intervalIntegrable _ _
-    intro x _
-    rw [abs_mul]
-    exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_sin_le_one _)
+  have hbound : ‖∫ x in A..B, μ' x * Real.sin (K * φ x)‖ ≤ ∫ x in A..B, |μ' x| :=
+    intervalIntegral.norm_integral_le_of_norm_le hAB (Filter.Eventually.of_forall fun x _ => by
+      simpa [abs_mul] using mul_le_of_le_one_right (abs_nonneg _) (Real.abs_sin_le_one _))
+      ((by fun_prop : Continuous fun x => |μ' x|).intervalIntegrable _ _)
+  rw [hA, hB, h2] at hint
   rw [le_div_iff₀ hK]
-  have he : K * (∫ x in A..B, μ x * φ' x * Real.cos (K * φ x)) =
-      -∫ x in A..B, μ' x * Real.sin (K * φ x) := by linarith
   calc |∫ x in A..B, μ x * φ' x * Real.cos (K * φ x)| * K
       = |K * ∫ x in A..B, μ x * φ' x * Real.cos (K * φ x)| := by
         rw [abs_mul, abs_of_pos hK, mul_comm]
-    _ = |∫ x in A..B, μ' x * Real.sin (K * φ x)| := by rw [he, abs_neg]
+    _ = ‖∫ x in A..B, μ' x * Real.sin (K * φ x)‖ := by
+        rw [hint, Real.norm_eq_abs]
+        simp
     _ ≤ _ := hbound
 
 /-- The weight `μ_c(b) = cos b / (c + 4 cos² b)` of the integration by parts. -/

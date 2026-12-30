@@ -146,11 +146,8 @@ theorem weightedBooleanVariableChoiceSum_mvRealStable
     MvRealStable (weightedBooleanVariableChoiceSum fixed s left right
       leftWeight rightWeight) := by
   rw [weightedBooleanVariableChoiceSum_eq]
-  apply (mvRealStable_finsetMonomial fixed).mul
-  apply MvRealStable.finset_prod
-  intro i hi
-  exact MvRealStable.C_mul_X_add_C_mul_X (left i) (right i)
-    (hleft i hi) (hright i hi) (hpos i hi)
+  exact (mvRealStable_finsetMonomial fixed).mul (.finset_prod s _ fun i hi =>
+    .C_mul_X_add_C_mul_X _ _ (hleft i hi) (hright i hi) (hpos i hi))
 
 /-- The standard normal form for a Boolean swap orbit: inactive swaps
 contribute a power of two and active swaps contribute independent choices. -/

@@ -278,13 +278,11 @@ theorem normSq_negativeCone_symbol (A B δ : ℝ) {z : ℂ} (hz : ‖z‖ = 1) :
     (8 * (A + B) + 2 * δ) ^ 2 - Complex.normSq ((negativeConeSextic A B δ).eval z) =
       4 * (1 - z.re ^ 2) * (δ ^ 2 + 4 * (A + B) * (2 - z.re ^ 2) * δ +
         12 * (A + B) ^ 2 * (1 - z.re ^ 2) + 16 * A * B * (1 - z.re ^ 2) ^ 2) := by
-  have hzz : z * conj z = 1 := by
-    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hz]
+  have hn : Complex.normSq z = 1 := by
+    rw [Complex.normSq_eq_norm_sq, hz]
     norm_num
-  have hts : z.re ^ 2 + z.im ^ 2 = 1 := by
-    have h := Complex.normSq_eq_norm_sq z
-    rw [hz, Complex.normSq_apply] at h
-    linear_combination h
+  have hzz : z * conj z = 1 := by rw [Complex.mul_conj, hn, Complex.ofReal_one]
+  have hts := (Complex.normSq_apply z).symm.trans hn
   -- `Q(z) = z³ b(z)` with `z⁻¹ = conj z`
   set bz := -(A : ℂ) * conj z ^ 3 + ((δ + 6 * A + 3 * B : ℝ) : ℂ) * conj z +
     ((δ + 3 * A + 6 * B : ℝ) : ℂ) * z - B * z ^ 3 with hbz
@@ -292,27 +290,20 @@ theorem normSq_negativeCone_symbol (A B δ : ℝ) {z : ℂ} (hz : ‖z‖ = 1) :
     simp only [negativeConeSextic, eval_add, eval_mul, eval_C, eval_pow, eval_X, hbz]
     linear_combination ((A : ℂ) * (1 + z * conj z + (z * conj z) ^ 2) -
       ((δ + 6 * A + 3 * B : ℝ) : ℂ) * z ^ 2) * hzz
-  have hn3 : Complex.normSq (z ^ 3) = 1 := by
-    rw [map_pow, Complex.normSq_eq_norm_sq, hz]
-    norm_num
   set t := z.re
   set s := z.im
-  have hre : bz.re = -(A + B) * (4 * t ^ 3 - 3 * t) +
-      ((δ + 6 * A + 3 * B) + (δ + 3 * A + 6 * B)) * t := by
+  have hre : bz.re = -(A + B) * (4 * t ^ 3 - 3 * t) + (2 * δ + 9 * A + 9 * B) * t := by
     simp only [hbz, Complex.add_re, Complex.sub_re, Complex.mul_re, Complex.neg_re,
       Complex.ofReal_re, Complex.ofReal_im, Complex.conj_re, Complex.conj_im, pow_succ,
       pow_zero, one_mul, Complex.mul_im, Complex.neg_im]
     linear_combination (3 * (A + B) * t) * hts
-  have him : bz.im = s * ((A - B) * (4 * t ^ 2 - 1) +
-      ((δ + 3 * A + 6 * B) - (δ + 6 * A + 3 * B))) := by
+  have him : bz.im = 4 * s * (A - B) * (t ^ 2 - 1) := by
     simp only [hbz, Complex.add_im, Complex.sub_im, Complex.mul_im, Complex.neg_im,
       Complex.ofReal_re, Complex.ofReal_im, Complex.conj_re, Complex.conj_im, pow_succ,
       pow_zero, one_mul, Complex.mul_re, Complex.neg_re]
     linear_combination (-(A - B) * s) * hts
-  rw [hQ, Complex.normSq_mul, hn3, one_mul, Complex.normSq_apply, hre, him]
-  have hs2 : s ^ 2 = 1 - t ^ 2 := by linear_combination hts
-  linear_combination (-((A - B) * (4 * t ^ 2 - 1) +
-    ((δ + 3 * A + 6 * B) - (δ + 6 * A + 3 * B))) ^ 2) * hs2
+  rw [hQ, Complex.normSq_mul, map_pow, hn, one_pow, one_mul, Complex.normSq_apply, hre, him]
+  linear_combination (-16 * (A - B) ^ 2 * (t ^ 2 - 1) ^ 2) * hts
 
 /-- **All-size disk bound for the odd seven-diagonal negative cone** (RealRooted issue #2157,
 comment of 2026-10-30). For `A, B > 0` and `δ ≥ 0`, every eigenvalue of every finite section

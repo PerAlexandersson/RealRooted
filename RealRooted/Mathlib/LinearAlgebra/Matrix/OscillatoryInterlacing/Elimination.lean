@@ -272,15 +272,10 @@ private theorem whitney_base_rows_recover {m q : ℕ}
     let replaced := Function.update rows r.succ s.castSucc
     let baseRows := r.castSucc.removeNth replaced
     Function.update (r.castSucc.removeNth rows) r s.castSucc = baseRows := by
-  let replaced := Function.update rows r.succ s.castSucc
-  let baseRows := r.castSucc.removeNth replaced
-  obtain ⟨_, hE, _, _, _⟩ := whitney_adjacent_selector_identities rows r
-    s.castSucc (rows r.castSucc) s.succ hp rfl
-  change Function.update baseRows r s.succ = r.castSucc.removeNth rows at hE
-  have hbase : baseRows r = s.castSucc := by
-    simp [baseRows, replaced, Fin.removeNth, Function.update]
-  rw [← hE, Function.update_idem]
-  exact Function.update_eq_self_iff.2 hbase.symm
+  obtain ⟨_, hE, _, _, _⟩ := whitney_adjacent_selector_identities rows r s.castSucc
+    (rows r.castSucc) s.succ hp rfl
+  rw [← hE, Function.update_idem, Function.update_eq_self_iff]
+  simp [Fin.removeNth, Function.update]
 
 /-- The induction hypothesis gives the smaller eliminated minor identity used in Whitney's
 hard branch. -/

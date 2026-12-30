@@ -258,26 +258,17 @@ private lemma exists_system {κ t K : ℝ} (hκ : 0 < κ) (ht : 0 < t) (hK : 0 <
   have hsinc : Real.sinc m = Real.sin m / m := Real.sinc_of_ne_zero hm0
   unfold lowerF lowerE at hfm
   set E := posRoot (κ / (t * Real.sinc m))
+  have hexp := Real.exp_log (div_pos hE0 hK)
+  have h1 : K * (E / K) = E := by field_simp
+  have h2 : K⁻¹ * (E / K)⁻¹ = E⁻¹ := by field_simp
   refine ⟨Real.log (E / K), m, ⟨hmpos, hmπ⟩, ?_, ?_⟩
-  · have h1 : K * Real.exp (Real.log (E / K)) = E := by
-      rw [Real.exp_log (div_pos hE0 hK)]
-      field_simp
-    have h2 : K⁻¹ * Real.exp (-Real.log (E / K)) = E⁻¹ := by
-      rw [Real.exp_neg, Real.exp_log (div_pos hE0 hK)]
-      field_simp
-    rw [h1, h2]
+  · rw [Real.exp_neg, hexp, h1, h2]
     linarith
-  · have h1 : K * Real.exp (Real.log (E / K)) = E := by
-      rw [Real.exp_log (div_pos hE0 hK)]
-      field_simp
-    have h2 : K⁻¹ * Real.exp (-Real.log (E / K)) = E⁻¹ := by
-      rw [Real.exp_neg, Real.exp_log (div_pos hE0 hK)]
-      field_simp
-    have hED : E - E⁻¹ = κ / (t * Real.sinc m) := by
+  · have hED : E - E⁻¹ = κ / (t * Real.sinc m) := by
       refine mul_left_cancel₀ hE0.ne' ?_
       rw [mul_sub, mul_inv_cancel₀ hE0.ne']
       linear_combination hEq
-    rw [h1, h2, hED, hsinc]
+    rw [Real.exp_neg, hexp, h1, h2, hED, hsinc]
     field_simp
 
 /-! ### The value `f(0)` -/

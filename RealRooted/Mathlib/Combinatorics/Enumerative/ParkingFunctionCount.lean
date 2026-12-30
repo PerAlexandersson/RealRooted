@@ -148,17 +148,10 @@ private theorem card_validWords_mul (n : ℕ) :
 private lemma validWord_lt (u : Fin n → Fin (n + 1)) (hu : validWord u) (i : Fin n) :
     (u i).val < n := by
   by_contra h
-  have hi : (u i).val = n := by
-    have := (u i).isLt
-    lia
   have h1 := hu ⟨n, by lia⟩
-  have h2 : countBelow u n < n := by
-    unfold countBelow
-    calc
-      _ < (Finset.univ : Finset (Fin n)).card :=
-        Finset.card_lt_card (Finset.filter_ssubset.2 ⟨i, by simp, by simp [hi]⟩)
-      _ = n := by simp
-  simp only at h1
+  have h2 := Finset.card_lt_card (Finset.filter_ssubset.2 ⟨i, Finset.mem_univ i, h⟩ :
+    Finset.univ.filter (fun i => (u i).val < n) ⊂ Finset.univ)
+  simp only [countBelow, Finset.card_univ, Fintype.card_fin] at h1 h2
   lia
 
 private lemma validWord_castSucc_iff (w : Fin n → Fin n) :

@@ -198,15 +198,10 @@ theorem translationLahLogSeries_cons_of_constantCoeff_eq_zero
     translationLahLogSeries ((u, a) :: atoms) =
       translationLahLogSeries atoms +
         PowerSeries.C a * translationLahSubstitutionSeries u := by
-  apply PowerSeries.ext
-  intro n
-  cases n with
-  | zero =>
-      simp [PowerSeries.coeff_zero_eq_constantCoeff_apply, hzero]
-  | succ n =>
-      simp [coeff_translationLahLogSeries_succ,
-        coeff_translationLahSubstitutionSeries_succ]
-      ring
+  ext (_ | n)
+  · simp [hzero]
+  · simp [coeff_translationLahLogSeries_succ, coeff_translationLahSubstitutionSeries_succ,
+      add_comm]
 
 /-- Adding a translation atom adds its geometric moment series to the formal
 logarithm of the EGF prefactor. -/

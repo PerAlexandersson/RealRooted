@@ -213,14 +213,11 @@ theorem weightedThreeStateRow_initial
       weightedThreeStateRow a b c eta 1 = C c ∧
       weightedThreeStateRow a b c eta 2 =
         C (c ^ 2) + C (a - eta) * X := by
-  simp only [weightedThreeStateRow]
-  rw [(weightedThreeState_P_initial _ _ _ _).1,
-    (weightedThreeState_P_initial _ _ _ _).2.1,
-    (weightedThreeState_P_initial _ _ _ _).2.2]
-  simp only [pow_zero, pow_one, C_1, mul_one, sub_add_cancel]
-  refine ⟨trivial, trivial, ?_⟩
-  rw [mul_add, mul_one, ← mul_assoc, ← C_mul]
-  congr 2
-  field_simp [hc]
+  simp only [weightedThreeStateRow, (weightedThreeState_P_initial _ _ _ _).1,
+    (weightedThreeState_P_initial _ _ _ _).2.1, (weightedThreeState_P_initial _ _ _ _).2.2]
+  refine ⟨by simp, by simp, ?_⟩
+  simp only [sub_add_cancel, mul_add, mul_one, ← mul_assoc, ← C_mul]
+  congr 3
+  field_simp
 
 end RealRooted

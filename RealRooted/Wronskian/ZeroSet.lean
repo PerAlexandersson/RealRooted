@@ -39,16 +39,11 @@ private theorem wronskian_eval_pos_of_no_common_root {f g : ℝ[X]}
     (hgpos : HasPosLeadingCoeff g) (hW : wronskian f g ≠ 0)
     (hno : ∀ r, ¬ (f.IsRoot r ∧ g.IsRoot r)) (x : ℝ) :
     0 < (wronskian f g).eval x := by
-  have hgdeg : g.natDegree ≠ 0 := by
-    intro hgdeg
-    have hfdeg : f.natDegree = 0 := by
-      have := hfg.natDegree_le
-      lia
-    apply hW
-    rw [eq_C_of_natDegree_eq_zero hfdeg, eq_C_of_natDegree_eq_zero hgdeg]
-    simp [wronskian]
-  exact wronskian_eval_pos_of_strictInterl hfpos hgpos hfg
-    (fun r hfr hgr => hno r ⟨hfr, hgr⟩) hgdeg x
+  refine wronskian_eval_pos_of_strictInterl hfpos hgpos hfg
+    (fun r hfr hgr => hno r ⟨hfr, hgr⟩) (fun hgdeg => hW ?_) x
+  have := hfg.natDegree_le
+  rw [eq_C_of_natDegree_eq_zero hgdeg, eq_C_of_natDegree_eq_zero (by lia : f.natDegree = 0)]
+  simp [wronskian]
 
 /-- A nonzero Wronskian of an interlacing pair is positive at every point
 that is not a common root. Input roots may be repeated or shared. -/

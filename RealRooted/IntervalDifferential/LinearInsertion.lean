@@ -124,14 +124,10 @@ theorem zigzagLinearFactor_eval_base_ne_zero {F : ℝ[X]}
     F.eval s ≠ 0 := by
   intro hzero
   have hs : s ∈ F.roots := (mem_roots hF0).mpr hzero
-  have hderpos := derivative_signed_at_simple_root hF hnd hF0 hs
-  have hder : F.derivative.eval s ≠ 0 := by
-    intro hderzero
-    rw [hderzero] at hderpos
-    simp at hderpos
-  have hfactor := sq_sub_one_neg_of_mem_Ioo (hinside _ hs)
+  have hder := derivative_signed_at_simple_root hF hnd hF0 hs
   rw [zigzagLinearFactor_eval_root a s F ((mem_roots hF0).mp hs)] at hG
-  exact (mul_ne_zero (ne_of_lt hfactor) hder) hG
+  exact mul_ne_zero (sq_sub_one_neg_of_mem_Ioo (hinside _ hs)).ne
+    (right_ne_zero_of_mul (left_ne_zero_of_mul hder.ne')) hG
 
 private theorem root_count_jump {F : ℝ[X]} (hnd : F.roots.Nodup)
     {x y : ℝ} (hxy : x < y) (hy : y ∈ F.roots)

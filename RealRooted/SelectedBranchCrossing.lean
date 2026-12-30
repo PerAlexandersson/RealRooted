@@ -298,27 +298,19 @@ theorem selected_branch_crossing_interlace_of_isRoot_rev {d : ℕ} {p q : ℝ[X]
     selected_branch_crossing_interlace_of_isRoot (r := fun i t ↦ -r i.rev t)
       (s := fun j t ↦ -s j.rev t) (σ := fun t ↦ -σ t) hab (fun i ↦ (hr i.rev).neg)
       (fun j ↦ (hs j.rev).neg) hσ.neg
-      (fun t ht i ↦ by
-        simp only [Fin.rev_castSucc, Fin.rev_succ, neg_lt_neg_iff]
-        exact ⟨(hint t ht i.rev).2, (hint t ht i.rev).1⟩)
+      (fun t ht i ↦ by simpa [Fin.rev_castSucc, Fin.rev_succ, and_comm] using hint t ht i.rev)
       (fun i ↦ neg_lt_neg (har i.rev)) (fun i ↦ neg_lt_neg (hbr i.rev))
       (fun j ↦ neg_lt_neg (has j.rev)) (fun j ↦ neg_lt_neg (hbs j.rev)) hp hpdeg hq hqdeg
       (fun i t ht he ↦ hproot i.rev t ht (neg_inj.mp he))
       (fun j t ht he ↦ hqroot j.rev t ht (neg_inj.mp he))
+  have hrev : ∀ {n : ℕ} (f : Fin n → ℝ), Multiset.map f Finset.univ.val =
+      Multiset.map (fun i : Fin n ↦ f i.rev) Finset.univ.val := fun f ↦
+    (congrArg (Multiset.map f) (Multiset.map_univ_val_equiv Fin.revPerm)).symm.trans
+      (Multiset.map_map ..)
   refine ⟨fun i ↦ τ i.rev, fun j ↦ μ j.rev, fun i j hij ↦ hτ (Fin.rev_lt_rev.mpr hij),
     fun i j hij ↦ hμ (Fin.rev_lt_rev.mpr hij), fun i ↦ ?_, hpd, hqd, hps, hqs, hpsimp, hqsimp,
-    ?_, ?_⟩
-  · simpa [Fin.rev_castSucc, Fin.rev_succ, and_comm] using hord i.rev
-  · conv_rhs => rw [← Multiset.map_univ_val_equiv Fin.revPerm, Multiset.map_map]
-    rw [hproots]
-    congr 1
-    funext i
-    simp
-  · conv_rhs => rw [← Multiset.map_univ_val_equiv Fin.revPerm, Multiset.map_map]
-    rw [hqroots]
-    congr 1
-    funext i
-    simp
+    hproots.trans (hrev τ), hqroots.trans (hrev μ)⟩
+  simpa [Fin.rev_castSucc, Fin.rev_succ, and_comm] using hord i.rev
 
 /-- **Interlacing transfer** in the reversed crossing direction (issue #2736, Section 1): for
 specializations `p = c · F(σ, ·)` and `q = e · G(σ, ·)` whose selected branches all cross the
