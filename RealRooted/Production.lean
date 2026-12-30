@@ -3460,6 +3460,7 @@ public import RealRooted.Toeplitz.MixedSignInterlacing
 public import RealRooted.MatrixInterlacing.WeightedThreeStateStripEventual
 public import RealRooted.CombinatorialExamples.CaoFu.WheelCount
 public import RealRooted.Mathlib.RingTheory.PowerSeries.ChooseMulChoose
+public import RealRooted.BinomialConvolutionMatchingGraph
 
 /-!
 # RealRooted production umbrella
