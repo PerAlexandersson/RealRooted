@@ -305,33 +305,25 @@ theorem affineOrderTwoRows_isPF_iff {a b c d ℓ m R : ℝ} (ha : 0 ≤ a) (hb :
         max 0 ((a - √(a ^ 2 + 4 * c)) / 2) ≤ ℓ := by
   have hX (n : ℕ) : ∀ x ∈ (X ^ n : ℝ[X]).roots, x ∈ Set.Icc (-R) 0 := fun x hx => by
     rw [roots_X_pow, Multiset.mem_nsmul, Multiset.mem_singleton] at hx
-    rw [hx.2]
-    exact ⟨by linarith, le_rfl⟩
-  constructor
-  · intro h
-    refine ⟨?_, rows_conditions_of_nonneg (z := fun n => (affineOrderTwoRows a b c d ℓ m n).eval 0)
+    exact ⟨by linarith [hx.2], hx.2.le⟩
+  refine ⟨fun h => ?_, ?_⟩
+  · refine ⟨?_, rows_conditions_of_nonneg (z := fun n => (affineOrderTwoRows a b c d ℓ m n).eval 0)
       (fun n => by simp [affineOrderTwoRows_add_two]) (by simp) (by simp) fun n => ?_⟩
-    · by_contra hlt
-      push Not at hlt
+    · refine not_lt.1 fun hlt => ?_
       obtain ⟨x, hx, n, hn⟩ := affineOrderTwoRows_exists_not_splits (ℓ := ℓ) (m := m) hb hd hc hlt
-      have hs := Real.sqrt_nonneg ((b / d) ^ 2 + a * (b / d) - c)
-      have hβ : 0 < b / d := div_pos hb hd
-      have hx0 : x < 0 := by linarith [hx.2]
+      have hx0 : x < 0 := hx.2.trans (neg_neg_of_pos (by positivity))
       have hpf : IsPFPolynomial ((X - C x) ^ n) := by
-        have := (isPFPolynomial_X_add_C (show 0 ≤ -x by linarith)).pow n
-        rwa [map_neg, ← sub_eq_add_neg] at this
-      refine hn (h _ hpf fun w hw => ?_).splits
-      rw [mem_roots_X_sub_C_pow hw]
-      exact ⟨hx.1.le, hx0.le⟩
+        simpa only [map_neg, ← sub_eq_add_neg] using
+          (isPFPolynomial_X_add_C (show 0 ≤ -x by linarith)).pow n
+      exact hn (h _ hpf fun w hw => mem_roots_X_sub_C_pow hw ▸ ⟨hx.1.le, hx0.le⟩).splits
     · have := (h _ (isPFPolynomial_X_pow n) (hX n)).hasNonnegCoeffs 0
       rwa [basisTransform_X_pow, coeff_zero_eq_eval_zero] at this
   · rintro ⟨hR', hc4, hℓ⟩ p hp hroots
     have hPnn (n : ℕ) : HasNonnegCoeffs (affineOrderTwoRows a b c d ℓ m n) := by
-      have hs := affineOrderTwoRows_splits_of_le (ℓ := ℓ) hb hd hm.le hc hR'
-        (Splits.X_pow n) (hX n)
-      rw [basisTransform_X_pow] at hs
-      exact hasNonnegCoeffs_of_splits_of_eval_pos hs fun x hx =>
-        (affineOrderTwoRows_eval_pos ha hb hd hm hc4 hℓ hx n).1
+      refine hasNonnegCoeffs_of_splits_of_eval_pos
+        (by simpa only [basisTransform_X_pow] using
+          affineOrderTwoRows_splits_of_le (ℓ := ℓ) hb hd hm.le hc hR' (Splits.X_pow n) (hX n))
+        fun x hx => (affineOrderTwoRows_eval_pos ha hb hd hm hc4 hℓ hx n).1
     refine IsPFPolynomial.of_realRooted_nonneg (fun j => ?_)
       (affineOrderTwoRows_splits_of_le hb hd hm.le hc hR' hp.splits hroots)
     rw [coeff_basisTransform, Polynomial.sum_def]

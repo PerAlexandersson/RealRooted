@@ -537,31 +537,23 @@ private theorem interl_testX {N : ℕ} {p₁ p₂ : CouplingDiagonal} (hp₁ : p
   set ε : ℕ → ℝ := fun k => 1 / ((k : ℝ) + 1) with hεdef
   have hε (k : ℕ) : 0 < ε k := by positivity
   have hgN (k : ℕ) : (g k).natDegree < N := (hg k).2.1 ▸ hhN
-  refine interl_of_pf_coeff_tendsto_of_natDegree_le (N := N + 1)
-    (fun k => (testX_outputs hp₁ hp₂ (u := u + ε k) (v := v + ε k)
-      (by linarith [hε k]) (by linarith [hε k]) hlam (hg k).1 (hgN k)).1.1)
-    (fun k => (testX_outputs hp₁ hp₂ (u := u + ε k) (v := v + ε k)
-      (by linarith [hε k]) (by linarith [hε k]) hlam (hg k).1 (hgN k)).1.2)
-    (fun k => interl_testX_simple hp₁ hp₂ hact (by linarith [hε k]) (by linarith [hε k]) hlam
+  have ho (k : ℕ) := testX_outputs hp₁ hp₂ (u := u + ε k) (v := v + ε k)
+    (add_nonneg hu (hε k).le) (add_nonneg hv (hε k).le) hlam (hg k).1 (hgN k)
+  refine interl_of_pf_coeff_tendsto_of_natDegree_le (fun k => (ho k).1.1) (fun k => (ho k).1.2)
+    (fun k => interl_testX_simple hp₁ hp₂ hact (add_pos_of_nonneg_of_pos hu (hε k))
+      (add_pos_of_nonneg_of_pos hv (hε k)) hlam
       (fun t ht => by
-        have hk₁ := p₁.derivativeWeight_nonneg hp₁ ht.le
-        have hk₂ := p₂.derivativeWeight_nonneg hp₂ ht.le
-        nlinarith [hcrit t ht, mul_nonneg (mul_nonneg (sq_nonneg lam) (hε k).le) hk₂,
-          mul_nonneg (mul_nonneg (hε k).le ht.le) hk₁])
+        nlinarith [hcrit t ht, p₁.derivativeWeight_nonneg hp₁ ht.le,
+          mul_nonneg (mul_nonneg (sq_nonneg lam) (hε k).le) (p₂.derivativeWeight_nonneg hp₂ ht.le),
+          mul_nonneg (mul_nonneg (hε k).le ht.le) (p₁.derivativeWeight_nonneg hp₁ ht.le)])
       (hg k).1 (hgN k) (hg k).2.2.1 (hg k).2.2.2)
-    (fun k => (testX_outputs hp₁ hp₂ (u := u + ε k) (v := v + ε k)
-      (by linarith [hε k]) (by linarith [hε k]) hlam (hg k).1 (hgN k)).2.1)
-    (fun k => (testX_outputs hp₁ hp₂ (u := u + ε k) (v := v + ε k)
-      (by linarith [hε k]) (by linarith [hε k]) hlam (hg k).1 (hgN k)).2.2) (fun i => ?_)
-    (fun i => ?_)
+    (fun k => (ho k).2.1) (fun k => (ho k).2.2) (fun i => ?_) (fun i => ?_)
   · simp only [coeff_add, coeff_C_mul]
     exact (tendsto_const_nhds.mul (tendsto_coeff_linearMap p₂ N hgc i)).add
       ((tendsto_add_eps v).mul (tendsto_coeff_X_mul hgc i))
-  · have hXg : ∀ i, Tendsto (fun k => (X * g k).coeff i) atTop (𝓝 ((X * h).coeff i)) :=
-      tendsto_coeff_X_mul hgc
-    simp only [coeff_add, coeff_C_mul, mul_assoc]
-    exact (tendsto_const_nhds.mul ((tendsto_add_eps u).mul (hXg i))).add
-      (tendsto_coeff_linearMap p₁ N hXg i)
+  · simp only [coeff_add, coeff_C_mul, mul_assoc]
+    exact (tendsto_const_nhds.mul ((tendsto_add_eps u).mul (tendsto_coeff_X_mul hgc i))).add
+      (tendsto_coeff_linearMap p₁ N (tendsto_coeff_X_mul hgc) i)
 
 /-- **Sufficiency of the ray criterion.**  If the first diagonal has a derivative term, the
 square-root-free ray criterion implies bounded ordered-PF preservation by the coupled block

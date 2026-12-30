@@ -370,30 +370,21 @@ theorem affineOrderTwoV_root_of_closedDisk {β K : ℝ} (hK : 0 < K) {p : ℝ[X]
   have hK' : (K : ℂ) ≠ 0 := by exact_mod_cast hK.ne'
   obtain ⟨d, hd⟩ := IsAlgClosed.exists_pow_nat_eq (discrim (1 : ℂ) (-(y + 2 * β)) K) two_pos
   obtain ⟨μ, hμ⟩ := exists_quadratic_eq_zero (one_ne_zero (α := ℂ)) ⟨d, by rw [← hd]; ring⟩
-  have hμ0 : μ ≠ 0 := by
-    rintro rfl
-    exact hK' (by simpa using hμ)
+  have hμ0 : μ ≠ 0 := fun h => hK' (by simpa [h] using hμ)
   have hμy : μ + K / μ = y + 2 * β := by
     field_simp
     linear_combination hμ
-  have hKμ0 : (K : ℂ) / μ ≠ 0 := div_ne_zero hK' hμ0
-  have hμy' : K / μ + K / (K / μ) = y + 2 * β := by
-    rw [div_div_cancel₀ hK']
-    linear_combination hμy
   have h1 := norm_le_of_aeval_V_eq_zero hK hp hroots hy hμ0 hμy
-  have h2 := norm_le_of_aeval_V_eq_zero hK hp hroots hy hKμ0 hμy'
+  have h2 := norm_le_of_aeval_V_eq_zero hK hp hroots hy (div_ne_zero hK' hμ0)
+    (by rw [div_div_cancel₀ hK']; linear_combination hμy)
   have hsqrt := Real.sqrt_pos.2 hK
-  have hμpos : 0 < ‖μ‖ := norm_pos_iff.2 hμ0
-  rw [norm_div, Complex.norm_real, Real.norm_of_nonneg hK.le, div_le_iff₀ hμpos] at h2
-  have hnorm : ‖μ‖ = √K := by
-    refine le_antisymm h1 (le_of_mul_le_mul_left ?_ hsqrt)
-    rw [Real.mul_self_sqrt hK.le]
-    linarith
+  rw [norm_div, Complex.norm_real, Real.norm_of_nonneg hK.le,
+    div_le_iff₀ (norm_pos_iff.2 hμ0)] at h2
+  have hnorm : ‖μ‖ = √K :=
+    le_antisymm h1 (le_of_mul_le_mul_left (by nlinarith [Real.mul_self_sqrt hK.le]) hsqrt)
   have hconj : (K : ℂ) / μ = starRingEnd ℂ μ := by
-    have h : μ * starRingEnd ℂ μ = K := by
-      rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hnorm, Real.sq_sqrt hK.le]
-    field_simp
-    linear_combination -h
+    rw [div_eq_iff hμ0, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, hnorm,
+      Real.sq_sqrt hK.le]
   rw [hconj, Complex.add_conj] at hμy
   have hyre : y = ((2 * μ.re - 2 * β : ℝ) : ℂ) := by
     push_cast at hμy ⊢

@@ -178,39 +178,28 @@ private theorem norm_le_of_eval_eq (P : ℂ[X]) (hN : P.natDegree = 4) {T : ℝ}
   have h4 : P.coeff 4 ≠ 0 := by
     rw [← hN]
     exact leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
-  have hev : P.eval z = P.coeff 0 + P.coeff 1 * z + P.coeff 2 * z ^ 2 + P.coeff 3 * z ^ 3 +
-      P.coeff 4 * z ^ 4 := by
-    rw [eval_eq_sum_range, hN]
-    simp [Finset.sum_range_succ]
   rcases le_or_gt ‖z‖ 1 with hz | hz
   · exact le_max_of_le_left hz
   refine le_max_of_le_right ?_
   rw [le_div_iff₀ (norm_pos_iff.2 h4)]
   have key : P.coeff 4 * z ^ 4 = t * z ^ 2 - P.coeff 0 - P.coeff 1 * z - P.coeff 2 * z ^ 2 -
       P.coeff 3 * z ^ 3 := by
-    rw [← h, hev]
+    rw [← h, eval_eq_sum_range, hN]
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero]
     ring
-  have hn := congrArg norm key
-  have e1 := norm_sub_le (t * z ^ 2 - P.coeff 0 - P.coeff 1 * z - P.coeff 2 * z ^ 2)
-    (P.coeff 3 * z ^ 3)
-  have e2 := norm_sub_le (t * z ^ 2 - P.coeff 0 - P.coeff 1 * z) (P.coeff 2 * z ^ 2)
-  have e3 := norm_sub_le (t * z ^ 2 - P.coeff 0) (P.coeff 1 * z)
-  have e4 := norm_sub_le (t * z ^ 2) (P.coeff 0)
-  simp only [norm_mul, norm_pow] at hn e1 e2 e3 e4
+  have hn : ‖P.coeff 4 * z ^ 4‖ ≤ ‖t * z ^ 2‖ + ‖P.coeff 0‖ + ‖P.coeff 1 * z‖ +
+      ‖P.coeff 2 * z ^ 2‖ + ‖P.coeff 3 * z ^ 3‖ := by
+    rw [key]
+    exact norm_sub_le_of_le (norm_sub_le_of_le (norm_sub_le_of_le
+      (norm_sub_le_of_le le_rfl le_rfl) le_rfl) le_rfl) le_rfl
+  simp only [norm_mul, norm_pow] at hn
   set y := ‖z‖
-  have hy3 : 0 < y ^ 3 := by positivity
-  have h23 : y ^ 2 ≤ y ^ 3 := pow_le_pow_right₀ hz.le (by norm_num)
-  have h13 : y ≤ y ^ 3 := by
-    simpa using pow_le_pow_right₀ hz.le (show 1 ≤ 3 by norm_num)
-  have h03 : 1 ≤ y ^ 3 := one_le_pow₀ hz.le
-  have k1 : ‖t‖ * y ^ 2 ≤ T * y ^ 3 :=
-    mul_le_mul ht h23 (by positivity) ((norm_nonneg _).trans ht)
-  have k2 : ‖P.coeff 0‖ ≤ ‖P.coeff 0‖ * y ^ 3 := le_mul_of_one_le_right (norm_nonneg _) h03
-  have k3 : ‖P.coeff 1‖ * y ≤ ‖P.coeff 1‖ * y ^ 3 := mul_le_mul_of_nonneg_left h13 (norm_nonneg _)
-  have k4 : ‖P.coeff 2‖ * y ^ 2 ≤ ‖P.coeff 2‖ * y ^ 3 :=
-    mul_le_mul_of_nonneg_left h23 (norm_nonneg _)
-  refine le_of_mul_le_mul_right ?_ hy3
-  nlinarith
+  have hy : ∀ k ≤ 3, y ^ k ≤ y ^ 3 := fun k hk => pow_le_pow_right₀ hz.le hk
+  refine le_of_mul_le_mul_right ?_ (by positivity : 0 < y ^ 3)
+  nlinarith [mul_le_mul ht (hy 2 (by norm_num)) (by positivity) ((norm_nonneg _).trans ht),
+    mul_le_mul_of_nonneg_left (hy 0 (by norm_num)) (norm_nonneg (P.coeff 0)),
+    mul_le_mul_of_nonneg_left (hy 1 (by norm_num)) (norm_nonneg (P.coeff 1)),
+    mul_le_mul_of_nonneg_left (hy 2 (by norm_num)) (norm_nonneg (P.coeff 2))]
 
 /-- The configuration of Lemma 7 at a real parameter `t`: the roots of `P - t X²` are two
 real roots `a`, `c` and a conjugate pair `u`, `conj u` with `Im u > 0`, and

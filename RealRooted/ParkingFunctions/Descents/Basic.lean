@@ -33,17 +33,9 @@ theorem zeroParkingWord_isParkingFunction (n : ℕ) :
     IsParkingFunction (zeroParkingWord n) := by
   rw [isParkingFunction_iff_prefix]
   intro k hk
-  by_cases hk0 : k = 0
-  · simp [hk0]
-  · have hkpos : 0 < k := Nat.pos_of_ne_zero hk0
-    have hfilter :
-        (Finset.univ.filter fun i : Fin n => (zeroParkingWord n i).val < k) =
-          Finset.univ := by
-      apply Finset.filter_eq_self.mpr
-      intro i _
-      simpa [zeroParkingWord] using hkpos
-    rw [hfilter, Finset.card_univ]
-    simpa using hk
+  rcases k.eq_zero_or_pos with rfl | hkpos
+  · simp
+  · simpa [zeroParkingWord, hkpos] using hk
 
 theorem zeroParkingWord_mem_parkingFunctions (n : ℕ) :
     zeroParkingWord n ∈ parkingFunctions n :=

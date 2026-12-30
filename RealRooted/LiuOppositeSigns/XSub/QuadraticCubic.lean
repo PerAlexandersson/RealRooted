@@ -374,17 +374,10 @@ lemma xSubQuadraticCubicSplits_of_common_root
     {r s u v μ : ℝ} (huv : u ≤ v) (hus : u ≤ s)
     (hv0 : v ≤ 0) (hs0 : s ≤ 0) (hμ : 0 < μ) :
     (xSubQuadraticCubic r s r u v μ).Splits := by
-  have hquad :
-      (X * (X - C s) - C μ * ((X - C u) * (X - C v))).Splits :=
-    xSubLinearQuadraticSplits huv hus hv0 hs0 hμ
-  have hfactor :
-      xSubQuadraticCubic r s r u v μ =
-          (X - C r) *
-            (X * (X - C s) - C μ * ((X - C u) * (X - C v))) := by
-    unfold xSubQuadraticCubic
-    ring
-  rw [hfactor]
-  exact (Polynomial.Splits.X_sub_C r).mul hquad
+  convert (Polynomial.Splits.X_sub_C r).mul
+    (xSubLinearQuadraticSplits huv hus hv0 hs0 hμ) using 1
+  simp only [xSubQuadraticCubic]
+  ring
 
 /-- Boundary case where the middle cubic root is the lower quadratic root. -/
 lemma xSubQuadraticCubicSplits_of_middle_common_root

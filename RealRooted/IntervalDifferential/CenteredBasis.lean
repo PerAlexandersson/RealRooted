@@ -121,14 +121,10 @@ theorem zigzagBasis_mul_eval_odd (a b k : ℕ) :
   by_cases hk : a + 1 ≤ k
   · exact zigzagBasis_eval_odd_of_le a b k hk
   rw [Nat.choose_eq_zero_of_lt (by lia), Nat.cast_zero, mul_zero, eval_mul]
-  by_cases hk0 : k = 0
-  · simp [hk0]
-  · have hroot := zigzagBasis_eval_eq_zero_of_lt a b (k - 1) (by lia)
-    have hx : ((2 * k + 1 : ℕ) : ℝ) = 2 * ((k - 1 : ℕ) : ℝ) + 3 := by
-      rw [Nat.cast_sub (by lia)]
-      push_cast
-      ring
-    rw [hx, hroot, mul_zero]
+  rcases k with _ | k
+  · simp
+  · rw [show ((2 * (k + 1) + 1 : ℕ) : ℝ) = 2 * (k : ℝ) + 3 by norm_num [mul_add, add_assoc],
+      zigzagBasis_eval_eq_zero_of_lt a b k (by lia), mul_zero]
 
 /-- Transform a coefficient expansion in the centered zig-zag basis. -/
 theorem zigzagTransform_coeff_sum (D : ℕ) (H : ℝ[X]) :

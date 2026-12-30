@@ -265,38 +265,30 @@ theorem tendsto_trace_pow_laurentSection_div (Q : ℂ[X]) (r k : ℕ) :
   set K := k * (r + Q.natDegree)
   set M := ∑ m ∈ Finset.Icc (-(r : ℤ)) ((Q.natDegree : ℤ) - r), ‖bandedSymbol Q r m‖
   set D := M ^ k + ‖τ‖
-  have hD : 0 ≤ D := add_nonneg (pow_nonneg (Finset.sum_nonneg fun _ _ => norm_nonneg _) k)
-    (norm_nonneg _)
+  have hD : 0 ≤ D := by positivity
   have hbound (n : ℕ) :
       ‖(laurentSection (bandedSymbol Q r) n ^ k).trace - n * τ‖ ≤ (2 * K) * D := by
     have htr : (laurentSection (bandedSymbol Q r) n ^ k).trace - n * τ =
         ∑ i : Fin n, ((laurentSection (bandedSymbol Q r) n ^ k) i i - τ) := by
-      rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-        nsmul_eq_mul]
-      rfl
+      simp [Matrix.trace, Finset.sum_sub_distrib]
     rw [htr]
-    calc ‖∑ i : Fin n, ((laurentSection (bandedSymbol Q r) n ^ k) i i - τ)‖
-        ≤ ∑ i : Fin n, ‖(laurentSection (bandedSymbol Q r) n ^ k) i i - τ‖ := norm_sum_le _ _
-      _ ≤ ∑ i : Fin n, if K ≤ (i : ℕ) ∧ (i : ℕ) + K < n then 0 else D :=
-          Finset.sum_le_sum fun i _ => by
-            split_ifs with h
-            · rw [laurentSection_pow_apply_self Q r n k i h.1 h.2, sub_self, norm_zero]
-            · exact (norm_sub_le _ _).trans
-                (add_le_add_left (norm_laurentSection_pow_apply_le Q r n k i i) _)
-      _ = (Finset.univ.filter fun i : Fin n => ¬(K ≤ (i : ℕ) ∧ (i : ℕ) + K < n)).card * D := by
-          rw [Finset.sum_ite, Finset.sum_const_zero, zero_add, Finset.sum_const, nsmul_eq_mul]
-      _ ≤ (2 * K) * D := by
-          gcongr
-          exact_mod_cast card_filter_boundary_le n K
+    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum
+      (g := fun i : Fin n => if K ≤ (i : ℕ) ∧ (i : ℕ) + K < n then 0 else D)
+      fun i _ => ?_).trans ?_)
+    · split_ifs with h
+      · rw [laurentSection_pow_apply_self Q r n k i h.1 h.2, sub_self, norm_zero]
+      · exact (norm_sub_le _ _).trans
+          (add_le_add_left (norm_laurentSection_pow_apply_le Q r n k i i) _)
+    · rw [Finset.sum_ite, Finset.sum_const_zero, zero_add, Finset.sum_const, nsmul_eq_mul]
+      gcongr
+      exact_mod_cast card_filter_boundary_le n K
   rw [tendsto_iff_norm_sub_tendsto_zero]
   refine squeeze_zero' (Eventually.of_forall fun n => norm_nonneg _)
     ((eventually_ge_atTop 1).mono fun n hn => ?_)
     (tendsto_const_div_atTop_nhds_zero_nat ((2 * K) * D))
   have hn0 : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by lia)
   have hnr : (0 : ℝ) < n := by exact_mod_cast hn
-  rw [show (laurentSection (bandedSymbol Q r) n ^ k).trace / n - τ =
-      ((laurentSection (bandedSymbol Q r) n ^ k).trace - n * τ) / n by field_simp,
-    norm_div, Complex.norm_natCast, div_le_div_iff_of_pos_right hnr]
+  rw [div_sub' hn0, norm_div, Complex.norm_natCast, div_le_div_iff_of_pos_right hnr]
   exact hbound n
 
 /-- **Trace moments of the eigenvalues.** The `k`th power sums of the eigenvalues of the

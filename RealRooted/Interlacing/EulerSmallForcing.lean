@@ -33,40 +33,27 @@ private theorem euler_small_residue_estimate {u v E D t : ℝ} (ht : 0 < t)
     (hbudget : D < u ∨ (1 / 2 : ℝ) * D ^ 2 < E) :
     D < |v| ∧ ∀ e a : ℝ, |e| ≤ D / 4 → |a| ≤ 3 / 2 →
       (e - v + a * (u / (1 + t))) * v < 0 := by
-  have hu : u ≠ 0 := fun h => by simp [h] at huv
-  have hv : v ≠ 0 := fun h => by simp [h] at huv
-  have hau : 0 < |u| := abs_pos.mpr hu
-  have hav : 0 < |v| := abs_pos.mpr hv
+  have hau : 0 < |u| := abs_pos.mpr fun h => by simp [h] at huv
+  have hav : 0 < |v| := abs_pos.mpr fun h => by simp [h] at huv
   have habs : |u| * |v| = u * v := by rw [← abs_mul, abs_of_pos huv]
   have hs : 2 * |u| ≤ |v| := by
-    apply (mul_le_mul_iff_right₀ hau).mp
-    calc
-      |u| * (2 * |u|) = 2 * u ^ 2 := by nlinarith only [sq_abs u]
-      _ ≤ u * v := hslope
-      _ = |u| * |v| := habs.symm
-  have hsq : 2 * E ≤ |v| ^ 2 := by
-    have h := mul_le_mul_of_nonneg_right hs hav.le
-    rw [← heq, ← habs]
-    nlinarith only [h]
+    refine le_of_mul_le_mul_left ?_ hau
+    nlinarith only [sq_abs u, hslope, habs]
   have hlarge : D < |v| := by
     rcases hbudget with hb | hb
-    · have hDu : D < |u| := hb.trans_le (le_abs_self u)
-      linarith
-    · nlinarith only [hb, hsq, hav]
-  refine ⟨hlarge, ?_⟩
-  intro e a he ha
+    · linarith only [hb.trans_le (le_abs_self u), hs, hau]
+    · nlinarith only [hb, hs, hav, hau, habs, heq]
+  refine ⟨hlarge, fun e a he ha => ?_⟩
   have ht1 : 0 < 1 + t := by linarith
   have hdiv : |u / (1 + t)| ≤ |u| := by
     rw [abs_div, abs_of_pos ht1]
     exact (div_le_iff₀ ht1).mpr (by nlinarith)
   have herr : |e + a * (u / (1 + t))| < |v| := by
     calc
-      _ ≤ |e| + |a * (u / (1 + t))| := abs_add_le _ _
-      _ = |e| + |a| * |u / (1 + t)| := by rw [abs_mul]
+      _ ≤ |e| + |a| * |u / (1 + t)| := (abs_add_le _ _).trans_eq (by rw [abs_mul])
       _ ≤ D / 4 + (3 / 2 : ℝ) * |u| := by gcongr
       _ < |v| := by linarith
-  have hsqerr := sq_lt_sq.mpr herr
-  nlinarith only [hsqerr, sq_nonneg (v - (e + a * (u / (1 + t))))]
+  nlinarith only [sq_lt_sq.mpr herr, sq_nonneg (v - (e + a * (u / (1 + t))))]
 
 /-- A quarter-budget forcing term leaves enough root flux for all pencils
 with coefficient of absolute value at most three halves. -/
