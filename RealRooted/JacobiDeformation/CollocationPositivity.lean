@@ -337,13 +337,9 @@ theorem quasiJacobiTwoPointComplement_eq_one_sub
     {i j : Fin q} (hij : i ≠ j) :
     quasiJacobiTwoPointComplement α β x i j =
       1 - quasiJacobiTwoPointCompression α β x i j := by
-  apply Matrix.ext
-  intro a b
-  fin_cases a <;> fin_cases b <;>
-    simp [quasiJacobiTwoPointComplement, quasiJacobiTwoPointCompression,
-      sub_mul, shiftedJacobiInner_sub_right,
-      shiftedJacobiInner_normalizedJacobiCardinal hq hα hβ x hx hroot,
-      hij, Ne.symm hij]
+  simp [quasiJacobiTwoPointComplement, quasiJacobiTwoPointCompression, Matrix.one_fin_two,
+    sub_mul, shiftedJacobiInner_sub_right, hij, hij.symm,
+    shiftedJacobiInner_normalizedJacobiCardinal hq hα hβ x hx hroot]
 
 /-- The finite two-point compression certificate shared by the exterior-node
 arguments. -/

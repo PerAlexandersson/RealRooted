@@ -124,8 +124,7 @@ theorem normalForm_mul (u v : ℝ[X]) :
 theorem natDegree_le_one_of_forall_splits_sub_C {p : ℝ[X]}
     (h : ∀ c : ℝ, (p - C c).Splits) : p.natDegree ≤ 1 := by
   have hd : p.derivative.derivative = 0 := by
-    apply Polynomial.funext
-    intro t
+    refine Polynomial.funext fun t => ?_
     rw [eval_zero]
     by_contra he
     have hl := laguerre_form_nonneg
@@ -133,9 +132,7 @@ theorem natDegree_le_one_of_forall_splits_sub_C {p : ℝ[X]}
     simp only [derivative_sub, derivative_C, sub_zero, eval_sub, eval_C,
       sub_sub_cancel, div_mul_cancel₀ _ he] at hl
     linarith
-  have := derivative_eq_zero.mp hd
-  rw [natDegree_derivative] at this
-  lia
+  simpa only [natDegree_derivative, tsub_eq_zero_iff_le] using derivative_eq_zero.mp hd
 
 /-- Quadratic-input preservation of a nonscalar normal form forces its scalar part to vanish. -/
 theorem scalar_eq_zero_of_mapsRealRootedIn {c : ℝ} {v : ℝ[X]} (hv : v ≠ 0)
@@ -170,14 +167,11 @@ theorem mapsRealRootedIn_normalForm {v : ℝ[X]} (hv : IsRealRootedIn (Icc (-1) 
   · left
     simp [normalForm_apply, hd, betaProduct, derivProduct_zero_right]
   · right
-    have hdp : IsRealRootedIn univ p.derivative :=
-      IsRealRootedIn.univ_iff.mpr ⟨hd, hp.splits.derivative⟩
-    have hprod := betaProduct_isRealRootedIn_univ (by norm_num : (0 : ℝ) < 2) hv hdp
     have hw : IsRealRootedIn univ (X * (X + 1) : ℝ[X]) :=
-      (IsRealRootedIn.X (mem_univ _)).mul
-        (by simpa only [sub_neg_eq_add, C_neg, C_1] using
-          (IsRealRootedIn.X_sub_C (mem_univ (-1 : ℝ))))
-    simpa only [normalForm_apply, map_zero, zero_mul, zero_add] using hw.mul hprod
+      (IsRealRootedIn.X (mem_univ _)).mul (by simpa using IsRealRootedIn.X_sub_C (mem_univ (-1)))
+    simpa only [normalForm_apply, map_zero, zero_mul, zero_add] using hw.mul
+      (betaProduct_isRealRootedIn_univ (by norm_num : (0 : ℝ) < 2) hv
+        (IsRealRootedIn.univ_iff.mpr ⟨hd, hp.splits.derivative⟩))
 
 /-- Quadratic-input preservation forces the generalized-diamond kernel into `[-1,0]`. -/
 theorem isRealRootedIn_of_mapsRealRootedIn_normalForm {v : ℝ[X]} (hv : v ≠ 0)
@@ -357,17 +351,14 @@ by `D-1` on zero-scalar normal forms. -/
 theorem normalForm_betaTransform_X_mul (p : ℝ[X]) :
     normalForm 0 (betaTransform 2 (X * p)) =
       (weightedDerivative - 1) * normalForm 0 (betaTransform 2 p) := by
-  have hD : normalForm 0 1 = weightedDerivative := by
-    simpa only [C_1, one_smul] using normalForm_zero_C 1
   have heq : betaTransform 2 (X * p) + betaTransform 2 p =
       (X * (X + 1) * betaTransform 2 p).derivative := by
     rw [betaTransform_X_mul]
-    apply Polynomial.funext
-    intro x
-    norm_num [derivative_mul]
+    norm_num [derivative_mul, map_ofNat C 2]
     ring
   have hmul := normalForm_mul 1 (betaTransform 2 p)
-  rw [hD, betaProduct_one_left, ← heq, normalForm_zero_add] at hmul
+  rw [← C_1, normalForm_zero_C, one_smul, C_1, betaProduct_one_left, ← heq,
+    normalForm_zero_add] at hmul
   rw [sub_mul, one_mul, hmul, add_sub_cancel_right]
 
 /-- Every generalized-diamond normal form is a polynomial in the weighted derivative. -/
@@ -565,18 +556,15 @@ theorem isRealRootedIn_kernelProduct {u v : ℝ[X]}
 /-- For nonzero kernels, composition raises the sum of their degrees by one. -/
 theorem natDegree_kernelProduct {u v : ℝ[X]} (hu : u ≠ 0) (hv : v ≠ 0) :
     (kernelProduct u v).natDegree = u.natDegree + v.natDegree + 1 := by
-  have hw : (X * (X + 1) : ℝ[X]) ≠ 0 :=
-    mul_ne_zero X_ne_zero (by simpa only [C_1] using (monic_X_add_C (1 : ℝ)).ne_zero)
+  have hw : (X * (X + 1) : ℝ[X]) ≠ 0 := Monic.ne_zero (by monicity!)
   have hdeg : (X * (X + 1) * v).natDegree = 2 + v.natDegree := by
     rw [natDegree_mul hw hv]
     congr 1
-    compute_degree
-    norm_num
-  have hd : (X * (X + 1) * v).derivative ≠ 0 :=
-    derivative_ne_zero.mpr (by rw [hdeg]; lia)
+    compute_degree!
   rw [kernelProduct, betaProduct, natDegree_derivProduct natDegree_X_mul_X_add_one_le
     (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one) (betaCoeff_zero 2)
-    (betaCoeff_nonneg (by norm_num)) hu hd, natDegree_derivative, hdeg]
+    (betaCoeff_nonneg (by norm_num)) hu (derivative_ne_zero.mpr (by rw [hdeg]; lia)),
+    natDegree_derivative, hdeg]
   lia
 
 /-- The kernel algebra has no polynomial identity element. -/

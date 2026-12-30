@@ -87,12 +87,9 @@ theorem reconstructedAffineVeroneseSeed_eq_sum
       ∑ j ∈ Finset.range r, X ^ j *
         (((sequenceDelta a b)^[r - 1 - j] P) 0).comp
           (C β⁻¹ * (X ^ r - C α)) := by
-  simp only [reconstructedAffineVeroneseSeed, reconstructedVeroneseParent,
-    veroneseResidueTerm]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [congrFun (iterate_sequenceDelta_affineNormalizeSequence a b α β P
-    (r - 1 - j)) 0]
+  simp only [reconstructedAffineVeroneseSeed, reconstructedVeroneseParent, veroneseResidueTerm]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [congrFun (iterate_sequenceDelta_affineNormalizeSequence a b α β P (r - 1 - j)) 0]
   simp only [affineNormalizeSequence, comp_assoc]
   congr 2
   simp [mul_comp, sub_comp]

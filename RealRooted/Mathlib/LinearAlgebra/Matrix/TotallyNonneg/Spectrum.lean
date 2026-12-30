@@ -242,18 +242,11 @@ noncomputable def gaussianSandwich (A : Matrix (Fin n) (Fin n) ℝ)
 theorem rank_gaussianSandwich (A : Matrix (Fin n) (Fin n) ℝ)
     {a : ℝ} (ha : 0 < a) :
     (gaussianSandwich A a).rank = A.rank := by
-  have hunit : IsUnit (gaussianMatrix n a).det := by
-    rw [isUnit_iff_ne_zero]
-    exact (det_gaussianMatrix_submatrix_pos a id id ha strictMono_id
+  have hunit : IsUnit (gaussianMatrix n a).det :=
+    isUnit_iff_ne_zero.2 (det_gaussianMatrix_submatrix_pos a id id ha strictMono_id
       strictMono_id).ne'
-  calc
-    (gaussianSandwich A a).rank =
-        (gaussianMatrix n a * A).rank :=
-      Matrix.rank_mul_eq_left_of_isUnit_det
-        (gaussianMatrix n a) (gaussianMatrix n a * A) hunit
-    _ = A.rank :=
-      Matrix.rank_mul_eq_right_of_isUnit_det
-        (gaussianMatrix n a) A hunit
+  exact (Matrix.rank_mul_eq_left_of_isUnit_det _ _ hunit).trans
+    (Matrix.rank_mul_eq_right_of_isUnit_det _ _ hunit)
 
 /-- A positive-parameter Gaussian matrix is totally nonnegative. -/
 theorem gaussianMatrix_isTotallyNonneg {a : ℝ} (ha : 0 < a) :

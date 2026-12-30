@@ -378,15 +378,8 @@ lemma norm_matrix_power_vec_eq_perron_power_norm
     (h_norm_eq_r : ‖μ‖ = perronRoot A)
     (k : ℕ) (m : n) :
     ‖(((A ^ k).map (algebraMap ℝ ℂ)) *ᵥ x) m‖ = (perronRoot A) ^ k * ‖x m‖ := by
-  have h_k_power : ((A ^ k).map (algebraMap ℝ ℂ)) *ᵥ x = (μ ^ k) • x :=
-    mulVec_map_pow_eq_smul_pow_of_mulVec_map_smul (algebraMap ℝ ℂ) hx_eig k
-  have h_component : ((μ ^ k) • x) m = (μ ^ k) * x m := by simp [Pi.smul_apply]
-  calc ‖(((A ^ k).map (algebraMap ℝ ℂ)) *ᵥ x) m‖
-    = ‖((μ ^ k) • x) m‖ := by rw [h_k_power]
-    _ = ‖(μ ^ k) * x m‖ := by rw [h_component]
-    _ = ‖μ ^ k‖ * ‖x m‖ := by rw [norm_mul]
-    _ = ‖μ‖ ^ k * ‖x m‖ := by rw [norm_pow]
-    _ = (perronRoot A) ^ k * ‖x m‖ := by rw [h_norm_eq_r]
+  rw [mulVec_map_pow_eq_smul_pow_of_mulVec_map_smul (algebraMap ℝ ℂ) hx_eig k, Pi.smul_apply,
+    smul_eq_mul, norm_mul, norm_pow, h_norm_eq_r]
 
 omit [Nonempty n] in
 /-- For a primitive matrix power, triangle equality holds for the eigenvector equation. -/
@@ -487,15 +480,9 @@ lemma norm_eigenvector_is_perron_eigenvector_of_primitive_boundary
     (hx_eig : (A.map (algebraMap ℝ ℂ)) *ᵥ x = μ • x)
     (h_norm_eq_r : ‖μ‖ = perronRoot A) :
     A *ᵥ (fun i => ‖x i‖) = (perronRoot A) • (fun i => ‖x i‖) := by
-  have h_subinv :
-      (perronRoot A) • (fun i => ‖x i‖) ≤ A *ᵥ (fun i => ‖x i‖) := by
-    simpa [h_norm_eq_r] using eigenvalue_abs_subinvariant hA_nonneg hx_eig
-  exact subinvariant_equality_implies_eigenvector
-    (Matrix.IsPrimitive.isIrreducible (A := A) hA_prim)
-    hA_nonneg
-    (fun _ => norm_nonneg _)
-    (normFun_complex_ne_zero_of_ne_zero hx_ne_zero)
-    h_subinv
+  exact subinvariant_equality_implies_eigenvector (Matrix.IsPrimitive.isIrreducible hA_prim)
+    hA_nonneg (fun _ => norm_nonneg _) (normFun_complex_ne_zero_of_ne_zero hx_ne_zero)
+    (by simpa [h_norm_eq_r] using eigenvalue_abs_subinvariant hA_nonneg hx_eig)
 
 theorem spectral_dominance_of_primitive
     {A : Matrix n n ℝ} (hA_prim : IsPrimitive A)

@@ -89,18 +89,9 @@ lemma norm_sq_eq_sum_re_mul_star {u : ℂ} {v : ι → ℂ} {s : Finset ι}
 lemma re_mul_star_eq_norm_mul_norm_of_triangle_eq {u : ℂ} {v : ι → ℂ} {s : Finset ι}
   (h_eq : u = ∑ i ∈ s, v i) (h_sum : ‖u‖ = ∑ i ∈ s, ‖v i‖) :
   ∀ i ∈ s, re (v i * star u) = ‖v i‖ * ‖u‖ := by
-  have h_norm_u_sq : ‖u‖ ^ 2 = ∑ i ∈ s, re (v i * star u) :=
-    norm_sq_eq_sum_re_mul_star h_eq
-  have h_le : ∀ i ∈ s, re (v i * star u) ≤ ‖v i‖ * ‖u‖ := by
-    intro i _
-    calc re (v i * star u) ≤ ‖v i * star u‖ := re_le_norm _
-    _ = ‖v i‖ * ‖star u‖ := by rw [norm_mul]
-    _ = ‖v i‖ * ‖u‖ := by rw [norm_star]
-  apply (Finset.sum_eq_sum_iff_of_le h_le).mp
-  calc
-    ∑ i ∈ s, re (v i * star u) = ‖u‖ ^ 2 := h_norm_u_sq.symm
-    _ = (∑ i ∈ s, ‖v i‖) * ‖u‖ := by rw [h_sum, pow_two]
-    _ = ∑ i ∈ s, (‖v i‖ * ‖u‖) := by rw [sum_mul]
+  refine (Finset.sum_eq_sum_iff_of_le fun i _ =>
+    (re_le_norm _).trans_eq (by rw [norm_mul, norm_star])).mp ?_
+  rw [← norm_sq_eq_sum_re_mul_star h_eq, ← Finset.sum_mul, ← h_sum, sq]
 
 variable {ι : Type*} (s : Finset ι) {v : ι → ℂ}
 

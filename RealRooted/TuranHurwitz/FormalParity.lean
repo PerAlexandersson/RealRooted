@@ -90,13 +90,8 @@ theorem rescale_neg_flowWeight (d h : ℝ) (u : ℂ) :
         (PowerSeries.binomialSeries ℝ (-d)).subst
           (PowerSeries.C u * complexTanhSeries) := by
   rw [flowWeight, map_mul, map_mul]
-  rw [rescale_subst_scalar _ _ _
-      (PowerSeries.HasSubst.of_constantCoeff_zero' (by simp)),
-    rescale_subst_scalar _ _ _
-      (PowerSeries.HasSubst.of_constantCoeff_zero' (by simp)),
-    rescale_subst_scalar _ _ _
-      (PowerSeries.HasSubst.of_constantCoeff_zero' (by simp))]
-  simp only [map_neg, map_mul, rescale_constantSeries,
-    rescale_neg_complexTanhSeries, neg_neg, neg_mul_neg]
+  simp (disch := exact PowerSeries.HasSubst.of_constantCoeff_zero' (by simp)) only
+    [rescale_subst_scalar, map_neg, map_mul, rescale_constantSeries,
+      rescale_neg_complexTanhSeries, neg_neg, neg_mul_neg]
 
 end RealRooted.TuranHurwitz
