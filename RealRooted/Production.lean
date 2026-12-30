@@ -3436,6 +3436,8 @@ public import RealRooted.DerivativeRecurrence.InverseSeriesCoeff
 public import RealRooted.SelectedBranchMultiplicity
 public import RealRooted.IntervalDifferential.DiagonalNecessity
 public import RealRooted.IntervalDifferential.WeakCone
+public import RealRooted.Interlacing.QuadraticOrbitAbsolutelyContinuous
+public import RealRooted.Interlacing.QuadraticOrbitStripMonotone
 
 /-!
 # RealRooted production umbrella
