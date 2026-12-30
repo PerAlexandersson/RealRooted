@@ -87,35 +87,28 @@ theorem eval_cubicNewtonSum_phase {β l ξ ρ q θ : ℝ}
     (h1 : ρ * (2 * cos θ - q) = 1) (h2 : ρ ^ 2 * (2 * q * cos θ - 1) = β + ξ)
     (h3 : -q * ρ ^ 3 = l * ξ) (n : ℕ) :
     (cubicNewtonSum 1 β 1 l n).eval ξ = ρ ^ n * (2 * cos (n * θ) + (-q) ^ n) := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    match n with
-    | 0 => norm_num [cubicNewtonSum]
-    | 1 =>
-      simp only [cubicNewtonSum, eval_C]
-      norm_num
-      linear_combination -h1
-    | 2 =>
-      simp only [cubicNewtonSum, eval_add, eval_C, eval_mul, eval_X]
-      push_cast
-      rw [cos_two_mul]
-      linear_combination (-(ρ * (2 * cos θ - q) + 1)) * h1 - 2 * h2
-    | n + 3 =>
-      have e0 := ih n (by lia)
-      have e1 := ih (n + 1) (by lia)
-      have e2 := ih (n + 2) (by lia)
-      have c2' := cos_succ_succ (n : ℝ) θ
-      have c3' := cos_succ_succ ((n : ℝ) + 1) θ
-      rw [show (n : ℝ) + 1 + 2 = n + 3 by ring, show (n : ℝ) + 1 + 1 = n + 2 by ring] at c3'
-      rw [cubicNewtonSum_succ_succ_succ]
-      simp only [eval_add, eval_mul, eval_C, eval_X, one_mul]
-      rw [e0, e1, e2]
-      push_cast
-      linear_combination
-        (-ρ ^ (n + 2) * (2 * cos ((n + 2) * θ) + (-q) ^ (n + 2))) * h1 +
-        (-ρ ^ (n + 1) * (2 * cos ((n + 1) * θ) + (-q) ^ (n + 1))) * h2 +
-        (-ρ ^ n * (2 * cos (n * θ) + (-q) ^ n)) * h3 +
-        (-2 * ρ ^ (n + 3)) * c3' + (-2 * q * ρ ^ (n + 3)) * c2'
+  refine Nat.strong_induction_on n fun n ih => ?_
+  rcases n with _ | _ | _ | n
+  · norm_num [cubicNewtonSum]
+  · simp only [cubicNewtonSum, eval_C]
+    norm_num
+    linear_combination -h1
+  · simp only [cubicNewtonSum, eval_add, eval_C, eval_mul, eval_X]
+    push_cast
+    rw [cos_two_mul]
+    linear_combination (-(ρ * (2 * cos θ - q) + 1)) * h1 - 2 * h2
+  · have c2' := cos_succ_succ (n : ℝ) θ
+    have c3' := cos_succ_succ ((n : ℝ) + 1) θ
+    rw [show (n : ℝ) + 1 + 1 = n + 2 by ring,
+      show (n : ℝ) + 1 + 2 = n + 1 + 1 + 1 by ring] at c3'
+    simp only [cubicNewtonSum_succ_succ_succ, eval_add, eval_mul, eval_C, eval_X, one_mul,
+      ih n (by lia), ih (n + 1) (by lia), ih (n + 2) (by lia)]
+    push_cast
+    linear_combination
+      (-ρ ^ (n + 2) * (2 * cos ((n + 2) * θ) + (-q) ^ (n + 2))) * h1 +
+      (-ρ ^ (n + 1) * (2 * cos ((n + 1) * θ) + (-q) ^ (n + 1))) * h2 +
+      (-ρ ^ n * (2 * cos (n * θ) + (-q) ^ n)) * h3 +
+      (-2 * ρ ^ (n + 3)) * c3' + (-2 * q * ρ ^ (n + 3)) * c2'
 
 
 /-! ### Finite-node certificates -/

@@ -190,32 +190,25 @@ theorem le_of_isRoot_matchingDerivativeMap {a b R h : ℝ} (ha : 0 < a) (hb : 0 
     -(1 / a) * ((√(2 * b / a) * h + √(2 * b / a * h ^ 2 + 4 * R)) / 2) ^ 2 ≤ x := by
   by_contra hlt
   have hbound := lt_of_lt_matchingHermiteBound ha hb hR (lt_of_not_ge hlt)
-  have hx0 : x < 0 := by
-    have := lt_of_not_ge hlt
-    have : -(1 / a) * ((√(2 * b / a) * h + √(2 * b / a * h ^ 2 + 4 * R)) / 2) ^ 2 ≤ 0 :=
-      mul_nonpos_of_nonpos_of_nonneg (by simp [ha.le]) (sq_nonneg _)
-    linarith
+  have hx0 : x < 0 := (lt_of_not_ge hlt).trans_le
+    (mul_nonpos_of_nonpos_of_nonneg (by simp [ha.le]) (sq_nonneg _))
   set n := p.natDegree
   set Q := (complexify p).comp (X + C ((a * x : ℝ) : ℂ))
   have hQdeg : Q.natDegree = n := by
     rw [natDegree_comp, complexify, natDegree_map, natDegree_X_add_C, mul_one]
-  have hgauss : gaussianEval ((b * x : ℝ) : ℂ) Q = 0 := by
-    rw [← ofReal_eval_gaussianHeat, ← eval_matchingDerivativeMap ha.ne', hx.eq_zero,
-      Complex.ofReal_zero]
   obtain ⟨f, hf⟩ := exists_binomialLift_eq Q hQdeg.le
   obtain ⟨g, hg⟩ := exists_binomialLift_eq (hermiteHomogeneousPoly ((b * x : ℝ) : ℂ) n)
     (hermiteHomogeneousPoly_monic _ n).2.le
-  have hap : AreApolar n f g := by
-    rw [AreApolar, apolarPairing_eq_gaussianEval hf hg, hgauss]
   obtain ⟨z, hzmem, hzroot⟩ := exists_isRoot_mem_closedBall_of_areApolar
     (by linarith : 0 ≤ R / 2) (by rw [hf, hQdeg])
-    (by rw [hg]; exact (hermiteHomogeneousPoly_monic _ n).2) hap
+    (by rw [hg]; exact (hermiteHomogeneousPoly_monic _ n).2)
+    (by rw [AreApolar, apolarPairing_eq_gaussianEval hf hg, ← ofReal_eval_gaussianHeat,
+      ← eval_matchingDerivativeMap ha.ne', hx.eq_zero, Complex.ofReal_zero])
     (fun z hz => mem_closedBall_of_isRoot_complexify_comp hp (by rwa [hf] at hz))
   rw [hg, show ((b * x : ℝ) : ℂ) = -((-(b * x) : ℝ) : ℂ) by push_cast; ring] at hzroot
   have hre := re_le_of_isRoot_hermiteHomogeneousPoly (by nlinarith) hh hzroot
-  rw [Metric.mem_closedBall, Complex.dist_eq] at hzmem
-  have hzre := (abs_le.mp ((Complex.abs_re_le_norm _).trans hzmem)).1
-  rw [Complex.sub_re, Complex.ofReal_re] at hzre
+  have hzre := (abs_le.mp ((Complex.abs_re_le_norm _).trans (mem_closedBall_iff_norm.1 hzmem))).1
+  simp only [Complex.sub_re, Complex.ofReal_re] at hzre
   linarith
 
 /-- **The output interval.** Under the hypotheses of `le_of_isRoot_matchingDerivativeMap`,

@@ -229,24 +229,17 @@ theorem row_succ_succ (n : ℕ) :
       (C 1 + C ((1 / (-2 + -1 * (n : ℝ))) * (-9 + -4 * (n : ℝ))) * X) * row (n + 1) +
       (C ((1 / (-2 + -1 * (n : ℝ))) * (3 + (n : ℝ))) * X +
         C (3 * (1 / (-2 + -1 * (n : ℝ))) * (3 + (n : ℝ))) * X ^ 2) * row n := by
-  have hn : (-2 + -1 * (n : ℝ)) ≠ 0 := by
-    have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    intro h
-    linarith
-  have hk : (n : ℝ) + 2 ≠ 0 := by positivity
-  have hd : (1 : ℝ) / (-2 + -1 * (n : ℝ)) = -1 / ((n : ℝ) + 2) := by
-    rw [div_eq_div_iff hn hk]
-    ring
+  have hn : (-2 + -1 * (n : ℝ)) ≠ 0 :=
+    (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)] : -2 + -1 * (n : ℝ) < 0).ne
+  have hinv := one_div_mul_cancel hn
   set c : ℝ := (1 / (-2 + -1 * (n : ℝ))) * (3 + (n : ℝ)) with hc
   have e1 : (1 / (-2 + -1 * (n : ℝ))) * (-9 + -4 * (n : ℝ)) = 3 - c := by
-    rw [hc, hd]
-    field_simp
-    ring
+    rw [hc]
+    linear_combination 3 * hinv
   have e2 : 3 * (1 / (-2 + -1 * (n : ℝ))) * (3 + (n : ℝ)) = 3 * c := by rw [hc]; ring
   have e3 : c * ((n : ℝ) + 2) = -((n : ℝ) + 3) := by
-    rw [hc, hd]
-    field_simp
-    ring
+    rw [hc]
+    linear_combination (-(3 + (n : ℝ))) * hinv
   have hC : C c * C ((n : ℝ) + 2) = -C ((n : ℝ) + 3) := by
     rw [← map_mul, e3, map_neg]
   have h1 := row_succ n

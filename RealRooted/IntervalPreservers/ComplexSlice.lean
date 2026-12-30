@@ -81,24 +81,17 @@ theorem exists_complex_optimal_input (n : ℕ) (U : ℝ[X] →ₗ[ℝ] ℂ[X])
     (isClosed_eq (continuous_complex_map_tupleInput_eval n U z) continuous_const)
   have huF : u ∈ F := ⟨huI, hu.symm ▸ hz⟩
   obtain ⟨v, hv, hmaxL⟩ := hF.exists_isMaxOn ⟨u, huF⟩ hL.continuousOn
-  let G : Set (Fin n → ℝ) := {w | w ∈ F ∧ L (tupleInput w) = L (tupleInput v)}
-  have hG : IsCompact G := hF.inter_right (isClosed_eq hL continuous_const)
-  obtain ⟨w, hw, hmaxQ⟩ := hG.exists_isMaxOn ⟨v, hv, rfl⟩
+  obtain ⟨w, hw, hmaxQ⟩ := (hF.inter_right (isClosed_eq hL continuous_const)).exists_isMaxOn
+    ⟨v, hv, rfl⟩
     (continuous_tupleInput_coefficientSquares n).continuousOn
   refine ⟨tupleInput w, tupleInput_monic w, tupleInput_natDegree w,
-    input_rooted _ (List.ofFn w) (by simpa using hw.1.1), hw.1.2, ?_, ?_⟩
-  · have h : L (tupleInput u) ≤ L (tupleInput v) := hmaxL huF
-    rw [hu] at h
-    exact hpos.trans_le (h.trans_eq hw.2.symm)
-  · constructor
-    · intro a ha had har haz
-      obtain ⟨t, ht, htI⟩ := exists_tupleInput n a har ha had
-      exact ht ▸ (hmaxL ⟨htI, ht.symm ▸ haz⟩).trans_eq hw.2.symm
-    · intro a ha had har haz heq
-      obtain ⟨t, ht, htI⟩ := exists_tupleInput n a har ha had
-      have hb : coefficientSquares n (tupleInput t) ≤ coefficientSquares n (tupleInput w) :=
-        hmaxQ ⟨⟨htI, ht.symm ▸ haz⟩, (congrArg L ht).trans (heq.trans hw.2)⟩
-      simpa only [ht] using hb
+    input_rooted _ (List.ofFn w) (by simpa using hw.1.1), hw.1.2,
+    hpos.trans_le (hu ▸ (hmaxL huF).trans_eq hw.2.symm), And.intro
+      (fun a ha had har haz => ?_) fun a ha had har haz heq => ?_⟩
+  · obtain ⟨t, rfl, htI⟩ := exists_tupleInput n a har ha had
+    exact (hmaxL ⟨htI, haz⟩).trans_eq hw.2.symm
+  · obtain ⟨t, rfl, htI⟩ := exists_tupleInput n a har ha had
+    exact hmaxQ ⟨⟨htI, haz⟩, heq.trans hw.2⟩
 
 end
 

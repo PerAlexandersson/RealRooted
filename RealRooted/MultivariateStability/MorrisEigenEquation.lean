@@ -208,26 +208,19 @@ theorem map_morrisD_of_isSymmetric {q : ℕ} {R : Type*} [CommRing R]
       MvPolynomial.pderiv_X_self, map_one, map_mul, map_pow, hxev]
     simp only [smul_eq_mul]
     ring
-  have hB (r t : Fin q) (h : r ≠ t) :
-      ev (MvPolynomial.squaredPDerivDividedDifference r t h P) =
-        (x r * δ r (ev P) - x t * δ t (ev P)) / (x r - x t) := by
-    rw [eq_div_iff (sub_ne_zero.mpr (hx.ne h)), mul_comm]
-    have := congrArg ev (MvPolynomial.X_sub_X_mul_squaredPDerivDividedDifference_of_isSymmetric
-      hP r t h)
-    simp only [map_mul, map_sub, map_pow, hxev] at this
-    rw [this, hδ, hδ]
-    ring
   have hB' (r t : Fin q) : ev (if hij : r ≠ t then
       MvPolynomial.squaredPDerivDividedDifference r t hij P else 0) =
         (x r * δ r (ev P) - x t * δ t (ev P)) / (x r - x t) := by
-    by_cases h : r = t
-    · subst h
-      simp
-    · simp only [ne_eq, h, not_false_eq_true, ↓reduceDIte]
-      exact hB r t h
-  rw [morrisD_apply, map_sub, morrisB_eq_morrisBOrdered_of_isSymmetric hP, morrisBOrdered_apply,
-    morrisA_apply, map_sum, map_sum]
-  simp only [map_sum, hB', hA]
+    rcases eq_or_ne r t with rfl | h
+    · simp
+    · rw [dite_eq_left_of_eq_true (eq_true h), eq_div_iff (sub_ne_zero.mpr (hx.ne h)), mul_comm]
+      have := congrArg ev (MvPolynomial.X_sub_X_mul_squaredPDerivDividedDifference_of_isSymmetric
+        hP r t h)
+      simp only [map_mul, map_sub, map_pow, hxev] at this
+      rw [this, hδ, hδ]
+      ring
+  simp only [morrisD_apply, map_sub, morrisB_eq_morrisBOrdered_of_isSymmetric hP,
+    morrisBOrdered_apply, morrisA_apply, map_sum, hB', hA]
   rw [← two_mul_sum_logWeight_mul, morrisEulerOp, mul_sum, ← sum_sub_distrib]
   exact sum_congr rfl fun r _ => by ring
 

@@ -492,26 +492,19 @@ theorem splits_product {d : ℕ} {g : ℕ → ℝ} {p : ℝ[X]} (Fs : List Facto
       ⟨hn, Or.inr hp, roots_nonpos_of_hasNonnegCoeffs hn⟩ hd ?_
     · intro k hk
       obtain ⟨a, b, hab, hc⟩ := h k hk
-      have hstep := hab.eq
-      have hsi : sigma⁻¹ * sigma = 1 := inv_mul_cancel₀ hs
       apply mul_left_cancel₀ hab.left
       rw [pow_succ]
-      linear_combination denominator Fs k * sigma⁻¹ ^ k * sigma⁻¹ * hstep +
-        sigma⁻¹ ^ k * sigma⁻¹ * g k * hc + sigma⁻¹ ^ k * numerator Fs k * a * g k * hsi
+      linear_combination denominator Fs k * sigma⁻¹ ^ k * sigma⁻¹ * hab.eq +
+        sigma⁻¹ ^ k * sigma⁻¹ * g k * hc +
+        sigma⁻¹ ^ k * numerator Fs k * a * g k * inv_mul_cancel₀ hs
     · intro k
       rw [coeff_sum_range_monomial]
-      by_cases hk : k ≤ d
-      · rw [ite_eq_left (by lia), ite_eq_left hk]
-      · rw [ite_eq_right (by lia), ite_eq_right hk]
+      simp only [Nat.lt_succ_iff]
   have heq : (∑ k ∈ Finset.range (d + 1), monomial k (g k * p.coeff k)) =
       q.comp (C sigma * X) := by
     ext k
     rw [comp_C_mul_X_coeff, coeff_sum_range_monomial, coeff_sum_range_monomial]
-    split_ifs
-    · have hsk : sigma⁻¹ ^ k * sigma ^ k = 1 := by
-        rw [← mul_pow, inv_mul_cancel₀ hs, one_pow]
-      linear_combination -(g k * p.coeff k) * hsk
-    · simp
+    split_ifs <;> simp [mul_right_comm _ _ (sigma ^ _), hs]
   rw [heq]
   exact hq.comp_of_natDegree_le_one (by compute_degree)
 

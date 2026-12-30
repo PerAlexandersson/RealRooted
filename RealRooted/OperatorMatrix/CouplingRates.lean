@@ -124,6 +124,20 @@ private theorem isBigO_of_eventually_not {l : Filter ℝ} {a b j θ₀ θ₂ c :
       _ = 2 * |c| * |k|⁻¹ * M k := by ring
   linarith
 
+/-- The interval distance to the right of the interval (copied from
+`CouplingCapAsymptotic`, where it is private). -/
+private theorem couplingIntervalDistance_of_le {c h : ℝ} (hc : h ≤ c) (hh : 0 ≤ h) :
+    couplingIntervalDistance c h = c - h := by
+  unfold couplingIntervalDistance
+  rw [max_eq_right (show -c ≤ c - h by linarith), max_eq_right (sub_nonneg.2 hc)]
+
+/-- The interval distance to the left of the interval (copied from `CouplingCapAsymptotic`,
+where it is private). -/
+private theorem couplingIntervalDistance_of_nonpos {c h : ℝ} (hc : c ≤ 0) (hh : 0 ≤ h) :
+    couplingIntervalDistance c h = -c := by
+  unfold couplingIntervalDistance
+  rw [max_eq_left (show c - h ≤ -c by linarith), max_eq_right (neg_nonneg.2 hc)]
+
 /-- The rate `O(|k|⁻¹)` in the sharpness (2) of issue #2150, tail `k → +∞`:
 `W(k) - D(k) - eta = O(k⁻¹)`. -/
 theorem isBigO_leastCoupling_sub_atTop {a b j θ₀ θ₂ : ℝ} (ha : 0 < a) (hb : 0 < b)
@@ -146,19 +160,12 @@ theorem isBigO_leastCoupling_sub_atTop {a b j θ₀ θ₂ : ℝ} (ha : 0 < a) (h
     with k ⟨t, ht, hP, hlt⟩ hk hk0 hkK
   refine ⟨hk0.ne', ?_, fun hcrit => ?_⟩
   · rw [abs_of_pos hk0]
-    have := neg_abs_le K
-    linarith
-  have hdist : couplingIntervalDistance (k + a * b * (θ₀ + θ₂)) (j + 2 * a * b) = k + K := by
-    unfold couplingIntervalDistance
-    rw [max_eq_right (show -(k + a * b * (θ₀ + θ₂)) ≤
-        k + a * b * (θ₀ + θ₂) - (j + 2 * a * b) by linarith),
-      max_eq_right (show 0 ≤ k + a * b * (θ₀ + θ₂) - (j + 2 * a * b) by linarith)]
-    ring
+    linarith [neg_abs_le K]
   have h2 := (hcrit t ht).2
+  have hdist : couplingIntervalDistance (k + a * b * (θ₀ + θ₂)) (j + 2 * a * b) = k + K :=
+    (couplingIntervalDistance_of_le (by linarith) hh.le).trans (by linarith)
   simp only [hdist] at h2
-  rcases h2 with h2 | h2
-  · linarith
-  · linarith
+  rcases h2 with h2 | h2 <;> linarith
 
 /-- The rate `O(|k|⁻¹)` in the sharpness (2) of issue #2150, tail `k → -∞`. -/
 theorem isBigO_leastCoupling_sub_atBot {a b j θ₀ θ₂ : ℝ} (ha : 0 < a) (hb : 0 < b)
@@ -181,33 +188,12 @@ theorem isBigO_leastCoupling_sub_atBot {a b j θ₀ θ₂ : ℝ} (ha : 0 < a) (h
     with k ⟨t, ht, hP, hlt⟩ hk hk0 hkK
   refine ⟨hk0.ne, ?_, fun hcrit => ?_⟩
   · rw [abs_of_neg hk0]
-    have := le_abs_self K
-    linarith
-  have hdist : couplingIntervalDistance (k + a * b * (θ₀ + θ₂)) (j + 2 * a * b) = -k + -K := by
-    unfold couplingIntervalDistance
-    rw [max_eq_left (show k + a * b * (θ₀ + θ₂) - (j + 2 * a * b) ≤
-        -(k + a * b * (θ₀ + θ₂)) by linarith),
-      max_eq_right (show 0 ≤ -(k + a * b * (θ₀ + θ₂)) by linarith)]
-    ring
+    linarith [le_abs_self K]
   have h1 := (hcrit t ht).1
+  have hdist : couplingIntervalDistance (k + a * b * (θ₀ + θ₂)) (j + 2 * a * b) = -k + -K :=
+    (couplingIntervalDistance_of_nonpos (by linarith) hh.le).trans (by linarith)
   simp only [hdist] at h1
-  rcases h1 with h1 | h1
-  · linarith
-  · linarith
-
-/-- The interval distance to the right of the interval (copied from
-`CouplingCapAsymptotic`, where it is private). -/
-private theorem couplingIntervalDistance_of_le {c h : ℝ} (hc : h ≤ c) (hh : 0 ≤ h) :
-    couplingIntervalDistance c h = c - h := by
-  unfold couplingIntervalDistance
-  rw [max_eq_right (show -c ≤ c - h by linarith), max_eq_right (sub_nonneg.2 hc)]
-
-/-- The interval distance to the left of the interval (copied from `CouplingCapAsymptotic`,
-where it is private). -/
-private theorem couplingIntervalDistance_of_nonpos {c h : ℝ} (hc : c ≤ 0) (hh : 0 ≤ h) :
-    couplingIntervalDistance c h = -c := by
-  unfold couplingIntervalDistance
-  rw [max_eq_left (show c - h ≤ -c by linarith), max_eq_right (neg_nonneg.2 hc)]
+  rcases h1 with h1 | h1 <;> linarith
 
 /-- An affine sequence with nonzero slope has reciprocal `O(N⁻¹)`. -/
 private theorem isBigO_inv_affine {s δ : ℝ} (hδ : δ ≠ 0) :
