@@ -303,15 +303,9 @@ theorem exists_not_mem_bandedLimitSet_of_triple_root (Q : ℝ[X]) (hN : Q.natDeg
   obtain ⟨c0, -, -⟩ := coeff_of_factor4 P x _ _ _ _ _ hf
   have hev (z : ℂ) : P.eval z - x * z ^ 2 =
       (Q.coeff 4 : ℂ) * ((z - R) * (z - R) * (z - R) * (z - s)) := by
-    have := congrArg (eval z) hf
-    simp only [eval_sub, eval_mul, eval_C, eval_pow, eval_X, ha4] at this
-    exact this
-  have hR0 : R ≠ 0 := by
-    rintro rfl
-    exact hP0 (by rw [c0]; push_cast; ring)
-  have hs0 : s ≠ 0 := by
-    rintro rfl
-    exact hP0 (by rw [c0]; push_cast; ring)
+    simpa only [eval_sub, eval_mul, eval_C, eval_pow, eval_X, ha4] using congrArg (eval z) hf
+  have hR0 : R ≠ 0 := fun h => hP0 (by rw [c0, h]; push_cast; ring)
+  have hs0 : s ≠ 0 := fun h => hP0 (by rw [c0, h]; push_cast; ring)
   have hsR : s ≠ R := fun h => hs (by rw [h])
   obtain ⟨σ, hσ1, hσpos⟩ : ∃ σ : ℝ, σ ^ 2 = 1 ∧ 0 < σ * (Q.coeff 4 * (R - s)) := by
     rcases lt_or_gt_of_ne (mul_ne_zero hq4 (sub_ne_zero.2 hsR.symm)) with h | h
@@ -346,13 +340,10 @@ theorem exists_not_mem_bandedLimitSet_of_triple_root (Q : ℝ[X]) (hN : Q.natDeg
   have hω're : (conj ω).re = -1 / 2 := by rw [Complex.conj_re, hωre]
   have hω1 : ω ≠ 1 := fun h => by
     have := congrArg Complex.re h
-    rw [hωre, Complex.one_re] at this
-    norm_num at this
+    norm_num [hωre] at this
   have hω'1 : conj ω ≠ 1 := fun h => hω1 (by rw [← Complex.conj_conj ω, h, map_one])
-  have hωω' : ω ≠ conj ω := fun h => by
-    have := congrArg Complex.im h
-    rw [Complex.conj_im, hωim] at this
-    exact hr0 (by linarith)
+  have hωω' : ω ≠ conj ω := fun h => hr0 (by
+    linarith [show r / 2 = -(r / 2) by simpa [hωim] using congrArg Complex.im h])
   -- signs of the modulus increments
   have hsign (ν : ℂ) (hν : ν.re ≠ 0) : ∀ᶠ τ : ℝ in 𝓝[≠] (0 : ℝ),
       (0 : ℝ) < (‖g ((τ : ℂ) * ν)‖ ^ 2 - R ^ 2) * (τ * (2 * (R / c * ν.re))) := by
@@ -372,11 +363,9 @@ theorem exists_not_mem_bandedLimitSet_of_triple_root (Q : ℝ[X]) (hN : Q.natDeg
   set gap := |(|s| - |R|)| with hgap
   have hgap0 : 0 < gap := abs_pos.2 (sub_ne_zero.2 hs)
   have hT : Tendsto (fun τ : ℝ => ((x + σ * τ ^ 3 : ℝ) : ℂ)) (𝓝 0) (𝓝 (x : ℂ)) := by
-    have : Continuous (fun τ : ℝ => ((x + σ * τ ^ 3 : ℝ) : ℂ)) := by fun_prop
-    simpa using this.tendsto 0
+    simpa using (by fun_prop : Continuous fun τ : ℝ => ((x + σ * τ ^ 3 : ℝ) : ℂ)).tendsto 0
   have hlin (ν : ℂ) : Tendsto (fun τ : ℝ => (τ : ℂ) * ν) (𝓝 0) (𝓝 0) := by
-    have : Continuous (fun τ : ℝ => (τ : ℂ) * ν) := by fun_prop
-    simpa using this.tendsto 0
+    simpa using (by fun_prop : Continuous fun τ : ℝ => (τ : ℂ) * ν).tendsto 0
   have e1 (ν : ℂ) : ∀ᶠ τ : ℝ in 𝓝 0, (τ : ℂ) * ν ∈ V := (hlin ν).eventually hV
   have e2 : ∀ᶠ τ : ℝ in 𝓝 0, ((x + σ * τ ^ 3 : ℝ) : ℂ) ∈ U := hT.eventually hU
   have e3 : ∀ᶠ τ : ℝ in 𝓝 0, |σ * τ ^ 3| < ε := by
@@ -413,9 +402,6 @@ theorem exists_not_mem_bandedLimitSet_of_triple_root (Q : ℝ[X]) (hN : Q.natDeg
     · obtain ⟨τ, h1, h2⟩ := ((hall.filter_mono hgt).and self_mem_nhdsWithin).exists
       exact ⟨τ, h1, mul_pos h2 hpos⟩
   obtain ⟨⟨⟨hV1, hVω, hVω'⟩, hTU, hTε, hSgap, hggap⟩, hs1, hsω, hsω'⟩ := hτG
-  rw [Complex.one_re, show R / c * (1 : ℝ) = R / c from mul_one _] at hs1
-  rw [hωre] at hsω
-  rw [hω're] at hsω'
   have hτ0 : τ ≠ 0 := by rintro rfl; simp at hτ
   set t : ℝ := x + σ * τ ^ 3 with ht
   refine ⟨t, by rwa [ht, add_sub_cancel_left], ?_⟩
@@ -437,39 +423,22 @@ theorem exists_not_mem_bandedLimitSet_of_triple_root (Q : ℝ[X]) (hN : Q.natDeg
   have hsq' {z : ℂ} : |R| < ‖z‖ ↔ R ^ 2 < ‖z‖ ^ 2 := by
     rw [← sq_abs R, sq_lt_sq₀ (abs_nonneg _) (norm_nonneg _)]
   have hc2 : 0 < 2 / c := by positivity
+  have key (z : ℂ) (k : ℝ) (h : 0 < (‖z‖ ^ 2 - R ^ 2) * (τ * (2 * (R / c * k)))) :
+      (0 < k * (τ * R) → |R| < ‖z‖) ∧ (k * (τ * R) < 0 → ‖z‖ < |R|) := by
+    rw [show τ * (2 * (R / c * k)) = 2 / c * (k * (τ * R)) by ring, mul_left_comm,
+      mul_pos_iff_of_pos_left hc2] at h
+    exact ⟨fun hk => hsq'.2 (by linarith [(pos_iff_pos_of_mul_pos h).2 hk]),
+      fun hk => hsq.2 (by linarith [(neg_iff_neg_of_mul_pos h).2 hk])⟩
   rcases lt_or_gt_of_ne hs with hlt | hgt
   · -- `|s| < |R|`: the real root and `S` lie below `|R|`, the pair above
-    have hν : τ * R < 0 := by
-      by_contra h
-      push Not at h
-      have : τ * (R * (|s| - |R|)) ≤ 0 := by
-        rw [← mul_assoc]
-        exact mul_nonpos_of_nonneg_of_nonpos h (by linarith)
-      linarith
-    have h0 : ‖g (τ * 1)‖ < |R| := hsq.2 (by
-      have : τ * (2 * (R / c)) < 0 := by
-        rw [show τ * (2 * (R / c)) = τ * R * (2 / c) by ring]
-        exact mul_neg_of_neg_of_pos hν hc2
-      linarith [(neg_iff_neg_of_mul_pos hs1).2 this])
-    have h1 : |R| < ‖g (τ * ω)‖ := hsq'.2 (by
-      have : 0 < τ * (2 * (R / c * (-1 / 2))) := by
-        rw [show τ * (2 * (R / c * (-1 / 2))) = -(τ * R) * (1 / c) by ring]
-        exact mul_pos (by linarith) (by positivity)
-      linarith [(pos_iff_pos_of_mul_pos hsω).2 this])
-    have h2 : |R| < ‖g (τ * conj ω)‖ := hsq'.2 (by
-      have : 0 < τ * (2 * (R / c * (-1 / 2))) := by
-        rw [show τ * (2 * (R / c * (-1 / 2))) = -(τ * R) * (1 / c) by ring]
-        exact mul_pos (by linarith) (by positivity)
-      linarith [(pos_iff_pos_of_mul_pos hsω').2 this])
+    have hν : τ * R < 0 := by nlinarith
+    have h0 := (key _ _ hs1).2 (by simpa using hν)
+    have h1 := (key _ _ hsω).1 (by rw [hωre]; linarith)
+    have h2 := (key _ _ hsω').1 (by rw [hω're]; linarith)
     have hgapv : gap = |R| - |s| := by rw [hgap, abs_of_neg (by linarith)]; ring
-    have hS : ‖S t‖ < |R| := by
-      have := (abs_lt.1 hSgap).2
-      linarith
+    have hS : ‖S t‖ < |R| := by linarith [(abs_lt.1 hSgap).2]
     have h0S : g (τ * 1) ≠ S t := fun h => by
-      have a := (abs_lt.1 hSgap).2
-      have b := (abs_lt.1 hggap).1
-      rw [h] at b
-      linarith
+      linarith [(abs_lt.1 hSgap).2, (abs_lt.1 hggap).1, congrArg norm h]
     have hfac := eq_prod_of_roots P hPN t ![g (τ * 1), S t, g (τ * ω), g (τ * conj ω)]
       (injective_vec4 h0S hz01 hz02 (fun h => by rw [h] at hS; linarith)
         (fun h => by rw [h] at hS; linarith) hz12) (by
@@ -481,37 +450,14 @@ theorem exists_not_mem_bandedLimitSet_of_triple_root (Q : ℝ[X]) (hN : Q.natDeg
           · exact hroot (conj ω) hω'3 hVω')
     exact not_mem_bandedLimitSet_of_two_lt P hPN hP0 t _ hfac (m := |R|) h0 hS h1 h2
   · -- `|R| < |s|`: the pair lies below `|R|`, the real root and `S` above
-    have hν : 0 < τ * R := by
-      by_contra h
-      push Not at h
-      have : τ * (R * (|s| - |R|)) ≤ 0 := by
-        rw [← mul_assoc]
-        exact mul_nonpos_of_nonpos_of_nonneg h (by linarith)
-      linarith
-    have h0 : |R| < ‖g (τ * 1)‖ := hsq'.2 (by
-      have : 0 < τ * (2 * (R / c)) := by
-        rw [show τ * (2 * (R / c)) = τ * R * (2 / c) by ring]
-        exact mul_pos hν hc2
-      linarith [(pos_iff_pos_of_mul_pos hs1).2 this])
-    have h1 : ‖g (τ * ω)‖ < |R| := hsq.2 (by
-      have : τ * (2 * (R / c * (-1 / 2))) < 0 := by
-        rw [show τ * (2 * (R / c * (-1 / 2))) = -(τ * R) * (1 / c) by ring]
-        exact mul_neg_of_neg_of_pos (by linarith) (by positivity)
-      linarith [(neg_iff_neg_of_mul_pos hsω).2 this])
-    have h2 : ‖g (τ * conj ω)‖ < |R| := hsq.2 (by
-      have : τ * (2 * (R / c * (-1 / 2))) < 0 := by
-        rw [show τ * (2 * (R / c * (-1 / 2))) = -(τ * R) * (1 / c) by ring]
-        exact mul_neg_of_neg_of_pos (by linarith) (by positivity)
-      linarith [(neg_iff_neg_of_mul_pos hsω').2 this])
+    have hν : 0 < τ * R := by nlinarith
+    have h0 := (key _ _ hs1).1 (by simpa using hν)
+    have h1 := (key _ _ hsω).2 (by rw [hωre]; linarith)
+    have h2 := (key _ _ hsω').2 (by rw [hω're]; linarith)
     have hgapv : gap = |s| - |R| := by rw [hgap, abs_of_pos (by linarith)]
-    have hS : |R| < ‖S t‖ := by
-      have := (abs_lt.1 hSgap).1
-      linarith
+    have hS : |R| < ‖S t‖ := by linarith [(abs_lt.1 hSgap).1]
     have h0S : g (τ * 1) ≠ S t := fun h => by
-      have a := (abs_lt.1 hSgap).1
-      have b := (abs_lt.1 hggap).2
-      rw [h] at b
-      linarith
+      linarith [(abs_lt.1 hSgap).1, (abs_lt.1 hggap).2, congrArg norm h]
     have hfac := eq_prod_of_roots P hPN t ![g (τ * ω), g (τ * conj ω), g (τ * 1), S t]
       (injective_vec4 hz12 hz01.symm (fun h => by rw [h] at h1; linarith) hz02.symm
         (fun h => by rw [h] at h2; linarith) h0S) (by

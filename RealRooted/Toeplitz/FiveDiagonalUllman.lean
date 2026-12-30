@@ -851,15 +851,9 @@ theorem exists_conj_pair_of_triple_root (Q : ℝ[X]) (hN : Q.natDegree = 4)
   obtain ⟨c0, -, -⟩ := coeff_of_factor4 P x _ _ _ _ _ hf
   have hev (z : ℂ) : P.eval z - x * z ^ 2 =
       (Q.coeff 4 : ℂ) * ((z - R) * (z - R) * (z - R) * (z - s)) := by
-    have := congrArg (eval z) hf
-    simp only [eval_sub, eval_mul, eval_C, eval_pow, eval_X, ha4] at this
-    exact this
-  have hR0 : R ≠ 0 := by
-    rintro rfl
-    exact hP0 (by rw [c0]; push_cast; ring)
-  have hs0 : s ≠ 0 := by
-    rintro rfl
-    exact hP0 (by rw [c0]; push_cast; ring)
+    simpa only [eval_sub, eval_mul, eval_C, eval_pow, eval_X, ha4] using congrArg (eval z) hf
+  have hR0 : R ≠ 0 := fun h => hP0 (by rw [c0, h]; push_cast; ring)
+  have hs0 : s ≠ 0 := fun h => hP0 (by rw [c0, h]; push_cast; ring)
   have hsR : s ≠ R := fun h => hs (by rw [h])
   obtain ⟨σ, hσ1, hσpos⟩ : ∃ σ : ℝ, σ ^ 2 = 1 ∧ 0 < σ * (Q.coeff 4 * (R - s)) := by
     rcases lt_or_gt_of_ne (mul_ne_zero hq4 (sub_ne_zero.2 hsR.symm)) with h | h
@@ -894,13 +888,10 @@ theorem exists_conj_pair_of_triple_root (Q : ℝ[X]) (hN : Q.natDegree = 4)
   have hω're : (conj ω).re = -1 / 2 := by rw [Complex.conj_re, hωre]
   have hω1 : ω ≠ 1 := fun h => by
     have := congrArg Complex.re h
-    rw [hωre, Complex.one_re] at this
-    norm_num at this
+    norm_num [hωre] at this
   have hω'1 : conj ω ≠ 1 := fun h => hω1 (by rw [← Complex.conj_conj ω, h, map_one])
-  have hωω' : ω ≠ conj ω := fun h => by
-    have := congrArg Complex.im h
-    rw [Complex.conj_im, hωim] at this
-    exact hr0 (by linarith)
+  have hωω' : ω ≠ conj ω := fun h => hr0 (by
+    linarith [show r / 2 = -(r / 2) by simpa [hωim] using congrArg Complex.im h])
   -- signs of the modulus increments
   have hsign (ν : ℂ) (hν : ν.re ≠ 0) : ∀ᶠ τ : ℝ in 𝓝[≠] (0 : ℝ),
       (0 : ℝ) < (‖g ((τ : ℂ) * ν)‖ ^ 2 - R ^ 2) * (τ * (2 * (R / c * ν.re))) := by
@@ -920,39 +911,25 @@ theorem exists_conj_pair_of_triple_root (Q : ℝ[X]) (hN : Q.natDegree = 4)
   set gap := |(|s| - |R|)| with hgap
   have hgap0 : 0 < gap := abs_pos.2 (sub_ne_zero.2 hs)
   have hT : Tendsto (fun τ : ℝ => ((x + σ * τ ^ 3 : ℝ) : ℂ)) (𝓝 0) (𝓝 (x : ℂ)) := by
-    have : Continuous (fun τ : ℝ => ((x + σ * τ ^ 3 : ℝ) : ℂ)) := by fun_prop
-    simpa using this.tendsto 0
+    simpa using (by fun_prop : Continuous fun τ : ℝ => ((x + σ * τ ^ 3 : ℝ) : ℂ)).tendsto 0
   have hlin (ν : ℂ) : Tendsto (fun τ : ℝ => (τ : ℂ) * ν) (𝓝 0) (𝓝 0) := by
-    have : Continuous (fun τ : ℝ => (τ : ℂ) * ν) := by fun_prop
-    simpa using this.tendsto 0
+    simpa using (by fun_prop : Continuous fun τ : ℝ => (τ : ℂ) * ν).tendsto 0
   have e1 (ν : ℂ) : ∀ᶠ τ : ℝ in 𝓝 0, (τ : ℂ) * ν ∈ V := (hlin ν).eventually hV
   have e2 : ∀ᶠ τ : ℝ in 𝓝 0, ((x + σ * τ ^ 3 : ℝ) : ℂ) ∈ U := hT.eventually hU
   have e3 : ∀ᶠ τ : ℝ in 𝓝 0, |σ * τ ^ 3| < ε := by
-    have : Continuous (fun τ : ℝ => |σ * τ ^ 3|) := by fun_prop
-    exact (this.tendsto 0).eventually (gt_mem_nhds (by simpa using hε))
+    exact ((by fun_prop : Continuous fun τ : ℝ => |σ * τ ^ 3|).tendsto 0).eventually
+      (gt_mem_nhds (by simpa using hε))
   have e4 : ∀ᶠ τ : ℝ in 𝓝 0, |‖S ((x + σ * τ ^ 3 : ℝ) : ℂ)‖ - (|s|)| < gap / 2 := by
     have h := ((hSc.continuousAt hU).tendsto.comp hT).norm
     rw [Function.comp_def, hSx, Complex.norm_real, Real.norm_eq_abs] at h
     filter_upwards [h.eventually (Metric.ball_mem_nhds _ (half_pos hgap0))] with τ hτ
     rwa [Real.dist_eq] at hτ
-  have e5 : ∀ᶠ τ : ℝ in 𝓝 0, |‖g ((τ : ℂ) * 1)‖ - (|R|)| < gap / 2 := by
-    have h := (hgd.continuousAt.tendsto.comp (hlin 1)).norm
-    rw [Function.comp_def, hg0, Complex.norm_real, Real.norm_eq_abs] at h
-    filter_upwards [h.eventually (Metric.ball_mem_nhds _ (half_pos hgap0))] with τ hτ
-    rwa [Real.dist_eq] at hτ
-  have e6 : ∀ᶠ τ : ℝ in 𝓝 0, |‖g ((τ : ℂ) * ω)‖ - (|R|)| < gap / 2 := by
-    have h := (hgd.continuousAt.tendsto.comp (hlin ω)).norm
-    rw [Function.comp_def, hg0, Complex.norm_real, Real.norm_eq_abs] at h
-    filter_upwards [h.eventually (Metric.ball_mem_nhds _ (half_pos hgap0))] with τ hτ
-    rwa [Real.dist_eq] at hτ
-  have e6' : ∀ᶠ τ : ℝ in 𝓝 0, |‖g ((τ : ℂ) * conj ω)‖ - (|R|)| < gap / 2 := by
-    have h := (hgd.continuousAt.tendsto.comp (hlin (conj ω))).norm
+  have e5 (ν : ℂ) : ∀ᶠ τ : ℝ in 𝓝 0, |(‖g ((τ : ℂ) * ν)‖ - |R|)| < gap / 2 := by
+    have h := (hgd.continuousAt.tendsto.comp (hlin ν)).norm
     rw [Function.comp_def, hg0, Complex.norm_real, Real.norm_eq_abs] at h
     filter_upwards [h.eventually (Metric.ball_mem_nhds _ (half_pos hgap0))] with τ hτ
     rwa [Real.dist_eq] at hτ
   -- the pair leaves the real axis
-  have hD : ((c : ℂ)⁻¹ * ω).im = c⁻¹ * (r / 2) := by
-    rw [← Complex.ofReal_inv, Complex.im_ofReal_mul, hωim]
   have hD0 : c⁻¹ * (r / 2) ≠ 0 := mul_ne_zero (inv_ne_zero hc.ne') (div_ne_zero hr0 two_ne_zero)
   have hdIm : HasDerivAt (fun τ : ℝ => (g ((τ : ℂ) * ω)).im) (c⁻¹ * (r / 2)) 0 := by
     have h1 : HasDerivAt (fun ζ : ℂ => g (ζ * ω)) ((c : ℂ)⁻¹ * (1 * ω)) 0 :=
@@ -961,18 +938,15 @@ theorem exists_conj_pair_of_triple_root (Q : ℝ[X]) (hN : Q.natDegree = 4)
       HasDerivAt.comp_ofReal (e := fun ζ : ℂ => g (ζ * ω)) (by simpa using h1)
     have h3 := Complex.imCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) h2
     have h4 : HasDerivAt (fun τ : ℝ => (g ((τ : ℂ) * ω)).im) ((c : ℂ)⁻¹ * (1 * ω)).im 0 := h3
-    rwa [one_mul, hD] at h4
+    rwa [one_mul, ← Complex.ofReal_inv, Complex.im_ofReal_mul, hωim] at h4
   have e7 := eventually_mul_pos_of_hasDerivAt hdIm hD0
   have hall := ((((e1 1).and ((e1 ω).and (e1 (conj ω)))).and (e2.and (e3.and (e4.and
-    (e5.and (e6.and e6')))))).filter_mono nhdsWithin_le_nhds).and ((hsign 1 (by norm_num)).and
-      ((hsign ω (by rw [hωre]; norm_num)).and ((hsign (conj ω) (by rw [hω're]; norm_num)).and
-        e7)))
+    ((e5 1).and ((e5 ω).and (e5 (conj ω)))))))).filter_mono nhdsWithin_le_nhds).and
+      ((hsign 1 (by norm_num)).and ((hsign ω (by rw [hωre]; norm_num)).and
+        ((hsign (conj ω) (by rw [hω're]; norm_num)).and e7)))
   -- the side on which the real root moves away from `s` in modulus
   obtain ⟨τ, ⟨⟨⟨hV1, hVω, hVω'⟩, hTU, hTε, hSgap, hggap, hgωgap, hgω'gap⟩, hs1, hsω, hsω', him⟩,
     hτ⟩ := exists_mul_neg_of_eventually hall (mul_ne_zero hR0 (sub_ne_zero.2 hs))
-  rw [Complex.one_re, show R / c * (1 : ℝ) = R / c from mul_one _] at hs1
-  rw [hωre] at hsω
-  rw [hω're] at hsω'
   have hτ0 : τ ≠ 0 := by rintro rfl; simp at hτ
   have hIm : (g ((τ : ℂ) * ω)).im ≠ 0 := fun h => by
     rw [h, Complex.ofReal_zero, zero_mul, hg0, Complex.ofReal_im, sub_zero, zero_mul] at him
@@ -998,66 +972,32 @@ theorem exists_conj_pair_of_triple_root (Q : ℝ[X]) (hN : Q.natDegree = 4)
     rw [← sq_abs R, sq_lt_sq₀ (abs_nonneg _) (norm_nonneg _)]
   have hc2 : 0 < 2 / c := by positivity
   -- the moduli on the chosen side
+  have key (z : ℂ) (k : ℝ) (h : 0 < (‖z‖ ^ 2 - R ^ 2) * (τ * (2 * (R / c * k)))) :
+      (0 < k * (τ * R) → |R| < ‖z‖) ∧ (k * (τ * R) < 0 → ‖z‖ < |R|) := by
+    rw [show τ * (2 * (R / c * k)) = 2 / c * (k * (τ * R)) by ring, mul_left_comm,
+      mul_pos_iff_of_pos_left hc2] at h
+    exact ⟨fun hk => hsq'.2 (by linarith [(pos_iff_pos_of_mul_pos h).2 hk]),
+      fun hk => hsq.2 (by linarith [(neg_iff_neg_of_mul_pos h).2 hk])⟩
   obtain ⟨hgS, hside⟩ : |(‖g (τ * ω)‖ - ‖S t‖)| > 0 ∧
       ((‖S t‖ < ‖g (τ * ω)‖ ∧ ‖g (τ * ω)‖ < |R| ∧ ‖g (τ * conj ω)‖ < |R| ∧ |R| < ‖g (τ * 1)‖) ∨
        (|R| < ‖g (τ * ω)‖ ∧ ‖g (τ * ω)‖ < ‖S t‖ ∧ |R| < ‖g (τ * conj ω)‖ ∧
         ‖g (τ * 1)‖ < |R|)) := by
     rcases lt_or_gt_of_ne hs with hlt | hgt
-    · have hν : 0 < τ * R := by
-        by_contra h
-        push Not at h
-        have : 0 ≤ τ * (R * (|s| - |R|)) := by
-          rw [← mul_assoc]
-          exact mul_nonneg_of_nonpos_of_nonpos h (by linarith)
-        linarith
-      have h0 : |R| < ‖g (τ * 1)‖ := hsq'.2 (by
-        have : 0 < τ * (2 * (R / c)) := by
-          rw [show τ * (2 * (R / c)) = τ * R * (2 / c) by ring]
-          exact mul_pos hν hc2
-        linarith [(pos_iff_pos_of_mul_pos hs1).2 this])
-      have h1 : ‖g (τ * ω)‖ < |R| := hsq.2 (by
-        have : τ * (2 * (R / c * (-1 / 2))) < 0 := by
-          rw [show τ * (2 * (R / c * (-1 / 2))) = -(τ * R) * (1 / c) by ring]
-          exact mul_neg_of_neg_of_pos (by linarith) (by positivity)
-        linarith [(neg_iff_neg_of_mul_pos hsω).2 this])
-      have h2 : ‖g (τ * conj ω)‖ < |R| := hsq.2 (by
-        have : τ * (2 * (R / c * (-1 / 2))) < 0 := by
-          rw [show τ * (2 * (R / c * (-1 / 2))) = -(τ * R) * (1 / c) by ring]
-          exact mul_neg_of_neg_of_pos (by linarith) (by positivity)
-        linarith [(neg_iff_neg_of_mul_pos hsω').2 this])
+    · have hν : 0 < τ * R := by nlinarith
+      have h0 := (key _ _ hs1).1 (by simpa using hν)
+      have h1 := (key _ _ hsω).2 (by rw [hωre]; linarith)
+      have h2 := (key _ _ hsω').2 (by rw [hω're]; linarith)
       have hgapv : gap = |R| - |s| := by rw [hgap, abs_of_neg (by linarith)]; ring
       have hS : ‖S t‖ < ‖g (τ * ω)‖ := by
-        have := (abs_lt.1 hSgap).2
-        have := (abs_lt.1 hgωgap).1
-        linarith
+        linarith [(abs_lt.1 hSgap).2, (abs_lt.1 hgωgap).1]
       exact ⟨abs_pos.2 (by linarith), Or.inl ⟨hS, h1, h2, h0⟩⟩
-    · have hν : τ * R < 0 := by
-        by_contra h
-        push Not at h
-        have : 0 ≤ τ * (R * (|s| - |R|)) := by
-          rw [← mul_assoc]
-          exact mul_nonneg h (by linarith)
-        linarith
-      have h0 : ‖g (τ * 1)‖ < |R| := hsq.2 (by
-        have : τ * (2 * (R / c)) < 0 := by
-          rw [show τ * (2 * (R / c)) = τ * R * (2 / c) by ring]
-          exact mul_neg_of_neg_of_pos hν hc2
-        linarith [(neg_iff_neg_of_mul_pos hs1).2 this])
-      have h1 : |R| < ‖g (τ * ω)‖ := hsq'.2 (by
-        have : 0 < τ * (2 * (R / c * (-1 / 2))) := by
-          rw [show τ * (2 * (R / c * (-1 / 2))) = -(τ * R) * (1 / c) by ring]
-          exact mul_pos (by linarith) (by positivity)
-        linarith [(pos_iff_pos_of_mul_pos hsω).2 this])
-      have h2 : |R| < ‖g (τ * conj ω)‖ := hsq'.2 (by
-        have : 0 < τ * (2 * (R / c * (-1 / 2))) := by
-          rw [show τ * (2 * (R / c * (-1 / 2))) = -(τ * R) * (1 / c) by ring]
-          exact mul_pos (by linarith) (by positivity)
-        linarith [(pos_iff_pos_of_mul_pos hsω').2 this])
+    · have hν : τ * R < 0 := by nlinarith
+      have h0 := (key _ _ hs1).2 (by simpa using hν)
+      have h1 := (key _ _ hsω).1 (by rw [hωre]; linarith)
+      have h2 := (key _ _ hsω').1 (by rw [hω're]; linarith)
       have hgapv : gap = |s| - |R| := by rw [hgap, abs_of_pos (by linarith)]
       have hS : ‖g (τ * ω)‖ < ‖S t‖ := by
-        have := (abs_lt.1 hSgap).1
-        have := (abs_lt.1 hgωgap).2
-        linarith
+        linarith [(abs_lt.1 hSgap).1, (abs_lt.1 hgωgap).2]
       exact ⟨abs_pos.2 (by linarith), Or.inr ⟨h1, hS, h2, h0⟩⟩
   -- the factorization at `t`
   have hne {z : ℂ} (hz : |(‖z‖ - |R|)| < gap / 2) : z ≠ S t := fun h => by
