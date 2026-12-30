@@ -294,25 +294,17 @@ theorem deriv_quadraticOrbitInverse_pos_of_lt_stripCritical {ρ : ℝ}
     rw [quadraticOrbitStripCriticalPoint, ← hδdef, ← hvdef] at hx
     linarith
   have hu : 0 < u := by linarith
-  have harg : (2 * x - ρ) / δ = -u := by
-    rw [hudef, ← neg_div]
-    ring_nf
-  have h2 : 2 * x - ρ = -(u * δ) := by
-    rw [hudef]
-    field_simp
-    ring
-  rw [harg, Real.arctan_neg, h2]
+  have h2 : 2 * x - ρ = -(u * δ) := by simp [hudef, hδ.ne']
+  rw [h2, neg_div, mul_div_cancel_right₀ _ hδ.ne', Real.arctan_neg]
   have hF := strictMonoOn_stripF hv1 (mem_Ici.2 (hv1.trans hvu.le)) hvu
   rw [stripF, stripF, hv] at hF
-  have key : 2 * u * (Real.arcsin (ρ / 2) - Real.arctan u) < 1 := by
-    calc 2 * u * (Real.arcsin (ρ / 2) - Real.arctan u) < 2 * u * (2 * u)⁻¹ :=
-          mul_lt_mul_of_pos_left (by linarith) (by positivity)
-      _ = 1 := by field_simp
+  have key := mul_lt_mul_of_pos_left
+    (show Real.arcsin (ρ / 2) - Real.arctan u < (2 * u)⁻¹ by linarith) (by positivity : 0 < 2 * u)
+  rw [mul_inv_cancel₀ (by positivity)] at key
   have : -(u * δ) * (2 / δ * (-Real.arctan u + Real.arcsin (ρ / 2))) =
       -(2 * u * (Real.arcsin (ρ / 2) - Real.arctan u)) := by
     field_simp
     ring
-  rw [this]
   linarith
 
 /-- **The critical value is `1 / b(ρ)` (issue #2114, §5).**  For `ρ_* ≤ ρ < 2`,

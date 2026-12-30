@@ -52,9 +52,7 @@ theorem exists_uniform_quadratic_perturbation (n : ℕ) (T : ℝ[X] →ₗ[ℝ] 
   have hPdeg (v : ℝ × (Fin n → ℝ)) : (P v).natDegree ≤ 2 :=
     (natDegree_add_le _ _).trans (max_le hQd.le ((natDegree_smul_le _ _).trans (hT _)))
   have hcoeff (k : ℕ) : Continuous (fun v : ℝ × (Fin n → ℝ) => (P v).coeff k) := by
-    change Continuous (fun v : ℝ × (Fin n → ℝ) =>
-      (Q + v.1 • T (tupleInput v.2 - X ^ n)).coeff k)
-    simp only [smul_eq_C_mul, coeff_add, coeff_C_mul, map_sub, coeff_sub]
+    simp only [P, smul_eq_C_mul, coeff_add, coeff_C_mul, map_sub, coeff_sub]
     exact continuous_const.add (continuous_fst.mul
       (((continuous_map_tupleInput_coeff n k T).comp continuous_snd).sub continuous_const))
   have hnear : ∀ᶠ ε : ℝ in 𝓝 0, ∀ u : Fin n → ℝ,
@@ -62,19 +60,13 @@ theorem exists_uniform_quadratic_perturbation (n : ℕ) (T : ℝ[X] →ₗ[ℝ] 
       IsRealRootedIn (Ioo (0 : ℝ) 1) (P (ε, u)) := by
     apply (isCompact_rootCube n).eventually_forall_of_forall_eventually
     intro u _
-    apply eventually_rooted_interior_of_continuous_coeff P (0, u) 2
-      (Eventually.of_forall hPdeg)
-    · simpa only [P, zero_smul, add_zero] using hQd
-    · simpa only [P, zero_smul, add_zero] using hQm
-    · simpa only [P, zero_smul, add_zero] using hQr
-    · simpa only [P, zero_smul, add_zero] using hQs
-    · intro k
-      exact (hcoeff k).continuousAt
+    have h0 : P (0, u) = Q := by simp [P]
+    exact eventually_rooted_interior_of_continuous_coeff P (0, u) 2 (Eventually.of_forall hPdeg)
+      (h0 ▸ hQd) (h0 ▸ hQm) (h0 ▸ hQr) (h0 ▸ hQs) fun k => (hcoeff k).continuousAt
   obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.mp hnear
-  refine ⟨δ / 2, by linarith, ?_⟩
-  apply hball
-  rw [Real.dist_eq, sub_zero, abs_of_pos (by linarith : 0 < δ / 2)]
-  linarith
+  refine ⟨δ / 2, half_pos hδ, hball ?_⟩
+  rw [Real.dist_eq, sub_zero, abs_of_pos (half_pos hδ)]
+  exact half_lt_self hδ
 
 /-- One can prescribe the next monomial column so that every interval input
 of that degree passes, keeping all lower columns and rank at most three

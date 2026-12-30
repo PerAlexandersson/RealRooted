@@ -101,22 +101,15 @@ private theorem widomCoefficient_castAdd {K : Type*} [Field K] {r s : ℕ}
     have h1 (j : Fin r) : r + s - 1 - j.val = s + (r - 1 - j.val) := by lia
     have h2 (j : ℕ) : r + s - 1 - (r + j) = s - 1 - j := by lia
     cases i <;> cases j <;> simp [M, A, D, h1, h2, pow_add]
-  have hA : A.det = (∏ i : Fin r, v (Fin.castAdd s i) ^ s) *
-      ∏ i : Fin r, ∏ j ∈ Ioi i, (v (Fin.castAdd s i) - v (Fin.castAdd s j)) := by
-    rw [show A.det = _ from Matrix.det_mul_column (fun i => v (Fin.castAdd s i) ^ s)
-      (Matrix.of fun i j : Fin r => v (Fin.castAdd s i) ^ (r - 1 - j.val)), det_desc_eq_prod]
-  have hD : D.det = ∏ i : Fin s, ∏ j ∈ Ioi i, (v (Fin.natAdd r i) - v (Fin.natAdd r j)) :=
-    det_desc_eq_prod _
   have hr0 := det_vandermonde_desc_ne_zero _ (hinj.comp (Fin.castAdd_injective r s))
   have hs0 := det_vandermonde_desc_ne_zero _ (hinj.comp (Fin.natAdd_injective s r))
-  rw [det_desc_eq_prod] at hr0 hs0
-  have hM : M.det = A.det * D.det := by
-    rw [← Matrix.det_submatrix_equiv_self finSumFinEquiv, hblock, Matrix.det_fromBlocks_zero₂₁]
-  rw [widomCoefficient, show (Matrix.of fun i j : Fin (r + s) =>
-      if (j.val < r ↔ i ∈ univ.filter fun i : Fin (r + s) => i.val < r) then
-        v i ^ (r + s - 1 - j.val) else 0) = M from rfl, hM, hA, hD, det_desc_eq_prod,
-    prod_Ioi_sub_add]
-  simp only [Function.comp_apply] at hr0 hs0
+  rw [widomCoefficient]
+  change M.det / _ = _
+  rw [← Matrix.det_submatrix_equiv_self finSumFinEquiv M, hblock, Matrix.det_fromBlocks_zero₂₁,
+    show A.det = _ from Matrix.det_mul_column (fun i => v (Fin.castAdd s i) ^ s)
+      (Matrix.of fun i j : Fin r => v (Fin.castAdd s i) ^ (r - 1 - j.val)),
+    det_desc_eq_prod, det_desc_eq_prod, det_desc_eq_prod, prod_Ioi_sub_add]
+  simp only [det_desc_eq_prod, Function.comp_apply] at hr0 hs0
   field_simp
 
 private theorem widomCoefficient_comp_perm {K : Type*} [Field K] {N r : ℕ}

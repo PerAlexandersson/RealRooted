@@ -106,29 +106,19 @@ private theorem exists_quadratic_root_pair_of_le (c a ℓ t : ℝ) (hℓ : -1 �
   obtain ⟨M, hM⟩ : ∃ M, M * (1 - t ^ 2) = c * t - a :=
     ⟨_, div_mul_cancel₀ _ (by nlinarith)⟩
   have hH : 1 / (t - ℓ) < |M| + 1 / (1 - t) + 1 / (t - ℓ) := by
-    have := abs_nonneg M
-    have := one_div_pos.2 h1
-    linarith
+    linarith [abs_nonneg M, one_div_pos.2 h1]
   have hHM : 1 / (1 - t) < |M| + 1 / (1 - t) + 1 / (t - ℓ) - M := by
-    have := le_abs_self M
-    have := one_div_pos.2 h2
-    linarith
+    linarith [le_abs_self M, one_div_pos.2 h2]
   set H := |M| + 1 / (1 - t) + 1 / (t - ℓ)
   have hH0 : 0 < H := (one_div_pos.2 h2).trans hH
   have hHM0 : 0 < H - M := (one_div_pos.2 h1).trans hHM
-  refine ⟨t - 1 / H, t + 1 / (H - M), ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩
-  · have := (one_div_lt hH0 h2).mpr hH
-    linarith
-  · have := one_div_pos.2 hH0
-    linarith
-  · have := one_div_pos.2 hHM0
-    linarith
-  · have := (one_div_lt hHM0 h1).mpr hHM
-    linarith
-  · simp only [intervalLinearFactor_eval, derivative_mul, derivative_sub, derivative_X,
-      derivative_C, sub_zero, one_mul, mul_one, eval_add, eval_mul, eval_sub, eval_X, eval_C]
-    field_simp
-    linear_combination hM
+  refine ⟨t - 1 / H, t + 1 / (H - M), ⟨by linarith [(one_div_lt hH0 h2).mpr hH],
+    by linarith [one_div_pos.2 hH0]⟩, ⟨by linarith [one_div_pos.2 hHM0],
+    by linarith [(one_div_lt hHM0 h1).mpr hHM]⟩, ?_⟩
+  simp only [intervalLinearFactor_eval, derivative_mul, derivative_sub, derivative_X,
+    derivative_C, sub_zero, one_mul, mul_one, eval_add, eval_mul, eval_sub, eval_X, eval_C]
+  field_simp
+  linear_combination hM
 
 /-! ### The witnesses -/
 

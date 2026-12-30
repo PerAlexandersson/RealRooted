@@ -253,30 +253,20 @@ theorem row_root_sign (hw : w.Positive) (hz : z.Admissible) (n : ℕ) {r : ℝ}
   have hA : (A (n + 1)).eval r = -(w.b n * r * (S n).eval r) := by
     rw [auxA_succ_eq]
     simp only [eval_sub, eval_mul, eval_C, eval_X, hr.eq_zero, zero_sub]
-  have hF : (S (n + 2)).eval r =
-      w.c (n + 1) * r * (A (n + 1)).eval r +
-        w.d (n + 1) * r * (E (n + 1)).eval r := by
-    rw [row_succ w z (n + 1)]
-    simp only [eval_add, eval_mul, eval_C, eval_X, hr.eq_zero, mul_zero, zero_add]
   simp only [determinant, eval_sub, eval_mul, hr.eq_zero, zero_mul, sub_zero] at hdet
   have hAne : (A (n + 1)).eval r ≠ 0 := by
     rw [hA]
-    exact neg_ne_zero.mpr (mul_ne_zero
-      (mul_ne_zero (hw n).2.1.ne' hnegative.ne) hprev)
+    exact neg_ne_zero.mpr (mul_ne_zero (mul_ne_zero (hw n).2.1.ne' hnegative.ne) hprev)
   have hidentity : w.b n * ((S (n + 2)).eval r * (S n).eval r) =
       -(w.c (n + 1) * (A (n + 1)).eval r ^ 2 +
         w.d (n + 1) * ((E (n + 1)).eval r * (A (n + 1)).eval r)) := by
-    rw [hF]
+    rw [row_succ w z (n + 1)]
+    simp only [eval_add, eval_mul, eval_C, eval_X, hr.eq_zero, mul_zero, zero_add]
     linear_combination
       (w.c (n + 1) * (A (n + 1)).eval r + w.d (n + 1) * (E (n + 1)).eval r) * hA
-  have hpos := add_pos_of_pos_of_nonneg
-    (mul_pos (hw (n + 1)).2.2.1 (sq_pos_of_ne_zero hAne))
+  refine neg_of_mul_neg_right (hidentity.trans_lt (neg_neg_of_pos ?_)) (hw n).2.1.le
+  exact add_pos_of_pos_of_nonneg (mul_pos (hw (n + 1)).2.2.1 (sq_pos_of_ne_zero hAne))
     (mul_nonneg (hw (n + 1)).2.2.2 hdet)
-  have hweighted : w.b n * ((S (n + 2)).eval r * (S n).eval r) < 0 := by
-    rw [hidentity]
-    exact neg_neg_of_pos hpos
-  by_contra h
-  exact (not_lt_of_ge (mul_nonneg (hw n).2.1.le (le_of_not_gt h))) hweighted
 
 /-- Consecutive rows interlace and have no common root. -/
 theorem row_interlaces_and_no_common (hw : w.Positive) (hz : z.Admissible) (n : ℕ) :

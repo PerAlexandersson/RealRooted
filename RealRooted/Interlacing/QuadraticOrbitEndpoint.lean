@@ -335,27 +335,20 @@ private lemma IsPrimitive.not_summable {s : ℝ} (hH : IsPrimitive ρ r H)
       exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hy hys.le n) (hcoef n)
   have hmono := hH.strictMonoOn_phi har hpos
   have hτ0 := hH.phi_pos ha0 har hpos
-  have hτs : |phi ρ H a| < s := by
-    rw [abs_of_pos hτ0]
-    exact hs
+  have hτs : |phi ρ H a| < s := by rwa [abs_of_pos hτ0]
   have hcont : ContinuousAt (ev U) (phi ρ H a) := (hdisc.hasDerivAt_ev hτs).continuousAt
   have hle : ev U (phi ρ H a) ≤ a := by
     refine le_of_tendsto (x := 𝓝[<] (phi ρ H a)) (hcont.tendsto.mono_left nhdsWithin_le_nhds) ?_
     filter_upwards [Ioo_mem_nhdsLT hτ0] with y hy using
       (hH.ev_lt_of hm hdisc ha0 har hy.1.le (hy.2.trans hs) hy.2).le
   have hid := hH.phi_ev_of hm hdisc hτ0.le hs (hle.trans_lt har)
-  have hua : ev U (phi ρ H a) = a := by
-    by_contra hne
-    have h := hmono ⟨ev_nonneg hcoef hτ0.le, hle⟩ ⟨ha0.le, le_rfl⟩ (lt_of_le_of_ne hle hne)
-    rw [hid] at h
-    exact lt_irrefl _ h
+  have hua : ev U (phi ρ H a) = a :=
+    hmono.injOn ⟨ev_nonneg hcoef hτ0.le, hle⟩ ⟨ha0.le, le_rfl⟩ hid
   have hode := ev_inverseSeries_ode hdisc hτs
   obtain ⟨D, hD⟩ : ∃ D, D = ev (d⁄dX (inverseSeries ρ)) (phi ρ H a) := ⟨_, rfl⟩
   rw [← hUdef, hua, ← hD, phi] at hode
   have hq := hH.q_pos a har
-  have h0 : 1 - ρ * a + a ^ 2 = 0 := by
-    linear_combination (-1 : ℝ) * hode + (D * (1 - ρ * a + a ^ 2)) * hcrit
-  linarith
+  exact hq.ne' (by linear_combination (-1 : ℝ) * hode + (D * (1 - ρ * a + a ^ 2)) * hcrit)
 
 /-- The radius of the moment series is the critical value `φ a`. -/
 private lemma IsPrimitive.radius (hH : IsPrimitive ρ r H)

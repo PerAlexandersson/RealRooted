@@ -252,28 +252,21 @@ private lemma eq_natCast_of_eventuallyAnnihilated_binomial {c : ℕ → ℝ} {α
     (fun n => by rw [one_mul]; exact hrec n) h
   obtain ⟨V₁, hV₁, hV₁d⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd V hV 1
   obtain ⟨N₁, hN₁, hN₁d⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd N hN 1
-  have hv : V₁.eval 1 ≠ 0 := fun h => hV₁d (dvd_iff_isRoot.2 h)
-  have hn : N₁.eval 1 ≠ 0 := fun h => hN₁d (dvd_iff_isRoot.2 h)
   generalize V.rootMultiplicity 1 = p at hV₁
   generalize N.rootMultiplicity 1 = q at hN₁
   subst hV₁ hN₁
   have hdV := X_sub_C_mul_derivative_pow_mul 1 p V₁
   have hdN := X_sub_C_mul_derivative_pow_mul 1 q N₁
-  simp only [map_one] at hid hdV hdN
-  have hu : (X - 1 : ℝ[X]) ≠ 0 := by simpa using X_sub_C_ne_zero (1 : ℝ)
+  simp only [map_one] at hid hdV hdN hV hN
   have key : ((X - 1 : ℝ[X]) ^ p * (X - 1) ^ q) *
       (((p : ℝ[X]) - (q : ℝ[X]) - C α) * V₁ * N₁ -
         (X - 1) * (V₁ * derivative N₁ - derivative V₁ * N₁)) = 0 := by
     linear_combination hid + (X - 1 : ℝ[X]) ^ p * V₁ * hdN - (X - 1 : ℝ[X]) ^ q * N₁ * hdV
   have hbr := (mul_eq_zero.1 key).resolve_left
-    (mul_ne_zero (pow_ne_zero _ hu) (pow_ne_zero _ hu))
-  have hev : ((p : ℝ) - q - α) * V₁.eval 1 * N₁.eval 1 = 0 := by
-    have := congrArg (eval 1) hbr
-    simp only [eval_sub, eval_mul, eval_natCast, eval_C, eval_X, eval_one, sub_self,
-      zero_mul, sub_zero, eval_zero] at this
-    exact this
-  have hpq : (p : ℝ) - q - α = 0 :=
-    (mul_eq_zero.1 ((mul_eq_zero.1 hev).resolve_right hn)).resolve_right hv
+    (mul_ne_zero (left_ne_zero_of_mul hV) (left_ne_zero_of_mul hN))
+  have hpq := congrArg (eval 1) hbr
+  simp only [eval_sub, eval_mul, eval_natCast, eval_C, eval_X, eval_one, sub_self, zero_mul,
+    sub_zero, eval_zero, mul_eq_zero, ← IsRoot.def, ← dvd_iff_isRoot, hV₁d, hN₁d, or_false] at hpq
   have hqp : q < p := by exact_mod_cast (show (q : ℝ) < p by linarith)
   exact ⟨p - q, Nat.sub_pos_of_lt hqp, by rw [Nat.cast_sub hqp.le]; linarith⟩
 

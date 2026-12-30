@@ -607,8 +607,7 @@ private lemma catalan_le_succ (n : ℕ) : (catalan n : ℝ) ≤ catalan (n + 1) 
 private lemma moment_le_catalan {ρ : ℝ} (hρ : 0 ≤ ρ)
     (hm : ∀ k, 0 ≤ quadraticOrbitLimitMoment ρ k) (n : ℕ) :
     quadraticOrbitLimitMoment ρ n ≤ (2 * ρ + 1) ^ n * catalan n := by
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
+  refine Nat.strong_induction_on n fun n ih => ?_
   rcases n with _ | n
   · simp [quadraticOrbitLimitMoment_eq, quadraticOrbitLimitNewtonSum_zero]
   set K := 2 * ρ + 1 with hK
@@ -619,25 +618,18 @@ private lemma moment_le_catalan {ρ : ℝ} (hρ : 0 ≤ ρ)
     rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun kl hkl => ?_
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at hkl
-    have h1 := ih kl.1 (by lia)
-    have h2 := ih kl.2 (by lia)
     simp only [momentSeries, coeff_mk]
-    calc quadraticOrbitLimitMoment ρ kl.1 * quadraticOrbitLimitMoment ρ kl.2
-        ≤ (K ^ kl.1 * catalan kl.1) * (K ^ kl.2 * catalan kl.2) :=
-          mul_le_mul h1 h2 (hm _) (by positivity)
-      _ = K ^ n * (catalan kl.1 * catalan kl.2) := by
-          rw [← hkl, pow_add]
-          ring
+    refine (mul_le_mul (ih kl.1 (by lia)) (ih kl.2 (by lia)) (hm _) (by positivity)).trans_eq ?_
+    rw [← hkl, pow_add]
+    ring
   have hn : quadraticOrbitLimitMoment ρ n ≤ K ^ n * catalan (n + 1) :=
     (ih n (by lia)).trans (mul_le_mul_of_nonneg_left (catalan_le_succ n) (pow_nonneg hK0 n))
   have hKC : 0 ≤ K ^ n * (catalan (n + 1) : ℝ) := by positivity
-  calc quadraticOrbitLimitMoment ρ (n + 1)
-      ≤ ρ * (quadraticOrbitLimitMoment ρ n + coeff n (momentSeries ρ ^ 2)) :=
-        moment_succ_le hρ hm n
-    _ ≤ ρ * (K ^ n * catalan (n + 1) + K ^ n * catalan (n + 1)) := by gcongr
-    _ ≤ K ^ (n + 1) * catalan (n + 1) := by
-        rw [pow_succ]
-        nlinarith
+  have hK1 : K ^ (n + 1) * (catalan (n + 1) : ℝ) =
+      ρ * (K ^ n * catalan (n + 1) + K ^ n * catalan (n + 1)) + K ^ n * catalan (n + 1) := by
+    rw [pow_succ, hK]
+    ring
+  nlinarith [moment_succ_le hρ hm n, mul_le_mul_of_nonneg_left (add_le_add hn hsq) hρ]
 
 /-- If all limiting moments are nonnegative, the inverse series has a positive radius. -/
 private lemma inverseSeries_summable {ρ : ℝ} (hρ : 0 ≤ ρ)

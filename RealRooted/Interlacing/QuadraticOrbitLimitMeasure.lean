@@ -187,9 +187,7 @@ private lemma limitMoment_succ_le {ρ : ℝ} (hρ : 0 ≤ ρ)
       ρ * ∑ p ∈ Finset.antidiagonal k,
         quadraticOrbitLimitMoment ρ p.1 * quadraticOrbitLimitMoment ρ p.2 := by
   rcases k with _ | k
-  · simp only [Finset.Nat.antidiagonal_zero, Finset.sum_singleton, quadraticOrbitLimitMoment_zero,
-      zero_add, quadraticOrbitLimitMoment_one]
-    linarith
+  · simp [quadraticOrbitLimitMoment_zero, quadraticOrbitLimitMoment_one, hρ]
   have hrec := limitMoment_recursion ρ k
   have hK := coeff_kernel_le ρ hm (k + 1)
   have hm0 := quadraticOrbitLimitMoment_zero ρ
@@ -201,22 +199,15 @@ private lemma limitMoment_succ_le {ρ : ℝ} (hρ : 0 ≤ ρ)
           PowerSeries.X * PowerSeries.mk m ^ 2) ≤
       ∑ p ∈ Finset.antidiagonal k, ((k : ℝ) + 2) * (ρ * (m (p.1 + 1) * m p.2)) := by
     refine Finset.sum_le_sum fun p hp => ?_
-    have hi : (p.1 : ℝ) ≤ k := by
-      have := Finset.mem_antidiagonal.1 hp
-      exact_mod_cast (show p.1 ≤ k by lia)
-    have h1 := hm (p.1 + 1)
-    have h2 := mul_nonneg hρ (hm p.2)
-    calc ((p.1 : ℝ) + 2) * m (p.1 + 1) * PowerSeries.coeff p.2 (PowerSeries.C ρ *
-          PowerSeries.mk m - PowerSeries.X * PowerSeries.mk m ^ 2)
-        ≤ ((p.1 : ℝ) + 2) * m (p.1 + 1) * (ρ * m p.2) :=
-          mul_le_mul_of_nonneg_left (coeff_kernel_le ρ hm p.2) (by positivity)
-      _ ≤ ((k : ℝ) + 2) * m (p.1 + 1) * (ρ * m p.2) := by gcongr
-      _ = ((k : ℝ) + 2) * (ρ * (m (p.1 + 1) * m p.2)) := by ring
+    have hi : (p.1 : ℝ) ≤ k :=
+      mod_cast (Nat.le_add_right p.1 p.2).trans_eq (Finset.mem_antidiagonal.1 hp)
+    nlinarith [mul_le_mul_of_nonneg_left (coeff_kernel_le ρ hm p.2)
+      (mul_nonneg (by positivity : (0 : ℝ) ≤ p.1 + 2) (hm (p.1 + 1))),
+      mul_le_mul_of_nonneg_right (by linarith : (p.1 : ℝ) + 2 ≤ k + 2)
+        (mul_nonneg (hm (p.1 + 1)) (mul_nonneg hρ (hm p.2)))]
   rw [← Finset.mul_sum, ← Finset.mul_sum] at hsum
-  rw [Finset.Nat.sum_antidiagonal_succ] at hS ⊢
-  rw [hm0, one_mul] at hS ⊢
-  have hk : (0 : ℝ) ≤ k := k.cast_nonneg
-  nlinarith
+  rw [Finset.Nat.sum_antidiagonal_succ, hm0, one_mul] at hS ⊢
+  nlinarith [(k.cast_nonneg : (0 : ℝ) ≤ k)]
 
 /-! ### Moments of the empirical root measures and growth of the limiting moments -/
 
@@ -296,20 +287,14 @@ private lemma integrable_of_compl_Icc {μ : Measure ℝ} [IsFiniteMeasure μ] {a
 theorem eq_of_integral_pow_eq_of_compl_Icc {μ ν : Measure ℝ} [IsFiniteMeasure μ]
     [IsFiniteMeasure ν] {a b : ℝ} (hμ : μ (Set.Icc a b)ᶜ = 0) (hν : ν (Set.Icc a b)ᶜ = 0)
     (h : ∀ j : ℕ, ∫ y, y ^ j ∂μ = ∫ y, y ^ j ∂ν) : μ = ν := by
-  have key : ∀ (p : ℝ[X]) (κ : Measure ℝ) [IsFiniteMeasure κ], κ (Set.Icc a b)ᶜ = 0 →
-      ∫ y, p.eval y ∂κ = ∑ i ∈ Finset.range (p.natDegree + 1), p.coeff i * ∫ y, y ^ i ∂κ := by
-    intro p κ _ hκ
-    simp_rw [eval_eq_sum_range]
-    rw [integral_finsetSum _ fun i _ => integrable_of_compl_Icc hκ (by fun_prop)]
-    simp_rw [integral_const_mul]
   have hpoly : ∀ p : ℝ[X], ∫ y, p.eval y ∂μ = ∫ y, p.eval y ∂ν := fun p => by
-    rw [key p μ hμ, key p ν hν]
-    simp_rw [h]
-  refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun g => ?_
-  refine eq_of_forall_dist_le fun ε hε => ?_
+    simp_rw [eval_eq_sum_range]
+    rw [integral_finsetSum _ fun i _ => integrable_of_compl_Icc hμ (by fun_prop),
+      integral_finsetSum _ fun i _ => integrable_of_compl_Icc hν (by fun_prop)]
+    simp_rw [integral_const_mul, h]
+  refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun g =>
+    eq_of_forall_dist_le fun ε hε => ?_
   set c := μ.real (Set.Icc a b) + ν.real (Set.Icc a b) + 1
-  have hμr : 0 ≤ μ.real (Set.Icc a b) := measureReal_nonneg
-  have hνr : 0 ≤ ν.real (Set.Icc a b) := measureReal_nonneg
   have hc : 0 < c := by positivity
   obtain ⟨p, hp⟩ := exists_polynomial_near_of_continuousOn a b g g.continuous.continuousOn
     (ε / c) (div_pos hε hc)
@@ -321,14 +306,12 @@ theorem eq_of_integral_pow_eq_of_compl_Icc {μ ν : Measure ℝ} [IsFiniteMeasur
     refine norm_setIntegral_le_of_norm_le_const (measure_lt_top _ _) fun x hx => ?_
     rw [Real.norm_eq_abs, abs_sub_comm]
     exact (hp x hx).le
-  have h1 := hbound μ hμ
-  have h2 := hbound ν hν
-  rw [abs_sub_comm] at h2
   rw [Real.dist_eq]
   calc |∫ y, g y ∂μ - ∫ y, g y ∂ν|
       ≤ |∫ y, g y ∂μ - ∫ y, p.eval y ∂μ| + |∫ y, p.eval y ∂ν - ∫ y, g y ∂ν| :=
         (abs_sub_le _ (∫ y, p.eval y ∂μ) _).trans_eq (by rw [hpoly p])
-    _ ≤ ε / c * μ.real (Set.Icc a b) + ε / c * ν.real (Set.Icc a b) := add_le_add h1 h2
+    _ ≤ ε / c * μ.real (Set.Icc a b) + ε / c * ν.real (Set.Icc a b) :=
+        add_le_add (hbound μ hμ) ((abs_sub_comm _ _).trans_le (hbound ν hν))
     _ ≤ ε := by
         rw [← mul_add, div_mul_eq_mul_div, div_le_iff₀ hc]
         nlinarith

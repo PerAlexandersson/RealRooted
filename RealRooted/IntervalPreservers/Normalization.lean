@@ -58,29 +58,20 @@ theorem normalized_weights (v : ι → ℝ[X]) (w : ι → ℝ) (d : ℕ)
       (∀ i, v i = 0 → a i = 0) ∧
       L⁻¹ • (∑ i, w i • v i) = ∑ i, a i • ((v i).coeff d)⁻¹ • v i := by
   dsimp only
-  let L := ∑ i, w i * (v i).coeff d
-  have hi : ∀ i, 0 ≤ w i * (v i).coeff d := by
-    intro i
-    by_cases h : v i = 0
-    · simp [h]
-    · exact mul_nonneg (hw i) (hv i h).le
-  have hL : 0 < L := lt_of_le_of_ne (Finset.sum_nonneg fun i _ => hi i)
-    (Ne.symm (mt (sum_smul_eq_zero_iff v w d hw hv).mpr houtput))
-  refine ⟨hL, fun i => w i * (v i).coeff d / L, ?_, ?_, ?_, ?_⟩
-  · intro i
-    exact div_nonneg (hi i) hL.le
-  · rw [← Finset.sum_div]
-    exact div_self hL.ne'
-  · intro i hzero
-    simp [hzero]
+  have hi (i : ι) : 0 ≤ w i * (v i).coeff d :=
+    if h : v i = 0 then by simp [h] else mul_nonneg (hw i) (hv i h).le
+  have hL : 0 < ∑ i, w i * (v i).coeff d :=
+    (Finset.sum_nonneg fun i _ => hi i).lt_of_ne
+      (Ne.symm (mt (sum_smul_eq_zero_iff v w d hw hv).mpr houtput))
+  refine ⟨hL, fun i => w i * (v i).coeff d / ∑ j, w j * (v j).coeff d,
+    fun i => div_nonneg (hi i) hL.le, ?_, fun i hzero => by simp [hzero], ?_⟩
+  · rw [← Finset.sum_div, div_self hL.ne']
   · rw [Finset.smul_sum]
-    apply Finset.sum_congr rfl
-    intro i _
+    refine Finset.sum_congr rfl fun i _ => ?_
     by_cases hzero : v i = 0
     · simp [hzero]
     · rw [smul_smul, smul_smul]
       congr 1
-      change L⁻¹ * w i = (w i * (v i).coeff d / L) * ((v i).coeff d)⁻¹
       field_simp [hL.ne', (hv i hzero).ne']
 
 /-- Normalization at the common degree gives monic columns (`e:weights`). -/

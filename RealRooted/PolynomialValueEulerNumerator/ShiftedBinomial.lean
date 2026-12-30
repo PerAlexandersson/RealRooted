@@ -355,23 +355,15 @@ theorem shiftedBinomial_params_of_coeff_nonneg {α b : ℝ} (hα : -1 < α)
   norm_num at h11 h12
   rcases lt_trichotomy α 0 with hneg | rfl | hpos
   · exfalso
-    have hb1 : b ≤ 1 := by nlinarith
-    have hprod : 0 < (α - 1) * α * (α + 1) :=
-      mul_pos (mul_pos_of_neg_of_neg (by linarith) hneg) (by linarith)
-    have hcube : (b - 2) ^ 3 < 0 := Odd.pow_neg (by decide) (by linarith)
-    have := mul_neg_of_pos_of_neg (div_pos hprod (by norm_num : (0 : ℝ) < 6)) hcube
-    linarith
+    nlinarith [mul_pos (mul_pos (mul_pos_of_neg_of_neg (show α - 1 < 0 by linarith) hneg)
+      (show 0 < α + 1 by linarith)) (pow_pos (show 0 < 2 - b by nlinarith) 3)]
   · exact .inl ⟨rfl, by linarith⟩
   · have hb1 : 1 ≤ b := by nlinarith
     have hα1 : α ≤ 1 := by nlinarith
     rcases hα1.lt_or_eq with hlt | rfl
     · exfalso
-      have hb3 : b < 3 := by nlinarith
-      have hprod : 0 < (α - 2) * (α - 1) * α :=
-        mul_pos (mul_pos_of_neg_of_neg (by linarith) (by linarith)) hpos
-      have hcube : (b - 3) ^ 3 < 0 := Odd.pow_neg (by decide) (by linarith)
-      have := mul_neg_of_pos_of_neg (div_pos hprod (by norm_num : (0 : ℝ) < 6)) hcube
-      linarith
+      nlinarith [mul_pos (mul_pos (mul_pos_of_neg_of_neg (show α - 2 < 0 by linarith)
+        (show α - 1 < 0 by linarith)) hpos) (pow_pos (show 0 < 3 - b by nlinarith) 3)]
     · exact .inr ⟨rfl, by linarith⟩
 
 /-! ### Sufficiency -/

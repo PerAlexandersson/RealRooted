@@ -28,33 +28,19 @@ private theorem degree_eq_of_coeff_near (q : ℂ[X]) (hq : q ≠ 0) (D : ℕ)
     ∃ δ > 0, ∀ p : ℂ[X], p.natDegree ≤ D →
       (∀ k, ‖p.coeff k‖ ≤ M * ‖p.leadingCoeff‖) →
       (∀ k ≤ D, ‖p.coeff k - q.coeff k‖ < δ) → p.natDegree = q.natDegree := by
-  let A := ‖q.leadingCoeff‖
-  have hA : 0 < A := norm_pos_iff.mpr (leadingCoeff_ne_zero.mpr hq)
-  let δ := A / (M + 2)
-  have hδ : 0 < δ := div_pos hA (by linarith)
-  have hδeq : (M + 2) * δ = A := by
-    dsimp only [δ]
-    field_simp [show M + 2 ≠ 0 by linarith]
-  refine ⟨δ, hδ, fun p hpD hpbound hnear => ?_⟩
-  rcases lt_trichotomy p.natDegree q.natDegree with hlt | heq | hgt
-  · have hzero := coeff_eq_zero_of_natDegree_lt hlt
-    have h := hnear q.natDegree hqD
-    rw [hzero, zero_sub, norm_neg, coeff_natDegree] at h
-    change A < δ at h
-    have hnonneg : 0 ≤ M * δ := mul_nonneg hM hδ.le
-    nlinarith
-  · exact heq
-  · have hzero := coeff_eq_zero_of_natDegree_lt hgt
-    have htop := hnear p.natDegree hpD
-    rw [hzero, sub_zero, coeff_natDegree] at htop
-    have hbase := hpbound q.natDegree
-    have hnearbase := hnear q.natDegree hqD
-    have htriangle : A ≤ ‖p.coeff q.natDegree - q.coeff q.natDegree‖ +
-        ‖p.coeff q.natDegree‖ := by
-      simpa only [A, coeff_natDegree, norm_sub_rev, add_comm] using
-        norm_le_insert (p.coeff q.natDegree) (q.coeff q.natDegree)
-    have hmul := mul_le_mul_of_nonneg_left htop.le hM
-    nlinarith
+  have hA : 0 < ‖q.coeff q.natDegree‖ := norm_pos_iff.mpr (leadingCoeff_ne_zero.mpr hq)
+  obtain ⟨δ, hδ, hδeq⟩ : ∃ δ : ℝ, 0 < δ ∧ (M + 2) * δ = ‖q.coeff q.natDegree‖ :=
+    ⟨_ / (M + 2), div_pos hA (by positivity), by field_simp⟩
+  refine ⟨δ, hδ, fun p hpD hpbound hnear =>
+    le_antisymm (not_lt.1 fun hgt => ?_) (not_lt.1 fun hlt => ?_)⟩
+  · have htop := hnear p.natDegree hpD
+    rw [coeff_eq_zero_of_natDegree_lt hgt, sub_zero, coeff_natDegree] at htop
+    have htri := norm_sub_norm_le (q.coeff q.natDegree) (p.coeff q.natDegree)
+    rw [norm_sub_rev] at htri
+    nlinarith [hpbound q.natDegree, hnear q.natDegree hqD, mul_le_mul_of_nonneg_left htop.le hM]
+  · have h := hnear q.natDegree hqD
+    rw [coeff_eq_zero_of_natDegree_lt hlt, zero_sub, norm_neg] at h
+    nlinarith [mul_nonneg hM hδ.le]
 
 /-- Bounded roots prevent a degree change near a nonzero coefficient limit
 (§2, before `l:sign`). -/

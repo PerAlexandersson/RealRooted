@@ -241,30 +241,23 @@ private theorem largestRoot_derivative_pinching_difference_lt {h : ℝ[X]}
     largestRoot (derivative ((X - C a) * (X - C b) * h - (X - C μ) ^ 2 * h)) <
       largestRoot (derivative ((X - C μ) ^ 2 * h)) := by
   have hcommon := pinching_common_interlacer hh.ne_zero hhs ha hb hμ
-  have hk : ((X - C μ) * h).natDegree ≠ 0 := by
-    rw [natDegree_X_sub_C_mul hh.ne_zero]
-    lia
+  have hk : ((X - C μ) * h).natDegree ≠ 0 := by simp [natDegree_X_sub_C_mul hh.ne_zero]
   have hKQ := hcommon.2.1.derivative hk
   have hKD := hcommon.2.2.derivative hk
   have hQdeg : 0 < (derivative ((X - C μ) ^ 2 * h)).natDegree := by
     rw [natDegree_derivative, natDegree_sq_mul hh.ne_zero]
     lia
   have hQroot := (isRoot_of_mem_roots (largestRoot_mem_roots hKQ.2.1.2 hQdeg)).eq_zero
-  have hFpos : HasPosLeadingCoeff ((X - C a) * (X - C b) * h) := by
-    simpa [HasPosLeadingCoeff] using hh
   have hFdeg : ((X - C a) * (X - C b) * h).natDegree ≠ 0 := by
-    rw [natDegree_pinching hh.ne_zero]
-    lia
-  have hPeval : 0 < (derivative ((X - C a) * (X - C b) * h)).eval
-      (largestRoot (derivative ((X - C μ) ^ 2 * h))) :=
-    eval_pos_of_largestRoot_lt (((Splits.X_sub_C a).mul (Splits.X_sub_C b)).mul hhs).derivative
-      (hFpos.derivative hFdeg) hlt
+    simp [natDegree_pinching hh.ne_zero]
   have hDprops := derivative_pinching_difference_properties hh hhs hμ
-  have hDsign : 0 < (derivative ((X - C a) * (X - C b) * h - (X - C μ) ^ 2 * h)).eval
-      (largestRoot (derivative ((X - C μ) ^ 2 * h))) := by
-    rwa [derivative_sub, eval_sub, hQroot, sub_zero]
   have hDroots := hKD.roots_lt_of_eval_pos hDprops.1
-    (hKQ.roots_le_of_right fun _ ht => le_largestRoot ht) hDsign
+    (hKQ.roots_le_of_right fun _ ht => le_largestRoot ht) (by
+      rw [derivative_sub, eval_sub, hQroot, sub_zero]
+      exact eval_pos_of_largestRoot_lt
+        (((Splits.X_sub_C a).mul (Splits.X_sub_C b)).mul hhs).derivative
+        ((by simpa [HasPosLeadingCoeff] using hh :
+          HasPosLeadingCoeff ((X - C a) * (X - C b) * h)).derivative hFdeg) hlt)
   exact hDroots _ (largestRoot_mem_roots hDprops.2.1 (by rw [hDprops.2.2]; lia))
 
 /-- The coefficients of the derivative of the remainder vary continuously

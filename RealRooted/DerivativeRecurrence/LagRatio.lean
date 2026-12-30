@@ -215,30 +215,22 @@ theorem eval_derivative_next {F : ℝ[X]} {S : Finset ℝ} {c E l : ℝ} (a : �
   let H : ℝ → ℝ := fun t => E + l * t + ∑ s ∈ S, a s * (t / (t - s))
   have hrep : ∀ t, t ∉ S → F.eval t = (rootPoly c S).eval t * H t := fun t ht =>
     eval_next a h0 hdeg hlead hzero hroot ht
-  have hHx : H x = 0 := by
-    have := hrep x hx
-    rw [hF] at this
-    exact (mul_eq_zero.mp this.symm).resolve_left hG
+  have hHx : H x = 0 := (mul_eq_zero.mp ((hrep x hx).symm.trans hF)).resolve_left hG
   have hterm : ∀ s ∈ S,
       HasDerivAt (fun t => a s * (t / (t - s))) (a s * (-s / (x - s) ^ 2)) x := by
     intro s hs
     have hne : x - s ≠ 0 := sub_ne_zero.mpr fun h => hx (h ▸ hs)
-    have := ((hasDerivAt_id x).div ((hasDerivAt_id x).sub_const s) hne).const_mul (a s)
-    refine this.congr_deriv ?_
-    simp only [id_eq]; congr 2; ring
-  have hH : HasDerivAt H (l + ∑ s ∈ S, a s * (-s / (x - s) ^ 2)) x := by
-    have h1 : HasDerivAt (fun t : ℝ => E + l * t) l x := by
-      simpa using ((hasDerivAt_id x).const_mul l).const_add E
-    exact h1.add (HasDerivAt.fun_sum hterm)
-  have hprod := ((rootPoly c S).hasDerivAt x).mul hH
+    exact (((hasDerivAt_id' x).div ((hasDerivAt_id' x).sub_const s) hne).const_mul
+      (a s)).congr_deriv (by ring)
+  have hH : HasDerivAt H (l + ∑ s ∈ S, a s * (-s / (x - s) ^ 2)) x :=
+    ((((hasDerivAt_id' x).const_mul l).const_add E).add (HasDerivAt.fun_sum hterm)).congr_deriv
+      (by rw [mul_one])
   have hev : (fun t => F.eval t) =ᶠ[nhds x] fun t => (rootPoly c S).eval t * H t := by
     filter_upwards [S.finite_toSet.isClosed.isOpen_compl.mem_nhds (by simpa using hx)] with t ht
-    exact hrep t (by simpa using ht)
-  have hu := (F.hasDerivAt x).unique (hprod.congr_of_eventuallyEq hev)
-  rw [hu, hHx, mul_zero, zero_add]
-  congr 1
-  rw [sub_eq_add_neg, ← sum_neg_distrib]
-  exact congrArg _ (sum_congr rfl fun s _ => by ring)
+      using hrep t (by simpa using ht)
+  have hu := (F.hasDerivAt x).unique
+    ((((rootPoly c S).hasDerivAt x).mul hH).congr_of_eventuallyEq hev)
+  simp [hu, hHx, neg_div, sub_eq_add_neg]
 
 /-- Away from the roots, the derivative of `rootPoly c S` is its value times the sum of
 `1 / (t - s)` over the roots. -/

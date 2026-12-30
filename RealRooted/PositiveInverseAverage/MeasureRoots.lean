@@ -201,9 +201,7 @@ theorem nonconcentrated_iff_of_moments_eq (hμ : HasMoments μ)
     (hmom : ∀ k ≤ n, ∫ s, s ^ k ∂μ = ∑ i, w i * t i ^ k) :
     Nonconcentrated w t ↔ ¬ ∃ c, ∀ᵐ s ∂μ, s = c := by
   have hsq : ∀ c : ℝ, ∫ s, (c - s) ^ 2 ∂μ = ∑ i, w i * (c - t i) ^ 2 := fun c => by
-    have hd : ((C c - X) ^ 2).natDegree ≤ n := by
-      refine le_trans ?_ hn
-      compute_degree
+    have hd : ((C c - X) ^ 2).natDegree ≤ n := (by compute_degree : _ ≤ 2).trans hn
     simpa using integral_eval_eq_sum hμ hmom hd
   constructor
   · rintro hnc ⟨c, hc⟩
@@ -218,17 +216,12 @@ theorem nonconcentrated_iff_of_moments_eq (hμ : HasMoments μ)
     refine hnot ⟨c, ?_⟩
     have h0 : ∫ s, (c - s) ^ 2 ∂μ = 0 := by
       rw [hsq c]
-      refine sum_eq_zero fun i _ => ?_
-      by_cases hi : w i = 0
-      · rw [hi, zero_mul]
-      · rw [hc i hi, sub_self]
-        ring
+      exact sum_eq_zero fun i _ => if hi : w i = 0 then by simp [hi] else by simp [hc i hi]
     have hint := hμ.integrable_eval ((C c - X) ^ 2)
     simp only [eval_pow, eval_sub, eval_C, eval_X] at hint
     filter_upwards [(integral_eq_zero_iff_of_nonneg (fun s => sq_nonneg (c - s)) hint).mp h0]
       with s hs
-    have hs' : (c - s) ^ 2 = 0 := hs
-    linarith [pow_eq_zero_iff (n := 2) two_ne_zero |>.mp hs']
+    exact (sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 hs)).symm
 
 end Transfer
 
