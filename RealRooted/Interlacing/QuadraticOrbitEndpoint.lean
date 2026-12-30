@@ -64,8 +64,10 @@ The asymptotics of `b(ρ)` are in `QuadraticOrbitEndpointAsymptotics`, and full 
 `ρ = 2` (the Marchenko–Pastur law) in `QuadraticOrbitMarchenkoPastur`, and full support for
 `ρ > 2` (§3) in `QuadraticOrbitFullSupport`. The edge behaviour (§4: no atoms, edge mass
 bounds, Cauchy transform asymptotics) is in `QuadraticOrbitEdges` and the real-variable part
-of the critical strip (§5) in `QuadraticOrbitCriticalStrip`; pointwise density asymptotics
-and the measure-level statements on the strip are not formalized.
+of the critical strip (§5) in `QuadraticOrbitCriticalStrip` and `QuadraticOrbitStripMonotone`;
+the density and its edge asymptotics are in `QuadraticOrbitDensity` and
+`QuadraticOrbitAbsolutelyContinuous`. The measure-level statements on the strip are not
+formalized.
 -/
 
 public section
