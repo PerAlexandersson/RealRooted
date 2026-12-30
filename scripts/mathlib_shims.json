@@ -2664,6 +2664,16 @@
     },
     {
       "sources": [
+        "RealRooted/Mathlib/RingTheory/PowerSeries/ChooseMulChoose.lean"
+      ],
+      "modules": [
+        "Mathlib.RingTheory.PowerSeries.ChooseMulChoose"
+      ],
+      "note": "Speculative target module generated from the shim tree; no upstream PR or attribution has been recorded yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
         "RealRooted/Mathlib/RingTheory/PowerSeries/LagrangeInversion.lean"
       ],
       "modules": [

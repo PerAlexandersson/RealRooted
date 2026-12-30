@@ -3550,3 +3550,5 @@ public import RealRooted.Interlacing.QuadraticOrbitCubeRootDensity
 public import RealRooted.Interlacing.QuadraticOrbitLowerExistence
 public import RealRooted.Toeplitz.MixedSignInterlacing
 public import RealRooted.MatrixInterlacing.WeightedThreeStateStripEventual
+public import RealRooted.CombinatorialExamples.CaoFu.WheelCount
+public import RealRooted.Mathlib.RingTheory.PowerSeries.ChooseMulChoose

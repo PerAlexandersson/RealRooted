@@ -43,6 +43,8 @@ order-preserving maps from `C_(2r)` to the chain `{0, …, q}`. We prove:
 
 The identification of the image of `Φ_q` with `q P(N_r) ∩ ℤ^E` (Lemma 2.1, which uses the
 vertex description of order polytopes and matroid base polytopes) is not formalized here.
+`CaoFu.WheelCount` proves that the image is an explicit cyclic set of lattice points cut out by
+rank inequalities of the whirl, and the wheel (`λ = 1`) count with numerator `pencil n 1`.
 
 The carrier of `C_(2r)` is `Fin r ⊕ Fin r`. The element `inl i` is the maximal element
 `2(i+1)` of Cao–Fu, and `inr j` is the minimal element `2j+3` (indices modulo `2r`), which
