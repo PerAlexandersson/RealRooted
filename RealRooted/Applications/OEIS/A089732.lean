@@ -4,6 +4,7 @@ public import RealRooted.PFPolynomial
 public import RealRooted.MultiplierSequence
 public import RealRooted.MultiplierSequence.Cubic
 public import RealRooted.CombinatorialExamples.PathPowerClique
+public import RealRooted.MultiplierSequence.CubicPath
 import Mathlib.Tactic
 
 /-!
@@ -30,13 +31,6 @@ def A089732 : ℕ → ℝ[X]
       (((m + 1 - k).choose k : ℝ) * ((m + 1 - k).choose (k + 1) : ℝ) /
         (m + 1 - k : ℕ)) * X ^ k
 
-private lemma pathPowerCliquePolynomial_two_natDegree_le (m : ℕ) :
-    (pathPowerCliquePolynomial 2 m).natDegree ≤ m / 2 := by
-  apply natDegree_le_iff_coeff_eq_zero.mpr
-  intro k hk
-  simp only [coeff_pathPowerCliquePolynomial, Nat.reduceSub, one_mul]
-  rw [Nat.choose_eq_zero_of_lt (by lia : m - k < k), Nat.cast_zero]
-
 private lemma peaklessMotzkin_coeff (m k : ℕ) (hk : k ≤ m / 2) :
     ((m + 1 - k).choose k : ℝ) * ((m + 1 - k).choose (k + 1) : ℝ) /
         (m + 1 - k : ℕ) =
@@ -62,14 +56,17 @@ theorem A089732_add_one_eq_diagonalOperator (m : ℕ) :
   · rw [ite_eq_right (by lia), Nat.choose_eq_zero_of_lt (by lia : m - k < k)]
     simp
 
+/-- Each positive-index row is the cubic path row at weight one. -/
+theorem A089732_add_one_eq_row (m : ℕ) : A089732 (m + 1) = CubicPath.row 1 m :=
+  A089732_add_one_eq_diagonalOperator m
+
 /-- Every peakless Motzkin row is PF, including row zero. -/
 theorem A089732_isPFPolynomial (n : ℕ) : IsPFPolynomial (A089732 n) := by
   cases n with
   | zero => exact IsPFPolynomial.one
   | succ m =>
-      rw [A089732_add_one_eq_diagonalOperator]
-      exact (isPFPolynomial_pathPowerCliquePolynomial 2 m).diagonalOperator_cubicMultiplier m
-        (pathPowerCliquePolynomial_two_natDegree_le m) zero_le_one
+      rw [A089732_add_one_eq_row]
+      exact CubicPath.row_isPFPolynomial 1 zero_le_one m
 
 /-- Every peakless Motzkin row splits over the reals. -/
 theorem A089732_splits (n : ℕ) : (A089732 n).Splits :=

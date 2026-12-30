@@ -7,6 +7,7 @@ module
 
 public import RealRooted.BinaryRunTransformation.MultiplierMotzkin
 public import RealRooted.BinaryRunTransformation.Coefficients
+public import RealRooted.BinaryRunTransformation.WeightedFactorial
 public import Mathlib.Algebra.Polynomial.Splits
 import RealRooted.BinaryRunTransformation.Continuation
 import RealRooted.MultiplierSequence.InvPochhammer
@@ -220,5 +221,9 @@ theorem pointingModel_natDegree (n : ℕ) : (pointingModel n).natDegree = n / 2 
 /-- The model has exactly `n/2` negative real roots, counted with multiplicity. -/
 theorem pointingModel_roots_card (n : ℕ) : (pointingModel n).roots.card = n / 2 := by
   rw [← (pointingModel_splits n).natDegree_eq_card_roots, pointingModel_natDegree]
+
+/-- The model is the case `b = w = 1` of the weighted binary-run family. -/
+theorem pointingModel_eq_row (n : ℕ) : pointingModel n = WeightedBinaryRun.row 1 1 n := by
+  rw [pointingModel, WeightedBinaryRun.row, WeightedBinaryRun.input_one_one_eq_motzkin]
 
 end RealRooted.A114580

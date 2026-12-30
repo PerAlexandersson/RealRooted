@@ -5,6 +5,7 @@ public import RealRooted.MultiplierSequence
 public import RealRooted.Applications.OEIS.A273717Coefficients
 public import RealRooted.MultiplierSequence.Cubic
 public import RealRooted.CombinatorialExamples.PathPowerClique
+public import RealRooted.MultiplierSequence.CubicPath
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Tactic
 
@@ -110,6 +111,15 @@ theorem A273717_eq_diagonalOperator (m : ℕ) :
   · rw [A273717_coeff_eq_Pc, a273717Coeff_eq_path_mul m k (by lia), mul_comm]
   · rw [A273717_above m k (by lia), coeff_eq_zero_of_natDegree_lt
       (lt_of_le_of_lt (a273717Path_natDegree_le m) (by lia)), mul_zero]
+
+/-- The native A273717 row is a rescaled cubic path row at weight `1/2`. -/
+theorem A273717_eq_row (m : ℕ) :
+    A273717 m = C ((2 : ℝ) ^ m) * (CubicPath.row (1 / 2) m).comp (C (1 / 4 : ℝ) * X) := by
+  rw [A273717_eq_diagonalOperator]
+  ext k
+  simp only [coeff_diagonalOperator, a273717Path, CubicPath.row, coeff_C_mul,
+    comp_C_mul_X_coeff]
+  ring
 
 /-- Every native A273717 row is a PF polynomial, including the two constant seed rows. -/
 theorem A273717_isPFPolynomial (m : ℕ) : IsPFPolynomial (A273717 m) := by

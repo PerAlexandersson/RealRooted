@@ -2,8 +2,8 @@ module
 
 public import RealRooted.BinaryRunTransformation.Coefficients
 public import RealRooted.PFPolynomial
+public import RealRooted.BinaryRunTransformation.MultiplierMotzkin
 import RealRooted.BinaryRunTransformation.Continuation
-import RealRooted.BinaryRunTransformation.MultiplierMotzkin
 import RealRooted.MultiplierSequence.InvPochhammer
 import RealRooted.Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Data.Nat.Choose.Cast
@@ -166,7 +166,8 @@ theorem input_zero_left (w : ℝ) (n : ℕ) :
       · exact coefficient_eq_zero_of_lt 0 w (by lia)
     simp [hc, coeff_monomial, hk]
 
-private theorem input_one_one_eq_motzkin (n : ℕ) :
+/-- At `b = w = 1` the weighted input is the inverse-factorial Motzkin input of A114580. -/
+theorem input_one_one_eq_motzkin (n : ℕ) :
     input 1 1 n = motzkinWeightedInput (fun k ↦ ((k + 1).factorial : ℝ)⁻¹) n := by
   ext k
   rw [coeff_input, coeff_motzkinWeightedInput]

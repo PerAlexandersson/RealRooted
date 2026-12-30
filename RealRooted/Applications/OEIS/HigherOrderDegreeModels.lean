@@ -44,7 +44,9 @@ def polynomial : ℕ → ℝ[X]
   | 2 => 4 * X
   | n + 3 => nextRow n (polynomial (n + 2)) (polynomial (n + 1)) (polynomial n)
 
-private theorem polynomial_closed_pair (k : ℕ) :
+/-- Closed forms of the A367873 model rows: even rows are monomials and odd rows are a
+monomial times a linear factor. -/
+theorem polynomial_closed_pair (k : ℕ) :
     polynomial (2 * k) = C (2 * (k : ℝ) ^ 2 + (k : ℝ) + 1) * X ^ k ∧
       polynomial (2 * k + 1) =
         C ((k : ℝ) ^ 2 + (k : ℝ) + 1) * X ^ (k + 1) +
@@ -138,6 +140,76 @@ theorem leadingCoeff_pos_of_recurrence
   rw [sequence_eq_of_same_finite_recurrence (k := 3)
     (op := fun n w ↦ nextRow n (w 2) (w 1) (w 0)) hinit hrec polynomial_step n]
   exact polynomial_leadingCoeff_pos n
+
+/-- Every A367873 model row is nonzero. -/
+theorem polynomial_ne_zero (n : ℕ) : polynomial n ≠ 0 :=
+  fun h ↦ (polynomial_leadingCoeff_pos n).ne' (by rw [h, leadingCoeff_zero])
+
+/-- Odd model rows factor as `X^k ((k^2+k+1)X + (k+1)^2)`. -/
+theorem polynomial_odd_eq (k : ℕ) :
+    polynomial (2 * k + 1) =
+      X ^ k * (C ((k : ℝ) ^ 2 + (k : ℝ) + 1) * X + C (((k : ℝ) + 1) ^ 2)) := by
+  rw [(polynomial_closed_pair k).2]
+  ring
+
+/-- Every A367873 model row is real-rooted. -/
+theorem polynomial_splits (n : ℕ) : (polynomial n).Splits := by
+  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
+  · rw [(polynomial_closed_pair k).1]
+    exact (Splits.C _).mul (Splits.X_pow _)
+  · rw [polynomial_odd_eq]
+    exact (Splits.X_pow _).mul (Splits.of_natDegree_le_one (by compute_degree))
+
+/-- Every zero of an A367873 model row lies in `[-4/3, 0]`. The endpoint `-4/3` is the
+nonzero root of row three. -/
+theorem roots_polynomial_mem (n : ℕ) {r : ℝ} (hr : r ∈ (polynomial n).roots) :
+    -4 / 3 ≤ r ∧ r ≤ 0 := by
+  have h := (mem_roots (polynomial_ne_zero n)).1 hr
+  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
+  · rw [(polynomial_closed_pair k).1, IsRoot, eval_mul, eval_C, eval_pow, eval_X] at h
+    have h0 := (pow_eq_zero_iff'.1 ((mul_eq_zero.1 h).resolve_left
+      (even_coefficient_pos k).ne')).1
+    constructor <;> linarith
+  · rw [polynomial_odd_eq, IsRoot, eval_mul, eval_pow, eval_X] at h
+    rcases mul_eq_zero.1 h with h0 | h1
+    · have := (pow_eq_zero_iff'.1 h0).1
+      constructor <;> linarith
+    · simp only [eval_add, eval_mul, eval_C, eval_X] at h1
+      have hb := odd_coefficient_pos k
+      have hr0 : r < 0 := by nlinarith [sq_nonneg ((k : ℝ) + 1)]
+      exact ⟨by nlinarith [sq_nonneg ((k : ℝ) - 1)], hr0.le⟩
+
+/-- The zero root of model row `n` has multiplicity exactly `n / 2`. -/
+theorem rootMultiplicity_zero_polynomial (n : ℕ) :
+    (polynomial n).rootMultiplicity 0 = n / 2 := by
+  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
+  · have hk : 2 * k / 2 = k := by lia
+    rw [hk, (polynomial_closed_pair k).1, rootMultiplicity_C_mul (even_coefficient_pos k).ne',
+      ← sub_zero (X : ℝ[X]), ← map_zero C, rootMultiplicity_X_sub_C_pow]
+  · have hk : (2 * k + 1) / 2 = k := by lia
+    have hq : (C ((k : ℝ) ^ 2 + (k : ℝ) + 1) * X + C (((k : ℝ) + 1) ^ 2)) ≠ 0 := by
+      intro h
+      have := congrArg (eval 0) h
+      simp only [eval_add, eval_mul, eval_C, eval_X, mul_zero, zero_add, eval_zero] at this
+      exact absurd this (by positivity)
+    have hX : (X : ℝ[X]) ^ k = (X - C 0) ^ k := by simp
+    rw [hk, polynomial_odd_eq, mul_comm, hX, rootMultiplicity_mul_X_sub_C_pow hq,
+      rootMultiplicity_eq_zero, zero_add]
+    rw [IsRoot.def]
+    simp only [eval_add, eval_mul, eval_C, eval_X, mul_zero, zero_add]
+    positivity
+
+/-- Every sequence with the A367873 initial rows and update is nonzero, real-rooted, and has
+its zeros in `[-4/3, 0]`. -/
+theorem splits_of_recurrence
+    {P : ℕ → ℝ[X]}
+    (hinit : ∀ i < 3, P i = polynomial i)
+    (hrec : ∀ n, P (n + 3) = nextRow n (P (n + 2)) (P (n + 1)) (P n))
+    (n : ℕ) :
+    P n ≠ 0 ∧ (P n).Splits ∧ ∀ r ∈ (P n).roots, -4 / 3 ≤ r ∧ r ≤ 0 := by
+  rw [sequence_eq_of_same_finite_recurrence (k := 3)
+    (op := fun n w ↦ nextRow n (w 2) (w 1) (w 0)) hinit hrec polynomial_step n]
+  exact ⟨polynomial_ne_zero n, polynomial_splits n, fun r hr ↦ roots_polynomial_mem n hr⟩
 
 end A367873
 
