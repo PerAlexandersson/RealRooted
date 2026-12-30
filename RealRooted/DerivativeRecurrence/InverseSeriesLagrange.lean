@@ -122,37 +122,29 @@ private lemma inv_sq_mul_binomialSeries (c N : ℝ) (K : ℕ) :
   set u := (1 + C c * X)⁻¹
   set b := binomialSeries ℝ (-1 : ℝ)
   have hu : (1 + C c * X) * u = 1 := PowerSeries.mul_inv_cancel _ (by simp)
-  have hb := one_add_X_mul_binomialSeries_neg_one
   set q := C (1 - c) * X * b
   set v := (1 + X) * u
   have hqv : (1 - q) * v = 1 := by
     simp only [q, v, map_sub, map_one]
-    linear_combination hu - (1 - C c) * X * u * hb
+    linear_combination hu - (1 - C c) * X * u * one_add_X_mul_binomialSeries_neg_one
   have hB : binomialSeries ℝ N = binomialSeries ℝ (N - 2) * (1 + X) ^ 2 := by
-    have h2 : binomialSeries ℝ (2 : ℝ) = (1 + X) ^ 2 := by
-      simpa using binomialSeries_nat (A := ℝ) (R := ℝ) 2
-    rw [← h2, ← binomialSeries_add]
-    congr 1
-    ring
+    rw [← binomialSeries_nat (A := ℝ) (R := ℝ) 2, ← binomialSeries_add]
+    ring_nf
   have hterm (j : ℕ) : binomialSeries ℝ (N - 2) * ((j : PowerSeries ℝ) + 1) * q ^ j =
       C (((j : ℝ) + 1) * (1 - c) ^ j) * X ^ j * binomialSeries ℝ (N - j - 2) := by
     have hj : binomialSeries ℝ (N - j - 2) = binomialSeries ℝ (N - 2) * b ^ j := by
       rw [binomialSeries_pow, ← binomialSeries_add]
-      congr 1
-      ring
+      ring_nf
     rw [hj, map_mul, map_pow, map_add, map_natCast, map_one]
     ring
   refine ⟨binomialSeries ℝ (N - 2) * (C (1 - c) * b) ^ K * ((K + 1) - K * q) * v ^ 2, ?_⟩
   have hv : u ^ 2 * binomialSeries ℝ N = binomialSeries ℝ (N - 2) * v ^ 2 := by
     rw [hB]
     ring
-  have hs := sq_eq_sum_add_pow_mul hqv K
-  rw [hv]
-  conv_lhs => rw [hs, mul_add, mul_sum]
+  conv_lhs => rw [hv, sq_eq_sum_add_pow_mul hqv K, mul_add, mul_sum]
   congr 1
   · exact sum_congr rfl fun j _ ↦ by rw [← mul_assoc, hterm]
-  · simp only [q]
-    ring
+  · ring
 
 /-- The `j`-th term `(j + 1) (1 - c)^j binom(p n - j - 2, n - 1 - j)` of the Lagrange coefficient
 formula for `[zⁿ] g_c` (issue #2736, Section 3). -/

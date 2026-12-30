@@ -288,19 +288,9 @@ theorem affineOrderTwoV_exists_strictMono_roots {β K : ℝ} (hK : 0 < K) {p : �
     ⟨affineOrderTwoV_isRoot_mem_Ioo hK hp0 hroots (hmem j), ?_⟩⟩
   · conv_lhs => rw [hVs.eq_prod_roots_of_monic hVm, ← hval, Multiset.map_map]
     rfl
-  · have h := affineOrderTwoF_eval_mul_derivative_neg hK hp0 hroots (hmem j)
-    have hd : (derivative (affineOrderTwoV β K p)).eval (ξ j) ≠ 0 := fun h0 => by
-      rw [h0, mul_zero] at h
-      exact lt_irrefl _ h
-    have hsq : 0 < (derivative (affineOrderTwoV β K p)).eval (ξ j) ^ 2 :=
-      lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2 hd))
-    have : affineOrderTwoResidue β K p (ξ j) = -((affineOrderTwoF β K p).eval (ξ j) *
-        (derivative (affineOrderTwoV β K p)).eval (ξ j)) /
-          (derivative (affineOrderTwoV β K p)).eval (ξ j) ^ 2 := by
-      rw [affineOrderTwoResidue]
-      field_simp
-    rw [this]
-    exact div_pos (by linarith) hsq
+  · rw [affineOrderTwoResidue, neg_div]
+    exact neg_pos.2 (div_neg_iff.2 (mul_neg_iff.1
+      (affineOrderTwoF_eval_mul_derivative_neg hK hp0 hroots (hmem j))))
 
 /-- **Arrowhead representation (issue #2187).** Let `K > 0`, `η > 0`, and let `p` be monic of
 degree `m + 1 ≥ 2` with roots in the open disk `|u + β| < √K`.  List the roots of `V_p`

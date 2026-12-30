@@ -310,34 +310,26 @@ private theorem ray_generator_of_preserves (T : Module.End ℝ ℝ[X]) (N : ℕ)
   have ha : 0 ≤ (finiteEndomorphismLog N T X).coeff 0 := by
     simpa using coeff_finiteEndomorphismLog_nonneg T N hT (by lia) hpres monic_X
       (by simp; lia) (IsRealRootedIn.X (by simp)) (k := 0) (by simp)
-  have he : 0 ≤ (differentialCoefficient (finiteEndomorphismLog N T) 2).eval 0 := by
+  have hc0 : (differentialCoefficient (finiteEndomorphismLog N T) 2).coeff 0 = 0 := by
+    rw [coeff_zero_eq_eval_zero]
+    refine (eval_differentialCoefficient_two_nonpos T N hT hpres (r := 0) le_rfl hN).antisymm ?_
     have h := coeff_finiteEndomorphismLog_nonneg T N hT (by lia) hpres (monic_X.pow 2)
       (by simp; lia) ((IsRealRootedIn.X (by simp)).pow 2) (k := 0) (by simp)
     rw [coeff_zero_eq_eval_zero, show (X : ℝ[X]) ^ 2 = (X - C 0) ^ 2 by simp,
       eval_apply_X_sub_C_pow _ hN] at h
-    norm_num at h
-    exact h
-  have hc0 : (differentialCoefficient (finiteEndomorphismLog N T) 2).coeff 0 = 0 := by
-    rw [coeff_zero_eq_eval_zero]
-    exact le_antisymm (eval_differentialCoefficient_two_nonpos T N hT hpres
-      (show (0 : ℝ) ∈ Set.Iic 0 from le_rfl) hN) he
+    simpa using h
   have hq2 : differentialCoefficient (finiteEndomorphismLog N T) 2 =
       C ((differentialCoefficient (finiteEndomorphismLog N T) 2).coeff 1) * X := by
-    conv_lhs => rw [eq_X_add_C_of_natDegree_le_one
-      (natDegree_differentialCoefficient_log_two_le T N hT hN)]
-    rw [hc0, C_0, add_zero]
+    simpa [hc0] using eq_X_add_C_of_natDegree_le_one
+      (natDegree_differentialCoefficient_log_two_le T N hT hN)
   have hb : 0 ≤ (differentialCoefficient (finiteEndomorphismLog N T) 2).coeff 1 := by
-    have h := eval_differentialCoefficient_two_nonpos T N hT hpres
-      (show (-1 : ℝ) ∈ Set.Iic 0 by norm_num) hN
-    rw [hq2] at h
-    simp only [eval_mul, eval_C, eval_X] at h
-    linarith
-  obtain ⟨b, hbq, hb0⟩ : ∃ b : ℝ,
-      differentialCoefficient (finiteEndomorphismLog N T) 2 = C b * X ∧ 0 ≤ b := ⟨_, hq2, hb⟩
-  refine ⟨_, b, ha, hb0, fun p hp => ?_⟩
+    have h := hq2 ▸ eval_differentialCoefficient_two_nonpos T N hT hpres (r := -1) (by simp) hN
+    simpa using h
+  refine ⟨_, _, ha, hb, fun p hp => ?_⟩
   rw [apply_eq_of_differentialCoefficient _ hN (differentialCoefficient_log_zero T N hT)
     (fun m hm hmN => differentialCoefficient_eq_zero_of_infinite T N hT (Set.Iic_infinite 0)
-      hpres hm hmN) hp, differentialCoefficient_log_one T N hT (by lia), hbq]
+      hpres hm hmN) hp, differentialCoefficient_log_one T N hT (by lia), hq2]
+  simp
 
 /-! ## The ray: sufficiency -/
 

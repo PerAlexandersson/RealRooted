@@ -571,14 +571,8 @@ theorem le_morrisChoiceExp_of_morrisWeight_ne_zero {m : ℕ} {φ : Fin m × Fin 
     rw [← Nat.cast_sum, ← Nat.cast_sum, sum_eq_of_morrisWeight_ne_zero h,
       sum_morrisStaircaseExp]
   have hpre : ∑ i, (if i.val < k then (a i : ℤ) - d i else 0) ≤ 0 := by
-    have := prefix_le_of_morrisWeight_ne_zero h k
-    rw [sum_filter, sum_filter] at this
-    have hz : ((∑ i : Fin m, if i.val < k then a i else 0 : ℕ) : ℤ) ≤
-        ((∑ i : Fin m, if i.val < k then d i else 0 : ℕ) : ℤ) := by exact_mod_cast this
-    push_cast [Nat.cast_ite, Nat.cast_zero] at hz
-    rw [← sub_nonpos, ← sum_sub_distrib] at hz
-    refine le_of_eq_of_le (sum_congr rfl fun i _ => ?_) hz
-    split_ifs <;> ring
+    rw [← sum_filter, sum_sub_distrib, sub_nonpos]
+    exact_mod_cast prefix_le_of_morrisWeight_ne_zero h k
   have hpt (i : Fin m) : ((m - a i : ℕ) : ℤ) +
       ((a i : ℤ) - d i - if i.val < k then (a i : ℤ) - d i else 0) ≤ c i := by
     have hi := i.isLt
@@ -587,11 +581,8 @@ theorem le_morrisChoiceExp_of_morrisWeight_ne_zero {m : ℕ} {φ : Fin m × Fin 
     split_ifs with hik <;> lia
   have htot := sum_le_sum fun i (_ : i ∈ (univ : Finset (Fin m))) => hpt i
   rw [sum_add_distrib, sum_sub_distrib, sum_sub_distrib, hd, sub_self, zero_sub] at htot
-  have hN : ((morrisHStarOrder m : ℕ) : ℤ) = ∑ i, ((m - a i : ℕ) : ℤ) := by
-    rw [← sum_sub_morrisStaircaseExp, Nat.cast_sum]
-  have : (morrisHStarOrder m : ℤ) ≤ ∑ i, (c i : ℤ) := by linarith
-  rw [hC]
-  exact_mod_cast this
+  rw [hC, ← Nat.cast_le (α := ℤ), Nat.cast_sum, ← sum_sub_morrisStaircaseExp, Nat.cast_sum]
+  linarith
 
 
 /-- A nonzero coefficient `s^c t^b` of `G_m(s, t)` has `2c + b = m(m+1)` and `c ≥ N`. -/

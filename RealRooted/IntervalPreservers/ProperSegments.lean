@@ -57,31 +57,23 @@ theorem complex_segment_exact_iff_tests_proper (n : ℕ) (a b : ℝ) (hab : a < 
   · intro h p hpd hp
     by_cases hp0 : p = 0
     · simpa only [hp0, map_zero] using admissible_zero J
-    have hroots := hp.resolve_left hp0
     let L : ℝ := b - a
-    have hL : 0 < L := sub_pos.mpr hab
-    have hLC : (L : ℂ) ≠ 0 := by exact_mod_cast hL.ne'
+    have hLC : (L : ℂ) ≠ 0 := by exact_mod_cast (sub_pos.mpr hab).ne'
     let R := complexAffineInput (L : ℂ)⁻¹ (-(a : ℂ) / (L : ℂ))
     let F := complexAffineInput (L : ℂ) (a : ℂ)
     let V : ℂ[X] →ₗ[ℂ] ℂ[X] := T.comp R
     have hV : PassesTests n J V := by
       intro i j m hsum t ht
       have ht' : a + (b - a) * t ∈ Icc a b := by
-        have hnn : 0 ≤ b - a := (sub_pos.mpr hab).le
-        constructor <;> nlinarith [ht.1, ht.2]
-      have hc := (h i j m hsum (a + (b - a) * t) ht').smul
-        ((((b - a : ℝ) : ℂ)⁻¹) ^ (i + j + m))
+        constructor <;> nlinarith [ht.1, ht.2, sub_pos.mpr hab]
       change Admissible J (T (complexAffineInput _ _ _))
       rw [complexAffineInput_test a b hab, map_smul]
-      exact hc
-    have hqdeg : (F p).natDegree = n := by
-      rw [complexAffineInput_natDegree _ _ hLC, hpd]
-    have hqroot : Admissible (Icc (0 : ℝ) 1) (F p) :=
-      Or.inr (complexAffineInput_source_roots a b hab p hroots)
-    have hout := complex_exact_degree_scalar_proper n J hJ V hV (F p) hqdeg hqroot
-    change Admissible J (T (complexAffineInput (L : ℂ)⁻¹ (-(a : ℂ) / (L : ℂ))
-      (complexAffineInput (L : ℂ) (a : ℂ) p))) at hout
-    rwa [(complexAffineInput_inverse (L : ℂ) (a : ℂ) hLC p).1] at hout
+      exact (h i j m hsum _ ht').smul _
+    have hout := complex_exact_degree_scalar_proper n J hJ V hV (F p)
+      (by rw [complexAffineInput_natDegree _ _ hLC, hpd])
+      (Or.inr (complexAffineInput_source_roots a b hab p (hp.resolve_left hp0)))
+    rwa [show V (F p) = T p from congrArg T (complexAffineInput_inverse (L : ℂ) (a : ℂ) hLC p).1]
+      at hout
 
 /-- All input degrees through `N` on a general compact source segment
 (`thm:interval`). -/
