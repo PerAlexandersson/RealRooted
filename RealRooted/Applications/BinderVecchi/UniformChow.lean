@@ -135,18 +135,13 @@ theorem isPFPolynomial_chowUniform {r n : ℕ} (hr : 1 ≤ r) (hrn : r ≤ n) :
 theorem isPFPolynomial_augChowUniform {r n : ℕ} (hr : 1 ≤ r) (hrn : r ≤ n) :
     IsPFPolynomial (augChowUniform r n) := by
   obtain ⟨d, rfl⟩ : ∃ d, r = d + 1 := ⟨r - 1, by lia⟩
-  have hrow := EulerianTransform.row_reflectionInterlacing d
-  have hscaled := scaledRow_reflectionInterlacing (c := magicWeight (d + 1) n)
-    (fun k _ => magicWeight_nonneg _ _ _) (by simpa [EulerianTransform.row] using hrow)
-  have hsum := scaledRow_sum (EulerianTransform.basisImage d) d (magicWeight (d + 1) n)
-  have hQ : (scaledRow (EulerianTransform.basisImage d) d (magicWeight (d + 1) n)).sum =
-      EulerianTransform.transform (uniformPolynomial (d + 1) n) := by
-    rw [hsum, uniformPolynomial_eq_magicExpansion hr hrn, Nat.add_sub_cancel,
-      EulerianTransform.transform_magicExpansion]
-  have := isPF_chowS_head hscaled
-  rw [hQ] at this
-  rw [augChowUniform, add_comm]
-  exact this
+  have h := isPF_chowS_head (scaledRow_reflectionInterlacing (c := magicWeight (d + 1) n)
+    (fun k _ => magicWeight_nonneg _ _ _)
+    (by simpa [EulerianTransform.row] using EulerianTransform.row_reflectionInterlacing d))
+  rw [scaledRow_sum] at h
+  rw [augChowUniform, uniformPolynomial_eq_magicExpansion hr hrn, Nat.add_sub_cancel,
+    EulerianTransform.transform_magicExpansion, add_comm]
+  exact h
 
 private theorem coeff_zero_chowS_term (N : ℕ) (p : ℝ[X]) : (X * chowS N p).coeff 0 = 0 := by
   simp

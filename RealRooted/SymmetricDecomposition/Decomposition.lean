@@ -519,18 +519,14 @@ theorem rdDecomposition_eq_formula_of_isRdDecomposition {d : ℕ} {p a b : ℝ[X
 theorem isRdDecomposition_fPolynomial_of_isIdDecomposition {d : ℕ} {h a b : ℝ[X]}
     (hd : h.natDegree ≤ d) (hid : IsIdDecomposition d h a b) :
     IsRdDecomposition d (fPolynomial d h) (fPolynomial d a) (fPolynomial (d - 1) b) := by
-  rcases hid with ⟨hab, had, hbd, hfixA, hfixB⟩
-  refine ⟨?_, fPolynomial_natDegree_le d a, fPolynomial_natDegree_le (d - 1) b, ?_, ?_⟩
-  · cases d with
-    | zero =>
-        have hb0 : b = 0 := eq_zero_of_natDegree_le_zero_of_eq_add_X_mul hd had hbd hab
-        simp_all
-    | succ n =>
-        rw [hab, fPolynomial_add]
-        rw [show fPolynomial (n + 1) (X * b) = X * fPolynomial (n + 1 - 1) b by
-          simpa [Nat.succ_sub_one] using (fPolynomial_X_mul_succ n b)]
-  · rw [rdTransform_fPolynomial, hfixA]
-  · rw [rdTransform_fPolynomial, hfixB]
+  rcases hid with ⟨rfl, had, hbd, hfixA, hfixB⟩
+  refine ⟨?_, fPolynomial_natDegree_le d a, fPolynomial_natDegree_le (d - 1) b,
+    by rw [rdTransform_fPolynomial, hfixA], by rw [rdTransform_fPolynomial, hfixB]⟩
+  cases d with
+  | zero =>
+    have hb0 : b = 0 := eq_zero_of_natDegree_le_zero_of_eq_add_X_mul hd had hbd rfl
+    simp_all
+  | succ n => simp [fPolynomial_X_mul_succ]
 
 /-- Brändén--Solus Lemma 2.3, relating the `I_d`- and `R_d`-decompositions
 through the `f`-polynomial transform. -/

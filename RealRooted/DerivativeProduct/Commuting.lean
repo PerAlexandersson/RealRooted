@@ -557,16 +557,10 @@ theorem isRealRootedIn_kernelProduct {u v : ℝ[X]}
     IsRealRootedIn (Icc (-1) 0) (kernelProduct u v) := by
   have hw : IsRealRootedIn (Icc (-1) 0) (X * (X + 1) : ℝ[X]) :=
     (IsRealRootedIn.X (by norm_num)).mul
-      (by simpa only [C_neg, C_1, sub_neg_eq_add] using
-        (IsRealRootedIn.X_sub_C (show (-1 : ℝ) ∈ Icc (-1) 0 by norm_num)))
-  have hdeg : 1 ≤ (X * (X + 1) * v).natDegree := by
-    rw [natDegree_mul hw.ne_zero hv.ne_zero, natDegree_mul X_ne_zero
-      (by simpa only [C_1] using (monic_X_add_C (1 : ℝ)).ne_zero)]
-    have hx : (X + 1 : ℝ[X]).natDegree = 1 := by simp
-    rw [natDegree_X, hx]
-    lia
+      (by simpa using IsRealRootedIn.X_sub_C (show (-1 : ℝ) ∈ Icc (-1) 0 by norm_num))
   exact betaProduct_isRealRootedIn_Icc (by norm_num : (0 : ℝ) < 2) hu
-    ((hw.mul hv).iterate_derivative_Icc hdeg)
+    ((hw.mul hv).iterate_derivative_Icc (natDegree_pos_iff_degree_pos.mpr
+      (degree_pos_of_root (a := 0) (hw.mul hv).ne_zero (by simp))))
 
 /-- For nonzero kernels, composition raises the sum of their degrees by one. -/
 theorem natDegree_kernelProduct {u v : ℝ[X]} (hu : u ≠ 0) (hv : v ≠ 0) :

@@ -41,14 +41,11 @@ theorem isPFPolynomial_exponentialSubstitution {P : PowerSeries ℝ} {a b l : �
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hl : 0 ≤ l)
     {p : ℝ[X]} (hp : IsPFPolynomial p) :
     IsPFPolynomial (exponentialSubstitution P p) := by
-  apply isPFPolynomial_map_of_substitution_rule (exponentialSubstitution P) ha hb hl
-  · intro q hq
-    exact hasNonnegCoeffs_exponentialSubstitution hP
-      (coeff_nonneg_of_substitution_ode hP hode ha hb hl) hq
-  · exact coeff_zero_exponentialSubstitution hP
-  · exact exponentialSubstitution_one hP
-  · exact exponentialSubstitution_linear_mul hP hode
-  · exact hp
+  exact isPFPolynomial_map_of_substitution_rule (exponentialSubstitution P) ha hb hl
+    (fun _ => hasNonnegCoeffs_exponentialSubstitution hP
+      (coeff_nonneg_of_substitution_ode hP hode ha hb hl))
+    (coeff_zero_exponentialSubstitution hP) (exponentialSubstitution_one hP)
+    (exponentialSubstitution_linear_mul hP hode) hp
 
 /-- ODE substitution kernels preserve directed weak PF interlacing, even when
 one or both transformed polynomials vanish. -/

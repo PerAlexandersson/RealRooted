@@ -119,12 +119,9 @@ private theorem isInterlacingSeqNonneg_eight {a b c d e f g h : ℝ[X]}
     (hde : StrictInterl d e) (hef : StrictInterl e f) (hfg : StrictInterl f g)
     (hgh : StrictInterl g h) (hah : StrictInterl a h) :
     IsInterlacingSeqNonneg [a, b, c, d, e, f, g, h] := by
-  apply isInterlacingSeqNonneg_of_getD_chain (by simp)
-  · simp_all
-  · intro k hk
-    simp at hk
-    interval_cases k <;> simpa
-  · simpa
+  refine isInterlacingSeqNonneg_of_getD_chain (by simp) (by simp_all) (fun k hk => ?_) (by simpa)
+  simp at hk
+  interval_cases k <;> simpa
 
 namespace BrandenVecchi
 

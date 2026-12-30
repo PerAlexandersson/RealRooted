@@ -418,16 +418,12 @@ private theorem isPFPolynomial_binaryRunTransform_limit
     (hregular : ∀ {u}, 0 < u → IsPFPolynomial (binaryRunTransform n (r u)))
     (hcoeff : ∀ m, Continuous fun u ↦ (r u).coeff m) :
     IsPFPolynomial (binaryRunTransform n (r 0)) := by
-  apply IsPFPolynomial.of_coeff_tendsto
-    (p := fun j ↦ binaryRunTransform n (r (1 / (j + 1 : ℝ))))
-  · intro j
-    exact hregular (by positivity)
-  · intro k
-    have hout : Continuous fun u ↦ (binaryRunTransform n (r u)).coeff k := by
-      simp_rw [coeff_binaryRunTransform_eq_sum_range (hdegree _) k]
-      exact continuous_finsetSum _ fun m _ ↦ (hcoeff m).mul_const _
-    exact hout.tendsto 0 |>.comp
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+  refine IsPFPolynomial.of_coeff_tendsto
+    (fun j : ℕ ↦ hregular (by positivity : 0 < 1 / ((j : ℝ) + 1))) fun k ↦ ?_
+  have hout : Continuous fun u ↦ (binaryRunTransform n (r u)).coeff k := by
+    simp_rw [coeff_binaryRunTransform_eq_sum_range (hdegree _) k]
+    exact continuous_finsetSum _ fun m _ ↦ (hcoeff m).mul_const _
+  exact hout.tendsto 0 |>.comp (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
 
 /-- Reflection and a small positive translation regularize every PF input
 with positive constant coefficient while staying inside the degree box. -/

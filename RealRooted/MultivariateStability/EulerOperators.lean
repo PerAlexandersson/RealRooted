@@ -29,11 +29,7 @@ theorem isPFPolynomial_jensenPolynomial_sub_natCast {d : ℕ} {D : ℝ}
   have heq : jensenPolynomial d (fun j => D - (j : ℝ)) =
       jensenPolynomial d (fun j => ((d - j : ℕ) : ℝ) + (D - d)) := by
     ext j
-    rw [coeff_jensenPolynomial, coeff_jensenPolynomial]
-    by_cases hj : j ≤ d
-    · rw [ite_eq_left hj, ite_eq_left hj, Nat.cast_sub hj]
-      ring
-    · rw [ite_eq_right hj, ite_eq_right hj]
+    by_cases hj : j ≤ d <;> simp [hj, Nat.cast_sub]
   rw [heq, jensenPolynomial_complement d (fun j => (j : ℝ) + (D - d))]
   exact hJ.reciprocalShift (natDegree_jensenPolynomial_le _ _)
 

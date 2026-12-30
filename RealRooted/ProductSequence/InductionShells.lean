@@ -103,17 +103,8 @@ theorem isRealRooted_finset_prod_X_sub_C
     {ι : Type*} (s : Finset ι) (root : ι → ℝ) :
     (∏ j ∈ s, (X - C (root j))) ≠ 0 ∧
       (∏ j ∈ s, (X - C (root j))).Splits := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      simp
-  | insert j s hjs hs =>
-      have hlin := isRealRooted_X_sub_C (root j)
-      have hmul :
-          (X - C (root j)) * (∏ k ∈ s, (X - C (root k))) ≠ 0 ∧
-            ((X - C (root j)) * (∏ k ∈ s, (X - C (root k)))).Splits :=
-        isRealRooted_mul_of_isRealRooted hlin hs
-      simpa [Finset.prod_insert hjs] using hmul
+  exact ⟨Finset.prod_ne_zero_iff.mpr fun j _ => X_sub_C_ne_zero _,
+    .prod fun j _ => .X_sub_C _⟩
 
 /-- Sequence shell for rows supplied as finite products of real linear factors. -/
 theorem finiteLinearProductSequence_realRooted

@@ -54,16 +54,12 @@ theorem isPFMultiplierSequence_inv_ascPochhammer {α : ℝ} (hα : 0 < α) :
   rw [isPFMultiplierSequence_iff_jensenPolynomial_isPF]
   intro n
   have hpos : 0 < (ascPochhammer ℝ n).eval α := ascPochhammer_pos n α hα
-  have hα1 : -1 ≤ α - 1 := by linarith
-  have heq : jensenPolynomial n (fun k => ((ascPochhammer ℝ k).eval α)⁻¹) =
-      C ((ascPochhammer ℝ n).eval α)⁻¹ * generalizedLaguerre n (α - 1) := by
-    rw [← C_mul_jensenPolynomial_inv_ascPochhammer hα n, ← mul_assoc, ← C_mul,
-      inv_mul_cancel₀ hpos.ne', C_1, one_mul]
-  rw [heq]
+  have h := (smul_eq_C_mul _).trans (C_mul_jensenPolynomial_inv_ascPochhammer hα n)
+  rw [(eq_inv_smul_iff₀ hpos.ne').2 h, smul_eq_C_mul]
   exact IsPFPolynomial.of_realRooted_nonneg
     (hasNonnegCoeffs_C_mul (inv_pos.mpr hpos).le
-      (generalizedLaguerre_hasNonnegCoeffs n hα1))
-    ((generalizedLaguerre_splits n hα1).C_mul _)
+      (generalizedLaguerre_hasNonnegCoeffs n (by linarith)))
+    ((generalizedLaguerre_splits n (by linarith)).C_mul _)
 
 /-- **The reciprocal factorials `1 / k!` form a PF multiplier sequence.** -/
 theorem isPFMultiplierSequence_inv_factorial :
