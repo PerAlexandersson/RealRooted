@@ -3422,6 +3422,8 @@ public import RealRooted.Toeplitz.FiveDiagonalTheorem
 public import RealRooted.Toeplitz.FiveDiagonalUllman
 public import RealRooted.Interlacing.QuadraticOrbitFullSupport
 public import RealRooted.Mathlib.MeasureTheory.Measure.CauchyTransform
+public import RealRooted.CombinatorialExamples.RossiPermutohedronEulerian
+public import RealRooted.CombinatorialExamples.RossiPermutohedronResidue
 
 /-!
 # RealRooted production umbrella
