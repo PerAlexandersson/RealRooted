@@ -180,15 +180,10 @@ private theorem orderEmb_fin_three_fin_four_cases (L : Fin 3 ↪o Fin 4) :
   have h01 : (L 0).1 < (L 1).1 := L.strictMono (by decide : (0 : Fin 3) < 1)
   have h12 : (L 1).1 < (L 2).1 := L.strictMono (by decide : (1 : Fin 3) < 2)
   have h2 : (L 2).1 < 4 := (L 2).2
-  have hcases :
-      ((L 0).1 = 0 ∧ (L 1).1 = 1 ∧ (L 2).1 = 2) ∨ ((L 0).1 = 0 ∧ (L 1).1 = 1 ∧ (L 2).1 = 3) ∨
-      ((L 0).1 = 0 ∧ (L 1).1 = 2 ∧ (L 2).1 = 3) ∨ ((L 0).1 = 1 ∧ (L 1).1 = 2 ∧ (L 2).1 = 3) := by
-    lia
-  rcases hcases with ⟨h0, h1, h2'⟩ | ⟨h0, h1, h2'⟩ | ⟨h0, h1, h2'⟩ | ⟨h0, h1, h2'⟩
-  · left; funext a; fin_cases a <;> simp [h0, h1, h2']
-  · right; left; funext a; fin_cases a <;> simp [h0, h1, h2']
-  · right; right; left; funext a; fin_cases a <;> simp [h0, h1, h2']
-  · right; right; right; funext a; fin_cases a <;> simp [h0, h1, h2']
+  rw [show (fun a ↦ (L a).1) = ![(L 0).1, (L 1).1, (L 2).1] from
+    funext fun a ↦ by fin_cases a <;> rfl]
+  simp only [Matrix.vecCons_inj, and_true]
+  lia
 
 private theorem strictMono_012 : StrictMono (![0, 1, 2] : Fin 3 → ℕ) := by
   intro a b hab; fin_cases a <;> fin_cases b <;> simp_all

@@ -150,18 +150,16 @@ private theorem orderTwoConstants_lower_root_le_initial
 private theorem orderTwoConstants_nonneg_of_roots {a c s h k : ℝ} (hh : 0 ≤ h) (hk : 0 ≤ k)
     (hsum : h + k = a) (hprod : h * k = -c) (hs : h ≤ s) (n : ℕ) :
     0 ≤ orderTwoConstants a c s n := by
-  have hvsol : (LinearRecurrence.quadratic a c).IsSolution (orderTwoConstants a c s) := by
-    rw [LinearRecurrence.quadratic_isSolution_iff]
-    intro n
-    simp [orderTwoConstants]
-  have htel (n : ℕ) : orderTwoConstants a c s (n + 1) - h * orderTwoConstants a c s n =
-      k ^ n * (s - h) := by
-    simpa [orderTwoConstants] using LinearRecurrence.quadratic_telescope hvsol hsum hprod n
-  induction n with
-  | zero => simp [orderTwoConstants]
-  | succ n ih =>
-      have := mul_nonneg (pow_nonneg hk n) (sub_nonneg.2 hs)
-      nlinarith [htel n]
+  have key (m : ℕ) : 0 ≤ orderTwoConstants a c s m ∧
+      h * orderTwoConstants a c s m ≤ orderTwoConstants a c s (m + 1) := by
+    induction m with
+    | zero => simpa [orderTwoConstants] using hs
+    | succ m ih =>
+      refine ⟨(mul_nonneg hh ih.1).trans ih.2, ?_⟩
+      simp only [orderTwoConstants]
+      linear_combination mul_nonneg hk (sub_nonneg.2 ih.2) +
+        orderTwoConstants a c s (m + 1) * hsum - orderTwoConstants a c s m * hprod
+  exact (key n).1
 
 /-- Nonnegativity of every term in the scalar order-two recurrence is
 equivalent to the sharp discriminant and initial-value inequalities. -/

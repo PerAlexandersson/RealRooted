@@ -197,13 +197,9 @@ theorem pairHasCommonLeftInterleaver_of_commonInterleaver
     ∃ l : ℝ[X], StrictInterl l f ∧ StrictInterl l g :=
   pairHasCommonLeftInterleaver_of_shiftedSlotIntersections
     hfh.1.1 hgh.1.1 hfh.1.2 hgh.1.2 hdeg_lo hdeg_hi <|
-    fun j hj => by
-      have hjf : j + 1 < (rootSeqDesc f).length + 1 := by
-        simpa [rootSeqDesc_length hfh.1.2] using Nat.succ_lt_succ hj
-      have hjg : j + 1 < (rootSeqDesc g).length + 1 := by
-        have : j < g.natDegree := lt_of_lt_of_le hj hdeg_lo
-        simpa [rootSeqDesc_length hgh.1.2] using Nat.succ_lt_succ this
-      exact shiftedSlotIntersections_of_commonInterleaver hfh hgh j hjf hjg
+    fun j hj => shiftedSlotIntersections_of_commonInterleaver hfh hgh j
+      (rootSeqDesc_length hfh.1.2 ▸ (by lia : j + 1 < f.natDegree + 1))
+      (rootSeqDesc_length hgh.1.2 ▸ (by lia : j + 1 < g.natDegree + 1))
 
 /-- Matching nonempty root-slot intersections for two same-degree real-rooted
 polynomials produce a common right interleaver.  This isolates the constructive

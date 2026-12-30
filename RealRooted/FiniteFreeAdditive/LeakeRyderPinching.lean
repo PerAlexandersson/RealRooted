@@ -64,14 +64,10 @@ theorem pinching_difference_ne_zero_splits_natDegree
       ((X - C a) * (X - C b) * h - (X - C μ) ^ 2 * h).Splits ∧
       ((X - C a) * (X - C b) * h - (X - C μ) ^ 2 * h).natDegree =
         h.natDegree + 1 := by
-  rw [pinching_difference_eq h hμ]
   have hd : 2 * μ - (a + b) ≠ 0 := by linarith
-  have hlin := X_sub_C_ne_zero ((μ ^ 2 - a * b) / (2 * μ - (a + b)))
-  refine ⟨mul_ne_zero (mul_ne_zero (C_ne_zero.mpr hd) hlin) hh,
-    ((Splits.C _).mul (Splits.X_sub_C _)).mul hhs, ?_⟩
-  rw [natDegree_mul (mul_ne_zero (C_ne_zero.mpr hd) hlin) hh,
-    natDegree_C_mul hd, natDegree_X_sub_C]
-  lia
+  have hl := mul_ne_zero (C_ne_zero.mpr hd) (X_sub_C_ne_zero ((μ ^ 2 - a * b) / (2 * μ - (a + b))))
+  rw [pinching_difference_eq h hμ, natDegree_mul hl hh, natDegree_C_mul hd, natDegree_X_sub_C]
+  exact ⟨mul_ne_zero hl hh, ((Splits.C _).mul (Splits.X_sub_C _)).mul hhs, add_comm _ _⟩
 
 /-- The remainder has positive leading coefficient when the common factor
 does, provided the pinching parameter is strictly above the midpoint. -/

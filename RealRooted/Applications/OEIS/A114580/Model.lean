@@ -148,18 +148,12 @@ theorem pointingModel_ne_zero (n : ℕ) : pointingModel n ≠ 0 := by
 theorem pointingCoefficient_eq_zero_of_lt {n k : ℕ} (h : n < 2 * k) :
     pointingCoefficient n k = 0 := by
   have hk : k ≠ 0 := by lia
-  rw [pointingCoefficient]
-  apply Finset.sum_eq_zero
-  intro m hm
+  refine Finset.sum_eq_zero fun m _ => ?_
   by_cases hm0 : m = 0
-  · subst m
-    simp [pointingTerm, hk]
-  rw [pointingTerm, ite_eq_right hm0, ite_eq_right hk]
-  by_cases hkm : k ≤ m
-  · rw [Nat.choose_eq_zero_of_lt (by lia : n - m < m), Nat.cast_zero]
-    ring
-  · rw [Nat.choose_eq_zero_of_lt (by lia : m - 1 < k - 1), Nat.cast_zero]
-    ring
+  · simp [pointingTerm, hm0, hk]
+  rcases Nat.lt_or_ge m k with hkm | hkm
+  · simp [pointingTerm, hm0, hk, Nat.choose_eq_zero_of_lt (show m - 1 < k - 1 by lia)]
+  · simp [pointingTerm, hm0, hk, Nat.choose_eq_zero_of_lt (show n - m < m by lia)]
 
 /-- The first Motzkin ascent row. -/
 @[simp] theorem pointingModel_zero : pointingModel 0 = 1 := by
