@@ -67,16 +67,11 @@ theorem weightedMatchingPolynomialByEdges_isPFPolynomial
     (G : _root_.SimpleGraph V) (wt : G.edgeSet → ℝ)
     (hwt : ∀ e, 0 ≤ wt e) :
     IsPFPolynomial (weightedMatchingPolynomialByEdges G wt) := by
-  apply IsPFPolynomial.of_realRooted_nonneg
-  · intro k
-    rw [coeff_weightedMatchingPolynomialByEdges, weightedMatchingNumber]
-    apply Finset.sum_nonneg
-    intro M hM
-    split_ifs
-    · apply Finset.prod_nonneg
-      exact fun e he => hwt e
-    · positivity
-  · exact weightedMatchingPolynomialByEdges_splits G wt hwt
+  refine .of_realRooted_nonneg (fun k => ?_) (weightedMatchingPolynomialByEdges_splits G wt hwt)
+  rw [coeff_weightedMatchingPolynomialByEdges]
+  refine Finset.sum_nonneg fun M _ => ?_
+  split_ifs
+  exacts [Finset.prod_nonneg fun e _ => hwt e, le_rfl]
 
 end Graph
 end RealRooted

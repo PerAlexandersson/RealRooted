@@ -44,15 +44,11 @@ theorem weightedThreeStateRow_no_common_root_halfHeight {a b c eta : ℝ}
     (hehalf : eta ≤ a / 2) (n : ℕ) (x : ℝ)
     (hx : (weightedThreeStateRow a b c eta n).IsRoot x) :
     ¬ (weightedThreeStateRow a b c eta (n + 1)).IsRoot x := by
-  have hrho : 0 ≤ b / (a * c) := div_nonneg hb (mul_pos ha hc).le
-  have he : 0 ≤ eta / a := div_nonneg heta ha.le
   have he' : eta / a ≤ 1 / 2 := (div_le_iff₀ ha).mpr (by nlinarith)
   have hroot (m : ℕ) (hm : (weightedThreeStateRow a b c eta m).IsRoot x) :
       (weightedStripRow (b / (a * c)) (eta / a) m).IsRoot ((a / c ^ 2) * x) := by
-    rw [weightedThreeStateRow_eq_strip_comp ha.ne' hc.ne' m, Polynomial.IsRoot.def,
-      eval_mul, eval_C, eval_comp, eval_mul, eval_C, eval_X] at hm
-    exact (mul_eq_zero.mp hm).resolve_left (pow_ne_zero m hc.ne')
-  exact fun hnext => weightedStripRow_no_common_root hrho he he' n _
+    simpa [weightedThreeStateRow_eq_strip_comp ha.ne' hc.ne' m, hc.ne'] using hm
+  exact fun hnext => weightedStripRow_no_common_root (by positivity) (by positivity) he' n _
     (hroot n hx) (hroot (n + 1) hnext)
 
 /-- Strict adjacent interlacing in the physical half-height strip, including

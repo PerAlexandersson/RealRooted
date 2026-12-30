@@ -398,16 +398,11 @@ private theorem veronesePairLace_index {a b : ℕ → ℝ} {r i n c : ℕ}
     veronesePairLace r a b (i + 2 * r * n) c =
       toeplitz (veronesePairSectionSeq r a b i) n c := by
   unfold veronesePairSectionSeq
-  have hik : i / 2 < r := div_two_lt_of_lt_two_mul hi
-  by_cases hi_even : i % 2 = 0
-  · rw [ite_eq_left hi_even]
-    have hmap : i + 2 * r * n = 2 * (i / 2 + r * n) := by lia
-    simpa [hmap] using
-      veronesePairLace_even (a := a) (b := b) (k := i / 2) (c := c) hik
-  · rw [ite_eq_right hi_even]
-    have hmap : i + 2 * r * n = 2 * (i / 2 + r * n) + 1 := by lia
-    simpa [hmap] using
-      veronesePairLace_odd (a := a) (b := b) (k := i / 2) (c := c) hik
+  by_cases h : i % 2 = 0
+  · simpa [h, show i + 2 * r * n = 2 * (i / 2 + r * n) by lia] using
+      veronesePairLace_even (a := a) (b := b) (c := c) (div_two_lt_of_lt_two_mul hi)
+  · simpa [h, show i + 2 * r * n = 2 * (i / 2 + r * n) + 1 by lia] using
+      veronesePairLace_odd (a := a) (b := b) (c := c) (div_two_lt_of_lt_two_mul hi)
 
 theorem lacePair_veronesePairSectionSeq {a b : ℕ → ℝ} {r i j row col : ℕ}
     (hi : i < 2 * r) (hj : j < 2 * r) :

@@ -66,16 +66,13 @@ theorem twoDiagonalDegree_natDegree {a b : ℕ → K} {p : K[X]}
     (hp : p ∈ twoDiagonalSolutions a b) (hne : p ≠ 0) :
     TwoDiagonalDegree a b p.natDegree := by
   have hlc := leadingCoeff_ne_zero.mpr hne
-  constructor
+  refine ⟨?_, fun k hkn hbk => ?_⟩
   · have h := hp p.natDegree
-    rw [coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_self _), mul_zero,
-      coeff_natDegree] at h
+    rw [coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_self _), mul_zero, coeff_natDegree] at h
     exact (mul_eq_zero.mp h.symm).resolve_right hlc
-  · intro k hkn hbk
-    have h := prod_mul_coeff_eq_prod_mul_coeff hp hkn.le
-    have hz : ∏ j ∈ Finset.Ico k p.natDegree, b j = 0 :=
-      Finset.prod_eq_zero (Finset.mem_Ico.mpr ⟨le_rfl, hkn⟩) hbk
-    rw [hz, zero_mul, coeff_natDegree] at h
+  · have h := prod_mul_coeff_eq_prod_mul_coeff hp hkn.le
+    rw [Finset.prod_eq_zero (Finset.mem_Ico.mpr ⟨le_rfl, hkn⟩) hbk, zero_mul,
+      coeff_natDegree] at h
     exact (mul_eq_zero.mp h).resolve_right hlc
 
 open Classical in

@@ -127,12 +127,9 @@ theorem wasserstein_generalizedGeometricPolynomial_dirac {β : ℝ} (hβ : 0 < �
     (TauCeti.wassersteinEDist 1
       (empiricalRootMeasure (generalizedGeometricPolynomial β n))
       (Measure.dirac (0 : ℝ))).toReal = (n - 1 : ℝ) / (2 * (β + n - 1)) := by
-  have hp := isRealRootedIn_generalizedGeometricPolynomial hβ n
   have hd := natDegree_generalizedGeometricPolynomial hβ n
-  have hx : IsRealRootedIn (Icc (-1 : ℝ) 0) (X ^ n : ℝ[X]) :=
-    (IsRealRootedIn.X (by norm_num)).pow n
-  rw [← empiricalRootMeasure_X_pow hn,
-    wassersteinEDist_empiricalRootMeasure_toReal hp.splits hx.splits
+  rw [← empiricalRootMeasure_X_pow hn, wassersteinEDist_empiricalRootMeasure_toReal
+      (isRealRootedIn_generalizedGeometricPolynomial hβ n).splits (Splits.X.pow n)
       (hd.trans (natDegree_X_pow n).symm) (hd.trans_ne hn), hd,
     rootDistance_generalizedGeometricPolynomial_X_pow hβ, neg_div,
     roots_sum_generalizedGeometricPolynomial_div hβ hn]

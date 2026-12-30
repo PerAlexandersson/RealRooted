@@ -228,16 +228,10 @@ theorem weightedGreenKernel_apply_succ
     weightedGreenKernel b N s.succ j =
       (if s.succ = j then 1 else 0) +
         b (s.val + 1) * weightedGreenKernel b N s.castSucc j := by
-  have h := congrArg (fun A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ =>
-      A s.succ j) (one_sub_mul_weightedGreenKernel b N)
-  rw [Matrix.sub_mul, Matrix.one_mul] at h
-  have hentry :
-      weightedGreenKernel b N s.succ j -
-          (weightedLowerShift b N * weightedGreenKernel b N) s.succ j =
-        if s.succ = j then 1 else 0 := by
-    simpa only [Matrix.sub_apply, Matrix.one_apply] using h
-  rw [weightedLowerShift_mul_apply_succ] at hentry
-  exact (sub_eq_iff_eq_add).mp hentry
+  have h := congr_fun (congr_fun (one_sub_mul_weightedGreenKernel b N) s.succ) j
+  simp only [Matrix.sub_mul, Matrix.one_mul, Matrix.sub_apply, Matrix.one_apply,
+    weightedLowerShift_mul_apply_succ] at h
+  linarith
 
 /-- The first `k` adjacent chips, in descending matrix-product order. -/
 def weightedLowerChipPrefix (b : ℕ → ℝ) (N : ℕ) :

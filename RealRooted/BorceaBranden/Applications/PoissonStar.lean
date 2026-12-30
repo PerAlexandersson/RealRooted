@@ -204,19 +204,8 @@ theorem star_nonneg {f g : MvPolynomial Bool ℝ}
 /-- The first degree-one noncommutativity regression: `v star z = zv`. -/
 theorem v_star_z {R : Type*} [CommSemiring R] :
     star (v : MvPolynomial Bool R) z = z * v := by
-  have hzv : zvMonomial 1 1 (1 : R) = z * v := by
-    rw [zvMonomial]
-    change MvPolynomial.monomial _ 1 =
-      MvPolynomial.monomial (Finsupp.single false 1) 1 *
-        MvPolynomial.monomial (Finsupp.single true 1) 1
-    rw [MvPolynomial.monomial_mul_monomial, one_mul]
   rw [← zvMonomial_v, ← zvMonomial_z, star_zvMonomial]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
-    Nat.choose_zero_right, Nat.descFactorial_zero, Nat.cast_one, one_mul,
-    Nat.choose_one_right, Nat.zero_descFactorial_succ, Nat.cast_zero,
-    zero_mul, add_zero, Nat.sub_zero, Nat.sub_self, zvMonomial_zero,
-    zvMonomial_z, zvMonomial_v]
-  exact hzv
+  simp [Finset.sum_range_succ, zvMonomial, add_comm]
 
 /-- The second degree-one regression: `z star v = zv + z`. -/
 theorem z_star_v {R : Type*} [CommSemiring R] :

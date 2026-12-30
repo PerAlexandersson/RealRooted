@@ -153,12 +153,9 @@ theorem twoKernelRow_eq_kernelRow_fin {R : Type*} [CommSemiring R]
         (finiteToeplitz (fun m => PowerSeries.coeff m h) N) i := by
   ext k
   rw [coeff_twoKernelRow hzero, coeff_kernelRow]
-  by_cases hk : k < N + 1
-  · rw [ite_eq_left hk]
-    symm
-    exact finiteToeplitz_kernelProduct_apply_zero g h k i
-  · rw [ite_eq_right hk]
-    exact coeff_twoKernelTerm_eq_zero_of_lt hzero (by lia)
+  split_ifs with hk
+  · exact (finiteToeplitz_kernelProduct_apply_zero g h k i).symm
+  · exact coeff_twoKernelTerm_eq_zero_of_lt hzero (by lia)
 
 /-- For each polynomial column, the generating series of literal row
 coefficients is exactly the corresponding geometric-series term.  This is a

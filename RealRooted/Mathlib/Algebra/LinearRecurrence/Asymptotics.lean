@@ -178,16 +178,10 @@ theorem two_mode_solution {p q r s A B : ℝ} {S : ℕ → ℝ}
     (hsum : r + s = p) (hprod : r * s = -q)
     (h0 : S 0 = A + B) (h1 : S 1 = A * r + B * s) :
     ∀ n, S n = A * r ^ n + B * s ^ n := by
-  let T : ℕ → ℝ := fun n => A * r ^ n + B * s ^ n
-  have hr : r ^ 2 = p * r + q := by linear_combination r * hsum - hprod
-  have hs : s ^ 2 = p * s + q := by linear_combination s * hsum - hprod
-  have hT : ∀ n : ℕ, T (n + 2) = p * T (n + 1) + q * T n := by
-    intro n
-    dsimp [T]
-    simp only [pow_succ]
-    linear_combination A * r ^ n * hr + B * s ^ n * hs
-  exact mode_eq_of_quadratic_recurrence hS hT (by simpa [T] using h0)
-    (by simpa [T] using h1)
+  refine mode_eq_of_quadratic_recurrence hS (T := fun n => A * r ^ n + B * s ^ n)
+    (fun n => ?_) (by simpa using h0) (by simpa using h1)
+  simp only [pow_succ]
+  linear_combination A * r ^ n * (r * hsum - hprod) + B * s ^ n * (s * hsum - hprod)
 
 /-- A recurrence forced by a two-mode sequence has a solution
 `(α n + β) rⁿ + (γ n + δ) sⁿ`. -/

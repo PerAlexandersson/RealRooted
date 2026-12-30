@@ -229,16 +229,12 @@ theorem weight_insert {a : ι → ι → ℝ} (ha : ∀ i j, a i j = a j i) {v :
     (hv : v ∉ T) (S : Finset ι) :
     weight a (insert v T) S =
       (∏ j ∈ T, if (v ∈ S ↔ j ∈ S) then 1 else (a v j : ℂ)) * weight a T S := by
-  have hcross : ∀ j, (if (v ∈ S ↔ j ∈ S) then 1 else (a v j : ℂ)) =
+  have hcross (j) : (if (v ∈ S ↔ j ∈ S) then 1 else (a v j : ℂ)) =
       (if v ∈ S ∧ j ∉ S then (a v j : ℂ) else 1) *
         (if j ∈ S ∧ v ∉ S then (a j v : ℂ) else 1) := by
-    intro j
     by_cases hvS : v ∈ S <;> by_cases hjS : j ∈ S <;> simp [hvS, hjS, ha j v]
-  simp only [weight]
-  rw [Finset.prod_insert hv, Finset.prod_insert hv,
-    Finset.prod_congr rfl fun i _ => Finset.prod_insert hv, Finset.prod_mul_distrib,
-    Finset.prod_congr rfl fun j _ => hcross j, Finset.prod_mul_distrib]
-  simp only [and_not_self, ↓reduceIte, one_mul]
+  simp only [weight, Finset.prod_insert hv, Finset.prod_mul_distrib, hcross, and_not_self,
+    ↓reduceIte, one_mul]
   ring
 
 /-- The Lee–Yang weights restricted to any vertex set `T` give a polynomial without zeros on the

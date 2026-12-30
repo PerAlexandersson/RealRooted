@@ -178,11 +178,8 @@ private lemma uniform_factorization (n : ℕ) :
       (uniform_splits hB_lt hP_eq hP0 hrec hβ hα n)
   let e : Fin n ≃ Fin (P n).natDegree :=
     finCongr (uniform_natDegree hB_lt hP_eq hP0 hrec hβ hα n).symm
-  refine ⟨fun i ↦ r (e i), fun i ↦ hr (e i), ?_⟩
-  rw [rootDeletionPoly_empty]
-  exact hfac.trans
-    (Fintype.prod_equiv e (fun i ↦ 1 + Polynomial.C (r (e i)) * Polynomial.X)
-      (fun j ↦ 1 + Polynomial.C (r j) * Polynomial.X) fun _ ↦ rfl).symm
+  exact ⟨fun i ↦ r (e i), fun i ↦ hr (e i),
+    (hfac.trans (Fintype.prod_equiv e _ _ fun _ ↦ rfl).symm).trans (rootDeletionPoly_empty _).symm⟩
 
 include hB_lt hP_eq hP0 hrec hβ hα in
 /-- Newton's inequality and the coefficient recurrence give strict positivity in the
