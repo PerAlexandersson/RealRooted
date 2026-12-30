@@ -52,8 +52,9 @@ point instead, so no limiting measure is needed.
 
 This is part of RealRooted issue #2157, from the unpublished manuscript *Real limiting
 spectra for balanced five-diagonal Toeplitz matrices* (2026-10-29). Lemmas 6–8 of the
-manuscript (triple ties, real central ties and monotone phase), Ullman's connectedness and
-the trace moments are not formalized here.
+manuscript (triple ties, real central ties and monotone phase) are in `FiveDiagonalCentral`
+and `FiveDiagonalPhase`, the trace moments and the combined Theorem 1 in
+`BandedTraceMoments` and `FiveDiagonalTheorem`; Ullman's connectedness is not formalized.
 -/
 
 public section
