@@ -3553,3 +3553,4 @@ public import RealRooted.MatrixInterlacing.WeightedThreeStateStripEventual
 public import RealRooted.CombinatorialExamples.CaoFu.WheelCount
 public import RealRooted.Mathlib.RingTheory.PowerSeries.ChooseMulChoose
 public import RealRooted.BinomialConvolutionMatchingGraph
+public import RealRooted.Interlacing.QuadraticOrbitLimitDensity
