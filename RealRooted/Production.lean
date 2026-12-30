@@ -3417,6 +3417,8 @@ public import RealRooted.DerivativeRecurrence.InverseDerivativeRoots
 public import RealRooted.RootCounting.BoundarySign
 public import RealRooted.CombinatorialExamples.CaoFu.CrownPoset
 public import RealRooted.DerivativeRecurrence.InverseDerivativeCert
+public import RealRooted.Toeplitz.BandedTraceMoments
+public import RealRooted.Toeplitz.FiveDiagonalTheorem
 
 /-!
 # RealRooted production umbrella
