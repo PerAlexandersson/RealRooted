@@ -105,15 +105,9 @@ theorem transcendentalSymbolPolynomial_injective :
         (MvPolynomial σ ℂ →ₗ[ℂ] MvPolynomial τ ℂ) →
           (σ →₀ ℕ) → MvPolynomial τ ℂ) := by
   intro T U hTU
-  apply (MvPolynomial.basisMonomials σ ℂ).ext
-  intro α
-  simp only [MvPolynomial.coe_basisMonomials]
-  apply MvPolynomial.ext
-  intro γ
-  have h := congrArg (fun p : MvPolynomial τ ℂ => p.coeff γ)
-    (congrFun hTU α)
-  simp only [coeff_transcendentalSymbolPolynomial] at h
-  exact mul_left_cancel₀ (signedInvFactorial_ne_zero α) h
+  refine (MvPolynomial.basisMonomials σ ℂ).ext fun α => MvPolynomial.ext _ _ fun γ => ?_
+  have h := congrArg (·.coeff γ) (congrFun hTU α)
+  simpa [coeff_transcendentalSymbolPolynomial, signedInvFactorial_ne_zero] using h
 
 omit [Fintype τ] in
 /-- A complex linear operator is determined by every scalar coefficient of its transcendental

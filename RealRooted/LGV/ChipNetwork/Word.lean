@@ -229,16 +229,11 @@ theorem take_repeatWord_append_left
     (repeatWord (G ++ K) r ++ G).take
         (q * (G.length + K.length) + G.length) =
       repeatWord (G ++ K) q ++ G := by
-  have hprefix : repeatWord (G ++ K) q ++ G <+:
-      repeatWord (G ++ K) r ++ G := by
-    rw [show r = q + (r - q) by lia, repeatWord_add, List.append_assoc]
-    cases r - q with
-    | zero => simp
-    | succ t =>
-        refine ⟨K ++ repeatWord (G ++ K) t ++ G, ?_⟩
-        simp [repeatWord, List.append_assoc]
-  have htake := List.prefix_iff_eq_take.mp hprefix
-  simpa [Nat.mul_add] using htake.symm
+  obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hqr
+  have hprefix : repeatWord (G ++ K) q ++ G <+: repeatWord (G ++ K) (q + t) ++ G := by
+    rw [repeatWord_add, List.append_assoc, List.prefix_append_right_inj]
+    cases t <;> simp [repeatWord]
+  simpa [Nat.mul_add] using (List.prefix_iff_eq_take.mp hprefix).symm
 
 /-- The finite strip containing `total` repeated `(G,K)` blocks and one final
 `G` block. -/

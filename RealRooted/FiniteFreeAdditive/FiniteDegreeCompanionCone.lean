@@ -61,15 +61,11 @@ private theorem tendsto_coeff_rescaledJensenDifferentialTest_add
     Tendsto
       (fun n : ℕ => (rescaledJensenDifferentialTest (n + D + 1) h).coeff j)
       atTop (nhds (h.coeff j)) := by
-  have hjcap : ∀ᶠ n : ℕ in atTop, j ≤ n + D + 1 := by
-    filter_upwards [eventually_ge_atTop j] with n hn
-    lia
-  rw [show h.coeff j = 1 * h.coeff j by simp]
-  have ht := ((Nat.tendsto_descFactorial_div_pow_atTop j).comp
-    (tendsto_add_atTop_nat (D + 1))).mul_const (h.coeff j)
-  apply ht.congr'
-  filter_upwards [hjcap] with n hn
-  rw [coeff_rescaledJensenDifferentialTest_of_le _ h hn]
+  rw [← one_mul (h.coeff j)]
+  refine (((Nat.tendsto_descFactorial_div_pow_atTop j).comp
+    (tendsto_add_atTop_nat (D + 1))).mul_const (h.coeff j)).congr' ?_
+  filter_upwards [eventually_ge_atTop j] with n hn
+  rw [coeff_rescaledJensenDifferentialTest_of_le _ h (by lia)]
   simp [Nat.add_assoc]
 
 /-- If the two differential operators give ordered PF images on every PF

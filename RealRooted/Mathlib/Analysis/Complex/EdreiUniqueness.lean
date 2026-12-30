@@ -327,18 +327,14 @@ private theorem expo_hasFPowerSeriesAt {γ : ℝ} {α β : ℕ → ℝ}
 private lemma tprod_eq_exp_logSum {α : ℕ → ℝ} (hα : ∀ i, 0 ≤ α i) (sα : Summable α)
     {A : ℝ} (hA : ∀ i, α i ≤ A) {x : ℝ} (hx : |x| * A ≤ 1 / 2) :
     ∏' i, (1 + (α i : ℂ) * (x : ℂ)) = ((Real.exp (logSum α x) : ℝ) : ℂ) := by
-  have P := (logSum_series hα sα hA hx).1.rexp
-  have hpos : ∀ i, 0 < 1 + α i * x := by
-    intro i
-    have : |α i * x| ≤ 1 / 2 := by
-      rw [abs_mul, abs_of_nonneg (hα i)]; nlinarith [abs_nonneg x, hA i, hα i]
-    linarith [neg_abs_le (α i * x)]
-  have P' : HasProd (fun i => 1 + α i * x) (Real.exp (logSum α x)) := by
-    convert P using 1
-    funext i; simp [Real.exp_log (hpos i)]
-  have Q := P'.map Complex.ofRealHom Complex.continuous_ofReal
-  convert Q.tprod_eq using 2
-  funext i; simp
+  have hpos (i : ℕ) : 0 < 1 + α i * x := by
+    nlinarith [mul_nonneg (sub_nonneg.2 (hA i)) (abs_nonneg x),
+      mul_nonneg (hα i) (neg_le_iff_add_nonneg.1 (neg_abs_le x))]
+  have P : HasProd (fun i => 1 + α i * x) (Real.exp (logSum α x)) := by
+    simpa [Function.comp_def, fun i => Real.exp_log (hpos i)] using
+      (logSum_series hα sα hA hx).1.rexp
+  convert (P.map Complex.ofRealHom Complex.continuous_ofReal).tprod_eq using 2
+  simp
 
 private lemma edreiFunction_real {C γ : ℝ} {k : ℕ} {α β : ℕ → ℝ}
     (hα : ∀ i, 0 ≤ α i) (hβ : ∀ i, 0 ≤ β i) (sα : Summable α) (sβ : Summable β) :

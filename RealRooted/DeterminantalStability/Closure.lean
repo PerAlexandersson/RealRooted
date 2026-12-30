@@ -78,16 +78,9 @@ private lemma tendsto_symmetricPencilEvaluation {d : ℕ}
     (hU : Tendsto U atTop (nhds U₀)) (hV : Tendsto V atTop (nhds V₀)) :
     Tendsto (fun n ↦ symmetricPencilEvaluation d (U n) (V n)) atTop
       (nhds (symmetricPencilEvaluation d U₀ V₀)) := by
-  rw [tendsto_pi_nhds]
-  intro x
-  rw [tendsto_pi_nhds]
-  intro j
-  apply Matrix.tendsto_charpoly_coeff
-  intro i l
-  have hu := tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hU i) l
-  have hv := tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hV i) l
-  simpa [Matrix.smul_apply, Matrix.add_apply] using
-    (tendsto_const_nhds.mul hu).add hv
+  refine tendsto_pi_nhds.2 fun x => tendsto_pi_nhds.2 fun j =>
+    Matrix.tendsto_charpoly_coeff (fun i l => ?_) j
+  simpa using tendsto_pi_nhds.1 (tendsto_pi_nhds.1 ((hU.const_smul ((x : ℕ) : ℝ)).add hV) i) l
 
 private lemma isSymm_of_tendsto {d : ℕ}
     {M : ℕ → Matrix (Fin d) (Fin d) ℝ} {M₀ : Matrix (Fin d) (Fin d) ℝ}

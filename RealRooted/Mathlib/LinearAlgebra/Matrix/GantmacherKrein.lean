@@ -214,18 +214,11 @@ private lemma topFinset_zero : topFinset n 0 = ∅ := by
 private lemma topFinset_succ {q : ℕ} (hq : q < n) :
     topFinset n (q + 1) = insert ⟨q, hq⟩ (topFinset n q)
       ∧ (⟨q, hq⟩ : Fin n) ∉ topFinset n q := by
-  constructor
-  · ext i
-    simp only [topFinset, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
-    constructor
-    · intro hi
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | h
-      · exact Or.inr h
-      · exact Or.inl (Fin.ext h)
-    · rintro (rfl | hi)
-      · exact Nat.lt_succ_self q
-      · exact Nat.lt_succ_of_lt hi
-  · simp [topFinset]
+  refine ⟨?_, by simp [topFinset]⟩
+  ext i
+  simp only [topFinset, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+    Fin.ext_iff]
+  lia
 
 private lemma topFinset_card {q : ℕ} (hq : q ≤ n) : (topFinset n q).card = q := by
   induction q with
