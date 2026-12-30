@@ -89,15 +89,11 @@ lemma natDegree_ge_csDegree_sub_one_of_pairwiseHasCommonInterleaver
     (hpair : PairwiseHasCommonInterleaver fs) :
     f.natDegree ≤ g.natDegree + 1 := by
   obtain ⟨i, rfl⟩ := List.mem_iff_get.1 hf
-  obtain ⟨j, hgj⟩ := List.mem_iff_get.1 hg
+  obtain ⟨j, rfl⟩ := List.mem_iff_get.1 hg
   rcases lt_trichotomy i j with hij | rfl | hji
-  · obtain ⟨h, hfh, hgh⟩ := hpair i j hij
-    rw [← hgj]
-    exact le_trans hfh.natDegree_le hgh.natDegree_le_succ
+  · exact (hpair i j hij).elim fun h ⟨hfh, hgh⟩ => hfh.natDegree_le.trans hgh.natDegree_le_succ
   · lia
-  · obtain ⟨h, hgh, hfh⟩ := hpair j i hji
-    rw [← hgj]
-    exact le_trans hfh.natDegree_le hgh.natDegree_le_succ
+  · exact (hpair j i hji).elim fun h ⟨hgh, hfh⟩ => hfh.natDegree_le.trans hgh.natDegree_le_succ
 
 lemma csDegree_le_natDegree_succ_of_pairwiseHasCommonInterleaver
     {fs : List ℝ[X]} {f : ℝ[X]}
@@ -153,15 +149,13 @@ lemma natDegree_le_natDegree_succ_of_pairwiseHasCommonLeftInterleaver
     (hpair : PairwiseHasCommonLeftInterleaver fs) :
     f.natDegree ≤ g.natDegree + 1 := by
   obtain ⟨i, rfl⟩ := List.mem_iff_get.1 hf
-  obtain ⟨j, hgj⟩ := List.mem_iff_get.1 hg
+  obtain ⟨j, rfl⟩ := List.mem_iff_get.1 hg
   rcases lt_trichotomy i j with hij | rfl | hji
   · obtain ⟨h, hhf, hhg⟩ := hpair i j hij
-    rw [← hgj]
-    exact le_trans hhf.natDegree_le_succ <| Nat.succ_le_succ hhg.natDegree_le
+    exact hhf.natDegree_le_succ.trans (Nat.succ_le_succ hhg.natDegree_le)
   · lia
   · obtain ⟨h, hhg, hhf⟩ := hpair j i hji
-    rw [← hgj]
-    exact le_trans hhf.natDegree_le_succ <| Nat.succ_le_succ hhg.natDegree_le
+    exact hhf.natDegree_le_succ.trans (Nat.succ_le_succ hhg.natDegree_le)
 
 lemma natDegree_le_leftCsDegree_succ_of_pairwiseHasCommonLeftInterleaver
     {fs : List ℝ[X]} {f : ℝ[X]}

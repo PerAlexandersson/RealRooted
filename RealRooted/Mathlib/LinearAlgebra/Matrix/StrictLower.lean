@@ -121,13 +121,10 @@ theorem mul_apply_eq_zero_of_le_of_lower_strictLower
     {i j : Fin N} (hij : i.val ≤ j.val) :
     (G * K) i j = 0 := by
   rw [Matrix.mul_apply]
-  apply Finset.sum_eq_zero
-  intro k _
-  by_cases hik : i < k
+  refine Finset.sum_eq_zero fun k _ => ?_
+  rcases lt_or_ge i k with hik | hik
   · rw [hG i k hik, zero_mul]
-  · have hkj : k.val ≤ j.val :=
-      (Fin.mk_le_mk.mp (le_of_not_gt hik)).trans hij
-    rw [hK k j hkj, mul_zero]
+  · rw [hK k j (by lia), mul_zero]
 
 /-- A matrix whose nonzero entries drop by at least `r`, followed by a lower
 triangular matrix, still drops by at least `r`. -/
@@ -173,13 +170,10 @@ theorem mul_pow_apply_eq_zero_of_lt_add_mul_of_lower_drop
     {i j : Fin N} (hij : i.val < j.val + q * r) :
     (G * K ^ q) i j = 0 := by
   rw [Matrix.mul_apply]
-  apply Finset.sum_eq_zero
-  intro k _
-  by_cases hik : i < k
+  refine Finset.sum_eq_zero fun k _ => ?_
+  rcases lt_or_ge i k with hik | hik
   · rw [hG i k hik, zero_mul]
-  · have hkj : k.val < j.val + q * r :=
-      lt_of_le_of_lt (Fin.mk_le_mk.mp (le_of_not_gt hik)) hij
-    rw [pow_apply_eq_zero_of_lt_add_mul_of_drop K hK q hkj, mul_zero]
+  · rw [pow_apply_eq_zero_of_lt_add_mul_of_drop K hK q (by lia), mul_zero]
 
 /-- A strictly lower matrix followed by a lower matrix is nilpotent at the
 cardinality of its finite index type. -/
@@ -201,14 +195,9 @@ theorem mul_pow_apply_eq_zero_of_lt_add_of_lower_strictLower
     (hK : ∀ i j, i.val ≤ j.val → K i j = 0)
     {i j : Fin N} (hij : i.val < j.val + q) :
     (G * K ^ q) i j = 0 := by
-  rw [Matrix.mul_apply]
-  apply Finset.sum_eq_zero
-  intro k _
-  by_cases hik : i < k
-  · rw [hG i k hik, zero_mul]
-  · have hkj : k.val < j.val + q :=
-      lt_of_le_of_lt (Fin.mk_le_mk.mp (le_of_not_gt hik)) hij
-    rw [pow_apply_eq_zero_of_lt_add_of_strictLower K hK hkj, mul_zero]
+  refine mul_pow_apply_eq_zero_of_lt_add_mul_of_lower_drop (r := 1) G K hG
+    (fun i j h => hK i j (by lia)) ?_
+  rwa [mul_one]
 
 /-- A power of a strictly lower triangular matrix followed by a lower
 triangular matrix has the same sharp support shift as that power. -/
