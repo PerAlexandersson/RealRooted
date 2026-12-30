@@ -70,8 +70,8 @@ proved for real `Λ` in `FiveDiagonalUllman`, which states the unconditional The
 is used only for real non-symmetrizable symbols, where
 `bandedLimitSet_eq_Icc_of_mem_interior` reduces it to the existence of one interior point of
 `Λ ∩ ℝ`. The symmetrizable case needs neither connectedness nor moments.
-In the complex Hermitian case we prove reality of the spectra, not strict containment in
-`(m, M)`.
+In the complex Hermitian case this file proves reality of the spectra; strict containment in
+`(m, M)` is `roots_charpoly_mem_Ioo_of_im_eq_zero` in `FiveDiagonalHermitian`.
 -/
 
 public section
