@@ -353,18 +353,13 @@ lemma natDegree_rdTransform_eq (d : ℕ) (p : ℝ[X]) :
 
 lemma leadingCoeff_rdTransform (d : ℕ) (p : ℝ[X]) :
     (rdTransform d p).leadingCoeff = (-1 : ℝ) ^ (d + p.natDegree) * p.leadingCoeff := by
-  have hX1 : (-X - 1 : ℝ[X]) = -(X + 1) := by ring
-  have hdeg : (-X - 1 : ℝ[X]).natDegree = 1 := by
-    rw [hX1, Polynomial.natDegree_neg, show (X + 1 : ℝ[X]) = X + C (1 : ℝ) by simp,
-      Polynomial.natDegree_X_add_C]
-  have ht : (-X - 1 : ℝ[X]).natDegree ≠ 0 := by lia
-  have hl : (-X - 1 : ℝ[X]).leadingCoeff = (-1 : ℝ) := by
-    rw [hX1, Polynomial.leadingCoeff_neg, show (X + 1 : ℝ[X]) = X + C (1 : ℝ) by simp,
-      Polynomial.leadingCoeff_X_add_C]
+  have h : (-X - 1 : ℝ[X]) = C (-1) * X + C (-1) := by simp [sub_eq_add_neg]
+  have ht : (-X - 1 : ℝ[X]).natDegree ≠ 0 := by
+    rw [h, Polynomial.natDegree_linear (by simp)]
+    lia
   unfold rdTransform
-  rw [Polynomial.leadingCoeff_C_mul_of_isUnit (show IsUnit (((-1 : ℝ) ^ d)) by
-        simp),
-    Polynomial.leadingCoeff_comp ht, hl]
+  rw [Polynomial.leadingCoeff_C_mul_of_isUnit (by simp), Polynomial.leadingCoeff_comp ht, h,
+    Polynomial.leadingCoeff_linear (by simp)]
   grind
 
 lemma leadingCoeff_rdTransform_eq_of_natDegree_eq {d : ℕ} {p : ℝ[X]} (hd : p.natDegree = d) :

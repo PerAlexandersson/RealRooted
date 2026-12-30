@@ -35,19 +35,10 @@ decreasing_by
 /-- Nonnegative weights give splitting for every prefix, including zero weights. -/
 theorem prefix_splits (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (n : ℕ) :
     (prefixRows a b n).Splits := by
-  apply splits_of_variableDelay_recurrence (prefixRows a b)
-    (fun j => 2 * ((j - 1) / 2) - 3)
-    (fun j => if (j - 1) % 2 = 0 then a else b)
-    ?_ ?_ ?_ ?_ ?_ n
-  · intro i j _ hij
-    lia
-  · intro j hj
-    lia
-  · intro j
-    split <;> assumption
-  · simp only [prefixRows]
-  · intro j
-    simp only [Nat.add_sub_cancel, prefixRows]
+  exact splits_of_variableDelay_recurrence (prefixRows a b)
+    (fun j => 2 * ((j - 1) / 2) - 3) (fun j => if (j - 1) % 2 = 0 then a else b)
+    (fun _ hij => by lia) (fun j hj => by lia) (fun j => by split <;> assumption)
+    (by simp only [prefixRows]) (fun j => by simp only [Nat.add_sub_cancel, prefixRows]) n
 
 /-- The odd prefix lengths include two empty initial windows. -/
 def row (a b : ℝ) (n : ℕ) : ℝ[X] := prefixRows a b (2 * n - 3)

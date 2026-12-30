@@ -313,10 +313,7 @@ theorem secondOrder_middle_formula_certificate
       (a + j * (d * v - b - f * v ^ 2) / v + f * v) / v =
         f + a * d / (2 * b) + j * delta / (4 * b) +
           a ^ 2 / (4 * b * j) := by
-  dsimp only
-  have hden : 0 < a + d * j := by positivity
-  have hv : 0 < 2 * b * j / (a + d * j) := by positivity
-  refine ⟨hv, ?_⟩
+  refine ⟨by positivity, ?_⟩
   field_simp
   nlinarith
 
@@ -691,12 +688,8 @@ theorem secondOrderRayPreserving_of_le_gapThreshold_at_index
     (hmhi : a ^ 2 ≤ delta * (m : ℝ) * ((m : ℝ) + 1))
     (hcm : c ≤ secondOrderGapThreshold a b d f delta m) :
     SecondOrderRayPreserving a b c d f := by
-  apply secondOrderRayPreserving_of_forall_le_gapThreshold
-    ha hb hc hd hf hdelta hdisc
-  intro j hj
-  exact hcm.trans
-    (secondOrderGapThreshold_minimized_at_index
-      ha hb hf hdelta hm hj hmlo hmhi)
+  exact secondOrderRayPreserving_of_forall_le_gapThreshold ha hb hc hd hf hdelta hdisc fun j hj ↦
+    hcm.trans (secondOrderGapThreshold_minimized_at_index ha hb hf hdelta hm hj hmlo hmhi)
 
 /-- The explicit lower, middle, and upper formulas at the minimizing index
 each imply preservation of every PF polynomial. -/

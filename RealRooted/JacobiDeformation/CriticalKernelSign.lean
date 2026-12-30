@@ -179,12 +179,7 @@ private theorem shiftedJacobiMonic_eval_succ_of_root
   have hrec := congrArg (fun p : ℝ[X] => p.eval x)
     (shiftedJacobiMonic_recurrence (n + 2) α β (by lia) hα hβ)
   rw [Polynomial.IsRoot.def] at hx
-  simp only [eval_sub, eval_mul, eval_C, eval_X] at hrec
-  rw [hx, mul_zero, zero_sub] at hrec
-  have hadd : n + 2 + 1 = n + 3 := by lia
-  have hsub : n + 2 - 1 = n + 1 := by lia
-  rw [hadd, hsub] at hrec
-  simpa only [neg_mul] using hrec
+  simpa [hx] using hrec
 
 private theorem shiftedJacobiMonic_eval_prev_ne_zero_of_next_root
     (n : ℕ) {α β x : ℝ} (hα : -1 < α) (hβ : -1 < β)

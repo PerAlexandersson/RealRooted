@@ -246,11 +246,8 @@ private lemma row_of_natDegree_zero {N : ℕ} (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
   have hone : (1 : ℝ[X]).natDegree ≤ N := by simp
   have hout := pf_combo (hA 1 IsPFPolynomial.one hone) (hB 1 IsPFPolynomial.one hone)
     (hP 1 IsPFPolynomial.one hone) (hp.hasNonnegCoeffs 0) (hq.hasNonnegCoeffs 0)
-  have hmap (T : ℝ[X] →ₗ[ℝ] ℝ[X]) (f : ℝ[X]) (hf : f.natDegree = 0) :
-      T f = C (f.coeff 0) * T 1 := by
-    conv_lhs => rw [eq_C_of_natDegree_eq_zero hf, ← mul_one (C (f.coeff 0))]
-    exact map_C_mul T _ _
-  rwa [← hmap A p hpdeg, ← hmap B q hqdeg] at hout
+  rwa [eq_C_of_natDegree_eq_zero hpdeg, eq_C_of_natDegree_eq_zero hqdeg,
+    ← mul_one (C (p.coeff 0)), ← mul_one (C (q.coeff 0)), map_C_mul, map_C_mul]
 
 /-- Common derivative-shift regularization proves the row statement without simple-root
 hypotheses, using coefficientwise continuity only on the input degree box. -/

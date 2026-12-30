@@ -231,15 +231,10 @@ theorem rectangularAdditiveConvolution_degreeSignFlip_narayanaPolynomial_eq
         (degreeSignFlip n (narayanaPolynomial m n)) =
       degreeSignFlip n (narayanaTransform m p) := by
   ext j
-  by_cases hj : j ≤ n
-  · rw [coeff_rectangularAdditiveConvolution_degreeSignFlip_narayanaPolynomial_of_le
-      m n j p hj]
-    rw [coeff_degreeSignFlip_narayanaTransform_of_le m n p hj,
+  rcases le_or_gt j n with hj | hj
+  · rw [coeff_rectangularAdditiveConvolution_degreeSignFlip_narayanaPolynomial_of_le m n j p hj,
+      coeff_degreeSignFlip_narayanaTransform_of_le m n p hj,
       narayanaTransform_coeff_sum_reflect m n j p hpdeg hj]
-  · have hjlt : n < j := Nat.lt_of_not_ge hj
-    rw [coeff_rectangularAdditiveConvolution_of_gt m n (degreeSignFlip n p)
-        (degreeSignFlip n (narayanaPolynomial m n)) hjlt,
-      coeff_degreeSignFlip_of_lt (narayanaTransform m p) hjlt]
-
+  · rw [coeff_rectangularAdditiveConvolution_of_gt m n _ _ hj, coeff_degreeSignFlip_of_lt _ hj]
 
 end RealRooted

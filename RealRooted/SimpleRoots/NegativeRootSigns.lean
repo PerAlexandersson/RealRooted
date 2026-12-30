@@ -216,15 +216,10 @@ private theorem roots_between_signed_points {P : Polynomial ℝ} {d : ℕ}
     ∃ r : Fin d → ℝ, StrictMono r ∧
       ∀ i, x i.castSucc < r i ∧ r i < x i.succ ∧ P.eval (r i) = 0 := by
   refine Polynomial.exists_ordered_roots_of_strict_sign_changes x hx fun i => ?_
-  have ha := hs i.castSucc
-  have hb := hs i.succ
-  have hexp : d - i.val = (d - (i.val + 1)) + 1 := by lia
-  simp only [Fin.val_castSucc, Fin.val_succ] at ha hb
-  rw [hexp, pow_succ] at ha
-  have hprod := mul_pos ha hb
-  have hsq : ((-1 : ℝ) ^ (d - (i.val + 1))) ^ 2 = 1 := by
-    rw [← pow_mul, mul_comm, pow_mul]; norm_num
-  nlinarith only [hprod, hsq]
+  have h := mul_pos (hs i.castSucc) (hs i.succ)
+  rw [Fin.val_castSucc, Fin.val_succ, show d - i.val = d - (i.val + 1) + 1 by lia, pow_succ] at h
+  have hsq : ((-1 : ℝ) ^ (d - (i.val + 1))) ^ 2 = 1 := by simp [← pow_mul]
+  nlinarith only [h, hsq]
 
 /-- Appending zero to the negative root grid supplies its final positive sign. -/
 private theorem root_sign_grid {P : Polynomial ℝ} {d : ℕ} (r : Fin d → ℝ)

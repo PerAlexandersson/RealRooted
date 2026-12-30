@@ -64,16 +64,11 @@ theorem solutionCoefficientMap_injective
     (hdeg : ∀ p : K[X], p ≠ 0 → L p = 0 → p.natDegree ∈ E) :
     Function.Injective (solutionCoefficientMap L E) := by
   intro p q heq
-  apply Subtype.ext
   by_contra hpq
-  have hr : (p : K[X]) - q ≠ 0 := sub_ne_zero.mpr hpq
+  have hr : (p : K[X]) - q ≠ 0 := sub_ne_zero.mpr fun h => hpq (Subtype.ext h)
   have hker : L ((p : K[X]) - q) = 0 := by rw [map_sub, p.property, q.property, sub_self]
-  let m : E := ⟨((p : K[X]) - q).natDegree, hdeg _ hr hker⟩
-  have hc := congrFun heq m
-  change (p : K[X]).coeff m = (q : K[X]).coeff m at hc
-  exact (leadingCoeff_ne_zero.mpr hr) (by
-    rw [leadingCoeff, coeff_sub]
-    exact sub_eq_zero.mpr hc)
+  have hc : (p : K[X]).coeff _ = (q : K[X]).coeff _ := congrFun heq ⟨_, hdeg _ hr hker⟩
+  exact leadingCoeff_ne_zero.mpr hr (by rw [leadingCoeff, coeff_sub, hc, sub_self])
 
 /-- Coefficients at the natural roots of a nonzero leading degree polynomial
 injectively determine every polynomial solution. -/

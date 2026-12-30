@@ -141,15 +141,10 @@ theorem minorSink_stage_eq_source_add (G K : List (Chip ℝ N))
     stage (minorSink G K I j) = stage (minorSource G K I i) +
       ((I.sourceRow i - I.sinkColumn j) * (G.length + K.length) +
         G.length) := by
-  rw [stage_minorSink, stage_minorSource]
   have hrow := sourceRow_le_minorBound I i
-  have hsplit :
-      minorBound I - I.sinkColumn j =
-        (minorBound I - I.sourceRow i) +
-          (I.sourceRow i - I.sinkColumn j) := by
-    lia
-  rw [hsplit, Nat.add_mul]
-  lia
+  rw [stage_minorSink, stage_minorSource, ← add_assoc, ← Nat.add_mul,
+    show minorBound I - I.sourceRow i + (I.sourceRow i - I.sinkColumn j) =
+      minorBound I - I.sinkColumn j by lia]
 
 theorem minorSink_stage_lt_source (G K : List (Chip ℝ N))
     {n : ℕ} (I : StrictToeplitzMinorIndex n) (i j : Fin n)
@@ -239,14 +234,10 @@ theorem minorNetwork_pathWeight_nonneg
     {n : ℕ} (I : StrictToeplitzMinorIndex n) {i j : Fin n}
     (p : (minorNetwork G K I).Path i j) :
     0 ≤ (minorNetwork G K I).weight p := by
-  let word := repeatedStrip G K (minorBound I)
-  have hword : ∀ c ∈ word, c.IsNonnegative :=
+  have hword : ∀ c ∈ repeatedStrip G K (minorBound I), c.IsNonnegative :=
     fun c hc => (mem_repeatedStrip G K (minorBound I) hc).elim (hG c) (hK c)
-  exact rankedNetwork_pathWeight_nonneg
-    (wordDiagonal word) (wordSubdiagonal word)
-    (minorSource G K I) (minorSink G K I)
-    (wordDiagonal_nonneg word hword)
-    (wordSubdiagonal_nonneg word hword) p
+  exact rankedNetwork_pathWeight_nonneg _ _ (minorSource G K I) (minorSink G K I)
+    (wordDiagonal_nonneg _ hword) (wordSubdiagonal_nonneg _ hword) p
 
 /-- Nonnegative lower-bidiagonal `G` chips and a strictly lower product `K`
 produce a Pólya-frequency coefficient sequence. -/

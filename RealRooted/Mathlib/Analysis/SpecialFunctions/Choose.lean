@@ -45,18 +45,13 @@ theorem tendsto_choose_mul_inv_pow_atTop (k : ℕ) :
 /-- The rescaled fixed-degree binomial coefficient is bounded by `1 / k!`. -/
 theorem norm_choose_mul_inv_pow_le (n k : ℕ) :
     ‖(n.choose k : ℝ) * ((n : ℝ)⁻¹) ^ k‖ ≤ 1 / (k.factorial : ℝ) := by
-  by_cases hn : n = 0
-  · subst n
-    cases k <;> norm_num
-  · have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast hn
-    rw [norm_mul, Real.norm_of_nonneg (by positivity), norm_pow,
-      norm_inv, Real.norm_of_nonneg (by positivity)]
-    have hchoose := Nat.choose_le_pow_div (α := ℝ) k n
-    calc
-      (n.choose k : ℝ) * (n : ℝ)⁻¹ ^ k = (n.choose k : ℝ) / (n : ℝ) ^ k := by
-        rw [div_eq_mul_inv, inv_pow]
-      _ ≤ ((n : ℝ) ^ k / k.factorial) / (n : ℝ) ^ k :=
-        (div_le_div_iff_of_pos_right (pow_pos (by positivity) _)).mpr hchoose
-      _ = 1 / k.factorial := by field_simp
+  rw [Real.norm_of_nonneg (by positivity), inv_pow, ← div_eq_mul_inv]
+  rcases n.eq_zero_or_pos with rfl | hn
+  · cases k <;> norm_num
+  · calc
+      _ ≤ ((n : ℝ) ^ k / k.factorial) / (n : ℝ) ^ k := by
+        gcongr
+        exact Nat.choose_le_pow_div k n
+      _ = _ := by field_simp
 
 end Nat

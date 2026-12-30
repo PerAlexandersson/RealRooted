@@ -92,18 +92,15 @@ theorem mul_coeff_commonKernel_succ (r k : ℕ) :
 theorem mul_coeff_commonKernel_add_two_succ (r k : ℕ) :
     ((k : ℝ) + 1) * (commonKernel (r + 2)).coeff (k + 1) =
       ((r : ℝ) + 2) * ((r : ℝ) + 1) * (commonKernel r).coeff k := by
-  have hi : 2 * (k + 1) ≤ r + 2 ↔ 2 * k ≤ r := by lia
   by_cases hk : 2 * k ≤ r
-  · have hd : r + 2 - 2 * (k + 1) = r - 2 * k := by lia
-    rw [coeff_commonKernel, ite_eq_left (hi.mpr hk), coeff_commonKernel, ite_eq_left hk, hd]
-    simp only [show r + 2 = (r + 1) + 1 by lia, Nat.factorial_succ]
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk
+    rw [coeff_commonKernel, coeff_commonKernel, ite_eq_left (by lia), ite_eq_left hk,
+      show 2 * k + m + 2 - 2 * (k + 1) = m by lia, Nat.add_sub_cancel_left]
+    simp only [Nat.factorial_succ]
     push_cast
-    have hdne : ((r - 2 * k).factorial : ℝ) ≠ 0 := by positivity
-    have hkne : (k.factorial : ℝ) ≠ 0 := by positivity
-    have hkn : (k : ℝ) + 1 ≠ 0 := by positivity
     field_simp
     ring
-  · simp [coeff_commonKernel, hk, hi]
+  · simp [coeff_commonKernel, hk, show ¬2 * (k + 1) ≤ r + 2 by lia]
 
 /-- The constant coefficient of the common kernel is `1`. -/
 @[simp] theorem coeff_commonKernel_zero (r : ℕ) : (commonKernel r).coeff 0 = 1 := by

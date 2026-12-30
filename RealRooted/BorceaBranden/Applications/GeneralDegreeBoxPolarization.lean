@@ -778,11 +778,8 @@ private theorem prod_blockSupport_compl_eq
       ∏ j : Fin (κ i),
         if b.1 ⟨i, j⟩ = 0 then
           MvPolynomial.X (R := ℂ) (⟨i, j⟩ : PolarizedSource κ) else 1 := by
-  classical
-  rw [Finset.compl_eq_univ_sdiff, Finset.sdiff_eq_filter,
-    Finset.prod_filter]
-  apply Finset.prod_congr rfl
-  intro j _hj
+  rw [Finset.compl_eq_univ_sdiff, Finset.sdiff_eq_filter, Finset.prod_filter]
+  refine Finset.prod_congr rfl fun j _ => ?_
   have hle := b.2 ⟨i, j⟩
   interval_cases h : b.1 ⟨i, j⟩ <;> simp [exponentBlockSupports, h]
 
@@ -1203,14 +1200,9 @@ theorem rename_blockwisePolarizationDegreeBoxGeneral_sigmaCongrRight
     MvPolynomial.rename (Equiv.Perm.sigmaCongrRight e)
         (blockwisePolarizationDegreeBoxGeneral κ p).1 =
       (blockwisePolarizationDegreeBoxGeneral κ p).1 := by
-  change ((MvPolynomial.renameEquiv ℂ _).toLinearMap.comp
-    ((Submodule.subtype _).comp (blockwisePolarizationDegreeBoxGeneral κ))) p =
-      ((Submodule.subtype _).comp (blockwisePolarizationDegreeBoxGeneral κ)) p
-  refine LinearMap.congr_fun ?_ p
-  apply (MvPolynomial.basisDegreeOfLE (R := ℂ) κ).ext
-  intro m
-  simp only [LinearMap.comp_apply, blockwisePolarizationDegreeBoxGeneral_basis]
-  exact rename_blockwisePolarizationBasis_sigmaCongrRight κ m e
+  rw [← (MvPolynomial.basisDegreeOfLE (R := ℂ) κ).sum_repr p]
+  simp only [map_sum, map_smul, blockwisePolarizationDegreeBoxGeneral_basis, Submodule.coe_sum,
+    Submodule.coe_smul, rename_blockwisePolarizationBasis_sigmaCongrRight]
 
 /-- For a polynomial invariant under permutations within every source block,
 all clone derivatives in one block agree after diagonal renaming. -/
@@ -1239,15 +1231,10 @@ theorem rename_partialBlockwisePolarizationDegreeBox_univ
     MvPolynomial.rename (sourcePolarizationStageUnivEquiv κ)
         (partialBlockwisePolarizationDegreeBox κ Finset.univ p) =
       (blockwisePolarizationDegreeBoxGeneral κ p).1 := by
-  change ((MvPolynomial.renameEquiv ℂ _).toLinearMap.comp
-    (partialBlockwisePolarizationDegreeBox κ Finset.univ)) p =
-      ((Submodule.subtype _).comp (blockwisePolarizationDegreeBoxGeneral κ)) p
-  refine LinearMap.congr_fun ?_ p
-  apply (MvPolynomial.basisDegreeOfLE (R := ℂ) κ).ext
-  intro m
-  simp only [LinearMap.comp_apply, partialBlockwisePolarizationDegreeBox_basis,
-    blockwisePolarizationDegreeBoxGeneral_basis]
-  exact rename_partialBlockwisePolarizationBasis_univ κ m
+  rw [← (MvPolynomial.basisDegreeOfLE (R := ℂ) κ).sum_repr p]
+  simp only [map_sum, map_smul, partialBlockwisePolarizationDegreeBox_basis,
+    blockwisePolarizationDegreeBoxGeneral_basis, Submodule.coe_sum, Submodule.coe_smul,
+    rename_partialBlockwisePolarizationBasis_univ]
 
 /-- General blockwise polarization preserves upper-half-plane stability. -/
 theorem mvUpperHalfPlaneStable_blockwisePolarizationDegreeBoxGeneral

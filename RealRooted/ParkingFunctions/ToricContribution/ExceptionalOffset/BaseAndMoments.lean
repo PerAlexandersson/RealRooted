@@ -740,16 +740,10 @@ theorem neg_coeff_one_exceptionalEulerInverse_strictMono
     (hγ₁ : 0 < γ₁) (hγ : γ₁ < γ₂) :
     -(exceptionalEulerInverse m ε γ₁).coeff 1 <
       -(exceptionalEulerInverse m ε γ₂).coeff 1 := by
-  rw [neg_coeff_one_exceptionalEulerInverse m ε hm,
-    neg_coeff_one_exceptionalEulerInverse m ε hm]
-  have hγ₂ : 0 < γ₂ := lt_trans hγ₁ hγ
-  have hratio : γ₁ / (γ₁ + 1) < γ₂ / (γ₂ + 1) := by
-    apply (div_lt_div_iff₀ (by positivity) (by positivity)).2
-    linarith
-  have hfactor :
-      0 < (m : ℝ) * ((ε : ℝ) + 1 / 2 + m) /
-        ((ε : ℝ) + 1 / 2) := by positivity
-  exact mul_lt_mul_of_pos_left hratio hfactor
+  have hγ₂ := hγ₁.trans hγ
+  rw [neg_coeff_one_exceptionalEulerInverse m ε hm, neg_coeff_one_exceptionalEulerInverse m ε hm]
+  exact mul_lt_mul_of_pos_left ((div_lt_div_iff₀ (by positivity) (by positivity)).2 (by linarith))
+    (by positivity)
 
 private theorem exceptionalEulerInverse_partialFraction_sum
     (m ε j : ℕ) {γ : ℝ}
@@ -788,11 +782,8 @@ theorem shiftedJacobiFunctional_exceptionalEulerInverse_mul_X_pow_eq
         exceptionalExteriorFunctional ((ε : ℝ) + 1 / 2) γ
           (X ^ j) := by
   rw [shiftedJacobiFunctional_exceptionalEulerInverse_mul_X_pow,
-    exceptionalEulerInverse_partialFraction_sum m ε j hγ hj,
-    exceptionalEulerInverse_eval_one_eq_sum,
-    exceptionalExteriorFunctional_X_pow]
-  rw [show (ε : ℝ) + 1 / 2 + j - γ =
-    -(γ - ((ε : ℝ) + 1 / 2) - j) by ring, div_neg]
+    exceptionalEulerInverse_partialFraction_sum m ε j hγ hj, exceptionalExteriorFunctional_X_pow,
+    neg_mul, mul_one_div, ← div_neg, exceptionalEulerInverse_eval_one_eq_sum]
   ring
 
 /-- The signed moment identity for every polynomial of degree below `m`. -/

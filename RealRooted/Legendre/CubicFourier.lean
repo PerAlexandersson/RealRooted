@@ -44,15 +44,8 @@ theorem norm_coeff_le_integral_toAddCircle (p : ℂ[X]) (k : ℕ) :
   rw [← fourierCoeff_toAddCircle_natCast, fourierCoeff_eq_intervalIntegral _ _ 0,
     zero_add, norm_smul, Real.norm_of_nonneg (by positivity : 0 ≤ 1 / (2 * Real.pi))]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  calc
-    _ ≤ ∫ t in (0 : ℝ)..2 * Real.pi,
-        ‖fourier (-(k : ℤ)) (t : AddCircle (2 * Real.pi)) •
-          p.toAddCircle (t : AddCircle (2 * Real.pi))‖ :=
-      intervalIntegral.norm_integral_le_integral_norm (by positivity)
-    _ = _ := by
-      apply intervalIntegral.integral_congr
-      intro t _
-      simp only [norm_smul, fourier_apply, Circle.norm_coe, one_mul]
+  exact (intervalIntegral.norm_integral_le_integral_norm (by positivity)).trans_eq
+    (by simp only [norm_smul, fourier_apply, Circle.norm_coe, one_mul])
 
 /-- The kernel's circle value factors as a unit factor times the Laplace integrand. -/
 theorem laplaceKernel_eval_exp (y s t : ℝ) :

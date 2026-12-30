@@ -108,13 +108,9 @@ theorem quadraticBidiagonalJensenPencil_eq_factor_residual
         (quadraticJensenWeight ba bb bc) d lam =
       (X + 1) ^ (d - 2) *
         quadraticBidiagonalPencilResidual aa ab ac ba bb bc lam d := by
-  rw [bidiagonalJensenPencil]
-  change quadraticJensen aa ab ac d + C lam * X * quadraticJensen ba bb bc d =
-    (X + 1) ^ (d - 2) *
-      quadraticBidiagonalPencilResidual aa ab ac ba bb bc lam d
-  rw [quadraticJensen_eq_factor_residual aa ab ac hd]
-  rw [quadraticJensen_eq_factor_residual ba bb bc hd]
-  simp [quadraticBidiagonalPencilResidual]
+  rw [bidiagonalJensenPencil, ← quadraticJensen_eq_jensenPolynomial,
+    ← quadraticJensen_eq_jensenPolynomial, quadraticJensen_eq_factor_residual _ _ _ hd,
+    quadraticJensen_eq_factor_residual _ _ _ hd, quadraticBidiagonalPencilResidual]
   ring
 
 /-- The `lambda = 1` specialization of the quadratic bidiagonal residual factorization. -/

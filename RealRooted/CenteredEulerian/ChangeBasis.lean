@@ -79,18 +79,12 @@ lemma phi_eq (j k : ℕ) : phi j k = coeff k (wS * sinS ^ j) := by
 lemma qS_mul_wS_subst_fS : qS * wS.subst fS = hS := by
   have hf := constantCoeff_fS
   have hfs := hasSubst_of_cc_zero hf
-  have key : X ^ 2 * (qS * wS.subst fS * AtS) = X ^ 2 * 1 := by
-    have h1 := congrArg (fun g => g.subst fS) secS_mul_sinS_sq
-    rw [subst_mul hfs, subst_mul hfs, subst_pow hfs, subst_pow hfs, sinS_subst_fS,
-      secS_subst_fS, subst_X' _ hf] at h1
-    calc X ^ 2 * (qS * wS.subst fS * AtS) = qS * (fS ^ 2 * wS.subst fS) := by
-          rw [fS_sq_eq]; ring
-      _ = qS * (invqS * X ^ 2) := by rw [h1]
-      _ = X ^ 2 * 1 := by rw [← mul_assoc, qS_mul_invqS]; ring
-  have hX : (X : ℝ⟦X⟧) ^ 2 ≠ 0 := pow_ne_zero _ X_ne_zero
-  have h2 := mul_left_cancel₀ hX key
-  calc qS * wS.subst fS = qS * wS.subst fS * (AtS * hS) := by rw [AtS_mul_hS, mul_one]
-    _ = hS := by rw [← mul_assoc, h2, one_mul]
+  have h1 := congrArg (fun g => g.subst fS) secS_mul_sinS_sq
+  rw [subst_mul hfs, subst_mul hfs, subst_pow hfs, subst_pow hfs, sinS_subst_fS,
+    secS_subst_fS, subst_X' _ hf] at h1
+  refine mul_left_cancel₀ (pow_ne_zero 2 X_ne_zero) ?_
+  linear_combination (X ^ 2 * hS) * qS_mul_invqS - (qS * hS) * h1 -
+    (qS * wS.subst fS * hS) * fS_sq_eq - (X ^ 2 * qS * wS.subst fS) * AtS_mul_hS
 
 /-- Coefficients of `q(s) G(f(s))` in terms of `α`. -/
 lemma coeff_qS_mul_subst_fS (G : ℝ⟦X⟧) (n : ℕ) :

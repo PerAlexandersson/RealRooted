@@ -810,14 +810,9 @@ private theorem secondOrder_middle_discrim_nonneg_iff_bound
     0 ≤ (a + d * m) ^ 2 - 4 * b * m * (c + f * (m - 1)) ↔
       c ≤ f + a * d / (2 * b) + m * delta / (4 * b) +
         a ^ 2 / (4 * b * m) := by
+  subst hdisc
   have hmreal : (0 : ℝ) < m := by positivity
-  constructor <;> intro h
-  · rw [hdisc]
-    field_simp [hb.ne', hmreal.ne'] at h ⊢
-    nlinarith
-  · rw [hdisc] at h
-    field_simp [hb.ne', hmreal.ne'] at h ⊢
-    nlinarith
+  constructor <;> intro h <;> field_simp [hb.ne', hmreal.ne'] at h ⊢ <;> nlinarith
 
 /-- Failure of both the lower and middle tests forces the strict upper
 branch inequality. -/

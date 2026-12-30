@@ -90,12 +90,7 @@ theorem esym_succ (x : ℕ → K) (n j : ℕ) :
 /-- The generating-function expansion of finite elementary symmetric values. -/
 theorem prod_one_add_eq_sum (x : ℕ → K) (n : ℕ) (t : K) :
     ∏ i ∈ range n, (1 + x i * t) = ∑ k ∈ range (n + 1), esym x n k * t ^ k := by
-  have h1 : ∏ i ∈ range n, (1 + x i * t)
-      = ∑ U ∈ (range n).powerset, ∏ i ∈ U, (x i * t) := by
-    rw [show ∏ i ∈ range n, (1 + x i * t) = ∏ i ∈ range n, (x i * t + 1) from
-      Finset.prod_congr rfl (fun i _ => by ring), Finset.prod_add]
-    exact Finset.sum_congr rfl (fun U _ => by simp)
-  rw [h1, Finset.powerset_card_disjiUnion]
+  rw [Finset.prod_one_add, Finset.powerset_card_disjiUnion]
   erw [Finset.sum_disjiUnion]
   rw [card_range]
   refine Finset.sum_congr rfl (fun k _ => ?_)

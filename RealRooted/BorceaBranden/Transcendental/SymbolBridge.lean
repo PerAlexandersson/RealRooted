@@ -473,16 +473,12 @@ theorem signedRightBoxReciprocal_stable_iff
     (hdegree : ∀ i, p.degreeOf (Sum.inr i) ≤ β i) :
     MvUpperHalfPlaneStable (signedRightBoxReciprocal β p) ↔
       MvUpperHalfPlaneStable p := by
-  constructor
-  · intro hrecip
-    have htwice := MvUpperHalfPlaneStable.signedRightBoxReciprocal β
-      (fun i => degreeOf_signedRightBoxReciprocal_inr_le β p hdegree i) hrecip
-    rw [signedRightBoxReciprocal_involutive β p hdegree] at htwice
-    intro z hz
-    have hne := htwice z hz
-    simp only [MvPolynomial.eval_mul, MvPolynomial.eval_C] at hne
-    exact (mul_ne_zero_iff.mp hne).2
-  · exact MvUpperHalfPlaneStable.signedRightBoxReciprocal β hdegree
+  refine ⟨fun hrecip z hz => ?_, MvUpperHalfPlaneStable.signedRightBoxReciprocal β hdegree⟩
+  have hne := MvUpperHalfPlaneStable.signedRightBoxReciprocal β
+    (fun i => degreeOf_signedRightBoxReciprocal_inr_le β p hdegree i) hrecip z hz
+  rw [signedRightBoxReciprocal_involutive β p hdegree] at hne
+  simp only [MvPolynomial.eval_mul, MvPolynomial.eval_C] at hne
+  exact (mul_ne_zero_iff.mp hne).2
 
 /-- Stability is equivalent before and after the normalized right-box reciprocal. -/
 theorem paperRightBoxReciprocal_stable_iff

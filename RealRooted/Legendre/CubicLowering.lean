@@ -47,17 +47,13 @@ theorem shiftedLegendreReal_raise (n : ℕ) :
     C ((n : ℝ) + 1) * shiftedLegendreReal (n + 1) =
       C ((n : ℝ) + 1) * (1 - 2 * X) * shiftedLegendreReal n +
         2 * X * (1 - X) * (shiftedLegendreReal n).derivative := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    apply Polynomial.funext
-    intro x
-    have hd := derivative_eval_of_raise ih x
-    have hi := congrArg (fun q : ℝ[X] => q.eval x) ih
-    have hr := congrArg (fun q : ℝ[X] => q.eval x) (shiftedLegendreReal_recurrence n)
-    simp only [eval_add, eval_mul, eval_sub, eval_C, eval_one, eval_ofNat, eval_X] at hi hr ⊢
-    push_cast
-    linear_combination hr + (1 - 2 * x) * hi - 2 * x * (1 - x) * hd
+  refine Nat.rec (by simp) (fun n ih => Polynomial.funext fun x => ?_) n
+  have hd := derivative_eval_of_raise ih x
+  have hi := congrArg (eval x) ih
+  have hr := congrArg (eval x) (shiftedLegendreReal_recurrence n)
+  simp only [eval_add, eval_mul, eval_sub, eval_C, eval_one, eval_ofNat, eval_X,
+    Nat.succ_eq_add_one, Nat.cast_add, Nat.cast_one] at hi hr ⊢
+  linear_combination hr + (1 - 2 * x) * hi - 2 * x * (1 - x) * hd
 
 /-- The derivative of the next shifted Legendre polynomial in terms of the
 current polynomial and its derivative. -/

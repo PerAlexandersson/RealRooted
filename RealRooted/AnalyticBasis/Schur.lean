@@ -47,18 +47,9 @@ private theorem sum_sub_fin (n : ℕ) :
 /-- The sign of order reversal `Fin.revPerm` on `Fin n` is `(-1) ^ (n * (n - 1) / 2)`. -/
 theorem sign_fin_revPerm (n : ℕ) :
     Equiv.Perm.sign (Fin.revPerm (n := n)) = (-1 : ℤˣ) ^ (n * (n - 1) / 2) := by
-  rw [Equiv.Perm.sign_eq_prod_prod_Ioi]
-  have hprod :
-      (∏ i : Fin n, ∏ j ∈ Finset.Ioi i,
-          if Fin.revPerm i < Fin.revPerm j then (1 : ℤˣ) else -1) =
-        ∏ i : Fin n, ∏ _j ∈ Finset.Ioi i, (-1 : ℤˣ) := by
-    refine Finset.prod_congr rfl fun i _ ↦ Finset.prod_congr rfl fun j hj ↦ ?_
-    have hij : i < j := Finset.mem_Ioi.mp hj
-    have hnot : ¬ Fin.revPerm i < Fin.revPerm j := by
-      simp only [Fin.revPerm_apply, Fin.rev_lt_rev]
-      exact hij.not_gt
-    exact ite_eq_right hnot
-  rw [hprod]
+  simp only [Equiv.Perm.sign_eq_prod_prod_Ioi, Fin.revPerm_apply, Fin.rev_lt_rev]
+  rw [Finset.prod_congr rfl fun i _ =>
+    Finset.prod_congr rfl fun j hj => ite_eq_right (Finset.mem_Ioi.1 hj).not_gt]
   simp [Finset.prod_const, Finset.prod_pow_eq_pow_sum, sum_sub_fin]
 
 /-- The **rising-power Vandermonde determinant** `V(x_1, …, x_n) = \det(x_i^{j-1})_{i,j=1}^n`,

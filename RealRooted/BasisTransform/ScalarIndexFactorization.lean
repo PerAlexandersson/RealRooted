@@ -89,13 +89,9 @@ theorem scalarIndexRow_eq_polynomialOrbitMap
     P n = polynomialOrbitMap L g (risingFactorialPolynomial h n) := by
   induction n with
   | zero =>
-      rw [hzero]
-      simpa [risingFactorialPolynomial] using
-        (polynomialOrbitMap_X_pow L g 0).symm
+    simpa [risingFactorialPolynomial, hzero] using (polynomialOrbitMap_X_pow L g 0).symm
   | succ n ih =>
-      rw [hsucc, ih, risingFactorialPolynomial_succ_mul]
-      exact (polynomialOrbitMap_mul_X_add_C
-        L g (risingFactorialPolynomial h n) ((n : ℝ) * h)).symm
+    rw [hsucc, ih, risingFactorialPolynomial_succ_mul, polynomialOrbitMap_mul_X_add_C]
 
 /-- If `P 0 = g` and `P (n + 1) = (L + n h I) P n`, then its basis map is the
 generalized rising-factorial transform followed by the orbit map of `g`. -/

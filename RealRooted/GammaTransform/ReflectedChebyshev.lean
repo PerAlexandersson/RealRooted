@@ -38,15 +38,12 @@ theorem reflected_pf (c : ℝ) (hc : -1 ≤ c) (n : ℕ) :
     IsPFPolynomial (reflectedShiftedChebyshevFamily c n) := by
   have hnn : HasNonnegCoeffs (reflectedShiftedChebyshevFamily c n) := by
     intro k
-    by_cases hk0 : k = 0
-    · subst k
-      rw [reflectedShiftedChebyshevFamily_coeff_zero]
-      norm_num
-    by_cases hkn : k ≤ n
-    · rw [reflectedShiftedChebyshevFamily_coeff c n k (by lia) hkn]
-      have h : 0 ≤ 1 + c := by linarith
-      positivity
-    · rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (reflected_degree_le c n) (by lia))]
+    rcases k.eq_zero_or_pos with rfl | hk
+    · simp [reflectedShiftedChebyshevFamily_coeff_zero]
+    rcases le_or_gt k n with hkn | hkn
+    · rw [reflectedShiftedChebyshevFamily_coeff c n k hk hkn]
+      exact add_nonneg (Nat.cast_nonneg _) (mul_nonneg (by linarith) (Nat.cast_nonneg _))
+    · simp [coeff_eq_zero_of_natDegree_lt ((reflected_degree_le c n).trans_lt hkn)]
   exact ⟨hnn, Or.inr (reflectedShiftedChebyshevFamily_splits c n),
     roots_nonpos_of_hasNonnegCoeffs hnn⟩
 

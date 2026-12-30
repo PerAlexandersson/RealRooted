@@ -125,12 +125,8 @@ theorem productRow_hasSimpleRoots {c : ℝ} (hc : 0 < c) {ρ : ℕ → ℝ}
     (fun k hk => productRow_weights_succ_le hc.le hρ' hmono d k hk)
   simp only [Nat.add_sub_cancel_left]
   rw [newtonDerivativeCoeff_one (by simp [productNodes]) (by simp [productNodes])]
-  apply mul_pos hc
-  apply mul_pos zero_lt_two
-  apply prod_pos
-  intro k hk
-  have hk' := (mem_Ico.mp hk).1
-  simpa [productNodes, show ¬ k < 2 by lia] using hρ (k - 2)
+  refine mul_pos hc (mul_pos zero_lt_two (prod_pos fun k hk => ?_))
+  simpa [productNodes, not_lt.2 (mem_Ico.mp hk).1] using hρ (k - 2)
 
 /-- The distance-two conclusion of Theorem C, including the degree-two block product. -/
 theorem productRow_strictInterl_add_two_all {c : ℝ} (hc : 0 ≤ c) {ρ : ℕ → ℝ}

@@ -198,16 +198,10 @@ private lemma sameOrderType_123 {n : ℕ} {a b c : Fin n} :
       a < b ∧ b < c := by
   change ([a, b, c] : List (Fin n)).SameOrderType ([0, 1, 2] : List (Fin 3)) ↔ _
   unfold List.SameOrderType List.sameOrderTypeBool
-  simp only [List.length_cons, List.length_nil, ↓reduceDIte]
-  constructor
-  · intro h
-    have h' := of_decide_eq_true h
-    exact ⟨by simpa using h' ⟨0, by simp⟩ ⟨1, by simp⟩,
-      by simpa using h' ⟨1, by simp⟩ ⟨2, by simp⟩⟩
-  · rintro ⟨hab, hbc⟩
-    apply decide_eq_true
-    intro i j
-    fin_cases i <;> fin_cases j <;> simp_all <;> lia
+  simp only [List.length_cons, List.length_nil, ↓reduceDIte, decide_eq_true_eq]
+  refine ⟨fun h => ⟨by simpa using h ⟨0, by simp⟩ ⟨1, by simp⟩,
+    by simpa using h ⟨1, by simp⟩ ⟨2, by simp⟩⟩, fun ⟨hab, hbc⟩ i j => ?_⟩
+  fin_cases i <;> fin_cases j <;> simp_all <;> lia
 
 /-- Three entries form a sublist exactly when they occur at increasing finite indices. -/
 private theorem triple_sublist_ofFn {α : Type*} {n : ℕ} (f : Fin n → α) (a b c : α) :

@@ -366,13 +366,10 @@ theorem natDegree_close_of_posComboRealRooted_of_nonnegCoeffs
     (hgnn : HasNonnegCoeffs g) :
     f.natDegree ≤ g.natDegree + 1 ∧
       g.natDegree ≤ f.natDegree + 1 := by
-  constructor
-  · simpa using
-      AffineFamily.natDegree_right_le_succ_of_posComboRealRooted_nonneg
-        (f := g) (g := f) (PosComboRealRooted.comm hfg) hg0 hf0 hgnn hfnn
-  · exact
-      AffineFamily.natDegree_right_le_succ_of_posComboRealRooted_nonneg
-        (f := f) (g := g) hfg hf0 hg0 hfnn hgnn
+  have h := AffineFamily.natDegree_right_le_succ_of_posComboRealRooted_nonneg
+    (PosComboRealRooted.comm hfg) hg0 hf0 hgnn hfnn
+  exact ⟨by simpa using h,
+    AffineFamily.natDegree_right_le_succ_of_posComboRealRooted_nonneg hfg hf0 hg0 hfnn hgnn⟩
 
 lemma isRealRooted_affine_factor {s t : ℝ} (hs : 0 < s) :
     ((C s * X + C t) ≠ 0 ∧ (C s * X + C t).Splits) := by

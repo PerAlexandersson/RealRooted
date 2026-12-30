@@ -135,14 +135,10 @@ private theorem rename_pos_sum_pow {σ : Type*}
         ((MvPolynomial.C a * MvPolynomial.X (some q) +
           MvPolynomial.C b * MvPolynomial.X none) ^ n))) =
       polynomialAt q (binomialConvolution P Q a b n) := by
-  classical
-  rw [sequenceMapAt_pos_sum_pow P Q (some q) none (by simp), map_sum,
-    binomialConvolution, map_sum]
-  apply sum_congr rfl
-  intro k _
-  simp only [map_mul, MvPolynomial.rename_C, rename_polynomialAt,
-    Option.getD_some, Option.getD_none]
-  simp only [polynomialAt, Polynomial.aeval_C, MvPolynomial.algebraMap_eq]
+  rw [sequenceMapAt_pos_sum_pow P Q (some q) none (by simp), map_sum, binomialConvolution, map_sum]
+  refine sum_congr rfl fun k _ => ?_
+  simp only [map_mul, MvPolynomial.rename_C, rename_polynomialAt, Option.getD_some]
+  simp only [polynomialAt, Polynomial.aeval_C, MvPolynomial.algebraMap_eq, Option.getD_none]
 
 /-- The selected-coordinate map of a binomial convolution is positive splitting,
 then the two separate-coordinate maps, then diagonal variable identification. -/

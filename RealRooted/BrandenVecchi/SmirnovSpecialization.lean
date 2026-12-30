@@ -144,15 +144,10 @@ theorem signedCollisionNumber_eq_zero_of_isSignedWord_zero_negative
   cases n with
   | zero => simp
   | succ n =>
-      rw [signedCollisionNumber_succ]
-      apply Finset.card_eq_zero.mpr
-      ext i
-      constructor
-      · intro hi
-        have hnegative := hw.isNegative_of_mem_collisionSet hi
-        exact ((Nat.not_lt_zero (w i.castSucc).val)
-          ((SignedLetter.isNegative_iff_val_lt _).mp hnegative)).elim
-      · simp
+      rw [signedCollisionNumber_succ, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+      intro i hi
+      exact Nat.not_lt_zero _
+        ((SignedLetter.isNegative_iff_val_lt _).mp (hw.isNegative_of_mem_collisionSet hi))
 
 /-- The list descent counts agree under the canonical positive-alphabet word
 equivalence, including the empty word. -/

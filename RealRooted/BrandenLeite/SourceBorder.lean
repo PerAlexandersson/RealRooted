@@ -80,14 +80,11 @@ theorem sourceBorder_upper_zero
     (hH : ∀ i j, i < j → H i j = 0) :
     ∀ i j, i < j → sourceBorder δ G H i j = 0 := by
   intro i j hij
-  rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i, rfl⟩
-  · rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j, rfl⟩
-    · exact (lt_irrefl _ hij).elim
-    · rfl
-  · rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j, rfl⟩
-    · simp at hij
-    · exact mul_apply_eq_zero_of_lt_of_upper_zero G H hG hH
-        (Fin.succ_lt_succ_iff.mp hij)
+  cases i using Fin.cases <;> cases j using Fin.cases
+  · exact (lt_irrefl _ hij).elim
+  · rfl
+  · simp at hij
+  · exact mul_apply_eq_zero_of_lt_of_upper_zero G H hG hH (Fin.succ_lt_succ_iff.mp hij)
 
 /-- Constant diagonals `g` and `η` give the source border the constant
 diagonal `g * η`. -/

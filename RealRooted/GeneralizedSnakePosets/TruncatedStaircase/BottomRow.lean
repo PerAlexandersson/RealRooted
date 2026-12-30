@@ -205,14 +205,9 @@ theorem nonNestingPlacementsWithoutBottomRow_eq_nonNestingPlacements
   classical
   ext P
   rw [mem_nonNestingPlacementsWithoutBottomRow, mem_nonNestingPlacements]
-  constructor
-  · exact fun h => truncatedStaircase_isNonNestingPlacement_of_succ_of_no_bottom h.1 h.2
-  · intro hP
-    refine ⟨truncatedStaircase_isNonNestingPlacement_succ hP, ?_⟩
-    intro c hc
-    have hcell := hP.1 hc
-    rw [mem_truncatedStaircase_cells] at hcell
-    exact (Nat.lt_irrefl i hcell.1).elim
+  exact ⟨fun h => truncatedStaircase_isNonNestingPlacement_of_succ_of_no_bottom h.1 h.2,
+    fun hP => ⟨truncatedStaircase_isNonNestingPlacement_succ hP, fun c hc =>
+      (Nat.lt_irrefl i (mem_truncatedStaircase_cells.mp (hP.1 hc)).1).elim⟩⟩
 
 /-- The contribution of placements with no bottom-row rook is the rook
 polynomial of `mu_{n,i}`. -/
@@ -248,18 +243,12 @@ def nonNestingPlacementsWithBottomRow (n i : ℕ) : Finset (Finset (ℕ × ℕ))
 theorem pairwiseDisjoint_nonNestingPlacementsWithCell_bottomRow (n i : ℕ) :
     (↑(bottomRowCells n i) : Set (ℕ × ℕ)).PairwiseDisjoint
       (fun a => (truncatedStaircase n (i + 1)).nonNestingPlacementsWithCell a) := by
-  classical
   intro a ha b hb hne
-  change Disjoint ((truncatedStaircase n (i + 1)).nonNestingPlacementsWithCell a)
-    ((truncatedStaircase n (i + 1)).nonNestingPlacementsWithCell b)
-  rw [Finset.disjoint_iff_ne]
-  intro P hPa Q hQ hPQ
+  refine Finset.disjoint_iff_ne.2 fun P hPa Q hQ hPQ => ?_
   rw [mem_nonNestingPlacementsWithCell] at hPa hQ
-  subst Q
-  have hrow_ne := hPa.1.2.1 a hPa.2 b hQ.2 hne
-  have ha_row : a.1 = i := (mem_bottomRowCells.mp ha).1
-  have hb_row : b.1 = i := (mem_bottomRowCells.mp hb).1
-  exact hrow_ne (by rw [ha_row, hb_row])
+  subst hPQ
+  exact hPa.1.2.1 a hPa.2 b hQ.2 hne
+    ((mem_bottomRowCells.mp ha).1.trans (mem_bottomRowCells.mp hb).1.symm)
 
 /-- The no-bottom-row and with-bottom-row placement slices are disjoint. -/
 theorem disjoint_nonNestingPlacementsWithoutBottomRow_withBottomRow

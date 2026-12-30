@@ -49,16 +49,12 @@ private lemma roots_eq_of_strict_root_list
     (hlen : rs.length = p.natDegree) (hsorted : rs.Pairwise (fun x y ↦ x < y))
     (hroot : ∀ r ∈ rs, p.IsRoot r) :
     p.Splits ∧ p.roots.Nodup ∧ (↑rs : Multiset ℝ) = p.roots := by
-  have hsub : (↑rs : Multiset ℝ) ≤ p.roots := by
-    rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hsorted.imp ne_of_lt))]
-    exact fun r hr => (mem_roots hp).mpr (hroot r (Multiset.mem_coe.mp hr))
-  have heq : (↑rs : Multiset ℝ) = p.roots := by
-    apply Multiset.eq_of_le_of_card_le hsub
-    simpa [Multiset.coe_card, hlen] using card_roots' p
-  refine ⟨Polynomial.splits_iff_card_roots.mpr ?_, ?_, heq⟩
-  · rw [← heq, Multiset.coe_card, hlen]
-  · rw [← heq]
-    exact Multiset.coe_nodup.mpr (hsorted.imp ne_of_lt)
+  have hnd : (↑rs : Multiset ℝ).Nodup := Multiset.coe_nodup.mpr (hsorted.imp ne_of_lt)
+  have heq : (↑rs : Multiset ℝ) = p.roots := Multiset.eq_of_le_of_card_le
+    ((Multiset.le_iff_subset hnd).mpr fun r hr => (mem_roots hp).mpr (hroot r hr))
+    (by simpa [hlen] using card_roots' p)
+  exact ⟨Polynomial.splits_iff_card_roots.mpr (by rw [← heq, Multiset.coe_card, hlen]),
+    heq ▸ hnd, heq⟩
 
 private theorem exists_negative_root_list_of_endpoint_sign
     {f F : ℝ[X]} {m : ℕ}

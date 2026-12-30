@@ -113,18 +113,14 @@ theorem natDegree_lagTwoEulerCore {d : ℕ} {p : ℝ[X]}
 theorem natDegree_lagTwoEulerStep {d : ℕ} {a b : ℝ} {p : ℝ[X]}
     (hp : p.natDegree = d) (hp_pos : HasPosLeadingCoeff p) (ha : 0 < a) :
     (lagTwoEulerStep d a b p).natDegree = d + 1 := by
+  have hz (k : ℕ) (hk : d < k) : p.coeff k = 0 := coeff_eq_zero_of_natDegree_lt (hp ▸ hk)
   apply natDegree_eq_of_le_of_coeff_ne_zero
-  · rw [natDegree_le_iff_coeff_eq_zero]
-    intro k hk
+  · refine natDegree_le_iff_coeff_eq_zero.2 fun k hk => ?_
     obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : k ≠ 0)
-    rw [coeff_lagTwoEulerStep_succ,
-      coeff_eq_zero_of_natDegree_lt (by rw [hp]; lia),
-      coeff_eq_zero_of_natDegree_lt (by rw [hp]; lia)]
+    rw [coeff_lagTwoEulerStep_succ, hz (j + 1) (by lia), hz j (by lia)]
     ring
-  · rw [coeff_lagTwoEulerStep_succ,
-      coeff_eq_zero_of_natDegree_lt (by simp [hp])]
-    have htop : 0 < p.coeff d := by simpa [HasPosLeadingCoeff, leadingCoeff, hp] using hp_pos
-    simpa using (mul_pos ha htop).ne'
+  · have htop : 0 < p.coeff d := by simpa [HasPosLeadingCoeff, leadingCoeff, hp] using hp_pos
+    simpa [hz (d + 1) d.lt_succ_self] using (mul_pos ha htop).ne'
 
 /-- The successor has nonnegative coefficients on a degree-`d` nonnegative input. -/
 theorem HasNonnegCoeffs.lagTwoEulerStep {d : ℕ} {a b : ℝ} {p : ℝ[X]}

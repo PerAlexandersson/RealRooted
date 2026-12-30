@@ -573,13 +573,10 @@ theorem mvUpperHalfPlaneStableOrZero_binaryRunPointingPencil
         (-(signedParityLift (n - 1)
           (shiftedBinaryRunDeformation n p t).derivative))
         (signedParityLift n (binaryRunPointingRemainder n p t))) := by
-  have hsource := mvUpperHalfPlaneStableOrZero_binaryRunPointingSource
-    hp hp0 hdegree ht
-  have hcontracted := hsource.normalizedDiagonalContraction
-    (fun i => degreeOf_binaryRunPointingSource_source_le hdegree t i)
-  rw [normalizedDiagonalContraction_binaryRunPointingSource hn hdegree t]
-    at hcontracted
-  exact hcontracted
+  simpa only [normalizedDiagonalContraction_binaryRunPointingSource hn hdegree t] using
+    (mvUpperHalfPlaneStableOrZero_binaryRunPointingSource hp hp0 hdegree ht
+      ).normalizedDiagonalContraction
+      (fun i => degreeOf_binaryRunPointingSource_source_le hdegree t i)
 
 /-- The pointing construction discharges the stable-pencil hypothesis in the
 critical-value sign theorem. The degenerate zero-pencil branch makes the

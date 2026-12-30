@@ -28,15 +28,11 @@ private theorem not_hasStableRankTwoRepresentation_of_bad_polynomial
     (κ : σ → ℕ) (hpκ : ∀ i, p.degreeOf i ≤ κ i) :
     ¬HasStableRankTwoRepresentation κ
       (T.comp (MvPolynomial.degreeOfLE σ ℝ κ).subtype) := by
-  intro hrank
-  let q : MvPolynomial.degreeOfLE σ ℝ κ :=
-    ⟨p, (MvPolynomial.mem_degreeOfLE_iff_degreeOf p).2 hpκ⟩
-  obtain ⟨α, β, P, Q, hall, hrepr⟩ := hrank
-  apply hp
-  have hq := hrepr q
-  change T p = (α q) • P + (β q) • Q at hq
+  refine fun ⟨α, β, P, Q, hall, hrepr⟩ => hp ?_
+  have hq := hrepr ⟨p, (MvPolynomial.mem_degreeOfLE_iff_degreeOf p).2 hpκ⟩
+  change T p = (α _) • P + (β _) • Q at hq
   rw [hq, MvPolynomial.smul_eq_C_mul, MvPolynomial.smul_eq_C_mul]
-  exact hall (α q) (β q)
+  exact hall _ _
 
 /-- Necessity in real Borcea--Brändén Theorem 1.4
 (arXiv:0809.0401): a global real stability preserver has the stable
@@ -87,13 +83,9 @@ theorem realStability_iff_rankTwo_or_stableLimit_signedSymbol
         IsRealStableLimit (realTranscendentalSymbolPolynomial T) ∨
         IsRealStableLimit
           (negRightFamily (realTranscendentalSymbolPolynomial T)) := by
-  constructor
-  · exact rankTwo_or_signedTranscendentalSymbol_stableLimit_of_preservesRealStability T
-  · rintro (hRank | hPositive | hNegative)
-    · exact hRank.preservesRealStability
-    · exact preservesRealStability_of_realTranscendentalSymbol_stableLimit T hPositive
-    · exact
-        preservesRealStability_of_negRight_transcendentalSymbol_stableLimit
-          T hNegative
+  exact ⟨rankTwo_or_signedTranscendentalSymbol_stableLimit_of_preservesRealStability T,
+    Or.rec (·.preservesRealStability)
+      (Or.rec (preservesRealStability_of_realTranscendentalSymbol_stableLimit T)
+        (preservesRealStability_of_negRight_transcendentalSymbol_stableLimit T))⟩
 
 end RealRooted.BorceaBranden

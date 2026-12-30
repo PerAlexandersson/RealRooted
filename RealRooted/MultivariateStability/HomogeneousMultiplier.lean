@@ -220,10 +220,7 @@ theorem realCoordinateDiagonalOperator_ordinaryHomogenization {σ : Type*}
     realCoordinateDiagonalOperator (fun j => γ (d - j)) none
         (ordinaryHomogenization P d) =
       ordinaryHomogenization (homogeneousDiagonal γ P) d := by
-  apply (optionEquivLeft ℝ σ).injective
-  apply AddMonoidAlgebra.ext
-  apply Finsupp.ext
-  intro j
+  refine (optionEquivLeft ℝ σ).injective (AddMonoidAlgebra.ext (Finsupp.ext fun j => ?_))
   rw [optionEquivLeft_realCoordinateDiagonalOperator,
     optionEquivLeft_ordinaryHomogenization_coeff,
     optionEquivLeft_ordinaryHomogenization_coeff]

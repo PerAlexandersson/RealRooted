@@ -127,17 +127,13 @@ theorem roots_schurSzegoComp_neg_of_roots_neg {n : ℕ} {P Q : ℝ[X]}
     (hPs : P.Splits) (hPpos : HasPosLeadingCoeff P) (hPneg : ∀ r ∈ P.roots, r < 0)
     (hQs : Q.Splits) (hQpos : HasPosLeadingCoeff Q) (hneg : ∀ b ∈ Q.roots, b < 0) :
     ∀ r ∈ (schurSzegoComp n P Q).roots, r < 0 := by
-  intro r hr
-  refine lt_of_le_of_ne (roots_nonpos_of_hasNonnegCoeffs
+  refine roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
     ((hasNonnegCoeffs_of_roots_neg hPs hPpos hPneg).schurSzegoComp
-      (hasNonnegCoeffs_of_roots_neg hQs hQpos hneg)) r hr) fun hr0 => ?_
-  have hne : schurSzegoComp n P Q ≠ 0 := fun h => by simp [h] at hr
-  have hroot := (mem_roots hne).mp hr
-  rw [hr0, IsRoot.def, ← coeff_zero_eq_eval_zero, coeff_schurSzegoComp,
-    ite_eq_left (Nat.zero_le _)] at hroot
-  simp only [Nat.choose_zero_right, Nat.cast_one, div_one] at hroot
+      (hasNonnegCoeffs_of_roots_neg hQs hQpos hneg)) ?_
+  rw [coeff_schurSzegoComp, ite_eq_left (Nat.zero_le _)]
+  simp only [Nat.choose_zero_right, Nat.cast_one, div_one]
   exact (mul_pos (coeff_pos_of_roots_neg hPs hPpos hPneg (Nat.zero_le _))
-    (coeff_pos_of_roots_neg hQs hQpos hneg (Nat.zero_le _))).ne' hroot
+    (coeff_pos_of_roots_neg hQs hQpos hneg (Nat.zero_le _))).ne'
 
 /-! ### Simple roots -/
 

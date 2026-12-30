@@ -31,13 +31,7 @@ private theorem specializeAt_one_comm (i j : ℕ) (P : MvPolynomial ℕ ℝ) :
   | C a => simp
   | add P Q hP hQ => simp [hP, hQ]
   | mul_X P k hP =>
-      by_cases hki : k = i
-      · subst k
-        by_cases hij : i = j <;> simp [hij, hP]
-      · by_cases hkj : k = j
-        · subst k
-          simp [hki, hP]
-        · simp [hki, hkj, hP]
+      by_cases hki : k = i <;> by_cases hkj : k = j <;> simp_all
 
 private theorem mark_add (i : ℕ) (P Q : MvPolynomial ℕ ℝ) :
     mark i (P + Q) = mark i P + mark i Q := by

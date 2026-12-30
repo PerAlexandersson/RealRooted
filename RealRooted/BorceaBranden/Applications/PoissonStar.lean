@@ -93,14 +93,10 @@ theorem shiftDeriv_eq_sum_iterated {R σ : Type*} [CommSemiring R]
       ∑ j ∈ Finset.range (n + 1),
         MvPolynomial.C (n.choose j : R) * iteratedPDerivAt q j P := by
   rw [shiftDeriv, shiftMap,
-    Commute.add_pow (Commute.one_right (MvPolynomial.pderiv q).toLinearMap)]
-  rw [LinearMap.sum_apply]
-  apply Finset.sum_congr rfl; intro j hj
-  rw [mul_apply_eq_comp, one_pow, mul_one]
-  change ((MvPolynomial.pderiv q).toLinearMap ^ j)
-      (n.choose j • P) = _
-  rw [map_nsmul, iteratedPDerivAt_eq_pow, nsmul_eq_mul]
-  change MvPolynomial.C (n.choose j : R) * iteratedPDerivAt q j P = _
+    Commute.add_pow (Commute.one_right (MvPolynomial.pderiv q).toLinearMap), LinearMap.sum_apply]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [mul_apply_eq_comp, one_pow, mul_one, natCast_apply_eq_smul, map_nsmul,
+    iteratedPDerivAt_eq_pow, nsmul_eq_mul]
   rfl
 
 /-- The monomial `c z^a v^b`, in sparse-exponent form. -/

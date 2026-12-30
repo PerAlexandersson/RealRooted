@@ -215,17 +215,10 @@ private lemma quartic_row_eq_weightedSum {u v w : ℝ} {S : QuarticInterlacingSt
     (hS : S.IsAdmissible u v w) :
     (quarticInterlacingStep u v w S).f2 = weightedSum
       [(u, S.d + (S.s + X * S.f1)), (w, S.s), (v - w, S.s + X * S.f1)] := by
-  let sPlus : ℝ[X] := S.s + X * S.f1
-  let dPlus : ℝ[X] := S.d + sPlus
-  let f3 : ℝ[X] :=
-    S.f2 + C u * S.s + C (u + v - w) * (X * S.f1) + C w * (X * S.f0)
-  have h : f3 = weightedSum [(u, dPlus), (w, S.s), (v - w, sPlus)] := by
-    dsimp [f3, dPlus, sPlus]
-    simp only [add_zero]
-    rw [hS.balance]
-    simp only [map_add, map_sub]
-    ring
-  exact h
+  change S.f2 + C u * S.s + C (u + v - w) * (X * S.f1) + C w * (X * S.f0) = _
+  simp only [weightedSum_cons, weightedSum_nil, add_zero, map_add, map_sub]
+  rw [hS.balance]
+  ring
 
 /-- The new row is nonzero PF and precedes the cumulative auxiliary update. -/
 private theorem quartic_row_certificates {u v w : ℝ} {S : QuarticInterlacingState}

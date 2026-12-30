@@ -303,17 +303,13 @@ private lemma noCommonRoot_C_mul_insertionOperator {H B : ℝ[X]} {n : ℕ}
     (hHData : IntervalRootData H n) (a b : ℝ) {s t : ℝ} (hs : s ≠ 0)
     (hst : t = -s) (hB : B = insertionOperator a b H) :
     ∀ r, (C t * B).IsRoot r → ¬(C s * H).IsRoot r := by
-  have hscaledData : IntervalRootData (C s * H) n := hHData.C_mul hs
-  have hoperator := C_mul_eq_neg_insertionOperator_C_mul hB hst
+  have hd : IntervalRootData (C s * H) n := hHData.C_mul hs
   intro r hrB hrH
-  have hMroot : (insertionOperator a b (C s * H)).IsRoot r := by
-    rw [hoperator, IsRoot.def] at hrB
-    rw [IsRoot.def]
-    simpa using hrB
-  exact insertionOperator_no_common_root a b
-    (fun x hx => hscaledData.roots_mem_Ioo x
-      ((mem_roots hscaledData.ne_zero).mpr hx))
-    hscaledData.eval_derivative_ne_zero r hrH hMroot
+  refine insertionOperator_no_common_root a b
+    (fun x hx => hd.roots_mem_Ioo x ((mem_roots hd.ne_zero).mpr hx))
+    hd.eval_derivative_ne_zero r hrH ?_
+  rw [C_mul_eq_neg_insertionOperator_C_mul hB hst, IsRoot.def] at hrB
+  simpa using hrB
 
 /-- A three-halves affine combination inherits strict interlacing from its two summands. -/
 private theorem strictInterl_of_threeHalves_relation {H A B : ℝ[X]} {hDegree degree : ℕ}

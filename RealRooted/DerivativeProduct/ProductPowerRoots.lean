@@ -125,13 +125,10 @@ theorem natDegree_derivProductPowMap (hg : g.natDegree ≠ 0) {S : Set ℝ} {p :
     (derivProductPowMap w c g p).natDegree = p.natDegree * g.natDegree) (fun a ha ↦ ?_)
     (fun r _ q hq ih ↦ ?_) hp
   · simp [ha]
-  · have hq0 : q ≠ 0 := hq.ne_zero
-    rw [derivProductPowMap_X_sub_C_mul hc0, natDegree_mul (X_sub_C_ne_zero r) hq0,
-      natDegree_X_sub_C, add_comm]
-    refine ⟨derivProduct_ne_zero hw hA hc0 hc (sub_C_ne_zero_of_natDegree_ne_zero hg r) ih.1, ?_⟩
-    rw [natDegree_derivProduct hw hA hc0 hc (sub_C_ne_zero_of_natDegree_ne_zero hg r) ih.1,
-      ih.2, natDegree_sub_C]
-    ring
+  · have hr := sub_C_ne_zero_of_natDegree_ne_zero hg r
+    rw [derivProductPowMap_X_sub_C_mul hc0, natDegree_mul (X_sub_C_ne_zero r) hq.ne_zero,
+      natDegree_X_sub_C, natDegree_derivProduct hw hA hc0 hc hr ih.1, ih.2, natDegree_sub_C]
+    exact ⟨derivProduct_ne_zero hw hA hc0 hc hr ih.1, by ring⟩
 
 /-- For a weight with vanishing `X ^ 2`-coefficient, the product-power map of a nonconstant `g`
 multiplies the leading coefficient of a real-rooted input `p` by `lc(g) ^ deg p`. -/

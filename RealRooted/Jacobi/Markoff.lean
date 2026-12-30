@@ -698,12 +698,8 @@ theorem shiftedJacobiMonicRoot_alpha_deriv_pos
           (shiftedJacobiMonicRoot n i α 1)) /
         (shiftedJacobiMonic n α 1).derivative.eval
           (shiftedJacobiMonicRoot n i α 1) := by
-  have hroot := shiftedJacobiMonicRoot_isRoot n i
-    (α := α) (β := 1) hα (by norm_num)
-  have hneg :=
-    shiftedJacobiMonicAlphaDeriv_eval_mul_derivative_eval_neg n
-      (α := α) (r := shiftedJacobiMonicRoot n i α 1) hα
-      (by have := i.isLt; lia) hroot
+  have hneg := shiftedJacobiMonicAlphaDeriv_eval_mul_derivative_eval_neg n hα i.pos
+    (shiftedJacobiMonicRoot_isRoot n i hα (by norm_num))
   rcases mul_neg_iff.mp hneg with h | h
   · exact div_pos_of_neg_of_neg (by linarith) h.2
   · exact div_pos (by linarith) h.2

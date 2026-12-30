@@ -25,12 +25,8 @@ theorem splits_of_parity_factorization
     (hE : ∀ k, (E k).Splits) (hO : ∀ k, (O k).Splits) :
     ∀ n, (P n).Splits := by
   intro n
-  rcases Nat.mod_two_eq_zero_or_one n with hn | hn
-  · have h : n = 2 * (n / 2) := by lia
-    rw [h, heven]
-    exact (ha.pow _).mul (hE _)
-  · have h : n = 2 * (n / 2) + 1 := by lia
-    rw [h, hodd]
-    exact (hc.mul (hb.pow _)).mul (hO _)
+  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
+  · exact heven k ▸ (ha.pow k).mul (hE k)
+  · exact hodd k ▸ (hc.mul (hb.pow _)).mul (hO k)
 
 end RealRooted

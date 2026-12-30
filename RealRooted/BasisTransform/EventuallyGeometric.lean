@@ -60,13 +60,9 @@ theorem rootMultiplicity_eq_add_of_iterate_derivative_ge_two
   induction n generalizing p with
   | zero => simp
   | succ n ih =>
-      rw [Function.iterate_succ_apply'] at hm ⊢
-      have hpn : ((derivative^[n]) p).Splits := hp.iterate_derivative n
-      have hstep := rootMultiplicity_eq_add_one_of_derivative_ge_two hpn hm
-      have hmn : 2 ≤ ((derivative^[n]) p).rootMultiplicity a := by
-        rw [hstep]
-        lia
-      rw [ih hp hmn, hstep]
+      rw [Function.iterate_succ_apply] at hm ⊢
+      have h := ih hp.derivative hm
+      rw [rootMultiplicity_eq_add_one_of_derivative_ge_two hp (by lia), h]
       lia
 
 noncomputable section

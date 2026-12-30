@@ -89,12 +89,9 @@ theorem sign_add_pos_of_quadratic_cos_of_contract_int
     (huv : |u| + |v| < 1) (hθ0 : 0 < θ) (hθπ : θ < Real.pi)
     {N : ℕ} {j : ℤ} (hN : 2 ≤ N) (hnode : (N : ℝ) * θ = j * Real.pi) :
     0 < (-1 : ℝ) ^ j * (D N + S N) := by
-  have hNR : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by lia)
-  have hjR : (0 : ℝ) < j := by nlinarith [mul_pos hNR hθ0, Real.pi_pos]
-  have hj : 0 ≤ j := by exact_mod_cast hjR.le
-  have hjn : (j.toNat : ℤ) = j := Int.toNat_of_nonneg hj
-  rw [← hjn] at hnode ⊢
-  simp only [Int.cast_natCast, zpow_natCast] at hnode ⊢
-  exact sign_add_pos_of_quadratic_cos_of_contract hD hS hA h0 h1 huv hθ0 hθπ hN hnode
+  lift j to ℕ using mod_cast ((mul_pos_iff_of_pos_right Real.pi_pos).1
+    (hnode ▸ mul_pos (Nat.cast_pos.2 (by lia)) hθ0) : (0 : ℝ) < j).le
+  simpa only [Int.cast_natCast, zpow_natCast] using
+    sign_add_pos_of_quadratic_cos_of_contract hD hS hA h0 h1 huv hθ0 hθπ hN (mod_cast hnode)
 
 end LinearRecurrence
