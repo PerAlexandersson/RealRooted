@@ -99,12 +99,9 @@ theorem pureLag_succ_all_of_mul_generatingSeries_eq {R : Type*} [CommRing R]
       -∑ j ∈ range (q + 1),
         D.coeff (j + 1) * P (n + (q + 1) - (j + 1)) := by
   intro n
-  have htail := pureLag_tail_of_mul_generatingSeries_eq
-    P D N q hD0 hDdeg hNdeg hgen n
-  have htop : D.coeff (q + 1) = 0 :=
-    Polynomial.coeff_eq_zero_of_natDegree_lt (hDdeg.symm ▸ Nat.lt_succ_self q)
-  rw [Finset.sum_range_succ, htop, zero_mul, add_zero]
-  simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htail
+  have htop : D.coeff (q + 1) = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt (by lia)
+  simpa [Finset.sum_range_succ, htop, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
+    pureLag_tail_of_mul_generatingSeries_eq P D N q hD0 hDdeg hNdeg hgen n
 
 /-- When numerator and denominator have the same degree and the numerator has
 nonzero leading coefficient, the denominator recurrence fails at index zero. -/
@@ -114,15 +111,10 @@ theorem pureLag_zero_ne_of_mul_generatingSeries_eq {R : Type*} [CommRing R]
     (hNdeg : N.natDegree = q) (hNlead : N.leadingCoeff ≠ 0)
     (hgen : (D : PowerSeries R) * PowerSeries.mk P = (N : PowerSeries R)) :
     P q ≠ -∑ j ∈ range q, D.coeff (j + 1) * P (q - (j + 1)) := by
-  have hdefect := pureLag_add_sum_eq_coeff_of_mul_generatingSeries_eq
-    P D N q 0 hD0 hDdeg hgen
-  simp only [zero_add] at hdefect
-  have hcoeff : N.coeff q = N.leadingCoeff := by rw [leadingCoeff, hNdeg]
-  rw [hcoeff] at hdefect
   intro heq
-  apply hNlead
-  rw [heq] at hdefect
-  simpa using hdefect.symm
+  have h := pureLag_add_sum_eq_coeff_of_mul_generatingSeries_eq P D N q 0 hD0 hDdeg hgen
+  rw [zero_add, heq] at h
+  exact hNlead (by simpa [← Polynomial.coeff_natDegree, hNdeg] using h.symm)
 
 /-- An all-index pure-lag recurrence gives a polynomial-denominator identity
 whose numerator has degree strictly below the declared recurrence order. -/

@@ -101,17 +101,11 @@ theorem productSequence_natDegree_of_constant_degree (d : ℕ) (hL0 : ∀ n, L n
     (hL : ∀ n, (L n).natDegree = d) (h0 : P 0 ≠ 0)
     (hstep : ∀ n, P (n + 1) = L n * P n) :
     ∀ n, (P n).natDegree = (P 0).natDegree + d * n := by
-  have hP0 : ∀ n, P n ≠ 0 := by
-    intro n
-    induction n with
-    | zero => exact h0
-    | succ n ih => rw [hstep n]; exact mul_ne_zero (hL0 n) ih
-  intro n
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [hstep n, natDegree_mul (hL0 n) (hP0 n), hL n, ih]
-      ring
+  have hP0 : ∀ n, P n ≠ 0 := fun n =>
+    Nat.rec h0 (fun n ih => (hstep n).symm ▸ mul_ne_zero (hL0 n) ih) n
+  refine Nat.rec (by simp) fun n ih => ?_
+  rw [hstep n, natDegree_mul (hL0 n) (hP0 n), hL n, ih]
+  lia
 
 /-- **Consecutive members of a product sequence interlace.** -/
 theorem productSequence_interlaces (hL : ∀ n, (L n).natDegree = 1)

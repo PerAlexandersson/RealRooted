@@ -159,14 +159,10 @@ theorem quadraticRaySide_iff_middle_of_boundary
     (hboundary : j₀ * j₂ = 0) :
     QuadraticRaySide j₀ j₁ j₂ p₀ p₁ p₂ w ↔
       0 ≤ p₁ ∨ p₁ ^ 2 ≤ 4 * w * j₁ := by
-  constructor
-  · intro hside
-    rcases mul_eq_zero.mp hboundary with hj₀z | hj₂z
-    · have hp₀z : p₀ = 0 := le_antisymm (by simpa [hj₀z] using hp₀j) hp₀
-      exact quadraticRaySide_middle_of_const_zero hj₀z hp₀z hside
-    · have hp₂z : p₂ = 0 := le_antisymm (by simpa [hj₂z] using hp₂j) hp₂
-      exact quadraticRaySide_middle_of_const_zero hj₂z hp₂z hside.reverse
-  · exact quadraticRaySide_of_middle hw hj₀ hj₂ hp₀ hp₂
+  refine ⟨fun hside => ?_, quadraticRaySide_of_middle hw hj₀ hj₂ hp₀ hp₂⟩
+  rcases mul_eq_zero.mp hboundary with hj₀z | hj₂z
+  · exact quadraticRaySide_middle_of_const_zero hj₀z (by linarith) hside
+  · exact quadraticRaySide_middle_of_const_zero hj₂z (by linarith) hside.reverse
 
 /-- Complete polynomial boundary criterion; the issue's nonconstant boundary
 branch specializes this theorem with `j₁ > 0`. -/
