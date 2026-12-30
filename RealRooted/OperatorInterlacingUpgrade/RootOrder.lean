@@ -201,17 +201,7 @@ private theorem rootPolynomial_replicate_neg
     (c : ℝ) (n : ℕ) :
     rootPolynomial ((List.replicate n (-c) : List ℝ) : Multiset ℝ) =
       (X + C c) ^ n := by
-  induction n with
-  | zero => simp [rootPolynomial]
-  | succ n ih =>
-      change (X - C (-c)) *
-          rootPolynomial ((List.replicate n (-c) : List ℝ) : Multiset ℝ) =
-        (X + C c) ^ (n + 1)
-      rw [ih]
-      simp only [sub_eq_add_neg]
-      have hC : C (-c) = -(C c) := by simp
-      rw [hC]
-      ring
+  simp [rootPolynomial, sub_eq_add_neg]
 
 /-- Endpoint bounds for any degree-preserving operator that preserves every
 strictly interlacing pair. -/

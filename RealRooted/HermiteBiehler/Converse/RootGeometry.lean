@@ -73,11 +73,7 @@ lemma roots_real_of_stable_norm_eq {p : ℂ[X]} (hp : p ≠ 0)
   by_contra hne
   have hle : ∀ w ∈ p.roots, w.im ≤ 0 := fun w hw =>
     im_nonpos_of_stable_root hstab (isRoot_of_mem_roots hw)
-  have hneg : w₀.im < 0 := lt_of_le_of_ne (hle w₀ hw₀) hne
-  have :
-      ‖(p.roots.map fun w ↦ starRingEnd ℂ z - w).prod‖ <
-        ‖(p.roots.map fun w ↦ z - w).prod‖ :=
-    multiset_prod_norm_conj_lt hz p.roots hle hw₀ hneg
+  have := multiset_prod_norm_conj_lt hz p.roots hle hw₀ (lt_of_le_of_ne (hle w₀ hw₀) hne)
   rw [eval_eq_prod_roots_complex p, eval_eq_prod_roots_complex p, norm_mul, norm_mul] at heq
   simp_all
 

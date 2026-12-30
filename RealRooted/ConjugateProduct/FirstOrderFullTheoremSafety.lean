@@ -34,15 +34,12 @@ theorem rootMultiplicity_eq_one_of_firstOrderFullSchurRow
       (firstOrderFullSchurRow p k R).RightPositive 0) :
     ∀ z : ℂ, p.IsRoot z → ‖z‖ ^ 2 = R → p.rootMultiplicity z = 1 := by
   have hdisk := forall_isRoot_norm_sq_le_of_firstOrderFullSchurRow hp hR hchain
-  have hpos := eventually_posDef_of_firstOrderFullSchurRow hR hchain
-  have hker :=
+  have heq := (Matrix.rootMultiplicity_det_eq_finrank_ker_iff_pos_on_kernel _ R
+    (isHermitian_eval_schurPolynomialMatrix _ _ _ R)
+    (eventually_posDef_of_firstOrderFullSchurRow hR hchain)).2.mpr
     ((forall_rightPositive_firstOrderFullSchurRow_iff_pos_on_kernel p hR).mp hchain).2
-  have horder := Matrix.rootMultiplicity_det_eq_finrank_ker_iff_pos_on_kernel
-    (schurPolynomialMatrix p.coeff p.natDegree p.natDegree) R
-    (isHermitian_eval_schurPolynomialMatrix p.coeff p.natDegree p.natDegree R) hpos
-  have heq := horder.2.mpr hker
-  have hupper := finrank_ker_schurPolynomialMatrix_le_sum hp hR hdisk
-  exact rootMultiplicity_eq_one_of_det_order_le_sum hp hR hdisk (heq ▸ hupper)
+  exact rootMultiplicity_eq_one_of_det_order_le_sum hp hR hdisk
+    (heq ▸ finrank_ker_schurPolynomialMatrix_le_sum hp hR hdisk)
 
 /-- Safety direction of Theorem FO: the complete first-order row test
 implies closed-disk containment with simple boundary roots. -/

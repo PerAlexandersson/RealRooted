@@ -217,16 +217,11 @@ theorem row_splits (n : ℕ) : (row n).Splits := by
   match n with
   | 0 => exact Splits.one
   | 1 => exact Splits.X
-  | 2 =>
-      exact (Splits.of_natDegree_le_one (by norm_num : (3 : ℝ[X]).natDegree ≤ 1)).mul
-        (Splits.X.pow 2)
+  | 2 => exact (Splits.of_natDegree_le_one (by simp)).mul (Splits.X.pow 2)
   | n + 3 =>
-      rw [row]
       have hs := (reduced_add_three_splits (n + 1)).comp_of_natDegree_le_one
         (g := C 2 * X) (by compute_degree!)
-      have heq : (reduced (n + 1) + 3).comp (C 2 * X) =
-          (reduced (n + 1)).comp (C 2 * X) + 3 := by simp
-      rw [heq] at hs
+      simp only [add_comp, ofNat_comp] at hs
       exact ((Splits.X.pow 2).mul (Splits.C _)).mul hs
 
 /-- The nonzero factor after removing the double zero from row `n + 2`. -/

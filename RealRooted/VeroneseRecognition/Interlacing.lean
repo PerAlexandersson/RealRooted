@@ -184,11 +184,8 @@ theorem roots_affineVeroneseProductRow_le
     _ β α (isUnit_iff_ne_zero.mpr hβ.ne')] at hx
   obtain ⟨y, hy, rfl⟩ := Multiset.mem_map.mp hx
   have hy0 := (isPFPolynomial_veroneseProductRow hr hj ha hb hH n).roots_nonpos y hy
-  simp only [Ring.inverse_eq_inv]
-  calc
-    β⁻¹ * (y - α) ≤ β⁻¹ * (0 - α) :=
-      mul_le_mul_of_nonneg_left (sub_le_sub_right hy0 α) (inv_nonneg.mpr hβ.le)
-    _ = -α / β := by ring
+  simp only [Ring.inverse_eq_inv, inv_mul_eq_div]
+  exact div_le_div_of_nonneg_right (by linarith) hβ.le
 
 /-- The PF reconstructed seed in an affine recognition equation confines all
 row roots to `(-∞, -α / β]`. -/

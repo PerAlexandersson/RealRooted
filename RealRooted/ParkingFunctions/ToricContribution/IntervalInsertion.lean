@@ -223,13 +223,10 @@ theorem rootMultiplicity_neg_insertionOperator_eq_one
     (hsimple : ∀ r, f.IsRoot r → f.derivative.eval r ≠ 0)
     (hb : 0 < b) {r : ℝ} (hr : (-insertionOperator a b f).IsRoot r) :
     (-insertionOperator a b f).rootMultiplicity r = 1 := by
-  have hstrictInterl := strictInterl_neg_insertionOperator a b hf hf_pos (by lia) hroots hsimple hb
-  have hfmult : f.rootMultiplicity r = 0 := rootMultiplicity_eq_zero fun hfr =>
-    insertionOperator_no_common_root a b hroots hsimple r hfr (by
-      simpa [IsRoot.def] using hr)
-  have hbound := (hstrictInterl.rootMultiplicity_bounds r).2
-  have hpos := (rootMultiplicity_pos hstrictInterl.2.1.1).mpr hr
-  lia
+  have hs := strictInterl_neg_insertionOperator a b hf hf_pos (by lia) hroots hsimple hb
+  have h0 : f.rootMultiplicity r = 0 := rootMultiplicity_eq_zero fun hfr =>
+    insertionOperator_no_common_root a b hroots hsimple r hfr (by simpa [IsRoot.def] using hr)
+  lia [(hs.rootMultiplicity_bounds r).2, (rootMultiplicity_pos hs.2.1.1).mpr hr]
 
 theorem rootMultiplicity_insertionOperator_eq_one
     (a b : ℝ) {f : ℝ[X]}
