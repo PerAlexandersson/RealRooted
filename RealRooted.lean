@@ -3530,3 +3530,5 @@ public import RealRooted.IntervalDifferential.DiagonalNecessity
 public import RealRooted.IntervalDifferential.WeakCone
 public import RealRooted.Interlacing.QuadraticOrbitAbsolutelyContinuous
 public import RealRooted.Interlacing.QuadraticOrbitStripMonotone
+public import RealRooted.IntervalDifferential.LowDegreeNecessity
+public import RealRooted.IntervalDifferential.WeakConeRoots
