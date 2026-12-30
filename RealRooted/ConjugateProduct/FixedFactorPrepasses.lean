@@ -81,12 +81,8 @@ theorem rootRadius_eq_zero_iff_eq_X_pow {f : ℂ[X]} (hf : f.Monic) :
     have he : f.roots = Multiset.replicate f.natDegree 0 := by
       rw [(IsAlgClosed.splits f).natDegree_eq_card_roots]
       exact Multiset.eq_replicate_card.mpr ((rootRadius_eq_zero_iff f).mp hr)
-    calc
-      f = (f.roots.map fun z => X - C z).prod :=
-        (IsAlgClosed.splits f).eq_prod_roots_of_monic hf
-      _ = X ^ f.natDegree := by
-        rw [he]
-        simp only [Multiset.map_replicate, C_0, sub_zero, Multiset.prod_replicate]
+    refine ((IsAlgClosed.splits f).eq_prod_roots_of_monic hf).trans ?_
+    simp [he]
   · intro h
     rw [h, rootRadius_X_pow]
 

@@ -271,15 +271,11 @@ theorem row_succ (n : ℕ) :
   · simp [row, BrandenVecchi.length_chowRowTransform]
   · intro k hkl hkr
     have hk : k ≤ n + 1 := by simpa [row] using hkl
-    have hk' : k < (row n).length + 1 := by simpa [row] using Nat.lt_succ_of_le hk
-    rw [BrandenVecchi.getElem_chowRowTransform hk']
-    have hsum : (row n).sum = ∑ j ∈ Finset.range (n + 1), basisImage n j := by
-      rw [row, List.sum_map_range]
-    have hdrop : ((row n).drop k).sum = ∑ j ∈ Finset.Ico k (n + 1), basisImage n j := by
-      exact List.sum_drop_map_range_eq_sum_Ico _ k (n + 1)
-    rw [hsum, hdrop, chowS_sum_basisImage]
-    rw [show (row (n + 1)).get ⟨k, hkl⟩ = basisImage (n + 1) k by simp [row],
+    rw [BrandenVecchi.getElem_chowRowTransform (by simpa [row] using Nat.lt_succ_of_le hk),
+      show (row (n + 1)).get ⟨k, hkl⟩ = basisImage (n + 1) k by simp [row],
       basisImage_succ hk, image]
+    simp only [row, List.sum_map_range, List.sum_drop_map_range_eq_sum_Ico,
+      chowS_sum_basisImage]
 
 private theorem reflectionInterlacing_one_one :
     BrandenVecchi.IsReflectionInterlacingSeq 1 [(1 : ℝ[X])] := by

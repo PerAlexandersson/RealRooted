@@ -99,11 +99,8 @@ private lemma row_of_tests {N : ℕ} (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
       IsPFPolynomial (Polynomial.C r * A h + B (X * h))) :
     ∀ p q, IsPFPolynomial p → IsPFPolynomial q → Interl p q →
       p.natDegree ≤ N → q.natDegree ≤ N → IsPFPolynomial (A p + B q) := by
-  apply (row_preserves_iff_commonInputUpTo N A B hA hB _).mpr hX
-  intro h hh hhN
-  apply Compatible.comm
-  apply (compatible_iff_isPFPolynomial_pos (hB h hh hhN) (hA h hh hhN)).mpr
-  intro r hr
+  refine (row_preserves_iff_commonInputUpTo N A B hA hB fun h hh hhN => .comm ?_).mpr hX
+  refine (compatible_iff_isPFPolynomial_pos (hB h hh hhN) (hA h hh hhN)).mpr fun r hr => ?_
   simpa only [add_comm] using hP h hh hhN r hr
 
 /-- Apply the row reduction to an affine pencil of the two output coordinates. Multiplication

@@ -136,14 +136,9 @@ private lemma roots_eq_and_splits_of_pairwise_roots {p : ℝ[X]} {us : List ℝ}
   have hsub : (↑us : Multiset ℝ) ≤ p.roots := by
     rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hpw.imp ne_of_lt))]
     exact fun u hu => (mem_roots hp_ne).mpr (hroots u (Multiset.mem_coe.mp hu))
-  have heq := Multiset.eq_of_le_of_card_le hsub (by
-    rw [Multiset.coe_card]
-    exact (card_roots' p).trans hdegree)
-  refine ⟨heq, Polynomial.splits_iff_card_roots.mpr ?_⟩
-  rw [← heq, Multiset.coe_card]
-  apply le_antisymm
-  · simpa [← heq] using card_roots' p
-  · exact hdegree
+  have heq := Multiset.eq_of_le_of_card_le hsub (by simpa using (card_roots' p).trans hdegree)
+  refine ⟨heq, Polynomial.splits_iff_card_roots.mpr (le_antisymm (card_roots' p) ?_)⟩
+  simpa [← heq] using hdegree
 
 /-- Wagner's right-sum argument when both left polynomials have degree one below the right. -/
 private theorem strictInterl_add_of_right_succ_succ {f g h : ℝ[X]}

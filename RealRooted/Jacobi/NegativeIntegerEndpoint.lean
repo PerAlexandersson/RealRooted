@@ -279,13 +279,8 @@ theorem rootMultiplicity_neg_one_of_reflectedJacobiOperator_eq_zero
     p.rootMultiplicity (-1) = m := by
   rw [eq_C_mul_endpoint_factor_of_reflectedJacobiOperator_eq_zero n m halpha hmn hp]
     at hpne ⊢
-  let s := p.coeff 0 * (Ring.choose ((n - m : ℕ) + alpha) (n - m))⁻¹
-  let q := (1 + X) ^ m * (shiftedJacobi (n - m) alpha m).comp (-X)
-  have hs : s ≠ 0 := by
-    intro hzero
-    apply hpne
-    simp [s, hzero]
-  rw [← count_roots, roots_C_mul q hs, count_roots]
+  have hs := C_ne_zero.mp (left_ne_zero_of_mul hpne)
+  rw [← count_roots, roots_C_mul _ hs, count_roots]
   exact endpoint_factor_jacobi_rootMultiplicity_neg_one n m halpha
 
 /-- Every root of a nonzero solution away from `-1` is simple. -/

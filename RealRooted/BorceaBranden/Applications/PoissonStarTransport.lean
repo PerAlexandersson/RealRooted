@@ -154,14 +154,11 @@ theorem roots_sum_starC {c : ℝ} {f g : ℝ[X]} (hf : f ≠ 0) (hg : g ≠ 0)
     (hfs : f.Splits) (hgs : g.Splits) (hout : (starC c f g).Splits) :
     (starC c f g).roots.sum =
       f.roots.sum + g.roots.sum - c * f.natDegree * g.natDegree := by
-  have hf_lc : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hf
-  have hg_lc : g.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hg
-  have hout_lc : (starC c f g).leadingCoeff ≠ 0 := by
-    rw [leadingCoeff_starC hf hg]
-    exact mul_ne_zero hf_lc hg_lc
-  rw [hout.sum_roots_eq_neg_nextCoeff_div_leadingCoeff hout_lc,
-    nextCoeff_starC hf hg, leadingCoeff_starC hf hg,
-    hfs.sum_roots_eq_neg_nextCoeff_div_leadingCoeff hf_lc,
+  have hlc := leadingCoeff_starC (c := c) hf hg
+  have hf_lc := leadingCoeff_ne_zero.mpr hf
+  have hg_lc := leadingCoeff_ne_zero.mpr hg
+  rw [hout.sum_roots_eq_neg_nextCoeff_div_leadingCoeff (hlc ▸ mul_ne_zero hf_lc hg_lc),
+    nextCoeff_starC hf hg, hlc, hfs.sum_roots_eq_neg_nextCoeff_div_leadingCoeff hf_lc,
     hgs.sum_roots_eq_neg_nextCoeff_div_leadingCoeff hg_lc]
   field_simp
   ring
