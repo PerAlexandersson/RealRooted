@@ -38,6 +38,7 @@ Every witness evaluates the oriented Wronskian `W(P, Q) = P Q' - P' Q ≥ 0` of 
 position (`wronskian_eval_nonneg_of_strictInterl`) at a root `t` of `T F`, where `F` is a
 quadratic with one root on each side of `t`. The issue uses test inputs of degrees `(1, 2)`
 with asymptotic expansions; ours have degrees `(2, 3)`, namely `F` and `(X - β) F - μ F'`.
+That tests of degrees `(1, 2)` already suffice is proved in `LowDegreeNecessity`.
 -/
 
 public noncomputable section
