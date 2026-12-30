@@ -30,8 +30,8 @@ strengthens the half-height strip of issue #2089 to the full numerator range `0 
   `C_(12,10)` and `C_(16,16)`, giving the tail bounds for `rho ∈ [1/12, 1]`, `n ≥ 10`, and
   for `rho ∈ [1/16, 1]`, `n ≥ 16`.
 
-The phase-count argument of issue #2089 for `1/2 < e ≤ 1`, which would turn these estimates
-into eventual interlacing (Theorem A of issue #2094), is not formalized here.
+The phase-count argument of issue #2089 for `1/2 < e ≤ 1`, which turns these estimates into
+eventual interlacing (Theorem A of issue #2094), is in `WeightedThreeStateStripEventual`.
 -/
 
 public section

@@ -3457,6 +3457,7 @@ public import RealRooted.Toeplitz.MixedSignCorner
 public import RealRooted.Interlacing.QuadraticOrbitCubeRootDensity
 public import RealRooted.Interlacing.QuadraticOrbitLowerExistence
 public import RealRooted.Toeplitz.MixedSignInterlacing
+public import RealRooted.MatrixInterlacing.WeightedThreeStateStripEventual
 
 /-!
 # RealRooted production umbrella
