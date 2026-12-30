@@ -168,16 +168,11 @@ private lemma finite_aux {z : ℕ → ℂ} (hz : ∀ k, z k ≠ 0) {p : ℕ}
     {k | z k = w}.Finite := by
   by_cases hw : w = 0
   · subst hw; simp [hz]
-  have hpos : 0 < ‖w‖⁻¹ ^ p := by positivity
-  obtain ⟨N, hN⟩ := eventually_atTop.1 (ht.eventually (gt_mem_nhds hpos))
-  refine (Set.finite_Iio N).subset ?_
-  intro k hk
-  simp only [Set.mem_ofPred_eq] at hk
-  simp only [Set.mem_Iio]
+  obtain ⟨N, hN⟩ := eventually_atTop.1
+    (ht.eventually (gt_mem_nhds (by positivity : 0 < ‖w‖⁻¹ ^ p)))
+  refine (Set.finite_Iio N).subset fun k hk => ?_
   by_contra h
-  have := hN k (not_lt.1 h)
-  rw [hk] at this
-  exact lt_irrefl _ this
+  exact (hN k (not_lt.1 h)).ne (by rw [show z k = w from hk])
 
 private lemma order_one_aux {f q : ℂ → ℂ} {c : ℂ} (hq : AnalyticAt ℂ q c)
     (hqc : q c ≠ 0)

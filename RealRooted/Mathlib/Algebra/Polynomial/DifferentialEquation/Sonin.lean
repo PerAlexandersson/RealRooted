@@ -157,16 +157,11 @@ theorem hasDerivAt_cross_div (ha : a ≠ 0) (hgh : g * h = a * j)
     (hx : h.eval x ≠ 0) :
     HasDerivAt (fun t => (g * cross a b y).eval t / h.eval t)
       ((j * (lin a b y ^ 2 - disc a b c * y ^ 2)).eval x / (2 * h.eval x ^ 2)) x := by
-  have key : eval x (g * cross a b y).derivative * eval x h -
-      eval x (g * cross a b y) * eval x h.derivative =
-      eval x (j * (lin a b y ^ 2 - disc a b c * y ^ 2)) / 2 := by
-    have h4 := congrArg (eval x) (cross_derivative_eq_of_ode a b c y g h ha hgh hR hT)
-    simp only [eval_sub, eval_mul, eval_ofNat] at h4 ⊢
-    linear_combination h4 / 2
-  have := hasDerivAt_eval_div (g * cross a b y) h hx
-  rw [key] at this
-  convert this using 1
-  ring
+  refine (hasDerivAt_eval_div (g * cross a b y) h hx).congr_deriv ?_
+  have h4 := congrArg (eval x) (cross_derivative_eq_of_ode a b c y g h ha hgh hR hT)
+  simp only [eval_sub, eval_mul, eval_ofNat] at h4 ⊢
+  field_simp
+  linear_combination h4
 
 open Filter Topology Set
 

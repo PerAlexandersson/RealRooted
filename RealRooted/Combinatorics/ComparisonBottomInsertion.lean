@@ -36,18 +36,12 @@ theorem mem_of_mem_comparisonBottomSupport {w : List Nat} {x : Nat}
 theorem head_not_mem_comparisonBottomSupport {a : Nat} {w : List Nat}
     (hw : (a :: w).Nodup) : a ∉ comparisonBottomSupport (a :: w) := by
   intro ha
-  have hamem : a ∈ w := by
-    cases w with
-    | nil => simp [comparisonBottomSupport] at ha
-    | cons b w =>
-        rw [comparisonBottomSupport] at ha
-        split at ha
-        · exact mem_of_mem_comparisonBottomSupport ha
-        · rw [Finset.mem_insert] at ha
-          rcases ha with hab | ha
-          · exact hab ▸ List.mem_cons_self
-          · exact mem_of_mem_comparisonBottomSupport ha
-  exact (List.nodup_cons.mp hw).1 hamem
+  cases w with
+  | nil => simp [comparisonBottomSupport] at ha
+  | cons b w =>
+      have h := mem_of_mem_comparisonBottomSupport (w := b :: w) (x := a)
+      rw [comparisonBottomSupport] at ha
+      split at ha <;> simp_all
 
 /-- Comparison-bottom support is contained in the entries of the word. -/
 theorem comparisonBottomSupport_subset_toFinset (w : List Nat) :

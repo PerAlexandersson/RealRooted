@@ -114,16 +114,12 @@ theorem generalizedRectangularAdditiveConvolution_nat_eq_rectangular (m n : ℕ)
     generalizedRectangularAdditiveConvolution (m : ℝ) n p q =
       rectangularAdditiveConvolution m n p q := by
   unfold generalizedRectangularAdditiveConvolution rectangularAdditiveConvolution
-  apply Finset.sum_congr rfl
-  intro k hk
+  refine Finset.sum_congr rfl fun k hk => ?_
   congr 2
   unfold generalizedRectangularConvolutionCoeff rectangularConvolutionCoeff
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hk' : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  have hi' : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  have hij : i + (k - i) ≤ n := by rwa [Nat.add_sub_of_le hi']
-  rw [generalizedRectangularConvolutionGamma_nat_eq_rectangular m n i (k - i) hij]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [generalizedRectangularConvolutionGamma_nat_eq_rectangular m n i (k - i)
+    (by simp only [Finset.mem_range] at hk hi; lia)]
 
 /-- Finite-free additive convolution of even lifts is the even lift of the
 generalized rectangular convolution at shift `-1 / 2`. -/

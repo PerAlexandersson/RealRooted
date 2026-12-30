@@ -63,15 +63,10 @@ private lemma growingZeroStep_coeff_eq_zero_of_lt_rootMultiplicity
     (growingZeroStep a b u v f).coeff k = 0 := by
   rw [Polynomial.rootMultiplicity_eq_natTrailingDegree'] at hk
   cases k with
-  | zero =>
-      rw [growingZeroStep_coeff_zero]
-      simp [coeff_eq_zero_of_lt_natTrailingDegree hk]
+  | zero => simp [coeff_eq_zero_of_lt_natTrailingDegree hk]
   | succ k =>
-      rw [growingZeroStep_coeff_succ]
-      have hk' : k < f.natTrailingDegree := lt_trans (Nat.lt_succ_self k) hk
-      rw [coeff_eq_zero_of_lt_natTrailingDegree hk,
-        coeff_eq_zero_of_lt_natTrailingDegree hk']
-      ring
+      simp [growingZeroStep_coeff_succ, coeff_eq_zero_of_lt_natTrailingDegree hk,
+        coeff_eq_zero_of_lt_natTrailingDegree (k.lt_succ_self.trans hk)]
 
 /-- The coefficient at the zero multiplicity is the effective constant
 coefficient times the first nonzero coefficient of the input. -/
@@ -83,13 +78,10 @@ private lemma growingZeroStep_coeff_rootMultiplicity
   cases hm : f.rootMultiplicity 0 with
   | zero => simp
   | succ m =>
-      rw [growingZeroStep_coeff_succ]
-      have hzero : f.coeff m = 0 := by
-        apply coeff_eq_zero_of_lt_natTrailingDegree
+      have hzero : f.coeff m = 0 := coeff_eq_zero_of_lt_natTrailingDegree (by
         rw [← Polynomial.rootMultiplicity_eq_natTrailingDegree', hm]
-        exact Nat.lt_succ_self m
-      rw [hzero, mul_zero, add_zero]
-      norm_num
+        exact m.lt_succ_self)
+      simp [growingZeroStep_coeff_succ, hzero]
 
 /-- A nonzero polynomial with nonnegative coefficients has a positive first
 nonzero coefficient. -/

@@ -93,13 +93,8 @@ lemma homogenize_one_add_X_pow {K : Type*} [Field K] (m : ℕ) :
   induction m with
   | zero => simp
   | succ m ih =>
-      have hdeg : ((1 + X : K[X]) ^ m).natDegree ≤ m := by
-        rw [show (1 + X : K[X]) = X + C 1 by simp [add_comm],
-          natDegree_pow_X_add_C]
-      have hmul := Polynomial.homogenize_mul
-        ((1 + X : K[X]) ^ m) (1 + X) (m := m) (n := 1)
-        hdeg (by compute_degree!)
-      rw [pow_succ, hmul, ih]
+      rw [pow_succ, Polynomial.homogenize_mul _ _ (m := m) (n := 1) (by compute_degree!)
+        (by compute_degree!), ih]
       simp [Polynomial.homogenize_add]
       ring
 

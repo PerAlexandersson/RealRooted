@@ -451,19 +451,15 @@ private theorem hasDirectSumCut_directSum {m k : ℕ} (hm : 0 < m) (hk : 0 < k)
 
 private theorem hasDirectSumCut_directSum_left {m k c : ℕ} {a : Perm (Fin m)}
     (b : Perm (Fin k)) (h : HasDirectSumCut a c) : HasDirectSumCut (directSum a b) c := by
-  have hcm := h.2.1
-  refine ⟨h.1, by lia, fun i j hi hj => ?_⟩
-  obtain ⟨i', rfl⟩ : ∃ i', i = Fin.castAdd k i' := ⟨⟨i.val, by lia⟩, Fin.ext rfl⟩
-  rw [directSum_apply_left]
-  rcases lt_or_ge j.val m with hjm | hjm
-  · obtain ⟨j', rfl⟩ : ∃ j', j = Fin.castAdd k j' := ⟨⟨j.val, hjm⟩, Fin.ext rfl⟩
-    rw [directSum_apply_left, Fin.lt_def, Fin.val_castAdd, Fin.val_castAdd]
-    exact Fin.lt_def.mp (h.2.2 i' j' hi hj)
-  · obtain ⟨j', rfl⟩ : ∃ j', j = Fin.natAdd m j' :=
-      ⟨⟨j.val - m, by have := j.isLt; lia⟩, Fin.ext (by rw [Fin.val_natAdd]; lia)⟩
-    rw [directSum_apply_right, Fin.lt_def, Fin.val_castAdd, Fin.val_natAdd]
-    have := (a i').isLt
-    lia
+  refine ⟨h.1, h.2.1.trans_le (Nat.le_add_right m k), fun i j hi hj => ?_⟩
+  induction i using Fin.addCases with
+  | right i => exact ((h.2.1.le.trans (Nat.le_add_right m i)).not_gt hi).elim
+  | left i =>
+    induction j using Fin.addCases with
+    | left j => simpa only [directSum_apply_left, Fin.lt_def, Fin.val_castAdd] using h.2.2 i j hi hj
+    | right j =>
+      rw [directSum_apply_left, directSum_apply_right, Fin.lt_def]
+      exact (a i).isLt.trans_le (Nat.le_add_right m _)
 
 private theorem isSeparable_and_isFirstSumCut_iff {m k : ℕ} (hm : 0 < m) (hk : 0 < k)
     (σ : Perm (Fin (m + k))) :
