@@ -73,17 +73,7 @@ theorem isSmirnovWord_snoc_iff {m n : ℕ}
     (word : Fin (n + 1) → Fin m) (i : Fin m) :
     IsSmirnovWord (n + 2) (Fin.snoc word i) ↔
       IsSmirnovWord (n + 1) word ∧ word (Fin.last n) ≠ i := by
-  simp only [IsSmirnovWord]
-  constructor
-  · intro h
-    constructor
-    · intro j
-      simpa only [Fin.succ_castSucc, Fin.snoc_castSucc] using h j.castSucc
-    · simpa using h (Fin.last n)
-  · rintro ⟨hword, hi⟩ j
-    refine Fin.lastCases ?_ (fun k => ?_) j
-    · simpa using hi
-    · simpa only [Fin.succ_castSucc, Fin.snoc_castSucc] using hword k
+  simp [IsSmirnovWord, Fin.forall_fin_succ', -Fin.castSucc_succ, Fin.succ_castSucc]
 
 /-- Product of the letter weights along a finite word. -/
 def wordWeight {R : Type*} [CommMonoid R] {m n : ℕ} (weight : Fin m → R)

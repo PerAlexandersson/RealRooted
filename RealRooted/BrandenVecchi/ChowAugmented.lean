@@ -143,14 +143,11 @@ theorem isTotallyNonneg_augmentMatrix {A : LowerTriangularMatrix ℝ}
   have hborder : BrandenLeite.principalSection (augmentMatrix A) (N + 2) =
       BrandenLeite.sourceBorder 1 (BrandenLeite.principalSection A (N + 1)) 1 := by
     ext i j
-    rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i, rfl⟩ <;>
-      rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j, rfl⟩ <;>
-        simp [BrandenLeite.principalSection]
-  have hsection : (BrandenLeite.principalSection (augmentMatrix A) (N + 2)).IsTotallyNonneg := by
-    rw [hborder]
-    exact BrandenLeite.sourceBorder_isTotallyNonneg zero_le_one
-      (BrandenLeite.principalSection_isTotallyNonneg hA (N + 1)) Matrix.IsTotallyNonneg.one
-  exact hsection.submatrix (Fin.strictMono_castSucc) (Fin.strictMono_castSucc)
+    induction i using Fin.cases <;> induction j using Fin.cases <;>
+      simp [BrandenLeite.principalSection]
+  exact (hborder.symm ▸ BrandenLeite.sourceBorder_isTotallyNonneg zero_le_one
+    (BrandenLeite.principalSection_isTotallyNonneg hA (N + 1))
+    Matrix.IsTotallyNonneg.one).submatrix Fin.strictMono_castSucc Fin.strictMono_castSucc
 
 section TotallyNonneg
 

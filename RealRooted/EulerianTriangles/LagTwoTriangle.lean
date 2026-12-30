@@ -81,17 +81,13 @@ theorem lagTwoEulerRow_eq
     {m : ℝ} {lambda : ℕ → ℝ} (hm : 1 ≤ m)
     (hlambda : ∀ n, 0 ≤ lambda n) (n : ℕ) :
     lagTwoEulerRow m lambda n = lagTwoEulerPolynomial m lambda n := by
-  apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
-  intro k
+  ext k
+  have hdeg := (lagTwoEulerPolynomial_certificate hm hlambda n).current.natDegree_eq
   rw [lagTwoEulerRow]
   by_cases hk : k < n + 1
   · simp [hk, lagTwoEulerTriangle]
-  · have hkn : n < k := by lia
-    have hzero : (lagTwoEulerPolynomial m lambda n).coeff k = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by
-        rw [(lagTwoEulerPolynomial_certificate hm hlambda n).current.natDegree_eq]
-        exact hkn)
-    simp [hk, hzero]
+  · simp [hk, coeff_eq_zero_of_natDegree_lt
+      (by lia : (lagTwoEulerPolynomial m lambda n).natDegree < k)]
 
 /-- Theta-form recurrence for the row polynomials defined from the triangle. -/
 theorem lagTwoEulerRow_theta_recurrence
@@ -114,13 +110,8 @@ theorem lagTwoEulerRow_simpleNegRooted_and_strictInterl
       StrictInterl (lagTwoEulerCore n (lagTwoEulerRow m lambda n))
         (lagTwoEulerRow m lambda (n + 1)) := by
   have h := lagTwoEulerPolynomial_certificate hm hlambda n
-  simpa [lagTwoEulerRow_eq hm hlambda] using
-    (show SimpleNegRooted (lagTwoEulerPolynomial m lambda n) n ∧
-      StrictInterl (lagTwoEulerPolynomial m lambda n)
-        (lagTwoEulerPolynomial m lambda (n + 1)) ∧
-      StrictInterl (lagTwoEulerCore n (lagTwoEulerPolynomial m lambda n))
-        (lagTwoEulerPolynomial m lambda (n + 1)) from
-      ⟨h.current, h.adjacent, h.auxiliary⟩)
+  simp only [lagTwoEulerRow_eq hm hlambda]
+  exact ⟨h.current, h.adjacent, h.auxiliary⟩
 
 /-- The constant-lag family, including the A157147--A157151 shape at
 `lambda = 1`. -/

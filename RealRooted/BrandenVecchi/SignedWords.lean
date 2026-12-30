@@ -224,17 +224,8 @@ theorem isSignedWord_snoc_iff {q p n : ℕ}
     (w : Fin (n + 1) → SignedLetter q p) (x : SignedLetter q p) :
     IsSignedWord (n + 2) (Fin.snoc w x) ↔
       IsSignedWord (n + 1) w ∧ SignedAdjacent (w (Fin.last n)) x := by
-  rw [isSignedWord_succ_iff, isSignedWord_succ_iff]
-  constructor
-  · intro h
-    constructor
-    · intro i
-      simpa only [Fin.succ_castSucc, Fin.snoc_castSucc] using h i.castSucc
-    · simpa using h (Fin.last n)
-  · rintro ⟨hw, hx⟩ i
-    refine Fin.lastCases ?_ (fun j => ?_) i
-    · simpa using hx
-    · simpa only [Fin.succ_castSucc, Fin.snoc_castSucc] using hw j
+  rw [isSignedWord_succ_iff, isSignedWord_succ_iff, Fin.forall_fin_succ']
+  simp [-Fin.castSucc_succ, Fin.succ_castSucc]
 
 /-- The literal finite set of admissible signed words. -/
 noncomputable def signedWords (q p n : ℕ) :

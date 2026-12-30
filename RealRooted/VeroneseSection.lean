@@ -571,16 +571,9 @@ theorem isUpperHalfPlaneStable_iff_isRightHalfPlaneStable_comp (P : ℂ[X]) :
       IsRightHalfPlaneStable (P.comp (C Complex.I * X)) := by
   constructor
   · intro h z hz
-    rw [Polynomial.eval_comp]
-    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X]
-    exact h (Complex.I * z) (by simpa [Complex.mul_im] using hz)
+    simpa using h (Complex.I * z) (by simpa [Complex.mul_im] using hz)
   · intro h w hw
-    have key : P.eval w = (P.comp (C Complex.I * X)).eval (-Complex.I * w) := by
-      rw [Polynomial.eval_comp]
-      simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X]
-      ring_nf
-      simp [Complex.I_sq]
-    simpa [key] using h (-Complex.I * w) (by simpa [Complex.mul_re] using hw)
+    simpa [← mul_assoc] using h (-Complex.I * w) (by simpa [Complex.mul_re] using hw)
 
 /-- Existence of a right-half-plane square root.
 

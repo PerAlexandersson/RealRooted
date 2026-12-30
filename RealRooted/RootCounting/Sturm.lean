@@ -239,19 +239,11 @@ theorem hasSimpleRoots_sturmSquarefreePart (p : ℝ[X]) :
 
 theorem isRoot_sturmSquarefreePart_iff {p : ℝ[X]} (hp : p ≠ 0) (x : ℝ) :
     (sturmSquarefreePart p).IsRoot x ↔ p.IsRoot x := by
-  constructor
-  · intro hx
-    obtain ⟨q, hq⟩ := radical_dvd_self (a := p)
-    rw [Polynomial.IsRoot] at hx ⊢
-    rw [hq, Polynomial.eval_mul, show (radical p).eval x = 0 by
-      simpa [sturmSquarefreePart] using hx, zero_mul]
-  · intro hx
-    obtain ⟨n, q, hq⟩ := exists_dvd_radical_self_pow hp
-    rw [Polynomial.IsRoot] at hx ⊢
-    have hpow : (sturmSquarefreePart p).eval x ^ n = 0 := by
-      rw [← Polynomial.eval_pow, show sturmSquarefreePart p ^ n = p * q by
-        simpa [sturmSquarefreePart] using hq, Polynomial.eval_mul, hx, zero_mul]
-    exact eq_zero_of_pow_eq_zero hpow
+  refine ⟨fun h => h.dvd (by simpa [sturmSquarefreePart] using radical_dvd_self (a := p)),
+    fun hx => ?_⟩
+  obtain ⟨n, hn⟩ := exists_dvd_radical_self_pow hp
+  refine eq_zero_of_pow_eq_zero (n := n) ?_
+  simpa only [IsRoot.def, eval_pow, sturmSquarefreePart] using hx.dvd hn
 
 theorem roots_toFinset_sturmSquarefreePart {p : ℝ[X]} (hp : p ≠ 0) :
     (sturmSquarefreePart p).roots.toFinset = p.roots.toFinset := by
