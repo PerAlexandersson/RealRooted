@@ -60,8 +60,9 @@ monotonicity of `arccoth v - 1 / (2 v)`.
 The disc-of-convergence API, the real form of Pringsheim's theorem and the inverse series are
 the private ones of `QuadraticOrbitPringsheim` (#2110), imported with `import all`.
 
-Full support on `[0, b(ρ)]`, the edge densities and the critical strip (§3–§5) are not
-formalized here.
+The asymptotics of `b(ρ)` are in `QuadraticOrbitEndpointAsymptotics`, and full support at
+`ρ = 2` (the Marchenko–Pastur law) in `QuadraticOrbitMarchenkoPastur`. Full support for `ρ > 2`,
+the edge densities and the critical strip (§3–§5) are not formalized.
 -/
 
 public section
