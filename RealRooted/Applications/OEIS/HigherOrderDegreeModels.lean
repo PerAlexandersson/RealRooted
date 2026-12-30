@@ -199,6 +199,58 @@ theorem rootMultiplicity_zero_polynomial (n : ℕ) :
     simp only [eval_add, eval_mul, eval_C, eval_X, mul_zero, zero_add]
     positivity
 
+/-- The nonzero root `-(k+1)^2/(k^2+k+1)` of odd model row `2k+1`. -/
+noncomputable def oddRoot (k : ℕ) : ℝ := -(((k : ℝ) ^ 2 + (k : ℝ) + 1)⁻¹ * ((k : ℝ) + 1) ^ 2)
+
+/-- The nonzero root of an odd model row is negative. -/
+theorem oddRoot_neg (k : ℕ) : oddRoot k < 0 := by
+  have := odd_coefficient_pos k
+  exact neg_neg_of_pos (by positivity)
+
+/-- Even model rows have only the root zero, with multiplicity `k`. -/
+theorem roots_polynomial_even (k : ℕ) :
+    (polynomial (2 * k)).roots = Multiset.replicate k 0 := by
+  rw [(polynomial_closed_pair k).1, roots_C_mul _ (even_coefficient_pos k).ne', roots_X_pow,
+    Multiset.nsmul_singleton]
+
+/-- Odd model rows have the root zero with multiplicity `k` and the simple root `oddRoot k`. -/
+theorem roots_polynomial_odd (k : ℕ) :
+    (polynomial (2 * k + 1)).roots = oddRoot k ::ₘ Multiset.replicate k 0 := by
+  have hne := polynomial_ne_zero (2 * k + 1)
+  rw [polynomial_odd_eq] at hne ⊢
+  rw [roots_mul hne, roots_X_pow, roots_C_mul_X_add_C _ (odd_coefficient_pos k).ne',
+    Multiset.nsmul_singleton, add_comm, Multiset.singleton_add, oddRoot]
+
+private theorem listInterlaces_replicate_zero (k : ℕ) {x : ℝ} (hx : x ≤ 0) :
+    ListInterlaces (List.replicate k 0) (x :: List.replicate k 0) := by
+  induction k generalizing x with
+  | zero => exact trivial
+  | succ k ih => exact ⟨hx, le_rfl, ih le_rfl⟩
+
+private theorem pairwise_oddRoot_cons (k : ℕ) :
+    (oddRoot k :: List.replicate k (0 : ℝ)).Pairwise (· ≤ ·) :=
+  List.pairwise_cons.2 ⟨fun _ ha ↦ (List.eq_of_mem_replicate ha) ▸ (oddRoot_neg k).le,
+    List.pairwise_replicate.2 (Or.inr le_rfl)⟩
+
+/-- Consecutive A367873 model rows interlace in the weak sense of `StrictInterl`: the roots
+of each row weakly alternate with those of the next, with the shared zero roots allowed. -/
+theorem strictInterl_polynomial_succ (n : ℕ) :
+    StrictInterl (polynomial n) (polynomial (n + 1)) := by
+  refine ⟨⟨polynomial_ne_zero n, polynomial_splits n⟩,
+    ⟨polynomial_ne_zero _, polynomial_splits _⟩, ?_⟩
+  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
+  · refine ⟨List.replicate k 0, oddRoot k :: List.replicate k 0,
+      List.pairwise_replicate.2 (Or.inr le_rfl), pairwise_oddRoot_cons k, ?_, ?_,
+      Or.inl ⟨by simp, listInterlaces_replicate_zero k (oddRoot_neg k).le⟩⟩
+    · rw [roots_polynomial_even, Multiset.coe_replicate]
+    · rw [roots_polynomial_odd, ← Multiset.cons_coe, Multiset.coe_replicate]
+  · rw [show 2 * k + 1 + 1 = 2 * (k + 1) by lia]
+    refine ⟨oddRoot k :: List.replicate k 0, List.replicate (k + 1) 0,
+      pairwise_oddRoot_cons k, List.pairwise_replicate.2 (Or.inr le_rfl), ?_, ?_,
+      Or.inr ⟨by simp, (oddRoot_neg k).le, listInterlaces_replicate_zero k le_rfl⟩⟩
+    · rw [roots_polynomial_odd, ← Multiset.cons_coe, Multiset.coe_replicate]
+    · rw [roots_polynomial_even, Multiset.coe_replicate]
+
 /-- Every sequence with the A367873 initial rows and update is nonzero, real-rooted, and has
 its zeros in `[-4/3, 0]`. -/
 theorem splits_of_recurrence
