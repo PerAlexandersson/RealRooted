@@ -3415,6 +3415,7 @@ public import RealRooted.Applications.OEIS.A272471.NumeratorFamily
 public import RealRooted.Applications.OEIS.A272471.NumeratorRoots
 public import RealRooted.DerivativeRecurrence.InverseDerivativeRoots
 public import RealRooted.RootCounting.BoundarySign
+public import RealRooted.CombinatorialExamples.CaoFu.CrownPoset
 
 /-!
 # RealRooted production umbrella

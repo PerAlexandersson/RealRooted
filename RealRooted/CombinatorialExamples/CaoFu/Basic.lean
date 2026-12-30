@@ -14,7 +14,9 @@ coefficients are the finite differences of the transfer traces in Cao–Fu,
 *Real-rooted Ehrhart h*-polynomials of crown posets and wheel and whirl matroids*,
 arXiv:2610.40496v1, Lemma 3.1 and equation (1.1). We complete these coefficients
 by the symmetry of Lemma 3.3. Thus reciprocity is built into this explicit
-polynomial definition; no order-polytope or matroid identification is asserted.
+polynomial definition. The order-polytope identification (`crownPolynomial` is the
+Ehrhart `h*`-polynomial of the crown order polytope) is `CaoFu/CrownPoset.lean`; the
+matroid identification is not formalized.
 
 The parameter `n` denotes rank minus two, so the degree is `2 * (n + 1)`.
 The wheel correction is equation (4.1). Related Rust:
