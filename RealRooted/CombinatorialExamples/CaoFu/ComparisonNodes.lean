@@ -45,7 +45,7 @@ namespace RealRooted.CaoFu
 def interiorNode (r j : ℕ) : ℝ := 2 * r * Real.log (((j : ℝ) + 2) / (j + 1))
 
 /-- The conjugate-pole comparison node `π cot(π(j+3/2)/(2r+1))` of Cao–Fu, (wh:nodes). -/
-def centralNode (r j : ℕ) : ℝ := π * Real.cot (π * ((j : ℝ) + 3 / 2) / (2 * r + 1))
+@[expose] def centralNode (r j : ℕ) : ℝ := π * Real.cot (π * ((j : ℝ) + 3 / 2) / (2 * r + 1))
 
 /-- The comparison node `s_j` of Cao–Fu, equation (wh:nodes). -/
 def comparisonNode (r j : ℕ) : ℝ :=
@@ -128,7 +128,7 @@ private theorem cot_lt_cot {a b : ℝ} (ha : 0 < a) (hab : a < b) (hb : b ≤ π
   nlinarith
 
 /-- The central angle `π(j+3/2)/(2r+1)` lies in `(0, π/2]` for `j ≤ r - 1`. -/
-private theorem centralAngle_mem {r j : ℕ} (hj : j + 1 ≤ r) :
+theorem centralAngle_mem {r j : ℕ} (hj : j + 1 ≤ r) :
     0 < π * ((j : ℝ) + 3 / 2) / (2 * r + 1) ∧
       π * ((j : ℝ) + 3 / 2) / (2 * r + 1) ≤ π / 2 := by
   have hpi := Real.pi_pos

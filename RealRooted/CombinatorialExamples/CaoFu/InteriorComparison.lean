@@ -36,7 +36,9 @@ Section 4 (issue #2189):
 
 Combined with the node ordering of `CaoFu/ComparisonNodes.lean`, this reduces the
 general-rank pencil theorem to the conjugate-pole comparison of Lemma 4.5
-(`pencil_rank_roots_of_central_comparisons`). Lemmas 4.3–4.5 are not formalized here.
+(`pencil_rank_roots_of_central_comparisons`). Lemmas 4.3–4.5 are proved in
+`CaoFu/CentralCoefficients.lean` and `CaoFu/CentralComparison.lean`, which give the
+unconditional `pencil_rank_roots`.
 
 We use the paper's constants: neighbour ratios below `12/25` (via `exp(-4/5) ≤ 12/25`)
 and the relative spectral error `2·3^(-r)`; the comparison point satisfies `x ≤ 1/25`.
