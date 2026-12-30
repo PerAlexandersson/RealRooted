@@ -214,14 +214,8 @@ theorem isBernsteinRooted_one_add_two_mul_X_pow (D : ℕ) :
     rw [mul_sub, ← C_mul]
     norm_num
     ring
-  have hdeg : (1 + C 2 * X : ℝ[X]).natDegree = 1 := by
-    rw [add_comm]; exact natDegree_linear (by norm_num)
-  have hlead : (1 + C 2 * X : ℝ[X]).leadingCoeff = 2 := by
-    rw [show (1 + C 2 * X : ℝ[X]) = C 2 * X + C 1 by simp [add_comm],
-      leadingCoeff_linear (show (2 : ℝ) ≠ 0 by norm_num)]
-  refine ⟨by rw [natDegree_pow, hdeg, mul_one], by rw [leadingCoeff_pow, hlead]; positivity, ?_⟩
-  refine IsRealRootedIn.pow ?_ D
   rw [hlin]
+  refine ⟨by simp [natDegree_C_mul], by simp [leadingCoeff_pow], IsRealRootedIn.pow ?_ D⟩
   exact IsRealRootedIn.C_mul (by norm_num) (IsRealRootedIn.X_sub_C ⟨by norm_num, by norm_num⟩)
 
 /-- `(1 + X) ^ D` is in the class. -/

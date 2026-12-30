@@ -93,17 +93,9 @@ theorem isFinitePFMultiplierSequence_exp_mul_quadratic
     (d : ℕ) {A : ℝ} (hA : A ≤ 0) (B C₀ : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     IsFinitePFMultiplierSequence d
       (fun k => Real.exp (t * (A * (k : ℝ) ^ 2 + B * k + C₀))) := by
-  have h : IsFinitePFMultiplierSequence d
-      (fun k => Real.exp ((t * A) * (k : ℝ) ^ 2 + (t * B) * k + t * C₀)) :=
-    isFinitePFMultiplierSequence_exp_quadratic d
-      (mul_nonpos_of_nonneg_of_nonpos ht hA) (t * B) (t * C₀)
-  have heq : (fun k : ℕ => Real.exp (t * (A * (k : ℝ) ^ 2 + B * k + C₀))) =
-      (fun k : ℕ => Real.exp ((t * A) * (k : ℝ) ^ 2 + (t * B) * k + t * C₀)) := by
-    funext k
-    congr 1
-    ring
-  rw [heq]
-  exact @h
+  simp only [mul_add, ← mul_assoc]
+  exact isFinitePFMultiplierSequence_exp_quadratic d (mul_nonpos_of_nonneg_of_nonpos ht hA)
+    (t * B) (t * C₀)
 
 /-- If the exponential Jensen polynomials split along positive times tending to
 zero, the entire diagonal semigroup preserves PF on the same degree range.

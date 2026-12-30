@@ -134,16 +134,13 @@ theorem interiorRow_succ {n : ℕ} (hn : n ≠ 0) :
       (C 2 + C (2 * ((n : ℝ) - 1)) * X) * interiorRow n +
         C 2 * X * (1 - X) * (interiorRow n).derivative +
           C (2 * (n : ℝ)) * (1 + X ^ (n - 1)) := by
-  apply mul_left_cancel₀ (X_ne_zero (R := ℝ))
-  have hnew := row_eq_endpoints_add_X_mul (n := n + 1) (by lia)
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+  have hnew := row_eq_endpoints_add_X_mul (n := m + 1 + 1) (by lia)
   rw [row, row_eq_endpoints_add_X_mul hn] at hnew
-  have hpow : n - 1 + 1 = n := by lia
-  simp only [derivative_add, derivative_one, derivative_mul, derivative_X,
-    derivative_pow, zero_add, one_mul] at hnew
-  rw [show X ^ (n + 1) = X ^ n * X from pow_succ _ _,
-    show X ^ n = X ^ (n - 1) * X by rw [← pow_succ, hpow]] at hnew
-  simp only [map_sub, map_mul, map_one, map_ofNat] at hnew ⊢
-  linear_combination -hnew
+  simp only [Nat.cast_add, Nat.cast_one, map_mul, map_add, map_natCast, map_one, derivative_one,
+    derivative_pow, add_tsub_cancel_right, derivative_X, mul_one, zero_add, derivative_mul,
+    one_mul] at hnew ⊢
+  exact mul_left_cancel₀ (X_ne_zero (R := ℝ)) (by linear_combination -hnew)
 
 /-- Interior coefficients are the corresponding non-endpoint row coefficients. -/
 theorem interiorRow_coeff (n k : ℕ) :

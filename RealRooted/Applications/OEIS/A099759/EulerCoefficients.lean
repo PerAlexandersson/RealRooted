@@ -108,13 +108,10 @@ theorem interiorRow_coeff_symm {n : ℕ} (hn : 2 ≤ n) (k : ℕ) (hk : k ≤ n 
 theorem interiorRow_degree_pos {n : ℕ} (hn : 8 ≤ n) :
     (interiorRow n).natDegree = n - 2 ∧ HasPosLeadingCoeff (interiorRow n) := by
   have hle : (interiorRow n).natDegree ≤ n - 2 := by
-    rw [natDegree_le_iff_coeff_eq_zero]
-    intro k hk
-    rw [interiorRow_coeff]
-    by_cases hkn : k + 1 = n
-    · rw [hkn, row_coeff_top, ite_eq_left rfl, sub_self]
-    · rw [ite_eq_right hkn, sub_zero]
-      exact coeff_eq_zero_of_natDegree_lt (by rw [(row_degree_monic n).1]; lia)
+    refine natDegree_le_iff_coeff_eq_zero.2 fun k hk => ?_
+    obtain h | h := (show k + 1 = n ∨ n < k + 1 by lia)
+    · simp [interiorRow_coeff, h, row_coeff_top]
+    · simp [interiorRow_coeff, coeff_eq_zero_of_natDegree_lt ((row_degree_monic n).1 ▸ h), h.ne']
   have htop : (interiorRow n).coeff (n - 2) = (interiorRow n).coeff 0 := by
     simpa only [Nat.sub_self] using interiorRow_coeff_symm (n := n) (by lia) (n - 2) le_rfl
   have hpos := (interiorRow_coefficient_bounds hn).1

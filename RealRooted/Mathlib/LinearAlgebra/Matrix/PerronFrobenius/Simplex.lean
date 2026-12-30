@@ -28,19 +28,11 @@ def standardSimplex (R ι : Type*) [Semiring R] [PartialOrder R] [Fintype ι] :
 
 theorem isCompact_standardSimplex (ι : Type*) [Fintype ι] :
     IsCompact (standardSimplex ℝ ι) := by
-  apply (isCompact_Icc : IsCompact (Icc (0 : ι → ℝ) 1)).of_isClosed_subset
-  · have hnonneg : IsClosed {f : ι → ℝ | ∀ i, 0 ≤ f i} := by
-      simpa only [Set.ofPred_forall] using
-        (isClosed_iInter fun i : ι =>
-          isClosed_le (continuous_const (y := (0 : ℝ))) (continuous_apply i))
-    have hsum : IsClosed {f : ι → ℝ | ∑ i, f i = 1} :=
-      isClosed_eq (by fun_prop) continuous_const
-    exact hnonneg.inter hsum
-  · intro f hf
-    refine ⟨hf.1, fun i => ?_⟩
-    change f i ≤ 1
-    simpa only [hf.2] using
-      Finset.single_le_sum (fun j _ => hf.1 j) (Finset.mem_univ i)
+  have h := isCompact_range (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ ι).continuous
+  rw [Convexity.StdSimplex.range_toFun_comp_weights] at h
+  convert h using 1
+  ext f
+  simp [standardSimplex]
 
 instance (ι : Type*) [Fintype ι] : CompactSpace (standardSimplex ℝ ι) :=
   isCompact_iff_compactSpace.mp (isCompact_standardSimplex ι)

@@ -219,16 +219,11 @@ theorem intervalOperator_splits_and_roots_mem_Icc {ell : ℝ} (hell : 0 < ell)
     (hr : ∀ r ∈ p.roots, r ∈ Set.Icc (-1 : ℝ) 0) :
     (intervalOperator ell p).Splits ∧
       ∀ r ∈ (intervalOperator ell p).roots, r ∈ Set.Icc (-1 : ℝ) 0 := by
-  rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hp) with hneg | hpos
-  · have hnp : 0 < (-p).leadingCoeff := by simpa using neg_pos.mpr hneg
-    have hnr : ∀ r ∈ (-p).roots, r ∈ Set.Icc (-1 : ℝ) 0 := by simpa using hr
-    constructor
-    · simpa only [intervalOperator_neg, neg_neg] using
-        (intervalOperator_splits hell hs.neg hnp hnr).neg
-    · simpa only [intervalOperator_neg, roots_neg] using
-        intervalOperator_roots_mem_Icc hell hs.neg hnp hnr
-  · exact ⟨intervalOperator_splits hell hs hpos hr,
-      intervalOperator_roots_mem_Icc hell hs hpos hr⟩
+  wlog hpos : 0 < p.leadingCoeff generalizing p
+  · have hneg := (not_lt.mp hpos).lt_of_ne (leadingCoeff_ne_zero.mpr hp)
+    simpa [intervalOperator_neg] using this (neg_ne_zero.mpr hp) hs.neg (by simpa using hr)
+      (by simpa using neg_pos.mpr hneg)
+  exact ⟨intervalOperator_splits hell hs hpos hr, intervalOperator_roots_mem_Icc hell hs hpos hr⟩
 
 /-- The algebraic kernel rows split and have every root in `[-1, 0]`. -/
 theorem intervalRow_splits_and_roots_mem_Icc {d : ℝ} (hd : 0 < d) (n : ℕ) :

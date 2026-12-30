@@ -55,16 +55,10 @@ private theorem integral_eval_sq_add_mul_derivative {q : ℝ[X]} {r : ℝ}
     (hr : q.eval r = 0) :
     (∫ x in 0..r, q.eval x ^ 2 / 2 + x * q.eval x * q.derivative.eval x) = 0 := by
   have hd (x : ℝ) : HasDerivAt (fun t => t * q.eval t ^ 2 / 2)
-      (q.eval x ^ 2 / 2 + x * q.eval x * q.derivative.eval x) x := by
-    convert ((hasDerivAt_id x).mul ((q.hasDerivAt x).pow 2)).div_const 2 using 1
-    · rfl
-    · dsimp
-      ring
-  have hint : IntervalIntegrable
-      (fun x => q.eval x ^ 2 / 2 + x * q.eval x * q.derivative.eval x) volume 0 r := by
-    exact ((q.continuous.pow 2).div_const 2 |>.add
-      ((continuous_id.mul q.continuous).mul q.derivative.continuous)).intervalIntegrable 0 r
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hd x) hint, hr]
+      (q.eval x ^ 2 / 2 + x * q.eval x * q.derivative.eval x) x :=
+    (((hasDerivAt_id x).mul ((q.hasDerivAt x).pow 2)).div_const 2).congr_deriv (by simp; ring)
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hd x)
+    (Continuous.intervalIntegrable (by fun_prop) 0 r), hr]
   ring
 
 /-- The positive-square identity (10) in Kabluchko–Marynych (2026),
