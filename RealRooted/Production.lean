@@ -3420,6 +3420,8 @@ public import RealRooted.DerivativeRecurrence.InverseDerivativeCert
 public import RealRooted.Toeplitz.BandedTraceMoments
 public import RealRooted.Toeplitz.FiveDiagonalTheorem
 public import RealRooted.Toeplitz.FiveDiagonalUllman
+public import RealRooted.Interlacing.QuadraticOrbitFullSupport
+public import RealRooted.Mathlib.MeasureTheory.Measure.CauchyTransform
 
 /-!
 # RealRooted production umbrella

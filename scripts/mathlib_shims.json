@@ -3707,6 +3707,16 @@
     },
     {
       "sources": [
+        "RealRooted/Mathlib/MeasureTheory/Measure/CauchyTransform.lean"
+      ],
+      "modules": [
+        "Mathlib.MeasureTheory.Measure.CauchyTransform"
+      ],
+      "note": "Cauchy (Stieltjes) transform of a finite measure on the real line: holomorphy off the support, sign of the imaginary part, moment expansion, real continuation across zero-mass intervals (#2114). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
         "RealRooted/Mathlib/RingTheory/PowerSeries/ExponentialSubstitution.lean"
       ],
       "modules": [
