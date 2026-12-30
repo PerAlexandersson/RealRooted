@@ -77,16 +77,9 @@ theorem sign_at_far_left_of_eval_one_lt {p : K[X]}
     (hd1 : 1 ≤ p.natDegree) {R : K} (hR : 1 ≤ R)
     (hbig : p.eval 1 < p.coeff p.natDegree * R) :
     0 < (-1 : K) ^ p.natDegree * p.eval (-R) := by
-  have heval1 : p.eval 1 =
-      ∑ k ∈ Finset.range (p.natDegree + 1), p.coeff k :=
-    p.eval_one_eq_sum_range' (Nat.lt_succ_self _)
-  have hlead : 0 < p.coeff p.natDegree := hpos _ le_rfl
-  have hsum :
-      ∑ k ∈ Finset.range p.natDegree, p.coeff k <
-        p.coeff p.natDegree * R := by
-    rw [heval1, Finset.sum_range_succ] at hbig
-    linarith
-  exact sign_at_far_left hpos hd1 hR hsum
+  have hlead := hpos _ le_rfl
+  rw [p.eval_one_eq_sum_range' (Nat.lt_succ_self _), Finset.sum_range_succ] at hbig
+  exact sign_at_far_left hpos hd1 hR (by linarith)
 
 /-- Consecutive signed evaluations at negative points yield a root between the
 corresponding evaluation magnitudes. -/

@@ -359,17 +359,13 @@ theorem specializeZero_eq_self_of_notMem_vars
     {S : Type*} [CommRing S]
     (i : σ) (p : MvPolynomial σ S) (hi : i ∉ p.vars) :
     specializeZero i p = p := by
-  classical
-  rw [specializeZero_eq_aeval]
-  have hs : (↑p.vars : Set σ) ⊆ {i}ᶜ := by
-    simpa only [Set.subset_compl_iff_disjoint_right, Set.disjoint_singleton_right,
-      Finset.mem_coe] using hi
-  have hassign : Function.update (X : σ → MvPolynomial σ S) i 0 =
-      fun j => if j ∈ ({i} : Set σ)ᶜ then X j else 0 := by
-    funext j
-    by_cases hji : j = i <;> simp [hji]
-  rw [hassign]
-  exact aeval_ite_mem_eq_self p hs
+  ext d
+  rw [coeff_specializeZero]
+  split_ifs with h
+  · rfl
+  · by_contra hc
+    exact hi ((mem_vars_iff_mem_support i).2
+      ⟨d, mem_support_iff.2 (Ne.symm hc), Finsupp.mem_support_iff.2 h⟩)
 
 /-- Specializing a coordinate to zero does not increase the degree in any
 coordinate. -/

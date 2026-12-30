@@ -77,14 +77,10 @@ private theorem scaledInversePeakGamma_recurrence (n : ℕ) :
       C 2 * gammaOperator (n + 2) (scaledInversePeakGamma (n + 1)) +
         C (-1) * scaledInversePeakGamma (n + 1) +
           C 4 * (X * scaledInversePeakGamma n) := by
-  apply Polynomial.funext
-  intro x
-  simp only [scaledInversePeakGamma, gammaOperator_apply,
-    eval_add, eval_mul, eval_C, eval_X, eval_comp]
-  rw [inversePeakEulerian_recurrence, derivative_comp]
-  simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_one,
-    eval_zero, eval_pow, eval_comp, derivative_mul, derivative_C,
-    derivative_X, zero_mul, mul_one]
+  refine Polynomial.funext fun x => ?_
+  simp only [scaledInversePeakGamma, gammaOperator_apply, inversePeakEulerian_recurrence,
+    derivative_comp, eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_one, eval_zero, eval_pow,
+    eval_comp, derivative_mul, derivative_C, derivative_X, zero_mul, mul_one]
   push_cast
   ring
 

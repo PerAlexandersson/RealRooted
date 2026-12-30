@@ -108,19 +108,12 @@ theorem fPolynomial_thetaPlusOne {p : ℝ[X]} {n : ℕ} (hdeg : p.natDegree ≤ 
 /-- Every real affine Euler shift of a PF polynomial splits over the reals. -/
 theorem splits_theta_add_C_mul {p : ℝ[X]} (hp : IsPFPolynomial p) (a : ℝ) :
     (theta p + C a * p).Splits := by
-  by_cases hp0 : p = 0
-  · subst p
-    simp [theta]
   by_cases hdeg : p.natDegree = 0
-  · apply Polynomial.Splits.of_natDegree_le_one
-    refine (Polynomial.natDegree_add_le_of_degree_le
-      (natDegree_theta_le p) (Polynomial.natDegree_C_mul_le a p)).trans ?_
+  · refine Polynomial.Splits.of_natDegree_le_one ((Polynomial.natDegree_add_le_of_degree_le
+      (natDegree_theta_le p) (Polynomial.natDegree_C_mul_le a p)).trans ?_)
     lia
-  · have hinter : StrictInterl p (theta p) :=
-      strictInterl_self_theta_of_natDegree_ne_zero hp hdeg
-    have hall : AllComboRealRooted p (theta p) :=
-      allComboRealRooted_of_strictInterl hinter
-    simpa [add_comm] using hall.splits a 1
+  · simpa [add_comm] using (allComboRealRooted_of_strictInterl
+      (strictInterl_self_theta_of_natDegree_ne_zero hp hdeg)).splits a 1
 
 private theorem natDegree_theta_add_C_mul_le {p : ℝ[X]} {n : ℕ}
     (hdeg : p.natDegree ≤ n) (a : ℝ) :

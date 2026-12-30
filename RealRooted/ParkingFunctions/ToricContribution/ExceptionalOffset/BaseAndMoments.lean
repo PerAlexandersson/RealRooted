@@ -782,11 +782,8 @@ theorem shiftedJacobiFunctional_exceptionalEulerInverse_mul_X_pow_eq
         exceptionalExteriorFunctional ((ε : ℝ) + 1 / 2) γ
           (X ^ j) := by
   rw [shiftedJacobiFunctional_exceptionalEulerInverse_mul_X_pow,
-    exceptionalEulerInverse_partialFraction_sum m ε j hγ hj,
-    exceptionalEulerInverse_eval_one_eq_sum,
-    exceptionalExteriorFunctional_X_pow]
-  rw [show (ε : ℝ) + 1 / 2 + j - γ =
-    -(γ - ((ε : ℝ) + 1 / 2) - j) by ring, div_neg]
+    exceptionalEulerInverse_partialFraction_sum m ε j hγ hj, exceptionalExteriorFunctional_X_pow,
+    neg_mul, mul_one_div, ← div_neg, exceptionalEulerInverse_eval_one_eq_sum]
   ring
 
 /-- The signed moment identity for every polynomial of degree below `m`. -/

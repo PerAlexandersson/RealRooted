@@ -144,17 +144,11 @@ theorem schurSzegoComp_commonKernel_eq_sub_derivative (N r : ℕ) (p : ℝ[X]) :
     schurSzegoComp N (commonKernel r) p =
       schurSzegoComp N (commonKernel (r + 1)) p -
         C (2 / ((r : ℝ) + 1)) * (X * (schurSzegoComp N (commonKernel (r + 1)) p).derivative) := by
-  have hpencil : commonKernel (r + 1) - C (2 / ((r : ℝ) + 1)) * theta (commonKernel (r + 1)) =
-      C 1 * commonKernel (r + 1) + C (-(2 / ((r : ℝ) + 1))) * theta (commonKernel (r + 1)) := by
-    rw [C_1, C_neg]
-    ring
-  have hX : X * (schurSzegoComp N (commonKernel (r + 1)) p).derivative =
-      theta (schurSzegoComp N (commonKernel (r + 1)) p) := rfl
+  have h := schurSzegoComp_C_mul_add_left N 1 (-(2 / ((r : ℝ) + 1))) (commonKernel (r + 1))
+    (theta (commonKernel (r + 1))) p
   rw [commonKernel_eq_sub_derivative r]
-  change schurSzegoComp N (commonKernel (r + 1) - C (2 / ((r : ℝ) + 1)) * theta
-      (commonKernel (r + 1))) p = _
-  rw [hpencil, schurSzegoComp_C_mul_add_left, hX, ← schurSzegoComp_theta_left, C_1, C_neg]
-  ring
+  simp only [C_1, C_neg, one_mul, neg_mul, ← sub_eq_add_neg, schurSzegoComp_theta_left] at h
+  exact h
 
 /-! ### The level `ℓ = 1` forms -/
 

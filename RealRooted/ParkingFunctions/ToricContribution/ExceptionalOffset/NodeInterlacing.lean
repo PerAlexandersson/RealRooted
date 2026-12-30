@@ -101,13 +101,9 @@ private theorem shiftedJacobiMonicRoot_bounds_of_strictInterlSameDegree
     (∀ i, shiftedJacobiMonicRoot n i α β < shiftedJacobiMonicRoot n i γ δ) ∧
       ∀ i j, i < j → shiftedJacobiMonicRoot n i γ δ <
         shiftedJacobiMonicRoot n j α β :=
-  h.interlacing_fin (natDegree_shiftedJacobiMonic n hγ hδ)
-    (fun i => shiftedJacobiMonicRoot n i α β)
-    (fun i => shiftedJacobiMonicRoot_isRoot n i hα hβ)
-    (strictMono_shiftedJacobiMonicRoot n hα hβ)
-    (fun i => shiftedJacobiMonicRoot n i γ δ)
-    (fun i => shiftedJacobiMonicRoot_isRoot n i hγ hδ)
-    (strictMono_shiftedJacobiMonicRoot n hγ hδ)
+  h.interlacing_fin (natDegree_shiftedJacobiMonic n hγ hδ) _
+    (shiftedJacobiMonicRoot_isRoot n · hα hβ) (strictMono_shiftedJacobiMonicRoot n hα hβ) _
+    (shiftedJacobiMonicRoot_isRoot n · hγ hδ) (strictMono_shiftedJacobiMonicRoot n hγ hδ)
 
 private theorem shiftedJacobiMonicRoot_base_interlacing_jacobi_lt (n : ℕ) {α γ : ℝ}
     (hα : -1 < α) (h : α < γ) (h2 : γ ≤ α + 2) (i : Fin n) :

@@ -80,17 +80,10 @@ lemma splits_of_three_ordered_roots_of_natDegree_le {p : ℝ[X]} {a b c : ℝ}
     (hp_ne : p ≠ 0) (hdeg : p.natDegree ≤ 3) (hab : a < b) (hbc : b < c)
     (ha : p.IsRoot a) (hb : p.IsRoot b) (hc : p.IsRoot c) :
     p.Splits := by
-  have hac : a < c := lt_trans hab hbc
-  exact splits_of_roots_list_of_natDegree_le (rs := [a, b, c]) hp_ne
-    (by simpa using hdeg)
-    (by simp [ne_of_lt hab, ne_of_lt hac, ne_of_lt hbc])
-    (by
-      intro r hr
-      simp only [List.mem_cons, List.mem_nil_iff, or_false] at hr
-      rcases hr with rfl | rfl | rfl
-      · exact ha
-      · exact hb
-      · exact hc)
+  refine splits_of_roots_list_of_natDegree_le (rs := [a, b, c]) hp_ne (by simpa using hdeg)
+    (by simp [hab.ne, (hab.trans hbc).ne, hbc.ne]) ?_
+  simp only [List.mem_cons, List.mem_nil_iff, or_false]
+  rintro r (rfl | rfl | rfl) <;> assumption
 
 /-- If two roots of the left endpoint bracket a strict sign change of the
 right endpoint, then the x-subtraction pencil has a root between them. -/

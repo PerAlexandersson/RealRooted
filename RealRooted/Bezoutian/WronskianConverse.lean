@@ -202,16 +202,12 @@ lemma sign_change_p_of_wronskian_pos {n : ℕ}
     (hW : ∀ t : ℝ, 0 < q.derivative.eval t * p.eval t - q.eval t * p.derivative.eval t)
     (r : Fin (n + 1) → ℝ) (hr_mono : StrictMono r) (hr_roots : ∀ k, q.IsRoot (r k))
     (k : Fin n) : p.eval (r (Fin.castSucc k)) * p.eval (r (Fin.succ k)) < 0 := by
-  have h_sign_change_k := sign_p_at_root_of_wronskian_pos hq_pos hq_deg hW
-    r hr_mono hr_roots (Fin.castSucc k)
-  have h_sign_change_succ := sign_p_at_root_of_wronskian_pos hq_pos hq_deg hW
-    r hr_mono hr_roots (Fin.succ k)
-  have h_eq : n - (Fin.castSucc k : ℕ) = n - (Fin.succ k : ℕ) + 1 := by
-    have : (Fin.castSucc k : ℕ) = k.val := rfl
-    have : (Fin.succ k : ℕ) = k.val + 1 := rfl
-    lia
-  rw [h_eq] at h_sign_change_k
-  exact mul_neg_of_pos_mul_neg_one_pow_succ h_sign_change_succ h_sign_change_k
+  have h := sign_p_at_root_of_wronskian_pos hq_pos hq_deg hW r hr_mono hr_roots
+  have h' := h k.castSucc
+  rw [show n - (k.castSucc : ℕ) = n - (k.succ : ℕ) + 1 by
+    simp only [Fin.val_castSucc, Fin.val_succ]
+    lia] at h'
+  exact mul_neg_of_pos_mul_neg_one_pow_succ (h k.succ) h'
 
 lemma Polynomial.exists_root_between_roots_of_wronskian_pos {n : ℕ}
     {p q : ℝ[X]} (hp_pos : HasPosLeadingCoeff p) (hq_pos : HasPosLeadingCoeff q)

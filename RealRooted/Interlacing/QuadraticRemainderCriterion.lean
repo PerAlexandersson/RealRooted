@@ -174,13 +174,10 @@ private lemma second_quadratic_roots_around_first_roots
     ∃ s₁ s₂ : ℝ, r₁ < s₁ ∧ s₁ < r₂ ∧ r₂ < s₂ ∧
       A * s₁ ^ 2 + B * s₁ + d = 0 ∧ A * s₂ ^ 2 + B * s₂ + d = 0 := by
   have hcont : Continuous fun x : ℝ ↦ A * x ^ 2 + B * x + d := by fun_prop
-  obtain ⟨s₁, ⟨hr₁s₁, hs₁r₂⟩, hs₁⟩ :=
-    intermediate_value_Ioo' hr₁r₂.le hcont.continuousOn
-      (show (0 : ℝ) ∈ Set.Ioo _ _ from ⟨hgr₂, hgr₁⟩)
+  obtain ⟨s₁, ⟨hr₁s₁, hs₁r₂⟩, hs₁⟩ := intermediate_value_Ioo' hr₁r₂.le hcont.continuousOn
+    ⟨hgr₂, hgr₁⟩
   obtain ⟨x, hr₂x, hgx⟩ := quadratic_pos_eventually_atTop A B d r₂ hA
-  obtain ⟨s₂, ⟨hr₂s₂, hs₂x⟩, hs₂⟩ :=
-    intermediate_value_Ioo hr₂x.le hcont.continuousOn
-      (show (0 : ℝ) ∈ Set.Ioo _ _ from ⟨hgr₂, hgx⟩)
+  obtain ⟨s₂, ⟨hr₂s₂, -⟩, hs₂⟩ := intermediate_value_Ioo hr₂x.le hcont.continuousOn ⟨hgr₂, hgx⟩
   exact ⟨s₁, s₂, hr₁s₁, hs₁r₂, hr₂s₂, hs₁, hs₂⟩
 
 /-- The four sign conditions construct roots in the order `L < r₁ < s₁ < r₂ < s₂`. -/
