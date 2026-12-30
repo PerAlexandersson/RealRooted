@@ -414,22 +414,15 @@ theorem isPFPolynomial_secondOrderStep {κ σ μ u v : ℝ} {p : ℝ[X]} (hp : I
   refine isPFPolynomial_quadraticStep hp hκ (div_nonneg hσ hκ.le) (div_nonneg hμ hκ.le)
     ⟨hu, hraise⟩ ?_
   have hquad : 4 * (μ / κ) ≤ (σ / κ + 1) ^ 2 := by
-    rw [hsum, div_pow, mul_div_assoc', div_le_div_iff₀ hκ (by positivity)]
-    nlinarith [mul_le_mul_of_nonneg_left hmid hκ.le]
-  have hlinear : 2 * u - (σ / κ + 1) * v = (2 * (κ * u) - (σ + κ) * v) / κ := by
-    rw [hsum]
     field_simp
+    linarith
   rcases hB with hB | hB
-  · refine quadraticDefect_nonpos_of_nonneg hκ hquad (sub_nonneg.mp ?_)
-    rw [hlinear]
-    exact div_nonneg hB hκ.le
+  · refine quadraticDefect_nonpos_of_nonneg hκ hquad ?_
+    field_simp
+    linarith
   · refine quadraticDefect_nonpos_of_sq_le hκ hquad ?_
-    have hright : v ^ 2 * ((σ / κ + 1) ^ 2 - 4 * (μ / κ)) =
-        v ^ 2 * ((σ + κ) ^ 2 - 4 * (κ * μ)) / κ ^ 2 := by
-      rw [hsum]
-      field_simp
-    rw [hlinear, div_pow, hright]
-    exact div_le_div_of_nonneg_right hB (by positivity)
+    field_simp
+    linarith
 
 /-- Rows of `P (n + 1) = (κ θ² + σ θ + μ + X (u + v θ)) P n`, with row-dependent coefficients,
 are Pólya-frequency from a Pólya-frequency row `P start` on, if from `start` on the coefficients

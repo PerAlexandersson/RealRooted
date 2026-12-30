@@ -317,22 +317,13 @@ theorem morrisConstantTermPolynomial_eq_sum (m q : ℕ) :
     rw [prod_mul_distrib, ← map_prod, hX, ← prod_fiberwise' M Prod.snd, mul_comm,
       MvPolynomial.C_mul_monomial, mul_one]
     simp only [prod_const, morrisColExp]
-  have hK : (∏ r : Fin q, ∏ i : Fin m,
-      (1 + MvPolynomial.X r * MvPolynomial.C (IteratedLaurentSeries.X (R := ℚ) m i))) =
-      ∑ M ∈ (univ : Finset (Fin q × Fin m)).powerset, MvPolynomial.monomial (morrisRowExp M)
-        (∏ i, IteratedLaurentSeries.X m i ^ morrisColExp M i) := by
-    rw [← prod_product' univ univ
-      (fun r i => 1 + MvPolynomial.X r * MvPolynomial.C (IteratedLaurentSeries.X (R := ℚ) m i)),
-      univ_product_univ, prod_one_add]
-    exact sum_congr rfl fun M _ => hcell M
-  let φ : MvPolynomial (Fin q) (IteratedLaurentSeries ℚ m) →+ MvPolynomial (Fin q) ℚ :=
-    AddMonoidHom.mk' (IteratedLaurentSeries.constantTermPolynomial m)
-      (IteratedLaurentSeries.constantTermPolynomial_add m)
-  rw [morrisConstantTermPolynomial, morrisLaurentPolynomial, hK, mul_sum]
-  change φ _ = _
-  rw [map_sum]
-  refine sum_congr rfl fun M _ => ?_
-  rw [MvPolynomial.C_mul_monomial]
+  rw [morrisConstantTermPolynomial, morrisLaurentPolynomial, ← prod_product' univ univ
+    (fun r i => 1 + MvPolynomial.X r * MvPolynomial.C (IteratedLaurentSeries.X (R := ℚ) m i)),
+    univ_product_univ, prod_one_add, mul_sum]
+  refine (map_sum (AddMonoidHom.mk' (IteratedLaurentSeries.constantTermPolynomial m)
+    (IteratedLaurentSeries.constantTermPolynomial_add m)) _ _).trans
+    (sum_congr rfl fun M _ => ?_)
+  rw [hcell, MvPolynomial.C_mul_monomial]
   exact IteratedLaurentSeries.constantTermPolynomial_monomial m _ _
 
 /-- The coefficients of `F_{m,q}` as sums of weights over sets of cells. -/

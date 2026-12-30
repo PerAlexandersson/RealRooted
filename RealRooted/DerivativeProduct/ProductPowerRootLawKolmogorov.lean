@@ -121,29 +121,19 @@ private theorem abs_card_gt_betaProduct_rootPolynomial_le {β : ℝ} (hβ : 0 < 
   induction xs with
   | nil =>
     intro ys hl s
-    rw [List.eq_nil_of_length_eq_zero hl.symm]
-    simp
+    simp [List.eq_nil_of_length_eq_zero hl.symm]
   | cons x xs ih =>
     intro ys hl s
     obtain ⟨y, ys, rfl⟩ := List.exists_cons_of_length_eq_add_one hl.symm
-    have hstep : |(((betaProduct β H (rootPolynomial (x ::ₘ (↑xs + s)))).roots.filter
-          (t < ·)).card : ℤ) -
-        ((betaProduct β H (rootPolynomial (y ::ₘ (↑xs + s)))).roots.filter (t < ·)).card| ≤
-          1 := by
-      rcases le_total x y with hxy | hxy
-      · have := rootCountAboveOriented_of_strictInterl
-          ((strictInterl_rootPolynomial_cons_move (↑xs + s) hxy).betaProduct hβ hH) t
-        exact abs_le.mpr ⟨by lia, by lia⟩
-      · have := rootCountAboveOriented_of_strictInterl
-          ((strictInterl_rootPolynomial_cons_move (↑xs + s) hxy).betaProduct hβ hH) t
-        exact abs_le.mpr ⟨by lia, by lia⟩
     have hrec := ih ys (by simpa using hl) (y ::ₘ s)
     rw [Multiset.add_cons, Multiset.add_cons] at hrec
     rw [← Multiset.cons_coe, ← Multiset.cons_coe, Multiset.cons_add, Multiset.cons_add,
       List.length_cons]
-    have h1 := abs_le.mp hstep
-    have h2 := abs_le.mp hrec
-    exact abs_le.mpr ⟨by lia, by lia⟩
+    refine (abs_sub_le _ _ _).trans ((add_le_add (?_ : _ ≤ (1 : ℤ)) hrec).trans (by lia))
+    rcases le_total x y with hxy | hxy <;>
+    · have := rootCountAboveOriented_of_strictInterl
+        ((strictInterl_rootPolynomial_cons_move (↑xs + s) hxy).betaProduct hβ hH) t
+      exact abs_le.mpr ⟨by lia, by lia⟩
 
 /-- **Fixed-kernel root moves.**  For an admissible kernel `H` and arbitrary nonzero
 real-rooted residuals `R, R'` of a common degree `m`, the upper root counts of `H ⋆_β R` and

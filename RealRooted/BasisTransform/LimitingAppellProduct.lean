@@ -70,7 +70,7 @@ private theorem pow_le_coeff_canonicalPrefixProduct {c : ℝ} (hc : 0 ≤ c) {α
     β i ^ n ≤ PowerSeries.coeff n (canonicalPrefixProduct 1 0 c α β M) := by
   set A : PowerSeries ℝ := PowerSeries.C (1 : ℝ) * PowerSeries.X ^ 0 *
     BrandenVecchi.exponentialTruncation c M *
-      ∏ j ∈ Finset.range M, (1 + PowerSeries.C (α j) * PowerSeries.X) with hAdef
+      ∏ j ∈ Finset.range M, (1 + PowerSeries.C (α j) * PowerSeries.X)
   set R : PowerSeries ℝ := ∏ j ∈ (Finset.range M).erase i, geometricFactor (β j) with hRdef
   have hA : IsPolyaFreqSeries A :=
     ((isPolyaFreqSeries_C_mul_X_pow zero_le_one 0).mul
@@ -81,23 +81,15 @@ private theorem pow_le_coeff_canonicalPrefixProduct {c : ℝ} (hc : 0 ≤ c) {α
     Finset.prod_induction _ IsPolyaFreqSeries (fun _ _ => IsPolyaFreqSeries.mul)
       IsPolyaFreqSeries.one fun j _ => isPolyaFreqSeries_geometricFactor (hβ j)
   have hG := isPolyaFreqSeries_geometricFactor (hβ i)
-  have hA0 : PowerSeries.coeff 0 A = 1 := by
-    simp [hAdef, BrandenVecchi.exponentialTruncation, map_prod]
-  have hR0 : PowerSeries.coeff 0 R = 1 := by
-    simp [hRdef, map_prod, geometricFactor]
-  have heq : canonicalPrefixProduct 1 0 c α β M = A * (R * geometricFactor (β i)) := by
-    rw [canonicalPrefixProduct, hRdef, Finset.prod_erase_mul _ _ (Finset.mem_range.mpr hi)]
-  calc β i ^ n = PowerSeries.coeff 0 R * PowerSeries.coeff n (geometricFactor (β i)) := by
-        rw [hR0, coeff_geometricFactor, one_mul]
-    _ ≤ PowerSeries.coeff n (R * geometricFactor (β i)) :=
-        coeff_zero_mul_coeff_le_coeff_mul (IsPolyaFreqSeq.nonneg hR)
-          (IsPolyaFreqSeq.nonneg hG) n
-    _ = PowerSeries.coeff 0 A * PowerSeries.coeff n (R * geometricFactor (β i)) := by
-        rw [hA0, one_mul]
-    _ ≤ PowerSeries.coeff n (A * (R * geometricFactor (β i))) :=
-        coeff_zero_mul_coeff_le_coeff_mul (IsPolyaFreqSeq.nonneg hA)
-          (IsPolyaFreqSeq.nonneg (hR.mul hG)) n
-    _ = PowerSeries.coeff n (canonicalPrefixProduct 1 0 c α β M) := by rw [heq]
+  have step : ∀ {F G : PowerSeries ℝ}, IsPolyaFreqSeries F → IsPolyaFreqSeries G →
+      PowerSeries.coeff 0 F = 1 → PowerSeries.coeff n G ≤ PowerSeries.coeff n (F * G) :=
+    fun hF hG h0 => by
+      simpa [h0] using coeff_zero_mul_coeff_le_coeff_mul (IsPolyaFreqSeq.nonneg hF)
+        (IsPolyaFreqSeq.nonneg hG) n
+  rw [canonicalPrefixProduct, ← Finset.prod_erase_mul (f := fun j => geometricFactor (β j))
+    _ (Finset.mem_range.mpr hi), ← coeff_geometricFactor (β i) n]
+  exact (step hR hG (by simp [hRdef, map_prod, geometricFactor])).trans
+    (step hA (hR.mul hG) (by simp [BrandenVecchi.exponentialTruncation, map_prod]))
 
 /-- Every coefficient of the Edrei–Thoma product dominates the corresponding power of each
 denominator parameter. -/

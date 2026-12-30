@@ -101,26 +101,19 @@ theorem wasserstein_starCPow_comp_le {g h : ℝ[X]} {n : ℕ} (hg : IsRealRooted
         (TauCeti.wassersteinEDist 1 (empiricalRootMeasure g) (empiricalRootMeasure h)).toReal := by
   have hnR : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
   have hdR : (0 : ℝ) < g.natDegree := by exact_mod_cast Nat.pos_of_ne_zero hpos
-  have hlin : (C (n : ℝ) * X).natDegree = 1 := natDegree_C_mul_X _ hnR.ne'
   have hsc {p : ℝ[X]} (hp : IsRealRootedIn (Iic 0) p) :
-      (p.comp (C (n : ℝ) * X)).Splits ∧
-        (p.comp (C (n : ℝ) * X)).natDegree = p.natDegree := by
-    have h := hp.comp_C_mul_X_add_C 0 hnR.ne'
-    rw [map_zero, add_zero] at h
-    exact ⟨h.splits, by rw [natDegree_comp, hlin, mul_one]⟩
-  have hgP := hsc (isRealRootedIn_starCPow hg n)
-  have hhP := hsc (isRealRootedIn_starCPow hh n)
-  have hdeg := natDegree_starCPow hg.ne_zero n
-  have hdeg' := natDegree_starCPow hh.ne_zero n
-  rw [wassersteinEDist_empiricalRootMeasure_toReal hgP.1 hhP.1
-      (by rw [hgP.2, hhP.2, hdeg, hdeg', hd]) (by rw [hgP.2, hdeg]; exact Nat.mul_ne_zero hn hpos),
+      ((derivProductPow X (fun k => 1 ^ k / (k.factorial : ℝ)) p n).comp
+        (C (n : ℝ) * X)).Splits ∧ ((derivProductPow X (fun k => 1 ^ k / (k.factorial : ℝ)) p n).comp
+        (C (n : ℝ) * X)).natDegree = n * p.natDegree := by
+    have h := (isRealRootedIn_starCPow hp n).comp_C_mul_X_add_C 0 hnR.ne'
+    exact ⟨by simpa using h.splits, by
+      rw [natDegree_comp, natDegree_C_mul_X _ hnR.ne', mul_one, natDegree_starCPow hp.ne_zero n]⟩
+  rw [wassersteinEDist_empiricalRootMeasure_toReal (hsc hg).1 (hsc hh).1
+      (by rw [(hsc hg).2, (hsc hh).2, hd]) ((hsc hg).2 ▸ Nat.mul_ne_zero hn hpos),
     wassersteinEDist_empiricalRootMeasure_toReal hg.splits hh.splits hd hpos,
-    rootDistance_comp_C_mul_X hnR, hgP.2, hdeg, Nat.cast_mul]
-  have hle := rootDistance_starCPow_le hg hh hd n
-  rw [div_le_iff₀ (by positivity)]
-  calc (n : ℝ)⁻¹ * rootDistance _ _ ≤ (n : ℝ)⁻¹ * (n * rootDistance g h) := by gcongr
-    _ = 1 / n * (rootDistance g h / g.natDegree) * (n * g.natDegree) := by
-      field_simp
+    rootDistance_comp_C_mul_X hnR, (hsc hg).2, Nat.cast_mul]
+  field_simp
+  exact rootDistance_starCPow_le hg hh hd n
 
 private theorem derivProductPow_X_eq_touchard (m : ℕ) :
     derivProductPow X (fun k => 1 ^ k / (k.factorial : ℝ)) X m = touchard m := by

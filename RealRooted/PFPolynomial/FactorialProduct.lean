@@ -213,31 +213,21 @@ theorem choose_sub (a L : ℕ) :
       C (((L - a * i).choose i : ℕ) : ℝ) * X ^ i).coeff k = ((L - a * k).choose k : ℝ) := by
     intro k
     simp only [finsetSum_coeff, coeff_C_mul_X_pow, Finset.sum_ite_eq, Finset.mem_range]
-    split_ifs with hk
-    · rfl
-    · rw [Nat.choose_eq_zero_of_lt (by lia), Nat.cast_zero]
-  refine ⟨_, IsPFPolynomial.of_realRooted_nonneg ?_ (splits_sum_choose_sub_mul a L), fun k => ?_⟩
-  · intro k
-    rw [hcoeff]
-    positivity
-  · beta_reduce
-    rw [hcoeff]
-    by_cases h : (a + 1) * k ≤ L
-    · have h1 : ((L : ℤ) - a * k).toNat = L - a * k := by rw [← Nat.cast_mul]; lia
-      have h2 : ((L : ℤ) - (a + 1 : ℕ) * k).toNat = L - a * k - k := by
-        rw [← Nat.cast_mul]; lia
-      rw [integerFactorial_of_nonneg (by rw [← Nat.cast_mul]; lia),
-        reciprocalFactorial_of_nonneg (by positivity),
-        reciprocalFactorial_of_nonneg (a := (L : ℤ) - (a + 1 : ℕ) * k)
-          (by rw [← Nat.cast_mul]; lia), h1, h2, Int.toNat_natCast,
-        Nat.cast_choose ℝ (by lia : k ≤ L - a * k)]
-      push_cast
-      field_simp
-    · have hk : 0 < k := Nat.pos_of_ne_zero (by rintro rfl; simp at h)
-      rw [Nat.choose_eq_zero_of_lt (by lia),
-        reciprocalFactorial_of_neg (a := (L : ℤ) - (a + 1 : ℕ) * k)
-          (by rw [← Nat.cast_mul]; lia)]
-      simp
+    exact ite_eq_left_iff.mpr fun hk => by rw [Nat.choose_eq_zero_of_lt (by lia), Nat.cast_zero]
+  refine ⟨_, IsPFPolynomial.of_realRooted_nonneg (fun k => hcoeff k ▸ Nat.cast_nonneg _)
+    (splits_sum_choose_sub_mul a L), fun k => ?_⟩
+  simp only [hcoeff]
+  by_cases h : (a + 1) * k ≤ L
+  · have h1 : ((L : ℤ) - a * k).toNat = L - a * k := by lia
+    have h2 : ((L : ℤ) - (a + 1 : ℕ) * k).toNat = L - a * k - k := by lia
+    rw [integerFactorial_of_nonneg (by lia), reciprocalFactorial_of_nonneg (by positivity),
+      reciprocalFactorial_of_nonneg (a := (L : ℤ) - (a + 1 : ℕ) * k) (by lia), h1, h2,
+      Int.toNat_natCast, Nat.cast_choose ℝ (by lia : k ≤ L - a * k)]
+    push_cast
+    field_simp
+  · rw [Nat.choose_eq_zero_of_lt (by lia),
+      reciprocalFactorial_of_neg (a := (L : ℤ) - (a + 1 : ℕ) * k) (by lia)]
+    simp
 
 /-- Descending factorials telescope: `(L - a k)! / (k! (L - (a + d + 1) k)!)` is a PF row. -/
 theorem descent (a d L : ℕ) :

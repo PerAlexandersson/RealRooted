@@ -77,25 +77,17 @@ private theorem exists_quadratic_root_pair (c a t : ℝ) (ht : -1 < t ∧ t < 1)
   obtain ⟨M, hM⟩ : ∃ M, M * (1 - t ^ 2) = c * t - a :=
     ⟨_, div_mul_cancel₀ _ (by nlinarith)⟩
   have hH : 1 / (1 + t) < |M| + 1 / (1 - t) + 1 / (1 + t) := by
-    have := abs_nonneg M
-    have := one_div_pos.2 h1
-    linarith
+    linarith [abs_nonneg M, one_div_pos.2 h1]
   have hHM : 1 / (1 - t) < |M| + 1 / (1 - t) + 1 / (1 + t) - M := by
-    have := le_abs_self M
-    have := one_div_pos.2 h2
-    linarith
+    linarith [le_abs_self M, one_div_pos.2 h2]
   set H := |M| + 1 / (1 - t) + 1 / (1 + t)
   have hH0 : 0 < H := (one_div_pos.2 h2).trans hH
   have hHM0 : 0 < H - M := (one_div_pos.2 h1).trans hHM
   refine ⟨t - 1 / H, t + 1 / (H - M), ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩
-  · have := (one_div_lt hH0 h2).mpr hH
-    linarith
-  · have := one_div_pos.2 hH0
-    linarith
-  · have := one_div_pos.2 hHM0
-    linarith
-  · have := (one_div_lt hHM0 h1).mpr hHM
-    linarith
+  · linarith [(one_div_lt hH0 h2).mpr hH]
+  · linarith [one_div_pos.2 hH0]
+  · linarith [one_div_pos.2 hHM0]
+  · linarith [(one_div_lt hHM0 h1).mpr hHM]
   · simp only [intervalLinearFactor_eval, derivative_mul, derivative_sub, derivative_X,
       derivative_C, sub_zero, one_mul, mul_one, eval_add, eval_mul, eval_sub, eval_X, eval_C]
     field_simp

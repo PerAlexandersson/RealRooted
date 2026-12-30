@@ -201,31 +201,24 @@ private theorem first_a_eq_zero {N : ℕ} (hN : 1 ≤ N) {p₁ p₂ : CouplingDi
     (hpres : PreservesOrderedPFPairUpTo N (p₂.linearMap N) (LinearMap.mulLeft ℝ (C v))
       (LinearMap.mulLeft ℝ (C u * X)) (p₁.linearMap N)) :
     p₁.a = 0 := by
-  by_contra ha
-  have hapos : 0 < p₁.a := lt_of_le_of_ne hp₁.1 (Ne.symm ha)
+  refine le_antisymm (not_lt.mp fun hapos => ?_) hp₁.1
   have hden : 0 < u + p₁.c + 1 := by linarith [hp₁.2.2.1]
   obtain ⟨t, ht, hlt⟩ : ∃ t : ℝ, 0 < t ∧ (u + p₁.c) * t < p₁.a :=
-    ⟨p₁.a / (u + p₁.c + 1), div_pos hapos hden, by
-      rw [← mul_div_assoc, div_lt_iff₀ hden]
-      nlinarith⟩
+    ⟨p₁.a / (u + p₁.c + 1), div_pos hapos hden,
+      (mul_div_assoc ..).symm.trans_lt ((div_lt_iff₀ hden).2 (by nlinarith))⟩
   have hh := isPFPolynomial_X_add_C ht.le
-  have hhN : (X + C t).natDegree ≤ N := by rw [natDegree_X_add_C]; exact hN
+  have hhN := (natDegree_X_add_C t).trans_le hN
   obtain ⟨hG, hF, hGF⟩ := hpres _ _ hh hh hh.interl_self hhN hhN
-  simp only [LinearMap.mulLeft_apply] at hG hF hGF
   have hFeq : C u * X * (X + C t) + p₁.linearMap N (X + C t) =
       (X + C t) * (C (u + p₁.c) * X + C p₁.a) := by
-    rw [p₁.linearMap_of_inactive hb he]
-    simp only [map_add]
+    rw [p₁.linearMap_of_inactive hb he, C_add]
     ring
-  rw [hFeq] at hF hGF
-  refine not_interl_of_eval hG.hasNonnegCoeffs hF.hasNonnegCoeffs (x := -t) ?_ ?_ ?_ hGF
+  simp only [LinearMap.mulLeft_apply, hFeq] at hG hF hGF
+  refine not_interl_of_eval hG.hasNonnegCoeffs hF.hasNonnegCoeffs (x := -t) ?_ (by simp) ?_ hGF
   · have hk := p₂.derivativeWeight_pos hp₂ hact ht
-    rw [eval_add, eval_linearMap_X_add_C]
-    simp only [eval_mul, eval_C, eval_add, eval_X, neg_add_cancel, mul_zero, add_zero]
+    simp only [eval_add, eval_linearMap_X_add_C, eval_mul, eval_C, eval_X]
     nlinarith
-  · simp
-  · rw [eval_derivative_X_add_C_mul]
-    simp only [eval_add, eval_mul, eval_C, eval_X]
+  · simp only [eval_derivative_X_add_C_mul, eval_add, eval_mul, eval_C, eval_X]
     linarith
 
 /-- With the first diagonal inactive and the second active, the successor input

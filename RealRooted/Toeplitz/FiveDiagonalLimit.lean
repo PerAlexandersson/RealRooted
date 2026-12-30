@@ -77,19 +77,12 @@ theorem exists_sorted_roots_banded {r s : ℕ} (Q : ℂ[X]) (hN : Q.natDegree = 
     (hs : 0 < s) (t : ℂ) :
     ∃ w : Fin (r + s) → ℂ, Q - C t * X ^ r = C Q.leadingCoeff * ∏ i, (X - C (w i)) ∧
       Monotone fun i => ‖w i‖ := by
-  classical
-  have hQ0 : Q ≠ 0 := by
-    rintro rfl
-    simp at hN
-    lia
-  have hdeg : (C t * X ^ r).degree < Q.degree := by
-    rw [degree_eq_natDegree hQ0, hN]
-    exact (degree_C_mul_X_pow_le r t).trans_lt (by exact_mod_cast (by lia : r < r + s))
+  have hlt : (C t * X ^ r).natDegree < Q.natDegree :=
+    (natDegree_C_mul_X_pow_le t r).trans_lt (by lia)
   have hPdeg : (Q - C t * X ^ r).natDegree = r + s := by
-    rw [natDegree_sub_eq_left_of_natDegree_lt
-      ((natDegree_C_mul_X_pow_le t r).trans_lt (by lia)), hN]
-  have hPlc : (Q - C t * X ^ r).leadingCoeff = Q.leadingCoeff := by
-    rw [leadingCoeff_sub_of_degree_lt hdeg]
+    rw [natDegree_sub_eq_left_of_natDegree_lt hlt, hN]
+  have hPlc : (Q - C t * X ^ r).leadingCoeff = Q.leadingCoeff :=
+    leadingCoeff_sub_of_degree_lt (degree_lt_degree hlt)
   have hcard : (Q - C t * X ^ r).roots.card = r + s :=
     IsAlgClosed.card_roots_eq_natDegree.trans hPdeg
   have hprod := C_leadingCoeff_mul_prod_multiset_X_sub_C (hcard.trans hPdeg.symm)
@@ -211,32 +204,25 @@ private theorem prod_div_eq (c : ℂ) (ω w : Fin 4 → ℂ) (hω : ∀ i, ω i 
     (h1 : c * E3 ω = E4 ω * E1 w) (h2 : c ^ 2 * E2 ω = E4 ω * E2 w)
     (h3 : c ^ 3 * E1 ω = E4 ω * E3 w) (h4 : c ^ 4 = E4 ω * E4 w) :
     ∏ i, (X - C (c / ω i)) = ∏ i, (X - C (w i)) := by
-  have h0 := hω 0
-  have h1' := hω 1
-  have h2' := hω 2
-  have h3' := hω 3
-  have hE : E4 ω ≠ 0 := by simp [E4, h0, h1', h2', h3']
+  obtain ⟨x0, x1, x2, x3⟩ : ω 0 ≠ 0 ∧ ω 1 ≠ 0 ∧ ω 2 ≠ 0 ∧ ω 3 ≠ 0 := ⟨hω 0, hω 1, hω 2, hω 3⟩
+  have hE : E4 ω ≠ 0 := by simp [E4, x0, x1, x2, x3]
   have e1 : E1 (fun i => c / ω i) = E1 w := by
-    apply mul_left_cancel₀ hE
-    rw [← h1]
+    refine mul_left_cancel₀ hE (Eq.trans ?_ h1)
     simp only [E1, E3, E4]
     field_simp
     ring
   have e2 : E2 (fun i => c / ω i) = E2 w := by
-    apply mul_left_cancel₀ hE
-    rw [← h2]
+    refine mul_left_cancel₀ hE (Eq.trans ?_ h2)
     simp only [E2, E4]
     field_simp
     ring
   have e3 : E3 (fun i => c / ω i) = E3 w := by
-    apply mul_left_cancel₀ hE
-    rw [← h3]
+    refine mul_left_cancel₀ hE (Eq.trans ?_ h3)
     simp only [E1, E3, E4]
     field_simp
     ring
   have e4 : E4 (fun i => c / ω i) = E4 w := by
-    apply mul_left_cancel₀ hE
-    rw [← h4]
+    refine mul_left_cancel₀ hE (Eq.trans ?_ h4)
     simp only [E4]
     field_simp
   rw [prod_four, prod_four, e1, e2, e3, e4]
