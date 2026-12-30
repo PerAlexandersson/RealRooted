@@ -529,15 +529,10 @@ theorem abs_lt_of_isRoot_mixedSignCharpoly {a β : ℝ} (ha : 0 < a) (ha' : a �
     have he : Q.eval z = -(a : ℂ) + z ^ 2 + z ^ 4 + (β : ℂ) * z ^ 6 := by
       simp [hQ, mixedSignSextic]
     rw [he]
-    calc ‖-(a : ℂ) + z ^ 2 + z ^ 4 + (β : ℂ) * z ^ 6‖
-        ≤ ‖-(a : ℂ) + z ^ 2 + z ^ 4‖ + ‖(β : ℂ) * z ^ 6‖ := norm_add_le _ _
-      _ ≤ ‖-(a : ℂ)‖ + ‖z ^ 2‖ + ‖z ^ 4‖ + ‖(β : ℂ) * z ^ 6‖ := by
-          gcongr
-          exact norm_add₃_le
-      _ = a + 1 + 1 + β := by
-          simp only [norm_neg, norm_mul, norm_pow, hz, one_pow, Complex.norm_real,
-            Real.norm_eq_abs, abs_of_pos ha, abs_of_pos hβ, mul_one]
-      _ < 9 / 4 := by linarith
+    have h0 : ‖-(a : ℂ) + z ^ 2 + z ^ 4‖ ≤ a + 1 + 1 :=
+      norm_add₃_le.trans_eq (by simp [hz, abs_of_pos ha])
+    have h1 : ‖(β : ℂ) * z ^ 6‖ = β := by simp [hz, abs_of_pos hβ]
+    linarith [norm_add_le (-(a : ℂ) + z ^ 2 + z ^ 4) ((β : ℂ) * z ^ 6)]
   have hmap : (laurentSection (bandedSymbol (mixedSignSextic a β) 3) n).map Complex.ofRealHom =
       laurentSection (bandedSymbol Q 3) n := by
     ext i j
@@ -546,11 +541,9 @@ theorem abs_lt_of_isRoot_mixedSignCharpoly {a β : ℝ} (ha : 0 < a) (ha' : a �
   have hroot : (x : ℂ) ∈ (laurentSection (bandedSymbol Q 3) n).charpoly.roots := by
     rw [← hmap, Matrix.charpoly_map, mem_roots_map (Matrix.charpoly_monic _).ne_zero,
       show (x : ℂ) = Complex.ofRealHom x from rfl, eval₂_at_apply]
-    rw [IsRoot, mixedSignCharpoly] at hx
-    rw [hx, map_zero]
-  have h := norm_lt_of_mem_roots_charpoly_banded Q hdeg one_ne_zero
+    simpa [mixedSignCharpoly] using hx
+  simpa using norm_lt_of_mem_roots_charpoly_banded Q hdeg one_ne_zero
     (fun z hz => (hbound z hz).le) (fun z hz _ => hbound z hz) n _ hroot
-  rwa [Complex.norm_real, Real.norm_eq_abs] at h
 
 /-- **All-size strict interlacing in an explicit mixed-sign region** (RealRooted issue #2157,
 comment of 2026-11-02). Let `b₀(z) = -a z⁻³ + z⁻¹ + z + β z³` with `0 < a ≤ 1/1024` and

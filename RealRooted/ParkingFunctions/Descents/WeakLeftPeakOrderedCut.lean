@@ -46,16 +46,7 @@ theorem terminalNonDescentReal_zero_closed (m : ℕ) (j : Fin m) :
   rw [terminalNonDescentReal,
     literalWordWeakLeftPeakTerminalNonDescentRefined_zero,
     Polynomial.map_sum]
-  calc
-    ∑ i : Fin m,
-        map (Int.castRingHom ℝ) (if i ≤ j then 1 else 0) =
-      ∑ i : Fin m, if i ≤ j then (1 : ℝ[X]) else 0 := by
-        apply Fintype.sum_congr
-        intro i
-        by_cases hij : i ≤ j <;> simp [hij]
-    _ = C ((j.val + 1 : ℕ) : ℝ) := by
-      rw [← Finset.sum_filter]
-      simp [card_fin_le]
+  simp [apply_ite, card_fin_le]
 
 /-- At rank zero, the descent state counts letters strictly above `j`. -/
 theorem terminalDescentReal_zero_closed (m : ℕ) (j : Fin m) :

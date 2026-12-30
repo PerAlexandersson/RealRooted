@@ -376,19 +376,8 @@ theorem complex_charpoly_roots_nonneg_of_factorization
 /-- Two-sided Gaussian smoothing converges entrywise to the original matrix. -/
 theorem tendsto_gaussianSandwich_atTop (A : Matrix (Fin n) (Fin n) ℝ) :
     Tendsto (Matrix.gaussianSandwich A) atTop (nhds A) := by
-  have hpair : Tendsto
-      (fun a => (gaussianMatrix n a * A, gaussianMatrix n a)) atTop
-      (nhds (A, (1 : Matrix (Fin n) (Fin n) ℝ))) :=
-    (tendsto_gaussianMatrix_mul_atTop A).prodMk_nhds
-      (tendsto_gaussianMatrix_atTop n)
-  have hmul : Continuous
-      (fun p : Matrix (Fin n) (Fin n) ℝ × Matrix (Fin n) (Fin n) ℝ =>
-        p.1 * p.2) :=
-    continuous_fst.matrix_mul continuous_snd
-  convert hmul.continuousAt.tendsto.comp hpair using 1
-  · funext a
-    rfl
-  · simp
+  change Tendsto (fun a => gaussianMatrix n a * A * gaussianMatrix n a) atTop (nhds A)
+  simpa using (tendsto_gaussianMatrix_mul_atTop A).mul (tendsto_gaussianMatrix_atTop n)
 
 /-! ### Gantmacher--Krein for totally nonnegative matrices -/
 

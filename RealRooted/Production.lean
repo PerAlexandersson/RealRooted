@@ -3462,6 +3462,8 @@ public import RealRooted.CombinatorialExamples.CaoFu.WheelCount
 public import RealRooted.Mathlib.RingTheory.PowerSeries.ChooseMulChoose
 public import RealRooted.BinomialConvolutionMatchingGraph
 public import RealRooted.Interlacing.QuadraticOrbitLimitDensity
+public import RealRooted.Interlacing.QuadraticOrbitStripMeasure
+public import RealRooted.DerivativeRecurrence.PowerPerturbation
 
 /-!
 # RealRooted production umbrella

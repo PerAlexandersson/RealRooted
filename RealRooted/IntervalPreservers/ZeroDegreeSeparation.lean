@@ -68,26 +68,13 @@ theorem exists_global_separator_all_degrees (n i j m : ℕ) (hlen : i + j + m = 
         S p = 0 ∨ IsRealRootedIn J (S p)) ∧
       ¬ (S (X ^ i * (X - 1) ^ j * (X - C t) ^ m)).Splits := by
   by_cases hn : n = 0
-  · subst n
-    have hi : i = 0 := by lia
-    have hj : j = 0 := by lia
-    have hm : m = 0 := by lia
-    subst i
-    subst j
-    subst m
+  · subst hn
+    obtain ⟨rfl, rfl, rfl⟩ : i = 0 ∧ j = 0 ∧ m = 0 := by lia
     obtain ⟨S, hrank, hdeg, hpass, hbad⟩ := exists_zero_degree_separator J a b hab hJ
-    refine ⟨S, hrank, hdeg, ?_, ?_, ?_, ?_⟩
-    · intro h
-      lia
-    · intro u _ hKu
-      apply False.elim ∘ hmiss
-      have hu : tupleInput u = 1 := by simp [tupleInput]
-      change (fun k : Fin 1 => (tupleInput u).coeff k) ∈ K at hKu
-      rw [hu] at hKu
-      simpa only [pow_zero, mul_one, one_mul] using hKu
-    · intro p hpm hpd hpr
-      exact Or.inr (hpass p hpm (Nat.pos_of_ne_zero hpd) hpr)
-    · simpa using hbad
+    refine ⟨S, hrank, hdeg, fun h => by lia, fun u _ hKu => (hmiss ?_).elim,
+      fun p hpm hpd hpr => Or.inr (hpass p hpm (Nat.pos_of_ne_zero hpd) hpr), by simpa using hbad⟩
+    change (fun k : Fin 1 => (tupleInput u).coeff k) ∈ K at hKu
+    simpa [tupleInput] using hKu
   · exact exists_global_separator_in n i j m (by lia) hlen t J a b hab hJ K hK hmiss
 
 end

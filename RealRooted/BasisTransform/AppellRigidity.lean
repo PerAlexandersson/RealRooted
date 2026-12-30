@@ -491,16 +491,12 @@ theorem sum_map_sq_roots_eq_coeff_sq_sub_two_mul
     (hk : 2 ≤ k) (hsplits : p.Splits) :
     (p.roots.map (· ^ 2)).sum = p.coeff (k - 1) ^ 2 - 2 * p.coeff (k - 2) := by
   have hcard : p.roots.card = p.natDegree := splits_iff_card_roots.mp hsplits
-  have hsum : p.roots.sum = -p.coeff (k - 1) := by
-    rw [coeff_eq_esymm_roots_of_card hcard (by lia), hp.leadingCoeff, hdeg,
-      show k - (k - 1) = 1 by lia, Samuelson.esymm_one]
-    ring
-  have hesymm : p.roots.esymm 2 = p.coeff (k - 2) := by
-    rw [coeff_eq_esymm_roots_of_card hcard (by lia), hp.leadingCoeff, hdeg,
-      show k - (k - 2) = 2 by lia]
-    ring
-  rw [Samuelson.sum_map_sq_eq, hsum, hesymm]
-  ring
+  have h1 := coeff_eq_esymm_roots_of_card hcard (k := k - 1) (by lia)
+  have h2 := coeff_eq_esymm_roots_of_card hcard (k := k - 2) (by lia)
+  rw [hp.leadingCoeff, hdeg, show k - (k - 1) = 1 by lia, Samuelson.esymm_one] at h1
+  rw [hp.leadingCoeff, hdeg, show k - (k - 2) = 2 by lia] at h2
+  rw [Samuelson.sum_map_sq_eq]
+  linear_combination (p.roots.sum - p.coeff (k - 1)) * h1 + 2 * h2
 
 /-- The sum-of-squared-roots expression from the first two lower
 coefficients of a monic split polynomial is nonnegative. -/

@@ -32,10 +32,14 @@ in the unconditional region `2 ≤ ρ`, `0 ≤ γ`, where every row is PF:
   moments `m₁ = ρ / 2` and `m₂ = 2 (ρ ^ 2 - 1) / 3` of issue #2110;
 * the family `μ_n` is tight (uniformly bounded first moment and Markov's inequality), so by
   Prokhorov's theorem every sequence of these root distributions has a weakly convergent
-  subsequence, and every such weak limit lives on `[0, ∞)`.
+  subsequence, and every such weak limit lives on `[0, ∞)`.  The general facts used here,
+  `measure_Ioi_le_integral_pow` (Markov's inequality for the `j`-th moment) and
+  `isTightMeasureSet_range_of_integral_le` (bounded first moments on `[0, ∞)` give tightness),
+  are stated for arbitrary finite measures.
 
-The identification of the limit through all moments (the higher Newton sums of #2110 and the
-method of moments), its support `[0, b(ρ)]` and the edge densities are not formalized here.
+The identification of the limit through all moments is in `QuadraticOrbitLimitMeasure`, its
+support `[0, b(ρ)]` in `QuadraticOrbitEndpoint` and its density in
+`QuadraticOrbitLimitDensity`.
 -/
 
 public section
@@ -175,6 +179,48 @@ theorem scaledNegRootMeasure_lt_abs_le {p : ℝ[X]} (hp : ∀ r ∈ p.roots, r �
     _ ≤ ENNReal.ofReal ((∫ y, y ∂μ) / R) :=
         ENNReal.ofReal_le_ofReal (by rw [le_div_iff₀ hR]; linarith)
 
+/-- Markov's inequality for the `j`-th moment of a finite measure without mass on `(-∞, 0)`. -/
+theorem measure_Ioi_le_integral_pow {μ : Measure ℝ} [IsFiniteMeasure μ]
+    (h0 : μ (Set.Iio 0) = 0) {j : ℕ} (hint : Integrable (fun y : ℝ => y ^ j) μ) {R : ℝ}
+    (hR : 0 < R) : μ (Set.Ioi R) ≤ ENNReal.ofReal ((∫ y, y ^ j ∂μ) / R ^ j) := by
+  have hnn : 0 ≤ᵐ[μ] fun y : ℝ => y ^ j :=
+    ae_iff.2 (measure_mono_null (fun y hy => not_le.1 fun h => hy (pow_nonneg h j)) h0)
+  have hmarkov := mul_meas_ge_le_integral_of_nonneg hnn hint (R ^ j)
+  have hRj : 0 < R ^ j := pow_pos hR j
+  calc μ (Set.Ioi R) ≤ μ {y | R ^ j ≤ y ^ j} :=
+        measure_mono fun y (hy : R < y) => pow_le_pow_left₀ hR.le hy.le j
+    _ = ENNReal.ofReal (μ.real {y | R ^ j ≤ y ^ j}) :=
+        (ofReal_measureReal (measure_ne_top _ _)).symm
+    _ ≤ ENNReal.ofReal ((∫ y, y ^ j ∂μ) / R ^ j) :=
+        ENNReal.ofReal_le_ofReal (by rw [le_div_iff₀ hRj]; linarith)
+
+/-- **Tightness from bounded first moments.**  A family of finite measures on `[0, ∞)` whose
+first moments are bounded by `C` is tight. -/
+theorem isTightMeasureSet_range_of_integral_le {ι : Type*} {μ : ι → Measure ℝ}
+    [∀ i, IsFiniteMeasure (μ i)] (h0 : ∀ i, μ i (Set.Iio 0) = 0)
+    (hint : ∀ i, Integrable (fun y : ℝ => y) (μ i)) {C : ℝ} (hC : ∀ i, ∫ y, y ∂(μ i) ≤ C) :
+    IsTightMeasureSet (Set.range μ) := by
+  refine isTightMeasureSet_of_tendsto_measure_norm_gt ?_
+  have hlim : Tendsto (fun R : ℝ => ENNReal.ofReal (C / R)) atTop (𝓝 0) := by
+    rw [← ENNReal.ofReal_zero]
+    exact ENNReal.tendsto_ofReal (tendsto_const_nhds.div_atTop tendsto_id)
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
+    (Eventually.of_forall fun _ => bot_le) ?_
+  filter_upwards [eventually_gt_atTop 0] with R hR
+  rw [iSup_range]
+  refine iSup_le fun i => ?_
+  have hsub : {y : ℝ | R < ‖y‖} ⊆ Set.Iio 0 ∪ Set.Ioi R := fun y hy => by
+    rcases lt_or_ge y 0 with h | h
+    · exact Or.inl h
+    · exact Or.inr (by rwa [Set.mem_ofPred_eq, Real.norm_of_nonneg h] at hy)
+  calc μ i {y | R < ‖y‖} ≤ μ i (Set.Ioi R) :=
+        (measure_mono hsub).trans ((measure_union_le _ _).trans_eq (by rw [h0 i, zero_add]))
+    _ ≤ ENNReal.ofReal ((∫ y, y ^ 1 ∂(μ i)) / R ^ 1) :=
+        measure_Ioi_le_integral_pow (h0 i) (by simpa using hint i) hR
+    _ ≤ ENNReal.ofReal (C / R) := by
+        simp only [pow_one]
+        exact ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right (hC i) hR.le)
+
 /-! ### The quadratic differential orbit -/
 
 variable {P : ℕ → ℝ[X]} {ρ γ : ℝ}
@@ -258,19 +304,10 @@ theorem IsQuadraticDifferentialOrbit.integral_id_rootMeasure_le
 form a tight family. -/
 theorem IsQuadraticDifferentialOrbit.isTightMeasureSet_rootMeasure
     (hP : IsQuadraticDifferentialOrbit P ρ γ) (hρ : 2 ≤ ρ) (hγ : 0 ≤ γ) :
-    IsTightMeasureSet (Set.range fun n => scaledNegRootMeasure (P n) n) := by
-  refine isTightMeasureSet_of_tendsto_measure_norm_gt ?_
-  have hlim : Tendsto (fun R : ℝ => ENNReal.ofReal ((γ + ρ / 2) / R)) atTop (𝓝 0) := by
-    rw [← ENNReal.ofReal_zero]
-    exact ENNReal.tendsto_ofReal (tendsto_const_nhds.div_atTop tendsto_id)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-    (Eventually.of_forall fun _ => bot_le) ?_
-  filter_upwards [eventually_gt_atTop 0] with R hR
-  rw [iSup_range]
-  refine iSup_le fun n => ?_
-  refine (scaledNegRootMeasure_lt_abs_le
-    (hP.isPFPolynomial hρ hγ n).roots_nonpos n hR).trans (ENNReal.ofReal_le_ofReal ?_)
-  exact div_le_div_of_nonneg_right (hP.integral_id_rootMeasure_le hρ hγ n) hR.le
+    IsTightMeasureSet (Set.range fun n => scaledNegRootMeasure (P n) n) :=
+  isTightMeasureSet_range_of_integral_le
+    (fun n => scaledNegRootMeasure_Iio_zero (hP.isPFPolynomial hρ hγ n).roots_nonpos n)
+    (fun _ => integrable_scaledNegRootMeasure _ _ _) (hP.integral_id_rootMeasure_le hρ hγ)
 
 /-- **Prokhorov.** Any set of probability measures, each an empirical root measure of the
 orbit, has compact closure in the topology of weak convergence. -/

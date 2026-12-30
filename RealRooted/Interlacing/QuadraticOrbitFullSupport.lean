@@ -284,11 +284,6 @@ private lemma logPrimitive_ofReal {ρ : ℝ} (hρ : 2 < ρ) {x : ℝ}
     rw [one_lt_div hκ]
     linarith
   have hv0 : 1 < ρ / κ := (one_lt_div hκ).2 hκρ
-  have h1 : ρ - κ - 2 * x ≠ 0 := by linarith
-  have h2 : ρ - 2 * x - κ ≠ 0 := by linarith
-  have h3 : ρ - κ ≠ 0 := by linarith
-  have h4 : ρ + κ ≠ 0 := by linarith
-  have h5 : ρ - 2 * x + κ ≠ 0 := by linarith
   have hreal : (Real.log (1 - x / ((ρ + κ) / 2)) - Real.log (1 - x / ((ρ - κ) / 2))) / κ =
       edgeH ρ x := by
     rw [edgeH, ← hκdef, logRatio_eq hv, logRatio_eq hv0, ← Real.log_div hA.ne' hB.ne',
@@ -297,13 +292,9 @@ private lemma logPrimitive_ofReal {ρ : ℝ} (hρ : 2 < ρ) {x : ℝ}
     congr 1
     field_simp
     ring
-  have e1 : (1 : ℂ) - (x : ℂ) / (((ρ + κ) / 2 : ℝ) : ℂ) = ((1 - x / ((ρ + κ) / 2) : ℝ) : ℂ) := by
-    push_cast
-    ring
-  have e2 : (1 : ℂ) - (x : ℂ) / (((ρ - κ) / 2 : ℝ) : ℂ) = ((1 - x / ((ρ - κ) / 2) : ℝ) : ℂ) := by
-    push_cast
-    ring
-  rw [quadraticOrbitLogPrimitive, ← hκdef, e1, e2, ← ofReal_log hA.le, ← ofReal_log hB.le, ← hreal]
+  rw [quadraticOrbitLogPrimitive, ← hκdef, ← hreal]
+  push_cast
+  rw [ofReal_log hA.le, ofReal_log hB.le]
   push_cast
   ring
 
@@ -346,24 +337,15 @@ private lemma complexInverse_ne_of_le {ρ : ℝ} (hρ : 2 < ρ) {g : ℝ}
     rw [div_ofReal_im, im_ofReal_mul, sub_im, log_im, log_im,
       arg_ofReal_of_nonneg (by rw [sub_nonneg, div_le_one (by linarith)]; exact hgp.le),
       arg_ofReal_of_neg (by rw [sub_neg, one_lt_div hm]; exact hgm), ofReal_im] at him
-    have hQneg : (g - rp) * (g - rm) < 0 := mul_neg_of_neg_of_pos (by linarith) (by linarith)
-    have : (g - rp) * (g - rm) * (0 - π) / κ ≠ 0 :=
-      div_ne_zero (mul_ne_zero hQneg.ne (by linarith [Real.pi_pos])) hκ.ne'
-    exact this him
+    exact div_ne_zero (mul_ne_zero (mul_neg_of_neg_of_pos (by linarith) (by linarith)).ne
+      (by linarith [Real.pi_pos])) hκ.ne' him
   · have hre := congrArg re h
     rw [div_ofReal_re, re_ofReal_mul, sub_re, log_ofReal_re, log_ofReal_re, ofReal_re,
       ← Real.log_neg_eq_log (1 - g / rp), ← Real.log_neg_eq_log (1 - g / rm)] at hre
-    have hp0 : 0 < -(1 - g / rp) := by
-      rw [neg_pos, sub_neg, one_lt_div (by linarith)]
-      exact hgp
-    have hlog : Real.log (-(1 - g / rp)) < Real.log (-(1 - g / rm)) := by
-      refine Real.log_lt_log hp0 ?_
-      have : g / rp < g / rm := div_lt_div_of_pos_left (by linarith) hm hlt
-      linarith
-    have hQpos : 0 < (g - rp) * (g - rm) := mul_pos (by linarith) (by linarith)
-    have : (g - rp) * (g - rm) * (Real.log (-(1 - g / rp)) - Real.log (-(1 - g / rm))) / κ < 0 :=
-      div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hQpos (by linarith)) hκ
-    linarith
+    have hlog := Real.log_lt_log (neg_pos.2 (sub_neg.2 ((one_lt_div (by linarith)).2 hgp)))
+      (neg_lt_neg (sub_lt_sub_left (div_lt_div_of_pos_left (by linarith) hm hlt) 1))
+    linarith [div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg
+      (mul_pos (sub_pos.2 hgp) (sub_pos.2 hgm)) (sub_neg.2 hlog)) hκ]
 
 /-- The first positive critical point `a` of `φ` on `[0, r₋)`: `φ' > 0` on `[0, a)`,
 `φ' < 0` on `(a, r₋)` and `φ a = 1 / b(ρ)`.  The first two items and the last are the

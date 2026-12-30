@@ -651,32 +651,24 @@ theorem tendsto_im_div_rpow_of_stripComplexInverse {u : ℝ → ℂ}
         |y - (quadraticOrbitStripEndpoint quadraticOrbitRhoStar)⁻¹| ^ (1 / 3 : ℝ))
       (𝓝[≠] (quadraticOrbitStripEndpoint quadraticOrbitRhoStar)⁻¹)
       (𝓝 (-(√3 / 2) * (3 * (4 - quadraticOrbitRhoStar ^ 2) / 2) ^ (1 / 3 : ℝ))) := by
+  have hlim (w : ℂ) (hw : w.im = -(√3 / 2)) :
+      (((3 * (4 - quadraticOrbitRhoStar ^ 2) / 2) ^ (1 / 3 : ℝ) : ℝ) * w : ℂ).im =
+        -(√3 / 2) * (3 * (4 - quadraticOrbitRhoStar ^ 2) / 2) ^ (1 / 3 : ℝ) := by
+    rw [im_ofReal_mul, hw, mul_comm]
   rw [← nhdsLT_sup_nhdsGT] at hu hsol ⊢
   refine Tendsto.sup ?_ ?_
   · have h := (continuous_im.tendsto _).comp (tendsto_sub_div_rpow_of_stripComplexInverse_left
       (hu.mono_left le_sup_left) (hsol.filter_mono le_sup_left))
-    have hlim : (((3 * (4 - quadraticOrbitRhoStar ^ 2) / 2) ^ (1 / 3 : ℝ) : ℝ) *
-        (1 / 2 - √3 / 2 * I) : ℂ).im =
-          -(√3 / 2) * (3 * (4 - quadraticOrbitRhoStar ^ 2) / 2) ^ (1 / 3 : ℝ) := by
-      simp
-      ring
-    rw [hlim] at h
+    rw [hlim _ (by simp)] at h
     refine h.congr' ?_
     filter_upwards [self_mem_nhdsWithin] with y (hy : y < _)
-    simp only [Function.comp_apply, div_ofReal_im, sub_im, ofReal_im, sub_zero]
-    rw [abs_of_neg (sub_neg.2 hy), neg_sub]
+    simp [abs_of_neg (sub_neg.2 hy), neg_sub]
   · have h := (continuous_im.tendsto _).comp (tendsto_sub_div_rpow_of_stripComplexInverse
       (hu.mono_left le_sup_right) (hsol.filter_mono le_sup_right))
-    have hlim : (((3 * (4 - quadraticOrbitRhoStar ^ 2) / 2) ^ (1 / 3 : ℝ) : ℝ) *
-        (-1 / 2 - √3 / 2 * I) : ℂ).im =
-          -(√3 / 2) * (3 * (4 - quadraticOrbitRhoStar ^ 2) / 2) ^ (1 / 3 : ℝ) := by
-      simp
-      ring
-    rw [hlim] at h
+    rw [hlim _ (by simp)] at h
     refine h.congr' ?_
     filter_upwards [self_mem_nhdsWithin] with y (hy : _ < y)
-    simp only [Function.comp_apply, div_ofReal_im, sub_im, ofReal_im, sub_zero]
-    rw [abs_of_pos (sub_pos.2 hy)]
+    simp [abs_of_pos (sub_pos.2 hy)]
 
 /-- **Positive cube-root density at `ρ_*` (issue #2114, §5).**  In the setting of
 `tendsto_im_div_rpow_of_stripComplexInverse`, the density `-(1 / π) Im u(y)` that a limiting

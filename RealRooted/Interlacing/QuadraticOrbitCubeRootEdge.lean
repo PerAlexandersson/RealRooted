@@ -48,8 +48,8 @@ For orientation (not formalized): in the conditional setting of §5 a limiting m
 moments would have `G(z) = u(1 / z)`; continuing the cubic expansion to complex `u`, the root in
 the lower half-plane is `u - a ≈ e^{-2πi/3} c (1 / y - τ)^{1/3}`, so the density
 `-(1 / π) Im G(y + i0)` would behave like `(√3 / (2π)) c ((b - y) / b²)^{1/3}` as `y ↑ b`,
-`b = b(ρ_*)`.  The complex continuation of the arctangent form of `φ` and the conditional measure
-statements on the strip are not formalized here.
+`b = b(ρ_*)`.  The complex continuation of the arctangent form of `φ` is not formalized here; the
+conditional limit theorem on the strip is `QuadraticOrbitStripMeasure`.
 
 ## Proof
 

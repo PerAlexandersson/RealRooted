@@ -484,21 +484,13 @@ theorem tendsto_cauchyTransform_endpoint (hρ : 2 < ρ) [IsProbabilityMeasure μ
     (continuousOn_complexInverse hρ) hclus hr fun u _ hu hne => hiso u hu hne
   have hsuppsub : μ.support ⊆ Icc 0 (quadraticOrbitEndpoint ρ) :=
     Measure.support_subset_of_isClosed isClosed_Icc (mem_ae_iff.2 hsupp)
-  have hright : Tendsto (fun y : ℝ => cauchyTransform μ y) (𝓝[>] quadraticOrbitEndpoint ρ)
-      (𝓝 u₀) := by
-    refine tendsto_of_boundary hG (eventually_nhdsWithin_of_forall fun (y : ℝ)
-      (hy : quadraticOrbitEndpoint ρ < y) => ?_)
-    have hy' : y ∉ μ.support := fun h => by linarith [(hsuppsub h).2]
-    exact (analyticAt_cauchyTransform
-      (ofReal_notMem_image_support hy')).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-  have hreal : Tendsto (fun y : ℝ => cauchyTransform μ y) (𝓝[>] quadraticOrbitEndpoint ρ)
-      (𝓝 (quadraticOrbitCriticalPoint ρ : ℂ)) := by
-    have h := (continuous_ofReal.tendsto _).comp
-      ((tendsto_integral_inv_sub_endpoint hρ hsupp hmom).mono_right nhdsWithin_le_nhds)
-    refine h.congr fun y => ?_
-    rw [Function.comp_apply, cauchyTransform_ofReal]
-  rw [← tendsto_nhds_unique hright hreal]
-  exact hG
+  exact (tendsto_nhds_unique (tendsto_of_boundary (g := fun y : ℝ => cauchyTransform μ y) hG
+    (eventually_nhdsWithin_of_forall fun (y : ℝ) (hy : quadraticOrbitEndpoint ρ < y) =>
+      (analyticAt_cauchyTransform (ofReal_notMem_image_support fun h => by
+        linarith [(hsuppsub h).2])).continuousAt.tendsto.mono_left nhdsWithin_le_nhds))
+    (((continuous_ofReal.tendsto _).comp
+      ((tendsto_integral_inv_sub_endpoint hρ hsupp hmom).mono_right nhdsWithin_le_nhds)).congr
+      fun y => by rw [Function.comp_apply, cauchyTransform_ofReal])) ▸ hG
 
 /-! ### Local inversion at the critical point -/
 

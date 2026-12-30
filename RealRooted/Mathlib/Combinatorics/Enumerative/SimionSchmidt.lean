@@ -181,17 +181,12 @@ private lemma sameOrderType_132 {n : ℕ} {a b c : Fin n} :
     ([a, b, c] : List (Fin n)).SameOrderType (List.ofFn p132) ↔
       a < c ∧ c < b := by
   change ([a, b, c] : List (Fin n)).SameOrderType ([0, 2, 1] : List (Fin 3)) ↔ _
-  unfold List.SameOrderType List.sameOrderTypeBool
-  simp only [List.length_cons, List.length_nil, ↓reduceDIte]
-  constructor
-  · intro h
-    have h' := of_decide_eq_true h
-    exact ⟨by simpa using h' ⟨0, by simp⟩ ⟨2, by simp⟩,
-      by simpa using h' ⟨2, by simp⟩ ⟨1, by simp⟩⟩
-  · rintro ⟨hac, hcb⟩
-    apply decide_eq_true
-    intro i j
-    fin_cases i <;> fin_cases j <;> simp_all <;> lia
+  simp only [List.SameOrderType, List.sameOrderTypeBool, List.length_cons, List.length_nil,
+    ↓reduceDIte, List.get_eq_getElem, Fin.cast_eq_self, Fin.forall_fin_succ,
+    Fin.coe_ofNat_eq_mod, Nat.zero_mod, List.getElem_cons_zero, List.getElem_cons_succ,
+    Fin.val_succ, Fin.val_eq_zero, not_lt_zero, iff_false, not_lt, forall_const, Fin.reduceLT,
+    lt_self_iff_false, Bool.decide_and, Bool.and_eq_true]
+  lia
 
 private lemma sameOrderType_123 {n : ℕ} {a b c : Fin n} :
     ([a, b, c] : List (Fin n)).SameOrderType (List.ofFn p123) ↔

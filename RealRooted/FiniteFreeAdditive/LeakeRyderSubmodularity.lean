@@ -476,7 +476,6 @@ theorem largestRoot_convolution_submodular_of_degree_sum {n : ℕ}
         largestRoot r ≤
       largestRoot (finiteFreeAdditiveConvolution n p r) +
         largestRoot (finiteFreeAdditiveConvolution n q r) := by
-  have hn : 1 ≤ n := by lia
   have hPp := approxFamily_degreePad hp hps hpn
   have hPq := approxFamily_degreePad hq hqs hqn
   have hPr := approxFamily_degreePad hr hrs hrn
@@ -489,20 +488,13 @@ theorem largestRoot_convolution_submodular_of_degree_sum {n : ℕ}
     (by simpa only [degreePad_zero] using h₃)
   have c₄ := (hPq.conv hPr (by lia)).continuousAt_largestRoot
     (by simpa only [degreePad_zero] using h₄)
-  have hlim : ∀ᶠ ε in 𝓝[≠] (0 : ℝ),
-      largestRoot (finiteFreeAdditiveConvolution n
-          (finiteFreeAdditiveConvolution n (degreePad n p ε) (degreePad n q ε))
-          (degreePad n r ε)) + largestRoot (degreePad n r ε) ≤
-        largestRoot (finiteFreeAdditiveConvolution n (degreePad n p ε) (degreePad n r ε)) +
-          largestRoot (finiteFreeAdditiveConvolution n (degreePad n q ε) (degreePad n r ε)) := by
-    filter_upwards [self_mem_nhdsWithin] with ε hε
-    have hε' : ε ≠ 0 := hε
-    exact largestRoot_finiteFreeAdditiveConvolution_submodular hn (hPp.2.1 ε).splits
-      (hPq.2.1 ε).splits (hPr.2.1 ε).splits (natDegree_degreePad hp hpn hε')
-      (natDegree_degreePad hq hqn hε') (natDegree_degreePad hr hrn hε')
-  have hle := le_of_tendsto_of_tendsto ((c₁.add c₂).tendsto.mono_left nhdsWithin_le_nhds)
-    ((c₃.add c₄).tendsto.mono_left nhdsWithin_le_nhds) hlim
-  simpa only [degreePad_zero, Pi.add_apply] using hle
+  simpa only [degreePad_zero, Pi.add_apply] using le_of_tendsto_of_tendsto (b := 𝓝[≠] (0 : ℝ))
+    ((c₁.add c₂).tendsto.mono_left nhdsWithin_le_nhds)
+    ((c₃.add c₄).tendsto.mono_left nhdsWithin_le_nhds) (by
+      filter_upwards [self_mem_nhdsWithin] with ε hε
+      exact largestRoot_finiteFreeAdditiveConvolution_submodular (by lia) (hPp.2.1 ε).splits
+        (hPq.2.1 ε).splits (hPr.2.1 ε).splits (natDegree_degreePad hp hpn hε)
+        (natDegree_degreePad hq hqn hε) (natDegree_degreePad hr hrn hε))
 
 /-- **Submodularity for one deficient input** (Leake--Ryder, Theorem 4.8). If `q` and `r` have
 degree `n` and `1 ≤ deg p ≤ n`, then

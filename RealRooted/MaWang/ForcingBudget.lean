@@ -68,10 +68,7 @@ theorem strictInterl_sub_theta_iff {f q : ℝ[X]} {c : ℝ}
       ∀ r, f.IsRoot r → q.eval r * f.derivative.eval r ≤
         c * r * (f.derivative.eval r) ^ 2 := by
   rw [strictInterl_iff_eval_mul_derivative_nonpos hf hs hn hq hlo hhi]
-  apply forall_congr'
-  intro r
-  apply imp_congr_right
-  intro _
+  refine forall_congr' fun r => imp_congr_right fun _ => ?_
   simp only [eval_sub, eval_mul, eval_C, theta, eval_X]
   constructor <;> intro h <;> nlinarith [h]
 

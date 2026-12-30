@@ -78,12 +78,9 @@ theorem natDegree_squareCharKernel_le {p0 p1 q0 q1 : ℝ} (n : ℕ) :
   induction n using Nat.twoStepInduction with
   | zero => simp [squareCharKernel]
   | one =>
-    constructor
-    · simp only [squareCharKernel]
-      compute_degree
-    · simp only [squareCharKernel, coeff_ofNat_mul, coeff_add, coeff_C_mul, coeff_X_one,
-        coeff_C_succ]
-      norm_num
+    simp only [squareCharKernel, coeff_ofNat_mul, coeff_add, coeff_C_mul, coeff_X_one,
+      coeff_C_succ]
+    exact ⟨by compute_degree, by norm_num⟩
   | more n ih0 ih1 =>
     set G := squareCharKernel (C p1 * X + C p0) (C q1 * X + C q0)
     have hstep : G (n + 2) = C (((n : ℝ) + 3) / (n + 2)) * (C p1 * X + C p0) * G (n + 1) -
@@ -94,14 +91,8 @@ theorem natDegree_squareCharKernel_le {p0 p1 q0 q1 : ℝ} (n : ℕ) :
     refine ⟨?_, ?_⟩
     · rw [hstep]
       refine (natDegree_sub_le _ _).trans (max_le ?_ ?_)
-      · refine natDegree_mul_le.trans ?_
-        have : (C (((n : ℝ) + 3) / (n + 2)) * (C p1 * X + C p0)).natDegree ≤ 1 := by
-          compute_degree
-        lia
-      · refine natDegree_mul_le.trans ?_
-        have : (C (((n : ℝ) + 4) / (n + 2)) * (C q1 * X + C q0)).natDegree ≤ 1 := by
-          compute_degree
-        lia
+      · exact (natDegree_mul_le_of_le (m := 1) (by compute_degree) ih1.1).trans_eq (by lia)
+      · exact (natDegree_mul_le_of_le (m := 1) (by compute_degree) ih0.1).trans (by lia)
     · rw [hstep]
       simp only [coeff_sub, mul_assoc, coeff_C_mul, add_mul, coeff_add, coeff_X_mul, hz1, hz2,
         hz3, ih1.2]
@@ -337,16 +328,10 @@ theorem splits_of_squareChar_rec {P : ℕ → ℝ[X]} {p q : ℝ[X]} (c a0 a1 p0
       (q := q.comp (C p1⁻¹ * X)) 1 (a0 / c) (a1 / (c * p1)) p0 1 q0 (q1 / p1) ?_ ?_ one_pos
       one_pos (by simpa using ha) (by rw [one_mul, ← mul_div_assoc]; exact hpq) ?_ ?_ ?_ ?_
       (fun n => ?_)
-    · apply Polynomial.funext
-      intro x
-      simp [hp, hp1]
-    · apply Polynomial.funext
-      intro x
-      simp [hq]
-      ring
+    · exact Polynomial.funext fun x => by simp [hp, hp1]
+    · exact Polynomial.funext fun x => by simp [hq, div_eq_mul_inv, mul_assoc]
     · simp only [R, h0, C_comp, ← C_mul, inv_mul_cancel₀ hc]
-    · apply Polynomial.funext
-      intro x
+    · refine Polynomial.funext fun x => ?_
       simp [R, h1]
       field_simp
     · simp only [R, h2, sub_comp, mul_comp, add_comp, pow_comp, ofNat_comp]
@@ -356,11 +341,8 @@ theorem splits_of_squareChar_rec {P : ℕ → ℝ[X]} {p q : ℝ[X]} (c a0 a1 p0
     · simp only [R, hP n, sub_comp, mul_comp, add_comp, pow_comp, ofNat_comp]
       ring
   have hback : P n = C c * (R n).comp (C p1 * X) := by
-    apply Polynomial.funext
-    intro x
-    simp only [R, eval_mul, eval_C, eval_comp, eval_X]
-    rw [← mul_assoc, mul_inv_cancel₀ hc, one_mul, ← mul_assoc, inv_mul_cancel₀ hp1, one_mul]
-  rw [hback]
-  exact ((hR n).comp_of_natDegree_le_one (by compute_degree)).C_mul _
+    refine Polynomial.funext fun x => ?_
+    simp [R, hc, hp1]
+  exact hback ▸ ((hR n).comp_of_natDegree_le_one (by compute_degree)).C_mul c
 
 end RealRooted

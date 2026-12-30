@@ -57,25 +57,17 @@ theorem exists_global_interval_separator (n i j m : ℕ) (hn : 1 ≤ n)
       ¬ (S (X ^ i * (X - 1) ^ j * (X - C t) ^ m)).Splits := by
   obtain ⟨T, _, hTdeg, hTfilt, hTpass, hTlow, hTbad⟩ :=
     exists_compressed_separator n i j m hn hlen t K hK hmiss
-  obtain ⟨hQm, hQd, hQr, hQs⟩ := extensionQuadratic_data
-  obtain ⟨S, hSdeg, hSeq, hShigh⟩ :=
-    exists_all_degree_extension n T hTdeg extensionQuadratic hQm hQd hQr hQs
-  refine ⟨S, rank_le_three_of_degree_le_two S hSdeg, hSdeg, ?_, ?_, ?_, ?_⟩
-  · intro hn2 p
-    by_cases hp : p.natDegree ≤ n
-    · rw [hSeq p hp]
-      exact hTfilt hn2 p
-    · exact (hSdeg p).trans (by lia)
-  · intro u hu hKu
-    rw [hSeq _ (by simp)]
-    exact hTpass u hu hKu
-  · intro p hpm hpn hpr
-    rcases lt_or_gt_of_ne hpn with hlow | hhigh
-    · rw [hSeq p hlow.le]
-      exact hTlow p hpm hlow hpr
+  obtain ⟨S, hSdeg, hSeq, hShigh⟩ := exists_all_degree_extension n T hTdeg extensionQuadratic
+    extensionQuadratic_data.1 extensionQuadratic_data.2.1 extensionQuadratic_data.2.2.1
+    extensionQuadratic_data.2.2.2
+  refine ⟨S, rank_le_three_of_degree_le_two S hSdeg, hSdeg, fun hn2 p => ?_,
+    fun u hu hKu => ?_, fun p hpm hpn hpr => ?_, ?_⟩
+  · exact if hp : p.natDegree ≤ n then hSeq p hp ▸ hTfilt hn2 p else (hSdeg p).trans (by lia)
+  · exact hSeq (tupleInput u) (by simp) ▸ hTpass u hu hKu
+  · rcases lt_or_gt_of_ne hpn with hlow | hhigh
+    · exact hSeq p hlow.le ▸ hTlow p hpm hlow hpr
     · exact Or.inr ((hShigh p hpm hhigh hpr).mono (fun _ hx => ⟨hx.1.le, hx.2.le⟩))
-  · rw [hSeq _ (by rw [test_natDegree, hlen])]
-    exact hTbad
+  · rwa [hSeq _ (by rw [test_natDegree, hlen])]
 
 /-- An affine output substitution transports the target unit interval to
 any nondegenerate real segment (`t:sharp`). -/

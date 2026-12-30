@@ -6,6 +6,9 @@ public import RealRooted.Interlacing.QuadraticOrbitRootMeasure
 
 import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
 import Mathlib.MeasureTheory.Measure.Portmanteau
+import Mathlib.MeasureTheory.Measure.Prokhorov
+import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
+import Mathlib.Topology.Sequences
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Order.Filter.AtTopBot.CountablyGenerated
@@ -37,12 +40,17 @@ compact support `[0, 4 ρ]` in place of the sharp support `[0, b(ρ)]` of the is
   (uniform integrability from the bounds on the higher moments).
 * `eq_of_integral_pow_eq_of_compl_Icc`: finite measures on a compact interval are determined by
   their moments (Weierstrass approximation).
+* `exists_tendsto_of_tendsto_integral_pow`: the general moment limit theorem.  Probability
+  measures on `[0, ∞)` whose moments converge to `M_j ≤ B ^ j` converge weakly to the unique
+  probability measure on `[0, B]` with moments `M_j`.  The statements about the orbit below are
+  its specializations, with `B = 4 ρ`; it is also used on the critical strip in
+  `QuadraticOrbitStripMeasure`.
 * `IsQuadraticDifferentialOrbit.tendsto_rootMeasure`: the main theorem.  Along any ranks tending
   to infinity, the root distributions converge weakly to a probability measure on `[0, 4 ρ]` with
   moments `m_j`; `IsQuadraticDifferentialOrbit.limit_eq`: the limit does not depend on `γ`.
 
-The sharp endpoint `b(ρ)` is in `QuadraticOrbitEndpoint`.  Full support, the edge densities and
-the critical strip of the issue are not formalized.
+The sharp endpoint `b(ρ)` is in `QuadraticOrbitEndpoint`, and the conditional statements on the
+critical strip are in `QuadraticOrbitStripMeasure`.
 -/
 
 public section
@@ -272,174 +280,7 @@ theorem quadraticOrbitLimitMoment_le (hρ : 2 ≤ ρ) (k : ℕ) :
   rw [mul_pow, mul_comm (4 ^ k)]
   exact mul_le_mul_of_nonneg_left hC (by positivity)
 
-/-! ### Weak limits of the empirical root measures -/
-
-/-- Markov's inequality for the `j`-th moment of a measure without mass on `(-∞, 0)`. -/
-private lemma meas_Ioi_le_integral_pow {μ : Measure ℝ} [IsFiniteMeasure μ]
-    (h0 : μ (Set.Iio 0) = 0) {j : ℕ} (hint : Integrable (fun y : ℝ => y ^ j) μ) {R : ℝ}
-    (hR : 0 < R) : μ (Set.Ioi R) ≤ ENNReal.ofReal ((∫ y, y ^ j ∂μ) / R ^ j) := by
-  have hnn : 0 ≤ᵐ[μ] fun y : ℝ => y ^ j :=
-    ae_iff.2 (measure_mono_null (fun y hy => not_le.1 fun h => hy (pow_nonneg h j)) h0)
-  have hmarkov := mul_meas_ge_le_integral_of_nonneg hnn hint (R ^ j)
-  have hRj : 0 < R ^ j := pow_pos hR j
-  calc μ (Set.Ioi R) ≤ μ {y | R ^ j ≤ y ^ j} :=
-        measure_mono fun y (hy : R < y) => pow_le_pow_left₀ hR.le hy.le j
-    _ = ENNReal.ofReal (μ.real {y | R ^ j ≤ y ^ j}) :=
-        (ofReal_measureReal (measure_ne_top _ _)).symm
-    _ ≤ ENNReal.ofReal ((∫ y, y ^ j ∂μ) / R ^ j) :=
-        ENNReal.ofReal_le_ofReal (by rw [le_div_iff₀ hRj]; linarith)
-
-private lemma tendsto_integral_pow_of_eq (hP : IsQuadraticDifferentialOrbit P ρ γ) (hρ : 2 ≤ ρ)
-    (hγ : 0 ≤ γ) (ν : ℕ → ProbabilityMeasure ℝ) {m : ℕ → ℕ} (hm : Tendsto m atTop atTop)
-    (hν : ∀ k, (ν k : Measure ℝ) = scaledNegRootMeasure (P (m k)) (m k)) (j : ℕ) :
-    Tendsto (fun k => ∫ y, y ^ j ∂(ν k : Measure ℝ)) atTop
-      (𝓝 (quadraticOrbitLimitMoment ρ j)) := by
-  simp only [hν]
-  exact (hP.tendsto_moment_rootMeasure hρ hγ j).comp hm
-
-/-- Every weak limit `μ` of empirical root measures along ranks tending to infinity satisfies
-the Markov-type bound `μ (R, ∞) ≤ m_j / R ^ j` for every `j`. -/
-theorem IsQuadraticDifferentialOrbit.limit_Ioi_le (hP : IsQuadraticDifferentialOrbit P ρ γ)
-    (hρ : 2 ≤ ρ) (hγ : 0 ≤ γ) (ν : ℕ → ProbabilityMeasure ℝ) {m : ℕ → ℕ}
-    (hm : Tendsto m atTop atTop)
-    (hν : ∀ k, (ν k : Measure ℝ) = scaledNegRootMeasure (P (m k)) (m k))
-    {μ : ProbabilityMeasure ℝ} (hlim : Tendsto ν atTop (𝓝 μ)) {R : ℝ} (hR : 0 < R) (j : ℕ) :
-    (μ : Measure ℝ) (Set.Ioi R) ≤ ENNReal.ofReal (quadraticOrbitLimitMoment ρ j / R ^ j) := by
-  calc (μ : Measure ℝ) (Set.Ioi R) ≤ liminf (fun k => (ν k : Measure ℝ) (Set.Ioi R)) atTop :=
-        ProbabilityMeasure.le_liminf_measure_open_of_tendsto hlim isOpen_Ioi
-    _ ≤ liminf (fun k => ENNReal.ofReal ((∫ y, y ^ j ∂(ν k : Measure ℝ)) / R ^ j)) atTop := by
-        refine liminf_le_liminf (Eventually.of_forall fun k => ?_)
-        rw [hν k]
-        exact meas_Ioi_le_integral_pow
-          (scaledNegRootMeasure_Iio_zero (hP.isPFPolynomial hρ hγ _).roots_nonpos _)
-          (integrable_scaledNegRootMeasure _ _ _) hR
-    _ = ENNReal.ofReal (quadraticOrbitLimitMoment ρ j / R ^ j) :=
-        (ENNReal.tendsto_ofReal ((tendsto_integral_pow_of_eq hP hρ hγ ν hm hν j).div_const
-          _)).liminf_eq
-
-/-- Every weak limit of empirical root measures gives no mass to `(R, ∞)` for `R > 4 ρ`. -/
-theorem IsQuadraticDifferentialOrbit.limit_Ioi_eq_zero (hP : IsQuadraticDifferentialOrbit P ρ γ)
-    (hρ : 2 ≤ ρ) (hγ : 0 ≤ γ) (ν : ℕ → ProbabilityMeasure ℝ) {m : ℕ → ℕ}
-    (hm : Tendsto m atTop atTop)
-    (hν : ∀ k, (ν k : Measure ℝ) = scaledNegRootMeasure (P (m k)) (m k))
-    {μ : ProbabilityMeasure ℝ} (hlim : Tendsto ν atTop (𝓝 μ)) {R : ℝ} (hR : 4 * ρ < R) :
-    (μ : Measure ℝ) (Set.Ioi R) = 0 := by
-  have hR0 : 0 < R := by linarith
-  have hc0 : 0 ≤ 4 * ρ / R := by positivity
-  have hc1 : 4 * ρ / R < 1 := (div_lt_one hR0).2 hR
-  have hlim0 : Tendsto (fun j : ℕ => ENNReal.ofReal ((4 * ρ / R) ^ j)) atTop (𝓝 0) := by
-    rw [← ENNReal.ofReal_zero]
-    exact ENNReal.tendsto_ofReal (tendsto_pow_atTop_nhds_zero_of_lt_one hc0 hc1)
-  refine nonpos_iff_eq_zero.1 (ge_of_tendsto' hlim0 fun j => ?_)
-  refine (hP.limit_Ioi_le hρ hγ ν hm hν hlim hR0 j).trans (ENNReal.ofReal_le_ofReal ?_)
-  rw [div_pow]
-  exact div_le_div_of_nonneg_right (quadraticOrbitLimitMoment_le hρ j) (by positivity)
-
-/-- **Compact support of the limit.**  Every weak limit of empirical root measures along ranks
-tending to infinity lives on `[0, 4 ρ]`. -/
-theorem IsQuadraticDifferentialOrbit.limit_compl_Icc (hP : IsQuadraticDifferentialOrbit P ρ γ)
-    (hρ : 2 ≤ ρ) (hγ : 0 ≤ γ) (ν : ℕ → ProbabilityMeasure ℝ) {m : ℕ → ℕ}
-    (hm : Tendsto m atTop atTop)
-    (hν : ∀ k, (ν k : Measure ℝ) = scaledNegRootMeasure (P (m k)) (m k))
-    {μ : ProbabilityMeasure ℝ} (hlim : Tendsto ν atTop (𝓝 μ)) :
-    (μ : Measure ℝ) (Set.Icc 0 (4 * ρ))ᶜ = 0 := by
-  have hsub : (Set.Icc 0 (4 * ρ))ᶜ ⊆
-      Set.Iio 0 ∪ ⋃ n : ℕ, Set.Ioi (4 * ρ + 1 / ((n : ℝ) + 1)) := by
-    intro y hy
-    simp only [Set.mem_compl_iff, Set.mem_Icc, not_and_or, not_le] at hy
-    rcases hy with hy | hy
-    · exact Or.inl hy
-    · obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.2 hy)
-      exact Or.inr (Set.mem_iUnion.2 ⟨n, show 4 * ρ + 1 / ((n : ℝ) + 1) < y by linarith⟩)
-  refine measure_mono_null hsub (measure_union_null
-    (hP.limit_Iio_zero_eq_zero hρ hγ ν m hν hlim) (measure_iUnion_null fun n => ?_))
-  have hn : (0 : ℝ) < 1 / ((n : ℝ) + 1) := Nat.one_div_pos_of_nat
-  exact hP.limit_Ioi_eq_zero hρ hγ ν hm hν hlim (by linarith)
-
-/-- The clamped power `(max 0 (min y B)) ^ j`, a bounded continuous truncation of `y ^ j`. -/
-private def clampPow (B : ℝ) (j : ℕ) : ℝ →ᵇ ℝ :=
-  BoundedContinuousFunction.mkOfBound
-    ⟨fun y => max 0 (min y B) ^ j,
-      (continuous_const.max (continuous_id.min continuous_const)).pow j⟩
-    (max 0 B ^ j) fun x y => by
-      have hb : ∀ z : ℝ, 0 ≤ max 0 (min z B) ^ j ∧ max 0 (min z B) ^ j ≤ max 0 B ^ j := fun z =>
-        ⟨pow_nonneg (le_max_left _ _) j,
-          pow_le_pow_left₀ (le_max_left _ _) (max_le_max le_rfl (min_le_right _ _)) j⟩
-      simp only [ContinuousMap.coe_mk, Real.dist_eq, abs_sub_le_iff]
-      constructor <;> linarith [hb x, hb y]
-
-private lemma clampPow_apply (B : ℝ) (j : ℕ) (y : ℝ) : clampPow B j y = max 0 (min y B) ^ j :=
-  rfl
-
-/-- On `[0, ∞)`, the clamped power is below `y ^ j`, with error at most `y ^ (j + l) / B ^ l`. -/
-private lemma clampPow_bounds {B : ℝ} (hB : 0 < B) (j l : ℕ) {y : ℝ} (hy : 0 ≤ y) :
-    clampPow B j y ≤ y ^ j ∧ y ^ j - clampPow B j y ≤ y ^ (j + l) / B ^ l := by
-  rw [clampPow_apply]
-  rcases le_total y B with h | h
-  · rw [min_eq_left h, max_eq_right hy, sub_self]
-    exact ⟨le_rfl, by positivity⟩
-  · rw [min_eq_right h, max_eq_right hB.le]
-    have hBj : 0 ≤ B ^ j := pow_nonneg hB.le j
-    have hyl : 1 ≤ y ^ l / B ^ l := by
-      rw [le_div_iff₀ (pow_pos hB l), one_mul]
-      exact pow_le_pow_left₀ hB.le h l
-    refine ⟨pow_le_pow_left₀ hB.le h j, ?_⟩
-    rw [pow_add, mul_div_assoc]
-    nlinarith [pow_nonneg hy j]
-
-/-- **Moments of the limit.**  Every weak limit `μ` of empirical root measures along ranks
-tending to infinity has the limiting moments: `∫ y ^ j dμ = m_j` for every `j`. -/
-theorem IsQuadraticDifferentialOrbit.integral_pow_limit (hP : IsQuadraticDifferentialOrbit P ρ γ)
-    (hρ : 2 ≤ ρ) (hγ : 0 ≤ γ) (ν : ℕ → ProbabilityMeasure ℝ) {m : ℕ → ℕ}
-    (hm : Tendsto m atTop atTop)
-    (hν : ∀ k, (ν k : Measure ℝ) = scaledNegRootMeasure (P (m k)) (m k))
-    {μ : ProbabilityMeasure ℝ} (hlim : Tendsto ν atTop (𝓝 μ)) (j : ℕ) :
-    ∫ y, y ^ j ∂(μ : Measure ℝ) = quadraticOrbitLimitMoment ρ j := by
-  have hB : 0 < 8 * ρ := by linarith
-  set f := clampPow (8 * ρ) j
-  have hf : ∫ y, y ^ j ∂(μ : Measure ℝ) = ∫ y, f y ∂(μ : Measure ℝ) := by
-    refine integral_congr_ae ?_
-    filter_upwards [mem_ae_iff.2 (hP.limit_compl_Icc hρ hγ ν hm hν hlim)] with y hy
-    rw [clampPow_apply, min_eq_left (by linarith [hy.2]), max_eq_right hy.1]
-  have T1 := ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.1 hlim f
-  have Tm := tendsto_integral_pow_of_eq hP hρ hγ ν hm hν
-  -- For every `l`, `0 ≤ m_j - ∫ f dμ ≤ m_(j + l) / (8 ρ) ^ l`.
-  have hbounds : ∀ l : ℕ, 0 ≤ quadraticOrbitLimitMoment ρ j - ∫ y, f y ∂(μ : Measure ℝ) ∧
-      quadraticOrbitLimitMoment ρ j - ∫ y, f y ∂(μ : Measure ℝ) ≤
-        quadraticOrbitLimitMoment ρ (j + l) / (8 * ρ) ^ l := by
-    intro l
-    have hk : ∀ k, 0 ≤ ∫ y, y ^ j ∂(ν k : Measure ℝ) - ∫ y, f y ∂(ν k : Measure ℝ) ∧
-        ∫ y, y ^ j ∂(ν k : Measure ℝ) - ∫ y, f y ∂(ν k : Measure ℝ) ≤
-          (∫ y, y ^ (j + l) ∂(ν k : Measure ℝ)) / (8 * ρ) ^ l := by
-      intro k
-      rw [hν k, ← integral_sub (integrable_scaledNegRootMeasure _ _ _)
-        (integrable_scaledNegRootMeasure _ _ _), ← integral_div]
-      have hae := hP.ae_nonneg_rootMeasure hρ hγ (m k)
-      refine ⟨integral_nonneg_of_ae ?_, integral_mono_ae (integrable_scaledNegRootMeasure _ _ _)
-        (integrable_scaledNegRootMeasure _ _ _) ?_⟩
-      · filter_upwards [hae] with y hy
-        exact sub_nonneg.2 (clampPow_bounds hB j l hy).1
-      · filter_upwards [hae] with y hy
-        exact (clampPow_bounds hB j l hy).2
-    exact ⟨ge_of_tendsto' ((Tm j).sub T1) fun k => (hk k).1,
-      le_of_tendsto_of_tendsto' ((Tm j).sub T1) ((Tm (j + l)).div_const _) fun k => (hk k).2⟩
-  -- The upper bound is at most `(4 ρ) ^ j / 2 ^ l`, which tends to zero.
-  have hlim0 : Tendsto (fun l : ℕ => (4 * ρ) ^ j * (1 / 2) ^ l) atTop (𝓝 0) := by
-    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
-      (by norm_num)).const_mul ((4 * ρ) ^ j)
-  have hle : quadraticOrbitLimitMoment ρ j - ∫ y, f y ∂(μ : Measure ℝ) ≤ 0 := by
-    refine ge_of_tendsto' hlim0 fun l => (hbounds l).2.trans ?_
-    have h8 : (8 * ρ) ^ l = (4 * ρ) ^ l * 2 ^ l := by rw [← mul_pow]; ring
-    rw [div_le_iff₀ (by positivity), h8]
-    have h := quadraticOrbitLimitMoment_le hρ (j + l)
-    rw [pow_add] at h
-    calc quadraticOrbitLimitMoment ρ (j + l) ≤ (4 * ρ) ^ j * (4 * ρ) ^ l := h
-      _ = (4 * ρ) ^ j * (1 / 2) ^ l * ((4 * ρ) ^ l * 2 ^ l) := by
-          rw [one_div_pow]
-          field_simp
-  linarith [(hbounds 0).1]
-
-/-! ### Uniqueness by moments and convergence of the whole sequence -/
+/-! ### Uniqueness by moments on a compact interval -/
 
 private lemma integral_eq_setIntegral_of_compl {μ : Measure ℝ} {s : Set ℝ} (hμ : μ sᶜ = 0)
     (g : ℝ → ℝ) : ∫ x, g x ∂μ = ∫ x in s, g x ∂μ := by
@@ -492,6 +333,260 @@ theorem eq_of_integral_pow_eq_of_compl_Icc {μ ν : Measure ℝ} [IsFiniteMeasur
         rw [← mul_add, div_mul_eq_mul_div, div_le_iff₀ hc]
         nlinarith
 
+
+/-! ### A moment limit theorem for probability measures on `[0, ∞)` -/
+
+/-- A measure without mass on `(-∞, 0)` and on every `(R, ∞)` with `R > B` lives on `[0, B]`. -/
+private lemma measure_compl_Icc_of_Ioi {μ : Measure ℝ} {B : ℝ} (h0 : μ (Set.Iio 0) = 0)
+    (hB : ∀ R, B < R → μ (Set.Ioi R) = 0) : μ (Set.Icc 0 B)ᶜ = 0 := by
+  have hsub : (Set.Icc 0 B)ᶜ ⊆ Set.Iio 0 ∪ ⋃ n : ℕ, Set.Ioi (B + 1 / ((n : ℝ) + 1)) := by
+    intro y hy
+    simp only [Set.mem_compl_iff, Set.mem_Icc, not_and_or, not_le] at hy
+    rcases hy with hy | hy
+    · exact Or.inl hy
+    · obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.2 hy)
+      exact Or.inr (Set.mem_iUnion.2 ⟨n, show B + 1 / ((n : ℝ) + 1) < y by linarith⟩)
+  refine measure_mono_null hsub (measure_union_null h0 (measure_iUnion_null fun n => ?_))
+  have hn : (0 : ℝ) < 1 / ((n : ℝ) + 1) := Nat.one_div_pos_of_nat
+  exact hB _ (by linarith)
+
+/-- Markov bounds `μ (R, ∞) ≤ M_j / R ^ j ≤ f_j` with `f_j → 0` give `μ (R, ∞) = 0`. -/
+private lemma measure_Ioi_of_le_tendsto {μ : Measure ℝ} {M f : ℕ → ℝ} {R : ℝ}
+    (hle : ∀ j, μ (Set.Ioi R) ≤ ENNReal.ofReal (M j / R ^ j)) (hMf : ∀ j, M j / R ^ j ≤ f j)
+    (hf : Tendsto f atTop (𝓝 0)) : μ (Set.Ioi R) = 0 := by
+  have hlim : Tendsto (fun j => ENNReal.ofReal (f j)) atTop (𝓝 0) := by
+    rw [← ENNReal.ofReal_zero]
+    exact ENNReal.tendsto_ofReal hf
+  exact nonpos_iff_eq_zero.1 (ge_of_tendsto' hlim fun j =>
+    (hle j).trans (ENNReal.ofReal_le_ofReal (hMf j)))
+
+section MomentLimit
+
+variable {ν : ℕ → ProbabilityMeasure ℝ} {M : ℕ → ℝ} {B : ℝ} {μ : ProbabilityMeasure ℝ}
+
+/-- A weak limit of measures without mass on `(-∞, 0)` has no mass there. -/
+private lemma limit_Iio_of_moments (h0 : ∀ k, (ν k : Measure ℝ) (Set.Iio 0) = 0)
+    (hlim : Tendsto ν atTop (𝓝 μ)) : (μ : Measure ℝ) (Set.Iio 0) = 0 := by
+  refine nonpos_iff_eq_zero.1 ((ProbabilityMeasure.le_liminf_measure_open_of_tendsto hlim
+    isOpen_Iio).trans ?_)
+  simp only [h0, liminf_const, le_refl]
+
+/-- Markov's inequality for a weak limit: `μ (R, ∞) ≤ M_j / R ^ j`. -/
+private lemma limit_Ioi_le_of_moments (h0 : ∀ k, (ν k : Measure ℝ) (Set.Iio 0) = 0)
+    (hint : ∀ k j, Integrable (fun y : ℝ => y ^ j) (ν k : Measure ℝ))
+    (hmom : ∀ j, Tendsto (fun k => ∫ y, y ^ j ∂(ν k : Measure ℝ)) atTop (𝓝 (M j)))
+    (hlim : Tendsto ν atTop (𝓝 μ)) {R : ℝ} (hR : 0 < R) (j : ℕ) :
+    (μ : Measure ℝ) (Set.Ioi R) ≤ ENNReal.ofReal (M j / R ^ j) :=
+  calc (μ : Measure ℝ) (Set.Ioi R) ≤ liminf (fun k => (ν k : Measure ℝ) (Set.Ioi R)) atTop :=
+        ProbabilityMeasure.le_liminf_measure_open_of_tendsto hlim isOpen_Ioi
+    _ ≤ liminf (fun k => ENNReal.ofReal ((∫ y, y ^ j ∂(ν k : Measure ℝ)) / R ^ j)) atTop :=
+        liminf_le_liminf (Eventually.of_forall fun k =>
+          measure_Ioi_le_integral_pow (h0 k) (hint k j) hR)
+    _ = ENNReal.ofReal (M j / R ^ j) := (ENNReal.tendsto_ofReal ((hmom j).div_const _)).liminf_eq
+
+/-- A weak limit lives on `[0, B]` when `M_j ≤ B ^ j`. -/
+private lemma limit_compl_Icc_of_moments (h0 : ∀ k, (ν k : Measure ℝ) (Set.Iio 0) = 0)
+    (hint : ∀ k j, Integrable (fun y : ℝ => y ^ j) (ν k : Measure ℝ))
+    (hmom : ∀ j, Tendsto (fun k => ∫ y, y ^ j ∂(ν k : Measure ℝ)) atTop (𝓝 (M j)))
+    (hB : 0 < B) (hM : ∀ j, M j ≤ B ^ j) (hlim : Tendsto ν atTop (𝓝 μ)) :
+    (μ : Measure ℝ) (Set.Icc 0 B)ᶜ = 0 :=
+  measure_compl_Icc_of_Ioi (limit_Iio_of_moments h0 hlim) fun R hR => by
+    have hR0 := hB.trans hR
+    refine measure_Ioi_of_le_tendsto (limit_Ioi_le_of_moments h0 hint hmom hlim hR0)
+      (fun j => ?_) (tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity) ((div_lt_one hR0).2 hR))
+    rw [div_pow]
+    exact div_le_div_of_nonneg_right (hM j) (by positivity)
+
+/-- The clamped power `(max 0 (min y B)) ^ j`, a bounded continuous truncation of `y ^ j`. -/
+private def clampPow (B : ℝ) (j : ℕ) : ℝ →ᵇ ℝ :=
+  BoundedContinuousFunction.mkOfBound
+    ⟨fun y => max 0 (min y B) ^ j,
+      (continuous_const.max (continuous_id.min continuous_const)).pow j⟩
+    (max 0 B ^ j) fun x y => by
+      have hb : ∀ z : ℝ, 0 ≤ max 0 (min z B) ^ j ∧ max 0 (min z B) ^ j ≤ max 0 B ^ j := fun z =>
+        ⟨pow_nonneg (le_max_left _ _) j,
+          pow_le_pow_left₀ (le_max_left _ _) (max_le_max le_rfl (min_le_right _ _)) j⟩
+      simp only [ContinuousMap.coe_mk, Real.dist_eq, abs_sub_le_iff]
+      constructor <;> linarith [hb x, hb y]
+
+private lemma clampPow_apply (B : ℝ) (j : ℕ) (y : ℝ) : clampPow B j y = max 0 (min y B) ^ j :=
+  rfl
+
+/-- On `[0, ∞)`, the clamped power is below `y ^ j`, with error at most `y ^ (j + l) / B ^ l`. -/
+private lemma clampPow_bounds {B : ℝ} (hB : 0 < B) (j l : ℕ) {y : ℝ} (hy : 0 ≤ y) :
+    clampPow B j y ≤ y ^ j ∧ y ^ j - clampPow B j y ≤ y ^ (j + l) / B ^ l := by
+  rw [clampPow_apply]
+  rcases le_total y B with h | h
+  · rw [min_eq_left h, max_eq_right hy, sub_self]
+    exact ⟨le_rfl, by positivity⟩
+  · rw [min_eq_right h, max_eq_right hB.le]
+    have hBj : 0 ≤ B ^ j := pow_nonneg hB.le j
+    have hyl : 1 ≤ y ^ l / B ^ l := by
+      rw [le_div_iff₀ (pow_pos hB l), one_mul]
+      exact pow_le_pow_left₀ hB.le h l
+    refine ⟨pow_le_pow_left₀ hB.le h j, ?_⟩
+    rw [pow_add, mul_div_assoc]
+    nlinarith [pow_nonneg hy j]
+
+/-- A weak limit has the moments `M_j` (uniform integrability from the higher moments). -/
+private lemma integral_pow_limit_of_moments (h0 : ∀ k, (ν k : Measure ℝ) (Set.Iio 0) = 0)
+    (hint : ∀ k j, Integrable (fun y : ℝ => y ^ j) (ν k : Measure ℝ))
+    (hmom : ∀ j, Tendsto (fun k => ∫ y, y ^ j ∂(ν k : Measure ℝ)) atTop (𝓝 (M j)))
+    (hB : 0 < B) (hM : ∀ j, M j ≤ B ^ j) (hlim : Tendsto ν atTop (𝓝 μ)) (j : ℕ) :
+    ∫ y, y ^ j ∂(μ : Measure ℝ) = M j := by
+  have hB2 : 0 < 2 * B := by linarith
+  set f := clampPow (2 * B) j
+  have hf : ∫ y, y ^ j ∂(μ : Measure ℝ) = ∫ y, f y ∂(μ : Measure ℝ) := by
+    refine integral_congr_ae ?_
+    filter_upwards [mem_ae_iff.2 (limit_compl_Icc_of_moments h0 hint hmom hB hM hlim)] with y hy
+    rw [clampPow_apply, min_eq_left (by linarith [hy.2]), max_eq_right hy.1]
+  have T1 := ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.1 hlim f
+  -- For every `l`, `0 ≤ M_j - ∫ f dμ ≤ M_(j + l) / (2 B) ^ l`.
+  have hbounds : ∀ l : ℕ, 0 ≤ M j - ∫ y, f y ∂(μ : Measure ℝ) ∧
+      M j - ∫ y, f y ∂(μ : Measure ℝ) ≤ M (j + l) / (2 * B) ^ l := by
+    intro l
+    have hk : ∀ k, 0 ≤ ∫ y, y ^ j ∂(ν k : Measure ℝ) - ∫ y, f y ∂(ν k : Measure ℝ) ∧
+        ∫ y, y ^ j ∂(ν k : Measure ℝ) - ∫ y, f y ∂(ν k : Measure ℝ) ≤
+          (∫ y, y ^ (j + l) ∂(ν k : Measure ℝ)) / (2 * B) ^ l := by
+      intro k
+      rw [← integral_sub (hint k j) (f.integrable _), ← integral_div]
+      have hae : ∀ᵐ y ∂(ν k : Measure ℝ), 0 ≤ y :=
+        ae_iff.2 (measure_mono_null (fun _ hy => not_le.1 hy) (h0 k))
+      refine ⟨integral_nonneg_of_ae ?_, integral_mono_ae ((hint k j).sub (f.integrable _))
+        ((hint k (j + l)).div_const _) ?_⟩
+      · filter_upwards [hae] with y hy
+        exact sub_nonneg.2 (clampPow_bounds hB2 j l hy).1
+      · filter_upwards [hae] with y hy
+        exact (clampPow_bounds hB2 j l hy).2
+    exact ⟨ge_of_tendsto' ((hmom j).sub T1) fun k => (hk k).1,
+      le_of_tendsto_of_tendsto' ((hmom j).sub T1) ((hmom (j + l)).div_const _) fun k => (hk k).2⟩
+  -- The upper bound is at most `B ^ j / 2 ^ l`, which tends to zero.
+  have hlim0 : Tendsto (fun l : ℕ => B ^ j * (1 / 2) ^ l) atTop (𝓝 0) := by
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
+      (by norm_num)).const_mul (B ^ j)
+  have hle : M j - ∫ y, f y ∂(μ : Measure ℝ) ≤ 0 := by
+    refine ge_of_tendsto' hlim0 fun l => (hbounds l).2.trans ?_
+    rw [div_le_iff₀ (by positivity)]
+    calc M (j + l) ≤ B ^ j * B ^ l := by
+          rw [← pow_add]
+          exact hM (j + l)
+      _ = B ^ j * (1 / 2) ^ l * (2 * B) ^ l := by
+          rw [mul_assoc, ← mul_pow, ← mul_assoc (1 / 2 : ℝ), one_div_mul_cancel two_ne_zero,
+            one_mul]
+  linarith [(hbounds 0).1]
+
+/-- Bounded first moments give a weakly convergent subsequence (tightness and Prokhorov). -/
+private lemma exists_subseq_of_moments (h0 : ∀ k, (ν k : Measure ℝ) (Set.Iio 0) = 0)
+    (hint : ∀ k j, Integrable (fun y : ℝ => y ^ j) (ν k : Measure ℝ)) {c : ℝ}
+    (hmom : Tendsto (fun k => ∫ y, y ^ 1 ∂(ν k : Measure ℝ)) atTop (𝓝 c)) :
+    ∃ μ : ProbabilityMeasure ℝ, ∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (ν ∘ φ) atTop (𝓝 μ) := by
+  obtain ⟨C, hC⟩ := hmom.isBoundedUnder_le.bddAbove_range
+  have htight := isTightMeasureSet_range_of_integral_le h0 (fun k => by simpa using hint k 1)
+    fun k => by simpa using hC (Set.mem_range_self k)
+  have hK : IsCompact (closure (Set.range ν)) := by
+    refine isCompact_closure_of_isTightMeasureSet (htight.subset ?_)
+    rintro _ ⟨μ, ⟨k, rfl⟩, rfl⟩
+    exact ⟨k, rfl⟩
+  obtain ⟨μ, -, φ, hφ, hlim⟩ := hK.tendsto_subseq fun k => subset_closure ⟨k, rfl⟩
+  exact ⟨μ, φ, hφ, hlim⟩
+
+/-- **A moment limit theorem on `[0, ∞)`.**  Let `ν k` be probability measures on `ℝ` without
+mass on `(-∞, 0)`, with integrable powers, whose moments converge: `∫ y ^ j dν_k → M_j` for every
+`j`, where `M_j ≤ B ^ j` with `B > 0`.  Then `ν k` converges weakly to a probability measure `μ`
+on `[0, B]` with moments `M_j`; such a `μ` is unique (`eq_of_integral_pow_eq_of_compl_Icc`). -/
+theorem exists_tendsto_of_tendsto_integral_pow (hB : 0 < B)
+    (h0 : ∀ k, (ν k : Measure ℝ) (Set.Iio 0) = 0)
+    (hint : ∀ k j, Integrable (fun y : ℝ => y ^ j) (ν k : Measure ℝ))
+    (hmom : ∀ j, Tendsto (fun k => ∫ y, y ^ j ∂(ν k : Measure ℝ)) atTop (𝓝 (M j)))
+    (hM : ∀ j, M j ≤ B ^ j) :
+    ∃ μ : ProbabilityMeasure ℝ, (μ : Measure ℝ) (Set.Icc 0 B)ᶜ = 0 ∧
+      (∀ j : ℕ, ∫ y, y ^ j ∂(μ : Measure ℝ) = M j) ∧ Tendsto ν atTop (𝓝 μ) := by
+  obtain ⟨μ, φ, hφ, hlim⟩ := exists_subseq_of_moments h0 hint (hmom 1)
+  have hmomφ : ∀ j, Tendsto (fun k => ∫ y, y ^ j ∂((ν ∘ φ) k : Measure ℝ)) atTop (𝓝 (M j)) :=
+    fun j => (hmom j).comp hφ.tendsto_atTop
+  refine ⟨μ, limit_compl_Icc_of_moments (fun _ => h0 _) (fun _ j => hint _ j) hmomφ hB hM hlim,
+    integral_pow_limit_of_moments (fun _ => h0 _) (fun _ j => hint _ j) hmomφ hB hM hlim,
+    tendsto_of_subseq_tendsto fun ns hns => ?_⟩
+  obtain ⟨μ', ψ, hψ, hlim'⟩ := exists_subseq_of_moments (ν := ν ∘ ns) (fun _ => h0 _)
+    (fun _ j => hint _ j) ((hmom 1).comp hns)
+  have hmomψ : ∀ j, Tendsto (fun k => ∫ y, y ^ j ∂((ν ∘ ns ∘ ψ) k : Measure ℝ)) atTop
+      (𝓝 (M j)) := fun j => (hmom j).comp (hns.comp hψ.tendsto_atTop)
+  have heq : μ' = μ := by
+    refine ProbabilityMeasure.toMeasure_injective (eq_of_integral_pow_eq_of_compl_Icc
+      (limit_compl_Icc_of_moments (fun _ => h0 _) (fun _ j => hint _ j) hmomψ hB hM hlim')
+      (limit_compl_Icc_of_moments (fun _ => h0 _) (fun _ j => hint _ j) hmomφ hB hM hlim)
+      fun j => ?_)
+    rw [integral_pow_limit_of_moments (fun _ => h0 _) (fun _ j => hint _ j) hmomψ hB hM hlim',
+      integral_pow_limit_of_moments (fun _ => h0 _) (fun _ j => hint _ j) hmomφ hB hM hlim]
+  rw [← heq]
+  exact ⟨ψ, hlim'⟩
+
+end MomentLimit
+
+/-! ### Weak limits of the empirical root measures -/
+
+/-- The empirical root measures along ranks `m k → ∞` satisfy the hypotheses of
+`exists_tendsto_of_tendsto_integral_pow` with `M_j = m_j`. -/
+private lemma IsQuadraticDifferentialOrbit.moment_hyps (hP : IsQuadraticDifferentialOrbit P ρ γ)
+    (hρ : 2 ≤ ρ) (hγ : 0 ≤ γ) (ν : ℕ → ProbabilityMeasure ℝ) {m : ℕ → ℕ}
+    (hm : Tendsto m atTop atTop)
+    (hν : ∀ k, (ν k : Measure ℝ) = scaledNegRootMeasure (P (m k)) (m k)) :
+    (∀ k, (ν k : Measure ℝ) (Set.Iio 0) = 0) ∧
+      (∀ k j, Integrable (fun y : ℝ => y ^ j) (ν k : Measure ℝ)) ∧
+      ∀ j, Tendsto (fun k => ∫ y, y ^ j ∂(ν k : Measure ℝ)) atTop
+        (𝓝 (quadraticOrbitLimitMoment ρ j)) := by
+  simp only [hν]
+  exact ⟨fun k => scaledNegRootMeasure_Iio_zero (hP.isPFPolynomial hρ hγ _).roots_nonpos _,
+    fun _ _ => integrable_scaledNegRootMeasure _ _ _,
+    fun j => (hP.tendsto_moment_rootMeasure hρ hγ j).comp hm⟩
+
+/-- Every weak limit `μ` of empirical root measures along ranks tending to infinity satisfies
+the Markov-type bound `μ (R, ∞) ≤ m_j / R ^ j` for every `j`. -/
+theorem IsQuadraticDifferentialOrbit.limit_Ioi_le (hP : IsQuadraticDifferentialOrbit P ρ γ)
+    (hρ : 2 ≤ ρ) (hγ : 0 ≤ γ) (ν : ℕ → ProbabilityMeasure ℝ) {m : ℕ → ℕ}
+    (hm : Tendsto m atTop atTop)
+    (hν : ∀ k, (ν k : Measure ℝ) = scaledNegRootMeasure (P (m k)) (m k))
+    {μ : ProbabilityMeasure ℝ} (hlim : Tendsto ν atTop (𝓝 μ)) {R : ℝ} (hR : 0 < R) (j : ℕ) :
+    (μ : Measure ℝ) (Set.Ioi R) ≤ ENNReal.ofReal (quadraticOrbitLimitMoment ρ j / R ^ j) :=
+  let ⟨h0, hint, hmom⟩ := hP.moment_hyps hρ hγ ν hm hν
+  limit_Ioi_le_of_moments h0 hint hmom hlim hR j
+
+/-- Every weak limit of empirical root measures gives no mass to `(R, ∞)` for `R > 4 ρ`. -/
+theorem IsQuadraticDifferentialOrbit.limit_Ioi_eq_zero (hP : IsQuadraticDifferentialOrbit P ρ γ)
+    (hρ : 2 ≤ ρ) (hγ : 0 ≤ γ) (ν : ℕ → ProbabilityMeasure ℝ) {m : ℕ → ℕ}
+    (hm : Tendsto m atTop atTop)
+    (hν : ∀ k, (ν k : Measure ℝ) = scaledNegRootMeasure (P (m k)) (m k))
+    {μ : ProbabilityMeasure ℝ} (hlim : Tendsto ν atTop (𝓝 μ)) {R : ℝ} (hR : 4 * ρ < R) :
+    (μ : Measure ℝ) (Set.Ioi R) = 0 := by
+  have hR0 : 0 < R := by linarith
+  refine measure_Ioi_of_le_tendsto (hP.limit_Ioi_le hρ hγ ν hm hν hlim hR0) (fun j => ?_)
+    (tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity) ((div_lt_one hR0).2 hR))
+  rw [div_pow]
+  exact div_le_div_of_nonneg_right (quadraticOrbitLimitMoment_le hρ j) (by positivity)
+
+/-- **Compact support of the limit.**  Every weak limit of empirical root measures along ranks
+tending to infinity lives on `[0, 4 ρ]`. -/
+theorem IsQuadraticDifferentialOrbit.limit_compl_Icc (hP : IsQuadraticDifferentialOrbit P ρ γ)
+    (hρ : 2 ≤ ρ) (hγ : 0 ≤ γ) (ν : ℕ → ProbabilityMeasure ℝ) {m : ℕ → ℕ}
+    (hm : Tendsto m atTop atTop)
+    (hν : ∀ k, (ν k : Measure ℝ) = scaledNegRootMeasure (P (m k)) (m k))
+    {μ : ProbabilityMeasure ℝ} (hlim : Tendsto ν atTop (𝓝 μ)) :
+    (μ : Measure ℝ) (Set.Icc 0 (4 * ρ))ᶜ = 0 :=
+  let ⟨h0, hint, hmom⟩ := hP.moment_hyps hρ hγ ν hm hν
+  limit_compl_Icc_of_moments h0 hint hmom (by linarith) (quadraticOrbitLimitMoment_le hρ) hlim
+
+/-- **Moments of the limit.**  Every weak limit `μ` of empirical root measures along ranks
+tending to infinity has the limiting moments: `∫ y ^ j dμ = m_j` for every `j`. -/
+theorem IsQuadraticDifferentialOrbit.integral_pow_limit (hP : IsQuadraticDifferentialOrbit P ρ γ)
+    (hρ : 2 ≤ ρ) (hγ : 0 ≤ γ) (ν : ℕ → ProbabilityMeasure ℝ) {m : ℕ → ℕ}
+    (hm : Tendsto m atTop atTop)
+    (hν : ∀ k, (ν k : Measure ℝ) = scaledNegRootMeasure (P (m k)) (m k))
+    {μ : ProbabilityMeasure ℝ} (hlim : Tendsto ν atTop (𝓝 μ)) (j : ℕ) :
+    ∫ y, y ^ j ∂(μ : Measure ℝ) = quadraticOrbitLimitMoment ρ j :=
+  let ⟨h0, hint, hmom⟩ := hP.moment_hyps hρ hγ ν hm hν
+  integral_pow_limit_of_moments h0 hint hmom (by linarith) (quadraticOrbitLimitMoment_le hρ)
+    hlim j
+
 /-- **Weak convergence of the empirical root measures (issue #2114).**  Let `2 ≤ ρ`, `0 ≤ γ`,
 and let `ν k` be the empirical root distributions of rows `m k` with `m k → ∞` (for example
 `m k = k + 1`, the full sequence).  Then `ν k` converges weakly to a probability measure `μ` on
@@ -502,25 +597,10 @@ theorem IsQuadraticDifferentialOrbit.tendsto_rootMeasure (hP : IsQuadraticDiffer
     (hν : ∀ k, (ν k : Measure ℝ) = scaledNegRootMeasure (P (m k)) (m k)) :
     ∃ μ : ProbabilityMeasure ℝ, (μ : Measure ℝ) (Set.Icc 0 (4 * ρ))ᶜ = 0 ∧
       (∀ j : ℕ, ∫ y, y ^ j ∂(μ : Measure ℝ) = quadraticOrbitLimitMoment ρ j) ∧
-      Tendsto ν atTop (𝓝 μ) := by
-  obtain ⟨μ, φ, hφ, hlim⟩ := hP.tendsto_subseq_rootMeasure hρ hγ ν m hν
-  have hmφ : Tendsto (m ∘ φ) atTop atTop := hm.comp hφ.tendsto_atTop
-  have hνφ : ∀ k, ((ν ∘ φ) k : Measure ℝ) =
-      scaledNegRootMeasure (P ((m ∘ φ) k)) ((m ∘ φ) k) := fun k => hν (φ k)
-  refine ⟨μ, hP.limit_compl_Icc hρ hγ _ hmφ hνφ hlim, hP.integral_pow_limit hρ hγ _ hmφ hνφ hlim,
-    tendsto_of_subseq_tendsto fun ns hns => ?_⟩
-  obtain ⟨μ', ψ, hψ, hlim'⟩ :=
-    hP.tendsto_subseq_rootMeasure hρ hγ (ν ∘ ns) (m ∘ ns) fun k => hν (ns k)
-  have hmψ : Tendsto (m ∘ ns ∘ ψ) atTop atTop := (hm.comp hns).comp hψ.tendsto_atTop
-  have hνψ : ∀ k, ((ν ∘ ns ∘ ψ) k : Measure ℝ) =
-      scaledNegRootMeasure (P ((m ∘ ns ∘ ψ) k)) ((m ∘ ns ∘ ψ) k) := fun k => hν _
-  have heq : μ' = μ := by
-    refine ProbabilityMeasure.toMeasure_injective (eq_of_integral_pow_eq_of_compl_Icc
-      (hP.limit_compl_Icc hρ hγ _ hmψ hνψ hlim') (hP.limit_compl_Icc hρ hγ _ hmφ hνφ hlim)
-      fun j => ?_)
-    rw [hP.integral_pow_limit hρ hγ _ hmψ hνψ hlim', hP.integral_pow_limit hρ hγ _ hmφ hνφ hlim]
-  rw [← heq]
-  exact ⟨ψ, hlim'⟩
+      Tendsto ν atTop (𝓝 μ) :=
+  let ⟨h0, hint, hmom⟩ := hP.moment_hyps hρ hγ ν hm hν
+  exists_tendsto_of_tendsto_integral_pow (by linarith) h0 hint hmom
+    (quadraticOrbitLimitMoment_le hρ)
 
 /-- **The limit does not depend on `γ`.**  Weak limits of empirical root measures of two orbits
 with the same `ρ ≥ 2` (and possibly different `γ, γ' ≥ 0`) coincide. -/

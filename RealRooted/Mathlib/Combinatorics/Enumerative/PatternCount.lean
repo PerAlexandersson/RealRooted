@@ -46,18 +46,8 @@ theorem patternCount_eq_zero_iff [LT α] [LT β]
 private theorem sublistsLen_map (f : α → β) (n : ℕ) (l : List α) :
     (l.map f).sublistsLen n = (l.sublistsLen n).map (List.map f) := by
   induction l generalizing n with
-  | nil =>
-    cases n <;> simp
-  | cons a l ih =>
-    cases n with
-    | zero =>
-      simp
-    | succ n =>
-      simp only [List.map_cons]
-      rw [List.sublistsLen_succ_cons, List.sublistsLen_succ_cons, ih (n + 1),
-        ih n]
-      simp only [List.map_append, List.map_map]
-      congr 1
+  | nil => cases n <;> simp
+  | cons a l ih => cases n <;> simp [List.sublistsLen_succ_cons, ih, Function.comp_def]
 
 /-- Strictly decreasing relabellings preserve pattern counts after relabelling
 both the word and the pattern. -/

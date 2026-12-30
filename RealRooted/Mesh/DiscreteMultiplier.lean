@@ -45,14 +45,11 @@ private theorem stablePencil_sub_of_stable {p q : ℝ[X]}
   have hw0 : w ≠ 0 := by
     rintro rfl
     simp at hw
-  have hu : 0 < (-w⁻¹ - 1).im := by simpa using neg_inv_im_pos hw
-  apply h z (-w⁻¹ - 1) hz hu
+  refine h z (-w⁻¹ - 1) hz (by simpa using neg_inv_im_pos hw) ?_
   have hmap : complexify (p - q) = complexify p - complexify q := by simp [complexify]
   rw [hmap, eval_sub] at hzero
-  have hinv : w * w⁻¹ = 1 := mul_inv_cancel₀ hw0
-  have hmul : w * ((complexify q).eval z + (-w⁻¹ - 1) * (complexify p).eval z) = 0 := by
-    linear_combination (-1 : ℂ) * hzero + (-(complexify p).eval z) * hinv
-  exact (mul_eq_zero.mp hmul).resolve_left hw0
+  field_simp
+  linear_combination -hzero
 
 /-- If `q + w p` is stable, then so is `q + w (p - q)`. -/
 private theorem stablePencil_left_sub_of_stable {p q : ℝ[X]}

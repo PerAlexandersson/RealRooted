@@ -351,16 +351,13 @@ theorem strictInterl_narayanaInterpolation_succ {theta : ℝ}
     (htheta : -1 < theta) (n : ℕ) :
     StrictInterl (narayanaInterpolation theta n)
       (narayanaInterpolation theta (n + 1)) := by
-  rw [← gammaTransform_continuousNarayanaGamma htheta,
-    ← gammaTransform_continuousNarayanaGamma htheta]
-  exact
+  simpa only [gammaTransform_continuousNarayanaGamma htheta] using
     (strictInterl_gammaTransform_succ_iff
-      (natDegree_continuousNarayanaGamma_le theta n)
-      (natDegree_continuousNarayanaGamma_le theta (n + 1))
+      (natDegree_continuousNarayanaGamma_le theta n) (natDegree_continuousNarayanaGamma_le theta _)
       (continuousNarayanaGamma_hasNonnegCoeffs htheta n)
       (continuousNarayanaGamma_hasNonnegCoeffs htheta (n + 1))
-      (by rw [continuousNarayanaGamma_coeff_zero]; norm_num)
-      (by rw [continuousNarayanaGamma_coeff_zero]; norm_num)).2
+      ((continuousNarayanaGamma_coeff_zero theta _).trans_ne one_ne_zero)
+      ((continuousNarayanaGamma_coeff_zero theta _).trans_ne one_ne_zero)).2
         (strictInterl_continuousNarayanaGamma_succ htheta n)
 
 /-- Strict root data for two consecutive continuous Narayana interpolation

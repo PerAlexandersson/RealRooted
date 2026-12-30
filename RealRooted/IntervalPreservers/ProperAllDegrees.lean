@@ -59,17 +59,11 @@ theorem complex_preserves_iff_tests_proper (T : ℂ[X] →ₗ[ℂ] ℂ[X]) (n : 
       Admissible J (T (X ^ i * (X - 1) ^ j * (X - C (t : ℂ)) ^ m)) := by
   constructor
   · intro h i j m hsum t ht
-    apply h _ (by rw [test_natDegree]; exact hsum)
-    have htest : PassesTests (i + j + m) (Icc (0 : ℝ) 1) LinearMap.id := by
-      intro a b c _ s hs
-      have hr := ((RealRooted.IsRealRootedIn.X_sub_C
-        (S := Icc (0 : ℝ) 1) (r := 0) (by simp)).pow a).mul
-        ((RealRooted.IsRealRootedIn.X_sub_C
-          (S := Icc (0 : ℝ) 1) (r := 1) (by simp)).pow b)
-      have hr' := hr.mul ((RealRooted.IsRealRootedIn.X_sub_C hs).pow c)
-      have h := (admissible_complexify_iff _ _).mpr (Or.inr hr')
-      simpa [complexify] using h
-    exact htest i j m rfl t ht
+    refine h _ (by rw [test_natDegree]; exact hsum) ?_
+    have hr := (((RealRooted.IsRealRootedIn.X_sub_C (S := Icc (0 : ℝ) 1) (r := 0)
+      (by simp)).pow i).mul ((RealRooted.IsRealRootedIn.X_sub_C (S := Icc (0 : ℝ) 1) (r := 1)
+      (by simp)).pow j)).mul ((RealRooted.IsRealRootedIn.X_sub_C ht).pow m)
+    simpa [complexify] using (admissible_complexify_iff _ _).mpr (Or.inr hr)
   · intro h p hp hadm
     by_cases hp0 : p = 0
     · simpa only [hp0, map_zero] using admissible_zero J
@@ -78,9 +72,7 @@ theorem complex_preserves_iff_tests_proper (T : ℂ[X] →ₗ[ℂ] ℂ[X]) (n : 
       have hdegree := congrArg natDegree heq
       rw [natDegree_smul _ (leadingCoeff_ne_zero.mpr hp0), natDegree_map] at hdegree
       exact hdegree.symm
-    have htest : PassesTests q.natDegree J T := by
-      intro i j m hsum t ht
-      exact h i j m (by lia) t ht
+    have htest : PassesTests q.natDegree J T := fun i j m hsum t ht => h i j m (by lia) t ht
     have hqad := (admissible_complexify_iff _ _).mpr (Or.inr hqr)
     have hqmapne : complexify q ≠ 0 := by simpa [complexify] using hqm.ne_zero
     have hout := complex_exact_degree_of_tests_proper q.natDegree J hJ T htest (complexify q)

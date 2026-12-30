@@ -331,12 +331,8 @@ theorem threeBidiagonalProduction_charpoly_add_three
           (H (n + 2)).charpoly -
         C (threeBidiagonalSub d₀ s₀ d₁ s₁ d₂ s₂ (n + 1)) * (H (n + 1)).charpoly -
           C (s₀ (n + 1) * s₁ n * d₂ n) * (H n).charpoly := by
-  dsimp only
   simp_rw [threeBidiagonalProduction_eq_tetradiagonalMatrix d₀ s₀ d₁ s₁ d₂ s₂ hu]
-  simpa using RealRooted.tetradiagonalMatrix_charpoly_add_three
-    (threeBidiagonalDiag d₀ s₀ d₁ s₁ d₂ s₂)
-    (fun i => threeBidiagonalSub d₀ s₀ d₁ s₁ d₂ s₂ (i - 1))
-    (fun i => s₀ (i - 1) * s₁ (i - 2) * d₂ (i - 2)) n
+  exact RealRooted.tetradiagonalMatrix_charpoly_add_three _ _ _ n
 
 /-- The empty leading characteristic polynomial is one. -/
 theorem threeBidiagonalProduction_charpoly_zero (d₀ s₀ d₁ s₁ d₂ s₂ : ℕ → R) :

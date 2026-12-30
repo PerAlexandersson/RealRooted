@@ -240,16 +240,12 @@ theorem S_succ_shift_sub_eq {a : ℕ → ℝ} (hA : ∀ n m, A a n m ≠ 0) (m n
 private lemma tc_alt (b : ℕ → ℝ) (n i j : ℕ) :
     tc (fun k => (-1) ^ k * b k) ((n : ℤ) + i - j) =
       (-1) ^ (n + i) * ((-1) ^ j * tc b ((n : ℤ) + i - j)) := by
-  unfold tc
+  simp only [tc]
   split_ifs with h
-  · obtain ⟨k, hk⟩ : ∃ k : ℕ, ((n : ℤ) + i - j) = k :=
-      ⟨_, (Int.toNat_of_nonneg h).symm⟩
-    rw [hk, Int.toNat_natCast]
-    have hk' : k + j = n + i := by lia
-    rw [← hk']
-    change (-1) ^ k * b k = _
-    have hp : ((-1 : ℝ) ^ j) * (-1) ^ j = 1 := by rw [← pow_add, ← two_mul, pow_mul]; simp
-    rw [pow_add]
+  · have hk : ((n : ℤ) + i - j).toNat + j = n + i := by lia
+    generalize ((n : ℤ) + i - j).toNat = k at hk ⊢
+    rw [← hk, pow_add]
+    have hp : ((-1 : ℝ) ^ j) * (-1) ^ j = 1 := by simp [← mul_pow]
     linear_combination (-(-1 : ℝ) ^ k * b k) * hp
   · simp
 

@@ -56,33 +56,24 @@ theorem exists_separation_margin (n i j m : ℕ) (hlen : i + j + m = n) (t : ℝ
     ∃ C : ℝ, 0 ≤ C ∧ ∃ ε : ℝ, 0 < ε ∧
       ∀ u : Fin n → ℝ, (∀ k, u k ∈ Icc (0 : ℝ) 1) → tupleCoefficients n u ∈ K →
         ε < separationDefect j m t (List.ofFn u) + C * endpointPenalty n j m (tupleInput u) := by
-  let A : Set (Fin n → ℝ) := {u | (∀ k, u k ∈ Icc (0 : ℝ) 1) ∧
-    tupleCoefficients n u ∈ K}
-  have hA : IsCompact A := (isCompact_rootCube n).inter_right
-    (hK.preimage (continuous_tupleCoefficients n))
-  have hHnn : ∀ u ∈ A, 0 ≤ endpointPenalty n j m (tupleInput u) := by
-    intro u hu
-    simpa only [tupleInput, List.length_ofFn] using
-      endpointPenalty_nonneg (List.ofFn u) (by simpa using hu.1) j m
+  let A : Set (Fin n → ℝ) := {u | (∀ k, u k ∈ Icc (0 : ℝ) 1) ∧ tupleCoefficients n u ∈ K}
   have hFpos : ∀ u ∈ A, endpointPenalty n j m (tupleInput u) = 0 →
       0 < separationDefect j m t (List.ofFn u) := by
     intro u hu hzero
     have h := separationDefect_on_zero_penalty (List.ofFn u) (by simpa using hu.1)
       i j m t (by simpa using hlen) (by simpa only [List.length_ofFn, tupleInput] using hzero)
-    apply lt_of_le_of_ne h.1
-    intro hz
-    have heq := h.2 hz.symm
-    apply hmiss
-    have hcoeff : tupleCoefficients n u = (fun k : Fin (n + 1) =>
-        (X ^ i * (X - 1) ^ j * (X - C t) ^ m : ℝ[X]).coeff k) := by
-      funext k
-      exact congrArg (fun p : ℝ[X] => p.coeff k) heq
-    exact hcoeff ▸ hu.2
-  obtain ⟨C, hC, ε, hε, hmargin⟩ := exists_positive_penalty A hA
+    refine lt_of_le_of_ne h.1 fun hz => hmiss ?_
+    convert hu.2 using 1
+    exact funext fun k => (congrArg (·.coeff k) (h.2 hz.symm)).symm
+  obtain ⟨C, hC, ε, hε, hmargin⟩ := exists_positive_penalty A
+    ((isCompact_rootCube n).inter_right (hK.preimage (continuous_tupleCoefficients n)))
     (fun u => separationDefect j m t (List.ofFn u))
     (fun u => endpointPenalty n j m (tupleInput u))
     (continuous_separationDefect n j m t)
-    (continuous_functional_tupleInput n (endpointPenalty n j m)) hHnn hFpos
+    (continuous_functional_tupleInput n (endpointPenalty n j m))
+    (fun u hu => by
+      simpa only [tupleInput, List.length_ofFn] using
+        endpointPenalty_nonneg (List.ofFn u) (by simpa using hu.1) j m) hFpos
   exact ⟨C, hC, ε, hε, fun u hu hKu => hmargin u ⟨hu, hKu⟩⟩
 
 /-- The moment defect vanishes on the required root multiset (`t:sharp`). -/
