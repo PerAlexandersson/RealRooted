@@ -108,14 +108,11 @@ theorem preservesRealStability_of_negRight_transcendentalSymbol_stableLimit
     (hT : IsRealStableLimit
       (negRightFamily (realTranscendentalSymbolPolynomial T))) :
     PreservesRealStability T := by
-  have hreflected : IsRealStableLimit
-      (realTranscendentalSymbolPolynomial (sourceNegatedRealOperator T)) := by
-    rwa [realTranscendentalSymbolPolynomial_sourceNegatedRealOperator]
-  have hpreserves :=
-    preservesRealStability_of_realTranscendentalSymbol_stableLimit
-      (sourceNegatedRealOperator T) hreflected
   intro p hp
-  have hout := hpreserves (sourceNegation p) (MvRealStable.sourceNegation hp)
+  have hout := preservesRealStability_of_realTranscendentalSymbol_stableLimit
+    (sourceNegatedRealOperator T)
+    (by rwa [realTranscendentalSymbolPolynomial_sourceNegatedRealOperator])
+    (sourceNegation p) (MvRealStable.sourceNegation hp)
   change MvRealStableOrZero (T (sourceNegation (sourceNegation p))) at hout
   rwa [sourceNegation_involutive] at hout
 

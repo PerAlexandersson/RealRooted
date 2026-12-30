@@ -48,15 +48,10 @@ theorem pow_mul_le (hsep : IsMultiplicativelySeparatedOn q g n) (hq : 0 ≤ q)
   induction m with
   | zero => simp
   | succ m ih =>
-      have hmul : q * (q ^ m * g i) ≤ q * g (i + m) :=
-        mul_le_mul_of_nonneg_left (ih (by lia)) hq
       calc
-        q ^ (m + 1) * g i = q * (q ^ m * g i) := by
-          rw [pow_succ]
-          ring
-        _ ≤ q * g (i + m) := hmul
-        _ ≤ g (i + m + 1) := hsep (i + m) (by lia)
-        _ = g (i + (m + 1)) := by congr 1
+        q ^ (m + 1) * g i = q * (q ^ m * g i) := by ring
+        _ ≤ q * g (i + m) := mul_le_mul_of_nonneg_left (ih (by lia)) hq
+        _ ≤ g (i + (m + 1)) := hsep (i + m) (by lia)
 
 /-- A later-to-earlier ratio dominates the corresponding power of the
 separation factor. -/

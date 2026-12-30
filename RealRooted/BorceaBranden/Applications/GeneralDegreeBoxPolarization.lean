@@ -778,11 +778,8 @@ private theorem prod_blockSupport_compl_eq
       ∏ j : Fin (κ i),
         if b.1 ⟨i, j⟩ = 0 then
           MvPolynomial.X (R := ℂ) (⟨i, j⟩ : PolarizedSource κ) else 1 := by
-  classical
-  rw [Finset.compl_eq_univ_sdiff, Finset.sdiff_eq_filter,
-    Finset.prod_filter]
-  apply Finset.prod_congr rfl
-  intro j _hj
+  rw [Finset.compl_eq_univ_sdiff, Finset.sdiff_eq_filter, Finset.prod_filter]
+  refine Finset.prod_congr rfl fun j _ => ?_
   have hle := b.2 ⟨i, j⟩
   interval_cases h : b.1 ⟨i, j⟩ <;> simp [exponentBlockSupports, h]
 

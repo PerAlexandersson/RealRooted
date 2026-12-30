@@ -35,16 +35,10 @@ theorem pow_le_intervalRow_leadingCoeff {d : ℝ} (hd : 0 < d) (n : ℕ) :
   induction n with
   | zero => simp [intervalRow]
   | succ n ih =>
+      have hL := (intervalRow_natDegree_and_leadingCoeff_pos hd n).2
       rw [intervalRow_leadingCoeff_succ hd, pow_succ]
-      have hfactor : 2 * d ≤ (2 * n + 1) * (2 * n + 2 * d) := by
-        nlinarith [Nat.cast_nonneg (α := ℝ) n]
-      calc
-        _ ≤ (intervalRow d n).leadingCoeff * (2 * d) :=
-          mul_le_mul_of_nonneg_right ih (by linarith)
-        _ ≤ _ := by
-          rw [mul_comm (intervalRow d n).leadingCoeff]
-          exact mul_le_mul_of_nonneg_right hfactor
-            (intervalRow_natDegree_and_leadingCoeff_pos hd n).2.le
+      nlinarith [mul_le_mul_of_nonneg_right ih (by positivity : (0 : ℝ) ≤ 2 * d),
+        mul_nonneg (by positivity : (0 : ℝ) ≤ n * (4 * n + 4 * d + 2)) hL.le]
 
 /-- Translation does not change the base tanh coefficient's leader. -/
 theorem leadingCoeff_coeff_even_tanhKernel (d : ℝ) (n : ℕ) :

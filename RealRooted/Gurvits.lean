@@ -181,16 +181,13 @@ theorem prod_gurvitsFactor_mul_capacity_le_coeffIter :
       p.totalDegree ≤ k →
       (∏ i ∈ Finset.range k, gurvitsFactor (i + 1)) * capacity p ≤ coeffIter k p := by
   intro k p hs hnn hdeg
-  have h := prod_gurvitsFactor_min_mul_capacity_le_coeffIter k p (fun _ => k) hs hnn hdeg
-    fun i => (degreeOf_le_totalDegree p i).trans hdeg
-  have hprod : ∏ i : Fin k, gurvitsFactor (min k (k - i)) =
-      ∏ i ∈ Finset.range k, gurvitsFactor (i + 1) := by
-    rw [← Fin.prod_univ_eq_prod_range fun i => gurvitsFactor (i + 1)]
-    refine Fintype.prod_equiv Fin.revPerm _ _ fun i => ?_
-    rw [Fin.revPerm_apply, Fin.val_rev]
-    congr 1
-    lia
-  rwa [hprod] at h
+  convert prod_gurvitsFactor_min_mul_capacity_le_coeffIter k p (fun _ => k) hs hnn hdeg
+    (fun i => (degreeOf_le_totalDegree p i).trans hdeg) using 2
+  rw [← Fin.prod_univ_eq_prod_range fun i => gurvitsFactor (i + 1)]
+  refine Fintype.prod_equiv Fin.revPerm _ _ fun i => ?_
+  rw [Fin.revPerm_apply, Fin.val_rev]
+  congr 1
+  lia
 
 /-- `∏ i, ∑ j, A i j * x j` is real stable or zero for an entrywise nonnegative `A`: a row with a
 positive entry gives a real-stable linear form, and a zero row makes the product zero. -/

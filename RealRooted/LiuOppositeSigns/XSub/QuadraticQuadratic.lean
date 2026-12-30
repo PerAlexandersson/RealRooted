@@ -261,12 +261,8 @@ theorem positiveSplitSameDegreeTranslatedXSubRightFamily_of_right_natDegree_two
     (hgdeg : g.natDegree = 2) :
     ∀ μ : ℝ, 0 < μ →
       (X * f.comp (X + C r) - C μ * g.comp (X + C r)).Splits := by
-  intro μ hμ
-  have hfdeg : f.natDegree = 2 := by lia
-  have hFdeg : (f.comp (X + C r)).natDegree = 2 := by simpa [Polynomial.natDegree_comp] using hfdeg
-  have hGdeg : (g.comp (X + C r)).natDegree = 2 := by simpa [Polynomial.natDegree_comp] using hgdeg
-  exact splits_X_mul_sub_C_mul_of_positiveSplit_natDegree_two_two
-    (hpair.comp_X_add_C r) hfnn hgnn hFdeg hGdeg hμ
+  refine fun μ hμ => splits_X_mul_sub_C_mul_of_positiveSplit_natDegree_two_two
+    (hpair.comp_X_add_C r) hfnn hgnn ?_ ?_ hμ <;> rw [natDegree_comp, natDegree_X_add_C] <;> lia
 
 /-- Endpoint cases through right degree two for the same-degree
 sign-normalized x-subtraction leaf. -/
