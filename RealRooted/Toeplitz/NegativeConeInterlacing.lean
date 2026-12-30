@@ -25,7 +25,8 @@ Let `b(z) = -A z⁻³ + U z⁻¹ + V z - B z³`, `U = δ + 6A + 3B`, `V = δ + 3
   issue for `(A, B)` and `(B, A)` on `0 < x < L`.
 
 The separation premise itself (radial zero barrier and Bernstein certificate in the issue) is
-not formalized; this is the only hypothesis beyond the cone conditions.
+proved in `RealRooted.Toeplitz.NegativeConeSeparation`, which gives the unconditional
+`strictInterlacing_negativeConeCharpoly`.
 -/
 
 public section
@@ -439,7 +440,7 @@ theorem strictInterlacing_of_turan {p : ℕ → ℝ[X]} {L : ℝ} (hL : 0 < L)
 `-A (1 + R z)(1 - P z)(1 - 2c z + (c² + d²) z²)(1 - a₁ z)(1 + a₂ z)` with `R > 0`, `c > 0`,
 `c + |d| ≤ P` and `0 ≤ a₂ ≤ a₁`. In the notation of the issue, `c + |d| ≤ P` is
 `ρ / r₊ ≥ cos θ + sin θ`; for the exchanged parameters `(B, A)` it is `s₊ / ρ ≥ cos θ + sin θ`. -/
-def NegativeConeSeparated (A B δ x : ℝ) : Prop :=
+@[expose] def NegativeConeSeparated (A B δ x : ℝ) : Prop :=
   ∃ R P c d a₁ a₂ : ℝ, 0 < R ∧ 0 < c ∧ c + |d| ≤ P ∧ 0 ≤ a₂ ∧ a₂ ≤ a₁ ∧
     negativeConeSexticReal A B δ - C x * X ^ 3 = C (-A) * ((1 + C R * X) *
       ((1 - C P * X) * (1 - C (2 * c) * X + C (c ^ 2 + d ^ 2) * X ^ 2) *

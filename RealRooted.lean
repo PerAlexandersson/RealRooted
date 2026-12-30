@@ -3538,3 +3538,7 @@ public import RealRooted.Interlacing.QuadraticOrbitCubeRootEdge
 public import RealRooted.Interlacing.QuadraticOrbitLowerSolution
 public import RealRooted.Toeplitz.NegativeConeCorner
 public import RealRooted.Toeplitz.NegativeConeInterlacing
+public import RealRooted.IntervalDifferential.DiagonalQuadraticPair
+public import RealRooted.SelectedBranchCollision
+public import RealRooted.Toeplitz.NegativeConeCertificate
+public import RealRooted.Toeplitz.NegativeConeSeparation
