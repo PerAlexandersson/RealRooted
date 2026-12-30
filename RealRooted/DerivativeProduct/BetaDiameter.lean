@@ -165,13 +165,10 @@ theorem rootDistance_betaProductList_endpoints {β : ℝ} (hβ : 0 < β) (ds : L
         (ds.sum * (β + ds.sum - 1)) := by
   obtain ⟨hl, hld⟩ := endpoint_factors (ds := ds) 1 (by norm_num)
   simp only [C_1] at hl hld
-  have horder := (rootwiseLE_betaProductList_endpoints hβ hld hl).2
-  rw [horder.rootDistance_eq]
-  have hw := endpoint_root_sum_width hβ ds
-  have hden := (beta_add_total_sub_one_pos hβ hN).ne'
+  rw [(rootwiseLE_betaProductList_endpoints hβ hld hl).2.rootDistance_eq]
   have hNr : (ds.sum : ℝ) ≠ 0 := by exact_mod_cast hN
-  apply (div_eq_div_iff hNr (mul_ne_zero hNr hden)).mpr
-  nlinarith [hw]
+  rw [div_eq_div_iff hNr (mul_ne_zero hNr (beta_add_total_sub_one_pos hβ hN).ne')]
+  nlinarith [endpoint_root_sum_width hβ ds]
 
 /-- Every pair of generalized products of the prescribed degrees satisfies the sharp
 finite normalized root-distance bound, with no restriction on the positive parameter. -/

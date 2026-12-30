@@ -83,13 +83,9 @@ theorem realStability_iff_rankTwo_or_stableLimit_signedSymbol
         IsRealStableLimit (realTranscendentalSymbolPolynomial T) ∨
         IsRealStableLimit
           (negRightFamily (realTranscendentalSymbolPolynomial T)) := by
-  constructor
-  · exact rankTwo_or_signedTranscendentalSymbol_stableLimit_of_preservesRealStability T
-  · rintro (hRank | hPositive | hNegative)
-    · exact hRank.preservesRealStability
-    · exact preservesRealStability_of_realTranscendentalSymbol_stableLimit T hPositive
-    · exact
-        preservesRealStability_of_negRight_transcendentalSymbol_stableLimit
-          T hNegative
+  exact ⟨rankTwo_or_signedTranscendentalSymbol_stableLimit_of_preservesRealStability T,
+    Or.rec (·.preservesRealStability)
+      (Or.rec (preservesRealStability_of_realTranscendentalSymbol_stableLimit T)
+        (preservesRealStability_of_negRight_transcendentalSymbol_stableLimit T))⟩
 
 end RealRooted.BorceaBranden

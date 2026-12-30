@@ -60,13 +60,10 @@ theorem residue_nonneg_of_right_nodup
     (hflc : 0 < f.leadingCoeff) (hglc : 0 < g.leadingCoeff)
     (hfnd : f.roots.Nodup) (s : ℝ) (hsf : s ∈ f.roots) :
     0 ≤ g.eval s / f.derivative.eval s := by
-  have hsroot : f.IsRoot s := isRoot_of_mem_roots hsf
-  have hprod : 0 ≤ g.eval s * f.derivative.eval s :=
-    hgf.eval_mul_eval_derivative_nonneg hglc hflc hsroot
-  have hmult : f.rootMultiplicity s = 1 := by
-    simpa [count_roots] using Multiset.count_eq_one_of_mem hfnd hsf
-  have hder_ne : f.derivative.eval s ≠ 0 :=
-    eval_derivative_ne_zero_of_rootMultiplicity_eq_one hsroot hmult
+  have hsroot := isRoot_of_mem_roots hsf
+  have hprod := hgf.eval_mul_eval_derivative_nonneg hglc hflc hsroot
+  have hder_ne := eval_derivative_ne_zero_of_rootMultiplicity_eq_one hsroot
+    (by simpa [count_roots] using Multiset.count_eq_one_of_mem hfnd hsf)
   rcases lt_or_gt_of_ne hder_ne with hder_neg | hder_pos
   · exact div_nonneg_of_nonpos (by nlinarith) hder_neg.le
   · exact div_nonneg (by nlinarith) hder_pos.le

@@ -21,18 +21,11 @@ namespace RealRooted.TuranHurwitz
 /-- Reversing a finite rising product changes its starting value and contributes a sign. -/
 theorem rising_reverse_mul (b : ℝ) {k j : ℕ} (hj : j ≤ k) :
     rising (1 - b - k) j * rising b (k - j) = (-1 : ℝ) ^ j * rising b k := by
-  have hr : rising (1 - b - k) j =
-      (-1 : ℝ) ^ j * rising (b + ((k - j : ℕ) : ℝ)) j := by
-    calc
-      _ = (ascPochhammer ℝ j).eval (-(b + k - 1)) := by
-        congr 1
-        ring
-      _ = (-1 : ℝ) ^ j * (descPochhammer ℝ j).eval (b + k - 1) :=
-        ascPochhammer_eval_neg_eq_descPochhammer ℝ _ _
-      _ = _ := by
-        rw [descPochhammer_eval_eq_ascPochhammer, Nat.cast_sub hj]
-        congr 2
-        ring
+  have hr := ascPochhammer_eval_neg_eq_descPochhammer ℝ (b + k - 1) j
+  rw [descPochhammer_eval_eq_ascPochhammer, show -(b + k - 1) = 1 - b - k by ring,
+    show b + k - 1 - j + 1 = b + ((k - j : ℕ) : ℝ) by
+      linarith [Nat.cast_sub (R := ℝ) hj]] at hr
+  change rising (1 - b - k) j = (-1 : ℝ) ^ j * rising (b + ((k - j : ℕ) : ℝ)) j at hr
   rw [hr, mul_assoc, mul_comm _ (rising b (k - j)), ← rising_add, Nat.sub_add_cancel hj]
 
 /-- The exact reciprocal rising-factorial convolution, valid at every even index. -/

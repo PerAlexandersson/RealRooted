@@ -203,16 +203,11 @@ theorem rookPolynomial_eq_chainPolynomial_reflect {B : FiniteSkewBoard} {N : ℕ
     B.rookPolynomial = chainPolynomial incRel (B.cells.image fun p => (p.1, N - p.2)) := by
   rw [rookPolynomial_eq_chainPolynomial, chainPolynomial_image]
   · rintro ⟨a, b⟩ ha ⟨c, d⟩ hc h
-    simp only [Prod.mk.injEq] at h
-    have := hB _ ha
-    have := hB _ hc
-    simp only [Prod.mk.injEq]
-    lia
+    simp only [Prod.mk.injEq] at h ⊢
+    lia [hB _ ha, hB _ hc]
   · rintro ⟨a, b⟩ ha ⟨c, d⟩ hc
-    have := hB _ ha
-    have := hB _ hc
     simp only [incRel, nestRel]
-    lia
+    lia [hB _ ha, hB _ hc]
 
 end FiniteSkewBoard
 

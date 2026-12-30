@@ -101,16 +101,9 @@ theorem positive_and_ratio_of_recurrence (f a b : ℕ → ℝ) (c : ℝ)
     (step : ∀ n, f (n + 2) = a n * f (n + 1) + b n * f n)
     (ha : ∀ n, c ≤ a n) (hab : ∀ n, 0 ≤ c * (a n - c) + b n) :
     ∀ n, 0 < f n ∧ c * f n ≤ f (n + 1) := by
-  intro n
-  induction n with
-  | zero => exact ⟨h0, h1⟩
-  | succ n ih =>
-    have hp : 0 < f (n + 1) := lt_of_lt_of_le (mul_pos hc ih.1) ih.2
-    refine ⟨hp, ?_⟩
-    rw [step n]
-    have hm := mul_le_mul_of_nonneg_left ih.2 (sub_nonneg.mpr (ha n))
-    have hr := mul_nonneg (hab n) (le_of_lt ih.1)
-    nlinarith only [hm, hr]
+  refine Nat.rec ⟨h0, h1⟩ fun n ih => ⟨lt_of_lt_of_le (mul_pos hc ih.1) ih.2, ?_⟩
+  rw [step n]
+  nlinarith [mul_le_mul_of_nonneg_left ih.2 (sub_nonneg.2 (ha n)), mul_nonneg (hab n) ih.1.le]
 
 /-- A separate positive prefix permits a recurrence beginning at a later initial window. -/
 theorem positive_of_shifted_recurrence (f a b : ℕ → ℝ) (start : ℕ) (c : ℝ)
@@ -122,12 +115,9 @@ theorem positive_of_shifted_recurrence (f a b : ℕ → ℝ) (start : ℕ) (c : 
     ∀ n, 0 < f n := by
   have tail := positive_and_ratio_of_recurrence (fun n => f (start + n)) a b c hc
     (by simpa using h0) (by simpa using h1)
-    (by intro n; simpa only [Nat.add_assoc] using step n) ha hab
-  intro n
-  by_cases hn : n < start
-  · exact hprefix n hn
-  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_gt hn)
-    exact (tail k).1
+    (fun n => by simpa only [Nat.add_assoc] using step n) ha hab
+  refine fun n => (lt_or_ge n start).elim (hprefix n) fun hn => ?_
+  simpa [Nat.add_sub_cancel' hn] using (tail (n - start)).1
 
 /-- A positive evaluation cone certifies nonzeroness independently of coefficient signs. -/
 theorem ne_zero_of_evaluation_cone {P : ℕ → ℝ[X]} (x sign : ℝ)

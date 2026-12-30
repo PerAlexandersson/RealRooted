@@ -55,18 +55,9 @@ are retained, so multiple roots and zero coefficients are allowed. -/
 theorem rightPositive_iff_exists_hasseDeriv {p : ℝ[X]} {r : ℝ} :
     p.RightPositive r ↔ ∃ k ≤ p.natDegree, 0 < (hasseDeriv k p).eval r ∧
       ∀ j < k, (hasseDeriv j p).eval r = 0 := by
-  rw [rightPositive_iff_exists_coeff]
-  constructor
-  · rintro ⟨k, hk, hzero⟩
-    have hdeg := le_natDegree_of_ne_zero hk.ne'
-    rw [natDegree_taylor] at hdeg
-    exact ⟨k, hdeg, by rwa [← taylor_coeff], fun j hj => by
-      rw [← taylor_coeff]
-      exact hzero j hj⟩
-  · rintro ⟨k, _, hk, hzero⟩
-    exact ⟨k, by rwa [taylor_coeff], fun j hj => by
-      rw [taylor_coeff]
-      exact hzero j hj⟩
+  simp only [rightPositive_iff_exists_coeff, ← taylor_coeff]
+  refine ⟨fun ⟨k, hk, hzero⟩ => ⟨k, ?_, hk, hzero⟩, fun ⟨k, _, h⟩ => ⟨k, h⟩⟩
+  simpa [natDegree_taylor] using le_natDegree_of_ne_zero hk.ne'
 
 /-- The Taylor sign is the value of the remaining factor after removing the
 full power of `X - r`. No squarefree hypothesis is needed. -/
