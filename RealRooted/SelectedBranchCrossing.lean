@@ -34,6 +34,8 @@ parameters, i.e. of the roots of the specialized polynomials.
 * `RealRooted.selected_branch_crossing_interlace_rev`: the same in the reversed direction.
 
 The `_of_isRoot` variants only assume that the specialization vanishes at every crossing.
+Weakly ordered branches, with roots counted with multiplicity, are treated in
+`RealRooted.SelectedBranchMultiplicity`.
 -/
 
 public section
