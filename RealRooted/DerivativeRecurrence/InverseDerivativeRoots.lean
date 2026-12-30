@@ -41,8 +41,9 @@ As in `InverseDerivative`, the Lean index is shifted by one: `num θ a lam n = T
 * `boundaryCert_zero`, `aroots_num_zero_re_neg`: the certificate holds for `T₁`, so every
   zero of `T₁` has negative real part.
 
-The certificate itself for `m ≥ 2` (the positive inverse-series lemma of the issue, which uses
-the window `1 - θ/2 ≤ λⱼ² ≤ 2/θ`) is not formalized here.
+The certificate for every `m` under the window `1 - θ/2 ≤ λⱼ² ≤ 2/θ` is
+`boundaryCert_of_window` in `DerivativeRecurrence/InverseDerivativeCert.lean`, which also
+states the unconditional root count and interlacing.
 -/
 
 @[expose] public section
