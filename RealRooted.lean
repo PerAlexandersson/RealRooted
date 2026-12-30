@@ -3519,3 +3519,6 @@ public import RealRooted.CombinatorialExamples.RossiPermutohedronResidue
 public import RealRooted.CombinatorialExamples.RossiPermutohedronRootBound
 public import RealRooted.Interlacing.QuadraticOrbitCriticalStrip
 public import RealRooted.Interlacing.QuadraticOrbitEdges
+public import RealRooted.DerivativeRecurrence.LogDerivative
+public import RealRooted.Interlacing.EuclidScaled
+public import RealRooted.ThreeTermRecurrence.ExceptionalRoot
