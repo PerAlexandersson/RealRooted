@@ -3425,6 +3425,8 @@ public import RealRooted.Mathlib.MeasureTheory.Measure.CauchyTransform
 public import RealRooted.CombinatorialExamples.RossiPermutohedronEulerian
 public import RealRooted.CombinatorialExamples.RossiPermutohedronResidue
 public import RealRooted.CombinatorialExamples.RossiPermutohedronRootBound
+public import RealRooted.Interlacing.QuadraticOrbitCriticalStrip
+public import RealRooted.Interlacing.QuadraticOrbitEdges
 
 /-!
 # RealRooted production umbrella

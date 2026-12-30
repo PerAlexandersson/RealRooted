@@ -62,7 +62,8 @@ half-plane) and `1 / z → 1 / y > 1 / b`.  But for real `g`:
 
 The real-variable facts about `φ`, `edgeH`, `edgeF`, the inverse series and `OnDisc` are the
 private API of `QuadraticOrbitEndpoint` and `QuadraticOrbitPringsheim`, imported with
-`import all`.  The edge densities (§4) and the critical strip (§5) are not formalized.
+`import all`.  The edge behaviour (§4) and the critical strip (§5) are in
+`QuadraticOrbitEdges` and `QuadraticOrbitCriticalStrip`.
 -/
 
 public section
