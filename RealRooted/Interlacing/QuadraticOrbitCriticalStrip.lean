@@ -42,9 +42,10 @@ This file proves the unconditional, real-variable part of §5:
   `iteratedDeriv_three_quadraticOrbitInverse_rhoStar`: at `ρ_*`, `φ''(a) = 0` and
   `φ'''(a) = 4 / δ²` (cube-root edge).
 
-The conditional statements about limiting measures (existence of a weak limit with moments
-`m_k`, its support and edge densities, under the hypothesis that real-rooted rows occur at
-arbitrarily large indices) are not formalized; the issue itself leaves the hypothesis open.
+The conditional statements about limiting measures (a weak limit with moments `m_k` and the
+top `b(ρ)` of its support, under the hypothesis that real-rooted rows occur at arbitrarily large
+indices) are in `QuadraticOrbitStripMeasure`; the issue itself leaves the hypothesis open, and
+full support and edge densities on the strip are not formalized.
 The limit `4` of `b` at `ρ = 2` is `tendsto_quadraticOrbitStripEndpoint_two`, the strict
 monotonicity of `b` on the strip is in `QuadraticOrbitStripMonotone`, and the real cube-root
 inversion of `φ` at `ρ_*` is in `QuadraticOrbitCubeRootEdge`.

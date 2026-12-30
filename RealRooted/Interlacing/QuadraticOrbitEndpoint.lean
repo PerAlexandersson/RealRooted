@@ -2,6 +2,7 @@ module
 
 public import RealRooted.Interlacing.QuadraticOrbitLimitMeasure
 import all RealRooted.Interlacing.QuadraticOrbitPringsheim
+import all RealRooted.Interlacing.QuadraticOrbitLimitMeasure
 public import Mathlib.Analysis.SpecialFunctions.Arcosh
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -58,7 +59,8 @@ impossible because the differential equation `u' (q(u) + t q'(u)) = q(u)` fails 
 monotonicity of `arccoth v - 1 / (2 v)`.
 
 The disc-of-convergence API, the real form of Pringsheim's theorem and the inverse series are
-the private ones of `QuadraticOrbitPringsheim` (#2110), imported with `import all`.
+the private ones of `QuadraticOrbitPringsheim` (#2110), imported with `import all`; so are the
+private measure lemmas of `QuadraticOrbitLimitMeasure`.
 
 The asymptotics of `b(ρ)` are in `QuadraticOrbitEndpointAsymptotics`, and full support at
 `ρ = 2` (the Marchenko–Pastur law) in `QuadraticOrbitMarchenkoPastur`, and full support for
@@ -66,8 +68,10 @@ The asymptotics of `b(ρ)` are in `QuadraticOrbitEndpointAsymptotics`, and full 
 bounds, Cauchy transform asymptotics) is in `QuadraticOrbitEdges` and the real-variable part
 of the critical strip (§5) in `QuadraticOrbitCriticalStrip` and `QuadraticOrbitStripMonotone`;
 the density and its edge asymptotics are in `QuadraticOrbitDensity` and
-`QuadraticOrbitAbsolutelyContinuous`. The measure-level statements on the strip are not
-formalized.
+`QuadraticOrbitAbsolutelyContinuous`. The conditional measure-level statements on the strip are
+in `QuadraticOrbitStripMeasure`, which reuses the `IsPrimitive` radius argument (stated here for
+any `ρ` with nonnegative limiting moments) and the support lemmas `measure_Ioi_of_summable` and
+`measure_Ioi_pos_of_not_summable`.
 -/
 
 public section
@@ -81,12 +85,16 @@ namespace RealRooted
 
 /-! ### Nonnegative coefficients and a positive radius -/
 
-private lemma coeff_inverseSeries_nonneg {ρ : ℝ} (hρ : 2 ≤ ρ) (n : ℕ) :
-    0 ≤ coeff n (inverseSeries ρ) := by
+private lemma coeff_inverseSeries_nonneg_of {ρ : ℝ} (hm : ∀ k, 0 ≤ quadraticOrbitLimitMoment ρ k)
+    (n : ℕ) : 0 ≤ coeff n (inverseSeries ρ) := by
   rcases n with _ | n
   · simp [inverseSeries]
   · rw [inverseSeries, coeff_succ_X_mul, momentSeries, coeff_mk]
-    exact quadraticOrbitLimitMoment_nonneg hρ n
+    exact hm n
+
+private lemma coeff_inverseSeries_nonneg {ρ : ℝ} (hρ : 2 ≤ ρ) (n : ℕ) :
+    0 ≤ coeff n (inverseSeries ρ) :=
+  coeff_inverseSeries_nonneg_of (quadraticOrbitLimitMoment_nonneg hρ) n
 
 /-- Summability of the inverse series is summability of the moment series. -/
 private lemma summable_inverseSeries_iff (ρ t : ℝ) :
@@ -100,21 +108,12 @@ private lemma summable_inverseSeries_iff (ρ t : ℝ) :
     simp [hk]
   · exact summable_mul_right_iff ht
 
-private lemma summable_inverseSeries_pos {ρ : ℝ} (hρ : 2 ≤ ρ) :
+/-- Nonnegative limiting moments give a positive radius (`m₁ = ρ / 2` gives `ρ ≥ 0`). -/
+private lemma summable_inverseSeries_pos {ρ : ℝ} (hm : ∀ k, 0 ≤ quadraticOrbitLimitMoment ρ k) :
     ∃ s, 0 < s ∧ Summable fun n => coeff n (inverseSeries ρ) * s ^ n := by
-  have hρ0 : 0 < ρ := by linarith
-  refine ⟨1 / (8 * ρ), by positivity, (summable_inverseSeries_iff ρ _).2 ?_⟩
-  refine summable_geometric_two.of_nonneg_of_le (fun k => ?_) fun k => ?_
-  · have := quadraticOrbitLimitMoment_nonneg hρ k
-    positivity
-  · calc quadraticOrbitLimitMoment ρ k * (1 / (8 * ρ)) ^ k
-        ≤ (4 * ρ) ^ k * (1 / (8 * ρ)) ^ k :=
-          mul_le_mul_of_nonneg_right (quadraticOrbitLimitMoment_le hρ k) (by positivity)
-      _ = (1 / 2) ^ k := by
-          rw [← mul_pow]
-          congr 1
-          field_simp
-          norm_num
+  have h1 := hm 1
+  rw [quadraticOrbitLimitMoment_one] at h1
+  exact inverseSeries_summable (by linarith) hm
 
 private lemma OnDisc.summable_of_nonneg {U : ℝ⟦X⟧} (hU : ∀ n, 0 ≤ coeff n U) {s : ℝ}
     (hd : OnDisc s U) {t : ℝ} (h0 : 0 ≤ t) (hts : t < s) :
@@ -166,11 +165,12 @@ private lemma IsPrimitive.analyticAt_phi (hH : IsPrimitive ρ r H) {x : ℝ} (hx
 
 /-- **`φ ∘ u = id` along `[0, t]`.**  If the inverse series converges beyond `t ≥ 0` and
 `u(t) < r`, the differential equation integrates to `t / q(u t) = H(u t)`. -/
-private lemma IsPrimitive.phi_ev {s t : ℝ} (hH : IsPrimitive ρ r H) (hρ : 2 ≤ ρ)
+private lemma IsPrimitive.phi_ev_of {s t : ℝ} (hH : IsPrimitive ρ r H)
+    (hm : ∀ k, 0 ≤ quadraticOrbitLimitMoment ρ k)
     (hU : OnDisc s (inverseSeries ρ)) (ht0 : 0 ≤ t) (hts : t < s)
     (hut : ev (inverseSeries ρ) t < r) : phi ρ H (ev (inverseSeries ρ) t) = t := by
   set U := inverseSeries ρ with hUdef
-  have hcoef : ∀ n, 0 ≤ coeff n U := coeff_inverseSeries_nonneg hρ
+  have hcoef : ∀ n, 0 ≤ coeff n U := coeff_inverseSeries_nonneg_of hm
   have hle : ∀ y ∈ Icc 0 t, ev U y < r := fun y hy =>
     (ev_mono hcoef hy.1 hy.2 (hU.summable_of_nonneg hcoef ht0 hts)).trans_lt hut
   have hΦ : ∀ y ∈ Icc 0 t, HasDerivAt
@@ -203,8 +203,14 @@ private lemma IsPrimitive.phi_ev {s t : ℝ} (hH : IsPrimitive ρ r H) (hρ : 2 
   rw [phi, ← sub_eq_zero.1 hconst]
   field_simp
 
+private lemma IsPrimitive.phi_ev {s t : ℝ} (hH : IsPrimitive ρ r H) (hρ : 2 ≤ ρ)
+    (hU : OnDisc s (inverseSeries ρ)) (ht0 : 0 ≤ t) (hts : t < s)
+    (hut : ev (inverseSeries ρ) t < r) : phi ρ H (ev (inverseSeries ρ) t) = t :=
+  hH.phi_ev_of (quadraticOrbitLimitMoment_nonneg hρ) hU ht0 hts hut
+
 /-- Below the critical value, `u` stays below the critical point (intermediate values). -/
-private lemma IsPrimitive.ev_lt {s t : ℝ} (hH : IsPrimitive ρ r H) (hρ : 2 ≤ ρ)
+private lemma IsPrimitive.ev_lt_of {s t : ℝ} (hH : IsPrimitive ρ r H)
+    (hm : ∀ k, 0 ≤ quadraticOrbitLimitMoment ρ k)
     (hU : OnDisc s (inverseSeries ρ)) (ha0 : 0 < a) (har : a < r) (ht0 : 0 ≤ t) (hts : t < s)
     (ht : t < phi ρ H a) : ev (inverseSeries ρ) t < a := by
   by_contra hcon
@@ -215,9 +221,14 @@ private lemma IsPrimitive.ev_lt {s t : ℝ} (hH : IsPrimitive ρ r H) (hρ : 2 �
   have hmem : a ∈ Icc (ev (inverseSeries ρ) 0) (ev (inverseSeries ρ) t) :=
     ⟨by rw [ev_inverseSeries_zero]; exact ha0.le, hcon⟩
   obtain ⟨y, hy, hya⟩ := intermediate_value_Icc ht0 hcont hmem
-  have h := hH.phi_ev hρ hU hy.1 (hy.2.trans_lt hts) (by rw [hya]; exact har)
+  have h := hH.phi_ev_of hm hU hy.1 (hy.2.trans_lt hts) (by rw [hya]; exact har)
   rw [hya] at h
   linarith [hy.2]
+
+private lemma IsPrimitive.ev_lt {s t : ℝ} (hH : IsPrimitive ρ r H) (hρ : 2 ≤ ρ)
+    (hU : OnDisc s (inverseSeries ρ)) (ha0 : 0 < a) (har : a < r) (ht0 : 0 ≤ t) (hts : t < s)
+    (ht : t < phi ρ H a) : ev (inverseSeries ρ) t < a :=
+  hH.ev_lt_of (quadraticOrbitLimitMoment_nonneg hρ) hU ha0 har ht0 hts ht
 
 private lemma IsPrimitive.strictMonoOn_phi (hH : IsPrimitive ρ r H) (har : a < r)
     (hpos : ∀ x ∈ Ico 0 a, 0 < (2 * x - ρ) * H x + 1) : StrictMonoOn (phi ρ H) (Icc 0 a) :=
@@ -236,11 +247,12 @@ private lemma IsPrimitive.phi_pos (hH : IsPrimitive ρ r H) (ha0 : 0 < a) (har :
 /-- **The radius is at least the critical value (§2).**  If the radius `R` were smaller, `u`
 would increase to a limit `L < a` with `φ L = R` and `φ' L ≠ 0`; the analytic local inverse of
 `φ` at `L` continues `u` beyond `R`, contradicting Pringsheim's theorem. -/
-private lemma IsPrimitive.summable {t : ℝ} (hH : IsPrimitive ρ r H) (hρ : 2 ≤ ρ) (ha0 : 0 < a)
-    (har : a < r) (hpos : ∀ x ∈ Ico 0 a, 0 < (2 * x - ρ) * H x + 1) (ht0 : 0 ≤ t)
+private lemma IsPrimitive.summable {t : ℝ} (hH : IsPrimitive ρ r H)
+    (hm : ∀ k, 0 ≤ quadraticOrbitLimitMoment ρ k) (ha0 : 0 < a) (har : a < r)
+    (hpos : ∀ x ∈ Ico 0 a, 0 < (2 * x - ρ) * H x + 1) (ht0 : 0 ≤ t)
     (ht : t < phi ρ H a) : Summable fun n => coeff n (inverseSeries ρ) * t ^ n := by
   set U := inverseSeries ρ with hUdef
-  have hcoef : ∀ n, 0 ≤ coeff n U := coeff_inverseSeries_nonneg hρ
+  have hcoef : ∀ n, 0 ≤ coeff n U := coeff_inverseSeries_nonneg_of hm
   set S := {s : ℝ | 0 ≤ s ∧ Summable fun n => coeff n U * s ^ n} with hSdef
   have hdown : ∀ {s s' : ℝ}, 0 ≤ s' → s' ≤ s → s ∈ S → s' ∈ S := fun h0 hle hs =>
     ⟨h0, hs.2.of_nonneg_of_le (fun n => mul_nonneg (hcoef n) (pow_nonneg h0 n))
@@ -249,7 +261,7 @@ private lemma IsPrimitive.summable {t : ℝ} (hH : IsPrimitive ρ r H) (hρ : 2 
   have hSt : ∀ s ∈ S, s ≤ t := fun s hs => by
     by_contra h
     exact hcon (hdown ht0 (not_le.1 h).le hs).2
-  obtain ⟨s0, hs0, hs0S⟩ := summable_inverseSeries_pos hρ
+  obtain ⟨s0, hs0, hs0S⟩ := summable_inverseSeries_pos hm
   have hSne : S.Nonempty := ⟨s0, hs0.le, hs0S⟩
   have hbdd : BddAbove S := ⟨t, hSt⟩
   set R := sSup S with hRdef
@@ -259,9 +271,9 @@ private lemma IsPrimitive.summable {t : ℝ} (hH : IsPrimitive ρ r H) (hρ : 2 
     obtain ⟨s, hsS, hys⟩ := exists_lt_of_lt_csSup hSne hyR
     exact (hdown hy hys.le hsS).2.congr fun n => by rw [abs_of_nonneg (hcoef n)]
   have hlt : ∀ y, 0 ≤ y → y < R → ev U y < a := fun y h0 hyR =>
-    hH.ev_lt hρ hdisc ha0 har h0 hyR (by linarith)
+    hH.ev_lt_of hm hdisc ha0 har h0 hyR (by linarith)
   have hId : ∀ y, 0 ≤ y → y < R → phi ρ H (ev U y) = y := fun y h0 hyR =>
-    hH.phi_ev hρ hdisc h0 hyR ((hlt y h0 hyR).trans har)
+    hH.phi_ev_of hm hdisc h0 hyR ((hlt y h0 hyR).trans har)
   have hmono : MonotoneOn (ev U) (Ioo 0 R) := fun y hy y' hy' hyy' =>
     ev_mono hcoef hy.1.le hyy' (hdisc.summable_of_nonneg hcoef hy'.1.le hy'.2)
   have hne : (ev U '' Ioo 0 R).Nonempty := (nonempty_Ioo.2 hR).image _
@@ -309,13 +321,14 @@ private lemma IsPrimitive.summable {t : ℝ} (hH : IsPrimitive ρ r H) (hρ : 2 
 
 /-- **The radius is at most the critical value (§2).**  Otherwise `u τ = a` at `τ = φ a`, and
 the differential equation `u' (q(u) + t q'(u)) = q(u)` gives `q(a) = u'(τ) q(a) φ'(a) = 0`. -/
-private lemma IsPrimitive.not_summable {s : ℝ} (hH : IsPrimitive ρ r H) (hρ : 2 ≤ ρ)
+private lemma IsPrimitive.not_summable {s : ℝ} (hH : IsPrimitive ρ r H)
+    (hm : ∀ k, 0 ≤ quadraticOrbitLimitMoment ρ k)
     (ha0 : 0 < a) (har : a < r) (hpos : ∀ x ∈ Ico 0 a, 0 < (2 * x - ρ) * H x + 1)
     (hcrit : (2 * a - ρ) * H a + 1 = 0) (hs : phi ρ H a < s) :
     ¬ Summable fun n => coeff n (inverseSeries ρ) * s ^ n := by
   intro hsum
   set U := inverseSeries ρ with hUdef
-  have hcoef : ∀ n, 0 ≤ coeff n U := coeff_inverseSeries_nonneg hρ
+  have hcoef : ∀ n, 0 ≤ coeff n U := coeff_inverseSeries_nonneg_of hm
   have hdisc : OnDisc s U := fun y hy hys =>
     hsum.of_nonneg_of_le (fun n => by positivity) fun n => by
       rw [abs_of_nonneg (hcoef n)]
@@ -329,8 +342,8 @@ private lemma IsPrimitive.not_summable {s : ℝ} (hH : IsPrimitive ρ r H) (hρ 
   have hle : ev U (phi ρ H a) ≤ a := by
     refine le_of_tendsto (x := 𝓝[<] (phi ρ H a)) (hcont.tendsto.mono_left nhdsWithin_le_nhds) ?_
     filter_upwards [Ioo_mem_nhdsLT hτ0] with y hy using
-      (hH.ev_lt hρ hdisc ha0 har hy.1.le (hy.2.trans hs) hy.2).le
-  have hid := hH.phi_ev hρ hdisc hτ0.le hs (hle.trans_lt har)
+      (hH.ev_lt_of hm hdisc ha0 har hy.1.le (hy.2.trans hs) hy.2).le
+  have hid := hH.phi_ev_of hm hdisc hτ0.le hs (hle.trans_lt har)
   have hua : ev U (phi ρ H a) = a := by
     by_contra hne
     have h := hmono ⟨ev_nonneg hcoef hτ0.le, hle⟩ ⟨ha0.le, le_rfl⟩ (lt_of_le_of_ne hle hne)
@@ -345,13 +358,13 @@ private lemma IsPrimitive.not_summable {s : ℝ} (hH : IsPrimitive ρ r H) (hρ 
   linarith
 
 /-- The radius of the moment series is the critical value `φ a`. -/
-private lemma IsPrimitive.radius (hH : IsPrimitive ρ r H) (hρ : 2 ≤ ρ) (ha0 : 0 < a)
-    (har : a < r) (hpos : ∀ x ∈ Ico 0 a, 0 < (2 * x - ρ) * H x + 1)
-    (hcrit : (2 * a - ρ) * H a + 1 = 0) :
+private lemma IsPrimitive.radius (hH : IsPrimitive ρ r H)
+    (hm : ∀ k, 0 ≤ quadraticOrbitLimitMoment ρ k) (ha0 : 0 < a) (har : a < r)
+    (hpos : ∀ x ∈ Ico 0 a, 0 < (2 * x - ρ) * H x + 1) (hcrit : (2 * a - ρ) * H a + 1 = 0) :
     (∀ t, 0 ≤ t → t < phi ρ H a → Summable fun k => quadraticOrbitLimitMoment ρ k * t ^ k) ∧
       ∀ t, phi ρ H a < t → ¬ Summable fun k => quadraticOrbitLimitMoment ρ k * t ^ k :=
-  ⟨fun _ ht0 ht => (summable_inverseSeries_iff ρ _).1 (hH.summable hρ ha0 har hpos ht0 ht),
-    fun _ ht h => hH.not_summable hρ ha0 har hpos hcrit ht ((summable_inverseSeries_iff ρ _).2 h)⟩
+  ⟨fun _ ht0 ht => (summable_inverseSeries_iff ρ _).1 (hH.summable hm ha0 har hpos ht0 ht),
+    fun _ ht h => hH.not_summable hm ha0 har hpos hcrit ht ((summable_inverseSeries_iff ρ _).2 h)⟩
 
 /-! ### The case `ρ = 2` -/
 
@@ -376,7 +389,8 @@ private lemma radius_two :
     have h : 1 - x ≠ 0 := by linarith [hx.2]
     rw [show (2 * x - 2) * (x / (1 - x)) = -2 * x by field_simp; ring]
     linarith [hx.2]
-  have h := isPrimitive_two.radius le_rfl (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num) hpos
+  have h := isPrimitive_two.radius (quadraticOrbitLimitMoment_nonneg le_rfl)
+    (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num) hpos
     (by norm_num)
   have hφ : phi 2 (fun x => x / (1 - x)) (1 / 2) = 4⁻¹ := by norm_num [phi]
   rwa [hφ] at h
@@ -674,7 +688,7 @@ private lemma radius_gt_two {ρ : ℝ} (hρ : 2 < ρ) :
     field_simp
   have hτ := hH.phi_pos ha0 har hpos
   rw [hφ] at hτ
-  obtain ⟨h1, h2⟩ := hH.radius hρ.le ha0 har hpos hcrit
+  obtain ⟨h1, h2⟩ := hH.radius (quadraticOrbitLimitMoment_nonneg hρ.le) ha0 har hpos hcrit
   rw [hφ] at h1 h2
   exact ⟨inv_pos.1 hτ, h1, h2⟩
 
@@ -720,6 +734,55 @@ theorem not_summable_quadraticOrbitLimitMoment {ρ t : ℝ} (hρ : 2 ≤ ρ)
   rw [← one_div]
   exact (div_lt_iff₀ hb).2 ht
 
+/-! ### The top of the support from the radius of the moment series -/
+
+/-- Markov bounds `μ (R, ∞) ≤ M_j / R ^ j` and a convergent `∑ M_k R⁻ᵏ` give `μ (R, ∞) = 0`. -/
+private lemma measure_Ioi_of_summable {μ : Measure ℝ} {M : ℕ → ℝ} {R : ℝ}
+    (hle : ∀ j, μ (Ioi R) ≤ ENNReal.ofReal (M j / R ^ j))
+    (hsum : Summable fun k => M k * R⁻¹ ^ k) : μ (Ioi R) = 0 :=
+  measure_Ioi_of_le_tendsto hle (fun j => by rw [inv_pow, div_eq_mul_inv])
+    hsum.tendsto_atTop_zero
+
+/-- A probability measure on `[0, ∞)` with moments `M_k`, whose moment series diverges at every
+`t` with `t b > 1`, charges `(y, ∞)` for every `y < b`.  Otherwise `M_j ≤ y₀ ^ j` with `y₀ < b`,
+and the moment series would converge beyond `1 / b`. -/
+private lemma measure_Ioi_pos_of_not_summable {μ : Measure ℝ} [IsProbabilityMeasure μ]
+    {M : ℕ → ℝ} {b y : ℝ} (hb : 0 < b) (h0 : μ (Iio 0) = 0) (hmom : ∀ j, ∫ x, x ^ j ∂μ = M j)
+    (hns : ∀ t, 1 < t * b → ¬ Summable fun k => M k * t ^ k) (hy : y < b) : 0 < μ (Ioi y) := by
+  set y₀ := max y 0
+  have hy₀ : y₀ < b := max_lt hy hb
+  have hy₀0 : 0 ≤ y₀ := le_max_right _ _
+  have hM : ∀ j, 0 ≤ M j := fun j => by
+    rw [← hmom j]
+    refine integral_nonneg_of_ae ?_
+    filter_upwards [ae_iff.2 (measure_mono_null (fun _ hx => not_le.1 hx) h0)] with x hx
+    exact pow_nonneg hx j
+  refine pos_iff_ne_zero.2 fun hz => ?_
+  have h1 : μ (Ioi y₀) = 0 := measure_mono_null (Ioi_subset_Ioi (le_max_left _ _)) hz
+  have hmj : ∀ j, M j ≤ y₀ ^ j := fun j => by
+    have hae : ∀ᵐ x ∂μ, ‖x ^ j‖ ≤ y₀ ^ j := by
+      refine ae_iff.2 (measure_mono_null (fun x hx => ?_) (measure_union_null h0 h1))
+      by_contra hx'
+      simp only [mem_union, mem_Iio, mem_Ioi, not_or, not_lt] at hx'
+      rw [mem_ofPred_eq, norm_pow, Real.norm_of_nonneg hx'.1] at hx
+      exact hx (pow_le_pow_left₀ hx'.1 hx'.2 j)
+    have h := norm_integral_le_of_norm_le_const hae
+    rw [probReal_univ, mul_one, hmom j, Real.norm_eq_abs] at h
+    exact (le_abs_self _).trans h
+  have hpos : 0 < b + y₀ := by linarith
+  have hyt : y₀ * (2 / (b + y₀)) < 1 := by
+    rw [mul_div_assoc', div_lt_one hpos]
+    linarith
+  have htb : 1 < 2 / (b + y₀) * b := by
+    rw [div_mul_eq_mul_div, one_lt_div hpos]
+    linarith
+  refine hns _ htb
+    ((summable_geometric_of_lt_one (by positivity) hyt).of_nonneg_of_le (fun j => ?_) fun j => ?_)
+  · have := hM j
+    positivity
+  · rw [mul_pow]
+    exact mul_le_mul_of_nonneg_right (hmj j) (by positivity)
+
 /-! ### The sharp support of the limiting root measure -/
 
 variable {P : ℕ → ℝ[X]} {γ : ℝ}
@@ -732,15 +795,9 @@ theorem IsQuadraticDifferentialOrbit.limit_Ioi_endpoint (hP : IsQuadraticDiffere
     {μ : ProbabilityMeasure ℝ} (hlim : Tendsto ν atTop (𝓝 μ)) {R : ℝ}
     (hR : quadraticOrbitEndpoint ρ < R) : (μ : Measure ℝ) (Ioi R) = 0 := by
   have hR0 : 0 < R := (quadraticOrbitEndpoint_pos hρ).trans hR
-  have hsum := summable_quadraticOrbitLimitMoment hρ (inv_nonneg.2 hR0.le)
-    (by rw [inv_mul_lt_iff₀ hR0, mul_one]; exact hR)
-  have hlim0 : Tendsto (fun j => ENNReal.ofReal (quadraticOrbitLimitMoment ρ j * R⁻¹ ^ j))
-      atTop (𝓝 0) := by
-    rw [← ENNReal.ofReal_zero]
-    exact ENNReal.tendsto_ofReal hsum.tendsto_atTop_zero
-  refine nonpos_iff_eq_zero.1 (ge_of_tendsto' hlim0 fun j => ?_)
-  refine (hP.limit_Ioi_le hρ hγ ν hm hν hlim hR0 j).trans (le_of_eq ?_)
-  rw [inv_pow, div_eq_mul_inv]
+  exact measure_Ioi_of_summable (hP.limit_Ioi_le hρ hγ ν hm hν hlim hR0)
+    (summable_quadraticOrbitLimitMoment hρ (inv_nonneg.2 hR0.le)
+      (by rw [inv_mul_lt_iff₀ hR0, mul_one]; exact hR))
 
 /-- **Sharp upper support bound (issue #2114, §2).**  Every weak limit of empirical root
 measures along ranks tending to infinity lives on `[0, b(ρ)]`. -/
@@ -749,19 +806,9 @@ theorem IsQuadraticDifferentialOrbit.limit_compl_Icc_endpoint
     (ν : ℕ → ProbabilityMeasure ℝ) {m : ℕ → ℕ} (hm : Tendsto m atTop atTop)
     (hν : ∀ k, (ν k : Measure ℝ) = scaledNegRootMeasure (P (m k)) (m k))
     {μ : ProbabilityMeasure ℝ} (hlim : Tendsto ν atTop (𝓝 μ)) :
-    (μ : Measure ℝ) (Icc 0 (quadraticOrbitEndpoint ρ))ᶜ = 0 := by
-  set b := quadraticOrbitEndpoint ρ
-  have hsub : (Icc 0 b)ᶜ ⊆ Iio 0 ∪ ⋃ n : ℕ, Ioi (b + 1 / ((n : ℝ) + 1)) := by
-    intro y hy
-    simp only [mem_compl_iff, mem_Icc, not_and_or, not_le] at hy
-    rcases hy with hy | hy
-    · exact Or.inl hy
-    · obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.2 hy)
-      exact Or.inr (mem_iUnion.2 ⟨n, show b + 1 / ((n : ℝ) + 1) < y by linarith⟩)
-  refine measure_mono_null hsub (measure_union_null
-    (hP.limit_Iio_zero_eq_zero hρ hγ ν m hν hlim) (measure_iUnion_null fun n => ?_))
-  have hn : (0 : ℝ) < 1 / ((n : ℝ) + 1) := Nat.one_div_pos_of_nat
-  exact hP.limit_Ioi_endpoint hρ hγ ν hm hν hlim (by linarith)
+    (μ : Measure ℝ) (Icc 0 (quadraticOrbitEndpoint ρ))ᶜ = 0 :=
+  measure_compl_Icc_of_Ioi (hP.limit_Iio_zero_eq_zero hρ hγ ν m hν hlim) fun _ hR =>
+    hP.limit_Ioi_endpoint hρ hγ ν hm hν hlim hR
 
 /-- **The endpoint is in the support (issue #2114, §2).**  Every weak limit of empirical root
 measures along ranks tending to infinity charges `(y, ∞)` for every `y < b(ρ)`.  Otherwise its
@@ -772,40 +819,10 @@ theorem IsQuadraticDifferentialOrbit.limit_Ioi_pos (hP : IsQuadraticDifferential
     (hm : Tendsto m atTop atTop)
     (hν : ∀ k, (ν k : Measure ℝ) = scaledNegRootMeasure (P (m k)) (m k))
     {μ : ProbabilityMeasure ℝ} (hlim : Tendsto ν atTop (𝓝 μ)) {y : ℝ}
-    (hy : y < quadraticOrbitEndpoint ρ) : 0 < (μ : Measure ℝ) (Ioi y) := by
-  have hb := quadraticOrbitEndpoint_pos hρ
-  set b := quadraticOrbitEndpoint ρ
-  set y₀ := max y 0
-  have hy₀ : y₀ < b := max_lt hy hb
-  have hy₀0 : 0 ≤ y₀ := le_max_right _ _
-  refine pos_iff_ne_zero.2 fun h0 => ?_
-  have h1 : (μ : Measure ℝ) (Ioi y₀) = 0 :=
-    measure_mono_null (Ioi_subset_Ioi (le_max_left _ _)) h0
-  have h2 := hP.limit_Iio_zero_eq_zero hρ hγ ν m hν hlim
-  have hmj : ∀ j, quadraticOrbitLimitMoment ρ j ≤ y₀ ^ j := fun j => by
-    have hae : ∀ᵐ x ∂(μ : Measure ℝ), ‖x ^ j‖ ≤ y₀ ^ j := by
-      refine ae_iff.2 (measure_mono_null (fun x hx => ?_) (measure_union_null h2 h1))
-      by_contra hx'
-      simp only [mem_union, mem_Iio, mem_Ioi, not_or, not_lt] at hx'
-      rw [mem_ofPred_eq, norm_pow, Real.norm_of_nonneg hx'.1] at hx
-      exact hx (pow_le_pow_left₀ hx'.1 hx'.2 j)
-    have h := norm_integral_le_of_norm_le_const hae
-    rw [probReal_univ, mul_one, hP.integral_pow_limit hρ hγ ν hm hν hlim j,
-      Real.norm_eq_abs] at h
-    exact (le_abs_self _).trans h
-  have hpos : 0 < b + y₀ := by linarith
-  have hyt : y₀ * (2 / (b + y₀)) < 1 := by
-    rw [mul_div_assoc', div_lt_one hpos]
-    linarith
-  have htb : 1 < 2 / (b + y₀) * b := by
-    rw [div_mul_eq_mul_div, one_lt_div hpos]
-    linarith
-  refine not_summable_quadraticOrbitLimitMoment hρ htb
-    ((summable_geometric_of_lt_one (by positivity) hyt).of_nonneg_of_le (fun j => ?_) fun j => ?_)
-  · have := quadraticOrbitLimitMoment_nonneg hρ j
-    positivity
-  · rw [mul_pow]
-    exact mul_le_mul_of_nonneg_right (hmj j) (by positivity)
+    (hy : y < quadraticOrbitEndpoint ρ) : 0 < (μ : Measure ℝ) (Ioi y) :=
+  measure_Ioi_pos_of_not_summable (quadraticOrbitEndpoint_pos hρ)
+    (hP.limit_Iio_zero_eq_zero hρ hγ ν m hν hlim) (hP.integral_pow_limit hρ hγ ν hm hν hlim)
+    (fun _ ht => not_summable_quadraticOrbitLimitMoment hρ ht) hy
 
 /-- **Weak convergence with the sharp support (issue #2114).**  For `2 ≤ ρ`, `0 ≤ γ` and ranks
 `m k → ∞`, the empirical root distributions converge weakly to a probability measure `μ` with
