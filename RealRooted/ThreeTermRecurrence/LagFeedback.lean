@@ -71,17 +71,13 @@ theorem splits_of_lagFeedback {P : ℕ → ℝ[X]} {p : ℕ} {α : ℝ} {c : ℕ
     (hp : 2 ≤ p) (hα : 0 < α) (hc : ∀ n, 0 < c n)
     (hrec : ∀ n, P (n + p) = C α * P (n + (p - 1)) + C (c n) * X * P n)
     (h0 : ∀ i, i < p → ∃ a : ℝ, 0 < a ∧ P i = C a) (n : ℕ) : (P n).Splits := by
-  have hI := strictInterl_of_lagFeedback hp hα hc hrec (fun i j _ hj => ?_)
-    (fun i hi => ?_) n 0 1 (by lia) (by lia)
-  · exact hI.1.2
-  · obtain ⟨a, ha, hPi⟩ := h0 i (by lia)
-    obtain ⟨b, hb, hPj⟩ := h0 j hj
-    rw [hPi, hPj, show C a = C (a / b) * C b by rw [← C_mul, div_mul_cancel₀ _ hb.ne']]
-    exact (StrictInterl.refl (C_ne_zero.mpr hb.ne') (Splits.C b)).C_mul_left
-      (div_ne_zero ha.ne' hb.ne')
+  refine (strictInterl_of_lagFeedback hp hα hc hrec (fun i j _ hj => ?_) (fun i hi => ?_)
+    n 0 1 (by lia) (by lia)).1.2
+  · obtain ⟨⟨a, ha, hPi⟩, b, hb, hPj⟩ := And.intro (h0 i (by lia)) (h0 j hj)
+    rw [hPi, hPj, ← div_mul_cancel₀ a hb.ne', C_mul]
+    exact (StrictInterl.refl (C_ne_zero.mpr hb.ne') (Splits.C b)).C_mul_left (div_pos ha hb).ne'
   · obtain ⟨a, ha, hPi⟩ := h0 i hi
-    rw [hPi]
-    exact hasNonnegCoeffs_C ha.le
+    exact hPi ▸ hasNonnegCoeffs_C ha.le
 
 /-- `splits_of_lagFeedback` with the feedback term `c n (X - r) P n`: the same argument in the
 variable `X - r`, since splitting is invariant under the shift `X ↦ X + r`. -/

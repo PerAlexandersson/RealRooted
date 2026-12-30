@@ -196,13 +196,10 @@ private theorem schurSzegoComp_strictInterl_of_reflect_pf_factor
     (hfg : StrictInterl f g) :
     StrictInterl (schurSzegoComp d f (reflect d p))
       (schurSzegoComp d g (reflect d p)) := by
-  have hrefdeg : (reflect d p).natDegree = d :=
-    DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne hpdeg hp0
-  have hrefpred : 0 < (reflect d p).coeff (d - 1) := by
-    obtain ⟨d, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hd
-    simpa using hp1
-  exact schurSzegoComp_strictInterl_of_pred_coeff_pos hd
-    (isPFPolynomial_reflect hp hpdeg) hrefdeg hrefpred hfdeg hgdeg hfg
+  refine schurSzegoComp_strictInterl_of_pred_coeff_pos hd (isPFPolynomial_reflect hp hpdeg)
+    (DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne hpdeg hp0) ?_ hfdeg hgdeg hfg
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hd
+  simpa using hp1
 
 /-! ## Ordered root lists -/
 

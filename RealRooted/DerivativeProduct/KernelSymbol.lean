@@ -120,12 +120,8 @@ theorem signedWeylSymbol_stable {σ : Type*} (q : σ) {γ : ℕ → ℝ}
         (complexify (C (γ j / ((j : ℕ).factorial : ℝ)) * W ^ (j : ℕ) *
           (derivative^[j]) f)).toMvPolynomial q)) := by
   intro z hz
-  have h := sum_eval_mul_neg_pow_ne_zero hγ hγpos hW hA hf (hz (some q)) (hz none)
-  simp only [BorceaBranden.signedWeylSymbol, map_sum, MvPolynomial.eval_mul,
-    MvPolynomial.eval_rename, Function.comp_apply, MvPolynomial.eval_C, MvPolynomial.eval_pow,
-    MvPolynomial.eval_X, MvPolynomial.eval_toMvPolynomial]
-  convert h using 1
-  exact Finset.sum_congr rfl fun j _ ↦ by ring
+  simpa [BorceaBranden.signedWeylSymbol, neg_pow (z none), mul_assoc] using
+    sum_eval_mul_neg_pow_ne_zero hγ hγpos hW hA hf (hz (some q)) (hz none)
 
 /-- Fixed-kernel derivative products preserve upper-half-plane stability in a selected
 variable, allowing zero output and arbitrary spectator variables. -/

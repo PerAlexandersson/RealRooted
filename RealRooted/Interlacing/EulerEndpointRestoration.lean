@@ -58,17 +58,12 @@ private theorem splits_nodup_neg_of_complete_root_list {P : ℝ[X]} {L : List �
     (hP : P ≠ 0) (hLnodup : L.Nodup) (hLroots : ∀ r ∈ L, P.IsRoot r ∧ r < 0)
     (hLlen : L.length = P.natDegree) :
     P.Splits ∧ P.roots.Nodup ∧ ∀ r ∈ P.roots, r < 0 := by
-  have hsub : (L : Multiset ℝ) ≤ P.roots := by
-    rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr hLnodup)]
-    exact fun r hr => (mem_roots hP).mpr (hLroots r (Multiset.mem_coe.mp hr)).1
-  have heq : (L : Multiset ℝ) = P.roots :=
-    Multiset.eq_of_le_of_card_le hsub (by rw [Multiset.coe_card, hLlen]; exact card_roots' P)
-  refine ⟨splits_iff_card_roots.mpr (by rw [← heq, Multiset.coe_card, hLlen]), ?_, ?_⟩
-  · rw [← heq]
-    exact Multiset.coe_nodup.mpr hLnodup
-  · intro r hr
-    rw [← heq] at hr
-    exact (hLroots r (Multiset.mem_coe.mp hr)).2
+  have heq : (L : Multiset ℝ) = P.roots := Multiset.eq_of_le_of_card_le
+    ((Multiset.le_iff_subset (Multiset.coe_nodup.mpr hLnodup)).2 fun r hr =>
+      (mem_roots hP).mpr (hLroots r hr).1) (by simpa [hLlen] using card_roots' P)
+  refine ⟨splits_iff_card_roots.mpr (by simp [← heq, hLlen]), ?_⟩
+  rw [← heq]
+  exact ⟨Multiset.coe_nodup.mpr hLnodup, fun r hr => (hLroots r hr).2⟩
 
 /-- Reciprocal endpoint restoration across a degree gap of three. All roots
 are simple and negative once the interior signs and a right-hand negative

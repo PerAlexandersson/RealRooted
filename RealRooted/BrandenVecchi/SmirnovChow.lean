@@ -363,13 +363,10 @@ theorem smirnovFactor_telescope_aux {m : ℕ}
   | zero => simp [smirnovRescaledFactorProduct, smirnovFactorProduct]
   | succ k ih =>
       have hklt : k < m := Nat.lt_of_succ_le hk
-      rw [smirnovRescaledFactorProduct,
-        prod_fin_val_lt_succ hklt,
-        smirnovFactorProduct, prod_fin_val_lt_succ hklt]
-      change (smirnovRescaledFactorProduct weight k * _) * _ =
-        (smirnovFactorProduct weight k * _) * _
-      rw [mul_assoc, smirnovCutSeries_factor_step weight hklt,
-        mul_left_comm, ih (Nat.le_of_succ_le hk), mul_left_comm, mul_assoc]
+      simp only [smirnovRescaledFactorProduct, smirnovFactorProduct] at ih ⊢
+      rw [prod_fin_val_lt_succ hklt, prod_fin_val_lt_succ hklt, mul_assoc,
+        smirnovCutSeries_factor_step weight hklt, mul_left_comm, ih (Nat.le_of_succ_le hk),
+        mul_left_comm, mul_assoc]
 
 @[simp]
 theorem smirnovCutSeries_zero {m : ℕ} (weight : Fin m → R) :

@@ -24,16 +24,10 @@ theorem specializeRight_zero_rename_paperTargetInputEmbedding
     specializeRight (fun _ : sigma ⊕ sigma => 0)
         (MvPolynomial.rename paperTargetInputEmbedding D) =
       specializeRight (fun _ : sigma => 0) D := by
-  classical
-  unfold specializeRight
-  rw [MvPolynomial.aeval_rename]
-  apply congrArg
-    (fun g : tau ⊕ sigma → MvPolynomial tau ℂ =>
-      MvPolynomial.aeval g D)
-  funext i
-  cases i <;>
-    simp [paperTargetInputEmbedding, paperTargetEmbedding,
-      paperInputEmbedding, Function.comp_def]
+  simp only [specializeRight, MvPolynomial.aeval_rename]
+  congr 2
+  ext (i | i) <;>
+    simp [paperTargetInputEmbedding, paperTargetEmbedding, paperInputEmbedding, Function.comp_def]
 
 /-- The derivative-at-zero sum in Borcea--Branden, Lemma 2.2 reconstructs
 the value of the linear operator on its multiaffine input. -/

@@ -123,11 +123,7 @@ theorem specializeAt_rename {σ τ R : Type*} [CommSemiring R]
   | C r => simp
   | add P Q hP hQ => simp [hP, hQ]
   | mul_X P j hP =>
-      by_cases hji : j = i
-      · subst j
-        simp [hP]
-      · have hfji : f j ≠ f i := fun h => hji (hf h)
-        simp [hP, hji, hfji]
+      by_cases hji : j = i <;> simp_all [hf.eq_iff]
 
 /-- Specialize the coordinates in an ordered list at values supplied by `c`.
 Repeated coordinates are allowed and are processed in list order. -/

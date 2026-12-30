@@ -183,17 +183,11 @@ theorem snakeReachableFuel_replicate_R_colCode_rowCode_succ_add {n c k : ℕ}
     (hck : c + k < n) :
     snakeReachableFuel (List.replicate n SnakeLetter.R) (k + 1)
       (snakeColCode c) (snakeRowCode (c + k + 1)) = true := by
-  induction k generalizing c with
-  | zero =>
-      exact snakeReachableFuel_succ_of_coverEdge
-        (by simp [snakeRowCode, snakeCodeBound]; lia)
-        (snakeCoverEdge_replicate_R_colCode_rowCode_succ hck)
-  | succ k ih =>
-      rw [show c + (k + 1) + 1 = c + 1 + k + 1 by lia]
-      exact snakeReachableFuel_succ_of_coverEdge_of_reachable
-        (by simp [snakeColCode, snakeCodeBound]; lia)
-        (snakeCoverEdge_colCode_succ (w := List.replicate n SnakeLetter.R) (by simp; lia))
-        (ih (c := c + 1) (by lia))
+  rw [show c + k + 1 = c + 1 + k by lia]
+  exact snakeReachableFuel_succ_of_coverEdge_of_reachable
+    (by simp only [snakeRowCode, snakeCodeBound, List.length_replicate]; lia)
+    (snakeCoverEdge_replicate_R_colCode_rowCode_succ (by lia))
+    (snakeReachableFuel_rowCode_add _ (by simp only [List.length_replicate]; lia))
 
 /-- In an all-`L` snake word, walking `k` row steps and then taking the cross
 edge reaches column `r + k + 1`. -/
@@ -201,17 +195,11 @@ theorem snakeReachableFuel_replicate_L_rowCode_colCode_succ_add {n r k : ℕ}
     (hrk : r + k < n) :
     snakeReachableFuel (List.replicate n SnakeLetter.L) (k + 1)
       (snakeRowCode r) (snakeColCode (r + k + 1)) = true := by
-  induction k generalizing r with
-  | zero =>
-      exact snakeReachableFuel_succ_of_coverEdge
-        (by simp [snakeColCode, snakeCodeBound]; lia)
-        (snakeCoverEdge_replicate_L_rowCode_colCode_succ hrk)
-  | succ k ih =>
-      rw [show r + (k + 1) + 1 = r + 1 + k + 1 by lia]
-      exact snakeReachableFuel_succ_of_coverEdge_of_reachable
-        (by simp [snakeRowCode, snakeCodeBound]; lia)
-        (snakeCoverEdge_rowCode_succ (w := List.replicate n SnakeLetter.L) (by simp; lia))
-        (ih (r := r + 1) (by lia))
+  rw [show r + k + 1 = r + 1 + k by lia]
+  exact snakeReachableFuel_succ_of_coverEdge_of_reachable
+    (by simp only [snakeColCode, snakeCodeBound, List.length_replicate]; lia)
+    (snakeCoverEdge_replicate_L_rowCode_colCode_succ (by lia))
+    (snakeReachableFuel_colCode_add _ (by simp only [List.length_replicate]; lia))
 
 /-- In a final `R` suffix after a last-change index, walking `steps` column
 steps and then taking the suffix cross edge reaches row `c + steps + 1`. -/
@@ -348,34 +336,28 @@ theorem snakeReachableFuel_replicate_R_rowCode_colCode_eq_false
     {n fuel r c : ℕ} :
     snakeReachableFuel (List.replicate n SnakeLetter.R) fuel
       (snakeRowCode r) (snakeColCode c) = false := by
-  apply Bool.eq_false_of_not_eq_true
-  intro hreach
-  have hclosed : ∀ a b, (∃ i, a = snakeRowCode i) →
-      snakeCoverEdge (List.replicate n SnakeLetter.R) a b = true →
-        ∃ i, b = snakeRowCode i := by
-    rintro a b ⟨i, rfl⟩ hcover
-    rcases snakeCoverEdge_replicate_R.mp hcover with ⟨hnext, _⟩ | ⟨j, _, heq, _⟩
-    · exact ⟨i + 1, by dsimp [snakeRowCode] at hnext ⊢; lia⟩
-    · exact (snakeRowCode_ne_colCode i j heq).elim
-  obtain ⟨i, hi⟩ := snakeReachableFuel_invariant hclosed ⟨r, rfl⟩ hreach
-  exact snakeColCode_ne_rowCode c i hi
+  refine Bool.eq_false_of_not_eq_true fun hreach => ?_
+  have := snakeReachableFuel_invariant (S := fun a => a % 2 = 0)
+    (fun a b ha hab => ?_) (a := snakeRowCode r) (by simp [snakeRowCode]) hreach
+  · simp only [snakeColCode] at this
+    lia
+  · rcases snakeCoverEdge_replicate_R.mp hab with ⟨h, -⟩ | ⟨d, -, rfl, -⟩
+    · lia
+    · simp [snakeColCode] at ha
 
 /-- In an all-`L` word, columns never reach rows. -/
 theorem snakeReachableFuel_replicate_L_colCode_rowCode_eq_false
     {n fuel c r : ℕ} :
     snakeReachableFuel (List.replicate n SnakeLetter.L) fuel
       (snakeColCode c) (snakeRowCode r) = false := by
-  apply Bool.eq_false_of_not_eq_true
-  intro hreach
-  have hclosed : ∀ a b, (∃ i, a = snakeColCode i) →
-      snakeCoverEdge (List.replicate n SnakeLetter.L) a b = true →
-        ∃ i, b = snakeColCode i := by
-    rintro a b ⟨i, rfl⟩ hcover
-    rcases snakeCoverEdge_replicate_L.mp hcover with ⟨hnext, _⟩ | ⟨j, _, heq, _⟩
-    · exact ⟨i + 1, by dsimp [snakeColCode] at hnext ⊢; lia⟩
-    · exact (snakeColCode_ne_rowCode i j heq).elim
-  obtain ⟨i, hi⟩ := snakeReachableFuel_invariant hclosed ⟨c, rfl⟩ hreach
-  exact snakeRowCode_ne_colCode r i hi
+  refine Bool.eq_false_of_not_eq_true fun hreach => ?_
+  have := snakeReachableFuel_invariant (S := fun a => a % 2 = 1)
+    (fun a b ha hab => ?_) (a := snakeColCode c) (by simp [snakeColCode]) hreach
+  · simp only [snakeRowCode] at this
+    lia
+  · rcases snakeCoverEdge_replicate_L.mp hab with ⟨h, -⟩ | ⟨d, -, rfl, -⟩
+    · lia
+    · simp [snakeRowCode] at ha
 
 /-- In an all-`R` word, columns cannot reach rows weakly below them. -/
 theorem snakeReachableFuel_replicate_R_colCode_rowCode_eq_false_of_le

@@ -74,16 +74,13 @@ theorem shiftedJacobi_neg_nat_neg_nat (n p q : ℕ) (hs : p + q ≤ n) :
     shiftedJacobi n (-(p : ℝ)) (-(q : ℝ)) =
       C ((-1 : ℝ) ^ p) *
         (X ^ p * ((1 - X) ^ q * shiftedJacobi (n - (p + q)) p q)) := by
+  have hs' : (p : ℝ) + q ≤ n := mod_cast hs
   apply eq_of_jacobi_equation_of_coeff_eq n (-(p : ℝ)) (-(q : ℝ))
-  · intro k
-    have hs' : (p : ℝ) + q ≤ n := by exact_mod_cast hs
-    have hk : (0 : ℝ) ≤ k := by positivity
-    linarith
+  · exact fun k => by linarith [Nat.cast_nonneg (α := ℝ) k]
   · simpa only [jacobiDifferentialOperator] using
       shiftedJacobi_differential_equation n (-(p : ℝ)) (-(q : ℝ))
   · rw [jacobiDifferentialOperator_C_mul]
-    have hode := jacobi_equation_endpoint_factor n p q hs
-    linear_combination C ((-1 : ℝ) ^ p) * hode
+    linear_combination C ((-1 : ℝ) ^ p) * jacobi_equation_endpoint_factor n p q hs
   · exact (coeff_jacobi_endpoint_factor n p q hs).symm
 
 end Polynomial
