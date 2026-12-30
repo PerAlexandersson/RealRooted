@@ -65,23 +65,13 @@ theorem admissible_on_coefficient_closure_closed (n : ℕ) (J : Set ℝ) (hJ : I
     (fun j => (T (endpointBasis n j)).natDegree)
   have hbound (q : degreeLT ℂ (n + 1)) : (T q).natDegree ≤ D := map_natDegree_le n T q
   have hcoeff (l : ℕ) : Tendsto (fun k => (P k).coeff l) atTop (𝓝 ((T p).coeff l)) := by
-    have heq (q : degreeLT ℂ (n + 1)) : (T q).coeff l =
-        ∑ j : Fin (n + 1), (degreeLTEquiv ℂ (n + 1) q) j *
-          (T (degreeLT.basis ℂ (n + 1) j)).coeff l := by
-      conv_lhs => rw [← (degreeLT.basis ℂ (n + 1)).sum_repr q]
-      simp only [map_sum, map_smul, finsetSum_coeff,
-        AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, degreeLT.basis_repr]
-      rfl
-    have hex (k : ℕ) : (P k).coeff l = ∑ j : Fin (n + 1), a k j *
-        (T (degreeLT.basis ℂ (n + 1) j)).coeff l := by
-      dsimp only [P]
-      rw [heq]
-      simp only [LinearEquiv.apply_symm_apply]
-    rw [heq p]
-    have h := tendsto_finsetSum Finset.univ
-      (fun j _ => ((tendsto_pi_nhds.mp halim) j).mul_const
-        ((T (degreeLT.basis ℂ (n + 1) j)).coeff l))
-    exact h.congr' (Eventually.of_forall fun k => (hex k).symm)
+    let ψ : (Fin (n + 1) → ℂ) →ₗ[ℂ] ℂ :=
+      (lcoeff ℂ l ∘ₗ T) ∘ₗ (degreeLTEquiv ℂ (n + 1)).symm.toLinearMap
+    have hψ : Continuous ψ := by
+      rw [show (ψ : (Fin (n + 1) → ℂ) → ℂ) = fun x =>
+        ∑ j, x j • ψ fun i => if j = i then 1 else 0 from funext ψ.pi_apply_eq_sum_univ]
+      fun_prop
+    simpa [ψ, P, Function.comp_def] using (hψ.tendsto _).comp halim
   exact Admissible.of_tendsto_coeff_closed J hJ P (T p) D (fun k => hbound _) (hbound p)
     (fun k => hA _ (haA k)) hcoeff
 

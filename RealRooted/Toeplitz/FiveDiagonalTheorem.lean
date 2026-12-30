@@ -197,8 +197,7 @@ theorem im_coeff_eq_zero_of_im_bandedMoment (Q : ℂ[X]) (hN : Q.natDegree ≤ 4
     (Q.coeff 2).im = 0 ∧ (Q.coeff 3 * Q.coeff 1).im = 0 ∧ (Q.coeff 4 * Q.coeff 0).im = 0 ∧
       (Q.coeff 4 * Q.coeff 1 ^ 2 + Q.coeff 0 * Q.coeff 3 ^ 2).im = 0 := by
   have hb0 : (Q.coeff 2).im = 0 := by
-    have := hτ 1 (by norm_num)
-    rwa [bandedMoment, pow_one, mul_one] at this
+    simpa only [bandedMoment.eq_1, pow_one, mul_one] using hτ 1 (by norm_num)
   have hconj (k : ℕ) (hk : k ≤ 6) :
       conj (bandedMoment (Q - C (Q.coeff 2) * X ^ 2) 2 k) =
         bandedMoment (Q - C (Q.coeff 2) * X ^ 2) 2 k := by
@@ -207,22 +206,16 @@ theorem im_coeff_eq_zero_of_im_bandedMoment (Q : ℂ[X]) (hN : Q.natDegree ≤ 4
     rw [Finset.mem_range] at hj
     simp only [map_mul, map_pow, map_neg, map_natCast, Complex.conj_eq_iff_im.2 hb0,
       Complex.conj_eq_iff_im.2 (hτ j (by lia))]
-  have h2 := hconj 2 (by norm_num)
-  have h3 := hconj 3 (by norm_num)
-  have h4 := hconj 4 (by norm_num)
-  have h6 := hconj 6 (by norm_num)
-  rw [bandedMoment_centered_two Q hN] at h2
-  rw [bandedMoment_centered_three Q hN] at h3
-  rw [bandedMoment_centered_four Q hN] at h4
-  rw [bandedMoment_centered_six Q hN] at h6
+  have h2 := bandedMoment_centered_two Q hN ▸ hconj 2 (by norm_num)
+  have h3 := bandedMoment_centered_three Q hN ▸ hconj 3 (by norm_num)
+  have h4 := bandedMoment_centered_four Q hN ▸ hconj 4 (by norm_num)
+  have h6 := bandedMoment_centered_six Q hN ▸ hconj 6 (by norm_num)
   have h2' : conj (Q.coeff 3 * Q.coeff 1 + Q.coeff 4 * Q.coeff 0) =
-      Q.coeff 3 * Q.coeff 1 + Q.coeff 4 * Q.coeff 0 := by
-    rw [map_mul, map_ofNat] at h2
-    exact mul_left_cancel₀ two_ne_zero h2
+      Q.coeff 3 * Q.coeff 1 + Q.coeff 4 * Q.coeff 0 :=
+    mul_left_cancel₀ two_ne_zero (by simpa only [map_mul, map_ofNat] using h2)
   have h3' : conj (Q.coeff 4 * Q.coeff 1 ^ 2 + Q.coeff 0 * Q.coeff 3 ^ 2) =
-      Q.coeff 4 * Q.coeff 1 ^ 2 + Q.coeff 0 * Q.coeff 3 ^ 2 := by
-    rw [map_mul, map_ofNat] at h3
-    exact mul_left_cancel₀ three_ne_zero h3
+      Q.coeff 4 * Q.coeff 1 ^ 2 + Q.coeff 0 * Q.coeff 3 ^ 2 :=
+    mul_left_cancel₀ three_ne_zero (by simpa only [map_mul, map_ofNat] using h3)
   obtain ⟨hp, hq⟩ := conj_eq_of_moments h2' h3' h4 h6
   exact ⟨hb0, Complex.conj_eq_iff_im.1 hp, Complex.conj_eq_iff_im.1 hq,
     Complex.conj_eq_iff_im.1 h3'⟩

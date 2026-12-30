@@ -121,35 +121,24 @@ private lemma exists_comp_X_add_one_sub (d : ℕ) (Q : ℝ[X]) (hQ : Q.natDegree
       F.comp (X + 1) - F = Q := by
   induction d generalizing Q with
   | zero =>
-      replace hQ := eq_C_of_natDegree_le_zero hQ
       refine ⟨C (Q.coeff 0) * X, (natDegree_C_mul_le _ _).trans natDegree_X_le, by simp, ?_⟩
-      simp only [mul_comp, C_comp, X_comp]
-      conv_rhs => rw [hQ]
-      ring
+      conv_rhs => rw [eq_C_of_natDegree_le_zero hQ]
+      simp [mul_comp, mul_add]
   | succ d ih =>
       set c := Q.coeff (d + 1) / (d + 1 + 1)
       have hD := natDegree_and_coeff_X_add_one_pow_sub (d + 1)
       set R := Q - C c * ((X + 1) ^ (d + 2) - X ^ (d + 2))
       have hR : R.natDegree ≤ d := by
-        refine natDegree_le_iff_coeff_eq_zero.2 fun i hi => ?_
-        rcases (Nat.succ_le_of_lt hi).lt_or_eq with h | h
-        · rw [coeff_sub, coeff_C_mul, coeff_eq_zero_of_natDegree_lt (hQ.trans_lt h),
-            coeff_eq_zero_of_natDegree_lt (hD.1.trans_lt h)]
-          ring
-        · subst h
-          rw [coeff_sub, coeff_C_mul, hD.2]
-          simp only [c]
-          push_cast
-          field_simp
-          ring
+        refine natDegree_le_pred (n := d + 1)
+          ((natDegree_sub_le _ _).trans (max_le hQ ((natDegree_C_mul_le _ _).trans hD.1))) ?_
+        rw [coeff_sub, coeff_C_mul, hD.2, Nat.cast_succ, sub_eq_zero]
+        exact (div_mul_cancel₀ _ (by positivity)).symm
       obtain ⟨F, hF, hFc, hFeq⟩ := ih R hR
       refine ⟨C c * X ^ (d + 2) + F, ?_, ?_, ?_⟩
       · exact natDegree_add_le_of_degree_le ((natDegree_C_mul_X_pow_le c _).trans (by lia))
           (hF.trans (by lia))
       · rw [coeff_add, coeff_C_mul_X_pow, coeff_eq_zero_of_natDegree_lt (hF.trans_lt (by lia))]
-        simp only [c]
-        push_cast
-        simp
+        simp [c]
       · rw [add_comp, mul_comp, C_comp, X_pow_comp]
         linear_combination hFeq
 

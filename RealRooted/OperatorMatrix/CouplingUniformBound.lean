@@ -146,35 +146,25 @@ theorem couplingRayCriterion_of_uniform_bound {a b j k θ₀ θ₂ w : ℝ} (ha 
         (4 * (j + 2 * a * b)) + a * b * (θ₀ - θ₂) ^ 2 / 4 ≤ w) :
     CouplingRayCriterion (fun t ↦ a ^ 2 + j * t + b ^ 2 * t ^ 2)
       (fun t ↦ θ₀ * a ^ 2 + k * t + θ₂ * b ^ 2 * t ^ 2) w := by
-  have hd0 : 0 ≤ couplingIntervalDistance (k + a * b * (θ₀ + θ₂)) (j + 2 * a * b) :=
-    le_max_left _ _
-  have hlow : max (-(k + a * b * (θ₀ + θ₂))) 0 ^ 2 / (4 * (j + 2 * a * b)) ≤
-      couplingIntervalDistance (k + a * b * (θ₀ + θ₂)) (j + 2 * a * b) ^ 2 /
-        (4 * (j + 2 * a * b)) :=
-    div_le_div_of_nonneg_right (pow_le_pow_left₀ (le_max_right _ _)
-      (max_le (le_max_of_le_right (le_max_left _ _)) hd0) 2) (by positivity)
-  have hup : max (k + a * b * (θ₀ + θ₂) - (j + 2 * a * b)) 0 ^ 2 / (4 * (j + 2 * a * b)) ≤
-      couplingIntervalDistance (k + a * b * (θ₀ + θ₂)) (j + 2 * a * b) ^ 2 /
-        (4 * (j + 2 * a * b)) :=
-    div_le_div_of_nonneg_right (pow_le_pow_left₀ (le_max_right _ _)
-      (max_le (le_max_of_le_right (le_max_right _ _)) hd0) 2) (by positivity)
+  have key (m : ℝ) (h0 : 0 ≤ m)
+      (hm : m ≤ couplingIntervalDistance (k + a * b * (θ₀ + θ₂)) (j + 2 * a * b)) :
+      m ^ 2 / (4 * (j + 2 * a * b)) + a * b * (θ₀ - θ₂) ^ 2 / 4 ≤ w :=
+    le_trans (by gcongr) hw
   intro t ht
   constructor
-  · rcases couplingViolation_le_of_uniform (M := -(k + a * b * (θ₀ + θ₂))) (p := θ₀) (q := θ₂)
-        (w := w)
-        (P := -(θ₀ * a ^ 2 + k * t + θ₂ * b ^ 2 * t ^ 2))
-        (Q := a ^ 2 + j * t + b ^ 2 * t ^ 2) ha hb hh hθ₀ hθ₂ ht (by linarith)
-        (by ring) (by ring) with h1 | h1
-    · exact Or.inl (by linarith)
-    · exact Or.inr (by simpa only [neg_sq] using h1)
-  · rcases couplingViolation_le_of_uniform (M := k + a * b * (θ₀ + θ₂) - (j + 2 * a * b))
-        (p := 1 - θ₀) (q := 1 - θ₂) (w := w)
-        (P := θ₀ * a ^ 2 + k * t + θ₂ * b ^ 2 * t ^ 2 - (a ^ 2 + j * t + b ^ 2 * t ^ 2))
-        (Q := a ^ 2 + j * t + b ^ 2 * t ^ 2) ha hb hh (by linarith) (by linarith) ht
-        (by rw [show (1 - θ₀ - (1 - θ₂)) ^ 2 = (θ₀ - θ₂) ^ 2 by ring]; linarith)
-        (by ring) (by ring) with h1 | h1
-    · exact Or.inl (by linarith)
-    · exact Or.inr ((sub_sq_comm _ _).trans_le h1)
+  · refine (couplingViolation_le_of_uniform (M := -(k + a * b * (θ₀ + θ₂))) (p := θ₀) (q := θ₂)
+      (P := -(θ₀ * a ^ 2 + k * t + θ₂ * b ^ 2 * t ^ 2)) (Q := a ^ 2 + j * t + b ^ 2 * t ^ 2)
+      ha hb hh hθ₀ hθ₂ ht (key _ (le_max_right _ _)
+        (max_le (le_max_of_le_right (le_max_left _ _)) (le_max_left _ _))) (by ring)
+      (by ring)).imp (fun h => by linarith) fun h => by simpa only [neg_sq] using h
+  · refine (couplingViolation_le_of_uniform (M := k + a * b * (θ₀ + θ₂) - (j + 2 * a * b))
+      (p := 1 - θ₀) (q := 1 - θ₂)
+      (P := θ₀ * a ^ 2 + k * t + θ₂ * b ^ 2 * t ^ 2 - (a ^ 2 + j * t + b ^ 2 * t ^ 2))
+      (Q := a ^ 2 + j * t + b ^ 2 * t ^ 2) ha hb hh (by linarith) (by linarith) ht
+      (by simpa only [show (1 - θ₀ - (1 - θ₂)) ^ 2 = (θ₀ - θ₂) ^ 2 by ring] using
+        key _ (le_max_right _ _) (max_le (le_max_of_le_right (le_max_right _ _))
+          (le_max_left _ _))) (by ring) (by ring)).imp
+      (fun h => by linarith) fun h => (sub_sq_comm _ _).trans_le h
 
 /-- A positive rescaling of one scalar side of the ray test can be cancelled. -/
 private theorem raySide_of_pos_rescaling {p h w t : ℝ} (ht : 0 < t)
