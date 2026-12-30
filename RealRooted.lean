@@ -3534,3 +3534,5 @@ public import RealRooted.IntervalDifferential.LowDegreeNecessity
 public import RealRooted.IntervalDifferential.WeakConeRoots
 public import RealRooted.Toeplitz.BandedNormBound
 public import RealRooted.Toeplitz.FiveDiagonalHermitian
+public import RealRooted.Interlacing.QuadraticOrbitCubeRootEdge
+public import RealRooted.Interlacing.QuadraticOrbitLowerSolution

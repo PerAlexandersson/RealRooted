@@ -45,8 +45,9 @@ This file proves the unconditional, real-variable part of §5:
 The conditional statements about limiting measures (existence of a weak limit with moments
 `m_k`, its support and edge densities, under the hypothesis that real-rooted rows occur at
 arbitrarily large indices) are not formalized; the issue itself leaves the hypothesis open.
-The limit `4` of `b` at `ρ = 2` is `tendsto_quadraticOrbitStripEndpoint_two`, and the strict
-monotonicity of `b` on the strip is in `QuadraticOrbitStripMonotone`.
+The limit `4` of `b` at `ρ = 2` is `tendsto_quadraticOrbitStripEndpoint_two`, the strict
+monotonicity of `b` on the strip is in `QuadraticOrbitStripMonotone`, and the real cube-root
+inversion of `φ` at `ρ_*` is in `QuadraticOrbitCubeRootEdge`.
 
 The monotonicity of `arctan v + 1 / (2 v)` on `[1, ∞)` (derivative
 `(v² - 1) / (2 v² (1 + v²))`) gives existence and uniqueness of `v`, the identity
