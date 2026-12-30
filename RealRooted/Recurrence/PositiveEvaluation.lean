@@ -140,10 +140,7 @@ theorem ne_zero_of_evaluation_cone {P : ℕ → ℝ[X]} (x sign : ℝ)
       b n * (sign * (P (start + n)).eval x))
     (ha : ∀ n, c ≤ a n) (hab : ∀ n, 0 ≤ c * (a n - c) + b n) :
     ∀ n, P n ≠ 0 := by
-  have hp := positive_of_shifted_recurrence (fun n => sign * (P n).eval x)
-    a b start c hc hprefix h0 h1 step ha hab
   intro n hz
-  have := hp n
-  simp only [hz, eval_zero, mul_zero, lt_self_iff_false] at this
+  simpa [hz] using positive_of_shifted_recurrence _ a b start c hc hprefix h0 h1 step ha hab n
 
 end RealRooted.PositiveEvaluation

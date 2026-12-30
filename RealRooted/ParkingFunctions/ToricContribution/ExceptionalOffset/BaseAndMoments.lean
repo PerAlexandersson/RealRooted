@@ -740,16 +740,10 @@ theorem neg_coeff_one_exceptionalEulerInverse_strictMono
     (hγ₁ : 0 < γ₁) (hγ : γ₁ < γ₂) :
     -(exceptionalEulerInverse m ε γ₁).coeff 1 <
       -(exceptionalEulerInverse m ε γ₂).coeff 1 := by
-  rw [neg_coeff_one_exceptionalEulerInverse m ε hm,
-    neg_coeff_one_exceptionalEulerInverse m ε hm]
-  have hγ₂ : 0 < γ₂ := lt_trans hγ₁ hγ
-  have hratio : γ₁ / (γ₁ + 1) < γ₂ / (γ₂ + 1) := by
-    apply (div_lt_div_iff₀ (by positivity) (by positivity)).2
-    linarith
-  have hfactor :
-      0 < (m : ℝ) * ((ε : ℝ) + 1 / 2 + m) /
-        ((ε : ℝ) + 1 / 2) := by positivity
-  exact mul_lt_mul_of_pos_left hratio hfactor
+  have hγ₂ := hγ₁.trans hγ
+  rw [neg_coeff_one_exceptionalEulerInverse m ε hm, neg_coeff_one_exceptionalEulerInverse m ε hm]
+  exact mul_lt_mul_of_pos_left ((div_lt_div_iff₀ (by positivity) (by positivity)).2 (by linarith))
+    (by positivity)
 
 private theorem exceptionalEulerInverse_partialFraction_sum
     (m ε j : ℕ) {γ : ℝ}

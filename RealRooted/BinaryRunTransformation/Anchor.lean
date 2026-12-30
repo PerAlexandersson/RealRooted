@@ -548,16 +548,11 @@ theorem natDegree_shiftedBinaryRunDeformation_eq
     (hpdeg : p.natDegree ≤ n)
     (hpTop : 0 < p.coeff ((n + 1) / 2)) {t : ℝ} (ht : 0 < t) :
     (shiftedBinaryRunDeformation n p t).natDegree = (n + 1) / 2 := by
-  have hrescaled := natDegree_rescaledBinaryRunDeformation_eq
-    hn hp hpTop ht.le
-  have hscale := rescaledBinaryRunDeformation_comp_scale hpdeg t
-  have hordinary :
-      (binaryRunTransform n (scalePolynomial t p)).natDegree =
-        (n + 1) / 2 := by
-    rw [← hscale, Polynomial.natDegree_comp, hrescaled]
-    simp [ht.ne']
-  rw [shiftedBinaryRunDeformation, Polynomial.natDegree_comp]
-  simpa using hordinary
+  have h := congrArg natDegree (rescaledBinaryRunDeformation_comp_scale hpdeg t)
+  rw [natDegree_comp, natDegree_rescaledBinaryRunDeformation_eq hn hp hpTop ht.le,
+    natDegree_C_mul_X _ ht.ne', mul_one] at h
+  rw [shiftedBinaryRunDeformation, natDegree_comp, ← h]
+  simp
 
 /-- The rescaled family specializes at zero to the Schur--Szegő anchor. -/
 theorem rescaledBinaryRunDeformation_zero (n : ℕ) (p : ℝ[X]) :

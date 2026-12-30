@@ -28,15 +28,11 @@ private theorem not_hasStableRankTwoRepresentation_of_bad_polynomial
     (κ : σ → ℕ) (hpκ : ∀ i, p.degreeOf i ≤ κ i) :
     ¬HasStableRankTwoRepresentation κ
       (T.comp (MvPolynomial.degreeOfLE σ ℝ κ).subtype) := by
-  intro hrank
-  let q : MvPolynomial.degreeOfLE σ ℝ κ :=
-    ⟨p, (MvPolynomial.mem_degreeOfLE_iff_degreeOf p).2 hpκ⟩
-  obtain ⟨α, β, P, Q, hall, hrepr⟩ := hrank
-  apply hp
-  have hq := hrepr q
-  change T p = (α q) • P + (β q) • Q at hq
+  refine fun ⟨α, β, P, Q, hall, hrepr⟩ => hp ?_
+  have hq := hrepr ⟨p, (MvPolynomial.mem_degreeOfLE_iff_degreeOf p).2 hpκ⟩
+  change T p = (α _) • P + (β _) • Q at hq
   rw [hq, MvPolynomial.smul_eq_C_mul, MvPolynomial.smul_eq_C_mul]
-  exact hall (α q) (β q)
+  exact hall _ _
 
 /-- Necessity in real Borcea--Brändén Theorem 1.4
 (arXiv:0809.0401): a global real stability preserver has the stable

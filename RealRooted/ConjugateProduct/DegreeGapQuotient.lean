@@ -54,17 +54,12 @@ theorem norm_eval_div_leading_sub_one_lt {p : ℂ[X]} (hp : p ≠ 0) {r : ℝ} {
 private theorem norm_div_sub_one_lt_of_quarters {a b : ℂ}
     (ha : ‖a - 1‖ < 1 / 4) (hb : ‖b - 1‖ < 1 / 4) :
     ‖b / a - 1‖ < 1 := by
-  have ha₀ : a ≠ 0 := by
-    intro h
-    simp only [h, zero_sub, norm_neg, norm_one] at ha
-    linarith
-  have hlow := norm_sub_norm_le (1 : ℂ) a
-  rw [norm_one, norm_sub_rev] at hlow
-  have he : b - a = (b - 1) + (1 - a) := by ring
-  have hu := norm_add_le (b - 1) (1 - a)
-  rw [← he, norm_sub_rev (1 : ℂ) a] at hu
-  rw [div_sub_one ha₀, norm_div]
-  apply (div_lt_one (norm_pos_iff.mpr ha₀)).mpr
+  have h1 := norm_sub_norm_le (1 : ℂ) a
+  have h2 := norm_sub_le_norm_sub_add_norm_sub b 1 a
+  rw [norm_one, norm_sub_rev] at h1
+  rw [norm_sub_rev (1 : ℂ) a] at h2
+  have ha₀ : 0 < ‖a‖ := by linarith
+  rw [div_sub_one (norm_pos_iff.mp ha₀), norm_div, div_lt_one ha₀]
   linarith
 
 /-- At every outer root of `A - y B`, the leading rational monomial divided

@@ -271,15 +271,11 @@ theorem normalizedResidue_amplitude_lt {t b : ℝ} (ht : t < 0) (hb : 0 < b)
     (hp : 0 < pointwisePlus.eval t b) (hm : 0 < pointwiseMinus.eval t b) :
     normalizedImag t b * (|normalizedResidue t b false| + |normalizedResidue t b true|) <
       ‖phaseAmplitude t b‖ := by
-  have hplus := normalizedResidue_add_sq_lt ht hb hab hc hp
-  have hminus := normalizedResidue_sub_sq_lt ht hb hab hc hm
   have hi := normalizedImag_pos hb hab
-  have hsum :
-      |normalizedImag t b * normalizedResidue t b false| +
-        |normalizedImag t b * normalizedResidue t b true| < ‖phaseAmplitude t b‖ := by
-    apply abs_add_abs_lt_of_sq (norm_nonneg _)
-    · nlinarith only [hplus]
-    · nlinarith only [hminus]
-  simpa only [abs_mul, abs_of_pos hi, ← mul_add] using hsum
+  have := abs_add_abs_lt_of_sq (a := normalizedImag t b * normalizedResidue t b false)
+    (b := normalizedImag t b * normalizedResidue t b true) (norm_nonneg _)
+    (by nlinarith only [normalizedResidue_add_sq_lt ht hb hab hc hp])
+    (by nlinarith only [normalizedResidue_sub_sq_lt ht hb hab hc hm])
+  simpa only [abs_mul, abs_of_pos hi, ← mul_add] using this
 
 end RealRooted.EffectiveBKW.PathCube

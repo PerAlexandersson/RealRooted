@@ -205,14 +205,9 @@ theorem nonNestingPlacementsWithoutBottomRow_eq_nonNestingPlacements
   classical
   ext P
   rw [mem_nonNestingPlacementsWithoutBottomRow, mem_nonNestingPlacements]
-  constructor
-  · exact fun h => truncatedStaircase_isNonNestingPlacement_of_succ_of_no_bottom h.1 h.2
-  · intro hP
-    refine ⟨truncatedStaircase_isNonNestingPlacement_succ hP, ?_⟩
-    intro c hc
-    have hcell := hP.1 hc
-    rw [mem_truncatedStaircase_cells] at hcell
-    exact (Nat.lt_irrefl i hcell.1).elim
+  exact ⟨fun h => truncatedStaircase_isNonNestingPlacement_of_succ_of_no_bottom h.1 h.2,
+    fun hP => ⟨truncatedStaircase_isNonNestingPlacement_succ hP, fun c hc =>
+      (Nat.lt_irrefl i (mem_truncatedStaircase_cells.mp (hP.1 hc)).1).elim⟩⟩
 
 /-- The contribution of placements with no bottom-row rook is the rook
 polynomial of `mu_{n,i}`. -/

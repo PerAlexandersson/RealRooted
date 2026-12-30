@@ -299,18 +299,13 @@ private lemma interl_hz_mul_one_add_X_XAffineAddOne
 private lemma interl_hz_middleQuadratic_XAffineAddOne
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
     Interl ((C s * X + C t) * (1 + X) + X) ((C s * X + C t) * X + X) := by
-  have hself := interl_affine_mul_X_add_X_self (t := t) hs
-  have hlin := interl_affine_affine_mul_X_add_X hs ht
   have hq_nn : HasNonnegCoeffs ((C s * X + C t) * X + X : ℝ[X]) := by
     rw [affine_mul_X_add_X_eq]
     exact hasNonnegCoeffs_X.mul (hasNonnegCoeffs_affine_linear hs.le (by positivity))
-  have hlin_nn : HasNonnegCoeffs (C s * X + C t : ℝ[X]) :=
-    hasNonnegCoeffs_affine_linear hs.le ht.le
-  have hsum :=
-    interl_add_left_of_common_right_of_nonneg hself hlin hq_nn hlin_nn
   rw [show ((C s * X + C t) * (1 + X) + X : ℝ[X]) =
       ((C s * X + C t) * X + X) + (C s * X + C t) by grind]
-  exact hsum
+  exact interl_add_left_of_common_right_of_nonneg (interl_affine_mul_X_add_X_self (t := t) hs)
+    (interl_affine_affine_mul_X_add_X hs ht) hq_nn (hasNonnegCoeffs_affine_linear hs.le ht.le)
 
 private def HZ2x2EntryShape (a b c d : ℝ[X]) : Prop :=
   Threshold2x2EntryTuple a b c d 1 1 1 1 ∨
