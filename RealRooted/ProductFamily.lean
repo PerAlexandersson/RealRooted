@@ -54,18 +54,9 @@ lemma sum_ne_zero_of_hasNonnegCoeffs_of_mem_ne_zero
 lemma mem_zipWith_mul {row fs : List ℝ[X]} {p : ℝ[X]}
     (hp : p ∈ row.zipWith (· * ·) fs) :
     ∃ a ∈ row, ∃ b ∈ fs, p = a * b := by
-  induction row generalizing fs with
-  | nil =>
-      simp_all
-  | cons a row ih =>
-      cases fs with
-      | nil =>
-          simp at hp
-      | cons b fs =>
-          simp only [List.zipWith_cons_cons, List.mem_cons] at hp
-          rcases hp with rfl | hp
-          · simp
-          · grind
+  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hp
+  rw [List.length_zipWith, lt_min_iff] at hi
+  exact ⟨_, List.getElem_mem hi.1, _, List.getElem_mem hi.2, by simp⟩
 
 lemma mem_zipWith_mul_get {row fs : List ℝ[X]}
     (hlen : row.length = fs.length) (i : Fin row.length) :

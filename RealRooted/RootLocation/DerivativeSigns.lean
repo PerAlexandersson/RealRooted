@@ -29,18 +29,13 @@ namespace RealRooted
 private theorem leadingCoeff_mul_coeff_nonneg_of_isRealRootedIn_Iic {p : ℝ[X]}
     (hp : IsRealRootedIn (Iic 0) p) (k : ℕ) : 0 ≤ p.leadingCoeff * p.coeff k := by
   have hlc : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp.ne_zero
-  have hmonic : (C p.leadingCoeff⁻¹ * p).leadingCoeff = 1 := by
-    rw [leadingCoeff_mul, leadingCoeff_C, inv_mul_cancel₀ hlc]
-  have hroots : ∀ r ∈ (C p.leadingCoeff⁻¹ * p).roots, r ≤ 0 := fun r hr ↦
-    (IsRealRootedIn.C_mul (inv_ne_zero hlc) hp).mem_of_mem_roots hr
   have hnn := (hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos
-    (hp.splits.C_mul _)).2 ⟨by rw [HasPosLeadingCoeff, hmonic]; exact one_pos, hroots⟩
+    (hp.splits.C_mul _)).2 ⟨by simp [HasPosLeadingCoeff, leadingCoeff_mul, hlc], fun r hr ↦
+    (IsRealRootedIn.C_mul (inv_ne_zero hlc) hp).mem_of_mem_roots hr⟩
   have hk := hnn.1 k
   rw [coeff_C_mul] at hk
-  have : p.leadingCoeff * p.coeff k = p.leadingCoeff ^ 2 * (p.leadingCoeff⁻¹ * p.coeff k) := by
-    field_simp
-  rw [this]
-  positivity
+  convert mul_nonneg (sq_nonneg p.leadingCoeff) hk using 1
+  field_simp
 
 /-- **Signs of derivatives outside the root hull (general form).**  If `ε ≠ 0` and
 `ε * (ρ - x) ≤ 0` for every root `ρ` of `q`, then `ε ^ (deg q + k) * lc q * q ^ (k) (x) ≥ 0`. -/

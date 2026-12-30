@@ -231,16 +231,12 @@ theorem lt_of_branchPolynomial_eq_zero {c₁ c₂ u₁ u₂ : ℝ} (hc₂0 : 0 <
     u₁ < u₂ := by
   by_contra hcon
   have hge := branchPolynomial_nonneg_of_root hc₂0 (by linarith) (le_of_not_gt hcon) h₂
-  have hc₁0 : 0 < c₁ := hc₂0.trans hc
-  have key : c₁ * branchPolynomial c₂ u₁
-      = (c₁ - c₂) * (-3 * u₁ ^ 4 + 2 * u₁ ^ 2 - 1 - 4 * u₁ ^ 4 * c₁ * c₂) := by
-    unfold branchPolynomial at h₁ ⊢
-    linear_combination c₂ * h₁
+  have hc₁c₂ := (mul_pos (hc₂0.trans hc) hc₂0).le
   have hneg : -3 * u₁ ^ 4 + 2 * u₁ ^ 2 - 1 - 4 * u₁ ^ 4 * c₁ * c₂ < 0 := by
-    have : 0 ≤ 4 * u₁ ^ 4 * c₁ * c₂ := by positivity
-    nlinarith [sq_nonneg (u₁ ^ 2 - 1 / 3)]
-  have := mul_neg_of_pos_of_neg (sub_pos.mpr hc) hneg
-  nlinarith [mul_nonneg hc₁0.le hge]
+    nlinarith [sq_nonneg (u₁ ^ 2 - 1 / 3), mul_nonneg hc₁c₂ (by positivity : (0 : ℝ) ≤ u₁ ^ 4)]
+  unfold branchPolynomial at h₁ hge
+  nlinarith [mul_neg_of_pos_of_neg (sub_pos.mpr hc) hneg, mul_nonneg (hc₂0.trans hc).le hge,
+    mul_eq_zero_of_right c₂ h₁]
 
 private theorem resolventPolynomial_pos_of_gt {x z t : ℝ} (hx : x < 0)
     (ht : 2 < t) (hroot : resolventPolynomial x t = 0) (hzt : t < z) :

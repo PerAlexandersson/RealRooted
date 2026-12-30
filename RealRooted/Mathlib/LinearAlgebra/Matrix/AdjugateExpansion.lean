@@ -108,15 +108,9 @@ theorem matPolyEquiv_adjugate_charmatrix_eq_evalQuotient
     (hchar : M.charpoly = rootsProduct roots) :
     matPolyEquiv (adjugate (charmatrix M)) = evalQuotient M roots := by
   apply mul_X_sub_C_injective M
-  calc
-    matPolyEquiv (adjugate (charmatrix M)) * (X - C M) =
-        matPolyEquiv (adjugate (charmatrix M) * charmatrix M) := by
-          rw [map_mul, matPolyEquiv_charmatrix]
-    _ = M.charpoly.map (algebraMap R (Matrix n n R)) := by
-      rw [adjugate_mul, matPolyEquiv_smul_one]
-      rfl
-    _ = (rootsProduct roots).map (algebraMap R (Matrix n n R)) := by rw [hchar]
-    _ = evalQuotient M roots * (X - C M) := by
-      rw [evalQuotient_mul_X_sub_C, ← hchar, Matrix.aeval_self_charpoly, C_0, sub_zero]
+  beta_reduce
+  rw [evalQuotient_mul_X_sub_C, ← hchar, Matrix.aeval_self_charpoly, C_0, sub_zero,
+    ← matPolyEquiv_charmatrix, ← map_mul, adjugate_mul, matPolyEquiv_smul_one]
+  rfl
 
 end Matrix

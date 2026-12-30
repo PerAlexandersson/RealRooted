@@ -68,19 +68,14 @@ theorem monic_laguerrePochhammerSum {K : ℕ} {gamma : ℕ → ℝ} (hgamma : ga
 
 private theorem laguerreRaisingStep_natDegree_le (a : ℝ) (p : ℝ[X]) :
     (laguerreRaisingStep a p).natDegree ≤ p.natDegree + 1 := by
+  have h := natDegree_derivative_le p
   rw [laguerreRaisingStep]
-  refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
-  · calc
-      ((X + C a) * p).natDegree ≤ (X + C a).natDegree + p.natDegree :=
-        natDegree_mul_le
-      _ ≤ 1 + p.natDegree := Nat.add_le_add (by simp) le_rfl
-      _ = p.natDegree + 1 := Nat.add_comm _ _
-  · calc
-      (X * p.derivative).natDegree ≤ X.natDegree + p.derivative.natDegree :=
-        natDegree_mul_le
-      _ ≤ 1 + p.natDegree := Nat.add_le_add (by simp)
-        (p.natDegree_derivative.le.trans (Nat.sub_le _ _))
-      _ = p.natDegree + 1 := Nat.add_comm _ _
+  refine (natDegree_add_le _ _).trans (max_le (natDegree_mul_le.trans ?_)
+    (natDegree_mul_le.trans ?_))
+  · rw [natDegree_X_add_C]
+    lia
+  · rw [natDegree_X]
+    lia
 
 private theorem coeff_laguerreRaisingStep_natDegree_succ (a : ℝ) (p : ℝ[X]) :
     (laguerreRaisingStep a p).coeff (p.natDegree + 1) = p.leadingCoeff := by

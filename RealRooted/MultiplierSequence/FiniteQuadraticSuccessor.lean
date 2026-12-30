@@ -103,15 +103,9 @@ theorem lateSuccessorLeft_eq (m : ℕ) (R : ℝ) (h : ℝ[X]) :
   simp only [lateSuccessorLeft, lateSuccessorWeights, Matrix.cons_val_zero,
     Matrix.cons_val_one, latePreviousWeight_succ, Int.cast_mul, Int.cast_ofNat]
   ext k
-  cases k with
-  | zero =>
-      simp only [coeff_bidiagonalOperator_zero, add_mul, coeff_add, coeff_C_mul,
-        coeff_X_mul_zero, add_zero, coeff_diagonalOperator]
-      ring
-  | succ k =>
-      simp only [coeff_bidiagonalOperator_succ, add_mul, coeff_add, coeff_C_mul,
-        coeff_X_mul, coeff_diagonalOperator]
-      ring
+  cases k <;> simp only [coeff_bidiagonalOperator_zero, coeff_bidiagonalOperator_succ, add_mul,
+    coeff_add, coeff_C_mul, coeff_X_mul_zero, coeff_X_mul, add_zero, coeff_diagonalOperator] <;>
+    ring
 
 /-- The second coordinate has the other positive linear factor. -/
 theorem lateSuccessorRight_eq (m : ℕ) (R : ℝ) (h : ℝ[X]) :

@@ -46,15 +46,9 @@ theorem map_twoCoordinateAffineSlice {R S σ : Type*}
     map f (twoCoordinateAffineSlice x i j P) =
       twoCoordinateAffineSlice (fun k => f (x k)) i j (map f P) := by
   simp only [twoCoordinateAffineSlice, map_bind₁]
-  apply congrArg (fun g : σ → MvPolynomial (Fin 2) S =>
-    bind₁ g (map f P))
+  congr 2
   funext k
-  by_cases hki : k = i
-  · simp [hki]
-  · by_cases hkj : k = j
-    · subst k
-      simp [hki]
-    · simp [hki, hkj]
+  split_ifs <;> simp
 
 /-- Specializing every variable of `P` except `i` and `j` gives the same
 evaluation as retaining only the two corresponding coordinates of the

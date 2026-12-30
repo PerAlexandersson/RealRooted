@@ -227,10 +227,7 @@ theorem level_im_eq_zero_iff (p : NormalizedPencil) {w : ℂ} (hw : w.im ≠ 0)
     (p.b.map Complex.ofRealHom).eval w) =
       (p.a.map Complex.ofRealHom).eval w / (p.b.map Complex.ofRealHom).eval w ↔ _
   rw [map_div₀, div_eq_div_iff (by simpa only [_root_.map_ne_zero] using hb) hb]
-  rw [eval_map_conj, eval_map_conj]
-  constructor
-  · exact fun h => sub_eq_zero.mpr h.symm
-  · exact fun h => (sub_eq_zero.mp h).symm
+  rw [eval_map_conj, eval_map_conj, sub_eq_zero, eq_comm]
 
 /-- The compiler may test only the real coordinate of `K(w,conj w)`, because
 its imaginary coordinate vanishes identically on this branch. -/

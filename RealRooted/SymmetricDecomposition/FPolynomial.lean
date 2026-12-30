@@ -326,17 +326,14 @@ private lemma listInterlaces_map_of_mono {P : ℝ → Prop} {F : ℝ → ℝ}
     (hmono : ∀ {x y}, P x → P y → x ≤ y → F x ≤ F y) :
     ∀ {ss rs : List ℝ}, ListInterlaces ss rs → (∀ s ∈ ss, P s) →
       (∀ r ∈ rs, P r) → ListInterlaces (ss.map F) (rs.map F)
-  | [], [], _, _, _ => by simp [ListInterlaces]
-  | [], [_], _, _, _ => by simp [ListInterlaces]
-  | s :: ss, r₁ :: r₂ :: rs, h, hss, hrs => by
-      rcases h with ⟨hr₁s, hsr₂, htail⟩
-      exact ⟨hmono (hrs r₁ (by simp)) (hss s (by simp)) hr₁s,
-        hmono (hss s (by simp)) (hrs r₂ (by simp)) hsr₂,
-        listInterlaces_map_of_mono hmono htail
+  | [], [], _, _, _ | [], [_], _, _, _ => by simp [ListInterlaces]
+  | s :: ss, r₁ :: r₂ :: rs, ⟨h₁, h₂, h₃⟩, hss, hrs =>
+      ⟨hmono (hrs r₁ (by simp)) (hss s (by simp)) h₁,
+        hmono (hss s (by simp)) (hrs r₂ (by simp)) h₂,
+        listInterlaces_map_of_mono hmono h₃
           (fun x hx => hss x (by simp_all)) (fun x hx => hrs x (by simp_all))⟩
-  | [], _ :: _ :: _, h, _, _ => by simp [ListInterlaces] at h
-  | _ :: _, [], h, _, _ => by simp [ListInterlaces] at h
-  | _ :: _ :: _, [_], h, _, _ => by simp [ListInterlaces] at h
+  | [], _ :: _ :: _, h, _, _ | _ :: _, [], h, _, _ | _ :: _ :: _, [_], h, _, _ =>
+      by simp [ListInterlaces] at h
 
 private lemma listAlternates_map_of_mono {P : ℝ → Prop} {F : ℝ → ℝ}
     (hmono : ∀ {x y}, P x → P y → x ≤ y → F x ≤ F y) :

@@ -136,16 +136,11 @@ private lemma mergeInter_perm_append {ss rs : List ℝ}
   induction ss generalizing rs with
   | nil => simp [mergeInter]
   | cons s ss ih =>
-      cases rs with
-      | nil => simp [ListInterlaces] at hint
-      | cons r₁ rs =>
-        cases rs with
-        | nil => simp [ListInterlaces] at hint
-        | cons r₂ rs =>
-          rcases hint with ⟨_, _, htail⟩
-          have hperm := ih htail
-          exact (List.Perm.swap r₁ s _).symm.trans <|
-            ((hperm.cons r₁).cons s).trans (List.Perm.cons s List.perm_middle.symm)
+    rcases rs with _ | ⟨r₁, _ | ⟨r₂, rs⟩⟩
+    · simp [ListInterlaces] at hint
+    · simp [ListInterlaces] at hint
+    · exact (List.Perm.swap r₁ s _).symm.trans <|
+        (((ih hint.2.2).cons r₁).cons s).trans (List.Perm.cons s List.perm_middle.symm)
 
 private lemma mergeAlt_perm_append {ss rs : List ℝ}
     (halt : ListAlternates ss rs) : List.Perm (mergeAlt ss rs) (ss ++ rs) := by

@@ -118,15 +118,11 @@ theorem listInterlaces_ge_head {ss rs' : List ℝ} {r : ℝ}
   induction ss generalizing r rs' with
   | nil => simp
   | cons s ss ih =>
-      cases rs' with
-      | nil => simp [ListInterlaces] at hint
-      | cons r₂ rs'' =>
-          rcases hint with ⟨h1, _, htail⟩
-          intro x hx
-          rcases List.mem_cons.mp hx with rfl | hx
-          · exact h1
-          · have hr₂ := ih htail (List.Pairwise.of_cons hs) x hx
-            exact (List.rel_of_pairwise_cons hs (by simp)).trans hr₂
+      rcases rs' with _ | ⟨r₂, rs''⟩
+      · simp [ListInterlaces] at hint
+      · obtain ⟨h1, _, htail⟩ := hint
+        refine List.forall_mem_cons.2 ⟨h1, fun x hx => ?_⟩
+        exact (List.rel_of_pairwise_cons hs (by simp)).trans (ih htail hs.of_cons x hx)
 
 /-- Number of entries of a strictly interlacing larger list above the `i`-th entry. -/
 theorem countP_lt_getElem_of_listInterlaces_strict {ss rs : List ℝ}

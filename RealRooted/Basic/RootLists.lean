@@ -232,15 +232,12 @@ theorem listAlternates_of_getD_bounds :
       (∀ i, i + 1 < ss.length → rs.getD i 0 ≤ ss.getD (i + 1) 0) →
       ListAlternates ss rs
   | [], [], _, _, _ => trivial
-  | [], _ :: _, hlen, _, _ => by simp at hlen
-  | _ :: _, [], hlen, _, _ => by simp at hlen
-  | _ :: ss', _ :: _, hlen, h1, h2 => by
-      refine ⟨by simpa using h1 0 (by simp), ?_⟩
-      refine listInterlaces_of_getD_bounds ss' _ (by simpa using hlen) ?_ ?_
-      · intro i hi
-        simpa using h2 i (by simpa using hi)
-      · intro i hi
-        simpa using h1 (i + 1) (by simpa using hi)
+  | [], _ :: _, hlen, _, _ | _ :: _, [], hlen, _, _ => by simp at hlen
+  | _ :: ss', _ :: _, hlen, h1, h2 =>
+      ⟨by simpa using h1 0 (by simp),
+        listInterlaces_of_getD_bounds ss' _ (by simpa using hlen)
+          (fun i hi => by simpa using h2 i (by simpa using hi))
+          (fun i hi => by simpa using h1 (i + 1) (by simpa using hi))⟩
 
 /-- Same-degree weak alternation orders the sums of the two root lists. -/
 lemma listAlternates_sum_le {ss rs : List ℝ} (h : ListAlternates ss rs) :
