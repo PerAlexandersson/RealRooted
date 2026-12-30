@@ -3536,3 +3536,5 @@ public import RealRooted.Toeplitz.BandedNormBound
 public import RealRooted.Toeplitz.FiveDiagonalHermitian
 public import RealRooted.Interlacing.QuadraticOrbitCubeRootEdge
 public import RealRooted.Interlacing.QuadraticOrbitLowerSolution
+public import RealRooted.Toeplitz.NegativeConeCorner
+public import RealRooted.Toeplitz.NegativeConeInterlacing
