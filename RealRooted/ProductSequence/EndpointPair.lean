@@ -36,14 +36,9 @@ theorem isRealRooted_of_even_product_odd_X_scalar_sequence
     (heven : ∀ n : Nat, P (2 * n) = Q n)
     (hodd : ∀ n : Nat, P (2 * n + 1) = C (a n) * X * Q n) :
     ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits := by
-  have heven_realrooted : ∀ n : Nat, P (2 * n) ≠ 0 ∧ (P (2 * n)).Splits := by
-    intro n
-    simpa [heven n] using hquot n
-  have hodd_realrooted :
-      ∀ n : Nat, P (2 * n + 1) ≠ 0 ∧ (P (2 * n + 1)).Splits :=
-    isRealRooted_of_product_lift_sequence hquot
-      (isRealRooted_C_mul_X_sequence ha) (fun n => by simpa [mul_assoc] using hodd n)
-  exact isRealRooted_of_even_odd_sequence heven_realrooted hodd_realrooted
+  exact isRealRooted_of_even_odd_sequence (fun n => by simpa [heven n] using hquot n)
+    (isRealRooted_of_product_lift_sequence hquot (isRealRooted_C_mul_X_sequence ha)
+      fun n => by simpa [mul_assoc] using hodd n)
 
 /-- One endpoint-quotient transition: first form `a+b`, then the next row is
 `b+X(a+b)`. -/

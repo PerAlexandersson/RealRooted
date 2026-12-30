@@ -121,17 +121,14 @@ private lemma isOrderedPFTriple_step_of_eq_zero {l c d : ℝ} (hl : 0 ≤ l) (hc
     (hd : 0 ≤ d) {p u : ℝ[X]} (hp : IsPFPolynomial p) (hu : IsPFPolynomial u)
     (hpu : Interl p u) :
     IsOrderedPFTriple 0 (C l * (X * p)) (C c * (X * p) + C d * (X * u)) := by
-  have hXpXp : Interl (X * p) (X * p) := hp.X_mul.interl_self
-  have hXpXu : Interl (X * p) (X * u) := hpu.mul_X_both
-  have hLpf : IsPFPolynomial (C l * (X * p)) := (IsPFPolynomial.of_C_nonneg hl).mul hp.X_mul
-  have hcXp : IsPFPolynomial (C c * (X * p)) := (IsPFPolynomial.of_C_nonneg hc).mul hp.X_mul
-  have hdXu : IsPFPolynomial (C d * (X * u)) := (IsPFPolynomial.of_C_nonneg hd).mul hu.X_mul
-  have hNpf : IsPFPolynomial (C c * (X * p) + C d * (X * u)) :=
-    hcXp.add_of_interl hdXu ((hXpXu.C_mul_left_of_nonneg hc).C_mul_right_of_nonneg hd)
-  have hLN : Interl (C l * (X * p)) (C c * (X * p) + C d * (X * u)) :=
-    (interl_nonneg_combo_right_of_common_left_of_pf hXpXp hXpXu hp.X_mul hu.X_mul hc
-      hd).C_mul_left_of_nonneg hl
-  exact ⟨IsPFPolynomial.zero, hLpf, hNpf, interl_zero_left _, interl_zero_left _, hLN⟩
+  have hXp := hp.X_mul
+  exact ⟨IsPFPolynomial.zero, (IsPFPolynomial.of_C_nonneg hl).mul hXp,
+    ((IsPFPolynomial.of_C_nonneg hc).mul hXp).add_of_interl
+      ((IsPFPolynomial.of_C_nonneg hd).mul hu.X_mul)
+      ((hpu.mul_X_both.C_mul_left_of_nonneg hc).C_mul_right_of_nonneg hd),
+    interl_zero_left _, interl_zero_left _,
+    (interl_nonneg_combo_right_of_common_left_of_pf hXp.interl_self hpu.mul_X_both hXp
+      hu.X_mul hc hd).C_mul_left_of_nonneg hl⟩
 
 /-- **Sufficiency.**  For `l > 0`, the nonnegativity conditions `a, b, d ≥ 0` and `a l ≤ c`
 make the matrix preserve every ordered Pólya-frequency triple, including inputs and outputs

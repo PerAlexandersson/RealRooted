@@ -188,13 +188,10 @@ private theorem isRealRootedIn_Icc_brandenE_residual {A B : ℝ} {Rp Rn : ℝ[X]
     (hRp : Rp = 1 ∨ ∃ r ∈ m, 0 < r ∧ Rp = X - C r)
     (hRn : Rn = 1 ∨ ∃ r ∈ m, r < -1 ∧ Rn = X - C r) :
     IsRealRootedIn (Icc A B) (brandenE (Rp * Rn)) := by
-  have hE1 := brandenE_one_eq
   rcases hRp with rfl | ⟨r, hr, hr0, rfl⟩ <;> rcases hRn with rfl | ⟨s, hs, hs0, rfl⟩
-  · simpa [hE1] using IsRealRootedIn.one
-  · rw [one_mul, brandenE_X_sub_C]
-    exact IsRealRootedIn.X_sub_C (hm s hs)
-  · rw [mul_one, brandenE_X_sub_C]
-    exact IsRealRootedIn.X_sub_C (hm r hr)
+  · simpa [brandenE_one_eq] using IsRealRootedIn.one
+  · simpa [brandenE_X_sub_C] using IsRealRootedIn.X_sub_C (hm s hs)
+  · simpa [brandenE_X_sub_C] using IsRealRootedIn.X_sub_C (hm r hr)
   · rw [mul_comm]
     exact (RealRooted.BrandenE.isRealRootedIn_Icc_quadratic_of_lt_neg_one_of_pos hs0 hr0
       (hm' s hs) (hm' r hr)).mono (Icc_subset_Icc (hm s hs).1 (hm r hr).2)

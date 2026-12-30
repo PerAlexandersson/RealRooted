@@ -93,36 +93,14 @@ def InterlacingSeq0Nonneg (n : ℕ) :=
 /-- `IsInterlacingSeq` is exactly the pairwise `StrictInterl` relation on a list. -/
 lemma isInterlacingSeq_iff_pairwise {fs : List ℝ[X]} :
     IsInterlacingSeq fs ↔ fs.Pairwise StrictInterl := by
-  constructor
-  · intro h
-    match fs with
-    | [] => simp
-    | [_] => simp
-    | _ :: _ :: _ =>
-        exact List.pairwise_iff_get.2 (by simpa [IsInterlacingSeq] using h)
-  · intro h
-    match fs with
-    | [] => trivial
-    | [_] => trivial
-    | _ :: _ :: _ =>
-        simpa [IsInterlacingSeq] using (List.pairwise_iff_get.1 h)
+  rcases fs with _ | ⟨a, _ | ⟨b, l⟩⟩ <;>
+    simp [IsInterlacingSeq, List.pairwise_iff_get]
 
 /-- `IsInterlacingSeq0` is exactly pairwise `Interl`. -/
 lemma isInterlacingSeq0_iff_pairwise {fs : List ℝ[X]} :
     IsInterlacingSeq0 fs ↔ fs.Pairwise Interl := by
-  constructor
-  · intro h
-    match fs with
-    | [] => simp
-    | [_] => simp
-    | _ :: _ :: _ =>
-        exact List.pairwise_iff_get.2 (by simpa [IsInterlacingSeq0] using h)
-  · intro h
-    match fs with
-    | [] => trivial
-    | [_] => trivial
-    | _ :: _ :: _ =>
-        simpa [IsInterlacingSeq0] using (List.pairwise_iff_get.1 h)
+  rcases fs with _ | ⟨a, _ | ⟨b, l⟩⟩ <;>
+    simp [IsInterlacingSeq0, List.pairwise_iff_get]
 
 /-- A strict interlacing sequence is also interlacing in the weak `Interl`
 sense. -/

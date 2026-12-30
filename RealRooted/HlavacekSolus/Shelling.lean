@@ -413,12 +413,8 @@ theorem isRealRooted_hPolynomial_of_perm_isInterlacingSeqNonneg
     hPolynomial d Subdivided.faces ≠ 0 ∧
       (hPolynomial d Subdivided.faces).Splits := by
   rw [hPolynomial_eq_sum_relativePieces sub sh] at hpoly_ne ⊢
-  have hordered_ne : (ordered.sum : ℝ[X]) ≠ 0 := by
-    intro hzero
-    apply hpoly_ne
-    rw [← hperm.sum_eq, hzero]
-  have hrr := isRealRooted_sum_of_isInterlacingSeqNonneg hseq hordered_ne
-  rwa [hperm.sum_eq] at hrr
+  rw [← hperm.sum_eq] at hpoly_ne ⊢
+  exact isRealRooted_sum_of_isInterlacingSeqNonneg hseq hpoly_ne
 
 /-- A bare interlacing shelling criterion with real-rooted pieces. -/
 theorem isRealRooted_hPolynomial_of_perm_isInterlacingSeq
