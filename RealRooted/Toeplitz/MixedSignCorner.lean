@@ -34,6 +34,9 @@ Plucker coordinates of consecutive state vectors of its order-six recurrence (th
 square of the companion matrix) satisfy a linear transfer relation. Their generating functions
 are certified by explicit numerators over the common denominator `D(b t)`, and a coefficient
 induction shows that the certificate is the unique solution.
+
+The condensation formula, the first corner and the explicit all-size interlacing region
+`0 < a ≤ 1/1024`, `0 < β ≤ 1/5` are in `RealRooted.Toeplitz.MixedSignInterlacing`.
 -/
 
 public section
