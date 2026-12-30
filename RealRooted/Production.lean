@@ -3432,6 +3432,8 @@ public import RealRooted.Interlacing.EuclidScaled
 public import RealRooted.ThreeTermRecurrence.ExceptionalRoot
 public import RealRooted.Interlacing.QuadraticOrbitDensity
 public import RealRooted.Mathlib.MeasureTheory.Measure.StieltjesInversion
+public import RealRooted.DerivativeRecurrence.InverseSeriesCoeff
+public import RealRooted.SelectedBranchMultiplicity
 
 /-!
 # RealRooted production umbrella

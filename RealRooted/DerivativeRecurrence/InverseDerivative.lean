@@ -55,7 +55,7 @@ To avoid a junk value at `0`, the Lean sequence is **shifted by one**:
   interlacing any `m - 1` positive roots of `T_m`.
 
 The parameter window `1 - θ/2 ≤ λⱼ² ≤ 2/θ` is not needed for these statements; it enters only
-the boundary certificate for the exact root count, which is not formalized here.
+the boundary certificate for the exact root count, which is in `InverseDerivativeCert`.
 -/
 
 @[expose] public section
