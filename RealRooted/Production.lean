@@ -3440,6 +3440,8 @@ public import RealRooted.Interlacing.QuadraticOrbitAbsolutelyContinuous
 public import RealRooted.Interlacing.QuadraticOrbitStripMonotone
 public import RealRooted.IntervalDifferential.LowDegreeNecessity
 public import RealRooted.IntervalDifferential.WeakConeRoots
+public import RealRooted.Toeplitz.BandedNormBound
+public import RealRooted.Toeplitz.FiveDiagonalHermitian
 
 /-!
 # RealRooted production umbrella
