@@ -64,15 +64,11 @@ theorem integral_pow_translationLahJointMeasure {a b : ℝ} (ha : 0 ≤ a) (hb :
     (∫ u : ℝ, u ^ j ∂translationLahJointMeasure a b) = a * b ^ j / (j + 1) := by
   by_cases hb0 : b = 0
   · subst b
-    rw [translationLahJointMeasure_zero, integral_smul_measure, integral_dirac,
-      ENNReal.toReal_ofReal ha]
-    cases j <;> simp
+    cases j <;> simp [translationLahJointMeasure_zero, integral_smul_measure, ha]
   · rw [translationLahJointMeasure, ite_eq_right hb0, integral_smul_measure,
       ENNReal.toReal_ofReal (div_nonneg ha hb), integral_Icc_eq_integral_Ioc,
       ← intervalIntegral.integral_of_le hb, integral_pow]
-    simp only [zero_pow (Nat.succ_ne_zero j), sub_zero]
-    rw [pow_succ]
-    simp only [smul_eq_mul]
+    simp only [zero_pow (Nat.succ_ne_zero j), sub_zero, pow_succ, smul_eq_mul]
     field_simp
 
 /-- The logarithm of the joint-flow prefactor solves its rational ODE. -/

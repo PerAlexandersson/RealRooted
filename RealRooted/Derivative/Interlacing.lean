@@ -259,13 +259,9 @@ lemma interlaces_derivative_of_pos_natDegree
     Interlaces f.derivative f := by
   by_cases hdeg1 : f.natDegree = 1
   · have hf'_pos : HasPosLeadingCoeff f.derivative := hf_pos.derivative (by lia)
-    have hf'_ne : f.derivative ≠ 0 := by simp_all
     have hf'_deg0 : f.derivative.natDegree = 0 := by simp [hdeg1, f.natDegree_derivative]
-    have hf'_rr : f.derivative ≠ 0 ∧ f.derivative.Splits :=
-      ⟨hf'_ne, Polynomial.Splits.of_natDegree_eq_zero hf'_deg0⟩
-    exact
-      (StrictInterl.of_degree_zero_right_of_degree_one hf'_rr.1 hf'_rr.2 hf_ne hf_splits
-        hf'_deg0 hdeg1).toInterlaces (by lia)
+    exact (StrictInterl.of_degree_zero_right_of_degree_one hf'_pos.ne_zero
+      (.of_natDegree_eq_zero hf'_deg0) hf_ne hf_splits hf'_deg0 hdeg1).toInterlaces (by lia)
   · exact derivative_interlaces_of_natDegree_ne_zero hf_splits (by lia)
 
 end RealRooted

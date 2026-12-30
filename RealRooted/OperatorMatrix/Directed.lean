@@ -204,17 +204,12 @@ pair remains ordered after replacing it by its row sum and its `X`-weighted row 
 theorem interl_add_X_mul_add_of_interl {p q : ℝ[X]}
     (hp : IsPFPolynomial p) (hq : IsPFPolynomial q) (hpq : Interl p q) :
     Interl (p + q) (X * p + q) := by
-  have hpXp : Interl p (X * p) :=
-    (interl_iff_interl_X_mul hp hp).mp hp.interl_self
-  have hqXp : Interl q (X * p) :=
-    (interl_iff_interl_X_mul hp hq).mp hpq
-  have hpout : Interl p (X * p + q) :=
-    interl_add_right_of_common_left_of_nonneg hpXp hpq
-      hp.X_mul.hasNonnegCoeffs hq.hasNonnegCoeffs
-  have hqout : Interl q (X * p + q) :=
-    interl_add_right_of_common_left_of_nonneg hqXp hq.interl_self
-      hp.X_mul.hasNonnegCoeffs hq.hasNonnegCoeffs
-  exact interl_add_left_of_common_right_of_nonneg hpout hqout
+  have hX := hp.X_mul.hasNonnegCoeffs
+  exact interl_add_left_of_common_right_of_nonneg
+    (interl_add_right_of_common_left_of_nonneg
+      ((interl_iff_interl_X_mul hp hp).mp hp.interl_self) hpq hX hq.hasNonnegCoeffs)
+    (interl_add_right_of_common_left_of_nonneg
+      ((interl_iff_interl_X_mul hp hq).mp hpq) hq.interl_self hX hq.hasNonnegCoeffs)
     hp.hasNonnegCoeffs hq.hasNonnegCoeffs
 
 /-- The sum of an interlacing PF pair is PF. -/

@@ -63,16 +63,13 @@ theorem insertionSeries_affineBlockWeights {A B : PowerSeries ℝ}
     (hA : PowerSeries.constantCoeff A = 0) (hB : PowerSeries.constantCoeff B = 0) :
     insertionSeries (affineBlockWeights A B) =
       PowerSeries.map C ((PowerSeries.exp ℝ).subst A) * exponentialKernel B := by
-  have hAmap : PowerSeries.constantCoeff (PowerSeries.map C A) = 0 := by
-    simp [constantCoeff_map_C, hA]
   have hmap : PowerSeries.map C ((PowerSeries.exp ℝ).subst A) =
-      (PowerSeries.exp ℝ[X]).subst (PowerSeries.map C A) := by
-    change MvPowerSeries.map C ((PowerSeries.exp ℝ).subst A) = _
-    rw [PowerSeries.map_subst (PowerSeries.HasSubst.of_constantCoeff_zero' hA),
-      PowerSeries.map_exp]
-    rfl
+      (PowerSeries.exp ℝ[X]).subst (PowerSeries.map C A) :=
+    (PowerSeries.map_subst (PowerSeries.HasSubst.of_constantCoeff_zero' hA) (h := C) _).trans
+      (by rw [PowerSeries.map_exp]; rfl)
   rw [insertionSeries, blockWeightSeries_affineBlockWeights hA hB,
-    PowerSeries.subst_exp_add hAmap (constantCoeff_kernelArgument hB), hmap]
+    PowerSeries.subst_exp_add (by simp [constantCoeff_map_C, hA]) (constantCoeff_kernelArgument hB),
+    hmap]
   rfl
 
 /-- Nonnegative polynomial block weights give nonnegative insertion rows. -/

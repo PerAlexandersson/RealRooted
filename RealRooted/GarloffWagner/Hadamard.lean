@@ -100,14 +100,10 @@ theorem interl_hadamardProduct_of_both
     (hg : IsPFPolynomial g) (hq : IsPFPolynomial q)
     (hg0 : g ≠ 0) (hq0 : q ≠ 0) :
     Interl (hadamardProduct f p) (hadamardProduct g q) := by
-  rcases hf with hfg_self | ⟨u, hfg_factor⟩
-  · rw [hfg_self]
-    simpa [hadamardProduct_comm p g, hadamardProduct_comm q g] using
-      hp.interl_hadamardProduct hq hg hq0
-  rcases hp with hpq_self | ⟨v, hpq_factor⟩
-  · rw [hpq_self]
-    exact (show IsKreinSummand g f from Or.inr ⟨u, hfg_factor⟩).interl_hadamardProduct
-      hg hq hg0
+  rcases hf with rfl | ⟨u, hfg_factor⟩
+  · simpa only [hadamardProduct_comm] using hp.interl_hadamardProduct hq hg hq0
+  rcases hp with rfl | ⟨v, hpq_factor⟩
+  · exact (show IsKreinSummand g f from Or.inr ⟨u, hfg_factor⟩).interl_hadamardProduct hg hq hg0
   · exact interl_hadamardProduct_of_kreinDeleted hg hq hg0 hq0 hfg_factor hpq_factor
 
 end IsKreinSummand

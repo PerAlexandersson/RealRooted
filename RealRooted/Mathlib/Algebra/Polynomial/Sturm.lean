@@ -146,14 +146,9 @@ theorem isChain_noCommonRoot_signedRemainderSequence {p q : K[X]}
     (h : NoCommonRoot p q) :
     (signedRemainderSequence p q).IsChain NoCommonRoot := by
   by_cases hq : q = 0
-  · subst q
-    simp
-  · rw [signedRemainderSequence_ne_zero_right p hq]
-    have hnext : NoCommonRoot q (-(p % q)) := h.next
-    have htail := isChain_noCommonRoot_signedRemainderSequence hnext
-    rw [List.isChain_cons]
-    refine ⟨?_, htail⟩
-    simpa using h
+  · simp [hq]
+  · rw [signedRemainderSequence_ne_zero_right p hq, List.isChain_cons]
+    exact ⟨by simpa using h, isChain_noCommonRoot_signedRemainderSequence h.next⟩
 termination_by q.degree
 decreasing_by
   simpa only [degree_neg] using degree_mod_lt p hq

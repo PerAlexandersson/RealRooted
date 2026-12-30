@@ -54,15 +54,10 @@ private theorem isInterlacingSeq0NonnegRealRooted_of_getD (gs : List ℝ[X])
     (hint : ∀ i j, i < j → j < gs.length → Interl (gs.getD i 0) (gs.getD j 0)) :
     IsInterlacingSeq0NonnegRealRooted gs := by
   refine ⟨⟨isInterlacingSeq0_iff_pairwise.2 (pairwise_of_getD gs hint), ?_⟩, ?_⟩
-  · intro f hf
-    obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.1 hf
-    have := hnn k hk
-    rwa [List.getD_eq_getElem _ _ hk] at this
-  · intro f hf hf0
-    obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.1 hf
-    have := hsp k hk
-    rw [List.getD_eq_getElem _ _ hk] at this
-    exact ⟨hf0, this hf0⟩
+  · simp only [List.forall_mem_iff_getElem]
+    exact fun k hk => by simpa [hk] using hnn k hk
+  · simp only [List.forall_mem_iff_getElem]
+    exact fun k hk hf0 => ⟨hf0, by simpa [hk] using hsp k hk (by simpa [hk] using hf0)⟩
 
 /-- Zero-aware Wagner chain for lists (Hoster--Stump, Lemma 2.2): a list of nonzero,
 real-rooted polynomials with nonnegative coefficients, whose consecutive entries interlace
@@ -73,15 +68,12 @@ theorem isInterlacingSeq0NonnegRealRooted_of_chain (fs : List ℝ[X])
     (hcons : ∀ k, k + 1 < fs.length → Interl (fs.getD k 0) (fs.getD (k + 1) 0))
     (hext : Interl (fs.getD 0 0) (fs.getD (fs.length - 1) 0)) :
     IsInterlacingSeq0NonnegRealRooted fs := by
-  have hmem : ∀ k, k < fs.length → fs.getD k 0 ∈ fs := fun k hk => by
-    rw [List.getD_eq_getElem _ _ hk]
-    exact List.getElem_mem hk
-  refine isInterlacingSeq0NonnegRealRooted_of_getD fs
-    (fun k hk => hnn _ (hmem k hk)) (fun k hk _ => hsplits _ (hmem k hk)) ?_
-  intro i j hij hj
-  exact interl_chain_of_consecutive_of_endpoint (fun k => fs.getD k 0) 0 (fs.length - 1)
-    (fun k _ hk => hne _ (hmem k (by lia))) (fun k _ hk => hcons k (by lia)) hext i j
-    (Nat.zero_le i) hij.le (by lia)
+  have hmem k (hk : k < fs.length) : fs.getD k 0 ∈ fs := by simp [hk]
+  refine isInterlacingSeq0NonnegRealRooted_of_getD fs (fun k hk => hnn _ (hmem k hk))
+    (fun k hk _ => hsplits _ (hmem k hk)) fun i j hij hj =>
+    interl_chain_of_consecutive_of_endpoint (fun k => fs.getD k 0) 0 (fs.length - 1)
+      (fun k _ hk => hne _ (hmem k (by lia))) (fun k _ hk => hcons k (by lia)) hext i j
+      i.zero_le hij.le (by lia)
 
 /-! ### Partial sums as finite sums -/
 

@@ -59,11 +59,6 @@ private lemma intervalGraph_adj_of_lt {i j : ℕ} (hij : i < j) :
   simp only [intervalGraph, SimpleGraph.fromRel_adj]
   grind
 
-private lemma intervalGraph_adj_of_lt_of_le_add_three
-    {i j : ℕ} (hij : i < j) (hji : j ≤ i + 3) :
-    intervalGraph.Adj i j :=
-  (intervalGraph_adj_of_lt hij).2 (Or.inl hji)
-
 private lemma intervalGraph_adj_of_neighbors_same_side
     {v a b : ℕ}
     (hva : intervalGraph.Adj v a)
@@ -71,14 +66,8 @@ private lemma intervalGraph_adj_of_neighbors_same_side
     (hab : a ≠ b)
     (hside : (a < v ∧ b < v) ∨ (v < a ∧ v < b)) :
     intervalGraph.Adj a b := by
-  wlog hablt : a < b generalizing a b
-  · exact (this hvb hva hab.symm (hside.imp And.symm And.symm) (by lia)).symm
-  apply intervalGraph_adj_of_lt_of_le_add_three hablt
-  rcases hside with ⟨hav, hbv⟩ | ⟨hva', hvb'⟩
-  · have hvBound := (intervalGraph_adj_of_lt hav).1 hva.symm
-    lia
-  · have hbBound := (intervalGraph_adj_of_lt hvb').1 hvb
-    lia
+  simp only [intervalGraph, SimpleGraph.fromRel_adj] at *
+  lia
 
 private lemma intervalGraph_clawFree : Graph.ClawFree intervalGraph := by
   intro v s hneigh hind

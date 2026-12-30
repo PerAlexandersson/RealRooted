@@ -694,17 +694,12 @@ theorem insertionCut_comparable {m : ℕ}
     (P : FinReversePerfectEliminationOrder (m + 1))
     {O : Orientation P.init.graph} (c d : InsertionCut P O) :
     c.lower ⊆ d.lower ∨ d.lower ⊆ c.lower := by
-  by_contra hcomparable
-  have hncd : ¬c.lower ⊆ d.lower := fun h ↦ hcomparable (Or.inl h)
-  have hndc : ¬d.lower ⊆ c.lower := fun h ↦ hcomparable (Or.inr h)
-  obtain ⟨x, hxc, hxd⟩ := Finset.not_subset.mp hncd
-  obtain ⟨y, hyd, hyc⟩ := Finset.not_subset.mp hndc
-  have hxK := c.lower_subset hxc
-  have hyK := d.lower_subset hyd
-  have hxy : O.Directed x y := c.directed_across hxc hyK hyc
-  have hyx : O.Directed y x := d.directed_across hyd hxK hxd
-  exact (O.directed_of_adj_iff_not_directed_reverse
-    (O.directed_adj hxy)).1 hxy hyx
+  rw [or_iff_not_imp_left, Finset.not_subset]
+  rintro ⟨x, hxc, hxd⟩ y hyd
+  by_contra hyc
+  have hxy := c.directed_across hxc (d.lower_subset hyd) hyc
+  exact (O.directed_of_adj_iff_not_directed_reverse (O.directed_adj hxy)).1 hxy
+    (d.directed_across hyd (c.lower_subset hxc) hxd)
 
 /-- Directed insertion cuts are determined by their cardinality. -/
 theorem insertionCut_eq_of_card_eq {m : ℕ}

@@ -68,20 +68,13 @@ private def interiorEquiv (n : ℕ) : Fin n ⊕ Fin 2 → Fin (n + 2) :=
   Sum.elim (fun i => i.castSucc.succ) fun p => if p = 0 then 0 else Fin.last _
 
 private lemma interiorEquiv_bijective (n : ℕ) : Function.Bijective (interiorEquiv n) := by
-  rw [Fintype.bijective_iff_injective_and_card]
-  refine ⟨?_, by simp⟩
-  rintro (i | i) (j | j) h <;>
-    simp only [interiorEquiv, Sum.elim_inl, Sum.elim_inr, Fin.ext_iff, Fin.val_succ,
-      Fin.val_castSucc] at h ⊢
-  · simp only [Sum.inl.injEq, Fin.ext_iff]
+  refine (Fintype.bijective_iff_injective_and_card _).2
+    ⟨Sum.elim_injective.2 ⟨(Fin.succ_injective _).comp (Fin.castSucc_injective _), ?_, ?_⟩, by simp⟩
+  · intro a b
+    fin_cases a <;> fin_cases b <;> simp
+  · intro a b
+    split_ifs <;> simp [Fin.ext_iff]
     lia
-  · exfalso
-    have hi := i.isLt
-    split at h <;> simp only [Fin.val_zero, Fin.val_last] at h <;> lia
-  · exfalso
-    have hj := j.isLt
-    split at h <;> simp only [Fin.val_zero, Fin.val_last] at h <;> lia
-  · fin_cases i <;> fin_cases j <;> simp_all
 
 private def appendEquiv (n : ℕ) : Fin n ⊕ Unit → Fin (n + 1) :=
   Sum.elim Fin.castSucc fun _ => Fin.last n
