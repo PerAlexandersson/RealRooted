@@ -62,8 +62,10 @@ the private ones of `QuadraticOrbitPringsheim` (#2110), imported with `import al
 
 The asymptotics of `b(ρ)` are in `QuadraticOrbitEndpointAsymptotics`, and full support at
 `ρ = 2` (the Marchenko–Pastur law) in `QuadraticOrbitMarchenkoPastur`, and full support for
-`ρ > 2` (§3) in `QuadraticOrbitFullSupport`. The edge densities and the critical strip (§4–§5)
-are not formalized.
+`ρ > 2` (§3) in `QuadraticOrbitFullSupport`. The edge behaviour (§4: no atoms, edge mass
+bounds, Cauchy transform asymptotics) is in `QuadraticOrbitEdges` and the real-variable part
+of the critical strip (§5) in `QuadraticOrbitCriticalStrip`; pointwise density asymptotics
+and the measure-level statements on the strip are not formalized.
 -/
 
 public section
