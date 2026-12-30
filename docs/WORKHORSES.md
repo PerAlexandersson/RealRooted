@@ -533,8 +533,8 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 16 | `RealRooted.sequence_eq_of_same_lag_three_recurrence` | `RealRooted.Recurrence.Uniqueness` | Two sequences with the same first three values and lag-three recurrence agree. |
 | 15 | `Polynomial.basisTransform_C_mul_X_pow` | `RealRooted.Mathlib.Algebra.Polynomial.BasisTransform` | A scalar monomial is sent to the corresponding scalar basis element. |
 | 15 | `PowerSeries.sqrt_mul` | `RealRooted.Mathlib.RingTheory.PowerSeries.Sqrt` |  |
+| 14 | `MvPolynomial.diagonal_mul` | `RealRooted.Mathlib.Algebra.MvPolynomial.Diagonal` |  |
 | 14 | `RealRooted.brandenE_X_pow` | `RealRooted.Transforms.BrandenE.Basic` |  |
-| 13 | `MvPolynomial.diagonal_mul` | `RealRooted.Mathlib.Algebra.MvPolynomial.Diagonal` |  |
 | 13 | `RealRooted.derivProductPowMap_C` | `RealRooted.DerivativeProduct.ProductPower` | `S_g` fixes constants. |
 | 12 | `Polynomial.basisTransform_finset_sum` | `RealRooted.Mathlib.Algebra.Polynomial.BasisTransform` | A basis transform distributes over a finite polynomial sum. |
 | 12 | `RealRooted.betaProduct_C_mul_left` | `RealRooted.DerivativeProduct.Associative` |  |
