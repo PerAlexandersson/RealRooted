@@ -64,17 +64,11 @@ theorem parkingWords_filter_wordContent_eq {n : ℕ}
     (μ : Multiset (Fin (n + 1))) (hμ : μ ∈ parkingWordContents n) :
     (parkingWords n).filter (fun w => wordContent w = μ) =
       fixedContentWords μ := by
-  classical
   obtain ⟨v, hv, hvμ⟩ := mem_parkingWordContents_iff.mp hμ
   ext w
   rw [Finset.mem_filter, mem_parkingWords_iff, mem_fixedContentWords_iff]
-  constructor
-  · rintro ⟨_, hcontent⟩
-    exact hcontent
-  · intro hcontent
-    refine ⟨?_, hcontent⟩
-    apply (isParkingWord_iff_of_multiset_eq (hcontent.trans hvμ.symm)).2
-    exact mem_parkingWords_iff.mp hv
+  exact ⟨fun h => h.2, fun h => ⟨(isParkingWord_iff_of_multiset_eq (h.trans hvμ.symm)).2
+    (mem_parkingWords_iff.mp hv), h⟩⟩
 
 /-- Relabeling a literal content fiber transports its complete descent sum. -/
 theorem sum_fixedContentWords_relabelWord {n m : ℕ}

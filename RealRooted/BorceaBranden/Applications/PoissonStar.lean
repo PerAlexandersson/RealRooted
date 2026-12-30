@@ -265,17 +265,7 @@ private theorem pderiv_comm_bool {R : Type*} [CommSemiring R]
     (P : MvPolynomial Bool R) :
     MvPolynomial.pderiv false (MvPolynomial.pderiv true P) =
       MvPolynomial.pderiv true (MvPolynomial.pderiv false P) := by
-  classical
-  ext d
-  simp only [MvPolynomial.coeff_pderiv]
-  have he : d + Finsupp.single false 1 + Finsupp.single true 1 =
-      d + Finsupp.single true 1 + Finsupp.single false 1 := by
-    abel
-  rw [he]
-  simp only [Finsupp.add_apply,
-    Finsupp.single_eq_of_ne (by decide : true ≠ false),
-    Finsupp.single_eq_of_ne (by decide : false ≠ true), add_zero]
-  ring
+  exact MvPolynomial.pderiv_comm _ _ _
 
 private theorem opZ_commute_mulZ {R : Type*} [CommSemiring R] :
     opZ * (mulZ : Module.End R (MvPolynomial Bool R)) = mulZ * opZ := by

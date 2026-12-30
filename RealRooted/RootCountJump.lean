@@ -434,16 +434,9 @@ theorem odd_card_filter_gt_add_iff_odd_card_filter_Ioo_of_not_mem
     (hb : b ∉ s) :
     Odd ((s.filter (a < ·)).card + (s.filter (b < ·)).card) ↔
       Odd (s.filter (fun r => a < r ∧ r < b)).card := by
-  have hpart :=
-    card_filter_Ioo_add_card_filter_gt_eq_card_filter_gt_of_not_mem s hab hb
-  rw [← hpart]
-  constructor
-  · rintro ⟨k, hk⟩
-    refine ⟨k - (s.filter (b < ·)).card, ?_⟩
-    lia
-  · rintro ⟨k, hk⟩
-    refine ⟨k + (s.filter (b < ·)).card, ?_⟩
-    lia
+  rw [← card_filter_Ioo_add_card_filter_gt_eq_card_filter_gt_of_not_mem s hab hb, Nat.odd_add,
+    Nat.odd_add]
+  tauto
 
 /-- If two multisets have the same number of elements above each endpoint of
 an interval, then they have the same number of elements inside the interval,

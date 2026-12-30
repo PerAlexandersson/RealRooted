@@ -121,16 +121,11 @@ theorem not_hasUniqueSimpleDominantRoot_X_pow_mul_iff {f : ℂ[X]} (hf : f ≠ 0
     ¬(X ^ k * f).HasUniqueSimpleDominantRoot ↔
       (f.rootRadius = 0 ∧ k + f.natDegree ≠ 1) ∨
       (0 < f.rootRadius ∧ ¬f.HasUniqueSimpleDominantRoot) := by
-  by_cases hr : f.rootRadius = 0
-  · have hprod : (X ^ k * f).rootRadius = 0 := by
-      rw [rootRadius_mul (mul_ne_zero (pow_ne_zero k X_ne_zero) hf),
-        rootRadius_X_pow, hr, max_self]
-    rw [hasUniqueSimpleDominantRoot_iff_of_radius_zero hprod,
-      natDegree_mul (pow_ne_zero k X_ne_zero) hf, natDegree_X_pow]
-    simp only [hr, true_and, lt_self_iff_false, false_and, or_false]
-  · have hp : 0 < f.rootRadius := lt_of_le_of_ne (rootRadius_nonneg f) (Ne.symm hr)
-    rw [hasUniqueSimpleDominantRoot_X_pow_mul_iff k hp]
-    simp only [hr, false_and, hp, true_and, false_or]
+  rcases (rootRadius_nonneg f).eq_or_lt with hr | hr
+  · rw [hasUniqueSimpleDominantRoot_iff_of_radius_zero (f := X ^ k * f)
+      (by simp [rootRadius_mul, rootRadius_X_pow, hf, ← hr])]
+    simp [natDegree_mul, hf, ← hr]
+  · simp [hasUniqueSimpleDominantRoot_X_pow_mul_iff k hr, hr, hr.ne']
 
 /-- Once the zero-radius prepass is excluded at every nonreal parameter,
 removing the structural power preserves the nonreal failure set exactly. -/

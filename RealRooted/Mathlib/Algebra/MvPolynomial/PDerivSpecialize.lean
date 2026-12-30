@@ -43,12 +43,6 @@ theorem pderiv_specializeAt_of_ne {σ R : Type*} [CommSemiring R]
   | C r => simp
   | add P Q hP hQ => simp [hP, hQ]
   | mul_X P k hP =>
-      by_cases hkj : k = j
-      · subst k
-        simp [hP, hij]
-      · by_cases hki : k = i
-        · subst k
-          simp [hP, hkj]
-        · simp [hP, hki, hkj]
+      by_cases hkj : k = j <;> by_cases hki : k = i <;> simp_all
 
 end MvPolynomial

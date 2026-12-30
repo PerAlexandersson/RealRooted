@@ -506,18 +506,9 @@ the all-ones vector is positive and lies below `perronRoot`. -/
 lemma perronRoot_pos_of_irreducible
     (hA_irred : IsIrreducible A) (hA_nonneg : ∀ i j, 0 ≤ A i j) :
     0 < CollatzWielandt.perronRoot A := by
-  let x_ones : n → ℝ := fun _ ↦ 1
-  have h_x_ones_in_set : x_ones ∈ CollatzWielandt.nonnegNeZero := by
-    simpa [x_ones] using CollatzWielandt.nonnegNeZero_mem_const_one
-  have r_sup_ge_r_ones : collatzWielandtFn A x_ones ≤ CollatzWielandt.perronRoot A := by
-    dsimp [CollatzWielandt.perronRoot]
-    apply le_csSup_of_le
-    · exact CollatzWielandt.bddAbove A hA_nonneg
-    · exact Set.mem_image_of_mem (collatzWielandtFn A) h_x_ones_in_set
-    · exact Preorder.le_refl (collatzWielandtFn A x_ones)
-  have r_ones_pos : 0 < collatzWielandtFn A x_ones :=
-    collatzWielandtFn_of_ones_is_pos hA_irred hA_nonneg
-  exact lt_of_lt_of_le r_ones_pos r_sup_ge_r_ones
+  refine (collatzWielandtFn_of_ones_is_pos hA_irred hA_nonneg).trans_le ?_
+  exact le_csSup (CollatzWielandt.bddAbove A hA_nonneg)
+    (Set.mem_image_of_mem _ CollatzWielandt.nonnegNeZero_mem_const_one)
 
 end PerronFrobenius
 

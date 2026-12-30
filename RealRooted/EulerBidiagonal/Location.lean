@@ -81,18 +81,11 @@ theorem generalStep_alternating_signs (κ a b u v : ℝ) (q : ℝ[X]) (m : ℕ) 
 theorem pairwise_lt_cons_append_zero {A : List ℝ} {L : ℝ} {m : ℕ} (hm : 1 ≤ m)
     (hAlen : A.length = m) (hApair : A.Pairwise (· < ·)) (hAneg : ∀ x ∈ A, x < 0)
     (hLA : ∀ x ∈ A, L < x) : (L :: (A ++ [0])).Pairwise (· < ·) := by
-  refine List.Pairwise.cons ?_ (List.pairwise_append.mpr ⟨hApair, by simp, ?_⟩)
-  · intro x hx
-    rcases List.mem_append.mp hx with hx | hx
-    · exact hLA x hx
-    · simp only [List.mem_singleton] at hx
-      subst hx
-      have hy : A[0]'(by lia) ∈ A := List.getElem_mem _
-      exact (hLA _ hy).trans (hAneg _ hy)
-  · intro x hx y hy
-    simp only [List.mem_singleton] at hy
-    rw [hy]
-    exact hAneg x hx
+  have hL : L < 0 := by
+    obtain ⟨a, ha⟩ := List.exists_mem_of_length_pos (l := A) (by lia)
+    exact (hLA a ha).trans (hAneg a ha)
+  refine List.Pairwise.cons (by simpa [or_imp, forall_and] using And.intro hLA hL)
+    (List.pairwise_append.mpr ⟨hApair, by simp, by simpa using hAneg⟩)
 
 /-- Roots of `T q` interlacing the sample points, with their exact count. -/
 theorem exists_generalStep_roots_interlacing

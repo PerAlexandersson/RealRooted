@@ -204,13 +204,10 @@ theorem polynomialDividedDifference_evalQuotientMatrix_eq_zero_of_length_le
   induction roots with
   | nil => simp
   | cons r roots ih =>
-      rw [evalQuotientMatrix_cons, polynomialDividedDifference_add,
-        polynomialDividedDifference_rootsProduct_smul_one,
-        polynomialDividedDifference_map_mul,
-        dividedDifference_rootsProduct_eq_zero_of_length_lt k v hv roots
-          (by simpa using hroots),
-        ih (Nat.le_trans (Nat.le_succ roots.length) hroots)]
-      simp
+      simp only [evalQuotientMatrix_cons, polynomialDividedDifference_add,
+        polynomialDividedDifference_rootsProduct_smul_one, polynomialDividedDifference_map_mul,
+        dividedDifference_rootsProduct_eq_zero_of_length_lt k v hv roots (by simpa using hroots),
+        ih (roots.length.le_succ.trans hroots), zero_smul, mul_zero, add_zero]
 
 /-- The top divided difference of the Newton quotient at the same ordered
 nodes is the identity matrix. -/
@@ -263,13 +260,10 @@ theorem polynomialDividedDifference_adjugate_charmatrix
     (hchar : A.charpoly = rootsProduct (initialRoots ++ List.ofFn v)) :
     polynomialDividedDifference k v (adjugate (charmatrix A)) =
       (initialRoots.map fun r => A - r • 1).prod := by
-  have hadj : adjugate (charmatrix A) =
-      evalQuotientMatrix A (initialRoots ++ List.ofFn v) := by
-    apply matPolyEquiv.injective
-    rw [matPolyEquiv_adjugate_charmatrix_eq_evalQuotient A _ hchar]
-    exact (matPolyEquiv_evalQuotientMatrix A _).symm
-  rw [hadj]
-  rw [polynomialDividedDifference_evalQuotientMatrix_append_ofFn k v hv A initialRoots,
+  rw [matPolyEquiv.injective
+      ((matPolyEquiv_adjugate_charmatrix_eq_evalQuotient A _ hchar).trans
+        (matPolyEquiv_evalQuotientMatrix A _).symm),
+    polynomialDividedDifference_evalQuotientMatrix_append_ofFn k v hv A initialRoots,
     aeval_rootsProduct]
 
 end Matrix

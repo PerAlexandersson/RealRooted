@@ -314,15 +314,10 @@ private lemma oddEvenPolynomial_binomialPerturbationFamily_rhp
       (complexify (oddEvenPolynomial
         (oddBinomialSection n) (binomialPerturbationFamily n a))) := by
   intro z hz
-  have hz0 : z ≠ 0 := by
-    intro h
-    subst z
-    norm_num at hz
+  have hz0 : z ≠ 0 := ne_of_apply_ne Complex.re hz.ne'
   rw [eval_joukowski_binomialPerturbationFamily n a hz0]
-  exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ hz0))
-    (binomialCoefficientPerturbation_isRightHalfPlaneStable n
-      (normalizedPerturbationCoefficient n a)
-      (normalizedPerturbationCoefficient_bound ha) _ (joukowski_re_pos hz))
+  exact mul_ne_zero (by simp [hz0]) (binomialCoefficientPerturbation_isRightHalfPlaneStable _ _
+    (normalizedPerturbationCoefficient_bound ha) _ (joukowski_re_pos hz))
 
 private lemma binomialPerturbationFamily_coeff_zero (n : ℕ) (a : ℕ → ℝ) :
     (binomialPerturbationFamily n a).coeff 0 = 1 := by

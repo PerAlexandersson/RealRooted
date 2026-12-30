@@ -160,18 +160,11 @@ private lemma tendsto_perturbVec {d : ℕ} (μ : EuclideanSpace ℝ (Fin d)) {φ
 private lemma perturbVec_norm_sq_le {d : ℕ} (μ : EuclideanSpace ℝ (Fin d)) (m : ℕ) :
     ‖perturbVec μ m‖ ^ 2 ≤ ∑ j : Fin d, (|μ j| + (d : ℝ)) ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]
-  simp_rw [Real.norm_eq_abs, sq_abs]
   refine Finset.sum_le_sum fun j _ ↦ ?_
-  have habs : |perturbVec μ m j| ≤ |μ j| + (d : ℝ) := by
-    have h1 : |μ j + perturbShift d m j| ≤ |μ j| + |perturbShift d m j| := abs_add_le _ _
-    have h2 : |perturbShift d m j| ≤ (d : ℝ) := by
-      rw [abs_of_nonneg (perturbShift_nonneg d m j)]
-      exact perturbShift_le d m j
-    have h3 : |perturbVec μ m j| = |μ j + perturbShift d m j| := rfl
-    linarith
-  have hnonneg : 0 ≤ |μ j| + (d : ℝ) := add_nonneg (abs_nonneg _) (Nat.cast_nonneg _)
-  rw [← sq_abs]
-  exact sq_le_sq.mpr (by rw [abs_abs, abs_of_nonneg hnonneg]; exact habs)
+  rw [Real.norm_eq_abs]
+  refine pow_le_pow_left₀ (abs_nonneg _)
+    ((abs_add_le (μ j) (perturbShift d m j)).trans (add_le_add le_rfl ?_)) 2
+  exact (abs_of_nonneg (perturbShift_nonneg d m j)).trans_le (perturbShift_le d m j)
 
 private lemma continuous_sum_euclidean {d : ℕ} :
     Continuous (fun x : EuclideanSpace ℝ (Fin d) ↦ ∑ j : Fin d, x j) := by

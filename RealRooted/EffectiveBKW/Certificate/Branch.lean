@@ -193,14 +193,11 @@ theorem posOnBox_of_bernsteinCoeffs {f : IntPoly2} {tlo thi lo hi : QNum}
     f.posOnBox tlo thi lo hi = true := by
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨hlo, hhi⟩, hlt⟩, hlen⟩, hne⟩, hc⟩ := h
-  have hd : (0 : ℤ) < (lo.den : ℤ) * hi.den :=
-    mul_pos (Int.natCast_pos.mpr (of_decide_eq_true hlo))
-      (Int.natCast_pos.mpr (of_decide_eq_true hhi))
-  have hgap : lo.num * hi.den < hi.num * lo.den := of_decide_eq_true hlt
-  dsimp only [posOnBox, PosCert.check, IntPoly.intervalData]
-  simp only [Bool.and_eq_true]
-  exact ⟨⟨⟨⟨⟨⟨hlo, hhi⟩, hlt⟩, decide_eq_true (pow_pos (mul_pos hd (sub_pos.mpr hgap)) _)⟩,
-    decide_eq_true hne⟩, hc⟩, bernsteinCoeffs_reconstruction hlo hhi hlt hlen⟩
+  simp only [posOnBox, PosCert.check, IntPoly.intervalData, Bool.and_eq_true]
+  refine ⟨⟨⟨⟨⟨⟨hlo, hhi⟩, hlt⟩, decide_eq_true (pow_pos (mul_pos ?_ ?_) _)⟩, decide_eq_true hne⟩,
+    hc⟩, bernsteinCoeffs_reconstruction hlo hhi hlt hlen⟩
+  · exact_mod_cast Nat.mul_pos (of_decide_eq_true hlo) (of_decide_eq_true hhi)
+  · exact sub_pos.mpr (of_decide_eq_true hlt)
 
 /-- Bivariate polynomial evaluation is continuous. -/
 theorem continuous_eval (f : IntPoly2) :

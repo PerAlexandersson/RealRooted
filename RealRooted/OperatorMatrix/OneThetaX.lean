@@ -329,23 +329,23 @@ private theorem not_preservesOrderedPFPair_of_right_column_x_theta (a c : Letter
     zero_add, RealRooted.theta, derivative_add, derivative_X, derivative_one, mul_one, add_zero]
     using hinterl
 
+/-- Outputs of an ordered-PF-pair preserver on the inputs `X + 1 ≪ X * (X + 1)`. -/
+private theorem interl_of_preserves {a b c d : ℝ[X] →ₗ[ℝ] ℝ[X]}
+    (h : PreservesOrderedPFPair a b c d) :
+    Interl (a (X + 1) + b (X * (X + 1))) (c (X + 1) + d (X * (X + 1))) :=
+  (h _ _ isPFPolynomial_X_add_one (IsPFPolynomial.X_mul isPFPolynomial_X_add_one)
+    interl_P_Q).2.2
+
 /-- The first exceptional Ferrers block in the table does not preserve ordered
 PF pairs. -/
 private theorem not_preservesOrderedPFPair_one_one_theta_one :
     ¬ PreservesOrderedPFPair Letter.one.linearMap Letter.one.linearMap
       Letter.theta.linearMap Letter.one.linearMap := by
   intro hpreserves
-  obtain ⟨_, _, hinterl⟩ := hpreserves (X + 1) (X * (X + 1))
-    isPFPolynomial_X_add_one
-    (IsPFPolynomial.X_mul isPFPolynomial_X_add_one)
-    interl_P_Q
   apply not_interl_square_P_X_mul_X_add_two
-  change Interl ((X + 1) + X * (X + 1))
-    (X * (X + 1).derivative + X * (X + 1)) at hinterl
-  convert hinterl using 1
-  · ring
-  · simp only [derivative_add, derivative_X, derivative_one, mul_one, add_zero]
-    ring
+  convert interl_of_preserves hpreserves using 1 <;>
+    simp only [Letter.linearMap_one, Letter.linearMap_theta, RealRooted.theta, derivative_add,
+      derivative_X, derivative_one] <;> ring
 
 private theorem interl_P_P : Interl (X + 1 : ℝ[X]) (X + 1) :=
   Interl.refl fun _ => isPFPolynomial_X_add_one.splits
@@ -450,17 +450,10 @@ private theorem not_preservesOrderedPFPair_one_one_x_theta :
     ¬ PreservesOrderedPFPair Letter.one.linearMap Letter.one.linearMap
       Letter.x.linearMap Letter.theta.linearMap := by
   intro hpreserves
-  obtain ⟨_, _, hinterl⟩ := hpreserves (X + 1) (X * (X + 1))
-    isPFPolynomial_X_add_one
-    (IsPFPolynomial.X_mul isPFPolynomial_X_add_one)
-    interl_P_Q
   apply not_interl_square_P_X_mul_three_X_add_two
-  change Interl ((X + 1) + X * (X + 1))
-    (X * (X + 1) + X * (X * (X + 1)).derivative) at hinterl
-  convert hinterl using 1
-  · ring
-  · simp only [derivative_mul, derivative_X, derivative_add, mul_one, one_mul, mul_add]
-    ring
+  convert interl_of_preserves hpreserves using 1 <;>
+    simp only [Letter.linearMap_one, Letter.linearMap_theta, Letter.linearMap_x, RealRooted.theta,
+      derivative_mul, derivative_add, derivative_X, derivative_one] <;> ring
 
 /-- The exceptional block `(θ, 1) / (X, 1)` does not preserve ordered PF pairs. -/
 private theorem not_preservesOrderedPFPair_theta_one_x_one :
@@ -482,17 +475,10 @@ private theorem not_preservesOrderedPFPair_theta_one_x_x :
     ¬ PreservesOrderedPFPair Letter.theta.linearMap Letter.one.linearMap
       Letter.x.linearMap Letter.x.linearMap := by
   intro hpreserves
-  obtain ⟨_, _, hinterl⟩ := hpreserves (X + 1) (X * (X + 1))
-    isPFPolynomial_X_add_one
-    (IsPFPolynomial.X_mul isPFPolynomial_X_add_one)
-    interl_P_Q
   apply not_interl_X_mul_X_add_two_X_mul_square_P
-  change Interl (X * (X + 1).derivative + X * (X + 1))
-    (X * (X + 1) + X * (X * (X + 1))) at hinterl
-  convert hinterl using 1
-  · simp only [derivative_add, derivative_X, derivative_one, mul_one, add_zero]
-    ring
-  · ring
+  convert interl_of_preserves hpreserves using 1 <;>
+    simp only [Letter.linearMap_one, Letter.linearMap_theta, Letter.linearMap_x, RealRooted.theta,
+      derivative_add, derivative_X, derivative_one] <;> ring
 
 /-- The exceptional block `(X, 1) / (X, θ)` does not preserve ordered PF pairs. -/
 private theorem not_preservesOrderedPFPair_x_one_x_theta :
@@ -514,17 +500,10 @@ private theorem not_preservesOrderedPFPair_x_theta_x_x :
     ¬ PreservesOrderedPFPair Letter.x.linearMap Letter.theta.linearMap
       Letter.x.linearMap Letter.x.linearMap := by
   intro hpreserves
-  obtain ⟨_, _, hinterl⟩ := hpreserves (X + 1) (X * (X + 1))
-    isPFPolynomial_X_add_one
-    (IsPFPolynomial.X_mul isPFPolynomial_X_add_one)
-    interl_P_Q
   apply not_interl_X_mul_three_X_add_two_X_mul_square_P
-  change Interl (X * (X + 1) + X * (X * (X + 1)).derivative)
-    (X * (X + 1) + X * (X * (X + 1))) at hinterl
-  convert hinterl using 1
-  · simp only [derivative_mul, derivative_X, derivative_add, mul_one, one_mul, mul_add]
-    ring
-  · ring
+  convert interl_of_preserves hpreserves using 1 <;>
+    simp only [Letter.linearMap_theta, Letter.linearMap_x, RealRooted.theta, derivative_mul,
+      derivative_add, derivative_X, derivative_one] <;> ring
 
 /-- The exceptional block `(θ, θ) / (X, θ)` does not preserve ordered PF pairs. -/
 private theorem not_preservesOrderedPFPair_theta_theta_x_theta :

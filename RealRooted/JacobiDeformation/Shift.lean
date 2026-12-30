@@ -192,11 +192,8 @@ theorem polynomial_nat_shift_hasSimpleRoots {m : ℕ} {δ c d U V : ℝ}
   induction n with
   | zero => simpa using hsimple
   | succ n ih =>
-      have hδn : 0 ≤ δ + (n : ℝ) := by positivity
-      have hb : 0 < (m : ℝ) + c + d - 1 + δ :=
-        base_pos_of_one_le (by lia) hδ hc hd
-      have hpf := isPFPolynomial_polynomial_nat_shift hb hp n
-      have hstep := strictInterl_polynomial_shift hm hδn hc hd hU hV hpf ih
+      have hstep := strictInterl_polynomial_shift hm (by positivity) hc hd hU hV
+        (isPFPolynomial_polynomial_nat_shift (base_pos_of_one_le (by lia) hδ hc hd) hp n) ih
       simpa only [Nat.cast_add, Nat.cast_one, add_assoc] using hstep.2
 
 end RealRooted.JacobiDeformation
