@@ -100,37 +100,10 @@ private theorem det_laurentSection_condensation (c : ℤ → ℝ) (n : ℕ) :
         (laurentSection (fun k => c (k + 1)) (n + 1)).det *
           (laurentSection (fun k => c (k - 1)) (n + 1)).det := by
   have h := Matrix.det_mul_det_interior (laurentSection c (n + 2))
-  have e1 : (laurentSection c (n + 2)).submatrix (fun i : Fin n => i.castSucc.succ)
-      (fun i : Fin n => i.castSucc.succ) = laurentSection c n := by
-    ext i j
-    simp only [Matrix.submatrix_apply, laurentSection, Fin.val_succ, Fin.val_castSucc]
-    congr 1
-    lia
-  have e2 : (laurentSection c (n + 2)).submatrix Fin.succ Fin.succ =
-      laurentSection c (n + 1) := by
-    ext i j
-    simp only [Matrix.submatrix_apply, laurentSection, Fin.val_succ]
-    congr 1
-    lia
-  have e3 : (laurentSection c (n + 2)).submatrix Fin.castSucc Fin.castSucc =
-      laurentSection c (n + 1) := by
-    ext i j
-    simp only [Matrix.submatrix_apply, laurentSection, Fin.val_castSucc]
-  have e4 : (laurentSection c (n + 2)).submatrix Fin.succ Fin.castSucc =
-      laurentSection (fun k => c (k + 1)) (n + 1) := by
-    ext i j
-    simp only [Matrix.submatrix_apply, laurentSection, Fin.val_succ, Fin.val_castSucc]
-    congr 1
-    lia
-  have e5 : (laurentSection c (n + 2)).submatrix Fin.castSucc Fin.succ =
-      laurentSection (fun k => c (k - 1)) (n + 1) := by
-    ext i j
-    simp only [Matrix.submatrix_apply, laurentSection, Fin.val_succ, Fin.val_castSucc]
-    congr 1
-    lia
-  rw [e1, e2, e3, e4, e5] at h
-  rw [h]
-  ring
+  rw [sq]
+  convert h using 4 <;> ext i j <;>
+    simp only [Matrix.submatrix_apply, laurentSection, Fin.val_succ, Fin.val_castSucc] <;>
+    congr 1 <;> lia
 
 private theorem shiftedSymbol_sub_one (A B δ x : ℝ) (k : ℤ) :
     shiftedSymbol A B δ x (k - 1) =

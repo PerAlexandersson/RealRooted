@@ -46,27 +46,20 @@ theorem NormalizedColumns.exists_extreme_input {n d : ℕ} {S : ℝ[X] →ₗ[�
         (complexify (S (tupleInput w))).IsRoot z →
         (S (tupleInput w)).coeff d = (S (tupleInput v)).coeff d →
         coefficientSquares n (tupleInput w) ≤ coefficientSquares n (tupleInput v) := by
-  let K := {v : Fin n → ℝ | ∀ i, v i ∈ Icc (0 : ℝ) 1}
-  let F : Set (Fin n → ℝ) := {v | v ∈ K ∧ (complexify (S (tupleInput v))).IsRoot z}
-  have heval : Continuous (fun v : Fin n → ℝ => (complexify (S (tupleInput v))).eval z) :=
-    (continuous_map_tupleInput_eval hS).comp (continuous_id.prodMk continuous_const)
-  have hF : IsCompact F := (isCompact_rootCube n).inter_right
-    (isClosed_eq heval continuous_const)
+  let F : Set (Fin n → ℝ) :=
+    {v | (∀ i, v i ∈ Icc (0 : ℝ) 1) ∧ (complexify (S (tupleInput v))).IsRoot z}
+  have hF : IsCompact F := (isCompact_rootCube n).inter_right (isClosed_eq
+    ((continuous_map_tupleInput_eval hS).comp (continuous_id.prodMk continuous_const))
+    continuous_const)
   have hLcont := continuous_map_tupleInput_coeff n d S
   obtain ⟨v, hv, hmaxL⟩ := hF.exists_isMaxOn ⟨u, hu, hz⟩ hLcont.continuousOn
-  let F' : Set (Fin n → ℝ) := {w | w ∈ F ∧
-    (S (tupleInput w)).coeff d = (S (tupleInput v)).coeff d}
-  have hF' : IsCompact F' := hF.inter_right (isClosed_eq hLcont continuous_const)
-  obtain ⟨w, hw, hmaxSquares⟩ := hF'.exists_isMaxOn ⟨v, hv, rfl⟩
-    (continuous_tupleInput_coefficientSquares n).continuousOn
-  refine ⟨w, hw.1.1, hw.1.2, ?_, ?_, ?_⟩
-  · have hpos := (hS.outputWeight_data u hu hne).1
-    exact hpos.trans_le ((hmaxL ⟨hu, hz⟩).trans_eq hw.2.symm)
-  · intro a ha haz
-    exact (hmaxL ⟨ha, haz⟩).trans_eq hw.2.symm
-  · intro a ha haz hmass
-    apply hmaxSquares
-    exact ⟨⟨ha, haz⟩, hmass.trans hw.2⟩
+  obtain ⟨w, hw, hmaxSquares⟩ :=
+    (hF.inter_right (isClosed_eq hLcont continuous_const)).exists_isMaxOn
+      ⟨v, hv, rfl⟩
+      (continuous_tupleInput_coefficientSquares n).continuousOn
+  refine ⟨w, hw.1.1, hw.1.2, ?_, fun a ha haz => (hmaxL ⟨ha, haz⟩).trans_eq hw.2.symm,
+    fun a ha haz hmass => hmaxSquares ⟨⟨ha, haz⟩, hmass.trans hw.2⟩⟩
+  exact (hS.outputWeight_data u hu hne).1.trans_le ((hmaxL ⟨hu, hz⟩).trans_eq hw.2.symm)
 
 /-- Two opposite nonzero coefficient perturbations cannot both fail to
 increase the coefficient-square objective (`t:main`). -/

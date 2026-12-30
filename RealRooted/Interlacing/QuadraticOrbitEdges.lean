@@ -607,28 +607,20 @@ theorem tendsto_sqrt_mul_integral_inv_neg {ρ : ℝ} (hρ : 2 < ρ) {μ : Measur
     filter_upwards [self_mem_nhdsWithin] with y (hy : y < 0)
     simp only [Function.comp_apply, (lower_data hρ hsupp hmom hy).2]
   have h2 : Tendsto (fun y => -y * (∫ x, (y - x)⁻¹ ∂μ) ^ 2) (𝓝[<] 0) (𝓝 h⁻¹) := by
-    have h' := (h1.inv₀ (neg_ne_zero.2 hh.ne')).neg
-    rw [inv_neg, neg_neg] at h'
-    refine h'.congr' ?_
-    filter_upwards [self_mem_nhdsWithin, hbot.eventually (eventually_lt_atBot 0)] with y
-      (hy : y < 0) hg
-    have hy0 : y ≠ 0 := hy.ne
-    have hg0 : ∫ x, (y - x)⁻¹ ∂μ ≠ 0 := hg.ne
-    field_simp
+    rw [← neg_neg h⁻¹, ← inv_neg]
+    refine (h1.inv₀ (neg_ne_zero.2 hh.ne')).neg.congr' ?_
+    filter_upwards [self_mem_nhdsWithin, hbot.eventually (eventually_lt_atBot 0)] with y hy hg
+    field_simp [(Set.mem_Iio.1 hy).ne]
   have h3 : Tendsto (fun y => √(-y) * ∫ x, (y - x)⁻¹ ∂μ) (𝓝[<] 0) (𝓝 (-(√h)⁻¹)) := by
-    have h' := ((Real.continuous_sqrt.tendsto _).comp h2).neg
-    rw [Real.sqrt_inv] at h'
-    refine h'.congr' ?_
+    rw [← Real.sqrt_inv]
+    refine (((Real.continuous_sqrt.tendsto _).comp h2).neg).congr' ?_
     filter_upwards [self_mem_nhdsWithin] with y (hy : y < 0)
-    simp only [Function.comp_apply]
-    rw [Real.sqrt_mul (by linarith), Real.sqrt_sq_eq_abs,
+    rw [Function.comp_apply, Real.sqrt_mul (by linarith), Real.sqrt_sq_eq_abs,
       abs_of_nonpos (lower_data hρ hsupp hmom hy).1]
     ring
   have hneg : Tendsto (fun s : ℝ => -s) (𝓝[>] 0) (𝓝[<] 0) := by
-    have h' := tendsto_neg_nhdsGT_neg (a := (0 : ℝ))
-    rwa [neg_zero] at h'
-  refine (h3.comp hneg).congr fun s => ?_
-  simp only [Function.comp_apply, neg_neg]
+    simpa using tendsto_neg_nhdsGT_neg (a := (0 : ℝ))
+  exact (h3.comp hneg).congr fun s => by simp only [Function.comp_apply, neg_neg]
 
 /-! ### Edge bounds and no atoms -/
 

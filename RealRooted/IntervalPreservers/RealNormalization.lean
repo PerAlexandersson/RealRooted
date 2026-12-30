@@ -96,30 +96,20 @@ theorem exists_normalized_real_operator (n : ℕ) (J : Set ℝ) (hJ : IsCompact 
   obtain ⟨s, hs, d, hA⟩ := normalize_endpoint_columns n J hJ T hrank htest
   choose A hA using hA
   let R : degreeLT ℝ (n + 1) →ₗ[ℝ] ℝ[X] := (endpointBasis n).constr ℝ A
-  have hR (j : Fin (n + 1)) : R (endpointBasis n j) = A j := by
-    exact Module.Basis.constr_basis _ _ _ _
+  have hR (j : Fin (n + 1)) : R (endpointBasis n j) = A j := Module.Basis.constr_basis _ _ _ _
   have hmaps : complexify.comp R =
       ((s • T).restrictScalars ℝ).comp (complexifyBounded n) := by
-    apply (endpointBasis (K := ℝ) n).ext
-    intro j
-    simp only [LinearMap.comp_apply, complexifyBounded_basis, hR,
-      LinearMap.restrictScalars_apply, LinearMap.smul_apply, complexify]
-    exact (hA j).1
-  refine ⟨s, hs, d, extend n R, ?_, ?_⟩
-  · intro p
-    have h := LinearMap.congr_fun hmaps (truncate n p)
-    simpa only [extend, LinearMap.comp_apply, complexifyBounded_truncate,
-      LinearMap.restrictScalars_apply, LinearMap.smul_apply] using h
-  · intro j hj hj0
-    let jj : Fin (n + 1) := ⟨j, by lia⟩
+    refine (endpointBasis (K := ℝ) n).ext fun j => ?_
+    simpa [hR, complexify] using (hA j).1
+  refine ⟨s, hs, d, extend n R, fun p => ?_, fun j hj hj0 => ?_⟩
+  · simpa [extend, complexifyBounded_truncate] using
+      LinearMap.congr_fun hmaps (truncate n p)
+  · let jj : Fin (n + 1) := ⟨j, by lia⟩
     have hval : extend n R (endpoint n j) = A jj := by
       rw [← endpointBasis_val n jj, extend_coe, hR]
     rw [hval]
-    apply (hA jj).2
-    intro hzero
-    have hmapzero : (A jj).map Complex.ofRealHom = 0 := by rw [(hA jj).1, hzero, smul_zero]
-    have hazero : A jj = 0 := by simpa using hmapzero
-    exact hj0 (hval.trans hazero)
+    refine (hA jj).2 fun hzero => hj0 (hval.trans ?_)
+    simpa [hzero] using (hA jj).1
 
 end
 

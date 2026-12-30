@@ -68,33 +68,22 @@ private theorem target_factor_ineq {K η σ m : ℝ} (hK : 0 < K)
     by_contra h
     push Not at h
     nlinarith [abs_nonneg σ]
+  wlog hpos : 0 < m generalizing m σ
+  · have hm0 : m ≠ 0 := by rintro rfl; simp at hm; linarith
+    obtain ⟨h1, h2⟩ := this (σ := -σ) (m := -m) (by rwa [abs_neg]) (by rwa [abs_neg])
+      (neg_pos.2 (lt_of_le_of_ne (not_lt.1 hpos) hm0))
+    rw [div_neg] at h1 h2
+    exact ⟨by convert h1 using 1 <;> ring, fun h => h2 (by linarith)⟩
+  rw [abs_of_pos hpos] at hm
   obtain ⟨hσ₁, hσ₂⟩ := abs_le.1 hcond
-  have hm0 : m ≠ 0 := by rintro rfl; simp at hm; linarith
   set k := K / m with hk
   have hmk : m * k = K := by rw [hk]; field_simp
-  have hdiff : (η * m + (η - 1) * k + σ) ^ 2 - (η * k + (η - 1) * m + σ) ^ 2 =
-      (m - k) * ((2 * η - 1) * (m + k) + 2 * σ) := by ring
-  have hne : m ≠ k ∧ 0 ≤ (m - k) * ((2 * η - 1) * (m + k) + 2 * σ) := by
-    rcases lt_or_gt_of_ne hm0 with hneg | hpos
-    · rw [abs_of_neg hneg] at hm
-      have hk0 : k < 0 := by rw [hk]; exact div_neg_of_pos_of_neg hK hneg
-      have hmk' : m < k := by nlinarith
-      have hsum : m + k ≤ -2 * √K := by nlinarith [sq_nonneg (m + √K)]
-      refine ⟨hmk'.ne, mul_nonneg_of_nonpos_of_nonpos (by linarith) ?_⟩
-      nlinarith [mul_le_mul_of_nonneg_left hsum h2η]
-    · rw [abs_of_pos hpos] at hm
-      have hk0 : 0 < k := by rw [hk]; exact div_pos hK hpos
-      have hmk' : k < m := by nlinarith
-      have hsum : 2 * √K ≤ m + k := by nlinarith [sq_nonneg (m - √K)]
-      refine ⟨hmk'.ne', mul_nonneg (by linarith) ?_⟩
-      nlinarith [mul_le_mul_of_nonneg_left hsum h2η]
-  refine ⟨by linarith [hne.2], fun h0 => hne.1 ?_⟩
-  have h2 : (η * k + (η - 1) * m + σ) ^ 2 ≤ 0 := by
-    rw [h0] at hdiff
-    linarith [hne.2]
-  have h2' : η * k + (η - 1) * m + σ = 0 := pow_eq_zero_iff (n := 2) (by norm_num) |>.1
-    (le_antisymm h2 (sq_nonneg _))
-  linarith
+  have hk0 : 0 < k := div_pos hK hpos
+  have hlt : k < m := by nlinarith
+  have hP : 0 ≤ (2 * η - 1) * (m + k) + 2 * σ := by
+    nlinarith [mul_le_mul_of_nonneg_left (show 2 * √K ≤ m + k by nlinarith [sq_nonneg (m - √K)])
+      h2η]
+  exact ⟨by nlinarith [mul_nonneg hP (sub_nonneg.2 hlt.le)], by linarith⟩
 
 /-- Under the target condition, `U(p)` does not vanish at `m + K / m - 2 β` when `|m| > √K`. -/
 private theorem affineOrderTwoMap_eval_ne_zero {β K η s : ℝ} (hK : 0 < K)

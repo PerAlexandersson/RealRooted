@@ -122,19 +122,13 @@ theorem complex_ray_through_iff_exact_closed (N : ℕ) (J : Set ℝ) (hJ : IsClo
     (∀ p : ℂ[X], p.natDegree ≤ N → Admissible (Iic (0 : ℝ)) p → Admissible J (T p)) ↔
       (∀ p : ℂ[X], p.natDegree = N → Admissible (Iic (0 : ℝ)) p → Admissible J (T p)) := by
   constructor
-  · intro h p hd hp
-    exact h p hd.le hp
+  · exact fun h p hd hp => h p hd.le hp
   · intro h p hpd hp
     by_cases hp0 : p = 0
     · simpa only [hp0, map_zero] using admissible_zero J
     let ε (k : ℕ) : ℝ := 1 / ((k : ℝ) + 1)
     have hε (k : ℕ) : 0 < ε k := by dsimp [ε]; positivity
-    have hlimε : Tendsto ε atTop (𝓝 0) := by
-      have hb : Tendsto (fun k : ℕ => (k : ℝ) + 1) atTop atTop := by
-        simpa only [Function.comp_def, Nat.cast_add, Nat.cast_one] using
-          (tendsto_natCast_atTop_atTop : Tendsto (fun k : ℕ => (k : ℝ)) atTop atTop).comp
-            (tendsto_add_atTop_nat 1)
-      simpa only [ε, one_div, Function.comp_def] using tendsto_inv_atTop_zero.comp hb
+    have hlimε : Tendsto ε atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
     let P (k : ℕ) := p * (1 + C (ε k : ℂ) * X) ^ (N - p.natDegree)
     have hd (k : ℕ) : (P k).natDegree = N := rayPadding_degree N p hp0 hpd _ (hε k)
     have hadm (k : ℕ) : Admissible J (T (P k)) :=
@@ -142,11 +136,9 @@ theorem complex_ray_through_iff_exact_closed (N : ℕ) (J : Set ℝ) (hJ : IsClo
     let U : degreeLT ℂ (N + 1) →ₗ[ℂ] ℂ[X] := T.comp (degreeLT ℂ (N + 1)).subtype
     let D := (Finset.univ : Finset (Fin (N + 1))).sup
       (fun j => (U (endpointBasis N j)).natDegree)
-    have hbound (q : ℂ[X]) (hq : q.natDegree ≤ N) : (T q).natDegree ≤ D := by
-      let qb : degreeLT ℂ (N + 1) := ⟨q, by
-        rw [degreeLT_succ_eq_degreeLE, mem_degreeLE, ← natDegree_le_iff_degree_le]
-        exact hq⟩
-      exact map_natDegree_le N U qb
+    have hbound (q : ℂ[X]) (hq : q.natDegree ≤ N) : (T q).natDegree ≤ D :=
+      map_natDegree_le N U ⟨q, by
+        rwa [degreeLT_succ_eq_degreeLE, mem_degreeLE, ← natDegree_le_iff_degree_le]⟩
     apply Admissible.of_tendsto_coeff_closed J hJ (fun k => T (P k)) (T p) D
       (fun k => hbound _ (hd k).le) (hbound p hpd) hadm
     intro j

@@ -353,25 +353,17 @@ theorem splits_of_exceptional_root {P : ℕ → ℝ[X]} {r : ℝ} {a b e : ℕ �
   have all (n) : State (Q n) (Q (n + 1)) (n + 1) := by
     induction n with
     | zero =>
-        have h0 : Q 0 = C p₀ + C p₁ * X + C p₂ * X ^ 2 := by simpa only [Q, Nat.zero_add] using hp
-        have h1 : Q 1 = C q₀ + C q₁ * X + C q₂ * X ^ 2 := by
-          simpa only [Q, Nat.add_comm 1 t] using hq
-        rw [Nat.zero_add, h0, h1]
+        simp only [Q, Nat.zero_add, Nat.add_comm 1 t, hp, hq]
         exact State.start hp₀ hp₂ hq₀ hq₂ hy hpy hqy
     | succ n ih =>
-        have := ih.step (ha n) (hb n) (he n)
-        rwa [← hrec'] at this
-  rcases Nat.lt_or_ge n (t + 1) with h | h
-  · exact hinit n h
-  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le h
-    have hQ : (Q (m + 1)).Splits := by
-      obtain ⟨_, _, _, -, -, -, -, h, -⟩ := (all m).exists_roots
-      rw [h]
-      exact splits_row _ _ _ _
-    have : P (t + 1 + m) = (Q (m + 1)).comp (X - C r) := by
-      simp only [Q, show m + 1 + t = t + 1 + m by lia, comp_assoc, add_comp, X_comp, C_comp,
-        sub_add_cancel, comp_X]
-    rw [this]
-    exact hQ.comp_X_sub_C r
+        simpa only [← hrec'] using ih.step (ha n) (hb n) (he n)
+  refine (Nat.lt_or_ge n (t + 1)).elim (hinit n) fun h => ?_
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le h
+  obtain ⟨_, _, _, -, -, -, -, hQ, -⟩ := (all m).exists_roots
+  have : P (t + 1 + m) = (Q (m + 1)).comp (X - C r) := by
+    simp only [Q, show m + 1 + t = t + 1 + m by lia, comp_assoc, add_comp, X_comp, C_comp,
+      sub_add_cancel, comp_X]
+  rw [this, hQ]
+  exact (splits_row _ _ _ _).comp_X_sub_C r
 
 end RealRooted.ExceptionalRoot

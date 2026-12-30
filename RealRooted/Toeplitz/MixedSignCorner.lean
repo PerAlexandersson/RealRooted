@@ -114,24 +114,15 @@ positive. -/
 theorem coeff_inv_mixedCornerA_pos {a b r s h : ℝ} (ha : 0 < a) (hb : 0 < b) (hh : 0 < h)
     (hR : ∀ w : ℝ, -a + w + w ^ 2 + b * w ^ 3 = b * (w + r) * (w + s) * (w - h)) (n : ℕ) :
     0 < coeff n (mixedCornerA a b)⁻¹ := by
-  have h0 := hR 0
-  have h1 := hR 1
-  have hm := hR (-1)
-  have e1 : b * (r + s - h) = 1 := by linear_combination h0 - h1 / 2 - hm / 2
-  have e2 : b * (r * s - r * h - s * h) = 1 := by linear_combination (hm - h1) / 2
-  have e3 : b * (r * s * h) = a := by linear_combination h0
-  have hrs : 0 < r * s := by
-    have : 0 < r * s * (b * h) := by nlinarith
-    exact (pos_iff_pos_of_mul_pos this).mpr (mul_pos hb hh)
+  have e1 : b * (r + s - h) = 1 := by linear_combination hR 0 - hR 1 / 2 - hR (-1) / 2
+  have e2 : b * (r * s - r * h - s * h) = 1 := by linear_combination (hR (-1) - hR 1) / 2
+  have e3 : b * (r * s * h) = a := by linear_combination hR 0
+  have hrs : 0 < r * s :=
+    (pos_iff_pos_of_mul_pos (by nlinarith : 0 < r * s * (b * h))).mpr (mul_pos hb hh)
   have hsum : 0 < r + s := by nlinarith
-  have hr : 0 < r := by
-    by_contra hr
-    nlinarith
-  have hs : 0 < s := by
-    by_contra hs
-    nlinarith
-  have key : 0 < r * s - r * h - s * h :=
-    (pos_iff_pos_of_mul_pos (e2 ▸ one_pos : 0 < b * (r * s - r * h - s * h))).mp hb
+  have hr : 0 < r := by nlinarith
+  have hs : 0 < s := by nlinarith
+  have key : 0 < r * s - r * h - s * h := by nlinarith
   have hhr : h < r := by
     by_contra hhr
     nlinarith [mul_nonneg hs.le (sub_nonneg.mpr (not_lt.mp hhr)), mul_pos hr hh]
@@ -140,8 +131,7 @@ theorem coeff_inv_mixedCornerA_pos {a b r s h : ℝ} (ha : 0 < a) (hb : 0 < b) (
     have k1 := congrArg (C (R := ℝ)) e1
     have k2 := congrArg (C (R := ℝ)) e2
     have k3 := congrArg (C (R := ℝ)) e3
-    simp only [map_mul, map_sub, map_add, map_one] at k1 k2 k3
-    simp only [mixedCornerA, map_mul, map_pow]
+    simp only [mixedCornerA, map_mul, map_sub, map_add, map_one, map_pow] at k1 k2 k3 ⊢
     linear_combination X * k1 - C b * X ^ 2 * k2 - C b ^ 2 * X ^ 3 * k3
   rw [hfac, PowerSeries.mul_inv_rev, mul_comm, inv_one_sub_C_mul_X]
   have hpair := coeff_inv_pair_pos (mul_nonneg hb.le hh.le) (mul_lt_mul_of_pos_left hhr hb)

@@ -216,32 +216,15 @@ private theorem derivative_pos_of_isRoot {A B δ x z : ℝ} (hA : 0 < A) (hB : 0
       -((8 * (A + B) + 2 * δ - x) * z ^ 3) := by
     linear_combination hr
   have hz3 : 0 < (8 * (A + B) + 2 * δ - x) * z ^ 3 := mul_pos (by linarith) (by positivity)
-  have hz1 : z - 1 ≠ 0 := by
-    intro h
-    rw [h] at hM
-    linarith
-  have hMneg : (z - 1) * (A * (3 * z + 1) - B * z ^ 2 * (z + 3)) + δ * z ^ 2 < 0 := by
-    by_contra h
-    push Not at h
-    nlinarith [mul_nonneg (sq_nonneg (z - 1)) h]
+  have hz1 : z - 1 ≠ 0 := fun h => by rw [h] at hM; linarith
+  have hMneg : (z - 1) * (A * (3 * z + 1) - B * z ^ 2 * (z + 3)) + δ * z ^ 2 < 0 :=
+    neg_of_mul_neg_right (hM ▸ neg_neg_of_pos hz3) (sq_nonneg _)
   have hK : 0 < 3 * B * z ^ 4 - (3 * A + 3 * B + δ) * z ^ 2 + 3 * A := by
-    by_contra h
-    push Not at h
-    have : 0 ≤ A * (z - 1) ^ 2 + B * z ^ 2 * (z - 1) ^ 2 + δ / 3 * z ^ 2 := by positivity
-    nlinarith
-  have hzd : z * (2 * (δ + 6 * A + 3 * B) * z - 3 * x * z ^ 2 + 4 * (δ + 3 * A + 6 * B) * z ^ 3 -
-      6 * B * z ^ 5) = (1 - z ^ 2) * (3 * B * z ^ 4 - (3 * A + 3 * B + δ) * z ^ 2 + 3 * A) := by
-    linear_combination 3 * hr
-  have hpos : 0 < z * ((1 - z) * (2 * (δ + 6 * A + 3 * B) * z - 3 * x * z ^ 2 +
-      4 * (δ + 3 * A + 6 * B) * z ^ 3 - 6 * B * z ^ 5)) := by
-    have e : z * ((1 - z) * (2 * (δ + 6 * A + 3 * B) * z - 3 * x * z ^ 2 +
-        4 * (δ + 3 * A + 6 * B) * z ^ 3 - 6 * B * z ^ 5)) =
-        (z - 1) ^ 2 * (1 + z) * (3 * B * z ^ 4 - (3 * A + 3 * B + δ) * z ^ 2 + 3 * A) := by
-      linear_combination (1 - z) * hzd
-    rw [e]
-    have : 0 < (z - 1) ^ 2 := by positivity
-    positivity
-  exact pos_of_mul_pos_right hpos hz.le
+    nlinarith [(by positivity : 0 ≤ A * (z - 1) ^ 2 + B * z ^ 2 * (z - 1) ^ 2 + δ / 3 * z ^ 2)]
+  refine pos_of_mul_pos_right (a := z) (lt_of_lt_of_eq
+    (by positivity : 0 < (z - 1) ^ 2 * (1 + z) *
+      (3 * B * z ^ 4 - (3 * A + 3 * B + δ) * z ^ 2 + 3 * A)) ?_) hz.le
+  linear_combination 3 * (z - 1) * hr
 
 /-- Two roots of a real polynomial cannot both be increasing crossings with no root of the
 other kind between them. -/
