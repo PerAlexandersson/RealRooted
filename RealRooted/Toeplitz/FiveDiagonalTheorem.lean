@@ -42,7 +42,7 @@ put `p = b₁ b₋₁`, `q = b₂ b₋₂`, `u = b₂ b₋₁²`, `v = b₋₂ b
 * `exists_Icc_of_isPreconnected`: a real and connected `Λ` is a nondegenerate interval.
 * `splits_charpoly_of_symmetrizable`: **Theorem 1, symmetrizable case**, unconditionally.
 * `splits_charpoly_of_isPreconnected`: **Theorem 1 for real quartics, both cases**, with the
-  connectedness of `Λ` (Ullman's theorem, not formalized) as an explicit hypothesis.
+  connectedness of `Λ` as an explicit hypothesis (discharged in `FiveDiagonalUllman`).
 * `im_roots_charpoly_of_isPreconnected`: **Theorem 1 for complex quartics**, reality of all
   finite spectra, with the same connectedness hypothesis.
 * `bandedLimitSet_eq_Icc_of_mem_interior`: **Ullman's theorem for this family, reduced to one
@@ -65,10 +65,11 @@ are private.
 
 ## Deviation from the manuscript
 
-Ullman's connectedness theorem is not formalized. It is the only remaining input, and it
-enters as the hypothesis `IsPreconnected Λ`; it is used only for real non-symmetrizable
-symbols, where `bandedLimitSet_eq_Icc_of_mem_interior` reduces it to the existence of one
-interior point of `Λ ∩ ℝ`. The symmetrizable case needs neither connectedness nor moments.
+Ullman's connectedness theorem enters here as the hypothesis `IsPreconnected Λ`; it is
+proved for real `Λ` in `FiveDiagonalUllman`, which states the unconditional Theorem 1. It
+is used only for real non-symmetrizable symbols, where
+`bandedLimitSet_eq_Icc_of_mem_interior` reduces it to the existence of one interior point of
+`Λ ∩ ℝ`. The symmetrizable case needs neither connectedness nor moments.
 In the complex Hermitian case we prove reality of the spectra, not strict containment in
 `(m, M)`.
 -/
@@ -503,7 +504,7 @@ theorem splits_charpoly_of_symmetrizable (Q : ℝ[X]) (hN : Q.natDegree = 4) {ρ
 
 /-- **Theorem 1 for real quartics, assuming connectedness of `Λ`.** Let `Q` be a real
 quartic with `Q(0) ≠ 0` whose symbol `Q(z) / z²` has real and connected limiting spectrum `Λ`
-(connectedness is Ullman's theorem, not formalized here). Then `Λ = [m, M]` with `m < M`, every
+(connectedness is proved in `FiveDiagonalUllman`). Then `Λ = [m, M]` with `m < M`, every
 finite section has `n` real eigenvalues, all in `(m, M)`, and they are simple unless `Q` is
 symmetrizable. -/
 theorem splits_charpoly_of_isPreconnected (Q : ℝ[X]) (hN : Q.natDegree = 4)
@@ -935,7 +936,7 @@ private theorem false_of_antiHermitian (P : ℂ[X]) (hN : P.natDegree = 4)
 
 /-- **Theorem 1 for complex quartics, assuming connectedness of `Λ`.** Let `Q` be a complex
 quartic with `Q(0) ≠ 0` whose symbol `Q(z) / z²` has real and connected limiting spectrum `Λ`
-(connectedness is Ullman's theorem, not formalized here). Then `Λ = [m, M]` with `m < M`, and
+(connectedness is proved in `FiveDiagonalUllman`). Then `Λ = [m, M]` with `m < M`, and
 every finite section has real spectrum. The proof follows Step 2 of the manuscript: the trace
 moments force `b₀, p, q, R` real; a geometric substitution then makes the symbol real (handled
 by `splits_charpoly_of_isPreconnected`), Hermitian, or anti-Hermitian, and the last case

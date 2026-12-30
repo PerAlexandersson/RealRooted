@@ -58,8 +58,8 @@ nearby real parameters, so the endpoint would be interior to `Λ ∩ ℝ`.
 
 The assembly inverts `θ` (continuity of the inverse from strict monotonicity) and feeds the
 resulting root parametrization to `splits_charpoly_bandedSymbol_of_schurParam`. Ullman's
-connectedness theorem, which identifies `(α, β)` with the interior of `Λ`, is not formalized;
-the interval is therefore a hypothesis.
+connectedness theorem, which identifies `(α, β)` with the interior of `Λ`, enters here as a
+hypothesis; for real `Λ` it is discharged in `FiveDiagonalUllman`.
 -/
 
 public section
@@ -802,8 +802,8 @@ of `Λ ∩ ℝ`. Then every finite section `T_n(Q(z)/z²)` has `n` simple real e
 Lemmas 7 and 8 (`exists_conj_factor_of_mem_interior`, `strictMonoOn_or_strictAntiOn_arg`,
 `image_arg_eq_Ioo`) turn the inverse of the phase into the Schur parametrization required by
 `splits_charpoly_bandedSymbol_of_schurParam`. By Ullman's theorem `Λ` is connected, so `(α, β)`
-is the interior of `Λ` (Theorem 1 of the manuscript); Ullman's theorem is not formalized here,
-which is why the interval is a hypothesis. -/
+is the interior of `Λ` (Theorem 1 of the manuscript); here the interval is a hypothesis, and
+`FiveDiagonalUllman` removes it for real `Λ`. -/
 theorem splits_charpoly_bandedSymbol_of_mem_Ioo (Q : ℝ[X]) (hN : Q.natDegree = 4)
     (hQ0 : Q.coeff 0 ≠ 0) (hreal : ∀ t ∈ bandedLimitSet (Q.map Complex.ofRealHom) 2, t.im = 0)
     (hsym : ¬∃ ρ : ℝ, 0 < ρ ∧ Q.coeff 0 = ρ ^ 4 * Q.coeff 4 ∧ Q.coeff 1 = ρ ^ 2 * Q.coeff 3)
@@ -962,7 +962,7 @@ theorem splits_charpoly_bandedSymbol_of_mem_Ioo (Q : ℝ[X]) (hN : Q.natDegree =
 interval `[m, M]` and `Q` is not symmetrizable, then every finite section has `n` simple real
 eigenvalues, all in `(m, M)`. The interval shape is what Ullman's connectedness theorem, the
 compactness `isCompact_bandedLimitSet` and the nondegeneracy argument of the manuscript provide;
-Ullman's theorem is not formalized. -/
+the unconditional version is `splits_charpoly_of_im_eq_zero` in `FiveDiagonalUllman`. -/
 theorem splits_charpoly_of_bandedLimitSet_eq_Icc (Q : ℝ[X]) (hN : Q.natDegree = 4)
     (hQ0 : Q.coeff 0 ≠ 0)
     (hsym : ¬∃ ρ : ℝ, 0 < ρ ∧ Q.coeff 0 = ρ ^ 4 * Q.coeff 4 ∧ Q.coeff 1 = ρ ^ 2 * Q.coeff 3)

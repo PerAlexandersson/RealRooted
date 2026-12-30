@@ -54,7 +54,8 @@ This is part of RealRooted issue #2157, from the unpublished manuscript *Real li
 spectra for balanced five-diagonal Toeplitz matrices* (2026-10-29). Lemmas 6–8 of the
 manuscript (triple ties, real central ties and monotone phase) are in `FiveDiagonalCentral`
 and `FiveDiagonalPhase`, the trace moments and the combined Theorem 1 in
-`BandedTraceMoments` and `FiveDiagonalTheorem`; Ullman's connectedness is not formalized.
+`BandedTraceMoments` and `FiveDiagonalTheorem`; the connectedness of real `Λ` (Ullman's
+theorem for this family) is in `FiveDiagonalUllman`.
 -/
 
 public section

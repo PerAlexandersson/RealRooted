@@ -3511,3 +3511,4 @@ public import RealRooted.CombinatorialExamples.CaoFu.CrownPoset
 public import RealRooted.DerivativeRecurrence.InverseDerivativeCert
 public import RealRooted.Toeplitz.BandedTraceMoments
 public import RealRooted.Toeplitz.FiveDiagonalTheorem
+public import RealRooted.Toeplitz.FiveDiagonalUllman
