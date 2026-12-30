@@ -24,18 +24,10 @@ namespace RealRooted
 theorem thresholdBell_derivative_add {j : ℕ} (hj : 2 ≤ j) (m : ℕ) :
     (thresholdBell j (m + j)).derivative = ∑ r ∈ range (m + 1),
       C ((m + j).choose (j + r) : ℝ) * thresholdBell j (m - r) := by
-  rw [thresholdBell_derivative hj, show m + j + 1 = j + (m + 1) by lia, sum_range_add]
-  have hz : (∑ h ∈ range j,
-      C (if j ≤ h then ((m + j).choose h : ℝ) else 0) *
-        thresholdBell j (m + j - h)) = 0 := by
-    apply sum_eq_zero
-    intro h hh
-    simp only [ite_eq_right (not_le.mpr (mem_range.mp hh)), map_zero, zero_mul]
-  rw [hz, zero_add]
-  apply sum_congr rfl
-  intro r _
-  simp only [ite_eq_left (show j ≤ j + r by lia),
-    show m + j - (j + r) = m - r by lia]
+  rw [thresholdBell_derivative hj, show m + j + 1 = j + (m + 1) by lia, sum_range_add,
+    sum_eq_zero fun h hh => by simp [not_le.mpr (mem_range.mp hh)], zero_add]
+  refine sum_congr rfl fun r _ => ?_
+  simp [show m + j - (j + r) = m - r by lia]
 
 private theorem sum_choose_mul_choose_cutoff {j : ℕ} (hj : 2 ≤ j) (m r : ℕ) :
     (∑ i ∈ range (m + 1), i.choose r * (m + j - i - 1).choose (j - 1)) =

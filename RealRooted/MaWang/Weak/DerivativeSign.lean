@@ -115,12 +115,9 @@ theorem strictInterl_of_eval_mul_derivative_nonpos {f F : ℝ[X]}
     StrictInterl f F := by
   by_cases hdeg0 : f.natDegree = 0
   · exact StrictInterl.of_natDegree_eq_zero_left hf_pos.ne_zero hdeg0 hF_pos.ne_zero (by lia)
-  have hgf : Interlaces f.derivative f :=
-    interlaces_derivative_of_pos_natDegree hf_pos.ne_zero hf_splits hf_pos (by lia)
-  have hg_pos : HasPosLeadingCoeff f.derivative := hf_pos.derivative hdeg0
-  have hder_ne : ∀ r, f.IsRoot r → f.derivative.eval r ≠ 0 := fun _ hr ↦
-    eval_derivative_ne_zero_of_roots_nodup hf_pos.ne_zero hf_nodup hr
-  exact strictInterl_of_interlaces_eval_mul_nonpos hgf hg_pos hF_pos hdeg_lo hdeg_hi
-    (fun r hr hder ↦ hder_ne r hr hder) hsign
+  exact strictInterl_of_interlaces_eval_mul_nonpos
+    (interlaces_derivative_of_pos_natDegree hf_pos.ne_zero hf_splits hf_pos (by lia))
+    (hf_pos.derivative hdeg0) hF_pos hdeg_lo hdeg_hi
+    (fun _ ↦ eval_derivative_ne_zero_of_roots_nodup hf_pos.ne_zero hf_nodup) hsign
 
 end RealRooted

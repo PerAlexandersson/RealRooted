@@ -193,20 +193,11 @@ lemma abs_tSeq (s t : ℕ) : |tSeq s t| = sSeq s t := by
 lemma sSeq_nonneg (s t : ℕ) : 0 ≤ sSeq s t := by rw [sSeq]; positivity
 
 lemma summable_sSeq {s : ℕ} (hs : 2 ≤ s) : Summable (sSeq s) := by
-  have h1 : Summable (fun n : ℕ => (1 / ((n : ℝ) + 1) ^ 2)) := by
-    simpa using (summable_nat_add_iff 1).mpr
-      (Real.summable_one_div_nat_pow.mpr one_lt_two)
+  have h1 : Summable (fun n : ℕ => (1 / ((n : ℝ) + 1)) ^ s) := by
+    simpa using (summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_pow.mpr (by lia))
   refine Summable.of_nonneg_of_le (sSeq_nonneg s) (fun t => ?_) h1
   rw [sSeq]
-  have h0 : 1 / (2 * (t : ℝ) + 3) ≤ 1 := by
-    rw [div_le_one (by positivity)]; linarith [(Nat.cast_nonneg t : (0 : ℝ) ≤ t)]
-  calc (1 / (2 * (t : ℝ) + 3)) ^ s ≤ (1 / (2 * (t : ℝ) + 3)) ^ 2 :=
-        pow_le_pow_of_le_one (by positivity) h0 hs
-    _ ≤ 1 / ((t : ℝ) + 1) ^ 2 := by
-        rw [div_pow, one_pow]
-        apply one_div_le_one_div_of_le (by positivity)
-        have : (0 : ℝ) ≤ t := Nat.cast_nonneg t
-        nlinarith
+  gcongr <;> linarith [(Nat.cast_nonneg t : (0 : ℝ) ≤ t)]
 
 lemma summable_tSeq {s : ℕ} (hs : 2 ≤ s) : Summable (tSeq s) :=
   Summable.of_norm_bounded (summable_sSeq hs) (fun t => by

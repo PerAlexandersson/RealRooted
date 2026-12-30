@@ -232,15 +232,10 @@ private theorem tetradiagonalMatrix_charmatrix (d s t : ℕ → ℝ) (n : ℕ) :
         (fun i => Polynomial.X - Polynomial.C (d i))
         (fun i => -Polynomial.C (s i))
         (fun i => -Polynomial.C (t i)) (-1) n := by
-  apply Matrix.ext
-  intro i j
-  by_cases hij : i = j
-  · subst j
-    simp [tetradiagonalMatrix]
-  · have hval : i.val ≠ j.val := fun h => hij (Fin.ext h)
-    simp only [tetradiagonalMatrix, Matrix.charmatrix_apply,
-      Matrix.bandedLowerHessenberg_apply, hval, ↓reduceIte]
-    split_ifs <;> simp_all
+  ext i j
+  simp only [tetradiagonalMatrix, Matrix.charmatrix_apply, Matrix.bandedLowerHessenberg_apply,
+    Fin.val_inj]
+  split_ifs <;> simp_all
 
 /-- Characteristic polynomials of leading tetradiagonal sections satisfy the
 four-term recurrence, including all coefficient signs. -/
@@ -252,12 +247,8 @@ theorem tetradiagonalMatrix_charpoly_add_three (d s t : ℕ → ℝ) (n : ℕ) :
           (tetradiagonalMatrix d s t (n + 1)).charpoly -
             Polynomial.C (t (n + 2)) *
               (tetradiagonalMatrix d s t n).charpoly := by
-  simp only [Matrix.charpoly]
-  rw [tetradiagonalMatrix_charmatrix d s t (n + 3),
-    tetradiagonalMatrix_charmatrix d s t (n + 2),
-    tetradiagonalMatrix_charmatrix d s t (n + 1),
-    tetradiagonalMatrix_charmatrix d s t n]
-  rw [Matrix.det_bandedLowerHessenberg_add_three]
+  simp only [Matrix.charpoly, tetradiagonalMatrix_charmatrix,
+    Matrix.det_bandedLowerHessenberg_add_three]
   ring
 
 /-- The four-term recurrence is the characteristic polynomial of the

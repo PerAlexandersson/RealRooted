@@ -222,14 +222,10 @@ private lemma strictInterl_tDeriv_of_posLeadingCoeff {eps : ℝ} {p : ℝ[X]}
   by_cases hdeg : p.natDegree = 0
   · simpa only [tDeriv_of_natDegree_eq_zero hdeg] using StrictInterl.refl hp_pos.ne_zero hp
   have hrec : tDeriv eps p = C 1 * p + C (-eps) * p.derivative := by simp [tDeriv, sub_eq_add_neg]
-  have hder := derivative_interlaces_of_natDegree_ne_zero hp hdeg
-  have hder_pos := hp_pos.derivative hdeg
-  have hpos : HasPosLeadingCoeff (C 1 * p + C (-eps) * p.derivative) := by
-    rw [← hrec]
-    exact hp_pos.tDeriv
   rw [hrec]
-  exact strictInterl_of_interlaces_evalCoeff_nonpos hder hder_pos hpos
-    (by rw [← hrec, natDegree_tDeriv])
+  exact strictInterl_of_interlaces_evalCoeff_nonpos
+    (derivative_interlaces_of_natDegree_ne_zero hp hdeg) (hp_pos.derivative hdeg)
+    (hrec ▸ hp_pos.tDeriv) (by rw [← hrec, natDegree_tDeriv])
     (by rw [← hrec, natDegree_tDeriv]; lia) (by simp [heps.le])
 
 /-- T_ε is additive. -/

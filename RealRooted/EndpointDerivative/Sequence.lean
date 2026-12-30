@@ -17,15 +17,11 @@ private theorem strictInterl_sequence_of_step {P : ℕ → ℝ[X]} {a b : ℝ}
     (hstep : ∀ n, (P n).Splits → (∀ r, (P n).IsRoot r → r ∈ Icc a b) →
       StrictInterl (P n) (P (n + 1)) ∧ ∀ r ∈ (P (n + 1)).roots, r ∈ Icc a b) :
     ∀ n, StrictInterl (P n) (P (n + 1)) := by
-  have hinv : ∀ n, (P n).Splits ∧ ∀ r ∈ (P n).roots, r ∈ Icc a b := by
-    intro n
-    induction n with
-    | zero => exact ⟨hbase_splits, hbase_roots⟩
-    | succ n ih =>
-      have h := hstep n ih.1 fun r hr => ih.2 r ((mem_roots (hpos n).ne_zero).mpr hr)
-      exact ⟨h.1.2.1.2, h.2⟩
-  exact fun n => (hstep n (hinv n).1
-    fun r hr => (hinv n).2 r ((mem_roots (hpos n).ne_zero).mpr hr)).1
+  have hinv : ∀ n, (P n).Splits ∧ ∀ r, (P n).IsRoot r → r ∈ Icc a b := fun n ↦ n.rec
+    ⟨hbase_splits, by simpa [mem_roots (hpos 0).ne_zero] using hbase_roots⟩
+    fun n ih ↦ ⟨(ih.elim (hstep n)).1.2.1.2,
+      by simpa [mem_roots (hpos _).ne_zero] using (ih.elim (hstep n)).2⟩
+  exact fun n ↦ (hstep n (hinv n).1 (hinv n).2).1
 
 /-- Iterating `(X-a)(X-b)f'` preserves the root interval and gives a `StrictInterl`
 chain. -/

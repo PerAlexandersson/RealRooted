@@ -91,16 +91,9 @@ theorem swapFinset_eq_insert_erase_of_mem_not_mem
     (hxy : x ≠ y) (hx : x ∈ A) (hy : y ∉ A) :
     swapFinset x y A = insert y (A.erase x) := by
   ext z
-  simp only [swapFinset, Finset.mem_map_equiv, Equiv.symm_swap,
-    Finset.mem_insert, Finset.mem_erase]
-  by_cases hzx : z = x
-  · subst z
-    simp [hxy, hx, hy]
-  · by_cases hzy : z = y
-    · subst z
-      simp [hx, hy]
-    · rw [Equiv.swap_apply_of_ne_of_ne hzx hzy]
-      simp [hzx, hzy]
+  simp only [swapFinset, Finset.mem_map_equiv, Equiv.symm_swap, Finset.mem_insert,
+    Finset.mem_erase, Equiv.swap_apply_def]
+  split_ifs <;> simp_all
 
 /-- If a support contains only the right endpoint, swapping replaces it by
 the left endpoint. -/

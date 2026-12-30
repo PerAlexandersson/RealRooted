@@ -54,14 +54,10 @@ theorem sum_specializeAt_one {σ : Type*} [Fintype σ]
   classical
   have hsection (i : σ) : MvPolynomial.specializeAt i 1 P =
       P - MvPolynomial.X i * MvPolynomial.pderiv i P + MvPolynomial.pderiv i P := by
-    rw [RealRooted.MvPolynomial.IsMultiaffine.specializeAt_one_eq_specializeZero_add_pderiv
-      hP i]
-    have h := hP.eq_specializeZero_add_X_mul_pderiv i
-    linear_combination -h
-  simp_rw [hsection]
-  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
-    Finset.card_univ, nsmul_eq_mul, MvPolynomial.affineEulerCore, id_eq]
-  simp
+    linear_combination
+      RealRooted.MvPolynomial.IsMultiaffine.specializeAt_one_eq_specializeZero_add_pderiv hP i -
+        hP.eq_specializeZero_add_X_mul_pderiv i
+  simp [hsection, Finset.sum_add_distrib, Finset.sum_sub_distrib, MvPolynomial.affineEulerCore]
 
 /-- Positive reciprocation conjugates the marked step to an affine Euler core. -/
 theorem reciprocal_fullStep {σ : Type*} [Fintype σ]

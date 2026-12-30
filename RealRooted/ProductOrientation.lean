@@ -100,11 +100,8 @@ theorem strictInterl_of_allComboRealRooted_of_sameDegree_of_nonneg_of_eval_cross
     (hcross : g.eval 0 * f.leadingCoeff <
       f.eval 0 * g.leadingCoeff) :
     StrictInterl f g := by
-  rcases strictInterl_of_allComboRealRooted hf0 (hall.isRealRooted_left hf0).2
-      hg0 (hall.isRealRooted_right hg0).2 hall (Or.inr hdeg) with hfg | hgf
-  · grind
-  · have hle := eval_cross_le_of_strictInterl_sameDegree_of_nonneg
-      hgf hdeg.symm hgnn hfnn
-    linarith
+  refine (strictInterl_of_allComboRealRooted hf0 (hall.isRealRooted_left hf0).2
+    hg0 (hall.isRealRooted_right hg0).2 hall (Or.inr hdeg)).resolve_right fun hgf ↦ ?_
+  exact (eval_cross_le_of_strictInterl_sameDegree_of_nonneg hgf hdeg.symm hgnn hfnn).not_gt hcross
 
 end RealRooted

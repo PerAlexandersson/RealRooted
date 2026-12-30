@@ -229,15 +229,9 @@ theorem squaredPDerivDividedDifference_comm_of_isSymmetric
     squaredPDerivDividedDifference i j hij P =
       squaredPDerivDividedDifference j i hij.symm P := by
   apply X_sub_X_mul_left_injective (R := R) i j hij
-  change (X i - X j) * squaredPDerivDividedDifference i j hij P =
-    (X i - X j) * squaredPDerivDividedDifference j i hij.symm P
-  rw [X_sub_X_mul_squaredPDerivDividedDifference_of_isSymmetric hP]
-  have hreverse :=
-    X_sub_X_mul_squaredPDerivDividedDifference_of_isSymmetric hP j i hij.symm
-  rw [show (X i - X j) * squaredPDerivDividedDifference j i hij.symm P =
-      -((X j - X i) * squaredPDerivDividedDifference j i hij.symm P) by ring,
-    hreverse]
-  ring
+  have h1 := X_sub_X_mul_squaredPDerivDividedDifference_of_isSymmetric hP i j hij
+  have h2 := X_sub_X_mul_squaredPDerivDividedDifference_of_isSymmetric hP j i hij.symm
+  linear_combination h1 + h2
 
 /-- A pair summand of `B_q` obeys the Leibniz rule on symmetric
 polynomials. This is the polynomial form of equation (4.10) in Liu--Zhang,
@@ -417,13 +411,8 @@ theorem squaredPDerivDividedDifference_eq_of_isMultiaffine
       X i * pderiv i P + X j * pderiv j P -
         X i * X j * pderiv i (pderiv j P) := by
   apply X_sub_X_mul_left_injective (R := R) i j hij
-  change (X i - X j) * squaredPDerivDividedDifference i j hij P =
-    (X i - X j) *
-      (X i * pderiv i P + X j * pderiv j P -
-        X i * X j * pderiv i (pderiv j P))
-  rw [X_sub_X_mul_squaredPDerivDividedDifference_of_isSymmetric hP]
-  linear_combination -X i * X j *
-    pderiv_sub_pderiv_of_isSymmetric_of_isMultiaffine hP hma i j
+  linear_combination X_sub_X_mul_squaredPDerivDividedDifference_of_isSymmetric hP i j hij -
+    X i * X j * pderiv_sub_pderiv_of_isSymmetric_of_isMultiaffine hP hma i j
 
 private theorem sum_dite_ne_eq_pred_nsmul {q : ℕ} (i : Fin q)
     (A : MvPolynomial (Fin q) R) :

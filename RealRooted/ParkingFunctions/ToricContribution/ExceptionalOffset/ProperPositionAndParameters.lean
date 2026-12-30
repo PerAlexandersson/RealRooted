@@ -252,15 +252,9 @@ private theorem tendsto_exceptionalEulerInverse_coeff (m ε : ℕ) {A : ℝ}
     (hA : 0 < A) (k : ℕ) :
     Filter.Tendsto (fun n => (exceptionalEulerInverse m ε (γn n)).coeff k)
       Filter.atTop (nhds ((exceptionalEulerInverse m ε A).coeff k)) := by
-  rw [show (fun n => (exceptionalEulerInverse m ε (γn n)).coeff k) =
-      fun n => if k ≤ m then exceptionalBaseCoeff m ε k * γn n / (γn n + k)
-      else 0 by
-        funext n
-        rw [coeff_exceptionalEulerInverse]]
-  rw [coeff_exceptionalEulerInverse]
+  simp only [coeff_exceptionalEulerInverse]
   split_ifs
-  · exact (tendsto_const_nhds.mul hγn).div
-      (hγn.add tendsto_const_nhds) (by positivity)
+  · exact (tendsto_const_nhds.mul hγn).div (hγn.add tendsto_const_nhds) (by positivity)
   · exact tendsto_const_nhds
 
 /-- Matching the top two coefficients preserves a degree known to be `m` or `m - 1`. -/

@@ -115,15 +115,11 @@ theorem tendsto_normalizedToeplitzMinor_tail {a : ℕ → ℝ} {p : ℝ[X]}
     Tendsto (fun N => normalizedToeplitzMinor a rows N (a (N - n)) i j)
       atTop (𝓝 (normalizedToeplitzMinorLimit a rows i j)) := by
   cases i using Fin.lastCases with
-  | cast i =>
-      simp [normalizedToeplitzMinor, normalizedToeplitzMinorLimit]
+  | cast i => simp [normalizedToeplitzMinor, normalizedToeplitzMinorLimit]
   | last =>
-      have hratio := Polynomial.tendsto_nat_sub_div_of_eventually_eq_eval hp hap j n
-      have htoeplitz : Tendsto (fun N => toeplitz a N j / a (N - n)) atTop (𝓝 1) := by
-        apply hratio.congr'
-        filter_upwards [eventually_ge_atTop (j : ℕ)] with N hN
-        simp [toeplitz_apply, hN]
-      simpa [normalizedToeplitzMinor, normalizedToeplitzMinorLimit] using htoeplitz
+    simpa [normalizedToeplitzMinor, normalizedToeplitzMinorLimit] using
+      (Polynomial.tendsto_nat_sub_div_of_eventually_eq_eval hp hap j n).congr'
+        ((eventually_ge_atTop (j : ℕ)).mono fun N hN => by simp [hN])
 
 /-- The limiting appended minor has nonnegative determinant. -/
 theorem IsPolyaFreqSeq.det_normalizedToeplitzMinorLimit_nonneg

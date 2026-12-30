@@ -56,13 +56,10 @@ theorem subst_binomialSeries_neg_mul {R : Type*} [CommRing R] [IsDomain R]
       subst (H - 1) (binomialSeries R (-κ)) *
         subst (K - 1) (binomialSeries R (-κ)) := by
   have hHK : constantCoeff (H * K) = 1 := by rw [map_mul, hH, hK, mul_one]
-  apply eq_of_negPower_ode κ (H * K)
-  · exact hHK
-  · rw [constantCoeff_subst_binomialSeries_neg κ (H * K) hHK, map_mul,
-      constantCoeff_subst_binomialSeries_neg κ H hH,
-      constantCoeff_subst_binomialSeries_neg κ K hK, mul_one]
-  · exact subst_binomialSeries_neg_ode κ (H * K) hHK
-  · exact mul_negPower_ode κ H K _ _ (subst_binomialSeries_neg_ode κ H hH)
-      (subst_binomialSeries_neg_ode κ K hK)
+  exact eq_of_negPower_ode κ (H * K) _ _ hHK
+    (by simp [constantCoeff_subst_binomialSeries_neg, *])
+    (subst_binomialSeries_neg_ode κ (H * K) hHK)
+    (mul_negPower_ode κ H K _ _ (subst_binomialSeries_neg_ode κ H hH)
+      (subst_binomialSeries_neg_ode κ K hK))
 
 end PowerSeries

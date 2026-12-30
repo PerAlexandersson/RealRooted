@@ -38,15 +38,10 @@ theorem tendsto_coeff_generalStep {ι : Type*} {l : Filter ι} {κ' a' b' u' : �
     (hu : Tendsto u' l (𝓝 u)) :
     Tendsto (fun j => (generalStep (κ' j) (a' j) (b' j) (u' j) v p).coeff i) l
       (𝓝 ((generalStep κ a b u v p).coeff i)) := by
-  cases i with
-  | zero =>
-    simp only [coeff_zero_generalStep]
-    exact (hκ.mul ha).mul hb |>.mul_const _
-  | succ k =>
-    simp only [coeff_generalStep]
-    refine Tendsto.add ?_ ?_
-    · exact (((hκ.mul (ha.const_add _)).mul (hb.const_add _)).mul_const _)
-    · exact (hu.add_const _).mul_const _
+  cases i <;> simp only [coeff_zero_generalStep, coeff_generalStep]
+  · exact ((hκ.mul ha).mul hb).mul_const _
+  · exact (((hκ.mul (ha.const_add _)).mul (hb.const_add _)).mul_const _).add
+      ((hu.add_const _).mul_const _)
 
 /-- The comparison defect is `-(κ² H - 2 κ B t + v² t²) / (4 κ)`. -/
 theorem comparisonDefect_eq (κ a b u v t : ℝ) (hκ : κ ≠ 0) :

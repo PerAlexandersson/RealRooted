@@ -478,14 +478,9 @@ theorem tildeG_insertZero_of_le {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : St
       WithLp.toLp 2 (i.succ.insertNth (α := fun _ ↦ ℝ) (lam i)
         (tildeG (lam ∘ i.succAbove) (q, c)).ofLp) := by
   obtain ⟨hlt, hgt⟩ := tildeG_insertZero_split hlam i q c
-  refine tildeG_insertZero_eq_of_split i i.succ q c (fun j hj ↦ ?_) (fun j hj ↦ ?_)
-  · simp only [Fin.val_succ] at hj
-    rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hj) with hj' | hj'
-    · exact hlt j hj'
-    · have hjeq : j = i := Fin.ext hj'
-      simpa [hjeq] using hle
-  · simp only [Fin.val_succ] at hj
-    exact hgt j (Nat.lt_of_succ_le hj)
+  refine tildeG_insertZero_eq_of_split i i.succ q c (fun j hj ↦ ?_) fun j hj ↦ ?_
+  · exact (Nat.lt_or_eq_of_le (Nat.lt_succ_iff.1 hj)).elim (hlt j) fun h ↦ Fin.ext h ▸ hle
+  · exact hgt j (by simpa using hj)
 
 /-- Membership of `tildeG lam (insertZero i q, c)` in `{μ ∈ polytopeG lam | μ i.succ = lam i}`
 in the first creasing branch. -/

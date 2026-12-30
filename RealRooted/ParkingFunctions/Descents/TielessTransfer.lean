@@ -214,15 +214,8 @@ theorem succ_nsmul_tielessParkingDescentPolynomial_eq_chowPolynomial
       BrandenVecchi.chowPolynomial
         (BrandenVecchi.finiteElementaryToeplitz
           (R := ℤ) (fun _ : Fin (n + 1) => 1)) n := by
-  calc
-    (n + 1) • tielessParkingDescentPolynomial n =
-        BrandenVecchi.weightedSmirnovPolynomial
-          (R := ℤ) (fun _ : Fin (n + 1) => 1) n :=
-      succ_nsmul_tielessParkingDescentPolynomial_eq_weightedSmirnov n
-    _ = BrandenVecchi.chowPolynomial
-        (BrandenVecchi.finiteElementaryToeplitz
-          (R := ℤ) (fun _ : Fin (n + 1) => 1)) n :=
-      BrandenVecchi.weightedSmirnovPolynomial_eq_chowPolynomial _ _
+  exact (succ_nsmul_tielessParkingDescentPolynomial_eq_weightedSmirnov n).trans
+    (BrandenVecchi.weightedSmirnovPolynomial_eq_chowPolynomial _ _)
 
 /-- Real-coefficient form of the integral transfer. -/
 theorem succ_nsmul_map_tielessParkingDescentPolynomial_eq_smirnov

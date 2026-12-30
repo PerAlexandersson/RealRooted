@@ -170,12 +170,9 @@ theorem theta_lagTwo_iff_sub_eq_prod_mul (q a b c d h : ℕ → ℝ[X])
       (∏ i ∈ Finset.range n, h (i + 1)) *
         (q 1 - ((a 0 - h 0) * q 0 + b 0 * theta (q 0))) := by
   rw [← lagTwo_iff_sub_eq_prod_mul q h (fun n p ↦ (a n - h n) * p + b n * theta p)]
-  apply forall_congr'
-  intro n
+  refine forall_congr' fun n => ?_
   rw [hc, hd]
-  apply iff_of_eq
-  apply congrArg (q (n + 2) = ·)
-  ring
+  exact iff_of_eq (congrArg _ (by ring))
 
 /-- Closed form for the cycle-partition recurrence with arbitrary real
 Euler coefficient `r`. The recurrence starts at row three. The first two
