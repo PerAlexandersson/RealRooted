@@ -73,6 +73,9 @@ Lower edge: `φ(g(y)) = 1 / y → ∞` forces `g(y) → ∞`, and `φ(u) / u² �
 The real-variable facts about `φ`, `edgeH` and the critical point are the private API of
 `QuadraticOrbitEndpoint`, `QuadraticOrbitPringsheim`, `QuadraticOrbitFullSupport` and
 `QuadraticOrbitEdges`, imported with `import all`.
+
+The boundary value is the unique lower solution of `φ(u) = 1 / y` (`QuadraticOrbitLowerSolution`),
+which exists without reference to a limit measure (`QuadraticOrbitLowerExistence`).
 -/
 
 public section

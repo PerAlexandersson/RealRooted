@@ -3454,6 +3454,8 @@ public import RealRooted.DerivativeRecurrence.InverseSeriesLagrange
 public import RealRooted.DerivativeRecurrence.LagRatio
 public import RealRooted.Recurrence.FourStateTransfer
 public import RealRooted.Toeplitz.MixedSignCorner
+public import RealRooted.Interlacing.QuadraticOrbitCubeRootDensity
+public import RealRooted.Interlacing.QuadraticOrbitLowerExistence
 
 /-!
 # RealRooted production umbrella
