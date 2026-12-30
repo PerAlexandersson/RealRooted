@@ -61,8 +61,9 @@ The disc-of-convergence API, the real form of Pringsheim's theorem and the inver
 the private ones of `QuadraticOrbitPringsheim` (#2110), imported with `import all`.
 
 The asymptotics of `b(ρ)` are in `QuadraticOrbitEndpointAsymptotics`, and full support at
-`ρ = 2` (the Marchenko–Pastur law) in `QuadraticOrbitMarchenkoPastur`. Full support for `ρ > 2`,
-the edge densities and the critical strip (§3–§5) are not formalized.
+`ρ = 2` (the Marchenko–Pastur law) in `QuadraticOrbitMarchenkoPastur`, and full support for
+`ρ > 2` (§3) in `QuadraticOrbitFullSupport`. The edge densities and the critical strip (§4–§5)
+are not formalized.
 -/
 
 public section
