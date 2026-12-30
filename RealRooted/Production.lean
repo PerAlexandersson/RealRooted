@@ -2707,7 +2707,6 @@ public import RealRooted.Applications.OEIS.A114580.Laurent
 public import RealRooted.Applications.OEIS.A114580.Model
 public import RealRooted.Applications.OEIS.A114580.Recurrence
 public import RealRooted.Applications.OEIS.A114690
-public import RealRooted.Applications.OEIS.A114690.Differential
 public import RealRooted.Applications.OEIS.A123382
 public import RealRooted.Applications.OEIS.A143007
 public import RealRooted.Applications.OEIS.A157012
@@ -3414,6 +3413,8 @@ public import RealRooted.CombinatorialExamples.CaoFu.CentralCoefficients
 public import RealRooted.CombinatorialExamples.CaoFu.CentralComparison
 public import RealRooted.Applications.OEIS.A272471.NumeratorFamily
 public import RealRooted.Applications.OEIS.A272471.NumeratorRoots
+public import RealRooted.DerivativeRecurrence.InverseDerivativeRoots
+public import RealRooted.RootCounting.BoundarySign
 
 /-!
 # RealRooted production umbrella

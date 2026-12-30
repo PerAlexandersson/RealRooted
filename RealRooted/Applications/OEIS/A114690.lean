@@ -6,15 +6,16 @@ Authors: Per Alexandersson
 module
 
 public import RealRooted.PowerSeries.FibonacciLaurent
-import RealRooted.Applications.OEIS.A114690.Differential
+import RealRooted.PowerSeries.FibonacciLaurentRecurrence
 import Mathlib.Tactic
 
 /-!
 # Real-rootedness of the literal A114690 rows
 
 We specialize the Fibonacci Laurent theorem at horizontal-step weight one.
-The quadratic differential identity gives the denominator-cleared literal
-recurrence, so the four seeds identify every generated OEIS row. The theorem
+The weighted recurrence `FibonacciLaurent.row_recurrence` at `w = 1` is the
+denominator-cleared literal recurrence, so the four seeds identify every
+generated OEIS row. The theorem
 `splits_of_recurrence` is intended for the downstream `A114690_splits` proof.
 Source: the unpublished, refereed short proof of A114690; see issue #2216.
 -/
@@ -32,26 +33,22 @@ def polynomial (n : ℕ) : ℝ[X] := FibonacciLaurent.row 1 n
 
 /-- The first literal row. -/
 theorem polynomial_zero : polynomial 0 = 1 := by
-  norm_num [polynomial, FibonacciLaurent.row, FibonacciLaurent.rowCoefficient,
-    Finset.sum_range_succ, ← C_mul_X_pow_eq_monomial]
+  simpa [polynomial] using FibonacciLaurent.row_zero 1
 
 /-- The second literal row. -/
 theorem polynomial_one : polynomial 1 = 2 := by
-  norm_num [polynomial, FibonacciLaurent.row, FibonacciLaurent.rowCoefficient,
-    Finset.sum_range_succ, ← C_mul_X_pow_eq_monomial]
-  simp only [map_ofNat]
+  rw [polynomial, FibonacciLaurent.row_one]
+  norm_num
 
 /-- The third literal row. -/
 theorem polynomial_two : polynomial 2 = 3 + X := by
-  norm_num [polynomial, FibonacciLaurent.row, FibonacciLaurent.rowCoefficient,
-    Finset.sum_range_succ, ← C_mul_X_pow_eq_monomial]
-  simp only [map_ofNat]
+  rw [polynomial, FibonacciLaurent.row_two]
+  norm_num
 
 /-- The fourth literal row. -/
 theorem polynomial_three : polynomial 3 = 5 + 4 * X := by
-  norm_num [polynomial, FibonacciLaurent.row, FibonacciLaurent.rowCoefficient,
-    Finset.sum_range_succ, ← C_mul_X_pow_eq_monomial]
-  simp only [map_ofNat]
+  rw [polynomial, FibonacciLaurent.row_three]
+  norm_num
 
 /-- The model satisfies exactly the denominator-cleared generated recurrence. -/
 theorem polynomial_recurrence (n : ℕ) :
@@ -60,28 +57,10 @@ theorem polynomial_recurrence (n : ℕ) :
         C ((n : ℝ) + 4) * (1 + 2 * X) * polynomial (n + 2) +
         C (2 * (n : ℝ) + 5) * (X - 1) * polynomial (n + 1) -
         C ((n : ℝ) + 1) * (X - 1) ^ 2 * polynomial n := by
-  let H := FibonacciLaurent.generatingFunction 1
-  let F : PowerSeries ℝ[X] := 1 + H
-  have hH := FibonacciLaurent.generatingFunction_eq 1
-  change H = (1 + H) * (PowerSeries.C (C (1 : ℝ)) * PowerSeries.X +
-    PowerSeries.X ^ 2 * (1 + PowerSeries.C X * H)) at hH
-  simp only [map_one] at hH
-  have hq : F = 1 + seriesZ * F + seriesZ ^ 2 * (1 - seriesX) * F +
-      seriesZ ^ 2 * seriesX * F ^ 2 := by
-    dsimp only [F, seriesZ, seriesX]
-    linear_combination hH
-  have hc (j : ℕ) : PowerSeries.coeff (j + 1) F = polynomial j := by
-    change PowerSeries.coeff (j + 1) (1 + FibonacciLaurent.generatingFunction 1) = _
-    rw [map_add, PowerSeries.coeff_one, ite_eq_right (by lia : j + 1 ≠ 0), zero_add,
-      FibonacciLaurent.coeff_generatingFunction_succ]
-    rfl
-  have hr := coeff_recurrence_of_ode F (ode_of_quadratic F hq) n
-  rw [show n + 5 = (n + 4) + 1 by lia, hc,
-    show n + 4 = (n + 3) + 1 by lia, hc,
-    show n + 3 = (n + 2) + 1 by lia, hc,
-    show n + 2 = (n + 1) + 1 by lia, hc, hc] at hr
-  simpa only [map_add, map_mul, map_natCast, map_ofNat, map_one,
-    Nat.add_assoc, Nat.reduceAdd] using hr
+  have h := FibonacciLaurent.row_recurrence 1 n
+  simp only [map_one, one_pow, mul_one] at h
+  simp only [polynomial]
+  linear_combination h
 
 /-- Every sequence with the four literal seeds and recurrence equals the Laurent model. -/
 theorem eq_polynomial_of_recurrence (P : ℕ → ℝ[X])
