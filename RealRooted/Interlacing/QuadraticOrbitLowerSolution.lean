@@ -54,7 +54,8 @@ decreasing (from `d cos d < sin d`, `d = m₁ - m₂`).  Hence `m₁ = m₂`, th
 
 The definitions of `φ` and `H` and the facts `0 < r₋ < r₊`, `r₋ r₊ = 1` are the private API of
 `QuadraticOrbitFullSupport`, and `logPrimitive_eq_log_div` is the private lemma of
-`QuadraticOrbitDensity`; both are imported with `import all`.
+`QuadraticOrbitDensity`; both are imported with `import all`.  Existence of the lower solution
+for every `t > 1 / b` is in `QuadraticOrbitLowerExistence`.
 -/
 
 public section
