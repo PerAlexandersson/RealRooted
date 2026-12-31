@@ -533,13 +533,10 @@ theorem generatorSemigroup_preserves_line_iff {N : ℕ} (hN : 2 ≤ N) {L : Modu
       ∃ γ : ℝ, ∃ q₁ q₂ : ℝ[X], q₁.natDegree ≤ 1 ∧ q₂.natDegree ≤ 2 ∧ (∀ r, q₂.eval r ≤ 0) ∧
         ∀ p : ℝ[X], p.natDegree ≤ N →
           L p = C γ * p + q₁ * derivative p + q₂ * derivative (derivative p) := by
-  constructor
-  · intro hpres
-    obtain ⟨hneg, hform⟩ := generator_form_of_preserves_line hN hL hpres
-    exact ⟨_, _, _, natDegree_differentialCoefficient_le L N hL (by lia),
-      natDegree_differentialCoefficient_le L N hL hN, hneg, hform⟩
-  · rintro ⟨γ, q₁, q₂, hq₁, hq₂, hneg, hform⟩
-    exact generatorSemigroup_preserves_line_of_form hq₁ hq₂ hneg hform
+  have h := generator_form_of_preserves_line hN hL
+  exact ⟨fun hpres => ⟨_, _, _, natDegree_differentialCoefficient_le L N hL (by lia),
+      natDegree_differentialCoefficient_le L N hL hN, (h hpres).1, (h hpres).2⟩,
+    fun ⟨_, _, _, a, b, c, d⟩ => generatorSemigroup_preserves_line_of_form a b c d⟩
 
 /-- **Generator classification on the nonpositive ray** (issue #2173, main theorem, item 1).
 For `N ≥ 2` and `L` preserving the degree filtration, every `exp (t L)`, `t ≥ 0`, preserves

@@ -272,15 +272,8 @@ private theorem conjFactor_unique {P : ℂ[X]} (hP : P.leadingCoeff ≠ 0) {t a 
     (eval_of_conjFactor h' (Or.inr (Or.inr rfl))) h'.2.2.2.1
   refine ⟨hu, ?_⟩
   have hgt : ‖u‖ < ‖c'‖ := hu ▸ h'.2.2.2.2.2
-  have hau := h.2.2.2.2.1
-  rcases eq_of_conjFactor hP h (eval_of_conjFactor h' (Or.inr (Or.inl rfl))) with e | e | e | e
-  · rw [e] at hgt
-    linarith
-  · exact e
-  · rw [e] at hgt
-    exact absurd hgt (lt_irrefl _)
-  · rw [e, Complex.norm_conj] at hgt
-    exact absurd hgt (lt_irrefl _)
+  rcases eq_of_conjFactor hP h (eval_of_conjFactor h' (Or.inr (Or.inl rfl))) with e | e | e | e <;>
+    simp only [e, Complex.norm_conj] at hgt ⊢ <;> linarith [h.2.2.2.2.1]
 
 /-- **Local branches at a `ConjFactor` configuration.** Near a real parameter `x` where the
 roots of `P - x X²` are `a, c, u, conj u` as in `ConjFactor`, there are continuous root branches
@@ -640,13 +633,10 @@ private theorem conjFactor_of_mem_Ioo (Q : ℝ[X]) (hN : Q.natDegree = 4)
     (hu : ∀ t ∈ Set.Ioo α β, (Q.map Complex.ofRealHom).eval (u t) = t * u t ^ 2 ∧ 0 < (u t).im)
     {x : ℝ} (hx : x ∈ Set.Ioo α β) :
     ∃ a c : ℂ, ConjFactor (Q.map Complex.ofRealHom) x a c (u x) := by
-  have hlc : (Q.map Complex.ofRealHom).leadingCoeff ≠ 0 := by
-    rw [leadingCoeff_map]
-    exact Complex.ofReal_ne_zero.2 (leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN))
   obtain ⟨ε, hε, hxI⟩ := forall_mem_of_mem_Ioo hI hx
   obtain ⟨a, c, v, h⟩ := conjFactor_of_mem_interior Q hN hQ0 hreal hsym x hε hxI
-  rw [← eq_of_conjFactor_of_im_pos hlc h (hu x hx).1 (hu x hx).2] at h
-  exact ⟨a, c, h⟩
+  refine ⟨a, c, eq_of_conjFactor_of_im_pos ?_ h (hu x hx).1 (hu x hx).2 ▸ h⟩
+  simpa using ne_zero_of_natDegree_gt (n := 0) (p := Q) (by lia)
 
 /-- A limit `L ∈ (0, π)` of phases along a sequence in `(α, β)` is attained inside `(α, β)`,
 when neither endpoint is interior to `Λ ∩ ℝ`. -/

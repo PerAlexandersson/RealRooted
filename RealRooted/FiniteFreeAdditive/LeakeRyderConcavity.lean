@@ -328,12 +328,9 @@ private theorem concavity_of_ih {m : ℕ} (hm : 3 ≤ m)
       2 * largestRoot (derivative G) := by
   obtain ⟨c, F₀, hc, hm₀, hs₀, hd₀, rfl⟩ :=
     exists_C_mul_monic (ne_zero_of_natDegree_gt (n := 0) (by lia)) hG
-  simp only [derivative_C_mul, largestRoot_C_mul _ hc]
   obtain ⟨x, hx, -⟩ := exists_eq_prod_X_sub_C hm₀ hs₀
-  have hF₀ : F₀.natDegree = m := hd₀.trans hGd
-  subst hF₀
-  have key := concavity_prod hm ih x
-  rwa [← hx] at key
+  obtain rfl : F₀.natDegree = m := hd₀.trans hGd
+  simpa only [derivative_C_mul, largestRoot_C_mul _ hc] using hx ▸ concavity_prod hm ih x
 
 /-- **Derivative concavity.** For a split polynomial of degree at least three,
 `λ₁(F) + λ₁(F'') ≤ 2 λ₁(F')`. This lemma is not in Leake--Ryder, arXiv:1811.06382v1; it is the

@@ -52,15 +52,10 @@ private theorem chooseMulChoose_rec (k l : ℕ) :
     chooseMulChoose R (k + 1) (l + 1) + chooseMulChoose R k l =
       chooseMulChoose R k (l + 1) + chooseMulChoose R (k + 1) l +
         X * chooseMulChoose R (k + 1) (l + 1) := by
-  ext s
-  cases s with
-  | zero => simp [chooseMulChoose]
-  | succ s =>
-    simp only [chooseMulChoose, map_add, coeff_mk, coeff_succ_X_mul]
-    rw [show s + 1 + (k + 1) = (s + 1 + k) + 1 by ring,
-      show s + 1 + (l + 1) = (s + 1 + l) + 1 by ring, Nat.choose_succ_succ',
-      Nat.choose_succ_succ', show s + (k + 1) = s + 1 + k by ring,
-      show s + (l + 1) = s + 1 + l by ring]
+  ext (_ | s)
+  · simp [chooseMulChoose]
+  · simp only [chooseMulChoose, map_add, coeff_mk, coeff_succ_X_mul, ← add_assoc,
+      add_right_comm s 1 k, add_right_comm s 1 l, Nat.choose_succ_succ']
     push_cast
     ring
 

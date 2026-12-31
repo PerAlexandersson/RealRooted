@@ -99,18 +99,14 @@ private lemma OnDisc.sub {s : ℝ} {f g : ℝ⟦X⟧} (hf : OnDisc s f) (hg : On
 
 private lemma OnDisc.mul {s : ℝ} {f g : ℝ⟦X⟧} (hf : OnDisc s f) (hg : OnDisc s g) :
     OnDisc s (f * g) := fun r hr hrs => by
-  have hn : ∀ {h : ℝ⟦X⟧}, OnDisc s h →
-      Summable fun n => ‖|coeff n h| * r ^ n‖ := fun {h} hh =>
-    (hh r hr hrs).congr fun n => by rw [Real.norm_of_nonneg (by positivity)]
-  refine (summable_norm_sum_mul_antidiagonal_of_summable_norm (hn hf) (hn hg)).of_nonneg_of_le
+  refine (summable_sum_mul_antidiagonal_of_summable_mul (Summable.mul_of_nonneg (hf r hr hrs)
+    (hg r hr hrs) (fun _ => by positivity) fun _ => by positivity)).of_nonneg_of_le
     (fun n => by positivity) fun n => ?_
-  rw [coeff_mul, Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ => by positivity)]
-  refine (mul_le_mul_of_nonneg_right (Finset.abs_sum_le_sum_abs _ _) (pow_nonneg hr n)).trans
-    (le_of_eq ?_)
+  rw [coeff_mul]
+  refine (mul_le_mul_of_nonneg_right (Finset.abs_sum_le_sum_abs _ _) (pow_nonneg hr n)).trans_eq ?_
   rw [Finset.sum_mul]
   refine Finset.sum_congr rfl fun kl hkl => ?_
-  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hkl
-  rw [← hkl, pow_add, abs_mul]
+  rw [← Finset.mem_antidiagonal.1 hkl, pow_add, abs_mul]
   ring
 
 private lemma onDisc_C (s a : ℝ) : OnDisc s (C a) := fun _ _ _ =>

@@ -474,16 +474,12 @@ private theorem tendsto_integral_one_add_pow_orderedBell (p : ℕ) :
       atTop (𝓝 (orderedBellMoment p)) := by
   rcases Nat.eq_zero_or_pos p with rfl | hp
   · simp [orderedBellMoment_zero]
-  have h := (tendsto_one_div_atTop_nhds_zero_nat.const_add (1 : ℝ)).mul_const
-    (orderedBellMoment p)
-  rw [add_zero, one_mul] at h
-  refine h.congr' ?_
-  filter_upwards [eventually_ge_atTop p] with N hN
-  have hN0 : N ≠ 0 := by lia
+  refine Tendsto.congr' ?_ (by simpa using
+    (tendsto_one_div_atTop_nhds_zero_nat.const_add (1 : ℝ)).mul_const (orderedBellMoment p))
+  filter_upwards [eventually_ge_atTop p, eventually_ne_atTop 0] with N hN hN0
   rw [coe_empiricalRootLaw (isRealRootedIn_orderedBellPolynomial N).splits
       ((orderedBellPolynomial_natDegree N).trans_ne hN0), integral_empiricalRootMeasure,
     sum_roots_one_add_pow_orderedBell hp hN, orderedBellPolynomial_natDegree]
-  have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast hN0
   field_simp
 
 /-- **Melotti's theorem, ordered Bell form** (Sobolev, Sirazhdinov; Melotti,

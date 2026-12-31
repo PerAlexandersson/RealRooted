@@ -382,43 +382,29 @@ theorem weightedStripKappaSq_cutoff {rho k : ℝ} {n : ℕ} (hrho : 0 < rho)
   rw [mul_pow] at hprod
   nlinarith [mul_le_mul_of_nonneg_left hk1 (pow_nonneg hkap0 n)]
 
+/-- Clearing the denominators of `κ ^ 2` in a tail bound. -/
+private theorem tail_of_cert {rho k : ℝ} {N : ℕ} (hk : 0 < k) (hrho : 0 ≤ rho)
+    (h : 0 < ((1 + k) * (1 + (1 + rho) * k + rho ^ 2 * k ^ 2)) ^ N -
+      (k + 1) * (1 + (1 - rho) * k) ^ (2 * N)) :
+    (k + 1) * weightedStripKappaSq rho k ^ N < 1 := by
+  rw [weightedStripKappaSq, div_pow, mul_div_assoc', div_lt_one (by positivity), ← pow_mul]
+  exact sub_pos.1 h
+
 /-- The exact integer tail certificate `C_(12,10)` of issue #2094, in the form
 `(k + 1) κ ^ 20 < 1` at `rho = 1/12`, for every `k > 0`. -/
 theorem weightedStripKappaSq_twelfth_tail {k : ℝ} (hk : 0 < k) :
     (k + 1) * weightedStripKappaSq (1 / 12) k ^ 10 < 1 := by
-  have hcert : (12 + 11 * k) ^ 20 < (1 + k) ^ 9 * (k ^ 2 + 156 * k + 144) ^ 10 := by
-    rw [← sub_pos]
-    ring_nf
-    positivity
-  have hrw : weightedStripKappaSq (1 / 12) k =
-      (12 + 11 * k) ^ 2 / ((1 + k) * (k ^ 2 + 156 * k + 144)) := by
-    unfold weightedStripKappaSq
-    field_simp
-    ring
-  rw [hrw, div_pow, mul_div_assoc', div_lt_one (by positivity)]
-  calc (k + 1) * ((12 + 11 * k) ^ 2) ^ 10 = (1 + k) * (12 + 11 * k) ^ 20 := by ring
-    _ < (1 + k) * ((1 + k) ^ 9 * (k ^ 2 + 156 * k + 144) ^ 10) :=
-        mul_lt_mul_of_pos_left hcert (by linarith)
-    _ = ((1 + k) * (k ^ 2 + 156 * k + 144)) ^ 10 := by ring
+  refine tail_of_cert hk (by norm_num) ?_
+  ring_nf
+  positivity
 
 /-- The exact integer tail certificate `C_(16,16)` of issue #2094, in the form
 `(k + 1) κ ^ 32 < 1` at `rho = 1/16`, for every `k > 0`. -/
 theorem weightedStripKappaSq_sixteenth_tail {k : ℝ} (hk : 0 < k) :
     (k + 1) * weightedStripKappaSq (1 / 16) k ^ 16 < 1 := by
-  have hcert : (16 + 15 * k) ^ 32 < (1 + k) ^ 15 * (k ^ 2 + 272 * k + 256) ^ 16 := by
-    rw [← sub_pos]
-    ring_nf
-    positivity
-  have hrw : weightedStripKappaSq (1 / 16) k =
-      (16 + 15 * k) ^ 2 / ((1 + k) * (k ^ 2 + 272 * k + 256)) := by
-    unfold weightedStripKappaSq
-    field_simp
-    ring
-  rw [hrw, div_pow, mul_div_assoc', div_lt_one (by positivity)]
-  calc (k + 1) * ((16 + 15 * k) ^ 2) ^ 16 = (1 + k) * (16 + 15 * k) ^ 32 := by ring
-    _ < (1 + k) * ((1 + k) ^ 15 * (k ^ 2 + 272 * k + 256) ^ 16) :=
-        mul_lt_mul_of_pos_left hcert (by linarith)
-    _ = ((1 + k) * (k ^ 2 + 272 * k + 256)) ^ 16 := by ring
+  refine tail_of_cert hk (by norm_num) ?_
+  ring_nf
+  positivity
 
 /-- Transfer of a tail bound to larger `rho ≤ 1` and larger indices, by monotonicity. -/
 private theorem weightedStripKappaSq_tail_mono {rho0 rho k : ℝ} {N n : ℕ}

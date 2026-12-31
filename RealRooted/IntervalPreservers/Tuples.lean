@@ -48,17 +48,13 @@ private theorem continuous_prod_coeff {α ι : Type*} [TopologicalSpace α]
     (s : Finset ι) (p : ι → α → ℝ[X])
     (hcoeff : ∀ i ∈ s, ∀ k, Continuous (fun u => (p i u).coeff k)) :
     ∀ k, Continuous (fun u => (∏ i ∈ s, p i u).coeff k) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => intro k; simpa using (continuous_const
-      : Continuous (fun _ : α => (1 : ℝ[X]).coeff k))
-  | @insert a s ha ih =>
-    intro k
-    simp only [prod_insert ha, coeff_mul]
-    apply continuous_finsetSum
-    intro b _
-    exact (hcoeff a (mem_insert_self _ _) b.1).mul
-      (ih (fun i hi => hcoeff i (mem_insert_of_mem hi)) b.2)
+  intro k
+  simpa only [Finset.prod_apply] using Finset.prod_induction p
+    (fun f : α → ℝ[X] => ∀ k, Continuous fun u => (f u).coeff k)
+    (fun f g hf hg k => by
+      simp only [Pi.mul_apply, coeff_mul]
+      exact continuous_finsetSum _ fun b _ => (hf _).mul (hg _))
+    (fun k => continuous_const) hcoeff k
 
 /-- Every input coefficient is continuous in the root tuple (`l:kernel`). -/
 theorem continuous_tupleInput_coeff (n k : ℕ) :

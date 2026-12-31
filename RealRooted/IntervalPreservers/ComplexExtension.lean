@@ -55,18 +55,13 @@ theorem complexExtension_degree_le (T : ℝ[X] →ₗ[ℝ] ℝ[X]) (d : ℕ)
 theorem complexExtension_filtration (T : ℝ[X] →ₗ[ℝ] ℝ[X])
     (hT : ∀ p : ℝ[X], (T p).natDegree ≤ p.natDegree) (p : ℂ[X]) :
     (complexExtension T p).natDegree ≤ p.natDegree := by
-  have heq : complexExtension T p = ∑ j ∈ Finset.range (p.natDegree + 1),
-      p.coeff j • complexify (T (X ^ j)) := by
-    conv_lhs => rw [p.as_sum_range_C_mul_X_pow' (Nat.lt_succ_self _)]
-    simp only [← smul_eq_C_mul, map_sum, map_smul, complexExtension_monomial]
-  rw [heq]
-  apply natDegree_sum_le_of_forall_le
-  intro j hj
-  apply (natDegree_smul_le _ _).trans
-  have h : (T (X ^ j)).natDegree ≤ j := by simpa using hT (X ^ j)
+  conv_lhs => rw [p.as_sum_range_C_mul_X_pow' (Nat.lt_succ_self _)]
+  simp only [← smul_eq_C_mul, map_sum, map_smul, complexExtension_monomial]
+  refine natDegree_sum_le_of_forall_le _ _ fun j hj => (natDegree_smul_le _ _).trans ?_
   change ((T (X ^ j)).map Complex.ofRealHom).natDegree ≤ _
   rw [natDegree_map]
-  exact h.trans (by have := Finset.mem_range.mp hj; lia)
+  exact (show (T (X ^ j)).natDegree ≤ j by simpa using hT (X ^ j)).trans
+    (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))
 
 /-- Quadratic-valued complex extensions still have rank at most three (`t:sharp`). -/
 theorem complexExtension_rank_le_three (T : ℝ[X] →ₗ[ℝ] ℝ[X])

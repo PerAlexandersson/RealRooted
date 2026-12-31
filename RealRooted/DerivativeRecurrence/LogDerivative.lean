@@ -113,17 +113,12 @@ theorem mapsUpperToLower_one {ρ u v : ℝ} (hu : 0 ≤ u) :
     MapsUpperToLower (C u + C v * (X - C ρ)) (X - C ρ) := by
   refine ⟨Splits.of_natDegree_le_one (by compute_degree), fun z hz => ?_⟩
   have h := sub_ofReal_ne_zero hz ρ
-  have e : (complexify (X - C ρ)).eval z = z - (ρ : ℂ) := by simp [complexify]
-  refine ⟨e ▸ h, ?_⟩
-  have : (complexify (C u + C v * (X - C ρ))).eval z / (complexify (X - C ρ)).eval z =
-      u * (1 / (z - ρ)) + (v : ℂ) := by
-    rw [e]
-    simp only [complexify, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_sub,
-      Polynomial.map_C, Polynomial.map_X, eval_add, eval_mul, eval_sub, eval_C, eval_X,
-      Complex.ofRealHom_eq_coe]
-    field_simp
-  rw [this, Complex.add_im, Complex.ofReal_im, add_zero]
-  exact im_real_mul_nonpos u _ hu (inv_sub_real_im_neg ρ hz).le
+  have key := im_real_mul_nonpos u _ hu (inv_sub_real_im_neg ρ hz).le
+  simp only [complexify, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_sub,
+    Polynomial.map_C, Polynomial.map_X, eval_add, eval_mul, eval_sub, eval_C, eval_X,
+    Complex.ofRealHom_eq_coe, add_div, mul_div_cancel_right₀ _ h, mul_one_div, Complex.add_im,
+    Complex.ofReal_im, add_zero] at key ⊢
+  exact ⟨h, key⟩
 
 /-- Two endpoints: `(u (X - σ) + v (X - ρ)) / ((X - ρ) (X - σ))` maps the upper half-plane into
 the closed lower half-plane when `u, v ≥ 0`. -/

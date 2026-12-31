@@ -39,16 +39,11 @@ theorem NormalizedColumns.weighted_coeff_le_mass {n d : ℕ} {S : ℝ[X] →ₗ[
     (hu : ∀ i, u i ∈ Icc (0 : ℝ) 1) (j : Fin (n + 1)) :
     (S (endpoint n j)).coeff d * (tupleWeights u).coeff j ≤
       (S (tupleInput u)).coeff d := by
-  have hw (i : Fin (n + 1)) : 0 ≤ (tupleWeights u).coeff i := by
-    apply weights_nonneg
-    intro a ha
-    obtain ⟨l, rfl⟩ := List.mem_ofFn.mp ha
-    exact hu l
   rw [tuple_output_coeff]
   simpa only [mul_comm] using Finset.single_le_sum
-    (s := univ) (f := fun i : Fin (n + 1) =>
-      (tupleWeights u).coeff i * (S (endpoint n i)).coeff d)
-    (fun i _ => mul_nonneg (hw i) (hS.coeff_nonneg i (by lia))) (mem_univ j)
+    (f := fun i : Fin (n + 1) => (tupleWeights u).coeff i * (S (endpoint n i)).coeff d)
+    (fun i _ => mul_nonneg (weights_nonneg _ (List.forall_mem_ofFn_iff.2 hu) i)
+      (hS.coeff_nonneg i (by lia))) (mem_univ j)
 
 /-- The ratio bound in the shorter proof of `l:kernel` follows from normalization. -/
 theorem NormalizedColumns.weight_ratio_bound {n d : ℕ} {S : ℝ[X] →ₗ[ℝ] ℝ[X]}

@@ -369,15 +369,11 @@ theorem morrisLambda_part_sub_part_succ_le (m i : ℕ) :
     (morrisLambda m).part i - (morrisLambda m).part (i + 1) ≤ 1 := by
   rw [morrisLambda_part, morrisLambda_part]
   have hsub : (univ.filter fun x : Fin m => i + 1 < morrisStaircaseExp m x) ⊆
-      univ.filter fun x : Fin m => i < morrisStaircaseExp m x := by
-    intro x hx
-    simp only [mem_filter, mem_univ, true_and] at hx ⊢
-    lia
+      univ.filter fun x : Fin m => i < morrisStaircaseExp m x :=
+    monotone_filter_right _ fun x hx => by lia
   rw [← card_sdiff_of_subset hsub, card_le_one]
   intro x hx y hy
   simp only [mem_sdiff, mem_filter, mem_univ, true_and, not_lt] at hx hy
-  have hxm := x.isLt
-  have hym := y.isLt
   simp only [morrisStaircaseExp] at hx hy
   exact Fin.ext (by lia)
 

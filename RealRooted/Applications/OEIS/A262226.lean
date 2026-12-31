@@ -76,20 +76,13 @@ theorem pascalPerturbedEulerian_two_succ_succ (n : ℕ) :
 type-B Eulerian row `H_{2,n,1} = E_{2,n} + (1 - X) ^ n`. -/
 theorem two_mul_polynomial (n : ℕ) :
     C 2 * polynomial n = pascalPerturbedEulerian 2 n 1 := by
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    match n, ih with
-    | 0, _ =>
-        simp only [polynomial, pascalPerturbedEulerian, pascalEulerian_zero, pow_zero, C_1,
-          map_ofNat]
-        norm_num
-    | 1, _ =>
-        simp only [polynomial, pascalPerturbedEulerian, pascalEulerian_succ,
-          pascalEulerian_zero, derivative_one, C_1, map_ofNat]
-        norm_num
-    | n + 2, ih =>
-        rw [polynomial_succ_succ, ← step_C_mul, ih (n + 1) (by lia), ih n (by lia),
-          pascalPerturbedEulerian_two_succ_succ]
+  induction n using Nat.twoStepInduction with
+  | zero => norm_num [polynomial, pascalPerturbedEulerian, pascalEulerian_zero, map_ofNat]
+  | one =>
+    norm_num [polynomial, pascalPerturbedEulerian, pascalEulerian_succ, pascalEulerian_zero,
+      map_ofNat]
+  | more n ih₁ ih₂ =>
+    rw [polynomial_succ_succ, ← step_C_mul, ih₂, ih₁, pascalPerturbedEulerian_two_succ_succ]
 
 /-- The A262226 rows are half of the rows `H_{2,n,1}`. -/
 theorem polynomial_eq (n : ℕ) :

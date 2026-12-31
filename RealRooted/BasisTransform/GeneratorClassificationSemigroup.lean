@@ -301,16 +301,12 @@ theorem tendsto_coeff_euler_generatorSemigroup {N : ℕ} {L : Module.End ℝ ℝ
     (hp : p.natDegree ≤ N) (k : ℕ) :
     Tendsto (fun n : ℕ => (((1 + (t / (n + 1 : ℕ)) • L) ^ (n + 1)) p).coeff k) atTop
       (𝓝 ((generatorSemigroup N L t p).coeff k)) := by
-  rw [generatorSemigroup_apply]
-  have hlim := tendsto_one_add_smul_pow_exp ContinuousLinearMap.norm_id_le
-    (generatorCLM N L) t
-  have hc : Continuous fun w : Fin (N + 1) → ℝ => (ofCoeffVec N w).coeff k :=
-    (lcoeff ℝ k ∘ₗ ofCoeffVec N).continuous_of_finiteDimensional
-  have h := (hc.tendsto _).comp
+  have hlim := tendsto_one_add_smul_pow_exp ContinuousLinearMap.norm_id_le (generatorCLM N L) t
+  have h := ((lcoeff ℝ k ∘ₗ ofCoeffVec N).continuous_of_finiteDimensional.tendsto _).comp
     (((ContinuousLinearMap.apply ℝ _ (coeffVec N p)).continuous.tendsto _).comp hlim)
   refine h.congr fun n => ?_
-  simp only [Function.comp_apply, ContinuousLinearMap.apply_apply]
-  rw [one_add_smul_pow_coeffVec hL _ _ hp,
+  simp only [Function.comp_apply, ContinuousLinearMap.apply_apply, LinearMap.coe_comp,
+    lcoeff_apply, one_add_smul_pow_coeffVec hL _ _ hp,
     ofCoeffVec_coeffVec ((natDegree_one_add_smul_pow_le hL _ _ hp).trans hp)]
 
 /-- The exponentials for different degree bounds agree on their common domain. -/

@@ -291,19 +291,13 @@ theorem isRealRootedIn_brandenEEigenpoly {n : ℕ} (hn : n ≠ 1) :
 
 /-- The first nontrivial eigenpolynomial: `E_2 = X ^ 2 + X`. -/
 theorem brandenEEigenpoly_two : brandenEEigenpoly 2 = X ^ 2 + X := by
-  refine (eq_brandenEEigenpoly (by norm_num) ?_ ?_ ?_).symm
-  · exact (monic_X_pow 2).add_of_left (by rw [degree_X, degree_X_pow]; norm_num)
-  · rw [natDegree_add_eq_left_of_degree_lt (by rw [degree_X, degree_X_pow]; norm_num),
-      natDegree_X_pow]
-  · have h1 : orderedBellPolynomial (R := ℝ) 1 = X := by
-      rw [orderedBellPolynomial_succ, orderedBellPolynomial_zero, derivative_one]
-      ring
-    have h2 : orderedBellPolynomial (R := ℝ) 2 = 2 * X ^ 2 + X := by
-      rw [orderedBellPolynomial_succ, h1, derivative_X]
-      ring
-    have hX : brandenE (X : ℝ[X]) = X := by
-      rw [← pow_one (X : ℝ[X]), brandenE_X_pow, h1, pow_one]
-    rw [brandenE_add, brandenE_X_pow, h2, hX, Nat.factorial_two, Nat.cast_ofNat, map_ofNat]
-    ring
+  refine (eq_brandenEEigenpoly (by norm_num) (by monicity!) (by compute_degree!) ?_).symm
+  have h1 : orderedBellPolynomial (R := ℝ) 1 = X := by
+    simp [orderedBellPolynomial_succ]
+  have hX : brandenE (X : ℝ[X]) = X := by
+    rw [← pow_one (X : ℝ[X]), brandenE_X_pow, h1, pow_one]
+  rw [brandenE_add, brandenE_X_pow, hX, orderedBellPolynomial_succ, h1, derivative_X,
+    Nat.factorial_two, Nat.cast_ofNat, map_ofNat]
+  ring
 
 end RealRooted
