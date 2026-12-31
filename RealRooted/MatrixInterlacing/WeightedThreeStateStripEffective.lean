@@ -299,9 +299,6 @@ theorem weightedStripKappaSq_eq_characteristic {rho r R : ℝ} (hr : 0 < r) (hrr
     rw [characteristicScale]
     field_simp
   rw [div_pow, hRsq, hk, weightedStripKappaSq, characteristicScale]
-  have h1 : 0 < 1 + r / (rho - r) := by positivity
-  have h2 : 0 < 1 + (1 + rho) * (r / (rho - r)) + rho ^ 2 * (r / (rho - r)) ^ 2 := by
-    positivity
   field_simp
   ring
 

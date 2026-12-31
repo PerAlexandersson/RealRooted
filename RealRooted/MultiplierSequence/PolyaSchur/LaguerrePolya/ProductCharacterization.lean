@@ -115,15 +115,12 @@ theorem IsLaguerrePolya.exists_eq_canonicalProduct {f : ℂ → ℂ} (hf : IsLag
       (Summable fun k => y k ^ 2) ∧ ∀ z : ℂ,
         f z = (c : ℂ) * z ^ m * exp (-(a : ℂ) * z ^ 2 + (b : ℂ) * z) *
           ∏' k, (1 - (y k : ℂ) * z) * exp ((y k : ℂ) * z) := by
-  by_cases hzero : f = 0
-  · refine ⟨0, 0, 0, 0, fun _ => 0, le_rfl, by simp, fun z => ?_⟩
-    simp only [hzero, Pi.zero_apply, ofReal_zero, zero_mul]
+  rcases eq_or_ne f 0 with rfl | hzero
+  · exact ⟨0, 0, 0, 0, fun _ => 0, le_rfl, by simp, fun z => by simp⟩
   obtain ⟨g, hg, hg0, hfg⟩ := hf.exists_eq_sub_pow_mul hzero 0
-  obtain ⟨c, a, b, y, _, ha, hy, heq⟩ := hg.exists_eq_canonicalProduct_of_ne_zero hg0
+  obtain ⟨c, a, b, y, -, ha, hy, heq⟩ := hg.exists_eq_canonicalProduct_of_ne_zero hg0
   refine ⟨c, analyticOrderNatAt f 0, a, b, y, ha, hy, fun z => ?_⟩
-  rw [hfg z, heq z]
-  simp only [ofReal_zero, sub_zero]
-  ring
+  simp [hfg z, heq z, mul_assoc, mul_comm, mul_left_comm]
 
 /-- **Laguerre–Pólya characterization.** Locally uniform limits of real-rooted real
 polynomials are exactly the real canonical products with nonnegative Gaussian parameter

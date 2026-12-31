@@ -171,16 +171,10 @@ theorem HasSimpleRoots.derivative_of_splits
     {p : ℝ[X]} (hsimple : HasSimpleRoots p) (hsplits : p.Splits)
     (hdegree : p.natDegree ≠ 0) :
     HasSimpleRoots p.derivative := by
-  by_cases hone : p.natDegree = 1
-  · apply hasSimpleRoots_of_natDegree_le_one
-    · exact Polynomial.derivative_ne_zero.mpr hdegree
-    · rw [p.natDegree_derivative, hone]
-      norm_num
-  · have htwo : 2 ≤ p.natDegree := by lia
-    have hinterl : StrictInterl p.derivative p :=
-      (derivative_interlaces_of_natDegree_ne_zero hsplits (by lia)).toStrictInterl
-    exact (hinterl.hasSimpleRoots_of_no_common_root fun _ hx =>
-      hsimple.eval_derivative_ne_zero hx.2 hx.1).1
+  have hinterl : StrictInterl p.derivative p :=
+    (derivative_interlaces_of_natDegree_ne_zero hsplits hdegree).toStrictInterl
+  exact (hinterl.hasSimpleRoots_of_no_common_root fun _ hx =>
+    hsimple.eval_derivative_ne_zero hx.2 hx.1).1
 
 /-- A positive-degree polynomial with simple roots has a uniform positive
 lower bound on the squares of all its critical values. -/

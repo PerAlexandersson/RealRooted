@@ -74,14 +74,10 @@ theorem HasNonnegCoeffs.bidiagonalOperator
     (halpha : ∀ n : ℕ, 0 ≤ alpha n)
     (hbeta : ∀ n : ℕ, 0 ≤ beta n) :
     HasNonnegCoeffs (RealRooted.bidiagonalOperator alpha beta p) := by
-  intro n
-  cases n with
-  | zero =>
-      simpa using mul_nonneg (halpha 0) (hp 0)
-  | succ n =>
-      simpa using add_nonneg
-        (mul_nonneg (halpha (n + 1)) (hp (n + 1)))
-        (mul_nonneg (hbeta n) (hp n))
+  rintro (_ | n)
+  · simpa using mul_nonneg (halpha 0) (hp 0)
+  · rw [coeff_bidiagonalOperator_succ]
+    exact add_nonneg (mul_nonneg (halpha _) (hp _)) (mul_nonneg (hbeta _) (hp _))
 
 /-- Degree-local nonnegative bidiagonal entries preserve coefficient
 nonnegativity on inputs of degree at most `d`. -/

@@ -466,13 +466,9 @@ theorem HasNonnegCoeffs.rescaledBinaryRunDeformation
   intro k
   by_cases hk : k ≤ (n + 1) / 2
   · rw [coeff_rescaledBinaryRunDeformation_of_le p t hk]
-    apply Finset.sum_nonneg
-    intro m hm
-    exact mul_nonneg
-      (mul_nonneg (hp m) (hasNonnegCoeffs_binaryRunPolynomial n m k))
-      (pow_nonneg ht _)
-  · rw [coeff_rescaledBinaryRunDeformation_of_lt p t
-      (Nat.lt_of_not_ge hk)]
+    exact Finset.sum_nonneg fun m _ => mul_nonneg
+      (mul_nonneg (hp m) (hasNonnegCoeffs_binaryRunPolynomial n m k)) (pow_nonneg ht _)
+  · rw [coeff_rescaledBinaryRunDeformation_of_lt p t (not_le.1 hk)]
 
 theorem natDegree_rescaledBinaryRunDeformation_eq
     {n : ℕ} (hn : 1 ≤ n) {p : ℝ[X]} (hp : HasNonnegCoeffs p)

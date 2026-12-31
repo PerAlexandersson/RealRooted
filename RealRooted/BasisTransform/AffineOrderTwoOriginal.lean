@@ -187,19 +187,14 @@ theorem affineOrderTwoRows_eval_pos {a b c d ℓ m : ℝ} (ha : 0 ≤ a) (hb : 0
 /-- A split polynomial that is positive on `(0, ∞)` has nonnegative coefficients. -/
 private theorem hasNonnegCoeffs_of_splits_of_eval_pos {P : ℝ[X]} (hP : P.Splits)
     (hpos : ∀ x : ℝ, 0 < x → 0 < P.eval x) : HasNonnegCoeffs P := by
-  have hroots : ∀ r ∈ P.roots, r ≤ 0 := fun r hr => by
-    by_contra h
-    push Not at h
-    exact (hpos r h).ne' (isRoot_of_mem_roots hr)
+  have hroots : ∀ r ∈ P.roots, r ≤ 0 := fun r hr =>
+    not_lt.1 fun h => (hpos r h).ne' (isRoot_of_mem_roots hr)
   have h1 := hpos 1 one_pos
-  rw [hP.eq_prod_roots, eval_mul, eval_C, eval_multiset_prod, Multiset.map_map] at h1
-  have hprod : 0 < (P.roots.map ((fun f => f.eval 1) ∘ fun r => X - C r)).prod :=
-    Multiset.prod_pos fun y hy => by
-      obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 hy
-      simp only [Function.comp_apply, eval_sub, eval_X, eval_C]
-      linarith [hroots r hr]
+  rw [hP.eval_eq_prod_roots] at h1
   exact ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hP).2
-    ⟨(pos_iff_pos_of_mul_pos h1).2 hprod, hroots⟩).1
+    ⟨(pos_iff_pos_of_mul_pos h1).2 (Multiset.prod_pos fun y hy => by
+      obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 hy
+      linarith [hroots r hr]), hroots⟩).1
 
 /-- Ratio descent: a positive solution of `z (n + 2) = a z (n + 1) + c z n` with `c < 0` cannot
 start below a level `T₀` on which `T ^ 2 - a T - c ≥ ε > 0`. -/

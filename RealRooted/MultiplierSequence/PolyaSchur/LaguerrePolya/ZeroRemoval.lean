@@ -75,22 +75,6 @@ theorem IsLaguerrePolya.of_id_mul {g : ℂ → ℂ}
   rw [hcoef, jensenPolynomial_mul_coordinate (fun k => (iteratedDeriv k g 0).re)] at hs
   exact ((splits_mul_iff_right (C_ne_zero.mpr (by positivity)) (Splits.C _)).mp hs).of_X_mul
 
-/-- Dividing out a real zero gives the analytic divided difference in the same class. -/
-theorem IsLaguerrePolya.dslope {f : ℂ → ℂ} (hf : IsLaguerrePolya f)
-    {r : ℝ} (hr : f (r : ℂ) = 0) : IsLaguerrePolya (_root_.dslope f (r : ℂ)) := by
-  have hg : Differentiable ℂ (_root_.dslope f (r : ℂ)) :=
-    fun z => ((hf.differentiable.analyticAt z).dslope (r : ℂ)).differentiableAt
-  have hshift := hf.comp_affine_real 1 r
-  have hmul : IsLaguerrePolya (fun z => z * _root_.dslope f (r : ℂ) (z + r)) := by
-    convert hshift using 1
-    funext z
-    simp only [ofReal_one, one_mul]
-    simpa only [smul_eq_mul, add_sub_cancel_right] using
-      sub_smul_dslope_of_zero hr (z + (r : ℂ))
-  have hco := hmul.of_id_mul (hg.comp (differentiable_id.add_const (r : ℂ)))
-  simpa only [ofReal_one, one_mul, ofReal_neg, neg_add_cancel_right] using
-    hco.comp_affine_real 1 (-r)
-
 /-- Cancelling any real linear factor from an entire function preserves the class. -/
 theorem IsLaguerrePolya.of_sub_mul {g : ℂ → ℂ} (r : ℝ)
     (hf : IsLaguerrePolya (fun z => (z - r) * g z)) (hg : Differentiable ℂ g) :
@@ -101,6 +85,15 @@ theorem IsLaguerrePolya.of_sub_mul {g : ℂ → ℂ} (r : ℝ)
   have hco := hshift.of_id_mul (hg.comp (differentiable_id.add_const (r : ℂ)))
   simpa only [ofReal_one, one_mul, ofReal_neg, neg_add_cancel_right] using
     hco.comp_affine_real 1 (-r)
+
+/-- Dividing out a real zero gives the analytic divided difference in the same class. -/
+theorem IsLaguerrePolya.dslope {f : ℂ → ℂ} (hf : IsLaguerrePolya f)
+    {r : ℝ} (hr : f (r : ℂ) = 0) : IsLaguerrePolya (_root_.dslope f (r : ℂ)) := by
+  refine IsLaguerrePolya.of_sub_mul r ?_ fun z =>
+    ((hf.differentiable.analyticAt z).dslope (r : ℂ)).differentiableAt
+  convert hf using 1
+  funext z
+  simpa only [smul_eq_mul] using sub_smul_dslope_of_zero hr z
 
 /-- Cancellation along the multiplicative generation of real splitting polynomials. -/
 private theorem isLaguerrePolya_of_aeval_mul {p : ℝ[X]} (hp : p.Splits) :
