@@ -45,20 +45,10 @@ cleared transform splits iff `p` does. -/
 theorem homogenizedSubstitution_X_one_add_X_splits_iff {n : ℕ} {p : ℝ[X]} (hp : p ≠ 0)
     (hn : p.natDegree ≤ n) :
     (homogenizedSubstitution n X (1 + X) p).Splits ↔ p.Splits := by
-  have hB : (1 + X : ℝ[X]) ≠ 0 := by
-    intro h
-    simpa using congrArg (eval 0) h
+  have hB : (1 + X : ℝ[X]) ≠ 0 := fun h => by simpa using congrArg (eval 0) h
   have hcop : IsCoprime (X : ℝ[X]) (1 + X) := ⟨-1, 1, by ring⟩
-  have hratio : HasNonconstantRatio (X : ℝ[X]) (1 + X) := by
-    rw [hasNonconstantRatio_iff]
-    intro z hz
-    have h0 := congrArg (eval 0) hz
-    have h1 := congrArg (eval 1) hz
-    simp only [Polynomial.map_X, Polynomial.map_add, Polynomial.map_one, eval_sub, eval_X,
-      eval_mul, eval_C, eval_add, eval_one, eval_zero] at h0 h1
-    have : z = 0 := by linear_combination -h0
-    subst this
-    norm_num at h1
+  have hratio : HasNonconstantRatio (X : ℝ[X]) (1 + X) :=
+    hasNonconstantRatio_iff.2 fun z hz => by simpa using congrArg (eval (-1)) hz
   rw [homogenizedSubstitution_eq_pow_mul hn,
     splits_mul_iff_right (pow_ne_zero _ hB) ((by rw [add_comm, ← C_1]; exact Splits.X_add_C 1 :
       (1 + X : ℝ[X]).Splits).pow _), rationalSubstitution_splits_iff hp hB hcop hratio]

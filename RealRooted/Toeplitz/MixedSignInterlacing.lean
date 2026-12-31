@@ -254,22 +254,12 @@ private theorem normalized_mixedSign (a β x : ℝ) (ha : a ≠ 0) :
         PowerSeries.C (x / a) * PowerSeries.X ^ 3 -
         PowerSeries.C (1 / a) * PowerSeries.X ^ 4 +
         PowerSeries.C (-β / a) * PowerSeries.X ^ 6 := by
+  have h : PowerSeries.C a * PowerSeries.C a⁻¹ = 1 := by
+    rw [← map_mul, mul_inv_cancel₀ ha, map_one]
   simp only [mixedSignSextic, Polynomial.coe_sub, Polynomial.coe_add, Polynomial.coe_mul,
-    Polynomial.coe_C, Polynomial.coe_pow, Polynomial.coe_X]
-  have e (t : ℝ) : PowerSeries.C (-a)⁻¹ * PowerSeries.C t = PowerSeries.C (-(t / a)) := by
-    rw [← map_mul]
-    congr 1
-    rw [← neg_inv, div_eq_mul_inv]
-    ring
-  have e0 : PowerSeries.C (-a)⁻¹ * PowerSeries.C (-a) = (1 : PowerSeries ℝ) := by
-    rw [← map_mul, inv_mul_cancel₀ (neg_ne_zero.mpr ha), map_one]
-  have e1 : PowerSeries.C (-a)⁻¹ = PowerSeries.C (-(1 / a)) := by
-    rw [one_div, neg_inv]
-  have eB : PowerSeries.C (-β / a) = PowerSeries.C (-(β / a)) := by
-    rw [neg_div]
-  simp only [map_neg] at e e1 eB
-  linear_combination e0 + PowerSeries.X ^ 2 * e1 + PowerSeries.X ^ 4 * e1 +
-    PowerSeries.X ^ 6 * e β - PowerSeries.X ^ 6 * eB - PowerSeries.X ^ 3 * e x
+    Polynomial.coe_C, Polynomial.coe_pow, Polynomial.coe_X, ← neg_inv, div_eq_mul_inv, map_mul,
+    map_neg, Polynomial.coe_neg, one_mul]
+  linear_combination h
 
 /-- **Positivity of the first corner from a factorization** (RealRooted issue #2157, comment of
 2026-11-02). Let `a > 0`, `β ≥ 0` and `x ≥ 0`, and suppose that `z³ (b₀(z) - x)` factors as

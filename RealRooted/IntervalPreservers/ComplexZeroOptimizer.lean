@@ -76,18 +76,13 @@ theorem eventually_complex_zero_realized (n : ℕ) (U : ℝ[X] →ₗ[ℝ] ℂ[X
       IsRealRootedIn (Icc (0 : ℝ) 1) a ∧ U a ≠ 0 ∧ (U a).IsRoot ζ := by
   obtain ⟨L, a, hkill, ham, had, har, haz, hpos, hopt⟩ :=
     exists_complex_zero_optimizer n U p hpm hpd hpr z hne hz
-  have ha0 : U a ≠ 0 := by intro h; exact (ne_of_gt hpos) (hkill a h)
   obtain ⟨q, g, hqm, hqr, hgm, hgr, hgs, heq, hgcard⟩ := exists_interior_factor a har ham
-  have hgle := hopt.interior_degree_le_two had haz heq hqm hqr hgm hgr hgs
-  have hg2 : g.natDegree = 2 := by
-    have hnot := hno a ham had har ha0 haz
-    rw [← hgcard] at hnot
-    lia
-  have hinj := hopt.complexFactorEvaluation_injective had haz heq hqm hqr hgm hgr hgs
-  filter_upwards [move_complex_output_zero U L a q g z had heq hqm hqr hgm hgr hgs hg2
-    haz hpos hinj] with ζ hζ
-  obtain ⟨b, hbm, hbd, hbr, hbpos, hbζ⟩ := hζ
-  exact ⟨b, hbm, hbd, hbr, fun h => (ne_of_gt hbpos) (hkill b h), hbζ⟩
+  have hg2 : g.natDegree = 2 := le_antisymm
+    (hopt.interior_degree_le_two had haz heq hqm hqr hgm hgr hgs)
+    (hgcard ▸ not_le.1 (hno a ham had har (hpos.ne' ∘ hkill a) haz))
+  exact (move_complex_output_zero U L a q g z had heq hqm hqr hgm hgr hgs hg2 haz hpos
+    (hopt.complexFactorEvaluation_injective had haz heq hqm hqr hgm hgr hgs)).mono
+    fun ζ ⟨b, hbm, hbd, hbr, hbpos, hbζ⟩ => ⟨b, hbm, hbd, hbr, hbpos.ne' ∘ hkill b, hbζ⟩
 
 end
 

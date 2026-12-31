@@ -285,22 +285,16 @@ theorem splits_diagonal {d : ℕ} {g : ℕ → ℝ} (Fs : List Factor) (hF : ∀
     (hq : ∀ k, q.coeff k = if k ≤ d then g k * p.coeff k else 0) : q.Splits := by
   obtain ⟨w, hw⟩ := exists_weight Fs hF
   have hg : ∀ k ≤ d, g k = g 0 / w 0 * w k := by
-    intro k
-    induction k with
-    | zero => intro h0; field_simp [(hw.pos 0 h0).ne']
-    | succ k ih =>
-        intro hk
-        apply mul_left_cancel₀ (hw.den_ne k hk)
-        rw [hstep k hk, ih (by lia)]
-        linear_combination -(g 0 / w 0) * hw.step k hk
+    refine Nat.rec (fun h0 => (div_mul_cancel₀ _ (hw.pos 0 h0).ne').symm) fun k ih hk => ?_
+    refine mul_left_cancel₀ (hw.den_ne k hk) ?_
+    linear_combination hstep k hk + numerator Fs k * ih (by lia) - g 0 / w 0 * hw.step k hk
   have heq : q = C (g 0 / w 0) * diagonalOperator w p := by
     ext k
     rw [hq, coeff_C_mul, coeff_diagonalOperator]
     split_ifs with hk
     · rw [hg k hk]; ring
     · rw [coeff_eq_zero_of_natDegree_lt (by lia)]; simp
-  rw [heq]
-  exact (hw.multiplier hp hpd).splits.C_mul _
+  exact heq ▸ (hw.multiplier hp hpd).splits.C_mul _
 
 /-- A cleared nonvanishing ratio `a * f (k + 1) = b * f k` between adjacent values. -/
 structure Step (f : ℕ → ℝ) (k : ℕ) (a b : ℝ) : Prop where

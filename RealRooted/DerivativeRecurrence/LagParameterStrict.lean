@@ -102,16 +102,11 @@ private theorem derivativeLagFamily_flux_neg {beta a : ℝ}
       (strictInterl_derivativeLagFamily_add_one hbeta.le ha.le n)
       (hasPosLeadingCoeff_of_monic (monic_derivativeLagFamily beta (a + 1) n))
       (hasPosLeadingCoeff_of_monic (monic_derivativeLagFamily beta a n)) hr
-  have hder := hsimple.eval_derivative_ne_zero hr
-  set A := (derivativeLagFamily beta n (a + 1)).eval r
-  set D := (derivativeLagFamily beta n a).derivative.eval r
-  have hsucc : (derivativeLagFamily beta (n + 1) a).eval r = r * A + beta * (r * D) := by
-    simp [derivativeLagFamily_succ_eq, A, D, hr.eq_zero]
-  rw [hsucc]
-  have h1 : r * (A * D) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hneg.le hnonneg
-  have h2 : r * (beta * (D * D)) < 0 :=
-    mul_neg_of_neg_of_pos hneg (mul_pos hbeta (mul_self_pos.mpr hder))
-  linarith [show (r * A + beta * (r * D)) * D = r * (A * D) + r * (beta * (D * D)) by ring]
+  rw [derivativeLagFamily_succ_eq]
+  simp only [eval_add, eval_mul, eval_X, eval_C, hr.eq_zero, mul_zero, add_zero]
+  nlinarith [mul_nonpos_of_nonpos_of_nonneg hneg.le hnonneg,
+    mul_neg_of_neg_of_pos hneg (mul_pos hbeta
+      (mul_self_pos.mpr (hsimple.eval_derivative_ne_zero hr)))]
 
 /-- For positive parameters every derivative-lag row has simple roots. -/
 theorem hasSimpleRoots_derivativeLagFamily {beta : ℝ} (hbeta : 0 < beta) :

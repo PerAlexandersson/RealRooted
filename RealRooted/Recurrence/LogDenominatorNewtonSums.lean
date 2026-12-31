@@ -248,23 +248,10 @@ private lemma cubicNewtonDenom_mul_shift (a b c d : ℝ) :
     cubicNewtonDenom a b c d * PowerSeries.mk (fun n => cubicNewtonSum a b c d (n + 1)) =
       -PowerSeries.derivative (cubicNewtonDenom a b c d) := by
   refine PowerSeries.ext fun n => ?_
-  rcases n with _ | _ | _ | n
-  · simp [cubicNewtonDenom, sub_mul, add_mul, mul_assoc]
-  · simp [cubicNewtonDenom, sub_mul, add_mul, mul_assoc, PowerSeries.coeff_X_pow_mul',
-      PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow,
-      PowerSeries.coeff_X, C_ofNat]
-    ring
-  · have e := cubicNewtonSum_succ_succ_succ a b c d 0
-    simp only [Nat.zero_add, cubicNewtonSum_zero, cubicNewtonSum_one, cubicNewtonSum_two] at e
+  rcases n with _ | _ | _ | n <;>
     simp [cubicNewtonDenom, sub_mul, add_mul, mul_assoc, PowerSeries.coeff_X_pow_mul',
       PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow,
-      PowerSeries.coeff_X, C_ofNat, e]
-    ring
-  · have e := cubicNewtonSum_succ_succ_succ a b c d (n + 1)
-    simp only [Nat.add_assoc, Nat.reduceAdd] at e
-    simp [cubicNewtonDenom, sub_mul, add_mul, mul_assoc, PowerSeries.coeff_X_pow_mul',
-      PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow,
-      PowerSeries.coeff_X, e]
+      PowerSeries.coeff_X, C_ofNat, cubicNewtonSum_succ_succ_succ, Nat.add_assoc] <;>
     ring
 
 /-- The recurrence-defined `cubicNewtonSum` are the Newton sums of `cubicNewtonDenom`:

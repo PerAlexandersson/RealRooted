@@ -330,21 +330,16 @@ private theorem interl_of_matched_shift_const (d b k : ℝ) {F E : ℝ[X]} (hb :
     (hF : F.natDegree = 0) (hE : E.natDegree = 0) :
     Interl (intervalLinearFactor (d + k) (b - k) F) (intervalLinearFactor d b E) := by
   obtain ⟨hb₁, hb₂⟩ := abs_le.1 hb
-  have hF' : F = C F.leadingCoeff := by
-    rw [leadingCoeff, hF]
-    exact eq_C_of_natDegree_eq_zero hF
-  have hE' : E = C E.leadingCoeff := by
-    rw [leadingCoeff, hE]
-    exact eq_C_of_natDegree_eq_zero hE
+  obtain ⟨α, rfl⟩ := natDegree_eq_zero.1 hF
+  obtain ⟨β, rfl⟩ := natDegree_eq_zero.1 hE
+  simp only [HasPosLeadingCoeff, leadingCoeff_C] at hFpos hEpos
   rcases (show 0 ≤ d by linarith).eq_or_lt with hd | hd
   · refine Or.inr (Or.inl ?_)
-    rw [hE', ← hd, show b = 0 by linarith]
+    rw [← hd, show b = 0 by linarith]
     simp [intervalLinearFactor]
   · refine Or.inr (Or.inr ?_)
-    rw [hF', hE', intervalLinearFactor_C _ _ _ (by linarith),
-      intervalLinearFactor_C _ _ _ hd.ne']
-    refine ((StrictInterl.X_add_C_iff.2 ?_).C_mul_left
-      (mul_pos hFpos (by linarith)).ne').C_mul_right (mul_pos hEpos hd).ne'
+    rw [intervalLinearFactor_C _ _ _ (by linarith), intervalLinearFactor_C _ _ _ hd.ne']
+    refine ((StrictInterl.X_add_C_iff.2 ?_).C_mul_left (by positivity)).C_mul_right (by positivity)
     rw [neg_le_neg_iff, div_le_div_iff₀ (by linarith) hd]
     nlinarith [mul_nonneg hk (show 0 ≤ b + d by linarith)]
 
