@@ -98,22 +98,16 @@ theorem NormalizedColumns.limit_outputWeight_zero_of_between
     (hi : S (endpoint n i) ≠ 0)
     (hanchor : 0 < (tupleWeights u₀).coeff a)
     (hshift : (tupleWeights u₀).coeff ((j : ℕ) + a - i) = 0) : A j = 0 := by
-  have hcoef (k : ℕ) : Tendsto (fun l => (weights (List.ofFn (u l))).coeff k)
-      atTop (𝓝 ((tupleWeights u₀).coeff k)) :=
-    (continuous_tupleWeights_coeff n k).continuousAt.tendsto.comp hlim
+  have hcoef (k : ℕ) := (continuous_tupleWeights_coeff n k).continuousAt.tendsto.comp hlim
   have hratio := normalized_weight_tendsto_zero (fun k => List.ofFn (u k))
-    (fun k x hx => by
-      obtain ⟨l, rfl⟩ := List.mem_ofFn.mp hx
-      exact hu k l)
+    (fun k x hx => (List.mem_ofFn.mp hx).elim fun l h => h ▸ hu k l)
     (fun k => (S (tupleInput (u k))).coeff d)
     (fun k => (hS.outputWeight_data (u k) (hu k) (hne k)).1)
-    (1 / (S (endpoint n i)).coeff d) ((tupleWeights u₀).coeff a)
-    j i a hbetween hanchor (fun k => hS.weight_ratio_bound (u k) (hu k) (hne k) i hi)
-    (hcoef a) (by simpa only [hshift] using hcoef ((j : ℕ) + a - i))
-  have hzero : Tendsto (fun k => outputWeight S d (u k) j) atTop (𝓝 0) := by
-    simpa only [outputWeight, tupleWeights, ← mul_div_assoc, mul_zero] using
-      hratio.const_mul ((S (endpoint n j)).coeff d)
-  exact tendsto_nhds_unique (hA j) hzero
+    (1 / (S (endpoint n i)).coeff d) ((tupleWeights u₀).coeff a) j i a hbetween hanchor
+    (fun k => hS.weight_ratio_bound (u k) (hu k) (hne k) i hi) (hcoef a) (hshift ▸ hcoef _)
+  refine tendsto_nhds_unique (hA j) ?_
+  simpa only [outputWeight, tupleWeights, ← mul_div_assoc, mul_zero] using
+    hratio.const_mul ((S (endpoint n j)).coeff d)
 
 end
 

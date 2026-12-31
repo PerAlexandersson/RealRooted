@@ -234,17 +234,10 @@ private theorem coeff_inv_quadratic_nonneg {e d : ℝ} (hd : |d| ≤ e) (n : ℕ
     0 ≤ coeff n (((1 - C e * X) * (1 + C (d ^ 2) * X ^ 2) : PowerSeries ℝ)⁻¹) := by
   have he : 0 ≤ e := (abs_nonneg d).trans hd
   set W : PowerSeries ℝ := ((1 - C (e ^ 2) * X) * (1 - C (-d ^ 2) * X))⁻¹ with hW
-  have hWnn : ∀ k, 0 ≤ coeff k W := fun k => coeff_inv_outer_nonneg (sq_nonneg d)
-    (by nlinarith [abs_nonneg d, sq_abs d]) k
-  have hden : constantCoeff ((1 - C (e ^ 2) * X) * (1 - C (-d ^ 2) * X) : PowerSeries ℝ) ≠ 0 := by
-    simp
-  have hden2 : expand 2 two_ne_zero ((1 - C (e ^ 2) * X) * (1 - C (-d ^ 2) * X)) =
-      ((1 - C (e ^ 2) * X ^ 2) * (1 + C (d ^ 2) * X ^ 2) : PowerSeries ℝ) := by
-    simp only [map_mul, map_sub, map_one, expand_C, expand_X, map_neg]
-    ring
-  have hexp : expand 2 two_ne_zero W *
-      ((1 - C (e ^ 2) * X ^ 2) * (1 + C (d ^ 2) * X ^ 2)) = 1 := by
-    rw [← hden2, ← map_mul, hW, PowerSeries.inv_mul_cancel _ hden, map_one]
+  have hexp := congrArg (expand 2 two_ne_zero) (PowerSeries.inv_mul_cancel
+    ((1 - C (e ^ 2) * X) * (1 - C (-d ^ 2) * X) : PowerSeries ℝ) (by simp))
+  rw [← hW] at hexp
+  simp only [map_mul, map_sub, map_one, expand_C, expand_X, map_neg] at hexp
   have hK : ((1 - C e * X) * (1 + C (d ^ 2) * X ^ 2) : PowerSeries ℝ)⁻¹ =
       (1 + C e * X) * expand 2 two_ne_zero W := by
     rw [PowerSeries.inv_eq_iff_mul_eq_one (by simp)]
@@ -256,7 +249,7 @@ private theorem coeff_inv_quadratic_nonneg {e d : ℝ} (hd : |d| ≤ e) (n : ℕ
     split_ifs <;> linarith
   · rw [coeff_expand]
     split_ifs
-    · exact hWnn _
+    · exact coeff_inv_outer_nonneg (sq_nonneg d) (by nlinarith [abs_nonneg d, sq_abs d]) _
     · exact le_rfl
 
 private theorem coeff_pow_nonneg {φ : PowerSeries ℝ} (hφ : ∀ k, 0 ≤ coeff k φ) (m : ℕ) :

@@ -410,25 +410,19 @@ theorem tendsto_div_of_forall_tendsto_betaProductList {β : ℕ → ℝ} {ds : �
     Tendsto (fun n => β n / (ds n).sum) atTop (𝓝 0) ∧
       Tendsto (fun n => (((ds n).foldr max 0 : ℕ) : ℝ) / (ds n).sum) atTop (𝓝 0) := by
   have hpos := hN.eventually (eventually_ge_atTop 1)
-  have hmean (a : ℝ) (ha : -a ∈ Icc (-1 : ℝ) 0) := by
-    refine tendsto_mean_of_tendsto_law
+  have hdeg (a : ℝ) (ha : -a ∈ Icc (-1 : ℝ) 0) (n : ℕ) := (natDegree_betaProductList (hβ n)
+    fun f hm => (endpoint_root_location (ds n) a ha f hm).ne_zero).trans
+    (congrArg List.sum (endpoint_degree_list (ds n) a))
+  have hmean (a : ℝ) (ha : -a ∈ Icc (-1 : ℝ) 0) :=
+    tendsto_mean_of_tendsto_law
       (P := fun n => betaProductList (β n) ((ds n).map fun d => (X + C a : ℝ[X]) ^ d))
       (fun n => isRealRootedIn_betaProductList (hβ n) (endpoint_root_location _ a ha))
-      (hpos.mono fun n hn => ?_)
+      (hpos.mono fun n hn => (hdeg a ha n).symm ▸ (by lia : (ds n).sum ≠ 0))
       (h _ (fun n => endpoint_degree_list _ a) (fun n => endpoint_root_location _ a ha))
-    rw [natDegree_betaProductList (hβ n)
-      (fun f hm => (endpoint_root_location _ a ha f hm).ne_zero), endpoint_degree_list]
-    lia
-  have hdeg (a : ℝ) (ha : -a ∈ Icc (-1 : ℝ) 0) (n : ℕ) :
-      (betaProductList (β n) ((ds n).map fun d => (X + C a : ℝ[X]) ^ d)).natDegree =
-        (ds n).sum := by
-    rw [natDegree_betaProductList (hβ n)
-      (fun f hm => (endpoint_root_location _ a ha f hm).ne_zero), endpoint_degree_list]
   have hd := (hmean 0 (by norm_num)).sub (hmean 1 (by norm_num))
   simp only [hdeg 0 (by norm_num), hdeg 1 (by norm_num), sub_self] at hd
-  refine (tendsto_betaDegreeDiameter_zero_iff hβ hN).1 (hd.congr' ?_)
-  filter_upwards [hpos] with n hn
-  exact endpoint_mean_sub (hβ n) (by lia)
+  exact (tendsto_betaDegreeDiameter_zero_iff hβ hN).1
+    (hd.congr' (hpos.mono fun n hn => endpoint_mean_sub (hβ n) (by lia)))
 
 private theorem tendsto_reference_error {β : ℕ → ℝ} {ds : ℕ → List ℕ}
     (hN : Tendsto (fun n => (ds n).sum) atTop atTop)

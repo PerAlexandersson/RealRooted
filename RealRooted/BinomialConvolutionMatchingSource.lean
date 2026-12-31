@@ -146,24 +146,18 @@ theorem exists_mem_roots_matchingReducedPoly {m : ℕ} (hm : 0 < m) :
   have h0 : 0 < p.coeff 0 := by rw [hp, coeff_zero_matchingReducedPoly]; positivity
   have hneg := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
     (hasNonnegCoeffs_matchingReducedPoly m) h0.ne'
-  have hnz : ∀ ξ ∈ p.roots, ξ ≠ 0 := fun ξ hξ => (hneg ξ hξ).ne
-  have h1 := RootVieta.poly_sum p hcard hlc hnz
-  have h2 := RootVieta.poly_sum_sq p hcard hlc hnz
+  have h1 := RootVieta.poly_sum p hcard hlc fun ξ hξ => (hneg ξ hξ).ne
+  have h2 := RootVieta.poly_sum_sq p hcard hlc fun ξ hξ => (hneg ξ hξ).ne
   rw [hp, coeff_one_matchingReducedPoly, mul_div_cancel_left₀ _ h0.ne'] at h1
   rw [hp, coeff_two_matchingReducedPoly, mul_div_cancel_left₀ _ h0.ne', ← hp, ← h1] at h2
-  by_contra hcon
-  push Not at hcon
-  have hne : p.roots ≠ 0 := by
-    intro h
+  by_contra! hcon
+  have hne : p.roots ≠ 0 := fun h => by
     rw [h, Multiset.map_zero, Multiset.sum_zero] at h1
-    have : (0 : ℝ) < m := by exact_mod_cast hm
-    linarith
-  have hlt : (p.roots.map fun ξ => (1 / ξ) ^ 2).sum <
-      (p.roots.map fun ξ => (2 * m + 1 : ℝ) / 6 * -(1 / ξ)).sum := by
-    refine Multiset.sum_lt_sum_of_nonempty hne fun ξ hξ => ?_
-    have hpos : 0 < -(1 / ξ) := by rw [neg_pos, one_div_neg]; exact hneg ξ hξ
-    have := hcon ξ hξ (hneg ξ hξ)
-    nlinarith
+    linarith [(by exact_mod_cast hm : (0 : ℝ) < m)]
+  have hlt := Multiset.sum_lt_sum_of_nonempty (f := fun ξ : ℝ => (1 / ξ) ^ 2)
+    (g := fun ξ => (2 * m + 1 : ℝ) / 6 * -(1 / ξ)) hne fun ξ hξ => by
+      have := hcon ξ hξ (hneg ξ hξ)
+      nlinarith [neg_pos.2 (one_div_neg.2 (hneg ξ hξ))]
   rw [Multiset.sum_map_mul_left, ← h1] at hlt
   nlinarith
 

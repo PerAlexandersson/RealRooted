@@ -184,32 +184,13 @@ private def ncQ (a t : ℝ) : ℝ :=
 /-- Positivity of the Bernstein polynomial `P` for `a ≥ 0` and `0 < t < 1`. -/
 private theorem ncP_pos {a t : ℝ} (ha : 0 ≤ a) (ht0 : 0 < t) (ht1 : t < 1) : 0 < ncP a t := by
   have hu : 0 < 1 - t := by linarith
-  have b0 : 0 ≤ 3 * a ^ 2 * (3 * a ^ 2 - 16 * a + 48) * (1 - t) ^ 8 :=
-    mul_nonneg (mul_nonneg (by positivity) (by nlinarith [sq_nonneg (3 * a - 8)])) (by positivity)
-  have b1 : 0 < 8 * (3 * (7 * a ^ 4 - 28 * a ^ 3 + 120 * a ^ 2 + 128) / 2) * t * (1 - t) ^ 7 := by
-    have : 0 < 7 * a ^ 4 - 28 * a ^ 3 + 120 * a ^ 2 + 128 := by
-      nlinarith [mul_nonneg (sq_nonneg a) (sq_nonneg (a - 2)), sq_nonneg a]
-    positivity
-  have b2 : 0 ≤ 28 * ((87 * a ^ 4 - 180 * a ^ 3 + 1560 * a ^ 2 + 768 * a + 3200) / 7) * t ^ 2 *
-      (1 - t) ^ 6 := by
-    have : 0 ≤ 87 * a ^ 4 - 180 * a ^ 3 + 1560 * a ^ 2 + 768 * a + 3200 := by
-      nlinarith [mul_nonneg (sq_nonneg a) (sq_nonneg (87 * a - 90)), sq_nonneg a]
-    positivity
+  have b0 : 0 < 3 * a ^ 2 - 16 * a + 48 := by nlinarith [sq_nonneg (3 * a - 8)]
+  have b1 : 0 < 7 * a ^ 4 - 28 * a ^ 3 + 120 * a ^ 2 + 128 := by
+    nlinarith [mul_nonneg (sq_nonneg a) (sq_nonneg (a - 2)), sq_nonneg a]
+  have b2 : 0 ≤ 87 * a ^ 4 - 180 * a ^ 3 + 1560 * a ^ 2 + 768 * a + 3200 := by
+    nlinarith [mul_nonneg (sq_nonneg a) (sq_nonneg (87 * a - 90)), sq_nonneg a]
   unfold ncP
-  have hu' : 0 ≤ 1 - t := hu.le
-  have b3 : 0 ≤ 56 * ((105 * a ^ 4 + 24 * a ^ 3 + 2136 * a ^ 2 + 2816 * a + 5760) / 7) * t ^ 3 *
-      (1 - t) ^ 5 := by positivity
-  have b4 : 0 ≤ 70 * (8 * (81 * a ^ 4 + 210 * a ^ 3 + 2144 * a ^ 2 + 4160 * a + 6016) / 35) *
-      t ^ 4 * (1 - t) ^ 4 := by positivity
-  have b5 : 0 ≤ 56 * (2 * (81 * a ^ 4 + 396 * a ^ 3 + 2936 * a ^ 2 + 6656 * a + 7808) / 7) *
-      t ^ 5 * (1 - t) ^ 3 := by positivity
-  have b6 : 0 ≤ 28 * (4 * (51 * a ^ 4 + 348 * a ^ 3 + 2424 * a ^ 2 + 6016 * a + 6272) / 7) *
-      t ^ 6 * (1 - t) ^ 2 := by positivity
-  have b7 : 0 ≤ 8 * (4 * (9 * a ^ 4 + 72 * a ^ 3 + 520 * a ^ 2 + 1408 * a + 1408)) * t ^ 7 *
-      (1 - t) := by positivity
-  have b8 : 0 ≤ 16 * (3 * a ^ 4 + 24 * a ^ 3 + 176 * a ^ 2 + 512 * a + 512) * t ^ 8 := by
-    positivity
-  linarith
+  positivity
 
 /-- Positivity of `Q` for `a, t ≥ 0`. -/
 private theorem ncQ_pos {a t : ℝ} (ha : 0 ≤ a) (ht : 0 ≤ t) : 0 < ncQ a t := by

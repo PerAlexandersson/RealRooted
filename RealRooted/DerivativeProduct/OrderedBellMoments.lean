@@ -59,15 +59,11 @@ private theorem eval_orderedBellReversal (n : ℕ) {w : ℝ} (hw : w ≠ 0) :
   | zero => simp [orderedBellReversal]
   | succ n ih =>
     set g := orderedBellPolynomial (R := ℝ) n
-    have hf : HasDerivAt (fun y => y ^ n * g.eval (y⁻¹ - 1))
-        ((n : ℝ) * w ^ (n - 1) * g.eval (w⁻¹ - 1) +
-          w ^ n * (g.derivative.eval (w⁻¹ - 1) * (-(w ^ 2)⁻¹))) w := by
-      have h1 := ((hasDerivAt_inv hw).sub_const 1)
-      exact (hasDerivAt_pow n w).mul ((g.hasDerivAt _).comp w h1)
     have hT : HasDerivAt (fun y => (orderedBellReversal n).eval y)
         ((n : ℝ) * w ^ (n - 1) * g.eval (w⁻¹ - 1) +
           w ^ n * (g.derivative.eval (w⁻¹ - 1) * (-(w ^ 2)⁻¹))) w := by
-      refine hf.congr_of_eventuallyEq ?_
+      refine ((hasDerivAt_pow n w).mul
+        ((g.hasDerivAt _).comp w ((hasDerivAt_inv hw).sub_const 1))).congr_of_eventuallyEq ?_
       filter_upwards [isOpen_ne.mem_nhds hw] with y hy
       exact ih hy
     have hd := (Polynomial.hasDerivAt _ w).unique hT
@@ -76,8 +72,6 @@ private theorem eval_orderedBellReversal (n : ℕ) {w : ℝ} (hw : w ≠ 0) :
     have hp : (n : ℝ) * w ^ (n - 1) = n * w ^ n / w := by
       rw [eq_div_iff hw, pow_pred_mul_self]
     rw [hp]
-    generalize g.eval (w⁻¹ - 1) = b
-    generalize g.derivative.eval (w⁻¹ - 1) = b'
     field_simp
     ring
 

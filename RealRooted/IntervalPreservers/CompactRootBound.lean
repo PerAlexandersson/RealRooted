@@ -26,27 +26,20 @@ theorem exists_uniform_monic_root_bound (n d : ℕ) (T : ℝ[X] →ₗ[ℝ] ℝ[
     ∃ R : ℝ, 0 < R ∧ ∀ u : Fin n → ℝ, (∀ i, u i ∈ Icc (0 : ℝ) 1) →
       ∀ x : ℝ, (T (tupleInput u)).IsRoot x → |x| ≤ R := by
   let F : (Fin n → ℝ) → ℝ := fun u => ∑ j : Fin (d + 1), ‖(T (tupleInput u)).coeff j‖
-  have hF : Continuous F := by
-    apply continuous_finsetSum
-    intro j _
-    exact (continuous_map_tupleInput_coeff n j T).norm
+  have hF : Continuous F :=
+    continuous_finsetSum _ fun j _ => (continuous_map_tupleInput_coeff n j T).norm
   obtain ⟨v, hv, hmax⟩ := (isCompact_rootCube n).exists_isMaxOn
     ⟨(fun _ => 0), by simp⟩ hF.continuousOn
-  have hFnn : 0 ≤ F v := sum_nonneg (fun _ _ => norm_nonneg _)
   let M := F v + 1
-  have hM : 1 ≤ M := by dsimp [M]; linarith
+  have hM : 1 ≤ M := le_add_of_nonneg_left (sum_nonneg fun _ _ => norm_nonneg _)
   refine ⟨2 * M, by linarith, fun u hu x hx => ?_⟩
   have hcoeff (k : ℕ) (hk : k < (T (tupleInput u)).natDegree) :
       ‖(T (tupleInput u)).coeff k‖ ≤ M ^ ((T (tupleInput u)).natDegree - k) := by
     have hkd : k < d + 1 := by have := hdeg u; lia
-    have hle : ‖(T (tupleInput u)).coeff k‖ ≤ F u :=
-      single_le_sum (f := fun j : Fin (d + 1) => ‖(T (tupleInput u)).coeff j‖)
-        (fun j (_ : j ∈ Finset.univ) => norm_nonneg _)
-        (mem_univ (⟨k, hkd⟩ : Fin (d + 1)))
-    have hFuv : F u ≤ F v := hmax hu
-    have hleM : ‖(T (tupleInput u)).coeff k‖ ≤ M :=
-      hle.trans (hFuv.trans (le_add_of_nonneg_right zero_le_one))
-    exact hleM.trans (le_self_pow₀ hM (by lia))
+    have hle := single_le_sum (f := fun j : Fin (d + 1) => ‖(T (tupleInput u)).coeff j‖)
+      (fun j (_ : j ∈ Finset.univ) => norm_nonneg _) (mem_univ (⟨k, hkd⟩ : Fin (d + 1)))
+    exact ((hle.trans (hmax hu : F u ≤ F v)).trans
+      (le_add_of_nonneg_right zero_le_one : F v ≤ M)).trans (le_self_pow₀ hM (by lia))
   simpa only [Real.norm_eq_abs] using hx.norm_le_two_mul (hmonic u hu) hcoeff
 
 /-- A real-rooted polynomial with roots bounded by `R` is compressed into

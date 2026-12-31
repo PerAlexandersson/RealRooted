@@ -45,8 +45,6 @@ private lemma log_ratio_bounds {w : ℝ} (hw : 1 < w) :
     2 / w ≤ Real.log ((w + 1) / (w - 1)) ∧
       Real.log ((w + 1) / (w - 1)) ≤ 2 * w / (w ^ 2 - 1) := by
   have hw0 : 0 < w := by linarith
-  have hw1 : w - 1 ≠ 0 := by linarith
-  have hw2 : w ^ 2 - 1 ≠ 0 := by nlinarith
   have hx0 : 0 < w⁻¹ := inv_pos.2 hw0
   have hx1 : w⁻¹ < 1 := inv_lt_one_of_one_lt₀ hw
   have hs := Real.hasSum_log_sub_log_of_abs_lt_one (abs_lt.2 ⟨by linarith, hx1⟩)
@@ -55,20 +53,14 @@ private lemma log_ratio_bounds {w : ℝ} (hw : 1 < w) :
     congr 1
     field_simp
   rw [heq] at hs
-  constructor
-  · have := le_hasSum hs 0 fun k _ => by positivity
-    simpa [div_eq_mul_inv] using this
-  · have hg : HasSum (fun k : ℕ => 2 * w⁻¹ * (w⁻¹ ^ 2) ^ k) (2 * w⁻¹ * (1 - w⁻¹ ^ 2)⁻¹) :=
-      (hasSum_geometric_of_lt_one (by positivity) (by nlinarith)).mul_left _
-    have hle := hasSum_le (fun k => ?_) hs hg
-    · refine hle.trans_eq ?_
-      field_simp
-    · rw [show 2 * w⁻¹ * (w⁻¹ ^ 2) ^ k = 2 * w⁻¹ ^ (2 * k + 1) by ring]
-      have h1 : 1 / (2 * (k : ℝ) + 1) ≤ 1 := by
-        rw [div_le_one (by positivity)]
-        linarith [k.cast_nonneg (α := ℝ)]
-      have := mul_le_mul_of_nonneg_right h1 (pow_nonneg hx0.le (2 * k + 1))
-      linarith
+  refine ⟨by simpa [div_eq_mul_inv] using le_hasSum hs 0 fun k _ => by positivity, ?_⟩
+  have hg : HasSum (fun k : ℕ => 2 * w⁻¹ * (w⁻¹ ^ 2) ^ k) (2 * w⁻¹ * (1 - w⁻¹ ^ 2)⁻¹) :=
+    (hasSum_geometric_of_lt_one (by positivity) (by nlinarith)).mul_left _
+  refine (hasSum_le (fun k => ?_) hs hg).trans_eq (by field_simp)
+  rw [show 2 * w⁻¹ * (w⁻¹ ^ 2) ^ k = 2 * 1 * w⁻¹ ^ (2 * k + 1) by ring]
+  gcongr
+  rw [div_le_one (by positivity)]
+  linarith
 
 /-- `1 ≤ 2 w η ≤ (w² + 1) / (w² - 1)` for `ρ > 2`, with `η = arcosh (ρ / 2)`. -/
 private lemma edgeParam_arcosh_bounds {ρ : ℝ} (hρ : 2 < ρ) :
