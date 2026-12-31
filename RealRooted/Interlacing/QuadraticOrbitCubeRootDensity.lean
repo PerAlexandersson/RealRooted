@@ -161,17 +161,13 @@ private lemma hasDerivAt_stripLogPrimitive {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ2 : 
     (hu : u ∈ stripDomain ρ) :
     HasDerivAt (quadraticOrbitStripLogPrimitive ρ) (1 / (1 - ρ * u + u ^ 2)) u := by
   obtain ⟨h, hk, hk0⟩ := stripRoot_facts hρ0 hρ2
-  simp only [stripDomain, mem_ofPred_eq] at hu
-  have hd : ∀ r : ℂ, HasDerivAt (fun u : ℂ => 1 - u / r) (-(1 / r)) u := fun r => by
-    simpa using ((hasDerivAt_id u).div_const r).const_sub 1
-  have hH := (((hd _).clog hu.1).sub ((hd _).clog hu.2)).div_const (√(4 - ρ ^ 2) * I : ℂ)
-  refine hH.congr_deriv ?_
-  have hne : ∀ r : ℂ, 1 - u / r ∈ slitPlane → r ≠ 0 → u - r ≠ 0 := fun r hr hr0 h0 => by
-    rw [sub_eq_zero.1 h0, div_self hr0, sub_self] at hr
-    exact slitPlane_ne_zero hr rfl
-  rw [strip_q_factor hρ0 hρ2 u]
+  have hq := strip_q_ne hρ0 hρ2 hu
+  obtain ⟨hu₁, hu₂⟩ := hu
+  have hd (r : ℂ) := ((hasDerivAt_id' u).div_const r).const_sub 1
+  refine (((hd _).clog hu₁).sub ((hd _).clog hu₂)).div_const (√(4 - ρ ^ 2) * I) |>.congr_deriv ?_
+  rw [strip_q_factor hρ0 hρ2 u] at hq ⊢
   exact deriv_algebra (left_ne_zero_of_mul_eq_one h) (right_ne_zero_of_mul_eq_one h) hk0
-    (hne _ hu.1 (left_ne_zero_of_mul_eq_one h)) (hne _ hu.2 (right_ne_zero_of_mul_eq_one h)) hk
+    (mul_ne_zero_iff.1 hq).1 (mul_ne_zero_iff.1 hq).2 hk
 
 private lemma hasDerivAt_strip_q (ρ : ℝ) (u : ℂ) :
     HasDerivAt (fun u : ℂ => 1 - ρ * u + u ^ 2) (2 * u - ρ) u := by

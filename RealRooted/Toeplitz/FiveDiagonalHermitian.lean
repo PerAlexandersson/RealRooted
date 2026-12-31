@@ -240,15 +240,8 @@ private theorem laurentSection_affine (P : ℂ[X]) (α β : ℂ) (n : ℕ) :
   ext i j
   simp only [laurentSection, bandedSymbol, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
     smul_eq_mul]
-  split_ifs with h1 h2 h2
-  · exfalso
-    subst h2
-    lia
-  · simp
-  · subst h2
-    simp [coeff_X_pow]
-  · have h : (↑↑i - ↑↑j + 2 : ℤ).toNat ≠ 2 := fun h => h2 (Fin.ext (by lia))
-    simp [coeff_X_pow, h]
+  split_ifs <;> simp_all [coeff_X_pow, Fin.ext_iff]
+  lia
 
 /-- **Eigenvalue bounds from the symbol on the unit circle.** Let `P` be a quartic whose
 symbol `P(z) / z²` is real on the unit circle with values in `[m, M]`. Then every eigenvalue

@@ -268,11 +268,7 @@ theorem intervalLinearFactor_four_interlaces_two_iff (a : ℝ) (ha : |a| < 4) :
   have key := intervalLinearFactor_interlaces_iff 4 a 2 0 ha (by norm_num)
   simp only [h₂] at key
   rw [key, successorBound_iff_endpoints]
-  constructor
-  · rintro ⟨⟨h₁, h₂⟩, h₃, h₄⟩
-    linarith
-  · rintro rfl
-    norm_num
+  exact ⟨fun h => by linarith [h.1.1, h.2.2], fun h => by norm_num [h]⟩
 
 /-- **Matched real factors.** If `|aⱼ| < 2` for all `j`, then the products
 `∏ⱼ (L - aⱼ)` and `∏ⱼ (M - aⱼ)`, with `L = (X² - 1) ∂ + 4 X` and `M = (X² - 1) ∂ + 2 X`,
@@ -308,16 +304,11 @@ theorem intervalLinearFactor_natDegree_leadingCoeff_of_pos (c a : ℝ) {F : ℝ[
     (intervalLinearFactor c a F).natDegree = F.natDegree + 1 ∧
       (intervalLinearFactor c a F).leadingCoeff =
         ((F.natDegree : ℝ) + c) * F.leadingCoeff := by
-  have hd := natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
-    F (-F.derivative) 0 1 (-a) c
-    (by rw [natDegree_neg]; exact (natDegree_derivative_le F).trans (Nat.sub_le _ _))
-    (by rw [one_mul]; exact mul_ne_zero htop.ne' (leadingCoeff_ne_zero.mpr hF))
-  have heq : intervalLinearFactor c a F = (C 0 * X + C 1 * X ^ 2) * F.derivative +
-      (C (-a) + C c * X) * F + -F.derivative := by
-    simp only [intervalLinearFactor, intervalOperator_apply, map_zero, map_one, map_neg]
-    ring
-  rw [heq]
-  simpa only [one_mul] using hd
+  convert natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add F (-F.derivative)
+    0 1 (-a) c ((natDegree_neg _).le.trans ((natDegree_derivative_le F).trans (Nat.sub_le _ _)))
+    (by simpa [hF] using htop.ne') using 3 <;>
+  simp only [intervalLinearFactor, intervalOperator_apply, map_zero, map_one, map_neg, one_mul] <;>
+  ring
 
 /-- Positive leading coefficient survives a linear insertion with positive top factor. -/
 theorem intervalLinearFactor_hasPosLeadingCoeff_of_pos (c a : ℝ) {F : ℝ[X]}

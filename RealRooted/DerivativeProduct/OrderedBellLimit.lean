@@ -314,17 +314,14 @@ private theorem integral_comp_neg_cauchyMeasure_pi (f : ℝ → ℝ) :
 theorem integral_id_orderedBellLimitLaw :
     ∫ x, x ∂(orderedBellLimitLaw : Measure ℝ) = -1 / 2 := by
   change ∫ x, x ∂(cauchyMeasure 0 NNReal.pi).map orderedBellLimitMap = _
-  rw [integral_map (f := fun x : ℝ => x) continuous_orderedBellLimitMap.aemeasurable
-    continuous_id.aestronglyMeasurable]
+  rw [integral_map continuous_orderedBellLimitMap.aemeasurable continuous_id'.aestronglyMeasurable]
   have hint : Integrable orderedBellLimitMap (cauchyMeasure 0 NNReal.pi) :=
-    Integrable.of_bound continuous_orderedBellLimitMap.aestronglyMeasurable 1
-      (ae_of_all _ fun u => by
-        have hu := orderedBellLimitMap_mem_Ioo u
-        rw [Real.norm_eq_abs, abs_le]
-        constructor <;> linarith [hu.1, hu.2])
+    .of_bound continuous_orderedBellLimitMap.aestronglyMeasurable 1
+      (ae_of_all _ fun u => abs_le.2 ((orderedBellLimitMap_mem_Ioo u).imp LT.lt.le
+        fun h => h.le.trans zero_le_one))
   have h := integral_comp_neg_cauchyMeasure_pi orderedBellLimitMap
-  simp only [orderedBellLimitMap_neg] at h
-  rw [integral_sub (integrable_const _) hint, integral_const, probReal_univ, one_smul] at h
+  simp only [orderedBellLimitMap_neg, integral_sub (integrable_const _) hint, integral_const,
+    probReal_univ, one_smul] at h
   linarith
 
 /-- The exact mean of the empirical roots of `B_N` is `-(N - 1) / (2N)`. -/

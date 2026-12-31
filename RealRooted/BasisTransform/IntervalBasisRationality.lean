@@ -206,16 +206,13 @@ private lemma not_eventuallyAnnihilated_exp {c : ℕ → ℝ} {α : ℝ} (hα : 
     ¬ EventuallyAnnihilated c := by
   intro h
   obtain ⟨V, N, hV, hN, hid⟩ := firstOrder_polynomial_identity (β := 0) hc0
-    (fun n => by rw [zero_mul, add_zero]; exact hrec n) h
+    (fun n => by simpa using hrec n) h
   have hcoeff := congrArg (fun p : ℝ[X] => p.coeff (V.natDegree + N.natDegree)) hid
-  have h₁ := coeff_mul_derivative_natDegree_add V N
-  have h₂ : (derivative V * N).coeff (V.natDegree + N.natDegree) = 0 := by
-    rw [mul_comm, add_comm]
-    exact coeff_mul_derivative_natDegree_add N V
-  simp only [map_zero, zero_mul, sub_zero, one_mul, coeff_sub, h₁, h₂, mul_assoc,
-    coeff_C_mul, coeff_mul_degree_add_degree] at hcoeff
-  exact mul_ne_zero hα (mul_ne_zero (leadingCoeff_ne_zero.2 hV)
-    (leadingCoeff_ne_zero.2 hN)) hcoeff.symm
+  have h₂ := coeff_mul_derivative_natDegree_add N V
+  rw [mul_comm, add_comm] at h₂
+  simp only [map_zero, zero_mul, sub_zero, one_mul, coeff_sub, h₂, mul_assoc, coeff_C_mul,
+    coeff_mul_derivative_natDegree_add V N, coeff_mul_degree_add_degree] at hcoeff
+  exact mul_ne_zero hα (by simp [hV, hN]) hcoeff.symm
 
 /-- Multiplying the derivative of `(x - c)^k f` by `x - c` keeps the factor
 `(x - c)^k`. -/

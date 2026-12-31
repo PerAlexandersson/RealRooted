@@ -675,12 +675,8 @@ theorem eventually_mem_bandedLimitSet_of_double (Q : ℝ[X]) (hN : Q.natDegree =
     ∃ σ : ℝ, |σ| = 1 ∧ ∀ᶠ η in 𝓝[>] (0 : ℝ),
       ((x + σ * η : ℝ) : ℂ) ∈ bandedLimitSet (Q.map Complex.ofRealHom) 2 := by
   obtain ⟨σ, hσ, hev⟩ := eventually_conj_pair_of_double Q hN hQ0 x R s₁ s₂ hf h₁ h₂
-  have hPN : (Q.map Complex.ofRealHom).natDegree = 4 := by rw [natDegree_map]; exact hN
-  have hP0 : (Q.map Complex.ofRealHom).coeff 0 ≠ 0 := by
-    rw [coeff_map, Complex.ofRealHom_eq_coe]
-    exact_mod_cast hQ0
   exact ⟨σ, hσ, hev.mono fun η ⟨v₀, v₁, u, hft, _, h0, h1⟩ =>
-    mem_of_conj_factor hPN hP0 hft h0.le h1.le⟩
+    mem_of_conj_factor ((natDegree_map _).trans hN) (by simpa using hQ0) hft h0.le h1.le⟩
 
 /-! ### Lemma 7, triple root: the complex side
 

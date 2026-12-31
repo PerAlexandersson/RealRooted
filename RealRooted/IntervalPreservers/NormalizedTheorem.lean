@@ -23,18 +23,8 @@ public section
 private theorem exists_higher_near (z : ℂ) {P : ℂ → Prop} (h : ∀ᶠ ζ in 𝓝 z, P ζ) :
     ∃ ζ : ℂ, z.im < ζ.im ∧ P ζ := by
   obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.mp h
-  let ε := δ / 2
-  have hε : 0 < ε := by dsimp [ε]; linarith
-  refine ⟨z + (ε : ℂ) * Complex.I, ?_, hball ?_⟩
-  · simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_im, Complex.I_re, mul_one, mul_zero, add_zero]
-    linarith
-  · have hd : dist (z + (ε : ℂ) * Complex.I) z = ε := by
-      rw [dist_eq_norm]
-      simp [abs_of_pos hε]
-    rw [hd]
-    dsimp [ε]
-    linarith
+  refine ⟨z + ((δ / 2 : ℝ) : ℂ) * Complex.I, by simpa using hδ, hball ?_⟩
+  simpa [dist_eq_norm, abs_of_pos hδ] using hδ
 
 /-- No surviving output has an upper-half-plane zero after normalization
 (`t:main`, AlexanderssonFormalizations issue 284). -/

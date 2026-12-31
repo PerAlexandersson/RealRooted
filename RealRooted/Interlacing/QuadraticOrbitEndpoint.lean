@@ -436,16 +436,13 @@ private lemma logRatio_rho_div {ρ : ℝ} (hρ : 2 < ρ) :
     logRatio (ρ / √(ρ ^ 2 - 4)) = 2 * Real.arcosh (ρ / 2) := by
   obtain ⟨hκ, hκsq, hκρ⟩ := sqrt_facts hρ
   set κ := √(ρ ^ 2 - 4)
-  have hs : √((ρ / 2) ^ 2 - 1) = κ / 2 := by
-    rw [show (ρ / 2) ^ 2 - 1 = (κ / 2) ^ 2 by rw [div_pow, div_pow, hκsq]; ring,
-      Real.sqrt_sq (by positivity)]
-  have h1 : 1 < ρ / κ := (one_lt_div hκ).2 hκρ
-  rw [logRatio_eq h1, Real.arcosh, hs, ← Real.log_rpow (by positivity)]
+  have hs : √((ρ / 2) ^ 2 - 1) = κ / 2 :=
+    (Real.sqrt_eq_iff_mul_self_eq_of_pos (by positivity)).2 (by linear_combination hκsq / 4)
+  rw [logRatio_eq ((one_lt_div hκ).2 hκρ), Real.arcosh, hs, two_mul,
+    ← Real.log_mul (by positivity) (by positivity)]
   congr 1
-  rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
   have hne : ρ - κ ≠ 0 := by linarith
   field_simp
-  push_cast
   linear_combination hκsq
 
 private lemma edgeF_rho_div_lt {ρ : ℝ} (hρ : 2 < ρ) :

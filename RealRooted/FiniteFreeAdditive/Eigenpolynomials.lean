@@ -284,16 +284,12 @@ theorem finiteFreeAdditiveEigenpoly_eq_iterate_derivative (hg : g.Monic)
     finiteFreeAdditiveEigenpoly D g c n =
       C ((n.factorial : ℝ) / D.factorial) *
         derivative^[D - n] (finiteFreeAdditiveEigenpoly D g c D) := by
-  have hit := iterate_derivative_finiteFreeAdditiveEigenpoly hg hgD hc
-    (m := n) (k := D - n) (by lia)
-  rw [show n + (D - n) = D by lia] at hit
-  rw [hit, ← mul_assoc, ← C_mul]
-  have hfac : ((D - (D - n)).factorial : ℝ) * (D.descFactorial (D - n) : ℝ) =
-      D.factorial := by exact_mod_cast Nat.factorial_mul_descFactorial (by lia)
-  rw [show D - (D - n) = n by lia] at hfac
-  have hD : (D.factorial : ℝ) ≠ 0 := by positivity
-  rw [show (n.factorial : ℝ) / D.factorial * (D.descFactorial (D - n) : ℝ) = 1 by
-    rw [div_mul_eq_mul_div, hfac, div_self hD], C_1, one_mul]
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
+  have hfac := Nat.factorial_mul_descFactorial (Nat.le_add_left m n)
+  rw [Nat.add_sub_cancel] at hfac
+  rw [Nat.add_sub_cancel_left, iterate_derivative_finiteFreeAdditiveEigenpoly hg hgD hc le_rfl,
+    ← mul_assoc, ← C_mul, div_mul_eq_mul_div, ← Nat.cast_mul, hfac,
+    div_self (Nat.cast_ne_zero.2 (n + m).factorial_ne_zero), C_1, one_mul]
 
 end Eigen
 

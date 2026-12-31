@@ -234,11 +234,8 @@ theorem couplingRayCriterion_quadratic_endpoints {j₀ j₁ j₂ s₀ s₁ s₂ 
     have h2 := (hcrit t ht).2
     simp only at h2
     exact h2.imp (fun h => by linarith) fun h => by convert h using 2; ring
-  have h0 := hlow.const_nonneg
-  have h1 := hup.const_nonneg
-  have h2 := hlow.reverse.const_nonneg
-  have h3 := hup.reverse.const_nonneg
-  exact ⟨h0, by linarith, h2, by linarith⟩
+  exact ⟨hlow.const_nonneg, by linarith [hup.const_nonneg], hlow.reverse.const_nonneg,
+    by linarith [hup.reverse.const_nonneg]⟩
 
 /-- The quadratic `J = a² + j t + b² t²` is nonnegative on the positive ray when
 `j + 2 a b > 0`, since `J(t) = (j + 2 a b) t + (a - b t)²`. -/

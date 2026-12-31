@@ -55,18 +55,8 @@ namespace RealRooted.Trinomial
 private theorem geometric_mul_sub {K : Type*} [Field K] (z : K) (hz : z ≠ 0) :
     PowerSeries.mk (fun n => z⁻¹ ^ n) *
       ((X - C z : K[X]) : PowerSeries K) = PowerSeries.C (-z) := by
-  have h := congrArg (PowerSeries.rescale z⁻¹) (PowerSeries.mk_one_mul_one_sub_eq_one K)
-  have he : PowerSeries.rescale z⁻¹ (PowerSeries.mk 1) =
-      PowerSeries.mk (fun n => z⁻¹ ^ n) := by
-    ext n
-    simp only [PowerSeries.coeff_rescale, PowerSeries.coeff_mk, Pi.one_apply, mul_one]
-  rw [map_mul, map_sub, map_one, PowerSeries.rescale_X, he] at h
-  have hf : ((X - C z : K[X]) : PowerSeries K) =
-      PowerSeries.C (-z) * (1 - PowerSeries.C z⁻¹ * PowerSeries.X) := by
-    simp only [Polynomial.coe_sub, Polynomial.coe_X, Polynomial.coe_C, mul_sub,
-      mul_one, ← mul_assoc, ← map_mul, neg_mul, mul_inv_cancel₀ hz, map_neg, map_one]
-    ring
-  rw [hf, mul_left_comm, h, mul_one]
+  ext n
+  cases n <;> simp [mul_sub, pow_succ', hz]
 
 private theorem coeff_invOfUnit_eq_sum {K ι : Type*} [Field K]
     (p : K[X]) (hp : p.coeff 0 = 1) (s : Finset ι) (z : ι → K)

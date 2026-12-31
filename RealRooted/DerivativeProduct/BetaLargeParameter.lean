@@ -224,19 +224,12 @@ theorem tendsto_geometricExponent_zero :
 
 private theorem hasNonnegCoeffs_of_roots_nonpos {p : ℝ[X]} (hp : p.Splits)
     (hlc : 0 ≤ p.leadingCoeff) (hr : ∀ r ∈ p.roots, r ≤ 0) : HasNonnegCoeffs p := by
-  have key : ∀ s : Multiset ℝ, (∀ r ∈ s, r ≤ 0) → HasNonnegCoeffs (s.map (X - C ·)).prod := by
-    intro s
-    induction s using Multiset.induction_on with
-    | empty => intro _; simpa using hasNonnegCoeffs_one
-    | cons a s ih =>
-      intro hs
-      rw [Multiset.map_cons, Multiset.prod_cons]
-      refine HasNonnegCoeffs.mul ?_ (ih fun r hr => hs r (Multiset.mem_cons_of_mem hr))
-      rw [sub_eq_add_neg, ← C_neg]
-      exact hasNonnegCoeffs_X.add
-        (hasNonnegCoeffs_C (by linarith [hs a (Multiset.mem_cons_self a s)]))
   rw [hp.eq_prod_roots]
-  exact hasNonnegCoeffs_C_mul hlc (key _ hr)
+  refine hasNonnegCoeffs_C_mul hlc (Multiset.prod_induction HasNonnegCoeffs _
+    (fun _ _ => HasNonnegCoeffs.mul) hasNonnegCoeffs_one fun q hq => ?_)
+  obtain ⟨a, ha, rfl⟩ := Multiset.mem_map.1 hq
+  rw [sub_eq_add_neg, ← C_neg]
+  exact hasNonnegCoeffs_X.add (hasNonnegCoeffs_C (by linarith [hr a ha]))
 
 private theorem hasNonnegCoeffs_of_isRealRootedIn {p : ℝ[X]}
     (hp : IsRealRootedIn (Icc (-1 : ℝ) 0) p) (hlc : HasPosLeadingCoeff p) :
@@ -268,16 +261,11 @@ private theorem pow_mul_eval_iterate_derivative_le {d : ℕ} {x : ℝ} (hx : 0 �
       x ^ k * (derivative^[k] p).eval x ≤ (d : ℝ) ^ k * p.eval x
   | 0, p, _, _ => by simp
   | k + 1, p, hp, hd => by
-    rw [Function.iterate_succ_apply]
+    rw [Function.iterate_succ_apply, pow_succ, pow_succ]
     have ih := pow_mul_eval_iterate_derivative_le (d := d) hx k (derivative p) hp.derivative
       ((natDegree_derivative_le p).trans (by lia))
-    have h1 := mul_eval_derivative_le hp hd hx
-    calc x ^ (k + 1) * (derivative^[k] (derivative p)).eval x =
-          x * (x ^ k * (derivative^[k] (derivative p)).eval x) := by ring
-      _ ≤ x * ((d : ℝ) ^ k * (derivative p).eval x) := mul_le_mul_of_nonneg_left ih hx
-      _ = (d : ℝ) ^ k * (x * (derivative p).eval x) := by ring
-      _ ≤ (d : ℝ) ^ k * (d * p.eval x) := mul_le_mul_of_nonneg_left h1 (by positivity)
-      _ = _ := by ring
+    linarith [mul_le_mul_of_nonneg_left ih hx, mul_le_mul_of_nonneg_left
+      (mul_eval_derivative_le hp hd hx) (pow_nonneg (Nat.cast_nonneg d) k)]
 
 private theorem pow_le_ascPochhammer_eval {β : ℝ} (hβ : 0 < β) :
     ∀ k : ℕ, β ^ k ≤ (ascPochhammer ℝ k).eval β

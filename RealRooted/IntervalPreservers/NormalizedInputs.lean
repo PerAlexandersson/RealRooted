@@ -37,14 +37,11 @@ theorem exists_normalized_real_operator_with_tests (n : ℕ) (J : Set ℝ) (hJ :
     ∃ s : ℂ, s ≠ 0 ∧ ∃ d : ℕ, ∃ S : ℝ[X] →ₗ[ℝ] ℝ[X],
       (∀ p : ℝ[X], complexify (S p) = s • extend n T (complexify p)) ∧
       NormalizedColumns n d S ∧ PassesRealTests n J S := by
-  obtain ⟨s, hs, d, S, hcompat, hnorm⟩ :=
-    exists_normalized_real_operator n J hJ T hrank htest
-  refine ⟨s, hs, d, S, hcompat, hnorm, ?_⟩
-  intro i j m hn t ht
-  apply (admissible_complexify_iff J _).mp
+  obtain ⟨s, hs, d, S, hcompat, hnorm⟩ := exists_normalized_real_operator n J hJ T hrank htest
+  refine ⟨s, hs, d, S, hcompat, hnorm, fun i j m hn t ht => ?_⟩
+  refine (admissible_complexify_iff J _).mp ?_
   rw [hcompat]
-  have h := (htest i j m hn t ht).smul s
-  simpa [complexify] using h
+  simpa [complexify] using (htest i j m hn t ht).smul s
 
 /-- The image of `e:bern` under a real-linear operator. -/
 theorem map_input_eq_sum (S : ℝ[X] →ₗ[ℝ] ℝ[X]) (u : List ℝ) :

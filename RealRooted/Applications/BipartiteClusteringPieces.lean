@@ -143,19 +143,10 @@ theorem pieceCount_eq_zero {j p q : ℕ} (h : j + 1 < p + q) : pieceCount j p q 
 /-- The number of pieces is symmetric in the two sides. -/
 theorem pieceCount_comm (j p q : ℕ) : pieceCount j p q = pieceCount j q p := by
   rw [pieceCount, pieceCount]
-  refine Finset.card_bij (fun E _ => E.map (Equiv.prodComm _ _).toEmbedding) ?_ ?_ ?_
-  · intro E hE
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.card_map] at hE ⊢
-    exact ⟨hE.1, (pieceGraphSwap E).connected_iff.1 hE.2⟩
-  · intro E _ E' _ h
-    exact Finset.map_injective _ h
-  · intro E hE
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hE
-    refine ⟨E.map (Equiv.prodComm _ _).toEmbedding, ?_, ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.card_map]
-      exact ⟨hE.1, (pieceGraphSwap E).connected_iff.1 hE.2⟩
-    · ext x
-      simp
+  refine Finset.card_equiv (Equiv.prodComm _ _).finsetCongr fun E => ?_
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Equiv.finsetCongr_apply,
+    Finset.card_map]
+  exact and_congr_right fun _ => (pieceGraphSwap E).connected_iff
 
 /-- **Stars.** For `p ≤ j` there is exactly one piece with `p` left vertices and one right
 vertex. -/

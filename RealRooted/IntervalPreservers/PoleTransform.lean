@@ -59,17 +59,11 @@ theorem poleTransform_coeff_top (D : ℕ) (a : ℝ) (p : ℂ[X]) (hp : p.natDegr
     (poleTransform D a p).coeff D = p.eval (a : ℂ) := by
   rw [poleTransform, mobiusTransform_eq_sum D _ _ _ _ hp, finsetSum_coeff,
     eval_eq_sum_range' (n := D + 1) (by lia)]
-  apply sum_congr rfl
-  intro k hk
-  have hkD : k ≤ D := Nat.lt_succ_iff.mp (mem_range.mp hk)
+  refine sum_congr rfl fun k hk => ?_
+  have hpow := coeff_pow_of_natDegree_le (p := C (a : ℂ) * X + 1) (m := k) (by compute_degree)
   simp only [C_1, C_0, one_mul, add_zero, coeff_C_mul]
-  rw [coeff_mul_X_pow', ite_eq_left (Nat.sub_le D k), Nat.sub_sub_self hkD]
-  have hlin : (C (a : ℂ) * X + 1).natDegree ≤ 1 := by compute_degree
-  have hpow := coeff_pow_of_natDegree_le (p := C (a : ℂ) * X + 1) hlin (m := k)
-  have hcoef : (C (a : ℂ) * X + 1).coeff 1 = (a : ℂ) := by
-    norm_num [coeff_add, coeff_C_mul, coeff_X, coeff_one]
-  rw [hcoef, Nat.mul_one] at hpow
-  exact congrArg (fun z : ℂ => p.coeff k * z) hpow
+  rw [coeff_mul_X_pow', ite_eq_left (Nat.sub_le D k), Nat.sub_sub_self (mem_range_succ_iff.1 hk)]
+  simpa [coeff_one] using congrArg (p.coeff k * ·) hpow
 
 /-- Roots at a nonzero transformed point correspond exactly to roots
 at its reciprocal affine preimage (`eq:pole`). -/
