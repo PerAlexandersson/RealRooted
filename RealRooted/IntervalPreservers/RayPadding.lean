@@ -94,15 +94,9 @@ for an arbitrary complex-linear operator (`thm:ray`). -/
 theorem continuous_rayPadding_output_coeff (N : ℕ) (p : ℂ[X]) (hpd : p.natDegree ≤ N)
     (T : ℂ[X] →ₗ[ℂ] ℂ[X]) (j : ℕ) :
     Continuous (fun ε : ℝ => (T (p * (1 + C (ε : ℂ) * X) ^ (N - p.natDegree))).coeff j) := by
-  have hbound (ε : ℝ) :
-      (p * (1 + C (ε : ℂ) * X) ^ (N - p.natDegree)).natDegree ≤ N := by
-    have hd : (1 + C (ε : ℂ) * X : ℂ[X]).natDegree ≤ 1 := by compute_degree
-    have hpw : ((1 + C (ε : ℂ) * X) ^ (N - p.natDegree)).natDegree ≤
-        N - p.natDegree := by
-      exact natDegree_pow_le.trans (by simpa only [Nat.mul_one] using
-        (Nat.mul_le_mul_left (N - p.natDegree) hd))
-    exact natDegree_mul_le.trans ((Nat.add_le_add_left hpw p.natDegree).trans
-      (by rw [Nat.add_sub_of_le hpd]))
+  have hbound (ε : ℝ) : (p * (1 + C (ε : ℂ) * X) ^ (N - p.natDegree)).natDegree ≤ N :=
+    (natDegree_mul_le_of_le le_rfl (natDegree_pow_le_of_le _
+      (by compute_degree : (1 + C (ε : ℂ) * X : ℂ[X]).natDegree ≤ 1))).trans (by lia)
   have heq (ε : ℝ) :
       (T (p * (1 + C (ε : ℂ) * X) ^ (N - p.natDegree))).coeff j =
         ∑ k ∈ Finset.range (N + 1),

@@ -375,22 +375,17 @@ private theorem next_mul_im_neg_of_gap {A mu a v q : ℝ} {B z : ℂ} {n : ℕ}
     (hzero : A * mu ^ n + 2 * (B * z ^ n).re = 0)
     (hnext : q = A * mu ^ (n + 1) + 2 * (B * z ^ (n + 1)).re) :
     q * (B * z ^ n).im < 0 := by
-  have hmod : (B * z ^ n).re ^ 2 + (B * z ^ n).im ^ 2 =
-      Complex.normSq B * Complex.normSq z ^ n := by
-    rw [sq, sq, ← Complex.normSq_apply, map_mul, map_pow]
+  have hmod := Complex.normSq_apply (B * z ^ n)
+  rw [map_mul, map_pow] at hmod
   have hstrict : (A * mu ^ n * (mu - a)) ^ 2 < (2 * (B * z ^ n).im * v) ^ 2 := by
     nlinarith [congrArg (fun x : ℝ => 4 * v ^ 2 * x) hmod,
       congrArg (fun x : ℝ => v ^ 2 * x ^ 2) (show 2 * (B * z ^ n).re = -(A * mu ^ n) by linarith)]
   have hq : q = A * mu ^ n * (mu - a) - 2 * (B * z ^ n).im * v := by
-    have hn : q = A * mu ^ n * mu + 2 * ((B * z ^ n) * z).re := by
-      rw [hnext, pow_succ, pow_succ, mul_assoc, mul_assoc]
-    rw [Complex.mul_re, hre, him] at hn
-    linear_combination hn + a * hzero
-  have hprod : q * (2 * (B * z ^ n).im * v) < 0 := by
-    rw [hq]
-    nlinarith [sq_nonneg (A * mu ^ n * (mu - a) - 2 * (B * z ^ n).im * v)]
-  by_contra hn
-  nlinarith [mul_nonneg (not_lt.1 hn) (by positivity : 0 ≤ 2 * v)]
+    rw [hnext, pow_succ, pow_succ, ← mul_assoc B, Complex.mul_re, hre, him]
+    linear_combination a * hzero
+  refine neg_of_mul_neg_right (a := 2 * v) ?_ (by positivity)
+  rw [hq]
+  nlinarith [sq_nonneg (A * mu ^ n * (mu - a) - 2 * (B * z ^ n).im * v)]
 
 /-- Under the tail condition and `e ≤ 1`, at every negative root of `Q_n` the next row has
 strictly opposite sign to the imaginary part of the dominant mode. -/

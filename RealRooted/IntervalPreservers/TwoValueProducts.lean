@@ -47,21 +47,16 @@ private theorem input_eq_four (s t : ℝ) (u : List ℝ)
   | nil => exact ⟨0, 0, 0, 0, rfl, by simp⟩
   | cons x u ih =>
     obtain ⟨a, b, i, j, hlen, heq⟩ := ih (fun y hy => hu y (by simp [hy]))
-    rcases hu x (by simp) with h | h | h | h
-    · refine ⟨a + 1, b, i, j, by simp only [List.length_cons]; lia, ?_⟩
-      rw [input_cons, h, heq]
-      simp only [C_0, sub_zero, pow_succ]
+    rw [input_cons, heq, List.length_cons, ← hlen]
+    rcases hu x (by simp) with rfl | rfl | rfl | rfl
+    · refine ⟨a + 1, b, i, j, by lia, ?_⟩
+      simp only [C_0, sub_zero]
       ring
-    · refine ⟨a, b + 1, i, j, by simp only [List.length_cons]; lia, ?_⟩
-      rw [input_cons, h, heq]
-      simp only [C_1, pow_succ]
+    · refine ⟨a, b + 1, i, j, by lia, ?_⟩
+      simp only [C_1]
       ring
-    · refine ⟨a, b, i + 1, j, by simp only [List.length_cons]; lia, ?_⟩
-      rw [input_cons, h, heq, pow_succ]
-      ring
-    · refine ⟨a, b, i, j + 1, by simp only [List.length_cons]; lia, ?_⟩
-      rw [input_cons, h, heq, pow_succ]
-      ring
+    · exact ⟨a, b, i + 1, j, by lia, by ring⟩
+    · exact ⟨a, b, i, j + 1, by lia, by ring⟩
 
 /-- At most two distinct interior roots give the displayed test family
 with both parameters in the closed interval (`lem:moveZero`). -/

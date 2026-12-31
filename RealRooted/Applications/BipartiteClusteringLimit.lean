@@ -434,24 +434,18 @@ theorem scaledRest_zero {B : ℝ[X][X]} {d : ℕ} (hB0 : B.coeff 0 = 0)
     scaledRest B d (0 : ℝ) = monomial 2 (C ((B.coeff 2).coeff (d - 1))) := by
   have hb : (B.coeff 2).coeff (d - 1) = ((blockRest B d).coeff 2).coeff (d - 1) := by
     simp [blockRest, coeff_monomial]
-  rw [hb, scaledRest, Polynomial.sum_def]
+  rw [hb, scaledRest]
   simp only [map_zero, zero_mul, add_zero, one_pow, mul_one, Algebra.algebraMap_self,
-    RingHom.id_apply]
-  rw [Finset.sum_eq_single 2]
-  · rw [Polynomial.sum_def, Finset.sum_eq_single (d - 1)]
-    · rw [show 2 * d - 2 * (d - 1) - 2 = 0 by lia, pow_zero, mul_one]
-    · intro i hi hid
-      have := support_blockRest hB0 hsupp (Polynomial.mem_support_iff.mp hi)
-      rw [zero_pow (by lia), mul_zero, map_zero, monomial_zero_right]
-    · intro hi
-      rw [Polynomial.notMem_support_iff.mp hi, zero_mul, map_zero, monomial_zero_right]
-  · intro j hj hj2
-    refine Finset.sum_eq_zero fun i hi => ?_
-    have := support_blockRest hB0 hsupp (Polynomial.mem_support_iff.mp hi)
-    dsimp only
+    RingHom.id_apply, Polynomial.sum_def, Finset.sum_sigma']
+  rw [Finset.sum_eq_single ⟨2, d - 1⟩]
+  · rw [show 2 * d - 2 * (d - 1) - 2 = 0 by lia, pow_zero, mul_one]
+  · rintro ⟨j, i⟩ hm hne
+    have := support_blockRest hB0 hsupp (Polynomial.mem_support_iff.mp (Finset.mem_sigma.1 hm).2)
+    simp only [ne_eq, Sigma.mk.injEq, heq_eq_eq] at hne
     rw [zero_pow (by lia), mul_zero, map_zero, monomial_zero_right]
-  · intro hj
-    simp [Polynomial.notMem_support_iff.mp hj]
+  · intro hm
+    simp only [Finset.mem_sigma, Polynomial.mem_support_iff, not_and_or, not_not] at hm
+    rcases hm with h | h <;> simp [h]
 
 /-- At `ε = 0` the exponent is `(z - d u) Y - (b/a) Y²`. -/
 theorem blockExponent_zero {B : ℝ[X][X]} {d : ℕ} (hB0 : B.coeff 0 = 0)
@@ -674,13 +668,8 @@ theorem hermiteHomogeneous_succ_sign {v : ℝ} (hv : 0 < v) {n : ℕ} (h : Fin n
   have hfilter : (Finset.univ.filter fun j => h i < q j) = Finset.Ioi i.castSucc := by
     ext j
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Ioi]
-    constructor
-    · intro hj
-      by_contra hle
-      have := hq.monotone (not_lt.mp hle)
-      linarith [hlt.1]
-    · intro hj
-      linarith [hq.monotone (Fin.castSucc_lt_iff_succ_le.mp hj), hlt.2]
+    exact ⟨fun hj => hq.lt_iff_lt.1 (hlt.1.trans hj),
+      fun hj => hlt.2.trans_le (hq.monotone (Fin.castSucc_lt_iff_succ_le.1 hj))⟩
   have hsign := sign_prod_sub Finset.univ q (x := h i) fun j _ hj =>
     hint.2 (h i) ⟨hroot i, hj ▸ hqr j⟩
   rw [hfilter, Fin.card_Ioi, Fin.val_castSucc, Nat.add_sub_cancel] at hsign

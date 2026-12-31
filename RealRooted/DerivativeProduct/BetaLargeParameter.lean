@@ -635,23 +635,15 @@ theorem tendsto_uniform_wasserstein_betaProductList_prod_of_div {β : ℕ → �
       (TauCeti.wassersteinEDist 1 (empiricalRootMeasure (betaProductList (β n) fs))
         (empiricalRootMeasure fs.prod)).toReal < ε := by
   refine tendsto_uniform_wasserstein_betaProductList_prod hβ ?_
-  have hinv := (hb.inv_tendsto_atTop).const_mul (1 / 2 : ℝ)
-  rw [mul_zero] at hinv
-  refine squeeze_zero (fun n => ?_) (fun n => ?_) hinv
-  · have h := degree_square_sum_le (ds n)
+  have h n := degree_square_sum_le (ds n)
+  refine squeeze_zero (fun n => ?_) (fun n => ?_) hb.inv_tendsto_atTop
+  · have := hβ n
+    exact div_nonneg (by linarith [(h n).2]) (by positivity)
+  · rcases Nat.eq_zero_or_pos (ds n).sum with hS | hS
+    · simp only [Pi.inv_apply, hS, Nat.cast_zero, mul_zero, div_zero, inv_zero, le_refl]
     have := hβ n
-    exact div_nonneg (by linarith) (by positivity)
-  · have h := degree_square_sum_le (ds n)
-    have hβn := hβ n
-    rcases eq_or_lt_of_le (Nat.cast_nonneg (ds n).sum : (0 : ℝ) ≤ (ds n).sum) with hN | hN
-    · simp only [Pi.inv_apply]
-      rw [← hN]
-      simp
-    · rw [Pi.inv_apply, inv_div, div_le_iff₀ (by positivity)]
-      have : (1 : ℝ) / 2 * ((ds n).sum / β n) * (2 * β n * (ds n).sum) =
-          ((ds n).sum : ℝ) ^ 2 := by
-        field_simp
-      nlinarith
+    rw [Pi.inv_apply, inv_div, div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_nonneg (h n).1 this.le, mul_nonneg (sq_nonneg ((ds n).sum : ℝ)) this.le]
 
 /-- **Theorem 5 of issue #2370, pooled input measure.** Under the hypothesis of Theorem 5, and
 with eventually positive total degrees, the generalized products of an array of admissible

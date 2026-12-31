@@ -73,23 +73,15 @@ theorem complex_two_value_real_inputs (n : ℕ) (J : Set ℂ) (U : ℝ[X] →ₗ
     (∀ a b i j : ℕ, a + b + i + j = n → ∀ s ∈ Icc (0 : ℝ) 1,
       ∀ t ∈ Icc (0 : ℝ) 1,
         ComplexAdmissible J (U (X ^ a * (X - 1) ^ b * (X - C s) ^ i * (X - C t) ^ j))) := by
-  constructor
-  · intro h a b i j hsum s hs t ht
-    exact h _ (twoValue_monic a b i j s t) ((twoValue_natDegree a b i j s t).trans hsum)
-      (twoValue_rooted a b i j s t hs ht)
-  · intro h p hpm hpd hpr
-    by_cases hzero : U p = 0
-    · exact Or.inl hzero
-    right
-    intro z hz
-    obtain ⟨q, hqm, hqd, hqr, hqne, hqz, hqcard⟩ :=
-      exists_complex_zero_two_interior n U p hpm hpd hpr z hzero hz
-    obtain ⟨a, b, i, j, hsum, s, hs, t, ht, heq⟩ :=
-      eq_twoValue_of_interior_card_le_two q hqr hqm hqcard
-    have hadm : ComplexAdmissible J (U q) := by
-      rw [heq]
-      exact h a b i j (hsum.trans hqd) s hs t ht
-    exact hadm.resolve_left hqne z hqz
+  refine ⟨fun h a b i j hsum s hs t ht => h _ (twoValue_monic a b i j s t)
+    ((twoValue_natDegree a b i j s t).trans hsum) (twoValue_rooted a b i j s t hs ht),
+    fun h p hpm hpd hpr => or_iff_not_imp_left.2 fun hzero z hz => ?_⟩
+  obtain ⟨q, hqm, hqd, hqr, hqne, hqz, hqcard⟩ :=
+    exists_complex_zero_two_interior n U p hpm hpd hpr z hzero hz
+  obtain ⟨a, b, i, j, hsum, s, hs, t, ht, heq⟩ :=
+    eq_twoValue_of_interior_card_le_two q hqr hqm hqcard
+  exact (heq ▸ h a b i j (hsum.trans hqd) s hs t ht : ComplexAdmissible J (U q)).resolve_left
+    hqne z hqz
 
 /-- The full two-value theorem with a bounded complex-linear operator
 and an arbitrary complex target, including the whole real axis

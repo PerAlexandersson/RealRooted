@@ -265,22 +265,17 @@ theorem finiteFreeAdditiveEigenpoly_eq_convolution (hg : g.Monic) (hgD : g.natDe
   have hED := (finiteFreeAdditiveEigenpoly_spec hg hgD hc le_rfl).2.1
   rw [finiteFreeAdditiveConvolution_eq_sum_iterate_derivative D (X ^ n) hED.le,
     Finset.sum_eq_single (D - n)]
-  · have hit := iterate_derivative_finiteFreeAdditiveEigenpoly hg hgD hc
-      (m := n) (k := D - n) (by lia)
-    rw [show n + (D - n) = D by lia] at hit
-    rw [hit, show D - (D - n) = n by lia, coeff_X_pow_self, mul_one, ← mul_assoc, ← C_mul]
-    have hfac : ((D - (D - n)).factorial : ℝ) * (D.descFactorial (D - n) : ℝ) =
-        D.factorial := by exact_mod_cast Nat.factorial_mul_descFactorial (by lia)
-    rw [show D - (D - n) = n by lia] at hfac
-    have hD : (D.factorial : ℝ) ≠ 0 := by positivity
-    rw [show (n.factorial : ℝ) / D.factorial * (D.descFactorial (D - n) : ℝ) = 1 by
-      rw [div_mul_eq_mul_div, hfac, div_self hD], C_1, one_mul]
+  · have hit := iterate_derivative_finiteFreeAdditiveEigenpoly hg hgD hc (Nat.add_sub_of_le hn).le
+    have hfac := Nat.factorial_mul_descFactorial (Nat.sub_le D n)
+    rw [Nat.add_sub_of_le hn] at hit
+    rw [Nat.sub_sub_self hn] at hfac
+    rw [hit, Nat.sub_sub_self hn, coeff_X_pow_self, mul_one, ← mul_assoc, ← C_mul,
+      div_mul_eq_mul_div, ← Nat.cast_mul, hfac, div_self (Nat.cast_ne_zero.2 D.factorial_ne_zero),
+      C_1, one_mul]
   · intro i hi hne
-    simp only [Finset.mem_range] at hi
+    have := Finset.mem_range.1 hi
     simp [coeff_X_pow, show D - i ≠ n by lia]
-  · intro h
-    simp only [Finset.mem_range] at h
-    lia
+  · exact fun h => absurd (Finset.mem_range.2 (by lia)) h
 
 /-- **Derivative normalization of the top eigenpolynomial.** For `n ≤ D`,
 `E_n = (n! / D!) E_D^{(D - n)}`. -/

@@ -51,22 +51,14 @@ theorem eventually_natDegree_eq_of_admissible {α : Type*} {l : Filter α}
     (hadm : ∀ᶠ t in l, Admissible J (P t))
     (hcoeff : ∀ k, Tendsto (fun t => (P t).coeff k) l (𝓝 (q.coeff k))) :
     ∀ᶠ t in l, (P t).natDegree = q.natDegree := by
-  let M := max B 1 ^ D * D.choose (D / 2)
-  have hM : 0 ≤ M := mul_nonneg (pow_nonneg (le_trans zero_le_one (le_max_right B 1)) _)
-    (Nat.cast_nonneg _)
-  obtain ⟨δ, hδ, hnear⟩ := degree_eq_of_coeff_near q hq D hqD M hM
-  have hall : ∀ᶠ t in l, ∀ k : Fin (D + 1),
-      ‖(P t).coeff k - q.coeff k‖ < δ := by
-    rw [Filter.eventually_all]
-    intro k
-    simpa only [Metric.mem_ball, dist_eq_norm] using
-      (hcoeff k).eventually (Metric.ball_mem_nhds _ hδ)
+  obtain ⟨δ, hδ, hnear⟩ := degree_eq_of_coeff_near q hq D hqD (max B 1 ^ D * D.choose (D / 2))
+    (by positivity)
+  have hall : ∀ᶠ t in l, ∀ k : Fin (D + 1), ‖(P t).coeff k - q.coeff k‖ < δ :=
+    Filter.eventually_all.2 fun k => by
+      simpa only [dist_eq_norm] using Metric.tendsto_nhds.1 (hcoeff k) δ hδ
   filter_upwards [hdeg, hadm, hall] with t htdeg htadm htnear
-  apply hnear (P t) htdeg
-  · intro k
-    simpa [M, mul_comm] using htadm.norm_coeff_le D htdeg B hB k
-  · intro k hk
-    exact htnear ⟨k, by lia⟩
+  refine hnear (P t) htdeg (fun k => ?_) fun k hk => htnear ⟨k, by lia⟩
+  simpa [mul_comm] using htadm.norm_coeff_le D htdeg B hB k
 
 /-- Degree is constant on a preconnected admissible nonvanishing path with a
 uniform degree bound and a compact real target (§2, `l:sign`). -/

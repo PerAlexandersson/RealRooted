@@ -73,20 +73,15 @@ private theorem log_sub_expansion {R x r : ℝ} (hx : 0 < x) (hRx : 2 * R ≤ x)
     exact div_le_div_of_nonneg_right (by linarith [hr.1]) hx.le
   have hR : R / x ≤ 1 / 2 := by rw [div_le_iff₀ hx]; linarith
   have hlt : |r / x| < 1 := by linarith
-  have h1 : 0 < 1 - r / x := by linarith [(abs_lt.1 hlt).2]
   have hlog : Real.log (x - r) = Real.log x + Real.log (1 - r / x) := by
-    rw [← Real.log_mul hx.ne' h1.ne']
+    rw [← Real.log_mul hx.ne' (sub_pos.2 ((le_abs_self _).trans_lt hlt)).ne']
     congr 1
     field_simp
-  have h := Real.abs_log_sub_add_sum_range_le hlt K
-  rw [hlog]
-  calc _ = |(∑ k ∈ range K, (r / x) ^ (k + 1) / (k + 1)) + Real.log (1 - r / x)| := by
-        ring_nf
-    _ ≤ |r / x| ^ (K + 1) / (1 - |r / x|) := h
-    _ ≤ (R / x) ^ (K + 1) / (1 / 2) :=
-        div_le_div₀ (pow_nonneg ((abs_nonneg _).trans hr0) _)
-          (pow_le_pow_left₀ (abs_nonneg _) hr0 _) (by norm_num) (by linarith)
-    _ = 2 * (R / x) ^ (K + 1) := by ring
+  rw [hlog, add_sub_cancel_left, add_comm]
+  exact (Real.abs_log_sub_add_sum_range_le hlt K).trans
+    ((div_le_div₀ (pow_nonneg ((abs_nonneg _).trans hr0) _)
+      (pow_le_pow_left₀ (abs_nonneg _) hr0 _) (d := 1 / 2) (by norm_num) (by linarith)).trans_eq
+      (by ring))
 
 private theorem logPotential_expansion {μ : Measure ℝ} [IsProbabilityMeasure μ] {R x : ℝ}
     (hμ : ∀ᵐ r ∂μ, r ∈ Icc (-R) 0) (hx : 0 < x) (hRx : 2 * R ≤ x) (K : ℕ) :

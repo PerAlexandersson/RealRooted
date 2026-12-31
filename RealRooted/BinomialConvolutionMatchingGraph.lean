@@ -300,21 +300,15 @@ theorem reciprocalShift_decoratedMatchingPolynomial_insert (γ : ℝ) (r : ι �
         ∑ i ∈ S, C γ * X *
           reciprocalShift (S.erase i).card (decoratedMatchingPolynomial γ r (S.erase i)) := by
   rw [decoratedMatchingPolynomial_insert γ r hv, card_insert_of_notMem hv]
-  simp only [reciprocalShift]
-  rw [reflect_add, reflect_finsetSum]
+  simp only [reciprocalShift, reflect_add, reflect_finsetSum]
   congr 1
   · rw [add_comm S.card 1, reflect_mul (1 + C (r v) * X) _ (F := 1) (by compute_degree!)
       (natDegree_decoratedMatchingPolynomial_le γ r S)]
-    congr 1
     simp [reflect_add, reflect_one, reflect_C_mul]
   · refine sum_congr rfl fun i hi => ?_
     have hdeg := natDegree_decoratedMatchingPolynomial_le γ r (S.erase i)
-    have hcard : S.card + 1 = 1 + ((S.erase i).card + 1) := by
-      rw [card_erase_of_mem hi]
-      have := card_pos.2 ⟨i, hi⟩
-      lia
-    rw [hcard, mul_assoc, reflect_C_mul, reflect_mul X _ (F := 1) natDegree_X_le
-      (hdeg.trans (Nat.le_succ _)), reflect_one_X, one_mul]
+    rw [← card_erase_add_one hi, add_comm _ 1, mul_assoc, reflect_C_mul,
+      reflect_mul X _ (F := 1) natDegree_X_le (hdeg.trans (Nat.le_succ _)), reflect_one_X, one_mul]
     exact (congrArg (C γ * ·) (reciprocalShift_succ_eq_X_mul hdeg)).trans (mul_assoc _ _ _).symm
 
 /-- **Decorated-complete-graph identity** (RealRooted #2360). For `a ≠ 0`, the matching
@@ -327,24 +321,19 @@ theorem matchingDerivativeMap_prod_eq_reciprocalShift {a : ℝ} (ha : a ≠ 0) (
     matchingDerivativeMap a b (∏ i ∈ S, (X + C (r i))) =
       (reciprocalShift S.card (decoratedMatchingPolynomial (2 * b / a) r S)).comp
         (C a * X) := by
-  induction S using Finset.strongInduction with
-  | H S ih =>
-    rcases S.eq_empty_or_nonempty with rfl | ⟨v, hv⟩
-    · simp [decoratedMatchingPolynomial_empty, reciprocalShift, reflect_one,
-        matchingDerivativeMap_apply, evenDerivativeOperator]
-    · have hvT : v ∉ S.erase v := notMem_erase v S
-      have hT := ih _ (erase_ssubset hv)
-      have hTi (i : ι) (hi : i ∈ S.erase v) :=
-        ih _ ((erase_ssubset hi).trans (erase_ssubset hv))
-      have hγ (Q : ℝ[X]) : C (2 * b / a) * (C a * X) * Q = C (2 * b) * X * Q := by
-        rw [← mul_assoc, ← C_mul, div_mul_cancel₀ _ ha]
-      rw [← insert_erase hv, prod_insert hvT,
-        reciprocalShift_decoratedMatchingPolynomial_insert _ r hvT, add_mul, map_add,
-        matchingDerivativeMap_X_mul ha, linearMap_C_mul, derivative_prod_finset, map_sum, hT]
-      simp only [derivative_add, derivative_X, derivative_C, add_zero, mul_one]
-      rw [sum_congr rfl hTi]
-      simp only [add_comp, mul_comp, X_comp, C_comp, Polynomial.sum_comp, hγ, mul_sum]
-      ring
+  induction S using Finset.strongInduction with | H S ih =>
+  rcases S.eq_empty_or_nonempty with rfl | ⟨v, hv⟩
+  · simp [decoratedMatchingPolynomial_empty, reciprocalShift, matchingDerivativeMap_apply,
+      evenDerivativeOperator]
+  · have hγ (Q : ℝ[X]) : C (2 * b / a) * (C a * X) * Q = C (2 * b) * X * Q := by
+      rw [← mul_assoc, ← C_mul, div_mul_cancel₀ _ ha]
+    rw [← insert_erase hv, prod_insert (notMem_erase v S),
+      reciprocalShift_decoratedMatchingPolynomial_insert _ r (notMem_erase v S)]
+    simp only [add_mul, map_add, matchingDerivativeMap_X_mul ha, linearMap_C_mul,
+      derivative_prod_finset, map_sum, ih _ (erase_ssubset hv), ↓derivative_X_add_C, mul_one]
+    rw [sum_congr rfl fun i hi => ih _ ((erase_ssubset hi).trans (erase_ssubset hv))]
+    simp only [add_comp, mul_comp, X_comp, C_comp, Polynomial.sum_comp, hγ, mul_sum]
+    ring
 
 /-- The decorated-complete-graph identity in evaluated form, as stated in RealRooted #2360:
 `A_{a,b} f (y / a) = y^{|S|} Z_S (1 / y)` for `y ≠ 0`. -/

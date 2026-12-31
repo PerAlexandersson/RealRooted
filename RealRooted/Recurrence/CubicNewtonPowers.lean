@@ -260,23 +260,16 @@ private lemma iterate_derivative_simple {p : ℝ[X]} {r : ℕ} (hr : r ≤ p.nat
       IsRealRootedIn (Iio 0) (derivative^[r] p) ∧ HasSimpleRoots (derivative^[r] p) ∧
         HasNonnegCoeffs (derivative^[r] p) := by
   obtain ⟨L, U, hU, hIcc⟩ := exists_Icc_of_Iio hroot
-  have hrooted (k : ℕ) (hk : k ≤ p.natDegree) : IsRealRootedIn (Icc L U) (derivative^[k] p) :=
-    hIcc.iterate_derivative_Icc hk
+  have hrooted (k : ℕ) (hk : k ≤ p.natDegree) := hIcc.iterate_derivative_Icc hk
   refine ⟨natDegree_iterate_derivative_eq_sub hroot.ne_zero hr,
-    (hrooted r hr).mono fun x hx => hx.2.trans_lt hU, ?_, ?_⟩
-  · induction r with
-    | zero => simpa using hs
-    | succ k ih =>
-      rw [Function.iterate_succ_apply']
-      refine (ih (by lia)).derivative_of_splits (hrooted k (by lia)).splits ?_
-      rw [natDegree_iterate_derivative_eq_sub hroot.ne_zero (by lia)]
-      lia
-  · clear hr
-    induction r with
-    | zero => simpa using hnn
-    | succ k ih =>
-      rw [Function.iterate_succ_apply']
-      exact ih.derivative
+    (hrooted r hr).mono fun x hx => hx.2.trans_lt hU, ?_, hnn.iterate_derivative r⟩
+  induction r with
+  | zero => simpa using hs
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    refine (ih (by lia)).derivative_of_splits (hrooted k (by lia)).splits ?_
+    rw [natDegree_iterate_derivative_eq_sub hroot.ne_zero (by lia)]
+    lia
 
 /-- **All positive convolution powers** (issue #2314, (1)).  Under the parameter conditions of
 `cubicNewtonSum_roots`, for every `r ≥ 1` and `m`, the coefficient

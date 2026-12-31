@@ -177,26 +177,21 @@ smaller than the step: dropping the first terms of a binomial row can create non
 theorem choose_section (r j L : ℕ) (hj : j < r) :
     IsPFRow fun k => reciprocalFactorial ((r : ℤ) * k + j) *
       reciprocalFactorial ((L : ℤ) - r * k) := by
-  have hr : 0 < r := by lia
   refine ⟨C (((L + j).factorial : ℝ)⁻¹) *
     veroneseSectionPolynomial r j ((1 + X : ℝ[X]) ^ (L + j)),
     (IsPFPolynomial.of_C_nonneg (by positivity)).mul
-      ((isPF_one_add_X_pow _).veroneseSection hr hj), fun k => ?_⟩
-  beta_reduce
-  rw [coeff_C_mul, coeff_veroneseSectionPolynomial hr, coeff_one_add_X_pow]
+      ((isPF_one_add_X_pow _).veroneseSection hj.bot_lt hj), fun k => ?_⟩
+  simp only [coeff_C_mul, coeff_veroneseSectionPolynomial hj.bot_lt, coeff_one_add_X_pow]
   by_cases h : r * k ≤ L
-  · have h1 : ((r : ℤ) * k + j).toNat = r * k + j := by
-      rw [← Nat.cast_mul]; lia
-    have h2 : ((L : ℤ) - r * k).toNat = L - r * k := by
-      rw [← Nat.cast_mul]; lia
-    rw [reciprocalFactorial_of_nonneg (by positivity), reciprocalFactorial_of_nonneg
-      (by rw [← Nat.cast_mul]; lia), h1, h2, Nat.cast_choose ℝ (by lia : j + r * k ≤ L + j),
+  · have h1 : (r : ℤ) * k + j = ((r * k + j : ℕ) : ℤ) := by norm_cast
+    have h2 : (L : ℤ) - r * k = ((L - r * k : ℕ) : ℤ) := by lia
+    rw [h1, h2, reciprocalFactorial_natCast, reciprocalFactorial_natCast,
+      Nat.cast_choose ℝ (by lia : j + r * k ≤ L + j),
       show L + j - (j + r * k) = L - r * k by lia, add_comm j (r * k)]
     push_cast
     field_simp
-  · rw [Nat.choose_eq_zero_of_lt (by lia), reciprocalFactorial_of_neg (a := (L : ℤ) - r * k)
-      (by rw [← Nat.cast_mul]; lia)]
-    simp
+  · simp [Nat.choose_eq_zero_of_lt (by lia : L + j < j + r * k),
+      reciprocalFactorial_of_neg (a := (L : ℤ) - r * k) (by rw [← Nat.cast_mul]; lia)]
 
 /-- The rows `(L - a k)! / (k! (L - (a + 1) k)!)` are PF rows. -/
 theorem choose_sub (a L : ℕ) :

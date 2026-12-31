@@ -76,25 +76,20 @@ private theorem twoMaxSubsets_inv_iff {r s : ℕ} (hr : 0 < r) (hs : 0 < s)
     (w : Fin (r + s) → ℂ) (hmono : Monotone fun i => ‖w i‖) (hw : ∀ i, w i ≠ 0) :
     TwoMaxSubsets r (fun i => (w i)⁻¹) ↔ ‖w ⟨r - 1, by lia⟩‖ = ‖w ⟨r, by lia⟩‖ := by
   have hanti : Antitone fun i => ‖(w i)⁻¹‖ := fun i j hij => by
-    simp only [norm_inv]
-    exact inv_anti₀ (norm_pos_iff.2 (hw i)) (hmono hij)
-  have hz (i : Fin (r + s)) : (w i)⁻¹ ≠ 0 := inv_ne_zero (hw i)
-  have htie : ‖w ⟨r - 1, by lia⟩‖ = ‖w ⟨r, by lia⟩‖ ↔
-      ‖(w ⟨r - 1, by lia⟩)⁻¹‖ = ‖(w ⟨r, by lia⟩)⁻¹‖ := by
-    simp only [norm_inv, inv_inj]
-  rw [htie, ← exists_dominant_subset_tie_iff hr hs (fun i => (w i)⁻¹) hanti hz]
+    simpa only [norm_inv] using inv_anti₀ (norm_pos_iff.2 (hw i)) (hmono hij)
+  have hle {K : Finset (Fin (r + s))} (hK : K.card = r) :=
+    norm_prod_le_largestRootSubset (fun i => (w i)⁻¹) hanti hK
+  refine Iff.trans ?_ ((exists_dominant_subset_tie_iff hr hs (fun i => (w i)⁻¹) hanti
+    fun i => inv_ne_zero (hw i)).trans (by simp only [norm_inv, inv_inj]))
   constructor
   · rintro ⟨I, J, hI, hJ, hne, hmax⟩
     by_cases hIL : I = largestRootSubset r s
     · subst hIL
-      exact ⟨J, hJ, Ne.symm hne, le_antisymm (norm_prod_le_largestRootSubset _ hanti hJ)
-        (hmax _ (card_largestRootSubset r s)).2⟩
-    · exact ⟨I, hI, hIL, le_antisymm (norm_prod_le_largestRootSubset _ hanti hI)
-        (hmax _ (card_largestRootSubset r s)).1⟩
+      exact ⟨J, hJ, Ne.symm hne, (hle hJ).antisymm (hmax _ (card_largestRootSubset r s)).2⟩
+    · exact ⟨I, hI, hIL, (hle hI).antisymm (hmax _ (card_largestRootSubset r s)).1⟩
   · rintro ⟨I, hI, hne, heq⟩
     exact ⟨I, largestRootSubset r s, hI, card_largestRootSubset r s, hne, fun K hK =>
-      ⟨heq ▸ norm_prod_le_largestRootSubset _ hanti hK,
-        norm_prod_le_largestRootSubset _ hanti hK⟩⟩
+      ⟨heq ▸ hle hK, hle hK⟩⟩
 
 /-- Two root labellings of the same polynomial differ by a permutation. -/
 private theorem exists_equiv_of_prod_eq {N : ℕ} {a : ℂ} (ha : a ≠ 0) (v w : Fin N → ℂ)

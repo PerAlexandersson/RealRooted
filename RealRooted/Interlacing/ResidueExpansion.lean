@@ -191,22 +191,17 @@ theorem StrictInterl.eval_div_eq_ratio_repr {p q : ℝ[X]} (h : StrictInterl p q
       c₀ + ∑ l ∈ Λ, c l = p.eval 0 / q.eval 0 ∧
       ∀ t, q.eval t ≠ 0 → p.eval t / q.eval t = c₀ + ∑ l ∈ Λ, c l / (1 + l * t) := by
   obtain ⟨c₀, Λ, c, Q, hc₀, hΛ, heq, h0⟩ := h.exists_ratio_repr_of_roots_neg hp hq hneg
-  have hq0 : q.eval 0 ≠ 0 := fun h0' =>
-    (hneg 0 ((mem_roots hq.ne_zero).mpr h0')).false
-  refine ⟨c₀, Λ, c, hc₀, fun l hl => ⟨(hΛ l hl).1, (hΛ l hl).2.1⟩,
-    by rw [eq_div_iff hq0, h0], fun t ht => ?_⟩
-  have hev : ∀ l ∈ Λ, (Q l).eval t = q.eval t / (1 + l * t) := fun l hl => by
-    have hqt := congrArg (eval t) (hΛ l hl).2.2
-    simp only [eval_mul, eval_add, eval_one, eval_C, eval_X] at hqt
-    have hne : 1 + l * t ≠ 0 := fun h0' => ht (by rw [hqt, h0', zero_mul])
-    rw [eq_div_iff hne, hqt, mul_comm]
+  refine ⟨c₀, Λ, c, hc₀, fun l hl => ⟨(hΛ l hl).1, (hΛ l hl).2.1⟩, by
+    rw [eq_div_iff fun h0' => (hneg 0 ((mem_roots hq.ne_zero).mpr h0')).false, h0],
+    fun t ht => ?_⟩
+  have hqt (l : ℝ) (hl : l ∈ Λ) : q.eval t = (1 + l * t) * (Q l).eval t := by
+    simpa only [eval_mul, eval_add, eval_one, eval_C, eval_X] using
+      congrArg (eval t) (hΛ l hl).2.2
   rw [div_eq_iff ht, heq, eval_add, eval_mul, eval_C, eval_finsetSum, add_mul, Finset.sum_mul]
   congr 1
   refine Finset.sum_congr rfl fun l hl => ?_
-  rw [eval_mul, eval_C, hev l hl]
-  have hne : 1 + l * t ≠ 0 := fun h0' => ht (by
-    rw [(hΛ l hl).2.2, eval_mul]
-    simp [h0'])
+  have hne : 1 + l * t ≠ 0 := fun h0' => ht (by rw [hqt l hl, h0', zero_mul])
+  rw [eval_mul, eval_C, hqt l hl]
   field_simp
 
 end RealRooted

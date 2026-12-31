@@ -413,23 +413,18 @@ theorem tendsto_sub_div_generatorSemigroup {N : ℕ} {L : Module.End ℝ ℝ[X]}
     (hs : Tendsto s atTop (𝓝 0)) (hs0 : ∀ n, s n ≠ 0) :
     Tendsto (fun n => (φ (generatorSemigroup N L (s n) p) - φ p) / s n) atTop
       (𝓝 (φ (L p))) := by
-  set A := generatorCLM N L
   let Φ : ((Fin (N + 1) → ℝ) →L[ℝ] (Fin (N + 1) → ℝ)) →L[ℝ] ℝ :=
-    (LinearMap.toContinuousLinearMap (φ ∘ₗ ofCoeffVec N)).comp
-      (ContinuousLinearMap.apply ℝ _ (coeffVec N p))
-  have hd := hasDerivAt_exp_smul_const (𝕂 := ℝ) A 0
+    (LinearMap.toContinuousLinearMap (φ ∘ₗ ofCoeffVec N)).comp (.apply ℝ _ (coeffVec N p))
+  have hd := hasDerivAt_exp_smul_const (𝕂 := ℝ) (generatorCLM N L) 0
   rw [zero_smul, NormedSpace.exp_zero, one_mul] at hd
-  have hF := Φ.hasFDerivAt.comp_hasDerivAt (0 : ℝ) hd
-  have hs' : Tendsto s atTop (𝓝[≠] 0) :=
-    tendsto_nhdsWithin_iff.mpr ⟨hs, Eventually.of_forall hs0⟩
-  have h := hF.tendsto_slope_zero.comp hs'
-  have hlimit : Φ A = φ (L p) := by
-    simp [Φ, A, generatorCLM_coeffVec hp, ofCoeffVec_coeffVec ((hL p hp).trans hp)]
-  rw [← hlimit]
-  refine h.congr fun n => ?_
-  simp only [zero_add, Function.comp_apply, zero_smul, NormedSpace.exp_zero, smul_eq_mul]
+  have h := (Φ.hasFDerivAt.comp_hasDerivAt (0 : ℝ) hd).tendsto_slope_zero.comp
+    (tendsto_nhdsWithin_iff.2 ⟨hs, .of_forall hs0⟩)
   have h1 : Φ 1 = φ p := by simp [Φ, ofCoeffVec_coeffVec hp]
-  rw [h1, div_eq_inv_mul]
+  rw [← show Φ (generatorCLM N L) = φ (L p) by
+    simp [Φ, generatorCLM_coeffVec hp, ofCoeffVec_coeffVec ((hL p hp).trans hp)]]
+  refine h.congr fun n => ?_
+  simp only [zero_add, Function.comp_apply, zero_smul, NormedSpace.exp_zero, smul_eq_mul, h1,
+    div_eq_inv_mul]
   rfl
 
 /-! ## Necessity: repeated-root perturbations and endpoint images -/
