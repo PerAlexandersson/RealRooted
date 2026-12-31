@@ -278,20 +278,15 @@ theorem squareLevelFamily_monic_natDegree (ha : 0 < a) (hw : w.natDegree ≤ 2)
     (squareLevelFamily a w g).Monic ∧
       (squareLevelFamily a w g).natDegree = 2 * g.natDegree := by
   have hg0 : g ≠ 0 := fun h => hg (by simp [h])
-  have hc0 := assocCoeff_zero a (w.coeff 2)
-  have hc := assocCoeff_nonneg ha.le hA
   have hK : (assocProduct a w g g).natDegree = 2 * g.natDegree := by
-    rw [assocProduct, natDegree_derivProduct hw hA hc0 hc hg0 hg0]
+    rw [assocProduct, natDegree_derivProduct hw hA (assocCoeff_zero _ _)
+      (assocCoeff_nonneg ha.le hA) hg0 hg0]
     ring
-  have hh : (C ((X : ℝ[X]) ^ 2) - C (2 * X) * g.map C).natDegree <
-      (assocProduct a w g g).natDegree := by
-    refine (natDegree_sub_le _ _).trans_lt ?_
-    rw [natDegree_C, hK]
-    refine max_lt (by lia) ((natDegree_C_mul_le _ _).trans_lt ?_)
-    rw [natDegree_map_eq_of_injective C_injective]
-    lia
-  have hK0 := derivProduct_ne_zero hw hA hc0 hc hg0 hg0
-  exact ⟨monic_normalizedFamily hK0 hh, (natDegree_normalizedFamily hK0 hh).trans hK⟩
+  have hK0 : assocProduct a w g g ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by lia)
+  refine ⟨monic_normalizedFamily hK0 ?_, (natDegree_normalizedFamily hK0 ?_).trans hK⟩ <;>
+    rw [hK] <;>
+    exact (natDegree_sub_le_of_le (natDegree_C _).le ((natDegree_C_mul_le _ _).trans
+      natDegree_map_le)).trans_lt (by lia)
 
 /-- **Newton sums of the first Hermite matrix are polynomial in `r`.** -/
 theorem newtonSum_level_eq_eval (hg : g.natDegree ≠ 0) (r : ℝ) (k : ℕ) :

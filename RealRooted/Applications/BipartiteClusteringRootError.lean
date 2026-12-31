@@ -139,14 +139,9 @@ theorem isBigO_sortedRoot_blockRow {B : ℝ[X][X]} {d : ℕ} (hB0 : B.coeff 0 = 
   set a := (B.coeff 1).coeff d
   have h1 := (isBigO_scaled_sortedRoot_blockRow hB0 hsupp hd ha hb n i).mul
     (isBigO_refl (fun m : ℕ => (a * (m : ℝ) ^ d * √(m : ℝ))⁻¹) atTop)
-  refine (h1.congr' ?_ ?_).trans (isBigO_const_mul_self a⁻¹ _ atTop)
-  · filter_upwards [eventually_ne_atTop 0] with m hm
-    have hs : √(m : ℝ) ≠ 0 := Real.sqrt_ne_zero'.mpr (by positivity)
-    have hmd : (m : ℝ) ^ d ≠ 0 := pow_ne_zero _ (by exact_mod_cast hm)
-    field_simp
-    ring
-  · filter_upwards [eventually_ne_atTop 0] with m hm
-    have hs : √(m : ℝ) * √(m : ℝ) = m := Real.mul_self_sqrt (Nat.cast_nonneg m)
-    rw [← mul_inv, ← mul_inv, mul_left_comm, mul_assoc, hs, mul_comm, ← pow_succ, mul_comm]
+  refine (h1.congr' ?_ ?_).trans (isBigO_const_mul_self a⁻¹ _ atTop) <;>
+    filter_upwards [eventually_ne_atTop 0] with m hm <;> field_simp
+  · ring
+  · linear_combination (-(m : ℝ) ^ d) * Real.sq_sqrt m.cast_nonneg
 
 end RealRooted.BipartiteClustering

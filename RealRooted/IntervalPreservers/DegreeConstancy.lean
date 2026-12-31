@@ -71,16 +71,11 @@ theorem natDegree_eq_on_path {α : Type*} [TopologicalSpace α]
     {x y : α} (hx : x ∈ S) (hy : y ∈ S) :
     (P x).natDegree = (P y).natDegree := by
   obtain ⟨B, _, hB⟩ := hJ.isBounded.exists_pos_norm_le
-  apply hS.constant (f := fun t => (P t).natDegree) ?_ hx hy
-  intro t ht
-  rw [ContinuousWithinAt, nhds_discrete]
-  apply tendsto_pure.mpr
-  apply eventually_natDegree_eq_of_admissible P (P t) (hne t ht) D (hdeg t ht) J B
-    (fun z hz => by simpa using hB z hz)
-  · exact Filter.mem_of_superset self_mem_nhdsWithin fun u hu => hdeg u hu
-  · exact Filter.mem_of_superset self_mem_nhdsWithin fun u hu => hadm u hu
-  · intro k
-    exact hcoeff k t ht
+  refine hS.constant (f := fun t => (P t).natDegree) (fun t ht => ?_) hx hy
+  rw [ContinuousWithinAt, nhds_discrete, tendsto_pure]
+  exact eventually_natDegree_eq_of_admissible P (P t) (hne t ht) D (hdeg t ht) J B
+    (fun z hz => by simpa using hB z hz) (eventually_nhdsWithin_of_forall hdeg)
+    (eventually_nhdsWithin_of_forall hadm) fun k => hcoeff k t ht
 
 end
 

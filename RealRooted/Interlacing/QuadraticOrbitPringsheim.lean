@@ -888,13 +888,10 @@ private lemma quadraticOrbitInverse_ev {ρ s t : ℝ} (hρ0 : 0 ≤ ρ) (hρ2 : 
 `0 ≤ ρ < ρ_* = 2 sin (π / 4 + 1 / 2)`, some limiting moment `m_k` is negative. -/
 theorem exists_quadraticOrbitLimitMoment_neg {ρ : ℝ} (hρ0 : 0 ≤ ρ)
     (hρ : ρ < quadraticOrbitRhoStar) : ∃ k, quadraticOrbitLimitMoment ρ k < 0 := by
-  by_contra hcon
-  push Not at hcon
+  by_contra! hcon
   have hρ2 : ρ < 2 := hρ.trans_le quadraticOrbitRhoStar_le_two
-  have hcoeff : ∀ n, 0 ≤ coeff n (inverseSeries ρ) := fun n => by
-    rcases n with _ | n
-    · simp [inverseSeries]
-    · simpa [inverseSeries, coeff_succ_X_mul, momentSeries] using hcon n
+  have hcoeff : ∀ n, 0 ≤ coeff n (inverseSeries ρ) := by
+    rintro (_ | n) <;> simp [inverseSeries, coeff_succ_X_mul, momentSeries, hcon]
   refine pringsheim_inverse_obstruction (φ := quadraticOrbitInverse ρ) hcoeff ?_
     (inverseSeries_summable hρ0 hcon)
     (fun x hx => ⟨analyticAt_quadraticOrbitInverse ρ x,
@@ -903,9 +900,8 @@ theorem exists_quadraticOrbitLimitMoment_neg {ρ : ℝ} (hρ0 : 0 ≤ ρ)
   · simp [inverseSeries, coeff_succ_X_mul, momentSeries, quadraticOrbitLimitMoment_eq,
       quadraticOrbitLimitNewtonSum_zero]
   · refine quadraticOrbitInverse_ev hρ0 hρ2 (fun r hr hrs => ?_) ht hts
-    refine hs.of_nonneg_of_le (fun n => by positivity) fun n => ?_
-    rw [abs_of_nonneg (hcoeff n)]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr hrs.le n) (hcoeff n)
+    exact hs.of_nonneg_of_le (fun n => by positivity) fun n => (abs_of_nonneg (hcoeff n)).symm ▸
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr hrs.le n) (hcoeff n)
 
 /-- **Eventual nonreal zeros below `ρ_*` (RealRooted issue #2110).**  For
 `0 ≤ ρ < 2 sin (π / 4 + 1 / 2)` and `γ ≥ 0`, every sufficiently large row of the orbit

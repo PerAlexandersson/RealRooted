@@ -132,20 +132,15 @@ theorem mapsUpperToLower_two {ρ σ u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :
   refine ⟨Splits.of_natDegree_le_one (by compute_degree), fun z hz => ?_⟩
   have h1 := sub_ofReal_ne_zero hz ρ
   have h2 := sub_ofReal_ne_zero hz σ
-  have e : (complexify ((X - C ρ) * (X - C σ))).eval z = (z - ρ) * (z - σ) := by
-    simp [complexify]
-  refine ⟨e ▸ mul_ne_zero h1 h2, ?_⟩
-  have : (complexify (C u * (X - C σ) + C v * (X - C ρ))).eval z /
-      (complexify ((X - C ρ) * (X - C σ))).eval z =
-      u * (1 / (z - ρ)) + v * (1 / (z - σ)) := by
-    rw [e]
-    simp only [complexify, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_sub,
-      Polynomial.map_C, Polynomial.map_X, eval_add, eval_mul, eval_sub, eval_C, eval_X,
-      Complex.ofRealHom_eq_coe]
-    field_simp
-  rw [this, Complex.add_im]
-  exact add_nonpos (im_real_mul_nonpos u _ hu (inv_sub_real_im_neg ρ hz).le)
+  simp only [complexify, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_sub,
+    Polynomial.map_C, Polynomial.map_X, eval_add, eval_mul, eval_sub, eval_C, eval_X,
+    Complex.ofRealHom_eq_coe]
+  refine ⟨mul_ne_zero h1 h2, ?_⟩
+  have key := add_nonpos (im_real_mul_nonpos u _ hu (inv_sub_real_im_neg ρ hz).le)
     (im_real_mul_nonpos v _ hv (inv_sub_real_im_neg σ hz).le)
+  rw [← Complex.add_im] at key
+  convert key using 2
+  field_simp
 
 /-- One endpoint: rows from `t` on are divisible by `(X - ρ) ^ i`, and the weight
 `u n + c n i` at `ρ` has the sign `s` of `c n`. -/

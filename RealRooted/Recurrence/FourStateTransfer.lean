@@ -182,16 +182,11 @@ theorem state_nonneg (hw : w.Positive) (hz : z.Admissible) (n : ℕ) :
       exact ⟨hasNonnegCoeffs_C hz.1.le, hasNonnegCoeffs_C hz.2.1,
         hasNonnegCoeffs_C hz.2.2.1, hasNonnegCoeffs_C hz.2.2.2.1⟩
   | succ n ih =>
-      obtain ⟨ha, hb, hc, hd⟩ := hw n
-      have ha' := hasNonnegCoeffs_C ha.le
-      have hb' := (hasNonnegCoeffs_C hb.le).mul hasNonnegCoeffs_X
-      have hc' := (hasNonnegCoeffs_C hc.le).mul hasNonnegCoeffs_X
-      have hd' := (hasNonnegCoeffs_C hd).mul hasNonnegCoeffs_X
+      have := hw n
       rw [row_succ, auxA_succ, auxE_succ, auxC_succ]
-      exact ⟨(((ha'.add hb').mul ih.1).add (hc'.mul ih.2.1)).add (hd'.mul ih.2.2.1),
-        ((ha'.mul ih.1).add (hc'.mul ih.2.1)).add (hd'.mul ih.2.2.1),
-        ((ha'.add hb').mul ih.2.1).add (hd'.mul ih.2.2.2),
-        (ha'.mul ih.2.1).add (hd'.mul ih.2.2.2)⟩
+      refine ⟨?_, ?_, ?_, ?_⟩ <;>
+        aesop (add safe apply [HasNonnegCoeffs.add, HasNonnegCoeffs.mul, hasNonnegCoeffs_C,
+          hasNonnegCoeffs_X, le_of_lt])
 
 /-- The coefficient of `X ^ n` in the `n`-th row is positive. -/
 theorem row_top_pos (hw : w.Positive) (hz : z.Admissible) (n : ℕ) :

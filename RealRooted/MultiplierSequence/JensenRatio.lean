@@ -87,18 +87,13 @@ private theorem coeff_one (hne : ∀ n, v n ≠ 0)
       stepFactor q n * stepFactor q ((n : ℝ) + 1 - k) * commonFactor v n k := by
   by_cases hkn : k ≤ n + 1
   · have htail : n + 2 - k = (n + 1 - k) + 1 := by lia
-    have hcast : ((n + 1 - k : ℕ) : ℝ) = (n : ℝ) + 1 - k := by
-      rw [Nat.cast_sub hkn]
-      push_cast
-      rfl
     simp only [weightCoeff, ite_eq_left hkn, commonFactor]
     field_simp [hne]
-    rw [htail, hstep (n + 1 - k), hstep n, hcast]
+    rw [htail, hstep (n + 1 - k), hstep n, Nat.cast_sub hkn]
+    push_cast
     ring
   · obtain rfl : k = n + 2 := by lia
-    have hz : (n : ℝ) + 1 - ((n + 2 : ℕ) : ℝ) = -1 := by push_cast; ring
-    rw [hz]
-    simp [weightCoeff, stepFactor]
+    norm_num [weightCoeff, stepFactor]
 
 private theorem coeff_one_shift (hne : ∀ n, v n ≠ 0)
     (hstep : ∀ n, v (n + 1) = stepFactor q n * v n)

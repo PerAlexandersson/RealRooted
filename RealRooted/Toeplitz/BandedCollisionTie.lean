@@ -115,18 +115,12 @@ private theorem isPreconnected_ball_diff_zero {δ : ℝ} (hδ : 0 < δ) :
     IsPreconnected (ball (0 : ℂ) δ \ {0}) := by
   have h : ball (0 : ℂ) δ \ {0} = Complex.exp '' {z : ℂ | z.re < Real.log δ} := by
     ext u
-    simp only [Set.mem_sdiff, mem_ball, dist_zero_right, Set.mem_singleton_iff, Set.mem_image,
-      Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨hu, hu0⟩
-      exact ⟨Complex.log u, by
-        rw [Complex.log_re]; exact Real.log_lt_log (norm_pos_iff.mpr hu0) hu,
-        Complex.exp_log hu0⟩
+    refine ⟨fun ⟨hu, hu0⟩ ↦ ⟨u.log, ?_, Complex.exp_log hu0⟩, ?_⟩
+    · rw [Set.mem_ofPred_eq, Complex.log_re]
+      exact Real.log_lt_log (norm_pos_iff.2 hu0) (mem_ball_zero_iff.1 hu)
     · rintro ⟨z, hz, rfl⟩
-      refine ⟨?_, Complex.exp_ne_zero z⟩
-      rw [Complex.norm_exp]
-      calc Real.exp z.re < Real.exp (Real.log δ) := Real.exp_lt_exp.mpr hz
-        _ = δ := Real.exp_log hδ
+      exact ⟨by rw [mem_ball_zero_iff, Complex.norm_exp]; exact (Real.lt_log_iff_exp_lt hδ).1 hz,
+        Complex.exp_ne_zero z⟩
   rw [h]
   exact (convex_halfSpace_re_lt (Real.log δ)).isPreconnected.image _
     Complex.continuous_exp.continuousOn

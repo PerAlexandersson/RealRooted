@@ -438,20 +438,13 @@ private lemma tendsto_of_boundary {G : ℂ → ℂ} {g : ℝ → ℂ} {x₀ : �
     (hg : ∀ᶠ y : ℝ in 𝓝[s] x₀, Tendsto G (𝓝[{z : ℂ | 0 < z.im}] (y : ℂ)) (𝓝 (g y))) :
     Tendsto g (𝓝[s] x₀) (𝓝 L) := by
   refine Metric.tendsto_nhds.2 fun ε hε => ?_
-  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff_ball.1
-    (eventually_nhdsWithin_iff.1 (Metric.tendsto_nhds.1 hG (ε / 2) (half_pos hε)))
-  have hy : ∀ᶠ y : ℝ in 𝓝[s] x₀, y ∈ Metric.ball x₀ δ :=
-    nhdsWithin_le_nhds (Metric.ball_mem_nhds x₀ hδ)
-  filter_upwards [hg, hy] with y hgy hyd
+  have hG' := (eventually_nhdsWithin_iff.1
+    (hG.eventually (Metric.closedBall_mem_nhds L (half_pos hε)))).eventually_nhds
+  filter_upwards [hg, nhdsWithin_le_nhds ((continuous_ofReal.tendsto x₀).eventually hG')]
+    with y hgy hy
   have := neBot_upper y
-  have hyb : (y : ℂ) ∈ Metric.ball (x₀ : ℂ) δ := by
-    rwa [Metric.mem_ball, isometry_ofReal.dist_eq]
-  have hev : ∀ᶠ z in 𝓝[{z : ℂ | 0 < z.im}] (y : ℂ), dist (G z) L ≤ ε / 2 := by
-    filter_upwards [nhdsWithin_le_nhds (Metric.isOpen_ball.mem_nhds hyb), self_mem_nhdsWithin]
-      with z hz hzim
-    exact (hball z hz hzim).le
-  have := le_of_tendsto (hgy.dist tendsto_const_nhds) hev
-  linarith
+  exact (Metric.mem_closedBall.1 (Metric.isClosed_closedBall.mem_of_tendsto hgy
+    (eventually_nhdsWithin_iff.2 hy))).trans_lt (half_lt_self hε)
 
 /-- **`G → a` at the upper edge (issue #2114, §4).**  For `ρ > 2` and a probability measure `μ`
 on `[0, b(ρ)]` with the limiting moments `m_k`, the Cauchy transform tends to the critical point
@@ -610,20 +603,13 @@ private lemma tendsto_of_sq_tendsto {α : Type*} {l : Filter α} {w : α → ℂ
     Tendsto w l (𝓝 (-(c * I))) := by
   rw [tendsto_iff_norm_sub_tendsto_zero]
   have h0 : Tendsto (fun x => ‖w x ^ 2 - -(c : ℂ) ^ 2‖ / c) l (𝓝 0) := by
-    have h := (tendsto_iff_norm_sub_tendsto_zero.1 hw).div_const c
-    rwa [zero_div] at h
+    simpa using (tendsto_iff_norm_sub_tendsto_zero.1 hw).div_const c
   refine squeeze_zero' (Eventually.of_forall fun x => norm_nonneg _) ?_ h0
   filter_upwards [him] with x hx
-  rw [le_div_iff₀ hc]
-  have hfac : w x ^ 2 - -(c : ℂ) ^ 2 = (w x - -(c * I)) * (w x - c * I) := by
-    linear_combination (c : ℂ) ^ 2 * I_sq
-  have hlow : c ≤ ‖w x - c * I‖ := by
-    refine le_trans ?_ (abs_im_le_norm _)
-    simp only [sub_im, mul_im, ofReal_re, I_im, ofReal_im, I_re, mul_zero, add_zero, mul_one]
-    rw [abs_of_nonpos (by linarith)]
-    linarith
-  rw [hfac, norm_mul]
-  exact mul_le_mul_of_nonneg_left hlow (norm_nonneg _)
+  rw [le_div_iff₀ hc, show w x ^ 2 - -(c : ℂ) ^ 2 = (w x - -(c * I)) * (w x - c * I) by
+    linear_combination (c : ℂ) ^ 2 * I_sq, norm_mul]
+  exact mul_le_mul_of_nonneg_left
+    ((le_abs.2 (Or.inr (by simpa using hx))).trans (abs_im_le_norm _)) (norm_nonneg _)
 
 /-- The boundary value `G(y + i0)` on `(0, b(ρ))`: `G` tends to it, it lies in the open lower
 half-plane and solves `φ(u) = 1 / y`. -/

@@ -178,20 +178,16 @@ theorem preservesOrderedPFPairUpTo_coupling_of_first_eq_zero {N : ℕ}
     (hc : p₁.c = 0) (he : p₁.e = 0) {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :
     PreservesOrderedPFPairUpTo N (p₂.linearMap N) (LinearMap.mulLeft ℝ (C v))
       (LinearMap.mulLeft ℝ (C u * X)) (p₁.linearMap N) := by
-  have hp₁ : p₁.Nonneg := ⟨ha.ge, hb.ge, hc.ge, he.ge⟩
   intro g f hg hf hgf hgN hfN
-  obtain ⟨hG, hF⟩ := coupling_outputs_isPFPolynomial hp₁ hp₂ hu hv hg hf hgf hgN hfN
-  simp only [LinearMap.mulLeft_apply]
+  obtain ⟨hG, hF⟩ := coupling_outputs_isPFPolynomial ⟨ha.ge, hb.ge, hc.ge, he.ge⟩ hp₂ hu hv hg hf
+    hgf hgN hfN
   refine ⟨hG, hF, ?_⟩
-  rw [p₁.linearMap_of_inactive hb he, ha, hc]
-  simp only [map_zero, zero_mul, add_zero]
-  have hright := interl_add_left_of_common_right_of_nonneg
-    (p₂.interl_linearMap hp₂ hg hgN).2
+  simp only [LinearMap.mulLeft_apply, p₁.linearMap_of_inactive hb he, ha, hc, map_zero, zero_mul,
+    add_zero, mul_assoc]
+  exact (interl_add_left_of_common_right_of_nonneg (p₂.interl_linearMap hp₂ hg hgN).2
     (((interl_iff_interl_X_mul hg hf).mp hgf).C_mul_left_of_nonneg hv)
     (p₂.hasNonnegCoeffs_linearMap hp₂ hg.hasNonnegCoeffs hgN)
-    (hasNonnegCoeffs_C_mul hv hf.hasNonnegCoeffs)
-  rw [mul_assoc]
-  exact hright.C_mul_right_of_nonneg hu
+    (hasNonnegCoeffs_C_mul hv hf.hasNonnegCoeffs)).C_mul_right_of_nonneg hu
 
 /-- With the first diagonal inactive and the second active, the proportional input
 `(X + t, X + t)` forces `a₁ = 0`. -/

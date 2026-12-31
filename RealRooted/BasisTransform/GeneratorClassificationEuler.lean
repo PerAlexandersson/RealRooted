@@ -174,17 +174,13 @@ private theorem euler_natDegree_leadingCoeff {N : ℕ} {L : Module.End ℝ ℝ[X
   have hcoeff : ((1 + s • L) f).coeff f.natDegree =
       (1 + s * (L (X ^ f.natDegree)).coeff f.natDegree) * f.leadingCoeff := by
     simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, coeff_add,
-      AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, coeff_apply_of_natDegree_le hL le_rfl hfN]
-    rw [leadingCoeff]
+      AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, coeff_apply_of_natDegree_le hL le_rfl hfN,
+      coeff_natDegree]
     ring
-  have hpos : 0 < ((1 + s • L) f).coeff f.natDegree := by
-    rw [hcoeff]
-    exact mul_pos hs hflc
+  have hpos : 0 < ((1 + s • L) f).coeff f.natDegree := hcoeff ▸ mul_pos hs hflc
   have hdeg : ((1 + s • L) f).natDegree = f.natDegree :=
     le_antisymm (natDegree_euler_le hL s hfN) (le_natDegree_of_ne_zero hpos.ne')
-  refine ⟨hdeg, ?_⟩
-  rw [leadingCoeff, hdeg]
-  exact hpos
+  exact ⟨hdeg, by rwa [← coeff_natDegree, hdeg]⟩
 
 /-- **Euler step for simple roots.** If `f` splits with simple roots, `1 + s γ > 0`, `s ≥ 0`
 and `q₂ ≤ 0` at the critical points of `f`, then `(1 + s γ) f + s (q₁ f' + q₂ f'')` splits,
@@ -605,16 +601,12 @@ theorem generatorSemigroup_preserves_line_iff_forall {L : Module.End ℝ ℝ[X]}
         IsRealRootedIn Set.univ (generatorSemigroup N L t p)) ↔
       ∃ γ : ℝ, ∃ q₁ q₂ : ℝ[X], q₁.natDegree ≤ 1 ∧ q₂.natDegree ≤ 2 ∧ (∀ r, q₂.eval r ≤ 0) ∧
         ∀ p : ℝ[X], L p = C γ * p + q₁ * derivative p + q₂ * derivative (derivative p) := by
-  constructor
-  · intro hpres
-    refine ⟨(differentialCoefficient L 0).coeff 0, differentialCoefficient L 1,
-      differentialCoefficient L 2,
-      natDegree_differentialCoefficient_le L 2 (fun p _ => hL p) (by norm_num),
-      natDegree_differentialCoefficient_le L 2 (fun p _ => hL p) le_rfl,
-      (generator_form_of_preserves_line le_rfl (fun p _ => hL p) (hpres 2 le_rfl)).1,
-      fun p => ?_⟩
-    exact (generator_form_of_preserves_line (le_max_left 2 p.natDegree) (fun q _ => hL q)
-      (hpres _ (le_max_left _ _))).2 p (le_max_right _ _)
+  refine ⟨fun hpres => ?_, ?_⟩
+  · have h := fun p : ℝ[X] => generator_form_of_preserves_line (le_max_left 2 p.natDegree)
+      (fun q _ => hL q) (hpres _ (le_max_left _ _))
+    exact ⟨_, _, _, natDegree_differentialCoefficient_le L 2 (fun p _ => hL p) (by norm_num),
+      natDegree_differentialCoefficient_le L 2 (fun p _ => hL p) le_rfl, (h 0).1,
+      fun p => (h p).2 p (le_max_right _ _)⟩
   · rintro ⟨γ, q₁, q₂, hq₁, hq₂, hneg, hform⟩ N _
     exact generatorSemigroup_preserves_line_of_form hq₁ hq₂ hneg fun p _ => hform p
 
@@ -630,15 +622,11 @@ theorem generatorSemigroup_preserves_ray_iff_forall {L : Module.End ℝ ℝ[X]}
       ∃ γ a d b c : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ ∀ p : ℝ[X],
         L p = C γ * p + (C a + C d * X) * derivative p +
           (C b * X - C c * X ^ 2) * derivative (derivative p) := by
-  constructor
-  · intro hpres
-    obtain ⟨ha, hb, hc, -⟩ := generator_form_of_preserves_ray le_rfl (fun p _ => hL p)
-      (hpres 2 le_rfl)
-    exact ⟨(differentialCoefficient L 0).coeff 0, (differentialCoefficient L 1).coeff 0,
-      (differentialCoefficient L 1).coeff 1, (differentialCoefficient L 2).coeff 1,
-      -(differentialCoefficient L 2).coeff 2, ha, hb, hc, fun p =>
-        (generator_form_of_preserves_ray (le_max_left 2 p.natDegree) (fun q _ => hL q)
-          (hpres _ (le_max_left _ _))).2.2.2 p (le_max_right _ _)⟩
+  refine ⟨fun hpres => ?_, ?_⟩
+  · have h := fun p : ℝ[X] => generator_form_of_preserves_ray (le_max_left 2 p.natDegree)
+      (fun q _ => hL q) (hpres _ (le_max_left _ _))
+    exact ⟨_, _, _, _, _, (h 0).1, (h 0).2.1, (h 0).2.2.1,
+      fun p => (h p).2.2.2 p (le_max_right _ _)⟩
   · rintro ⟨γ, a, d, b, c, ha, hb, hc, hform⟩ N _
     exact generatorSemigroup_preserves_ray_of_form ha hb hc fun p _ => hform p
 
@@ -654,15 +642,11 @@ theorem generatorSemigroup_preserves_interval_iff_forall {L : Module.End ℝ ℝ
       ∃ γ c : ℝ, ∃ q₁ : ℝ[X], 0 ≤ c ∧ q₁.natDegree ≤ 1 ∧ q₁.eval ℓ ≤ 0 ∧ 0 ≤ q₁.eval h ∧
         ∀ p : ℝ[X], L p = C γ * p + q₁ * derivative p +
           C c * (X - C ℓ) * (X - C h) * derivative (derivative p) := by
-  constructor
-  · intro hpres
-    obtain ⟨hc, hℓ, hh, -⟩ := generator_form_of_preserves_interval le_rfl (fun p _ => hL p)
-      hℓh (hpres 2 le_rfl)
-    exact ⟨(differentialCoefficient L 0).coeff 0, (differentialCoefficient L 2).coeff 2,
-      differentialCoefficient L 1, hc,
-      natDegree_differentialCoefficient_le L 2 (fun p _ => hL p) (by norm_num), hℓ, hh,
-      fun p => (generator_form_of_preserves_interval (le_max_left 2 p.natDegree)
-        (fun q _ => hL q) hℓh (hpres _ (le_max_left _ _))).2.2.2 p (le_max_right _ _)⟩
+  refine ⟨fun hpres => ?_, ?_⟩
+  · have h := fun p : ℝ[X] => generator_form_of_preserves_interval (le_max_left 2 p.natDegree)
+      (fun q _ => hL q) hℓh (hpres _ (le_max_left _ _))
+    exact ⟨_, _, _, (h 0).1, natDegree_differentialCoefficient_le L 2 (fun p _ => hL p)
+      (by norm_num), (h 0).2.1, (h 0).2.2.1, fun p => (h p).2.2.2 p (le_max_right _ _)⟩
   · rintro ⟨γ, c, q₁, hc, hq₁, hℓ, hh, hform⟩ N _
     exact generatorSemigroup_preserves_interval_of_form hℓh hc hq₁ hℓ hh fun p _ => hform p
 

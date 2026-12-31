@@ -316,16 +316,12 @@ private theorem submodularAt_of_monic {n : ℕ} (hn : 1 ≤ n)
           largestRoot (finiteFreeAdditiveConvolution n q r)) :
     SubmodularAt n := by
   intro p q r hps hqs hrs hpn hqn hrn
-  obtain ⟨a, p₀, ha, hp₀, hp₀s, hp₀n, rfl⟩ :=
-    exists_monic_C_mul (ne_zero_of_natDegree_gt (n := 0) (by lia : 0 < p.natDegree)) hps
-  obtain ⟨b, q₀, hb, hq₀, hq₀s, hq₀n, rfl⟩ :=
-    exists_monic_C_mul (ne_zero_of_natDegree_gt (n := 0) (by lia : 0 < q.natDegree)) hqs
-  obtain ⟨c, r₀, hc, hr₀, hr₀s, hr₀n, rfl⟩ :=
-    exists_monic_C_mul (ne_zero_of_natDegree_gt (n := 0) (by lia : 0 < r.natDegree)) hrs
-  have key := h p₀ q₀ r₀ hp₀ hq₀ hr₀ hp₀s hq₀s hr₀s (hp₀n.trans hpn) (hq₀n.trans hqn)
-    (hr₀n.trans hrn)
+  have hne (p : ℝ[X]) (hp : p.natDegree = n) : p ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (hp ▸ hn)
+  obtain ⟨a, p₀, ha, hp₀, s₁, hn₁, rfl⟩ := exists_monic_C_mul (hne _ hpn) hps
+  obtain ⟨b, q₀, hb, hq₀, s₂, hn₂, rfl⟩ := exists_monic_C_mul (hne _ hqn) hqs
+  obtain ⟨c, r₀, hc, hr₀, s₃, hn₃, rfl⟩ := exists_monic_C_mul (hne _ hrn) hrs
   simpa [finiteFreeAdditiveConvolution_C_mul_left, finiteFreeAdditiveConvolution_C_mul_right,
-    largestRoot_C_mul, ha, hb, hc] using key
+    largestRoot_C_mul, ha, hb, hc] using h _ _ _ hp₀ hq₀ hr₀ s₁ s₂ s₃ (by lia) (by lia) (by lia)
 
 /-- Theorem 1.10 at every positive ambient degree, by strong induction. -/
 private theorem submodularAt (n : ℕ) (hn : 1 ≤ n) : SubmodularAt n := by

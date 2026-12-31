@@ -330,18 +330,12 @@ theorem subsingleton_quadraticOrbitComplexInverse_eq {ρ : ℝ} (hρ : 2 < ρ) {
   obtain ⟨hI₁, hre₁, him₁, hinj₁⟩ := lower_eqs hρ hu₁ hφ₁
   obtain ⟨hI₂, hre₂, him₂, hinj₂⟩ := lower_eqs hρ hu₂ hφ₂
   have hκ : 0 < √(ρ ^ 2 - 4) := by linarith
-  have hKK : ((ρ + √(ρ ^ 2 - 4)) / 2) ^ 2 * ((ρ - √(ρ ^ 2 - 4)) / 2) ^ 2 = 1 := by
-    rw [← mul_pow, mul_comm, hpm, one_pow]
-  obtain ⟨hα, hβ⟩ := lower_core hκ ht (pow_pos (hm.trans hlt) 2) (pow_pos hm 2) hKK hI₁ hI₂
-    hre₁ him₁ hre₂ him₂
+  obtain ⟨hα, hβ⟩ := lower_core hκ ht (pow_pos (hm.trans hlt) 2) (pow_pos hm 2)
+    (by rw [← mul_pow, mul_comm, hpm, one_pow]) hI₁ hI₂ hre₁ him₁ hre₂ him₂
   have hζ : lowerLog ρ u₁ = lowerLog ρ u₂ := Complex.ext hα (by linarith)
-  rw [hζ] at hinj₁
-  have hX : ((((ρ + √(ρ ^ 2 - 4)) / 2 : ℝ) : ℂ) * exp (lowerLog ρ u₂) -
-      (((ρ - √(ρ ^ 2 - 4)) / 2 : ℝ) : ℂ)) ≠ 0 := fun h => by
-    rw [h, mul_zero] at hinj₂
-    exact ofReal_ne_zero.2 hκ.ne' hinj₂.symm
-  have h := mul_right_cancel₀ hX (hinj₁.trans hinj₂.symm)
-  exact mul_left_cancel₀ (ofReal_ne_zero.2 (hm.trans hlt).ne') (sub_right_inj.1 h)
+  have hX := right_ne_zero_of_mul (hinj₂.trans_ne (ofReal_ne_zero.2 hκ.ne'))
+  exact mul_left_cancel₀ (ofReal_ne_zero.2 (hm.trans hlt).ne')
+    (sub_right_inj.1 (mul_right_cancel₀ hX ((hζ ▸ hinj₁).trans hinj₂.symm)))
 
 open scoped Classical in
 /-- The solution `u(t)` of `φ(u) = t` with `Im u < 0`, `φ = quadraticOrbitComplexInverse ρ`

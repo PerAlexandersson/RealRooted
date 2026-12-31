@@ -277,21 +277,17 @@ theorem leadingCoeff_diffOp (w s : ι → ℝ) (hsum : ∑ i, w i = 1) (h : ℝ)
 /-- `M(D)` is bijective on polynomials. -/
 theorem diffOp_bijective (w s : ι → ℝ) (hsum : ∑ i, w i = 1) (h : ℝ) :
     Function.Bijective (diffOp (egfDenominator w s h)) := by
+  have hlc := leadingCoeff_diffOp w s hsum h
   refine ⟨LinearMap.ker_eq_bot.mp (LinearMap.ker_eq_bot'.mpr fun p hp => ?_), ?_⟩
-  · apply leadingCoeff_eq_zero.mp
-    rw [← leadingCoeff_diffOp w s hsum h, hp, leadingCoeff_zero]
-  · let S : Polynomial.Sequence ℝ :=
+  · exact leadingCoeff_eq_zero.mp (by rw [← hlc, hp, leadingCoeff_zero])
+  · have hne : ∀ n, diffOp (egfDenominator w s h) (X ^ n) ≠ 0 := fun n h0 => by
+      simpa [h0] using hlc (X ^ n)
+    let S : Polynomial.Sequence ℝ :=
       ⟨fun n => diffOp (egfDenominator w s h) (X ^ n), fun n => by
-        have hne : diffOp (egfDenominator w s h) (X ^ n) ≠ 0 := fun h0 => by
-          have := leadingCoeff_diffOp w s hsum h (X ^ n)
-          rw [h0, leadingCoeff_zero, leadingCoeff_X_pow] at this
-          exact zero_ne_one this
-        rw [degree_eq_natDegree hne, natDegree_diffOp w s hsum h, natDegree_X_pow]⟩
-    have hspan : Submodule.span ℝ (Set.range S) = ⊤ :=
-      S.span fun n => by
-        change IsUnit (diffOp (egfDenominator w s h) (X ^ n)).leadingCoeff
-        rw [leadingCoeff_diffOp w s hsum h, leadingCoeff_X_pow]
-        exact isUnit_one
+        rw [degree_eq_natDegree (hne n), natDegree_diffOp w s hsum h, natDegree_X_pow]⟩
+    have hspan := S.span fun n => by
+      change IsUnit (diffOp (egfDenominator w s h) (X ^ n)).leadingCoeff
+      simp only [hlc, leadingCoeff_X_pow, isUnit_one]
     rw [← LinearMap.range_eq_top, eq_top_iff, ← hspan, Submodule.span_le, Set.range_subset_iff]
     exact fun n => ⟨X ^ n, rfl⟩
 
@@ -316,19 +312,15 @@ theorem egfDenominator_mul_rowEGF (w s : ι → ℝ) (hsum : ∑ i, w i = 1) (h 
         PowerSeries.mk (fun n => C ((n.factorial : ℝ)⁻¹) * transform w s hsum h (X ^ n)) =
       PowerSeries.mk (fun n => C ((n.factorial : ℝ)⁻¹) * risingFactorialPolynomial h n) := by
   refine PowerSeries.ext fun n => ?_
-  rw [PowerSeries.coeff_mul, PowerSeries.coeff_mk]
   have hrow := transform_diffOp w s hsum h (X ^ n)
   rw [diffOp_X_pow, diffOpRow_eq, map_sum, basisTransform_X_pow] at hrow
-  rw [← hrow, Finset.mul_sum]
+  rw [PowerSeries.coeff_mul, PowerSeries.coeff_mk, ← hrow, Finset.mul_sum]
   refine sum_congr rfl fun ij hij => ?_
   have hij' := mem_antidiagonal.mp hij
+  have hc := (Nat.choose_pos (n := n) (k := ij.1) (by lia)).ne'
   rw [PowerSeries.coeff_map, PowerSeries.coeff_mk, linearMap_C_mul, ← mul_assoc, ← C_mul,
-    ← mul_assoc, ← C_mul]
-  refine congrArg (fun c => C c * transform w s hsum h (X ^ ij.2)) ?_
-  rw [factorial_eq_choose_mul hij']
-  have hc : (n.choose ij.1 : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by lia)).ne'
-  have h1 : (ij.1.factorial : ℝ) ≠ 0 := by positivity
-  have h2 : (ij.2.factorial : ℝ) ≠ 0 := by positivity
+    ← mul_assoc, ← C_mul, factorial_eq_choose_mul hij']
+  congr 2
   field_simp
 
 /-! ### Examples -/

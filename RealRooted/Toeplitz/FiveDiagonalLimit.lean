@@ -274,17 +274,13 @@ private theorem pairing_of_reciprocal (Q : ℂ[X]) (hN : Q.natDegree = 4) {γ : 
   obtain ⟨c0, c1, -, c3, c4⟩ := coeff_of_factor Q t _ w hf
   have hE4 : E4 w = γ ^ 4 := mul_left_cancel₀ ha (by rw [← c0, h0, c4]; ring)
   have hE3 : E3 w = γ ^ 2 * E1 w := mul_left_cancel₀ ha (by linear_combination c1 - h1 - γ ^ 2 * c3)
-  have hw0 (i : Fin 4) : w i ≠ 0 := by
-    have hprod : ∏ j, w j ≠ 0 := by
-      rw [Fin.prod_univ_four, show w 0 * w 1 * w 2 * w 3 = E4 w from rfl, hE4]
-      exact pow_ne_zero 4 hγ
-    exact Finset.prod_ne_zero_iff.1 hprod i (Finset.mem_univ i)
+  have hw0 (i : Fin 4) : w i ≠ 0 := fun h => hγ (pow_eq_zero_iff four_ne_zero |>.1 <|
+    hE4.symm.trans ((Fin.prod_univ_four w).symm.trans (Finset.prod_eq_zero (Finset.mem_univ i) h)))
   have hp := prod_div_eq (γ ^ 2) w w hw0 (by rw [hE3, hE4]; ring) (by rw [hE4]; ring)
     (by rw [hE3, hE4]; ring) (by rw [hE4]; ring)
   obtain ⟨e, he⟩ := exists_equiv_of_prod_eq ha (fun i => γ ^ 2 / w i) w (by rw [hp])
   refine ⟨e, fun i => ?_⟩
-  rw [← he i, norm_div, norm_pow]
-  field_simp [norm_ne_zero_iff.2 (hw0 (e i))]
+  simp [← he i, norm_ne_zero_iff.2 (hw0 (e i)), mul_div_cancel₀]
 
 /-- Anti-reciprocity of a real `Q` pairs the roots of `Q - t X²` by `z ↦ ρ² / conj z` when
 `Re t = Q.coeff 2`. -/

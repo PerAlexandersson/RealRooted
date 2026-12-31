@@ -268,19 +268,14 @@ theorem sub_mul_coeff_eq_sum (hT : IsTriangularOperator T) {n : ℕ} {E : K[X]}
     (diagEntry T n - diagEntry T j) * E.coeff j =
       ∑ r ∈ Finset.Ioc j n, (T (X ^ r)).coeff j * E.coeff r := by
   rcases lt_or_ge n j with hnj | hjn
-  · rw [coeff_eq_zero_of_natDegree_lt (hEn.trans_lt hnj), Finset.Ioc_eq_empty (by lia)]
-    simp
-  have hE : E.degree < ↑(n + 1) := degree_lt_succ_of_natDegree_le hEn
-  have h := coeff_linearMap_apply_eq_sum T hE j
+  · simp [coeff_eq_zero_of_natDegree_lt (hEn.trans_lt hnj), Finset.Ioc_eq_empty_of_le hnj.le]
+  have h := coeff_linearMap_apply_eq_sum T (degree_lt_succ_of_natDegree_le hEn) j
   rw [hTE, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, Finset.range_eq_Ico,
-    ← Finset.sum_Ico_consecutive _ (Nat.zero_le j) (by lia : j ≤ n + 1),
-    Finset.sum_eq_zero (fun i hi => by
-      rw [hT.coeff_apply_X_pow_of_lt (Finset.mem_Ico.1 hi).2, mul_zero]),
-    zero_add, Finset.sum_eq_sum_Ico_succ_bot (by lia : j < n + 1),
-    Finset.Ico_add_one_add_one_eq_Ioc] at h
-  have hdj : (T (X ^ j)).coeff j = diagEntry T j := rfl
-  rw [hdj] at h
-  rw [Finset.sum_congr rfl fun r _ => mul_comm _ _]
+    ← Finset.sum_subset (Finset.Ico_subset_Ico_left (Nat.zero_le j)) fun i hi hj => by
+      rw [hT.coeff_apply_X_pow_of_lt (not_le.1 fun hji =>
+        hj (Finset.mem_Ico.2 ⟨hji, (Finset.mem_Ico.1 hi).2⟩)), mul_zero],
+    Finset.sum_eq_sum_Ico_succ_bot (by lia : j < n + 1), Finset.Ico_add_one_add_one_eq_Ioc] at h
+  simp only [diagEntry, mul_comm] at h ⊢
   linear_combination h
 
 /-- **Exact coefficient formula** for `E_n`:
