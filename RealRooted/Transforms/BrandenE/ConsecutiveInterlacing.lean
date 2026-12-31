@@ -79,31 +79,25 @@ private theorem rootwiseLE_of_interlaces {p q : ℝ[X]} (hpI : IsRealRootedIn (I
     RootwiseLE ((X - C (-1)) * p) q ∧ RootwiseLE q (X * p) := by
   obtain ⟨⟨-, hqs⟩, ⟨hp0, -⟩, hdeg, rs, ss, hrs, hss, hrs_eq, hss_eq, hint⟩ := hpq
   rcases rs with _ | ⟨r, rs⟩
-  · have hcard := splits_iff_card_roots.mp hqs
-    rw [← hrs_eq] at hcard
-    simp only [Multiset.coe_nil, Multiset.card_zero] at hcard
+  · have := splits_iff_card_roots.mp hqs
+    simp only [← hrs_eq, Multiset.coe_nil, Multiset.card_zero] at this
     lia
-  have hq_sort := sort_roots_eq hrs hrs_eq
-  have hss_ge : ∀ x ∈ ss, (-1 : ℝ) ≤ x := fun x hx =>
-    (hpI.mem_of_mem_roots (by rw [← hss_eq]; exact Multiset.mem_coe.2 hx)).1
-  have hss_le : ∀ x ∈ ss, x ≤ 0 := fun x hx =>
-    (hpI.mem_of_mem_roots (by rw [← hss_eq]; exact Multiset.mem_coe.2 hx)).2
-  have hrs_le : ∀ x ∈ r :: rs, x ≤ 0 := fun x hx =>
-    (hqI.mem_of_mem_roots (by rw [← hrs_eq]; exact Multiset.mem_coe.2 hx)).2
+  have hss' : ∀ x ∈ ss, x ∈ Icc (-1 : ℝ) 0 := fun x hx =>
+    hpI.mem_of_mem_roots (hss_eq ▸ Multiset.mem_coe.2 hx)
+  have hrs' : ∀ x ∈ r :: rs, x ∈ Icc (-1 : ℝ) 0 := fun x hx =>
+    hqI.mem_of_mem_roots (hrs_eq ▸ Multiset.mem_coe.2 hx)
   have hlo : (((-1 : ℝ) :: ss : List ℝ) : Multiset ℝ) = ((X - C (-1)) * p).roots := by
-    rw [roots_mul (mul_ne_zero (X_sub_C_ne_zero _) hp0), roots_X_sub_C, ← hss_eq,
-      Multiset.singleton_add, Multiset.cons_coe]
-  have hhi : ((ss ++ [0] : List ℝ) : Multiset ℝ) = (X * p).roots := by
-    rw [roots_mul (mul_ne_zero X_ne_zero hp0), roots_X, ← hss_eq, ← Multiset.coe_add,
-      add_comm]
+    rw [roots_mul (mul_ne_zero (X_sub_C_ne_zero _) hp0), roots_X_sub_C, ← hss_eq]
     rfl
-  constructor
-  · rw [RootwiseLE, hq_sort, sort_roots_eq (List.pairwise_cons.2 ⟨hss_ge, hss⟩) hlo]
-    exact forall₂_cons_of_listInterlaces hint
-      (hqI.mem_of_mem_roots (by rw [← hrs_eq]; simp)).1
-  · rw [RootwiseLE, hq_sort, sort_roots_eq (List.pairwise_append.2 ⟨hss, by simp,
-      fun x hx y hy => by rw [List.mem_singleton.1 hy]; exact hss_le x hx⟩) hhi]
-    exact forall₂_append_of_listInterlaces hint hrs_le
+  have hhi : ((ss ++ [0] : List ℝ) : Multiset ℝ) = (X * p).roots := by
+    rw [roots_mul (mul_ne_zero X_ne_zero hp0), roots_X, ← hss_eq, add_comm]
+    rfl
+  rw [RootwiseLE, RootwiseLE, sort_roots_eq hrs hrs_eq,
+    sort_roots_eq (List.pairwise_cons.2 ⟨fun x hx => (hss' x hx).1, hss⟩) hlo,
+    sort_roots_eq (List.pairwise_append.2 ⟨hss, by simp,
+      fun x hx y hy => by rw [List.mem_singleton.1 hy]; exact (hss' x hx).2⟩) hhi]
+  exact ⟨forall₂_cons_of_listInterlaces hint (hrs' r (by simp)).1,
+    forall₂_append_of_listInterlaces hint fun x hx => (hrs' x hx).2⟩
 
 /-- The `E` transform of a monic polynomial has positive leading coefficient. -/
 private theorem hasPosLeadingCoeff_brandenE_of_monic {f : ℝ[X]} (hf : f.Monic) :

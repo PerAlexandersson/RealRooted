@@ -74,23 +74,15 @@ theorem separationDefect_on_zero_penalty (u : List ℝ)
     simp [w, input, List.map_append, List.prod_append, mul_assoc]
   have hpoly : input u = input w := heq.trans hw.symm
   have hsum : u.sum = (j : ℝ) + v.sum := by
-    have h := congrArg (fun p : ℝ[X] => p.roots.sum) hpoly
-    simpa [input_roots, w] using h
+    simpa [input_roots, w] using congrArg (fun p : ℝ[X] => p.roots.sum) hpoly
   have hsum2 : (u.map fun x => x ^ 2).sum = (j : ℝ) + (v.map fun x => x ^ 2).sum := by
     have h := congrArg (fun p : ℝ[X] => (p.roots.map fun x => x ^ 2).sum) hpoly
     simpa [input_roots, w] using h
   have hF : separationDefect j m t u = (v.map fun x => (x - t) ^ 2).sum := by
     rw [separationDefect, hsum, hsum2, sum_sq_sub, hvlen]
     ring
-  have hnn : 0 ≤ (v.map fun x => (x - t) ^ 2).sum := by
-    apply List.sum_nonneg
-    intro x hx
-    obtain ⟨z, _, rfl⟩ := List.mem_map.mp hx
-    exact sq_nonneg _
-  refine ⟨by rwa [hF], ?_⟩
-  intro hzero
-  have hv := input_eq_power_of_sum_sq_zero v t (hF.symm.trans hzero)
-  rw [heq, hv, hvlen]
+  refine ⟨hF ▸ List.sum_nonneg (by simp [sq_nonneg]), fun hzero => ?_⟩
+  rw [heq, input_eq_power_of_sum_sq_zero v t (hF.symm.trans hzero), hvlen]
 
 end
 

@@ -55,33 +55,24 @@ open PowerSeries
 vanishes. -/
 private lemma eq_zero_of_derivative_eq {D E : ℝ⟦X⟧} (hE : constantCoeff E = 0)
     (hD0 : constantCoeff D = 0) (h : (1 - E) * d⁄dX D + (D + D) = 0) : D = 0 := by
-  have key : ∀ n, ∀ j ≤ n, coeff j D = 0 := by
-    intro n
-    induction n with
-    | zero =>
-      intro j hj
-      rw [Nat.le_zero.1 hj, coeff_zero_eq_constantCoeff_apply, hD0]
-    | succ n ih =>
-      intro j hj
-      rcases Nat.lt_or_eq_of_le hj with hj | rfl
-      · exact ih j (by lia)
-      · have hc := congrArg (coeff n) h
-        have hsum : coeff n (E * d⁄dX D) = 0 := by
-          rw [coeff_mul]
-          refine Finset.sum_eq_zero fun p hp => ?_
-          rcases Nat.eq_zero_or_pos p.1 with h0 | hpos
-          · rw [h0, coeff_zero_eq_constantCoeff_apply, hE, zero_mul]
-          · have : p.2 + 1 ≤ n := by
-              have := Finset.mem_antidiagonal.1 hp
-              lia
-            rw [coeff_derivative, ih _ this, zero_mul, mul_zero]
-        rw [sub_mul, one_mul, map_add, map_sub, hsum, map_add, ih n le_rfl, coeff_derivative,
-          map_zero] at hc
-        have hn : ((n : ℝ) + 1) ≠ 0 := by positivity
-        have : coeff (n + 1) D * ((n : ℝ) + 1) = 0 := by linarith
-        exact (mul_eq_zero.1 this).resolve_right hn
   ext n
-  simpa using key n n le_rfl
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rcases n with _ | n
+    · simpa using hD0
+    · have hc := congrArg (coeff n) h
+      have hsum : coeff n (E * d⁄dX D) = 0 := by
+        rw [coeff_mul]
+        refine Finset.sum_eq_zero fun p hp => ?_
+        rcases Nat.eq_zero_or_pos p.1 with h0 | hpos
+        · rw [h0, coeff_zero_eq_constantCoeff_apply, hE, zero_mul]
+        · have := Finset.mem_antidiagonal.1 hp
+          rw [coeff_derivative, ih (p.2 + 1) (by lia), map_zero, zero_mul, mul_zero]
+      rw [sub_mul, one_mul, map_add, map_sub, hsum, map_add, ih n n.lt_succ_self, coeff_derivative,
+        map_zero] at hc
+      have : coeff (n + 1) D * ((n : ℝ) + 1) = 0 := by linarith
+      rw [map_zero]
+      exact (mul_eq_zero.1 this).resolve_right (by positivity)
 
 /-- At `ρ = 2` the inverse series satisfies `u = X + u²`. -/
 private lemma inverseSeries_two : inverseSeries 2 = X + inverseSeries 2 ^ 2 := by

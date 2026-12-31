@@ -31,26 +31,20 @@ theorem preservesExactDegree_of_tests_omitted_point (n : ℕ) (J : Set ℝ) (a :
   let S : degreeLT ℂ (n + 1) →ₗ[ℂ] ℂ[X] :=
     (mobiusTransformLinearMap D (a : ℂ) 1 1 0).comp T
   have hS (p : ℂ[X]) : extend n S p = poleTransform D a (extend n T p) := rfl
+  have h (i j m : ℕ) (hsum : i + j + m = n) (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :=
+    (admissible_iff_poleTransform D a J ha _ (hbound (truncate n _))).mp (htest i j m hsum t ht)
   have htestS : PassesTests n (poleTarget a J) (extend n S) := by
     intro i j m hsum t ht
     rw [hS]
-    have h := (admissible_iff_poleTransform D a J ha _ (hbound (truncate n _))).mp
-      (htest i j m hsum t ht)
-    rcases h with hz | hd
-    · exact Or.inl hz
-    · exact hd.2
+    exact (h i j m hsum t ht).elim Or.inl fun hd => hd.2
   have hexact : ∀ i j m : ℕ, i + j + m = n → ∀ t ∈ Icc (0 : ℝ) 1,
       extend n S (X ^ i * (X - 1) ^ j * (X - C (t : ℂ)) ^ m) ≠ 0 →
         (extend n S (X ^ i * (X - 1) ^ j * (X - C (t : ℂ)) ^ m)).natDegree = D := by
     intro i j m hsum t ht hne
     rw [hS] at hne ⊢
-    have h := (admissible_iff_poleTransform D a J ha _ (hbound (truncate n _))).mp
-      (htest i j m hsum t ht)
-    exact (h.resolve_left hne).1
-  intro p hpm hpd hpr
-  have h := fixed_degree_tests_suffice n D (poleTarget a J) S htestS hexact p hpm hpd hpr
-  apply (admissible_iff_poleTransform D a J ha (T p) (hbound p)).mpr
-  exact h
+    exact ((h i j m hsum t ht).resolve_left hne).1
+  exact fun p hpm hpd hpr => (admissible_iff_poleTransform D a J ha (T p) (hbound p)).mpr
+    (fixed_degree_tests_suffice n D (poleTarget a J) S htestS hexact p hpm hpd hpr)
 
 /-- Theorem 1.1 for any real target with a specified omitted point,
 including empty, unbounded, nonclosed and disconnected targets. -/

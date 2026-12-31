@@ -231,27 +231,21 @@ theorem derivative_finiteFreeAdditiveEigenpoly (hg : g.Monic) (hgD : g.natDegree
       C ((m : ℝ) + 1) * finiteFreeAdditiveEigenpoly D g c m := by
   obtain ⟨hEm, hEn, hUE⟩ := finiteFreeAdditiveEigenpoly_spec hg hgD hc hm
   set E := finiteFreeAdditiveEigenpoly D g c (m + 1) with hEdef
-  have hc0 : c ≠ 0 := (one_pos.trans hc).ne'
   have hm1 : ((m : ℝ) + 1) ≠ 0 := by positivity
-  have hdeg : (derivative E).natDegree ≤ m := (natDegree_derivative_le E).trans (by lia)
   have hcoeff : (derivative E).coeff m = (m : ℝ) + 1 := by
     rw [coeff_derivative, ← hEn, hEm.coeff_natDegree, one_mul]
-  -- `U E' = c ^ m E'`
+  have hd : (derivative E).natDegree = m := le_antisymm
+    ((natDegree_derivative_le E).trans (by lia)) (le_natDegree_of_ne_zero (by rwa [hcoeff]))
   have hUd : finiteFreeAdditiveEigenOperator D g c (derivative E) = c ^ m • derivative E := by
-    have h := derivative_finiteFreeAdditiveEigenOperator (g := g) (c := c) (hEn.le.trans hm)
-    rw [hUE, smul_eq_C_mul, derivative_C_mul, pow_succ, C_mul, mul_comm (C (c ^ m)),
-      mul_assoc] at h
-    have h' := congrArg (fun p => C c⁻¹ * p) h
-    simp only [← mul_assoc, ← C_mul, inv_mul_cancel₀ hc0, C_1, one_mul] at h'
-    rw [smul_eq_C_mul, h']
+    refine mul_left_cancel₀ (C_ne_zero.2 (one_pos.trans hc).ne') ?_
+    rw [← derivative_finiteFreeAdditiveEigenOperator (hEn.le.trans hm), hUE, smul_eq_C_mul,
+      smul_eq_C_mul, derivative_C_mul, pow_succ, C_mul]
+    ring
   have hG : C ((m : ℝ) + 1)⁻¹ * derivative E = finiteFreeAdditiveEigenpoly D g c m := by
     refine eq_finiteFreeAdditiveEigenpoly hg hgD hc (by lia) ?_ ?_ ?_
-    · rw [Monic, leadingCoeff, natDegree_C_mul (inv_ne_zero hm1)]
-      have hd : (derivative E).natDegree = m :=
-        le_antisymm hdeg (le_natDegree_of_ne_zero (by rw [hcoeff]; exact hm1))
-      rw [hd, coeff_C_mul, hcoeff, inv_mul_cancel₀ hm1]
-    · rw [natDegree_C_mul (inv_ne_zero hm1)]
-      exact le_antisymm hdeg (le_natDegree_of_ne_zero (by rw [hcoeff]; exact hm1))
+    · exact monic_C_mul_of_mul_leadingCoeff_eq_one
+        (by rw [leadingCoeff, hd, hcoeff, inv_mul_cancel₀ hm1])
+    · rw [natDegree_C_mul (inv_ne_zero hm1), hd]
     · rw [← smul_eq_C_mul, map_smul, hUd, smul_comm]
   rw [← hG, ← mul_assoc, ← C_mul, mul_inv_cancel₀ hm1, C_1, one_mul]
 
