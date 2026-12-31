@@ -89,17 +89,12 @@ theorem endpoint_factors_dvd_of_penalty_zero (u : List ℝ)
     (hH : endpointPenalty u.length j m (input u) = 0) :
     X ^ i * (X - 1) ^ j ∣ input u := by
   rw [input_eq_sum]
-  apply dvd_sum
-  intro k _
+  refine dvd_sum fun k _ => ?_
   by_cases hk : (k : ℕ) < j ∨ j + m < k
-  · rw [weights_eq_zero_of_endpointPenalty_zero u hu j m hH k hk, zero_smul]
-    exact dvd_zero _
-  · have hkj : j ≤ (k : ℕ) := by lia
-    have hki : i ≤ u.length - (k : ℕ) := by lia
-    have hpow : X ^ i * (X - 1) ^ j ∣ endpoint u.length k :=
-      mul_dvd_mul (pow_dvd_pow (X : ℝ[X]) hki) (pow_dvd_pow (X - 1 : ℝ[X]) hkj)
-    rw [smul_eq_C_mul]
-    exact dvd_mul_of_dvd_right hpow _
+  · simp [weights_eq_zero_of_endpointPenalty_zero u hu j m hH k hk]
+  · rw [smul_eq_C_mul]
+    exact dvd_mul_of_dvd_right (mul_dvd_mul (pow_dvd_pow X (by lia))
+      (pow_dvd_pow (X - 1) (by lia))) _
 
 /-- The penalty reads the forbidden endpoint coordinate on each basis
 vector (`t:sharp`). -/

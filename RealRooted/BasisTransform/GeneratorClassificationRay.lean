@@ -231,20 +231,16 @@ most one. -/
 theorem natDegree_differentialCoefficient_log_two_le (T : Module.End ℝ ℝ[X]) (N : ℕ)
     (hT : ∀ n ≤ N, (T (X ^ n)).Monic ∧ (T (X ^ n)).natDegree = n) (hN : 2 ≤ N) :
     (differentialCoefficient (finiteEndomorphismLog N T) 2).natDegree ≤ 1 := by
-  have h := sum_differentialCoefficient_X_pow (finiteEndomorphismLog N T) 2
   have h2 : 2 * differentialCoefficient (finiteEndomorphismLog N T) 2 =
-      finiteEndomorphismLog N T (X ^ 2) -
-        2 * X * C ((finiteEndomorphismLog N T X).coeff 0) := by
-    rw [← h]
+      finiteEndomorphismLog N T (X ^ 2) - 2 * X * C ((finiteEndomorphismLog N T X).coeff 0) := by
+    rw [← sum_differentialCoefficient_X_pow (finiteEndomorphismLog N T) 2]
     simp [Fin.sum_univ_succ, differentialCoefficient_log_zero T N hT,
       differentialCoefficient_log_one T N hT (by lia)]
     ring
   have hd := natDegree_le_of_mem_degreeLT (finiteEndomorphismLog_mem_degreeLT T N hT hN
     (X_pow_mem_degreeLT 2))
-  have hle : (C 2 * differentialCoefficient (finiteEndomorphismLog N T) 2).natDegree ≤ 1 := by
-    rw [map_ofNat C 2, h2, mul_comm (2 * X), ← mul_assoc, ← map_ofNat C 2, ← C_mul]
-    exact (natDegree_sub_le _ _).trans (max_le hd ((natDegree_C_mul_le _ _).trans natDegree_X_le))
-  rwa [natDegree_C_mul (by norm_num)] at hle
+  rw [← natDegree_C_mul (a := (2 : ℝ)) (by norm_num), map_ofNat C 2, h2]
+  exact (natDegree_sub_le _ _).trans (max_le hd (by compute_degree))
 
 /-- If the zeroth and all differential coefficients of order at least three vanish, the map
 is a second-order differential operator on the degree-`N` space. -/
@@ -416,17 +412,13 @@ private theorem finiteEndomorphismExp_X_pow_ray {Λ : Module.End ℝ ℝ[X]} {N 
     finiteEndomorphismExp N t Λ (X ^ n) = raySemigroupBasis a b t n := by
   ext k
   by_cases hk : k ≤ n
-  · rw [coeff_finiteEndomorphismExp_X_pow_ray hΛ t hn hk]
-    have h := coeff_raySemigroupBasis a b t n (d := n - k) (by lia)
-    rw [Nat.sub_sub_self hk] at h
-    exact h.symm
+  · rw [coeff_finiteEndomorphismExp_X_pow_ray hΛ t hn hk,
+      ← coeff_raySemigroupBasis a b t n (d := n - k) (by lia), Nat.sub_sub_self hk]
   · rw [coeff_eq_zero_of_natDegree_lt (p := raySemigroupBasis a b t n)
       (by rw [raySemigroupBasis_natDegree]; lia), finiteEndomorphismExp_apply, finsetSum_coeff]
     refine sum_eq_zero fun j _ => ?_
-    rw [pow_apply_X_pow_ray hΛ hn, coeff_C_mul, coeff_C_mul, coeff_X_pow]
-    split_ifs with h
-    · lia
-    · ring
+    rw [pow_apply_X_pow_ray hΛ hn, coeff_C_mul, coeff_C_mul, coeff_X_pow, ite_eq_right (by lia),
+      mul_zero, mul_zero]
 
 /-- If the finite logarithm is the ray generator `a D + b X D²` on the degree-`N` space, every
 finite power is the explicit ray semigroup there. No sign or monicity assumption is needed. -/

@@ -95,18 +95,14 @@ private theorem finiteEndomorphismExp_add_apply {N : ℕ} {A B : Module.End ℝ 
     (hp : p ∈ degreeLT ℝ (N + 1)) :
     finiteEndomorphismExp N t (A + B) p =
       finiteEndomorphismExp N t A (finiteEndomorphismExp N t B p) := by
-  have hS : IsLowering N (A + B) := fun n hn q hq =>
-    Submodule.add_mem _ (hA n hn q hq) (hB n hn q hq)
-  have hres : degreeRestriction N (A + B) hS.mapsTo =
-      degreeRestriction N A hA.mapsTo + degreeRestriction N B hB.mapsTo :=
-    LinearMap.ext fun q => Subtype.ext rfl
   have hc : Commute (degreeRestriction N A hA.mapsTo) (degreeRestriction N B hB.mapsTo) :=
     LinearMap.ext fun q => Subtype.ext (LinearMap.congr_fun hAB.eq q.1)
   have h := congrArg Subtype.val (LinearMap.congr_fun (IsNilpotent.exp_add_of_commute
     ((hc.smul_left t).smul_right t) (hA.isNilpotent_smul t) (hB.isNilpotent_smul t)) ⟨p, hp⟩)
-  rw [← smul_add, ← hres, mul_apply_eq_comp] at h
-  rw [← coe_exp_smul_degreeRestriction hS t ⟨p, hp⟩, h, coe_exp_smul_degreeRestriction hA t,
-    coe_exp_smul_degreeRestriction hB t]
+  rw [← smul_add, mul_apply_eq_comp] at h
+  simpa only [coe_exp_smul_degreeRestriction hA, coe_exp_smul_degreeRestriction hB] using
+    (coe_exp_smul_degreeRestriction (L := A + B) (fun n hn q hq =>
+      Submodule.add_mem _ (hA n hn q hq) (hB n hn q hq)) t ⟨p, hp⟩).symm.trans h
 
 /-- Truncated exponentials only depend on the generator on the finite degree space. -/
 private theorem finiteEndomorphismExp_congr {N : ℕ} {L L' : Module.End ℝ ℝ[X]}
@@ -155,13 +151,9 @@ private theorem finiteEndomorphismExp_smul_derivative (N : ℕ) (t a : ℝ) {p :
   refine sum_congr rfl fun j _ => ?_
   rw [_root_.smul_pow, LinearMap.smul_apply, coeff_C_mul, AddMonoidAlgebra.coeff_smul_apply,
     smul_eq_mul, pow_apply_eq_iterate, coeff_iterate_derivative, hasseDeriv_coeff, nsmul_eq_mul,
-    Nat.descFactorial_eq_factorial_mul_choose,
-    show (n + j).choose j = (j + n).choose n by rw [add_comm, Nat.choose_symm_add],
-    add_comm n j]
-  have hf : (j.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr j.factorial_ne_zero
-  push_cast
+    Nat.descFactorial_eq_factorial_mul_choose, ← Nat.choose_symm_add (a := n) (b := j),
+    add_comm n j, Nat.cast_mul, mul_pow]
   field_simp
-  ring
 
 /-- The exponential of `-c D²` is the heat operator `gaussianHeat (-t c)` on the finite
 degree space. -/

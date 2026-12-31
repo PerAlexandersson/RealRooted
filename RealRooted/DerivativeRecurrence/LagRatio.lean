@@ -649,19 +649,12 @@ theorem eq_rootPoly {F : ℝ[X]} (hF : F ≠ 0) (hs : F.Splits)
     (hd : ∀ x, F.eval x = 0 → F.derivative.eval x ≠ 0) :
     F = rootPoly F.leadingCoeff F.roots.toFinset ∧ #F.roots.toFinset = F.natDegree := by
   have hnodup : F.roots.Nodup := by
-    rw [Multiset.nodup_iff_count_le_one]
-    intro x
-    rw [count_roots]
-    by_contra h
-    have hx := (one_lt_rootMultiplicity_iff_isRoot hF).mp (not_le.mp h)
+    refine Multiset.nodup_iff_count_le_one.2 fun x => not_lt.1 fun h => ?_
+    have hx := (one_lt_rootMultiplicity_iff_isRoot hF).mp (by rwa [count_roots] at h)
     exact hd x hx.1 hx.2
-  constructor
-  · conv_lhs => rw [hs.eq_prod_roots]
-    rw [rootPoly_def, prod_multiset_map_count]
-    congr 1
-    refine prod_congr rfl fun s hs' => ?_
-    rw [Multiset.count_eq_one_of_mem hnodup (Multiset.mem_toFinset.mp hs'), pow_one]
-  · rw [Multiset.toFinset_card_of_nodup hnodup, ← hs.natDegree_eq_card_roots]
+  refine ⟨?_, by rw [Multiset.toFinset_card_of_nodup hnodup, ← hs.natDegree_eq_card_roots]⟩
+  rw [rootPoly, Multiset.toFinset_val, Multiset.dedup_eq_self.2 hnodup]
+  exact hs.eq_prod_roots
 
 /-- What is known about two consecutive rows. The first one has `n` zeros. The number `l₀` is a
 lower bound for the quotient of the coefficients of degree `n + 1` and `n`. -/

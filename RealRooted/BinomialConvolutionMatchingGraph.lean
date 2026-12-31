@@ -241,17 +241,13 @@ theorem natDegree_decoratedMatchingPolynomial_le (γ : ℝ) (r : ι → ℝ) (S 
   | H S ih =>
     rcases S.eq_empty_or_nonempty with rfl | ⟨v, hv⟩
     · simp [decoratedMatchingPolynomial_empty]
-    · have hvT : v ∉ S.erase v := notMem_erase v S
-      rw [← insert_erase hv, decoratedMatchingPolynomial_insert γ r hvT,
-        card_insert_of_notMem hvT]
-      refine natDegree_add_le_of_degree_le ?_ ?_
-      · exact (natDegree_mul_le_of_le (by compute_degree!) (ih _ (erase_ssubset hv))).trans
-          (by lia)
-      · refine natDegree_sum_le_of_forall_le _ _ fun i hi => ?_
-        have h := ih _ ((erase_ssubset hi).trans (erase_ssubset hv))
-        have hc := card_erase_le (s := S.erase v) (a := i)
-        exact (natDegree_mul_le_of_le ((natDegree_C_mul_le γ X).trans natDegree_X_le) h).trans
-          (by lia)
+    · rw [← insert_erase hv, decoratedMatchingPolynomial_insert γ r (notMem_erase v S),
+        card_insert_of_notMem (notMem_erase v S)]
+      refine natDegree_add_le_of_degree_le ?_ (natDegree_sum_le_of_forall_le _ _ fun i hi => ?_)
+      · exact (natDegree_mul_le_of_le (by compute_degree!) (ih _ (erase_ssubset hv))).trans (by lia)
+      · exact (natDegree_mul_le_of_le (by compute_degree!)
+          (ih _ ((erase_ssubset hi).trans (erase_ssubset hv)))).trans
+          (by linarith [card_erase_le (s := S.erase v) (a := i)])
 
 /-- Decorated matching polynomials have nonnegative coefficients for nonnegative weights. -/
 theorem hasNonnegCoeffs_decoratedMatchingPolynomial {γ : ℝ} (hγ : 0 ≤ γ) {r : ι → ℝ}

@@ -334,14 +334,8 @@ theorem eulerDeriv_eval₂ (n : ℕ) (i : Fin n) (P : MvPolynomial (Fin n) K) :
       MvPolynomial.eval₂_zero, mul_zero]
   | add P Q hP hQ => simp only [MvPolynomial.eval₂_add, map_add, hP, hQ, mul_add]
   | mul_X P j hP =>
-    simp only [MvPolynomial.eval₂_mul, MvPolynomial.eval₂_X, Derivation.leibniz, smul_eq_mul, hP,
-      eulerDeriv_X, MvPolynomial.eval₂_add]
-    by_cases h : i = j
-    · subst h
-      simp only [↓reduceIte, MvPolynomial.pderiv_X_self, MvPolynomial.eval₂_one]
-      ring
-    · simp only [h, ↓reduceIte, MvPolynomial.pderiv_X_of_ne (Ne.symm h),
-        MvPolynomial.eval₂_zero]
-      ring
+    obtain rfl | h := eq_or_ne i j <;>
+    simp [Derivation.leibniz, eulerDeriv_X, MvPolynomial.pderiv_X, eq_comm, mul_add, mul_comm,
+      mul_left_comm, add_comm, *]
 
 end IteratedLaurentSeries

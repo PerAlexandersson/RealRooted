@@ -1071,17 +1071,13 @@ private theorem eq_of_opposite (Q : ℝ[X]) (hN : Q.natDegree = 4)
     (h₁' : Q.eval r' = t' * r' ^ 2) (h₂' : Q.eval (-r') = t' * r' ^ 2) : t = t' := by
   obtain ⟨e₁, e₂⟩ := eval_add_eval_neg Q hN r
   obtain ⟨e₁', e₂'⟩ := eval_add_eval_neg Q hN r'
-  have k : r * (Q.coeff 1 + Q.coeff 3 * r ^ 2) = 0 := by linarith
-  have k' : r' * (Q.coeff 1 + Q.coeff 3 * r' ^ 2) = 0 := by linarith
-  have o := (mul_eq_zero.1 k).resolve_left hr
-  have o' := (mul_eq_zero.1 k').resolve_left hr'
+  have o : Q.coeff 1 + Q.coeff 3 * r ^ 2 = 0 := mul_left_cancel₀ hr (by linarith)
+  have o' : Q.coeff 1 + Q.coeff 3 * r' ^ 2 = 0 := mul_left_cancel₀ hr' (by linarith)
   have h3 : Q.coeff 3 ≠ 0 := fun h3 => hodd ⟨by rw [h3] at o; linarith, h3⟩
   have hsq : r' ^ 2 = r ^ 2 := mul_left_cancel₀ h3 (by linarith)
-  have ht : t * r ^ 2 = Q.coeff 0 + Q.coeff 2 * r ^ 2 + Q.coeff 4 * (r ^ 2) ^ 2 := by
-    rw [← h₁, e₁, o, mul_zero, add_zero]
-  have ht' : t' * r ^ 2 = Q.coeff 0 + Q.coeff 2 * r ^ 2 + Q.coeff 4 * (r ^ 2) ^ 2 := by
-    rw [← hsq, ← h₁', e₁', o', mul_zero, add_zero]
-  exact mul_right_cancel₀ (pow_ne_zero 2 hr) (ht.trans ht'.symm)
+  refine mul_right_cancel₀ (pow_ne_zero 2 hr) ?_
+  linear_combination e₁ - e₁' + h₁' - h₁ + r * o - r' * o' +
+    (t' - Q.coeff 2 - Q.coeff 4 * (r ^ 2 + r' ^ 2)) * hsq
 
 /-- **Ullman's connectedness for real five-diagonal symbols: an interior point.** Let `Q` be a
 real non-symmetrizable quartic with `Q(0) ≠ 0` and real limiting spectrum `Λ`. Then `Λ ∩ ℝ`

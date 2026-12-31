@@ -123,15 +123,11 @@ private theorem mulVec_laurentSection_eq_coeff (Q : ℂ[X]) (r n : ℕ) (v : Fin
   rw [show Q * (C (v b) * X ^ (b : ℕ)) = C (v b) * (X ^ (b : ℕ) * Q) by ring, coeff_C_mul,
     coeff_X_pow_mul']
   simp only [laurentSection, bandedSymbol]
-  split_ifs with h1 h2 h2
-  · exfalso
-    lia
-  · simp
-  · rw [mul_comm]
+  by_cases h : (b : ℕ) ≤ i + r
+  · rw [ite_eq_left h, ite_eq_right (by lia), mul_comm]
     congr 2
     lia
-  · exfalso
-    lia
+  · rw [ite_eq_right h, ite_eq_left (by lia), mul_zero, zero_mul]
 
 /-- **All-size norm bound for banded Toeplitz sections.** Let `deg Q ≤ 2r`, and suppose that
 `|Q| ≤ L` on the unit circle, with `|Q| < L` wherever a fixed nonzero polynomial `F` does not

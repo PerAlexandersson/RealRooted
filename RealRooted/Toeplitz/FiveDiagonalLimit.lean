@@ -234,17 +234,13 @@ private theorem exists_equiv_of_prod_eq {N : ℕ} {a : ℂ} (ha : a ≠ 0) (v w 
     ∃ e : Fin N ≃ Fin N, ∀ i, v (e i) = w i := by
   classical
   have hroots (u : Fin N → ℂ) : (C a * ∏ i, (X - C (u i))).roots = Finset.univ.val.map u := by
-    have hm := roots_multiset_prod_X_sub_C (Finset.univ.val.map u)
-    simp only [Multiset.map_map, Function.comp_def] at hm
-    rw [roots_C_mul _ ha, Finset.prod_eq_multiset_prod]
-    exact hm
+    simpa [roots_C_mul _ ha, Finset.prod_eq_multiset_prod, Function.comp_def] using
+      roots_multiset_prod_X_sub_C (Finset.univ.val.map u)
   have hm := congrArg roots h
   rw [hroots, hroots] at hm
   have hc (c : ℂ) : Fintype.card {i // w i = c} = Fintype.card {i // v i = c} := by
-    have hcount := congrArg (Multiset.count c) hm
-    rw [Multiset.count_map, Multiset.count_map] at hcount
-    rw [Fintype.card_subtype, Fintype.card_subtype]
-    simpa [Finset.card, Finset.filter_val, eq_comm] using hcount.symm
+    simpa [Multiset.count_map, Fintype.card_subtype, Finset.card, Finset.filter_val, eq_comm]
+      using (congrArg (Multiset.count c) hm).symm
   exact ⟨Equiv.ofFiberEquiv fun c => Fintype.equivOfCardEq (hc c), Equiv.ofFiberEquiv_map _⟩
 
 /-- A root of `Q - t X²` appears in any factorization. -/
@@ -380,16 +376,11 @@ private theorem eval_mul_exp_cos (Q : ℂ[X]) (hN : Q.natDegree ≤ 4) {γ : ℂ
         2 * γ ^ 2 * Q.coeff 4 * Real.cos (2 * θ)) := by
   rw [eval_mul_of_mul_eq_one Q hN (ε := 1) (by rw [h0]; ring) (by rw [h1]; ring)
     (exp_mul_exp_neg θ)]
-  have c1 : (2 : ℂ) * (Real.cos θ : ℂ) =
-      Complex.exp (θ * Complex.I) + Complex.exp (-(θ : ℂ) * Complex.I) := by
-    rw [Complex.ofReal_cos, Complex.two_cos]
-  have c2 : (2 : ℂ) * (Real.cos (2 * θ) : ℂ) =
-      Complex.exp (θ * Complex.I) ^ 2 + Complex.exp (-(θ : ℂ) * Complex.I) ^ 2 := by
-    rw [Complex.ofReal_cos, Complex.two_cos, ← Complex.exp_nat_mul, ← Complex.exp_nat_mul]
-    push_cast
-    ring_nf
-  linear_combination (-(γ * Complex.exp (θ * Complex.I)) ^ 2 * γ * Q.coeff 3) * c1 -
-    ((γ * Complex.exp (θ * Complex.I)) ^ 2 * γ ^ 2 * Q.coeff 4) * c2
+  push_cast [Real.cos_two_mul]
+  linear_combination (-(γ * Complex.exp (θ * Complex.I)) ^ 2 * γ * (Q.coeff 3 + γ * Q.coeff 4 *
+      (Complex.exp (θ * Complex.I) + Complex.exp (-(θ : ℂ) * Complex.I) + 2 * Complex.cos θ))) *
+    Complex.two_cos (θ : ℂ) - 2 * (γ * Complex.exp (θ * Complex.I)) ^ 2 * γ ^ 2 * Q.coeff 4 *
+    exp_mul_exp_neg θ
 
 /-- An anti-reciprocal quartic on the circle of radius `‖γ‖`. -/
 private theorem eval_mul_exp_sin (Q : ℂ[X]) (hN : Q.natDegree ≤ 4) {γ : ℂ}

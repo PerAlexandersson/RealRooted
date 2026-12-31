@@ -254,17 +254,11 @@ private theorem hasNonnegCoeffs_iterate_derivative {p : ℝ[X]} (hp : HasNonnegC
 private theorem mul_eval_derivative_le {p : ℝ[X]} (hp : HasNonnegCoeffs p) {d : ℕ}
     (hd : p.natDegree ≤ d) {x : ℝ} (hx : 0 ≤ x) :
     x * (derivative p).eval x ≤ d * p.eval x := by
-  have hq : HasNonnegCoeffs (C (d : ℝ) * p - X * derivative p) := by
-    intro n
-    rcases n with _ | n
-    · simp only [coeff_sub, coeff_C_mul, coeff_X_mul_zero, sub_zero]
-      exact mul_nonneg (Nat.cast_nonneg _) (hp 0)
-    · rw [coeff_sub, coeff_C_mul, coeff_X_mul, coeff_derivative]
-      by_cases hn : n + 1 ≤ d
-      · have h : ((n : ℝ) + 1) ≤ d := by exact_mod_cast hn
-        nlinarith [hp (n + 1)]
-      · rw [coeff_eq_zero_of_natDegree_lt (by lia)]
-        simp
+  have hq : HasNonnegCoeffs (C (d : ℝ) * p - X * derivative p) := fun n => by
+    rw [coeff_sub, coeff_C_mul, coeff_X_mul_derivative, ← sub_mul]
+    by_cases hn : n ≤ d
+    · exact mul_nonneg (sub_nonneg.2 (by exact_mod_cast hn)) (hp n)
+    · rw [coeff_eq_zero_of_natDegree_lt (by lia), mul_zero]
   have := hq.eval_nonneg hx
   simp only [eval_sub, eval_mul, eval_C, eval_X] at this
   linarith

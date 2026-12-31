@@ -202,17 +202,11 @@ private theorem isBigO_inv_affine {s δ : ℝ} (hδ : δ ≠ 0) :
   refine IsBigO.of_bound (2 / |δ|) ?_
   filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop (2 * |s| / |δ| + 1)]
     with N hN
-  have hNpos : (0 : ℝ) < N := by
-    have : 0 ≤ 2 * |s| / |δ| := by positivity
-    linarith
+  have hNpos : (0 : ℝ) < N := by linarith [show 0 ≤ 2 * |s| / |δ| by positivity]
   have h1 : 2 * |s| ≤ N * |δ| := (div_le_iff₀ hδ').1 (by linarith)
-  have h2 : N * |δ| ≤ |s + N * δ| + |s| := by
-    have := abs_sub_abs_le_abs_sub (N * δ) (-s)
-    rw [abs_mul, Nat.abs_cast, abs_neg, sub_neg_eq_add, add_comm (N * δ)] at this
-    linarith
+  have h2 : N * |δ| ≤ |s + N * δ| + |s| := by simpa using abs_sub (s + N * δ) s
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_inv, abs_inv, Nat.abs_cast]
-  calc |s + N * δ|⁻¹ ≤ (N * |δ| / 2)⁻¹ := inv_anti₀ (by positivity) (by linarith)
-    _ = 2 / |δ| * (N : ℝ)⁻¹ := by ring
+  exact (inv_anti₀ (by positivity) (by linarith : N * |δ| / 2 ≤ _)).trans_eq (by ring)
 
 /-- The expansion (6) of issue #2150 with the remainder `O(N⁻¹)`: for a nonzero cap slope
 `δ`, `W_N = (N δ + C₀ - h 1_{δ > 0})² / (4 h) + eta + O(N⁻¹)`. -/

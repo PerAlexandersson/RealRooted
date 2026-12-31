@@ -284,16 +284,12 @@ theorem eventually_quadraticOrbitInverse_invFun :
         (Function.invFun (quadraticOrbitInverse quadraticOrbitRhoStar) y) = y := by
   obtain ⟨hρ0, -, -, -, -, -⟩ := strip_facts le_rfl rhoStar_lt_two
   obtain ⟨hφa, -, -, -⟩ := critical_values le_rfl rhoStar_lt_two quadraticOrbitStripParam_rhoStar
-  have hmono := strictMono_quadraticOrbitInverse_rhoStar
-  set φ := quadraticOrbitInverse quadraticOrbitRhoStar with hφdef
-  set a := quadraticOrbitStripCriticalPoint quadraticOrbitRhoStar with hadef
-  have hc : ContinuousOn φ (Icc (a - 1) (a + 1)) := fun x _ =>
-    (hasDerivAt_quadraticOrbitInverse hρ0.le rhoStar_lt_two x).continuousAt.continuousWithinAt
-  have hlo : φ (a - 1) < φ a := hmono (by linarith)
-  have hhi : φ a < φ (a + 1) := hmono (by linarith)
-  rw [hφa] at hlo hhi
-  filter_upwards [Ioo_mem_nhds hlo hhi] with y hy
-  obtain ⟨x, -, hx⟩ := intermediate_value_Ioo (by linarith) hc hy
+  have hc := continuous_iff_continuousAt.2 fun x =>
+    (hasDerivAt_quadraticOrbitInverse hρ0.le rhoStar_lt_two x).continuousAt
+  filter_upwards [Ioo_mem_nhds
+    ((strictMono_quadraticOrbitInverse_rhoStar (sub_one_lt _)).trans_eq hφa)
+    (hφa.symm.trans_lt (strictMono_quadraticOrbitInverse_rhoStar (lt_add_one _)))] with y hy
+  obtain ⟨x, -, hx⟩ := intermediate_value_Ioo (by linarith) hc.continuousOn hy
   exact Function.invFun_eq ⟨x, hx⟩
 
 /-- A local inverse of `φ` at `τ` tends to `a` and avoids `a` off `τ`. -/

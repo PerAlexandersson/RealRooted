@@ -315,16 +315,11 @@ private theorem eval_derivative_ne_zero {A B δ x z : ℝ} (hA : 0 < A) (hB : 0 
   rcases lt_trichotomy z 0 with h | rfl | h
   · rw [← neg_neg z, eval_derivative_negativeCone_neg, neg_ne_zero]
     rw [← neg_neg z, eval_negativeCone_neg] at hr
-    have := derivative_pos_of_isRoot hA hB hδ (by linarith) (neg_pos.mpr h) hr
-    intro h0
-    rw [h0, mul_zero] at this
-    exact lt_irrefl 0 this
+    exact right_ne_zero_of_mul
+      (derivative_pos_of_isRoot hA hB hδ (by linarith) (neg_pos.mpr h) hr).ne'
   · rw [eval_negativeCone] at hr
     linarith
-  · have := derivative_pos_of_isRoot hA hB hδ hxL h hr
-    intro h0
-    rw [h0, mul_zero] at this
-    exact lt_irrefl 0 this
+  · exact right_ne_zero_of_mul (derivative_pos_of_isRoot hA hB hδ hxL h hr).ne'
 
 /-- The derivative vanishes at a double root. -/
 private theorem eval_derivative_sq_mul (u : ℝ) (h : ℝ[X]) :

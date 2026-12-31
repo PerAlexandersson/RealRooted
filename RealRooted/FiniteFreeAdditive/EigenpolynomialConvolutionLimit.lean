@@ -124,19 +124,14 @@ theorem finiteFreeAdditiveEigenOperator_pow_X_pow (hc : c ≠ 0) (J : ℕ) :
     (finiteFreeAdditiveEigenOperator D g c ^ J) (X ^ D) =
       C ((c ^ D) ^ J) * finiteFreeAdditiveDilatedConvolution D g c J := by
   change _ = C ((c ^ D) ^ J) * dilatedFold D g c 1 J
-  induction J with
-  | zero => simp [dilatedFold]
-  | succ J ih =>
-    rw [pow_succ', mul_apply_eq_comp, ih, finiteFreeAdditiveEigenOperator_apply,
-      finiteFreeAdditiveConvolution_C_mul_left, mul_comp, C_comp,
-      finiteFreeAdditiveConvolution_comp_C_mul_X hc, dilatedFold_comp hc,
-      finiteFreeAdditiveConvolution_C_mul_left, finiteFreeAdditiveConvolution_comm,
-      dilatedFold, dilatedFold, List.range'_succ, List.foldr_cons,
-      finiteFreeAdditiveDilatedKernel, finiteFreeAdditiveConvolution_C_mul_left, pow_one]
-    simp only [← mul_assoc, ← C_mul]
-    congr 2
-    field_simp
-    ring
+  refine Nat.rec (by simp [dilatedFold]) (fun J ih => ?_) J
+  rw [pow_succ', mul_apply_eq_comp, ih, finiteFreeAdditiveEigenOperator_apply,
+    finiteFreeAdditiveConvolution_C_mul_left, mul_comp, C_comp,
+    finiteFreeAdditiveConvolution_comp_C_mul_X hc, dilatedFold_comp hc,
+    finiteFreeAdditiveConvolution_C_mul_left, finiteFreeAdditiveConvolution_comm, dilatedFold,
+    dilatedFold, List.range'_succ, List.foldr_cons, finiteFreeAdditiveDilatedKernel,
+    finiteFreeAdditiveConvolution_C_mul_left, pow_one, pow_succ, C_mul]
+  ring
 
 /-- **`E_D` is the limit of finite additive convolutions.** If `g` is monic of degree `D` and
 `c > 1`, then `g_1 ⊞_D (g_2 ⊞_D (⋯ ⊞_D (g_J ⊞_D X ^ D)))`, with

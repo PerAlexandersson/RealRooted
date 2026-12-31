@@ -195,15 +195,10 @@ theorem input_eq_rescaled (b w : ℝ) (hb : b ≠ 0) (n : ℕ) :
   ext k
   rw [coeff_input, coeff_C_mul, Polynomial.comp_C_mul_X_coeff, coeff_input]
   by_cases hk : 2 * k ≤ n
-  · have hscale : b ^ n * (w / b ^ 2) ^ k = b ^ (n - 2 * k) * w ^ k := by
-      have hn : n = 2 * k + (n - 2 * k) := by lia
-      conv_lhs => rw [hn, pow_add]
-      rw [div_pow, pow_mul]
-      field_simp [hb]
-    simp only [coefficient, ite_eq_left hk, one_pow, mul_one]
-    linear_combination
-      -((n.factorial : ℝ) /
-        ((k.factorial : ℝ) * (k + 1).factorial * (n - 2 * k).factorial)) * hscale
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk
+    simp only [coefficient, ite_eq_left hk, one_pow, mul_one, Nat.add_sub_cancel_left, pow_add,
+      pow_mul, div_pow]
+    field_simp
   · rw [coefficient_eq_zero_of_lt b w (by lia),
       coefficient_eq_zero_of_lt 1 1 (by lia)]
     ring
