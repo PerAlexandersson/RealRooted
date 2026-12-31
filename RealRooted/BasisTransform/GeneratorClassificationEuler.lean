@@ -139,19 +139,15 @@ theorem filtration_of_form {N : ℕ} {L : Module.End ℝ ℝ[X]} {γ : ℝ} {q�
       L p = C γ * p + q₁ * derivative p + q₂ * derivative (derivative p)) :
     ∀ p : ℝ[X], p.natDegree ≤ N → (L p).natDegree ≤ p.natDegree := by
   intro p hp
-  rw [hform p hp]
   have h1 := natDegree_derivative_le p
   have h2 := natDegree_derivative_le (derivative p)
-  refine (natDegree_add_le _ _).trans (max_le ((natDegree_add_le _ _).trans
-    (max_le (natDegree_C_mul_le _ _) ?_)) ?_)
+  refine hform p hp ▸ natDegree_add_le_of_degree_le
+    (natDegree_add_le_of_degree_le (natDegree_C_mul_le _ _) ?_) ?_
   · by_cases hp0 : p.natDegree = 0
-    · rw [derivative_of_natDegree_zero hp0, mul_zero, natDegree_zero]
-      exact Nat.zero_le _
+    · simp [derivative_of_natDegree_zero hp0]
     · exact natDegree_mul_le.trans (by lia)
   · by_cases hp1 : p.natDegree ≤ 1
-    · rw [derivative_of_natDegree_zero (show (derivative p).natDegree = 0 by lia), mul_zero,
-        natDegree_zero]
-      exact Nat.zero_le _
+    · simp [derivative_of_natDegree_zero (show (derivative p).natDegree = 0 by lia)]
     · exact natDegree_mul_le.trans (by lia)
 
 private theorem euler_apply {N : ℕ} {L : Module.End ℝ ℝ[X]} {γ : ℝ} {q₁ q₂ : ℝ[X]}

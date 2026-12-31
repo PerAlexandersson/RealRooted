@@ -56,17 +56,13 @@ private theorem input_eq_test_of_three (t : ℝ) (u : List ℝ)
   | nil => exact ⟨0, 0, 0, rfl, by simp⟩
   | cons a u ih =>
     obtain ⟨i, j, m, hlen, heq⟩ := ih (fun x hx => hu x (by simp [hx]))
-    rcases hu a (by simp) with ha | ha | ha
-    · refine ⟨i + 1, j, m, by simp only [List.length_cons]; lia, ?_⟩
-      rw [input_cons, ha, heq]
-      simp only [map_zero, sub_zero, pow_succ]
-      ring
-    · refine ⟨i, j + 1, m, by simp only [List.length_cons]; lia, ?_⟩
-      rw [input_cons, ha, heq]
-      simp only [map_one, pow_succ]
-      ring
-    · refine ⟨i, j, m + 1, by simp only [List.length_cons]; lia, ?_⟩
-      rw [input_cons, ha, heq, pow_succ]
+    rw [List.length_cons, input_cons, heq]
+    rcases hu a (by simp) with rfl | rfl | rfl
+    · refine ⟨i + 1, j, m, by lia, ?_⟩
+      simp [pow_succ, mul_assoc, mul_comm]
+    · refine ⟨i, j + 1, m, by lia, ?_⟩
+      simp [pow_succ, mul_assoc, mul_comm, mul_left_comm]
+    · refine ⟨i, j, m + 1, by lia, ?_⟩
       ring
 
 /-- At most one distinct interior root is exactly the test family in `t:main`. -/

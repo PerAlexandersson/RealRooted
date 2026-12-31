@@ -223,12 +223,7 @@ theorem weightedRow_recurrence
       coeff_one_shift hne hstep hk, coeff_zero hne hstep hk,
       coeff_zero_shift hne hstep hk, coeff_zero_shift_two hne hstep hk]
     linear_combination commonFactor v n k * hcompat n k
-  · have h₀ : ¬ k ≤ n := by lia
-    have h₁ : ¬ k ≤ n + 1 := by lia
-    have h₁₁ : ¬ k - 1 ≤ n + 1 := by lia
-    have h₀₁ : ¬ k - 1 ≤ n := by lia
-    have h₀₂ : ¬ k - 2 ≤ n := by lia
-    simp [weightCoeff, shiftedCoeff, hk, h₀, h₁, h₁₁, h₀₁, h₀₂]
+  · simp (disch := lia) [weightCoeff, shiftedCoeff, ite_eq_right]
 
 /-- The horizontal coefficient identity
 `stepFactor q k * c (k + 1) = stepFactor q (n - k - 1) * c k` for a factorial-like weight. -/

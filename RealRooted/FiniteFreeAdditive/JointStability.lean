@@ -156,17 +156,13 @@ theorem finiteFreeAdditiveKernelConvolutionAt_realStableOrZero
   classical
   let _ := Fintype.ofFinite σ
   let κ : σ → ℕ := fun i => if i = q then D else P.degreeOf i
-  have hbox : P ∈ MvPolynomial.degreeOfLE σ ℝ κ := by
-    rw [MvPolynomial.mem_degreeOfLE_iff_degreeOf]
-    intro i
-    by_cases hi : i = q <;> simp_all [κ]
-  have hpres : BorceaBranden.PreservesRealStabilityOnDegreeBox κ
-      (kernelDegreeBox D G q w κ) := by
-    apply BorceaBranden.preservesRealStabilityOnDegreeBox_of_algebraicSymbol_realStable
-    rw [algebraicSymbol_kernelDegreeBox q w D hGdeg κ (by simp [κ])]
-    exact (kernelSymbolFactor_realStable hG q w).mul (MvRealStable.finset_prod _ _ fun i _ =>
-      mvRealStable_pow (MvRealStable.X_add_X _ _) _)
-  have h := hpres ⟨P, hbox⟩ hP
+  have h := BorceaBranden.preservesRealStabilityOnDegreeBox_of_algebraicSymbol_realStable
+    (κ := κ) (T := kernelDegreeBox D G q w κ)
+    (algebraicSymbol_kernelDegreeBox q w D hGdeg κ (by simp [κ]) ▸
+      (kernelSymbolFactor_realStable hG q w).mul (MvRealStable.finset_prod _ _ fun i _ =>
+        mvRealStable_pow (MvRealStable.X_add_X _ _) _))
+    ⟨P, (MvPolynomial.mem_degreeOfLE_iff_degreeOf _).2 fun i => by
+      by_cases hi : i = q <;> simp_all [κ]⟩ hP
   rwa [kernelDegreeBox_apply] at h
 
 /-! ### Coefficientwise convolution of bivariate polynomials -/

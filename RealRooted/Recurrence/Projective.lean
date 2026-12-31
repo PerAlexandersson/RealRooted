@@ -104,12 +104,8 @@ theorem eval_of_projective_transport {P Q : ℕ → ℝ[X]} {order : ℕ} (s : �
       (P n).eval x = (γ * x + δ) ^ (n + s) * (Q n).eval ((α * x + β) / (γ * x + δ)))
     (n : ℕ) (x : ℝ) (hx : γ * x + δ ≠ 0) :
     (P n).eval x = (γ * x + δ) ^ (n + s) * (Q n).eval ((α * x + β) / (γ * x + δ)) := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    by_cases hn : n < order
-    · exact hseed n hn x hx
-    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (not_lt.mp hn)
-    rw [hP, hQ]
-    exact hcommute m x hx _ _ fun i => ih _ (by lia)
+  refine Nat.strong_induction_on n fun n ih => ?_
+  obtain hn | ⟨m, rfl⟩ := (Nat.lt_or_ge n order).imp_right Nat.exists_eq_add_of_le'
+  exacts [hseed n hn x hx, hP m ▸ hQ m ▸ hcommute m x hx _ _ fun i => ih _ (by lia)]
 
 end RealRooted.RecurrenceTransport

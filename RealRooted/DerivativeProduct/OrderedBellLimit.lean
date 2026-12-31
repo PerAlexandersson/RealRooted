@@ -145,17 +145,9 @@ theorem tendsto_empiricalRootLaw_iff_of_rootDistance {ι : Type*} {l : Filter ι
       Tendsto (fun i => empiricalRootLaw (Q i)) l (𝓝 μ) := by
   rw [tendsto_iff_forall_lipschitz_integral_tendsto,
     tendsto_iff_forall_lipschitz_integral_tendsto]
-  refine ⟨fun h f hb hL => ?_, fun h f hb hL => ?_⟩
-  · obtain ⟨L, hL'⟩ := hL
-    have ht := (h f hb ⟨L, hL'⟩).sub
-      (tendsto_integral_sub_empiricalRootLaw hP hQ hd hpos hdist hL')
-    rw [sub_zero] at ht
-    exact ht.congr fun i => by ring
-  · obtain ⟨L, hL'⟩ := hL
-    have ht := (h f hb ⟨L, hL'⟩).add
-      (tendsto_integral_sub_empiricalRootLaw hP hQ hd hpos hdist hL')
-    rw [add_zero] at ht
-    exact ht.congr fun i => by ring
+  refine forall₃_congr fun f hb ⟨L, hL⟩ => ?_
+  have h := tendsto_integral_sub_empiricalRootLaw hP hQ hd hpos hdist hL
+  exact ⟨fun h' => by simpa using h'.sub h, fun h' => by simpa using h'.add h⟩
 
 /-- **Ordered Bell universality, equivalence form.** For a triangular array of diamond
 products of `[-1, 0]`-rooted factors whose largest factor degree is `o(N)`, the empirical

@@ -58,23 +58,12 @@ of the two endpoint scales. -/
 theorem couplingRemainder_sq_le {a x p q : ℝ} (ha : 0 ≤ a) (hx : 0 ≤ x) (hp : 0 ≤ p)
     (hq : 0 ≤ q) (hneg : (a - x) * (p * a - q * x) < 0) :
     (p * a - q * x) ^ 2 ≤ a * x * (p - q) ^ 2 := by
-  have key : a * x * (p - q) ^ 2 - (p * a - q * x) ^ 2 =
-      (a - x) * (q ^ 2 * x - p ^ 2 * a) := by ring
-  rcases lt_trichotomy a x with hax | hax | hax
-  · have h1 : 0 < p * a - q * x := pos_of_mul_neg_right hneg (by linarith)
-    have h2 : (q * x) ^ 2 ≤ (p * a) ^ 2 := pow_le_pow_left₀ (by positivity) (by linarith) 2
-    have h3 : p ^ 2 * a * a ≤ p ^ 2 * a * x :=
-      mul_le_mul_of_nonneg_left hax.le (by positivity)
-    have h4 : q ^ 2 * x - p ^ 2 * a ≤ 0 := by nlinarith
-    nlinarith
-  · subst hax
-    simp at hneg
-  · have h1 : p * a - q * x < 0 := neg_of_mul_neg_right hneg (by linarith)
-    have h2 : (p * a) ^ 2 ≤ (q * x) ^ 2 := pow_le_pow_left₀ (by positivity) (by linarith) 2
-    have h3 : q ^ 2 * x * x ≤ q ^ 2 * x * a :=
-      mul_le_mul_of_nonneg_left hax.le (by positivity)
-    have h4 : 0 ≤ q ^ 2 * x - p ^ 2 * a := by nlinarith
-    nlinarith
+  have hx' : 0 < x := by
+    refine hx.lt_of_ne' ?_
+    rintro rfl
+    nlinarith [mul_nonneg ha (mul_nonneg hp ha)]
+  nlinarith [mul_nonneg (add_nonneg (mul_nonneg hq hx) (mul_nonneg hp ha)) (neg_nonneg.2 hneg.le),
+    mul_nonneg (mul_nonneg hp hp) (mul_nonneg ha (sq_nonneg (a - x)))]
 
 /-- A square-root-free Cauchy--Schwarz step for two nonnegative terms. -/
 private theorem sq_add_le_mul_add {u v A B X Y : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (hA : 0 ≤ A)
@@ -195,20 +184,11 @@ theorem uniform_bound_le_of_couplingRayCriterion {a b j k θ₀ θ₂ w : ℝ} (
     couplingIntervalDistance (k + a * b * (θ₀ + θ₂)) (j + 2 * a * b) ^ 2 /
       (4 * (j + 2 * a * b)) ≤ w := by
   rw [← scalar_criterion_iff_distance hw hh]
-  have hτ : 0 < a / b := div_pos ha hb
-  have hJ : a ^ 2 + j * (a / b) + b ^ 2 * (a / b) ^ 2 = (j + 2 * a * b) * (a / b) := by
-    field_simp
-    ring
-  have hS : θ₀ * a ^ 2 + k * (a / b) + θ₂ * b ^ 2 * (a / b) ^ 2 =
-      (k + a * b * (θ₀ + θ₂)) * (a / b) := by
-    field_simp
-    ring
-  obtain ⟨h1, h2⟩ := hcrit (a / b) hτ
-  simp only [hJ, hS] at h1 h2
-  refine ⟨raySide_of_pos_rescaling hτ h1, ?_⟩
-  exact (raySide_of_pos_rescaling (p := j + 2 * a * b - (k + a * b * (θ₀ + θ₂)))
-    (h := j + 2 * a * b) hτ (by simpa only [sub_mul, sub_nonneg] using h2)).imp
-    sub_nonneg.mp id
+  obtain ⟨t, ht, rfl⟩ : ∃ t, 0 < t ∧ a = b * t := ⟨a / b, div_pos ha hb, by field_simp⟩
+  obtain ⟨h1, h2⟩ := hcrit t ht
+  exact ⟨raySide_of_pos_rescaling ht (h1.imp (fun h => by linarith) fun h => by linarith),
+    (raySide_of_pos_rescaling ht (h2.imp (fun h => by linarith) fun h => by linarith)).imp
+      sub_nonneg.mp id⟩
 
 /-! ### Necessity of the endpoint inequalities -/
 

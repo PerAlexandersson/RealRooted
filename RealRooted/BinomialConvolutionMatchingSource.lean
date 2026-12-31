@@ -235,22 +235,15 @@ theorem not_splits_matchingDerivativeMap_X_sub_C_pow {a b r : ℝ} (ha : 0 < a) 
 theorem forall_splits_matchingDerivativeMap_iff {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     (J : Set ℝ) :
     (∀ p, IsRealRootedIn J p → (matchingDerivativeMap a b p).Splits) ↔ J ⊆ Iic 0 := by
-  refine ⟨fun h r hr => ?_, fun hJ p hp => (IsRealRootedIn.matchingDerivativeMap ha hb.le
-    (hp.mono hJ)).splits⟩
-  by_contra hpos
-  have hr0 : 0 < r := lt_of_not_ge hpos
+  refine ⟨fun h r hr => not_lt.1 fun hr0 => ?_, fun hJ p hp =>
+    (IsRealRootedIn.matchingDerivativeMap ha hb.le (hp.mono hJ)).splits⟩
   obtain ⟨m, hm⟩ := exists_nat_gt (3 * b / (4 * a * r))
-  have hm0 : 0 < m := by
-    rcases Nat.eq_zero_or_pos m with rfl | h
-    · rw [Nat.cast_zero] at hm
-      exact absurd hm (not_lt.mpr (by positivity))
-    · exact h
+  have hm0 : 0 < m := Nat.cast_pos.1 ((by positivity : (0 : ℝ) ≤ 3 * b / (4 * a * r)).trans_lt hm)
   refine not_splits_matchingDerivativeMap_X_sub_C_pow ha hb hm0 ?_
     (h _ ⟨pow_ne_zero _ (X_sub_C_ne_zero r), (Splits.X_sub_C r).pow _, fun s hs => ?_⟩)
   · rw [div_lt_iff₀ (by positivity)] at hm
     nlinarith [mul_pos ha hr0]
   · rw [roots_pow, roots_X_sub_C, Multiset.mem_nsmul] at hs
-    rw [Multiset.mem_singleton.mp hs.2]
-    exact hr
+    exact Multiset.mem_singleton.mp hs.2 ▸ hr
 
 end RealRooted

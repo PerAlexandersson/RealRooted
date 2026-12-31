@@ -86,24 +86,16 @@ private lemma edgeParam_arcosh_bounds {ρ : ℝ} (hρ : 2 < ρ) :
 /-- `w ≤ 1 + 1 / η` for `ρ > 2`, with `η = arcosh (ρ / 2)`. -/
 private lemma edgeParam_le_one_add {ρ : ℝ} (hρ : 2 < ρ) :
     quadraticOrbitEdgeParam ρ ≤ 1 + (Real.arcosh (ρ / 2))⁻¹ := by
-  obtain ⟨hw, hspec⟩ := quadraticOrbitEdgeParam_spec hρ
+  obtain ⟨hw, -⟩ := quadraticOrbitEdgeParam_spec hρ
+  have hb := (edgeParam_arcosh_bounds hρ).2
   set w := quadraticOrbitEdgeParam ρ
-  have hhi := (log_ratio_bounds hw).2
-  have hw0 : 0 < w := by linarith
-  have h1 : 0 < w ^ 2 - 1 := by nlinarith
   have hη : 0 < Real.arcosh (ρ / 2) := Real.arcosh_pos (by linarith)
-  have hle : Real.arcosh (ρ / 2) ≤ w / (w ^ 2 - 1) := by
-    rw [← hspec]
-    have : 0 < (2 * w)⁻¹ := by positivity
-    have : w / (w ^ 2 - 1) = 2 * w / (w ^ 2 - 1) / 2 := by ring
-    linarith
-  have hle' := (le_div_iff₀ h1).1 hle
-  have key : (w - 1) * Real.arcosh (ρ / 2) ≤ 1 := by
-    by_contra h
-    push Not at h
-    nlinarith [mul_lt_mul_of_pos_right h (by linarith : (0 : ℝ) < w + 1)]
+  rw [le_div_iff₀ (by nlinarith)] at hb
   rw [← sub_le_iff_le_add', ← one_div, le_div_iff₀ hη]
-  exact key
+  by_contra h
+  push Not at h
+  nlinarith [mul_pos hη (by linarith : (0 : ℝ) < w),
+    mul_lt_mul_of_pos_right h (by linarith : (0 : ℝ) < w + 1)]
 
 /-- `sinh (arcosh (ρ / 2)) = κ / 2`. -/
 private lemma sinh_arcosh_half {ρ : ℝ} (hρ : 2 ≤ ρ) :

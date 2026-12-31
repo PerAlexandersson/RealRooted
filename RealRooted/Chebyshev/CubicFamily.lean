@@ -755,22 +755,18 @@ private theorem integral_arctanWeight {k : ℝ} (hk : 0 < k) :
 
 /-- The endpoint weight is `λ = √(c/(c+4))`. -/
 private theorem atom_eq {c : ℝ} (hc : 0 < c) : atom c = Real.sqrt (c / (c + 4)) := by
+  have hq : 0 < c / (c + 4) := by positivity
   set l := Real.sqrt (c / (c + 4)) with hl
-  have hc4 : 0 < c + 4 := by linarith
-  have hl0 : 0 < l := Real.sqrt_pos.2 (div_pos hc hc4)
+  have hl0 : 0 < l := Real.sqrt_pos.2 hq
   have hl2 : (c + 4) * l ^ 2 = c := by
-    rw [hl, Real.sq_sqrt (div_pos hc hc4).le]
+    rw [hl, Real.sq_sqrt hq.le]
     field_simp
   have hr : recip c = 1 / ((c + 4) * l) * (Real.pi / 2) := by
     rw [← integral_arctanWeight hl0, ← intervalIntegral.integral_const_mul, recip]
-    apply intervalIntegral.integral_congr
-    intro b _
-    have hE : (c + 4) * (Real.cos b ^ 2 + l ^ 2 * Real.sin b ^ 2) = c + 4 * Real.cos b ^ 2 := by
-      linear_combination Real.sin b ^ 2 * hl2 + c * Real.sin_sq_add_cos_sq b
+    refine intervalIntegral.integral_congr fun b _ => ?_
     have hE0 := cos_sq_add_mul_sin_sq_pos (pow_pos hl0 2) b
-    dsimp only
-    rw [← hE]
     field_simp
+    linear_combination Real.sin b ^ 2 * hl2 + c * Real.sin_sq_add_cos_sq b
   rw [atom, hr]
   field_simp
   linear_combination -hl2
