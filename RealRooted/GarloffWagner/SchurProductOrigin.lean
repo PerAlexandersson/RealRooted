@@ -74,17 +74,14 @@ coefficients. The first coefficient need not be the constant coefficient. -/
 theorem IsPFPolynomial.coeff_ne_zero_iff {p : ℝ[X]} (hp : IsPFPolynomial p)
     (hpne : p ≠ 0) (k : ℕ) :
     p.coeff k ≠ 0 ↔ p.natTrailingDegree ≤ k ∧ k ≤ p.natDegree := by
-  constructor
-  · exact fun hk => ⟨natTrailingDegree_le_of_ne_zero hk, le_natDegree_of_ne_zero hk⟩
-  · rintro ⟨ha, hb⟩
-    have hlo := coeff_natTrailingDegree_ne_zero.mpr hpne
-    have hhi := leadingCoeff_ne_zero.mpr hpne
-    by_cases hka : k = p.natTrailingDegree
-    · simpa only [hka] using hlo
-    by_cases hkb : k = p.natDegree
-    · simpa only [hkb, coeff_natDegree] using hhi
-    exact hp.hasNoInternalCoeffZeros p.natTrailingDegree k p.natDegree
-      (lt_of_le_of_ne ha (Ne.symm hka)) (lt_of_le_of_ne hb hkb) le_rfl hlo hhi
+  refine ⟨fun hk => ⟨natTrailingDegree_le_of_ne_zero hk, le_natDegree_of_ne_zero hk⟩, ?_⟩
+  rintro ⟨ha, hb⟩
+  obtain rfl | ha := ha.eq_or_lt
+  · exact coeff_natTrailingDegree_ne_zero.mpr hpne
+  obtain rfl | hb := hb.eq_or_lt
+  · exact leadingCoeff_ne_zero.mpr hpne
+  exact hp.hasNoInternalCoeffZeros _ _ _ ha hb le_rfl (coeff_natTrailingDegree_ne_zero.mpr hpne)
+    (leadingCoeff_ne_zero.mpr hpne)
 
 /-- The exact support of a factorial product with a nonzero PF kernel. -/
 theorem IsPFPolynomial.support_factorialHadamardProduct {f p : ℝ[X]}

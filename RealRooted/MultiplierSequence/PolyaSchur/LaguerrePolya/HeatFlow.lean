@@ -47,14 +47,11 @@ theorem IsLaguerrePolyaTypeI.isLaguerrePolya_comp_neg_mul_sq {f : ℂ → ℂ}
     IsLaguerrePolya fun z => f (-(a : ℂ) * z ^ 2) := by
   obtain ⟨p, hp, hconv⟩ := hf
   refine ⟨fun n => (p n).comp (C (-a) * X ^ 2), fun n => ?_, ?_⟩
-  · rcases hp n with ⟨-, h0 | hs, hroots⟩
-    · left; simp [h0]
-    rcases ha.lt_or_eq with ha | rfl
-    · exact Or.inr (splits_comp_neg_C_mul_X_sq hs hroots ha)
-    · right
-      simp
-  · have := hconv.comp (fun z : ℂ => -(a : ℂ) * z ^ 2) (by fun_prop)
-    refine this.congr fun n z => ?_
+  · obtain rfl | ha := ha.eq_or_lt
+    · simp
+    exact (hp n).2.1.imp (fun h0 => by simp [h0])
+      fun hs => splits_comp_neg_C_mul_X_sq hs (hp n).2.2 ha
+  · refine (hconv.comp (fun z : ℂ => -(a : ℂ) * z ^ 2) (by fun_prop)).congr fun n z => ?_
     simp [Function.comp_apply, Polynomial.eval_map, map_comp]
 
 /-- `exp (-a z²)` is a Laguerre–Pólya function for `a ≥ 0`. -/

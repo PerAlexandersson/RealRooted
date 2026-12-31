@@ -476,11 +476,8 @@ theorem Matrix.isTotallyNonnegRect_monotoneWeightedIncidence
     Matrix.IsTotallyNonnegRect
       (Matrix.weightedIncidence block weight) := by
   intro r rows cols hrows hcols
-  rw [Matrix.det_submatrix_monotoneWeightedIncidence
-    block hblock weight hrows hcols]
-  split_ifs
-  · exact Finset.prod_nonneg fun i _ => hweight (rows i)
-  · exact le_rfl
+  rw [Matrix.det_submatrix_monotoneWeightedIncidence block hblock weight hrows hcols]
+  exact ite_nonneg (Finset.prod_nonneg fun i _ => hweight _) le_rfl
 
 /-- Right multiplication by a weighted incidence matrix forms weighted block sums. -/
 theorem Matrix.mul_weightedIncidence_apply

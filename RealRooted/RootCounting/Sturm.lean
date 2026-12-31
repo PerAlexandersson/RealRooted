@@ -163,15 +163,10 @@ private theorem Multiset.eventually_card_filter_le_root_formula
     ∀ᶠ y in 𝓝 x,
       (s.filter (· ≤ y)).card + (if y < x then 1 else 0) =
         (s.filter (· ≤ x)).card := by
-  have hxerase : x ∉ s.erase x := by
-    rw [← Multiset.count_eq_zero, Multiset.count_erase_self, hcount]
-  filter_upwards [Multiset.eventually_card_filter_le_eq_of_not_mem
-    (s.erase x) hxerase] with y hy
-  conv_lhs => rw [← Multiset.cons_erase hx]
-  conv_rhs => rw [← Multiset.cons_erase hx]
-  by_cases hyx : y < x
-  · simp [hyx, hy]
-  · simp [hyx, not_lt.mp hyx, hy]
+  obtain ⟨t, rfl⟩ := Multiset.exists_cons_of_mem hx
+  filter_upwards [Multiset.eventually_card_filter_le_eq_of_not_mem t (by simpa using hcount)]
+    with y hy
+  rcases lt_or_ge y x with hyx | hyx <;> simp [hyx, hy, hyx.not_gt]
 
 private theorem sturmInvariant_isLocallyConstant {p : ℝ[X]}
     (hp : HasSimpleRoots p) :

@@ -447,15 +447,10 @@ lemma IsPolyaFreqSeq.linear_mul {r : ℝ} (hr : r ≤ 0) {q : ℝ[X]}
     IsPolyaFreqSeq (fun n ↦ ((X - C r) * q).coeff n) := by
   rw [IsPolyaFreqSeq, toeplitz_linear_mul]
   intro n rows cols hrows hcols
-  have h_eq : (Matrix.of (fun i j ↦
-      (-r) * toeplitz q.coeff i j +
-      mShift (toeplitz q.coeff) i j)).submatrix rows cols =
-      hybrid rows cols (toeplitz q.coeff) (-r) 0 Fin.elim0 := by
-    ext i j
-    simp [hybrid, mShift, Matrix.of_apply]
-  rw [h_eq]
-  exact det_hybrid_nonneg rows cols hrows hcols (toeplitz q.coeff)
-    hq (-r) (neg_nonneg.mpr hr) n 0 (Nat.zero_le n) (Nat.sub_zero n) Fin.elim0
+  convert det_hybrid_nonneg rows cols hrows hcols (toeplitz q.coeff) hq (-r) (neg_nonneg.mpr hr)
+    n 0 (Nat.zero_le n) (Nat.sub_zero n) Fin.elim0 using 2
+  ext i j
+  simp [hybrid, mShift, Matrix.of_apply]
 
 lemma IsPolyaFreqSeq.prod_X_sub_C (s : Multiset ℝ) (hs : ∀ r ∈ s, r ≤ 0) :
     IsPolyaFreqSeq (fun n ↦ (s.map fun r ↦ X - C r).prod.coeff n) := by

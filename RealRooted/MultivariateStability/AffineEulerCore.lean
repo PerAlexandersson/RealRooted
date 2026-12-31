@@ -38,12 +38,9 @@ theorem MvPolynomial.IsHomogeneous.dehomogenize_directionalPDeriv_one
         (directionalPDeriv (fun _ : Option σ => (1 : R)) H) =
       MvPolynomial.affineEulerCore id (d : R)
         (MvPolynomial.dehomogenize H) := by
-  rw [directionalPDeriv, Fintype.sum_option, map_add, map_sum]
-  simp_rw [map_mul, map_one, one_mul]
-  rw [hH.dehomogenize_pderiv_none]
-  simp_rw [MvPolynomial.dehomogenize_pderiv_some]
-  unfold MvPolynomial.affineEulerCore MvPolynomial.eulerOperator
-  simp only [id_eq]
+  simp [directionalPDeriv, Fintype.sum_option, hH.dehomogenize_pderiv_none,
+    MvPolynomial.dehomogenize_pderiv_some, MvPolynomial.affineEulerCore,
+    MvPolynomial.eulerOperator]
 
 /-- Dehomogenizing the all-ones derivative of a degree-`d` ordinary
 homogenization gives the degree-`d` affine Euler core. -/

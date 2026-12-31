@@ -71,15 +71,11 @@ theorem MvPolynomial.IsHomogeneous.hasPosLeadingCoeff_realAffineLineRestriction
     (hhom : P.IsHomogeneous d) (hnn : P.HasNonnegCoeffs)
     (hP0 : P ≠ 0) (a b : σ → ℝ) (hb : ∀ i, 0 < b i) :
     HasPosLeadingCoeff (realAffineLineRestriction a b P) := by
-  have hcoeff : 0 < (realAffineLineRestriction a b P).coeff d := by
-    rw [MvPolynomial.IsHomogeneous.coeff_realAffineLineRestriction
-      hhom]
+  have h : 0 < (realAffineLineRestriction a b P).coeff d := by
+    rw [MvPolynomial.IsHomogeneous.coeff_realAffineLineRestriction hhom]
     exact hnn.eval_pos hP0 hb
-  have hdegree : (realAffineLineRestriction a b P).natDegree = d :=
-    Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
-      (MvPolynomial.IsHomogeneous.natDegree_realAffineLineRestriction_le
-        hhom a b) hcoeff.ne'
-  rwa [HasPosLeadingCoeff, Polynomial.leadingCoeff, hdegree]
+  rwa [HasPosLeadingCoeff, Polynomial.leadingCoeff, Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
+    (MvPolynomial.IsHomogeneous.natDegree_realAffineLineRestriction_le hhom a b) h.ne']
 
 /-- A stable homogeneous affine extension orients the Wronskian of every
 strictly positive affine-line restriction of its endpoints. -/

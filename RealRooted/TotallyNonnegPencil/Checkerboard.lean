@@ -23,13 +23,9 @@ theorem IsTotallyNonneg.isPFPolynomial_det_map_add_X_smul_checkerboard
     RealRooted.IsPFPolynomial
       (det (M.map C + (X : ℝ[X]) • (checkerboard L).map C)) := by
   have hMB : M * M⁻¹ = 1 := M.mul_nonsing_inv (isUnit_iff_ne_zero.mpr hdet.ne')
-  have hN : (checkerboard M⁻¹).IsTotallyNonneg :=
-    IsTotallyNonneg.checkerboard_inverse M M⁻¹ hMB hdet hM
-  have hproduct := (hN.mul hL).isPFPolynomial_det_one_add_X_smul
-  let S : Matrix (Fin n) (Fin n) ℝ := diagonal (fun i ↦ (-1 : ℝ) ^ i.val)
-  rw [checkerboard_eq_diagonal_mul L, det_map_add_X_smul_of_mul_eq_one M M⁻¹ L S hMB]
-  have hfactor : S * M⁻¹ * S * L = checkerboard M⁻¹ * L := by rw [checkerboard_eq_diagonal_mul]
-  rw [hfactor]
-  exact hproduct.const_mul hdet
+  rw [checkerboard_eq_diagonal_mul L, det_map_add_X_smul_of_mul_eq_one M M⁻¹ L _ hMB,
+    ← checkerboard_eq_diagonal_mul]
+  exact (((IsTotallyNonneg.checkerboard_inverse M M⁻¹ hMB hdet hM).mul
+    hL).isPFPolynomial_det_one_add_X_smul).const_mul hdet
 
 end Matrix

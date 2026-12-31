@@ -124,18 +124,15 @@ private noncomputable def wstep (w : ℕ → ℂ) (c : ℝ) : ℕ → ℂ :=
 /-- Applying `wstep` corresponds to subtracting a derivative term. -/
 private lemma Lam_wstep (w : ℕ → ℂ) (c : ℝ) (P : ℂ[X]) :
     Lam (wstep w c) P = Lam w (P - C (c : ℂ) * derivative P) := by
-  rw [Lam_sub, Lam_C_mul]
-  have h1 : P.natDegree < P.natDegree + 2 := by lia
-  have h2 : (derivative P).natDegree < P.natDegree + 1 :=
-    lt_of_le_of_lt (natDegree_derivative_le P) (by lia)
-  rw [Lam_eq_sum_range _ P h1, Lam_eq_sum_range w P h1, Lam_eq_sum_range w _ h2]
+  have h := natDegree_derivative_le P
+  rw [Lam_sub, Lam_C_mul, Lam_eq_sum_range _ P (D := P.natDegree + 2) (by lia),
+    Lam_eq_sum_range w P (D := P.natDegree + 2) (by lia),
+    Lam_eq_sum_range w _ (D := P.natDegree + 1) (by lia)]
   simp only [wstep, mul_sub, sum_sub_distrib, mul_sum]
   congr 1
   rw [sum_range_succ']
   simp only [CharP.cast_eq_zero, mul_zero, zero_mul, add_zero, coeff_derivative]
-  refine sum_congr rfl fun k _ => ?_
-  push_cast
-  ring
+  exact sum_congr rfl fun k _ => by push_cast; ring
 
 /-- Goodness is preserved by the real first-order shift. -/
 private theorem good_wstep {w : ℕ → ℂ} (hw : Good w) (c : ℝ) : Good (wstep w c) := by

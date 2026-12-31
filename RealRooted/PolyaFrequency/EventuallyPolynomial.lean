@@ -70,15 +70,12 @@ theorem IsPolyaFreqSeq.det_normalizedToeplitzMinor_nonneg {a : ℕ → ℝ}
     (ha : IsPolyaFreqSeq a) {n : ℕ} {rows : Fin n → ℕ} (hrows : StrictMono rows)
     {N : ℕ} (hN : ∀ i, rows i < N) {d : ℝ} (hd : 0 < d) :
     0 ≤ (normalizedToeplitzMinor a rows N d).det := by
-  let M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
-    (toeplitz a).submatrix (Fin.lastCases N rows) Fin.val
-  have hcols : StrictMono (fun j : Fin (n + 1) => (j : ℕ)) := fun _ _ hij => hij
-  have hM : 0 ≤ M.det := ha (strictMono_lastCases hrows hN) hcols
-  have hnormalized : normalizedToeplitzMinor a rows N d =
-      Matrix.updateRow M (Fin.last n) (d⁻¹ • M (Fin.last n)) := by
+  let M := (toeplitz a).submatrix (Fin.lastCases N rows : Fin (n + 1) → ℕ) (Fin.val (n := n + 1))
+  have hM : 0 ≤ M.det := ha (strictMono_lastCases hrows hN) fun _ _ hij => hij
+  have h : normalizedToeplitzMinor a rows N d = M.updateRow (.last n) (d⁻¹ • M (.last n)) := by
     ext i j
     cases i using Fin.lastCases <;> simp [normalizedToeplitzMinor, M, div_eq_inv_mul]
-  rw [hnormalized, Matrix.det_updateRow_smul, Matrix.updateRow_eq_self]
+  rw [h, Matrix.det_updateRow_smul, Matrix.updateRow_eq_self]
   exact mul_nonneg (inv_nonneg.mpr hd.le) hM
 
 /-- The normalized appended Toeplitz minors are eventually nonnegative when
