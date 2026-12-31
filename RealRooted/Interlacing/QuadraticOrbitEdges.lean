@@ -499,29 +499,21 @@ private lemma lower_data {ρ : ℝ} (hρ : 2 < ρ) {μ : Measure ℝ} [IsProbabi
   have hg : ∫ x, (y - x)⁻¹ ∂μ ≤ 0 :=
     integral_nonpos_of_ae (hae.mono fun x hx => inv_nonpos.2 (by linarith [hx.1]))
   refine ⟨hg, ?_⟩
-  have hsuppsub : μ.support ⊆ Icc 0 (quadraticOrbitEndpoint ρ) :=
-    Measure.support_subset_of_isClosed isClosed_Icc hae
-  have hy' : y ∉ μ.support := fun h => by linarith [(hsuppsub h).1]
+  have hy' : y ∉ μ.support := fun h => by
+    linarith [(Measure.support_subset_of_isClosed isClosed_Icc hae h).1]
   have hG := (analyticAt_cauchyTransform (ofReal_notMem_image_support hy')).continuousAt
   have hGy : cauchyTransform μ y = ((∫ x, (y - x)⁻¹ ∂μ : ℝ) : ℂ) := cauchyTransform_ofReal μ y
-  have hgr : ∫ x, (y - x)⁻¹ ∂μ < (ρ - √(ρ ^ 2 - 4)) / 2 := hg.trans_lt hm
-  have hφ : ContinuousAt (quadraticOrbitComplexInverse ρ) (cauchyTransform μ y) := by
-    rw [hGy]
-    exact (analyticAt_quadraticOrbitComplexInverse hρ
-      (Or.inl (by rwa [Complex.ofReal_re]))).continuousAt
+  have hφ : ContinuousAt (quadraticOrbitComplexInverse ρ) (cauchyTransform μ y) :=
+    hGy ▸ (analyticAt_quadraticOrbitComplexInverse hρ
+      (Or.inl (by simpa using hg.trans_lt hm))).continuousAt
   set p : ℝ → ℂ := fun ε => (y : ℂ) + ε * Complex.I with hp
-  have hpt : Tendsto p (𝓝[>] 0) (𝓝 (y : ℂ)) := by
-    have : Continuous p := by fun_prop
-    simpa [hp] using (this.tendsto 0).mono_left nhdsWithin_le_nhds
-  have h1 : Tendsto (fun ε => quadraticOrbitComplexInverse ρ (cauchyTransform μ (p ε)))
-      (𝓝[>] 0) (𝓝 (y : ℂ)⁻¹) := by
-    refine (hpt.inv₀ (Complex.ofReal_ne_zero.2 hy.ne)).congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
-    exact (quadraticOrbitComplexInverse_cauchyTransform hρ hsupp hmom
-      (by simpa [hp] using hε)).symm
-  have h2 := (hφ.comp hG).tendsto.comp hpt
-  have heq := tendsto_nhds_unique h2 h1
-  rw [Function.comp_apply, hGy, complexInverse_ofReal hρ hgr] at heq
+  have hpt : Tendsto p (𝓝[>] 0) (𝓝 (y : ℂ)) :=
+    ((by fun_prop : Continuous p).tendsto' 0 y (by simp [hp])).mono_left nhdsWithin_le_nhds
+  have heq := tendsto_nhds_unique ((hφ.comp hG).tendsto.comp hpt)
+    ((hpt.inv₀ (Complex.ofReal_ne_zero.2 hy.ne)).congr' <| eventually_nhdsWithin_of_forall
+      fun ε (hε : 0 < ε) => (quadraticOrbitComplexInverse_cauchyTransform hρ hsupp hmom
+        (by simpa [hp] using hε)).symm)
+  rw [Function.comp_apply, hGy, complexInverse_ofReal hρ (hg.trans_lt hm)] at heq
   exact_mod_cast heq
 
 /-- `G(y) → -∞` as `y ↑ 0`: otherwise `φ(G y) = 1 / y → -∞` would contradict

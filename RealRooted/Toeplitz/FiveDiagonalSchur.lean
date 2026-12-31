@@ -380,33 +380,19 @@ private theorem lower_of_autocorrelation (d a s m P0 P1 P2 : ℝ) (hP0 : 0 < P0)
     (h2 : P2 < P0) (h1 : 2 * P1 ^ 2 < P0 * (P0 + P2)) (has : a ≠ 0 ∨ s ≠ 0)
     (hm : ∀ θ : ℝ, m ≤ d + 2 * a * Real.cos θ + 2 * s * Real.cos (2 * θ)) :
     m * P0 < d * P0 + 2 * a * P1 + 2 * s * P2 := by
-  have hP1 : |P1| < P0 := by
-    rw [abs_lt]
-    constructor <;> nlinarith
-  obtain ⟨hP1l, hP1u⟩ := abs_lt.1 hP1
+  obtain ⟨hP1l, hP1u⟩ : -P0 < P1 ∧ P1 < P0 := ⟨by nlinarith, by nlinarith⟩
   have m0 := hm 0
   have mπ := hm Real.pi
   simp only [Real.cos_zero, mul_zero, Real.cos_pi, Real.cos_two_pi] at m0 mπ
-  have hX : |P1 / P0| ≤ 1 := by
-    rw [abs_div, abs_of_pos hP0, div_le_one hP0]
-    exact hP1.le
-  have mX := hm (Real.arccos (P1 / P0))
-  rw [Real.cos_two_mul, Real.cos_arccos (abs_le.1 hX).1 (abs_le.1 hX).2] at mX
   rcases lt_trichotomy s 0 with hs | rfl | hs
   · rcases le_total 0 a with ha | ha <;> nlinarith
-  · rcases has with ha | ha
-    · rcases lt_or_gt_of_ne ha with ha | ha <;> nlinarith
-    · exact absurd rfl ha
-  · have hq : m * P0 ≤ (d + 2 * a * (P1 / P0) + 2 * s * (2 * (P1 / P0) ^ 2 - 1)) * P0 :=
-      mul_le_mul_of_nonneg_right mX hP0.le
-    have he : (d + 2 * a * (P1 / P0) + 2 * s * (2 * (P1 / P0) ^ 2 - 1)) * P0 =
-        d * P0 + 2 * a * P1 + 4 * s * P1 ^ 2 / P0 - 2 * s * P0 := by
-      field_simp
-      ring
-    have hd : 4 * s * P1 ^ 2 / P0 < 2 * s * (P0 + P2) := by
-      rw [div_lt_iff₀ hP0]
-      nlinarith
-    linarith
+  · rcases (has.resolve_right (by simp)).lt_or_gt with ha | ha <;> nlinarith
+  · obtain ⟨x, rfl⟩ : ∃ x, P1 = x * P0 := ⟨P1 / P0, (div_mul_cancel₀ _ hP0.ne').symm⟩
+    have hx : -1 ≤ x ∧ x ≤ 1 := ⟨by nlinarith, by nlinarith⟩
+    have mX := hm (Real.arccos x)
+    rw [Real.cos_two_mul, Real.cos_arccos hx.1 hx.2] at mX
+    have hlt : 2 * x ^ 2 * P0 < P0 + P2 := lt_of_mul_lt_mul_left (by nlinarith) hP0.le
+    nlinarith [mul_le_mul_of_nonneg_right mX hP0.le, mul_lt_mul_of_pos_left hlt hs]
 
 /-- **Strict Rayleigh containment for symmetric five-diagonal sections.** If the real symbol
 `f(θ) = d + 2a cos θ + 2s cos 2θ` is nonconstant and satisfies `m ≤ f ≤ M`, then every

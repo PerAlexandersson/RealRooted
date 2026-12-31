@@ -302,30 +302,23 @@ private theorem tendsto_coeff_prod_rescale {H Ψ : PowerSeries ℝ} (hc : 1 < c)
   set P : ℕ → PowerSeries ℝ := fun J => ∏ j ∈ Finset.range J, rescale (c ^ (j + 1))⁻¹ H
   have hr : Tendsto (fun J : ℕ => (c ^ J)⁻¹) atTop (𝓝 0) :=
     tendsto_inv_atTop_zero.comp (tendsto_pow_atTop_atTop_of_one_lt hc)
-  have hsplit : ∀ m J, coeff m (P J) = coeff m Ψ -
-      ∑ k ∈ Finset.range m, coeff k (P J) * ((c ^ J)⁻¹ ^ (m - k) * coeff (m - k) Ψ) := by
-    intro m J
-    have h := congrArg (coeff m) (eq_prod_mul_rescale (one_pos.trans hc).ne' hΨ J)
-    rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun i j => coeff i (P J) * coeff j (rescale (c ^ J)⁻¹ Ψ)), Finset.sum_range_succ,
-      Nat.sub_self, coeff_rescale, pow_zero, one_mul, coeff_zero_eq_constantCoeff_apply Ψ,
-      hΨ0, mul_one] at h
-    simp only [coeff_rescale] at h
-    linear_combination -h
   induction n using Nat.strong_induction_on with
   | _ n ih =>
+    have hsplit (J : ℕ) : coeff n (P J) = coeff n Ψ -
+        ∑ k ∈ Finset.range n, coeff k (P J) * ((c ^ J)⁻¹ ^ (n - k) * coeff (n - k) Ψ) := by
+      have h := congrArg (coeff n) (eq_prod_mul_rescale (one_pos.trans hc).ne' hΨ J)
+      rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+        (fun i j => coeff i (P J) * coeff j (rescale (c ^ J)⁻¹ Ψ)), Finset.sum_range_succ] at h
+      simp only [coeff_rescale, Nat.sub_self, pow_zero,
+        coeff_zero_eq_constantCoeff_apply Ψ, hΨ0, mul_one] at h
+      linear_combination -h
     have hsum : Tendsto (fun J => ∑ k ∈ Finset.range n,
         coeff k (P J) * ((c ^ J)⁻¹ ^ (n - k) * coeff (n - k) Ψ)) atTop (𝓝 0) := by
       rw [← Finset.sum_const_zero (s := Finset.range n) (M := ℝ)]
       refine tendsto_finsetSum _ fun k hk => ?_
-      have hk' := Finset.mem_range.1 hk
-      have h0 : coeff k Ψ * ((0 : ℝ) ^ (n - k) * coeff (n - k) Ψ) = 0 := by
-        rw [zero_pow (by lia), zero_mul, mul_zero]
-      rw [← h0]
-      exact (ih k hk').mul ((hr.pow (n - k)).mul_const _)
-    have h := (tendsto_const_nhds (x := coeff n Ψ)).sub hsum
-    rw [sub_zero] at h
-    exact h.congr fun J => (hsplit n J).symm
+      simpa [zero_pow (Nat.sub_ne_zero_of_lt (Finset.mem_range.1 hk))] using
+        (ih k (Finset.mem_range.1 hk)).mul ((hr.pow (n - k)).mul_const (coeff (n - k) Ψ))
+    simpa using ((tendsto_const_nhds (x := coeff n Ψ)).sub hsum).congr fun J => (hsplit J).symm
 
 /-- **Product description of `Ψ = exp (Λ)`.** The partial products `∏_{j=1}^{J} H (t / c ^ j)`
 converge coefficientwise to `Ψ`. -/

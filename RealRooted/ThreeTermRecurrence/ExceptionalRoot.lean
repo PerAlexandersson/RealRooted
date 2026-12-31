@@ -187,31 +187,23 @@ theorem State.start {p₀ p₁ p₂ q₀ q₁ q₂ y : ℝ} (hp₀ : 0 < p₀) (
     State (C p₀ + C p₁ * X + C p₂ * X ^ 2) (C q₀ + C q₁ * X + C q₂ * X ^ 2) 1 := by
   set q : ℝ[X] := C q₀ + C q₁ * X + C q₂ * X ^ 2 with hq
   have hdegree : q.natDegree ≤ 0 + 2 := by rw [hq]; compute_degree
-  have htop : q.coeff (0 + 2) = q₂ := by
-    simp [hq]
+  have htop : q.coeff (0 + 2) = q₂ := by simp [hq]
   have hzero : 0 < q.eval 0 := by simpa [hq] using hq₀
   obtain ⟨σ, hσ, hσroot⟩ := exists_pos_root hdegree (htop ▸ hq₂) hzero
   obtain ⟨x, hyx, hx, hroot⟩ := root_between (f := q) (s := -1) hy
     (by simp only [hq, eval_add, eval_mul, eval_C, eval_X, eval_pow]; linarith) (by linarith)
   refine ⟨⟨-q.coeff (0 + 2), σ, fun _ => x, by rw [htop]; linarith, hσ, fun _ _ => hx,
     fun i j hij hj => by lia, eq_row hdegree hσ (fun _ _ => hx) (fun i j hij hj => by lia)
-      (fun _ _ => hroot) hσroot, fun i hi => ?_⟩, ?_, ?_, ?_⟩
+      (fun _ _ => hroot) hσroot, fun i hi => ?_⟩, by compute_degree,
+    by simpa [coeff_X, coeff_C] using hp₂, by simpa using hp₀⟩
   · obtain rfl : i = 0 := by lia
     simp only [pow_zero, one_mul, eval_add, eval_mul, eval_C, eval_X, eval_pow]
     -- A concave function which is nonnegative at `y` and positive at zero is positive between.
-    have h1 : 0 ≤ x / y := div_nonneg_of_nonpos hx.le hy.le
-    have h2 : x / y < 1 := (div_lt_one_of_neg hy).mpr hyx
-    have h3 : x / y * y = x := div_mul_cancel₀ _ hy.ne
-    set s := x / y with hs
-    rw [← h3]
-    have h4 : 0 ≤ -p₂ * y ^ 2 * (s * (1 - s)) :=
-      mul_nonneg (mul_nonneg (by linarith) (sq_nonneg y)) (mul_nonneg h1 (by linarith))
-    have h5 := mul_nonneg h1 hpy
-    have h6 : 0 < (1 - s) * p₀ := mul_pos (by linarith) hp₀
-    nlinarith
-  · compute_degree
-  · simpa [coeff_X, coeff_C] using hp₂
-  · simpa using hp₀
+    obtain ⟨s, h1, h2, rfl⟩ : ∃ s, 0 ≤ s ∧ s < 1 ∧ x = s * y :=
+      ⟨x / y, div_nonneg_of_nonpos hx.le hy.le, (div_lt_one_of_neg hy).mpr hyx,
+        (div_mul_cancel₀ _ hy.ne).symm⟩
+    nlinarith [mul_nonneg (mul_nonneg (by linarith : 0 ≤ -p₂) (sq_nonneg y))
+      (mul_nonneg h1 (sub_nonneg.2 h2.le)), mul_nonneg h1 hpy, mul_pos (sub_pos.2 h2) hp₀]
 
 /-- One step of `p, q ↦ q, (a + b X) q + e X p` with positive `a`, `b`, `e` preserves the
 state, with one more negative root. -/

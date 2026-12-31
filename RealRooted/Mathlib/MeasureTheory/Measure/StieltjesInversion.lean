@@ -185,25 +185,19 @@ private lemma integral_im_cauchyTransform [IsFiniteMeasure μ] {ε : ℝ} (hε :
     (hab : a ≤ b) :
     ∫ x in a..b, (cauchyTransform μ (x + ε * I)).im =
       -∫ t, (Real.arctan ((b - t) / ε) - Real.arctan ((a - t) / ε)) ∂μ := by
-  have hpos : ∀ x t : ℝ, 0 < (x - t) ^ 2 + ε ^ 2 := fun x t => by positivity
   have hint : Integrable (Function.uncurry fun x t : ℝ => ε * ((x - t) ^ 2 + ε ^ 2)⁻¹)
       ((volume.restrict (Ioc a b)).prod μ) := by
     have hc : Continuous fun p : ℝ × ℝ => ε * ((p.1 - p.2) ^ 2 + ε ^ 2)⁻¹ :=
-      continuous_const.mul (Continuous.inv₀ (by fun_prop) fun p => (hpos p.1 p.2).ne')
+      continuous_const.mul (Continuous.inv₀ (by fun_prop) fun p => by positivity)
     refine Integrable.of_bound hc.aestronglyMeasurable ε⁻¹ (ae_of_all _ fun p => ?_)
     change ‖ε * ((p.1 - p.2) ^ 2 + ε ^ 2)⁻¹‖ ≤ ε⁻¹
-    rw [Real.norm_of_nonneg (mul_nonneg hε.le (inv_nonneg.2 (hpos _ _).le))]
-    calc ε * ((p.1 - p.2) ^ 2 + ε ^ 2)⁻¹ ≤ ε * (ε ^ 2)⁻¹ :=
-          mul_le_mul_of_nonneg_left (inv_anti₀ (by positivity)
-            (le_add_of_nonneg_left (sq_nonneg _))) hε.le
-      _ = ε⁻¹ := by field_simp
+    rw [Real.norm_of_nonneg (by positivity), ← div_eq_mul_inv, div_le_iff₀ (by positivity),
+      inv_mul_eq_div, le_div_iff₀ hε]
+    nlinarith [sq_nonneg (p.1 - p.2)]
   calc ∫ x in a..b, (cauchyTransform μ (x + ε * I)).im
       = -∫ x in a..b, ∫ t, ε * ((x - t) ^ 2 + ε ^ 2)⁻¹ ∂μ := by
-        rw [← intervalIntegral.integral_neg]
-        congr 1
-        funext x
-        rw [im_cauchyTransform_ofReal_add x hε.ne', integral_const_mul]
-        ring
+        simp only [im_cauchyTransform_ofReal_add _ hε.ne', integral_const_mul, neg_mul,
+          intervalIntegral.integral_neg]
     _ = -∫ t, (∫ x in a..b, ε * ((x - t) ^ 2 + ε ^ 2)⁻¹) ∂μ := by
         congr 1
         simp_rw [intervalIntegral.integral_of_le hab]

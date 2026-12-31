@@ -313,21 +313,14 @@ theorem eventually_forall_roots_exists_mem_bandedLimitSet {r s : ℕ} (Q : ℂ[X
     (hδ : 0 < δ) :
     ∀ᶠ n in atTop, ∀ w ∈ (laurentSection (bandedSymbol Q r) n).charpoly.roots,
       ∃ t ∈ bandedLimitSet Q r, dist w t < δ := by
-  by_contra h
-  rw [Filter.not_eventually] at h
+  by_contra! h
   obtain ⟨φ, hφ, hP⟩ := extraction_of_frequently_atTop h
-  have hex (k : ℕ) : ∃ w, w ∈ (laurentSection (bandedSymbol Q r) (φ k)).charpoly.roots ∧
-      ∀ t ∈ bandedLimitSet Q r, δ ≤ dist w t := by
-    have := hP k
-    push Not at this
-    exact this
-  choose w hw hwδ using hex
+  choose w hw hwδ using hP
   have hroot (k : ℕ) : (laurentSection (bandedSymbol Q r) (φ k)).charpoly.eval (w k) = 0 :=
     (mem_roots (Matrix.charpoly_monic _).ne_zero).1 (hw k)
   set M := ∑ m ∈ Finset.Icc (-(r : ℤ)) ((Q.natDegree : ℤ) - r), ‖bandedSymbol Q r m‖
-  have hwM (k : ℕ) : w k ∈ closedBall (0 : ℂ) M := by
-    rw [mem_closedBall, dist_zero_right]
-    exact norm_le_of_eval_charpoly_eq_zero Q r (φ k) (hroot k)
+  have hwM (k : ℕ) : w k ∈ closedBall (0 : ℂ) M :=
+    mem_closedBall_zero_iff.2 (norm_le_of_eval_charpoly_eq_zero Q r (φ k) (hroot k))
   obtain ⟨a, -, ψ, hψ, hlim⟩ := tendsto_subseq_of_bounded isBounded_closedBall hwM
   have ha : a ∈ bandedLimitSet Q r := by
     obtain ⟨v, hf, hmono⟩ := exists_sorted_roots_banded Q hN hs a

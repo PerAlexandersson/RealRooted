@@ -180,27 +180,19 @@ theorem affineOrderTwoRows_eval_pos {a b c d ℓ m : ℝ} (ha : 0 ≤ a) (hb : 0
   have hθa : θ ≤ a := max_le ha (by linarith)
   -- `θ ^ 2 - a θ - c ≤ 0`
   have hg0 : θ ^ 2 - a * θ - c ≤ 0 := by
-    rcases le_total ((a - √(a ^ 2 + 4 * c)) / 2) 0 with h | h
-    · rw [hθ, max_eq_left h]
-      have : a ≤ √(a ^ 2 + 4 * c) := by linarith
-      nlinarith
-    · rw [hθ, max_eq_right h]
-      nlinarith
+    nlinarith [mul_nonneg (sub_nonneg.2 (le_max_right 0 ((a - √(a ^ 2 + 4 * c)) / 2)))
+      (sub_nonneg.2 (max_le (by linarith) (by linarith) : θ ≤ (a + √(a ^ 2 + 4 * c)) / 2))]
   have hg : θ ^ 2 - (a + d * x) * θ - (b * x + c) < 0 := by
     nlinarith [mul_nonneg hd.le hθ0, mul_pos hb hx]
   induction n with
   | zero =>
-      simp only [affineOrderTwoRows_zero, affineOrderTwoRows_one, eval_one, eval_add, eval_mul,
-        eval_C, eval_X, mul_one, zero_add]
-      exact ⟨one_pos, by nlinarith⟩
+      exact ⟨by simp, by simpa using (by nlinarith [mul_pos hm hx] : θ < m * x + ℓ)⟩
   | succ n ih =>
       obtain ⟨h0, h1⟩ := ih
       refine ⟨by nlinarith, ?_⟩
-      rw [affineOrderTwoRows_add_two]
-      simp only [eval_add, eval_mul, eval_C, eval_X]
-      nlinarith [mul_pos (show 0 < a + d * x - θ by nlinarith) (show 0 <
-        (affineOrderTwoRows a b c d ℓ m (n + 1)).eval x -
-          θ * (affineOrderTwoRows a b c d ℓ m n).eval x by linarith)]
+      simp only [affineOrderTwoRows_add_two, eval_add, eval_mul, eval_C, eval_X]
+      nlinarith [mul_pos (show 0 < a + d * x - θ by nlinarith) (sub_pos.2 h1),
+        mul_pos h0 (neg_pos.2 hg)]
 
 /-- A split polynomial that is positive on `(0, ∞)` has nonnegative coefficients. -/
 private theorem hasNonnegCoeffs_of_splits_of_eval_pos {P : ℝ[X]} (hP : P.Splits)
@@ -233,24 +225,16 @@ private theorem rows_ratio_descent {a c T₀ ε : ℝ} {z : ℕ → ℝ}
     | zero => simpa using ⟨hT₀, h1⟩
     | succ n ih =>
         obtain ⟨hT, hzT⟩ := ih
-        set T := T₀ - n * δ
-        have hTle : T ≤ T₀ := by simp only [T]; nlinarith [n.cast_nonneg (α := ℝ)]
-        have hgT := hg T hT hTle
-        have hz2 := hz n
-        have hn1 := hpos (n + 1)
-        have hn2 := hpos (n + 2)
-        have hstep : T * z (n + 2) ≤ T * ((T - δ) * z (n + 1)) := by
-          nlinarith [mul_le_mul_of_nonneg_left hTle hδ.le, mul_nonneg (le_of_lt (neg_pos.2 hc))
-            (sub_nonneg.2 hzT)]
-        have hz' : z (n + 2) ≤ (T - δ) * z (n + 1) := le_of_mul_le_mul_left hstep hT
+        set T := T₀ - n * δ with hTd
+        have hTle : T ≤ T₀ := sub_le_self _ (by positivity)
+        have hz' : z (n + 2) ≤ (T - δ) * z (n + 1) := le_of_mul_le_mul_left
+          (by nlinarith [hg T hT hTle, hz n, mul_le_mul_of_nonneg_left hTle hδ.le,
+            mul_nonneg (neg_pos.2 hc).le (sub_nonneg.2 hzT), hpos (n + 1), hpos (n + 2)]) hT
         have hTδ : 0 < T - δ := by
-          by_contra h
-          push Not at h
-          nlinarith
+          by_contra! h
+          nlinarith [hpos (n + 1), hpos (n + 2)]
         push_cast
-        refine ⟨by simp only [T] at hTδ; linarith, ?_⟩
-        simp only [T] at hz'
-        linarith
+        exact ⟨by linarith, by linarith⟩
   obtain ⟨N, hN⟩ := exists_nat_gt (T₀ / δ)
   have := (key N).1
   rw [div_lt_iff₀ hδ] at hN
@@ -261,37 +245,30 @@ private theorem rows_conditions_of_nonneg {a c ℓ : ℝ} {z : ℕ → ℝ}
     (hz : ∀ n, z (n + 2) = a * z (n + 1) + c * z n) (hz0 : z 0 = 1) (hz1 : z 1 = ℓ)
     (hnn : ∀ n, 0 ≤ z n) : -(a ^ 2 / 4) ≤ c ∧ max 0 ((a - √(a ^ 2 + 4 * c)) / 2) ≤ ℓ := by
   have hℓ : 0 ≤ ℓ := hz1 ▸ hnn 1
-  have hpos (hc : c < 0) : ∀ n, 0 < z n := by
-    intro n
+  have hpos (hc : c < 0) (n : ℕ) : 0 < z n := by
     induction n with
-    | zero => rw [hz0]; exact one_pos
+    | zero => exact hz0 ▸ one_pos
     | succ n ih =>
         refine (hnn (n + 1)).lt_of_ne fun h => ?_
-        have := hnn (n + 2)
-        rw [hz n, ← h] at this
-        nlinarith
+        linarith [hz n, hnn (n + 2), mul_neg_of_neg_of_pos hc ih,
+          (by rw [← h, mul_zero] : a * z (n + 1) = 0)]
   have hc4 : -(a ^ 2 / 4) ≤ c := by
-    by_contra h
-    push Not at h
+    by_contra! h
     have hc : c < 0 := by nlinarith
     refine rows_ratio_descent hz hc (hpos hc) (by linarith : (0 : ℝ) < ℓ + 1)
       (by linarith : 0 < -(c + a ^ 2 / 4)) (by rw [hz0, hz1]; linarith) fun T _ _ => ?_
     nlinarith [sq_nonneg (T - a / 2)]
   refine ⟨hc4, max_le hℓ ?_⟩
-  by_contra hlt
-  push Not at hlt
-  set D := a ^ 2 + 4 * c
-  have hD := Real.sq_sqrt (show 0 ≤ D by simp only [D]; linarith)
-  have hsD := Real.sqrt_nonneg D
+  by_contra! hlt
+  have hD := Real.sq_sqrt (show 0 ≤ a ^ 2 + 4 * c by linarith)
+  have hsD := Real.sqrt_nonneg (a ^ 2 + 4 * c)
   have hc : c < 0 := by nlinarith
-  have hℓ0 : 0 < ℓ := by
-    refine hℓ.lt_of_ne fun h => ?_
+  have hℓ0 : 0 < ℓ := hℓ.lt_of_ne fun h => by
     have := hnn 2
     rw [hz 0, hz1, ← h, hz0] at this
     linarith
-  refine rows_ratio_descent hz hc (hpos hc) hℓ0
-    (by nlinarith : 0 < ℓ ^ 2 - a * ℓ - c) (by rw [hz0, hz1]; linarith) fun T hT hTℓ => ?_
-  nlinarith
+  exact rows_ratio_descent hz hc (hpos hc) hℓ0 (by nlinarith : 0 < ℓ ^ 2 - a * ℓ - c)
+    (by rw [hz0, hz1]; linarith) fun T hT hTℓ => by nlinarith
 
 /-- **PF criterion in the original variables (issue #2187).** For `a ≥ 0`, `b, d, m > 0`,
 `c ≤ a b / d` and `R ≥ 0`, the basis map `u ^ n ↦ P n` sends every PF input with roots in

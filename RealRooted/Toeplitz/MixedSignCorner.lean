@@ -176,19 +176,11 @@ private theorem pos_of_gf {A B P W : ℝ⟦X⟧} (hA : ∀ n, 0 < coeff n A⁻¹
     linear_combination (P * B * (B * B⁻¹) * (Z * Z⁻¹)) * hAinv + (P * B * (Z * Z⁻¹)) * hBinv +
       (P * B) * hZinv
   have hDne : A * B ^ 2 - W ≠ 0 := fun h0 => by
-    have := congrArg constantCoeff h0
-    rw [hD, map_mul, map_mul, hZ0, map_pow, hB0] at this
-    simp only [one_pow, mul_one, map_zero] at this
-    exact hA0 this
-  have hFG := congrArg (coeff n) (mul_right_cancel₀ hDne (hgf.trans hGD.symm))
-  rw [coeff_mk] at hFG
-  rw [hFG]
-  have hR0 : coeff 0 (P * B⁻¹ * Z⁻¹) = 1 := by
-    rw [coeff_zero_eq_constantCoeff_apply, map_mul, map_mul, constantCoeff_inv,
-      constantCoeff_inv, hP0, hB0, hZ0]
-    norm_num
+    simpa [hD, hZ0, hB0, hA0] using congrArg constantCoeff h0
+  rw [← coeff_mk n F, mul_right_cancel₀ hDne (hgf.trans hGD.symm)]
   exact (hA n).trans_le (coeff_le_coeff_mul_of_nonneg (fun j => (hA j).le)
-    (coeff_mul_nonneg (coeff_mul_nonneg hP hB) hZnn) hR0 n)
+    (coeff_mul_nonneg (coeff_mul_nonneg hP hB) hZnn)
+    (by simp [coeff_zero_eq_constantCoeff_apply, hP0, hB0, hZ0]) n)
 
 /-- **Positivity of the transposed corner from the generating function** (RealRooted issue
 #2157, comment of 2026-11-02). Let `a, b > 0` and suppose `R(w) = -a + w + w² + b w³` has the

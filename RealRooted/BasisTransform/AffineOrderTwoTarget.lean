@@ -102,25 +102,18 @@ private theorem affineOrderTwoMap_eval_ne_zero {β K η s : ℝ} (hK : 0 < K)
     (by rwa [Complex.norm_real, Real.norm_eq_abs])
   have e1 : (m : ℂ) - β = ((m - β : ℝ) : ℂ) := by push_cast; ring
   have e2 : (K : ℂ) / m - β = ((K / m - β : ℝ) : ℂ) := by push_cast; ring
-  rw [e1, e2] at hU hM
-  rw [hcast, hcast, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
-    Real.norm_eq_abs] at hM
-  simp only [hcast, h0] at hU
+  simp only [e1, e2, hcast, h0, Complex.norm_real, Real.norm_eq_abs] at hU hM
   set p₁ := p.eval (m - β)
   set p₂ := p.eval (K / m - β)
-  have hreal : ((((m - β + ((η - 1) * (m + K / m - 2 * β) + s)) * p₁ -
-      (K / m - β + ((η - 1) * (m + K / m - 2 * β) + s)) * p₂) : ℝ) : ℂ) = 0 := by
-    push_cast at hU ⊢
-    linear_combination -hU
-  have hreal' := Complex.ofReal_eq_zero.1 hreal
+  norm_cast at hU
   obtain ⟨hle, hne⟩ := target_factor_ineq (σ := s - (2 * η - 1) * β) hK hcond hm
   set A₁ := η * m + (η - 1) * (K / m) + (s - (2 * η - 1) * β)
   set A₂ := η * (K / m) + (η - 1) * m + (s - (2 * η - 1) * β)
-  have hA : A₁ * p₁ = A₂ * p₂ := by linear_combination hreal'
+  have hA : A₁ * p₁ = A₂ * p₂ := by linear_combination -hU
   have hsq : p₂ ^ 2 < p₁ ^ 2 := sq_lt_sq.2 hM
-  have hA1 : 0 < A₁ ^ 2 := by positivity
-  have hA2 : (A₁ * p₁) ^ 2 = (A₂ * p₂) ^ 2 := by rw [hA]
-  nlinarith [mul_le_mul_of_nonneg_right hle (sq_nonneg p₂), mul_lt_mul_of_pos_left hsq hA1]
+  nlinarith [mul_le_mul_of_nonneg_right hle (sq_nonneg p₂),
+    mul_lt_mul_of_pos_left hsq (by positivity : 0 < A₁ ^ 2),
+    (by rw [hA] : (A₁ * p₁) ^ 2 = (A₂ * p₂) ^ 2)]
 
 /-- A real point outside `[-2√K, 2√K]` is `m + K / m` for some real `m` with `|m| > √K`. -/
 private theorem exists_charPoint_of_lt_abs {K w : ℝ} (hK : 0 < K) (hw : 2 * √K < |w|) :

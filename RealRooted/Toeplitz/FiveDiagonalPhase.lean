@@ -761,22 +761,14 @@ theorem tendsto_arg_of_mem_Ioo (Q : ℝ[X]) (hN : Q.natDegree = 4)
         Tendsto (fun t => Complex.arg (u t)) (𝓝[<] β) (𝓝 0)) := by
   have him := image_arg_eq_Ioo Q hN hQ0 hreal hsym hαβ hI hα hβ u hu
   have hne := Set.nonempty_Ioo.2 hαβ
-  have hbdd : BddAbove ((fun t => Complex.arg (u t)) '' Set.Ioo α β) := by
-    rw [him]
-    exact bddAbove_Ioo
-  have hbdd' : BddBelow ((fun t => Complex.arg (u t)) '' Set.Ioo α β) := by
-    rw [him]
-    exact bddBelow_Ioo
   rcases strictMonoOn_or_strictAntiOn_arg Q hN hQ0 hreal hsym hI u hu with h | h
-  · have h1 := h.monotoneOn.tendsto_nhdsWithin_Ioo_right hne hbdd'
-    have h2 := h.monotoneOn.tendsto_nhdsWithin_Ioo_left hne hbdd
-    rw [him, csInf_Ioo Real.pi_pos] at h1
-    rw [him, csSup_Ioo Real.pi_pos] at h2
+  · have h1 := h.monotoneOn.tendsto_nhdsWithin_Ioo_right hne (him ▸ bddBelow_Ioo)
+    have h2 := h.monotoneOn.tendsto_nhdsWithin_Ioo_left hne (him ▸ bddAbove_Ioo)
+    simp only [him, csInf_Ioo, csSup_Ioo, Real.pi_pos] at h1 h2
     exact Or.inl ⟨h1, h2⟩
-  · have h1 := h.antitoneOn.tendsto_nhdsWithin_Ioo_right hne hbdd
-    have h2 := h.antitoneOn.tendsto_nhdsWithin_Ioo_left hne hbdd'
-    rw [him, csSup_Ioo Real.pi_pos] at h1
-    rw [him, csInf_Ioo Real.pi_pos] at h2
+  · have h1 := h.antitoneOn.tendsto_nhdsWithin_Ioo_right hne (him ▸ bddAbove_Ioo)
+    have h2 := h.antitoneOn.tendsto_nhdsWithin_Ioo_left hne (him ▸ bddBelow_Ioo)
+    simp only [him, csInf_Ioo, csSup_Ioo, Real.pi_pos] at h1 h2
     exact Or.inr ⟨h1, h2⟩
 
 

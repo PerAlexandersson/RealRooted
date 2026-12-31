@@ -399,8 +399,7 @@ private theorem eval_betaProductList_le {β : ℝ} (hβ : 0 < β) {x : ℝ} (hx 
         fs.prod.eval x * Real.exp (degreePairSum fs * (1 + 1 / x) / β)
   | [], _ => by simp [betaProductList, degreePairSum, hasNonnegCoeffs_one]
   | f :: fs, hf => by
-    obtain ⟨hF, hdeg, hlo, hhi⟩ := eval_betaProductList_le hβ hx fs fun g hg =>
-      hf g (List.mem_cons_of_mem f hg)
+    obtain ⟨hF, hdeg, hlo, hhi⟩ := eval_betaProductList_le hβ hx fs fun g hg => hf g (by simp [hg])
     have hf0 := hf f (by simp)
     obtain ⟨hb1, hb2⟩ := eval_betaProduct_le hβ hf0 hF le_rfl hdeg hx
     have hfx := hf0.eval_nonneg hx.le
@@ -411,15 +410,10 @@ private theorem eval_betaProductList_le {β : ℝ} (hβ : 0 < β) {x : ℝ} (hx 
     · simp only [betaProductList, List.prod_cons, eval_mul]
       exact (mul_le_mul_of_nonneg_left hlo hfx).trans hb1
     · simp only [betaProductList, List.prod_cons, eval_mul, degreePairSum]
-      refine hb2.trans ?_
-      calc f.eval x * (betaProductList β fs).eval x *
-            Real.exp (f.natDegree * (fs.map fun g => (g.natDegree : ℝ)).sum * (1 + 1 / x) / β)
-          ≤ f.eval x * (fs.prod.eval x * Real.exp (degreePairSum fs * (1 + 1 / x) / β)) *
-            Real.exp (f.natDegree * (fs.map fun g => (g.natDegree : ℝ)).sum * (1 + 1 / x) / β) :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hhi hfx) (Real.exp_pos _).le
-        _ = _ := by
-            rw [add_mul, add_div, Real.exp_add]
-            ring
+      refine hb2.trans ((mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hhi hfx)
+        (Real.exp_pos _).le).trans_eq ?_)
+      rw [add_mul, add_div, Real.exp_add]
+      ring
 
 private theorem derivProductLeadingFactor_le {β : ℝ} (hβ : 0 < β) (m d : ℕ) :
     derivProductLeadingFactor 1 (betaCoeff β) m d ≤ Real.exp (m * d / β) := by
