@@ -151,13 +151,8 @@ def a273717Coeff (m : ℕ) (k : ℤ) : ℝ :=
 
 private lemma a273717Coeff_eq_sum_range (m : ℕ) (k : ℤ) {B : ℕ} (hB : m + 2 ≤ B) :
     a273717Coeff m k = ∑ j ∈ Finset.range B, a273717Term (m : ℤ) k (j : ℤ) := by
-  have hsub : Finset.range (m + 2) ⊆ Finset.range B := by
-    intro x hx
-    simp only [Finset.mem_range] at hx ⊢
-    lia
   rw [a273717Coeff]
-  refine Finset.sum_subset hsub ?_
-  intro x _ hxs
+  refine Finset.sum_subset (Finset.range_subset_range.2 hB) fun x _ hxs => ?_
   have hx' : m + 2 ≤ x := by simpa using hxs
   refine a273717Term_zero_of_lt ?_
   rcases le_or_gt k (m : ℤ) with h | h

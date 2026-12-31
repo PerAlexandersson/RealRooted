@@ -383,17 +383,14 @@ theorem a116089_eq_reciprocalShift (n : ℕ) :
 theorem a277627_eq_reciprocalShift (n : ℕ) :
     a277627 n = RealRooted.reciprocalShift (n + 1)
       (RealRooted.pathPowerCliquePolynomial 3 n) := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      rcases n with _ | _ | _ | n
-      · norm_num [a277627, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift]
-      · norm_num [a277627, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift, Finset.sum_range_succ]
-      · norm_num [a277627, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift, Finset.sum_range_succ]
-      · rw [a277627, ih (n + 2) (by lia), ih n (by lia)]
-        exact (reflected_three_gap_one_padded n).symm
+  refine Nat.strong_induction_on n fun n ih => ?_
+  match n with
+  | 0 | 1 | 2 =>
+    norm_num [a277627, Q, RealRooted.pathPowerCliquePolynomial,
+      RealRooted.reciprocalShift, Finset.sum_range_succ]
+  | n + 3 =>
+    rw [a277627, ih (n + 2) (by lia), ih n (by lia)]
+    exact (reflected_three_gap_one_padded n).symm
 
 /-- Every A109955 row is real-rooted. -/
 theorem splits_a109955 (n : ℕ) : (a109955 n).Splits := by

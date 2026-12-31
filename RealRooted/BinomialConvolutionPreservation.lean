@@ -140,13 +140,10 @@ theorem PreservesStabilityAt.isSimpleRealRooted {N : ℕ} {P : ℕ → ℝ[X]}
     IsSimpleRealRooted (basisTransform P p) := by
   have h0 := hrows 0 (Nat.zero_le N)
   have hconst : basisTransformₗ P 1 = C (P 0).leadingCoeff := by
-    simp only [basisTransformₗ_apply, show (1 : ℝ[X]) = X ^ 0 by simp,
-      basisTransform_X_pow]
-    exact (eq_C_of_natDegree_eq_zero h0.1).trans (by rw [← coeff_natDegree, h0.1])
-  have hT : BorceaBranden.PreservesRealRootedUpTo N (basisTransformₗ P) :=
-    hP.preservesRealRootedUpTo
-  exact hT.isSimpleRealRooted h0.2.ne' hconst
-    (fun p hd hn _ => (basisTransform_degree_leadingCoeff hrows hn hd).1) hp hdeg
+    rw [basisTransformₗ_apply, ← C_1, basisTransform_C]
+    simpa [leadingCoeff, h0.1] using eq_C_of_natDegree_eq_zero h0.1
+  exact BorceaBranden.PreservesRealRootedUpTo.isSimpleRealRooted hP.preservesRealRootedUpTo
+    h0.2.ne' hconst (fun p hd hn _ => (basisTransform_degree_leadingCoeff hrows hn hd).1) hp hdeg
 
 /-- Positive-leading degree-triangular selected-variable preservers preserve
 oriented weak interlacing in both degree types, including constants. -/

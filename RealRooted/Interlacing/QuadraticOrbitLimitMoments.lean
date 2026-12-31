@@ -148,16 +148,11 @@ private lemma PolyLead.of_sub {f g : ℕ → ℝ} {d : ℕ} {c : ℝ} (hg : Poly
     (hfg : ∀ n, f (n + 1) - f n = g n) : PolyLead f (d + 1) (c / (d + 1)) := by
   obtain ⟨Q, hQ, hc, hgQ⟩ := hg
   obtain ⟨F, hF, hFc, hFeq⟩ := exists_comp_X_add_one_sub d Q hQ
-  refine ⟨F + C (f 0 - F.eval 0), natDegree_add_le_of_degree_le hF (by simp), ?_, fun n => ?_⟩
-  · simp [hFc, hc]
-  · induction n with
-    | zero => simp
-    | succ n ih =>
-        have h := congrArg (eval (n : ℝ)) hFeq
-        rw [eval_sub, eval_comp] at h
-        simp only [eval_add, eval_X, eval_one, eval_C] at h ih ⊢
-        push_cast
-        linarith [hfg n, hgQ n]
+  refine ⟨F + C (f 0 - F.eval 0), natDegree_add_le_of_degree_le hF (by simp), by simp [hFc, hc],
+    fun n => Nat.rec (by simp) (fun n ih => ?_) n⟩
+  have h := congrArg (eval (n : ℝ)) hFeq
+  simp only [eval_sub, eval_comp, eval_add, eval_X, eval_one, eval_C, Nat.cast_succ] at h ih ⊢
+  linarith [hfg n, hgQ n]
 
 /-! ### Reversed rows and Newton series -/
 

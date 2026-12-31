@@ -61,14 +61,10 @@ theorem StrictInterl.eval_mul_derivative_pos_of_right_root_of_isCoprime
     (hcop : IsCoprime f g)
     {r : ℝ} (hr : g.IsRoot r) :
     0 < f.eval r * g.derivative.eval r := by
-  have hnonneg :=
-    hstrictInterl.eval_mul_eval_derivative_nonneg hf_pos hg_pos hr
-  have hsimple : HasSimpleRoots g :=
-    (hstrictInterl.hasSimpleRoots_of_isCoprime hcop).2
-  have hfroot : ¬f.IsRoot r := hcop.symm.not_isRoot_right hr
-  have hfeval : f.eval r ≠ 0 := by simpa [Polynomial.IsRoot.def] using hfroot
-  have hgder : g.derivative.eval r ≠ 0 := hsimple.eval_derivative_ne_zero hr
-  exact lt_of_le_of_ne hnonneg (Ne.symm (mul_ne_zero hfeval hgder))
+  have hf0 : f.eval r ≠ 0 := hcop.symm.not_isRoot_right hr
+  have hg0 := (hstrictInterl.hasSimpleRoots_of_isCoprime hcop).2.eval_derivative_ne_zero hr
+  exact lt_of_le_of_ne (hstrictInterl.eval_mul_eval_derivative_nonneg hf_pos hg_pos hr)
+    (mul_ne_zero hf0 hg0).symm
 
 /-- At a root of the right polynomial in a positive-leading interlacing
 pair with no common real root, the left value and right derivative have

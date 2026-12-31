@@ -332,14 +332,11 @@ theorem affineOrderTwoMap_not_isRoot_of_ne {β K η : ℝ} (hK : 0 < K) {p : ℝ
     {s s' : ℝ} (hss : s ≠ s') {r : ℝ} (hr : (affineOrderTwoMap β K η s' p).IsRoot r) :
     ¬ (affineOrderTwoMap β K η s p).IsRoot r := by
   intro hr'
-  rw [IsRoot.def, affineOrderTwoMap_eq] at hr hr'
-  simp only [eval_add, eval_mul, eval_C, eval_X] at hr hr'
-  have hV : (affineOrderTwoV β K p).IsRoot r := by
-    have : (s' - s) * (affineOrderTwoV β K p).eval r = 0 := by linear_combination hr - hr'
-    exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hss.symm)
-  have h := affineOrderTwoF_eval_mul_derivative_neg hK hp hroots hV
+  simp only [IsRoot.def, affineOrderTwoMap_eq, eval_add, eval_mul, eval_C, eval_X] at hr hr'
+  have hV : (affineOrderTwoV β K p).IsRoot r :=
+    (mul_eq_zero.1 (by linear_combination hr - hr' : (s' - s) * _ = 0)).resolve_left
+      (sub_ne_zero.2 hss.symm)
   rw [hV.eq_zero, mul_zero, add_zero] at hr
-  rw [hr, zero_mul] at h
-  exact lt_irrefl _ h
+  exact (affineOrderTwoF_eval_mul_derivative_neg hK hp hroots hV).not_ge (by simp [hr])
 
 end RealRooted

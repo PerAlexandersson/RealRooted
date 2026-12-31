@@ -261,13 +261,9 @@ theorem aeval_cons_zero_X (q : MvPolynomial (Fin (n + 1)) R) :
   | C a => simp [finSuccEquiv_apply]
   | add p q hp hq => rw [map_add, map_add, hp, hq, Polynomial.eval_add]
   | mul_X p i hp =>
-    induction i using Fin.cases with
-    | zero =>
-      rw [map_mul, map_mul, hp, Polynomial.eval_mul, aeval_X, finSuccEquiv_X_zero,
-        Polynomial.eval_X, Fin.cons_zero]
-    | succ k =>
-      rw [map_mul, map_mul, hp, Polynomial.eval_mul, aeval_X, finSuccEquiv_X_succ,
-        Polynomial.eval_C, Fin.cons_succ]
+    induction i using Fin.cases <;>
+      simp only [map_mul, hp, Polynomial.eval_mul, aeval_X, finSuccEquiv_X_zero,
+        finSuccEquiv_X_succ, Polynomial.eval_X, Polynomial.eval_C, Fin.cons_zero, Fin.cons_succ]
 
 /-- `step p` is the coefficient of `x₀ ^ 1` in `p`, viewed as a polynomial in `x₀`. -/
 theorem step_eq_coeff_one (p : MvPolynomial (Fin (n + 1)) R) :

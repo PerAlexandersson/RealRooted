@@ -200,13 +200,9 @@ lemma abs_rMat_le (i j : ℕ) :
       + |tailR j i| := by
   have ha : 0 ≤ aConst := by rw [aConst]; positivity
   rw [rMat_decomp, tailR]
-  have h4 : ∀ a b c d : ℝ, |a + b + c + d| ≤ |a| + |b| + |c| + |d| := fun a b c d => by
-    have := abs_add_le (a + b + c) d; have := abs_add_le (a + b) c; have := abs_add_le a b
-    linarith
-  refine (h4 _ _ _ _).trans (add_le_add (add_le_add (add_le_add ?_ ?_) ?_) le_rfl)
-  · rw [abs_mul, abs_of_nonneg ha]
-  · split_ifs <;> simp [abs_mul]
-  · split_ifs <;> simp [abs_mul]
+  refine (abs_add_le _ _).trans (add_le_add ((abs_add_three _ _ _).trans (add_le_add
+    (add_le_add (by rw [abs_mul, abs_of_nonneg ha]) ?_) ?_)) le_rfl) <;>
+    split_ifs <;> simp [abs_mul]
 
 lemma column_le (N j : ℕ) :
     ∑ i ∈ Finset.range N, columnWeight i * |rMat i j| ≤

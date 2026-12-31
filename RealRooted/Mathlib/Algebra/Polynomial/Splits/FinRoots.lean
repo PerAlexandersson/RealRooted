@@ -25,15 +25,12 @@ vector `r` of its roots, listed with multiplicity. -/
 theorem Splits.exists_fin_eq_C_mul_prod {f : K[X]} (hf : f.Splits) :
     ∃ r : Fin f.natDegree → K, Finset.univ.val.map r = f.roots ∧
       f = C f.leadingCoeff * ∏ i, (X - C (r i)) := by
-  have hcard : Multiset.card f.roots = f.natDegree := splits_iff_card_roots.1 hf
-  have hl : f.roots.toList.length = f.natDegree := by simp [hcard]
-  have hmap : Finset.univ.val.map (fun i : Fin f.natDegree =>
-      f.roots.toList.get (Fin.cast hl.symm i)) = f.roots := by
-    rw [Fin.univ_val_map, ← List.ofFn_congr hl f.roots.toList.get, List.ofFn_get,
-      Multiset.coe_toList]
-  obtain ⟨r, hr⟩ : ∃ r : Fin f.natDegree → K, Finset.univ.val.map r = f.roots := ⟨_, hmap⟩
-  refine ⟨r, hr, ?_⟩
-  conv_lhs => rw [hf.eq_prod_roots]
+  have hl : f.roots.toList.length = f.natDegree := by simp [splits_iff_card_roots.1 hf]
+  obtain ⟨r, hr⟩ : ∃ r : Fin f.natDegree → K, Finset.univ.val.map r = f.roots :=
+    ⟨fun i => f.roots.toList.get (Fin.cast hl.symm i), by
+      rw [Fin.univ_val_map, ← List.ofFn_congr hl f.roots.toList.get, List.ofFn_get,
+        Multiset.coe_toList]⟩
+  refine ⟨r, hr, hf.eq_prod_roots.trans ?_⟩
   rw [← hr, Multiset.map_map]
   rfl
 

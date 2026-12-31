@@ -125,14 +125,11 @@ theorem affineLineRestriction_exactReduction
     MvPolynomial.affineLineRestriction x e (exactReduction H) =
       MvPolynomial.affineLineRestriction (exactReductionMap x)
         (exactReductionMap e) H := by
-  apply Polynomial.funext
-  intro t
+  refine Polynomial.funext fun t => ?_
   simp only [MvPolynomial.eval_affineLineRestriction, eval_exactReduction]
-  apply congrArg (fun w : Option (Fin 2) → ℝ => MvPolynomial.eval w H)
+  congr 2
   funext o
-  cases o with
-  | none => simp [exactReductionMap]
-  | some i => fin_cases i <;> simp [exactReductionMap] <;> ring
+  fin_cases o <;> simp [exactReductionMap, add_add_add_comm, add_sub_add_comm, add_mul, sub_mul]
 
 /-- A real-stable bivariate polynomial gives a normalized homogeneous
 polynomial hyperbolic on the `T`-axis after the exact coordinate reduction. -/

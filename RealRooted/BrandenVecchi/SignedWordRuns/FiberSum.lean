@@ -647,12 +647,9 @@ theorem RunLengthData.runSummand_eq_expansionIndexSummand
       signedExpansionIndexSummand weight
         ⟨data.runs.length, data.representativeTuple,
           data.lengthTuple⟩ := by
-  rw [RunLengthData.runSummand, data.runWeight_eq_tupleProduct,
-    data.excess_eq_tupleSum]
-  unfold signedExpansionIndexSummand
-  rw [data.ofFn_representativeTuple, Finset.prod_mul_distrib,
-    Finset.prod_pow_eq_pow_sum, ← map_prod]
-  ring
+  simp [RunLengthData.runSummand, signedExpansionIndexSummand, data.runWeight_eq_tupleProduct,
+    data.excess_eq_tupleSum, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, map_prod,
+    mul_assoc, mul_left_comm]
 
 /-- The global index summand of a compressed word is its literal signed-word
 summand. -/

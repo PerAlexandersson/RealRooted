@@ -35,18 +35,14 @@ noncomputable def a275442Polynomial : ℕ → ℝ[X]
 /-- The native rows are exactly the `g = 1` specialization under affine substitution. -/
 theorem a275442Polynomial_eq_comp (n : ℕ) :
     a275442Polynomial n = (A275442.polynomial 1 n).comp (C 2 * X + C (-1)) := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    match n with
-    | 0 => simp [a275442Polynomial, A275442.polynomial]
-    | 1 => simp [a275442Polynomial, A275442.polynomial]
-    | 2 => norm_num [a275442Polynomial, A275442.polynomial]
-    | 3 => norm_num [a275442Polynomial, A275442.polynomial, map_ofNat]
-    | k + 4 =>
-      rw [a275442Polynomial, A275442.polynomial, ih (k + 3) (by lia),
-        ih (k + 2) (by lia), ih k (by lia)]
-      simp only [add_comp, mul_comp, X_comp, map_ofNat, map_neg, map_one]
-      ring
+  refine Nat.strong_induction_on n fun n ih => ?_
+  match n with
+  | 0 | 1 | 2 | 3 => norm_num [a275442Polynomial, A275442.polynomial, map_ofNat]
+  | k + 4 =>
+    rw [a275442Polynomial, A275442.polynomial, ih (k + 3) (by lia),
+      ih (k + 2) (by lia), ih k (by lia)]
+    simp only [add_comp, mul_comp, X_comp, map_ofNat, map_neg, map_one]
+    ring
 
 private theorem a275442Polynomial_add_four_sum (n : ℕ) :
     a275442Polynomial (n + 4) = a275442Polynomial (n + 2) + a275442Polynomial (n + 1) +

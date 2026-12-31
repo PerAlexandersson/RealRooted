@@ -191,14 +191,11 @@ lemma Polynomial.splits_eq_C_mul_prod {n : ℕ} {q : ℝ[X]}
     (r : Fin n → ℝ) (hr_roots : ∀ k, q.IsRoot (r k))
     (hinj : Function.Injective r) :
     q = C q.leadingCoeff * ∏ j : Fin n, (X - C (r j)) := by
+  have hdq : q.degree = n := by rw [degree_eq_natDegree hq_ne, hq_deg]
   refine eq_of_degree_sub_lt_of_eval_finset_eq (Finset.image r Finset.univ) ?_ ?_
-  · refine lt_of_lt_of_eq (degree_sub_lt_left ?_ hq_ne ?_) ?_
-    · rw [degree_eq_natDegree hq_ne, hq_deg, degree_mul, degree_C (leadingCoeff_ne_zero.mpr hq_ne),
-        zero_add, degree_prod]
-      simp_all [degree_X_sub_C]
-    · simp [leadingCoeff_prod]
-    · rw [degree_eq_natDegree hq_ne, hq_deg,
-        Finset.card_image_of_injective _ hinj, Finset.card_fin]
+  · rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_fin, ← hdq]
+    exact degree_sub_lt_left (by simp [hdq, degree_mul, degree_prod, leadingCoeff_ne_zero.2 hq_ne])
+      hq_ne (by simp [leadingCoeff_prod])
   · simp_all [eval_prod, Finset.prod_eq_zero_iff, sub_eq_zero, hinj.eq_iff]
 
 lemma Polynomial.roots_sort_eq_of_isRoot {n : ℕ} {p : ℝ[X]} (hp_ne : p ≠ 0)

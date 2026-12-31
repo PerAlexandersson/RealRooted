@@ -53,16 +53,12 @@ theorem RightOf.sum {ι : Type*} (s : Finset ι) {b : ℝ[X]} {g : ι → ℝ[X]
 theorem RightOf.sign {b p : ℝ[X]} (hp : RightOf b p) {y : ℝ} (hy : p.eval y ≠ 0) :
     (rootCount p y = rootCount b y ∧ 0 < (-1 : ℝ) ^ rootCount b y * p.eval y) ∨
       (rootCount p y = rootCount b y + 1 ∧ (-1 : ℝ) ^ rootCount b y * p.eval y < 0) := by
-  have hp0 : p ≠ 0 := fun h => hy (by simp [h])
-  obtain ⟨hbp, hlc⟩ := hp hp0
+  obtain ⟨hbp, hlc⟩ := hp fun h => hy (by simp [h])
   have hb := rootCount_bounds_of_strictInterl hbp y
   have hs := neg_one_pow_rootCount_mul_eval_pos hbp.2.1.2 hlc hy
   rcases (by lia : rootCount p y = rootCount b y ∨ rootCount p y = rootCount b y + 1) with h | h
-  · rw [h] at hs
-    exact Or.inl ⟨h, hs⟩
-  · rw [h] at hs
-    have : (-1 : ℝ) ^ (rootCount b y + 1) * p.eval y =
-        -((-1 : ℝ) ^ rootCount b y * p.eval y) := by ring
+  · exact Or.inl ⟨h, h ▸ hs⟩
+  · rw [h, pow_succ] at hs
     exact Or.inr ⟨h, by linarith⟩
 
 /-- A polynomial to the right of `b`, nonvanishing at `y`, has `β + 1` roots above `y` exactly
