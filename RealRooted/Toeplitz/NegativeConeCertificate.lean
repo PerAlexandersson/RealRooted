@@ -136,20 +136,15 @@ theorem radial_lt_of_negativeCone_root {A B δ x ρ c s : ℝ} (hB : 0 < B) (hδ
     3 * (ρ ^ 2 - 1) ^ 2 < 4 * s ^ 2 := by
   obtain ⟨hre, him⟩ := negativeCone_root_eqs hcs hw
   have hE : ncE A B δ c (ρ ^ 2) = 0 := (mul_eq_zero.mp him).resolve_left hs
-  have hs2 : 0 < s ^ 2 := by positivity
   have hid : (8 * (A + B) + 2 * δ - x) * ρ ^ 3 * (4 * s ^ 2 - 3 * (ρ ^ 2 - 1) ^ 2) =
       2 * ρ ^ 2 * ((ρ - c) ^ 2 + s ^ 2) ^ 2 * (B * (4 * ρ * (1 + ρ ^ 2) * s ^ 2 +
         c * (3 * (ρ ^ 2 - 1) ^ 2 + 4 * s ^ 2 * ρ ^ 2)) + δ * (c + ρ)) := by
-    have hs' : s ^ 2 = 1 - c ^ 2 := by linarith
-    rw [hs']
+    rw [show s ^ 2 = 1 - c ^ 2 by linarith]
     simp only [ncX3, ncE] at hre hE
     linear_combination (-(4 * (1 - c ^ 2) - 3 * (ρ ^ 2 - 1) ^ 2)) * hre +
       (-4 * c ^ 3 + 3 * c * ρ ^ 4 + 6 * c * ρ ^ 2 + 3 * c - 8 * ρ ^ 3) * hE
-  have hpos : 0 < 2 * ρ ^ 2 * ((ρ - c) ^ 2 + s ^ 2) ^ 2 * (B * (4 * ρ * (1 + ρ ^ 2) * s ^ 2 +
-      c * (3 * (ρ ^ 2 - 1) ^ 2 + 4 * s ^ 2 * ρ ^ 2)) + δ * (c + ρ)) := by positivity
-  rw [← hid] at hpos
   have hL : 0 < (8 * (A + B) + 2 * δ - x) * ρ ^ 3 := mul_pos (by linarith) (by positivity)
-  linarith [(pos_iff_pos_of_mul_pos hpos).mp hL]
+  exact sub_pos.1 ((mul_pos_iff_of_pos_left hL).1 (hid ▸ by positivity))
 
 /-- `N₋ k³ = k⁶ f(ρ / k)` in terms of `c = cos θ`, `k = cos θ + sin θ`, `q = ρ²`, after the
 real part equation `x ρ³ = X₃`. -/

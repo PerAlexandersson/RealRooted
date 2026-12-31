@@ -510,17 +510,12 @@ theorem finiteEndomorphismPower_preserves_ray_iff_X_pow (T : Module.End ℝ ℝ[
         finiteEndomorphismLog N T (X ^ n) =
           C ((n : ℝ) * (a + b * ((n : ℝ) - 1))) * X ^ (n - 1) := by
   rw [finiteEndomorphismPower_preserves_ray_iff T N hT hN]
-  constructor
-  · rintro ⟨a, b, ha, hb, hlog⟩
-    exact ⟨a, b, ha, hb, fun n _ hn => by
-      rw [hlog _ (by simpa using hn), ray_generator_X_pow]⟩
-  · rintro ⟨a, b, ha, hb, hlog⟩
-    refine ⟨a, b, ha, hb, fun p hp => ?_⟩
-    rw [← rayGenerator_apply]
-    refine linearMap_eq_of_X_pow (fun n hn => ?_) hp
-    rw [rayGenerator_apply, ray_generator_X_pow]
-    rcases Nat.eq_zero_or_pos n with rfl | hpos
-    · simp [finiteEndomorphismLog_one_eq_zero T N hT]
-    · exact hlog n hpos hn
+  refine exists₂_congr fun a b => and_congr .rfl <| and_congr .rfl
+    ⟨fun h n _ hn => by rw [h _ (by simpa using hn), ray_generator_X_pow], fun h p hp => ?_⟩
+  refine (linearMap_eq_of_X_pow (g := rayGenerator a b) (fun n hn => ?_) hp).trans
+    (rayGenerator_apply a b p)
+  rw [rayGenerator_apply, ray_generator_X_pow]
+  exact n.eq_zero_or_pos.elim (fun h0 => by simp [h0, finiteEndomorphismLog_one_eq_zero T N hT])
+    fun hpos => h n hpos hn
 
 end RealRooted.GeneratorClassification

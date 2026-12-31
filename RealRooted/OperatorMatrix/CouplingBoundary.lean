@@ -789,20 +789,15 @@ theorem exists_preserves_not_couplingRayCriterion_of_le_two {N : ℕ} (hN : N �
         (LinearMap.mulLeft ℝ (C 0 * X)) (p₁.linearMap N) ∧
       ¬ CouplingRayCriterion (couplingJ p₁ p₂) (couplingS N p₁ p₂) (0 * 0) := by
   interval_cases N
-  · refine ⟨⟨1, 1, 0, 0⟩, ⟨0, 1, 0, 0⟩, ⟨zero_le_one, zero_le_one, le_rfl, le_rfl⟩,
-      ⟨le_rfl, zero_le_one, le_rfl, le_rfl⟩, by norm_num, by norm_num, preserves_cap_zero, ?_⟩
-    intro h
-    have := (h 1 one_pos).1
-    norm_num [couplingJ, couplingS, CouplingDiagonal.derivativeWeight,
-      CouplingDiagonal.diagonalEval] at this
-  · refine ⟨⟨0, 0, 0, 1⟩, ⟨1, 1, 0, 0⟩, ⟨le_rfl, le_rfl, le_rfl, zero_le_one⟩,
-      ⟨zero_le_one, zero_le_one, le_rfl, le_rfl⟩, by norm_num, by norm_num, preserves_cap_one, ?_⟩
-    intro h
-    have := (h 1 one_pos).2
-    norm_num [couplingJ, couplingS, CouplingDiagonal.derivativeWeight,
-      CouplingDiagonal.diagonalEval] at this
-  · exact ⟨⟨0, 0, 0, 1⟩, ⟨0, 1, 0, 0⟩, ⟨le_rfl, le_rfl, le_rfl, zero_le_one⟩,
-      ⟨le_rfl, zero_le_one, le_rfl, le_rfl⟩, by norm_num, by norm_num,
-      preservesOrderedPFPairUpTo_polar_theta_two, not_criterion_two⟩
+  · refine ⟨_, _, ⟨zero_le_one, zero_le_one, le_rfl, le_rfl⟩, ⟨le_rfl, zero_le_one, le_rfl, le_rfl⟩,
+      by norm_num, by norm_num, preserves_cap_zero, fun h => ?_⟩
+    simpa [couplingJ, couplingS, CouplingDiagonal.derivativeWeight,
+      CouplingDiagonal.diagonalEval, zero_lt_one.not_ge] using (h 1 one_pos).1
+  · refine ⟨_, _, ⟨le_rfl, le_rfl, le_rfl, zero_le_one⟩, ⟨zero_le_one, zero_le_one, le_rfl, le_rfl⟩,
+      by norm_num, by norm_num, preserves_cap_one, fun h => ?_⟩
+    simpa [couplingJ, couplingS, CouplingDiagonal.derivativeWeight,
+      CouplingDiagonal.diagonalEval, zero_lt_one.not_ge] using (h 1 one_pos).2
+  · exact ⟨_, _, ⟨le_rfl, le_rfl, le_rfl, zero_le_one⟩, ⟨le_rfl, zero_le_one, le_rfl, le_rfl⟩,
+      by norm_num, by norm_num, preservesOrderedPFPairUpTo_polar_theta_two, not_criterion_two⟩
 
 end RealRooted.OperatorMatrix

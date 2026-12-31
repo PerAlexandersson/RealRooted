@@ -700,24 +700,18 @@ is zero on every edge, on the staircase degrees, contributes the weight one. -/
 theorem morrisGamma_pos (m : ℕ) {j : ℕ} (hj : j ≤ morrisReducedHalfDeg m) :
     0 < morrisGamma m j := by
   obtain ⟨α, hα, hsum⟩ := exists_staircase_weights m hj
-  have hW : morrisWeight m (morrisChoiceZExp (staircaseChoice m α)) = 1 := by
-    rw [morrisChoiceZExp_staircaseChoice hα, morrisWeight_staircase]
-  have h0 : morrisChoiceExp (staircaseChoice m α) 0 = morrisHStarOrder m + j := by
-    rw [morrisChoiceExp_staircaseChoice_zero hα, hsum]
+  have hW := (morrisChoiceZExp_staircaseChoice hα).symm ▸ morrisWeight_staircase m
+  have h0 := (morrisChoiceExp_staircaseChoice_zero hα).trans hsum
   have h2 := two_mul_add_of_morrisWeight_ne_zero (hW ▸ one_ne_zero)
   rw [h0, mul_succ_eq_two_mul_morrisHStarOrder_add] at h2
   have hexp : morrisChoiceExp (staircaseChoice m α) = morrisGammaExp m j := by
-    ext k
-    fin_cases k
-    · simpa [morrisGammaExp] using h0
-    · simp only [morrisGammaExp, Fin.mk_one, Finsupp.coe_add, Pi.add_apply,
-        Finsupp.single_apply, zero_ne_one, ↓reduceIte, zero_add]
-      lia
+    refine Finsupp.ext (Fin.forall_fin_two.2 ⟨by simpa [morrisGammaExp] using h0, ?_⟩)
+    simp only [morrisGammaExp, Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply,
+      zero_ne_one, ↓reduceIte, zero_add]
+    lia
   rw [morrisGamma, coeff_morrisESymmConstantTermPolynomial]
-  refine lt_of_lt_of_le ?_ (single_le_sum (fun φ _ => morrisWeight_nonneg m _)
-    (mem_filter.mpr ⟨mem_univ (staircaseChoice m α), hexp⟩))
-  rw [hW]
-  exact one_pos
+  exact (zero_lt_one.trans_eq hW.symm).trans_le (single_le_sum
+    (fun φ _ => morrisWeight_nonneg m _) (mem_filter.mpr ⟨mem_univ _, hexp⟩))
 
 /-- The first gamma coefficient is positive. -/
 theorem morrisGamma_zero_pos (m : ℕ) : 0 < morrisGamma m 0 :=

@@ -413,20 +413,15 @@ private theorem kernel_tower (m q : ℕ) :
         2 * ((q : IteratedLaurentSeries (IteratedLaurentSeries ℚ q) m) -
           (m : IteratedLaurentSeries (IteratedLaurentSeries ℚ q) m)) *
           ∑ r, liftDeriv (eulerDeriv q r) m (bzKernel m q) := by
-  have h := morrisEulerOp_kernel (fun t => C (R := IteratedLaurentSeries ℚ q) m (X q t)) (X m)
-    (fun a b h => X_injective q ((C (R := IteratedLaurentSeries ℚ q) m).injective h))
-    (X_injective m)
-    (fun r i => one_add_C_mul_X_ne_zero m _ i) (fun t => liftDeriv (eulerDeriv q t) m)
-    (eulerDeriv m)
-    (fun r t => by
-      simp only [liftDeriv_C, eulerDeriv_X]
-      split_ifs
-      · rfl
-      · exact map_zero _)
-    (fun r i => liftDeriv_X _ m i) (fun i j => eulerDeriv_X m i j)
-    (fun i r => eulerDeriv_C m i _)
-  rw [Fintype.card_fin, Fintype.card_fin] at h
-  exact h
+  simpa only [Fintype.card_fin, bzKernel] using
+    morrisEulerOp_kernel (fun t => C (R := IteratedLaurentSeries ℚ q) m (X q t)) (X m)
+      (fun a b h => X_injective q ((C (R := IteratedLaurentSeries ℚ q) m).injective h))
+      (X_injective m) (fun r i => one_add_C_mul_X_ne_zero m _ i)
+      (fun t => liftDeriv (eulerDeriv q t) m) (eulerDeriv m)
+      (fun r t => by
+        simp only [liftDeriv_C, eulerDeriv_X, apply_ite (C (R := IteratedLaurentSeries ℚ q) m),
+          map_zero])
+      (fun r => liftDeriv_X _ m) (eulerDeriv_X m) fun i _ => eulerDeriv_C m i _
 
 private theorem constantTerm_bzWeight_mul_morrisEulerOp (m q : ℕ) :
     constantTerm m (bzWeight m q * morrisEulerOp (X m) (eulerDeriv m) (bzKernel m q)) =
@@ -524,25 +519,10 @@ private theorem map_swapDividedDifference {R S : Type*} [CommRing R] [CommRing S
 theorem map_morrisD {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) {q : ℕ}
     (P : MvPolynomial (Fin q) R) :
     MvPolynomial.map f (morrisD q P) = morrisD q (MvPolynomial.map f P) := by
-  have hs (i j : Fin q) (hij : i ≠ j) :
-      MvPolynomial.map f (MvPolynomial.squaredPDerivDividedDifference i j hij P) =
-        MvPolynomial.squaredPDerivDividedDifference i j hij (MvPolynomial.map f P) := by
-    simp only [MvPolynomial.squaredPDerivDividedDifference, LinearMap.comp_apply,
-      MvPolynomial.squaredPDeriv_apply, map_swapDividedDifference, map_mul, map_pow,
-      MvPolynomial.map_X, MvPolynomial.pderiv_map]
-  have hA : MvPolynomial.map f (morrisA q P) = morrisA q (MvPolynomial.map f P) := by
-    simp only [morrisA_apply, map_sum, map_mul, map_pow, MvPolynomial.map_X,
-      MvPolynomial.pderiv_map]
-  have hB : MvPolynomial.map f (morrisB q P) = morrisB q (MvPolynomial.map f P) := by
-    rw [morrisB_apply, morrisB_apply, map_nsmul, map_sum]
-    congr 1
-    refine sum_congr rfl fun i _ => ?_
-    rw [map_sum]
-    refine sum_congr rfl fun j _ => ?_
-    split_ifs with h
-    · exact hs i j h.ne
-    · exact map_zero _
-  rw [morrisD_apply, morrisD_apply, map_sub, hA, hB]
+  simp only [morrisD_apply, morrisA_apply, morrisB_apply, map_sub, map_nsmul, map_sum, map_mul,
+    map_pow, MvPolynomial.map_X, MvPolynomial.pderiv_map, apply_dite (MvPolynomial.map f),
+    map_zero, MvPolynomial.squaredPDerivDividedDifference, LinearMap.comp_apply,
+    MvPolynomial.squaredPDeriv_apply, map_swapDividedDifference]
 
 private theorem partitionRow_eq_part {N : ℕ} (mu : N.Partition) (i : ℕ) :
     partitionRow mu i = mu.part i := by

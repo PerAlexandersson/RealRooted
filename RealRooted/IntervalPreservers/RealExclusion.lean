@@ -23,24 +23,13 @@ public section
 private theorem same_sign_of_segment (a b : ℝ)
     (hne : ∀ t ∈ Icc (0 : ℝ) 1, (1 - t) * a + t * b ≠ 0) :
     (0 < a ↔ 0 < b) := by
-  have ha : a ≠ 0 := by simpa using hne 0 (by simp)
-  have hb : b ≠ 0 := by simpa using hne 1 (by simp)
-  have hc : ContinuousOn (fun t : ℝ => (1 - t) * a + t * b) (Icc 0 1) := by fun_prop
-  constructor
-  · intro hap
-    by_contra hbp
-    have hbneg : b < 0 := lt_of_le_of_ne (le_of_not_gt hbp) hb
-    obtain ⟨t, ht, hzero⟩ := intermediate_value_Icc' zero_le_one hc
-      (show (0 : ℝ) ∈ Icc ((1 - 1) * a + 1 * b) ((1 - 0) * a + 0 * b) by
-        simpa using And.intro hbneg.le hap.le)
-    exact hne t ht hzero
-  · intro hbp
-    by_contra hap
-    have haneg : a < 0 := lt_of_le_of_ne (le_of_not_gt hap) ha
-    obtain ⟨t, ht, hzero⟩ := intermediate_value_Icc zero_le_one hc
-      (show (0 : ℝ) ∈ Icc ((1 - 0) * a + 0 * b) ((1 - 1) * a + 1 * b) by
-        simpa using And.intro haneg.le hbp.le)
-    exact hne t ht hzero
+  have hc : ContinuousOn (fun t : ℝ => (1 - t) * a + t * b) (Set.uIcc 0 1) := by fun_prop
+  have hz : (0 : ℝ) ∉ Set.uIcc a b := fun h => by
+    obtain ⟨t, ht, hzero⟩ := intermediate_value_uIcc hc (by simpa using h)
+    exact hne t (by simpa [Set.uIcc_of_le zero_le_one] using ht) hzero
+  simp only [Set.mem_uIcc, not_or, not_and, not_le] at hz
+  rw [← not_iff_not, not_lt, not_lt]
+  exact ⟨fun h => (hz.1 h).le, fun h => (hz.2 h).le⟩
 
 private theorem signs_of_successive (v : ℕ → ℝ[X]) (n : ℕ) (f : ℕ → ℝ)
     (hstep : ∀ i j, i < j → j ≤ n → v i ≠ 0 → v j ≠ 0 →

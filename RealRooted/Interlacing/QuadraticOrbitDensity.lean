@@ -110,22 +110,17 @@ private lemma logPrimitive_eq_log_div {ρ : ℝ} (hρ : 2 < ρ) {u : ℂ} (hu : 
     quadraticOrbitLogPrimitive ρ u = log ((1 - u / (((ρ + √(ρ ^ 2 - 4)) / 2 : ℝ) : ℂ)) /
       (1 - u / (((ρ - √(ρ ^ 2 - 4)) / 2 : ℝ) : ℂ))) / (√(ρ ^ 2 - 4) : ℂ) := by
   obtain ⟨hm, hlt, -⟩ := rootFacts hρ
-  have him : ∀ r : ℝ, 0 < r → 0 < (1 - u / (r : ℂ)).im := fun r hr => by
-    simp only [sub_im, one_im, div_ofReal_im, zero_sub]
-    exact neg_pos.2 (div_neg_of_neg_of_pos hu hr)
+  have him {r : ℝ} (hr : 0 < r) : 0 < (1 - u / r).im := by simpa using div_neg_of_neg_of_pos hu hr
   set A := 1 - u / (((ρ + √(ρ ^ 2 - 4)) / 2 : ℝ) : ℂ) with hAdef
   set B := 1 - u / (((ρ - √(ρ ^ 2 - 4)) / 2 : ℝ) : ℂ) with hBdef
-  have hA : 0 < A.im := him _ (hm.trans hlt)
-  have hB : 0 < B.im := him _ hm
-  have hA0 : A ≠ 0 := fun h => by rw [h, zero_im] at hA; exact lt_irrefl _ hA
-  have hB0 : B ≠ 0 := fun h => by rw [h, zero_im] at hB; exact lt_irrefl _ hB
-  have h1 := arg_nonneg_iff.2 hA.le
-  have h2 := arg_lt_pi_iff.2 (Or.inr hA.ne')
-  have h3 := arg_nonneg_iff.2 hB.le
-  have h4 := arg_lt_pi_iff.2 (Or.inr hB.ne')
+  have hA : 0 < A.im := him (hm.trans hlt)
+  have hB : 0 < B.im := him hm
   have h : log A - log B = log (A / B) := by
-    have hexp : exp (log A - log B) = A / B := by rw [exp_sub, exp_log hA0, exp_log hB0]
-    rw [← hexp, log_exp] <;> rw [sub_im, log_im, log_im] <;> linarith
+    have hexp : exp (log A - log B) = A / B := by
+      rw [exp_sub, exp_log (ne_of_apply_ne im hA.ne'), exp_log (ne_of_apply_ne im hB.ne')]
+    rw [← hexp, log_exp] <;> rw [sub_im, log_im, log_im] <;>
+      linarith [arg_nonneg_iff.2 hA.le, arg_lt_pi_iff.2 (Or.inr hA.ne'),
+        arg_nonneg_iff.2 hB.le, arg_lt_pi_iff.2 (Or.inr hB.ne')]
   rw [quadraticOrbitLogPrimitive, h]
 
 /-- `H(u) → -h` as `u → ∞` in the lower half-plane. -/

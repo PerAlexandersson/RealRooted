@@ -124,21 +124,16 @@ private theorem coeff_zero (hne : ∀ n, v n ≠ 0)
       stepFactor q ((n : ℝ) - k) * commonFactor v n k := by
   by_cases hkn : k ≤ n
   · have htail : n + 2 - k = (n - k) + 2 := by lia
-    have hcast : ((n - k : ℕ) : ℝ) = (n : ℝ) - k := Nat.cast_sub hkn
     simp only [weightCoeff, ite_eq_left hkn, commonFactor]
     field_simp [hne]
     rw [htail, hstep (n - k + 1), hstep (n - k)]
-    simp only [Nat.cast_add, Nat.cast_one, hcast]
-    have harg : (n : ℝ) - k + 1 = (n : ℝ) + 1 - k := by ring
-    rw [harg]
+    push_cast [Nat.cast_sub hkn, sub_add_eq_add_sub]
     ring
-  · obtain rfl | rfl : k = n + 1 ∨ k = n + 2 := by lia
-    · have hz : (n : ℝ) - ((n + 1 : ℕ) : ℝ) = -1 := by push_cast; ring
-      rw [hz]
-      simp [weightCoeff, stepFactor]
-    · have hz : (n : ℝ) + 1 - ((n + 2 : ℕ) : ℝ) = -1 := by push_cast; ring
-      rw [hz]
-      simp [weightCoeff, stepFactor]
+  · have h : (n : ℝ) + 1 - k = -1 ∨ (n : ℝ) - k = -1 := by
+      obtain rfl | rfl : k = n + 1 ∨ k = n + 2 := by lia
+      · exact .inr (by push_cast; ring)
+      · exact .inl (by push_cast; ring)
+    rcases h with h | h <;> simp [weightCoeff, stepFactor, hkn, h]
 
 private theorem coeff_zero_shift (hne : ∀ n, v n ≠ 0)
     (hstep : ∀ n, v (n + 1) = stepFactor q n * v n)

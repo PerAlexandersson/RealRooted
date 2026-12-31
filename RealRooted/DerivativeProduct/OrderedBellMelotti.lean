@@ -335,21 +335,12 @@ private theorem integral_kernel_eq {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) (p : �
   have hs : 0 < Real.sin (Real.pi * x) :=
     Real.sin_pos_of_pos_of_lt_pi (by positivity) (by nlinarith [Real.pi_pos])
   have hG := Real.Gamma_mul_Gamma_one_sub x
-  calc ∫ u, Real.pi⁻¹ * (Real.exp (u * x) * Real.sin (Real.pi * x)) *
-        ((1 + Real.exp u)⁻¹) ^ (p + 1) =
-      Real.pi⁻¹ * Real.sin (Real.pi * x) *
-        ∫ u, Real.exp (u * x) * ((1 + Real.exp u)⁻¹) ^ (p + 1) := by
-        rw [← integral_const_mul]
-        congr 1
-        ext u
-        ring
-    _ = Real.pi⁻¹ * Real.sin (Real.pi * x) * (Real.Gamma x * Real.Gamma (1 - x)) *
-        (melottiPolynomial p).eval x := by
-        rw [integral_exp_mul_inv_one_add_exp_pow hx0 hx1, mul_div_assoc, Gamma_ratio_eq hx1]
-        ring
-    _ = (melottiPolynomial p).eval x := by
-        rw [hG]
-        field_simp
+  have h (u : ℝ) : Real.pi⁻¹ * (Real.exp (u * x) * Real.sin (Real.pi * x)) *
+      ((1 + Real.exp u)⁻¹) ^ (p + 1) = Real.pi⁻¹ * Real.sin (Real.pi * x) *
+        (Real.exp (u * x) * ((1 + Real.exp u)⁻¹) ^ (p + 1)) := by ring
+  simp_rw [h, integral_const_mul, integral_exp_mul_inv_one_add_exp_pow hx0 hx1, mul_div_assoc,
+    Gamma_ratio_eq hx1, ← mul_assoc (Real.Gamma x), hG]
+  field_simp
 
 private theorem integrable_inv_sq_add_pi_sq :
     Integrable (fun u : ℝ => (u ^ 2 + Real.pi ^ 2)⁻¹) := by
