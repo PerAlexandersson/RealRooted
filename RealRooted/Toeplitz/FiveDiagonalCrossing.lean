@@ -150,23 +150,16 @@ theorem exists_im_ne_zero_of_hasDerivAt {V : Set ℂ} {x : ℝ} (hV : V ∈ 𝓝
     ∃ t ∈ V, t.im ≠ 0 ∧ Φ t = 0 := by
   have hsf := exists_sign_change_of_hasDerivAt hf hfx hf'
   obtain ⟨r0, hr0, hr0V⟩ := Metric.mem_nhds_iff.1 hV
+  have hmem {y : ℝ} (hy : |y - x| < r0) : (y : ℂ) ∈ V := hr0V (by
+    rwa [mem_ball, Complex.dist_eq, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs])
   refine exists_im_ne_zero_of_sign_change hV hΦ fun ε hε => ?_
   obtain ⟨s, hs0, hsε, hs⟩ := hsf (min ε r0) (lt_min hε hr0)
   refine ⟨s, hs0, hsε.trans_le (min_le_left _ _), ?_⟩
-  have hsr : s < r0 := hsε.trans_le (min_le_right _ _)
-  have hpV : ((x + s : ℝ) : ℂ) ∈ V := hr0V (by
-    rw [mem_ball, Complex.dist_eq, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
-      add_sub_cancel_left, abs_of_pos hs0]
-    exact hsr)
-  have hmV : ((x - s : ℝ) : ℂ) ∈ V := hr0V (by
-    rw [mem_ball, Complex.dist_eq, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
-      sub_sub_cancel_left, abs_neg, abs_of_pos hs0]
-    exact hsr)
-  rw [hfΦ _ hpV, hfΦ _ hmV] at hs
-  by_contra hcon
-  push Not at hcon
-  have := mul_nonneg hcon (mul_nonneg (hc (x + s)) (hc (x - s)))
-  linarith
+  have hsr := hsε.trans_le (min_le_right _ _)
+  rw [hfΦ _ (hmem (y := x + s) (by simpa [abs_of_pos hs0] using hsr)),
+    hfΦ _ (hmem (y := x - s) (by simpa [abs_of_pos hs0] using hsr))] at hs
+  by_contra! hcon
+  nlinarith [mul_nonneg hcon (mul_nonneg (hc (x + s)) (hc (x - s)))]
 
 /-- Branch of roots near a simple root. -/
 theorem exists_root_branch (Q : ℂ[X]) {x z : ℂ} (hz : z ≠ 0) (hroot : Q.eval z = x * z ^ 2)
@@ -323,20 +316,15 @@ theorem eventually_eq_root_branch (Q : ℂ[X]) (hN : Q.natDegree = 4) {x : ℂ} 
     (hhr : ∀ᶠ t in 𝓝 x, Q.eval (h t) = t * h t ^ 2) :
     ∀ᶠ t in 𝓝 x, h t = G j t := by
   have ha : Q.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
-  have hne : ∀ᶠ t in 𝓝 x, ∀ i, i ≠ j → h t ≠ G i t := by
-    refine Filter.eventually_all.2 fun i => ?_
-    by_cases hij : i = j
-    · exact Filter.Eventually.of_forall fun _ h => absurd hij h
-    · filter_upwards [(hh.sub ((hc i).continuousAt hV)).eventually_ne (y := 0) (by
-        rw [Pi.sub_apply, hhx, hGx]
-        exact sub_ne_zero.2 (hw.ne (Ne.symm hij)))] with t ht _
-      exact sub_ne_zero.1 ht
+  have hne : ∀ᶠ t in 𝓝 x, ∀ i, i ≠ j → h t ≠ G i t :=
+    Filter.eventually_all.2 fun i => Filter.eventually_imp_distrib_left.2 fun hij =>
+      ((hh.sub ((hc i).continuousAt hV)).eventually_ne (y := 0)
+        (by simpa [hhx, hGx, sub_eq_zero, eq_comm] using hw.ne hij)).mono fun _ ht =>
+        sub_ne_zero.1 ht
   filter_upwards [hV, hne, hhr] with t ht htne htr
   obtain ⟨i, hi⟩ := exists_eq_of_isRoot Q t ha _
     (eq_prod_of_roots Q hN t _ (hinj t ht) (hroot t ht)) (h t) htr
-  by_cases hij : i = j
-  · rw [← hij, hi]
-  · exact absurd hi.symm (htne i hij)
+  exact (eq_or_ne i j).elim (fun hij => hij ▸ hi.symm) fun hij => absurd hi.symm (htne i hij)
 
 /-! ### Lemma 6 -/
 

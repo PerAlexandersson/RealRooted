@@ -150,15 +150,10 @@ theorem hasDerivAt_quadraticOrbitLogPrimitive {ρ : ℝ} (hρ : 2 < ρ) {u : ℂ
   have hB := slit_of hρ hu le_rfl
   have hd : ∀ r : ℝ, HasDerivAt (fun u : ℂ => 1 - u / (r : ℂ)) (-(1 / (r : ℂ))) u := fun r => by
     simpa using ((hasDerivAt_id u).div_const (r : ℂ)).const_sub 1
-  have h := (((hd _).clog hA).sub ((hd _).clog hB)).div_const ((√(ρ ^ 2 - 4) : ℝ) : ℂ)
-  refine h.congr_deriv ?_
-  have hne : ∀ r : ℝ, (ρ - √(ρ ^ 2 - 4)) / 2 ≤ r → u - (r : ℂ) ≠ 0 := fun r hr h0 => by
-    have hu' : u = r := sub_eq_zero.1 h0
-    rcases hu with hu | hu
-    · rw [hu', ofReal_re] at hu
-      linarith
-    · rw [hu', ofReal_im] at hu
-      exact hu rfl
+  refine ((((hd _).clog hA).sub ((hd _).clog hB)).div_const ((√(ρ ^ 2 - 4) : ℝ) : ℂ)).congr_deriv ?_
+  have hne : ∀ r : ℝ, (ρ - √(ρ ^ 2 - 4)) / 2 ≤ r → u - (r : ℂ) ≠ 0 := fun r hr h0 =>
+    slitPlane_ne_zero (slit_of hρ hu hr) (by
+      rw [sub_eq_zero.1 h0, div_self (ofReal_ne_zero.2 (hm.trans_le hr).ne'), sub_self])
   rw [q_factor hρ u]
   refine deriv_algebra (ofReal_ne_zero.2 (by linarith)) (ofReal_ne_zero.2 hm.ne')
     (ofReal_ne_zero.2 hκ.ne') (hne _ hlt.le) (hne _ le_rfl) ?_

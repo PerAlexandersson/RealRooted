@@ -45,20 +45,14 @@ theorem eq_row_of_step {P : ℕ → ℝ[X]} (order : ℕ) (scalar : ℝ) (base y
       P (n + order) =
         C (u * ∏ j ∈ Finset.range order, ratio (n + j)) * B * y ^ order * cofactor (n + order))
     (n : ℕ) : P n = row scalar base y ratio cofactor n := by
-  have split (m i : ℕ) : row scalar base y ratio cofactor (m + i) =
+  refine Nat.strong_induction_on n fun n ih => if hn : n < order then hseed n hn else ?_
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (not_lt.1 hn)
+  have split (i : ℕ) : row scalar base y ratio cofactor (m + i) =
       C ((scalar * ∏ j ∈ Finset.range m, ratio j) * ∏ j ∈ Finset.range i, ratio (m + j)) *
         (base * y ^ m) * y ^ i * cofactor (m + i) := by
     rw [row, Finset.prod_range_add, pow_add, ← mul_assoc scalar]
     ring
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      by_cases hn : n < order
-      · exact hseed n hn
-      · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (Nat.le_of_not_gt hn)
-        rw [split]
-        apply hstep
-        intro i hi
-        rw [ih (m + i) (by lia), split]
+  exact (hstep _ _ _ fun i hi => by rw [ih (m + i) (by lia), split]).trans (split order).symm
 
 /-- Splitting of every row needs only the base, the growing factor and each cofactor to split,
 given the seeds and the local step identity of `eq_row_of_step`. -/

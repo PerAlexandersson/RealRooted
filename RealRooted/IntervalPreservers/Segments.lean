@@ -53,22 +53,15 @@ theorem exists_path_ratio (m : ℕ) (hm : 0 < m) (a b : ℝ) (ha : 0 < a) (hb : 
       0 < a * (1 - t) ^ m + b * t ^ m ∧
       b * t ^ m / (a * (1 - t) ^ m + b * t ^ m) = s := by
   let L : ℝ → ℝ := fun t => a * (1 - t) ^ m + b * t ^ m
-  have hL : ∀ t ∈ Icc (0 : ℝ) 1, 0 < L t := by
-    intro t ht
-    rcases eq_or_lt_of_le ht.2 with heq | hlt
-    · simp [L, heq, zero_pow hm.ne', hb]
-    · have hfirst : 0 < a * (1 - t) ^ m := mul_pos ha (pow_pos (sub_pos.mpr hlt) _)
-      have hsecond : 0 ≤ b * t ^ m := mul_nonneg hb.le (pow_nonneg ht.1 _)
-      exact add_pos_of_pos_of_nonneg hfirst hsecond
-  have hcontL : Continuous L := by unfold L; fun_prop
+  have hL : ∀ t ∈ Icc (0 : ℝ) 1, 0 < L t := fun t ht => by
+    rcases eq_or_lt_of_le ht.2 with rfl | hlt
+    · simpa [L, zero_pow hm.ne'] using hb
+    · exact add_pos_of_pos_of_nonneg (mul_pos ha (pow_pos (sub_pos.mpr hlt) _))
+        (mul_nonneg hb.le (pow_nonneg ht.1 _))
   have hcont : ContinuousOn (fun t => b * t ^ m / L t) (Icc (0 : ℝ) 1) :=
-    (continuous_const.mul (continuous_id.pow m)).continuousOn.div hcontL.continuousOn
-      (fun t ht => (hL t ht).ne')
-  have h0 : b * (0 : ℝ) ^ m / L 0 = 0 := by simp [L, zero_pow hm.ne']
-  have h1 : b * (1 : ℝ) ^ m / L 1 = 1 := by simp [L, zero_pow hm.ne', hb.ne']
+    ContinuousOn.div (by fun_prop) (by unfold L; fun_prop) fun t ht => (hL t ht).ne'
   obtain ⟨t, ht, heq⟩ := intermediate_value_Icc zero_le_one hcont
-    (show s ∈ Icc (b * (0 : ℝ) ^ m / L 0) (b * (1 : ℝ) ^ m / L 1) by
-      simpa only [h0, h1] using hs)
+    (by simpa [L, zero_pow hm.ne', hb.ne'] using hs)
   exact ⟨t, ht, hL t ht, heq⟩
 
 /-- The entire segment of normalized surviving columns is realized by their

@@ -320,22 +320,17 @@ theorem forall_isRealRootedIn_singleton_iff_hermite (ha : 0 < a) (hw : w.natDegr
       (hermiteMatrix (C g.leadingCoeff⁻¹ * (g - C r))).PosSemidef ∧
         (hermiteMatrix (C (assocProduct a w g g).leadingCoeff⁻¹ *
           (assocProduct a w g g - 2 * C r * g + C r ^ 2))).PosSemidef := by
-  have hc0 := assocCoeff_zero a (w.coeff 2)
-  have hc := assocCoeff_nonneg ha.le hA
+  obtain ⟨hc0, hc⟩ := And.intro (assocCoeff_zero a (w.coeff 2)) (assocCoeff_nonneg ha.le hA)
   have hgr := sub_C_ne_zero_of_natDegree_ne_zero' hg r
   have hg0 : g ≠ 0 := fun h ↦ hg (by simp [h])
-  have hlc : (g - C r).leadingCoeff = g.leadingCoeff :=
-    leadingCoeff_sub_of_degree_lt
-      (degree_C_le.trans_lt (natDegree_pos_iff_degree_pos.mp (Nat.pos_of_ne_zero hg)))
-  have hK : (assocProduct a w (g - C r) (g - C r)).leadingCoeff =
-      (assocProduct a w g g).leadingCoeff := by
-    rw [assocProduct, assocProduct, leadingCoeff_derivProduct hw hA hc0 hc hgr hgr,
-      leadingCoeff_derivProduct hw hA hc0 hc hg0 hg0, hlc, natDegree_sub_C]
+  have hlc : (g - C r).leadingCoeff = g.leadingCoeff := by
+    simp only [leadingCoeff, natDegree_sub_C, coeff_sub, coeff_C, hg, ↓reduceIte, sub_zero]
   rw [forall_isRealRootedIn_derivProductPowMap_singleton_iff ha hw hA hgr,
     ← assocProduct_sub_C_self]
   exact and_congr (splits_iff_hermiteMatrix_normalize hgr hlc)
-    (splits_iff_hermiteMatrix_normalize
-      (derivProduct_ne_zero hw hA hc0 hc hgr hgr) hK)
+    (splits_iff_hermiteMatrix_normalize (derivProduct_ne_zero hw hA hc0 hc hgr hgr)
+      (by rw [assocProduct, assocProduct, leadingCoeff_derivProduct hw hA hc0 hc hgr hgr,
+        leadingCoeff_derivProduct hw hA hc0 hc hg0 hg0, hlc, natDegree_sub_C]))
 
 end Source
 

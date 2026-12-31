@@ -120,25 +120,18 @@ private theorem exists_charPoint_of_lt_abs {K w : ℝ} (hK : 0 < K) (hw : 2 * �
     ∃ m : ℝ, √K < |m| ∧ m + K / m = w := by
   have hs := Real.sqrt_pos.2 hK
   have hsq := Real.sq_sqrt hK.le
-  have hw2 : 4 * K < w ^ 2 := by
-    rw [← sq_abs w]
-    nlinarith
-  set d := √(w ^ 2 - 4 * K)
+  have hw2 : 4 * K < |w| ^ 2 := by nlinarith
+  set d := √(|w| ^ 2 - 4 * K)
   have hd0 : 0 ≤ d := Real.sqrt_nonneg _
-  have hd2 : d ^ 2 = w ^ 2 - 4 * K := Real.sq_sqrt (by linarith)
-  rcases le_or_gt 0 w with hw0 | hw0
-  · rw [abs_of_nonneg hw0] at hw
-    have hm : √K < (w + d) / 2 := by linarith
-    refine ⟨(w + d) / 2, by rwa [abs_of_pos (by linarith)], ?_⟩
-    have hne : w + d ≠ 0 := by linarith
+  have hd2 : d ^ 2 = |w| ^ 2 - 4 * K := Real.sq_sqrt (by linarith)
+  obtain ⟨m, hm, hmw⟩ : ∃ m : ℝ, √K < m ∧ m + K / m = |w| := by
+    refine ⟨(|w| + d) / 2, by linarith, ?_⟩
+    have hne : |w| + d ≠ 0 := by linarith
     field_simp
     linear_combination hd2
-  · rw [abs_of_neg hw0] at hw
-    have hm : (w - d) / 2 < -√K := by linarith
-    refine ⟨(w - d) / 2, by rw [abs_of_neg (by linarith)]; linarith, ?_⟩
-    have hne : w - d ≠ 0 := by linarith
-    field_simp
-    linear_combination hd2
+  rcases abs_choice w with h | h
+  · exact ⟨m, by rwa [abs_of_pos (hs.trans hm)], by rwa [h] at hmw⟩
+  · exact ⟨-m, by rwa [abs_neg, abs_of_pos (hs.trans hm)], by linarith [div_neg K (b := m)]⟩
 
 /-- **Target sufficiency (issue #2187, item 3, `⇐`).** If `|s - (2η - 1) β| ≤ (2η - 1) √K`
 (which forces `η ≥ 1/2`), every nonzero real input whose complex roots lie in the closed disk

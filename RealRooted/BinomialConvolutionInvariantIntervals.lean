@@ -251,23 +251,14 @@ theorem IsAppellUpTo.forall_basisTransform_Icc_iff {N : ℕ} {P : ℕ → ℝ[X]
     (hAB : A ≤ B) :
     (∀ p : ℝ[X], p.natDegree ≤ N → IsRealRootedIn (Icc A B) p →
       IsRealRootedIn (Icc A' B') (basisTransform P p)) ↔ A' ≤ A + L ∧ B + U ≤ B' := by
-  have hdeg' : ∀ k ≤ N, (P k).natDegree ≤ k := fun k hk ↦ (hdeg k hk).le
-  have hpow : ∀ a : ℝ, ((X - C a) ^ N).natDegree ≤ N := fun a ↦ by
-    rw [natDegree_pow, natDegree_X_sub_C, mul_one]
-  have hroot : ∀ a ρ : ℝ, (P N).IsRoot ρ → ((P N).comp (X - C a)).IsRoot (ρ + a) := by
-    intro a ρ hρ
-    simpa only [IsRoot.def, eval_comp, eval_sub, eval_X, eval_C, add_sub_cancel_right]
-      using hρ
-  refine ⟨fun h ↦ ⟨?_, ?_⟩, fun h p hpdeg hp ↦
+  refine ⟨fun h ↦ ?_, fun h p hpdeg hp ↦
     (hP.basisTransform_Icc hdeg htop hpdeg hp).mono (Icc_subset_Icc h.1 h.2)⟩
-  · have hi := h _ (hpow A)
-      ((IsRealRootedIn.X_sub_C (show A ∈ Icc A B from ⟨le_rfl, hAB⟩)).pow N)
-    rw [hP.basisTransform_X_sub_C_pow hdeg'] at hi
-    linarith [(hi.mem_of_isRoot (hroot A L hL)).1]
-  · have hi := h _ (hpow B)
-      ((IsRealRootedIn.X_sub_C (show B ∈ Icc A B from ⟨hAB, le_rfl⟩)).pow N)
-    rw [hP.basisTransform_X_sub_C_pow hdeg'] at hi
-    linarith [(hi.mem_of_isRoot (hroot B U hU)).2]
+  have key (a ρ : ℝ) (ha : a ∈ Icc A B) (hρ : (P N).IsRoot ρ) : ρ + a ∈ Icc A' B' := by
+    have hi := h _ (by simp [natDegree_pow]) ((IsRealRootedIn.X_sub_C ha).pow N)
+    rw [hP.basisTransform_X_sub_C_pow fun k hk ↦ (hdeg k hk).le] at hi
+    exact hi.mem_of_isRoot (by simpa [IsRoot.def] using hρ)
+  exact ⟨by linarith [(key A L ⟨le_rfl, hAB⟩ hL).1],
+    by linarith [(key B U ⟨hAB, le_rfl⟩ hU).2]⟩
 
 /-- **Unscaled invariance.** The Appell sequence map leaves `[A, B]` invariant exactly when
 the sharp root hull `[L, U]` of its top row satisfies `L ≥ 0 ≥ U`. -/

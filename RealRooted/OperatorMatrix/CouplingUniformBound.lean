@@ -484,16 +484,9 @@ theorem eventually_not_couplingRayCriterion_atTop {a b j θ₀ θ₂ ε : ℝ} (
     eventually_ge_atTop (j + 2 * a * b - a * b * (θ₀ + θ₂))] with k ⟨t, ht, hP, hlt⟩ hk hcrit
   have hdist : couplingIntervalDistance (k + a * b * (θ₀ + θ₂)) (j + 2 * a * b) =
       k + (a * b * (θ₀ + θ₂) - (j + 2 * a * b)) := by
-    unfold couplingIntervalDistance
-    rw [max_eq_right (show -(k + a * b * (θ₀ + θ₂)) ≤
-        k + a * b * (θ₀ + θ₂) - (j + 2 * a * b) by linarith),
-      max_eq_right (show 0 ≤ k + a * b * (θ₀ + θ₂) - (j + 2 * a * b) by linarith)]
-    ring
-  have h2 := (hcrit t ht).2
-  simp only [hdist] at h2
-  rcases h2 with h2 | h2
-  · linarith
-  · linarith
+    simp only [couplingIntervalDistance, max_def]
+    split_ifs <;> linarith
+  rcases (hcrit t ht).2 with h2 | h2 <;> simp only [hdist] at h2 <;> linarith
 
 /-- In the `k → -∞` tail, the criterion fails just below `D(k) + eta`. -/
 theorem eventually_not_couplingRayCriterion_atBot {a b j θ₀ θ₂ ε : ℝ} (ha : 0 < a)
@@ -509,16 +502,9 @@ theorem eventually_not_couplingRayCriterion_atBot {a b j θ₀ θ₂ ε : ℝ} (
     eventually_le_atBot (-(a * b * (θ₀ + θ₂)))] with k ⟨t, ht, hP, hlt⟩ hk hcrit
   have hdist : couplingIntervalDistance (k + a * b * (θ₀ + θ₂)) (j + 2 * a * b) =
       -k + -(a * b * (θ₀ + θ₂)) := by
-    unfold couplingIntervalDistance
-    rw [max_eq_left (show k + a * b * (θ₀ + θ₂) - (j + 2 * a * b) ≤
-        -(k + a * b * (θ₀ + θ₂)) by linarith),
-      max_eq_right (show 0 ≤ -(k + a * b * (θ₀ + θ₂)) by linarith)]
-    ring
-  have h1 := (hcrit t ht).1
-  simp only [hdist] at h1
-  rcases h1 with h1 | h1
-  · linarith
-  · linarith
+    simp only [couplingIntervalDistance, max_def]
+    split_ifs <;> linarith
+  rcases (hcrit t ht).1 with h1 | h1 <;> simp only [hdist] at h1 <;> linarith
 
 /-- Squeeze for the least coupling between `D` and `D + eta`, given eventual failure just
 below `D + eta`. -/
