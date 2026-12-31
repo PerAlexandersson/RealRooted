@@ -80,24 +80,15 @@ private lemma inverseSeries_two : inverseSeries 2 = X + inverseSeries 2 ^ 2 := b
   simp only [map_ofNat] at hode
   set u := inverseSeries 2
   have hu0 : constantCoeff u = 0 := by simp [u, inverseSeries]
-  have h1 : (1 - u) * (d⁄dX u * (1 - u - 2 * X) - (1 - u)) = 0 := by
-    linear_combination hode
-  have hne : (1 : ℝ⟦X⟧) - u ≠ 0 := by
-    intro h
-    have := congrArg constantCoeff h
-    simp [hu0] at this
-  have h2 := (mul_eq_zero.1 h1).resolve_left hne
+  have hne : (1 : ℝ⟦X⟧) - u ≠ 0 := fun h => by simpa [hu0] using congrArg constantCoeff h
+  have h2 : d⁄dX u * (1 - u - 2 * X) - (1 - u) = 0 :=
+    mul_left_cancel₀ hne (by linear_combination hode)
   have hD : (1 - (u + 2 * X)) * d⁄dX (u - u ^ 2 - X) +
       ((u - u ^ 2 - X) + (u - u ^ 2 - X)) = 0 := by
-    have hd : d⁄dX (u - u ^ 2 - X) = d⁄dX u * (1 - 2 * u) - 1 := by
-      simp only [map_sub, Derivation.leibniz_pow, derivative_X, smul_eq_mul, nsmul_eq_mul]
-      push_cast
-      ring
-    rw [hd]
+    simp only [map_sub, Derivation.leibniz_pow, derivative_X, smul_eq_mul, nsmul_eq_mul]
+    push_cast
     linear_combination (1 - 2 * u) * h2
-  have hE : constantCoeff (u + 2 * X) = 0 := by simp [hu0]
-  have hD0 : constantCoeff (u - u ^ 2 - X) = 0 := by simp [hu0]
-  linear_combination eq_zero_of_derivative_eq hE hD0 hD
+  linear_combination eq_zero_of_derivative_eq (by simp [hu0]) (by simp [hu0]) hD
 
 /-- At `ρ = 2` the moment series `A = ∑ m_k t ^ k` satisfies `A = 1 + t A²`. -/
 private lemma momentSeries_two : momentSeries 2 = 1 + X * momentSeries 2 ^ 2 := by

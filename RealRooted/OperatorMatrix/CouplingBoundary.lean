@@ -724,23 +724,14 @@ theorem preservesOrderedPFPairUpTo_polar_theta_two :
       ((⟨0, 0, 0, 1⟩ : CouplingDiagonal).linearMap 2) := by
   refine preserves_diag ⟨le_rfl, le_rfl, le_rfl, zero_le_one⟩
     ⟨le_rfl, zero_le_one, le_rfl, le_rfl⟩ fun g f hg hf hgf hgN hfN => ?_
-  have hG : (⟨0, 1, 0, 0⟩ : CouplingDiagonal).linearMap 2 g =
-      X * (C (2 * g.coeff 2) * X + C (g.coeff 1)) := by
-    conv_lhs => rw [eq_quadratic hgN]
-    simp only [CouplingDiagonal.linearMap_apply, derivative_C_mul_X_pow, derivative_C_mul_X,
-      derivative_C, map_add, map_mul, map_zero, map_one, Nat.cast_ofNat, map_ofNat]
-    ring
-  have hF : (⟨0, 0, 0, 1⟩ : CouplingDiagonal).linearMap 2 f =
-      X * (C (f.coeff 1) * X + C (2 * f.coeff 0)) := by
-    conv_lhs => rw [eq_quadratic hfN]
-    simp only [CouplingDiagonal.linearMap_apply, derivative_C_mul_X_pow, derivative_C_mul_X,
-      derivative_C, map_add, map_mul, map_zero, map_one, Nat.cast_ofNat, map_ofNat]
-    ring
-  rw [hG, hF]
-  refine Interl.mul_X_both ((interl_linear_iff (by have := hg.hasNonnegCoeffs 2; positivity)
-    (hg.hasNonnegCoeffs 1) (hf.hasNonnegCoeffs 1)
-    (by have := hf.hasNonnegCoeffs 0; positivity)).mpr ?_)
-  nlinarith [quadratic_interl_coeff hg hf hgf hgN hfN]
+  rw [eq_quadratic hgN, eq_quadratic hfN]
+  simp only [CouplingDiagonal.linearMap_apply, derivative_C_mul_X_pow, derivative_C_mul_X,
+    derivative_C, map_add, map_mul, map_zero, map_one, Nat.cast_ofNat, map_ofNat]
+  convert Interl.mul_X_both ((interl_linear_iff (α := 2 * g.coeff 2) (δ := 2 * f.coeff 0)
+    (by have := hg.hasNonnegCoeffs 2; positivity) (hg.hasNonnegCoeffs 1) (hf.hasNonnegCoeffs 1)
+    (by have := hf.hasNonnegCoeffs 0; positivity)).mpr
+      (by nlinarith [quadratic_interl_coeff hg hf hgf hgN hfN])) using 2 <;>
+    simp only [map_mul, map_ofNat] <;> ring
 
 /-- The ray criterion fails at cap two for the block of
 `preservesOrderedPFPairUpTo_polar_theta_two`. -/

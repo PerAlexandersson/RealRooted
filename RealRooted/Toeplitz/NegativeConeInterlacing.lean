@@ -366,15 +366,9 @@ theorem strictInterlacing_of_turan {p : ℕ → ℝ[X]} {L : ℝ} (hL : 0 < L)
   obtain ⟨hspl, hnd, s, hs, hsr, -, hsign⟩ :=
     interlacing_invariant hL hmon hdeg hroot hturan n
   have hgrid (i : Fin n) : (p n).eval (s i.castSucc) * (p n).eval (s i.succ) < 0 := by
-    have h1 := hsign i.castSucc
-    have h2 := hsign i.succ
-    rw [Fin.val_castSucc, show n - (i : ℕ) = n - (i + 1) + 1 by lia, pow_succ] at h1
-    rw [Fin.val_succ] at h2
-    rcases neg_one_pow_eq_or ℝ (n - (i + 1)) with he | he
-    · rw [he] at h1 h2
-      nlinarith
-    · rw [he] at h1 h2
-      nlinarith
+    have h := mul_pos (hsign i.castSucc) (hsign i.succ)
+    rw [Fin.val_castSucc, Fin.val_succ, show n - (i : ℕ) = n - (i + 1) + 1 by lia, pow_succ] at h
+    rcases neg_one_pow_eq_or ℝ (n - (i + 1)) with he | he <;> rw [he] at h <;> nlinarith
   obtain ⟨t, -, ht⟩ := exists_ordered_roots_of_strict_sign_changes s hs hgrid
   exact ⟨hspl, hnd, s, t, hs, hsr, fun i => (ht i).2.2, fun i => ⟨(ht i).1, (ht i).2.1⟩⟩
 

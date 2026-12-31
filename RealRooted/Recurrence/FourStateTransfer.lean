@@ -338,18 +338,13 @@ theorem splits_of_row_recurrence {P : ℕ → ℝ[X]} (scale : ℝ)
     (h₀ : P 0 = C scale * S 0) (h₁ : P 1 = C scale * S 1)
     (h₂ : P 2 = C scale * S 2) (h₃ : P 3 = C scale * S 3) (n : ℕ) :
     (P n).Splits := by
-  have key : ∀ n, P n = C scale * S n ∧ P (n + 1) = C scale * S (n + 1) ∧
-      P (n + 2) = C scale * S (n + 2) ∧ P (n + 3) = C scale * S (n + 3) := by
-    intro n
-    induction n with
-    | zero => exact ⟨h₀, h₁, h₂, h₃⟩
-    | succ n ih =>
-        obtain ⟨i₀, i₁, i₂, i₃⟩ := ih
-        refine ⟨i₁, i₂, i₃, ?_⟩
-        rw [show n + 1 + 3 = n + 4 by lia, hrec, i₀, i₁, i₂, i₃, row_add_four]
-        ring
-  rw [(key n).1]
-  exact (row_splits w z hw hz n).C_mul scale
+  suffices key : P n = C scale * S n from key ▸ (row_splits w z hw hz n).C_mul scale
+  induction n using Nat.strong_induction_on with | _ n ih
+  rcases n with _ | _ | _ | _ | n
+  exacts [h₀, h₁, h₂, h₃, (hrec n).trans (by
+    rw [ih n (by lia), ih (n + 1) (by lia), ih (n + 2) (by lia), ih (n + 3) (by lia),
+      row_add_four]
+    ring)]
 
 end RealRooted.FourStateTransfer
 

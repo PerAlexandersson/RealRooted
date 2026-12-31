@@ -29,18 +29,12 @@ private theorem limit_eq_sum {n d : ℕ} {S : ℝ[X] →ₗ[ℝ] ℝ[X]}
       atTop (𝓝 (q.coeff l))) :
     q = ∑ j : Fin (n + 1), A j • ((S (endpoint n j)).coeff d)⁻¹ • S (endpoint n j) := by
   ext l
-  have hrep (k : ℕ) :
-      ((((S (tupleInput (u k))).coeff d)⁻¹ • S (tupleInput (u k))).coeff l) =
-        ∑ j : Fin (n + 1), outputWeight S d (u k) j *
-          ((((S (endpoint n j)).coeff d)⁻¹ • S (endpoint n j)).coeff l) := by
-    have h := congrArg (fun p : ℝ[X] => p.coeff l)
-      (hS.outputWeight_data (u k) (hu k) (hne k)).2.2.2.2
-    simpa only [finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul] using h
   have hlim := tendsto_finsetSum univ (fun j _ => (hA j).mul_const
     ((((S (endpoint n j)).coeff d)⁻¹ • S (endpoint n j)).coeff l))
-  have hlimq := hq l
-  simp only [hrep] at hlimq
-  have heq := tendsto_nhds_unique hlimq hlim
+  have heq := tendsto_nhds_unique (Tendsto.congr (fun k => by
+    simpa only [finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul] using
+      congrArg (fun p : ℝ[X] => p.coeff l)
+        (hS.outputWeight_data (u k) (hu k) (hne k)).2.2.2.2) (hq l)) hlim
   simpa only [finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul] using heq
 
 /-- Every coefficient limit of normalized outputs at a killed input is a

@@ -278,22 +278,17 @@ theorem neg_one_pow_mul_iteratedDeriv_inverseBranch_pos {p c : ℝ} (hp : 1 < p)
     0 < (-1) ^ m * iteratedDeriv m (fun Y ↦ ω Y / (1 + c * ω Y)) X := by
   obtain ⟨hw0, hw1, hwX⟩ := hω X hX
   cases m with
-  | zero =>
-    rw [pow_zero, one_mul, iteratedDeriv_zero]
-    positivity
+  | zero => simpa using div_pos hw0 (by positivity : (0 : ℝ) < 1 + c * ω X)
   | succ n =>
     obtain ⟨M, -, hMpos, hid⟩ := iteratedDeriv_inverseBranch_eq hp hc0 hcp hU hωc hω n
     have hX0 : 0 < X := by
       rw [← hwX]
-      have := Real.rpow_pos_of_pos hw0 (-p⁻¹)
       positivity
-    have hden : 0 < 1 + c * ω X := by positivity
-    have hgβ : (p + c - 1) * (ω X / (1 + c * ω X)) < 1 := by
-      rw [mul_div_assoc', div_lt_one hden]
-      linarith
     rw [hid X hX, ← mul_div_assoc, ← mul_assoc, ← mul_pow]
     norm_num
-    exact div_pos (hMpos _ (by positivity) hgβ) (pow_pos hX0 _)
+    refine div_pos (hMpos _ (by positivity) ?_) (pow_pos hX0 _)
+    rw [mul_div_assoc', div_lt_one (by positivity)]
+    linarith
 
 /-- The algebraic step of `branch_closed_form`: the recurrence of the imaginary parts maps the
 closed form for `n` to the closed form for `n + 1`, with `M ↦ (n + 1) M + p eulerE M'`. -/
@@ -307,17 +302,10 @@ private lemma step_identity (n : ℕ) {θ ε r a s S S' K q : ℝ} (hr : 0 < r)
           ((1 + r ^ 2) ^ (n + 1) + r * ((n + 1) * (1 + r ^ 2) ^ n * (2 * r)))) /
         (r * (1 + r ^ 2) ^ (n + 1)) ^ 2))) * (r * (1 + r ^ 2) ^ (n + 2)) =
       -s * (ε * a ^ (2 * n + 3) * ((n + 1) * S + K)) := by
-  have h1 : 0 < 1 + r ^ 2 := by positivity
-  have hθ : θ = (a + 2 * r ^ 2) / (1 + r ^ 2) := by
-    field_simp
-    linarith
-  have hq' : q = s * (ε * a ^ (2 * n + 1) * S) / (r * (1 + r ^ 2) ^ (n + 1)) :=
+  obtain rfl : q = s * (ε * a ^ (2 * n + 1) * S) / (r * (1 + r ^ 2) ^ (n + 1)) :=
     eq_div_of_mul_eq (by positivity) hq
-  have hS' : S' = a * K / (r * (1 + r ^ 2)) := by
-    field_simp
-    linarith
-  clear ha hq hK
-  subst hq' hS' hθ
+  obtain rfl : S' = a * K / (r * (1 + r ^ 2)) := (eq_div_iff (by positivity)).2 (by linarith)
+  subst ha
   field_simp
   ring
 

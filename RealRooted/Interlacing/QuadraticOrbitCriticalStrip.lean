@@ -233,19 +233,14 @@ private lemma strip_critical {ρ : ℝ} (hρ : quadraticOrbitRhoStar ≤ ρ) (h�
   obtain ⟨hv1, hv⟩ := quadraticOrbitStripParam_spec hρ hρ2
   set δ := √(4 - ρ ^ 2) with hδdef
   set v := quadraticOrbitStripParam ρ with hvdef
-  have hv0 : v ≠ 0 := by linarith
-  have ha : quadraticOrbitStripCriticalPoint ρ = (ρ - δ * v) / 2 := by
-    rw [quadraticOrbitStripCriticalPoint]
-  have h2a : 2 * quadraticOrbitStripCriticalPoint ρ - ρ = -(δ * v) := by
-    rw [ha]
-    ring
+  have ha : quadraticOrbitStripCriticalPoint ρ = (ρ - δ * v) / 2 := rfl
+  have h2a : 2 * quadraticOrbitStripCriticalPoint ρ - ρ = -(δ * v) := by linarith
   refine ⟨h2a, ?_, ?_⟩
   · rw [quadraticOrbitIntegral, ← hδdef, h2a, neg_div, mul_div_cancel_left₀ _ hδ.ne',
       Real.arctan_neg, arctan_div_sqrt_eq hρ0.le hρ2, ← hv]
     field_simp
     ring
-  · rw [ha]
-    linear_combination (-1 / 4 : ℝ) * hδsq
+  · linear_combination (2 * quadraticOrbitStripCriticalPoint ρ - ρ - δ * v) / 4 * h2a - hδsq / 4
 
 /-- `v(ρ) < ρ / δ`. -/
 private lemma stripParam_lt {ρ : ℝ} (hρ : quadraticOrbitRhoStar ≤ ρ) (hρ2 : ρ < 2) :

@@ -49,19 +49,14 @@ theorem sqrtRow_add_two_eq_narayanaQuot (m : ℕ) :
   induction m using Nat.twoStepInduction with
   | zero => rw [sqrtRow_two, narayanaQuot_one, mul_one]
   | one =>
-    rw [show (1 : ℕ) + 2 = 1 + 2 from rfl, A339000.sqrtRow, sqrtRow_two, A339000.sqrtRow,
-      narayanaQuot_two]
-    apply Polynomial.funext
-    intro s
+    rw [A339000.sqrtRow, sqrtRow_two, A339000.sqrtRow, narayanaQuot_two]
+    refine Polynomial.funext fun s => ?_
     simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_pow, eval_one, eval_neg,
       eval_ofNat, Nat.cast_one]
-    norm_num
     ring
   | more m ih ih1 =>
-    rw [show m + 2 + 2 = (m + 2) + 2 from rfl, A339000.sqrtRow, ih1, ih,
-      show m + 2 + 1 = (m + 1) + 2 from rfl, narayanaQuot_succ_succ (m + 1)]
-    apply Polynomial.funext
-    intro s
+    rw [A339000.sqrtRow, ih1, ih, narayanaQuot_succ_succ (m + 1)]
+    refine Polynomial.funext fun s => ?_
     simp only [narayanaCoeffA, narayanaCoeffB, eval_add, eval_sub, eval_mul, eval_C, eval_X,
       eval_pow, eval_one, eval_neg, eval_ofNat]
     push_cast
@@ -103,27 +98,13 @@ private theorem map_map_C_evalRingHom (p : ℝ[X]) (s : ℝ) :
 row `P_n^{(1/s)}(s y)`. -/
 private theorem polynomial_comp_eq_map {s : ℝ} (hs : s ≠ 0) (n : ℕ) :
     (polynomial s⁻¹ n).comp (C s * X) = (scaledRow n).map (evalRingHom s) := by
+  have hC : C s⁻¹ * C s = 1 := by rw [← C_mul, inv_mul_cancel₀ hs, C_1]
   induction n using Nat.twoStepInduction with
   | zero => simp [polynomial, scaledRow]
-  | one =>
-    simp only [polynomial, scaledRow, add_comp, one_comp, mul_comp, C_comp, X_comp,
-      Polynomial.map_add, Polynomial.map_one, Polynomial.map_mul, Polynomial.map_C,
-      Polynomial.map_X, coe_evalRingHom, eval_add, eval_one, eval_X]
-    rw [← mul_assoc, ← C_mul]
-    congr 3
-    field_simp
+  | one => simp [polynomial, scaledRow, add_mul, ← mul_assoc, hC]
   | more n ih ih1 =>
     rw [polynomial_add_two, scaledRow]
-    simp only [add_comp, sub_comp, mul_comp, pow_comp, one_comp, C_comp, X_comp, ofNat_comp,
-      Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_pow,
-      Polynomial.map_one, Polynomial.map_ofNat, Polynomial.map_C, Polynomial.map_X,
-      Polynomial.map_comp, map_map_C_evalRingHom, coe_evalRingHom, eval_add, eval_mul,
-      eval_one, eval_X, eval_ofNat, Nat.cast_ofNat, ih, ih1]
-    have hC : C (s⁻¹ + 2) * (C s * X) = C (1 + 2 * s) * X := by
-      rw [← mul_assoc, ← C_mul]
-      congr 2
-      field_simp
-    rw [hC]
+    simp [Polynomial.map_comp, map_map_C_evalRingHom, ih, ih1, add_mul, ← mul_assoc, hC]
 
 private theorem sqrtRow_add_two_comp_zero (n : ℕ) :
     (A339000.sqrtRow (n + 2)).comp 0 = 0 := by

@@ -112,9 +112,8 @@ private lemma hasSimpleRoots_eulerian : ∀ m : ℕ, HasSimpleRoots (generalized
   | 0 => hasSimpleRoots_of_natDegree_le_one (generalizedEulerian_monic 1 0).ne_zero
       (by rw [generalizedEulerian_natDegree]; lia)
   | m + 1 => by
-    have ih := hasSimpleRoots_eulerian m
-    have hpos : ∀ k, HasPosLeadingCoeff (generalizedEulerian 1 k) := fun k => by
-      simp [HasPosLeadingCoeff, (generalizedEulerian_monic 1 k).leadingCoeff]
+    have hpos : ∀ k, HasPosLeadingCoeff (generalizedEulerian 1 k) := fun k =>
+      one_pos.trans_eq (generalizedEulerian_monic 1 k).leadingCoeff.symm
     refine (strictInterl_package_of_eval_mul_derivative_neg_succ
       (generalizedEulerian_splits one_pos m) (hpos m) (hpos (m + 1))
       (generalizedEulerian_natDegree 1 m) (generalizedEulerian_natDegree 1 (m + 1))
@@ -122,15 +121,10 @@ private lemma hasSimpleRoots_eulerian : ∀ m : ℕ, HasSimpleRoots (generalized
     have hr0 : r < 0 := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
       (generalizedEulerian_invariants one_pos m).2.1 (by simp) r
       ((mem_roots (hpos m).ne_zero).2 hr)
-    have hd := ih.eval_derivative_ne_zero hr
-    have hval : (generalizedEulerian 1 (m + 1)).eval r =
-        r * (1 - r) * (generalizedEulerian 1 m).derivative.eval r := by
-      rw [generalizedEulerian_succ]
-      simp only [eval_add, eval_mul, eval_C, eval_X, eval_sub, eval_one, hr.eq_zero]
-      ring
-    rw [hval]
+    rw [generalizedEulerian_succ]
+    simp only [eval_add, eval_mul, eval_C, eval_X, eval_sub, eval_one, hr.eq_zero]
     nlinarith [mul_pos (mul_pos (neg_pos.2 hr0) (by linarith : (0 : ℝ) < 1 - r))
-      (sq_pos_of_ne_zero hd)]
+      (sq_pos_of_ne_zero ((hasSimpleRoots_eulerian m).eval_derivative_ne_zero hr))]
 
 /-- The row `Q_n` has degree at most `n`. -/
 theorem natDegree_eulerianRow_le (n : ℕ) : (eulerianRow n).natDegree ≤ n := by
