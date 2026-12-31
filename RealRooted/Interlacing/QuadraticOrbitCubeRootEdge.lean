@@ -304,20 +304,15 @@ private lemma tendsto_localInverse {u : ℝ → ℝ}
       (𝓝[≠] quadraticOrbitStripCriticalPoint quadraticOrbitRhoStar) := by
   obtain ⟨hφa, -, -, -⟩ := critical_values le_rfl rhoStar_lt_two quadraticOrbitStripParam_rhoStar
   have hmono := strictMono_quadraticOrbitInverse_rhoStar
-  set φ := quadraticOrbitInverse quadraticOrbitRhoStar with hφdef
-  set a := quadraticOrbitStripCriticalPoint quadraticOrbitRhoStar with hadef
-  set τ := (quadraticOrbitStripEndpoint quadraticOrbitRhoStar)⁻¹ with hτdef
-  have hu' : ∀ᶠ y in 𝓝[≠] τ, φ (u y) = y := nhdsWithin_le_nhds hu
   refine tendsto_nhdsWithin_iff.2 ⟨tendsto_order.2 ⟨fun l hl => ?_, fun r hr => ?_⟩, ?_⟩
-  · have h : φ l < τ := hφa ▸ hmono hl
-    filter_upwards [hu', nhdsWithin_le_nhds (lt_mem_nhds h)] with y hy hly
-    exact hmono.lt_iff_lt.1 (by rw [hy]; exact hly)
-  · have h : τ < φ r := hφa ▸ hmono hr
-    filter_upwards [hu', nhdsWithin_le_nhds (gt_mem_nhds h)] with y hy hry
-    exact hmono.lt_iff_lt.1 (by rw [hy]; exact hry)
-  · filter_upwards [hu', self_mem_nhdsWithin] with y hy (hyτ : y ≠ τ) hya
-    rw [hya, hφa] at hy
-    exact hyτ hy.symm
+  · filter_upwards [nhdsWithin_le_nhds hu,
+      nhdsWithin_le_nhds (lt_mem_nhds ((hmono hl).trans_eq hφa))] with y hy hly
+    rwa [← hmono.lt_iff_lt, hy]
+  · filter_upwards [nhdsWithin_le_nhds hu,
+      nhdsWithin_le_nhds (gt_mem_nhds (hφa.symm.trans_lt (hmono hr)))] with y hy hry
+    rwa [← hmono.lt_iff_lt, hy]
+  · filter_upwards [nhdsWithin_le_nhds hu, self_mem_nhdsWithin] with y hy hyτ hya
+    exact hyτ (hy.symm.trans ((congrArg _ hya).trans hφa))
 
 /-- **Cube-root local inversion, cubed form (issue #2114, §5).**  At `ρ = ρ_*`, every local
 inverse `u` of `φ` at `τ = 1 / b(ρ_*)` (for instance `Function.invFun φ`, see
@@ -331,19 +326,12 @@ theorem tendsto_cube_sub_div_of_quadraticOrbitInverse {u : ℝ → ℝ}
       (𝓝[≠] (quadraticOrbitStripEndpoint quadraticOrbitRhoStar)⁻¹)
       (𝓝 (3 * (4 - quadraticOrbitRhoStar ^ 2) / 2)) := by
   have hpos := rhoStar_sq_lt_four
-  have hu' : ∀ᶠ y in 𝓝[≠] (quadraticOrbitStripEndpoint quadraticOrbitRhoStar)⁻¹,
-      quadraticOrbitInverse quadraticOrbitRhoStar (u y) = y := nhdsWithin_le_nhds hu
-  have h := tendsto_quadraticOrbitInverse_sub_div_cube.comp (tendsto_localInverse hu)
-  have h2 : Tendsto (fun y => (y - (quadraticOrbitStripEndpoint quadraticOrbitRhoStar)⁻¹) /
-      (u y - quadraticOrbitStripCriticalPoint quadraticOrbitRhoStar) ^ 3)
-      (𝓝[≠] (quadraticOrbitStripEndpoint quadraticOrbitRhoStar)⁻¹)
-      (𝓝 (2 / (3 * (4 - quadraticOrbitRhoStar ^ 2)))) := by
-    refine h.congr' ?_
-    filter_upwards [hu'] with y hy
-    simp only [Function.comp_apply, hy]
-  have h3 := h2.inv₀ (by positivity)
-  simp only [inv_div] at h3
-  exact h3
+  have h := (tendsto_quadraticOrbitInverse_sub_div_cube.comp (tendsto_localInverse hu)).inv₀
+    (by positivity)
+  rw [inv_div] at h
+  refine h.congr' ?_
+  filter_upwards [nhdsWithin_le_nhds hu] with y hy
+  simp [hy]
 
 /-- `(x³ / y)^{1/3} = x / y^{1/3}` for `x, y > 0`. -/
 private lemma cube_div_rpow {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :

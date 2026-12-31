@@ -427,20 +427,15 @@ private lemma leadDiff_mul_leadRatio (ρ : ℝ) :
     leadDiff (PowerSeries.mk (quadraticOrbitLimitNewtonSum ρ)) *
         leadRatio ρ (PowerSeries.mk (quadraticOrbitLimitNewtonSum ρ)) =
       -euler (leadRatio ρ (PowerSeries.mk (quadraticOrbitLimitNewtonSum ρ))) := by
-  ext k
-  rcases k with _ | k
-  · simp [leadDiff, leadRatio, euler, quadraticOrbitLimitNewtonSum]
-  · rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_succ', map_neg, coeff_euler]
-    have h := quadraticOrbitLimitNewtonSum_succ ρ k
-    have h0 : PowerSeries.coeff 0
-        (leadRatio ρ (PowerSeries.mk (quadraticOrbitLimitNewtonSum ρ))) = 1 := by
-      simp [leadRatio]
-    have hD : PowerSeries.coeff (k + 1)
-        (leadDiff (PowerSeries.mk (quadraticOrbitLimitNewtonSum ρ))) =
-          ((k : ℝ) + 2) * quadraticOrbitLimitNewtonSum ρ (k + 1) := by
-      simp [leadDiff, coeff_euler]
-      ring
-    rw [h0, hD, h]
+  set M := PowerSeries.mk (quadraticOrbitLimitNewtonSum ρ) with hM
+  ext (_ | k)
+  · simp [leadDiff, leadRatio, euler, hM, quadraticOrbitLimitNewtonSum]
+  · have h := quadraticOrbitLimitNewtonSum_succ ρ k
+    have h0 : PowerSeries.coeff 0 (leadRatio ρ M) = 1 := by simp [leadRatio]
+    have hD : PowerSeries.coeff (k + 1) (leadDiff M) = quadraticOrbitLimitNewtonSum ρ (k + 1) +
+        ((k : ℝ) + 1) * quadraticOrbitLimitNewtonSum ρ (k + 1) := by
+      simp [leadDiff, coeff_euler, hM]
+    rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_succ', map_neg, coeff_euler, h0, hD, h]
     field_simp
     push_cast
     ring

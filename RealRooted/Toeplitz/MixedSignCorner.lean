@@ -865,24 +865,19 @@ matrix), and certifies their generating functions by exact numerators. -/
 theorem mixedCorner_gf (a b x : ℝ) (hb : b ≠ 0) :
     mk (mixedCorner a b x) * mixedCornerDen a b x = mixedCornerNum a b := by
   have hF : rescale b (mk (mixedCorner a b x)) = 1 - X * plSeries a b x 0 1 := by
-    ext n
-    rcases n with _ | n
+    ext (_ | n)
     · simp [mixedCorner]
-    · rw [coeff_rescale, coeff_mk, map_sub, coeff_one, coeff_succ_X_mul, plSeries, coeff_mk,
-        ite_eq_right (by lia), zero_sub, mixedCorner_succ_mul a b x hb]
-  have hE := errSeries_eq_zero a b x hb
-  have hA : plNumA (C a) (C b) (C x) X 0 1 = plN01 (C a) (C b) (C x) X := by
-    simp [plNumA, plNum]
-  rw [errSeries, hA] at hE
+    · simp [coeff_rescale, plSeries, coeff_succ_X_mul, mixedCorner_succ_mul a b x hb]
+  have hE : denGen (C a) (C b) (C x) (C b * X) * plSeries a b x 0 1 -
+      plN01 (C a) (C b) (C x) X = 0 := errSeries_eq_zero a b x hb
   have hD : rescale b (mixedCornerDen a b x) = denGen (C a) (C b) (C x) (C b * X) := by
     simp only [mixedCornerDen, mixedCornerA, mixedCornerB, denGen, map_sub, map_add, map_mul,
       map_pow, map_one, rescale_X, rescale_C_eq]
-  have hN := denGen_sub_plNum (C a) (C b) (C x) X
   refine rescale_injective_of_ne_zero hb ?_
   rw [map_mul, hF, hD]
   simp only [mixedCornerNum, mixedCornerB, map_sub, map_add, map_mul, map_pow, map_one,
     rescale_X, rescale_C_eq]
-  linear_combination hN - X * hE
+  linear_combination denGen_sub_plNum (C a) (C b) (C x) X - X * hE
 
 /-- **Positivity of the transposed corner** (RealRooted issue #2157, comment of 2026-11-02).
 Let `a, b > 0` and suppose `R(w) = -a + w + w² + b w³` has the real roots `-r, -s, h` with

@@ -131,20 +131,15 @@ private lemma sum_factorAngle_zero (s : Multiset ℂ) (hs : ∀ z ∈ s, z.re �
   induction s using Multiset.induction_on with
   | empty => simp
   | cons a s ih =>
-    have ha := hs a (Multiset.mem_cons_self a s)
     rw [Multiset.map_cons, Multiset.sum_cons, Multiset.map_cons, Multiset.sum_cons,
       ih fun z hz ↦ hs z (Multiset.mem_cons_of_mem hz), Multiset.filter_cons]
-    unfold factorAngle
-    split_ifs with h1 h2 h2
-    · linarith
-    · rw [Multiset.card_add, Multiset.card_zero, zero_add]
-      rw [show (0 - a.im) / -a.re = a.im / a.re by ring]
+    rcases (hs a (Multiset.mem_cons_self a s)).lt_or_gt with h | h
+    · rw [factorAngle, ite_eq_left h, zero_sub, neg_div_neg_eq, ite_eq_right h.not_gt, zero_add]
       ring
-    · rw [Multiset.card_add, Multiset.card_singleton]
-      rw [show (0 - a.im) / a.re = -(a.im / a.re) by ring, Real.arctan_neg]
+    · rw [factorAngle, ite_eq_right h.not_gt, zero_sub, neg_div, Real.arctan_neg, ite_eq_left h,
+        Multiset.card_add, Multiset.card_singleton]
       push_cast
       ring
-    · exact absurd (lt_of_le_of_ne (not_lt.mp h1) (Ne.symm ha)) h2
 
 /-- The roots of a real polynomial are closed under conjugation. -/
 private lemma aroots_map_conj (P : ℝ[X]) : (P.aroots ℂ).map (starRingEnd ℂ) = P.aroots ℂ := by

@@ -216,24 +216,16 @@ private theorem aeval_conj (p : ℝ[X]) (z : ℂ) :
 /-- Inversion in the circle of radius `√K` contracts distances to points of the closed disk. -/
 private theorem norm_mul_norm_inv_sub_le {K : ℝ} (hK : 0 < K) {μ s : ℂ} (hμ : √K ≤ ‖μ‖)
     (hs : ‖s‖ ≤ √K) : ‖μ‖ * ‖K / starRingEnd ℂ μ - s‖ ≤ √K * ‖μ - s‖ := by
-  have hμ0 : μ ≠ 0 := norm_pos_iff.1 ((Real.sqrt_pos.2 hK).trans_le hμ)
-  have hμ' : starRingEnd ℂ μ ≠ 0 := by simpa using hμ0
-  have heq : ‖μ‖ * ‖K / starRingEnd ℂ μ - s‖ = ‖(K : ℂ) - s * starRingEnd ℂ μ‖ := by
-    rw [← Complex.norm_conj μ, ← norm_mul]
-    congr 1
-    field_simp
-  rw [heq]
-  have hsq : ‖s‖ ^ 2 ≤ K := by
-    calc ‖s‖ ^ 2 ≤ √K ^ 2 := by gcongr
-      _ = K := Real.sq_sqrt hK.le
-  have hμsq : K ≤ ‖μ‖ ^ 2 := by
-    calc K = √K ^ 2 := (Real.sq_sqrt hK.le).symm
-      _ ≤ ‖μ‖ ^ 2 := by gcongr
+  have hμ' : starRingEnd ℂ μ ≠ 0 := by
+    simpa using norm_pos_iff.1 ((Real.sqrt_pos.2 hK).trans_le hμ)
+  have hsq := (Real.le_sqrt (norm_nonneg _) hK.le).1 hs
+  have hμsq := (Real.sqrt_le_iff.1 hμ).2
+  rw [← Complex.norm_conj μ, ← norm_mul, mul_sub, mul_div_cancel₀ _ hμ']
   refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 ?_
   rw [mul_pow, Real.sq_sqrt hK.le]
-  simp only [Complex.sq_norm, Complex.normSq_apply] at hsq hμsq ⊢
-  simp only [Complex.sub_re, Complex.sub_im, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
-    Complex.ofReal_im, Complex.conj_re, Complex.conj_im] at hsq hμsq ⊢
+  simp only [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
+    Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.conj_re,
+    Complex.conj_im] at hsq hμsq ⊢
   nlinarith [mul_nonneg (sub_nonneg.2 hμsq) (sub_nonneg.2 hsq)]
 
 /-- The product form of the inversion estimate. -/
@@ -242,22 +234,12 @@ private theorem norm_prod_inv_le {K β : ℝ} (hK : 0 < K) {μ : ℂ} (hμ : √
       ‖μ‖ ^ S.card * ‖(S.map fun z => K / starRingEnd ℂ μ - β - z).prod‖ ≤
         √K ^ S.card * ‖(S.map fun z => μ - β - z).prod‖ := by
   intro S
-  induction S using Multiset.induction_on with
-  | empty => simp
-  | cons a S ih =>
-      intro hS
-      have h1 := norm_mul_norm_inv_sub_le hK hμ (hS a (Multiset.mem_cons_self a S))
-      have h2 := ih fun z hz => hS z (Multiset.mem_cons_of_mem hz)
-      rw [show μ - (a + β) = μ - β - a by ring,
-        show (K : ℂ) / starRingEnd ℂ μ - (a + β) = K / starRingEnd ℂ μ - β - a by ring] at h1
-      simp only [Multiset.card_cons, Multiset.map_cons, Multiset.prod_cons, norm_mul, pow_succ]
-      calc ‖μ‖ ^ S.card * ‖μ‖ * (‖(K : ℂ) / starRingEnd ℂ μ - β - a‖ *
-            ‖(S.map fun z => K / starRingEnd ℂ μ - β - z).prod‖)
-          = (‖μ‖ * ‖(K : ℂ) / starRingEnd ℂ μ - β - a‖) *
-            (‖μ‖ ^ S.card * ‖(S.map fun z => K / starRingEnd ℂ μ - β - z).prod‖) := by ring
-        _ ≤ (√K * ‖μ - β - a‖) * (√K ^ S.card * ‖(S.map fun z => μ - β - z).prod‖) :=
-          mul_le_mul h1 h2 (by positivity) (by positivity)
-        _ = _ := by ring
+  refine Multiset.induction_on S (fun _ => by simp) fun a S ih hS => ?_
+  have h1 := norm_mul_norm_inv_sub_le hK hμ (hS a (Multiset.mem_cons_self a S))
+  have h2 := ih fun z hz => hS z (Multiset.mem_cons_of_mem hz)
+  simp only [Multiset.card_cons, Multiset.map_cons, Multiset.prod_cons, norm_mul, pow_succ,
+    sub_sub, add_comm (β : ℂ)] at h2 ⊢
+  linarith [mul_le_mul h1 h2 (by positivity) (by positivity)]
 
 /-- Off the critical circle, a real input with roots in the closed disk takes values of
 different size at a pair of reciprocal characteristic points. -/

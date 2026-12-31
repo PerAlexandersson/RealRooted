@@ -496,20 +496,13 @@ private theorem exists_conj_equiv (Q : ℝ[X]) (hN : Q.natDegree = 4) (x : ℝ) 
     (hf : Q.map Complex.ofRealHom - C (x : ℂ) * X ^ 2 =
       C (Q.map Complex.ofRealHom).leadingCoeff * ∏ i, (X - C (w i))) :
     ∃ e : Fin 4 ≃ Fin 4, ∀ i, w (e i) = conj (w i) := by
-  have hQne : Q ≠ 0 := by rintro rfl; simp at hN
+  have hq4 : Q.coeff 4 ≠ 0 := hN ▸ leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
   have ha4 : (Q.map Complex.ofRealHom).leadingCoeff = (Q.coeff 4 : ℂ) := by
-    rw [leadingCoeff_map, leadingCoeff, hN]
-    rfl
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    have := leadingCoeff_ne_zero.2 hQne
-    rwa [leadingCoeff, hN] at this
-  have hc : (starRingEnd ℂ).comp Complex.ofRealHom = Complex.ofRealHom := by
-    ext r
-    simp
+    simp [leadingCoeff, hN]
   have h := congrArg (Polynomial.map (starRingEnd ℂ)) hf
   simp only [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_C,
-    Polynomial.map_X, Polynomial.map_prod, Polynomial.map_map, hc, ha4,
-    Complex.conj_ofReal] at h
+    Polynomial.map_X, Polynomial.map_prod, Polynomial.map_map, Complex.conj_ofReal, ha4,
+    show (starRingEnd ℂ).comp Complex.ofRealHom = Complex.ofRealHom by ext; simp] at h
   rw [ha4] at hf
   exact exists_equiv_of_prod_eq (by exact_mod_cast hq4) w (fun i => conj (w i)) (hf.symm.trans h)
 

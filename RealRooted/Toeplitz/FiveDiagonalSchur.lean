@@ -172,12 +172,8 @@ private theorem eval_charpoly_eq_of_schurParam (Q : ℝ[X]) (b : ℝ) (n : ℕ) 
   obtain ⟨hv1, hv2, -⟩ := ofReal_ne_exp v θ hθ
   have h := eval_charpoly_bandedSymbol_two_eq_schurQuotient _ _ _ _ _ _ _ _
     (by exact_mod_cast huv) hu1 hu2 hv1 hv2 hzw hroot n
-  rw [laurentSection_bandedSymbol_map, Matrix.charpoly_map, eval_map, ← Complex.ofRealHom_eq_coe,
-    eval₂_hom] at h
-  rw [Complex.ofRealHom_eq_coe] at h
-  rw [h]
-  push_cast
-  ring
+  simpa [laurentSection_bandedSymbol_map, Matrix.charpoly_map, eval_map, pow_mul,
+    ← Complex.ofRealHom_eq_coe, eval₂_hom] using h
 
 /-- **Proposition 3 of the manuscript, for actual Toeplitz sections.** Let `b(z) = Q(z)/z²`
 be real, and suppose that on the open phase interval the roots of `z² (b(z) - x(θ))` are

@@ -149,20 +149,15 @@ private lemma PosGen.exists_hasDerivAt {β : ℝ} (hβ : 0 ≤ β) {f : ℝ → 
   | const c hc => exact ⟨fun _ ↦ 0, .const 0 le_rfl, fun x _ ↦ hasDerivAt_const x c⟩
   | id => exact ⟨fun _ ↦ 1, .const 1 zero_le_one, fun x _ ↦ hasDerivAt_id' x⟩
   | inv =>
-    refine ⟨fun x ↦ β * (1 - β * x)⁻¹ * (1 - β * x)⁻¹, .mul (.mul (.const β hβ) .inv) .inv,
-      fun x hx ↦ ?_⟩
-    have hne : 1 - β * x ≠ 0 := by linarith
-    convert (((hasDerivAt_id' x).const_mul β).const_sub 1).inv hne using 1
+    refine ⟨_, .mul (.mul (.const β hβ) .inv) .inv, fun x hx ↦ ?_⟩
+    convert (((hasDerivAt_id' x).const_mul β).const_sub 1).inv (by linarith) using 1
     field_simp
   | @add f g _ _ ihf ihg =>
-    obtain ⟨f', hf', hdf⟩ := ihf
-    obtain ⟨g', hg', hdg⟩ := ihg
-    exact ⟨fun x ↦ f' x + g' x, .add hf' hg', fun x hx ↦ (hdf x hx).add (hdg x hx)⟩
+    obtain ⟨⟨f', hf', hdf⟩, g', hg', hdg⟩ := And.intro ihf ihg
+    exact ⟨_, .add hf' hg', fun x hx ↦ (hdf x hx).add (hdg x hx)⟩
   | @mul f g hf hg ihf ihg =>
-    obtain ⟨f', hf', hdf⟩ := ihf
-    obtain ⟨g', hg', hdg⟩ := ihg
-    exact ⟨fun x ↦ f' x * g x + f x * g' x, .add (.mul hf' hg) (.mul hf hg'),
-      fun x hx ↦ (hdf x hx).mul (hdg x hx)⟩
+    obtain ⟨⟨f', hf', hdf⟩, g', hg', hdg⟩ := And.intro ihf ihg
+    exact ⟨_, .add (.mul hf' hg) (.mul hf hg'), fun x hx ↦ (hdf x hx).mul (hdg x hx)⟩
 
 private lemma posGen_eulerE {p c : ℝ} (hp : 1 ≤ p) (hc : c ≤ p) :
     PosGen (p + c - 1) fun x ↦ eulerE p c x := by

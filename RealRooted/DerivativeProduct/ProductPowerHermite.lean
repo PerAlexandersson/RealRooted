@@ -342,11 +342,7 @@ theorem exists_finset_setOf_singleton_eq (ha : 0 < a) (hw : w.natDegree ≤ 2)
         (Subtype.val : s → Fin (squareLevelFamily a w g).natDegree) Subtype.val).det), ?_⟩
   ext r
   simp only [mem_ofPred_eq, forall_isRealRootedIn_singleton_iff_minors ha hw hA hg r,
-    Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨h₁, h₂⟩ Q (⟨s, rfl⟩ | ⟨s, rfl⟩)
-    · exact h₁ s
-    · exact h₂ s
-  · exact fun h => ⟨fun s => h _ (Or.inl ⟨s, rfl⟩), fun s => h _ (Or.inr ⟨s, rfl⟩)⟩
+    Finset.mem_union, or_imp, forall_and, Finset.forall_mem_image, Finset.mem_univ,
+    forall_true_left]
 
 end RealRooted

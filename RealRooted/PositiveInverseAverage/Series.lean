@@ -410,8 +410,7 @@ theorem uniform_average_derivative {h : ℝ} (hh : 0 < h) (n : ℕ) (x : ℝ) :
     h⁻¹ * ∫ s in (0 : ℝ)..h,
         (C ((n + 1 : ℝ)⁻¹) * derivative (risingFactorialPolynomial h (n + 1))).eval (x - s) =
       (risingFactorialPolynomial h n).eval x := by
-  set P := risingFactorialPolynomial h (n + 1) with hP_def
-  have hint : ∫ s in (0 : ℝ)..h, (C ((n + 1 : ℝ)⁻¹) * derivative P).eval (x - s) =
+  have hint (P : ℝ[X]) : ∫ s in (0 : ℝ)..h, (C ((n + 1 : ℝ)⁻¹) * derivative P).eval (x - s) =
       (n + 1 : ℝ)⁻¹ * P.eval x - (n + 1 : ℝ)⁻¹ * P.eval (x - h) := by
     rw [intervalIntegral.integral_comp_sub_left
       (fun y => (C ((n + 1 : ℝ)⁻¹) * derivative P).eval y) x, sub_zero]
@@ -419,12 +418,8 @@ theorem uniform_average_derivative {h : ℝ} (hh : 0 < h) (n : ℕ) (x : ℝ) :
       (f := fun y => (n + 1 : ℝ)⁻¹ * P.eval y) (fun y _ => ?_)
       ((C ((n + 1 : ℝ)⁻¹) * derivative P).continuous.intervalIntegrable _ _)
     simpa only [eval_mul, eval_C] using (P.hasDerivAt y).const_mul ((n + 1 : ℝ)⁻¹)
-  have h1 : P.eval x = (risingFactorialPolynomial h n).eval x * (x + n * h) :=
-    eval_risingFactorialPolynomial_succ h x n
-  have h2 : P.eval (x - h) = (x - h) * (risingFactorialPolynomial h n).eval x := by
-    rw [hP_def, risingFactorialPolynomial_succ_shift]
-    simp [eval_comp]
-  rw [hint, h1, h2]
+  rw [hint, eval_risingFactorialPolynomial_succ h x n, risingFactorialPolynomial_succ_shift]
+  simp only [eval_mul, eval_comp, eval_X, eval_add, eval_C, sub_add_cancel]
   field_simp
   ring
 

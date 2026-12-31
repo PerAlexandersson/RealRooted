@@ -274,18 +274,14 @@ private theorem coeff_finiteEndomorphismLog_nonneg (T : Module.End ℝ ℝ[X]) (
     {p : ℝ[X]} (hp : p.Monic) (hpN : p.natDegree ≤ N)
     (hroot : IsRealRootedIn (Set.Iic 0) p) {k : ℕ} (hk : p.coeff k = 0) :
     0 ≤ (finiteEndomorphismLog N T p).coeff k := by
-  have hlim := tendsto_sub_div_finiteEndomorphismExp N hN (finiteEndomorphismLog N T)
-    (lcoeff ℝ k) p tendsto_one_div_add_atTop_nhds_zero_nat (fun n => by positivity)
-  refine ge_of_tendsto' hlim fun n => ?_
+  refine ge_of_tendsto' (tendsto_sub_div_finiteEndomorphismExp N hN (finiteEndomorphismLog N T)
+    (lcoeff ℝ k) p tendsto_one_div_add_atTop_nhds_zero_nat fun n => by positivity) fun n => ?_
   have hs : (0 : ℝ) ≤ 1 / ((n : ℝ) + 1) := by positivity
-  have hout := hpres _ hs p hpN (by rw [hp.leadingCoeff]; norm_num) hroot
-  have hmon := finiteEndomorphismPower_monic T N hT (1 / ((n : ℝ) + 1)) hp hpN
+  have hout := hpres _ hs p hpN (hasPosLeadingCoeff_of_monic hp) hroot
   have hnn := ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hout.splits).2
-    ⟨by rw [HasPosLeadingCoeff, hmon.leadingCoeff]; norm_num,
+    ⟨hasPosLeadingCoeff_of_monic (finiteEndomorphismPower_monic T N hT _ hp hpN),
       fun r hr => hout.mem_of_mem_roots hr⟩).1 k
-  rw [finiteEndomorphismPower_apply_eq_exp] at hnn
-  simp only [lcoeff_apply, hk, sub_zero]
-  exact div_nonneg hnn hs
+  simpa [finiteEndomorphismPower_apply_eq_exp, hk] using div_nonneg hnn hs
 
 private theorem ray_generator_of_preserves (T : Module.End ℝ ℝ[X]) (N : ℕ)
     (hT : ∀ n ≤ N, (T (X ^ n)).Monic ∧ (T (X ^ n)).natDegree = n) (hN : 2 ≤ N)

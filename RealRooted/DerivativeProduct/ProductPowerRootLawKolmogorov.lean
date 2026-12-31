@@ -387,14 +387,9 @@ theorem tendstoUniformly_rootCDF_derivProductPowMap {β : ℝ} (hβ : 0 < β) (h
           (· ≤ t)).card : ℝ) / ((p i).natDegree * g.natDegree : ℕ) -
         (((generalizedGeometricPolynomial β ((p i).natDegree * g.natDegree)).roots.filter
           (· ≤ t)).card : ℝ) / ((p i).natDegree * g.natDegree : ℕ)) (fun _ => 0) l := by
-  have hN : Tendsto (fun i => (((p i).natDegree * g.natDegree : ℕ) : ℝ)) l atTop := by
-    simpa only [Nat.cast_mul, Function.comp_apply] using
-      (tendsto_natCast_atTop_atTop.comp hdeg).atTop_mul_const
-      (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hg))
-  have hb := tendsto_const_nhds (x := ((3 * g.natDegree + 1 : ℕ) : ℝ)).div_atTop hN
-  rw [Metric.tendstoUniformly_iff]
-  intro ε hε
-  filter_upwards [hb.eventually (gt_mem_nhds hε)] with i hi t
+  refine Metric.tendstoUniformly_iff.2 fun ε hε => ?_
+  filter_upwards [(tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.comp
+    (hdeg.atTop_mul_const' (Nat.pos_of_ne_zero hg)))).eventually (gt_mem_nhds hε)] with i hi t
   rw [dist_zero_left, Real.norm_eq_abs]
   exact (abs_rootCDF_derivProductPowMap_sub_le hβ hβ1 hg hJ hT (hp i) t).trans_lt hi
 

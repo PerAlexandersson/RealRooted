@@ -214,19 +214,15 @@ private theorem coeff_inv_outer_nonneg {a b : ℝ} (hb : 0 ≤ b) (hab : b ≤ a
   simp only [coeff_mk]
   rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => (-b) ^ i * a ^ j)]
   have hg := geom_sum₂_mul (-b) a (n + 1)
-  have hidx : ∀ i ∈ Finset.range (n + 1), (-b) ^ i * a ^ (n + 1 - 1 - i) =
-      (-b) ^ i * a ^ (n - i) := fun i _ => by rw [Nat.add_sub_cancel]
-  rw [Finset.sum_congr rfl hidx] at hg
+  simp only [Nat.add_sub_cancel] at hg
   rcases (add_nonneg hb (hb.trans hab)).eq_or_lt with h0 | hpos
   · have hb0 : b = 0 := by linarith
     have ha0 : a = 0 := by linarith
     refine Finset.sum_nonneg fun i _ => ?_
     rw [hb0, ha0, neg_zero]
     positivity
-  · have hle : (-b) ^ (n + 1) ≤ a ^ (n + 1) := by
-      calc (-b) ^ (n + 1) ≤ |(-b) ^ (n + 1)| := le_abs_self _
-        _ = b ^ (n + 1) := by rw [abs_pow, abs_neg, abs_of_nonneg hb]
-        _ ≤ a ^ (n + 1) := pow_le_pow_left₀ hb hab _
+  · have hle : (-b) ^ (n + 1) ≤ a ^ (n + 1) := (le_abs_self _).trans
+      (by simpa only [abs_pow, abs_neg, abs_of_nonneg hb] using pow_le_pow_left₀ hb hab _)
     nlinarith
 
 /-- The reciprocal of `(1 - e X)(1 + d² X²)` has nonnegative coefficients for `|d| ≤ e`. -/

@@ -400,12 +400,7 @@ theorem intervalLinearFactor_strictInterl_both_degrees_iff (c a d b : ℝ) (ha :
   rw [intervalLinearFactor_interlaces_iff c a d b ha hb, successorBound_iff_endpoints,
     intervalLinearFactor_strictInterl_sameDegree_iff c a d b ha hb,
     sameDegreeBound_iff_endpoints]
-  constructor
-  · rintro ⟨⟨⟨h₁, h₂⟩, h₃, h₄⟩, ⟨h₅, h₆⟩, h₇, h₈⟩
-    exact ⟨by linarith, by linarith, by linarith⟩
-  · rintro ⟨h₁, h₂, h₃⟩
-    exact ⟨⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩, ⟨by linarith, by linarith⟩,
-      by linarith, by linarith⟩
+  grind
 
 /-! ### Successor degree: test pairs of degrees `(1, 2)` suffice -/
 

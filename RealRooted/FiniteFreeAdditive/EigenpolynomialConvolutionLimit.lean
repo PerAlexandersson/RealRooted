@@ -72,22 +72,18 @@ private theorem C_pow_mul_finiteFreeAdditiveConvolution_comp (D : ℕ) (a : ℝ)
     C (a ^ D) * (finiteFreeAdditiveConvolution D p q).comp (C a * X) =
       finiteFreeAdditiveConvolution D (p.comp (C a * X)) (q.comp (C a * X)) := by
   ext m
-  rw [coeff_C_mul, comp_C_mul_X_coeff, coeff_finiteFreeAdditiveConvolution,
-    coeff_finiteFreeAdditiveConvolution]
+  simp only [coeff_C_mul, comp_C_mul_X_coeff, coeff_finiteFreeAdditiveConvolution]
   split_ifs with hm
   · obtain ⟨k, hk, rfl⟩ : ∃ k ≤ D, m = D - k := ⟨D - m, by lia, by lia⟩
-    rw [Nat.sub_sub_self hk, finiteFreeAdditiveConvolutionCoeff,
-      finiteFreeAdditiveConvolutionCoeff, Finset.sum_mul, Finset.mul_sum]
+    simp only [Nat.sub_sub_self hk, finiteFreeAdditiveConvolutionCoeff, comp_C_mul_X_coeff,
+      Finset.sum_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i hi => ?_
-    simp only [Finset.mem_range] at hi
-    rw [comp_C_mul_X_coeff, comp_C_mul_X_coeff]
+    rw [Finset.mem_range] at hi
     have h : a ^ D * a ^ (D - k) = a ^ (D - i) * a ^ (D - (k - i)) := by
-      rw [← pow_add, ← pow_add]
-      congr 1
-      lia
+      rw [← pow_add, ← pow_add, show D - i + (D - (k - i)) = D + (D - k) by lia]
     linear_combination (finiteFreeAdditiveConvolutionGamma D i (k - i) * p.coeff (D - i) *
       q.coeff (D - (k - i))) * h
-  · rw [zero_mul, mul_zero]
+  · simp
 
 /-- Dilation form used in the inductions: for `a ≠ 0`,
 `(p ⊞_D q) (a x) = a ^ (-D) (p (a x) ⊞_D q (a x))`. -/

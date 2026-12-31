@@ -502,21 +502,13 @@ theorem splits_product_sum {d : ℕ} {g a : ℕ → ℝ} (Fs : List Factor)
       denominator Fs k * b = sigma * numerator Fs k * a)
     (hn : ∀ k ≤ d, 0 ≤ a k) (hp : (∑ k ∈ Finset.range (d + 1), monomial k (a k)).Splits) :
     (∑ k ∈ Finset.range (d + 1), monomial k (g k * a k)).Splits := by
-  have hc (k : ℕ) : (∑ k ∈ Finset.range (d + 1), monomial k (a k)).coeff k =
-      if k < d + 1 then a k else 0 := coeff_sum_range_monomial a (d + 1) k
-  have hsum : (∑ k ∈ Finset.range (d + 1), monomial k (g k * a k)) =
-      ∑ k ∈ Finset.range (d + 1), monomial k
-        (g k * (∑ k ∈ Finset.range (d + 1), monomial k (a k)).coeff k) := by
-    refine Finset.sum_congr rfl fun k hk => ?_
-    rw [hc, ite_eq_left (Finset.mem_range.mp hk)]
-  rw [hsum]
-  refine splits_product Fs hF hs h (fun k => ?_) hp ?_
-  · rw [hc]
+  convert splits_product Fs hF hs h (fun k => ?_) hp ?_ using 3 with k hk
+  · rw [coeff_sum_range_monomial, ite_eq_left (Finset.mem_range.1 hk)]
+  · rw [coeff_sum_range_monomial]
     split_ifs with hk
-    · exact hn k (by lia)
-    · exact le_rfl
+    exacts [hn k (by lia), le_rfl]
   · refine natDegree_le_iff_coeff_eq_zero.mpr fun k hk => ?_
-    rw [hc, ite_eq_right (by lia)]
+    rw [coeff_sum_range_monomial, ite_eq_right (by lia)]
 
 /-- A statement about every index follows from its residue classes modulo `q`. -/
 theorem forall_of_residues {P : ℕ → Prop} (q : ℕ) (hq : 0 < q)

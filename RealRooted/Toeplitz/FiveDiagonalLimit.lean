@@ -402,20 +402,10 @@ private theorem eval_mul_exp_sin (Q : ℂ[X]) (hN : Q.natDegree ≤ 4) {γ : ℂ
       (Q.coeff 2 + 2 * Complex.I * (γ * Q.coeff 3 * Real.sin θ +
         γ ^ 2 * Q.coeff 4 * Real.sin (2 * θ))) := by
   rw [eval_mul_of_mul_eq_one Q hN (ε := -1) (by rw [h0]; ring) (by rw [h1]; ring)
-    (exp_mul_exp_neg θ)]
-  set u := Complex.exp (θ * Complex.I)
-  set v := Complex.exp (-(θ : ℂ) * Complex.I)
-  have s1 : (2 : ℂ) * (Real.sin θ : ℂ) = (v - u) * Complex.I := by
-    rw [Complex.ofReal_sin, Complex.two_sin]
-  have s2 : (2 : ℂ) * (Real.sin (2 * θ) : ℂ) = (v ^ 2 - u ^ 2) * Complex.I := by
-    rw [Complex.ofReal_sin, Complex.two_sin, ← Complex.exp_nat_mul, ← Complex.exp_nat_mul]
-    push_cast
-    ring_nf
-  set W := (γ * u) ^ 2
-  linear_combination (-W * γ * Q.coeff 3 * Complex.I) * s1 +
-    (W * γ * Q.coeff 3 * (u - v)) * Complex.I_sq +
-    (-W * γ ^ 2 * Q.coeff 4 * Complex.I) * s2 +
-    (W * γ ^ 2 * Q.coeff 4 * (u ^ 2 - v ^ 2)) * Complex.I_sq
+    (exp_mul_exp_neg θ), Real.sin_two_mul]
+  simp only [Complex.exp_mul_I, Complex.cos_neg, Complex.sin_neg, Complex.ofReal_mul,
+    Complex.ofReal_sin, Complex.ofReal_cos, Complex.ofReal_ofNat]
+  ring
 
 /-! ### The limiting spectrum under reciprocity -/
 
