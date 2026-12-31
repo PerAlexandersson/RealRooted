@@ -126,26 +126,17 @@ theorem negativeConeCharpoly_turan (A B δ x : ℝ) (n : ℕ) :
       negativeConeCorner A B δ x (n + 1) * negativeConeCorner B A δ x (n + 1) := by
   have h := det_laurentSection_condensation (shiftedSymbol A B δ x) n
   have hL : laurentSection (fun k => shiftedSymbol A B δ x (k - 1)) (n + 1) =
-      -laurentSection (bandedSymbol (negativeConeSexticReal A B δ - C x * X ^ 3) 2) (n + 1) := by
-    ext i j
-    rw [Matrix.neg_apply]
-    exact shiftedSymbol_sub_one A B δ x _
+      -laurentSection (bandedSymbol (negativeConeSexticReal A B δ - C x * X ^ 3) 2) (n + 1) :=
+    Matrix.ext fun i j => shiftedSymbol_sub_one A B δ x _
   have hR : (laurentSection (fun k => shiftedSymbol A B δ x (k + 1)) (n + 1)).transpose =
-      -laurentSection (bandedSymbol (negativeConeSexticReal B A δ - C x * X ^ 3) 2) (n + 1) := by
-    ext i j
-    rw [Matrix.neg_apply, Matrix.transpose_apply, laurentSection, laurentSection,
-      show (j : ℤ) - i = -((i : ℤ) - j) by ring]
-    exact shiftedSymbol_one_sub A B δ x _
+      -laurentSection (bandedSymbol (negativeConeSexticReal B A δ - C x * X ^ 3) 2) (n + 1) :=
+    Matrix.ext fun i j => (congrArg (shiftedSymbol A B δ x) (by ring)).trans
+      (shiftedSymbol_one_sub A B δ x _)
   rw [← Matrix.det_transpose (laurentSection (fun k => shiftedSymbol A B δ x (k + 1)) (n + 1)),
-    hL, hR, Matrix.det_neg, Matrix.det_neg] at h
+    ← Matrix.det_mul, hR, hL, neg_mul_neg, Matrix.det_mul] at h
   rw [eval_negativeConeCharpoly, eval_negativeConeCharpoly, eval_negativeConeCharpoly,
     negativeConeCorner, negativeConeCorner]
-  have hs : ((-1 : ℝ) ^ Fintype.card (Fin (n + 1))) ^ 2 = 1 := by
-    rw [← pow_mul, mul_comm, pow_mul, neg_one_sq, one_pow]
-  linear_combination -h +
-    ((laurentSection (bandedSymbol (negativeConeSexticReal A B δ - C x * X ^ 3) 2) (n + 1)).det *
-      (laurentSection (bandedSymbol (negativeConeSexticReal B A δ - C x * X ^ 3) 2) (n + 1)).det)
-      * hs
+  linear_combination -h
 
 private theorem neg_one_pow_mul_neg_one_pow (i j : ℕ) :
     (-1 : ℝ) ^ i * (-1) ^ j = (-1 : ℝ) ^ ((i : ℤ) - j) := by

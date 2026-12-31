@@ -73,21 +73,14 @@ theorem le_rootMultiplicity_of_abs_eval_le {p : ℝ[X]} (hp : p ≠ 0) {t₀ M :
     refine squeeze_zero' (Eventually.of_forall fun t ↦ abs_nonneg _) ?_
       (g := fun t ↦ M * |t - t₀| ^ (k - m)) ?_
     · filter_upwards [h, self_mem_nhdsWithin] with t ht htne
-      have hpos : 0 < |t - t₀| ^ m := pow_pos (abs_pos.mpr (sub_ne_zero.mpr htne)) m
-      rw [← hpq, eval_mul, eval_pow, eval_sub, eval_X, eval_C, abs_mul, abs_pow] at ht
-      have hk : |t - t₀| ^ k = |t - t₀| ^ m * |t - t₀| ^ (k - m) := by
-        rw [← pow_add, Nat.add_sub_cancel' hlt.le]
-      rw [hk] at ht
-      refine le_of_mul_le_mul_left ?_ hpos
-      linarith
-    · have hc : Tendsto (fun t ↦ M * |t - t₀| ^ (k - m)) (𝓝 t₀)
-          (𝓝 (M * |t₀ - t₀| ^ (k - m))) :=
-        ((continuous_const.mul ((continuous_id.sub continuous_const).abs.pow _))).tendsto t₀
-      rw [sub_self, abs_zero, zero_pow (Nat.sub_ne_zero_of_lt hlt), mul_zero] at hc
-      exact hc.mono_left nhdsWithin_le_nhds
-  have hcont : Tendsto (fun t ↦ |q.eval t|) (𝓝[≠] t₀) (𝓝 |q.eval t₀|) :=
-    (q.continuous.abs.tendsto t₀).mono_left nhdsWithin_le_nhds
-  exact hq0 (abs_eq_zero.mp (tendsto_nhds_unique hcont hlim))
+      rw [← hpq, eval_mul, eval_pow, eval_sub, eval_X, eval_C, abs_mul, abs_pow,
+        ← Nat.add_sub_cancel' hlt.le, pow_add] at ht
+      exact le_of_mul_le_mul_left (by linarith)
+        (pow_pos (abs_pos.mpr (sub_ne_zero.mpr htne)) m)
+    · exact ((continuous_const.mul ((continuous_id.sub continuous_const).abs.pow _)).tendsto'
+        t₀ 0 (by simp [Nat.sub_ne_zero_of_lt hlt])).mono_left nhdsWithin_le_nhds
+  exact hq0 (abs_eq_zero.mp (tendsto_nhds_unique
+    ((q.continuous.abs.tendsto t₀).mono_left nhdsWithin_le_nhds) hlim))
 
 /-- **Selected-branch crossing with multiplicities**, abstract form (issue #2736, Section 1).
 
