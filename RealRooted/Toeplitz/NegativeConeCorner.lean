@@ -450,22 +450,12 @@ private theorem normalized_negativeCone (A B δ x : ℝ) (hA : A ≠ 0) :
         PowerSeries.C (B / A) * PowerSeries.X ^ 6 := by
   simp only [negativeConeSexticReal, Polynomial.coe_sub, Polynomial.coe_add, Polynomial.coe_mul,
     Polynomial.coe_C, Polynomial.coe_pow, Polynomial.coe_X]
-  have hA' : -A ≠ 0 := neg_ne_zero.mpr hA
-  have e (t : ℝ) : PowerSeries.C (-A)⁻¹ * PowerSeries.C t = PowerSeries.C (-(t / A)) := by
-    rw [← map_mul]
-    congr 1
-    rw [← neg_inv, div_eq_mul_inv]
-    ring
-  have e0 : PowerSeries.C (-A)⁻¹ * PowerSeries.C (-A) = (1 : PowerSeries ℝ) := by
-    rw [← map_mul, inv_mul_cancel₀ hA', map_one]
-  have eB : PowerSeries.C (-A)⁻¹ * PowerSeries.C (-B) = PowerSeries.C (B / A) := by
-    rw [e]
-    congr 1
-    ring
-  simp only [map_neg] at e
-  linear_combination e0 + PowerSeries.X ^ 2 * e (δ + 6 * A + 3 * B) -
-    PowerSeries.X ^ 3 * e x + PowerSeries.X ^ 4 * e (δ + 3 * A + 6 * B) +
-    PowerSeries.X ^ 6 * eB
+  have e (t : ℝ) : PowerSeries.C (t / A) = PowerSeries.C (-A)⁻¹ * PowerSeries.C (-t) := by
+    rw [← map_mul, inv_neg, neg_mul_neg, inv_mul_eq_div]
+  have e0 : PowerSeries.C (-A)⁻¹ * -PowerSeries.C A = 1 := by
+    rw [← map_neg PowerSeries.C A, ← map_mul, inv_mul_cancel₀ (neg_ne_zero.mpr hA), map_one]
+  simp only [e, map_neg]
+  linear_combination e0
 
 private theorem rescale_C_neg_one (t : ℝ) :
     PowerSeries.rescale (-1 : ℝ) (PowerSeries.C t) = PowerSeries.C t := by

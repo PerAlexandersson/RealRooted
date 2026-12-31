@@ -241,25 +241,20 @@ private lemma stateRunSeries_eq_sum (w : ℕ → ℝ) (e : ℕ → Bool) {s : �
         (runLetterFactor (w l) (e l) - 1) * suffixRunSeries m w e (l + 1) else 0 := by
   have hIco : ∑ l ∈ Finset.Ico s m, (if s < rationalRunCut e (l + 1) then
       (runLetterFactor (w l) (e l) - 1) * suffixRunSeries m w e (l + 1) else 0) =
-        suffixRunSeries m w e s - 1 := by
-    rw [← sum_suffixRunSeries w e hs]
-    refine Finset.sum_congr rfl fun l hl => ite_eq_left ?_
-    rw [rationalRunCut_succ]
-    simp only [Finset.mem_Ico] at hl
-    lia
+        suffixRunSeries m w e s - 1 :=
+    (Finset.sum_congr rfl fun l hl => ite_eq_left <| (Finset.mem_Ico.1 hl).1.trans_lt <|
+      Nat.lt_of_lt_of_le l.lt_succ_self <| rationalRunCut_succ e l ▸ Nat.le_add_right _ _).trans
+      (sum_suffixRunSeries w e hs)
   rw [← Finset.sum_range_add_sum_Ico _ hs, hIco]
   rcases s with _ | t
   · simp [stateRunSeries]
-  · rw [Finset.sum_range_succ, Finset.sum_eq_zero fun l hl => ite_eq_right ?_]
-    · rw [rationalRunCut_succ]
-      simp only [stateRunSeries, Nat.add_sub_cancel, Nat.succ_ne_zero, ite_false]
-      cases e t
-      · simp
-      · simp only [ite_true, runLetterFactor, lt_add_iff_pos_right, zero_lt_one]
-        ring
-    · simp only [Finset.mem_range] at hl
+  · rw [Finset.sum_range_succ, Finset.sum_eq_zero fun l hl => ite_eq_right (by
       rw [rationalRunCut_succ]
-      split_ifs <;> lia
+      have := Finset.mem_range.1 hl
+      split_ifs <;> lia), rationalRunCut_succ]
+    cases h : e t <;> simp only [stateRunSeries, runLetterFactor, h, Nat.add_sub_cancel,
+      Nat.succ_ne_zero, ↓reduceIte, add_zero, lt_self_iff_false, lt_add_iff_pos_right,
+      zero_lt_one, Bool.false_eq_true] <;> ring
 
 /-- The first step of a walk, multiplied by `X`, in terms of the letter factors. -/
 private lemma X_mul_sum_rationalRunMatrix (w : ℕ → ℝ) (e : ℕ → Bool) (i : Fin (m + 1)) :

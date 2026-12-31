@@ -190,22 +190,16 @@ theorem rank_three_all_degree_universal_iff_closure (J : Set ℝ) (hJ : IsCompac
       (∀ n : ℕ, ∀ p ∈ A n, Admissible J (T p.val)) →
       ∀ n : ℕ, PreservesExactDegree n J (T.comp (degreeLT ℂ (n + 1)).subtype)) ↔
         ∀ n : ℕ, TestsInClosure n (A n) := by
-  constructor
-  · intro huniv n
-    by_contra hclosure
-    obtain ⟨T, hrank, _, _, hpass, hother, hbad⟩ :=
-      exists_complex_separator n J a b hab hsegment (A n) (hA n) hclosure
-    apply hbad
-    apply huniv T hrank
-    intro m p hp
-    by_cases hmn : m = n
-    · subst m
-      exact hpass p hp
-    · obtain ⟨hpm, hpd, hpI⟩ := hA m p hp
-      exact hother p.val hpm (by rwa [hpd]) hpI
-  · intro hclosure T _ hpass n
-    exact preservesExactDegree_of_test_closure n J hJ
-      (T.comp (degreeLT ℂ (n + 1)).subtype) (A n) (hpass n) (hclosure n)
+  refine ⟨fun huniv n => ?_, fun hclosure T _ hpass n =>
+    preservesExactDegree_of_test_closure n J hJ _ (A n) (hpass n) (hclosure n)⟩
+  by_contra hclosure
+  obtain ⟨T, hrank, _, _, hpass, hother, hbad⟩ :=
+    exists_complex_separator n J a b hab hsegment (A n) (hA n) hclosure
+  refine hbad (huniv T hrank (fun m p hp => ?_) n)
+  obtain rfl | hmn := eq_or_ne m n
+  · exact hpass p hp
+  · obtain ⟨hpm, hpd, hpI⟩ := hA m p hp
+    exact hother p.val hpm (by rwa [hpd]) hpI
 
 end
 

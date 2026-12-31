@@ -116,21 +116,15 @@ private theorem quadratic_facts {u v : ℝ} (huv : u < v) (hu : -1 < u) (hv : v 
   have hroots : ((X - C u) * (X - C v)).roots = {u, v} := by
     rw [roots_mul hmon.ne_zero, roots_X_sub_C, roots_X_sub_C]
     rfl
-  refine ⟨hmon, ?_, (Splits.X_sub_C u).mul (Splits.X_sub_C v), ?_, ?_, ?_⟩
-  · rw [natDegree_mul (X_sub_C_ne_zero u) (X_sub_C_ne_zero v), natDegree_X_sub_C,
-      natDegree_X_sub_C]
-  · rw [hroots]
-    simp [huv.ne]
-  · intro r hr
-    rw [hroots] at hr
-    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hr
-    rcases hr with rfl | rfl <;> constructor <;> linarith
-  · intro r hr
-    rw [hroots] at hr
-    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hr
-    simp only [derivative_mul, derivative_sub, derivative_X, derivative_C, sub_zero, one_mul,
+  have hmem {r : ℝ} (hr : r ∈ ((X - C u) * (X - C v)).roots) : r = u ∨ r = v := by
+    simpa [hroots] using hr
+  refine ⟨hmon, ?_, .mul (.X_sub_C u) (.X_sub_C v), ?_, fun r hr => ?_, fun r hr => ?_⟩
+  · compute_degree!
+  · simp [hroots, huv.ne]
+  · rcases hmem hr with rfl | rfl <;> constructor <;> linarith
+  · simp only [derivative_mul, derivative_sub, derivative_X, derivative_C, sub_zero, one_mul,
       mul_one, eval_add, eval_sub, eval_X, eval_C]
-    rcases hr with rfl | rfl <;> intro h <;> linarith
+    rcases hmem hr with rfl | rfl <;> intro h <;> linarith
 
 /-- **Necessity of the successor-degree criterion.** If the diagonal pair
 `T = (X² - 1) ∂ + c X - a`, `R = (X² - 1) ∂ + d X - b` maps every coprime

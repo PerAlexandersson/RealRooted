@@ -105,24 +105,11 @@ theorem normalized_mem_convexHull (v : ι → ℝ[X]) (w : ι → ℝ) (d : ℕ)
       convexHull ℝ {p | ∃ i, v i ≠ 0 ∧ p = ((v i).coeff d)⁻¹ • v i} := by
   classical
   obtain ⟨_, a, ha, hsum, hzero, hout⟩ := normalized_weights v w d hw hv houtput
-  let s := Finset.univ.filter fun i => v i ≠ 0
-  have hsum' : ∑ i ∈ s, a i = 1 := by
-    convert hsum using 1
-    apply Finset.sum_subset (Finset.filter_subset _ _)
-    intro i _ hi
-    apply hzero
-    simpa [s] using hi
-  have hout' : ∑ i ∈ s, a i • ((v i).coeff d)⁻¹ • v i =
-      ∑ i, a i • ((v i).coeff d)⁻¹ • v i := by
-    apply Finset.sum_subset (Finset.filter_subset _ _)
-    intro i _ hi
-    have hvi : v i = 0 := by simpa [s] using hi
-    simp [hvi]
-  rw [hout, ← hout']
-  apply (convex_convexHull ℝ _).sum_mem (fun i _ => ha i) hsum'
-  intro i hi
-  apply subset_convexHull
-  exact ⟨i, (Finset.mem_filter.mp hi).2, rfl⟩
+  rw [hout, ← Finset.sum_filter_of_ne (p := fun i => v i ≠ 0) fun i _ h hv0 => h (by simp [hv0])]
+  refine (convex_convexHull ℝ _).sum_mem (fun i _ => ha i) ?_ fun i hi =>
+    subset_convexHull ℝ _ ⟨i, (Finset.mem_filter.mp hi).2, rfl⟩
+  rw [Finset.sum_filter_of_ne (p := fun i => v i ≠ 0) fun i _ h hv0 => h (hzero i hv0)]
+  exact hsum
 
 end
 

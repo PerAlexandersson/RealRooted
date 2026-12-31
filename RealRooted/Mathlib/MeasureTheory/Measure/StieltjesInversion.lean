@@ -214,22 +214,17 @@ private lemma exists_bound_of_tendsto [IsFiniteMeasure μ] {g : ℝ → ℂ} {a 
     ∃ C, ∀ x ∈ Icc a b, ∀ ε ∈ Ioc (0 : ℝ) 1, ‖cauchyTransform μ (x + ε * I)‖ ≤ C := by
   set A : Set ℂ := {z : ℂ | 0 < z.im} with hA
   have hcont : ∀ z ∈ A, Tendsto (cauchyTransform μ) (𝓝[A] z) (𝓝 (cauchyTransform μ z)) :=
-    fun z hz => (analyticAt_cauchyTransform_of_im (ne_of_gt hz)).continuousAt.tendsto.mono_left
-      nhdsWithin_le_nhds
-  have hB : Icc a b ×ℂ Icc 0 1 ⊆ closure A := by
-    rw [hA, closure_setOfPred_lt_im]
-    exact fun z hz => (mem_reProdIm.1 hz).2.1
+    fun z hz => (analyticAt_cauchyTransform_of_im (ne_of_gt hz)).continuousAt.continuousWithinAt
+  have hB : Icc a b ×ℂ Icc 0 1 ⊆ closure A := fun z hz => by
+    simpa [hA, closure_setOfPred_lt_im] using (mem_reProdIm.1 hz).2.1
   have hlim : ∀ z ∈ Icc a b ×ℂ Icc 0 1, ∃ y, Tendsto (cauchyTransform μ) (𝓝[A] z) (𝓝 y) := by
-    intro z hz
-    obtain ⟨hre, him⟩ := mem_reProdIm.1 hz
+    rintro z ⟨hre, him⟩
     rcases him.1.eq_or_lt with h0 | h0
-    · have hz' : z = (z.re : ℂ) := Complex.ext rfl (by simp [← h0])
-      rw [hz']
+    · rw [show z = (z.re : ℂ) from Complex.ext rfl (by simp [← h0])]
       exact ⟨_, hg _ hre⟩
     · exact ⟨_, hcont z h0⟩
-  obtain ⟨C, hC⟩ := (isCompact_Icc.reProdIm isCompact_Icc).exists_bound_of_continuousOn
-    (continuousOn_extendFrom hB hlim)
-  refine ⟨C, fun x hx ε hε => ?_⟩
+  refine ((isCompact_Icc.reProdIm isCompact_Icc).exists_bound_of_continuousOn
+    (continuousOn_extendFrom hB hlim)).imp fun C hC x hx ε hε => ?_
   have hzA : (x : ℂ) + ε * I ∈ A := by simpa [hA] using hε.1
   rw [← extendFrom_eq (subset_closure hzA) (hcont _ hzA)]
   exact hC _ (mem_reProdIm.2 ⟨by simpa using hx, by simpa using ⟨hε.1.le, hε.2⟩⟩)

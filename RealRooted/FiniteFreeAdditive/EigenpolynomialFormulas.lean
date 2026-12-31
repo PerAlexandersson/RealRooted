@@ -362,25 +362,19 @@ theorem trunc_rescale_finiteFreeAdditiveEigenScalarSeries (hg : g.Monic)
         (finiteFreeAdditiveKernelSeries D g * finiteFreeAdditiveEigenScalarSeries D g c) := by
   ext n
   rw [PowerSeries.coeff_trunc, PowerSeries.coeff_trunc]
-  split_ifs with hn
-  · have hnD : n ≤ D := by lia
-    rw [PowerSeries.coeff_rescale, PowerSeries.coeff_mul,
-      Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    simp only [finiteFreeAdditiveEigenScalarSeries, finiteFreeAdditiveKernelSeries,
-      PowerSeries.coeff_mk, hnD, ↓reduceIte]
-    rw [← mul_div_assoc, pow_mul_eval_zero_finiteFreeAdditiveEigenpoly hg hgD hc hnD,
-      Finset.sum_div]
-    refine Finset.sum_congr rfl fun k hk => ?_
-    simp only [Finset.mem_range] at hk
-    simp only [show k ≤ D by lia, show n - k ≤ D by lia, ↓reduceIte]
-    have hfac : ((n - k).factorial : ℝ) * n.descFactorial k = n.factorial := by
-      exact_mod_cast Nat.factorial_mul_descFactorial (by lia)
-    have hnk : ((n - k).factorial : ℝ) ≠ 0 := by positivity
-    have hdk : (n.descFactorial k : ℝ) ≠ 0 := by
-      exact_mod_cast (Nat.descFactorial_pos.2 (by lia)).ne'
-    rw [← hfac]
-    field_simp
-  · rfl
+  refine if_ctx_congr Iff.rfl (fun hn => ?_) fun _ => rfl
+  have hnD : n ≤ D := by lia
+  rw [PowerSeries.coeff_rescale, PowerSeries.coeff_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  simp only [finiteFreeAdditiveEigenScalarSeries, finiteFreeAdditiveKernelSeries,
+    PowerSeries.coeff_mk, hnD, ↓reduceIte]
+  rw [← mul_div_assoc, pow_mul_eval_zero_finiteFreeAdditiveEigenpoly hg hgD hc hnD,
+    Finset.sum_div]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  simp only [Finset.mem_range] at hk
+  simp only [show k ≤ D by lia, show n - k ≤ D by lia, ↓reduceIte]
+  push_cast [← Nat.factorial_mul_descFactorial (by lia : k ≤ n)]
+  field_simp [(Nat.descFactorial_pos.2 (by lia : k ≤ n)).ne']
 
 /-- **Truncated exponential generating function.**
 `∑_{n ≤ D} E_n t ^ n / n! ≡ exp (X t) Φ (t)` modulo `t ^ (D + 1)`, as power series in `t` over

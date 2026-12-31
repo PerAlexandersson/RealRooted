@@ -571,18 +571,11 @@ theorem tendsto_sub_div_rpow_of_stripComplexInverse {u : ℝ → ℂ}
       (𝓝 (((3 * (4 - quadraticOrbitRhoStar ^ 2) / 2) ^ (1 / 3 : ℝ) : ℝ) *
         (-1 / 2 - √3 / 2 * I))) := by
   have hx := eventually_quadraticOrbitInverse_invFun
-  have h := tendsto_side (σ := 1)
-    (x := Function.invFun (quadraticOrbitInverse quadraticOrbitRhoStar))
-    (ℓ := fun y => (y - (quadraticOrbitStripEndpoint quadraticOrbitRhoStar)⁻¹) ^ (1 / 3 : ℝ))
-    (by norm_num) hu hsol
+  have h := tendsto_side (σ := 1) (ℓ := fun y => (y - _) ^ (1 / 3 : ℝ)) (by norm_num) hu hsol
     (((tendsto_localInverse hx).mono_left (nhdsGT_le_nhdsNE _)).mono_right nhdsWithin_le_nhds)
     (nhdsWithin_le_nhds hx)
-    (by
-      filter_upwards [self_mem_nhdsWithin] with y hy
-      exact Real.rpow_pos_of_pos (sub_pos.2 hy) _)
-    (by
-      rw [one_mul]
-      exact tendsto_sub_div_rpow_of_quadraticOrbitInverse hx)
+    (eventually_nhdsWithin_of_forall fun y hy => Real.rpow_pos_of_pos (sub_pos.2 hy) _)
+    (by simpa using tendsto_sub_div_rpow_of_quadraticOrbitInverse hx)
   convert h using 2
   push_cast
   ring

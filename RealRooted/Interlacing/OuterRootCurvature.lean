@@ -208,27 +208,16 @@ theorem mul_derivative_derivative_eval_root_of_splits {f : ℝ[X]} (hsp : f.Spli
     {s : ℝ} (hs : s ∈ f.roots) (hd : f.derivative.eval s ≠ 0) :
     s * (derivative (derivative f)).eval s =
       f.derivative.eval s * (2 * ((f.roots.erase s).map (fun t => s / (s - t))).sum) := by
-  set τ := f.roots.erase s with hτ
-  have hnm : s ∉ τ := not_mem_erase_of_derivative_ne_zero hsp hs hd
-  have hτne : ∀ t ∈ τ, t ≠ s := fun t ht hts => hnm (hts ▸ ht)
-  obtain ⟨_, hder⟩ := rootProd_eval_ne_zero_and_deriv s τ hτne
-  have hfd := derivative_eval_root_eq hsp hs
-  rw [← hτ] at hfd
-  have hf2 : (derivative (derivative f)).eval s =
-      f.leadingCoeff * (2 * (rootProd τ).derivative.eval s) := by
-    conv_lhs => rw [eq_C_mul_X_sub_C_mul_rootProd_erase hsp hs]
-    rw [← hτ]
-    simp only [derivative_mul, derivative_C, derivative_sub, derivative_X,
-      derivative_add, zero_mul, zero_add, sub_zero, one_mul, eval_add,
-      eval_mul, eval_C, eval_sub, eval_X, sub_self]
-    ring
-  have hsum : (τ.map (fun t => s / (s - t))).sum = s * invGapSum τ s 1 := by
-    rw [invGapSum, ← Multiset.sum_map_mul_left]
-    congr 1
-    apply Multiset.map_congr rfl
-    intro t _
-    rw [pow_one, div_eq_mul_inv]
-  rw [hf2, hfd, hsum, hder]
+  have hder := (rootProd_eval_ne_zero_and_deriv s (f.roots.erase s) fun t ht hts =>
+    not_mem_erase_of_derivative_ne_zero hsp hs hd (hts ▸ ht)).2
+  have hsum : ((f.roots.erase s).map (fun t => s / (s - t))).sum =
+      s * invGapSum (f.roots.erase s) s 1 := by
+    simp [invGapSum, Multiset.sum_map_mul_left, div_eq_mul_inv]
+  rw [derivative_eval_root_eq hsp hs, hsum]
+  conv_lhs => rw [eq_C_mul_X_sub_C_mul_rootProd_erase hsp hs]
+  simp only [derivative_mul, derivative_C, derivative_sub, derivative_X, derivative_add,
+    zero_mul, zero_add, sub_zero, one_mul, eval_add, eval_mul, eval_C, eval_sub, eval_X,
+    sub_self, hder]
   ring
 
 /-- At a simple root `s` of a split polynomial, the weighted curvature

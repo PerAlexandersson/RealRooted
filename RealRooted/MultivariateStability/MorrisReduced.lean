@@ -622,24 +622,13 @@ private theorem morrisChoiceExp_staircaseChoice_zero {m : ℕ} {α : Fin m → �
   rw [morrisChoiceExp_apply]
   refine sum_congr rfl fun i _ => ?_
   have hi := hα i
-  have hrow : ∑ r : Fin m, morrisCellExp (staircaseChoice m α (i, r)) 0 =
-      ∑ r : Fin m, (1 - if r.val < morrisStaircaseExp m i - α i then 1 else 0) := by
-    refine sum_congr rfl fun r _ => ?_
-    rw [morrisCellExp_apply_zero]
-    by_cases h1 : r.val < α i
-    · have h2 : r.val < morrisStaircaseExp m i - α i := by lia
-      simp [staircaseChoice, h1, h2]
-    · by_cases h2 : r.val < morrisStaircaseExp m i - α i
-      · simp [staircaseChoice, h1, h2]
-      · simp [staircaseChoice, h1, h2]
-  rw [hrow]
-  have hsplit : ∑ r : Fin m, (1 - if r.val < morrisStaircaseExp m i - α i then 1 else 0) +
-      ∑ r : Fin m, (if r.val < morrisStaircaseExp m i - α i then 1 else 0) = m := by
-    rw [← sum_add_distrib]
-    simp only [show ∀ r : Fin m, (1 - if r.val < morrisStaircaseExp m i - α i then 1 else 0) +
-      (if r.val < morrisStaircaseExp m i - α i then 1 else 0) = 1 from fun r => by
-        split_ifs <;> rfl, sum_const, card_univ, Fintype.card_fin, smul_eq_mul, mul_one]
-  rw [sum_boole, Nat.cast_id, Fin.card_filter_val_lt] at hsplit
+  have hsplit : ∑ r : Fin m, (morrisCellExp (staircaseChoice m α (i, r)) 0 +
+      if r.val < morrisStaircaseExp m i - α i then 1 else 0) = m := by
+    refine (sum_congr rfl fun r _ => ?_).trans (by simp : ∑ _r : Fin m, (1 : ℕ) = m)
+    have hlt (r : ℕ) (h : r < α i) : r < morrisStaircaseExp m i - α i := by lia
+    simp only [staircaseChoice, morrisCellExp_apply_zero]
+    split_ifs <;> simp_all
+  rw [sum_add_distrib, sum_boole, Nat.cast_id, Fin.card_filter_val_lt] at hsplit
   lia
 
 private theorem sum_fin_succ_eq (m : ℕ) :
