@@ -609,31 +609,24 @@ theorem mem_support_of_quadraticOrbitLimitMoment {ρ : ℝ} (hρ : 2 < ρ) {μ :
     (hmom : ∀ k : ℕ, ∫ x, x ^ k ∂μ = quadraticOrbitLimitMoment ρ k) {y : ℝ} (hy0 : 0 < y)
     (hyb : y < quadraticOrbitEndpoint ρ) : y ∈ μ.support := by
   by_contra hy
-  have hμ := IsProbabilityMeasure.ne_zero μ
   have hG := (analyticAt_cauchyTransform (ofReal_notMem_image_support hy)).continuousAt
   set g := ∫ x, (y - x)⁻¹ ∂μ with hg
   have hGy : cauchyTransform μ y = g := cauchyTransform_ofReal μ y
   set p : ℝ → ℂ := fun ε => (y : ℂ) + ε * I with hp
-  have hpt : Tendsto p (𝓝[>] 0) (𝓝 (y : ℂ)) := by
-    have : Continuous p := by fun_prop
-    simpa [hp] using (this.tendsto 0).mono_left nhdsWithin_le_nhds
+  have hpt : Tendsto p (𝓝[>] 0) (𝓝 (y : ℂ)) :=
+    ((by fun_prop : Continuous p).tendsto' 0 y (by simp [hp])).mono_left nhdsWithin_le_nhds
   have hpim : ∀ ε : ℝ, 0 < ε → 0 < (p ε).im := fun ε hε => by simpa [hp] using hε
   have h1 : Tendsto (fun ε => quadraticOrbitComplexInverse ρ (cauchyTransform μ (p ε)))
-      (𝓝[>] 0) (𝓝 (y : ℂ)⁻¹) := by
-    refine (hpt.inv₀ (ofReal_ne_zero.2 hy0.ne')).congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with ε hε
-    exact (quadraticOrbitComplexInverse_cauchyTransform hρ hsupp hmom (hpim ε hε)).symm
+      (𝓝[>] 0) (𝓝 (y : ℂ)⁻¹) :=
+    (hpt.inv₀ (ofReal_ne_zero.2 hy0.ne')).congr' <| eventually_nhdsWithin_of_forall fun ε hε =>
+      (quadraticOrbitComplexInverse_cauchyTransform hρ hsupp hmom (hpim ε hε)).symm
   have h2 : Tendsto (fun ε => cauchyTransform μ (p ε)) (𝓝[>] 0)
-      (𝓝[{u | u.im ≤ 0}] (g : ℂ)) := by
-    refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
-    · rw [← hGy]
-      exact hG.tendsto.comp hpt
-    · filter_upwards [self_mem_nhdsWithin] with ε hε
-      exact (im_cauchyTransform_neg hμ (hpim ε hε)).le
-  have h3 := (continuousWithinAt_quadraticOrbitComplexInverse hρ g).tendsto.comp h2
-  have heq : quadraticOrbitComplexInverse ρ g = ((y⁻¹ : ℝ) : ℂ) := by
-    rw [ofReal_inv]
-    exact tendsto_nhds_unique h3 h1
+      (𝓝[{u | u.im ≤ 0}] (g : ℂ)) :=
+    tendsto_nhdsWithin_iff.2 ⟨hGy ▸ hG.tendsto.comp hpt, eventually_nhdsWithin_of_forall fun ε hε =>
+      (im_cauchyTransform_neg (IsProbabilityMeasure.ne_zero μ) (hpim ε hε)).le⟩
+  have heq := tendsto_nhds_unique
+    ((continuousWithinAt_quadraticOrbitComplexInverse hρ g).tendsto.comp h2) h1
+  rw [← ofReal_inv] at heq
   rcases lt_or_ge g ((ρ - √(ρ ^ 2 - 4)) / 2) with hgr | hgr
   · rw [complexInverse_ofReal hρ hgr, ofReal_inj] at heq
     exact (phi_lt_inv hρ hgr hy0 hyb).ne heq

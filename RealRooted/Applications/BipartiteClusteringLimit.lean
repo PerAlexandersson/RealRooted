@@ -127,16 +127,9 @@ theorem factorial_mul_coeff_truncExp (a s : A) (n : ℕ) :
   | zero => simp [truncExp]
   | one => simp [truncExp, f, Finset.sum_range_succ, coeff_one]
   | more k ih ih' =>
-    have h1 : ((k + 2).factorial : A) = (k + 2) * (k + 1).factorial := by
-      push_cast [Nat.factorial_succ]
-      ring
-    have h2 : ((k + 1).factorial : A) = (k + 1) * k.factorial := by
-      push_cast [Nat.factorial_succ]
-      ring
-    rw [hermiteHomogeneous_add_two, ← ih, ← ih', h1]
-    push_cast
-    linear_combination ((k + 1).factorial : A) * hrec k +
-      2 * s * (truncExp k f).coeff k * h2
+    rw [hermiteHomogeneous_add_two, ← ih, ← ih']
+    push_cast [Nat.factorial_succ]
+    linear_combination ((k + 1) * k.factorial : A) * hrec k
 
 /-- Coefficients of the truncated exponential of the variable. -/
 theorem coeff_truncExp_X {n i : ℕ} (hi : i ≤ n) :

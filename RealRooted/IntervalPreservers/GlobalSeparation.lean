@@ -109,21 +109,14 @@ theorem exists_global_separator_in (n i j m : ℕ) (hn : 1 ≤ n)
   obtain ⟨T, _, hTdeg, hTfilt, hTpass, hTother, hTbad⟩ :=
     exists_global_interval_separator n i j m hn hlen t K hK hmiss
   let S := (affineOutput (b - a)⁻¹ (-a / (b - a))).comp T
-  have hS (p : ℝ[X]) : S p = affineOutput (b - a)⁻¹ (-a / (b - a)) (T p) := rfl
-  have hSdeg (p : ℝ[X]) : (S p).natDegree ≤ (T p).natDegree :=
-    affineOutput_degree_le _ _ _
-  have hdeg (p : ℝ[X]) : (S p).natDegree ≤ 2 := (hSdeg p).trans (hTdeg p)
-  refine ⟨S, rank_le_three_of_degree_le_two S hdeg, hdeg,
-    (fun hn2 p => (hSdeg p).trans (hTfilt hn2 p)), ?_, ?_, ?_⟩
-  · intro u hu hKu
-    exact (rooted_target_rescale a b hab (hTpass u hu hKu)).mono hJ
-  · intro p hpm hpn hpr
-    rcases hTother p hpm hpn hpr with hzero | hr
-    · left
-      rw [hS, hzero, map_zero]
-    · exact Or.inr ((rooted_target_rescale a b hab hr).mono hJ)
-  · exact not_splits_comp_affine hTbad (b - a)⁻¹ (-a / (b - a))
-      (inv_ne_zero (sub_ne_zero.mpr (ne_of_gt hab)))
+  have hdeg (p : ℝ[X]) : (S p).natDegree ≤ 2 := (affineOutput_degree_le _ _ _).trans (hTdeg p)
+  exact ⟨S, rank_le_three_of_degree_le_two S hdeg, hdeg,
+    fun hn2 p => (affineOutput_degree_le _ _ _).trans (hTfilt hn2 p),
+    fun u hu hKu => (rooted_target_rescale a b hab (hTpass u hu hKu)).mono hJ,
+    fun p hpm hpn hpr => (hTother p hpm hpn hpr).imp (fun h => by simp [S, h])
+      fun hr => (rooted_target_rescale a b hab hr).mono hJ,
+    not_splits_comp_affine hTbad (b - a)⁻¹ (-a / (b - a))
+      (inv_ne_zero (sub_ne_zero.mpr (ne_of_gt hab)))⟩
 
 end
 

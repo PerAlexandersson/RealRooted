@@ -741,29 +741,23 @@ private lemma arctan_add_inv_ge {v : ℝ} (hv : 0 < v) :
     refine ((Real.hasDerivAt_arctan y).add (((hasDerivAt_id' y).const_mul 2).inv
       (by positivity : (2 : ℝ) * y ≠ 0))).congr_deriv ?_
     ring
-  have h1 : π / 4 + 1 / 2 = Real.arctan 1 + (2 * 1)⁻¹ := by
-    rw [Real.arctan_one]
-    norm_num
-  rw [h1]
+  rw [show π / 4 + 1 / 2 = Real.arctan 1 + (2 * 1)⁻¹ by norm_num [Real.arctan_one]]
   rcases le_total 1 v with h | h
   · refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 1)
       (fun y hy => (hF y (by linarith [mem_Ici.1 hy])).continuousAt.continuousWithinAt)
       (fun y hy => (hF y ?_).hasDerivWithinAt) (fun y hy => ?_) (mem_Ici.2 le_rfl)
       (mem_Ici.2 h) h
-    · rw [interior_Ici] at hy
-      linarith [mem_Ioi.1 hy]
-    · rw [interior_Ici] at hy
-      have hy1 : 1 < y := hy
+    · exact zero_lt_one.trans (interior_Ici.subset hy)
+    · have hy1 : 1 < y := interior_Ici.subset hy
       rw [sub_nonneg, div_le_div_iff₀ (by positivity) (by positivity)]
       nlinarith
   · refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ioc 0 1)
       (fun y hy => (hF y hy.1).continuousAt.continuousWithinAt)
       (fun y hy => (hF y ?_).hasDerivWithinAt) (fun y hy => ?_) ⟨hv, h⟩ ⟨one_pos, le_rfl⟩ h
-    · rw [interior_Ioc] at hy
-      exact hy.1
-    · rw [interior_Ioc] at hy
-      rw [sub_nonpos, div_le_div_iff₀ (by positivity) (by nlinarith [hy.1])]
-      nlinarith [hy.1, hy.2]
+    · exact (interior_Ioc.subset hy).1
+    · have hy' := interior_Ioc.subset hy
+      rw [sub_nonpos, div_le_div_iff₀ (by positivity) (by nlinarith [hy'.1])]
+      nlinarith [hy'.1, hy'.2]
 
 /-- `arctan (ρ / √(4 - ρ²)) = arcsin (ρ / 2) < π / 4 + 1 / 2` for `0 ≤ ρ < ρ_*`. -/
 private lemma arctan_div_sqrt_lt {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ : ρ < quadraticOrbitRhoStar) :

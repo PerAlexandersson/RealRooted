@@ -186,27 +186,20 @@ theorem weight_paired {d : ℕ} {a b : ℝ} (hb : 0 < b) (ha : (d : ℝ) - 1 + b
     Weight d (fun k => a + k) (fun k => b + k)
       (fun k => (ascPochhammer ℝ k).eval a / (ascPochhammer ℝ k).eval b) := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · refine ⟨fun k hk => ?_, by simp, by simp, ?_⟩
-    · obtain rfl : k = 0 := by lia
-      simp
-    · rw [isFinitePFMultiplierSequence_iff_jensen_isPF]
-      simpa using IsPFPolynomial.one
-  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have ha0 : 0 < a := by linarith
-  have hstep : ∀ k : ℕ, (b + k) *
+  · exact ⟨fun k hk => by simp [Nat.le_zero.1 hk], by simp, by simp,
+      isFinitePFMultiplierSequence_iff_jensen_isPF.2 (by simpa using IsPFPolynomial.one)⟩
+  have ha0 : 0 < a := by linarith [(by exact_mod_cast hd : (1 : ℝ) ≤ d)]
+  have hstep (k : ℕ) : (b + k) *
       ((ascPochhammer ℝ (k + 1)).eval a / (ascPochhammer ℝ (k + 1)).eval b) =
       (a + k) * ((ascPochhammer ℝ k).eval a / (ascPochhammer ℝ k).eval b) := by
-    intro k
-    have hk : b + (k : ℝ) ≠ 0 := by positivity
     have hp := (ascPochhammer_pos k b hb).ne'
     rw [ascPochhammer_succ_eval, ascPochhammer_succ_eval]
     field_simp
   refine ⟨fun k _ => div_pos (ascPochhammer_pos k a ha0) (ascPochhammer_pos k b hb),
-    fun k _ => by positivity, fun k _ => hstep k, ?_⟩
-  rw [isFinitePFMultiplierSequence_iff_jensen_isPF]
-  apply isPFPolynomial_of_paired_pochhammer_ratio zero_le_one hb ha
-    (natDegree_jensenPolynomial_le _ _) (by simp)
-  intro k hk
+    fun k _ => by positivity, fun k _ => hstep k,
+    isFinitePFMultiplierSequence_iff_jensen_isPF.2
+      (isPFPolynomial_of_paired_pochhammer_ratio zero_le_one hb ha
+        (natDegree_jensenPolynomial_le _ _) (by simp) fun k hk => ?_)⟩
   have hc : (d.choose (k + 1) : ℝ) * (k + 1) = d.choose k * ((d : ℝ) - k) := by
     rw [← Nat.cast_sub hk.le]
     exact_mod_cast Nat.choose_succ_right_eq d k

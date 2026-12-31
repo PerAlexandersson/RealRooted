@@ -149,19 +149,13 @@ theorem neg_one_pow_mul_eval_neg_eq_sum_eulerNumerator_coeff (p : ℝ[X]) (M : �
     push_cast
     ring
   simp only [hterm] at h
-  have h' : (-1) ^ p.natDegree * p.eval (-((M : ℝ) + 1)) * p.natDegree.factorial =
-      (∑ k ∈ Finset.range (p.natDegree + 1),
-        (polynomialValueEulerNumerator p).coeff k * ((M + k).choose p.natDegree : ℝ)) *
-          p.natDegree.factorial := by
-    have hsq : ((-1 : ℝ) ^ p.natDegree) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; simp
-    rw [Finset.sum_mul]
-    calc _ = (-1) ^ p.natDegree * (p.eval (-((M : ℝ) + 1)) * p.natDegree.factorial) := by ring
-      _ = _ := by
-        rw [h, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun k _ => ?_
-        linear_combination ((polynomialValueEulerNumerator p).coeff k *
-          (p.natDegree.factorial * ((M + k).choose p.natDegree : ℝ))) * hsq
-  exact mul_right_cancel₀ hfac.ne' h'
+  have hsq : ((-1 : ℝ) ^ p.natDegree) ^ 2 = 1 := by
+    rw [← pow_mul, mul_comm, pow_mul, neg_one_sq, one_pow]
+  refine mul_right_cancel₀ hfac.ne' ?_
+  rw [mul_assoc, h, Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  linear_combination ((polynomialValueEulerNumerator p).coeff k *
+    (p.natDegree.factorial * ((M + k).choose p.natDegree : ℝ))) * hsq
 
 /-! ### The shifted binomial family -/
 

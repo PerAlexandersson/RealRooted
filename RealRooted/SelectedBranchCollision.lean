@@ -528,26 +528,20 @@ theorem card_le_rootMultiplicity_of_C11 {d : ℕ} {p : ℝ[X]} {H : ℝ → ℝ[
     (hpH : ∀ t ∈ Ioo a b, p.eval t = v t * (H t).eval (σ t)) (hp : p ≠ 0)
     {t₀ : ℝ} (ht₀ : t₀ ∈ Ioo a b) : #{i | σ t₀ = r i t₀} ≤ p.rootMultiplicity t₀ := by
   have hU : Ioo a b ∈ 𝓝 t₀ := Ioo_mem_nhds ht₀.1 ht₀.2
-  have hnhds : 𝓝[Ioo a b] t₀ = 𝓝 t₀ := isOpen_Ioo.nhdsWithin_eq ht₀
-  have hHev : ∀ᶠ t in 𝓝 t₀, H t = ∏ i, (X - C (r i t)) := by
-    filter_upwards [hU] with t ht using hH t ht
+  have hloc {f : ℝ → ℝ} (h : LocallyLipschitzOn (Ioo a b) f) :
+      ∃ K, ∃ U ∈ 𝓝 t₀, LipschitzOnWith K f U := by
+    simpa only [isOpen_Ioo.nhdsWithin_eq ht₀] using h ht₀
   obtain ⟨L, hL⟩ := exists_abs_sub_le_of_coeff_C11
-    (fun i ↦ (hr i).continuousAt (Icc_mem_nhds ht₀.1 ht₀.2)) hHev fun j ↦ by
-      obtain ⟨c', hder, hloc⟩ := hHc j
-      obtain ⟨K, V, hV, hK⟩ := hloc ht₀
-      rw [hnhds] at hV
-      refine ⟨c', ?_, K, V, hV, hK⟩
-      filter_upwards [hU] with t ht using hder t ht
-  obtain ⟨K, V, hV, hK⟩ := hσL ht₀
-  rw [hnhds] at hV
+    (fun i ↦ (hr i).continuousAt (Icc_mem_nhds ht₀.1 ht₀.2)) (Filter.mem_of_superset hU hH)
+    fun j ↦ (hHc j).elim fun c' ⟨hder, hlip⟩ ↦
+      ⟨c', Filter.mem_of_superset hU hder, hloc hlip⟩
+  obtain ⟨K, V, hV, hK⟩ := hloc hσL
   obtain ⟨B, hB⟩ := hv t₀ ht₀
   refine card_le_rootMultiplicity_of_lipschitzAt hp (K := K) ?_ hL hB ?_
   · filter_upwards [hV] with t ht
-    have h := hK.dist_le_mul t ht t₀ (mem_of_mem_nhds hV)
-    rwa [Real.dist_eq, Real.dist_eq] at h
+    simpa only [Real.dist_eq] using hK.dist_le_mul t ht t₀ (mem_of_mem_nhds hV)
   · filter_upwards [hU] with t ht
-    rw [hpH t ht, hH t ht, eval_prod]
-    simp
+    simp [hpH t ht, hH t ht, eval_prod]
 
 /-- **Selected-branch crossing for a `C^{1,1}` selected factor** (issue #2736, Section 1, the
 multiplicity version in the issue's form).

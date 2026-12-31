@@ -263,27 +263,14 @@ theorem mem_bandedLimitSet_of_roots (Q : ℂ[X]) (hN : Q.natDegree = 4) (hQ : Q.
   obtain ⟨w, hf, hmono⟩ := exists_sorted_roots_banded (r := 2) (s := 2) Q hN two_pos t
   obtain ⟨e, he⟩ := exists_equiv_of_roots Q hN t g hg hroot w hf
   have hw (k : Fin 4) : ‖w k‖ = ‖g (e.symm k)‖ := by rw [← he, e.apply_symm_apply]
-  have hne {k l : Fin 4} (hkl : k ≠ l) : e.symm k ≠ e.symm l := e.symm.injective.ne hkl
   have h01 : ‖w 0‖ ≤ ‖w 1‖ := hmono (by decide)
   have h12 : ‖w 1‖ ≤ ‖w 2‖ := hmono (by decide)
   have h23 : ‖w 2‖ ≤ ‖w 3‖ := hmono (by decide)
-  have hm (k : Fin 4) (hk0 : 0 < k.val) (hk3 : k.val < 3) : ‖w k‖ = m := by
-    have hkk : k.val - 1 < 4 := by lia
-    rcases lt_trichotomy ‖w k‖ m with h | h | h
-    · refine absurd (hlt _ _ (hw k ▸ h) ?_) (hne (k := k) (l := ⟨k.val - 1, hkk⟩)
-        (by intro he; have := congrArg Fin.val he; simp at this; lia))
-      rw [← hw]
-      exact (hmono (show (⟨k.val - 1, hkk⟩ : Fin 4) ≤ k from by
-        rw [Fin.le_def]; simp)).trans_lt h
-    · exact h
-    · have hk1 : k.val + 1 < 4 := by lia
-      refine absurd (hgt _ _ (hw k ▸ h) ?_) (hne (k := k) (l := ⟨k.val + 1, hk1⟩)
-        (by intro he; have := congrArg Fin.val he; simp at this))
-      rw [← hw]
-      exact h.trans_le (hmono (show k ≤ (⟨k.val + 1, hk1⟩ : Fin 4) from by
-        rw [Fin.le_def]; simp))
-  rw [mem_bandedLimitSet_two_iff Q hN hQ t w hf hmono, hm 1 (by decide) (by decide),
-    hm 2 (by decide) (by decide)]
+  have hlo : m ≤ ‖w 1‖ := le_of_not_gt fun h => absurd (e.symm.injective
+    (hlt (e.symm 0) (e.symm 1) (hw 0 ▸ h01.trans_lt h) (hw 1 ▸ h))) (by decide)
+  have hhi : ‖w 2‖ ≤ m := le_of_not_gt fun h => absurd (e.symm.injective
+    (hgt (e.symm 2) (e.symm 3) (hw 2 ▸ h) (hw 3 ▸ h.trans_le h23))) (by decide)
+  exact (mem_bandedLimitSet_two_iff Q hN hQ t w hf hmono).2 (le_antisymm h12 (hhi.trans hlo))
 
 /-! ### Branches through four simple roots -/
 

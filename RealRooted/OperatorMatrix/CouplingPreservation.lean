@@ -568,26 +568,18 @@ theorem preservesOrderedPFPairUpTo_coupling_of_criterion {N : ℕ}
   rw [PreservesOrderedPFPairUpTo.iff_commonInput]
   refine ⟨fun h hh hhN => ⟨?_, ?_⟩, fun h hh hhN r hr => ?_, fun h hh hhN r hr => ?_⟩ <;>
     simp only [LinearMap.mulLeft_apply]
-  · refine ⟨p₂.isPFPolynomial_linearMap hp₂ hh hhN, ?_, ?_⟩
-    · rw [mul_assoc]
-      exact (IsPFPolynomial.of_C_nonneg hu).mul hh.X_mul
-    · rw [mul_assoc]
-      exact (p₂.interl_linearMap hp₂ hh hhN).2.C_mul_right_of_nonneg hu
+  · exact ⟨p₂.isPFPolynomial_linearMap hp₂ hh hhN,
+      mul_assoc (C u) X h ▸ (IsPFPolynomial.of_C_nonneg hu).mul hh.X_mul,
+      mul_assoc (C u) X h ▸ (p₂.interl_linearMap hp₂ hh hhN).2.C_mul_right_of_nonneg hu⟩
   · exact ⟨(IsPFPolynomial.of_C_nonneg hv).mul hh, p₁.isPFPolynomial_linearMap hp₁ hh hhN,
       (p₁.interl_linearMap hp₁ hh hhN).1.C_mul_left_of_nonneg hv⟩
   · obtain ⟨⟨hG, hF⟩, -⟩ := testP_outputs hp₁ hp₂ hu hv hr hh hhN
     exact ⟨hG, hF, interl_testP hp₁ hp₂ hact hu hv hr (fun t ht => (hcrit t ht r hr).1) hh hhN⟩
   · obtain ⟨⟨hG, hF⟩, -⟩ := testX_outputs hp₁ hp₂ hu hv hr hh hhN
     refine ⟨hG, hF, interl_testX hp₁ hp₂ hact hu hv hr (fun t ht => ?_) hh hhN⟩
-    have hup := (hcrit t ht (t / r) (by positivity)).2
-    have heq : r ^ 2 * u * p₂.derivativeWeight t +
-        r * (couplingJ p₁ p₂ t - couplingS N p₁ p₂ t) + v * t * p₁.derivativeWeight t =
-        r ^ 2 / t * (u * t * p₂.derivativeWeight t +
-          (couplingJ p₁ p₂ t - couplingS N p₁ p₂ t) * (t / r) +
-          v * p₁.derivativeWeight t * (t / r) ^ 2) := by
-      field_simp
-    rw [heq]
-    exact mul_nonneg (by positivity) hup
+    convert mul_nonneg (by positivity : 0 ≤ r ^ 2 / t)
+      (hcrit t ht (t / r) (by positivity)).2 using 1
+    field_simp
 
 /-- For every target value `κ` and every `t > 0` there is a PF input of degree one or two, with
 positive top two coefficients, whose logarithmic derivative at `-t` equals `κ`. -/

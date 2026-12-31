@@ -160,24 +160,18 @@ theorem lt_of_lt_matchingHermiteBound {a b R h x : ℝ} (ha : 0 < a) (hb : 0 ≤
     have := mul_lt_mul_of_pos_left hlt ha
     rw [← mul_assoc, mul_neg, mul_one_div_cancel ha.ne', neg_one_mul] at this
     linarith
-  have hx0 : x < 0 := by nlinarith [sq_nonneg ξ]
+  have hax : 0 < -(a * x) := (sq_nonneg ξ).trans_lt haξ
   set t := √(-(a * x))
-  have ht0 : 0 < t := Real.sqrt_pos.mpr (by nlinarith)
-  have ht2 : t ^ 2 = -(a * x) := Real.sq_sqrt (by nlinarith)
+  have ht0 : 0 < t := Real.sqrt_pos.2 hax
+  have ht2 : t ^ 2 = -(a * x) := Real.sq_sqrt hax.le
   have hsq : √(2 * -(b * x)) = g * t := by
     rw [← Real.sqrt_mul (by positivity)]
     congr 1
     field_simp
-  have htξ : ξ < t := (le_abs_self ξ).trans_lt (abs_lt_of_sq_lt_sq (ht2 ▸ haξ) ht0.le)
-  have hgS : g * h ≤ S := (le_abs_self _).trans (Real.abs_le_sqrt (by
-    rw [mul_pow, hg2]
-    linarith))
-  have hprod : (t - ξ) * (t - (g * h - S) / 2) = t ^ 2 - g * h * t - R := by
-    linear_combination (h ^ 2 / 4) * hg2 - (1 / 4 : ℝ) * hS2
-  have hpos : 0 < (t - ξ) * (t - (g * h - S) / 2) :=
-    mul_pos (sub_pos.mpr htξ) (by linarith)
-  rw [hsq, ← ht2]
-  nlinarith
+  have htξ : ξ < t := lt_of_pow_lt_pow_left₀ 2 ht0.le (ht2 ▸ haξ)
+  have hpos := mul_pos (sub_pos.2 htξ) (show 0 < t - (g * h - S) / 2 by
+    linarith [show ξ = (g * h + S) / 2 from rfl, (Real.sqrt_nonneg _ : 0 ≤ S)])
+  linear_combination h * hsq + hpos + ht2 + (h ^ 2 / 4) * hg2 - (1 / 4 : ℝ) * hS2
 
 /-- **Sharp Hermite output bound** (RealRooted #2360, weighted-matching extension). Let
 `a > 0`, `b ≥ 0`, `R ≥ 0`, let `p` have all roots in `[-R, 0]`, and let `h` bound the zeros of

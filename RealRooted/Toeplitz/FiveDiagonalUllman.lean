@@ -292,29 +292,15 @@ private theorem real_or_conj_of_factor (Q : ℝ[X]) (hN : Q.natDegree = 4) {t : 
       C (Q.map Complex.ofRealHom).leadingCoeff *
         ((X - C v₀) * (X - C v₁) * (X - C u) * (X - C (conj u)))) (hu : u ≠ 0) :
     (v₀.im = 0 ∧ v₁.im = 0) ∨ v₁ = conj v₀ := by
-  have hQne : Q ≠ 0 := by rintro rfl; simp at hN
   have hq4 : Q.coeff 4 ≠ 0 := by
-    have := leadingCoeff_ne_zero.2 hQne
-    rwa [leadingCoeff, hN] at this
+    simpa [leadingCoeff, hN] using leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN : Q ≠ 0)
   have ha4 : (Q.map Complex.ofRealHom).leadingCoeff = (Q.coeff 4 : ℂ) := by
-    rw [leadingCoeff_map, leadingCoeff, hN]
-    rfl
+    simp [leadingCoeff, hN]
   obtain ⟨c0, -, c3⟩ := coeff_of_factor4 _ _ _ _ _ _ _ hf
   rw [coeff_map, Complex.ofRealHom_eq_coe, ha4] at c0 c3
-  have h2 : u + conj u = 2 * (u.re : ℂ) := by rw [Complex.add_conj]; norm_cast
-  have hs : (Q.coeff 4 : ℂ) * (v₀ + v₁) = ((-Q.coeff 3 - 2 * Q.coeff 4 * u.re : ℝ) : ℂ) := by
-    push_cast
-    linear_combination c3 - (Q.coeff 4 : ℂ) * h2
-  have hp : ((Q.coeff 4 * Complex.normSq u : ℝ) : ℂ) * (v₀ * v₁) = (Q.coeff 0 : ℂ) := by
-    push_cast
-    linear_combination -c0 - (Q.coeff 4 : ℂ) * v₀ * v₁ * Complex.mul_conj u
-  have hs' := congrArg Complex.im hs
-  have hp' := congrArg Complex.im hp
-  simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.add_im,
-    Complex.add_re, zero_mul, add_zero] at hs' hp'
-  have hn : Q.coeff 4 * Complex.normSq u ≠ 0 := mul_ne_zero hq4 (Complex.normSq_pos.2 hu).ne'
-  have e1 : v₀.im + v₁.im = 0 := (mul_eq_zero.1 hs').resolve_left hq4
-  have e2 : v₀.re * v₁.im + v₀.im * v₁.re = 0 := (mul_eq_zero.1 hp').resolve_left hn
+  rw [mul_assoc (v₀ * v₁), Complex.mul_conj] at c0
+  have e1 : v₀.im + v₁.im = 0 := by simpa [hq4] using congrArg Complex.im c3
+  have e2 : v₀.re * v₁.im + v₀.im * v₁.re = 0 := by simpa [hq4, hu] using congrArg Complex.im c0
   have e3 : v₀.im * (v₁.re - v₀.re) = 0 := by linear_combination e2 - v₀.re * e1
   rcases mul_eq_zero.1 e3 with h | h
   · exact Or.inl ⟨h, by linarith⟩

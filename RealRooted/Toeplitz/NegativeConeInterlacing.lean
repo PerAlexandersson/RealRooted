@@ -232,34 +232,23 @@ private theorem neg_one_pow_mul_eval_pos {q : ℝ[X]} {m j : ℕ} (hmon : q.Moni
     (hroot : ∀ i, q.IsRoot (s i)) (hall : ∀ z ∈ q.roots, ∃ i, z = s i) {y : ℝ}
     (hlt : ∀ i : Fin m, (i : ℕ) < j → s i < y) (hgt : ∀ i : Fin m, j ≤ (i : ℕ) → y < s i) :
     0 < (-1) ^ (m - j) * q.eval y := by
-  have hny : ¬ q.IsRoot y := by
-    intro hy
+  have hny : ¬ q.IsRoot y := fun hy => by
     obtain ⟨i, rfl⟩ := hall _ ((mem_roots hmon.ne_zero).mpr hy)
-    by_cases hij : (i : ℕ) < j
-    · exact lt_irrefl _ (hlt i hij)
-    · exact lt_irrefl _ (hgt i (not_lt.mp hij))
+    exact (lt_or_ge (i : ℕ) j).elim (fun h => (hlt i h).false) fun h => (hgt i h).false
   have h := hspl.eval_mul_leadingCoeff_neg_one_pow_pos hmon.ne_zero hny
   have hroots : q.roots = Multiset.map s Finset.univ.val := by
-    rw [Multiset.Nodup.ext hnd (Finset.univ.nodup.map hs.injective)]
-    intro a
-    constructor
-    · intro ha
-      obtain ⟨i, rfl⟩ := hall a ha
-      exact Multiset.mem_map_of_mem _ (Finset.mem_univ_val i)
-    · intro ha
-      obtain ⟨i, -, rfl⟩ := Multiset.mem_map.mp ha
-      exact (mem_roots hmon.ne_zero).mpr (hroot i)
-  have hset : Finset.univ.filter (fun i : Fin m => y < s i) =
-      Finset.univ.filter (fun i : Fin m => ¬ (i : ℕ) < j) := by
-    refine Finset.filter_congr fun i _ => ⟨fun hi hij => ?_, fun hi => hgt i (not_lt.mp hi)⟩
-    exact lt_asymm hi (hlt i hij)
+    refine (Multiset.Nodup.ext hnd (Finset.univ.nodup.map hs.injective)).2 fun a => ?_
+    simp only [Multiset.mem_map, Finset.mem_univ_val, true_and, mem_roots hmon.ne_zero]
+    exact ⟨fun ha => (hall a ((mem_roots hmon.ne_zero).2 ha)).imp fun i h => h.symm,
+      fun ⟨i, hi⟩ => hi ▸ hroot i⟩
   have hcard : (q.roots.filter (y < ·)).card = m - j := by
     have hsplit := Finset.card_filter_add_card_filter_not
       (s := (Finset.univ : Finset (Fin m))) (fun i : Fin m => (i : ℕ) < j)
     rw [Fin.card_filter_val_lt, Finset.card_univ, Fintype.card_fin] at hsplit
     rw [hroots, Multiset.filter_map, Multiset.card_map]
     change (Finset.univ.filter (fun i : Fin m => y < s i)).card = m - j
-    rw [hset]
+    rw [Finset.filter_congr (q := fun i : Fin m => ¬ (i : ℕ) < j) fun i _ =>
+      ⟨fun hi hij => lt_asymm hi (hlt i hij), fun hi => hgt i (not_lt.mp hi)⟩]
     lia
   rw [hcard, hmon.leadingCoeff, mul_one, mul_comm] at h
   exact h
@@ -354,8 +343,7 @@ private theorem interlacing_invariant {p : ℕ → ℝ[X]} {L : ℝ} (hL : 0 < L
     obtain ⟨hspl, hnd, t, ht, htr, -, hall⟩ := roots_of_grid_signs (k := 0) (s := Fin.elim0) hL
       (hmon 1) (hdeg 1) (hroot 1) (fun i => i.elim0) (fun i => i.elim0) fun i => i.elim0
     refine ⟨hspl, hnd, t, ht, htr, hall, fun i => ?_⟩
-    rw [eq_one_of_monic_natDegree_zero (hmon 0) (hdeg 0)]
-    simp
+    simp [eq_one_of_monic_natDegree_zero (hmon 0) (hdeg 0)]
   | succ n ih =>
     obtain ⟨hspl, hnd, s, hs, hsr, hsall, hsign⟩ := ih
     have hsign' (i : Fin (n + 1)) : 0 < (-1) ^ (n + 1 - i) * (p (n + 2)).eval (s i) := by
@@ -363,19 +351,13 @@ private theorem interlacing_invariant {p : ℕ → ℝ[X]} {L : ℝ} (hL : 0 < L
       have h2 := hturan n (s i) (hsr i).1
       rw [(hsr i).2.eq_zero, sq, mul_zero] at h2
       rw [show n + 1 - (i : ℕ) = n - i + 1 by lia, pow_succ]
-      rcases neg_one_pow_eq_or ℝ (n - i) with he | he
-      · rw [he] at h1 ⊢
-        nlinarith
-      · rw [he] at h1 ⊢
-        nlinarith
+      rcases neg_one_pow_eq_or ℝ (n - i) with he | he <;> rw [he] at h1 ⊢ <;> nlinarith
     obtain ⟨hspl', hnd', t, ht, htr, hts, htall⟩ := roots_of_grid_signs hL (hmon (n + 2))
       (hdeg (n + 2)) (hroot (n + 2)) hs (fun i => (hsr i).1) hsign'
     refine ⟨hspl', hnd', t, ht, htr, htall, fun j => ?_⟩
-    refine neg_one_pow_mul_eval_pos (hmon (n + 1)) hspl hnd hs (fun i => (hsr i).2) hsall
-      (fun i hij => ?_) fun i hij => ?_
-    · exact (hts i).2.trans_le (ht.monotone (Fin.mk_le_mk.mpr (by lia)))
-    · exact (ht.monotone (Fin.mk_le_mk.mpr (by lia))).trans_lt
-        (hts i).1
+    exact neg_one_pow_mul_eval_pos (hmon (n + 1)) hspl hnd hs (fun i => (hsr i).2) hsall
+      (fun i hij => (hts i).2.trans_le (ht.monotone (Fin.mk_le_mk.mpr (by lia))))
+      fun i hij => (ht.monotone (Fin.mk_le_mk.mpr (by lia))).trans_lt (hts i).1
 
 /-- **Strict interlacing from a Turán inequality.** Let `p n` be monic of degree `n`, with all
 real roots in `(-L, L)`, `L > 0`, and suppose `p n · p (n + 2) < p (n + 1)²` on `(-L, L)`. Then

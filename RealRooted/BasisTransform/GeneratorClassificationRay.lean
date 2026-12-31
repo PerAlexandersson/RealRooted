@@ -79,30 +79,17 @@ theorem tendsto_sub_div_finiteEndomorphismExp (N : ℕ) (hN : 1 ≤ N) (L : Modu
     (hs0 : ∀ n, s n ≠ 0) :
     Tendsto (fun n => (φ (finiteEndomorphismExp N (s n) L p) - φ p) / s n) atTop
       (𝓝 (φ (L p))) := by
+  obtain ⟨N, rfl⟩ := Nat.exists_eq_add_of_le' hN
   let g : ℝ → ℝ := fun u => ∑ j ∈ range (N + 1),
-    if j = 0 then 0 else u ^ (j - 1) / (j.factorial : ℝ) * φ ((L ^ j) p)
-  have hg : Continuous g := by
-    refine continuous_finsetSum _ fun j _ => ?_
-    split_ifs
-    · exact continuous_const
-    · exact ((continuous_pow _).div_const _).mul continuous_const
-  have hg0 : g 0 = φ (L p) := by
-    simp only [g]
-    rw [sum_eq_single 1]
-    · simp
-    · intro j _ hj
-      split_ifs with h0
-      · rfl
-      · rw [zero_pow (by lia), zero_div, zero_mul]
-    · intro h
-      simp only [Finset.mem_range] at h
-      lia
-  have heq (n : ℕ) : (φ (finiteEndomorphismExp N (s n) L p) - φ p) / s n = g (s n) := by
+    u ^ j / ((j + 1).factorial : ℝ) * φ ((L ^ (j + 1)) p)
+  have hg : Continuous g := by fun_prop
+  have hg0 : g 0 = φ (L p) := by simp [g, sum_range_succ']
+  have heq (n : ℕ) : (φ (finiteEndomorphismExp (N + 1) (s n) L p) - φ p) / s n = g (s n) := by
     rw [div_eq_iff (hs0 n)]
     simp only [g, finiteEndomorphismExp_apply, map_sum, ← smul_eq_C_mul, map_smul, smul_eq_mul]
-    rw [sum_range_succ', sum_range_succ']
+    rw [sum_range_succ']
     simp only [pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, one_mul, one_apply_eq_self,
-      add_sub_cancel_right, Nat.add_one_ne_zero, ↓reduceIte, add_zero, Nat.add_sub_cancel]
+      add_sub_cancel_right]
     rw [sum_mul]
     exact sum_congr rfl fun j _ => by rw [pow_succ]; ring
   rw [← hg0]

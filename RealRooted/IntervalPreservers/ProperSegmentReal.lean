@@ -51,8 +51,7 @@ theorem mapsRealRootedIn_segment_iff_tests_proper (T : ℝ[X] →ₗ[ℝ] ℝ[X]
     exact h _ (by rw [segmentTest_natDegree]; exact hsum)
       (real_segmentTest_rooted i j m a b t hab.le ht)
   · intro h p hpd hp
-    let V := extend N (complexOperator N T)
-    have htests : ∀ n ≤ N, SegmentTests n a b J V := by
+    have htests : ∀ n ≤ N, SegmentTests n a b J (extend N (complexOperator N T)) := by
       intro n hn i j m hsum t ht
       have heq : complexify ((X - C a) ^ i * (X - C b) ^ j * (X - C t) ^ m) =
           (X - C (a : ℂ)) ^ i * (X - C (b : ℂ)) ^ j * (X - C (t : ℂ)) ^ m := by
@@ -60,14 +59,9 @@ theorem mapsRealRootedIn_segment_iff_tests_proper (T : ℝ[X] →ₗ[ℝ] ℝ[X]
       change Admissible J (extend N (complexOperator N T) _)
       rw [← heq, extend_complexOperator N T _ (by rw [segmentTest_natDegree, hsum]; exact hn)]
       exact (admissible_complexify_iff J _).mpr (h i j m (hsum.symm ▸ hn) t ht)
-    have hfull := (complex_segment_through_iff_tests_proper N a b hab J hJ V).mpr htests
-    have hcdeg : (complexify p).natDegree ≤ N := by
-      change (p.map Complex.ofRealHom).natDegree ≤ N
-      rw [natDegree_map]
-      exact hpd
-    have hcroot := (admissible_complexify_iff (Icc a b) p).mpr (Or.inr hp)
-    have hout := hfull (complexify p) hcdeg hcroot
-    change Admissible J (extend N (complexOperator N T) (complexify p)) at hout
+    have hout := (complex_segment_through_iff_tests_proper N a b hab J hJ _).mpr htests
+      (complexify p) (natDegree_map_le.trans hpd)
+      ((admissible_complexify_iff (Icc a b) p).mpr (Or.inr hp))
     rw [extend_complexOperator N T p hpd] at hout
     exact (admissible_complexify_iff J (T p)).mp hout
 

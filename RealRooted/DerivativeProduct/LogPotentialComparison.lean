@@ -228,29 +228,22 @@ private theorem tendsto_integral_sub_of_tendsto_moment_sub {ι : Type*} {l : Fil
       ∫ x, x ^ k ∂(ν i : Measure ℝ)) l (𝓝 0)) {g : ℝ → ℝ} (hg : Continuous g) :
     Tendsto (fun i => ∫ x, g x ∂(μ i : Measure ℝ) - ∫ x, g x ∂(ν i : Measure ℝ)) l (𝓝 0) := by
   refine tendsto_zero_of_forall_le_add fun δ hδ => ?_
-  obtain ⟨q, hq⟩ := exists_polynomial_near_of_continuousOn a b g hg.continuousOn (δ / 2)
-    (half_pos hδ)
+  obtain ⟨q, hq⟩ := exists_polynomial_near_of_continuousOn a b g hg.continuousOn _ (half_pos hδ)
   refine ⟨fun i => |∫ x, q.eval x ∂(μ i : Measure ℝ) - ∫ x, q.eval x ∂(ν i : Measure ℝ)|,
     ?_, Eventually.of_forall fun i => ?_⟩
   · have ht := (tendsto_finsetSum (range (q.natDegree + 1)) fun j _ =>
       (h j).const_mul (q.coeff j)).abs
-    simp only [mul_zero, Finset.sum_const_zero, abs_zero] at ht
-    refine ht.congr fun i => ?_
-    rw [integral_eval_eq_sum_moment (hμ i), integral_eval_eq_sum_moment (hν i),
-      ← Finset.sum_sub_distrib]
-    simp_rw [mul_sub]
+    simpa only [mul_zero, Finset.sum_const_zero, abs_zero, integral_eval_eq_sum_moment (hμ _),
+      integral_eval_eq_sum_moment (hν _), ← Finset.sum_sub_distrib, mul_sub] using ht
   · have hgq (κ : Measure ℝ) [IsProbabilityMeasure κ] (hκ : ∀ᵐ x ∂κ, x ∈ Icc a b) :
         |∫ x, g x ∂κ - ∫ x, q.eval x ∂κ| ≤ δ / 2 := by
       rw [← integral_sub (integrable_of_ae_mem_Icc hκ hg.continuousOn)
         (integrable_of_ae_mem_Icc hκ q.continuous.continuousOn)]
-      exact abs_integral_le_of_ae_mem hκ fun x hx => by
-        rw [abs_sub_comm]; exact (hq x hx).le
-    have h1 := abs_le.1 (hgq _ (hμ i))
-    have h2 := abs_le.1 (hgq _ (hν i))
-    have h3 := le_abs_self (∫ x, q.eval x ∂(μ i : Measure ℝ) - ∫ x, q.eval x ∂(ν i : Measure ℝ))
-    have h4 := neg_abs_le (∫ x, q.eval x ∂(μ i : Measure ℝ) - ∫ x, q.eval x ∂(ν i : Measure ℝ))
-    rw [abs_le]
-    constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
+      exact abs_integral_le_of_ae_mem hκ fun x hx => (abs_sub_comm _ _).trans_le (hq x hx).le
+    have key {A B C D : ℝ} (h1 : |A - C| ≤ δ / 2) (h2 : |B - D| ≤ δ / 2) :
+        |A - B| ≤ |C - D| + δ := by
+      linarith [abs_sub_le A C B, abs_sub_le C D B, abs_sub_comm D B]
+    exact key (hgq _ (hμ i)) (hgq _ (hν i))
 
 /-- The descending ramp `x ↦ max 0 (min 1 ((t - x) / h))`. It equals `1` for `x ≤ t - h` and
 `0` for `x ≥ t`. -/

@@ -303,31 +303,19 @@ theorem finiteFreeAdditiveEigenpoly_eq_sum_choose (hg : g.Monic) (hgD : g.natDeg
       ∑ k ∈ Finset.range (n + 1),
         C ((n.choose k : ℝ) * (finiteFreeAdditiveEigenpoly D g c (n - k)).eval 0) * X ^ k := by
   have hEn := (finiteFreeAdditiveEigenpoly_spec hg hgD hc hn).2.1
-  ext i
-  rw [finsetSum_coeff]
-  by_cases hi : i ≤ n
-  · rw [Finset.sum_eq_single i
-      (fun k _ hk => by
-        rw [coeff_C_mul_X_pow]
-        exact ite_eq_right_iff.2 fun h => absurd h (Ne.symm hk))
-      (fun h => absurd (Finset.mem_range.2 (by lia)) h), coeff_C_mul, coeff_X_pow_self, mul_one]
-    have hit := iterate_derivative_finiteFreeAdditiveEigenpoly hg hgD hc
-      (m := n - i) (k := i) (by lia)
-    rw [show n - i + i = n by lia] at hit
-    have h0 : (derivative^[i] (finiteFreeAdditiveEigenpoly D g c n)).coeff 0 =
-        (C (n.descFactorial i : ℝ) * finiteFreeAdditiveEigenpoly D g c (n - i)).coeff 0 := by
-      rw [hit]
-    rw [coeff_iterate_derivative, coeff_C_mul, zero_add, Nat.descFactorial_self, nsmul_eq_mul,
-      Nat.descFactorial_eq_factorial_mul_choose] at h0
-    push_cast at h0
-    have hfi : (i.factorial : ℝ) ≠ 0 := by positivity
-    rw [← coeff_zero_eq_eval_zero]
-    exact mul_left_cancel₀ hfi (by rw [h0]; ring)
-  · rw [coeff_eq_zero_of_natDegree_lt (by rw [hEn]; lia)]
-    refine (Finset.sum_eq_zero fun k hk => ?_).symm
-    simp only [Finset.mem_range] at hk
-    rw [coeff_C_mul_X_pow]
-    exact ite_eq_right_iff.2 fun h => absurd h (by lia)
+  conv_lhs => rw [as_sum_range' (finiteFreeAdditiveEigenpoly D g c n) (n + 1) (by lia)]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [Finset.mem_range] at hi
+  have hit := iterate_derivative_finiteFreeAdditiveEigenpoly hg hgD hc
+    (m := n - i) (k := i) (by lia)
+  rw [show n - i + i = n by lia] at hit
+  have h0 := congrArg (fun q => q.coeff 0) hit
+  simp only [coeff_iterate_derivative, coeff_C_mul, zero_add, Nat.descFactorial_self,
+    nsmul_eq_mul, Nat.descFactorial_eq_factorial_mul_choose] at h0
+  rw [← C_mul_X_pow_eq_monomial, ← coeff_zero_eq_eval_zero]
+  congr 2
+  push_cast at h0
+  exact mul_left_cancel₀ (by positivity : (i.factorial : ℝ) ≠ 0) (by rw [h0]; ring)
 
 /-- **Scalar functional equation, coefficient form.** For `n ≤ D`,
 `c ^ n E_n(0) = ∑_{k ≤ n} h_k n! / (n - k)! E_{n-k}(0)` with `h_k = (D - k)! g_{D-k} / D!`:

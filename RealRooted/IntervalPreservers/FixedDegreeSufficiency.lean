@@ -27,32 +27,19 @@ theorem rank_one_output_eq_smul_endpoint (n : ℕ)
     (p : degreeLT ℂ (n + 1)) (hne : T p ≠ 0) :
     ∃ j : Fin (n + 1), ∃ c : ℂ, c ≠ 0 ∧ T (endpointBasis n j) ≠ 0 ∧
       T p = c • T (endpointBasis n j) := by
-  classical
-  have hex : ∃ j : Fin (n + 1), T (endpointBasis n j) ≠ 0 := by
-    by_contra h
-    push Not at h
-    have hT := map_eq_zero_of_endpoint n T h
-    exact hne (by rw [hT]; rfl)
-  obtain ⟨j, hj⟩ := hex
+  obtain ⟨j, hj⟩ : ∃ j : Fin (n + 1), T (endpointBasis n j) ≠ 0 := by
+    by_contra! h
+    exact hne (by rw [map_eq_zero_of_endpoint n T h]; rfl)
   obtain ⟨v, hv⟩ := rank_le_one_iff.mp hrank
-  obtain ⟨a, ha⟩ := hv ⟨T (endpointBasis n j), LinearMap.mem_range_self T _⟩
-  obtain ⟨b, hb⟩ := hv ⟨T p, LinearMap.mem_range_self T _⟩
-  have ha0 : a ≠ 0 := by
-    intro h
-    have he := congrArg Subtype.val ha
-    simp only [h, zero_smul, Submodule.coe_zero] at he
-    exact hj he.symm
-  have hb0 : b ≠ 0 := by
-    intro h
-    have he := congrArg Subtype.val hb
-    simp only [h, zero_smul, Submodule.coe_zero] at he
-    exact hne he.symm
-  refine ⟨j, b / a, div_ne_zero hb0 ha0, hj, ?_⟩
-  have ha' := congrArg Subtype.val ha
-  have hb' := congrArg Subtype.val hb
-  simp only [Submodule.coe_smul] at ha' hb'
-  rw [← ha', smul_smul, div_mul_cancel₀ _ ha0]
-  exact hb'.symm
+  have key (q : degreeLT ℂ (n + 1)) (hq : T q ≠ 0) :
+      ∃ a : ℂ, a ≠ 0 ∧ a • (v : ℂ[X]) = T q := by
+    obtain ⟨a, ha⟩ := hv ⟨T q, LinearMap.mem_range_self T q⟩
+    have h := congrArg Subtype.val ha
+    simp only [Submodule.coe_smul] at h
+    exact ⟨a, by rintro rfl; exact hq (by simpa using h.symm), h⟩
+  obtain ⟨a, ha0, ha⟩ := key _ hj
+  obtain ⟨b, hb0, hb⟩ := key p hne
+  exact ⟨j, b / a, div_ne_zero hb0 ha0, hj, by rw [← hb, ← ha, smul_smul, div_mul_cancel₀ _ ha0]⟩
 
 /-- If all surviving tested images have exact degree `D`, testing one
 interior value suffices for an arbitrary real target, and all surviving

@@ -215,9 +215,8 @@ private lemma revSeries_mul_newtonSeries_of_monic {p : ℝ[X]} (hp : p.Monic) :
     revSeries p p.natDegree * newtonSeries p =
       PowerSeries.C (p.natDegree : ℝ) * revSeries p p.natDegree -
         euler (revSeries p p.natDegree) := by
-  have he : ∀ j, (-1 : ℝ) ^ j * monicElementaryCoeff p j =
+  have he (j : ℕ) : (-1 : ℝ) ^ j * monicElementaryCoeff p j =
       PowerSeries.coeff j (revSeries p p.natDegree) := by
-    intro j
     rw [monicElementaryCoeff, revSeries, PowerSeries.coeff_mk]
     split_ifs
     · rw [← mul_assoc, ← mul_pow]
@@ -230,19 +229,13 @@ private lemma revSeries_mul_newtonSeries_of_monic {p : ℝ[X]} (hp : p.Monic) :
   have hN := newtonSum_eq_monicElementaryCoeff_sub_sum hp k hk
   rw [← Finset.sum_filter_add_sum_filter_not _ (fun a : ℕ × ℕ => a.1 ∈ Set.Ioo 0 k),
     filter_not_mem_Ioo_antidiagonal k, Finset.sum_pair (by simp [hk.ne'])]
-  have hsum : ∑ a ∈ Finset.antidiagonal k with a.1 ∈ Set.Ioo 0 k,
-      PowerSeries.coeff a.1 (revSeries p p.natDegree) * PowerSeries.coeff a.2 (newtonSeries p) =
-      ∑ a ∈ Finset.antidiagonal k with a.1 ∈ Set.Ioo 0 k,
-        (-1 : ℝ) ^ a.1 * monicElementaryCoeff p a.1 * newtonSum p a.2 := by
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [← he, newtonSeries, PowerSeries.coeff_mk]
   have hk' : (-1 : ℝ) ^ (k + 1) * k * monicElementaryCoeff p k =
       -(k * PowerSeries.coeff k (revSeries p p.natDegree)) := by
     rw [← he, pow_succ]
     ring
-  have h0 : PowerSeries.coeff 0 (revSeries p p.natDegree) = 1 := by
-    rw [coeff_revSeries_of_add_eq p (add_zero p.natDegree), hp.coeff_natDegree]
-  rw [hsum, newtonSeries, PowerSeries.coeff_mk, PowerSeries.coeff_mk, newtonSum_zero_eq, h0]
+  rw [Finset.sum_congr rfl fun a _ => by rw [← he, newtonSeries, PowerSeries.coeff_mk],
+    newtonSeries, PowerSeries.coeff_mk, PowerSeries.coeff_mk, newtonSum_zero_eq,
+    coeff_revSeries_of_add_eq p (add_zero p.natDegree), hp.coeff_natDegree]
   linear_combination hN + hk'
 
 private lemma coeff_rhoGammaOperator (ρ γ : ℝ) (p : ℝ[X]) (i : ℕ) :

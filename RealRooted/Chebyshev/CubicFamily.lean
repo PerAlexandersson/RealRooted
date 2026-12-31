@@ -199,23 +199,15 @@ theorem mk_sqrtRow_eq_sqrt : PowerSeries.mk A339000.sqrtRow = PowerSeries.sqrt r
   have h1 : PowerSeries.coeff 1 G = -(1 + X) := by
     have h := congrArg (PowerSeries.coeff 0)
       (PowerSeries.two_mul_mul_derivative_sqrt constantCoeff_radicand)
-    have hl : 2 * radicand * PowerSeries.derivative G =
-        PowerSeries.C 2 * PowerSeries.derivative G -
-          PowerSeries.C (2 * (2 * (1 + X))) * (PowerSeries.derivative G * PowerSeries.X) +
-          PowerSeries.C (2 * (1 - X) ^ 2) * (PowerSeries.derivative G * PowerSeries.X ^ 2) := by
-      simp only [radicand, map_mul, map_ofNat]
-      ring
-    have hr : PowerSeries.derivative radicand * G =
-        -PowerSeries.C (2 * (1 + X)) * G +
-          PowerSeries.C ((1 - X) ^ 2 * 2) * (G * PowerSeries.X) := by
-      simp only [radicand, map_add, map_sub, PowerSeries.derivative_one,
-        PowerSeries.derivative_C_mul_X, PowerSeries.derivative_C_mul_X_sq]
-      ring
-    rw [hl, hr] at h
-    simp only [map_add, map_sub, map_neg, PowerSeries.coeff_C_mul, neg_mul,
-      PowerSeries.coeff_zero_mul_X, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_derivative,
-      h0] at h
-    norm_num at h
+    have hr : PowerSeries.coeff 1 radicand = -(2 * (1 + X)) := by
+      simp [radicand, PowerSeries.coeff_one, PowerSeries.coeff_mul_X_pow']
+    have hd (f : PowerSeries ℝ[X]) :
+        PowerSeries.constantCoeff (PowerSeries.derivative f) = PowerSeries.coeff 1 f := by
+      rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_derivative]
+      simp
+    simp only [PowerSeries.coeff_zero_eq_constantCoeff_apply, map_mul, constantCoeff_radicand,
+      hd, hr, map_ofNat,
+      PowerSeries.constantCoeff_sqrt constantCoeff_radicand] at h
     apply mul_left_cancel₀ (two_ne_zero : (2 : ℝ[X]) ≠ 0)
     linear_combination h
   have key (n : ℕ) : PowerSeries.coeff n G = A339000.sqrtRow n := by

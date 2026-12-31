@@ -80,33 +80,26 @@ the values at any point `c`, after dividing out the largest power of `x - c`. -/
 private lemma eventuallyAnnihilated_eval {P : ℕ → ℝ[X]} (hP : EventuallyAnnihilated P)
     (c : ℝ) : EventuallyAnnihilated (fun n => (P n).eval c) := by
   obtain ⟨W, hW, M, hM⟩ := hP
-  suffices h : ∀ k (W : (ℝ[X])[X]), W.leadingCoeff.natDegree = k → W ≠ 0 →
-      (∀ m, M ≤ m →
-        PowerSeries.coeff m ((W : PowerSeries ℝ[X]) * PowerSeries.mk P) = 0) →
-      EventuallyAnnihilated (fun n => (P n).eval c) from h _ W rfl hW hM
-  intro k
-  induction k using Nat.strong_induction_on with
+  induction hk : W.leadingCoeff.natDegree using Nat.strong_induction_on generalizing W with
   | _ k ih =>
-  intro W hk hW hM
   by_cases hmap : W.map (evalRingHom c) = 0
   · have hdvd : C (X - C c) ∣ W := (C_dvd_iff_dvd_coeff _ _).2 fun i => by
       rw [dvd_iff_isRoot, IsRoot, ← coe_evalRingHom, ← Polynomial.coeff_map, hmap,
         coeff_zero]
     obtain ⟨W₂, rfl⟩ := hdvd
     have hW₂ : W₂ ≠ 0 := right_ne_zero_of_mul hW
-    refine ih _ ?_ W₂ rfl hW₂ fun m hm => ?_
+    refine ih _ ?_ W₂ hW₂ ?_ rfl
     · rw [← hk, leadingCoeff_mul, leadingCoeff_C,
         natDegree_mul (X_sub_C_ne_zero c) (leadingCoeff_ne_zero.2 hW₂), natDegree_X_sub_C]
       lia
-    · have h := hM m hm
+    · intro m hm
+      have h := hM m hm
       rw [Polynomial.coe_mul, Polynomial.coe_C, mul_assoc, PowerSeries.coeff_C_mul] at h
       exact (mul_eq_zero.1 h).resolve_left (X_sub_C_ne_zero c)
   · refine ⟨W.map (evalRingHom c), hmap, M, fun m hm => ?_⟩
-    have h := congrArg (eval c) (hM m hm)
-    simp only [PowerSeries.coeff_mul, Polynomial.coeff_coe, PowerSeries.coeff_mk,
-      eval_finsetSum, eval_mul, eval_zero] at h
-    simpa only [PowerSeries.coeff_mul, Polynomial.coeff_coe, PowerSeries.coeff_mk,
-      Polynomial.coeff_map, coe_evalRingHom] using h
+    simpa only [PowerSeries.coeff_mul, Polynomial.coeff_coe, PowerSeries.coeff_mk, eval_finsetSum,
+      eval_mul, eval_zero, Polynomial.coeff_map, coe_evalRingHom] using
+      congrArg (eval c) (hM m hm)
 
 /-- A polynomial relation over `ℝ[x]` for rows of degree at most `n` gives a
 nontrivial relation for the coefficients `[x^n] P_n`. -/
