@@ -75,13 +75,9 @@ private theorem prod_Ioi_sub_add {K : Type*} [CommRing K] {r s : ℕ}
       (∏ i : Fin r, ∏ j : Fin s, (x (Fin.castAdd s i) - x (Fin.natAdd r j))) *
       ∏ i : Fin s, ∏ j ∈ Ioi i, (x (Fin.natAdd r i) - x (Fin.natAdd r j)) := by
   simp only [prod_Ioi_eq_prod_ite, Fin.prod_univ_add, prod_mul_distrib]
-  have h1 (i : Fin r) (j : Fin s) : Fin.castAdd s i < Fin.natAdd r j := by
-    rw [Fin.lt_def]; simp; lia
-  have h2 (i : Fin r) (j : Fin s) : ¬ Fin.natAdd r j < Fin.castAdd s i := by
-    rw [Fin.lt_def]; simp; lia
-  have h3 (i j : Fin r) : Fin.castAdd s i < Fin.castAdd s j ↔ i < j := by
-    simp only [Fin.lt_def, Fin.val_castAdd]
-  simp [h1, h2, h3, Fin.natAdd_lt_natAdd_iff]
+  simp only [Fin.lt_def, Fin.val_castAdd, Fin.val_natAdd, Fin.is_le', Nat.le_add_right_of_le,
+    Nat.not_lt_of_le, ↓reduceIte, prod_const_one, mul_one, Fin.is_lt, Nat.lt_add_right,
+    add_lt_add_iff_left]
   ring
 
 private theorem widomCoefficient_castAdd {K : Type*} [Field K] {r s : ℕ}

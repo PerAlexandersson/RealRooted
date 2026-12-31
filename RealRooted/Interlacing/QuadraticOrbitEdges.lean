@@ -534,16 +534,12 @@ private lemma tendsto_phi_div_sq_atBot {ρ : ℝ} (hρ : 2 < ρ) :
     Tendsto (fun u => phi ρ (edgeH ρ) u / u ^ 2) atBot
       (𝓝 (-quadraticOrbitLowerEdgeConst ρ)) := by
   have hq : Tendsto (fun u : ℝ => 1 - ρ * u⁻¹ + u⁻¹ ^ 2) atBot (𝓝 1) := by
-    have h := (tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_inv_atBot_zero.const_mul ρ) |>.add
+    simpa using ((tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_inv_atBot_zero.const_mul ρ)).add
       (tendsto_inv_atBot_zero.pow 2)
-    rwa [mul_zero, sub_zero, zero_pow two_ne_zero, add_zero] at h
-  have h := hq.mul (tendsto_edgeH_atBot hρ)
-  rw [one_mul] at h
-  refine h.congr' ?_
+  refine (one_mul (-quadraticOrbitLowerEdgeConst ρ) ▸ hq.mul (tendsto_edgeH_atBot hρ)).congr' ?_
   filter_upwards [eventually_lt_atBot 0] with u hu
-  have hu0 : u ≠ 0 := hu.ne
   rw [phi]
-  field_simp
+  field_simp [hu.ne]
   ring
 
 /-- **The Cauchy transform at the lower edge (issue #2114, §4).**  For `ρ > 2` and a

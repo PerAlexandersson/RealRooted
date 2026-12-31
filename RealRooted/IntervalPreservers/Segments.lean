@@ -32,18 +32,11 @@ indices (`e:path`, `l:kernel`). -/
 theorem realColumnPath_eq_two (v : ℕ → ℝ[X]) (i j : ℕ) (hij : i < j)
     (hzero : ∀ k, i < k → k < j → v k = 0) (t : ℝ) :
     realColumnPath v i j t = (1 - t) ^ (j - i) • v i + t ^ (j - i) • v j := by
-  rw [realColumnPath, sum_range_succ]
-  have hsum : (∑ h ∈ range (j - i), pathWeight (j - i) h t • v (i + h)) =
-      (1 - t) ^ (j - i) • v i := by
-    rw [sum_eq_single 0]
-    · simp [pathWeight]
-    · intro h hh hh0
-      have hhi : i < i + h := by lia
-      have hhj : i + h < j := by have := mem_range.mp hh; lia
-      simp [hzero (i + h) hhi hhj]
-    · simp [show 0 < j - i by lia]
-  rw [hsum]
-  simp [pathWeight, Nat.add_sub_of_le hij.le]
+  rw [realColumnPath, sum_range_succ, sum_eq_single 0]
+  · simp [pathWeight, Nat.add_sub_of_le hij.le]
+  · intro h hh hh0
+    simp [hzero (i + h) (by lia) (by have := mem_range.mp hh; lia)]
+  · simp [show 0 < j - i by lia]
 
 /-- The normalized two-endpoint Bernstein path attains every convex weight
 (`e:weights`, `l:kernel`). -/

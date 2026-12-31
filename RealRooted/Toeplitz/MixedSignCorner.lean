@@ -700,34 +700,19 @@ private theorem plNum_shift {R : Type*} [CommRing R] (a b x t : R) {i j : ℕ} (
     (hj : j ≤ 4) :
     plNum a b x t i j =
       denGen a b x (b * t) * pl0 a b x i j + t * plNum a b x t (i + 1) (j + 1) := by
-  interval_cases j <;> interval_cases i
-  · simpa only [plNum] using plN01_row a b x t
-  · simpa only [plNum] using plN02_row a b x t
-  · simpa only [plNum] using plN12_row a b x t
-  · simpa only [plNum] using plN03_row a b x t
-  · simpa only [plNum] using plN13_row a b x t
-  · simpa only [plNum] using plN23_row a b x t
-  · simpa only [plNum] using plN04_row a b x t
-  · simpa only [plNum] using plN14_row a b x t
-  · simpa only [plNum] using plN24_row a b x t
-  · simpa only [plNum] using plN34_row a b x t
+  interval_cases j <;> interval_cases i <;> simp only [plNum]
+  exacts [plN01_row a b x t, plN02_row a b x t, plN12_row a b x t, plN03_row a b x t,
+    plN13_row a b x t, plN23_row a b x t, plN04_row a b x t, plN14_row a b x t,
+    plN24_row a b x t, plN34_row a b x t]
 
 /-- The certificate rows for `j = 5`, from the recurrence of `u`. -/
 private theorem plNum_five {R : Type*} [CommRing R] (a b x t : R) {i : ℕ} (hi : i < 5) :
     plNum a b x t i 5 = denGen a b x (b * t) * pl0 a b x i 5 +
       t * (-(b * plNumA a b x t (i + 1) 4) + x * b ^ 2 * plNumA a b x t (i + 1) 3 -
         b ^ 3 * plNumA a b x t (i + 1) 2 + a * b ^ 5 * plNumA a b x t (i + 1) 0) := by
-  interval_cases i
-  · simpa only [plNum, plNumA, Nat.reduceAdd, Nat.reduceLT, ↓reduceIte] using
-      plN05_row a b x t
-  · simpa only [plNum, plNumA, Nat.reduceAdd, Nat.reduceLT, ↓reduceIte] using
-      plN15_row a b x t
-  · simpa only [plNum, plNumA, Nat.reduceAdd, Nat.reduceLT, ↓reduceIte] using
-      plN25_row a b x t
-  · simpa only [plNum, plNumA, Nat.reduceAdd, Nat.reduceLT, ↓reduceIte] using
-      plN35_row a b x t
-  · simpa only [plNum, plNumA, Nat.reduceAdd, Nat.reduceLT, ↓reduceIte] using
-      plN45_row a b x t
+  interval_cases i <;> simp only [plNum, plNumA, Nat.reduceAdd, Nat.reduceLT, ↓reduceIte]
+  exacts [plN05_row a b x t, plN15_row a b x t, plN25_row a b x t, plN35_row a b x t,
+    plN45_row a b x t]
 
 /-- The last certificate identity: `D(b t) - t N_{01} = (1 + c (b t)³) B(b t)`. -/
 private theorem denGen_sub_plNum {R : Type*} [CommRing R] (a b x t : R) :
@@ -785,11 +770,8 @@ private theorem errSeries_five (a b x : ℝ) (hb : b ≠ 0) {i : ℕ} (hi : i < 
   have h6 := plSeries_add_six a b x hb (i + 1) 0
   have h2 := plNum_five (C a) (C b) (C x) X hi
   have h3 := plSeq_zero a b x hb (i := i) (j := 5) (by lia) le_rfl
-  have hA : plNumA (C a) (C b) (C x) X i 5 = plNum (C a) (C b) (C x) X i 5 := by
-    simp [plNumA, hi]
-  simp only [zero_add, Nat.reduceAdd] at h1 h6
-  simp only [errSeries, map_mul, map_pow] at h6 ⊢
-  rw [hA]
+  have hA : plNumA (C a) (C b) (C x) X i 5 = plNum (C a) (C b) (C x) X i 5 := ite_eq_left hi
+  simp only [errSeries, zero_add, Nat.reduceAdd, map_mul, map_pow, hA] at h1 h6 ⊢
   linear_combination denGen (C a) (C b) (C x) (C b * X) * h1 +
     X * denGen (C a) (C b) (C x) (C b * X) * h6 - h2 + denGen (C a) (C b) (C x) (C b * X) * h3
 

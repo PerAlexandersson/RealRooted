@@ -415,17 +415,13 @@ private lemma sub_cube_le_arctan {t : ℝ} (ht : 0 ≤ t) : t - t ^ 3 / 3 ≤ Re
   have hd : ∀ s, HasDerivAt (fun s => Real.arctan s - (s - s ^ 3 / 3))
       (1 / (1 + s ^ 2) - (1 - s ^ 2)) s := fun s => by
     refine ((Real.hasDerivAt_arctan s).sub ((hasDerivAt_id' s).sub
-      ((hasDerivAt_pow 3 s).div_const 3))).congr_deriv ?_
-    push_cast
-    ring
+      ((hasDerivAt_pow 3 s).div_const 3))).congr_deriv (by norm_num)
   have hmono : MonotoneOn (fun s => Real.arctan s - (s - s ^ 3 / 3)) (Ici 0) :=
     monotoneOn_of_deriv_nonneg (convex_Ici 0) (fun s _ => (hd s).continuousAt.continuousWithinAt)
       (fun s _ => (hd s).differentiableAt.differentiableWithinAt) fun s _ => by
         rw [(hd s).deriv, sub_nonneg, le_div_iff₀ (by positivity)]
         nlinarith [sq_nonneg (s ^ 2)]
-  have h := hmono (mem_Ici.2 le_rfl) (mem_Ici.2 ht) ht
-  norm_num at h
-  linarith
+  simpa using hmono (mem_Ici.2 le_rfl) (mem_Ici.2 ht) ht
 
 /-- `y = 1 / v(ρ)`. -/
 private def stripY (ρ : ℝ) : ℝ := (quadraticOrbitStripParam ρ)⁻¹

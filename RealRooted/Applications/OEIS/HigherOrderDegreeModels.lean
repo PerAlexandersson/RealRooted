@@ -230,17 +230,13 @@ theorem strictInterl_polynomial_succ (n : ℕ) :
   refine ⟨⟨polynomial_ne_zero n, polynomial_splits n⟩,
     ⟨polynomial_ne_zero _, polynomial_splits _⟩, ?_⟩
   obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
-  · refine ⟨List.replicate k 0, oddRoot k :: List.replicate k 0,
-      List.pairwise_replicate.2 (Or.inr le_rfl), pairwise_oddRoot_cons k, ?_, ?_,
+  · exact ⟨List.replicate k 0, oddRoot k :: List.replicate k 0, by simp [List.pairwise_replicate],
+      pairwise_oddRoot_cons k, (roots_polynomial_even k).symm, (roots_polynomial_odd k).symm,
       Or.inl ⟨by simp, listInterlaces_replicate_zero k (oddRoot_neg k).le⟩⟩
-    · rw [roots_polynomial_even, Multiset.coe_replicate]
-    · rw [roots_polynomial_odd, ← Multiset.cons_coe, Multiset.coe_replicate]
-  · rw [show 2 * k + 1 + 1 = 2 * (k + 1) by lia]
-    refine ⟨oddRoot k :: List.replicate k 0, List.replicate (k + 1) 0,
-      pairwise_oddRoot_cons k, List.pairwise_replicate.2 (Or.inr le_rfl), ?_, ?_,
+  · exact ⟨oddRoot k :: List.replicate k 0, List.replicate (k + 1) 0, pairwise_oddRoot_cons k,
+      by simp [List.pairwise_replicate], (roots_polynomial_odd k).symm,
+      (roots_polynomial_even (k + 1)).symm,
       Or.inr ⟨by simp, (oddRoot_neg k).le, listInterlaces_replicate_zero k le_rfl⟩⟩
-    · rw [roots_polynomial_odd, ← Multiset.cons_coe, Multiset.coe_replicate]
-    · rw [roots_polynomial_even, Multiset.coe_replicate]
 
 /-- Every sequence with the A367873 initial rows and update is nonzero, real-rooted, and has
 its zeros in `[-4/3, 0]`. -/

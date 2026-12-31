@@ -373,19 +373,14 @@ private theorem quadratic_nonneg_pos_iff {A B C₀ : ℝ} (hA : 0 ≤ A) (hC : 0
 private theorem side_iff_sqrt {p q s : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hs : 0 ≤ s) :
     (0 ≤ p ^ 2 + s ^ 2 - q ^ 2 ∨ (p ^ 2 + s ^ 2 - q ^ 2) ^ 2 ≤ 4 * (p ^ 2 * s ^ 2)) ↔
       q ≤ p + s := by
+  have h := mul_nonneg hp hs
+  rw [show 4 * (p ^ 2 * s ^ 2) = (2 * (p * s)) ^ 2 by ring,
+    sq_le_sq (a := p ^ 2 + s ^ 2 - q ^ 2), abs_of_nonneg (mul_nonneg two_pos.le h), abs_le,
+    ← sq_le_sq₀ hq (add_nonneg hp hs)]
   constructor
-  · rintro (h | h)
-    · nlinarith [mul_nonneg hp hs]
-    · by_contra hlt
-      rw [not_le] at hlt
-      have h1 : 2 * (p * s) < q ^ 2 - p ^ 2 - s ^ 2 := by nlinarith
-      nlinarith [mul_nonneg hp hs]
-  · intro h
-    by_cases h0 : 0 ≤ p ^ 2 + s ^ 2 - q ^ 2
-    · exact Or.inl h0
-    · right
-      have h1 : q ^ 2 - p ^ 2 - s ^ 2 ≤ 2 * (p * s) := by nlinarith
-      nlinarith [mul_nonneg hp hs]
+  · rintro (h0 | ⟨h0, -⟩) <;> nlinarith
+  · exact fun h1 => (le_total 0 (p ^ 2 + s ^ 2 - q ^ 2)).imp_right fun h0 =>
+      ⟨by linarith, by nlinarith⟩
 
 /-- The determinant test of the multiplication block, after taking square roots. -/
 private theorem det_iff_sqrt {p q s : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) :

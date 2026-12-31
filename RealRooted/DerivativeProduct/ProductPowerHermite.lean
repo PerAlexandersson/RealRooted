@@ -101,18 +101,15 @@ namespace RealRooted
 private theorem powerSeries_newtonSum_map {R S : Type*} [CommRing R] [CommRing S]
     (φ : R →+* S) (f : PowerSeries R) (k : ℕ) :
     PowerSeries.newtonSum (PowerSeries.map φ f) k = φ (PowerSeries.newtonSum f k) := by
-  induction k using Nat.strong_induction_on with
-  | ind k ih =>
-    rcases Nat.eq_zero_or_pos k with rfl | hk
-    · simp
-    · rw [PowerSeries.newtonSum_of_pos _ hk, PowerSeries.newtonSum_of_pos _ hk, map_sub,
-        map_sum]
-      simp only [PowerSeries.coeff_map, map_mul, map_pow, map_neg, map_one, map_natCast]
-      congr 1
-      refine Finset.sum_congr rfl fun q hq => ?_
-      have hq' := Finset.mem_filter.mp hq
-      have hs := Finset.HasAntidiagonal.mem_antidiagonal.mp hq'.1
-      rw [ih q.2 (by have := hq'.2.1; lia)]
+  refine Nat.strong_induction_on k fun k ih => ?_
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · simp
+  · simp only [PowerSeries.newtonSum_of_pos _ hk, map_sub, map_sum, PowerSeries.coeff_map,
+      map_mul, map_pow, map_neg, map_one, map_natCast]
+    congr 1
+    refine Finset.sum_congr rfl fun q hq => ?_
+    simp only [Finset.mem_filter, Finset.HasAntidiagonal.mem_antidiagonal, Set.mem_Ioo] at hq
+    rw [ih q.2 (by lia)]
 
 /-- For a monic real polynomial, the positive Newton sums are given by Newton's recursion on
 its signed normalized coefficients. -/

@@ -260,16 +260,11 @@ theorem sharpThetaFamily_roots_nonpos_iff (r : ℝ) :
       r = 1 ∨ 2 ≤ r := by
   refine ⟨fun h ↦ ?_, fun hr n ↦ ⟨(isPFPolynomial_sharpThetaFamily hr n).splits,
     (isPFPolynomial_sharpThetaFamily hr n).roots_nonpos⟩⟩
-  have hm2 : (sharpThetaFamily r 2).Monic := by
-    rw [sharpThetaFamily_two]
-    monicity!
-  have hm3 : (sharpThetaFamily r 3).Monic := by
-    rw [sharpThetaFamily_three]
-    monicity!
-  have hpf : ∀ n, (sharpThetaFamily r n).Monic → IsPFPolynomial (sharpThetaFamily r n) :=
-    fun n hm ↦ isPFPolynomial_of_splits_of_roots_nonpos (h n).1 (h n).2
-      (by rw [hm.leadingCoeff]; exact zero_le_one)
-  exact param_of_coeff_nonneg ((hpf 2 hm2).hasNonnegCoeffs 1) ((hpf 3 hm3).hasNonnegCoeffs 1)
+  have hpf (n : ℕ) (hm : (sharpThetaFamily r n).Monic) :=
+    isPFPolynomial_of_splits_of_roots_nonpos (h n).1 (h n).2 (zero_le_one.trans hm.leadingCoeff.ge)
+  exact param_of_coeff_nonneg
+    ((hpf 2 (by rw [sharpThetaFamily_two]; monicity!)).hasNonnegCoeffs 1)
+    ((hpf 3 (by rw [sharpThetaFamily_three]; monicity!)).hasNonnegCoeffs 1)
 
 end
 

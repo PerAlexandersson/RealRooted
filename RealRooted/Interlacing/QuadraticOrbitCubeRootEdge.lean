@@ -146,15 +146,11 @@ private lemma strictMono_phi {ρ : ℝ} (hρ : quadraticOrbitRhoStar ≤ ρ) (h�
   have hd := hasDerivAt_quadraticOrbitInverse hρ0.le hρ2
   have hc : ∀ s : Set ℝ, ContinuousOn (quadraticOrbitInverse ρ) s := fun s x _ =>
     (hd x).continuousAt.continuousWithinAt
+  have hp : ∀ x, x ≠ quadraticOrbitStripCriticalPoint ρ → 0 < deriv (quadraticOrbitInverse ρ) x :=
+    fun x hx => (phiDeriv_pos_of_ne hρ hρ2 hv hx).trans_eq (hd x).deriv.symm
   refine StrictMonoOn.Iic_union_Ici (a := quadraticOrbitStripCriticalPoint ρ)
-    (strictMonoOn_of_deriv_pos (convex_Iic _) (hc _) fun x hx => ?_)
-    (strictMonoOn_of_deriv_pos (convex_Ici _) (hc _) fun x hx => ?_)
-  · rw [interior_Iic] at hx
-    rw [(hd x).deriv]
-    exact phiDeriv_pos_of_ne hρ hρ2 hv (ne_of_lt hx)
-  · rw [interior_Ici] at hx
-    rw [(hd x).deriv]
-    exact phiDeriv_pos_of_ne hρ hρ2 hv (ne_of_gt hx)
+    (strictMonoOn_of_deriv_pos (convex_Iic _) (hc _) fun x hx => hp x (interior_Iic.subset hx).ne)
+    (strictMonoOn_of_deriv_pos (convex_Ici _) (hc _) fun x hx => hp x (interior_Ici.subset hx).ne')
 
 /-- **`φ` is strictly increasing at `ρ_*` (issue #2114, §5).**  At `ρ = ρ_*` the derivative of
 `φ = quadraticOrbitInverse ρ_*` vanishes only at the critical point `a`, so `φ` is strictly

@@ -204,16 +204,10 @@ private theorem whitney_replaced_rows_strictMono {m q : ℕ}
     (hrows : StrictMono rows) (hp : rows r.succ = s.succ)
     (hs : ∀ i, rows i ≠ s.castSucc) :
     StrictMono (Function.update rows r.succ s.castSucc) := by
-  apply strictMono_update_at rows r.succ s.castSucc hrows
-  · intro i hi
-    have hiu : rows i < s.succ := by simpa [hp] using hrows hi
-    have hle : rows i ≤ s.castSucc := by
-      apply Fin.le_iff_val_le_val.2
-      change (rows i).val < s.val + 1 at hiu
-      exact Nat.lt_succ_iff.mp hiu
-    exact lt_of_le_of_ne hle (hs i)
-  · intro i hi
-    exact lt_trans s.castSucc_lt_succ (by rw [← hp]; exact hrows hi)
+  refine strictMono_update_at rows r.succ s.castSucc hrows (fun i hi ↦ ?_) fun i hi ↦ ?_
+  · have hiu : rows i < s.succ := by simpa [hp] using hrows hi
+    exact lt_of_le_of_ne (Fin.le_castSucc_iff.2 hiu) (hs i)
+  · exact lt_trans s.castSucc_lt_succ (by rw [← hp]; exact hrows hi)
 
 /-- Replacing the row immediately before the selected lower row preserves its order. -/
 private theorem whitney_prior_rows_strictMono {m q : ℕ}

@@ -96,18 +96,15 @@ functions `x ↦ -(1 / π) Im G(x + i / (n + 1))`. -/
 theorem aestronglyMeasurable_cauchyDensity [IsFiniteMeasure μ]
     (h : ∀ᵐ (x : ℝ) ∂ν, ∃ L, Tendsto (cauchyTransform μ) (𝓝[{z : ℂ | 0 < z.im}] (x : ℂ)) (𝓝 L)) :
     AEStronglyMeasurable (cauchyDensity μ) ν := by
-  have hn : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝[>] 0) :=
-    tendsto_nhdsWithin_iff.2 ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-      Eventually.of_forall fun n => Nat.one_div_pos_of_nat⟩
   refine aestronglyMeasurable_of_tendsto_ae atTop
-    (f := fun (n : ℕ) (x : ℝ) =>
-      -π⁻¹ * (cauchyTransform μ (x + ((1 / ((n : ℝ) + 1) : ℝ) : ℂ) * I)).im)
-    (fun n => (continuous_const.mul (continuous_im.comp (continuous_cauchyTransform_add
-      (one_div_pos.2 (by positivity : (0 : ℝ) < n + 1)).ne'))).aestronglyMeasurable) ?_
+    (f := fun (n : ℕ) (x : ℝ) => -π⁻¹ * (cauchyTransform μ (x + (((n : ℝ) + 1)⁻¹ : ℝ) * I)).im)
+    (fun n => (continuous_const.mul (continuous_im.comp
+      (continuous_cauchyTransform_add (by positivity)))).aestronglyMeasurable) ?_
   filter_upwards [h] with x ⟨L, hL⟩
   rw [cauchyDensity_eq hL]
-  exact ((continuous_im.tendsto _).comp (hL.comp ((tendsto_ofReal_add_mul_I x).comp hn))).const_mul
-    (-π⁻¹)
+  refine ((continuous_im.tendsto _).comp (hL.comp ((tendsto_ofReal_add_mul_I x).comp
+    (tendsto_inv_atTop_nhdsGT_zero.comp
+      (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop))))).const_mul _
 
 end MeasureTheory
 

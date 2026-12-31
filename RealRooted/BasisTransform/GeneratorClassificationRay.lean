@@ -247,14 +247,10 @@ theorem apply_eq_of_differentialCoefficient (L : Module.End ℝ ℝ[X]) {N : ℕ
     L p = differentialCoefficient L 1 * derivative p +
       differentialCoefficient L 2 * derivative (derivative p) := by
   rw [← differentialOperator_differentialCoefficient_apply L N hp]
-  obtain ⟨M, rfl⟩ : ∃ M, N = M + 2 := ⟨N - 2, by lia⟩
-  change ∑ k ∈ range (M + 2 + 1), differentialCoefficient L k * derivative^[k] p = _
-  rw [sum_range_succ', sum_range_succ', sum_range_succ', sum_eq_zero]
-  · simp only [h0, zero_mul, add_zero, zero_add, Nat.reduceAdd, Function.iterate_succ,
-      Function.comp_apply, Function.iterate_zero, id_eq]
-    exact add_comm _ _
-  · intro k hk
-    rw [h3 (k + 1 + 1 + 1) (by lia) (by simp only [Finset.mem_range] at hk; lia), zero_mul]
+  change ∑ k ∈ range (N + 1), differentialCoefficient L k * derivative^[k] p = _
+  rw [sum_eq_add_of_mem 1 2 (mem_range.2 (by lia)) (mem_range.2 (by lia)) (by lia)]
+  · rfl
+  · rintro (_ | _ | _ | c) hc ⟨h1, h2⟩ <;> simp_all
 
 /-! ## The ray: necessity -/
 

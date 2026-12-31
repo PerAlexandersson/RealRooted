@@ -220,17 +220,11 @@ private lemma X_mul_C_mul_letter (b : ℝ) (e : Bool) :
 private lemma sum_suffixRunSeries (w : ℕ → ℝ) (e : ℕ → Bool) {s : ℕ} (hs : s ≤ m) :
     ∑ l ∈ Finset.Ico s m, (runLetterFactor (w l) (e l) - 1) * suffixRunSeries m w e (l + 1) =
       suffixRunSeries m w e s - 1 := by
-  induction m, hs using Nat.le_induction with
-  | base => simp [suffixRunSeries]
-  | succ m hsm ih =>
-    have hP : ∀ t ≤ m, suffixRunSeries (m + 1) w e t =
-        suffixRunSeries m w e t * runLetterFactor (w m) (e m) := fun t ht =>
-      Finset.prod_Ico_succ_top ht _
-    have h1 : suffixRunSeries (m + 1) w e (m + 1) = 1 := by simp [suffixRunSeries]
-    rw [Finset.sum_Ico_succ_top hsm, h1, hP s hsm,
-      Finset.sum_congr rfl fun l hl => by
-        rw [hP (l + 1) (by simp only [Finset.mem_Ico] at hl; lia), ← mul_assoc]]
-    rw [← Finset.sum_mul, ih]
+  induction hs using Nat.decreasingInduction with
+  | self => simp [suffixRunSeries]
+  | of_succ s hs ih =>
+    rw [Finset.sum_eq_sum_Ico_succ_bot hs, ih]
+    simp only [suffixRunSeries, Finset.prod_eq_prod_Ico_succ_bot hs]
     ring
 
 /-- The transfer equations in summed form: the walks from `s` are the empty walk, or a first

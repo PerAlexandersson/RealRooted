@@ -363,16 +363,10 @@ theorem factorial_up {L : ℕ → ℕ} (s : ℕ) (h : L (k + 1) = L k + s) :
   left := one_ne_zero
   right := Finset.prod_ne_zero_iff.mpr fun i _ => by positivity
   eq := by
-    rw [h, one_mul]
-    induction s generalizing L with
-    | zero => simp
-    | succ s ih =>
-        rw [Finset.prod_range_succ, ← add_assoc, Nat.factorial_succ]
-        have := ih (L := fun i => if i = k + 1 then L k + s else L i) (by simp)
-        simp only [Nat.left_eq_add, one_ne_zero, ite_false] at this
-        push_cast
-        rw [this]
-        ring
+    rw [h, one_mul, ← Nat.factorial_mul_ascFactorial, Nat.ascFactorial_eq_prod_range]
+    push_cast
+    rw [mul_comm]
+    exact congrArg₂ _ (Finset.prod_congr rfl fun i _ => by ring) rfl
 
 /-- A factorial whose argument shrinks by `s`. -/
 theorem factorial_down {L : ℕ → ℕ} (s : ℕ) (h : L k = L (k + 1) + s) :

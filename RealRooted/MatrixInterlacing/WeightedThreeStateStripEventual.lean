@@ -143,18 +143,14 @@ theorem weightedStripPhase_continuousOn_of_lt_one {rho e : ℝ} (hrho : 0 < rho)
 /-- For `e ≤ 1`, the phase at the upper endpoint is `n pi / 2`. -/
 theorem weightedStripPhase_rho_of_le_one {rho e : ℝ} (hrho : 0 < rho) (he : e ≤ 1) (n : ℕ) :
     weightedStripPhase rho e n rho = n * Real.pi / 2 := by
-  have hA : weightedStripAmplitude rho e rho = e := by
-    unfold weightedStripAmplitude
-    field_simp [hrho.ne']
-    ring
+  have hA : weightedStripAmplitude rho e rho = e :=
+    (div_eq_iff (ne_of_gt (by linarith))).2 (by ring)
   have hL : weightedStripPhaseRoot rho rho = (rho * Real.sqrt rho : ℝ) * Complex.I := by
-    have hc : (3 * rho + rho) / 4 = rho := by ring
-    apply Complex.ext <;> simp [weightedStripPhaseRoot, hc]
+    apply Complex.ext <;> simp [weightedStripPhaseRoot, show (3 * rho + rho) / 4 = rho by ring]
   have hB : weightedStripPhaseAmplitude rho e rho = ((1 - e) / 2 : ℝ) := by
     apply Complex.ext <;> simp [weightedStripPhaseAmplitude, hA]
-  rw [weightedStripPhase, hL, hB,
-    Complex.arg_real_mul _ (mul_pos hrho (Real.sqrt_pos.mpr hrho)), Complex.arg_I,
-    Complex.arg_ofReal_of_nonneg (by linarith : 0 ≤ (1 - e) / 2)]
+  rw [weightedStripPhase, hL, hB, Complex.arg_real_mul _ (mul_pos hrho (Real.sqrt_pos.mpr hrho)),
+    Complex.arg_I, Complex.arg_ofReal_of_nonneg (by linarith : 0 ≤ (1 - e) / 2)]
   ring
 
 /-- For `e < 1`, the first passage through `(j+1) pi` and the preceding last passage through

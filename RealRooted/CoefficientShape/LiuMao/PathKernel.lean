@@ -658,16 +658,12 @@ theorem Cmat_rr2 (ha : GLC a) (hb : GLC b) (d1 d2 : ℕ) {r₁ r₂ s₁ s₂ : 
     (hr : r₁ < r₂) (hs : s₁ < s₂) :
     Cmat a b d1 d2 r₁ s₁ * Cmat a b d1 d2 r₂ s₂ ≤ Cmat a b d1 d2 r₁ s₂ * Cmat a b d1 d2 r₂ s₁ := by
   set M : ℕ → ℕ → ℝ := fun r j => ∑ i ∈ range (d2 + 1), toep a r i * Hk d1 d2 i j with hM
-  have hMrr : ∀ j j', j < j' → M r₁ j * M r₂ j' ≤ M r₁ j' * M r₂ j := by
-    intro j j' hjj
-    exact cauchyBinet_rr2 (range (d2 + 1)) (toep a r₁) (toep a r₂)
-      (fun i => Hk d1 d2 i j) (fun i => Hk d1 d2 i j')
-      (fun i _ i' _ hii => ha.toep_tp2 hr hii)
-      (fun i _ i' _ hii => by have := Hk_rr2 d1 d2 hii hjj; linarith)
-  have key := cauchyBinet_rr2 (range (d1 + 1)) (toep b s₁) (toep b s₂)
-    (M r₁) (M r₂) (fun j _ j' _ hjj => hb.toep_tp2 hs hjj) (fun j _ j' _ hjj => hMrr j j' hjj)
+  have hMrr : ∀ j j', j < j' → M r₁ j * M r₂ j' ≤ M r₁ j' * M r₂ j := fun j j' hjj =>
+    cauchyBinet_rr2 _ (toep a r₁) (toep a r₂) _ _ (fun i _ i' _ hii => ha.toep_tp2 hr hii)
+      fun i _ i' _ hii => (Hk_rr2 d1 d2 hii hjj).trans_eq (mul_comm _ _)
   simp only [Cmat_eq_sum_M]
-  linarith
+  linarith [cauchyBinet_rr2 (range (d1 + 1)) (toep b s₁) (toep b s₂) (M r₁) (M r₂)
+    (fun j _ j' _ hjj => hb.toep_tp2 hs hjj) fun j _ j' _ hjj => hMrr j j' hjj]
 
 /-- Column `s` of `C` is a convolution of `a` with an LC-NIZ sequence. -/
 theorem Cmat_col_glc (ha : GLC a) (hb : GLC b) (d1 d2 s : ℕ) :

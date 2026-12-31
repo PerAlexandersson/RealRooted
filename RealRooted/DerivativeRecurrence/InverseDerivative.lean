@@ -305,14 +305,10 @@ private lemma sum_div_sq_eq_seed {lam : Fin k → ℝ} (a : Fin k → ℝ) (hlam
   have hpos : ∀ j, 0 < 1 + lam j * v := fun j ↦ by have := mul_pos (hlam j) hv; linarith
   rw [seed, eval_finsetSum, Finset.sum_div]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  have hP : 0 < ∏ l ∈ Finset.univ.erase j, (1 + lam l * v) :=
-    Finset.prod_pos fun l _ ↦ hpos l
-  have hh : (poleProd lam).eval v =
-      (1 + lam j * v) * ∏ l ∈ Finset.univ.erase j, (1 + lam l * v) := by
-    simp only [poleProd, eval_prod, eval_add, eval_one, eval_mul, eval_C, eval_X]
-    exact (Finset.mul_prod_erase _ (fun l ↦ 1 + lam l * v) (Finset.mem_univ j)).symm
-  simp only [hh, eval_mul, eval_C, eval_pow, eval_prod, eval_add, eval_one, eval_X]
-  rw [mul_pow, mul_div_mul_right _ _ (pow_ne_zero 2 hP.ne')]
+  have hP := Finset.prod_pos fun l (_ : l ∈ Finset.univ.erase j) ↦ hpos l
+  simp only [poleProd, eval_mul, eval_C, eval_pow, eval_prod, eval_add, eval_one, eval_X]
+  rw [← Finset.mul_prod_erase _ (fun l ↦ 1 + lam l * v) (Finset.mem_univ j), mul_pow,
+    mul_div_mul_right _ _ (pow_ne_zero 2 hP.ne')]
 
 /-- **Base case** of the inverse derivatives: `U' = -(A / v^{θ+1}) G₁`, i.e. `G₁ = dU/dx`. -/
 theorem hasDerivAt_mixture {θ v : ℝ} (a : Fin k → ℝ) {lam : Fin k → ℝ} (hθ : 0 < θ)
