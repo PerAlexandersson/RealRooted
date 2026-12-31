@@ -181,20 +181,14 @@ theorem tendsto_wassersteinEDist_of_tendsto_of_ae_mem_Icc {ι : Type*} {l : Filt
     (Eventually.of_forall fun i => ((monotone_cdf _).measurable.sub
       (monotone_cdf _).measurable).eNorm)
     (hs.mono fun i hi => ae_of_all _ (enorm_cdf_sub_le_indicator hi hμ))
-    (by
-      rw [lintegral_indicator_one measurableSet_Icc, Real.volume_Icc]
-      exact ENNReal.ofReal_ne_top)
-    ?_
-  have hc : ∀ᵐ s ∂(volume : Measure ℝ), ContinuousAt (cdf μ) s :=
-    ae_iff.2 ((monotone_cdf _).countable_not_continuousAt.measure_zero _)
-  filter_upwards [hc] with s hs
+    (by simp [lintegral_indicator_one measurableSet_Icc]) ?_
+  filter_upwards [ae_iff.2 ((monotone_cdf (μ : Measure ℝ)).countable_not_continuousAt.measure_zero
+    volume)] with s hs
   have hlim := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' h
     (E := Iic s) (by rw [frontier_Iic]; exact measure_singleton_of_continuousAt hs)
-  have hF : Tendsto (fun i => cdf (μs i : Measure ℝ) s) l (𝓝 (cdf (μ : Measure ℝ) s)) := by
-    simp only [cdf_eq_real, measureReal_def]
-    exact (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp hlim
-  have h0 := (hF.sub_const (cdf (μ : Measure ℝ) s)).eNorm
-  rwa [sub_self, eNorm_zero] at h0
+  simpa [cdf_eq_real, measureReal_def] using
+    (((ENNReal.tendsto_toReal (measure_ne_top _ _)).comp hlim).sub_const
+      ((μ : Measure ℝ) (Iic s)).toReal).eNorm
 
 /-! ### `W₁` convergence of ordered Bell and diamond-product root laws -/
 

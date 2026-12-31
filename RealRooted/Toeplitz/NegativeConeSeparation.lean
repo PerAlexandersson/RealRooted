@@ -148,23 +148,15 @@ private theorem mem_Ioo_of_eval_pos {A B δ x rm rp ρ θ sp sm z : ℝ} (hB : 0
   rw [hfac] at hpos
   simp only [eval_mul, eval_add, eval_sub, eval_C, eval_X, eval_pow] at hpos
   have hsin : 0 < sin θ := sin_pos_of_pos_of_lt_pi hθ0 hθ
-  have hq : 0 < z ^ 2 - 2 * ρ * cos θ * z + ρ ^ 2 := by
-    have : z ^ 2 - 2 * ρ * cos θ * z + ρ ^ 2 = (z - ρ * cos θ) ^ 2 + (ρ * sin θ) ^ 2 := by
-      linear_combination -ρ ^ 2 * cos_sq_add_sin_sq θ
-    rw [this]
-    positivity
+  have hq : 0 < z ^ 2 - 2 * ρ * cos θ * z + ρ ^ 2 :=
+    (show 0 < (z - ρ * cos θ) ^ 2 + (ρ * sin θ) ^ 2 by positivity).trans_eq
+      (by linear_combination ρ ^ 2 * cos_sq_add_sin_sq θ)
   have hK : 0 < B * (z + rm) * (z ^ 2 - 2 * ρ * cos θ * z + ρ ^ 2) * (z + sm) := by positivity
   have hneg : (z - rp) * (z - sp) < 0 := by
-    have : 0 < B * (z + rm) * (z ^ 2 - 2 * ρ * cos θ * z + ρ ^ 2) * (z + sm) *
-        (-((z - rp) * (z - sp))) := by linarith
-    linarith [pos_of_mul_pos_right this hK.le]
-  constructor
-  · by_contra h
+    by_contra h
     push Not at h
-    nlinarith
-  · by_contra h
-    push Not at h
-    nlinarith
+    nlinarith [mul_nonneg hK.le h]
+  exact ⟨lt_of_not_ge fun h => by nlinarith, lt_of_not_ge fun h => by nlinarith⟩
 
 /-- The separation inequalities for `ρ ≥ 1`, from the certificate. -/
 private theorem sep_ineqs_of_roots {A B δ x rm rp ρ θ sp sm : ℝ} (hB : 0 < B) (hδ : 0 ≤ δ)

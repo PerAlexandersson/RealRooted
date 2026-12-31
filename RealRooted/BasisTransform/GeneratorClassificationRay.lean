@@ -410,21 +410,13 @@ private theorem coeff_raySemigroupBasis (a b t : ℝ) (n : ℕ) {d : ℕ} (hd : 
       simp [rayWeight, h]
   | succ d ih =>
       have hrec := coeff_of_ode (raySemigroupBasis_differential a b t n) (n - (d + 1))
-      rw [show n - (d + 1) + 1 = n - d by lia, ih (by lia)] at hrec
-      have hcast : ((n - (d + 1) : ℕ) : ℝ) = n - (d + 1) := by
-        rw [Nat.cast_sub hd]
-        push_cast
-        ring
-      rw [hcast] at hrec
-      have hd1 : ((d : ℝ) + 1) ≠ 0 := by positivity
-      have hf : (d.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr d.factorial_ne_zero
-      apply mul_left_cancel₀ hd1
-      rw [show ((d : ℝ) + 1) * (raySemigroupBasis a b t n).coeff (n - (d + 1)) =
-        ((n : ℝ) - (n - (d + 1))) * (raySemigroupBasis a b t n).coeff (n - (d + 1)) by ring,
-        hrec, rayWeight_succ, Nat.factorial_succ]
+      rw [show n - (d + 1) + 1 = n - d by lia, ih (by lia), Nat.cast_sub hd] at hrec
+      push_cast at hrec
+      apply mul_left_cancel₀ (by positivity : ((d : ℝ) + 1) ≠ 0)
+      rw [rayWeight_succ, Nat.factorial_succ]
       push_cast
-      field_simp
-      ring
+      field_simp at hrec ⊢
+      linear_combination hrec
 
 private theorem finiteEndomorphismExp_X_pow_ray {Λ : Module.End ℝ ℝ[X]} {N : ℕ} {a b : ℝ}
     (hΛ : ∀ m ≤ N, Λ (X ^ m) = C ((m : ℝ) * (a + b * ((m : ℝ) - 1))) * X ^ (m - 1))

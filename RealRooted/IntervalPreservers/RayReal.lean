@@ -53,27 +53,17 @@ theorem mapsRealRootedIn_ray_iff_tests_proper (T : ℝ[X] →ₗ[ℝ] ℝ[X]) (N
     MapsRealRootedIn T N (Iic 0) J ↔
       ∀ k m : ℕ, k + m ≤ N → ∀ t : ℝ, 0 ≤ t →
         T (X ^ k * (X + C t) ^ m) = 0 ∨ IsRealRootedIn J (T (X ^ k * (X + C t) ^ m)) := by
-  constructor
-  · intro h k m hkm t ht
-    exact h _ (by rw [real_rayTest_degree]; exact hkm) (real_rayTest_rooted k m t ht)
-  · intro h p hpd hp
-    let V := extend N (complexOperator N T)
-    have htests : RayTests N J V := by
-      intro k m hkm t ht
-      have heq : complexify (X ^ k * (X + C t) ^ m) =
-          X ^ k * (X + C (t : ℂ)) ^ m := by simp [complexify]
-      change Admissible J (extend N (complexOperator N T) _)
-      rw [← heq, extend_complexOperator N T _ (by rw [real_rayTest_degree]; exact hkm)]
-      exact (admissible_complexify_iff J _).mpr (h k m hkm t ht)
-    have hcdeg : (complexify p).natDegree ≤ N := by
-      change (p.map Complex.ofRealHom).natDegree ≤ N
-      rw [natDegree_map]
-      exact hpd
-    have hcroot := (admissible_complexify_iff (Iic (0 : ℝ)) p).mpr (Or.inr hp)
-    have hout := (complex_ray_iff_tests_proper N J hJ V).mpr htests (complexify p) hcdeg hcroot
-    change Admissible J (extend N (complexOperator N T) (complexify p)) at hout
-    rw [extend_complexOperator N T p hpd] at hout
-    exact (admissible_complexify_iff J (T p)).mp hout
+  refine ⟨fun h k m hkm t ht => h _ (by rw [real_rayTest_degree]; exact hkm)
+    (real_rayTest_rooted k m t ht), fun h p hpd hp => ?_⟩
+  have htests : RayTests N J (extend N (complexOperator N T)) := by
+    intro k m hkm t ht
+    rw [← show complexify (X ^ k * (X + C t) ^ m) = X ^ k * (X + C (t : ℂ)) ^ m by
+        simp [complexify],
+      extend_complexOperator N T _ (by rw [real_rayTest_degree]; exact hkm)]
+    exact (admissible_complexify_iff J _).mpr (h k m hkm t ht)
+  have hout := (complex_ray_iff_tests_proper N J hJ _).mpr htests (complexify p)
+    (natDegree_map_le.trans hpd) ((admissible_complexify_iff (Iic (0 : ℝ)) p).mpr (Or.inr hp))
+  rwa [extend_complexOperator N T p hpd, admissible_complexify_iff] at hout
 
 /-- The real whole-ring half-line criterion (`thm:ray`). -/
 theorem real_ray_all_iff_tests_proper (T : ℝ[X] →ₗ[ℝ] ℝ[X]) (J : Set ℝ)

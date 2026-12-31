@@ -158,17 +158,10 @@ theorem affineOrderTwoMap_roots_mem_Icc_of_closedDisk {β K η s : ℝ} (hK : 0 
       affineOrderTwoBasis_zero, mul_one, IsRoot.def, eval_C] at hr
     exact hp0 (by rw [eq_C_of_natDegree_eq_zero hp, hr, C_0])
   by_contra hI
-  have hw : 2 * √K < |r + 2 * β| := by
-    rw [Set.mem_Icc, not_and_or, not_le, not_le] at hI
-    rcases hI with h | h
-    · rw [abs_of_neg (by linarith)]
-      linarith
-    · rw [abs_of_pos (by linarith)]
-      linarith
-  obtain ⟨m, hm, hmw⟩ := exists_charPoint_of_lt_abs hK hw
-  refine affineOrderTwoMap_eval_ne_zero hK hcond hp hroots hm ?_
-  rw [hmw, add_sub_cancel_right]
-  exact hr
+  rw [Set.mem_Icc, not_and_or, not_le, not_le] at hI
+  obtain ⟨m, hm, hmw⟩ := exists_charPoint_of_lt_abs hK (w := r + 2 * β)
+    (lt_abs.2 (hI.symm.imp (fun h => by linarith) fun h => by linarith))
+  exact affineOrderTwoMap_eval_ne_zero hK hcond hp hroots hm (by rwa [hmw, add_sub_cancel_right])
 
 /-- The repeated input `(u + β) ^ n` at the two endpoints of `I`. -/
 private theorem affineOrderTwoMap_pow_eval_endpoint {β K : ℝ} (η s : ℝ) (hK : 0 < K) (n : ℕ)

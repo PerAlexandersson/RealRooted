@@ -49,24 +49,18 @@ theorem complexAffineInput_test (a b : ℝ) (hab : a < b) (i j m : ℕ) (t : ℝ
       (((b - a : ℝ) : ℂ)⁻¹ ^ (i + j + m)) •
         ((X - C (a : ℂ)) ^ i * (X - C (b : ℂ)) ^ j *
           (X - C ((a + (b - a) * t : ℝ) : ℂ)) ^ m) := by
-  have hL : ((b - a : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (sub_pos.mpr hab).ne'
-  have he (v : ℝ) : (X - C (v : ℂ)).comp
-      (C (((b - a : ℝ) : ℂ)⁻¹) * X + C (-(a : ℂ) / (b - a : ℝ))) =
-      C (((b - a : ℝ) : ℂ)⁻¹) * (X - C ((a + (b - a) * v : ℝ) : ℂ)) := by
-    apply Polynomial.funext
-    intro x
-    simp only [eval_comp, eval_sub, eval_X, eval_C, eval_mul, eval_add,
-      Complex.ofReal_add, Complex.ofReal_mul]
+  have hL : (b : ℂ) - a ≠ 0 := by exact_mod_cast (sub_pos.mpr hab).ne'
+  apply Polynomial.funext
+  intro x
+  have e (c : ℂ) : ((b : ℂ) - a)⁻¹ * x + -(a : ℂ) / ((b : ℂ) - a) - c =
+      ((b : ℂ) - a)⁻¹ * (x - a - ((b : ℂ) - a) * c) := by
     field_simp
     ring
-  have h0 := he 0
-  have h1 := he 1
-  norm_num only [Complex.ofReal_zero, C_0, sub_zero, mul_zero, add_zero] at h0
-  norm_num only [Complex.ofReal_one, C_1, mul_one] at h1
-  rw [show a + (b - a) = b by ring] at h1
-  change Polynomial.comp (_ * _ * _ : ℂ[X]) _ = _
-  rw [mul_comp, mul_comp, pow_comp, pow_comp, pow_comp, h0, h1, he t]
-  simp only [mul_pow, smul_eq_C_mul, map_pow, pow_add, map_mul]
+  have e0 := (sub_zero _).symm.trans (e 0)
+  simp only [complexAffineInput, LinearMap.coe_mk, AddHom.coe_mk, eval_comp, eval_mul, eval_pow,
+    eval_sub, eval_X, eval_C, eval_add, eval_one, eval_smul, smul_eq_mul, Complex.ofReal_add,
+    Complex.ofReal_mul, Complex.ofReal_sub]
+  rw [e 1, e t, e0, mul_pow, mul_pow, mul_pow]
   ring
 
 /-- The forward substitution sends complex inputs supported on `[a,b]`

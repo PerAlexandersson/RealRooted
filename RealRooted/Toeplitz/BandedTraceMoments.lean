@@ -232,29 +232,17 @@ private theorem norm_laurentSection_pow_apply_le (Q : ℂ[X]) (r n k : ℕ) (i j
 /-- At most `2K` indices of `Fin n` lie within distance `K` of the boundary. -/
 private theorem card_filter_boundary_le (n K : ℕ) :
     (Finset.univ.filter fun i : Fin n => ¬(K ≤ (i : ℕ) ∧ (i : ℕ) + K < n)).card ≤ 2 * K := by
-  have h := Finset.card_le_card_of_injOn
-    (s := Finset.univ.filter fun i : Fin n => ¬(K ≤ (i : ℕ) ∧ (i : ℕ) + K < n))
-    (t := Finset.range (2 * K))
-    (fun i : Fin n => if (i : ℕ) < K then (i : ℕ) else (i : ℕ) + 2 * K - n)
-    (fun i hi => by
-      simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hi
-      simp only [Finset.coe_range, Set.mem_Iio]
-      have := i.isLt
-      split_ifs with h
-      · lia
-      · lia)
-    (fun i hi l hl hil => by
-      simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hi hl
-      have := i.isLt
-      have := l.isLt
-      refine Fin.ext ?_
-      simp only at hil
-      split_ifs at hil with h1 h2 h2
-      · exact hil
-      · lia
-      · lia
-      · lia)
-  simpa using h
+  set A : Finset (Fin n) := Finset.univ.filter fun i => (i : ℕ) < K
+  have hA : A.card ≤ K := by simp [A, Fin.card_filter_val_lt]
+  refine (Finset.card_le_card (t := A ∪ A.image Fin.rev) fun i hi => ?_).trans
+    ((Finset.card_union_le _ _).trans ((add_le_add hA (Finset.card_image_le.trans hA)).trans_eq
+      (two_mul K).symm))
+  by_cases h : (i : ℕ) < K
+  · simp [A, h]
+  · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
+    have := Fin.val_rev i
+    simp only [A, Finset.mem_union, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact Or.inr ⟨i.rev, by lia, by simp⟩
 
 /-- **Trace moments.** For every banded symbol `b(z) = Q(z) / z^r`,
 `tr (T_n(b) ^ k) / n → CT b(z) ^ k`. -/

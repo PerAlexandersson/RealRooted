@@ -77,22 +77,15 @@ theorem Admissible.norm_coeff_le {J : Set ℝ} {p : ℂ[X]} (hp : Admissible J p
   · simp
   let q := p.leadingCoeff⁻¹ • p
   have hq : q.Monic := by
-    rw [show q = p * C p.leadingCoeff⁻¹ by simp [q, smul_eq_C_mul, mul_comm]]
-    exact monic_mul_leadingCoeff_inv hp0
-  have hqD : q.natDegree ≤ D := (natDegree_smul_le _ _).trans hD
-  have hroots : ∀ z ∈ (q.map (RingHom.id ℂ)).roots, ‖z‖ ≤ B := by
-    intro z hz
-    have hq0 : q ≠ 0 := hq.ne_zero
-    have hz' : q.IsRoot z := (mem_roots hq0).mp (by simpa using hz)
-    have hzroot : p.IsRoot z := by
-      simpa [q, Polynomial.IsRoot, eval_smul, leadingCoeff_ne_zero.mpr hp0] using hz'
-    obtain ⟨x, hx, rfl⟩ := (hp.resolve_left hp0) z hzroot
+    simpa [q, smul_eq_C_mul, mul_comm] using monic_mul_leadingCoeff_inv hp0
+  have hroots : ∀ z ∈ (q.map (RingHom.id ℂ)).roots, ‖z‖ ≤ B := fun z hz => by
+    obtain ⟨x, hx, rfl⟩ := (hp.resolve_left hp0) z (by
+      simpa [q, mem_roots', IsRoot.def, eval_smul, leadingCoeff_ne_zero.mpr hp0, hp0] using hz)
     exact hB x hx
   have hbound := coeff_bdd_of_roots_le (RingHom.id ℂ) hq
-    (by simpa using IsAlgClosed.splits q) hqD hroots k
-  have hcoeff : p.coeff k = p.leadingCoeff * q.coeff k := by
-    simp [q, leadingCoeff_ne_zero.mpr hp0]
-  rw [hcoeff, norm_mul]
+    (by simpa using IsAlgClosed.splits q) ((natDegree_smul_le _ _).trans hD) hroots k
+  rw [show ‖p.coeff k‖ = ‖p.leadingCoeff‖ * ‖q.coeff k‖ by
+    simp [q, leadingCoeff_ne_zero.mpr hp0]]
   exact mul_le_mul_of_nonneg_left (by simpa using hbound) (norm_nonneg _)
 
 end

@@ -143,22 +143,16 @@ private theorem morrisNormalizedWeight_eq (K : Type*) [Field K] (m : ℕ) :
     simp only [morrisNormalizedWeight, IteratedLaurentSeries.monomial, morrisVandermonde,
       Fin.prod_univ_zero, one_pow, inv_one, mul_one]
   | succ m ih =>
-    have ha : (fun i : Fin m => (morrisStaircaseExp (m + 1) i.castSucc : ℤ)) =
-        (fun i => (morrisStaircaseExp m i : ℤ)) + fun _ => 2 := by
-      funext i
+    have hs (i : Fin m) : morrisStaircaseExp (m + 1) i.castSucc = morrisStaircaseExp m i + 2 := by
       have := i.isLt
-      simp only [morrisStaircaseExp, Fin.val_castSucc, Pi.add_apply]
+      simp only [morrisStaircaseExp, Fin.val_castSucc]
       lia
-    have hl : (morrisStaircaseExp (m + 1) (Fin.last m) : ℤ) = 0 := by
-      simp [morrisStaircaseExp]
-    have h2 : IteratedLaurentSeries.monomial (K := K) m (fun _ => (2 : ℤ)) =
-        ∏ i, IteratedLaurentSeries.X m i ^ 2 := by
-      simp only [IteratedLaurentSeries.monomial]
-      exact prod_congr rfl fun i _ => zpow_ofNat _ 2
-    rw [morrisNormalizedWeight, ih, IteratedLaurentSeries.monomial_succ, ha, hl,
-      IteratedLaurentSeries.monomial_add, h2, morrisVandermonde_succ]
-    simp only [morrisFactor, map_mul, map_prod, map_pow, map_inv₀, mul_pow, mul_inv,
-      prod_mul_distrib, prod_inv_distrib, HahnSeries.single_zero_one, prod_pow]
+    have hl : morrisStaircaseExp (m + 1) (Fin.last m) = 0 := by simp [morrisStaircaseExp]
+    rw [morrisNormalizedWeight, ih, IteratedLaurentSeries.monomial_succ, morrisVandermonde_succ]
+    simp only [morrisFactor, IteratedLaurentSeries.monomial, hs, hl, Nat.cast_add, Nat.cast_ofNat,
+      Nat.cast_zero, zpow_add₀ (IteratedLaurentSeries.X_ne_zero (K := K) m _), map_mul,
+      map_prod, map_pow, map_zpow₀, zpow_ofNat, map_inv₀, mul_pow, mul_inv, prod_mul_distrib,
+      prod_inv_distrib, HahnSeries.single_zero_one, prod_pow]
     ring
 
 /-! ### The coefficient weights -/
@@ -655,22 +649,16 @@ theorem map_morrisConstantTermPolynomial_mem_downset {m q : ℕ} (hq : 2 * (m - 
   rw [MvPolynomial.eq_sum_msymm hsym hhom]
   refine Submodule.sum_mem _ fun mu _ => ?_
   by_cases hc : MvPolynomial.msymmCoeff P mu = 0
-  · rw [hc, zero_smul]
-    exact Submodule.zero_mem _
-  obtain ⟨s, hs, hcoeff⟩ : ∃ s : Sym (Fin q) (m * (m - 1)), Nat.Partition.ofSym s = mu ∧
-      P.coeff (Multiset.toFinsupp s.1) ≠ 0 := by
-    by_cases hne : Nonempty {s : Sym (Fin q) (m * (m - 1)) // Nat.Partition.ofSym s = mu}
-    · obtain ⟨⟨s, hs⟩⟩ := hne
-      refine ⟨s, hs, ?_⟩
-      rwa [← MvPolynomial.msymmCoeff_eq_coeff hsym s, hs]
-    · exact (hc (by simp [MvPolynomial.msymmCoeff, hne])).elim
-  have hF : (morrisConstantTermPolynomial m q).coeff (Multiset.toFinsupp s.1) ≠ 0 :=
-    fun h => hcoeff (by rw [MvPolynomial.coeff_map, h, map_zero])
-  have hle : mu ≤ morrisLambda m := hs ▸ ofSym_le_morrisLambda hq s hF
-  have hcard : mu.parts.card ≤ q := by
-    rw [← hs]
-    simpa using MvPolynomial.card_parts_ofSym_le s
-  exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨mu, hle, hcard⟩, rfl⟩)
+  · simp [hc]
+  obtain ⟨⟨s, rfl⟩⟩ :
+      Nonempty {s : Sym (Fin q) (m * (m - 1)) // Nat.Partition.ofSym s = mu} := by
+    by_contra hne
+    exact hc (by simp [MvPolynomial.msymmCoeff, hne])
+  have hF : (morrisConstantTermPolynomial m q).coeff (Multiset.toFinsupp s.1) ≠ 0 := fun h =>
+    hc (by rw [MvPolynomial.msymmCoeff_eq_coeff hsym s, MvPolynomial.coeff_map, h, map_zero])
+  have hcard := MvPolynomial.card_parts_ofSym_le s
+  exact Submodule.smul_mem _ _ (Submodule.subset_span
+    ⟨⟨_, ofSym_le_morrisLambda hq s hF, by simpa using hcard⟩, rfl⟩)
 
 private theorem sum_part_fin_eq {N q : ℕ} (mu : N.Partition) (hmu : mu.parts.card ≤ q) :
     ∑ i : Fin q, mu.part i = N := by

@@ -152,26 +152,19 @@ differentiation, gives a PF row. -/
 theorem rise (M : ℕ) (hf : IsPFRow f) :
     IsPFRow fun k => integerFactorial ((k : ℤ) + M) * reciprocalFactorial (k : ℤ) * f k := by
   obtain ⟨p, hp, hpc⟩ := hf
-  have hd : ∀ (m : ℕ) {q : ℝ[X]}, IsPFPolynomial q → IsPFPolynomial (derivative^[m] q) := by
-    intro m
+  have hd (m : ℕ) : ∀ {q : ℝ[X]}, IsPFPolynomial q → IsPFPolynomial (derivative^[m] q) := by
     induction m with
-    | zero => exact fun h => h
-    | succ m ih =>
-      intro q h
-      rw [Function.iterate_succ_apply]
-      exact ih h.derivative
-  have hX : IsPFPolynomial (X ^ M * p) := (isPFPolynomial_X_pow M).mul hp
-  refine ⟨derivative^[M] (X ^ M * p), hd M hX, fun k => ?_⟩
+    | zero => exact id
+    | succ m ih => exact fun h => ih h.derivative
+  refine ⟨derivative^[M] (X ^ M * p), hd M ((isPFPolynomial_X_pow M).mul hp), fun k => ?_⟩
   have hk : ((k : ℤ) + M).toNat = k + M := by lia
   rw [coeff_iterate_derivative, coeff_X_pow_mul, hpc, nsmul_eq_mul]
   beta_reduce
   rw [integerFactorial_of_nonneg (by positivity), reciprocalFactorial_of_nonneg (by positivity),
     hk, Int.toNat_natCast]
-  have h := Nat.factorial_mul_descFactorial (Nat.le_add_left M k)
-  rw [Nat.add_sub_cancel] at h
   have hc : ((k + M).factorial : ℝ) = k.factorial * ((k + M).descFactorial M : ℝ) := by
-    exact_mod_cast h.symm
-  have hz : (k.factorial : ℝ) ≠ 0 := by positivity
+    simpa using (congrArg (Nat.cast (R := ℝ))
+      (Nat.factorial_mul_descFactorial (Nat.le_add_left M k))).symm
   push_cast
   rw [hc]
   field_simp

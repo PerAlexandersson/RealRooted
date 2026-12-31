@@ -65,23 +65,14 @@ private lemma factor_eq_norm_mul_exp {z : ℂ} (hz : z.re ≠ 0) (r : ℝ) :
   rw [hre, him] at hnorm
   unfold factorAngle
   split_ifs with h
-  · have ha : 0 < -z.re := by linarith
-    have hs := sqrt_sq_add_sq_eq ha (r - z.im)
-    have hpos : 0 < √(1 + ((r - z.im) / -z.re) ^ 2) := Real.sqrt_pos.mpr (by positivity)
-    apply Complex.ext
-    · rw [re_ofReal_mul, exp_ofReal_mul_I_re, Real.cos_arctan, hnorm, hs, hre]
-      field_simp
-    · rw [im_ofReal_mul, exp_ofReal_mul_I_im, Real.sin_arctan, hnorm, hs, him]
-      field_simp
-  · have ha : 0 < z.re := lt_of_le_of_ne (not_lt.mp h) (Ne.symm hz)
-    have hs := sqrt_sq_add_sq_eq ha (r - z.im)
-    have hpos : 0 < √(1 + ((r - z.im) / z.re) ^ 2) := Real.sqrt_pos.mpr (by positivity)
+  · have hs := sqrt_sq_add_sq_eq (by linarith : 0 < -z.re) (r - z.im)
+    apply Complex.ext <;> simp only [re_ofReal_mul, im_ofReal_mul, exp_ofReal_mul_I_re,
+      exp_ofReal_mul_I_im, Real.cos_arctan, Real.sin_arctan, hnorm, hs, hre, him] <;> field_simp
+  · have hs := sqrt_sq_add_sq_eq (lt_of_le_of_ne (not_lt.mp h) (Ne.symm hz)) (r - z.im)
     rw [neg_sq] at hnorm
-    apply Complex.ext
-    · rw [re_ofReal_mul, exp_ofReal_mul_I_re, Real.cos_pi_sub, Real.cos_arctan, hnorm, hs, hre]
-      field_simp
-    · rw [im_ofReal_mul, exp_ofReal_mul_I_im, Real.sin_pi_sub, Real.sin_arctan, hnorm, hs, him]
-      field_simp
+    apply Complex.ext <;> simp only [re_ofReal_mul, im_ofReal_mul, exp_ofReal_mul_I_re,
+      exp_ofReal_mul_I_im, Real.cos_pi_sub, Real.sin_pi_sub, Real.cos_arctan, Real.sin_arctan,
+      hnorm, hs, hre, him] <;> field_simp
 
 /-- Polar form of a product of factors `I * r - z` with `Re z ≠ 0`. -/
 private lemma prod_factor_eq (s : Multiset ℂ) (hs : ∀ z ∈ s, z.re ≠ 0) (r : ℝ) :

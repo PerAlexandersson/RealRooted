@@ -60,24 +60,18 @@ theorem normalized_weight_tendsto_zero (u : ℕ → List ℝ)
     (hanchor : Tendsto (fun k => (weights (u k)).coeff a) atTop (𝓝 A))
     (hshift : Tendsto (fun k => (weights (u k)).coeff (j + a - i)) atTop (𝓝 0)) :
     Tendsto (fun k => (weights (u k)).coeff j / L k) atTop (𝓝 0) := by
-  have hpos : ∀ᶠ k in atTop, 0 < (weights (u k)).coeff a :=
-    (tendsto_order.mp hanchor).1 0 hA
   apply squeeze_zero' (Filter.Eventually.of_forall fun k =>
     div_nonneg (weights_nonneg (u k) (hu k) j) (hL k).le)
       (g := fun k => C * (weights (u k)).coeff (j + a - i) /
         (weights (u k)).coeff a)
-  · filter_upwards [hpos] with k hk
-    have hcross := div_le_div_of_nonneg_right
-      (weights_cross_le_of_between (u k) (hu k) j i a hbetween) (hL k).le
-    have hcross' : (weights (u k)).coeff j / L k * (weights (u k)).coeff a ≤
-        ((weights (u k)).coeff i / L k) * (weights (u k)).coeff (j + a - i) := by
-      convert hcross using 1 <;> ring
-    exact ((le_div_iff₀ hk).mpr hcross').trans
-      (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (hbound k)
-        (weights_nonneg (u k) (hu k) (j + a - i))) hk.le)
-  · have hc : Tendsto (fun _ : ℕ => C) atTop (𝓝 C) := tendsto_const_nhds
-    have h := (hc.mul hshift).div hanchor hA.ne'
-    simpa only [Pi.div_def, mul_zero, zero_div] using h
+  · filter_upwards [(tendsto_order.mp hanchor).1 0 hA] with k hk
+    have h1 := weights_cross_le_of_between (u k) (hu k) j i a hbetween
+    have h2 := mul_le_mul_of_nonneg_right (hbound k) (weights_nonneg (u k) (hu k) (j + a - i))
+    rw [div_mul_eq_mul_div, div_le_iff₀ (hL k)] at h2
+    rw [le_div_iff₀ hk, div_mul_eq_mul_div, div_le_iff₀ (hL k)]
+    linarith
+  · simpa only [Pi.div_def, mul_zero, zero_div] using
+      ((tendsto_const_nhds (x := C)).mul hshift).div hanchor hA.ne'
 
 end
 

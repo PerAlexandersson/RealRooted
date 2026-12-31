@@ -127,28 +127,18 @@ theorem exists_sign_change_of_hasDerivAt {f : ℝ → ℝ} {f' x : ℝ} (hf : Ha
     (hx : f x = 0) (hf' : f' ≠ 0) :
     ∀ ε > 0, ∃ s, 0 < s ∧ s < ε ∧ f (x + s) * f (x - s) < 0 := by
   intro ε hε
-  have ht := hasDerivAt_iff_tendsto_slope_zero.1 hf
-  have hpos : 0 < f' * f' := mul_self_pos.2 hf'
-  have hev := (ht.mul_const f').eventually (lt_mem_nhds hpos)
-  rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
-  obtain ⟨δ, hδ, hδP⟩ := hev
-  set s := min ε δ / 2 with hs
-  have hs0 : 0 < s := by positivity
-  have hsε : s < ε := by have := min_le_left ε δ; linarith
-  have hsδ : s < δ := by have := min_le_right ε δ; linarith
-  have h1 := hδP (y := s) (by rw [Real.dist_eq, sub_zero, abs_of_pos hs0]; exact hsδ) hs0.ne'
-  have h2 := hδP (y := -s) (by rw [Real.dist_eq, sub_zero, abs_neg, abs_of_pos hs0]; exact hsδ)
-    (neg_ne_zero.2 hs0.ne')
-  simp only [smul_eq_mul, hx, sub_zero, ← sub_eq_add_neg] at h1 h2
-  refine ⟨s, hs0, hsε, ?_⟩
-  have a1 : 0 < f (x + s) * f' := by
-    have := mul_pos hs0 h1
-    rwa [show s * (s⁻¹ * f (x + s) * f') = f (x + s) * f' by field_simp] at this
-  have a2 : f (x - s) * f' < 0 := by
-    have := mul_pos hs0 h2
-    rw [show s * ((-s)⁻¹ * f (x - s) * f') = -(f (x - s) * f') by field_simp] at this
-    linarith
-  nlinarith [mul_neg_of_pos_of_neg a1 a2]
+  have hn : Tendsto Neg.neg (𝓝[>] (0 : ℝ)) (𝓝[<] 0) :=
+    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+      ((continuous_neg.tendsto' 0 0 neg_zero).mono_left nhdsWithin_le_nhds)
+      (eventually_nhdsWithin_of_forall fun s hs => neg_neg_of_pos hs)
+  obtain ⟨s, h, hs⟩ := (((hf.tendsto_slope_zero_right.mul (hf.tendsto_slope_zero_left.comp hn)
+    ).eventually (lt_mem_nhds (mul_self_pos.2 hf'))).and (Ioo_mem_nhdsGT hε)).exists
+  refine ⟨s, hs.1, hs.2, ?_⟩
+  simp only [Function.comp, smul_eq_mul, hx, sub_zero, ← sub_eq_add_neg] at h
+  have := mul_pos (mul_pos hs.1 hs.1) h
+  rw [show s * s * (s⁻¹ * f (x + s) * ((-s)⁻¹ * f (x - s))) = -(f (x + s) * f (x - s)) by
+    field_simp [hs.1.ne']] at this
+  linarith
 
 
 /-- **Crossing lemma.** Let `Φ` be continuous on a neighbourhood `V` of the real point `x`, and

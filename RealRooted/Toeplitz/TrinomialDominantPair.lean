@@ -290,23 +290,14 @@ theorem exists_dominant_conj_pair {ℓ k : ℕ} (hℓ : 2 ≤ ℓ) (hℓk : ℓ 
       ∀ w, (trinomial 0 ℓ k 1 (b : ℂ) 1).IsRoot w → w ≠ z → w ≠ star z → ‖z‖ < ‖w‖ := by
   have hb : b ≠ 0 := by
     rintro rfl
-    rw [zero_pow (by lia), mul_zero] at hsign
-    exact lt_irrefl _ hsign
+    simp [show k ≠ 0 by lia] at hsign
   refine exists_dominant_root_core (by lia) hℓk hcop hb
     (fun x hxk hx => one_lt_abs_of_signed hℓk.le hsign hxk hx) fun x hxk hx => ?_
   by_contra h3
   obtain rfl : ℓ = 2 := by lia
   have hk : Odd k := Nat.coprime_two_left.mp hcop
-  have hx0 : x ≠ 0 := by
-    rintro rfl
-    rw [zero_pow (by lia)] at hxk
-    exact lt_irrefl _ hxk
-  have hbneg : b < 0 := by
-    have : b * x ^ 2 < 0 := by linarith
-    exact neg_of_mul_neg_left this (sq_nonneg x)
-  have hk2 : Odd (k - 2) := by
-    obtain ⟨m, rfl⟩ := hk
-    exact ⟨m - 1, by lia⟩
+  have hbneg : b < 0 := neg_of_mul_neg_left (by linarith : b * x ^ 2 < 0) (sq_nonneg x)
+  have hk2 : Odd (k - 2) := Nat.Odd.sub_even (by lia) hk even_two
   rw [hk2.neg_one_pow] at hsign
   linarith [hk.pow_neg hbneg]
 

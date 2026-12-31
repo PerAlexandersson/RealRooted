@@ -63,24 +63,19 @@ private theorem eval_charpoly_ne_zero_of_det_submatrix_nonneg {A : Matrix n n �
   set D : ℕ → ℝ := fun j => ∑ s ∈ Finset.univ.powersetCard (N - j),
     (A.submatrix (Subtype.val : s → n) Subtype.val).det with hD
   have hnt : (0 : ℝ) < -t := neg_pos.mpr ht
-  have hsum : A.charpoly.eval t =
-      (-1 : ℝ) ^ N * ∑ j ∈ Finset.range (N + 1), D j * (-t) ^ j := by
+  have hsum : A.charpoly.eval t = (-1 : ℝ) ^ N * ∑ j ∈ Finset.range (N + 1), D j * (-t) ^ j := by
     rw [eval_eq_sum_range, A.charpoly_natDegree_eq_dim, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j hj => ?_
     have hjN : j ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
-    have hcoeff := A.charpoly_coeff_eq_sum_minors (N - j) (Nat.sub_le _ _)
-    rw [Nat.sub_sub_self hjN] at hcoeff
+    have hcoeff := Nat.sub_sub_self hjN ▸ A.charpoly_coeff_eq_sum_minors (N - j) (Nat.sub_le _ _)
     rw [hcoeff, show (-1 : ℝ) ^ N = (-1) ^ (N - j) * (-1) ^ j by
       rw [← pow_add, Nat.sub_add_cancel hjN], show t ^ j = (-1 : ℝ) ^ j * (-t) ^ j by
-      rw [← mul_pow]; norm_num]
+      rw [← mul_pow, neg_one_mul, neg_neg]]
     ring
-  have hpos : 0 < ∑ j ∈ Finset.range (N + 1), D j * (-t) ^ j := by
-    refine Finset.sum_pos' (fun j _ => mul_nonneg
-      (Finset.sum_nonneg fun s _ => hA s) (pow_pos hnt j).le)
-      ⟨N, Finset.self_mem_range_succ N, ?_⟩
-    simpa [hD] using pow_pos hnt N
-  rw [hsum]
-  exact mul_ne_zero (pow_ne_zero N (by norm_num)) hpos.ne'
+  have hpos : 0 < ∑ j ∈ Finset.range (N + 1), D j * (-t) ^ j :=
+    Finset.sum_pos' (fun j _ => mul_nonneg (Finset.sum_nonneg fun s _ => hA s) (pow_pos hnt j).le)
+      ⟨N, Finset.self_mem_range_succ N, by simpa [hD] using pow_pos hnt N⟩
+  exact hsum ▸ mul_ne_zero (pow_ne_zero N (by norm_num)) hpos.ne'
 
 omit [Fintype n] in
 /-- **Principal-minor criterion.**  A real symmetric matrix is positive semidefinite if and only

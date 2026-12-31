@@ -149,15 +149,10 @@ theorem eval_charpoly_bandedSymbol_two_eq_schurQuotient (Q : ℂ[X]) (t b₂ s a
     (TauCeti.diagramSchurPoly_mul_alternant (R := ℂ) 4 (YoungDiagram.rect 2 n)
       (by simp only [YoungDiagram.colLen_rect]; split_ifs <;> lia))
   simp only [map_mul, TauCeti.alternant_def, RingHom.map_det, YoungDiagram.betaNumber_def,
-    YoungDiagram.rowLen_rect, RingHom.mapMatrix_apply, Matrix.map, Matrix.of_apply, map_pow,
-    MvPolynomial.eval_X] at hb
-  have hV : Matrix.det !![a ^ 3, c ^ 3, z ^ 3, w ^ 3; a ^ 2, c ^ 2, z ^ 2, w ^ 2;
-      a, c, z, w; 1, 1, 1, 1] ≠ 0 := by
-    rw [Matrix.det_vandermonde_four]
-    simp [sub_ne_zero, *]
-  rw [rectangularSchurQuotient, eq_div_iff hV, ← Matrix.det_transpose, ← Matrix.det_transpose
-    !![a ^ (n + 3), c ^ (n + 3), z ^ (n + 3), w ^ (n + 3);
-      a ^ (n + 2), c ^ (n + 2), z ^ (n + 2), w ^ (n + 2); a, c, z, w; 1, 1, 1, 1]]
+    YoungDiagram.rowLen_rect, RingHom.mapMatrix_apply, Matrix.map] at hb
+  rw [rectangularSchurQuotient, eq_div_iff (by simp [Matrix.det_vandermonde_four, sub_ne_zero, *])]
+  conv_lhs => rw [← Matrix.det_transpose]
+  conv_rhs => rw [← Matrix.det_transpose]
   convert hb using 3 <;> ext i j <;> fin_cases i <;> fin_cases j <;> simp
 
 private theorem ofReal_ne_exp (u θ : ℝ) (hθ : θ ∈ Set.Ioo 0 Real.pi) :

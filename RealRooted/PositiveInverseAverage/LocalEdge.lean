@@ -398,20 +398,13 @@ theorem no_common_root_inverse_shift_of_strict {w s : ι → ℝ} {h : ℝ}
     (-(inverse w s hsum (X * S.comp (X + C h))).derivative.eval x /
       (inverse w s hsum S).derivative.eval x) one_ne_zero
   set q := inverse w s hsum S
-  set p := inverse w s hsum (X * S.comp (X + C h))
   have hq0 : q ≠ 0 := by simpa only [map_zero] using (inverse w s hsum).injective.ne hS
   have hqnd : q.roots.Nodup := (inverse_roots_of_separated hw hsum hs hS hdeg r
     (fun i => (mem_roots hS).mp (hr ▸ Multiset.mem_map_of_mem r (mem_univ_val i)))
     (fun i j hij => by linarith [hgap i j hij])).2.1
   have hq' := eval_derivative_ne_zero_of_nodup hq0 hqnd hqx
-  refine eval_derivative_ne_zero_of_nodup (x := x) (ne_zero_of_natDegree_gt (n := 0) (by lia))
-    hQnd ?_ ?_
-  · simp only [IsRoot.def, eval_add, eval_mul, eval_C, hqx.eq_zero, hpx.eq_zero, mul_zero,
-      add_zero]
-  · simp only [derivative_add, derivative_mul, derivative_C, zero_mul, zero_add, eval_add,
-      eval_mul, eval_C, one_mul]
-    field_simp
-    ring
+  exact eval_derivative_ne_zero_of_nodup (x := x) (ne_zero_of_natDegree_gt (n := 0) (by lia))
+    hQnd (by simp [hqx.eq_zero, hpx.eq_zero]) (by simp [hq'])
 
 /-! ### The weak local edge by approximation -/
 

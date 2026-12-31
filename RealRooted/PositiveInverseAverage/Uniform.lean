@@ -124,20 +124,14 @@ theorem uniformDenominator_mul_logQuotient {h : ℝ} (hh : h ≠ 0) :
         h⁻¹ / (n + 1).factorial * (((n + 1).choose ij.1 : ℝ) * ij.2.factorial * h ^ ij.2 *
           ∫ s in (0 : ℝ)..h, (risingFactorialPolynomial h ij.1).eval (-s)) := by
     intro ij hij
-    have hij' : ij.1 + (ij.2 + 1) = n + 1 := by
-      have := mem_antidiagonal.mp hij
-      lia
+    have hij' : ij.1 + (ij.2 + 1) = n + 1 := by rw [← add_assoc, mem_antidiagonal.mp hij]
     rw [factorial_eq_choose_mul (ij := (ij.1, ij.2 + 1)) hij', Nat.factorial_succ]
     have hc : ((n + 1).choose ij.1 : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by lia)).ne'
-    have h1 : (ij.1.factorial : ℝ) ≠ 0 := by positivity
-    have h2 : (ij.2.factorial : ℝ) ≠ 0 := by positivity
     push_cast
     field_simp
   rw [sum_congr rfl hterm, ← mul_sum, sum_integral_risingFactorialPolynomial]
   split_ifs with hn
-  · subst hn
-    field_simp
-    simp
+  · simp [hn, hh]
   · rw [mul_zero]
 
 /-- **`M = -h z / log(1 - h z)`** for the uniform measure, stated as

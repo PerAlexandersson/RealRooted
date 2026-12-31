@@ -266,27 +266,21 @@ theorem norm_aeval_div_sub_lt {β K : ℝ} (hK : 0 < K) {p : ℝ[X]} (hp : 0 < p
     ‖aeval ((K : ℂ) / μ - β) p‖ < ‖aeval (μ - β) p‖ := by
   set P := p.map (algebraMap ℝ ℂ) with hPdef
   have hP : P.Splits := IsAlgClosed.splits P
-  have hp0 : p ≠ 0 := ne_zero_of_natDegree_gt hp
-  have hP0 : P ≠ 0 := (Polynomial.map_ne_zero_iff (algebraMap ℝ ℂ).injective).2 hp0
-  have hcard : P.roots.card = p.natDegree := by
-    rw [splits_iff_card_roots.1 hP, hPdef, natDegree_map]
+  have hP0 : P ≠ 0 := Polynomial.map_ne_zero (ne_zero_of_natDegree_gt hp)
+  have hcard : P.roots.card = p.natDegree := (splits_iff_card_roots.1 hP).trans (natDegree_map _)
   have hconj : ‖aeval ((K : ℂ) / μ - β) p‖ = ‖aeval ((K : ℂ) / starRingEnd ℂ μ - β) p‖ := by
     rw [← Complex.norm_conj, ← aeval_conj]
     simp [map_sub, map_div₀]
   rw [hconj, ← eval_map_algebraMap, ← eval_map_algebraMap, ← hPdef, hP.eval_eq_prod_roots,
     hP.eval_eq_prod_roots, norm_mul, norm_mul]
   refine mul_lt_mul_of_pos_left ?_ (norm_pos_iff.2 (leadingCoeff_ne_zero.2 hP0))
-  have hle := norm_prod_inv_le (β := β) hK hμ.le P.roots fun z hz => hroots z hz
-  have hpos : 0 < ‖(P.roots.map fun z => μ - β - z).prod‖ := by
-    refine norm_pos_iff.2 (Multiset.prod_ne_zero fun h => ?_)
-    obtain ⟨z, hz, hz0⟩ := Multiset.mem_map.1 h
-    have := hroots z hz
-    rw [show z + β = μ by linear_combination -hz0] at this
-    linarith
-  have hlt : √K ^ P.roots.card < ‖μ‖ ^ P.roots.card :=
-    pow_lt_pow_left₀ hμ (Real.sqrt_nonneg K) (by lia)
-  have hμpos : 0 < ‖μ‖ ^ P.roots.card := pow_pos ((Real.sqrt_nonneg K).trans_lt hμ) _
-  nlinarith
+  have hpos : 0 < ‖(P.roots.map fun z => μ - β - z).prod‖ :=
+    norm_pos_iff.2 (Multiset.prod_ne_zero fun h => by
+      obtain ⟨z, hz, hz0⟩ := Multiset.mem_map.1 h
+      exact hμ.not_ge ((show z + β = μ by linear_combination -hz0) ▸ hroots z hz))
+  exact lt_of_mul_lt_mul_left ((norm_prod_inv_le hK hμ.le P.roots hroots).trans_lt
+    (mul_lt_mul_of_pos_right (pow_lt_pow_left₀ hμ (Real.sqrt_nonneg K) (by lia)) hpos))
+    (by positivity)
 
 /-- The logarithmic derivative points into the right half-plane at points outside every root
 circle. -/

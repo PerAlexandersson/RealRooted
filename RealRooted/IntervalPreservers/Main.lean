@@ -33,10 +33,8 @@ theorem preservesExactDegree_of_tests (n : ℕ) (J : Set ℝ) (hJ : IsCompact J)
     (htest : PassesTests n J (extend n T)) : PreservesExactDegree n J T := by
   intro p hpm hpdeg hproots
   by_cases hrank : Module.rank ℂ (LinearMap.range T) ≤ 1
-  · apply admissible_of_rank_le_one n J T hrank
-    intro j
-    have h := htest.endpoint j (by lia)
-    simpa only [← endpointBasis_val n j, extend_coe] using h
+  · refine admissible_of_rank_le_one n J T hrank (fun j => ?_) p
+    simpa only [← endpointBasis_val n j, extend_coe] using htest.endpoint j (by lia)
   obtain ⟨s, hs, d, S, hcompat, hnorm, hrealtests⟩ :=
     exists_normalized_real_operator_with_tests n J hJ T hrank htest
   obtain ⟨q, hqm, hqr, hpeq⟩ :=
@@ -44,16 +42,12 @@ theorem preservesExactDegree_of_tests (n : ℕ) (J : Set ℝ) (hJ : IsCompact J)
   have hpq : p.val = complexify q := by
     change p.val = q.map Complex.ofRealHom
     simpa only [hpm.leadingCoeff, one_smul] using hpeq
-  have hqdeg : q.natDegree = n := by
-    rw [hpq] at hpdeg
-    change (q.map Complex.ofRealHom).natDegree = n at hpdeg
-    simpa only [natDegree_map] using hpdeg
-  have hSout := hnorm.exact_degree J hrealtests q hqr hqm hqdeg
+  have hqdeg : q.natDegree = n :=
+    (natDegree_map Complex.ofRealHom).symm.trans (by rwa [hpq] at hpdeg)
   have hadm : Admissible J (s • T p) := by
     rw [← extend_coe n T p, hpq, ← hcompat]
-    exact (admissible_complexify_iff J (S q)).mpr hSout
-  have h := hadm.smul s⁻¹
-  simpa only [smul_smul, inv_mul_cancel₀ hs, one_smul] using h
+    exact (admissible_complexify_iff J (S q)).mpr (hnorm.exact_degree J hrealtests q hqr hqm hqdeg)
+  simpa only [smul_smul, inv_mul_cancel₀ hs, one_smul] using hadm.smul s⁻¹
 
 /-- Theorem 1.1 (`t:main`): for any complex-linear bounded-input operator,
 the one-parameter exact-degree tests are equivalent to preservation on
