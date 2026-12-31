@@ -254,11 +254,7 @@ theorem hasDerivAt_derivFn {θ v : ℝ} (a lam : Fin k → ℝ) (n : ℕ) (hv : 
   have hnum := (hw.fun_mul (hasDerivAt_id' v)).fun_mul ((num θ a lam n).hasDerivAt v)
   have hden := (((poleProd lam).hasDerivAt v).fun_pow (n + 2)).fun_mul
     (((quadA θ).hasDerivAt v).fun_pow (2 * n + 1))
-  have hden0 : (poleProd lam).eval v ^ (n + 2) * (quadA θ).eval v ^ (2 * n + 1) ≠ 0 :=
-    mul_ne_zero (pow_ne_zero _ hh) (pow_ne_zero _ hA)
-  have hw0 : v ^ θ ≠ 0 := (Real.rpow_pos_of_pos hv θ).ne'
-  convert hnum.fun_div hden hden0 using 1
-  · rfl
+  refine (hnum.fun_div hden (mul_ne_zero (pow_ne_zero _ hh) (pow_ne_zero _ hA))).congr_deriv ?_
   rw [Real.rpow_sub_one hv.ne']
   simp only [derivFn, num, eval_sub, eval_add, eval_mul, eval_C, eval_X, Nat.add_sub_cancel,
     show 2 * (n + 1) + 1 = 2 * n + 1 + 2 by ring]

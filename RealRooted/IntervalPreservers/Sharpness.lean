@@ -150,19 +150,12 @@ theorem rank_three_universal_iff_test_closure (n : ℕ) (J : Set ℝ) (hJ : IsCo
       ∀ z : ℂ, p.val.IsRoot z → z ∈ Complex.ofReal '' Icc (0 : ℝ) 1) :
     (∀ T : degreeLT ℂ (n + 1) →ₗ[ℂ] ℂ[X], Module.rank ℂ T.range ≤ 3 →
       (∀ p ∈ A, Admissible J (T p)) → PreservesExactDegree n J T) ↔ TestsInClosure n A := by
-  constructor
-  · intro huniv
-    by_contra hclosure
-    obtain ⟨T, hrank, _, _, hpass, _, hbad⟩ :=
-      exists_complex_separator n J a b hab hsegment A hA hclosure
-    have hr : Module.rank ℂ (T.comp (degreeLT ℂ (n + 1)).subtype).range ≤ 3 := by
-      have hsub : (T.comp (degreeLT ℂ (n + 1)).subtype).range ≤ T.range := by
-        rintro q ⟨p, rfl⟩
-        exact LinearMap.mem_range_self T p.val
-      exact (Submodule.rank_mono hsub).trans hrank
-    exact hbad (huniv _ hr hpass)
-  · intro hclosure T _ hpass
-    exact preservesExactDegree_of_test_closure n J hJ T A hpass hclosure
+  refine ⟨fun huniv => ?_, fun hclosure T _ hpass =>
+    preservesExactDegree_of_test_closure n J hJ T A hpass hclosure⟩
+  by_contra hclosure
+  obtain ⟨T, hrank, _, _, hpass, _, hbad⟩ :=
+    exists_complex_separator n J a b hab hsegment A hA hclosure
+  exact hbad (huniv _ ((Submodule.rank_mono (LinearMap.range_comp_le_range _ _)).trans hrank) hpass)
 
 /-- The unrestricted-operator version of Theorem 1.2 (`t:sharp`). -/
 theorem universal_iff_test_closure (n : ℕ) (J : Set ℝ) (hJ : IsCompact J)

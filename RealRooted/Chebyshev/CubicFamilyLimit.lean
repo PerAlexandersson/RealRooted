@@ -152,22 +152,17 @@ theorem tendsto_mul_rootGrid (n j : ℕ) :
     Tendsto (fun c : ℝ => c * rootGrid c n j) atTop (𝓝 (ChebyshevTransform.grid n j)) := by
   set g := ChebyshevTransform.grid n j
   set d := 4 + g
-  have hd : 0 ≤ d := by
-    have := Real.sin_sq_le_one (ChebyshevTransform.gridAngle n j)
-    simp only [d, g, ChebyshevTransform.grid]
-    linarith
   have hlim : Tendsto (fun c : ℝ => g / (1 + d * c⁻¹)) atTop (𝓝 (g / (1 + d * 0))) :=
     tendsto_const_nhds.div (tendsto_const_nhds.add (tendsto_inv_atTop_zero.const_mul d))
       (by simp)
   rw [mul_zero, add_zero, div_one] at hlim
   refine hlim.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with c hc
+  filter_upwards [eventually_gt_atTop 0, eventually_gt_atTop (-d)] with c hc hcd
   have hr : rootGrid c n j = g / (c + d) := by
     simp only [rootGrid, point, g, d, ChebyshevTransform.grid]
     ring
-  have hcd : 0 < c + d := by linarith
   rw [hr]
-  field_simp
+  field_simp [(by linarith : 0 < c + d).ne']
 
 /-! ### The parameter region -/
 

@@ -185,18 +185,13 @@ private lemma restrict_Ioo_eq (hρ : 2 < ρ) [IsProbabilityMeasure μ]
         (Ioo 0 (quadraticOrbitEndpoint ρ)) := by
   rw [Ioo_eq_iUnion (quadraticOrbitEndpoint_pos hρ.le), Measure.restrict_iUnion_congr]
   intro n
-  rw [restrict_withDensity measurableSet_Ioc]
-  have hpos : 0 < quadraticOrbitEndpoint ρ / ((n : ℝ) + 2) := by
-    have := quadraticOrbitEndpoint_pos hρ.le
-    positivity
-  have hlim : ∀ x ∈ Ioo 0 (quadraticOrbitEndpoint ρ), Tendsto (cauchyTransform μ)
-      (𝓝[{z : ℂ | 0 < z.im}] (x : ℂ))
-      (𝓝 (limUnder (𝓝[{z : ℂ | 0 < z.im}] (x : ℂ)) (cauchyTransform μ))) := fun x hx =>
-    tendsto_nhds_limUnder (exists_tendsto_of_ne hρ hsupp hmom hx.1.ne' hx.2.ne)
-  rw [restrict_Ioc_eq_withDensity hlim hpos (by linarith)]
+  have hpos : 0 < quadraticOrbitEndpoint ρ / ((n : ℝ) + 2) :=
+    div_pos (quadraticOrbitEndpoint_pos hρ.le) (by positivity)
+  choose! g hg using fun x (hx : x ∈ Ioo 0 (quadraticOrbitEndpoint ρ)) =>
+    exists_tendsto_of_ne hρ hsupp hmom hx.1.ne' hx.2.ne
+  rw [restrict_withDensity measurableSet_Ioc, restrict_Ioc_eq_withDensity hg hpos (by linarith)]
   refine withDensity_congr_ae (ae_restrict_of_forall_mem measurableSet_Ioc fun x hx => ?_)
-  change _ = ENNReal.ofReal (cauchyDensity μ x)
-  rw [cauchyDensity_eq (hlim x ⟨hpos.trans hx.1, by linarith [hx.2]⟩)]
+  simp only [cauchyDensity_eq (hg x ⟨hpos.trans hx.1, by linarith [hx.2]⟩)]
 
 /-- **The limiting root measure is absolutely continuous (issue #2114, §§3–4).**  For `ρ > 2`
 and a probability measure `μ` on `[0, b(ρ)]` with the limiting moments `m_k`,

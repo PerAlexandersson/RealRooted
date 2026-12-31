@@ -149,22 +149,15 @@ private theorem largestRoot_X_sub_C_pow_mul_linear {w α β : ℝ} (j : ℕ) (h�
     (hw : w * α ≤ β) : largestRoot ((X - C w) ^ j * (C α * X - C β)) = β / α := by
   have hlin : C α * X - C β = C α * (X - C (β / α)) := by
     rw [mul_sub, ← C_mul, mul_div_cancel₀ _ hα.ne']
-  have hws : w ≤ β / α := (le_div_iff₀ hα).mpr hw
-  rw [hlin]
-  have hne : (X - C w) ^ j * (C α * (X - C (β / α))) ≠ 0 :=
-    mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero w))
-      (mul_ne_zero (C_ne_zero.mpr hα.ne') (X_sub_C_ne_zero _))
-  have hroot : β / α ∈ ((X - C w) ^ j * (C α * (X - C (β / α)))).roots :=
-    (mem_roots hne).mpr (by simp)
-  refine le_antisymm ?_ (le_largestRoot hroot)
-  have hz := (mem_roots hne).mp
-    (isGreatest_largestRoot fun h0 => Multiset.notMem_zero _ (h0 ▸ hroot)).1
-  simp only [IsRoot.def, eval_mul, eval_pow, eval_sub, eval_X, eval_C] at hz
-  rcases mul_eq_zero.mp hz with hz | hz
-  · linarith [sub_eq_zero.mp (eq_zero_of_pow_eq_zero hz)]
-  · rcases mul_eq_zero.mp hz with hz | hz
-    · exact absurd hz hα.ne'
-    · linarith [sub_eq_zero.mp hz]
+  have hr : ((X - C w) ^ j * (X - C (β / α))).roots = j • {w} + {β / α} := by
+    simp [roots_mul, X_sub_C_ne_zero]
+  rw [hlin, mul_left_comm, largestRoot_C_mul _ hα.ne']
+  refine (isGreatest_largestRoot (by simp [hr])).unique ⟨by simp [hr], fun r h => ?_⟩
+  simp only [hr, Set.mem_ofPred_eq, Multiset.mem_add, Multiset.mem_nsmul,
+    Multiset.mem_singleton] at h
+  rcases h with ⟨-, rfl⟩ | rfl
+  · exact (le_div_iff₀ hα).mpr hw
+  · exact le_rfl
 
 /-- Derivative concavity is an equality for the two-point root sets
 `(X - C u) * (X - C w) ^ (m - 1)` with `w ≤ u`. -/
@@ -540,20 +533,10 @@ theorem largestRoot_derivative_finiteFreeAdditiveConvolution_add_le {n : ℕ} (h
     (hrn : r.natDegree = n) :
     largestRoot (derivative (finiteFreeAdditiveConvolution n q r)) + largestRoot r ≤
       largestRoot (finiteFreeAdditiveConvolution n q r) + largestRoot (derivative r) := by
-  suffices key : ∀ N, 2 ≤ N → ∀ q r : ℝ[X], q.Splits → r.Splits → q.natDegree = N →
-      r.natDegree = N →
-      largestRoot (derivative (finiteFreeAdditiveConvolution N q r)) + largestRoot r ≤
-        largestRoot (finiteFreeAdditiveConvolution N q r) + largestRoot (derivative r) from
-    key n hn q r hqs hrs hqn hrn
-  intro N hN
-  induction N, hN using Nat.le_induction with
-  | base =>
-    exact fun q r hq hr hqd hrd =>
-      derivative_lemma_of_ih le_rfl (fun h => absurd h (by norm_num)) hq hr hqd hrd
+  induction n, hn using Nat.le_induction generalizing q r with
+  | base => exact derivative_lemma_of_ih le_rfl (fun h => absurd h (by norm_num)) hqs hrs hqn hrn
   | succ N hN ih =>
-    exact fun q r hq hr hqd hrd => derivative_lemma_of_ih (by lia)
-      (fun _ q' r' hq' hr' hqd' hrd' => by
-        simpa only [Nat.add_sub_cancel] using ih q' r' hq' hr' (by lia) (by lia))
-      hq hr hqd hrd
+    exact derivative_lemma_of_ih (by lia) (fun _ q' r' hq' hr' hqd' hrd' => by
+      simpa only [Nat.add_sub_cancel] using ih hq' hr' (by lia) (by lia)) hqs hrs hqn hrn
 
 end RealRooted

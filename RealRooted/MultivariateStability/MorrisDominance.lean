@@ -78,14 +78,9 @@ private theorem morrisFactor_coeff {K : Type*} [Field K] (m : ℕ) (i : Fin m) (
       rw [Pi.single_eq_of_ne hj, zpow_zero]) (fun h => (h (mem_univ i)).elim),
       Pi.single_eq_same, zpow_neg, zpow_natCast]
   rw [morrisFactor, HahnSeries.C_mul_eq_smul, HahnSeries.coeff_smul, smul_eq_mul]
-  rw [show IteratedLaurentSeries.X (R := K) m i =
-      ((morrisUnit (K := K) m i : (IteratedLaurentSeries K m)ˣ) : IteratedLaurentSeries K m)
-    from rfl, LaurentSeries.coeff_inv_pow_two_C_sub_single_one, hmono, divp_eq_div,
-    Units.val_pow_eq_pow_val]
-  simp only [map_add, map_natCast, map_one]
-  have hu : ((morrisUnit (K := K) m i : (IteratedLaurentSeries K m)ˣ) :
-      IteratedLaurentSeries K m) = IteratedLaurentSeries.X m i := rfl
-  rw [hu]
+  erw [LaurentSeries.coeff_inv_pow_two_C_sub_single_one (morrisUnit m i) s]
+  rw [hmono, divp_eq_div, Units.val_pow_eq_pow_val]
+  simp only [map_add, map_natCast, map_one, morrisUnit, Units.val_mk0]
   field_simp
   ring
 
@@ -221,17 +216,13 @@ private theorem morrisNormalizedWeight_mem_prefixCone {K : Type*} [Field K] (m :
     intro γ hγ
     obtain ⟨α, h1, h2⟩ := IteratedLaurentSeries.exists_coeffAt_ne_zero_of_mul (m + 1) γ
       (HahnSeries.C (morrisNormalizedWeight K m)) (∏ i : Fin m, morrisFactor K m i) hγ
-    have hα : α ∈ prefixCone (m + 1) := by
-      rw [IteratedLaurentSeries.coeffAt_succ, HahnSeries.C_apply, HahnSeries.coeff_single] at h1
-      by_cases h0 : α (Fin.last m) = 0
-      · simp only [h0, ↓reduceIte] at h1
-        refine mem_prefixCone.mpr fun k => ?_
-        rw [prefix_succ, h0, ite_self, add_zero]
-        exact mem_prefixCone.mp (ih _ h1) k
-      · simp only [h0, ↓reduceIte, map_zero, ne_eq, not_true_eq_false] at h1
     have hrest := IteratedLaurentSeries.coeffAt_prod_mem (m + 1) (prefixCone (m + 1)) univ
       (morrisFactor K m) (fun i _ δ hδ => morrisFactor_mem_prefixCone m i δ hδ) _ h2
-    simpa only [add_sub_cancel] using (prefixCone (m + 1)).add_mem hα hrest
+    rw [IteratedLaurentSeries.coeffAt_succ, HahnSeries.C_apply, HahnSeries.coeff_single] at h1
+    split_ifs at h1 with h0
+    · have hα : α ∈ prefixCone (m + 1) := by simpa [mem_prefixCone, prefix_succ, h0] using ih _ h1
+      simpa only [add_sub_cancel] using (prefixCone (m + 1)).add_mem hα hrest
+    · simp at h1
 
 private theorem coeffAt_zero_morrisNormalizedWeight {K : Type*} [Field K] (m : ℕ) :
     IteratedLaurentSeries.coeffAt m 0 (morrisNormalizedWeight K m) = 1 := by

@@ -129,20 +129,16 @@ theorem isRealRootedIn_of_nonpos_subset {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 
     {p : ℝ[X]} (hp : IsRealRootedIn S p) :
     IsRealRootedIn S
       (derivProductPowMap (C A * X ^ 2 + C B * X + C D) (assocCoeff θ⁻¹ A) X p) := by
-  have hsrc := (forall_isRealRootedIn_iff hθ hA S).mpr hJ
   refine IsRealRootedIn.induction_on_X_sub_C (P := fun q ↦ IsRealRootedIn S
       (derivProductPowMap (C A * X ^ 2 + C B * X + C D) (assocCoeff θ⁻¹ A) X q))
-    (fun a ha ↦ ?_) (fun r hr q hq ih ↦ ?_) hp
-  · rw [derivProductPowMap_C]
-    exact IsRealRootedIn.C ha
-  · have himg := hsrc _ ((IsRealRootedIn.X_sub_C hr).mul hq)
-    rw [derivProductPowMap_X_sub_C_mul (assocCoeff_zero _ _)] at himg ⊢
-    refine isRealRootedIn_derivProduct_of_splits (assocCoeff_zero _ _)
-      (assocCoeff_nonneg (inv_nonneg.mpr hθ.le) hA) hS (fun x hx ↦ ?_)
-      (IsRealRootedIn.X_sub_C hr) ih himg.ne_zero himg.splits
-    have hxW : ¬(A * x ^ 2 + B * x + D ≤ 0) := fun h ↦ hx (hW h)
-    simp only [eval_add, eval_mul, eval_C, eval_pow, eval_X]
-    exact (lt_of_not_ge hxW).le
+    (fun a ha ↦ by simpa [derivProductPowMap_C] using IsRealRootedIn.C ha)
+    (fun r hr q hq ih ↦ ?_) hp
+  have himg := (forall_isRealRootedIn_iff hθ hA S).mpr hJ _ ((IsRealRootedIn.X_sub_C hr).mul hq)
+  rw [derivProductPowMap_X_sub_C_mul (assocCoeff_zero _ _)] at himg ⊢
+  refine isRealRootedIn_derivProduct_of_splits (assocCoeff_zero _ _)
+    (assocCoeff_nonneg (inv_nonneg.mpr hθ.le) hA) hS (fun x hx ↦ ?_)
+    (IsRealRootedIn.X_sub_C hr) ih himg.ne_zero himg.splits
+  simpa using (lt_of_not_ge fun h ↦ hx (hW h)).le
 
 /-- **Necessity of `W ⊆ I`.** A nonempty closed invariant interval of a nonzero weight
 contains the nonpositive region of the weight. -/

@@ -284,21 +284,14 @@ private theorem eq_of_isRoot_of_one_lt {A B δ x z₁ z₂ : ℝ} (hA : 0 < A) (
     (hδ : 0 ≤ δ) (hxL : x < 8 * (A + B) + 2 * δ) (h₁ : 1 < z₁) (h₂ : 1 < z₂)
     (hr₁ : eval z₁ (negativeConeSexticReal A B δ - C x * X ^ 3) = 0)
     (hr₂ : eval z₂ (negativeConeSexticReal A B δ - C x * X ^ 3) = 0) : z₁ = z₂ := by
-  have hd : ∀ z, 1 < z → (negativeConeSexticReal A B δ - C x * X ^ 3).IsRoot z →
-      0 < eval z (derivative (-(negativeConeSexticReal A B δ - C x * X ^ 3))) := by
-    intro z hz hr
-    have := derivative_pos_of_isRoot hA hB hδ hxL (by linarith) hr
-    rw [derivative_neg, eval_neg]
-    nlinarith
-  have hneg : ∀ z, eval z (negativeConeSexticReal A B δ - C x * X ^ 3) = 0 →
-      (-(negativeConeSexticReal A B δ - C x * X ^ 3)).IsRoot z := fun z h => by
-    rw [IsRoot, eval_neg, h, neg_zero]
-  rcases lt_trichotomy z₁ z₂ with h | h | h
-  · exact absurd h (not_lt_of_isRoot (hneg _ hr₁) (hneg _ hr₂) fun z hz hr =>
-      hd z (by linarith [hz.1]) (by rw [IsRoot, eval_neg, neg_eq_zero] at hr; exact hr))
-  · exact h
-  · exact absurd h (not_lt_of_isRoot (hneg _ hr₂) (hneg _ hr₁) fun z hz hr =>
-      hd z (by linarith [hz.1]) (by rw [IsRoot, eval_neg, neg_eq_zero] at hr; exact hr))
+  set f := negativeConeSexticReal A B δ - C x * X ^ 3
+  have hneg (z : ℝ) : (-f).IsRoot z ↔ eval z f = 0 := by rw [IsRoot, eval_neg, neg_eq_zero]
+  have key : ∀ {w₁ w₂ : ℝ}, 1 < w₁ → eval w₁ f = 0 → eval w₂ f = 0 → ¬ w₁ < w₂ :=
+    fun h hr₁ hr₂ => not_lt_of_isRoot ((hneg _).2 hr₁) ((hneg _).2 hr₂) fun z hz hr => by
+      have := derivative_pos_of_isRoot (z := z) hA hB hδ hxL (by linarith [hz.1]) ((hneg _).1 hr)
+      rw [derivative_neg, eval_neg]
+      nlinarith [hz.1]
+  exact le_antisymm (not_lt.1 (key h₂ hr₂ hr₁)) (not_lt.1 (key h₁ hr₁ hr₂))
 
 /-- `f_x(-z) = f_{-x}(z)`. -/
 private theorem eval_negativeCone_neg (A B δ x z : ℝ) :

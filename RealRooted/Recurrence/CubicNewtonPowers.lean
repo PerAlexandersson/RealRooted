@@ -144,20 +144,13 @@ private lemma coeffDeriv_quotient (a b c d : ℝ) :
     coeffDeriv (cubicNewtonQuotient a b c d) =
       PowerSeries.X ^ 2 * cubicNewtonQuotient a b c d ^ 2 := by
   have hDG := cubicNewtonDenom_mul_quotient a b c d
-  have hδD : coeffDeriv (cubicNewtonDenom a b c d) =
-      -(PowerSeries.C (C c) * PowerSeries.X ^ 2 + PowerSeries.C (C d) * PowerSeries.X ^ 3) := by
-    simp only [cubicNewtonDenom, coeffDeriv_sub, coeffDeriv_mul, coeffDeriv_C,
-      coeffDeriv_X_pow, coeffDeriv_X, derivative_C, derivative_add, derivative_mul,
-      derivative_X]
-    rw [← map_one PowerSeries.C, coeffDeriv_C]
-    simp only [derivative_one, map_zero, zero_mul, mul_zero, zero_add, add_zero,
-      zero_sub, mul_one]
-    ring
-  have hδN : coeffDeriv (PowerSeries.C (C c) + PowerSeries.C (C d) * PowerSeries.X) = 0 := by
-    simp [coeffDeriv_add, coeffDeriv_mul, coeffDeriv_C, coeffDeriv_X]
   have h := congrArg coeffDeriv hDG
-  rw [coeffDeriv_mul, hδN, hδD] at h
+  simp only [cubicNewtonDenom, ← map_one PowerSeries.C, coeffDeriv_sub, coeffDeriv_mul,
+    coeffDeriv_add, coeffDeriv_C, coeffDeriv_X_pow, coeffDeriv_X, derivative_C, derivative_add,
+    derivative_mul, derivative_X, derivative_one, map_zero, mul_zero, zero_mul, zero_add,
+    mul_one] at h
   apply (isUnit_cubicNewtonDenom a b c d).mul_left_cancel
+  simp only [cubicNewtonDenom, ← map_one PowerSeries.C] at hDG ⊢
   linear_combination h - PowerSeries.X ^ 2 * cubicNewtonQuotient a b c d * hDG
 
 /-- Iterated `x`-derivatives of `(c + d t) / D`. -/

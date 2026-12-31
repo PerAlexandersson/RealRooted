@@ -217,22 +217,17 @@ theorem isPFPolynomial_cayleyTransform_brandenBasisWeightedSum
     (n : ℕ) (s : Finset ℕ) (a : ℕ → ℝ)
     (hkn : ∀ k ∈ s, k ≤ n) (ha : ∀ k ∈ s, 0 ≤ a k) :
     IsPFPolynomial ((brandenBasisWeightedSum n s a).cayleyTransform n) := by
-  have hnonneg : HasNonnegCoeffs ((brandenBasisWeightedSum n s a).cayleyTransform n) := by
-    rw [brandenBasisWeightedSum, cayleyTransform_finset_sum]
+  refine IsPFPolynomial.of_realRooted_nonneg ?_
+    ((brandenBasisWeightedSum_isPFPolynomial_of_le n s a hkn ha).splits.cayleyTransform ?_)
+  · simp only [brandenBasisWeightedSum, cayleyTransform_finset_sum, cayleyTransform_C_mul]
     refine hasNonnegCoeffs_finsetSum _ _ fun k hk => ?_
-    have hdp := brandenBasisImage_degree_pos n k (hkn k hk)
-    rw [cayleyTransform_C_mul]
-    exact hasNonnegCoeffs_C_mul (ha k hk)
-      (hasNonnegCoeffs_cayleyTransform_of_roots_mem_Icc
-        (brandenBasisImage_splits n k (hkn k hk)) hdp.1 hdp.2.le fun r hr =>
-          ⟨brandenBasisImage_roots_ge_neg_one n k (hkn k hk) r hr,
-            brandenBasisImage_roots_nonpos n k r hr⟩)
-  rcases (brandenBasisWeightedSum_isPFPolynomial_of_le n s a hkn ha).2.1 with h0 | hsplit
-  · rw [h0, show (0 : ℝ[X]) = C 0 * 0 by simp, cayleyTransform_C_mul]
-    simpa using IsPFPolynomial.zero
-  · refine IsPFPolynomial.of_realRooted_nonneg hnonneg (hsplit.cayleyTransform ?_)
-    refine natDegree_sum_le_of_forall_le _ _ fun k hk => (natDegree_C_mul_le _ _).trans ?_
-    exact (brandenBasisImage_degree_pos n k (hkn k hk)).1.le
+    obtain ⟨hd, hp⟩ := brandenBasisImage_degree_pos n k (hkn k hk)
+    exact hasNonnegCoeffs_C_mul (ha k hk) (hasNonnegCoeffs_cayleyTransform_of_roots_mem_Icc
+      (brandenBasisImage_splits n k (hkn k hk)) hd hp.le fun r hr =>
+        ⟨brandenBasisImage_roots_ge_neg_one n k (hkn k hk) r hr,
+          brandenBasisImage_roots_nonpos n k r hr⟩)
+  · exact natDegree_sum_le_of_forall_le _ _ fun k hk => (natDegree_C_mul_le _ _).trans
+      (brandenBasisImage_degree_pos n k (hkn k hk)).1.le
 
 /-- If all basis weights of rank `n` are nonnegative, the perturbed row is PF. -/
 theorem isPFPolynomial_pascalPerturbedEulerian_of_weight

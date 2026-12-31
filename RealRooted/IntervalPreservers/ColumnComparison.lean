@@ -53,20 +53,13 @@ theorem columnPath_span_right (C : ℕ → ℂ[X]) (i j : ℕ) (hij : i < j)
     (hprop : ∀ k, i < k → k < j → ∃ c : ℂ, C k = c • C j)
     (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) :
     ∃ a : ℂ, ∃ b : ℝ, 0 < b ∧ columnPath C i j t = a • C j + (b : ℂ) • C i := by
-  let s := (range (j - i + 1)).erase 0
-  have hrest : ∀ h ∈ s, ∃ c : ℂ, C (i + h) = c • C j := by
-    intro h hh
-    have hh0 : h ≠ 0 := (mem_erase.mp hh).1
-    have hhle : h ≤ j - i := Nat.lt_succ_iff.mp (mem_range.mp (mem_erase.mp hh).2)
-    rcases hhle.eq_or_lt with heq | hlt
-    · exact ⟨1, by simp [heq, Nat.add_sub_of_le hij.le]⟩
-    · apply hprop <;> lia
-  obtain ⟨a, ha⟩ := sum_proportional s (fun h => C (i + h))
-    (fun h => (pathWeight (j - i) h t : ℂ)) (C j) hrest
+  obtain ⟨a, ha⟩ := sum_proportional (range (j - i)) (fun h => C (i + (h + 1)))
+    (fun h => (pathWeight (j - i) (h + 1) t : ℂ)) (C j) fun h hh => by
+    rcases (Nat.add_one_le_iff.mpr (mem_range.mp hh)).eq_or_lt with heq | hlt
+    · exact ⟨1, by simp [show i + (h + 1) = j by rw [heq, Nat.add_sub_of_le hij.le]]⟩
+    · exact hprop _ (by lia) (by lia)
   refine ⟨a, (1 - t) ^ (j - i), pow_pos (sub_pos.mpr ht.2) _, ?_⟩
-  rw [columnPath, ← Finset.sum_erase_add _ _ (show 0 ∈ range (j - i + 1) by simp)]
-  rw [show (∑ h ∈ (range (j - i + 1)).erase 0,
-      (pathWeight (j - i) h t : ℂ) • C (i + h)) = a • C j from ha]
+  rw [columnPath, sum_range_succ', ha]
   simp [pathWeight]
 
 private theorem combo_ne_zero {p q : ℂ[X]} (hq : q ≠ 0)

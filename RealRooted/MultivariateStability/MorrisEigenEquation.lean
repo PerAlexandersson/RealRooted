@@ -225,19 +225,11 @@ private theorem kernel_deriv (x : ι → 𝔽) (y : κ → 𝔽) (hf : ∀ r i, 
     (hδy : ∀ r i, δ r (y i) = 0) (r : ι) :
     δ r (∏ t, ∏ i, (1 + x t * y i)) =
       (∏ t, ∏ i, (1 + x t * y i)) * ∑ i, x r * y i / (1 + x r * y i) := by
-  have hfac (t : ι) (i : κ) : δ r (1 + x t * y i) = if r = t then x t * y i else 0 := by
-    rw [map_add, Derivation.map_one_eq_zero, zero_add, Derivation.leibniz, hδy, hδx, smul_zero,
-      zero_add, smul_eq_mul]
-    split_ifs <;> ring
   have hrow (t : ι) : δ r (∏ i, (1 + x t * y i)) / ∏ i, (1 + x t * y i) =
       if r = t then ∑ i, x r * y i / (1 + x r * y i) else 0 := by
     rw [derivation_prod_eq _ _ _ fun i _ => hf t i,
       mul_div_cancel_left₀ _ (prod_ne_zero_iff.mpr fun i _ => hf t i)]
-    simp only [hfac]
-    by_cases h : r = t
-    · subst h
-      simp only [↓reduceIte]
-    · simp [h]
+    split_ifs with h <;> simp [h, hδx, hδy, mul_comm]
   rw [derivation_prod_eq _ _ _ fun t _ => prod_ne_zero_iff.mpr fun i _ => hf t i]
   simp only [hrow, sum_ite_eq, mem_univ, ↓reduceIte]
 

@@ -38,9 +38,7 @@ theorem rayCompactification_test (i j m : ℕ) (u : ℂ) :
       X ^ i * (C (1 - u) * X + C u) ^ m := by
   have hX : (X ^ i : ℂ[X]).natDegree ≤ i := by simp
   have h1 : ((X - 1 : ℂ[X]) ^ j).natDegree ≤ j := by
-    have hd : (X - 1 : ℂ[X]).natDegree = 1 := by
-      simpa only [C_1] using natDegree_X_sub_C (1 : ℂ)
-    rw [natDegree_pow, hd, mul_one]
+    simpa using natDegree_pow_le_of_le j (natDegree_X_sub_C_le (1 : ℂ))
   have hu : ((X - C u) ^ m).natDegree ≤ m := by simp
   change mobiusTransform (i + j + m) 1 0 1 (-1) _ = _
   rw [mobiusTransform_mul _ _ _ _ (natDegree_mul_le.trans (Nat.add_le_add hX h1)) hu,
@@ -49,10 +47,8 @@ theorem rayCompactification_test (i j m : ℕ) (u : ℂ) :
     rayCompactification m _ = _
   have h0 := rayCompactification_linear_pow i 0
   have ho := rayCompactification_linear_pow j 1
-  simp only [C_0, sub_zero, C_1, one_mul, add_zero] at h0
-  simp only [C_1] at ho
-  rw [h0, ho, rayCompactification_linear_pow]
-  simp
+  simp only [C_0, sub_zero, C_1, one_mul, add_zero] at h0 ho
+  simp [h0, ho, rayCompactification_linear_pow]
 
 /-- Factoring an interior linear image gives the ray parameter
 `u/(1-u)` and a nonzero scalar (`eq:compactify`). -/

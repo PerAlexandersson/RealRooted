@@ -457,16 +457,12 @@ private lemma phi_le_phi_of_le {ρ : ℝ} (hρ : 2 < ρ) {M u : ℝ} (hMu : M �
       rw [interior_Iic] at ht
       rw [(hH.hasDerivAt t (by linarith [mem_Iio.1 ht])).deriv]
       exact one_div_pos.2 (hH.q_pos t (by linarith [mem_Iio.1 ht]))).monotoneOn
-  have hHM : edgeH ρ M ≤ edgeH ρ u := hmono (mem_Iic.2 (hMu.trans hu)) (mem_Iic.2 hu) hMu
-  have hHu : edgeH ρ u ≤ 0 := by
-    have h := hmono (mem_Iic.2 hu) (mem_Iic.2 le_rfl) hu
-    rwa [hH.eq_zero] at h
-  have hq : 0 < 1 - ρ * u + u ^ 2 := hH.q_pos u (by linarith)
-  have hqM : 1 - ρ * u + u ^ 2 ≤ 1 - ρ * M + M ^ 2 := by
-    nlinarith [mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.2 hMu) (by linarith : M + u - ρ ≤ 0)]
+  have hHM := hmono (mem_Iic.2 (hMu.trans hu)) (mem_Iic.2 hu) hMu
+  have hHu : edgeH ρ u ≤ 0 := hH.eq_zero ▸ hmono (mem_Iic.2 hu) (mem_Iic.2 le_rfl) hu
   unfold phi
-  nlinarith [mul_nonneg hq.le (sub_nonneg.2 hHM),
-    mul_nonneg (sub_nonneg.2 hqM) (by linarith : 0 ≤ -edgeH ρ M)]
+  nlinarith [mul_nonneg (hH.q_pos u (by linarith)).le (sub_nonneg.2 hHM),
+    mul_nonneg (mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.2 hMu)
+      (by linarith : M + u - ρ ≤ 0)) (by linarith : 0 ≤ -edgeH ρ M)]
 
 /-- For `y < 0`, `G(y) ≤ 0` and `φ(G y) = 1 / y`, by continuity from the upper half-plane. -/
 private lemma lower_data {ρ : ℝ} (hρ : 2 < ρ) {μ : Measure ℝ} [IsProbabilityMeasure μ]

@@ -151,24 +151,18 @@ private theorem scaledStirling_X_sub_mul {r : ℝ} (hr : r ≠ 0) (a : ℝ) (f :
 /-- The sharp θ-family is the scaled Stirling transform of the cycle polynomials. -/
 private theorem sharpThetaFamily_eq_scaledStirling {r : ℝ} (hr : r ≠ 0) (n : ℕ) :
     sharpThetaFamily r n = scaledStirling r (cyclePoly n) := by
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    match n, ih with
-    | 0, _ =>
-        have h1 : scaledStirling r 1 = 1 := by
-          rw [scaledStirling, one_comp, ← C_1, basisTransformₗ_apply, basisTransform_C]
-          simp
-        have h0 : cyclePoly 0 = X * 1 := by simp [cyclePoly]
-        rw [h0, scaledStirling_X_mul hr, h1]
-        simp [theta]
-    | 1, _ =>
-        have h0 : cyclePoly 1 = 0 := by simp [cyclePoly]
-        simp [h0, scaledStirling]
-    | n + 2, ih =>
-        rw [sharpThetaFamily_succ_succ, show (X - 2 : ℝ[X]) = X - C 2 by rw [map_ofNat],
-          show (X - 1 : ℝ[X]) = X - C 1 by rw [map_one], cyclePoly_succ_succ,
-          scaledStirling_add, scaledStirling_X_sub_mul hr, scaledStirling_X_sub_mul hr,
-          ← ih (n + 1) (by lia), ← ih n (by lia)]
+  induction n using Nat.twoStepInduction with
+  | zero =>
+    have h1 : scaledStirling r 1 = 1 := by
+      rw [scaledStirling, one_comp, ← C_1, basisTransformₗ_apply, basisTransform_C]
+      simp
+    rw [show cyclePoly 0 = X * 1 by simp [cyclePoly], scaledStirling_X_mul hr, h1]
+    simp [theta]
+  | one => simp [show cyclePoly 1 = 0 by simp [cyclePoly], scaledStirling]
+  | more n ih0 ih1 =>
+    rw [sharpThetaFamily_succ_succ, cyclePoly_succ_succ, scaledStirling_add,
+      scaledStirling_X_sub_mul hr, scaledStirling_X_sub_mul hr, ← ih0, ← ih1]
+    simp only [map_ofNat, map_one]
 
 /-! ## Root location -/
 

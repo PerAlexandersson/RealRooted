@@ -255,21 +255,15 @@ theorem integral_pow_momentMeasure {c : ℝ} (hc : 0 ≤ c) {γ : ℕ → ℝ} (
     (hsum : Summable γ) {k : ℕ} (hk : 0 < k) :
     ∫ t, t ^ (k - 1) ∂momentMeasure c γ = (if k = 1 then c else 0) + ∑' i, γ i ^ k := by
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
-  have hterm (i : ℕ) : (ENNReal.ofReal (γ i)).toReal * ‖γ i ^ j‖ = γ i ^ (j + 1) := by
-    rw [ENNReal.toReal_ofReal (hγ i), Real.norm_of_nonneg (pow_nonneg (hγ i) j), pow_succ']
   have h0 : Integrable (fun t : ℝ => t ^ j) (ENNReal.ofReal c • Measure.dirac 0) :=
     (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top
   have h1 : Integrable (fun t : ℝ => t ^ j)
       (Measure.sum fun i => ENNReal.ofReal (γ i) • Measure.dirac (γ i)) :=
     integrable_sum_dirac (fun _ => ENNReal.ofReal_ne_top)
-      (by simpa only [hterm] using summable_pow_succ hγ hsum j)
+      (by simpa [hγ, pow_succ', abs_of_nonneg (hγ _)] using summable_pow_succ hγ hsum j)
   rw [Nat.add_sub_cancel, momentMeasure, integral_add_measure h0 h1, integral_smul_measure,
-    integral_dirac, integral_sum_dirac (fun _ => ENNReal.ofReal_ne_top),
-    ENNReal.toReal_ofReal hc]
-  congr 1
-  · cases j <;> simp
-  · refine tsum_congr fun i => ?_
-    rw [smul_eq_mul, ENNReal.toReal_ofReal (hγ i), pow_succ']
+    integral_dirac, integral_sum_dirac (fun _ => ENNReal.ofReal_ne_top)]
+  simp [hc, hγ, pow_succ', zero_pow_eq]
 
 /-- **Atomic moment representation.** The limiting data have a Type-I canonical product
 `A(s) = e^{cs} ∏ᵢ (1 + γᵢ s)`, and the signed logarithmic coefficients

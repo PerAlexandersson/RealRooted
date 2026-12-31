@@ -103,18 +103,11 @@ theorem coeffAt_one (n : ℕ) (γ : Fin n → ℤ) :
   induction n with
   | zero =>
     rw [coeffAt_apply, monomial, Fin.prod_univ_zero, one_mul]
-    simp only [Subsingleton.elim γ 0, ↓reduceIte]
-    exact constantTerm_C 0 1
+    exact (constantTerm_C 0 1).trans (by simp [Subsingleton.elim γ 0])
   | succ n ih =>
     rw [coeffAt_succ n γ 1, HahnSeries.coeff_one]
     by_cases hl : γ (Fin.last n) = 0
-    · simp only [hl, ↓reduceIte]
-      rw [ih]
-      congr 1
-      refine propext ⟨fun h => funext fun i => ?_, fun h => funext fun i => ?_⟩
-      · refine Fin.lastCases hl (fun j => ?_) i
-        exact congrFun h j
-      · exact congrFun h i.castSucc
+    · simp [hl, ih, funext_iff, Fin.forall_fin_succ']
     · have hne : γ ≠ 0 := fun h => hl (congrFun h _)
       simp only [hl, hne, ↓reduceIte, map_zero]
 
@@ -149,17 +142,12 @@ theorem coeffAt_prod_mem {ι : Type*} (n : ℕ) (S : AddSubmonoid (Fin n → ℤ
   classical
   induction s using Finset.induction_on with
   | empty =>
-    intro γ hγ
-    rw [prod_empty, coeffAt_one] at hγ
-    by_cases h : γ = 0
-    · exact h ▸ S.zero_mem
-    · simp only [h, ↓reduceIte, ne_eq, not_true_eq_false] at hγ
+    exact fun γ hγ => if h : γ = 0 then h ▸ S.zero_mem else (hγ (by simp [h, coeffAt_one])).elim
   | insert i s hi ih =>
     intro γ hγ
     rw [prod_insert hi] at hγ
     obtain ⟨α, h1, h2⟩ := exists_coeffAt_ne_zero_of_mul n γ _ _ hγ
-    have := S.add_mem (hf i (mem_insert_self i s) α h1)
+    simpa only [add_sub_cancel] using S.add_mem (hf i (mem_insert_self i s) α h1)
       (ih (fun j hj => hf j (mem_insert_of_mem hj)) _ h2)
-    rwa [add_sub_cancel] at this
 
 end IteratedLaurentSeries

@@ -204,17 +204,12 @@ theorem geometricCoeffRatio_bounds_of_one_le {β : ℝ} (hβ : 1 ≤ β) {k n : 
           ((ascPochhammer ℝ n).eval β / n.factorial) ∧
       (ascPochhammer ℝ k).eval β / k.factorial /
         ((ascPochhammer ℝ n).eval β / n.factorial) ≤ 1 := by
-  have hβ0 : 0 < β := by linarith
-  have hn := geomRatio_pos hβ0 n
-  refine ⟨?_, (div_le_one hn).2 (geomRatio_monotone hβ hkn)⟩
-  have h1k : β ≤ (ascPochhammer ℝ k).eval β / k.factorial := by
-    have := geomRatio_monotone hβ hk
-    rwa [geomRatio_one] at this
-  calc _ ≤ Real.exp (-Real.log ((ascPochhammer ℝ n).eval β / n.factorial / β)) :=
-        Real.exp_le_exp.2 (neg_le_neg (log_geometricCoeffRatio_le hβ (hk.trans hkn)))
-    _ = β / ((ascPochhammer ℝ n).eval β / n.factorial) := by
-        rw [Real.exp_neg, Real.exp_log (div_pos hn hβ0), inv_div]
-    _ ≤ _ := div_le_div_of_nonneg_right h1k hn.le
+  have hn := geomRatio_pos (β := β) (by linarith) n
+  refine ⟨(Real.exp_le_exp.2 (neg_le_neg (log_geometricCoeffRatio_le hβ (hk.trans hkn)))).trans ?_,
+    (div_le_one hn).2 (geomRatio_monotone hβ hkn)⟩
+  rw [Real.exp_neg, Real.exp_log (div_pos hn (by linarith)), inv_div]
+  exact div_le_div_of_nonneg_right
+    (by simpa [geomRatio_one] using geomRatio_monotone hβ hk) hn.le
 
 /-- The exponent `ψ(u) = (1 + u) log (1 + u) - u log u` of bound (5) tends to `0` at `0`, which
 turns (4) and (5) into the coefficientwise comparison (2) when `β_n = o(n)`. -/
@@ -406,22 +401,16 @@ private theorem eval_betaProductList_le {β : ℝ} (hβ : 0 < β) {x : ℝ} (hx 
 private theorem derivProductLeadingFactor_le {β : ℝ} (hβ : 0 < β) (m d : ℕ) :
     derivProductLeadingFactor 1 (betaCoeff β) m d ≤ Real.exp (m * d / β) := by
   unfold derivProductLeadingFactor
-  have hterm : ∀ k ∈ range (m + 1), betaCoeff β k * 1 ^ k *
-      ((m.descFactorial k : ℝ) * (d.descFactorial k : ℝ)) ≤ (m * d / β) ^ k / k.factorial := by
-    intro k _
-    have hm : (m.descFactorial k : ℝ) ≤ (m : ℝ) ^ k := by
-      exact_mod_cast Nat.descFactorial_le_pow m k
-    have hd : (d.descFactorial k : ℝ) ≤ (d : ℝ) ^ k := by
-      exact_mod_cast Nat.descFactorial_le_pow d k
-    rw [one_pow, mul_one]
-    calc betaCoeff β k * ((m.descFactorial k : ℝ) * (d.descFactorial k : ℝ))
-        ≤ 1 / (k.factorial * β ^ k) * ((m : ℝ) ^ k * (d : ℝ) ^ k) :=
-          mul_le_mul (betaCoeff_le hβ k) (mul_le_mul hm hd (by positivity) (by positivity))
-            (by positivity) (by positivity)
-      _ = _ := by
-          simp only [div_pow, mul_pow]
-          ring
-  exact (Finset.sum_le_sum hterm).trans (Real.sum_le_exp_of_nonneg (by positivity) _)
+  refine (Finset.sum_le_sum fun k _ => ?_).trans (Real.sum_le_exp_of_nonneg (by positivity) _)
+  have hm : (m.descFactorial k : ℝ) ≤ (m : ℝ) ^ k := by
+    exact_mod_cast Nat.descFactorial_le_pow m k
+  have hd : (d.descFactorial k : ℝ) ≤ (d : ℝ) ^ k := by
+    exact_mod_cast Nat.descFactorial_le_pow d k
+  rw [one_pow, mul_one]
+  refine (mul_le_mul (betaCoeff_le hβ k) (mul_le_mul hm hd (by positivity) (by positivity))
+    (by positivity) (by positivity)).trans_eq ?_
+  simp only [div_pow, mul_pow]
+  ring
 
 /-- Iterated leading-coefficient bound: `lc H ≤ lc F ≤ lc H exp (Q / β)`. -/
 private theorem leadingCoeff_betaProductList_le {β : ℝ} (hβ : 0 < β) :

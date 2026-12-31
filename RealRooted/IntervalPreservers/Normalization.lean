@@ -30,23 +30,14 @@ variable {ι : Type*} [Fintype ι]
 theorem sum_smul_eq_zero_iff (v : ι → ℝ[X]) (w : ι → ℝ) (d : ℕ)
     (hw : ∀ i, 0 ≤ w i) (hv : ∀ i, v i ≠ 0 → 0 < (v i).coeff d) :
     (∑ i, w i • v i) = 0 ↔ (∑ i, w i * (v i).coeff d) = 0 := by
-  have hnonneg : ∀ i, 0 ≤ w i * (v i).coeff d := by
-    intro i
-    by_cases h : v i = 0
-    · simp [h]
-    · exact mul_nonneg (hw i) (hv i h).le
-  constructor
-  · intro h
-    have h' := congrArg (fun p : ℝ[X] => p.coeff d) h
-    simpa using h'
-  · intro h
-    have hi := (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => hnonneg i)).mp h
-    apply Finset.sum_eq_zero
-    intro i hmem
-    by_cases hzero : v i = 0
-    · simp [hzero]
-    · have hwi : w i = 0 := (mul_eq_zero.mp (hi i hmem)).resolve_right (hv i hzero).ne'
-      simp [hwi]
+  have hn (i : ι) : 0 ≤ w i * (v i).coeff d :=
+    if h : v i = 0 then by simp [h] else mul_nonneg (hw i) (hv i h).le
+  refine ⟨fun h => by simpa using congrArg (fun p : ℝ[X] => p.coeff d) h, fun h => ?_⟩
+  refine Finset.sum_eq_zero fun i hmem => ?_
+  by_cases hzero : v i = 0
+  · simp [hzero]
+  · have hi := (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => hn i)).mp h i hmem
+    simp [(mul_eq_zero.mp hi).resolve_right (hv i hzero).ne']
 
 /-- The explicit convex weights in `e:weights`, including zero columns. -/
 theorem normalized_weights (v : ι → ℝ[X]) (w : ι → ℝ) (d : ℕ)

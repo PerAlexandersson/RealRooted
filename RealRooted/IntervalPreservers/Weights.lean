@@ -62,21 +62,15 @@ theorem weights_transform (u : List K) :
   induction u with
   | nil => simp
   | cons a u ih =>
-    rw [weights_cons, mul_comp, List.length_cons, Nat.add_comm]
     have he : (C (1 - a) + C a * X : K[X]).comp (1 - X) = 1 - C a * X := by
-      simp only [add_comp, C_comp, mul_comp, X_comp]
-      rw [C_sub, C_1]
+      simp only [add_comp, C_comp, mul_comp, X_comp, map_sub, map_one, sub_comp, one_comp]
       ring
-    rw [he, reflect_mul _ _ (F := 1) (G := u.length) ?_ ?_, ih]
-    · have h : (1 - C a * X : K[X]).reflect 1 = X - C a := by
-        simp [reflect_sub, reflect_C_mul]
-      rw [h, input_cons]
-    · exact (natDegree_sub_le _ _).trans (max_le (by simp)
-        ((natDegree_C_mul_le _ _).trans (by simp)))
-    · have h : (1 - X : K[X]).natDegree ≤ 1 :=
-        (natDegree_sub_le _ _).trans (by simp)
-      exact natDegree_comp_le.trans ((Nat.mul_le_mul_left _ h).trans (by
-        simpa using weights_natDegree_le u))
+    rw [weights_cons, mul_comp, List.length_cons, Nat.add_comm, he,
+      reflect_mul _ _ (F := 1) (G := u.length) (by compute_degree) ?_, ih]
+    · simp [reflect_sub, reflect_C_mul]
+    · exact natDegree_comp_le.trans
+        (by simpa [show (1 - X : K[X]).natDegree = 1 by compute_degree!] using
+          weights_natDegree_le u)
 
 /-- The endpoint expansion for a product of linear factors (`e:bern`). -/
 theorem input_eq_sum (u : List K) :

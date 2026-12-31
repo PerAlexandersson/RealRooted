@@ -141,20 +141,15 @@ theorem IsPFPolynomial.scaledNegRootMeasure_compl_Icc {p : ℝ[X]} (hp : IsPFPol
   have hS : newtonSum p 1 = p.roots.sum := by
     simp [newtonSum_eq_roots_powerSum hp.splits, Multiset.powerSum]
   rw [scaledNegRootMeasure_apply, hS]
-  have hmap : (p.roots.map fun r : ℝ =>
-      (Set.Icc 0 (-p.roots.sum / (n : ℝ)))ᶜ.indicator 1 (-r / (n : ℝ))) =
-      p.roots.map fun _ => (0 : ℝ≥0∞) := by
-    refine Multiset.map_congr rfl fun r hr => Set.indicator_of_notMem ?_ _
-    rw [Set.notMem_compl_iff]
-    have hnonneg : ∀ x ∈ p.roots.map Neg.neg, (0 : ℝ) ≤ x := by
-      simp only [Multiset.mem_map]
-      rintro x ⟨s, hs, rfl⟩
-      exact neg_nonneg.2 (hp.roots_nonpos s hs)
-    have hle := Multiset.single_le_sum hnonneg (-r) (Multiset.mem_map_of_mem _ hr)
-    rw [Multiset.sum_map_neg'] at hle
-    exact ⟨div_nonneg (neg_nonneg.2 (hp.roots_nonpos r hr)) n.cast_nonneg,
-      div_le_div_of_nonneg_right hle n.cast_nonneg⟩
-  simp [hmap]
+  refine mul_eq_zero_of_right _ (Multiset.sum_eq_zero fun x hx => ?_)
+  obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 hx
+  refine Set.indicator_of_notMem (Set.notMem_compl_iff.2 ?_) _
+  have hle := Multiset.single_le_sum (s := p.roots.map Neg.neg) (fun x hx => by
+    obtain ⟨s, hs, rfl⟩ := Multiset.mem_map.1 hx
+    exact neg_nonneg.2 (hp.roots_nonpos s hs)) (-r) (Multiset.mem_map_of_mem _ hr)
+  rw [Multiset.sum_map_neg'] at hle
+  exact ⟨div_nonneg (neg_nonneg.2 (hp.roots_nonpos r hr)) n.cast_nonneg,
+    div_le_div_of_nonneg_right hle n.cast_nonneg⟩
 
 /-- With nonpositive roots, the absolute first moment equals the first moment. -/
 theorem integral_abs_scaledNegRootMeasure {p : ℝ[X]} (hp : ∀ r ∈ p.roots, r ≤ 0) (n : ℕ) :
