@@ -401,17 +401,11 @@ theorem trunc_egf_finiteFreeAdditiveEigenpoly (hg : g.Monic) (hgD : g.natDegree 
     simp only [hnD, ↓reduceIte]
     rw [finiteFreeAdditiveEigenpoly_eq_sum_choose hg hgD hc hnD, Finset.mul_sum]
     refine Finset.sum_congr rfl fun k hk => ?_
-    simp only [Finset.mem_range] at hk
     simp only [PowerSeries.coeff_mk, PowerSeries.coeff_map, finiteFreeAdditiveEigenScalarSeries,
-      show n - k ≤ D by lia, ↓reduceIte]
+      (Nat.sub_le n k).trans hnD, ↓reduceIte]
     rw [← mul_assoc, ← C_mul, mul_right_comm, ← C_mul]
     congr 2
-    have hch : (n.choose k : ℝ) * k.factorial * (n - k).factorial = n.factorial := by
-      exact_mod_cast Nat.choose_mul_factorial_mul_factorial (by lia)
-    have hk0 : (k.factorial : ℝ) ≠ 0 := by positivity
-    have hnk : ((n - k).factorial : ℝ) ≠ 0 := by positivity
-    have hch0 : (n.choose k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by lia)).ne'
-    rw [← hch]
+    rw [Nat.cast_choose ℝ (Finset.mem_range_succ_iff.1 hk)]
     field_simp
   · rfl
 

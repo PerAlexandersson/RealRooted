@@ -101,8 +101,7 @@ theorem re_le_of_isRoot_hermiteHomogeneousPoly {c h : ℝ} (hc : 0 ≤ c) {n : �
   have hz' : hermiteHomogeneous z (-(c : ℂ)) n = 0 := by
     simpa only [IsRoot.def, hermiteHomogeneousPoly, eval_hermiteHomogeneous] using hz
   rcases hc.eq_or_lt with rfl | hc
-  · rw [Complex.ofReal_zero, neg_zero, hermiteHomogeneous_zero_right] at hz'
-    rw [pow_eq_zero_iff'.mp hz' |>.1, Complex.zero_re, mul_zero, Real.sqrt_zero, zero_mul]
+  · simp_all [hermiteHomogeneous_zero_right]
   set w : ℂ := ((√(2 * c) : ℝ) : ℂ)
   have hw0 : w ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (by positivity))
   have hw : w ^ 2 = -2 * -(c : ℂ) := by
@@ -110,19 +109,12 @@ theorem re_le_of_isRoot_hermiteHomogeneousPoly {c h : ℝ} (hc : 0 ≤ c) {n : �
     push_cast
     ring
   have hroot : ((hermiteReal n).map Complex.ofRealHom).IsRoot (z / w) := by
-    have hh' := hermiteHomogeneous_mul hw (z / w) n
-    rw [mul_div_cancel₀ z hw0, hz'] at hh'
-    exact (mul_eq_zero.mp hh'.symm).resolve_left (pow_ne_zero _ hw0)
+    simpa [mul_div_cancel₀ z hw0, hz', hw0] using (hermiteHomogeneous_mul hw (z / w) n).symm
   obtain ⟨ρ, hρ⟩ := (hermiteReal_splits n).mem_range_of_isRoot (hermiteReal_ne_zero n) hroot
-  rw [Complex.ofRealHom_eq_coe] at hρ
-  have hρr : (hermiteReal n).IsRoot ρ := by
-    have := hroot
-    rw [← hρ, IsRoot.def, eval_map, ← Complex.ofRealHom_eq_coe, eval₂_hom,
-      Complex.ofRealHom_eq_coe, Complex.ofReal_eq_zero] at this
-    exact this
-  have hzw : z = w * ρ := by rw [hρ, mul_div_cancel₀ z hw0]
+  have hzw : z = w * ρ := by rw [← Complex.ofRealHom_eq_coe, hρ, mul_div_cancel₀ z hw0]
   rw [hzw, ← Complex.ofReal_mul, Complex.ofReal_re]
-  exact mul_le_mul_of_nonneg_left (hh ρ hρr) (Real.sqrt_nonneg _)
+  exact mul_le_mul_of_nonneg_left (hh ρ ((isRoot_map_iff Complex.ofRealHom.injective).1
+    (hρ ▸ hroot))) (Real.sqrt_nonneg _)
 
 /-- The roots of the translate `p(· + y)` of a `[-R, 0]`-rooted polynomial lie in the closed
 disk on the diameter `[-y - R, -y]`. -/

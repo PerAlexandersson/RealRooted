@@ -48,27 +48,17 @@ theorem admissible_of_rank_le_one (n : ℕ) (J : Set ℝ)
     (hrank : Module.rank ℂ (LinearMap.range T) ≤ 1)
     (htest : ∀ j, Admissible J (T (endpointBasis n j)))
     (p : degreeLT ℂ (n + 1)) : Admissible J (T p) := by
-  classical
   by_cases hzero : ∀ j, T (endpointBasis n j) = 0
-  · have hT := map_eq_zero_of_endpoint n T hzero
-    simpa [hT] using admissible_zero J
-  push Not at hzero
-  obtain ⟨j, hj⟩ := hzero
-  obtain ⟨v, hv⟩ := (rank_le_one_iff.mp hrank)
-  obtain ⟨a, ha⟩ := hv ⟨T (endpointBasis n j), LinearMap.mem_range_self T _⟩
-  obtain ⟨b, hb⟩ := hv ⟨T p, LinearMap.mem_range_self T _⟩
+  · simpa [map_eq_zero_of_endpoint n T hzero] using admissible_zero J
+  obtain ⟨j, hj⟩ := not_forall.1 hzero
+  obtain ⟨v, -, hv⟩ := (rank_submodule_le_one_iff _).1 hrank
+  obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 (hv (T.mem_range_self (endpointBasis n j)))
+  obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.1 (hv (T.mem_range_self p))
   have ha0 : a ≠ 0 := by
-    intro h
-    have h' := congrArg Subtype.val ha
-    simp [h] at h'
-    exact hj h'.symm
-  have hmul : T p = (b / a) • T (endpointBasis n j) := by
-    have ha' := congrArg Subtype.val ha
-    have hb' := congrArg Subtype.val hb
-    simp only [Submodule.coe_smul] at ha' hb'
-    rw [← ha', smul_smul, div_mul_cancel₀ _ ha0]
-    exact hb'.symm
-  rw [hmul]
+    rintro rfl
+    exact hj (by simpa using ha.symm)
+  rw [← hb, show v = a⁻¹ • T (endpointBasis n j) by
+    rw [← ha, smul_smul, inv_mul_cancel₀ ha0, one_smul], smul_smul]
   exact (htest j).smul _
 
 end

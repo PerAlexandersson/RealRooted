@@ -279,24 +279,18 @@ private lemma tendsto_ev_endpoint {ρ : ℝ} (hρ : 2 < ρ) :
   have hinv : Tendsto (fun y : ℝ => y⁻¹) (𝓝[>] quadraticOrbitEndpoint ρ)
       (𝓝 (quadraticOrbitEndpoint ρ)⁻¹) :=
     (tendsto_inv₀ hb.ne').mono_left nhdsWithin_le_nhds
-  refine tendsto_nhdsWithin_iff.2 ⟨tendsto_order.2 ⟨fun l hl => ?_, fun u hu => ?_⟩, ?_⟩
-  · rcases lt_or_ge l 0 with hl0 | hl0
-    · filter_upwards [self_mem_nhdsWithin] with y (hy : _ < y)
-      exact hl0.trans_le (ev_data hρ hy).1
-    · have hφl : phi ρ (edgeH ρ) l < (quadraticOrbitEndpoint ρ)⁻¹ :=
-        hφa ▸ hmono ⟨hl0, hl.le⟩ ⟨ha0.le, le_rfl⟩ hl
-      filter_upwards [self_mem_nhdsWithin, hinv.eventually (lt_mem_nhds hφl)] with y
-        (hy : _ < y) hyl
-      obtain ⟨h0, hlt, hφ⟩ := ev_data hρ hy
-      by_contra hle
-      push Not at hle
-      have := hmono.monotoneOn ⟨h0, hlt.le⟩ ⟨hl0, hl.le⟩ hle
-      rw [hφ] at this
-      linarith
-  · filter_upwards [self_mem_nhdsWithin] with y (hy : _ < y)
-    exact (ev_data hρ hy).2.1.trans hu
-  · filter_upwards [self_mem_nhdsWithin] with y (hy : _ < y)
-    exact (ev_data hρ hy).2.1
+  have hev : ∀ᶠ y in 𝓝[>] quadraticOrbitEndpoint ρ,
+      ev (inverseSeries ρ) y⁻¹ < quadraticOrbitCriticalPoint ρ :=
+    eventually_mem_nhdsWithin.mono fun y (hy : _ < y) => (ev_data hρ hy).2.1
+  refine tendsto_nhdsWithin_iff.2 ⟨tendsto_order.2 ⟨fun l hl => ?_, fun u hu =>
+    hev.mono fun y h => h.trans hu⟩, hev⟩
+  have hl' : max l 0 < quadraticOrbitCriticalPoint ρ := max_lt hl ha0
+  have hφl : phi ρ (edgeH ρ) (max l 0) < (quadraticOrbitEndpoint ρ)⁻¹ :=
+    hφa ▸ hmono ⟨le_max_right _ _, hl'.le⟩ ⟨ha0.le, le_rfl⟩ hl'
+  filter_upwards [self_mem_nhdsWithin, hinv.eventually (lt_mem_nhds hφl)] with y (hy : _ < y) hyl
+  obtain ⟨h0, hlt, hφ⟩ := ev_data hρ hy
+  exact (le_max_left _ _).trans_lt
+    ((hmono.lt_iff_lt ⟨le_max_right _ _, hl'.le⟩ ⟨h0, hlt.le⟩).1 (hyl.trans_eq hφ.symm))
 
 /-- **The Cauchy transform at the upper edge (issue #2114, §4).**  For `ρ > 2` and a finite
 measure `μ` on `[0, b(ρ)]` with the limiting moments `m_k`, `G(y) = ∫ (y - x)⁻¹ dμ(x)` tends to
@@ -541,21 +535,11 @@ private lemma tendsto_edgeH_atBot {ρ : ℝ} (hρ : 2 < ρ) :
     refine (tendsto_atTop_add_const_left atBot ρ
       (tendsto_neg_atBot_atTop.const_mul_atTop two_pos)).congr fun u => ?_
     ring
-  have hL : Tendsto logRatio atTop (𝓝 0) := by
-    have h1 : Tendsto (fun v : ℝ => 1 + 2 / (v - 1)) atTop (𝓝 (1 + 0)) :=
-      tendsto_const_nhds.add (tendsto_const_nhds.div_atTop
-        ((tendsto_atTop_add_const_right atTop (-1 : ℝ) tendsto_id).congr fun v => by
-          simp [sub_eq_add_neg]))
-    rw [add_zero] at h1
-    have h := (Real.continuousAt_log one_ne_zero).tendsto.comp h1
-    rw [Real.log_one] at h
-    refine h.congr' ?_
-    filter_upwards [eventually_gt_atTop 1] with v hv
-    rw [Function.comp_apply, logRatio_eq hv]
-    congr 1
-    have : v - 1 ≠ 0 := by linarith
-    field_simp
-    ring
+  have hL : Tendsto logRatio atTop (𝓝 0) :=
+    ((Real.tendsto_log_comp_add_sub_log 2).comp
+      (tendsto_atTop_add_const_right atTop (-1 : ℝ) tendsto_id)).congr fun v => by
+      simp only [Function.comp_apply, id, logRatio]
+      ring_nf
   have h := ((hL.comp hv).sub_const (logRatio (ρ / √(ρ ^ 2 - 4)))).div_const (√(ρ ^ 2 - 4))
   have hlim : (0 - logRatio (ρ / √(ρ ^ 2 - 4))) / √(ρ ^ 2 - 4) =
       -quadraticOrbitLowerEdgeConst ρ := by

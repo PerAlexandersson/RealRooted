@@ -369,28 +369,20 @@ private theorem weak_lower_bound (c a d b : ℝ) (hc : 0 ≤ c) (hd : 0 ≤ d)
       Interl (intervalLinearFactor c a F) (intervalLinearFactor d b E))
     (t : ℝ) (ht₁ : -1 < t) (ht₂ : t < 1) :
     0 ≤ c * t - a - (d * t - b) := by
-  have hpos : HasPosLeadingCoeff (X - C t) := by
-    change 0 < (X - C t).leadingCoeff
-    rw [leadingCoeff_X_sub_C]
-    exact one_pos
+  have hpos : HasPosLeadingCoeff (X - C t) :=
+    one_pos.trans_eq (leadingCoeff_X_sub_C t).symm
   have hi : ∀ r ∈ (X - C t).roots, -1 ≤ r ∧ r ≤ 1 := by
-    intro r hr
-    rw [roots_X_sub_C, Multiset.mem_singleton] at hr
-    exact ⟨by linarith, by linarith⟩
+    simpa using ⟨ht₁.le, ht₂.le⟩
   have hdeg : ((X - C t).natDegree : ℝ) = 1 := by simp
   have hT := intervalLinearFactor_hasPosLeadingCoeff_of_pos c a hpos (by rw [hdeg]; linarith)
   have hR := intervalLinearFactor_hasPosLeadingCoeff_of_pos d b hpos (by rw [hdeg]; linarith)
   have hout := ((hall _ _ hpos hpos (StrictInterl.refl (X_sub_C_ne_zero t)
     (Splits.X_sub_C t)) hi hi).resolve_left hT.ne_zero).resolve_left hR.ne_zero
   have hW := wronskian_eval_nonneg_of_strictInterl hR hT hout t
-  have he : (wronskian (intervalLinearFactor c a (X - C t))
-      (intervalLinearFactor d b (X - C t))).eval t =
-      (1 - t ^ 2) * (c * t - a - (d * t - b)) := by
-    simp [wronskian, intervalLinearFactor]
-    ring
-  rw [he] at hW
-  by_contra hneg
-  nlinarith [mul_pos (show 0 < 1 - t ^ 2 by nlinarith) (neg_pos.2 (not_le.1 hneg))]
+  refine (mul_nonneg_iff_of_pos_left (show 0 < 1 - t ^ 2 by nlinarith)).1 ?_
+  convert hW using 1
+  simp [wronskian, intervalLinearFactor]
+  ring
 
 /-- Upper bound in the weak cone: the pair `(F, (X - 1) F)` with `T F (t) = 0` forces
 `w(t) ≤ t + 1`. -/

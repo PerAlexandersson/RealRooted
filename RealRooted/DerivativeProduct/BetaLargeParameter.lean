@@ -131,21 +131,14 @@ private def geomPsi (b s : ℝ) : ℝ := (s + b) * Real.log (s + b) - s * Real.l
 
 private theorem log_one_add_div_le_geomPsi {b t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) :
     Real.log (1 + b / (t + 1)) ≤ geomPsi b (t + 1) - geomPsi b t := by
-  have hcont : ContinuousOn (geomPsi b) (Icc t (t + 1)) := by
-    have : Continuous (geomPsi b) :=
-      (Real.continuous_mul_log.comp (continuous_id.add continuous_const)).sub
-        Real.continuous_mul_log
-    exact this.continuousOn
+  have hcont : ContinuousOn (geomPsi b) (Icc t (t + 1)) :=
+    ((Real.continuous_mul_log.comp (continuous_id.add continuous_const)).sub
+      Real.continuous_mul_log).continuousOn
   have hderiv : ∀ s ∈ Ioo t (t + 1),
-      HasDerivAt (geomPsi b) (Real.log (s + b) - Real.log s) s := by
-    intro s hs
+      HasDerivAt (geomPsi b) (Real.log (s + b) - Real.log s) s := fun s hs => by
     have hs0 : 0 < s := ht.trans_lt hs.1
-    have h1 := (Real.hasDerivAt_mul_log (by linarith : s + b ≠ 0)).comp s
-      ((hasDerivAt_id s).add_const b)
-    have h2 := Real.hasDerivAt_mul_log hs0.ne'
-    have h3 : HasDerivAt (geomPsi b) ((Real.log (id s + b) + 1) * 1 - (Real.log s + 1)) s :=
-      h1.sub h2
-    convert h3 using 1
+    refine (((Real.hasDerivAt_mul_log (by linarith : s + b ≠ 0)).comp s
+      ((hasDerivAt_id s).add_const b)).sub (Real.hasDerivAt_mul_log hs0.ne')).congr_deriv ?_
     simp
   obtain ⟨c, hc, hceq⟩ := exists_hasDerivAt_eq_slope (geomPsi b) _ (by linarith : t < t + 1)
     hcont hderiv
