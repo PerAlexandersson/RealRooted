@@ -1038,25 +1038,20 @@ private theorem false_of_even (Q : ℝ[X]) (hN : Q.natDegree = 4) (hQ0 : Q.coeff
     (hreal : ∀ t ∈ bandedLimitSet (Q.map Complex.ofRealHom) 2, t.im = 0)
     (hsym : ¬∃ ρ : ℝ, 0 < ρ ∧ Q.coeff 0 = ρ ^ 4 * Q.coeff 4 ∧ Q.coeff 1 = ρ ^ 2 * Q.coeff 3)
     (h1 : Q.coeff 1 = 0) (h3 : Q.coeff 3 = 0) : False := by
-  have hQne : Q ≠ 0 := by rintro rfl; simp at hN
   have hq4 : Q.coeff 4 ≠ 0 := by
-    have := leadingCoeff_ne_zero.2 hQne
-    rwa [leadingCoeff, hN] at this
-  have hq : Q.coeff 0 / Q.coeff 4 ≠ 0 := div_ne_zero hQ0 hq4
-  rcases lt_or_gt_of_ne hq with hneg | hpos
-  · set ρ := Real.sqrt (Real.sqrt (-(Q.coeff 0 / Q.coeff 4))) with hρ
-    have hρ0 : 0 < ρ := Real.sqrt_pos.2 (Real.sqrt_pos.2 (by linarith))
-    have hρ4 : ρ ^ 4 = -(Q.coeff 0 / Q.coeff 4) := by
-      rw [show ρ ^ 4 = (ρ ^ 2) ^ 2 by ring, hρ, Real.sq_sqrt (Real.sqrt_nonneg _),
-        Real.sq_sqrt (by linarith)]
+    rw [← hN]
+    exact leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
+  set ρ := Real.sqrt (Real.sqrt |Q.coeff 0 / Q.coeff 4|) with hρ
+  have hρ0 : 0 < ρ := Real.sqrt_pos.2 (Real.sqrt_pos.2 (abs_pos.2 (div_ne_zero hQ0 hq4)))
+  have hρ4 : ρ ^ 4 = |Q.coeff 0 / Q.coeff 4| := by
+    rw [show ρ ^ 4 = (ρ ^ 2) ^ 2 by ring, hρ, Real.sq_sqrt (Real.sqrt_nonneg _),
+      Real.sq_sqrt (abs_nonneg _)]
+  rcases lt_or_gt_of_ne (div_ne_zero hQ0 hq4) with hneg | hpos
+  · rw [abs_of_neg hneg] at hρ4
     obtain ⟨t, ht, him⟩ := exists_im_ne_zero_mem_bandedLimitSet Q hN hρ0
       (by rw [hρ4]; field_simp) (by rw [h1, h3]; ring)
     exact him (hreal t ht)
-  · set ρ := Real.sqrt (Real.sqrt (Q.coeff 0 / Q.coeff 4)) with hρ
-    have hρ0 : 0 < ρ := Real.sqrt_pos.2 (Real.sqrt_pos.2 hpos)
-    have hρ4 : ρ ^ 4 = Q.coeff 0 / Q.coeff 4 := by
-      rw [show ρ ^ 4 = (ρ ^ 2) ^ 2 by ring, hρ, Real.sq_sqrt (Real.sqrt_nonneg _),
-        Real.sq_sqrt hpos.le]
+  · rw [abs_of_pos hpos] at hρ4
     exact hsym ⟨ρ, hρ0, by rw [hρ4]; field_simp, by rw [h1, h3]; ring⟩
 
 /-- A real quartic evaluated at `r` and `-r`. -/

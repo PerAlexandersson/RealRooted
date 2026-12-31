@@ -220,25 +220,17 @@ private theorem lagQuot_flux_neg {beta : ℝ} (hbeta : 0 < beta) (n : ℕ)
     (lagQuot beta (n + 1)).eval r * (lagQuot beta n).derivative.eval r < 0 := by
   have hneg : r < 0 := roots_lagQuot_neg hbeta.le n r
     ((mem_roots (lagQuot_monic_natDegree beta n).1.ne_zero).mpr hr)
-  have hrF : (derivativeLagFamily beta (n + 1) 0).IsRoot r := by
-    rw [derivativeLagFamily_succ_zero, IsRoot.def, eval_mul, hr.eq_zero, mul_zero]
   have hnonneg := StrictInterl.eval_mul_eval_derivative_nonneg
       (strictInterl_derivativeLagFamily_add_one hbeta.le le_rfl (n + 1))
       (hasPosLeadingCoeff_of_monic (monic_derivativeLagFamily beta (0 + 1) (n + 1)))
-      (hasPosLeadingCoeff_of_monic (monic_derivativeLagFamily beta 0 (n + 1))) hrF
+      (hasPosLeadingCoeff_of_monic (monic_derivativeLagFamily beta 0 (n + 1)))
+      (by rw [derivativeLagFamily_succ_zero, IsRoot.def, eval_mul, hr.eq_zero, mul_zero])
   rw [derivativeLagFamily_succ_zero, derivative_mul, derivative_X] at hnonneg
   have hder := hsimple.eval_derivative_ne_zero hr
-  set A := (derivativeLagFamily beta (n + 1) 1).eval r
-  set D := (lagQuot beta n).derivative.eval r
-  have hA : (derivativeLagFamily beta (n + 1) (0 + 1)).eval r = A := by norm_num [A]
-  simp only [eval_add, eval_mul, eval_one, eval_X, hr.eq_zero, hA] at hnonneg
-  have hsucc : (lagQuot beta (n + 1)).eval r = A + beta * (r * D) := by
-    simp [lagQuot_succ, A, D, hr.eq_zero]
-  rw [hsucc]
-  have h1 : A * D ≤ 0 := by nlinarith
-  have h2 : r * (beta * (D * D)) < 0 :=
-    mul_neg_of_neg_of_pos hneg (mul_pos hbeta (mul_self_pos.mpr hder))
-  linarith [show (A + beta * (r * D)) * D = A * D + r * (beta * (D * D)) by ring]
+  rw [lagQuot_succ]
+  simp only [eval_add, eval_mul, eval_C, eval_one, eval_X, hr.eq_zero, zero_add] at hnonneg ⊢
+  nlinarith [mul_pos (mul_pos hbeta (mul_self_pos.2 hneg.ne)) (mul_self_pos.2 hder),
+    mul_neg_of_neg_of_pos hneg (mul_pos hbeta (mul_self_pos.2 hder))]
 
 private theorem hasSimpleRoots_lagQuot {beta : ℝ} (hbeta : 0 < beta) :
     ∀ n, HasSimpleRoots (lagQuot beta n)

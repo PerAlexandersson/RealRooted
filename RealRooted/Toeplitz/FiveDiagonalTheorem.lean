@@ -414,15 +414,9 @@ theorem not_forall_eq_bandedLimitSet (Q : ℂ[X]) (hN : Q.natDegree = 4) (hQ0 : 
   have hq4 : Q.coeff 4 ≠ 0 := by
     rw [← hN]
     exact leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
-  have hpq : Q.coeff 3 * Q.coeff 1 + Q.coeff 4 * Q.coeff 0 = 0 := by
-    linear_combination h2 / 2
-  have hP : (Q.coeff 3 * Q.coeff 1) * (Q.coeff 4 * Q.coeff 0) = 0 := by
-    rw [hpq] at h4
-    linear_combination h4 / 12
-  rcases mul_eq_zero.1 hP with h | h
-  · rw [h, zero_add] at hpq
-    exact mul_ne_zero hq4 hQ0 hpq
-  · exact mul_ne_zero hq4 hQ0 h
+  refine mul_ne_zero hq4 hQ0 (pow_eq_zero_iff two_ne_zero |>.1 ?_)
+  linear_combination
+    (Q.coeff 4 * Q.coeff 0 / 2 + (Q.coeff 3 * Q.coeff 1 + Q.coeff 4 * Q.coeff 0) / 4) * h2 - h4 / 12
 
 /-- **A real connected limiting spectrum is a nondegenerate interval.** For a complex quartic
 `Q` with `Q(0) ≠ 0`, if `Λ` is real and preconnected, then `Λ = [m, M]` with `m < M`. Here

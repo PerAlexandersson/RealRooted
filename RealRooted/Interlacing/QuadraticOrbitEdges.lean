@@ -176,22 +176,15 @@ private lemma hasDerivAt_phi_deriv {ρ : ℝ} (hρ : 2 < ρ) :
   obtain ⟨hκ, -, -⟩ := sqrt_facts hρ
   obtain ⟨hw1, -⟩ := quadraticOrbitEdgeParam_spec hρ
   obtain ⟨-, har, -, -, -, hHa⟩ := critical_point hρ
-  have hH := isPrimitive_edgeH hρ
-  have hd := ((((hasDerivAt_id' (quadraticOrbitCriticalPoint ρ)).const_mul 2).sub_const ρ).mul
-    (hH.hasDerivAt _ har)).add_const 1
-  refine hd.congr_deriv ?_
+  refine (((((hasDerivAt_id' (quadraticOrbitCriticalPoint ρ)).const_mul 2).sub_const ρ).mul
+    ((isPrimitive_edgeH hρ).hasDerivAt _ har)).add_const 1).congr_deriv ?_
   have hq := q_eq hρ (quadraticOrbitCriticalPoint ρ)
   have hva : (ρ - 2 * quadraticOrbitCriticalPoint ρ) / √(ρ ^ 2 - 4) =
       quadraticOrbitEdgeParam ρ := by
     rw [quadraticOrbitCriticalPoint]
     field_simp
     ring
-  have h2a : 2 * quadraticOrbitCriticalPoint ρ - ρ =
-      -(√(ρ ^ 2 - 4) * quadraticOrbitEdgeParam ρ) := by
-    rw [quadraticOrbitCriticalPoint]
-    ring
-  rw [hva] at hq
-  rw [hHa, hq, h2a, quadraticOrbitEdgeCurvature]
+  rw [hHa, hq, hva, quadraticOrbitEdgeCurvature, quadraticOrbitCriticalPoint]
   have hw0 : quadraticOrbitEdgeParam ρ ≠ 0 := by linarith
   have hw2 : quadraticOrbitEdgeParam ρ ^ 2 - 1 ≠ 0 := by nlinarith
   field_simp

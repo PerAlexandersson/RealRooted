@@ -57,20 +57,15 @@ theorem tendsto_leastCoupling_cap_sub {a b j s δ θ₀ θ₂ : ℝ} (ha : 0 < a
   rcases hδ.lt_or_gt with hneg | hpos
   · have hk : Tendsto (fun N : ℕ => s + N * δ) atTop atBot :=
       tendsto_atBot_add_const_left _ s (tendsto_natCast_atTop_atTop.atTop_mul_const_of_neg hneg)
-    refine ((tendsto_leastCoupling_sub_atBot (j := j) ha hb hθ₀ hθ₀' hθ₂ hθ₂' hh).comp
-      hk).congr' ?_
-    filter_upwards [hk.eventually (eventually_le_atBot (-(a * b * (θ₀ + θ₂))))] with N hN
+    refine ((tendsto_leastCoupling_sub_atBot ha hb hθ₀ hθ₀' hθ₂ hθ₂' hh).comp hk).congr' ?_
+    filter_upwards [hk.eventually_le_atBot (-(a * b * (θ₀ + θ₂)))] with N hN
     rw [Function.comp_apply, ite_eq_right (not_lt.2 hneg.le),
       couplingIntervalDistance_of_nonpos (by linarith) hh.le]
     ring
-  · have hk : Tendsto (fun N : ℕ => s + N * δ) atTop atTop :=
-      tendsto_atTop_add_const_left _ s (tendsto_natCast_atTop_atTop.atTop_mul_const hpos)
-    refine ((tendsto_leastCoupling_sub_atTop (j := j) ha hb hθ₀ hθ₀' hθ₂ hθ₂' hh).comp
-      hk).congr' ?_
-    filter_upwards [hk.eventually (eventually_ge_atTop
-      (j + 2 * a * b - a * b * (θ₀ + θ₂)))] with N hN
-    rw [Function.comp_apply, ite_eq_left hpos,
-      couplingIntervalDistance_of_le (by linarith) hh.le]
+  · have hk := tendsto_atTop_add_const_left _ s <| tendsto_natCast_atTop_atTop.atTop_mul_const hpos
+    refine ((tendsto_leastCoupling_sub_atTop ha hb hθ₀ hθ₀' hθ₂ hθ₂' hh).comp hk).congr' ?_
+    filter_upwards [hk.eventually_ge_atTop (j + 2 * a * b - a * b * (θ₀ + θ₂))] with N hN
+    rw [Function.comp_apply, ite_eq_left hpos, couplingIntervalDistance_of_le (by linarith) hh.le]
     ring
 
 private theorem tendsto_sq_affine_div {δ e h : ℝ} :

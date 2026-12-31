@@ -41,20 +41,14 @@ theorem exists_residual_input_of_penalty_zero (u : List ℝ)
     ∃ v : List ℝ, v.length = m ∧ (∀ x ∈ v, x ∈ Icc (0 : ℝ) 1) ∧
       input u = X ^ i * (X - 1) ^ j * input v := by
   obtain ⟨g, hg⟩ := endpoint_factors_dvd_of_penalty_zero u hu i j m hlen hH
-  have hEm : (X ^ i * (X - 1) ^ j : ℝ[X]).Monic := by
-    have h1 : (X - 1 : ℝ[X]).Monic := by simpa using monic_X_sub_C (1 : ℝ)
-    exact (monic_X_pow i).mul (h1.pow j)
+  have hEm : (X ^ i * (X - 1) ^ j : ℝ[X]).Monic := by monicity!
+  have hEdeg : (X ^ i * (X - 1) ^ j : ℝ[X]).natDegree = i + j := by compute_degree!
   have hgm : g.Monic := hEm.of_mul_monic_left (hg ▸ input_monic u)
-  have hgr : IsRealRootedIn (Icc (0 : ℝ) 1) g := by
-    have h := input_rooted _ u hu
-    rw [hg] at h
-    exact (IsRealRootedIn.mul_iff.mp h).2
-  have hEdeg : (X ^ i * (X - 1) ^ j : ℝ[X]).natDegree = i + j := by
-    have h := test_natDegree (K := ℝ) i j 0 0
-    simpa using h
+  have hgr : IsRealRootedIn (Icc (0 : ℝ) 1) g :=
+    (IsRealRootedIn.mul_iff.mp (hg ▸ input_rooted _ u hu)).2
   have hgdeg : g.natDegree = m := by
     have h := congrArg natDegree hg
-    rw [input_natDegree, natDegree_mul hEm.ne_zero hgm.ne_zero, hEdeg] at h
+    rw [input_natDegree, hEm.natDegree_mul hgm, hEdeg] at h
     lia
   obtain ⟨v, hlenv, hv, heqv⟩ := exists_input_of_monic _ g hgr hgm
   exact ⟨v, hlenv.trans hgdeg, hv, hg.trans (congrArg (fun q => X ^ i * (X - 1) ^ j * q) heqv)⟩

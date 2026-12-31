@@ -321,21 +321,15 @@ theorem morrisEulerOp_kernel [DecidableEq κ] (x : ι → 𝔽) (y : κ → 𝔽
       morrisEulerOp y ε (∏ r, ∏ i, (1 + x r * y i)) +
         2 * ((Fintype.card ι : 𝔽) - Fintype.card κ) *
           ∑ r, δ r (∏ r, ∏ i, (1 + x r * y i)) := by
-  set u : ι → κ → 𝔽 := fun r i => x r * y i / (1 + x r * y i) with hu
-  have hK : ∏ i, ∏ r, (1 + y i * x r) = ∏ r, ∏ i, (1 + x r * y i) := by
-    rw [prod_comm]
-    exact prod_congr rfl fun r _ => prod_congr rfl fun i _ => by ring
-  have h1 := kernel_half x y hx hf δ hδx hδy u fun r i => rfl
+  have hK : ∏ i, ∏ r, (1 + y i * x r) = ∏ r, ∏ i, (1 + x r * y i) :=
+    prod_comm.trans (by simp only [mul_comm])
+  have h1 := kernel_half x y hx hf δ hδx hδy _ fun r i => rfl
   have h2 := kernel_half y x hy (fun i r => by rw [mul_comm]; exact hf r i) ε hεy hεx
-    (fun i r => u r i) fun i r => by simp only [hu]; ring
+    (fun i r => x r * y i / (1 + x r * y i)) fun i r => by ring
   rw [hK] at h2
-  have c1 : ∑ i, ∑ r, u r i = ∑ r, ∑ i, u r i := sum_comm
-  have c2 : ∑ i, ∑ r, u r i ^ 2 = ∑ r, ∑ i, u r i ^ 2 := sum_comm
-  have hsum : ∑ r, δ r (∏ r, ∏ i, (1 + x r * y i)) =
-      (∏ r, ∏ i, (1 + x r * y i)) * ∑ r, ∑ i, u r i := by
-    rw [mul_sum]
-    exact sum_congr rfl fun r _ => kernel_deriv x y hf δ hδx hδy r
-  rw [h1, h2, c1, c2, hsum]
+  simp only [kernel_deriv x y hf δ hδx hδy, ← mul_sum]
+  rw [h1, h2, sum_comm (f := fun i r => x r * y i / (1 + x r * y i)),
+    sum_comm (f := fun i r => (x r * y i / (1 + x r * y i)) ^ 2)]
   ring
 
 end Kernel
@@ -493,20 +487,15 @@ theorem morrisD_morrisConstantTermPolynomial (m q : ℕ) :
       ((2 * (q : ℚ) - 2 * m + 1) * m * (m - 1)) • morrisConstantTermPolynomial m q := by
   apply eval₂_X_injective (K := ℚ) q
   simp only
-  set F := morrisConstantTermPolynomial m q with hF
-  have h1 : F.eval₂ (C q) (X q) = (MvPolynomial.eval₂Hom (C q) (X q)) F := rfl
-  have h1' (P : MvPolynomial (Fin q) ℚ) :
-      P.eval₂ (C q) (X q) = (MvPolynomial.eval₂Hom (C q) (X q)) P := rfl
   have hD := map_morrisD_of_isSymmetric (MvPolynomial.eval₂Hom (C q) (X q))
-    (fun r => MvPolynomial.eval₂Hom_X' _ _ r) (X_injective q) (eulerDeriv q)
-    (fun r P => by rw [← h1', ← h1', eulerDeriv_eval₂])
+    (MvPolynomial.eval₂Hom_X' _ _) (X_injective q) (eulerDeriv q) (eulerDeriv_eval₂ q)
     (isSymmetric_morrisConstantTermPolynomial m q)
-  rw [h1', hD, ← h1', eval₂_morrisConstantTermPolynomial_tower, morrisEulerOp_constantTerm,
-    morrisEulerOp_mul_of_eq_zero _ _ (fun r => liftDeriv_bzWeight m q r)]
-  rw [kernel_tower, mul_add, map_add, constantTerm_bzWeight_mul_morrisEulerOp,
-    constantTerm_euler_term, ← eval₂_morrisConstantTermPolynomial_tower,
-    MvPolynomial.smul_eq_C_mul, MvPolynomial.eval₂_mul, MvPolynomial.eval₂_C, ← hF,
-    ← map_natCast (C q), ← add_mul, ← map_add]
+  rw [MvPolynomial.coe_eval₂Hom] at hD
+  rw [hD, eval₂_morrisConstantTermPolynomial_tower, morrisEulerOp_constantTerm,
+    morrisEulerOp_mul_of_eq_zero _ _ (fun r => liftDeriv_bzWeight m q r), kernel_tower, mul_add,
+    map_add, constantTerm_bzWeight_mul_morrisEulerOp, constantTerm_euler_term,
+    ← eval₂_morrisConstantTermPolynomial_tower, MvPolynomial.smul_eq_C_mul,
+    MvPolynomial.eval₂_mul, MvPolynomial.eval₂_C, ← map_natCast (C q), ← add_mul, ← map_add]
   congr 2
   rcases Nat.eq_zero_or_pos m with h0 | hpos
   · subst h0

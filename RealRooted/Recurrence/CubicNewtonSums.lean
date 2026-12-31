@@ -624,22 +624,17 @@ theorem cubicNewtonSum_roots {a b c d : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hc : 0
         HasSimpleRoots (cubicNewtonSum a b c d n) ∧
           HasNonnegCoeffs (cubicNewtonSum a b c d n) := by
   have hcond' : b / a ^ 2 * (d / (a * c)) ≤ d / (a * c) + 1 := by
-    rw [div_mul_div_comm, div_add_one (by positivity), div_le_div_iff₀ (by positivity)
-      (by positivity)]
-    nlinarith [mul_le_mul_of_nonneg_left hcond (by positivity : (0 : ℝ) ≤ a * c)]
-  obtain ⟨hdeg, hroot, hsimple⟩ := cubicNewtonSum_normalized_roots (n := n)
-    (by positivity : 0 ≤ b / a ^ 2) (by positivity : 0 < d / (a * c)) hcond'
-  set m : ℝ := c / a ^ 2 with hm
-  have hm0 : 0 < m := by positivity
-  have hlin : C m * X = C m * X + C 0 := by simp
+    field_simp
+    linarith
+  obtain ⟨hdg, hr, hs⟩ := cubicNewtonSum_normalized_roots (by positivity) (by positivity) hcond' n
+  have hm0 : 0 < c / a ^ 2 := by positivity
+  have hlin : C (c / a ^ 2) * X = C (c / a ^ 2) * X + C 0 := by simp
   have hk : a ^ n ≠ 0 := by positivity
   have hnn := cubicNewtonSum_hasNonnegCoeffs ha.le hb hc.le hd.le n
   rw [cubicNewtonSum_normalize ha.ne' hc.ne', hlin] at hnn ⊢
-  refine ⟨?_, ?_, ?_, hnn⟩
-  · rw [natDegree_C_mul hk, natDegree_comp, natDegree_linear hm0.ne', mul_one, hdeg]
-  · refine IsRealRootedIn.C_mul hk ((hroot.comp_C_mul_X_add_C 0 hm0.ne').mono fun x hx => ?_)
-    simp only [mem_preimage, mem_Iio, add_zero] at hx ⊢
-    nlinarith
-  · exact (hsimple.comp_C_mul_X_add_C hm0.ne').C_mul hk
+  refine ⟨by rw [natDegree_C_mul hk, natDegree_comp, natDegree_linear hm0.ne', mul_one, hdg],
+    IsRealRootedIn.C_mul hk ((hr.comp_C_mul_X_add_C 0 hm0.ne').mono fun x hx =>
+      neg_of_mul_neg_right (by simpa using hx) hm0.le),
+    (hs.comp_C_mul_X_add_C hm0.ne').C_mul hk, hnn⟩
 
 end RealRooted

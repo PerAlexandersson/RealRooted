@@ -32,20 +32,14 @@ theorem Admissible.of_tendsto_coeff (J : Set ℝ) (hJ : IsCompact J)
   · exact Or.inl hp
   right
   have heval (z : ℂ) : Tendsto (fun k => (P k).eval z) atTop (𝓝 (p.eval z)) := by
-    have hexpand (q : ℂ[X]) (hq : q.natDegree ≤ D) :
-        q.eval z = ∑ j ∈ Finset.range (D + 1), q.coeff j * z ^ j := by
-      conv_lhs => rw [q.as_sum_range_C_mul_X_pow' (Nat.lt_succ_of_le hq)]
-      simp [eval_finsetSum]
-    simp_rw [hexpand p hpdeg, fun k => hexpand (P k) (hdeg k)]
+    have hexpand {q : ℂ[X]} (hq : q.natDegree ≤ D) :=
+      eval_eq_sum_range' (Nat.lt_succ_of_le hq) z
+    simp_rw [hexpand hpdeg, fun k => hexpand (hdeg k)]
     exact tendsto_finsetSum _ (fun j _ => (hlim j).mul_const _)
-  have hclosed : IsClosed (Complex.ofReal '' J) :=
-    (hJ.image Complex.continuous_ofReal).isClosed
-  have hroots (k : ℕ) (z : ℂ) (hz : z ∈ (P k).roots) : z ∈ Complex.ofReal '' J := by
-    have hpne : P k ≠ 0 := (mem_roots'.mp hz).1
-    exact (hadm k |>.resolve_left hpne) z ((mem_roots'.mp hz).2)
-  intro z hz
-  exact roots_mem_of_tendsto_eval_of_natDegree_le hclosed hdeg hroots heval z
-    ((mem_roots hp).mpr hz)
+  refine fun z hz => roots_mem_of_tendsto_eval_of_natDegree_le
+    (hJ.image Complex.continuous_ofReal).isClosed hdeg
+    (fun k z hz => (hadm k |>.resolve_left (mem_roots'.mp hz).1) z (mem_roots'.mp hz).2)
+    heval z ((mem_roots hp).mpr hz)
 
 /-- Admissibility remains true at any coefficient-space closure point of a
 family of inputs (`t:sharp`, sufficiency of the closure condition). -/

@@ -254,23 +254,18 @@ private lemma hasSum_taylor {b : ℕ → ℝ} (hb : ∀ n, 0 ≤ b n) {t0 h : �
     HasSum (fun k => (∑' n, b n * (n.choose k * t0 ^ (n - k))) * h ^ k)
       (∑' n, b n * (t0 + h) ^ n) := by
   set F : ℕ × ℕ → ℝ := fun p => b p.1 * (p.1.choose p.2 * t0 ^ (p.1 - p.2)) * h ^ p.2
-  have habs : Summable fun p => ‖F p‖ := by
-    have hF : (fun p => ‖F p‖) =
-        fun p : ℕ × ℕ => b p.1 * (p.1.choose p.2 * t0 ^ (p.1 - p.2)) * |h| ^ p.2 := by
-      funext p
-      simp only [F, Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg (hb _),
+  have htot : Summable F := by
+    refine Summable.of_norm_bounded (g := fun p : ℕ × ℕ =>
+      b p.1 * (p.1.choose p.2 * t0 ^ (p.1 - p.2)) * |h| ^ p.2) ?_ fun p => le_of_eq ?_
+    · refine (summable_prod_of_nonneg fun p => ?_).2
+        ⟨fun n => (hasSum_binomial b t0 |h| n).summable, ?_⟩
+      · exact mul_nonneg (mul_nonneg (hb _) (by positivity)) (by positivity)
+      · simpa only [(hasSum_binomial b t0 |h| _).tsum_eq] using hs
+    · simp only [F, Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg (hb _),
         abs_of_nonneg ht0, Nat.abs_cast]
-    rw [hF]
-    refine (summable_prod_of_nonneg fun p => ?_).2
-      ⟨fun n => (hasSum_binomial b t0 |h| n).summable, ?_⟩
-    · have := hb p.1
-      positivity
-    · simpa only [(hasSum_binomial b t0 |h| _).tsum_eq] using hs
-  have htot := habs.of_norm.hasSum
-  have h1 := htot.prod_fiberwise fun n => hasSum_binomial b t0 h n
-  have hswap := (Equiv.prodComm ℕ ℕ).hasSum_iff.2 htot
+  have hswap := (Equiv.prodComm ℕ ℕ).hasSum_iff.2 htot.hasSum
   have h2 := hswap.prod_fiberwise fun k => (hswap.summable.prod_factor k).hasSum
-  rw [h1.tsum_eq]
+  rw [(htot.hasSum.prod_fiberwise fun n => hasSum_binomial b t0 h n).tsum_eq]
   convert h2 using 2 with k
   simp only [F, Function.comp_apply, Equiv.prodComm_apply, Prod.swap_prod_mk]
   rw [tsum_mul_right]

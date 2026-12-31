@@ -331,27 +331,19 @@ def pieceBlock (j : ℕ) : ℝ[X][X] :=
 theorem coeff_coeff_pieceBlock (j p q : ℕ) :
     ((pieceBlock j).coeff q).coeff p =
       if p = 0 ∨ q = 0 then 0 else (pieceCount j p q : ℝ) / (p.factorial * q.factorial) := by
-  have hz (hp : p ≠ 0) (hq : q ≠ 0) (h : ¬(p ≤ j ∧ q ≤ j)) : pieceCount j p q = 0 :=
+  have hz (hp : p ≠ 0) (hq : q ≠ 0) (h : j < p ∨ j < q) : pieceCount j p q = 0 :=
     pieceCount_eq_zero (by lia)
-  have hin : (∑ p' ∈ Finset.Icc 1 j, monomial p'
-      ((pieceCount j p' q : ℝ) / (p'.factorial * q.factorial))).coeff p =
-      if 1 ≤ p ∧ p ≤ j then (pieceCount j p q : ℝ) / (p.factorial * q.factorial) else 0 := by
-    rw [finsetSum_coeff]
-    simp only [coeff_monomial_apply, Finset.sum_ite_eq', Finset.mem_Icc]
   rw [pieceBlock, finsetSum_coeff]
   simp only [coeff_monomial_apply, Finset.sum_ite_eq', Finset.mem_Icc]
-  by_cases h0 : p = 0 ∨ q = 0
-  · rw [ite_eq_left h0]
-    split_ifs with hq
-    · rw [hin, ite_eq_right (by lia)]
-    · exact coeff_zero p
-  · rw [ite_eq_right h0]
-    by_cases hpq : p ≤ j ∧ q ≤ j
-    · rw [ite_eq_left (by lia), hin, ite_eq_left (by lia)]
-    · rw [hz (by tauto) (by tauto) hpq, Nat.cast_zero, zero_div]
-      split_ifs with hq
-      · rw [hin, ite_eq_right (by lia)]
-      · exact coeff_zero p
+  split_ifs with hA hC hC
+  · simp only [finsetSum_coeff, coeff_monomial_apply, Finset.sum_ite_eq', Finset.mem_Icc]
+    rw [ite_eq_right (by lia)]
+  · simp only [finsetSum_coeff, coeff_monomial_apply, Finset.sum_ite_eq', Finset.mem_Icc]
+    split_ifs with hB
+    · rfl
+    · rw [hz (by lia) (by lia) (by lia), Nat.cast_zero, zero_div]
+  · exact coeff_zero p
+  · rw [coeff_zero, hz (by lia) (by lia) (by lia), Nat.cast_zero, zero_div]
 
 /-- Pieces use a right vertex: `pieceBlock j` has no `y⁰` term. -/
 theorem coeff_zero_pieceBlock (j : ℕ) : (pieceBlock j).coeff 0 = 0 := by

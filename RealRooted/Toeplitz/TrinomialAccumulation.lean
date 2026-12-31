@@ -233,20 +233,15 @@ private theorem exists_fin_roots {k : ℕ} (p : ℂ[X]) (hp : p ≠ 0) (hdeg : p
       ∀ z, p.IsRoot z → ∃ i, w i = z := by
   classical
   have hnd : p.roots.Nodup := Multiset.nodup_iff_count_le_one.2 fun z => by
-    rw [count_roots]
-    by_contra h
-    have hz := (one_lt_rootMultiplicity_iff_isRoot hp).mp (not_le.mp h)
-    exact hsimple z hz.1 hz.2
+    rw [count_roots, ← not_lt, one_lt_rootMultiplicity_iff_isRoot hp]
+    exact fun h => hsimple z h.1 h.2
   have hcard : p.roots.card = k := IsAlgClosed.card_roots_eq_natDegree.trans hdeg
   set s := p.roots.toFinset with hs
-  have hsk : s.card = k := by rw [hs, Multiset.toFinset_card_of_nodup hnd, hcard]
-  let e : s ≃ Fin k := s.equivFinOfCardEq hsk
+  let e : s ≃ Fin k := s.equivFinOfCardEq (by rw [hs, Multiset.toFinset_card_of_nodup hnd, hcard])
   refine ⟨fun i => (e.symm i : ℂ), fun i j h => e.symm.injective (Subtype.ext h), ?_, ?_⟩
-  · have hprod := C_leadingCoeff_mul_prod_multiset_X_sub_C
-      (hcard.trans hdeg.symm)
-    rw [hlc, C_1, one_mul] at hprod
-    rw [← hprod, ← Multiset.toFinset_val p.roots |>.trans hnd.dedup, ← hs,
-      ← Finset.prod_eq_multiset_prod, ← Finset.prod_coe_sort s]
+  · rw [← prod_multiset_X_sub_C_of_monic_of_roots_card_eq hlc (hcard.trans hdeg.symm),
+      ← Multiset.toFinset_val p.roots |>.trans hnd.dedup, ← hs, ← Finset.prod_eq_multiset_prod,
+      ← Finset.prod_coe_sort s]
     exact (Fintype.prod_equiv e.symm _ _ fun _ => rfl).symm
   · intro z hz
     have hzs : z ∈ s := Multiset.mem_toFinset.2 ((mem_roots hp).2 hz)

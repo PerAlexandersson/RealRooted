@@ -226,15 +226,8 @@ theorem mk_sqrtRow_eq_sqrt : PowerSeries.mk A339000.sqrtRow = PowerSeries.sqrt r
 square root of `1 - 2(1+x)t + (1-x)²t²` with constant coefficient one. -/
 theorem mk_polynomial_mul_denominator (c : ℝ) :
     PowerSeries.mk (polynomial c) * denominator c = PowerSeries.sqrt radicand := by
-  rw [← mk_sqrtRow_eq_sqrt]
-  have he : PowerSeries.mk (polynomial c) * denominator c =
-      PowerSeries.mk (polynomial c) -
-        PowerSeries.C (2 + C (c + 2) * X) * (PowerSeries.mk (polynomial c) * PowerSeries.X) +
-        PowerSeries.C ((1 - X) ^ 2) *
-          (PowerSeries.mk (polynomial c) * PowerSeries.X ^ 2) := by
-    rw [denominator]
-    ring
-  rw [he]
+  rw [← mk_sqrtRow_eq_sqrt, denominator, mul_add, mul_sub, mul_one,
+    mul_left_comm _ (PowerSeries.C _), mul_left_comm _ (PowerSeries.C _)]
   refine PowerSeries.ext fun n => ?_
   rw [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul]
   rcases n with _ | _ | n

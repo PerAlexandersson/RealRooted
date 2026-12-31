@@ -836,21 +836,16 @@ private theorem pencilProduct_coeff_mem_closure (D r : ℕ) {h f : Fin r → ℝ
       AddSubmonoid.closure (windowSet D (∑ i, a i) (∑ i, b i)) := by
   induction r generalizing k with
   | zero =>
-    rcases k with _ | k
-    · simp only [finiteFreeAdditivePencilProduct, coeff_C_zero, Finset.univ_eq_empty,
-        Finset.sum_empty]
-      exact AddSubmonoid.subset_closure ⟨by simp [HasPosLeadingCoeff], natDegree_X_pow D,
-        (IsRealRootedIn.X (by simp)).pow D⟩
-    · simp only [finiteFreeAdditivePencilProduct, coeff_C_succ]
-      exact zero_mem _
+    rcases k with _ | k <;>
+      simp only [finiteFreeAdditivePencilProduct, coeff_C_zero, coeff_C_succ, zero_mem]
+    exact AddSubmonoid.subset_closure ⟨by simp [HasPosLeadingCoeff], natDegree_X_pow D,
+      (IsRealRootedIn.X (by simp)).pow D⟩
   | succ r ih =>
-    have ih' := fun k => ih (h := Fin.tail h) (f := Fin.tail f) (a := Fin.tail a)
-      (b := Fin.tail b) (fun i => hh i.succ) (fun i => hf i.succ) k
-    rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
+    have ih' := ih (h := Fin.tail h) (f := Fin.tail f) (fun i => hh i.succ) (fun i => hf i.succ)
+    rw [Fin.sum_univ_succ, Fin.sum_univ_succ, finiteFreeAdditivePencilProduct]
     rcases k with _ | k
-    · rw [finiteFreeAdditivePencilProduct, coeff_pencil_conv_zero]
-      exact conv_mem_closure_windowSet (hh 0) (ih' 0)
-    · rw [finiteFreeAdditivePencilProduct, coeff_pencil_conv_succ]
+    · simpa only [coeff_pencil_conv_zero] using conv_mem_closure_windowSet (hh 0) (ih' 0)
+    · rw [coeff_pencil_conv_succ]
       exact add_mem (conv_mem_closure_windowSet (hh 0) (ih' _))
         (conv_mem_closure_windowSet (hf 0) (ih' _))
 
