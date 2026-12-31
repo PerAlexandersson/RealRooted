@@ -428,25 +428,13 @@ theorem splits_of_derivativePair_rec {P : ℕ → ℝ[X]} {a₀ a₁ p p₁ c₀
 theorem derivativePair_form_nonneg {d A B D u w v T : ℝ} (hd : 0 < d) (hA : 0 ≤ A) (hD : 0 ≤ D)
     (hdisc : d * B ^ 2 ≤ 4 * A * D) (hT : v ^ 2 ≤ d * T) :
     0 ≤ A * w ^ 2 + u * B * w * v + u ^ 2 * D * T := by
-  have h1 : u ^ 2 * D * v ^ 2 ≤ u ^ 2 * D * (d * T) :=
-    mul_le_mul_of_nonneg_left hT (mul_nonneg (sq_nonneg _) hD)
-  have h2 : 0 ≤ d * (A * w ^ 2 + u * B * w * v) + u ^ 2 * D * v ^ 2 := by
-    rcases hA.eq_or_lt with hz | hpos
-    · have hB : B = 0 := by
-        have : d * B ^ 2 ≤ 0 := by rw [← hz] at hdisc; linarith
-        exact pow_eq_zero_iff (two_ne_zero) |>.mp
-          (le_antisymm (nonpos_of_mul_nonpos_right this hd) (sq_nonneg _))
-      rw [← hz, hB]
-      have : 0 ≤ u ^ 2 * D * v ^ 2 := by positivity
-      linarith
-    · have h3 : 0 ≤ (2 * d * A * w + d * u * B * v) ^ 2 := sq_nonneg _
-      have h4 : d * (u * v) ^ 2 * (d * B ^ 2) ≤ d * (u * v) ^ 2 * (4 * A * D) :=
-        mul_le_mul_of_nonneg_left hdisc (by positivity)
-      have h5 : 0 ≤ 4 * d * A * (d * (A * w ^ 2 + u * B * w * v) + u ^ 2 * D * v ^ 2) := by
-        nlinarith
-      exact nonneg_of_mul_nonneg_right h5 (by positivity)
-  have h3 : 0 ≤ d * (A * w ^ 2 + u * B * w * v + u ^ 2 * D * T) := by nlinarith
-  exact nonneg_of_mul_nonneg_right h3 hd
+  have h2 : (d * B * w * (u * v)) ^ 2 ≤ (d * A * w ^ 2 + D * (u * v) ^ 2) ^ 2 := by
+    nlinarith [mul_le_mul_of_nonneg_left hdisc (by positivity : 0 ≤ d * (w * (u * v)) ^ 2),
+      sq_nonneg (d * A * w ^ 2 - D * (u * v) ^ 2)]
+  have h3 := (abs_le_of_sq_le_sq' h2 (by positivity)).1
+  have h4 : 0 ≤ d * (A * w ^ 2 + u * B * w * v + u ^ 2 * D * T) := by
+    nlinarith [mul_le_mul_of_nonneg_left hT (mul_nonneg (sq_nonneg u) hD)]
+  exact nonneg_of_mul_nonneg_right h4 hd
 
 /-- The scalar condition with a constant weight `l`. All hypotheses are polynomial inequalities
 in the row and in `u = -x`. -/
@@ -524,19 +512,13 @@ theorem eval_zero_pos_of_derivativePair_rec {P : ℕ → ℝ[X]} {a₀ a₁ p p�
       ((C (c₁ n) * X + C (c₀ n)) * P n + X * (C (e₁ n) * X + C (e₀ n)) * derivative (P n)))
     (hgrow : ∀ n, ρ ≤ a₀ n ∧ ρ ^ 2 ≤ a₀ n * ρ + c₀ n) (n : ℕ) : 0 < (P n).eval 0 := by
   have key : ∀ n, 0 < (P n).eval 0 ∧ ρ * (P n).eval 0 ≤ (P (n + 1)).eval 0 := by
-    intro n
-    induction n with
-    | zero => exact ⟨h0, h1⟩
-    | succ n ih =>
-      have hpos : 0 < (P (n + 1)).eval 0 := lt_of_lt_of_le (mul_pos hρ ih.1) ih.2
-      refine ⟨hpos, ?_⟩
-      have hval : (P (n + 2)).eval 0 = a₀ n * (P (n + 1)).eval 0 + c₀ n * (P n).eval 0 := by
-        rw [hP]
-        simp
-      rw [show n + 1 + 1 = n + 2 from rfl, hval]
-      obtain ⟨hg1, hg2⟩ := hgrow n
-      nlinarith [mul_le_mul_of_nonneg_left ih.2 (sub_nonneg.mpr hg1),
-        mul_le_mul_of_nonneg_right hg2 ih.1.le]
+    refine fun n => Nat.rec ⟨h0, h1⟩ (fun n ih => ?_) n
+    refine ⟨lt_of_lt_of_le (mul_pos hρ ih.1) ih.2, ?_⟩
+    have hval : (P (n + 1 + 1)).eval 0 = a₀ n * (P (n + 1)).eval 0 + c₀ n * (P n).eval 0 := by
+      simp [hP]
+    rw [hval]
+    nlinarith [mul_le_mul_of_nonneg_left ih.2 (sub_nonneg.mpr (hgrow n).1),
+      mul_le_mul_of_nonneg_right (hgrow n).2 ih.1.le]
   exact (key n).1
 
 end RealRooted

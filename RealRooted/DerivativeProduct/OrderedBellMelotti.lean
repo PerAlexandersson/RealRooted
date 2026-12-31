@@ -449,22 +449,17 @@ theorem tendsto_of_tendsto_integral_eval {ι : Type*} {l : Filter ι}
     (h : ∀ q : ℝ[X], Tendsto (fun i => ∫ x, q.eval x ∂(μs i : Measure ℝ)) l
       (𝓝 (∫ x, q.eval x ∂(ν : Measure ℝ)))) :
     Tendsto μs l (𝓝 ν) := by
-  rw [ProbabilityMeasure.tendsto_iff_forall_integral_tendsto]
-  intro f
-  rw [Metric.tendsto_nhds]
-  intro ε hε
+  refine ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.2 fun f =>
+    Metric.tendsto_nhds.2 fun ε hε => ?_
   obtain ⟨q, hq⟩ := exists_polynomial_near_of_continuousOn a b f f.continuous.continuousOn
     (ε / 3) (by positivity)
-  have hqf : ∀ x ∈ Icc a b, |f x - q.eval x| ≤ ε / 3 := fun x hx => by
-    rw [abs_sub_comm]
-    exact (hq x hx).le
+  have hqf : ∀ x ∈ Icc a b, |f x - q.eval x| ≤ ε / 3 := fun x hx =>
+    (abs_sub_comm _ _).le.trans (hq x hx).le
   filter_upwards [hμ, Metric.tendsto_nhds.1 (h q) (ε / 3) (by positivity)] with i hi hqi
   have h1 := abs_le.1 (abs_integral_sub_le_of_ae_mem_Icc hi f.continuous q.continuous hqf)
   have h2 := abs_le.1 (abs_integral_sub_le_of_ae_mem_Icc hν f.continuous q.continuous hqf)
-  rw [Real.dist_eq] at hqi ⊢
-  have h3 := abs_lt.1 hqi
-  rw [abs_lt]
-  constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, h3.1, h3.2]
+  rw [Real.dist_eq, abs_lt] at hqi ⊢
+  constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, hqi.1, hqi.2]
 
 /-! ### Proof of the ordered Bell root limit -/
 

@@ -82,20 +82,15 @@ theorem NormalizedColumns.segment_rooted {n d : ℕ} {S : ℝ[X] →ₗ[ℝ] ℝ
     (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) :
     IsRealRootedIn J ((1 - s) • ((S (endpoint n i)).coeff d)⁻¹ • S (endpoint n i) +
       s • ((S (endpoint n j)).coeff d)⁻¹ • S (endpoint n j)) := by
-  have hi : 0 < (S (endpoint n i)).coeff d := by
-    obtain ⟨hd, hp⟩ := hS i (by lia) hi0
-    simpa only [← hd, coeff_natDegree] using hp
-  have hj : 0 < (S (endpoint n j)).coeff d := by
-    obtain ⟨hd, hp⟩ := hS j hjn hj0
+  have hpos (k : ℕ) (hk : k ≤ n) (h0 : S (endpoint n k) ≠ 0) :
+      0 < (S (endpoint n k)).coeff d := by
+    obtain ⟨hd, hp⟩ := hS k hk h0
     simpa only [← hd, coeff_natDegree] using hp
   obtain ⟨t, ht, hL, heq⟩ := segment_eq_normalized_path (fun k => S (endpoint n k))
-    i j d hij hzero hi hj s hs
+    i j d hij hzero (hpos i (by lia) hi0) (hpos j hjn hj0) s hs
   rw [← heq, smul_eq_C_mul]
-  have hnonzero : realColumnPath (fun k => S (endpoint n k)) i j t ≠ 0 := by
-    intro h
-    simp [h] at hL
-  exact ((htest.realColumnPath i j hij.le hjn t ht).resolve_left hnonzero).C_mul
-    (inv_ne_zero hL.ne')
+  exact ((htest.realColumnPath i j hij.le hjn t ht).resolve_left
+    fun h => by simp [h] at hL).C_mul (inv_ne_zero hL.ne')
 
 /-- The coefficient `L` vanishes precisely at a killed input (`e:weights`). -/
 theorem NormalizedColumns.input_killed_iff {n d : ℕ} {S : ℝ[X] →ₗ[ℝ] ℝ[X]}

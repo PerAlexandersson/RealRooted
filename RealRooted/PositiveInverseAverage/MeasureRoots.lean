@@ -122,23 +122,17 @@ theorem exists_discrete_moments_eq (μ : Measure ℝ) [IsProbabilityMeasure μ] 
     ∃ w t : Fin (n + 2) → ℝ, (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1 ∧ (∀ i, t i ∈ Set.Icc a b) ∧
       ∀ k ≤ n, ∫ s, s ^ k ∂μ = ∑ i, w i * t i ^ k := by
   let φ : ℝ → Fin (n + 1) → ℝ := fun s k => s ^ (k : ℕ)
-  have hφ : Continuous φ := continuous_pi fun k => continuous_pow _
-  have hmom := hasMoments_of_ae_mem_Icc hμ
-  have hint : ∀ k, Integrable (fun s => φ s k) μ := fun k => hmom k
-  have hmem : ∫ s, φ s ∂μ ∈ convexHull ℝ (φ '' Set.Icc a b) :=
-    (convex_convexHull ℝ _).integral_mem
-      (isClosed_convexHull_of_isCompact (isCompact_Icc.image hφ))
+  have hint : ∀ k, Integrable (fun s => φ s k) μ := fun k => hasMoments_of_ae_mem_Icc hμ k
+  obtain ⟨⟨w, z⟩, ⟨hw, hz⟩, hwz⟩ := convexHull_subset_image (N := n + 2) (by simp)
+    ((convex_convexHull ℝ _).integral_mem
+      (isClosed_convexHull_of_isCompact (isCompact_Icc.image (by fun_prop)))
       (hμ.mono fun s hs => subset_convexHull ℝ _ (Set.mem_image_of_mem φ hs))
-      (Integrable.of_eval hint)
-  obtain ⟨⟨w, z⟩, ⟨hw, hz⟩, hwz⟩ := convexHull_subset_image
-    (by rw [Module.finrank_fin_fun] : Module.finrank ℝ (Fin (n + 1) → ℝ) + 1 ≤ n + 2) hmem
+      (Integrable.of_eval hint))
   choose t ht hφt using fun i => hz i (Set.mem_univ i)
-  have hzt : ∀ i, z i = fun j : Fin (n + 1) => t i ^ (j : ℕ) := fun i => (hφt i).symm
+  have hzt : ∀ i k, z i k = t i ^ (k : ℕ) := fun i k => (congrFun (hφt i) k).symm
   refine ⟨w, t, hw.1, hw.2, ht, fun k hk => ?_⟩
-  have hk' := congrFun hwz ⟨k, Nat.lt_succ_of_le hk⟩
-  rw [eval_integral hint] at hk'
-  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hzt, φ] at hk'
-  exact hk'.symm
+  simpa only [eval_integral hint, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hzt] using
+    (congrFun hwz ⟨k, Nat.lt_succ_of_le hk⟩).symm
 
 variable {μ : Measure ℝ}
 

@@ -297,22 +297,16 @@ private theorem morrisFactor_mem_sumZero {K : Type*} [Field K] (m : ℕ) (i : Fi
     δ ∈ sumZero (m + 1) := by
   rw [IteratedLaurentSeries.coeffAt_succ] at h
   rcases lt_or_ge (δ (Fin.last m)) 0 with hneg | hnn
-  · rw [morrisFactor_coeff_of_neg m i hneg, map_zero] at h
-    exact (h rfl).elim
-  obtain ⟨s, hs⟩ : ∃ s : ℕ, δ (Fin.last m) = s := ⟨_, (Int.toNat_of_nonneg hnn).symm⟩
+  · simp only [morrisFactor_coeff_of_neg m i hneg, map_zero, ne_eq, not_true_eq_false] at h
+  obtain ⟨s, hs⟩ := Int.eq_ofNat_of_zero_le hnn
   rw [hs, morrisFactor_coeff, IteratedLaurentSeries.coeffAt_C_mul,
     ← mul_one (IteratedLaurentSeries.monomial m _),
     IteratedLaurentSeries.coeffAt_monomial_mul, IteratedLaurentSeries.coeffAt_one] at h
-  have hδ (j : Fin m) : δ j.castSucc = (Pi.single i (-(s : ℤ)) : Fin m → ℤ) j := by
-    by_contra hne
-    have hne' : (fun j => δ j.castSucc) - (Pi.single i (-(s : ℤ)) : Fin m → ℤ) ≠ 0 :=
-      fun h0 => hne (sub_eq_zero.mp (congrFun h0 j))
-    simp only [hne', ↓reduceIte, mul_zero, ne_eq, not_true_eq_false] at h
+  have hδ : (fun j => δ j.castSucc) = (Pi.single i (-(s : ℤ)) : Fin m → ℤ) :=
+    sub_eq_zero.mp (by_contra fun h0 => h (by simp only [h0, ↓reduceIte, mul_zero]))
   change ∑ j, δ j = 0
-  rw [Fin.sum_univ_castSucc, hs]
-  simp only [hδ]
-  rw [sum_eq_single i (fun j _ hj => Pi.single_eq_of_ne hj _)
-    (fun h => (h (mem_univ i)).elim), Pi.single_eq_same, neg_add_cancel]
+  simp only [Fin.sum_univ_castSucc, hs, congrFun hδ, sum_pi_single', mem_univ, ↓reduceIte,
+    neg_add_cancel]
 
 private theorem morrisNormalizedWeight_mem_sumZero {K : Type*} [Field K] (m : ℕ) :
     ∀ γ, IteratedLaurentSeries.coeffAt m γ (morrisNormalizedWeight K m) ≠ 0 →
@@ -601,15 +595,9 @@ private theorem morrisChoiceZExp_staircaseChoice {m : ℕ} {α : Fin m → ℕ}
   have hdeg (r : Fin m) : morrisCellDeg (staircaseChoice m α (i, r)) =
       (if r.val < α i then 1 else 0) +
         (if r.val < morrisStaircaseExp m i - α i then 1 else 0) := by
-    by_cases h1 : r.val < α i
-    · have h2 : r.val < morrisStaircaseExp m i - α i := by lia
-      simp only [staircaseChoice, h1, h2, ↓reduceIte]
-      rfl
-    · by_cases h2 : r.val < morrisStaircaseExp m i - α i
-      · simp only [staircaseChoice, h1, h2, ↓reduceIte]
-        rfl
-      · simp only [staircaseChoice, h1, h2, ↓reduceIte]
-        rfl
+    unfold staircaseChoice
+    dsimp only
+    split_ifs <;> first | rfl | lia
   rw [morrisChoiceZExp, sum_congr rfl fun r _ => hdeg r, sum_add_distrib, sum_boole, sum_boole,
     Nat.cast_id, Nat.cast_id, Fin.card_filter_val_lt, Fin.card_filter_val_lt]
   have := i.isLt

@@ -167,21 +167,16 @@ private theorem coeff_zero_shift_two (hne : ∀ n, v n ≠ 0)
   cases k with
   | zero => simp [shiftedCoeff, stepFactor]
   | succ k =>
-      cases k with
-      | zero => norm_num [shiftedCoeff, stepFactor]
-      | succ k =>
-          have hkn : k ≤ n := by lia
-          have htail : n + 2 - (k + 1 + 1) = n - k := by lia
-          simp only [shiftedCoeff, show 2 ≤ k + 1 + 1 by lia, ite_true,
-            show k + 1 + 1 - 2 = k by lia, weightCoeff, ite_eq_left hkn,
-            commonFactor, htail]
-          field_simp [hne]
-          rw [hstep (k + 1), hstep k]
-          have harg₁ : ((k + 1 + 1 : ℕ) : ℝ) - 1 = (k : ℝ) + 1 := by push_cast; ring
-          have harg₂ : ((k + 1 + 1 : ℕ) : ℝ) - 2 = (k : ℝ) := by push_cast; ring
-          rw [harg₁, harg₂]
-          simp only [Nat.cast_add, Nat.cast_one]
-          ring
+    cases k with
+    | zero => norm_num [shiftedCoeff, stepFactor]
+    | succ k =>
+      simp only [shiftedCoeff, show 2 ≤ k + 1 + 1 by lia, ite_true,
+        show k + 1 + 1 - 2 = k by lia, weightCoeff, ite_eq_left (show k ≤ n by lia),
+        commonFactor, show n + 2 - (k + 1 + 1) = n - k by lia]
+      field_simp [hne]
+      rw [hstep (k + 1), hstep k]
+      push_cast
+      ring_nf
 
 /-- The finite row `∑_{k ≤ n} weightCoeff v n k * X ^ k`. -/
 def weightedRow (v : ℕ → ℝ) (n : ℕ) : ℝ[X] :=

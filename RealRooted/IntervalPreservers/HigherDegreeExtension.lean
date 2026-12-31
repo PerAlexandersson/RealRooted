@@ -80,19 +80,14 @@ theorem exists_next_degree_extension (n : ℕ) (T : ℝ[X] →ₗ[ℝ] ℝ[X])
       ∀ p : ℝ[X], p.Monic → p.natDegree = n → IsRealRootedIn (Icc (0 : ℝ) 1) p →
         IsRealRootedIn (Ioo (0 : ℝ) 1) (S p) := by
   obtain ⟨ε, hε, hpass⟩ := exists_uniform_quadratic_perturbation n T hT Q hQm hQd hQr hQs
-  let S := updateColumn n T (ε⁻¹ • Q)
-  refine ⟨S, updateColumn_degree_le_two n T (ε⁻¹ • Q) hT
-    ((natDegree_smul_le _ _).trans hQd.le), updateColumn_eq n T _, ?_⟩
-  intro p hpm hpd hpr
+  refine ⟨updateColumn n T (ε⁻¹ • Q), updateColumn_degree_le_two n T _ hT
+    ((natDegree_smul_le _ _).trans hQd.le), updateColumn_eq n T _, fun p hpm hpd hpr => ?_⟩
   obtain ⟨u, hu, huI⟩ := exists_tupleInput n p hpr hpm hpd
-  have hpcoef : p.coeff n = 1 := by rw [← hpd, coeff_natDegree, hpm.leadingCoeff]
-  have hform : S p = ε⁻¹ • (Q + ε • T (p - X ^ n)) := by
+  have hform : updateColumn n T (ε⁻¹ • Q) p = C ε⁻¹ * (Q + ε • T (p - X ^ n)) := by
     change T p + p.coeff n • (ε⁻¹ • Q - T (X ^ n)) = _
-    rw [hpcoef, one_smul, smul_add, smul_smul, inv_mul_cancel₀ hε.ne', one_smul, map_sub]
-    abel
-  rw [hform, smul_eq_C_mul]
-  apply IsRealRootedIn.C_mul (inv_ne_zero hε.ne')
-  simpa only [hu] using hpass u huI
+    rw [← smul_eq_C_mul, ← hpd, coeff_natDegree, hpm.leadingCoeff, map_sub]
+    match_scalars <;> field_simp
+  exact hform ▸ IsRealRootedIn.C_mul (inv_ne_zero hε.ne') (hu ▸ hpass u huI)
 
 end
 

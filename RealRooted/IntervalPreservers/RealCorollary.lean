@@ -63,22 +63,16 @@ theorem real_exact_degree_of_tests (n : ℕ) (J : Set ℝ) (hJ : IsCompact J)
     (hdeg : p.natDegree = n) : T p = 0 ∨ IsRealRootedIn J (T p) := by
   have hCtests : PassesTests n J (extend n (complexOperator n T)) := by
     intro i j m hsum t ht
-    have hmap : complexify (X ^ i * (X - 1) ^ j * (X - C t) ^ m) =
-        X ^ i * (X - 1) ^ j * (X - C (t : ℂ)) ^ m := by simp [complexify]
-    rw [← hmap, extend_complexOperator n T _ (by rw [test_natDegree, hsum])]
-    exact (admissible_complexify_iff J _).mpr (htest i j m hsum t ht)
-  have hpres := preservesExactDegree_of_tests n J hJ (complexOperator n T) hCtests
-  let p' : degreeLT ℝ (n + 1) := ⟨p, by
-    rw [mem_degreeLT]
-    exact degree_le_natDegree.trans_lt (by rw [hdeg]; norm_cast; lia)⟩
-  have hCrooted := (admissible_complexify_iff _ _).mpr (Or.inr hrooted)
-  have hCne : complexify p ≠ 0 := by simpa [complexify] using hmonic.ne_zero
-  have h := hpres (complexifyBounded n p')
-    (by change (p.map Complex.ofRealHom).Monic; exact hmonic.map _)
-    (by change (p.map Complex.ofRealHom).natDegree = n; simpa using hdeg)
-    (hCrooted.resolve_left hCne)
-  rw [complexOperator_apply] at h
-  exact (admissible_complexify_iff J (T p)).mp h
+    convert (admissible_complexify_iff J _).mpr (htest i j m hsum t ht) using 2
+    rw [← extend_complexOperator n T _ (by rw [test_natDegree, hsum])]
+    simp [complexify]
+  let p' : degreeLT ℝ (n + 1) := ⟨p, mem_degreeLT.2 (degree_le_natDegree.trans_lt
+    (by rw [hdeg]; norm_cast; lia))⟩
+  have h := preservesExactDegree_of_tests n J hJ (complexOperator n T) hCtests
+    (complexifyBounded n p') (hmonic.map _) ((natDegree_map _).trans hdeg)
+    (((admissible_complexify_iff _ _).mpr (Or.inr hrooted)).resolve_left
+      (by simpa [complexify] using hmonic.ne_zero))
+  exact (admissible_complexify_iff J (T p)).mp (complexOperator_apply n T p' ▸ h)
 
 /-- The public real-linear criterion in the exact requested
 `MapsRealRootedIn` shape (`t:main`, Alexandersson–Brändén–Shapiro Problem 1.1). -/

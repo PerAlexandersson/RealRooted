@@ -88,13 +88,7 @@ theorem polynomial_natDegree_le (c : ℝ) (n : ℕ) : (polynomial c n).natDegree
 private theorem sqrtRow_eval_zero_add_two (m : ℕ) : (A339000.sqrtRow (m + 2)).eval 0 = 0 := by
   have hrec (m : ℕ) := congrArg (eval 0) (sqrtRow_rec m)
   simp only [eval_mul, eval_C, eval_sub, eval_add, eval_one, eval_X, eval_pow] at hrec
-  have h0 : (A339000.sqrtRow 0).eval 0 = 1 := by simp [A339000.sqrtRow]
-  have h1 : (A339000.sqrtRow 1).eval 0 = -1 := by simp [A339000.sqrtRow]
-  have h2 : (A339000.sqrtRow 2).eval 0 = 0 := by
-    have h := hrec 0
-    rw [h0, h1] at h
-    norm_num at h
-    linarith
+  have h2 : (A339000.sqrtRow 2).eval 0 = 0 := by norm_num [A339000.sqrtRow]
   induction m using Nat.twoStepInduction with
   | zero => exact h2
   | one =>

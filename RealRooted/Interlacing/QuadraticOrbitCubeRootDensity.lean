@@ -687,17 +687,11 @@ private lemma strip_cubic_limit :
   have key := h z hz _ (Metric.mem_ball_self hr)
   rw [strip_phi_critical, sub_self, zero_pow three_ne_zero, sub_zero, norm_zero,
     max_eq_left (norm_nonneg _)] at key
-  have hz0 : z - quadraticOrbitStripCriticalPoint quadraticOrbitRhoStar ≠ 0 := sub_ne_zero.2 hza
+  have hz0 := sub_ne_zero.2 hza
   have hn := norm_pos_iff.2 hz0
-  have e0 : ∀ X L D : ℂ, D ≠ 0 → X / D - L = (X - L * D) / D := fun X L D hD => by
-    field_simp
-  rw [dist_eq_norm, e0 _ _ _ (pow_ne_zero 3 hz0), norm_div, norm_pow,
-    div_lt_iff₀ (pow_pos hn 3)]
-  have e : ε / 2 * ‖z - quadraticOrbitStripCriticalPoint quadraticOrbitRhoStar‖ ^ 2 *
-      ‖z - quadraticOrbitStripCriticalPoint quadraticOrbitRhoStar‖ =
-        ε / 2 * ‖z - quadraticOrbitStripCriticalPoint quadraticOrbitRhoStar‖ ^ 3 := by ring
-  rw [mul_comm _ (_ ^ 3)] at key ⊢
-  nlinarith [pow_pos hn 3]
+  rw [dist_eq_norm, div_sub' (pow_ne_zero 3 hz0), norm_div, norm_pow,
+    div_lt_iff₀ (pow_pos hn 3), mul_comm _ (_ ^ 3)] at *
+  nlinarith [mul_pos hε (pow_pos hn 3)]
 
 open scoped Classical in
 /-- `ψ(z) = (φ(z) - τ) / (z - a)³`, extended by `φ'''(a) / 6` at `z = a`. -/

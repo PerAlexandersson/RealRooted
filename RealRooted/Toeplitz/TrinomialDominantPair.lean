@@ -525,21 +525,14 @@ theorem eq_one_of_isRoot_mul {K : Type*} [Field K] {ℓ k : ℕ} (hcop : ℓ.Cop
   have e (a b u : K) (h : (trinomial 0 ℓ k 1 b a).IsRoot u)
       (h' : (trinomial 0 ℓ k 1 b a).IsRoot (c * u)) :
       (1 - c ^ ℓ) + (c ^ k - c ^ ℓ) * (a * u ^ k) = 0 := by
-    have hz : 1 + b * u ^ ℓ + a * u ^ k = 0 := by
-      simpa [IsRoot.def, trinomial_def] using h
-    have hz' : 1 + b * (c * u) ^ ℓ + a * (c * u) ^ k = 0 := by
-      simpa [IsRoot.def, trinomial_def] using h'
-    linear_combination hz' - c ^ ℓ * hz
+    simp only [IsRoot.def, trinomial_def, eval_add, eval_mul, eval_C, eval_pow, eval_X] at h h'
+    linear_combination h' - c ^ ℓ * h
   have hck : c ^ k = c ^ ℓ := by
     have : (c ^ k - c ^ ℓ) * (a₁ * u₁ ^ k - a₂ * u₂ ^ k) = 0 := by
       linear_combination e a₁ b₁ u₁ h₁ h₁' - e a₂ b₂ u₂ h₂ h₂'
     exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right (sub_ne_zero.mpr hne))
-  have hcℓ : c ^ ℓ = 1 := by
-    have := e a₁ b₁ u₁ h₁ h₁'
-    rw [hck, sub_self, zero_mul, add_zero] at this
-    exact (sub_eq_zero.mp this).symm
-  have h := (pow_gcd_eq_one (a := c)).2 ⟨hcℓ, hck.trans hcℓ⟩
-  rwa [Nat.Coprime.gcd_eq_one hcop, pow_one] at h
+  have hcℓ : c ^ ℓ = 1 := by linear_combination -e a₁ b₁ u₁ h₁ h₁' + (a₁ * u₁ ^ k) * hck
+  simpa [hcop.gcd_eq_one] using (pow_gcd_eq_one (a := c)).2 ⟨hcℓ, hck.trans hcℓ⟩
 
 /-- Two roots of `1 + b t^ℓ + a t^k` at parameters with distinct signed invariants have
 distinct values of `a u^k`. -/

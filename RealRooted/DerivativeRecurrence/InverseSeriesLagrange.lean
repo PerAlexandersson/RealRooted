@@ -93,25 +93,20 @@ private lemma sq_eq_sum_add_pow_mul {R : Type*} [CommRing R] {q v : R} (h : (1 -
 private lemma succ_mul_coeff_invSeriesG (p c : ℝ) (m : ℕ) :
     (m + 1 : ℝ) * coeff (m + 1) (invSeriesG p c) =
       coeff m ((1 + C c * X)⁻¹ ^ 2 * binomialSeries ℝ (((m + 1 : ℕ) : ℝ) * p)) := by
-  set w := invSeriesW p
-  have hw0 : constantCoeff w = 0 := constantCoeff_invSeriesW p
-  have hs : HasSubst w := HasSubst.of_constantCoeff_zero' hw0
-  have hφ : IsUnit (binomialSeries ℝ p) := isUnit_iff_constantCoeff.2 (by simp)
+  have hs : HasSubst (invSeriesW p) := .of_constantCoeff_zero' (constantCoeff_invSeriesW p)
   have hu : (1 + C c * X) * (1 + C c * X)⁻¹ = 1 := PowerSeries.mul_inv_cancel _ (by simp)
-  have hsub : subst w (X * (1 + C c * X)⁻¹) = invSeriesG p c := by
+  have hsub : subst (invSeriesW p) (X * (1 + C c * X)⁻¹) = invSeriesG p c := by
     have h1 := congrArg (substAlgHom hs) hu
-    rw [map_mul, map_add, map_mul, map_one, coe_substAlgHom, subst_X hs, subst_C] at h1
+    simp only [map_mul, map_add, map_one, coe_substAlgHom, subst_X hs, subst_C] at h1
     rw [subst_mul hs, subst_X hs, invSeriesG]
-    congr 1
-    exact (PowerSeries.eq_inv_iff_mul_eq_one (by simp)).2 (by rw [mul_comm]; exact h1)
+    exact congrArg _ ((PowerSeries.eq_inv_iff_mul_eq_one (by simp)).2 (by rwa [mul_comm]))
   have hder : derivative (X * (1 + C c * X)⁻¹) = (1 + C c * X)⁻¹ ^ 2 := by
     simp only [Derivation.leibniz, derivative_inv', derivative_X, map_add, derivative_one,
       derivative_C, smul_eq_mul, mul_zero, mul_one, add_zero, zero_add]
     linear_combination -(1 + C c * X)⁻¹ * hu
-  have h := succ_mul_coeff_subst_of_lagrange (binomialSeries ℝ p) w (X * (1 + C c * X)⁻¹) hφ
-    hw0 (invSeriesW_eq p) m
-  rw [hsub, hder, binomialSeries_pow] at h
-  exact h
+  rw [← hsub, ← hder, ← binomialSeries_pow]
+  exact succ_mul_coeff_subst_of_lagrange (binomialSeries ℝ p) _ _
+    (isUnit_iff_constantCoeff.2 (by simp)) (constantCoeff_invSeriesW p) (invSeriesW_eq p) m
 
 /-- The series identity behind the formula: `(1 + c u)^{-2} (1 + u)^N` is the finite sum
 `∑_{j < K} (j + 1) (1 - c)^j u^j (1 + u)^{N - j - 2}` plus a multiple of `u^K`. -/

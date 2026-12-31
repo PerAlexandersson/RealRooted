@@ -62,23 +62,16 @@ private lemma listInterlaces_countP_le_succ {p : ℝ → Prop} [DecidablePred p]
       (r :: rs).countP (fun x => decide (p x)) ≤ ss.countP (fun x => decide (p x)) + 1
   | [], [], _, _ => by
       rw [List.countP_cons]; split_ifs <;> simp
-  | [], _ :: _, _, h => by simp [ListInterlaces] at h
-  | _ :: _, [], _, h => by simp [ListInterlaces] at h
+  | [], _ :: _, _, h | _ :: _, [], _, h => by simp [ListInterlaces] at h
   | s :: ss, r₂ :: rs, r, h => by
-      rcases h with ⟨hr_s, _, htail⟩
+      obtain ⟨hr_s, -, htail⟩ := h
       have ih := listInterlaces_countP_le_succ hp htail
-      have e1 : (r :: r₂ :: rs).countP (fun x => decide (p x)) =
-          (r₂ :: rs).countP (fun x => decide (p x)) + if p r then 1 else 0 := by
-        rw [List.countP_cons]; simp
-      have e2 : (s :: ss).countP (fun x => decide (p x)) =
-          ss.countP (fun x => decide (p x)) + if p s then 1 else 0 := by
-        rw [List.countP_cons]; simp
-      rw [e1, e2]
+      simp only [List.countP_cons, decide_eq_true_eq] at ih ⊢
       by_cases hpr : p r
       · have hps : p s := hp hr_s hpr
-        simp only [hpr, hps, ite_true]
+        simp only [hpr, hps, ↓reduceIte] at ih ⊢
         lia
-      · by_cases hps : p s <;> simp only [hpr, hps, ite_true, ite_false] <;> lia
+      · by_cases hps : p s <;> simp only [hpr, hps, ↓reduceIte] at ih ⊢ <;> lia
 
 /-- **Root counting under differ-by-one interlacing.**  If `f ≪ g` and
 `deg g = deg f + 1`, then for every upward-closed predicate `p`,
@@ -131,24 +124,14 @@ private lemma rootProd_eval_ne_zero_and_deriv (a : ℝ) :
         (rootProd τ).derivative.eval a = (rootProd τ).eval a * invGapSum τ a 1 := by
   intro τ
   induction τ using Multiset.induction with
-  | empty =>
-      intro _
-      simp [rootProd_zero, invGapSum_zero]
+  | empty => simp [rootProd_zero, invGapSum_zero]
   | cons t τ ih =>
-      intro h
-      have ht : t ≠ a := h t (Multiset.mem_cons_self t τ)
-      have hτ : ∀ u ∈ τ, u ≠ a := fun u hu => h u (Multiset.mem_cons_of_mem hu)
-      obtain ⟨hne, hder⟩ := ih hτ
-      have hat : a - t ≠ 0 := sub_ne_zero.mpr (Ne.symm ht)
-      constructor
-      · rw [rootProd_cons]
-        simp only [eval_mul, eval_sub, eval_X, eval_C]
-        exact mul_ne_zero hat hne
-      · rw [rootProd_cons, invGapSum_cons, derivative_mul]
-        simp only [derivative_sub, derivative_X, derivative_C, sub_zero,
-          eval_add, eval_mul, eval_sub, eval_X, eval_C, one_mul]
-        rw [hder]
-        field_simp
+    intro h
+    obtain ⟨hne, hder⟩ := ih fun u hu => h u (Multiset.mem_cons_of_mem hu)
+    have hat : a - t ≠ 0 := sub_ne_zero.mpr (h t (Multiset.mem_cons_self t τ)).symm
+    simp only [rootProd_cons, invGapSum_cons, derivative_mul, derivative_sub, derivative_X,
+      derivative_C, sub_zero, eval_add, eval_mul, eval_sub, eval_X, eval_C, one_mul, hder]
+    exact ⟨mul_ne_zero hat hne, by field_simp⟩
 
 /-- Second logarithmic derivative of a split product at a non-root:
 `P''(a) = P(a) (L² - L₂)`. -/
@@ -158,22 +141,14 @@ private lemma rootProd_second_deriv (a : ℝ) :
         (rootProd τ).eval a * (invGapSum τ a 1 ^ 2 - invGapSum τ a 2) := by
   intro τ
   induction τ using Multiset.induction with
-  | empty =>
-      intro _
-      simp [rootProd_zero, invGapSum_zero]
+  | empty => simp [rootProd_zero, invGapSum_zero]
   | cons t τ ih =>
       intro h
-      have ht : t ≠ a := h t (Multiset.mem_cons_self t τ)
-      have hτ : ∀ u ∈ τ, u ≠ a := fun u hu => h u (Multiset.mem_cons_of_mem hu)
-      have h2 := ih hτ
-      obtain ⟨_, hder⟩ := rootProd_eval_ne_zero_and_deriv a τ hτ
-      have hat : a - t ≠ 0 := sub_ne_zero.mpr (Ne.symm ht)
-      rw [rootProd_cons, invGapSum_cons, invGapSum_cons]
-      simp only [derivative_mul, derivative_sub, derivative_X, derivative_C,
-        sub_zero, one_mul, eval_add, eval_mul, eval_sub, eval_X,
-        eval_C, derivative_add]
-      rw [h2, hder]
-      field_simp
+      obtain ⟨ht, hτ⟩ := Multiset.forall_mem_cons.1 h
+      simp only [rootProd_cons, invGapSum_cons, derivative_mul, derivative_sub, derivative_X,
+        derivative_C, sub_zero, one_mul, eval_add, eval_mul, eval_sub, eval_X, eval_C,
+        derivative_add, ih hτ, (rootProd_eval_ne_zero_and_deriv a τ hτ).2]
+      field_simp [sub_ne_zero.mpr ht.symm]
       ring
 
 private lemma rootProd_eval_eq_zero_of_mem {a : ℝ} {τ : Multiset ℝ} (ha : a ∈ τ) :

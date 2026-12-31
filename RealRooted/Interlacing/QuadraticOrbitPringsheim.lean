@@ -129,23 +129,18 @@ private lemma OnDisc.derivative {s : ℝ} {f : ℝ⟦X⟧} (hf : OnDisc s f) :
   have hr'0 : 0 < r' := hr.trans_lt hr'
   have hq : r / r' < 1 := (div_lt_one hr'0).2 hr'
   have hsum := hf r' hr'0.le hr's
-  set C0 := ∑' n, |coeff n f| * r' ^ n
+  set C0 := ∑' n, |coeff n f| * r' ^ n with hC0
   have hgeo : Summable fun n : ℕ => ((n : ℝ) + 1) * (r / r') ^ n := by
-    have h1 := summable_pow_mul_geometric_of_norm_lt_one 1 (r := r / r')
-      (by rwa [Real.norm_of_nonneg (by positivity)])
-    have h0 := summable_geometric_of_lt_one (by positivity) hq
-    simpa [add_mul] using h1.add h0
+    simpa [add_mul] using (summable_pow_mul_geometric_of_norm_lt_one 1 (r := r / r')
+      (by rwa [Real.norm_of_nonneg (by positivity)])).add
+        (summable_geometric_of_lt_one (by positivity) hq)
   refine (hgeo.mul_left (C0 / r')).of_nonneg_of_le (fun n => by positivity) fun n => ?_
-  have hb := hsum.le_tsum (n + 1) fun j _ => by positivity
-  rw [coeff_derivative, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ n + 1)]
-  calc |coeff (n + 1) f| * (n + 1) * r ^ n
-      = (|coeff (n + 1) f| * r' ^ (n + 1)) * ((n + 1) * r ^ n / r' ^ (n + 1)) := by
-        field_simp
-    _ ≤ C0 * ((n + 1) * r ^ n / r' ^ (n + 1)) :=
-        mul_le_mul_of_nonneg_right hb (by positivity)
-    _ = C0 / r' * ((n + 1) * (r / r') ^ n) := by
-        rw [div_pow, pow_succ]
-        field_simp
+  have hb := mul_le_mul_of_nonneg_right (hsum.le_tsum (n + 1) fun j _ => by positivity : _ ≤ C0)
+    (pow_nonneg hr n)
+  rw [← hC0, pow_succ] at hb
+  rw [coeff_derivative, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ n + 1), div_pow]
+  field_simp
+  nlinarith [hb]
 
 private lemma ev_add {s : ℝ} {f g : ℝ⟦X⟧} (hf : OnDisc s f) (hg : OnDisc s g) {t : ℝ}
     (ht : |t| < s) : ev (f + g) t = ev f t + ev g t := by

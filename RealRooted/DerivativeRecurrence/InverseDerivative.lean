@@ -325,21 +325,16 @@ theorem hasDerivAt_mixture {θ v : ℝ} (a : Fin k → ℝ) {lam : Fin k → ℝ
       (-(quadA θ).eval v / (v ^ θ * v) * derivFn θ a lam 0 v) v := by
   have hpos : ∀ j, 0 < 1 + lam j * v := fun j ↦ by have := mul_pos (hlam j) hv; linarith
   have hd : ∀ j ∈ Finset.univ, HasDerivAt (fun x ↦ a j / (1 + lam j * x))
-      ((0 * (1 + lam j * v) - a j * (lam j * 1)) / (1 + lam j * v) ^ 2) v := fun j _ ↦
-    (hasDerivAt_const v (a j)).fun_div (((hasDerivAt_id' v).const_mul (lam j)).const_add 1)
-      (hpos j).ne'
+      (-(a j * lam j / (1 + lam j * v) ^ 2)) v := fun j _ ↦
+    ((hasDerivAt_const v (a j)).fun_div (((hasDerivAt_id' v).const_mul (lam j)).const_add 1)
+      (hpos j).ne').congr_deriv (by ring)
   convert HasDerivAt.fun_sum hd using 1
   · funext y
     simp [mixture]
   have hA := (eval_quadA_pos hθ hθ2 v).ne'
   have hh := (eval_poleProd_pos hlam hv).ne'
   have hw0 : v ^ θ ≠ 0 := (Real.rpow_pos_of_pos hv θ).ne'
-  have hsum : ∑ j, (0 * (1 + lam j * v) - a j * (lam j * 1)) / (1 + lam j * v) ^ 2 =
-      -∑ j, a j * lam j / (1 + lam j * v) ^ 2 := by
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    ring
-  rw [hsum, sum_div_sq_eq_seed a hlam hv, derivFn, num]
+  rw [Finset.sum_neg_distrib, sum_div_sq_eq_seed a hlam hv, derivFn, num]
   field_simp
   ring
 

@@ -49,21 +49,16 @@ combination `(1 - e) Q_n(e = 0) + e Q_n(e = 1)`. -/
 theorem weightedStripRow_eq_affine (rho e : ℝ) (n : ℕ) :
     weightedStripRow rho e n =
       C (1 - e) * weightedStripRow rho 0 n + C e * weightedStripRow rho 1 n := by
-  have h := weightedStripRow_initial rho e
-  have h0 := weightedStripRow_initial rho 0
-  have h1 := weightedStripRow_initial rho 1
+  have h := weightedStripRow_initial rho
   induction n using nat_threeStepInduction with
   | zero =>
-      rw [h.1, h0.1, h1.1]
-      simp only [map_sub, map_one]
+      simp only [(h e).1, (h 0).1, (h 1).1, map_sub, map_one]
       ring
   | one =>
-      rw [h.2.1, h0.2.1, h1.2.1]
-      simp only [map_sub, map_one]
+      simp only [(h e).2.1, (h 0).2.1, (h 1).2.1, map_sub, map_one]
       ring
   | two =>
-      rw [h.2.2, h0.2.2, h1.2.2]
-      simp only [map_sub, map_one, map_zero, sub_zero, sub_self]
+      simp only [(h e).2.2, (h 0).2.2, (h 1).2.2, map_sub, map_one, map_zero, sub_zero, sub_self]
       ring
   | more n hn hn1 hn2 =>
       rw [weightedStripRow_add_three, weightedStripRow_add_three rho 0,

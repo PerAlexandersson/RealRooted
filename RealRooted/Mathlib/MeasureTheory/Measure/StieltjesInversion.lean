@@ -109,23 +109,15 @@ theorem measure_singleton_eq_zero_of_tendsto [IsFiniteMeasure μ] {x : ℝ} {L :
       (𝓝 (0 * L.im)) :=
     (tendsto_id.mono_left nhdsWithin_le_nhds).mul
       ((continuous_im.tendsto L).comp (h.comp (tendsto_ofReal_add_mul_I x)))
-  rw [zero_mul] at him
   have hle : μ.real {x} ≤ 0 := by
-    have h' := him.neg
-    rw [neg_zero] at h'
-    refine ge_of_tendsto h' ?_
+    refine ge_of_tendsto (by simpa using him.neg) ?_
     filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
-    have hint := integrable_inv_sq_add (μ := μ) x hε.ne'
-    have hset := setIntegral_le_integral (s := {x}) hint
+    have hset := setIntegral_le_integral (s := {x}) (integrable_inv_sq_add (μ := μ) x hε.ne')
       (ae_of_all _ fun t => inv_nonneg.2 (by positivity))
-    rw [integral_singleton, sub_self, smul_eq_mul] at hset
+    rw [integral_singleton, sub_self, smul_eq_mul, zero_pow two_ne_zero, zero_add, ← div_eq_mul_inv,
+      div_le_iff₀ (by positivity)] at hset
     rw [im_cauchyTransform_ofReal_add x hε.ne']
-    have hε2 : 0 < ε ^ 2 := by positivity
-    have h0 : (0 : ℝ) ^ 2 + ε ^ 2 = ε ^ 2 := by ring
-    rw [h0] at hset
-    have := mul_le_mul_of_nonneg_left hset hε2.le
-    rw [mul_comm (μ.real {x}), ← mul_assoc, mul_inv_cancel₀ hε2.ne', one_mul] at this
-    nlinarith
+    linarith
   exact (measureReal_eq_zero_iff (measure_ne_top μ _)).1 (le_antisymm hle measureReal_nonneg)
 
 /-- The Poisson kernel integrates to a difference of arctangents:
@@ -351,25 +343,20 @@ theorem intervalIntegrable_im_of_tendsto [IsFiniteMeasure μ] {c d : ℝ} {g : �
       Tendsto (cauchyTransform μ) (𝓝[{z : ℂ | 0 < z.im}] (x : ℂ)) (𝓝 (g x)))
     {a b : ℝ} (hca : c < a) (hab : a ≤ b) (hbd : b < d) :
     IntervalIntegrable (fun x => (g x).im) volume a b := by
-  have hsub : Icc a b ⊆ Ioo c d := Icc_subset_Ioo hca hbd
+  have hsub := Icc_subset_Ioo hca hbd
   obtain ⟨C, hC⟩ := exists_bound_of_tendsto fun x hx => hg x (hsub hx)
-  have hgC : ∀ x ∈ Icc a b, ‖g x‖ ≤ C := fun x hx =>
-    le_of_tendsto ((hg x (hsub hx)).comp (tendsto_ofReal_add_mul_I x)).norm (by
-      filter_upwards [self_mem_nhdsWithin, Ioc_mem_nhdsGT one_pos] with ε (hε : 0 < ε) hε1
-      exact hC x hx ε ⟨hε, hε1.2⟩)
-  have hn : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝[>] 0) :=
-    tendsto_nhdsWithin_iff.2 ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
-      Eventually.of_forall fun n => Nat.one_div_pos_of_nat⟩
-  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
-  refine IntegrableOn.of_bound measure_Ioc_lt_top ?_ C
-    (ae_restrict_of_forall_mem measurableSet_Ioc fun x hx =>
-      (abs_im_le_norm _).trans (hgC x (Ioc_subset_Icc_self hx)))
-  refine continuous_im.comp_aestronglyMeasurable (aestronglyMeasurable_of_tendsto_ae atTop
-    (f := fun (n : ℕ) (x : ℝ) => cauchyTransform μ (x + ((1 / ((n : ℝ) + 1) : ℝ) : ℂ) * I))
-    (fun n => (continuous_cauchyTransform_add
-      (one_div_pos.2 (by positivity : (0 : ℝ) < n + 1)).ne').aestronglyMeasurable) ?_)
-  exact ae_restrict_of_forall_mem measurableSet_Ioc fun x hx =>
-    (hg x (hsub (Ioc_subset_Icc_self hx))).comp ((tendsto_ofReal_add_mul_I x).comp hn)
+  have hlim {x : ℝ} (hx : x ∈ Ioc a b) := (hg x (hsub (Ioc_subset_Icc_self hx))).comp
+    ((tendsto_ofReal_add_mul_I x).comp (tendsto_nhdsWithin_iff.2
+      ⟨tendsto_one_div_add_atTop_nhds_zero_nat, .of_forall fun n => Nat.one_div_pos_of_nat⟩))
+  refine (intervalIntegrable_iff_integrableOn_Ioc_of_le hab).2 (.of_bound measure_Ioc_lt_top
+    (continuous_im.comp_aestronglyMeasurable (aestronglyMeasurable_of_tendsto_ae atTop
+      (f := fun (n : ℕ) (x : ℝ) => cauchyTransform μ (x + ((1 / ((n : ℝ) + 1) : ℝ) : ℂ) * I))
+      (fun n => (continuous_cauchyTransform_add
+        (one_div_pos.2 n.cast_add_one_pos).ne').aestronglyMeasurable)
+      (ae_restrict_of_forall_mem measurableSet_Ioc fun x hx => hlim hx))) C ?_)
+  exact ae_restrict_of_forall_mem measurableSet_Ioc fun x hx => (abs_im_le_norm _).trans
+    (le_of_tendsto' (hlim hx).norm fun n => hC x (Ioc_subset_Icc_self hx) _
+      ⟨Nat.one_div_pos_of_nat, by simp [inv_le_one_iff₀]⟩)
 
 /-- **Absolute continuity (RealRooted issue #2114, §4).**  If `G` has boundary values `g` from
 the upper half-plane on `(c, d)`, then on every `(a, b]` with `c < a`, `b < d` the measure `μ` is

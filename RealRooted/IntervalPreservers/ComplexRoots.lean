@@ -35,21 +35,16 @@ theorem Admissible.exists_real_monic {J : Set ℝ} {p : ℂ[X]}
     ∃ q : ℝ[X], q.Monic ∧ RealRooted.IsRealRootedIn J q ∧
       p = p.leadingCoeff • q.map Complex.ofRealHom := by
   have hr := hp.resolve_left hp0
+  have key : ∀ z ∈ p.roots.toList, z.re ∈ J ∧ ((z.re : ℝ) : ℂ) = z := fun z hz => by
+    obtain ⟨r, hrJ, rfl⟩ := hr z ((mem_roots hp0).mp (by simpa using hz))
+    simpa using hrJ
   let u := p.roots.toList.map Complex.re
-  have hu : ∀ a ∈ u, a ∈ J := by
-    intro a ha
-    obtain ⟨z, hz, rfl⟩ := List.mem_map.mp ha
-    obtain ⟨r, hrJ, hzr⟩ := hr z ((mem_roots hp0).mp (by simpa using hz))
-    simpa [← hzr] using hrJ
   have hmap : u.map Complex.ofRealHom = p.roots.toList := by
-    dsimp only [u]
     rw [List.map_map]
-    conv_rhs => rw [← List.map_id p.roots.toList]
-    apply List.map_congr_left
-    intro z hz
-    obtain ⟨r, _, rfl⟩ := hr z ((mem_roots hp0).mp (by simpa using hz))
-    simp
-  refine ⟨input u, input_monic u, input_rooted J u hu, ?_⟩
+    exact (List.map_congr_left fun z hz => (key z hz).2).trans (List.map_id _)
+  refine ⟨input u, input_monic u, input_rooted J u fun a ha => ?_, ?_⟩
+  · obtain ⟨z, hz, rfl⟩ := List.mem_map.mp ha
+    exact (key z hz).1
   rw [input_map, hmap]
   simpa [input, smul_eq_C_mul] using (IsAlgClosed.splits p).eq_prod_roots
 

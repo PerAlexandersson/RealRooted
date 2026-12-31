@@ -213,21 +213,16 @@ private theorem norm_laurentSection_pow_apply_le (Q : ℂ[X]) (r n k : ℕ) (i j
   have hM : 0 ≤ M := Finset.sum_nonneg fun _ _ => norm_nonneg _
   induction k generalizing j with
   | zero =>
-    rw [pow_zero, pow_zero, Matrix.one_apply]
-    split_ifs
-    · simp
-    · simp
+    simp only [pow_zero, Matrix.one_apply]
+    split_ifs <;> simp
   | succ k ih =>
     rw [pow_succ, Matrix.mul_apply, pow_succ]
-    calc ‖∑ l, (laurentSection (bandedSymbol Q r) n ^ k) i l *
-          laurentSection (bandedSymbol Q r) n l j‖
-        ≤ ∑ l : Fin n, M ^ k * ‖bandedSymbol Q r ((l : ℤ) - j)‖ := by
-          refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun l _ => ?_)
-          rw [norm_mul]
-          exact mul_le_mul_of_nonneg_right (ih l) (norm_nonneg _)
-      _ = M ^ k * ∑ l : Fin n, ‖bandedSymbol Q r ((l : ℤ) - j)‖ := by rw [Finset.mul_sum]
-      _ ≤ M ^ k * M := mul_le_mul_of_nonneg_left (sum_norm_bandedSymbol_le Q r n j)
-          (pow_nonneg hM k)
+    calc _ ≤ ∑ l : Fin n, M ^ k * ‖bandedSymbol Q r ((l : ℤ) - j)‖ :=
+          (norm_sum_le _ _).trans (Finset.sum_le_sum fun l _ => (norm_mul _ _).le.trans
+            (mul_le_mul_of_nonneg_right (ih l) (norm_nonneg _)))
+      _ = M ^ k * ∑ l : Fin n, ‖bandedSymbol Q r ((l : ℤ) - j)‖ := (Finset.mul_sum ..).symm
+      _ ≤ M ^ k * M :=
+          mul_le_mul_of_nonneg_left (sum_norm_bandedSymbol_le Q r n j) (pow_nonneg hM k)
 
 /-- At most `2K` indices of `Fin n` lie within distance `K` of the boundary. -/
 private theorem card_filter_boundary_le (n K : ℕ) :

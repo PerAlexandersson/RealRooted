@@ -95,21 +95,14 @@ theorem splits_of_factor_tail {P : ℕ → ℝ[X]} {L : ℕ → ℝ[X]} {c : ℕ
     (hinit : ∀ n < t, (P n).Splits) (hc : ∀ n, 0 ≤ s * c n)
     (hL : ∀ n, MapsUpperToLower (C s * (L n + C (c n) * M)) Q) (n : ℕ) : (P n).Splits := by
   have all (n) : ∃ S, P (n + t) = F * S ∧ S.Splits := by
-    induction n with
-    | zero => exact ⟨S, by rwa [Nat.zero_add], hS⟩
-    | succ n ih =>
-        obtain ⟨S, h, hS⟩ := ih
-        refine ⟨_, ?_, (Splits.C s⁻¹).mul (splits_step hS (hc n) (hL n))⟩
-        have hone : (C s⁻¹ * C s : ℝ[X]) = 1 := by rw [← C_mul, inv_mul_cancel₀ hs, C_1]
-        rw [show n + 1 + t = n + t + 1 by lia, hrec, h, derivative_mul, C_mul]
-        linear_combination C (c n) * S * hM -
-          F * ((L n + C (c n) * M) * S + C (c n) * Q * derivative S) * hone
-  rcases Nat.lt_or_ge n t with h | h
-  · exact hinit n h
-  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le h
-    obtain ⟨S, h, hS⟩ := all m
-    rw [Nat.add_comm, h]
-    exact hF.mul hS
+    refine n.rec ⟨S, by rwa [Nat.zero_add], hS⟩ fun n ⟨S, h, hS⟩ => ?_
+    refine ⟨_, ?_, (Splits.C s⁻¹).mul (splits_step hS (hc n) (hL n))⟩
+    have hone : (C s⁻¹ * C s : ℝ[X]) = 1 := by rw [← C_mul, inv_mul_cancel₀ hs, C_1]
+    rw [show n + 1 + t = n + t + 1 by lia, hrec, h, derivative_mul, C_mul]
+    linear_combination C (c n) * S * hM -
+      F * ((L n + C (c n) * M) * S + C (c n) * Q * derivative S) * hone
+  exact (Nat.lt_or_ge n t).elim (hinit n) fun h => (Nat.exists_eq_add_of_le' h).elim fun m hm =>
+    hm ▸ (all m).elim fun S ⟨h, hS⟩ => h ▸ hF.mul hS
 
 private theorem sub_ofReal_ne_zero {z : ℂ} (hz : 0 < z.im) (s : ℝ) : z - s ≠ 0 := fun h =>
   hz.ne' (by simpa using congrArg Complex.im h)
@@ -255,17 +248,12 @@ theorem splits_of_vanishing_weight {P : ℕ → ℝ[X]} {ρ σ : ℝ} {u v c w :
     (hv : ∀ n, 0 ≤ s * (v n + c n * j)) (n : ℕ) : (P n).Splits := by
   refine splits_of_multiplicity t j (fun n => if n ≤ z then i else i + 1) hs hrec
     (by simpa using hstart) hS hinit hc (fun n => ?_) (fun n => ?_) hv n
-  · rcases Nat.lt_or_ge z n with h | h
-    · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (Nat.succ_le_of_lt h)
-      simpa only [ite_eq_right h.not_ge] using hlater m
-    · simp only [ite_eq_left h, hu, ← mul_assoc]
-      exact mul_nonneg (hw n) (sub_nonneg.mpr (by exact_mod_cast h))
-  · rcases lt_trichotomy n z with h | rfl | h
-    · exact Or.inl (by simp only [ite_eq_left h.le, ite_eq_left (Nat.succ_le_of_lt h)])
-    · refine Or.inr ⟨by simp, ?_⟩
-      simp only [le_refl, ite_true, hu, sub_self, mul_zero]
-    · exact Or.inl
-        (by simp only [ite_eq_right h.not_ge, ite_eq_right (Nat.lt_succ_of_lt h).not_ge])
+  · split_ifs with h
+    · simpa [hu, ← mul_assoc] using mul_nonneg (hw n) (sub_nonneg.2 (Nat.cast_le.2 h))
+    · simpa [Nat.sub_add_cancel (show z + 1 ≤ n by lia)] using hlater (n - (z + 1))
+  · by_cases h : n = z
+    · simp [h, hu]
+    · exact Or.inl (by split_ifs <;> lia)
 
 /-- The first endpoint weight falls by `g` in each row and vanishes for the first time `z` rows
 after row `t`. Each time it vanishes, all later rows get another factor `X - ρ`, which raises the

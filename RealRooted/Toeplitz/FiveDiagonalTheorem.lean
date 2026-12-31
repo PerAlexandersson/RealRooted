@@ -179,15 +179,10 @@ private theorem conj_eq_of_moments {p q R : ℂ} (h2 : conj (p + q) = p + q)
       (2 / 3 * ((conj p + conj q) ^ 2 + (conj p + conj q) * (p + q) + (p + q) ^ 2) +
         4 * (p * q)) * h2 + 4 * (conj p + conj q) * e4
   have hp : conj p = p := by
-    by_cases hP : p * q = 0
-    · rcases mul_eq_zero.1 hP with h | h
-      · rw [h, map_zero]
-      · rw [h, map_zero, add_zero, add_zero] at h2
-        exact h2
-    · exact mul_right_cancel₀ hP (by linear_combination e6 - conj p * e4)
-  refine ⟨hp, ?_⟩
-  rw [hp] at h2
-  linear_combination h2
+    have h : (conj p - p) * (p * q) = 0 := by linear_combination e6 - conj p * e4
+    simp only [mul_eq_zero, sub_eq_zero] at h
+    rcases h with h | rfl | rfl <;> simp_all
+  exact ⟨hp, by linear_combination h2 - hp⟩
 
 /-- **The complex moment reduction, first part (Step 2 of the manuscript).** If the trace
 moments `τ₀, …, τ₆` of the quartic symbol `b(z) = Q(z) / z²` are real, then
