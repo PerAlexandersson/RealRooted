@@ -312,16 +312,13 @@ private theorem amplitude_initial_two {t r : ℝ} (hy : 0 < pairImagSq t r)
     (hd : characteristicDeriv t r ≠ 0) :
     2 * (amplitude t r * eigenvalue t r ^ 2).re + thirdAmplitude t r * r ^ 2 =
       1 + 3 * t + t ^ 2 := by
-  have hne := (pairImag_pos hy).ne'
-  have hs := pairImag_sq hy.le
   have hc : thirdAmplitude t r * characteristicDeriv t r = r * (r - t) :=
     div_mul_cancel₀ _ hd
-  dsimp [amplitude, eigenvalue]
-  simp only [pow_two, Complex.mul_re, Complex.mul_im]
-  field_simp
-  simp only [hs]
+  simp only [amplitude, eigenvalue, pow_two, Complex.mul_re, Complex.mul_im]
+  field_simp [(pairImag_pos hy).ne']
+  simp only [pairImag_sq hy.le]
   dsimp [pairImagSq, pairNormSq, pairReal, characteristicDeriv] at *
-  nlinarith [hc]
+  linear_combination hc
 
 private theorem eigenvalue_quadratic {t r : ℝ} (hy : 0 ≤ pairImagSq t r) :
     eigenvalue t r ^ 2 - (2 * pairReal t r : ℂ) * eigenvalue t r +

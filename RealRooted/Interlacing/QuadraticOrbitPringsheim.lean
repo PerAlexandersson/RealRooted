@@ -692,15 +692,12 @@ private lemma hasDerivAt_quadraticOrbitInverse {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ
   ring
 
 private lemma analyticAt_arctan (x : ℝ) : AnalyticAt ℝ Real.arctan x := by
-  have hy : Real.arctan x ∈ Ioo (-(π / 2)) (π / 2) :=
-    ⟨Real.neg_pi_div_two_lt_arctan x, Real.arctan_lt_pi_div_two x⟩
-  have hcos : Real.cos (Real.arctan x) ≠ 0 := (Real.cos_pos_of_mem_Ioo hy).ne'
+  have hy := Real.arctan_mem_Ioo x
+  have hcos := (Real.cos_arctan_pos x).ne'
   have htan : AnalyticAt ℝ Real.tan (Real.arctan x) := by
     rw [show Real.tan = fun z => Real.sin z / Real.cos z from funext Real.tan_eq_sin_div_cos]
     exact Real.analyticAt_sin.div Real.analyticAt_cos hcos
-  have hd : deriv Real.tan (Real.arctan x) ≠ 0 := by
-    rw [Real.deriv_tan]
-    exact one_div_ne_zero (pow_ne_zero 2 hcos)
+  have hd : deriv Real.tan (Real.arctan x) ≠ 0 := by simp [Real.deriv_tan, hcos]
   have key := (analyticAt_comp_iff_of_deriv_ne_zero (g := Real.arctan) htan hd).1
     (analyticAt_id.congr (Filter.eventually_of_mem (isOpen_Ioo.mem_nhds hy) fun z hz =>
       (Real.arctan_tan hz.1 hz.2).symm))

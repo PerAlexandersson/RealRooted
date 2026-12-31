@@ -149,15 +149,10 @@ private lemma bandedLowerHessenbergAntepenultimateCofactor_det
     (bandedLowerHessenbergAntepenultimateCofactor d a b x n).det =
       x ^ 2 * (bandedLowerHessenberg d a b x n).det := by
   rw [det_eq_last_apply_mul_det_castSucc_of_above_eq_zero]
-  · rw [bandedLowerHessenbergAntepenultimateCofactor_lastColumn]
-    simp only [ite_eq_left]
-    change x *
-      (bandedLowerHessenbergAntepenultimateInnerCofactor d a b x n).det = _
-    rw [bandedLowerHessenbergAntepenultimateInnerCofactor_det]
-    ring
-  · intro i
-    rw [bandedLowerHessenbergAntepenultimateCofactor_lastColumn]
-    simp
+  · rw [bandedLowerHessenbergAntepenultimateCofactor_lastColumn, ite_eq_left rfl]
+    exact (congrArg (x * ·) (bandedLowerHessenbergAntepenultimateInnerCofactor_det d a b x n)).trans
+      (by ring)
+  · simp [bandedLowerHessenbergAntepenultimateCofactor_lastColumn]
 
 /-- The determinants of variable-diagonal lower-Hessenberg sections satisfy
 the recurrence obtained by expanding the final row. -/

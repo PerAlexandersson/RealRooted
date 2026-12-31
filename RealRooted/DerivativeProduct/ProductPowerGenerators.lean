@@ -286,10 +286,7 @@ theorem assocProduct_sub_C_self (r : ℝ) :
   have hsubR (f f₁ f₂ : ℝ[X]) :
       assocProduct a w f (f₁ - f₂) = assocProduct a w f f₁ - assocProduct a w f f₂ :=
     map_sub (derivProductLinearMap w (assocCoeff a (w.coeff 2)) f) f₁ f₂
-  have hsubL (f₁ f₂ f : ℝ[X]) :
-      assocProduct a w (f₁ - f₂) f = assocProduct a w f₁ f - assocProduct a w f₂ f := by
-    rw [assocProduct_comm, hsubR, assocProduct_comm a w f f₁, assocProduct_comm a w f f₂]
-  simp only [hsubL, hsubR, hl, hr]
+  rw [hsubR, hr, assocProduct_comm a w (g - C r) g, hsubR, hr]
   ring
 
 /-- A nonzero polynomial splits if and only if the Hermite matrix of its monic normalization is

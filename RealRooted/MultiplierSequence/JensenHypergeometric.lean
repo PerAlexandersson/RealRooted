@@ -69,14 +69,10 @@ private theorem ascPochhammer_half_mul_factorial (n ε : ℕ) (hε : ε ≤ 1) :
   interval_cases ε
   · simpa using ascPochhammer_eval_one_half_mul_factorial_mul_four_pow n
   · have h := ascPochhammer_eval_one_half_mul_factorial_mul_four_pow (n + 1)
-    rw [ascPochhammer_succ_left] at h
-    simp only [eval_mul, eval_X, eval_comp, eval_add, eval_one] at h
-    rw [show 2 * (n + 1) = (2 * n + 1) + 1 by lia,
-      Nat.factorial_succ (2 * n + 1), Nat.factorial_succ n, pow_succ] at h
-    push_cast at h
-    have hn : (2 * (n : ℝ) + 2) ≠ 0 := by positivity
-    apply mul_left_cancel₀ hn
-    convert h using 1 <;> ring
+    push_cast [ascPochhammer_succ_left, eval_mul, eval_X, eval_comp, eval_add, eval_one, mul_add,
+      Nat.factorial_succ, pow_succ, add_comm (1 / 2 : ℝ) 1] at h ⊢
+    refine mul_left_cancel₀ (show (2 * (n : ℝ) + 2) ≠ 0 by positivity) ?_
+    linear_combination h
 
 /-- Coefficients of the two half-integer Laguerre specializations in the
 monic sign-reversed convention `n! L_n^α(-X)`, after scaling by `4^n` and `X/4`. -/

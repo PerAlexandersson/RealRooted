@@ -65,15 +65,8 @@ private theorem bandedSymbol_negativeConeCorner (A B δ x : ℝ) (k : ℤ) :
       if k = -2 then -A else if k = 0 then δ + 6 * A + 3 * B else if k = 1 then -x else
       if k = 2 then δ + 3 * A + 6 * B else if k = 4 then -B else 0 := by
   unfold bandedSymbol
-  by_cases hk : k < -((2 : ℕ) : ℤ)
-  · rw [ite_eq_left hk]
-    split_ifs <;> lia
-  · rw [ite_eq_right hk]
-    obtain ⟨m, hm⟩ := Int.eq_ofNat_of_zero_le (by lia : 0 ≤ k + ((2 : ℕ) : ℤ))
-    rw [hm, Int.toNat_natCast, coeff_sub, coeff_negativeConeSexticReal, coeff_C_mul,
-      coeff_X_pow]
-    obtain rfl : k = m - 2 := by lia
-    split_ifs <;> first | lia | ring
+  rw [coeff_sub, coeff_negativeConeSexticReal, coeff_C_mul, coeff_X_pow]
+  split_ifs <;> first | lia | ring
 
 /-- The symbol `x - b(z)` of the shifted section `x - T_n(b)`. -/
 private def shiftedSymbol (A B δ x : ℝ) (k : ℤ) : ℝ :=

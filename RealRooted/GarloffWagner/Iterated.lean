@@ -242,17 +242,10 @@ theorem divFactorialShift_factor_strictInterl_of_common_factor
 theorem antiderivative_C_mul_X_pow (a : ℝ) (k : ℕ) :
     antiderivative (C a * X ^ k) = C (a * (k + 1 : ℝ)⁻¹) * X ^ (k + 1) := by
   ext n
-  cases n with
-  | zero =>
-      rw [coeff_antiderivative_zero, coeff_C_mul_X_pow]
-      simp
-  | succ n =>
-      rw [coeff_antiderivative_succ, coeff_C_mul_X_pow, coeff_C_mul_X_pow]
-      by_cases hn : n = k
-      · subst n
-        simp
-        ring
-      · simp [hn]
+  rcases n with _ | n
+  · simp [coeff_antiderivative_zero]
+  · rw [coeff_antiderivative_succ, coeff_C_mul_X_pow, coeff_C_mul_X_pow]
+    by_cases hn : n = k <;> simp [hn, mul_comm]
 
 theorem divFactorialShift_C_eq_C_mul_X_pow (a : ℝ) :
     ∀ k : ℕ, ∃ b : ℝ, divFactorialShift k (C a) = C b * X ^ k

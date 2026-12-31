@@ -102,17 +102,12 @@ theorem det_aswKarlinPivotMatrix_pos {u : ℕ → ℝ} (degree order blocks : �
 lemma aswKarlinRowPos_lt (degree order blocks : ℕ) (hdegree : 0 < degree)
     (horder : 0 < order) (i : Fin (blocks * order)) :
     aswKarlinRowPos degree order i < blocks * (degree + order - 1) + 1 := by
-  have hdiv : (i : ℕ) / order < blocks :=
-    (Nat.div_lt_iff_lt_mul horder).2 i.isLt
-  have hinner : order + (degree - 1) = degree + order - 1 := by lia
-  calc
-    aswKarlinRowPos degree order i <
-        blocks * order + blocks * (degree - 1) :=
-      Nat.add_lt_add_of_lt_of_le i.isLt
-        (Nat.mul_le_mul_right (degree - 1) hdiv.le)
-    _ = blocks * (order + (degree - 1)) := (Nat.mul_add _ _ _).symm
-    _ = blocks * (degree + order - 1) := by rw [hinner]
-    _ < blocks * (degree + order - 1) + 1 := Nat.lt_succ_self _
+  have hdiv : (i : ℕ) / order < blocks := (Nat.div_lt_iff_lt_mul horder).2 i.isLt
+  have hle := Nat.mul_le_mul_right (degree - 1) hdiv.le
+  have hi := i.isLt
+  unfold aswKarlinRowPos
+  rw [show degree + order - 1 = order + (degree - 1) by lia]
+  nlinarith
 
 /-- Every coefficient window in the repeated Karlin matrix ends within its
 finite column range. -/

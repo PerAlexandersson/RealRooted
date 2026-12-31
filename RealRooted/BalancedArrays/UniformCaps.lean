@@ -243,16 +243,12 @@ theorem balancedArrayCount_pos_of_succ (hd : 0 < d) {k : ℕ}
     (hk : 0 < balancedArrayCount (n + 1) d r (k + 1)) : 0 < balancedArrayCount n d r k := by
   obtain ⟨A, hA⟩ := card_pos.1 hk
   simp only [mem_filter, mem_univ, true_and] at hA
-  obtain ⟨A', hA'sub, hA'col⟩ := exists_subset_colSize_eq hd
-    (A := A.filter (·.1 ≠ Fin.last n)) (k := k) fun i => by
-      have h1 := colSize_filter_ne_last A i
-      rw [hA.1 i] at h1
-      lia
+  obtain ⟨A', hA'sub, hA'col⟩ := exists_subset_colSize_eq hd (A := A.filter (·.1 ≠ Fin.last n))
+    (k := k) fun i => by linarith [colSize_filter_ne_last A i, hA.1 i]
   rw [balancedArrayCount_eq_card_lastEmpty]
-  refine card_pos.2 ⟨A', mem_filter.2 ⟨mem_univ _, ⟨hA'col, fun h => ?_⟩, ?_⟩⟩
-  · exact (rowSize_le_of_subset (hA'sub.trans (filter_subset _ A)) h).trans (hA.2 h)
-  · rw [rowSize_last_eq_zero_iff]
-    exact fun p hp => (mem_filter.1 (hA'sub hp)).2
+  exact card_pos.2 ⟨A', mem_filter.2 ⟨mem_univ _, ⟨hA'col, fun h =>
+    (rowSize_le_of_subset (hA'sub.trans (filter_subset _ A)) h).trans (hA.2 h)⟩,
+    (rowSize_last_eq_zero_iff _).2 fun p hp => (mem_filter.1 (hA'sub hp)).2⟩⟩
 
 end EmptyRow
 

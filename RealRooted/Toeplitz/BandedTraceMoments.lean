@@ -425,14 +425,11 @@ theorem bandedMoment_sub_C_mul_X_pow {R : Type*} [CommRing R] (Q : R[X]) (r k : 
       ∑ j ∈ Finset.range (k + 1), (k.choose j : R) * (-c) ^ (k - j) * bandedMoment Q r j := by
   rw [bandedMoment, sub_eq_add_neg, add_pow, finsetSum_coeff]
   refine Finset.sum_congr rfl fun j hj => ?_
-  rw [Finset.mem_range] at hj
-  rw [show (-(C c * X ^ r)) ^ (k - j) = C ((-c) ^ (k - j)) * X ^ (r * (k - j)) by
-      rw [← neg_mul, ← C_neg, mul_pow, ← C_pow, ← pow_mul],
-    show Q ^ j * (C ((-c) ^ (k - j)) * X ^ (r * (k - j))) * (k.choose j : R[X]) =
+  rw [show Q ^ j * (-(C c * X ^ r)) ^ (k - j) * (k.choose j : R[X]) =
       C ((k.choose j : R) * (-c) ^ (k - j)) * (Q ^ j * X ^ (r * (k - j))) by
-      rw [C_mul, ← map_natCast C]
-      ring,
-    coeff_C_mul, show r * k = r * j + r * (k - j) by rw [← mul_add]; congr 1; lia,
+    simp only [map_mul, map_pow, map_neg, map_natCast]
+    ring, coeff_C_mul, show r * k = r * j + r * (k - j) by
+    rw [← mul_add, Nat.add_sub_cancel' (Finset.mem_range_succ_iff.1 hj)],
     coeff_mul_X_pow, bandedMoment]
 
 end RealRooted.Toeplitz

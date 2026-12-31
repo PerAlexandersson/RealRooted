@@ -119,12 +119,9 @@ private theorem applyNegDifferential_monomial_mul_monomial
       applyNegDifferential (MvPolynomial.monomial d c)
         (applyNegDifferential (MvPolynomial.monomial e a) G) := by
   rw [MvPolynomial.monomial_mul_monomial, applyNegDifferential_monomial,
-    applyNegDifferential_monomial, applyNegDifferential_monomial,
-    finsupp_totalDegree_add, pow_add,
-    applyMonomialDifferential_comp,
-    applyMonomialDifferential_C_mul]
-  simp only [map_mul]
-  ring
+    applyNegDifferential_monomial, applyNegDifferential_monomial, finsupp_totalDegree_add,
+    pow_add, applyMonomialDifferential_comp, applyMonomialDifferential_C_mul]
+  simp only [map_mul, mul_assoc, mul_comm, mul_left_comm]
 
 /-- Multiplication of symbols is composition of their constant-coefficient
 differential actions. -/
