@@ -78,17 +78,9 @@ private theorem bandedSymbol_two_sub (P : ℂ[X]) (hP : P.natDegree ≤ 4) (a b 
     bandedSymbol P 2 ((a : ℤ) - b) =
       ∑ k ∈ Finset.range 5, if k + b = 2 + a then P.coeff k else 0 := by
   rw [Finset.sum_eq_single (2 + a - b)]
-  · unfold bandedSymbol
-    split_ifs with h1 h2 h2
-    · exfalso
-      lia
-    · rfl
-    · congr 1
-      lia
-    · exfalso
-      lia
-  · intro k _ hk
-    exact ite_eq_right_iff.2 fun h => absurd h (by lia)
+  · simp only [bandedSymbol]
+    split_ifs <;> first | rfl | (congr 1; lia)
+  · exact fun k _ hk => ite_eq_right_iff.2 fun h => absurd h (by lia)
   · intro hk
     rw [Finset.mem_range, not_lt] at hk
     rw [coeff_eq_zero_of_natDegree_lt (by lia), ite_self]

@@ -206,18 +206,13 @@ private theorem coeff_inv_one_sub_mul_ge {P μ : ℝ} {φ : ℝ⟦X⟧} (hμ : 0
   have hD : (1 - C P * X) * ((1 - C P * X)⁻¹ * φ) = φ := by
     rw [← mul_assoc, PowerSeries.mul_inv_cancel _ (by simp), one_mul]
   induction n with
-  | zero =>
-    rw [pow_zero, coeff_zero_eq_constantCoeff_apply, map_mul, constantCoeff_inv,
-      ← coeff_zero_eq_constantCoeff_apply φ, hφ0]
-    simp
+  | zero => simpa [coeff_zero_eq_constantCoeff_apply, constantCoeff_inv] using hφ0.ge
   | succ n ih =>
     have h := congrArg (coeff (n + 1)) hD
     simp only [sub_mul, one_mul, mul_assoc, map_sub, coeff_C_mul, coeff_succ_X_mul] at h
     have h₁ := (abs_le.mp (hφ (n + 1))).1
-    have hpos := pow_pos hμ n
-    rw [pow_succ] at h₁ ⊢
-    nlinarith [mul_nonneg (sub_nonneg.mpr hP) (hpos.le.trans ih),
-      mul_nonneg hμ.le (sub_nonneg.mpr ih)]
+    nlinarith [mul_nonneg (sub_nonneg.mpr hP) ((pow_pos hμ n).le.trans ih),
+      mul_nonneg hμ.le (sub_nonneg.mpr ih), pow_succ μ n]
 
 end Series
 

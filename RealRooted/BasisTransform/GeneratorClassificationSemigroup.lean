@@ -327,20 +327,16 @@ theorem coeff_apply_of_natDegree_le {N : ℕ} {L : Module.End ℝ ℝ[X]}
     (hL : ∀ p : ℝ[X], p.natDegree ≤ N → (L p).natDegree ≤ p.natDegree) {q : ℝ[X]} {n : ℕ}
     (hq : q.natDegree ≤ n) (hn : n ≤ N) :
     (L q).coeff n = (L (X ^ n)).coeff n * q.coeff n := by
-  set r := q - C (q.coeff n) * X ^ n with hrdef
-  have hrq : q = r + C (q.coeff n) * X ^ n := by simp [r]
-  have hr : (L r).coeff n = 0 := by
-    by_cases hr0 : r = 0
-    · simp [hr0]
-    have hle : r.natDegree ≤ n :=
-      (natDegree_sub_le _ _).trans (max_le hq (natDegree_C_mul_X_pow_le _ _))
-    have hcoeff : r.coeff n = 0 := by simp [r]
-    have hrn : r.natDegree < n := lt_of_le_of_ne hle fun h => hr0 (by
-      rw [← leadingCoeff_eq_zero, leadingCoeff, h, hcoeff])
-    exact coeff_eq_zero_of_natDegree_lt ((hL r (by lia)).trans_lt hrn)
-  conv_lhs => rw [hrq]
-  rw [map_add, ← smul_eq_C_mul, map_smul, coeff_add, AddMonoidAlgebra.coeff_smul_apply, hr,
-    smul_eq_mul, zero_add, mul_comm]
+  conv_lhs => rw [q.as_sum_range_C_mul_X_pow' (Nat.lt_succ_of_le hq)]
+  simp only [← smul_eq_C_mul, map_sum, map_smul, finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply,
+    smul_eq_mul]
+  rw [Finset.sum_eq_single n]
+  · ring
+  · intro i hi hin
+    have hi' : i < n := lt_of_le_of_ne (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)) hin
+    rw [coeff_eq_zero_of_natDegree_lt ((hL _ (by simpa using hi'.le.trans hn)).trans_lt
+      (by simpa)), mul_zero]
+  · simp
 
 private theorem coeff_one_add_smul_pow {N : ℕ} {L : Module.End ℝ ℝ[X]}
     (hL : ∀ p : ℝ[X], p.natDegree ≤ N → (L p).natDegree ≤ p.natDegree) (s : ℝ) (M : ℕ)

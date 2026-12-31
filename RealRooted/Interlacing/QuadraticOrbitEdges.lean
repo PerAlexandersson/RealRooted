@@ -607,15 +607,10 @@ theorem eventually_measureReal_Icc_zero_le {ρ : ℝ} (hρ : 2 < ρ) {μ : Measu
     (hmom : ∀ k : ℕ, ∫ x, x ^ k ∂μ = quadraticOrbitLimitMoment ρ k) {C : ℝ}
     (hC : 2 / √(quadraticOrbitLowerEdgeConst ρ) < C) :
     ∀ᶠ s in 𝓝[>] 0, μ.real (Icc 0 s) ≤ C * √s := by
-  have h := (tendsto_sqrt_mul_integral_inv_neg hρ hsupp hmom).neg
-  rw [neg_neg] at h
-  have hC' : (√(quadraticOrbitLowerEdgeConst ρ))⁻¹ < C / 2 := by
-    rw [div_eq_mul_inv] at hC
-    linarith
-  have h0 : ∀ᵐ x ∂μ, 0 ≤ x :=
-    (show ∀ᵐ x ∂μ, x ∈ Icc 0 (quadraticOrbitEndpoint ρ) from mem_ae_iff.2 hsupp).mono
-      fun x hx => hx.1
-  filter_upwards [self_mem_nhdsWithin, h.eventually (gt_mem_nhds hC')] with s (hs : 0 < s) hlt
+  have h0 : ∀ᵐ x ∂μ, 0 ≤ x := Filter.mem_of_superset (mem_ae_iff.2 hsupp) fun x hx => hx.1
+  filter_upwards [self_mem_nhdsWithin, (tendsto_sqrt_mul_integral_inv_neg hρ hsupp hmom).eventually
+    (lt_mem_nhds (show -(C / 2) < -(√(quadraticOrbitLowerEdgeConst ρ))⁻¹ by
+      linarith [div_eq_mul_inv 2 √(quadraticOrbitLowerEdgeConst ρ)]))] with s (hs : 0 < s) hlt
   have hss := Real.mul_self_sqrt hs.le
   have h' := mul_lt_mul_of_pos_left hlt (by positivity : 0 < 2 * √s)
   refine (measureReal_Icc_zero_le_of_nonneg h0 hs).trans ?_

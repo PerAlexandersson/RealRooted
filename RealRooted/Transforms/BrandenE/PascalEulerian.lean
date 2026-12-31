@@ -122,13 +122,9 @@ theorem coeff_pascalEulerian_self (c : ℝ) (n : ℕ) :
         coeff_eq_zero_of_natDegree_lt (by have := natDegree_pascalEulerian_le c n; lia)
       rcases n with _ | n
       · norm_num [pascalEulerian_succ, coeff_one, coeff_X]
-      rw [pascalEulerian_succ, show ∀ p : ℝ[X],
-          (1 + C (c * (((n + 1 : ℕ) : ℝ) + 1) - 1) * X) * p + C c * X * (1 - X) * p.derivative =
-            p + C (c * (((n + 1 : ℕ) : ℝ) + 1) - 1) * (X * p) + C c * (X * p.derivative) -
-              C c * (X ^ 2 * p.derivative) from fun p => by ring]
-      simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_X_pow_mul', hz]
-      simp only [show 2 ≤ n + 1 + 1 from by lia, ↓reduceIte, show n + 1 + 1 - 2 = n from by lia]
-      simp only [coeff_derivative, ih, hz]
+      rw [pascalEulerian_succ]
+      simp only [add_mul, sub_mul, mul_sub, one_mul, mul_one, mul_assoc, coeff_add, coeff_sub,
+        coeff_C_mul, coeff_X_mul, coeff_derivative, ih, hz]
       push_cast
       ring
 
@@ -174,20 +170,15 @@ theorem fPolynomial_pascalEulerian (c : ℝ) (n : ℕ) :
 theorem brandenBasisWeightedInput_pascalEulerianWeight (c t : ℝ) (n : ℕ) :
     brandenBasisWeightedInput n (Finset.range (n + 1)) (pascalEulerianWeight c t n) =
       (1 + C c * X) ^ n + C t := by
-  have h1 := add_pow (C (c - 1) * X) (X + 1 : ℝ[X]) n
-  have h2 := add_pow (C (-1) * X) (X + 1 : ℝ[X]) n
-  rw [show C (c - 1) * X + (X + 1) = (1 + C c * X : ℝ[X]) by
-    simp only [map_sub, map_one]
-    ring] at h1
-  rw [show C (-1) * X + (X + 1) = (1 : ℝ[X]) by simp only [map_neg, map_one]; ring,
-    one_pow] at h2
-  have h3 := congrArg (C t * ·) h2
-  simp only [mul_one] at h3
-  rw [h1, h3, Finset.mul_sum, ← Finset.sum_add_distrib,
-    brandenBasisWeightedInput]
+  have h1 := add_pow ((C c - 1) * X) (X + 1 : ℝ[X]) n
+  have h2 := add_pow (-X) (X + 1 : ℝ[X]) n
+  rw [show (C c - 1) * X + (X + 1) = (1 + C c * X : ℝ[X]) by ring] at h1
+  rw [show -X + (X + 1) = (1 : ℝ[X]) by ring, one_pow] at h2
+  rw [h1, (mul_one (C t)).symm.trans (congrArg (C t * ·) h2), Finset.mul_sum,
+    ← Finset.sum_add_distrib, brandenBasisWeightedInput]
   refine Finset.sum_congr rfl fun k _ => ?_
   simp only [pascalEulerianWeight, brandenBinomialBasis, map_mul, map_add, map_pow, map_natCast,
-    mul_pow]
+    map_sub, map_one, map_neg, mul_pow, neg_pow (X : ℝ[X])]
   ring
 
 /-- The basis expansion (6) of the perturbed row after `F_n`. -/

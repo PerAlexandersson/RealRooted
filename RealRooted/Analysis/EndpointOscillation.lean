@@ -76,18 +76,14 @@ private lemma endpointCosineEnvelope_ofReal {c ε : ℝ} (hc0 : 0 ≤ c) (hc1 : 
       ∫⁻ ψ in Ioo 0 ((π / 2 + c) / (1 + ε)),
         ENNReal.ofReal (min (cos (c - (1 + ε) * ψ)) (cos (c - (1 - ε) * ψ)) *
           ψ ^ (-(1 / 2 : ℝ))) := by
-  have hX : 0 ≤ (π / 2 + c) / (1 + ε) := by have := pi_pos; positivity
+  rw [endpointCosineEnvelope, intervalIntegral.integral_of_le (by positivity)]
   have hnn : ∀ ψ ∈ Ioc 0 ((π / 2 + c) / (1 + ε)), 0 ≤ min (cos (c - (1 + ε) * ψ))
       (cos (c - (1 - ε) * ψ)) * ψ ^ (-(1 / 2 : ℝ)) := fun ψ hψ =>
     mul_nonneg (endpoint_min_cos_nonneg hc1 hε0 hε1 hψ.1.le hψ.2) (rpow_nonneg hψ.1.le _)
-  have hm : endpointCosineEnvelope c ε = ∫ ψ in Ioc 0 ((π / 2 + c) / (1 + ε)),
-      min (cos (c - (1 + ε) * ψ)) (cos (c - (1 - ε) * ψ)) * ψ ^ (-(1 / 2 : ℝ)) := by
-    rw [endpointCosineEnvelope, intervalIntegral.integral_of_le hX]
-  refine ⟨?_, ?_⟩
-  · rw [hm]; exact setIntegral_nonneg measurableSet_Ioc hnn
-  · rw [hm, ofReal_integral_eq_lintegral_ofReal (endpoint_min_cos_integrableOn c ε _)
-      ((ae_restrict_iff' measurableSet_Ioc).2 (Filter.Eventually.of_forall hnn))]
-    exact setLIntegral_congr Ioo_ae_eq_Ioc.symm
+  refine ⟨setIntegral_nonneg measurableSet_Ioc hnn, ?_⟩
+  rw [ofReal_integral_eq_lintegral_ofReal (endpoint_min_cos_integrableOn c ε _)
+    ((ae_restrict_iff' measurableSet_Ioc).2 (Filter.Eventually.of_forall hnn))]
+  exact setLIntegral_congr Ioo_ae_eq_Ioc.symm
 
 
 /-- Integration by parts on a compact window `[a', t]` with a nondecreasing `C¹` weight

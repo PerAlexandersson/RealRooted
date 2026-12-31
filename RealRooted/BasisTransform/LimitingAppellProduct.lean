@@ -230,14 +230,10 @@ theorem limitingAppellMoment_eq_of_mk_eq {d : ℕ → ℝ} {c : ℝ} {γ : ℕ �
   have hconv := tendsto_canonicalPrefixProduct (c := 1) (m := 0) (γ := c) (α := γ) (β := 0)
     hγ (fun _ => le_rfl) (by simpa using hsum)
   rw [canonicalProduct_one_zero_zero, ← h] at hconv
-  have ht := PowerSeries.tendsto_newtonSum_of_coeff_tendsto
-    ((PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto ℝ _ _ _).mp hconv) (j + 1)
-  have ht' : Tendsto (fun M => PowerSeries.newtonSum (canonicalPrefixProduct 1 0 c γ 0 M)
-      (j + 1)) atTop (𝓝 (c ^ (j + 1) * 0 ^ j + ∑' i, γ i ^ (j + 1))) :=
-    Tendsto.congr (fun M => (newtonSum_canonicalPrefixProduct c γ M (Nat.succ_pos j)).symm)
-      ((tendsto_natCast_mul_pow_inv c j).add
-        (summable_pow_succ hγ hsum j).hasSum.tendsto_sum_nat)
-  rw [limitingAppellMoment, tendsto_nhds_unique ht ht']
+  rw [limitingAppellMoment, tendsto_nhds_unique (PowerSeries.tendsto_newtonSum_of_coeff_tendsto
+    ((PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto ℝ _ _ _).mp hconv) (j + 1))
+    (Tendsto.congr (fun M => (newtonSum_canonicalPrefixProduct c γ M (Nat.succ_pos j)).symm)
+      ((tendsto_natCast_mul_pow_inv c j).add (summable_pow_succ hγ hsum j).hasSum.tendsto_sum_nat))]
   congr 1
   cases j <;> simp
 

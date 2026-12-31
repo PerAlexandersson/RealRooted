@@ -286,17 +286,13 @@ theorem term_eq_binomial (w : ℚ) (m k j : ℕ) (hk : 2 * k ≤ m) (hj : j ≤ 
     term w m k j = ((m - k).choose k : ℚ) *
       ((k.choose j : ℚ) * ((m - 2 * k).choose j : ℚ) * w ^ j / (j + 1)) := by
   by_cases hjm : j ≤ m - 2 * k
-  · have hmk : (m : ℤ) - k = (m - k : ℕ) := by lia
-    have hkj : (k : ℤ) - j = (k - j : ℕ) := by lia
-    have hmj : (m : ℤ) - 2 * k - j = (m - 2 * k - j : ℕ) := by lia
-    have hj1 : (j : ℤ) + 1 = (j + 1 : ℕ) := by lia
-    rw [term, hmk, hkj, hmj, hj1, factorial_nat,
-      reciprocalFactorial_natCast, reciprocalFactorial_natCast,
-      reciprocalFactorial_natCast, reciprocalFactorial_natCast,
-      Nat.cast_choose ℚ (by lia : k ≤ m - k),
-      Nat.cast_choose ℚ hj, Nat.cast_choose ℚ hjm,
-      show m - k - k = m - 2 * k by lia,
-      Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
+  · rw [term, show (m : ℤ) - k = (m - k : ℕ) by lia, show (k : ℤ) - j = (k - j : ℕ) by lia,
+      show (m : ℤ) - 2 * k - j = (m - 2 * k - j : ℕ) by lia,
+      show (j : ℤ) + 1 = (j + 1 : ℕ) by lia, factorial_nat]
+    simp only [reciprocalFactorial_natCast, Nat.cast_choose ℚ (by lia : k ≤ m - k),
+      Nat.cast_choose ℚ hj, Nat.cast_choose ℚ hjm, show m - k - k = m - 2 * k by lia,
+      Nat.factorial_succ]
+    push_cast
     field_simp
   · rw [Nat.choose_eq_zero_of_lt (by lia : m - 2 * k < j)]
     simp [term, reciprocalFactorial_of_neg

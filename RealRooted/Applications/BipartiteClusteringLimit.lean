@@ -822,18 +822,13 @@ private theorem coeff_scaledBlockRow_natDegree (B : ℝ[X][X]) (d : ℕ) {m : �
       ((B.coeff 1).coeff d * (m : ℝ) ^ d * √(m : ℝ))⁻¹ ^ n) := by
   have hs : √(m : ℝ) ≠ 0 := Real.sqrt_ne_zero'.mpr (by positivity)
   have hmd : (m : ℝ) ^ d ≠ 0 := pow_ne_zero _ (by exact_mod_cast hm)
-  have hlin : (C (((B.coeff 1).coeff d * (m : ℝ) ^ d * √(m : ℝ))⁻¹) * X +
-      C (-((B.coeff 1).coeff d * (m : ℝ) ^ d)⁻¹)).natDegree = 1 :=
-    natDegree_linear (by positivity)
   rw [scaledBlockRow, coeff_C_mul]
   congr 1
-  have hc : ((blockRow B m n).comp (C (((B.coeff 1).coeff d * (m : ℝ) ^ d * √(m : ℝ))⁻¹) * X +
-      C (-((B.coeff 1).coeff d * (m : ℝ) ^ d)⁻¹))).coeff n =
-      ((blockRow B m n).comp (C (((B.coeff 1).coeff d * (m : ℝ) ^ d * √(m : ℝ))⁻¹) * X +
-      C (-((B.coeff 1).coeff d * (m : ℝ) ^ d)⁻¹))).leadingCoeff := by
-    rw [leadingCoeff, natDegree_comp, hlin, mul_one, hdeg]
-  rw [hc, leadingCoeff_comp (by rw [hlin]; exact one_ne_zero),
-    leadingCoeff_linear (by positivity), hdeg]
+  set L := C (((B.coeff 1).coeff d * (m : ℝ) ^ d * √(m : ℝ))⁻¹) * X +
+    C (-((B.coeff 1).coeff d * (m : ℝ) ^ d)⁻¹) with hL
+  have hlin : L.natDegree = 1 := natDegree_linear (by positivity)
+  have h := coeff_comp_degree_mul_degree (p := blockRow B m n) (q := L) (by lia)
+  rwa [hlin, hdeg, mul_one, hL, leadingCoeff_linear (by positivity)] at h
 
 private theorem eventually_blockRow_roots {B : ℝ[X][X]} {d : ℕ} (hB0 : B.coeff 0 = 0)
     (hsupp : ∀ i j, (B.coeff j).coeff i ≠ 0 → i + j ≤ d + 1)

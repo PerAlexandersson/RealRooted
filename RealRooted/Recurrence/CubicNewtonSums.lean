@@ -474,22 +474,17 @@ theorem cubicNewtonSum_natDegree_le (a b c d : ℝ) (n : ℕ) :
 /-- Nonnegative parameters give Newton sums with nonnegative coefficients. -/
 theorem cubicNewtonSum_hasNonnegCoeffs {a b c d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
     (hd : 0 ≤ d) (n : ℕ) : HasNonnegCoeffs (cubicNewtonSum a b c d n) := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    match n with
-    | 0 =>
-      rw [cubicNewtonSum, show (3 : ℝ[X]) = C 3 from (map_ofNat C 3).symm]
-      exact hasNonnegCoeffs_C (by norm_num)
-    | 1 => exact hasNonnegCoeffs_C ha
-    | 2 =>
-      exact (hasNonnegCoeffs_C (by positivity)).add
-        ((hasNonnegCoeffs_C (by positivity)).mul hasNonnegCoeffs_X)
-    | n + 3 =>
-      rw [cubicNewtonSum_succ_succ_succ]
-      exact (((hasNonnegCoeffs_C ha).mul (ih _ (by lia))).add
-        (((hasNonnegCoeffs_C hb).add ((hasNonnegCoeffs_C hc).mul hasNonnegCoeffs_X)).mul
-          (ih _ (by lia)))).add
-        (((hasNonnegCoeffs_C hd).mul hasNonnegCoeffs_X).mul (ih _ (by lia)))
+  refine Nat.strong_induction_on n fun n ih => ?_
+  match n with
+  | 0 => simpa [← C_ofNat] using hasNonnegCoeffs_C (by norm_num : (0 : ℝ) ≤ 3)
+  | 1 => exact hasNonnegCoeffs_C ha
+  | 2 => exact (hasNonnegCoeffs_C (by positivity)).add
+          (hasNonnegCoeffs_C_mul (by positivity) hasNonnegCoeffs_X)
+  | n + 3 =>
+    rw [cubicNewtonSum_succ_succ_succ]
+    exact ((hasNonnegCoeffs_C_mul ha (ih _ (by lia))).add
+      (((hasNonnegCoeffs_C hb).add (hasNonnegCoeffs_C_mul hc hasNonnegCoeffs_X)).mul
+        (ih _ (by lia)))).add ((hasNonnegCoeffs_C_mul hd hasNonnegCoeffs_X).mul (ih _ (by lia)))
 
 /-! ### The normalized theorem -/
 

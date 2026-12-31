@@ -89,20 +89,15 @@ theorem NormalizedColumns.tuple_output_rooted {n d : ℕ} {S : ℝ[X] →ₗ[ℝ
     (hS : NormalizedColumns n d S) (J : Set ℝ) (htest : PassesRealTests n J S)
     (u : Fin n → ℝ) (hu : ∀ i, u i ∈ Icc (0 : ℝ) 1) :
     S (tupleInput u) = 0 ∨ IsRealRootedIn J (S (tupleInput u)) := by
-  by_cases hne : S (tupleInput u) = 0
-  · exact Or.inl hne
-  right
-  apply IsRealRootedIn.of_rootsIn hne
-  · refine Polynomial.splits_of_all_roots_real fun z hz => ?_
-    by_contra him
-    rcases lt_or_gt_of_ne him with hneg | hpos
-    · have hconj : (complexify (S (tupleInput u))).IsRoot (starRingEnd ℂ z) := by
-        change ((S (tupleInput u)).map Complex.ofRealHom).eval (starRingEnd ℂ z) = 0
-        simpa [eval_eq_sum_range] using congrArg Star.star hz
-      exact hS.no_upper_root J htest u hu hne _ hconj (by simpa using hneg)
-    · exact hS.no_upper_root J htest u hu hne z hz hpos
-  · intro x hx
-    exact hS.real_root_mem J htest u hu hne x hx
+  refine (eq_or_ne _ 0).imp_right fun hne => ?_
+  refine .of_rootsIn hne ?_ fun x hx => hS.real_root_mem J htest u hu hne x hx
+  refine Polynomial.splits_of_all_roots_real fun z hz => ?_
+  by_contra him
+  rcases lt_or_gt_of_ne him with hneg | hpos
+  · refine hS.no_upper_root J htest u hu hne (starRingEnd ℂ z) ?_ (by simpa using hneg)
+    change ((S (tupleInput u)).map Complex.ofRealHom).eval (starRingEnd ℂ z) = 0
+    simpa [eval_eq_sum_range] using congrArg Star.star hz
+  · exact hS.no_upper_root J htest u hu hne z hz hpos
 
 /-- Monic exact-degree inputs pass once their one-parameter tests pass,
 for a real operator already normalized by AlexanderssonFormalizations issue 283 (`t:main`). -/

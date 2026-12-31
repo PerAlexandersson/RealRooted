@@ -28,18 +28,14 @@ theorem eventually_interior_direction (g h : ℝ[X]) (hg : g.Monic)
     ∀ᶠ t : ℝ in 𝓝 0, (g + t • h).Monic ∧
       (g + t • h).natDegree = g.natDegree ∧
       IsRealRootedIn (Ioo (0 : ℝ) 1) (g + t • h) := by
-  have hd (t : ℝ) : (t • h).natDegree < g.natDegree :=
-    (natDegree_smul_le _ _).trans_lt hdeg
-  have hnear := eventually_rooted_interior_of_continuous_coeff
-    (fun t : ℝ => g + t • h) 0 g.natDegree
-    (Eventually.of_forall fun t => (natDegree_add_eq_left_of_natDegree_lt (hd t)).le)
-    (by simp) (by simpa using hg) (by simpa using hr) (by simpa using hs)
-    (fun k => by
+  have hd (t : ℝ) : (g + t • h).natDegree = g.natDegree :=
+    natDegree_add_eq_left_of_natDegree_lt ((natDegree_smul_le _ _).trans_lt hdeg)
+  filter_upwards [eventually_rooted_interior_of_continuous_coeff (fun t : ℝ => g + t • h) 0
+    g.natDegree (Eventually.of_forall fun t => (hd t).le) (by simp) (by simpa using hg)
+    (by simpa using hr) (by simpa using hs) (fun k => by
       simp only [coeff_add, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
-      fun_prop)
-  filter_upwards [hnear] with t ht
-  exact ⟨hg.add_of_left (degree_lt_degree (hd t)),
-    natDegree_add_eq_left_of_natDegree_lt (hd t), ht⟩
+      fun_prop)] with t ht
+  exact ⟨hg.add_of_left (degree_lt_degree ((natDegree_smul_le _ _).trans_lt hdeg)), hd t, ht⟩
 
 /-- The two objective maxima used for the input slice in `t:main`. -/
 @[expose] def OptimalInput (n d : ℕ) (S : ℝ[X] →ₗ[ℝ] ℝ[X]) (p : ℝ[X]) (z : ℂ) : Prop :=

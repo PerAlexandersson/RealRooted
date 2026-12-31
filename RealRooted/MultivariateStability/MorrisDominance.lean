@@ -655,21 +655,16 @@ private theorem downsetBasis_repr_eq_coeff {N q : ℕ} (lambda : N.Partition)
     (P : MorrisDownsetSpace q lambda) (i : MorrisDownsetIndex q lambda) :
     (morrisDownsetBasis lambda).repr P i = (P : MvPolynomial (Fin q) ℝ).coeff
       (Finsupp.equivFunOnFinite.symm fun j => i.1.part j) := by
-  let d : Fin q →₀ ℕ := Finsupp.equivFunOnFinite.symm fun j => i.1.part j
+  set d : Fin q →₀ ℕ := Finsupp.equivFunOnFinite.symm fun j => i.1.part j
   have hdSum : d.sum (fun _ e => e) = N := by
     simpa [d, Finsupp.sum_fintype] using sum_part_fin_eq i.1 i.2.2
-  let s : Sym (Fin q) N := ⟨Finsupp.toMultiset d, (Finsupp.card_toMultiset d).trans hdSum⟩
-  have hsShape : Nat.Partition.ofSym s = i.1 :=
-    MvPolynomial.ofSym_eq_of_count_eq_part i.1 i.2.2 s fun j => by simp [s, d]
   have hcoeff (k : MorrisDownsetIndex q lambda) :
       (MvPolynomial.msymm (Fin q) ℝ k.1).coeff d = if i = k then 1 else 0 := by
-    rw [MvPolynomial.coeff_msymm k.1 d hdSum, hsShape]
+    rw [MvPolynomial.coeff_msymm k.1 d hdSum, MvPolynomial.ofSym_eq_of_count_eq_part i.1 i.2.2
+      ⟨Finsupp.toMultiset d, (Finsupp.card_toMultiset d).trans hdSum⟩ fun j => by simp [d]]
     simp [Subtype.ext_iff]
-  change _ = (P : MvPolynomial (Fin q) ℝ).coeff d
   conv_rhs => rw [← (morrisDownsetBasis lambda).sum_repr P]
-  rw [Submodule.coe_sum, MvPolynomial.coeff_sum]
-  simp only [Submodule.coe_smul, MvPolynomial.coeff_smul, coe_downsetBasis, hcoeff, smul_eq_mul,
-    mul_ite, mul_one, mul_zero, sum_ite_eq, mem_univ, ↓reduceIte]
+  simp [coe_downsetBasis, hcoeff, -Module.Basis.sum_repr]
 
 private theorem downsetFinEquiv_last {N q : ℕ}
     (lambda : N.Partition) (hlambda : lambda.parts.card ≤ q) :
