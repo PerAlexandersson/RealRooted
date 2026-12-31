@@ -433,14 +433,10 @@ private theorem ApproxFamily.conv {n dF dG : ℕ} {U V : ℝ} {F G : ℝ → ℝ
     ApproxFamily n (dF + dG - n) (U + V)
       fun ε => finiteFreeAdditiveConvolution n (F ε) (G ε) := by
   refine ⟨fun i => continuous_coeff_finiteFreeAdditiveConvolution n (fun j _ => hF.1 j)
-    (fun j _ => hG.1 j) i, fun ε => ?_, fun ε => ?_⟩
-  · obtain ⟨hF1, hF2⟩ := hF.2.2 ε
-    obtain ⟨hG1, hG2⟩ := hG.2.2 ε
-    exact (hF.2.1 ε).finiteFreeAdditiveConvolution_Iic_of_degree_sum (hG.2.1 ε) hF2 hG2
-      (by lia)
-  · obtain ⟨hF1, hF2⟩ := hF.2.2 ε
-    obtain ⟨hG1, hG2⟩ := hG.2.2 ε
-    have h := finiteFreeAdditiveConvolution_ne_zero_and_natDegree (hF.2.1 ε).ne_zero
+    (fun j _ => hG.1 j) i, fun ε => ?_, fun ε => ?_⟩ <;>
+  obtain ⟨hF1, hF2⟩ := hF.2.2 ε <;> obtain ⟨hG1, hG2⟩ := hG.2.2 ε
+  · exact (hF.2.1 ε).finiteFreeAdditiveConvolution_Iic_of_degree_sum (hG.2.1 ε) hF2 hG2 (by lia)
+  · have h := finiteFreeAdditiveConvolution_ne_zero_and_natDegree (hF.2.1 ε).ne_zero
       (hG.2.1 ε).ne_zero hF2 hG2 (by lia)
     exact ⟨by rw [h.2]; lia, natDegree_finiteFreeAdditiveConvolution_le _ _ _⟩
 

@@ -259,16 +259,13 @@ theorem affineOrderTwoMap_roots_mem_Icc_iff {β K η s : ℝ} (hK : 0 < K) (hη 
       ∀ r, (affineOrderTwoMap β K η s p).IsRoot r →
         r ∈ Set.Icc (-2 * β - 2 * √K) (-2 * β + 2 * √K)) ↔
       1 / 2 ≤ η ∧ |s - (2 * η - 1) * β| ≤ (2 * η - 1) * √K := by
-  have hs := Real.sqrt_pos.2 hK
-  constructor
-  · intro h
-    have hc := affineOrderTwo_target_condition_of_pow hK hη fun n =>
-      h _ (pow_mem_closedDisk β K n).1 (pow_mem_closedDisk β K n).2.1
-        (pow_mem_closedDisk β K n).2.2
-    exact ⟨by nlinarith [(abs_nonneg _).trans hc], hc⟩
-  · rintro ⟨-, hc⟩ p hp0 hp hroots
-    exact (affineOrderTwoMap_roots_mem_Icc_of_closedDisk hK hc hp0
-      (norm_add_le_of_roots_mem_Icc hp hroots)).2
+  refine ⟨fun h => ?_, fun ⟨_, hc⟩ p hp0 hp hroots =>
+    (affineOrderTwoMap_roots_mem_Icc_of_closedDisk hK hc hp0
+      (norm_add_le_of_roots_mem_Icc hp hroots)).2⟩
+  have hc := affineOrderTwo_target_condition_of_pow hK hη fun n =>
+    h _ (pow_mem_closedDisk β K n).1 (pow_mem_closedDisk β K n).2.1
+      (pow_mem_closedDisk β K n).2.2
+  exact ⟨by nlinarith [Real.sqrt_pos.2 hK, (abs_nonneg _).trans hc], hc⟩
 
 /-- **Target interval criterion (issue #2187, item 3), disk inputs.** For `η > 0`, the basis map
 sends every nonzero real input whose complex roots lie in the closed disk `|u + β| ≤ √K` to a

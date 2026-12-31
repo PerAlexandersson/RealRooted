@@ -133,11 +133,8 @@ theorem NormalizedColumns.kernel_limit_rooted
       (fun k => (((S (tupleInput (u k))).coeff d)⁻¹ • S (tupleInput (u k))).coeff l)
       atTop (𝓝 (q.coeff l))) : RealRooted.IsRealRootedIn J q := by
   obtain ⟨i, j, m, hn, t, ht, hp, heq⟩ := hS.kernel_limit_test_output u hu hpos hL q hq
-  have hne : S (X ^ i * (X - 1) ^ j * (X - C t) ^ m) ≠ 0 := by
-    intro h
-    simp [h] at hp
   rw [heq, smul_eq_C_mul]
-  exact ((htest i j m hn t ht).resolve_left hne).C_mul (inv_ne_zero hp.ne')
+  exact ((htest i j m hn t ht).resolve_left fun h => by simp [h] at hp).C_mul (inv_ne_zero hp.ne')
 
 end
 

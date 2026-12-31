@@ -27,16 +27,11 @@ theorem test_expansion (i j m : ℕ) (t : K) :
       ∑ h ∈ Finset.range (m + 1),
         ((m.choose h : K) * (1 - t) ^ (m - h) * t ^ h) •
           (endpoint (i + j + m) (j + h) : K[X]) := by
-  have hlin : (X - C t : K[X]) = C t * (X - 1) + C (1 - t) * X := by
-    rw [C_sub, C_1]
-    ring
-  rw [hlin, add_pow, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro h hh
-  have hm : h ≤ m := by simpa only [Finset.mem_range, Nat.lt_succ_iff] using hh
-  have hsub : i + j + m - (j + h) = i + (m - h) := by lia
-  simp only [endpoint, hsub, smul_eq_C_mul, map_mul, map_pow, map_natCast, C_sub, C_1,
-    mul_pow, pow_add]
+  rw [show (X - C t : K[X]) = C t * (X - 1) + C (1 - t) * X by simp [mul_sub, sub_mul], add_pow,
+    mul_sum]
+  refine sum_congr rfl fun h hh => ?_
+  simp only [endpoint, show i + j + m - (j + h) = i + (m - h) by grind, smul_eq_C_mul,
+    map_mul, map_pow, map_natCast, map_sub, map_one, mul_pow]
   ring
 
 /-- Applying a linear map gives the tested column path `e:path`. -/

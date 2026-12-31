@@ -175,21 +175,17 @@ theorem analyticAt_quadraticOrbitComplexInverse {ρ : ℝ} (hρ : 2 < ρ) {u : �
 
 /-- `w log w → 0` as `w → 0` in `ℂ`. -/
 private lemma tendsto_mul_clog_zero : Tendsto (fun w : ℂ => w * log w) (𝓝 0) (𝓝 0) := by
-  have hb : ∀ w : ℂ, ‖w * log w‖ ≤ |‖w‖ * Real.log ‖w‖| + π * ‖w‖ := fun w => by
-    rw [norm_mul]
-    have h1 : ‖log w‖ ≤ |Real.log ‖w‖| + π := by
+  refine squeeze_zero_norm (a := fun w : ℂ => |‖w‖ * Real.log ‖w‖| + π * ‖w‖) (fun w => ?_) ?_
+  · have h1 : ‖log w‖ ≤ |Real.log ‖w‖| + π := by
       refine (norm_le_abs_re_add_abs_im _).trans ?_
       rw [log_re, log_im]
       gcongr
       exact abs_arg_le_pi w
+    rw [norm_mul]
     calc ‖w‖ * ‖log w‖ ≤ ‖w‖ * (|Real.log ‖w‖| + π) := by gcongr
       _ = |‖w‖ * Real.log ‖w‖| + π * ‖w‖ := by rw [abs_mul, abs_norm]; ring
-  refine squeeze_zero_norm hb ?_
-  have h0 : Tendsto (fun w : ℂ => ‖w‖ * Real.log ‖w‖) (𝓝 0) (𝓝 0) := by
-    simpa [Function.comp_def] using (Real.continuous_mul_log.comp continuous_norm).tendsto (0 : ℂ)
-  have h2 : Tendsto (fun w : ℂ => π * ‖w‖) (𝓝 0) (𝓝 0) := by
-    simpa using (continuous_norm.tendsto (0 : ℂ)).const_mul π
-  simpa using h0.abs.add h2
+  · simpa [Function.comp_def] using ((Real.continuous_mul_log.abs.add
+      (continuous_const.mul continuous_id)).comp continuous_norm).tendsto (0 : ℂ)
 
 /-- `(u - c) (u - r) log (1 - u / r)` extends continuously from the lower half-plane to every
 real point. -/

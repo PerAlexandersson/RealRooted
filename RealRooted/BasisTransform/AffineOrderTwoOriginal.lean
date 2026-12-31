@@ -147,16 +147,12 @@ theorem affineOrderTwoRows_splits_iff {a b c d ℓ m R : ℝ} (hb : 0 < b) (hd :
     (∀ p : ℝ[X], p.Splits → (∀ x ∈ p.roots, x ∈ Set.Icc (-R) 0) →
       (basisTransform (affineOrderTwoRows a b c d ℓ m) p).Splits) ↔
       R ≤ b / d + √((b / d) ^ 2 + a * (b / d) - c) := by
-  refine ⟨fun h => ?_, fun hR p hp hroots => affineOrderTwoRows_splits_of_le hb hd hm hc hR hp
-    hroots⟩
-  by_contra hlt
-  push Not at hlt
+  refine ⟨fun h => le_of_not_gt fun hlt => ?_, fun hR p hp hroots =>
+    affineOrderTwoRows_splits_of_le hb hd hm hc hR hp hroots⟩
   obtain ⟨x, hx, n, hn⟩ := affineOrderTwoRows_exists_not_splits (ℓ := ℓ) (m := m) hb hd hc hlt
-  have hs := Real.sqrt_nonneg ((b / d) ^ 2 + a * (b / d) - c)
-  have hβ : 0 < b / d := div_pos hb hd
   refine hn (h _ ((Splits.X_sub_C x).pow n) fun w hw => ?_)
   rw [mem_roots_X_sub_C_pow hw]
-  exact ⟨hx.1.le, by linarith [hx.2]⟩
+  exact ⟨hx.1.le, hx.2.le.trans (neg_nonpos.2 (by positivity))⟩
 
 /-- **Positive rows.** If `a ≥ 0`, `b, d, m > 0`, `c ≥ -a ^ 2 / 4` and
 `ℓ ≥ θ = max 0 ((a - √(a ^ 2 + 4c)) / 2)`, then for every `x > 0` and every `n`,
