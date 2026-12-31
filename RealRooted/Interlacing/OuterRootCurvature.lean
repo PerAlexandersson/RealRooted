@@ -46,15 +46,11 @@ private lemma listInterlaces_countP_le {p : ℝ → Prop} [DecidablePred p]
       ss.countP (fun x => decide (p x)) ≤ rs.countP (fun x => decide (p x))
   | [], _, _, _ => by simp
   | _ :: _, [], _, h => by simp [ListInterlaces] at h
-  | s :: ss, r₂ :: rs, _, h => by
-      rcases h with ⟨_, hs_r₂, htail⟩
+  | s :: ss, r₂ :: rs, _, ⟨_, hs_r₂, htail⟩ => by
       have ih := listInterlaces_countP_le hp htail
-      rw [List.countP_cons, List.countP_cons]
       by_cases hps : p s
-      · have hpr : p r₂ := hp hs_r₂ hps
-        simp [hps, hpr]
-        lia
-      · by_cases hpr : p r₂ <;> simp [hps, hpr] <;> lia
+      · simp [hps, show p r₂ from hp hs_r₂ hps, ih]
+      · by_cases hpr : p r₂ <;> simp [hps, hpr, ih, Nat.le_add_right_of_le]
 
 private lemma listInterlaces_countP_le_succ {p : ℝ → Prop} [DecidablePred p]
     (hp : IsUpperSet {x | p x}) :

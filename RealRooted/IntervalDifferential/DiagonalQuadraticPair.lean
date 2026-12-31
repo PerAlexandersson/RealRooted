@@ -275,10 +275,7 @@ theorem quadraticFactor_four_two_eq_zero_of_deg_one (a b : ℝ)
         (intervalOperator 2 (intervalOperator 2 E))) :
     a = 0 ∧ b = 0 := by
   by_contra hne
-  have hK : 0 < a ^ 2 + b ^ 2 := by
-    rcases not_and_or.1 hne with ha | hb
-    · nlinarith [sq_pos_of_ne_zero ha, sq_nonneg b]
-    · nlinarith [sq_pos_of_ne_zero hb, sq_nonneg a]
+  have hK : 0 < a ^ 2 + b ^ 2 := by rcases not_and_or.1 hne with ha | hb <;> positivity
   rcases le_total 0 a with ha | ha
   · exact quadratic_witness_false a b 1 (Or.inl rfl) (by linarith) hK hall
   · exact quadratic_witness_false a b (-1) (Or.inr rfl) (by linarith) hK hall

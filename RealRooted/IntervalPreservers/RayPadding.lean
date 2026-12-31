@@ -58,17 +58,13 @@ theorem rayPadding_factor (ε : ℝ) (hε : 0 < ε) :
 theorem rayPadding_degree (N : ℕ) (p : ℂ[X]) (hp0 : p ≠ 0) (hpd : p.natDegree ≤ N)
     (ε : ℝ) (hε : 0 < ε) :
     (p * (1 + C (ε : ℂ) * X) ^ (N - p.natDegree)).natDegree = N := by
-  have hc : (ε : ℂ) ≠ 0 := by exact_mod_cast hε.ne'
   have hd : (1 + C (ε : ℂ) * X : ℂ[X]).natDegree = 1 := by
-    apply natDegree_eq_of_le_of_coeff_ne_zero (by compute_degree)
-    simpa only [coeff_add, coeff_one, coeff_C_mul, coeff_X, ite_eq_right
-      (by norm_num : (1 : ℕ) ≠ 0), ite_true, zero_add, mul_one] using hc
+    rw [add_comm, ← C_1]
+    exact natDegree_linear (by exact_mod_cast hε.ne')
   have hne : (1 + C (ε : ℂ) * X : ℂ[X]) ≠ 0 := by
-    intro h
-    have he := congrArg (fun q : ℂ[X] => q.coeff 1) h
-    simp only [coeff_add, coeff_one, coeff_C_mul, coeff_X, coeff_zero,
-      ite_eq_right (by norm_num : (1 : ℕ) ≠ 0), ite_true, zero_add, mul_one] at he
-    exact hc he
+    rintro h
+    simp only [h, natDegree_zero] at hd
+    exact zero_ne_one hd
   rw [natDegree_mul hp0 (pow_ne_zero _ hne), natDegree_pow, hd, mul_one,
     Nat.add_sub_of_le hpd]
 

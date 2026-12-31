@@ -124,12 +124,9 @@ theorem finite_node_roots {p : ℝ[X]} {d : ℕ}
       ∀ r, p.IsRoot r → ∃ i : Fin d, x i.castSucc < r ∧ r < x i.succ := by
   obtain ⟨⟨hd, hs, hn, _⟩, r, _, hr, hcover⟩ :=
     Polynomial.splits_nodup_ordered_roots_of_strict_sign_changes hp hdeg x hx hsign
-  refine ⟨hd, hs, HasSimpleRoots.of_roots_nodup hp hn, ?_, ?_⟩
-  · intro i
-    exact ⟨r i, (hr i).2.2, (hr i).1, (hr i).2.1⟩
-  · intro a ha
-    obtain ⟨i, rfl⟩ := hcover a ((mem_roots hp).mpr ha)
-    exact ⟨i, (hr i).1, (hr i).2.1⟩
+  exact ⟨hd, hs, HasSimpleRoots.of_roots_nodup hp hn,
+    fun i => ⟨r i, (hr i).2.2, (hr i).1, (hr i).2.1⟩, fun a ha =>
+    (hcover a ((mem_roots hp).2 ha)).imp fun i (hi : a = r i) => hi ▸ ⟨(hr i).1, (hr i).2.1⟩⟩
 
 private lemma alternating_mul_neg {a b : ℝ} {j : ℕ}
     (ha : 0 < (-1 : ℝ) ^ j * a) (hb : 0 < (-1 : ℝ) ^ (j + 1) * b) :
@@ -248,16 +245,12 @@ private lemma phaseEq_gt_of_neg {β l c u : ℝ} (hl : 0 < l) (hc : 0 < c) (hu :
   unfold PhaseEq at hE
   have hlc : 0 < 4 * l * c ^ 2 := by positivity
   have hul : l < u := by
-    by_contra h
-    push Not at h
-    have h1 : 0 ≤ (1 + u) ^ 2 * (l - u) := mul_nonneg (by positivity) (by linarith)
-    have h2 : u ^ 2 + u - β < 0 := by nlinarith
-    nlinarith [mul_neg_of_pos_of_neg hlc h2]
-  refine ⟨hul, ?_⟩
-  by_contra h
-  push Not at h
-  nlinarith [mul_pos (by positivity : (0 : ℝ) < (1 + u) ^ 2) (by linarith : 0 < u - l),
-    mul_nonneg hlc.le h]
+    by_contra! h
+    nlinarith [mul_neg_of_pos_of_neg hlc (by nlinarith : u ^ 2 + u - β < 0),
+      mul_nonneg (sq_nonneg (1 + u)) (sub_nonneg.2 h)]
+  exact ⟨hul, lt_of_not_ge fun h => by
+    nlinarith [mul_pos (by positivity : (0 : ℝ) < (1 + u) ^ 2) (sub_pos.2 hul),
+      mul_nonneg hlc.le h]⟩
 
 private lemma phaseEq_eq_of_zero {β l c u : ℝ} (hl : 0 < l) (hu : 0 < u)
     (hE : PhaseEq β l c u) (hN : l ^ 2 + l - β = 0) : u = l := by

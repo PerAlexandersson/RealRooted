@@ -337,17 +337,13 @@ private theorem stripEvalTriple_spec (rho e t : ℚ) (n : ℕ) :
       (weightedStripRow rho e (n + 1)).eval (t : ℝ) = (stripEvalTriple rho e t n).2.1 ∧
       (weightedStripRow rho e (n + 2)).eval (t : ℝ) = (stripEvalTriple rho e t n).2.2 := by
   induction n with
-  | zero =>
-      obtain ⟨h0, h1, h2⟩ := weightedStripRow_initial (rho : ℝ) (e : ℝ)
-      simp [stripEvalTriple, h0, h1, h2]
+  | zero => simp [stripEvalTriple, weightedStripRow_initial]
   | succ n ih =>
-      obtain ⟨ih0, ih1, ih2⟩ := ih
-      refine ⟨ih1, ih2, ?_⟩
-      rw [weightedStripRow_add_three]
-      simp only [stripEvalTriple, eval_add, eval_mul, eval_sub, eval_X, eval_C, eval_one,
-        eval_ofNat, ih0, ih1, ih2]
-      push_cast
-      ring
+    refine ⟨ih.2.1, ih.2.2, ?_⟩
+    rw [weightedStripRow_add_three]
+    push_cast [stripEvalTriple, eval_add, eval_mul, eval_sub, eval_X, eval_C, eval_one,
+      eval_ofNat, ih.1, ih.2.1, ih.2.2]
+    ring
 
 /-- A rational sign-change grid with `(n - 1) / 2` gaps proves that an `e = 1` row splits. -/
 private theorem weightedStripRow_one_splits_of_grid {rho : ℚ} {r : ℝ} (hr : (rho : ℝ) = r)
@@ -390,17 +386,13 @@ theorem weightedStripRow_sixteenth_one_not_splits {n : ℕ} (h7 : 7 ≤ n) (h10 
   intro hs
   interval_cases n
   · have h := polar_laguerreForm_nonneg hs (weightedStripRow_one_natDegree_le _ 7) (-7 / 8)
-    rw [weightedStripRow_seven] at h
-    norm_num at h
+    norm_num [weightedStripRow_seven] at h
   · have h := polar_laguerreForm_nonneg hs (weightedStripRow_one_natDegree_le _ 8) (-1 / 2)
-    rw [weightedStripRow_eight] at h
-    norm_num at h
+    norm_num [weightedStripRow_eight] at h
   · have h := polar_laguerreForm_nonneg hs (weightedStripRow_one_natDegree_le _ 9) (-3 / 8)
-    rw [weightedStripRow_nine] at h
-    norm_num at h
+    norm_num [weightedStripRow_nine] at h
   · have h := polar_laguerreForm_nonneg hs (weightedStripRow_one_natDegree_le _ 10) (-1 / 4)
-    rw [weightedStripRow_ten] at h
-    norm_num at h
+    norm_num [weightedStripRow_ten] at h
 
 /-- The finite part of the failure set in issue #2094: at `(rho, e) = (1/16, 1)`, a row with
 `n < 16` splits exactly when `n ∉ {7, 8, 9, 10}`. -/

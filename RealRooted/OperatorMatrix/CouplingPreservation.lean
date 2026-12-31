@@ -839,13 +839,8 @@ theorem preservesOrderedPFPairUpTo_theta_polar_iff {N : ℕ} (hN : 3 ≤ N) {u v
   rw [preservesOrderedPFPairUpTo_coupling_iff hN ⟨le_rfl, zero_le_one, le_rfl, le_rfl⟩
     ⟨le_rfl, le_rfl, le_rfl, zero_le_one⟩ (by norm_num) hu hv,
     ← rayCriterion_theta_polar_iff N (u * v) (mul_nonneg hu hv)]
-  have hJ : couplingJ ⟨0, 1, 0, 0⟩ ⟨0, 0, 0, 1⟩ = fun t => t := by
-    funext t
-    simp [couplingJ, CouplingDiagonal.derivativeWeight]
-  have hS : couplingS N ⟨0, 1, 0, 0⟩ ⟨0, 0, 0, 1⟩ = fun t => -(N : ℝ) * t := by
-    funext t
-    simp [couplingS, CouplingDiagonal.derivativeWeight, CouplingDiagonal.diagonalEval]
-  rw [hJ, hS]
+  congr! 2 <;> simp [couplingJ, couplingS, CouplingDiagonal.derivativeWeight,
+    CouplingDiagonal.diagonalEval]
 
 /-- Regression from issue #2150: exchanging the diagonal operators of
 `preservesOrderedPFPairUpTo_theta_polar_iff` gives the threshold `(N - 1)² ≤ 4 u v`. -/

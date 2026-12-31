@@ -482,13 +482,8 @@ theorem quadraticOrbitLimitNewtonSum_series_identity (ρ : ℝ) :
       -(PowerSeries.X * d⁄dX (1 + PowerSeries.C ρ * PowerSeries.X *
           PowerSeries.mk (quadraticOrbitLimitNewtonSum ρ) +
         PowerSeries.X ^ 2 * PowerSeries.mk (quadraticOrbitLimitNewtonSum ρ) ^ 2)) := by
-  have h := leadDiff_mul_leadRatio ρ
-  simp only [leadDiff, leadRatio, euler] at h
-  have e : PowerSeries.C ρ * PowerSeries.X * PowerSeries.mk (quadraticOrbitLimitNewtonSum ρ) =
-      PowerSeries.X * (PowerSeries.C ρ * PowerSeries.mk (quadraticOrbitLimitNewtonSum ρ)) := by
-    ring
-  rw [e]
-  exact h
+  simpa only [leadDiff, leadRatio, euler, mul_assoc, mul_left_comm] using
+    leadDiff_mul_leadRatio ρ
 
 /-! ### Polynomial growth of the Newton sums -/
 

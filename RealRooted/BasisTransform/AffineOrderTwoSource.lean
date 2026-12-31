@@ -255,14 +255,11 @@ theorem affineOrderTwoMap_exists_not_splits_pow {β K η s : ℝ} (hK : 0 < K) {
     (neg_lt_neg hab)
   have hx : -r ∈ Set.Ioo a b := ⟨by linarith [hr.2], by linarith [hr.1]⟩
   have hv : K < (r - β) ^ 2 := by
-    have hs := Real.sqrt_nonneg K
-    have hsq := Real.sq_sqrt hK.le
-    have h := hout _ hx
-    rw [Set.mem_Icc, not_and_or, not_le, not_le] at h
-    rcases h with h | h <;> nlinarith
+    by_contra! hle
+    obtain ⟨h1, h2⟩ := abs_le.1 (Real.abs_le_sqrt hle)
+    exact hout _ hx ⟨by linarith, by linarith⟩
   obtain ⟨n, hn⟩ := exists_not_splits_affineOrderTwoMap_pow hv hτ
-  refine ⟨-r, hx, n, ?_⟩
-  rwa [map_neg, sub_neg_eq_add]
+  exact ⟨-r, hx, n, by rwa [map_neg, sub_neg_eq_add]⟩
 
 /-- **Source interval criterion (issue #2187, item 1).** Let `K > 0`, `η ≥ 0` and let `J` be a
 real interval of positive length (an order-connected set containing two distinct points). The
@@ -422,15 +419,11 @@ private theorem length_le_countP_add_one {a b : ℝ} :
     ∀ {ss rs : List ℝ} {r : ℝ}, ListInterlaces ss (r :: rs) → (∀ x ∈ ss, x ∈ Set.Icc a b) →
       a ≤ r → (r :: rs).length ≤ (r :: rs).countP (fun x => decide (x ∈ Set.Icc a b)) + 1
   | [], [], _, _, _, _ => by simp
-  | [], _ :: _, _, h, _, _ => by simp [ListInterlaces] at h
-  | _ :: _, [], _, h, _, _ => by simp [ListInterlaces] at h
-  | s :: ss, r₂ :: rs, r, h, hss, har => by
-      obtain ⟨hrs, hsr₂, htail⟩ := h
-      have hs := hss s (by simp)
-      have ih := length_le_countP_add_one htail (fun x hx => hss x (by simp [hx]))
-        (hs.1.trans hsr₂)
-      have hr : r ∈ Set.Icc a b := ⟨har, hrs.trans hs.2⟩
-      rw [List.countP_cons_of_pos (by simpa using hr)]
+  | [], _ :: _, _, h, _, _ | _ :: _, [], _, h, _, _ => by simp [ListInterlaces] at h
+  | s :: ss, r₂ :: rs, r, ⟨hrs, hsr₂, htail⟩, hss, har => by
+      obtain ⟨hs, hss⟩ := List.forall_mem_cons.1 hss
+      have ih := length_le_countP_add_one htail hss (hs.1.trans hsr₂)
+      rw [List.countP_cons_of_pos (by simp [har, hrs.trans hs.2])]
       simp only [List.length_cons] at ih ⊢
       lia
 
