@@ -135,29 +135,13 @@ private lemma ofReal_mem_stripDomain {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ2 : ρ < 2
     (x : ℂ) ∈ stripDomain ρ := by
   obtain ⟨h, -, -⟩ := stripRoot_facts hρ0 hρ2
   have hδ := sqrt_four_sub_pos hρ0 hρ2
-  have e1 : ((ρ + √(4 - ρ ^ 2) * I) / 2 : ℂ)⁻¹ = (ρ - √(4 - ρ ^ 2) * I) / 2 :=
-    inv_eq_of_mul_eq_one_right h
-  have e2 : ((ρ - √(4 - ρ ^ 2) * I) / 2 : ℂ)⁻¹ = (ρ + √(4 - ρ ^ 2) * I) / 2 :=
-    inv_eq_of_mul_eq_one_left h
-  refine ⟨?_, ?_⟩ <;> rw [div_eq_mul_inv, mem_slitPlane_iff]
-  · rw [e1]
-    rcases eq_or_ne x 0 with rfl | hx
-    · left
-      simp
-    · right
-      simp only [sub_im, one_im, mul_im, ofReal_re, ofReal_im, div_ofNat_re, div_ofNat_im,
-        sub_re, mul_re, I_re, I_im]
-      norm_num
-      exact ⟨hx, hδ.ne'⟩
-  · rw [e2]
-    rcases eq_or_ne x 0 with rfl | hx
-    · left
-      simp
-    · right
-      simp only [sub_im, one_im, mul_im, ofReal_re, ofReal_im, div_ofNat_re, div_ofNat_im,
-        add_re, mul_re, I_re, I_im, add_im]
-      norm_num
-      exact ⟨hx, hδ.ne'⟩
+  have key (s : ℂ) (hs : s.im ≠ 0) : 1 - (x : ℂ) * s ∈ slitPlane := by
+    rcases eq_or_ne x 0 with rfl | hx <;> simp [mem_slitPlane_iff, *]
+  refine ⟨?_, ?_⟩ <;> rw [div_eq_mul_inv]
+  · rw [inv_eq_of_mul_eq_one_right h]
+    exact key _ (by simpa using hδ.ne')
+  · rw [inv_eq_of_mul_eq_one_left h]
+    exact key _ (by simpa using hδ.ne')
 
 
 /-- `q ≠ 0` on the domain. -/

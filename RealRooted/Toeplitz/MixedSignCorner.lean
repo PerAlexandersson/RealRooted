@@ -839,26 +839,19 @@ private theorem eq_zero_of_forall_eq_X_mul {ι : Type*} {S : Set ι} {E : ι →
 private theorem errSeries_eq_zero (a b x : ℝ) (hb : b ≠ 0) :
     errSeries a b x (0, 1) = 0 := by
   set S : Set (ℕ × ℕ) := {p | p.1 ≤ 5 ∧ p.2 ≤ 5}
-  have hmem (i j : ℕ) (hi : i ≤ 5) (hj : j ≤ 5) :
-      errSeries a b x (i, j) ∈ Submodule.span ℝ (errSeries a b x '' S) :=
-    Submodule.subset_span ⟨(i, j), ⟨hi, hj⟩, rfl⟩
-  have hCmem (r : ℝ) (i j : ℕ) (hi : i ≤ 5) (hj : j ≤ 5) :
-      C r * errSeries a b x (i, j) ∈ Submodule.span ℝ (errSeries a b x '' S) := by
+  set V := Submodule.span ℝ (errSeries a b x '' S)
+  have hmem (r : ℝ) (i j : ℕ) (hi : i ≤ 5) (hj : j ≤ 5) : C r * errSeries a b x (i, j) ∈ V := by
     rw [← smul_eq_C_mul]
-    exact Submodule.smul_mem _ r (hmem i j hi hj)
+    exact V.smul_mem r (Submodule.subset_span ⟨(i, j), ⟨hi, hj⟩, rfl⟩)
   have canon (i j : ℕ) (hij : i < j) (hj : j ≤ 5) :
-      ∃ L ∈ Submodule.span ℝ (errSeries a b x '' S), errSeries a b x (i, j) = X * L := by
-    rcases Nat.lt_or_ge j 5 with hj4 | hj5
-    · exact ⟨_, hmem (i + 1) (j + 1) (by lia) (by lia), errSeries_shift a b x hb hij (by lia)⟩
-    · obtain rfl : j = 5 := by lia
-      refine ⟨_, ?_, errSeries_five a b x hb hij⟩
-      exact add_mem (sub_mem (add_mem (neg_mem (hCmem _ _ _ (by lia) (by lia)))
-        (hCmem _ _ _ (by lia) (by lia))) (hCmem _ _ _ (by lia) (by lia)))
-        (hCmem _ _ _ (by lia) (by lia))
-  refine eq_zero_of_forall_eq_X_mul (S := S) (fun p hp => ?_) (0, 1)
-    (show (0, 1).1 ≤ 5 ∧ (0, 1).2 ≤ 5 from ⟨by norm_num, by norm_num⟩)
-  obtain ⟨i, j⟩ := p
-  obtain ⟨hi, hj⟩ : i ≤ 5 ∧ j ≤ 5 := hp
+      ∃ L ∈ V, errSeries a b x (i, j) = X * L := by
+    obtain hj4 | rfl := hj.lt_or_eq
+    · exact ⟨_, by simpa using hmem 1 (i + 1) (j + 1) (by lia) (by lia),
+        errSeries_shift a b x hb hij (by lia)⟩
+    · refine ⟨_, add_mem (sub_mem (add_mem (neg_mem ?_) ?_) ?_) ?_,
+        errSeries_five a b x hb hij⟩ <;> exact hmem _ _ _ (by lia) (by lia)
+  refine eq_zero_of_forall_eq_X_mul (S := S) ?_ (0, 1) ⟨by norm_num, by norm_num⟩
+  rintro ⟨i, j⟩ ⟨hi, hj⟩
   rcases lt_trichotomy i j with h | rfl | h
   · exact canon i j h hj
   · exact ⟨0, zero_mem _, by rw [errSeries_self, mul_zero]⟩

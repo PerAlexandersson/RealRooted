@@ -248,22 +248,16 @@ private lemma endpoint_div_eq {ρ : ℝ} (hρ : 2 < ρ) :
   obtain ⟨hw, hspec⟩ := quadraticOrbitEdgeParam_spec hρ
   rw [quadraticOrbitEndpoint_of_two_lt hρ]
   set w := quadraticOrbitEdgeParam ρ
-  set κ := √(ρ ^ 2 - 4)
-  have hκ : 0 < κ := Real.sqrt_pos.2 (by nlinarith)
+  have hκ : 0 < √(ρ ^ 2 - 4) := Real.sqrt_pos.2 (by nlinarith)
   have hw1 : 0 < w - 1 := by linarith
   have hw2 : w ^ 2 - 1 ≠ 0 := by nlinarith
   have hpos : 0 < (w + 1) / (w - 1) := by positivity
-  have hlog : Real.log ((w + 1) / (w - 1)) = Real.arcosh (ρ / 2) + Real.arcosh (ρ / 2) + w⁻¹ := by
-    have : (2 * w)⁻¹ = w⁻¹ / 2 := by rw [mul_inv]; ring
-    linarith
-  have hE : (w + 1) / (w - 1) = ((ρ + κ) / 2) ^ 2 * Real.exp w⁻¹ := by
-    rw [← Real.exp_log hpos, hlog, Real.exp_add, Real.exp_add, exp_arcosh_half hρ.le]
-    ring
-  have hX : Real.exp w⁻¹ = (w + 1) / (w - 1) / ((ρ + κ) / 2) ^ 2 := by
-    rw [hE]
+  have hX : Real.exp w⁻¹ = (w + 1) / (w - 1) / ((ρ + √(ρ ^ 2 - 4)) / 2) ^ 2 := by
+    rw [← exp_arcosh_half hρ.le, ← Real.exp_log hpos, show Real.log ((w + 1) / (w - 1)) =
+      Real.arcosh (ρ / 2) + Real.arcosh (ρ / 2) + w⁻¹ by linarith [mul_inv (2 : ℝ) w],
+      Real.exp_add, Real.exp_add]
     field_simp
-  have hρκ : 0 < ρ + κ := by linarith
-  have hρ0 : ρ ≠ 0 := by linarith
+  have hρ0 : 0 < ρ := by linarith
   rw [hX]
   field_simp
   ring

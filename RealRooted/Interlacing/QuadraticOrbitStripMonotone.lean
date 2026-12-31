@@ -103,22 +103,16 @@ private lemma cos_sub_sin_div_neg {v : ℝ} (hv : 1 < v) :
   rw [hE]
   set s := (2 * v)⁻¹ with hs
   have hs0 : 0 < s := by positivity
-  have hs1 : s < π / 2 := by
-    have := Real.pi_gt_three
-    have : s < 1 := inv_lt_one_of_one_lt₀ (by linarith)
-    linarith
-  have hc : 0 < Real.cos s := Real.cos_pos_of_mem_Ioo ⟨by linarith, hs1⟩
-  have hst : s * Real.cos s < Real.sin s := by
-    have h := Real.lt_tan hs0 hs1
-    rwa [Real.tan_eq_sin_div_cos, lt_div_iff₀ hc] at h
   have hvs : v * s = 1 / 2 := by
     rw [hs]
     field_simp
-  have h1 := mul_lt_mul_of_pos_left hst (by positivity : 0 < v + s)
-  have h2 : 0 ≤ s * s * Real.cos s := by positivity
-  have h3 : v * s * Real.cos s = Real.cos s / 2 := by rw [hvs]; ring
+  have hs1 : s < π / 2 := by nlinarith [mul_pos (sub_pos.2 hv) hs0, Real.pi_gt_three]
+  have hc : 0 < Real.cos s := Real.cos_pos_of_mem_Ioo ⟨by linarith, hs1⟩
+  have hst := (lt_div_iff₀ hc).1 (Real.tan_eq_sin_div_cos s ▸ Real.lt_tan hs0 hs1)
+  have h3 : v * s * Real.cos s = Real.cos s / 2 := by linear_combination Real.cos s * hvs
   refine div_neg_of_neg_of_pos ?_ (by positivity)
-  nlinarith
+  nlinarith [mul_lt_mul_of_pos_left hst (show 0 < v + s by positivity),
+    mul_pos (mul_pos hs0 hs0) hc]
 
 private lemma strictAntiOn_stripC : StrictAntiOn stripC (Ici 1) :=
   strictAntiOn_of_deriv_neg (convex_Ici 1)

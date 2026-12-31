@@ -96,25 +96,18 @@ theorem interlaces_eigenpoly_of_orbit (hT : IsTriangularOperator T) {n : ℕ}
     (hf : f.Monic) (hfn : f.natDegree = n) (hg : g.Monic) (hgn : g.natDegree = n + 1)
     (hfg : ∀ k, Interlaces ((T ^ k) f) ((T ^ k) g)) :
     Interlaces (triangularEigenpoly T n) (triangularEigenpoly T (n + 1)) := by
-  have hlam' : diagEntry T (n + 1) ≠ 0 :=
-    abs_pos.1 ((abs_nonneg _).trans_lt (hdom' n (Nat.lt_succ_self n)))
-  have hne : ∀ j < n, diagEntry T j ≠ diagEntry T n := fun j hj h =>
-    (hdom j hj).ne (by rw [h])
-  have hne' : ∀ j < n + 1, diagEntry T j ≠ diagEntry T (n + 1) := fun j hj h =>
-    (hdom' j hj).ne (by rw [h])
-  refine interlaces_of_monic_of_coeff_tendsto
-    (p := fun k => C (diagEntry T n ^ k)⁻¹ * (T ^ k) f)
-    (q := fun k => C (diagEntry T (n + 1) ^ k)⁻¹ * (T ^ k) g)
-    (fun k => (hT.normalized_spec hlam hf hfn k).1)
-    (fun k => (hT.normalized_spec hlam' hg hgn k).1)
-    (hT.monic_triangularEigenpoly hne) (hT.monic_triangularEigenpoly hne')
-    (fun k => (hT.normalized_spec hlam hf hfn k).2)
-    (fun k => (hT.normalized_spec hlam' hg hgn k).2)
-    (hT.natDegree_triangularEigenpoly hne) (hT.natDegree_triangularEigenpoly hne')
-    (fun k => ?_) (fun i => ?_) (fun i => ?_)
+  have hlam' : diagEntry T (n + 1) ≠ 0 := abs_pos.1 <| (abs_nonneg _).trans_lt <| hdom' n (by lia)
+  have key : ∀ m, (∀ j < m, |diagEntry T j| < |diagEntry T m|) → ∀ j < m, diagEntry T j ≠
+      diagEntry T m := fun m h j hj e => (h j hj).ne (by rw [e])
+  obtain ⟨hp1, hp2⟩ := forall_and.1 (hT.normalized_spec hlam hf hfn)
+  obtain ⟨hq1, hq2⟩ := forall_and.1 (hT.normalized_spec hlam' hg hgn)
+  refine interlaces_of_monic_of_coeff_tendsto hp1 hq1
+    (hT.monic_triangularEigenpoly (key _ hdom)) (hT.monic_triangularEigenpoly (key _ hdom')) hp2 hq2
+    (hT.natDegree_triangularEigenpoly (key _ hdom))
+    (hT.natDegree_triangularEigenpoly (key _ hdom')) (fun k => ?_) (fun i => ?_) (fun i => ?_)
   · refine (((hfg k).toStrictInterl.C_mul_left (inv_ne_zero (pow_ne_zero k hlam))).C_mul_right
       (inv_ne_zero (pow_ne_zero k hlam'))).toInterlaces ?_
-    rw [(hT.normalized_spec hlam hf hfn k).2, (hT.normalized_spec hlam' hg hgn k).2]
+    rw [hp2 k, hq2 k]
   · simpa only [coeff_C_mul] using hT.tendsto_coeff_pow_apply_eigenpoly hlam hdom hf hfn i
   · simpa only [coeff_C_mul] using hT.tendsto_coeff_pow_apply_eigenpoly hlam' hdom' hg hgn i
 

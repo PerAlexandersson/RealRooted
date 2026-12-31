@@ -750,31 +750,20 @@ theorem morrisGamma_zero_pos (m : ℕ) : 0 < morrisGamma m 0 :=
 theorem morrisESymmConstantTermPolynomial_eq_sum_gamma (m : ℕ) :
     morrisESymmConstantTermPolynomial m = ∑ j ∈ range (morrisReducedHalfDeg m + 1),
       MvPolynomial.monomial (morrisGammaExp m j) (morrisGamma m j) := by
-  have hexp0 (j : ℕ) : morrisGammaExp m j 0 = morrisHStarOrder m + j := by
-    simp [morrisGammaExp]
   have hinj {j j' : ℕ} (h : morrisGammaExp m j = morrisGammaExp m j') : j = j' := by
-    have := congrArg (fun u => u 0) h
-    simp only [hexp0] at this
-    lia
-  ext u
-  rw [MvPolynomial.coeff_sum]
-  simp only [MvPolynomial.coeff_monomial]
-  by_cases hu : ∃ j ∈ range (morrisReducedHalfDeg m + 1), morrisGammaExp m j = u
-  · obtain ⟨j, hj, rfl⟩ := hu
-    rw [sum_eq_single j (fun j' _ hj' => ite_eq_right_iff.mpr fun h => (hj' (hinj h)).elim)
-      (fun h => (h hj).elim)]
-    simp [morrisGamma]
-  · rw [sum_eq_zero fun j hj => ite_eq_right_iff.mpr fun h => (hu ⟨j, hj, h⟩).elim]
-    by_contra hne
-    obtain ⟨h1, h2⟩ := two_mul_add_and_le_of_coeff_ne_zero hne
+    simpa [morrisGammaExp] using congrArg (fun u => u 0) h
+  refine (MvPolynomial.as_sum _).trans ((sum_subset (fun u hu => ?_) fun u _ hu => ?_).trans
+    (sum_image fun j _ j' _ h => hinj h))
+  · obtain ⟨h1, h2⟩ := two_mul_add_and_le_of_coeff_ne_zero (MvPolynomial.mem_support_iff.1 hu)
     have hL := mul_succ_eq_two_mul_morrisHStarOrder_add m
-    refine hu ⟨u 0 - morrisHStarOrder m, mem_range.mpr (by lia), ?_⟩
+    refine mem_image.2 ⟨u 0 - morrisHStarOrder m, mem_range.2 (by lia), ?_⟩
     ext i
     fin_cases i
     · simp [morrisGammaExp]
       lia
     · simp [morrisGammaExp]
       lia
+  · rw [MvPolynomial.notMem_support_iff.1 hu, map_zero]
 
 /-! ### The reduced polynomial and `h*_{m+2}` -/
 
@@ -844,26 +833,20 @@ theorem _root_.RealRooted.MvRealStable.splits_of_aeval_eq_eval {P : MvPolynomial
   have key (w : ℂ) (hw : 0 < w.im) : aeval w p ≠ 0 := by
     rw [hp]
     intro h0
-    have hw0 : w ≠ 0 := fun h => by simp [h] at hw
-    have hnorm : 0 < ‖w‖ := norm_pos_iff.mpr hw0
+    have hnorm : 0 < ‖w‖ := norm_pos_iff.mpr fun h => by simp [h] at hw
     let u : ℂ := (‖w‖ : ℂ) - starRingEnd ℂ w
     have hu : 0 < u.im := by simp [u, hw]
     have huw : 0 < (u * w).im := by
       simp only [u, Complex.mul_im, Complex.sub_re, Complex.ofReal_re, Complex.conj_re,
         Complex.sub_im, Complex.ofReal_im, Complex.conj_im, zero_sub, neg_neg]
       nlinarith
-    refine hP (u • ![w, 1]) (fun i => ?_) ?_
-    · fin_cases i
-      · simpa [mul_comm] using huw
-      · simpa using hu
-    · rw [complexifyMv, (hhom.map Complex.ofRealHom).eval_smul, ← complexifyMv, h0, mul_zero]
-  refine ⟨splits_of_forall_aeval_im_eq_zero fun w hw => ?_, fun h0 => key Complex.I (by simp) ?_⟩
-  · by_contra him
-    rcases lt_or_gt_of_ne him with h | h
-    · refine key (starRingEnd ℂ w) (by simpa using h) ?_
-      rw [Polynomial.aeval_conj, hw, map_zero]
-    · exact key w h hw
-  · simp [h0]
+    refine hP (u • ![w, 1]) (Fin.forall_fin_two.2
+      ⟨by simpa [mul_comm] using huw, by simpa using hu⟩) ?_
+    rw [complexifyMv, (hhom.map Complex.ofRealHom).eval_smul, ← complexifyMv, h0, mul_zero]
+  refine ⟨splits_of_forall_aeval_im_eq_zero fun w hw => le_antisymm
+    (not_lt.1 fun h => key w h hw) (not_lt.1 fun h => key (starRingEnd ℂ w) (by simpa using h)
+      (by rw [Polynomial.aeval_conj, hw, map_zero])),
+    fun h0 => key Complex.I (by simp) (by simp [h0])⟩
 
 open Polynomial in
 /-- Liu--Zhang Theorem 5.8, real zeros of `H_m(y, 1)`: `h*_{m+2}` is nonzero and real-rooted. -/

@@ -90,26 +90,19 @@ theorem StrictInterl.card_filter_roots_bounds {f g : ℝ[X]} (h : StrictInterl f
     (f.roots.filter p).card ≤ (g.roots.filter p).card ∧
       (g.roots.filter p).card ≤ (f.roots.filter p).card + 1 := by
   obtain ⟨⟨_, hfs⟩, ⟨_, hgs⟩, ss, rs, _, _, hss, hrs, hcase⟩ := h
-  have hlen_s : ss.length = f.natDegree := by
-    rw [hfs.natDegree_eq_card_roots, ← hss, Multiset.coe_card]
-  have hlen_r : rs.length = g.natDegree := by
-    rw [hgs.natDegree_eq_card_roots, ← hrs, Multiset.coe_card]
+  have hlen_s : ss.length = f.natDegree := by simp [hfs.natDegree_eq_card_roots, ← hss]
+  have hlen_r : rs.length = g.natDegree := by simp [hgs.natDegree_eq_card_roots, ← hrs]
   have hI : ListInterlaces ss rs := by
     rcases hcase with ⟨_, hI⟩ | ⟨hl, _⟩
     · exact hI
     · lia
-  have hcs : (f.roots.filter p).card = ss.countP (fun x => decide (p x)) := by
-    rw [← hss, Multiset.filter_coe, Multiset.coe_card, List.countP_eq_length_filter]
-  have hcr : (g.roots.filter p).card = rs.countP (fun x => decide (p x)) := by
-    rw [← hrs, Multiset.filter_coe, Multiset.coe_card, List.countP_eq_length_filter]
-  rw [hcs, hcr]
-  cases rs with
-  | nil => simp at hlen_r; lia
-  | cons r rs =>
-      refine ⟨le_trans (listInterlaces_countP_le hp hI) ?_,
-        listInterlaces_countP_le_succ hp hI⟩
-      rw [List.countP_cons]
-      lia
+  rw [← hss, ← hrs]
+  simp only [Multiset.filter_coe, Multiset.coe_card, ← List.countP_eq_length_filter]
+  rcases rs with _ | ⟨r, rs⟩
+  · simp only [List.length_nil] at hlen_r
+    lia
+  · exact ⟨(listInterlaces_countP_le hp hI).trans (by simp [List.countP_cons]),
+      listInterlaces_countP_le_succ hp hI⟩
 
 /-! ### Inverse-gap sums and the second derivative at a root -/
 

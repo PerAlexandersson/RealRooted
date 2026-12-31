@@ -85,21 +85,12 @@ theorem segment_eq_normalized_path (v : ℕ → ℝ[X]) (i j d : ℕ) (hij : i <
     ((v i).coeff d) ((v j).coeff d) hi hj s hs
   have hcoeff : (realColumnPath v i j t).coeff d =
       (v i).coeff d * (1 - t) ^ (j - i) + (v j).coeff d * t ^ (j - i) := by
-    rw [realColumnPath_eq_two v i j hij hzero]
-    simp only [coeff_add, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
-    ring
-  refine ⟨t, ht, ?_, ?_⟩
-  · simpa only [hcoeff] using hL
-  · rw [hcoeff, realColumnPath_eq_two v i j hij hzero]
-    simp only [smul_add, smul_smul]
-    congr 1
-    · congr 1
-      rw [← hratio]
-      field_simp [hL.ne', hi.ne']
-      ring
-    · congr 1
-      rw [← hratio]
-      field_simp [hL.ne', hj.ne']
+    simp [realColumnPath_eq_two v i j hij hzero, mul_comm]
+  refine ⟨t, ht, hcoeff ▸ hL, ?_⟩
+  rw [hcoeff, realColumnPath_eq_two v i j hij hzero, ← hratio]
+  simp only [smul_add, smul_smul]
+  congr 2 <;> field_simp [hL.ne', hi.ne', hj.ne']
+  ring
 
 end
 

@@ -257,21 +257,15 @@ theorem derivProductPowMap_finset_tfae (ha : 0 < a) (hw : w.natDegree ≤ 2)
         ∀ E ⊆ J, E.Nonempty →
           (derivProductPowMap w (assocCoeff a (w.coeff 2)) g (∏ r ∈ E, (X - C r))).Splits] := by
   tfae_have 1 → 2 := fun h p hp _ ↦ h p hp
-  tfae_have 2 → 3 := fun h ↦ by
-    refine ⟨fun r hr ↦ (h _ ((IsRealRootedIn.X_sub_C hr).pow 2) ?_).splits,
+  tfae_have 2 → 3 := fun h ↦
+    ⟨fun r hr ↦ (h _ ((IsRealRootedIn.X_sub_C hr).pow 2) (by simp)).splits,
       fun E hE _ ↦ (h _ (IsRealRootedIn.prod _ fun r hr ↦ IsRealRootedIn.X_sub_C (hE hr))
-        ?_).splits⟩
-    · rw [natDegree_pow, natDegree_X_sub_C]
-      lia
-    · rw [natDegree_prod _ _ fun r _ ↦ X_sub_C_ne_zero r]
-      simp only [natDegree_X_sub_C, Finset.sum_const, smul_eq_mul, mul_one]
-      exact (Finset.card_le_card hE).trans (le_max_left _ _)
-  tfae_have 3 → 1 := fun h ↦ by
-    refine (forall_isRealRootedIn_derivProductPowMap_iff_squarefree ha hw hA hg).2
-      ⟨fun r hr ↦ h.1 r hr, fun E hE ↦ ?_⟩
-    rcases E.eq_empty_or_nonempty with rfl | hne
-    · simp [derivProductPowMap_one]
-    · exact h.2 E (by exact_mod_cast hE) hne
+        (by simpa [natDegree_prod E (fun r ↦ X - C r) fun r _ ↦ X_sub_C_ne_zero r] using
+          (Finset.card_le_card hE).trans (le_max_left _ _))).splits⟩
+  tfae_have 3 → 1 := fun h ↦
+    (forall_isRealRootedIn_derivProductPowMap_iff_squarefree ha hw hA hg).2
+      ⟨h.1, fun E hE ↦ E.eq_empty_or_nonempty.elim
+        (fun h0 ↦ by simp [h0, derivProductPowMap_one]) (h.2 E (by exact_mod_cast hE))⟩
   tfae_finish
 
 /-- The images in the finite source test have degree at most `deg g * max s 2`. -/

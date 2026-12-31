@@ -180,13 +180,7 @@ theorem quadraticSeparator_discriminant (u : List ℝ) (hn : 1 ≤ u.length)
     rw [hsum, hsum2]
     ring
   · have hlen : u.length = 1 := by lia
-    obtain ⟨a, rfl⟩ : ∃ a : ℝ, u = [a] := by
-      cases u with
-      | nil => simp at hlen
-      | cons a u =>
-        cases u with
-        | nil => exact ⟨a, rfl⟩
-        | cons b u => simp at hlen
+    obtain ⟨a, rfl⟩ := List.length_eq_one_iff.1 hlen
     simp [input, quadraticSeparator, secondInputCoeff, separationDefect, discrim]
     ring
 

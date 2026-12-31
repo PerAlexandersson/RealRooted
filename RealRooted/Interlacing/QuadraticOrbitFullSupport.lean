@@ -447,31 +447,24 @@ private lemma phi_lt_inv {ρ : ℝ} (hρ : 2 < ρ) {x y : ℝ} (hx : x < (ρ - �
   obtain ⟨a, ha0, har, hpos, hneg, hφa⟩ := critical_data hρ
   obtain ⟨hm, -, -⟩ := rootFacts hρ
   have hH := isPrimitive_edgeH hρ
-  have hinv : phi ρ (edgeH ρ) a < y⁻¹ := by
-    rw [hφa]
-    exact inv_strictAnti₀ hy0 hyb
   rcases lt_or_ge x 0 with hx0 | hx0
-  · have hmono : StrictMonoOn (edgeH ρ) (Icc x 0) := strictMonoOn_of_deriv_pos (convex_Icc x 0)
-        (fun t ht => (hH.hasDerivAt t (by linarith [ht.2])).continuousAt.continuousWithinAt)
-        fun t ht => by
-          rw [interior_Icc] at ht
-          rw [(hH.hasDerivAt t (by linarith [ht.2])).deriv]
-          exact one_div_pos.2 (hH.q_pos t (by linarith [ht.2]))
-    have hHx := hmono ⟨le_rfl, hx0.le⟩ ⟨hx0.le, le_rfl⟩ hx0
-    rw [hH.eq_zero] at hHx
-    have : phi ρ (edgeH ρ) x < 0 := mul_neg_of_pos_of_neg (hH.q_pos x hx) hHx
-    linarith [inv_pos.2 hy0]
-  · refine lt_of_le_of_lt ?_ hinv
+  · exact (mul_neg_of_pos_of_neg (hH.q_pos x hx) (hH.eq_zero ▸ strictMonoOn_of_deriv_pos
+      (convex_Icc x 0)
+      (fun t ht => (hH.hasDerivAt t (by linarith [ht.2])).continuousAt.continuousWithinAt)
+      (fun t ht => by
+        rw [interior_Icc] at ht
+        rw [(hH.hasDerivAt t (by linarith [ht.2])).deriv]
+        exact one_div_pos.2 (hH.q_pos t (by linarith [ht.2])))
+      ⟨le_rfl, hx0.le⟩ ⟨hx0.le, le_rfl⟩ hx0)).trans (inv_pos.2 hy0)
+  · refine lt_of_le_of_lt ?_ (hφa.trans_lt (inv_strictAnti₀ hy0 hyb))
     rcases le_total x a with hxa | hxa
     · exact (hH.strictMonoOn_phi har hpos).monotoneOn ⟨hx0, hxa⟩ ⟨ha0.le, le_rfl⟩ hxa
-    · have hanti : StrictAntiOn (phi ρ (edgeH ρ)) (Icc a x) :=
-        strictAntiOn_of_deriv_neg (convex_Icc a x)
-          (fun t ht => (hH.hasDerivAt_phi (by linarith [ht.2])).continuousAt.continuousWithinAt)
-          fun t ht => by
-            rw [interior_Icc] at ht
-            rw [(hH.hasDerivAt_phi (by linarith [ht.2])).deriv]
-            exact hneg t ⟨ht.1, by linarith [ht.2]⟩
-      exact hanti.antitoneOn ⟨le_rfl, hxa⟩ ⟨hxa, le_rfl⟩ hxa
+    · exact (strictAntiOn_of_deriv_neg (convex_Icc a x)
+        (fun t ht => (hH.hasDerivAt_phi (by linarith [ht.2])).continuousAt.continuousWithinAt)
+        (fun t ht => by
+          rw [interior_Icc] at ht
+          rw [(hH.hasDerivAt_phi (by linarith [ht.2])).deriv]
+          exact hneg t ⟨ht.1, by linarith [ht.2]⟩)).antitoneOn ⟨le_rfl, hxa⟩ ⟨hxa, le_rfl⟩ hxa
 
 /-! ### The Cauchy transform of a measure with the limiting moments -/
 

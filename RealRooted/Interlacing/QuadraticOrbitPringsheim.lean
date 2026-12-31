@@ -642,24 +642,18 @@ private lemma inverseSeries_summable {ρ : ℝ} (hρ : 0 ≤ ρ)
   refine (summable_geometric_two.mul_left (1 / (8 * K))).of_nonneg_of_le (fun n => ?_)
     fun n => ?_
   · rw [inverseSeries, coeff_succ_X_mul, momentSeries, coeff_mk]
-    have := hm n
-    positivity
+    exact mul_nonneg (hm n) (by positivity)
   · rw [inverseSeries, coeff_succ_X_mul, momentSeries, coeff_mk]
-    have h1 := moment_le_catalan hρ hm n
     have h2 : (catalan n : ℝ) ≤ 4 ^ n := by
-      have : catalan n ≤ 4 ^ n := by
-        rw [catalan_eq_centralBinom_div]
-        exact (Nat.div_le_self _ _).trans (Nat.centralBinom_le_four_pow n)
-      exact_mod_cast this
-    calc quadraticOrbitLimitMoment ρ n * (1 / (8 * K)) ^ (n + 1)
-        ≤ (K ^ n * 4 ^ n) * (1 / (8 * K)) ^ (n + 1) := by
-          gcongr
-          exact h1.trans (mul_le_mul_of_nonneg_left h2 (by positivity))
-      _ = 1 / (8 * K) * (1 / 2) ^ n := by
-          simp only [pow_succ, div_pow, one_pow, mul_pow]
-          field_simp
-          rw [← mul_pow]
-          norm_num
+      exact_mod_cast (Nat.le_mul_of_pos_left _ n.succ_pos).trans
+        ((succ_mul_catalan_eq_centralBinom n).le.trans (Nat.centralBinom_le_four_pow n))
+    have h1 : quadraticOrbitLimitMoment ρ n ≤ K ^ n * catalan n := moment_le_catalan hρ hm n
+    refine (mul_le_mul_of_nonneg_right (h1.trans
+      (mul_le_mul_of_nonneg_left h2 (by positivity))) (by positivity)).trans_eq ?_
+    have h4 : 4 * K * (1 / (8 * K)) = 1 / 2 := by
+      field_simp
+      norm_num
+    rw [show ∀ t, K ^ n * 4 ^ n * t ^ (n + 1) = t * (4 * K * t) ^ n from fun t => by ring_nf, h4]
 
 /-! ### The compositional inverse `φ` and the parameter range -/
 
@@ -819,30 +813,16 @@ theorem deriv_quadraticOrbitInverse_pos {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ : ρ <
 
 private lemma quadraticOrbitInverse_growth {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ2 : ρ < 2) :
     ∃ M, ∀ x, M ≤ x → 2 * x ≤ quadraticOrbitInverse ρ x := by
-  have hδ := sqrt_four_sub_pos hρ0 hρ2
-  have hmono : Monotone (quadraticOrbitIntegral ρ) := fun a b hab => by
-    unfold quadraticOrbitIntegral
-    have : Real.arctan ((2 * a - ρ) / √(4 - ρ ^ 2)) ≤ Real.arctan ((2 * b - ρ) / √(4 - ρ ^ 2)) :=
-      Real.arctan_strictMono.monotone (div_le_div_of_nonneg_right (by linarith) hδ.le)
-    have : 0 ≤ 2 / √(4 - ρ ^ 2) := by positivity
-    nlinarith
+  have hmono : StrictMono (quadraticOrbitIntegral ρ) := strictMono_of_deriv_pos fun x =>
+    (hasDerivAt_quadraticOrbitIntegral hρ0 hρ2 x).deriv ▸ one_div_pos.2 (q_pos hρ0 hρ2 x)
   have hc : 0 < quadraticOrbitIntegral ρ 1 := by
-    unfold quadraticOrbitIntegral
-    have h1 : Real.arctan (-(ρ / √(4 - ρ ^ 2))) < Real.arctan ((2 * 1 - ρ) / √(4 - ρ ^ 2)) :=
-      Real.arctan_strictMono (by rw [← neg_div]; exact div_lt_div_of_pos_right (by linarith) hδ)
-    rw [Real.arctan_neg] at h1
-    have h2 : 0 < Real.arctan ((2 * 1 - ρ) / √(4 - ρ ^ 2)) + Real.arctan (ρ / √(4 - ρ ^ 2)) := by
-      linarith
-    positivity
+    simpa [quadraticOrbitIntegral, neg_div, Real.arctan_neg] using hmono zero_lt_one
   set c := quadraticOrbitIntegral ρ 1 with hcdef
   refine ⟨max 1 (ρ + 2 / c), fun x hx => ?_⟩
-  have hx1 : 1 ≤ x := (le_max_left _ _).trans hx
-  have hx2 : ρ + 2 / c ≤ x := (le_max_right _ _).trans hx
-  have hH : c ≤ quadraticOrbitIntegral ρ x := hmono hx1
+  obtain ⟨hx1, hx2⟩ := max_le_iff.1 hx
+  have hH : c ≤ quadraticOrbitIntegral ρ x := hmono.monotone hx1
   have hq := q_pos hρ0 hρ2 x
-  have h3 : 2 ≤ (x - ρ) * c := by
-    have := (div_le_iff₀ hc).1 (show 2 / c ≤ x - ρ by linarith)
-    linarith
+  have h3 : 2 ≤ (x - ρ) * c := (div_le_iff₀ hc).1 (by linarith)
   unfold quadraticOrbitInverse
   nlinarith [mul_le_mul_of_nonneg_left hH hq.le, mul_le_mul_of_nonneg_left h3 (by linarith : 0 ≤ x)]
 

@@ -154,28 +154,19 @@ theorem coeff_pascalPerturbedEulerian_self (c : ℝ) (n : ℕ) (t : ℝ) :
 theorem fPolynomial_pascalEulerian (c : ℝ) (n : ℕ) :
     fPolynomial n (pascalEulerian c n) = brandenE ((1 + C c * X) ^ n) := by
   induction n with
-  | zero =>
-      have hE : brandenE (1 : ℝ[X]) = 1 := by
-        rw [show (1 : ℝ[X]) = X ^ 0 by simp, brandenE_X_pow]
-        rfl
-      simpa [fPolynomial] using hE.symm
+  | zero => simpa [fPolynomial, pascalEulerian] using (brandenE_X_pow (R := ℝ) 0).symm
   | succ n ih =>
-      have hs : C c * X * (1 - X) * (pascalEulerian c n).derivative +
-          (1 + C (c * ((n : ℝ) + 1) - 1) * X) * pascalEulerian c n =
-            pascalEulerian c (n + 1) := by
-        rw [pascalEulerian_succ, add_comm]
-      have h := fPolynomial_derivativeRecurrence_step (a := C c * X * (1 - X))
-        (b := 1 + C (c * ((n : ℝ) + 1) - 1) * X) (by compute_degree)
-        (by compute_degree) (natDegree_pascalEulerian_le c n)
-        (by rw [hs]; exact natDegree_pascalEulerian_le c (n + 1))
-      rw [hs] at h
       have ha : fPolynomial 2 (C c * X * (1 - X)) = C c * X := by
         simp [fPolynomial, Finset.sum_range_succ, mul_sub, coeff_X]
         ring
       have hb : fPolynomial 1 (1 + C (c * ((n : ℝ) + 1) - 1) * X) =
           X + 1 + C (c * ((n : ℝ) + 1) - 1) * X := by
         simp [fPolynomial, Finset.sum_range_succ, coeff_one]
-      rw [h, ha, hb, ih, pow_succ', brandenE_one_add_C_mul_X]
+      rw [pascalEulerian_succ, add_comm ((1 + _) * _),
+        fPolynomial_derivativeRecurrence_step (by compute_degree) (by compute_degree)
+          (natDegree_pascalEulerian_le c n)
+          (by rw [add_comm]; exact natDegree_pascalEulerian_le c (n + 1)),
+        ha, hb, ih, pow_succ', brandenE_one_add_C_mul_X]
       simp only [map_sub, map_mul, map_add, map_natCast, map_one]
       ring
 

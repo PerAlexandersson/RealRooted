@@ -52,23 +52,14 @@ private theorem signs_of_successive (v : ℕ → ℝ[X]) (n : ℕ) (f : ℕ → 
   induction k using Nat.strong_induction_on with
   | ind k ih =>
     intro hkn hk
-    have hak : a ≤ k := by
-      by_contra h
-      exact hk (hfirst k (lt_of_not_ge h))
-    by_cases hka : k = a
-    · simp [hka]
-    let F := (range k).filter (fun j => v j ≠ 0)
-    have hF : F.Nonempty := ⟨a, mem_filter.mpr ⟨mem_range.mpr (by lia), ha⟩⟩
-    let j := F.max' hF
-    have hj := mem_filter.mp (Finset.max'_mem F hF)
-    have hjk : j < k := mem_range.mp hj.1
-    have hmid : ∀ l, j < l → l < k → v l = 0 := by
-      intro l hjl hlk
-      by_contra hl
-      have hlmem : l ∈ F := mem_filter.mpr ⟨mem_range.mpr hlk, hl⟩
-      have := Finset.le_max' F l hlmem
-      lia
-    exact (hstep j k hjk hkn hj.2 hk hmid).symm.trans (ih j hjk (by lia) hj.2)
+    obtain rfl | hka := (le_of_not_gt fun h => hk (hfirst k h) : a ≤ k).eq_or_lt
+    · simp
+    obtain ⟨j, hj, hjmax⟩ := exists_max_image ((range k).filter fun j => v j ≠ 0) id
+      ⟨a, by simp [hka, ha]⟩
+    simp only [Finset.mem_filter, Finset.mem_range, id] at hj hjmax
+    refine (hstep j k hj.1 hkn hj.2 hk fun l hjl hlk => ?_).symm.trans (ih j hj.1 (by lia) hj.2)
+    by_contra hl
+    exact absurd (hjmax l ⟨hlk, hl⟩) (by lia)
 
 /-- All surviving monic columns have the same strict sign outside `J`
 (`t:main`, first paragraph of §3). -/

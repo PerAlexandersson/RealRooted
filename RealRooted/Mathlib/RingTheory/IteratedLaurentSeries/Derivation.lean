@@ -265,16 +265,13 @@ private theorem eulerOp_X (n : ℕ) (i j : Fin n) :
   | zero => exact Fin.elim0 i
   | succ n ih =>
     refine Fin.lastCases ?_ (fun a => ?_) i <;> refine Fin.lastCases ?_ (fun b => ?_) j
-    · rw [eulerOp_last, X_last]
-      simp only [↓reduceIte]
+    · simp only [eulerOp_last, X_last, ↓reduceIte]
       change LaurentSeries.eulerOp (HahnSeries.single (1 : ℤ) (1 : IteratedLaurentSeries
         K n)) = HahnSeries.single 1 1
       rw [LaurentSeries.eulerOp_single, one_smul]
-    · rw [eulerOp_last, X_castSucc]
-      simp only [(Fin.castSucc_ne_last b).symm, ↓reduceIte]
+    · simp only [eulerOp_last, X_castSucc, (Fin.castSucc_ne_last b).symm, ↓reduceIte]
       exact LaurentSeries.eulerOp_C _
-    · rw [eulerOp_castSucc, X_last]
-      simp only [Fin.castSucc_ne_last a, ↓reduceIte]
+    · simp only [eulerOp_castSucc, X_last, Fin.castSucc_ne_last a, ↓reduceIte]
       change LaurentSeries.mapCoeff (eulerOp n a) (HahnSeries.single (1 : ℤ)
         (1 : IteratedLaurentSeries K n)) = 0
       rw [LaurentSeries.mapCoeff_single, ← eulerDeriv_apply, Derivation.map_one_eq_zero,
@@ -282,10 +279,7 @@ private theorem eulerOp_X (n : ℕ) (i j : Fin n) :
     · rw [eulerOp_castSucc, X_castSucc]
       change LaurentSeries.mapCoeff (eulerOp n a) (HahnSeries.C (X n b)) = _
       rw [LaurentSeries.mapCoeff_C, ih]
-      simp only [Fin.castSucc_inj]
-      split_ifs
-      · rfl
-      · exact HahnSeries.C_zero
+      simp only [Fin.castSucc_inj, apply_ite HahnSeries.C, map_zero]
 
 /-- `θᵢ zⱼ = δᵢⱼ zⱼ`. -/
 theorem eulerDeriv_X (n : ℕ) (i j : Fin n) :
