@@ -71,14 +71,9 @@ theorem binomialShiftedRecurrenceCoefficient_eq
       C (Nat.choose (m - 2) (j - 2) : ℝ) * X +
         C (((Nat.choose j 2 : ℝ) - (-1 : ℝ) ^ j) *
           (Nat.choose m j : ℝ)) := by
-  rw [binomialShiftedRecurrenceCoefficient,
-    twoSeedRecurrenceCoefficient_eq, ite_eq_left hj]
-  have hchoose :
-      (Nat.choose m 2 : ℝ) * (Nat.choose (m - 2) (j - 2) : ℝ) =
-        (Nat.choose j 2 : ℝ) * (Nat.choose m j : ℝ) := by
-    exact_mod_cast choose_two_mul_choose_sub_two hj
-  rw [hchoose]
-  ring_nf
+  rw [binomialShiftedRecurrenceCoefficient, twoSeedRecurrenceCoefficient_eq, ite_eq_left hj]
+  congr 2
+  rw [sub_mul, ← Nat.cast_mul, ← Nat.cast_mul, choose_two_mul_choose_sub_two hj]
 
 /-- The first lag is the constant coefficient `Nat.choose m 1`. -/
 @[simp]

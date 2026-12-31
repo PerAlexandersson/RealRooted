@@ -101,16 +101,8 @@ private theorem binomialUnlift_smul (n : ℕ) (c : ℂ) (p : ℂ[X]) :
     binomialUnlift n (c • p) = c • binomialUnlift n p := by
   unfold binomialUnlift
   rw [Finset.smul_sum]
-  apply Finset.sum_congr rfl
-  intro k _
-  simp only [AddMonoidAlgebra.coeff_smul_apply, div_eq_mul_inv]
-  change (Polynomial.monomial k)
-    (c * p.coeff k * (n.choose k : ℂ)⁻¹) =
-      c • (Polynomial.monomial k)
-        (p.coeff k * (n.choose k : ℂ)⁻¹)
-  rw [mul_assoc]
-  exact (Polynomial.smul_monomial c k
-    (p.coeff k * (n.choose k : ℂ)⁻¹)).symm
+  refine Finset.sum_congr rfl fun k _ => ?_
+  simp [div_eq_mul_inv, mul_assoc, Polynomial.smul_monomial]
 
 private theorem reducedPolarization_add (n : ℕ) (p q : ℂ[X]) :
     reducedPolarization n (p + q) =

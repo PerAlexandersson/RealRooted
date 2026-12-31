@@ -212,17 +212,13 @@ private def binomialTranslate (x : ℝ[X]) (f : ℕ → ℝ[X]) (n : ℕ) : ℝ[
 private theorem binomialTranslate_succ (x : ℝ[X]) (f : ℕ → ℝ[X]) (n : ℕ) :
     binomialTranslate x f (n + 1) =
       x * binomialTranslate x f n + binomialTranslate x (fun j => f (j + 1)) n := by
-  rw [binomialTranslate, show n + 1 + 1 = n + 2 by lia]
-  rw [Finset.sum_choose_succ_mul (R := ℝ[X])
-    (fun i j => x ^ j * f i) n]
-  rw [binomialTranslate, binomialTranslate, Finset.mul_sum]
+  rw [binomialTranslate, show n + 1 + 1 = n + 2 by lia,
+    Finset.sum_choose_succ_mul (R := ℝ[X]) (fun i j => x ^ j * f i) n, binomialTranslate,
+    binomialTranslate, Finset.mul_sum]
   congr 1
-  · apply Finset.sum_congr rfl
-    intro i hi
-    rw [show n + 1 - i = (n - i) + 1 by
-      have := Finset.mem_range.mp hi
-      lia, pow_succ]
-    ring
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [Nat.sub_add_comm (Finset.mem_range_succ_iff.mp hi), pow_succ]
+  ring
 
 private theorem binomialTranslate_add (x : ℝ[X]) (f g : ℕ → ℝ[X]) (n : ℕ) :
     binomialTranslate x (fun j => f j + g j) n =
@@ -243,13 +239,7 @@ private theorem binomialTranslate_inverse (x : ℝ[X]) (f : ℕ → ℝ[X]) (n :
   | zero => simp [binomialTranslate]
   | succ n ih =>
       rw [binomialTranslate_succ, ih]
-      have hshift (j : ℕ) :
-          binomialTranslate (-x) f (j + 1) =
-            (-x) * binomialTranslate (-x) f j +
-              binomialTranslate (-x) (fun i => f (i + 1)) j :=
-        binomialTranslate_succ (-x) f j
-      simp_rw [hshift]
-      rw [binomialTranslate_add, binomialTranslate_mul_left, ih f, ih (fun i => f (i + 1))]
+      simp_rw [binomialTranslate_succ (-x) f, binomialTranslate_add, binomialTranslate_mul_left, ih]
       ring
 
 private theorem factorial_mul_appellCoefficient

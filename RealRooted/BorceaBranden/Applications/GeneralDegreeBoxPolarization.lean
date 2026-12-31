@@ -1253,14 +1253,11 @@ private theorem blockwisePolarizationBasis_eq_normalized
     blockwisePolarizationBasis κ r =
       MvPolynomial.C ((MvPolynomial.boxChoose κ r.1 : ℂ)⁻¹) *
         blockElementarySymmetric κ r.1 := by
-  classical
   unfold blockwisePolarizationBasis blockElementarySymmetric
-  simp_rw [_root_.RealRooted.polarization_X_pow (r.2 _), map_mul,
-    MvPolynomial.rename_C]
+  simp_rw [_root_.RealRooted.polarization_X_pow (r.2 _), map_mul, MvPolynomial.rename_C]
   rw [Finset.prod_mul_distrib]
   congr 1
-  rw [← map_prod]
-  simp [MvPolynomial.boxChoose]
+  simp [MvPolynomial.boxChoose, ← Finset.prod_inv_distrib]
 
 private theorem sourceBlockwisePolarizationGeneral_eq_basis_sum
     {σ τ : Type*} [Fintype σ] (κ : σ → ℕ)

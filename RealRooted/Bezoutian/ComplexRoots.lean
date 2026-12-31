@@ -87,15 +87,12 @@ lemma bezoutMatrix.no_complex_root_q_of_posDef {n : ℕ}
     (hB : (bezoutMatrix (n + 1) q p).PosDef)
     (z : ℂ) (hz : 0 < z.im) (hroot : (q.map Complex.ofRealHom).eval z = 0) :
     False := by
-  have h_no_complex := @bezoutMatrix.no_complex_root_of_posDef
-  contrapose! h_no_complex
-  use n, q, -p
-  refine ⟨hq_deg, ?_, ?_, z, hz, hroot, h_no_complex⟩
-  · simp_all
-  · convert hB using 1
-    ext i j
-    simp [Polynomial.bezoutMatrix, Polynomial.bezoutEntry, bezoutSeqEntry, neg_add_eq_sub,
-      Finset.sum_sub_distrib]
+  refine bezoutMatrix.no_complex_root_of_posDef (q := -p) hq_deg (by rwa [natDegree_neg]) ?_ z hz
+    hroot
+  convert hB using 1
+  ext i j
+  simp [Polynomial.bezoutMatrix, Polynomial.bezoutEntry, bezoutSeqEntry, neg_add_eq_sub,
+    Finset.sum_sub_distrib]
 
 /-- A real polynomial with no root in the open upper half-plane splits. -/
 private theorem splits_of_no_upper_root {p : ℝ[X]}

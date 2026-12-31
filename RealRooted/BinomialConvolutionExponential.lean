@@ -46,15 +46,12 @@ theorem binomialConvolution_exponentialKernelRow {F G : PowerSeries ℝ}
     (hF : PowerSeries.constantCoeff F = 0) (hG : PowerSeries.constantCoeff G = 0) (n : ℕ) :
     binomialConvolution (exponentialKernelRow F) (exponentialKernelRow G) 1 1 n =
       exponentialKernelRow (F + G) n := by
-  change binomialConvolution (factorialCoeff (exponentialKernel F))
-    (factorialCoeff (exponentialKernel G)) 1 1 n = factorialCoeff (exponentialKernel (F + G)) n
   have he : exponentialKernel F * exponentialKernel G = exponentialKernel (F + G) := by
     rw [exponentialKernel, exponentialKernel, exponentialKernel,
       ← PowerSeries.subst_exp_add (constantCoeff_kernelArgument hF)
-        (constantCoeff_kernelArgument hG)]
-    congr 1
-    rw [map_add, mul_add]
+        (constantCoeff_kernelArgument hG), map_add, mul_add]
   have h := binomialConvolution_factorialCoeff (exponentialKernel F) (exponentialKernel G) 1 1 n
-  simpa only [map_one, PowerSeries.rescale_one, RingHom.id_apply, he] using h
+  simp only [map_one, PowerSeries.rescale_one, RingHom.id_apply, he] at h
+  exact h
 
 end RealRooted

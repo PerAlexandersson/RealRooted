@@ -326,15 +326,11 @@ private lemma bord_det_expand (a : ℕ → ℝ) (m n : ℕ) :
       ∑ j : Fin (n + 1), C ((-1) ^ (j : ℕ) * minorK a m n j) * X ^ (j : ℕ) := by
   rw [Matrix.det_succ_row_zero]
   refine Finset.sum_congr rfl fun j _ => ?_
-  have e : (bord a m n).submatrix Fin.succ j.succAbove =
+  rw [show (bord a m n).submatrix Fin.succ j.succAbove =
       (C : ℝ →+* ℝ[X]).mapMatrix (Matrix.of fun (i l : Fin n) =>
-        tc a ((m : ℤ) + ((i : ℕ) + 1 : ℕ) - (j.succAbove l : ℕ))) := by
-    refine Matrix.ext fun i l => ?_
-    simp [bord]
-  rw [e, det_mapC]
-  simp only [bord, Matrix.of_apply, Fin.val_zero, ite_true, minorK, map_mul, map_pow, map_neg,
-    map_one]
-  ring
+        tc a ((m : ℤ) + ((i : ℕ) + 1 : ℕ) - (j.succAbove l : ℕ))) from
+    Matrix.ext fun i l => by simp [bord], det_mapC]
+  simp [bord, minorK]
 
 private lemma S_eq_sum (a : ℕ → ℝ) (m n : ℕ) :
     S a m n = ∑ j : Fin (n + 1), C (1 / A a n m * minorK a m n j) * X ^ (j : ℕ) := by

@@ -91,12 +91,9 @@ theorem binomialSection_zero_roots (n : ℕ) :
       ∀ r, (binomialSection n 0).IsRoot r → r < 0 := by
   rw [binomialSection_zero_eq_narayanaPolynomial]
   have hs := splits_narayanaPolynomial 0 n
-  have hn := natDegree_narayanaPolynomial 0 n
-  refine ⟨hn, hs, (narayanaPolynomial_hasSimpleRoots 0 n).roots_nodup,
-    by rw [← hs.natDegree_eq_card_roots, hn], ?_⟩
-  intro r hr
-  exact roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
-    (hasNonnegCoeffs_narayanaPolynomial 0 n) (by simp [narayanaTransformCoeff])
-    r ((mem_roots (narayanaPolynomial_ne_zero 0 n)).mpr hr)
+  exact ⟨natDegree_narayanaPolynomial 0 n, hs, (narayanaPolynomial_hasSimpleRoots 0 n).roots_nodup,
+    by rw [← hs.natDegree_eq_card_roots, natDegree_narayanaPolynomial], fun r hr =>
+    roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne (hasNonnegCoeffs_narayanaPolynomial 0 n)
+      (by simp [narayanaTransformCoeff]) r ((mem_roots (narayanaPolynomial_ne_zero 0 n)).mpr hr)⟩
 
 end RealRooted.LegendrePerturbation

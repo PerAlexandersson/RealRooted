@@ -433,15 +433,11 @@ private theorem bvec_sub_gvec (d : ℕ) (u : ℕ → ℝ) {n j : ℕ} (hn : 2 * 
     |bvec d u n j - gvec d u n j| ≤
       (∑ k ∈ range (d + 1), |u k| * (d.choose k : ℝ)) *
         (d * 3 ^ d * (20 * (2 * (d : ℝ) + 2) / n)) := by
-  unfold bvec gvec; rw [← sum_sub_distrib, sum_mul]
-  refine le_trans (abs_sum_le_sum_abs _ _) (sum_le_sum ?_)
-  intro k hk; rw [mem_range] at hk
-  have hjr : (j : ℝ) ≤ n := by exact_mod_cast hj
-  have := betaK_sub_gammaK (d := d) (n := n) (k := k) (by lia) hn (x := (j : ℝ))
-    (by positivity) hjr
-  rw [← mul_sub, abs_mul, abs_mul,
-    abs_of_nonneg (by positivity : (0 : ℝ) ≤ d.choose k)]
-  exact mul_le_mul_of_nonneg_left this (by positivity)
+  rw [bvec, gvec, ← sum_sub_distrib, sum_mul]
+  refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun k hk => ?_)
+  rw [← mul_sub, abs_mul, abs_mul, Nat.abs_cast]
+  gcongr
+  exact betaK_sub_gammaK (by simpa [Nat.lt_succ_iff] using hk) hn (by positivity) (mod_cast hj)
 
 /-! ### The moment vector at level `m` is a multiple of the kernel image -/
 
