@@ -321,30 +321,24 @@ theorem tendsto_zero_of_eq_mul_add {a b : ℕ → ℝ} {μ : ℝ} (hμ : |μ| < 
     Tendsto a atTop (𝓝 0) := by
   rw [Metric.tendsto_atTop] at hb ⊢
   intro ε hε
-  have h1 : 0 < 1 - |μ| := by linarith
-  obtain ⟨K, hK⟩ := hb (ε * (1 - |μ|) / 2) (by positivity)
-  have hbound : ∀ m, |a (K + m)| ≤ |μ| ^ m * |a K| + ε / 2 := by
-    intro m
+  obtain ⟨K, hK⟩ := hb (ε * (1 - |μ|) / 2) (half_pos (mul_pos hε (sub_pos.2 hμ)))
+  have hbound (m : ℕ) : |a (K + m)| ≤ |μ| ^ m * |a K| + ε / 2 := by
     induction m with
     | zero => simp only [add_zero, pow_zero, one_mul]; linarith
     | succ m ih =>
-      have hbK := hK (K + m) (by lia)
-      rw [Real.dist_eq, sub_zero] at hbK
+      have hbK : |b (K + m)| < ε * (1 - |μ|) / 2 := by
+        simpa [Real.dist_eq] using hK (K + m) (by lia)
+      have := abs_add_le (μ * a (K + m)) (b (K + m))
+      rw [abs_mul] at this
       rw [← add_assoc, hab, pow_succ]
-      calc |μ * a (K + m) + b (K + m)| ≤ |μ * a (K + m)| + |b (K + m)| := abs_add_le _ _
-        _ = |μ| * |a (K + m)| + |b (K + m)| := by rw [abs_mul]
-        _ ≤ |μ| * (|μ| ^ m * |a K| + ε / 2) + ε * (1 - |μ|) / 2 := by
-          gcongr
-        _ = |μ| ^ m * |μ| * |a K| + ε / 2 := by ring
+      nlinarith [abs_nonneg μ]
   have hpow : Tendsto (fun m => |μ| ^ m * |a K|) atTop (𝓝 0) := by
     simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (abs_nonneg μ) hμ).mul_const |a K|
-  obtain ⟨M, hM⟩ := (Metric.tendsto_atTop.1 hpow) (ε / 2) (by positivity)
+  obtain ⟨M, hM⟩ := eventually_atTop.1 (hpow.eventually (gt_mem_nhds (half_pos hε)))
   refine ⟨K + M, fun k hk => ?_⟩
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk
-  have hm := hM (M + m) (by lia)
-  rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hm
   rw [Real.dist_eq, sub_zero, add_assoc]
-  linarith [hbound (M + m)]
+  linarith [hbound (M + m), hM (M + m) (by lia)]
 
 namespace IsTriangularOperator
 

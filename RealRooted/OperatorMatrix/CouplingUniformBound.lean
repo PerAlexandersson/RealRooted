@@ -320,32 +320,21 @@ closed in the coupling. -/
 theorem couplingRayCriterion_leastCoupling {J S : ℝ → ℝ} (hJ : ∀ t, 0 < t → 0 ≤ J t)
     (hne : ∃ w, 0 ≤ w ∧ CouplingRayCriterion J S w) :
     CouplingRayCriterion J S (leastCoupling J S) := by
-  obtain ⟨w₀, hw₀, hc₀⟩ := hne
   have key (t : ℝ) (ht : 0 < t) (x : ℝ)
       (hx : ∀ w, 0 ≤ w → CouplingRayCriterion J S w → x ≤ 4 * w * t * J t) :
       x ≤ 4 * leastCoupling J S * t * J t := by
-    rcases (mul_nonneg ht.le (hJ t ht)).eq_or_lt with h0 | h0
-    · have := hx w₀ hw₀ hc₀
-      have e : ∀ w : ℝ, 4 * w * t * J t = 4 * w * (t * J t) := fun w => by ring
-      rw [e] at this ⊢
-      rw [← h0] at this ⊢
-      simpa using this
-    · have hle : x / (4 * (t * J t)) ≤ leastCoupling J S := by
-        refine le_csInf ⟨w₀, hw₀, hc₀⟩ fun w hw => ?_
-        rw [div_le_iff₀ (by positivity)]
-        have := hx w hw.1 hw.2
-        linarith [show 4 * w * t * J t = w * (4 * (t * J t)) by ring]
-      rw [div_le_iff₀ (by positivity)] at hle
-      linarith [show 4 * leastCoupling J S * t * J t =
-        leastCoupling J S * (4 * (t * J t)) by ring]
-  intro t ht
-  constructor
-  · by_cases hS : 0 ≤ S t
-    · exact Or.inl hS
-    · exact Or.inr (key t ht _ fun w _ hc => (hc t ht).1.resolve_left hS)
-  · by_cases hS : S t ≤ J t
-    · exact Or.inl hS
-    · exact Or.inr (key t ht _ fun w _ hc => (hc t ht).2.resolve_left hS)
+    have hm := mul_nonneg (zero_le_four (α := ℝ)) (mul_nonneg ht.le (hJ t ht))
+    open Pointwise in
+    have h : x ≤ 4 * (t * J t) * leastCoupling J S := by
+      rw [leastCoupling, ← smul_eq_mul, ← Real.sInf_smul_of_nonneg hm]
+      refine le_csInf (Set.Nonempty.smul_set hne) ?_
+      rintro _ ⟨w, hw, rfl⟩
+      simp only [smul_eq_mul]
+      linarith [hx w hw.1 hw.2]
+    linarith
+  refine fun t ht => ⟨or_iff_not_imp_left.2 fun hS => ?_, or_iff_not_imp_left.2 fun hS => ?_⟩
+  · exact key t ht _ fun w _ hc => (hc t ht).1.resolve_left hS
+  · exact key t ht _ fun w _ hc => (hc t ht).2.resolve_left hS
 
 /-- When some coupling works, the admissible nonnegative couplings are exactly those above
 `leastCoupling J S`. -/

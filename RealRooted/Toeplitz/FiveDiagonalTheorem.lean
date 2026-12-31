@@ -707,20 +707,11 @@ private theorem im_roots_of_hermitian (P : ℂ[X]) (hN : P.natDegree = 4)
     (h2 : conj (P.coeff 2) = P.coeff 2) (n : ℕ) :
     ∀ z ∈ (laurentSection (bandedSymbol P 2) n).charpoly.roots, z.im = 0 := by
   have hb (k : ℤ) : bandedSymbol P 2 (-k) = conj (bandedSymbol P 2 k) := by
-    rcases (by lia : k < -2 ∨ k = -2 ∨ k = -1 ∨ k = 0 ∨ k = 1 ∨ k = 2 ∨ 2 < k) with
-      hk | rfl | rfl | rfl | rfl | rfl | hk
+    rcases (by lia : k < -2 ∨ (-2 ≤ k ∧ k ≤ 2) ∨ 2 < k) with hk | hk | hk
     · have hc : P.coeff (-k + 2).toNat = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
       simp [bandedSymbol, show ¬(-k < -2) by lia, hk, hc]
-    · simp only [bandedSymbol]
-      norm_num [h04]
-    · simp only [bandedSymbol]
-      norm_num [h13]
-    · simp only [bandedSymbol]
-      norm_num [h2]
-    · simp only [bandedSymbol]
-      norm_num [h13]
-    · simp only [bandedSymbol]
-      norm_num [h04]
+    · obtain ⟨hk1, hk2⟩ := hk
+      interval_cases k <;> norm_num [bandedSymbol, h04, h13, h2]
     · have hc : P.coeff (k + 2).toNat = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
       simp [bandedSymbol, show ¬(k < -2) by lia, show -k < -2 by lia, hc]
   have hH : (laurentSection (bandedSymbol P 2) n).IsHermitian := by

@@ -529,32 +529,24 @@ theorem MvRealStable.strictInterl_coeff_succ {F : ℝ[X][X]}
 
 private theorem quadratic_root_upperHalfPlane {a b c : ℝ} (h : b ^ 2 < 4 * a * c) :
     ∃ t : ℂ, 0 < t.im ∧ (c : ℂ) + b * t + a * t ^ 2 = 0 := by
-  have ha : a ≠ 0 := by
-    rintro rfl
-    nlinarith [sq_nonneg b]
-  set s := Real.sqrt (4 * a * c - b ^ 2)
-  have hs : s ^ 2 = 4 * a * c - b ^ 2 := Real.sq_sqrt (by linarith)
-  have hspos : 0 < s := Real.sqrt_pos.mpr (by linarith)
-  set u := s / (2 * |a|)
-  set p := -b / (2 * a)
-  have hu : 0 < u := div_pos hspos (by positivity)
-  have hu2 : a * u ^ 2 = (4 * a * c - b ^ 2) / (4 * a) := by
-    rw [div_pow, mul_pow, sq_abs, hs]
-    field_simp
-    ring
-  have h1 : c + b * p + a * p ^ 2 - a * u ^ 2 = 0 := by
-    rw [hu2, show p = -b / (2 * a) from rfl]
-    field_simp
-    ring
-  have h2 : b * u + 2 * a * p * u = 0 := by
-    rw [show p = -b / (2 * a) from rfl]
-    field_simp
-    ring
-  refine ⟨p + u * Complex.I, by simpa using hu, ?_⟩
-  have h1' : ((c + b * p + a * p ^ 2 - a * u ^ 2 : ℝ) : ℂ) = 0 := by rw [h1]; simp
-  have h2' : ((b * u + 2 * a * p * u : ℝ) : ℂ) = 0 := by rw [h2]; simp
-  push_cast at h1' h2'
-  linear_combination h1' + Complex.I * h2' + ((a : ℂ) * u ^ 2) * Complex.I_sq
+  wlog ha : 0 < a generalizing a b c
+  · have ha' : a < 0 := lt_of_le_of_ne (not_lt.1 ha) (by
+      rintro rfl
+      nlinarith [sq_nonneg b])
+    obtain ⟨t, ht, hr⟩ := this (a := -a) (b := -b) (c := -c) (by nlinarith) (by linarith)
+    refine ⟨t, ht, ?_⟩
+    push_cast at hr
+    linear_combination -hr
+  have hd : 0 < 4 * a * c - b ^ 2 := by linarith
+  set s := √(4 * a * c - b ^ 2)
+  have hs : (s : ℂ) ^ 2 = 4 * a * c - b ^ 2 := by exact_mod_cast Real.sq_sqrt hd.le
+  have hu : 0 < s / (2 * a) := div_pos (Real.sqrt_pos.2 hd) (by linarith)
+  have : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
+  refine ⟨⟨-b / (2 * a), s / (2 * a)⟩, hu, ?_⟩
+  rw [Complex.mk_eq_add_mul_I]
+  push_cast
+  field_simp
+  linear_combination -hs + (s : ℂ) ^ 2 * Complex.I_sq
 
 private theorem aeval_ofReal (p : ℝ[X]) (x : ℝ) :
     Polynomial.aeval (x : ℂ) p = ((p.eval x : ℝ) : ℂ) :=

@@ -85,24 +85,18 @@ private theorem convexHull_subset_image {K : Set E} {N : ℕ}
     rw [Fintype.card_fin]
     exact hz.card_le_finrank_succ.trans ((Nat.add_le_add_right (Submodule.finrank_le _) 1).trans hN)
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le hcard
-  obtain ⟨i₀⟩ : Nonempty ι := by
-    by_contra hne
-    rw [not_nonempty_iff] at hne
-    simp at hw1
+  obtain ⟨i₀, -⟩ := Finset.nonempty_of_sum_ne_zero (s := univ) (f := w) (by simp [hw1])
   have hzero : ∀ j ∉ Set.range e, Function.extend e w 0 j = 0 := fun j hj =>
     Function.extend_apply' _ _ _ (by simpa using hj)
   refine ⟨(Function.extend e w 0, Function.extend e z fun _ => z i₀),
     ⟨⟨fun j => extend_cases w 0 (0 ≤ ·) (fun i => (hw i).le) (fun _ => le_rfl) j, ?_⟩,
       fun j _ => extend_cases z _ (· ∈ K) (fun i => hzK ⟨i, rfl⟩) (fun _ => hzK ⟨i₀, rfl⟩) j⟩,
     ?_⟩
-  · rw [← hw1]
-    exact (Fintype.sum_of_injective e e.injective w _ hzero
+  · exact hw1 ▸ (Fintype.sum_of_injective e e.injective w _ hzero
       fun i => (e.injective.extend_apply w 0 i).symm).symm
   · rw [← hx]
-    refine (Fintype.sum_of_injective e e.injective (fun i => w i • z i) _ (fun j hj => ?_)
-      fun i => ?_).symm
-    · simp only [hzero j hj, zero_smul]
-    · simp only [e.injective.extend_apply]
+    exact (Fintype.sum_of_injective e e.injective (fun i => w i • z i) _
+      (fun j hj => by simp [hzero j hj]) fun i => by simp [e.injective.extend_apply]).symm
 
 /-- In a finite-dimensional space, the convex hull of a compact set is closed. -/
 private theorem isClosed_convexHull_of_isCompact {K : Set E} (hK : IsCompact K) :

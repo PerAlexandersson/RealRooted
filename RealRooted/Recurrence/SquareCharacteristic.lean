@@ -44,30 +44,23 @@ theorem ne_zero_of_squareCharKernel_rec_of_neg {g : ℕ → ℝ} {p q : ℝ} (h0
     (hg : ∀ n : ℕ, g (n + 2) = ((n : ℝ) + 3) / (n + 2) * p * g (n + 1) -
       ((n : ℝ) + 4) / (n + 2) * q * g n)
     (hp : p ≠ 0) (hq : q < 0) (n : ℕ) : g n ≠ 0 := by
-  obtain ⟨s, hs, hsp⟩ : ∃ s : ℝ, s * s = 1 ∧ 0 < s * p := by
-    rcases lt_or_gt_of_ne hp with h | h
-    · exact ⟨-1, by norm_num, by linarith⟩
-    · exact ⟨1, by norm_num, by linarith⟩
-  have key : ∀ n, 0 < s ^ n * g n ∧ 0 < s ^ (n + 1) * g (n + 1) := by
+  have key : ∀ n, 0 < g n * p ^ n ∧ 0 < g (n + 1) * p ^ (n + 1) := by
     intro n
     induction n with
-    | zero => exact ⟨by simp [h0], by rw [zero_add, pow_one, h1]; linarith⟩
+    | zero => exact ⟨by simp [h0], by rw [zero_add, pow_one, h1]; nlinarith [sq_pos_of_ne_zero hp]⟩
     | succ n ih =>
       refine ⟨ih.2, ?_⟩
-      have hstep : s ^ (n + 1 + 1) * g (n + 1 + 1) =
-          ((n : ℝ) + 3) / (n + 2) * (s * p) * (s ^ (n + 1) * g (n + 1)) +
-            ((n : ℝ) + 4) / (n + 2) * (-q) * (s * s) * (s ^ n * g n) := by
+      have hstep : g (n + 2) * p ^ (n + 2) =
+          ((n : ℝ) + 3) / (n + 2) * p ^ 2 * (g (n + 1) * p ^ (n + 1)) +
+            ((n : ℝ) + 4) / (n + 2) * (-q) * p ^ 2 * (g n * p ^ n) := by
         rw [hg n]
         ring
-      rw [hstep, hs]
-      have hq' : 0 < -q := by linarith
       have := ih.1
       have := ih.2
+      have : 0 < -q := by linarith
+      rw [hstep]
       positivity
-  intro h
-  have := (key n).1
-  rw [h, mul_zero] at this
-  exact this.false
+  exact fun h => ((key n).1).ne' (by rw [h, zero_mul])
 
 /-- For linear `p = p₁ X + p₀` and `q`, the `n`th kernel polynomial has degree at most `n` and
 coefficient `(n + 1) p₁ ^ n` at `X ^ n`. -/

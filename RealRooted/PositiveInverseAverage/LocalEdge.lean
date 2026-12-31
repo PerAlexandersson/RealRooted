@@ -577,30 +577,23 @@ theorem strictInterl_transform_X_add_C_mul {w s : ι → ℝ} {h : ℝ}
     (hs : ∀ i, s i ∈ Set.Icc 0 h) (hh : 0 < h) {f : ℝ[X]}
     (hf : IsPFPolynomial f) (hf0 : f ≠ 0) (r : ℝ) :
     StrictInterl (transform w s hsum h f) (transform w s hsum h ((X + C r) * f)) := by
-  set S := basisTransform (risingFactorialPolynomial h) f
   set q := transform w s hsum h f
-  set p := inverse w s hsum (X * S.comp (X + C h))
+  set p := inverse w s hsum (X * (basisTransform (risingFactorialPolynomial h) f).comp (X + C h))
+  have hqdeg : q.natDegree = f.natDegree := natDegree_transform w s hsum h f
   have hall : AllComboRealRooted q p :=
     allComboRealRooted_inverse_shift_of_pf hw hsum hs hh
       (generalizedRisingFactorialPreservesPF hh hf) (meshGE_risingFactorialTransform hh hf)
-  have hall' : AllComboRealRooted q (p + C r * q) := fun α β => by
-    have heq : C α * q + C β * (p + C r * q) = C (α + β * r) * q + C β * p := by
-      rw [C_add, C_mul]
-      ring
-    rw [heq]
-    exact hall _ _
-  have hS0 : S ≠ 0 := basisTransform_ne_zero (natDegree_risingFactorialPolynomial h)
-    (fun n => (monic_risingFactorialPolynomial h n).ne_zero) hf0
-  have hqdeg : q.natDegree = f.natDegree := natDegree_transform w s hsum h f
   have hpdeg : (p + C r * q).natDegree = f.natDegree + 1 := by
     rw [← transform_X_add_C_mul, natDegree_transform, natDegree_mul (X_add_C_ne_zero r) hf0,
       natDegree_X_add_C, add_comm]
   have hq0 : q ≠ 0 := transform_ne_zero w s hsum h hf0
   have hp0 : p + C r * q ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by lia)
+  have hall' : AllComboRealRooted q (p + C r * q) := fun α β => by
+    convert hall (α + β * r) β using 1
+    simp only [C_add, C_mul]
+    ring
   rw [transform_X_add_C_mul]
   refine (strictInterl_of_allComboRealRooted hq0 hall'.left_splits hp0 hall'.right_splits hall'
-    (Or.inl (by rw [hqdeg, hpdeg]))).resolve_right fun hpq => ?_
-  have := hpq.natDegree_le
-  lia
+    (Or.inl (by rw [hqdeg, hpdeg]))).resolve_right fun hpq => absurd hpq.natDegree_le (by lia)
 
 end RealRooted.PositiveInverseAverage

@@ -126,20 +126,14 @@ theorem splits_sub_C_iff_critical {p : ℝ[X]} (hp : p.Splits) (hs : HasSimpleRo
       (by simpa [sub_eq_zero] using hcξ)
     simp only [derivative_sub, derivative_C, sub_zero, eval_sub, eval_C] at h2
     refine ⟨fun hpos => ?_, fun hneg => ?_⟩
-    · have h3 : (derivative (derivative p)).eval ξ < 0 := by nlinarith
-      nlinarith
-    · have h3 : 0 < (derivative (derivative p)).eval ξ := by nlinarith
-      nlinarith
+    · nlinarith [neg_of_mul_neg_right h1 hpos.le]
+    · nlinarith [pos_of_mul_neg_right h1 hneg.le]
   · intro hc
     rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hs.ne_zero) with hneg | hpos
-    · have hmain := splits_sub_C_of_critical_of_pos (p := -p) (c := -c)
+    · simpa [sub_eq_add_neg, add_comm] using (splits_sub_C_of_critical_of_pos (p := -p) (c := -c)
         (by simpa [HasPosLeadingCoeff] using hneg) hp.neg
         (by simpa using hs.C_mul (c := -1) (by norm_num)) (by rwa [natDegree_neg])
-        fun ξ hξ => by
-          have h := hc ξ (by simpa using hξ)
-          simp only [eval_neg, neg_pos, neg_lt_zero, neg_le_neg_iff]
-          exact ⟨h.2, h.1⟩
-      simpa [sub_eq_add_neg, add_comm] using hmain.neg
+        fun ξ hξ => by simpa using (hc ξ (by simpa using hξ)).symm).neg
     · exact splits_sub_C_of_critical_of_pos hpos hp hs hd hc
 
 /-- **Nonnegative levels.** Let `p` split with simple roots and positive degree, and let

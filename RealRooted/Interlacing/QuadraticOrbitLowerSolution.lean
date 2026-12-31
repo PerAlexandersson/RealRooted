@@ -215,27 +215,17 @@ private lemma lower_core {κ t K K' α₁ m₁ α₂ m₂ : ℝ} (hκ : 0 < κ) 
     (hre₂ : κ * α₂ = t * ((K * Real.exp α₂ + K' * Real.exp (-α₂)) * Real.cos m₂ - 2))
     (him₂ : κ * m₂ = t * ((K * Real.exp α₂ - K' * Real.exp (-α₂)) * Real.sin m₂)) :
     α₁ = α₂ ∧ m₁ = m₂ := by
-  have hm : m₁ = m₂ := by
-    rcases lt_trichotomy m₁ m₂ with h | h | h
-    · exact (lower_core_lt hκ ht hK hK' hKK hm₂ hm₁ hre₂ him₂ hre₁ him₁ h).elim
-    · exact h
-    · exact (lower_core_lt hκ ht hK hK' hKK hm₁ hm₂ hre₁ him₁ hre₂ him₂ h).elim
+  have hm : m₁ = m₂ :=
+    le_antisymm (not_lt.1 (lower_core_lt hκ ht hK hK' hKK hm₁ hm₂ hre₁ him₁ hre₂ him₂))
+      (not_lt.1 (lower_core_lt hκ ht hK hK' hKK hm₂ hm₁ hre₂ him₂ hre₁ him₁))
   subst hm
-  refine ⟨?_, rfl⟩
   have hs : 0 < Real.sin m₁ := Real.sin_pos_of_pos_of_lt_pi hm₁.1 hm₁.2
-  have hD : K * Real.exp α₁ - K' * Real.exp (-α₁) = K * Real.exp α₂ - K' * Real.exp (-α₂) := by
-    have h : t * Real.sin m₁ * (K * Real.exp α₁ - K' * Real.exp (-α₁)) =
-        t * Real.sin m₁ * (K * Real.exp α₂ - K' * Real.exp (-α₂)) := by
-      linear_combination him₂ - him₁
-    exact mul_left_cancel₀ (by positivity) h
-  rcases lt_trichotomy α₁ α₂ with h | h | h
-  · have e1 := mul_lt_mul_of_pos_left (Real.exp_lt_exp.2 h) hK
+  have hmono : StrictMono fun α => K * Real.exp α - K' * Real.exp (-α) := fun x y h => by
+    have e1 := mul_lt_mul_of_pos_left (Real.exp_lt_exp.2 h) hK
     have e2 := mul_lt_mul_of_pos_left (Real.exp_lt_exp.2 (neg_lt_neg h)) hK'
     linarith
-  · exact h
-  · have e1 := mul_lt_mul_of_pos_left (Real.exp_lt_exp.2 h) hK
-    have e2 := mul_lt_mul_of_pos_left (Real.exp_lt_exp.2 (neg_lt_neg h)) hK'
-    linarith
+  exact ⟨hmono.injective (mul_left_cancel₀ (by positivity : t * Real.sin m₁ ≠ 0)
+    (by linear_combination him₂ - him₁)), rfl⟩
 
 /-! ### From `φ(u) = t` to the real system -/
 

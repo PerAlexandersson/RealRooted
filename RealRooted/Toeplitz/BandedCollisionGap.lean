@@ -229,21 +229,15 @@ private theorem exists_separated_subset {r s : ℕ} (hs : 0 < s)
     simpa [roots_prod, prod_ne_zero_iff, X_sub_C_ne_zero, Multiset.bind_singleton] using h
   have hw : (univ.filter fun k => p (w k)) = largestRootSubset r s := by
     ext k
-    rw [mem_largestRootSubset, mem_filter]
-    simp only [mem_univ, true_and, p]
-    constructor
-    · intro hk
-      by_contra hlt
-      exact (hgap.trans_le (hmono (Fin.le_def.2 (by simp only; lia)))).not_ge hk
-    · exact fun hk => hmono (Fin.le_def.2 (by simp only; lia))
+    simp only [mem_largestRootSubset, mem_filter, mem_univ, true_and, p]
+    exact ⟨fun hk => not_le.1 fun hlt =>
+        (hgap.trans_le (hmono (Fin.le_def.2 (by simp only; lia)))).not_ge hk,
+      fun hk => hmono (Fin.le_def.2 (by simp only; lia))⟩
+  have key (f : Fin (r + s) → ℂ) : (univ.filter fun i => p (f i)).card =
+      Multiset.countP p (univ.val.map f) := (Multiset.countP_map f univ.val p).symm
   refine ⟨univ.filter fun i => p (z i), ?_, fun i hi j hj => ?_⟩
-  · have h1 : (univ.filter fun i => p (z i)).card = Multiset.countP p (univ.val.map z) :=
-      (Multiset.countP_map z univ.val p).symm
-    have h2 : (univ.filter fun i => p (w i)).card = Multiset.countP p (univ.val.map w) :=
-      (Multiset.countP_map w univ.val p).symm
-    rw [h1, hroots, ← h2, hw, card_largestRootSubset]
-  · simp only [mem_filter, mem_univ, true_and, p, not_le] at hi hj
-    exact hi.trans_lt hj
+  · rw [key z, hroots, ← key w, hw, card_largestRootSubset]
+  · exact (mem_filter.1 hi).2.trans_lt (not_le.1 fun hp => hj (mem_filter.2 ⟨mem_univ _, hp⟩))
 
 /-- A strict central modulus gap excludes late zeros near any parameter of a general band,
 including root-collision parameters. -/

@@ -285,21 +285,14 @@ theorem weightedThreeStateAmplitude_gap_of_kappaSq {r v e k kappaSq : ℝ} {n : 
     positivity
   set A := weightedThreeStateAmplitudeA e k
   set B := weightedThreeStateAmplitudeB r v A
-  set T := A ^ 2 * (1 + 9 * r ^ 2 / (4 * v ^ 2))
-  have hT : 0 ≤ T := by positivity
   have hB : 0 < 4 * Complex.normSq B := by
     have hre := weightedThreeStateAmplitudeB_re_pos (r := r) (v := v) he hk
     rw [Complex.normSq_apply]
     nlinarith [mul_pos hre hre, mul_self_nonneg B.im]
-  have hpow : 0 ≤ kappaSq ^ n := pow_nonneg hkappa n
-  have hTB : T ≤ (k + 1) * (4 * Complex.normSq B) := by linarith
-  have hgoal : A ^ 2 * kappaSq ^ n * (1 + 9 * r ^ 2 / (4 * v ^ 2)) = kappaSq ^ n * T := by
-    ring
-  rw [hgoal]
-  rcases hT.eq_or_lt with hT0 | hT0
-  · rw [← hT0, mul_zero]
-    exact hB
-  · nlinarith [mul_lt_mul_of_pos_right hcut hT0]
+  have hT : A ^ 2 * (1 + 9 * r ^ 2 / (4 * v ^ 2)) ≤ (k + 1) * (4 * Complex.normSq B) := by
+    linarith
+  have := mul_le_mul_of_nonneg_left hT (pow_nonneg hkappa n)
+  nlinarith [mul_lt_mul_of_pos_right hcut hB]
 
 /-! ### The explicit cutoff and tail certificates -/
 

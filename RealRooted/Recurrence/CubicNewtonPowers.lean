@@ -188,23 +188,16 @@ private lemma cubicNewtonSum_kernel_aux (a b c d : ℝ) (k : ℕ) :
         2 * (C b + C c * X) * cubicNewtonKernel a b c d (k + 1) +
           3 * C d * X * cubicNewtonKernel a b c d k)
     (fun _ p q r => C a * p + (C b + C c * X) * q + C d * X * r) ?_ ?_ ?_ ?_ ?_ k
-  · simp only [cubicNewtonSum, cubicNewtonKernel, map_add, map_mul, map_pow, C_ofNat]
-    ring
-  · simp only [cubicNewtonSum, cubicNewtonKernel, map_add, map_mul, map_pow, C_ofNat]
-    ring
-  · simp only [cubicNewtonSum, cubicNewtonKernel, map_add, map_mul, map_pow, C_ofNat]
+  iterate 3
+    simp only [cubicNewtonSum, cubicNewtonKernel, map_add, map_mul, map_pow, C_ofNat]
     ring
   · intro n
-    have e1 := cubicNewtonSum_succ_succ_succ a b c d (n + 3)
-    have e2 := cubicNewtonSum_succ_succ_succ a b c d (n + 2)
-    simp only [Nat.add_assoc, Nat.reduceAdd] at e1 e2 ⊢
-    linear_combination C c * e1 + C d * e2
+    linear_combination C c * cubicNewtonSum_succ_succ_succ a b c d (n + 3) +
+      C d * cubicNewtonSum_succ_succ_succ a b c d (n + 2)
   · intro n
-    have e1 := cubicNewtonKernel_succ_succ_succ a b c d (n + 2)
-    have e2 := cubicNewtonKernel_succ_succ_succ a b c d (n + 1)
-    have e3 := cubicNewtonKernel_succ_succ_succ a b c d n
-    simp only [Nat.add_assoc, Nat.reduceAdd] at e1 e2 e3 ⊢
-    linear_combination C a * e1 + 2 * (C b + C c * X) * e2 + 3 * C d * X * e3
+    linear_combination C a * cubicNewtonKernel_succ_succ_succ a b c d (n + 2) +
+      2 * (C b + C c * X) * cubicNewtonKernel_succ_succ_succ a b c d (n + 1) +
+        3 * C d * X * cubicNewtonKernel_succ_succ_succ a b c d n
 
 /-- **Derivative identity** (issue #2310, (2)): `C'_{m+2} = (m + 2) H_m`. -/
 theorem derivative_cubicNewtonSum (a b c d : ℝ) (m : ℕ) :
@@ -214,27 +207,20 @@ theorem derivative_cubicNewtonSum (a b c d : ℝ) (m : ℕ) :
   | ind m ih =>
     match m with
     | 0 => simp [cubicNewtonSum, cubicNewtonKernel]
-    | 1 =>
-      simp [cubicNewtonSum, cubicNewtonKernel, derivative_pow, C_ofNat]
-      ring
-    | 2 =>
+    | 1 | 2 =>
       simp [cubicNewtonSum, cubicNewtonKernel, derivative_pow, C_ofNat]
       ring
     | m + 3 =>
-      have e0 := ih m (by lia)
-      have e1 := ih (m + 1) (by lia)
-      have e2 := ih (m + 2) (by lia)
-      have haux := cubicNewtonSum_kernel_aux a b c d m
       have hrec := cubicNewtonSum_succ_succ_succ a b c d (m + 2)
-      have hker := cubicNewtonKernel_succ_succ_succ a b c d m
-      simp only [Nat.add_assoc, Nat.reduceAdd] at e1 e2 haux hrec hker ⊢
+      simp only [Nat.add_assoc, Nat.reduceAdd] at hrec ⊢
       rw [hrec]
       simp only [derivative_add, derivative_mul, derivative_C, derivative_X, zero_mul,
         zero_add, mul_one]
-      rw [e0, e1, e2, hker]
+      rw [ih m (by lia), ih (m + 1) (by lia), ih (m + 2) (by lia),
+        cubicNewtonKernel_succ_succ_succ a b c d m]
       push_cast
       simp only [map_add, map_natCast, C_ofNat, map_one]
-      linear_combination haux
+      linear_combination cubicNewtonSum_kernel_aux a b c d m
 
 /-- **Higher-derivative identity** (issue #2314, (6)): for `r ≥ 1`,
 `∂_x ^ r C_{m+2r} = (m + 2 r) (r - 1)! [t ^ m] ((c + d t) / D) ^ r`. -/

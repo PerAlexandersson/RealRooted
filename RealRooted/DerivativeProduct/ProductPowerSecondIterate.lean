@@ -253,21 +253,15 @@ theorem assocProduct_self_splits_tfae (ha : 0 < a) (hw : w.natDegree ≤ 2) (hA 
         (assocProduct a w q (assocProduct a w q h))] := by
   have h1 : assocProduct a w q 1 = q :=
     derivProduct_one_right_of_zero_eq_one (assocCoeff_zero _ _) q
-  have hne : assocProduct a w q q ≠ 0 :=
-    derivProduct_ne_zero hw hA (assocCoeff_zero _ _) (assocCoeff_nonneg ha.le hA) hq hq
   tfae_have 1 ↔ 2 := assocProduct_self_splits_iff ha hw hA hq
   tfae_have 1 ↔ 3 := assocProduct_self_splits_iff_stableAt ha hw hA hq
   tfae_have 1 → 4 := fun hs f h hfh => hfh.assocProduct_sq ha hw hA hq hs
   tfae_have 4 → 1 := fun h4 => by
-    simpa only [h1] using (h4 1 1 (StrictInterl.refl one_ne_zero Splits.one)).1.2
+    simpa only [h1] using (h4 1 1 (.refl one_ne_zero .one)).1.2
   tfae_have 1 → 5 := fun hs f h hfh => hfh.assocProduct_sq ha hw hA hq hs
   tfae_have 5 → 1 := fun h5 => by
-    have hI := h5 1 1 (Or.inr (Or.inr (StrictInterl.refl one_ne_zero Splits.one)))
-    simp only [h1] at hI
-    rcases hI with h0 | h0 | hI
-    · exact absurd h0 hne
-    · exact absurd h0 hne
-    · exact hI.1.2
+    rcases h1 ▸ h5 1 1 (.inr (.inr (.refl one_ne_zero .one))) with h0 | h0 | hI
+    exacts [h0 ▸ .zero, h0 ▸ .zero, hI.1.2]
   tfae_finish
 
 end RealRooted

@@ -400,29 +400,22 @@ theorem weightedStripRow_eval_mul_im_neg_of_tailBound {rho e r : ℝ} {n : ℕ} 
     (weightedStripRow rho e (n + 1)).eval (-characteristicScale rho r) *
       (weightedStripPhaseAmplitude rho e r * weightedStripPhaseRoot rho r ^ n).im < 0 := by
   let h := Real.sqrt (rho - r)
-  let V := Real.sqrt ((3 * rho + r) / 4)
-  let v := r * V / h
-  let s := characteristicScale rho r
+  let v := r * Real.sqrt ((3 * rho + r) / 4) / h
   let A := weightedStripAmplitude rho e r
   let B := weightedThreeStateAmplitudeB r v A
   let z : ℂ := 1 + r / 2 + v * Complex.I
   obtain ⟨hv, hv2, hA, hB, hL⟩ := weightedStripPhase_coordinates (e := e) hr hrrho
-  have hs : 0 < s := characteristicScale_pos hr hrrho
-  have hc : r ^ 3 = s * (rho - r) :=
-    (div_mul_cancel₀ _ (sub_pos.mpr hrrho).ne').symm
-  have hg := gap_of_tailBound (e := e) hr hrrho he hv hv2 hcut
-  have heval := weightedStripRow_eval_eq_real_expansion (e := e) hs hv hc hv2 n
-  have heval' := weightedStripRow_eval_eq_real_expansion (e := e) hs hv hc hv2 (n + 1)
-  rw [← hA] at heval heval'
+  have hev := weightedStripRow_eval_eq_real_expansion (e := e) (characteristicScale_pos hr hrrho)
+    hv (div_mul_cancel₀ _ (sub_pos.mpr hrrho).ne').symm hv2
+  rw [← hA] at hev
   have hsign := next_mul_im_neg_of_gap (A := A) (mu := 1 - r) (a := 1 + r / 2)
-    (v := v) (B := B) (z := z) hv (by simp [z]) (by simp [z]) hg
-    (heval.symm.trans hroot) heval'
-  have hh : 0 < h ^ n := pow_pos (Real.sqrt_pos.mpr (sub_pos.mpr hrrho)) _
+    (v := v) (B := B) (z := z) hv (by simp [z]) (by simp [z])
+    (gap_of_tailBound (e := e) hr hrrho he hv hv2 hcut) ((hev n).symm.trans hroot) (hev (n + 1))
   have hscaled : (weightedStripPhaseAmplitude rho e r *
       weightedStripPhaseRoot rho r ^ n).im = h ^ n * (B * z ^ n).im := by
     rw [hB, hL, mul_pow, mul_left_comm B, ← Complex.ofReal_pow, Complex.im_ofReal_mul]
   rw [hscaled]
-  nlinarith [mul_neg_of_pos_of_neg hh hsign]
+  nlinarith [mul_neg_of_pos_of_neg (pow_pos (Real.sqrt_pos.mpr (sub_pos.mpr hrrho)) n) hsign]
 
 /-- Under the tail condition and `e ≤ 1`, the rows `Q_n` and `Q_(n+1)` have no common real
 root. -/
@@ -517,23 +510,15 @@ private theorem weightedStripRow_interl_one {rho : ℝ} {n : ℕ} (hrho : 0 < rh
     (hcut : WeightedStripTailBound rho n) :
     Interl (weightedStripRow rho 1 n) (weightedStripRow rho 1 (n + 1)) := by
   let e : ℕ → ℝ := fun k => 1 - 1 / ((k : ℝ) + 1)
-  have he (k : ℕ) : e k < 1 := by
-    have := one_div_pos.2 (k.cast_add_one_pos (α := ℝ))
-    simp only [e]
-    linarith
+  have he (k : ℕ) : e k < 1 := sub_lt_self _ (by positivity)
   have hlim : Tendsto e atTop (𝓝 1) := by
-    have h := (tendsto_one_div_add_atTop_nhds_zero_nat).const_sub (1 : ℝ)
-    rw [sub_zero] at h
-    exact h
+    simpa [e] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_sub 1
   have hst (k : ℕ) := weightedStripRow_strictInterl_of_lt_one hrho (he k) hcut
   have hcoeff (m i : ℕ) : Tendsto (fun k => (weightedStripRow rho (e k) m).coeff i) atTop
       (𝓝 ((weightedStripRow rho 1 m).coeff i)) := by
-    have h := ((tendsto_const_nhds (x := (1 : ℝ))).sub hlim).mul
-      (tendsto_const_nhds (x := (weightedStripRow rho 0 m).coeff i)) |>.add
+    simp only [weightedStripRow_eq_affine rho (e _) m, coeff_add, coeff_C_mul]
+    simpa using (((tendsto_const_nhds (x := (1 : ℝ))).sub hlim).mul tendsto_const_nhds).add
       (hlim.mul (tendsto_const_nhds (x := (weightedStripRow rho 1 m).coeff i)))
-    simp only [sub_self, zero_mul, one_mul, zero_add] at h
-    refine h.congr fun k => ?_
-    rw [weightedStripRow_eq_affine rho (e k) m, coeff_add, coeff_C_mul, coeff_C_mul]
   exact interl_of_pf_coeff_tendsto_of_natDegree_le (N := (n + 1) / 2)
     (fun k => IsPFPolynomial.of_realRooted_nonneg
       (weightedStripRow_hasNonnegCoeffs_of_le_one hrho.le (he k).le n) (hst k).1.2)

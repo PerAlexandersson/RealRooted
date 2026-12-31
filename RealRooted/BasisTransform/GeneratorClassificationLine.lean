@@ -190,24 +190,18 @@ theorem finiteEndomorphismPower_eq_taylor_gaussianHeat (T : Module.End ℝ ℝ[X
     finiteEndomorphismPower N t T p = taylor (t * a) (gaussianHeat (-(t * c)) p) := by
   have hA := isLowering_smul_derivative N a
   have hB := isLowering_smul_derivative_sq N (-c)
-  have hAB : Commute (a • derivative) ((-c) • derivative ^ 2 : Module.End ℝ ℝ[X]) :=
-    ((Commute.self_pow derivative 2).smul_left a).smul_right (-c)
   have hS : IsLowering N (a • derivative + (-c) • derivative ^ 2) := fun n hn q hq =>
     Submodule.add_mem _ (hA n hn q hq) (hB n hn q hq)
   have hpmem := mem_degreeLT_of_natDegree_le hp
   have hagree : ∀ q ∈ degreeLT ℝ (N + 1),
       finiteEndomorphismLog N T q =
-        (a • derivative + (-c) • derivative ^ 2 : Module.End ℝ ℝ[X]) q := by
-    intro q hq
-    rw [hlog q (natDegree_le_of_mem_degreeLT' hq), LinearMap.add_apply, LinearMap.smul_apply,
-      LinearMap.smul_apply, pow_two, mul_apply_eq_comp, smul_eq_C_mul, smul_eq_C_mul, C_neg]
-    ring
-  have hdeg : (finiteEndomorphismExp N t ((-c) • derivative ^ 2) p).natDegree ≤ N := by
-    refine natDegree_le_of_mem_degreeLT' ?_
-    rw [← coe_exp_smul_degreeRestriction hB t ⟨p, hpmem⟩]
-    exact Subtype.property _
+        (a • derivative + (-c) • derivative ^ 2 : Module.End ℝ ℝ[X]) q := fun q hq => by
+    simp [hlog q (natDegree_le_of_mem_degreeLT' hq), pow_two, smul_eq_C_mul, sub_eq_add_neg]
+  have hdeg : (finiteEndomorphismExp N t ((-c) • derivative ^ 2) p).natDegree ≤ N :=
+    natDegree_le_of_mem_degreeLT' (coe_exp_smul_degreeRestriction hB t ⟨p, hpmem⟩ ▸ Subtype.prop _)
   rw [finiteEndomorphismPower_apply_eq_exp, finiteEndomorphismExp_congr hS.mapsTo hagree t hpmem,
-    finiteEndomorphismExp_add_apply hA hB hAB t hpmem,
+    finiteEndomorphismExp_add_apply hA hB
+      (((Commute.self_pow derivative 2).smul_left a).smul_right (-c)) t hpmem,
     finiteEndomorphismExp_smul_derivative N t a hdeg,
     finiteEndomorphismExp_smul_derivative_sq N t c hp]
 

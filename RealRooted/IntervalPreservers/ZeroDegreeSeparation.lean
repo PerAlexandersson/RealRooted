@@ -28,28 +28,22 @@ theorem exists_zero_degree_separator (J : Set ℝ) (a b : ℝ)
       (∀ p : ℝ[X], p.Monic → 0 < p.natDegree → IsRealRootedIn (Icc (0 : ℝ) 1) p →
         IsRealRootedIn J (S p)) ∧ ¬ (S 1).Splits := by
   let T : ℝ[X] →ₗ[ℝ] ℝ[X] := (lcoeff ℝ 0).smulRight (X ^ 2 + 1)
-  have hTdeg (p : ℝ[X]) : (T p).natDegree ≤ 2 := by
-    change (p.coeff 0 • (X ^ 2 + 1 : ℝ[X])).natDegree ≤ 2
-    exact (natDegree_smul_le _ _).trans (by compute_degree)
-  obtain ⟨hQm, hQd, hQr, hQs⟩ := extensionQuadratic_data
-  obtain ⟨R, hRdeg, hReq, hRpass⟩ :=
-    exists_all_degree_extension 0 T hTdeg extensionQuadratic hQm hQd hQr hQs
+  have hTdeg (p : ℝ[X]) : (T p).natDegree ≤ 2 :=
+    (natDegree_smul_le (p.coeff 0) (X ^ 2 + 1 : ℝ[X])).trans (by compute_degree)
+  obtain ⟨R, hRdeg, hReq, hRpass⟩ := exists_all_degree_extension 0 T hTdeg extensionQuadratic
+    extensionQuadratic_data.1 extensionQuadratic_data.2.1 extensionQuadratic_data.2.2.1
+    extensionQuadratic_data.2.2.2
   let S := (affineOutput (b - a)⁻¹ (-a / (b - a))).comp R
-  have hS (p : ℝ[X]) : S p = affineOutput (b - a)⁻¹ (-a / (b - a)) (R p) := rfl
-  have hSdeg (p : ℝ[X]) : (S p).natDegree ≤ 2 :=
-    (affineOutput_degree_le _ _ _).trans (hRdeg p)
-  refine ⟨S, rank_le_three_of_degree_le_two S hSdeg, hSdeg, ?_, ?_⟩
-  · intro p hpm hpd hpr
-    exact (rooted_target_rescale a b hab
-      ((hRpass p hpm hpd hpr).mono (fun _ hx => ⟨hx.1.le, hx.2.le⟩))).mono hJ
-  · have hRbad : ¬ (R 1).Splits := by
-      rw [hReq 1 (by simp)]
-      have hT1 : T 1 = X ^ 2 + 1 := by simp [T]
-      rw [hT1]
-      simpa using (quadraticPoly_not_splits_of_discrim_neg
-        (a := (1 : ℝ)) (b := 0) (c := 1) one_ne_zero (by norm_num [discrim]))
-    exact not_splits_comp_affine hRbad (b - a)⁻¹ (-a / (b - a))
-      (inv_ne_zero (sub_ne_zero.mpr (ne_of_gt hab)))
+  have hSdeg (p : ℝ[X]) : (S p).natDegree ≤ 2 := (affineOutput_degree_le _ _ _).trans (hRdeg p)
+  have hRbad : ¬ (R 1).Splits := by
+    rw [hReq 1 (by simp)]
+    simpa [T] using (quadraticPoly_not_splits_of_discrim_neg
+      (a := (1 : ℝ)) (b := 0) (c := 1) one_ne_zero (by norm_num [discrim]))
+  exact ⟨S, rank_le_three_of_degree_le_two S hSdeg, hSdeg, fun p hpm hpd hpr =>
+    (rooted_target_rescale a b hab
+      ((hRpass p hpm hpd hpr).mono fun _ hx => ⟨hx.1.le, hx.2.le⟩)).mono hJ,
+    not_splits_comp_affine hRbad (b - a)⁻¹ (-a / (b - a))
+      (inv_ne_zero (sub_ne_zero.mpr (ne_of_gt hab)))⟩
 
 /-- The real rank-three separation construction covers every missed input
 degree, including zero and one (`t:sharp`). Filtration is required only
