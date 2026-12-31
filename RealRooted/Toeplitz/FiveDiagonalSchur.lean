@@ -399,15 +399,9 @@ theorem roots_charpoly_fiveDiagonalCoeff_mem_Ioo (d a s m M : ℝ) (has : a ≠ 
     ∀ x ∈ (laurentSection (fiveDiagonalCoeff d a s) n).charpoly.roots, m < x ∧ x < M := by
   intro x hx
   set T := laurentSection (fiveDiagonalCoeff d a s) n
-  have hdet : (Matrix.scalar (Fin n) x - T).det = 0 := by
-    rw [← Matrix.eval_charpoly]
-    exact (mem_roots (Matrix.charpoly_monic T).ne_zero).1 hx
-  obtain ⟨v, hv, hTv⟩ := Matrix.exists_mulVec_eq_zero_iff.2 hdet
-  have hTv' : T *ᵥ v = x • v := by
-    rw [Matrix.sub_mulVec, sub_eq_zero] at hTv
-    rw [← hTv]
-    ext i
-    simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
+  obtain ⟨v, hv, hTv⟩ := Matrix.exists_mulVec_eq_zero_iff.2
+    ((Matrix.eval_charpoly T x).symm.trans ((mem_roots (Matrix.charpoly_monic T).ne_zero).1 hx))
+  have hTv' : T *ᵥ v = x • v := by simpa [Matrix.sub_mulVec, sub_eq_zero, eq_comm] using hTv
   obtain ⟨hP0, h2, h1⟩ := autocorrelation_ineq v hv
   have hq := dotProduct_fiveDiagonal d a s v
   have hvv : v ⬝ᵥ v = ∑' m, zext v m * zext v (m + 0) :=

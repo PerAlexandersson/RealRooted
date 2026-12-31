@@ -150,19 +150,13 @@ private theorem coeff_zero_shift (hne : ∀ n, v n ≠ 0)
   | succ k =>
       by_cases hkn : k ≤ n
       · have htail : n + 2 - (k + 1) = (n - k) + 1 := by lia
-        have hcast : ((n - k : ℕ) : ℝ) = (n : ℝ) - k := Nat.cast_sub hkn
         simp only [shiftedCoeff, show 1 ≤ k + 1 by lia, ite_true,
           Nat.add_sub_cancel, weightCoeff, ite_eq_left hkn, commonFactor]
         field_simp [hne]
-        rw [htail, hstep (n - k), hstep k, hcast]
-        have harg : (n : ℝ) + 1 - ((k + 1 : ℕ) : ℝ) = (n : ℝ) - k := by
-          push_cast; ring
-        rw [harg]
-        simp only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
+        rw [htail, hstep (n - k), hstep k]
+        push_cast [Nat.cast_sub hkn, add_sub_cancel_right, add_sub_add_right_eq_sub]
         ring
       · obtain rfl : k = n + 1 := by lia
-        have hz : (n : ℝ) + 1 - ((n + 1 + 1 : ℕ) : ℝ) = -1 := by push_cast; ring
-        rw [hz]
         simp [shiftedCoeff, weightCoeff, stepFactor]
 
 private theorem coeff_zero_shift_two (hne : ∀ n, v n ≠ 0)

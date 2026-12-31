@@ -195,16 +195,9 @@ theorem isPFPolynomial_movingSquareRows {c : ℝ} (hc : -2 ≤ c) :
       by_cases h : 0 < ((n + 2 : ℕ) : ℝ) + c
       · exact (isPFPolynomial_movingSquareRows hc (n + 2)).eulerBidiagonal_step h.le h.le
           (mul_pos h h)
-      · have hn : n = 0 := by
-          by_contra hn
-          have : (1 : ℝ) ≤ n := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn
-          push_cast at h
-          linarith
-        subst hn
-        have hc' : c = -2 := by
-          push_cast at h
-          linarith
-        subst hc'
+      · push_cast at h
+        obtain rfl : n = 0 := Nat.le_zero.1 (by exact_mod_cast (by linarith : (n : ℝ) ≤ 0))
+        obtain rfl : c = -2 := by linarith
         rw [← movingSquareRows_succ]
         exact isPFPolynomial_neg_two_three
 

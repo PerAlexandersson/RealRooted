@@ -48,20 +48,15 @@ theorem prescribed_zero_two_values (n : ℕ)
         let q := X ^ a * (X - 1) ^ b * (X - C (s : ℂ)) ^ i * (X - C (t : ℂ)) ^ j
         extend n T q ≠ 0 ∧ (extend n T q).IsRoot z := by
   obtain ⟨q, hqm, hqr, hpq, hqd⟩ := exists_real_source_input p.val hpm hpr
-  have hUq : realInputRestriction n T q = T p := by
-    change extend n T (complexify q) = T p
-    rw [← hpq, extend_coe]
+  have hUq : realInputRestriction n T q = T p :=
+    (congrArg (extend n T) hpq).symm.trans (extend_coe n T p)
   obtain ⟨r, hrm, hrd, hrr, hrne, hrz, hrcard⟩ :=
     exists_complex_zero_two_interior n (realInputRestriction n T) q hqm (hqd.trans hpd) hqr z
       (by rwa [hUq]) (by rwa [hUq])
-  obtain ⟨a, b, i, j, hsum, s, hs, t, ht, heq⟩ :=
+  obtain ⟨a, b, i, j, hsum, s, hs, t, ht, rfl⟩ :=
     eq_twoValue_of_interior_card_le_two r hrr hrm hrcard
   refine ⟨a, b, i, j, hsum.trans hrd, s, hs, t, ht, ?_⟩
-  have heqc : complexify r = X ^ a * (X - 1) ^ b *
-      (X - C (s : ℂ)) ^ i * (X - C (t : ℂ)) ^ j := by rw [heq]; simp [complexify]
-  change extend n T (complexify r) ≠ 0 at hrne
-  change (extend n T (complexify r)).IsRoot z at hrz
-  exact heqc ▸ And.intro hrne hrz
+  simpa [complexify, realInputRestriction] using And.intro hrne hrz
 
 /-- Failure to realize the prescribed zero with one interior value is
 stated directly on the original test family (`lem:moveZero`, part ii). -/

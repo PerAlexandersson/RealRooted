@@ -338,23 +338,18 @@ theorem exists_dominant_conj_pair_one {k : ℕ} (hk : 2 ≤ k) {b : ℝ}
       ∀ w, (trinomial 0 1 k 1 (b : ℂ) 1).IsRoot w → w ≠ z → w ≠ star z → ‖z‖ < ‖w‖ := by
   have hb : b ≠ 0 := by
     rintro rfl
-    rw [zero_pow (by lia), mul_zero] at hsign
-    exact lt_irrefl _ hsign
+    simp [show k ≠ 0 by lia] at hsign
   refine exists_dominant_root_core one_ne_zero (by lia) (Nat.coprime_one_left k) hb
     (fun x hxk hx => one_lt_abs_of_signed (by lia) hsign hxk hx) fun x hxk hx => ?_
   exfalso
-  have hK1 : (0 : ℝ) < ((k - 1 : ℕ) : ℝ) := by exact_mod_cast (by lia : 0 < k - 1)
   have habs : |b| * |x| = 1 + x ^ k := by
     rw [← abs_mul, show b * x = -(1 + x ^ k) by linarith [pow_one x], abs_neg,
       abs_of_pos (by linarith)]
   have hpow : |b| ^ k * x ^ k = (1 + x ^ k) ^ k := by
     rw [← habs, mul_pow, pow_abs x, abs_of_pos hxk]
-  have h := crit_mul_le hk hxk.le
-  rw [← hpow] at h
-  have h' : (k : ℝ) ^ k ≤ ((k - 1 : ℕ) : ℝ) ^ (k - 1) * |b| ^ k :=
-    le_of_mul_le_mul_right (by linarith) hxk
-  rw [lt_div_iff₀ (pow_pos hK1 _)] at hcrit
-  linarith
+  have h := hpow.symm ▸ crit_mul_le hk hxk.le
+  rw [lt_div_iff₀ (pow_pos (Nat.cast_pos.2 (by lia)) _)] at hcrit
+  linarith [mul_lt_mul_of_pos_right hcrit hxk]
 
 /-- **Dominant smallest conjugate pair, all coprime lags.** The common form of
 `exists_dominant_conj_pair` and `exists_dominant_conj_pair_one`: the critical bound is only
@@ -507,23 +502,17 @@ theorem roots_nodup_card_norm_of_zero_middle {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (h
   classical
   have hp0 := trinomial_ne_zero hℓ hℓk 0 a
   have hroot (z : ℂ) (hz : z ∈ (trinomial 0 ℓ k 1 0 a).roots) : a * z ^ k = -1 := by
-    have := (isRoot_of_mem_roots hz).eq_zero
-    rw [eval_trinomial] at this
-    linear_combination this
+    linear_combination (eval_trinomial ℓ k 0 a z).symm.trans (isRoot_of_mem_roots hz).eq_zero
   refine ⟨Multiset.nodup_iff_count_le_one.2 fun z => ?_,
     IsAlgClosed.card_roots_eq_natDegree.trans
-      (trinomial_natDegree (Nat.pos_of_ne_zero hℓ) hℓk ha), fun z hz => ?_⟩
-  · rw [count_roots]
-    by_contra h
-    have hz := (one_lt_rootMultiplicity_iff_isRoot hp0).mp (not_le.mp h)
-    have hz' := hroot z ((mem_roots hp0).2 hz.1)
-    have hd := mul_eval_derivative_trinomial ℓ k a 0 z
-    rw [hz.2.eq_zero, mul_zero, mul_zero, zero_mul, zero_add, mul_assoc, hz'] at hd
-    have hk0 : (k : ℂ) ≠ 0 := by exact_mod_cast (by lia : k ≠ 0)
-    exact hk0 (by linear_combination hd)
-  · have h := congrArg norm (hroot z hz)
-    rw [norm_mul, norm_pow, norm_neg, norm_one] at h
-    linarith
+      (trinomial_natDegree (Nat.pos_of_ne_zero hℓ) hℓk ha), fun z hz => by
+      rw [mul_comm, ← norm_pow, ← norm_mul, hroot z hz, norm_neg, norm_one]⟩
+  rw [count_roots]
+  by_contra h
+  have hz := (one_lt_rootMultiplicity_iff_isRoot hp0).mp (not_le.mp h)
+  refine absurd (by linear_combination mul_eval_derivative_trinomial ℓ k a 0 z -
+    z * hz.2.eq_zero + (k : ℂ) * hroot z ((mem_roots hp0).2 hz.1) : (k : ℂ) = 0)
+    (Nat.cast_ne_zero.2 (by lia))
 
 /-- **Nondegeneracy of proportional roots.** If `u` and `c u` are roots of
 `1 + b t^ℓ + a t^k` at two parameter values where `a u^k` differs, and the lags are

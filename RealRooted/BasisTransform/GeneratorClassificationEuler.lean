@@ -203,20 +203,15 @@ private theorem splits_euler_of_simple {f q₁ q₂ : ℝ[X]} {s γ : ℝ} (hs :
       q₂ * derivative (derivative f))).leadingCoeff) :
     (C (1 + s * γ) * f + C s * (q₁ * derivative f +
       q₂ * derivative (derivative f))).Splits := by
-  by_cases h2 : f.natDegree ≤ 1
+  rcases le_or_gt f.natDegree 1 with h2 | h2
   · exact Splits.of_natDegree_le_one (by lia)
-  push Not at h2
   have hd' : (derivative f).natDegree = f.natDegree - 1 := natDegree_derivative f
-  have hlc' : 0 < (derivative f).leadingCoeff := HasPosLeadingCoeff.derivative hflc (by lia)
-  refine splits_of_eval_mul_derivative_neg hf.derivative (by lia) (mul_pos hlc hlc')
-    fun ρ hρ => ?_
-  have hfρ : f.eval ρ ≠ 0 := fun h0 => hsimple ρ h0 hρ
-  have hlag : (derivative (derivative f)).eval ρ * f.eval ρ < 0 := by
-    simpa [hρ.eq_zero] using deriv2_mul_lt_deriv_sq_at_non_root hf (by lia) hfρ
-  have hq := hq₂ (by lia) ρ hρ
-  simp only [eval_add, eval_mul, eval_C, hρ.eq_zero, mul_zero, zero_add]
-  nlinarith [mul_neg_of_pos_of_neg hγ hlag, mul_nonneg hs (mul_nonneg (neg_nonneg.mpr hq)
-    (sq_nonneg ((derivative (derivative f)).eval ρ)))]
+  refine splits_of_eval_mul_derivative_neg hf.derivative (by lia)
+    (mul_pos hlc (HasPosLeadingCoeff.derivative hflc (by lia))) fun ρ hρ => ?_
+  have hlag := deriv2_mul_lt_deriv_sq_at_non_root hf (by lia) fun h0 => hsimple ρ h0 hρ
+  simp only [eval_add, eval_mul, eval_C, hρ.eq_zero, mul_zero, zero_add] at hlag ⊢
+  nlinarith [mul_lt_mul_of_pos_left hlag hγ, mul_nonneg hs (mul_nonneg (neg_nonneg.mpr
+    (hq₂ (by lia) ρ hρ)) (sq_nonneg ((derivative (derivative f)).eval ρ)))]
 
 /-- **Euler step, splitting.** The Euler step `1 + s L` maps every standard polynomial rooted
 in `S` to a split polynomial, when `q₂ ≤ 0` on `S`, the critical points of polynomials rooted

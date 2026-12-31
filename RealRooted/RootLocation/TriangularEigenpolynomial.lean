@@ -90,11 +90,6 @@ private theorem degree_lt_of_degree_lt_succ_of_coeff {p : K[X]} {n : ℕ}
   · rwa [← h]
   · exact hp m h
 
-private theorem degree_lt_succ_of_degree_lt {p : K[X]} {n : ℕ} (hp : p.degree < n) :
-    p.degree < ↑(n + 1) := by
-  rw [degree_lt_iff_coeff_zero] at hp ⊢
-  exact fun m hm => hp m (by lia)
-
 private theorem degree_lt_succ_of_natDegree_le {p : K[X]} {n : ℕ} (hp : p.natDegree ≤ n) :
     p.degree < ↑(n + 1) := by
   rw [degree_lt_iff_coeff_zero]
@@ -169,27 +164,18 @@ theorem eq_zero_of_apply_eq_smul (hT : IsTriangularOperator T) {μ : K} {n : ℕ
 theorem exists_apply_sub_smul_eq (hT : IsTriangularOperator T) {μ : K} {n : ℕ}
     (hμ : ∀ j < n, diagEntry T j ≠ μ) {q : K[X]} (hq : q.degree < n) :
     ∃ p : K[X], p.degree < n ∧ T p - μ • p = q := by
-  induction n generalizing q with
-  | zero => exact ⟨0, by simp, by simp [eq_zero_of_degree_lt_zero hq]⟩
-  | succ n ih =>
-    have hne : diagEntry T n - μ ≠ 0 := sub_ne_zero.2 (hμ n (by lia))
-    obtain ⟨c, hc⟩ : ∃ c : K, c = q.coeff n / (diagEntry T n - μ) := ⟨_, rfl⟩
-    have hcX : (C c * X ^ n).degree < ↑(n + 1) :=
-      degree_lt_succ_of_natDegree_le (natDegree_C_mul_X_pow_le c n)
-    have hr : (q - (T (C c * X ^ n) - μ • (C c * X ^ n))).degree < ↑(n + 1) :=
-      (degree_sub_le _ _).trans_lt (max_lt hq ((degree_sub_le _ _).trans_lt
-        (max_lt (hT.degree_apply_lt hcX) ((degree_smul_le _ _).trans_lt hcX))))
-    have hcoeff : (q - (T (C c * X ^ n) - μ • (C c * X ^ n))).coeff n = 0 := by
-      have hc' : (diagEntry T n - μ) * c = q.coeff n := by rw [hc]; field_simp
-      rw [coeff_sub, coeff_sub, hT.coeff_apply_of_degree_lt_succ hcX,
-        AddMonoidAlgebra.coeff_smul_apply, coeff_C_mul, coeff_X_pow_self, mul_one, smul_eq_mul]
-      linear_combination -hc'
-    obtain ⟨p, hp, hpq⟩ := ih (fun j hj => hμ j (by lia))
-      (degree_lt_of_degree_lt_succ_of_coeff hr hcoeff)
-    refine ⟨C c * X ^ n + p, (degree_add_le _ _).trans_lt
-      (max_lt hcX (degree_lt_succ_of_degree_lt hp)), ?_⟩
-    rw [map_add, smul_add]
-    linear_combination hpq
+  have hmem (x : K[X]) (hx : x ∈ degreeLT K n) :
+      (T - μ • LinearMap.id : K[X] →ₗ[K] K[X]) x ∈ degreeLT K n := by
+    have h := mem_degreeLT.1 hx
+    exact mem_degreeLT.2 ((degree_sub_le _ _).trans_lt
+      (max_lt (hT.degree_apply_lt h) ((degree_smul_le _ _).trans_lt h)))
+  have : FiniteDimensional K (degreeLT K n) := (degreeLTEquiv K n).symm.finiteDimensional
+  have hinj : Function.Injective ((T - μ • LinearMap.id : K[X] →ₗ[K] K[X]).restrict hmem) := by
+    refine (injective_iff_map_eq_zero _).2 fun x hx => Subtype.ext ?_
+    exact hT.eq_zero_of_apply_eq_smul hμ (mem_degreeLT.1 x.2)
+      (sub_eq_zero.1 (congrArg Subtype.val hx))
+  obtain ⟨x, hx⟩ := LinearMap.surjective_of_injective hinj ⟨q, mem_degreeLT.2 hq⟩
+  exact ⟨x, mem_degreeLT.1 x.2, congrArg Subtype.val hx⟩
 
 /-- **Triangular eigenpolynomial, existence.** If `λ_j ≠ λ_n` for all `j < n`, then `T` has a
 monic eigenpolynomial of degree `n` for the eigenvalue `λ_n`. -/

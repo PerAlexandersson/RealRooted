@@ -336,26 +336,21 @@ private lemma isTaylor2_sum_pow {d : ℕ} {H : ℝ → ℝ[X]} {r : Fin d → �
     (hH : ∀ᶠ t in 𝓝 t₀, H t = ∏ i, (X - C (r i t)))
     (hc : ∀ j, IsTaylor2 t₀ fun t ↦ (H t).coeff j) (m : ℕ) :
     IsTaylor2 t₀ fun t ↦ ∑ i, r i t ^ m := by
-  have he : ∀ n, IsTaylor2 t₀ fun t ↦ (univ.val.map fun i ↦ r i t).esymm n := by
-    intro n
+  have he (n : ℕ) : IsTaylor2 t₀ fun t ↦ (univ.val.map fun i ↦ r i t).esymm n := by
     by_cases hn : n ≤ d
-    · refine ((isTaylor2_const t₀ ((-1) ^ n)).mul (hc (d - n))).congr ?_
-      filter_upwards [hH] with t ht
-      rw [esymm_eq_coeff_prod _ hn, ht]
+    · exact ((isTaylor2_const t₀ ((-1) ^ n)).mul (hc (d - n))).congr
+        (hH.mono fun t ht ↦ by rw [esymm_eq_coeff_prod _ hn, ht])
     · refine (isTaylor2_const t₀ 0).congr (Eventually.of_forall fun t ↦ ?_)
-      rw [Multiset.esymm_of_card_lt (by simp only [Multiset.card_map, Finset.card_val,
-        Finset.card_univ, Fintype.card_fin]; lia)]
-  induction m using Nat.strong_induction_on with
-  | _ m ih =>
-    rcases Nat.eq_zero_or_pos m with rfl | hm
-    · simpa using isTaylor2_const t₀ (d : ℝ)
-    · refine (((isTaylor2_const t₀ ((-1) ^ (m + 1) * m)).mul (he m)).sub
-        (IsTaylor2.sum {a ∈ antidiagonal m | a.1 ∈ Set.Ioo 0 m} fun (a : ℕ × ℕ) ha ↦
-          ((isTaylor2_const t₀ ((-1) ^ a.1)).mul (he a.1)).mul (ih a.2 ?_))).congr
-        (Eventually.of_forall fun t ↦ ?_)
-      · simp only [Finset.mem_filter, Finset.mem_antidiagonal, Set.mem_Ioo] at ha
-        lia
-      · exact (sum_pow_eq_newton (fun i ↦ r i t) hm).symm
+      rw [Multiset.esymm_of_card_lt (by simpa using not_le.1 hn)]
+  refine Nat.strong_induction_on m fun m ih ↦ ?_
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · simpa using isTaylor2_const t₀ (d : ℝ)
+  · refine (((isTaylor2_const t₀ ((-1) ^ (m + 1) * m)).mul (he m)).sub
+      (IsTaylor2.sum {a ∈ antidiagonal m | a.1 ∈ Set.Ioo 0 m} fun (a : ℕ × ℕ) ha ↦
+        ((isTaylor2_const t₀ ((-1) ^ a.1)).mul (he a.1)).mul (ih a.2 ?_))).congr
+      (Eventually.of_forall fun t ↦ (sum_pow_eq_newton (fun i ↦ r i t) hm).symm)
+    simp only [Finset.mem_filter, Finset.mem_antidiagonal, Set.mem_Ioo] at ha
+    lia
 
 /-- Sums of a fixed polynomial over the roots inherit second-order Taylor bounds. -/
 private lemma isTaylor2_sum_eval {d : ℕ} {H : ℝ → ℝ[X]} {r : Fin d → ℝ → ℝ} {t₀ : ℝ}

@@ -405,23 +405,17 @@ theorem iteratedDeriv_mixture_comp {θ : ℝ} (a : Fin k → ℝ) {lam : Fin k �
   have hS : ∀ x, -(quadA θ).eval (φ x) / (φ x ^ θ * φ x) ≠ 0 := fun x ↦
     div_ne_zero (neg_ne_zero.mpr (eval_quadA_pos hθ hθ2 _).ne')
       (mul_pos (Real.rpow_pos_of_pos (hpos x) θ) (hpos x)).ne'
-  have hφd : ∀ x, HasDerivAt φ (-(quadA θ).eval (φ x) / (φ x ^ θ * φ x))⁻¹ x := fun x ↦
-    HasDerivAt.of_local_left_inverse hφ.continuousAt (hasDerivAt_slice (hpos x)) (hS x)
-      (Filter.Eventually.of_forall hinv)
+  have key {F G : ℝ → ℝ}
+      (h : ∀ x, HasDerivAt F (-(quadA θ).eval (φ x) / (φ x ^ θ * φ x) * G (φ x)) (φ x)) :
+      deriv (fun x ↦ F (φ x)) = fun x ↦ G (φ x) := funext fun x ↦
+    ((h x).scomp x (HasDerivAt.of_local_left_inverse hφ.continuousAt (hasDerivAt_slice (hpos x))
+      (hS x) (Filter.Eventually.of_forall hinv))).deriv.trans (inv_mul_cancel_left₀ (hS x) _)
   induction n with
-  | zero =>
-    rw [iteratedDeriv_one]
-    funext x
-    have h := (hasDerivAt_mixture a hθ hθ2 hlam (hpos x)).comp x (hφd x)
-    rw [mul_right_comm, mul_inv_cancel₀ (hS x), one_mul] at h
-    exact h.deriv
+  | zero => exact iteratedDeriv_one.trans (key fun x ↦ hasDerivAt_mixture a hθ hθ2 hlam (hpos x))
   | succ n ih =>
     rw [iteratedDeriv_succ, ih]
-    funext x
-    have h := (hasDerivAt_derivFn a lam n (hpos x) (eval_poleProd_pos hlam (hpos x)).ne'
-      (eval_quadA_pos hθ hθ2 _).ne').comp x (hφd x)
-    rw [mul_right_comm, mul_inv_cancel₀ (hS x), one_mul] at h
-    exact h.deriv
+    exact key fun x ↦ hasDerivAt_derivFn a lam n (hpos x) (eval_poleProd_pos hlam (hpos x)).ne'
+      (eval_quadA_pos hθ hθ2 _).ne'
 
 /-- **Inverse derivatives along the slice** (issue #2736, Section 3): for `0 < θ < 2` and
 positive `λⱼ`, the slice has a continuous positive inverse `v(x)`, and for every `m = n + 1 ≥ 1`,

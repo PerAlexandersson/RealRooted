@@ -204,25 +204,20 @@ private theorem morrisFactor_mem_prefixCone {K : Type*} [Field K] (m : ℕ) (i :
     (h : IteratedLaurentSeries.coeffAt (m + 1) δ (morrisFactor K m i) ≠ 0) :
     δ ∈ prefixCone (m + 1) := by
   rw [IteratedLaurentSeries.coeffAt_succ] at h
-  rcases lt_or_ge (δ (Fin.last m)) 0 with hneg | hnn
-  · rw [morrisFactor_coeff_of_neg m i hneg, map_zero] at h
-    exact (h rfl).elim
-  obtain ⟨s, hs⟩ : ∃ s : ℕ, δ (Fin.last m) = s := ⟨_, (Int.toNat_of_nonneg hnn).symm⟩
+  obtain ⟨s, hs⟩ := Int.eq_ofNat_of_zero_le (le_of_not_gt fun hneg =>
+    h (by rw [morrisFactor_coeff_of_neg m i hneg, map_zero]))
   rw [hs, morrisFactor_coeff, IteratedLaurentSeries.coeffAt_C_mul,
     ← mul_one (IteratedLaurentSeries.monomial m _),
     IteratedLaurentSeries.coeffAt_monomial_mul, IteratedLaurentSeries.coeffAt_one] at h
-  have hδ (j : Fin m) : δ j.castSucc = (Pi.single i (-(s : ℤ)) : Fin m → ℤ) j := by
+  have hδ : (fun j => δ j.castSucc) = (Pi.single i (-(s : ℤ)) : Fin m → ℤ) := by
     by_contra hne
-    have hne' : (fun j => δ j.castSucc) - (Pi.single i (-(s : ℤ)) : Fin m → ℤ) ≠ 0 :=
-      fun h0 => hne (sub_eq_zero.mp (congrFun h0 j))
-    simp only [hne', ↓reduceIte, mul_zero, ne_eq, not_true_eq_false] at h
+    simp only [sub_eq_zero, hne, ↓reduceIte, mul_zero, ne_eq, not_true_eq_false] at h
   refine mem_prefixCone.mpr fun k => ?_
   rw [prefix_succ, hs]
-  simp only [hδ]
+  simp only [congrFun hδ]
   rw [sum_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj, ite_self])
     (fun h => (h (mem_univ i)).elim), Pi.single_eq_same]
-  have := i.isLt
-  split_ifs <;> lia
+  split_ifs <;> lia [i.isLt]
 
 private theorem morrisNormalizedWeight_mem_prefixCone {K : Type*} [Field K] (m : ℕ) :
     ∀ γ, IteratedLaurentSeries.coeffAt m γ (morrisNormalizedWeight K m) ≠ 0 →

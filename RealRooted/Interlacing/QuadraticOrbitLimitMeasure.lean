@@ -121,22 +121,17 @@ private lemma limitMoment_series_identity (ρ : ℝ) :
           PowerSeries.X * PowerSeries.mk (quadraticOrbitLimitMoment ρ) ^ 2) +
         PowerSeries.X * d⁄dX (PowerSeries.C ρ * PowerSeries.mk (quadraticOrbitLimitMoment ρ) -
           PowerSeries.X * PowerSeries.mk (quadraticOrbitLimitMoment ρ) ^ 2))) = 0 := by
+  set N := PowerSeries.mk (quadraticOrbitLimitMoment ρ)
   have h := congrArg (PowerSeries.rescale (-1 : ℝ)) (quadraticOrbitLimitNewtonSum_series_identity ρ)
-  have hN : PowerSeries.rescale (-1 : ℝ) (PowerSeries.mk (quadraticOrbitLimitNewtonSum ρ)) =
-      PowerSeries.mk (quadraticOrbitLimitMoment ρ) := by
-    rw [PowerSeries.rescale_mk]
-    congr 1
-    funext k
-    rw [quadraticOrbitLimitMoment_eq]
+  have hN : PowerSeries.rescale (-1 : ℝ) (PowerSeries.mk (quadraticOrbitLimitNewtonSum ρ)) = N := by
+    ext k
+    simp [N, quadraticOrbitLimitMoment_eq]
   have hB := limitMoment_shift ρ
   simp only [map_mul, map_add, map_sub, map_neg, map_one, rescale_neg_one_derivative,
     rescale_C, PowerSeries.rescale_neg_one_X, hN, sq, Derivation.leibniz, map_zero,
     PowerSeries.derivative_one, PowerSeries.derivative_X, PowerSeries.derivative_C,
     smul_eq_mul] at h ⊢
-  linear_combination h - (1 - PowerSeries.X * (PowerSeries.C ρ *
-    PowerSeries.mk (quadraticOrbitLimitMoment ρ) - PowerSeries.X *
-      (PowerSeries.mk (quadraticOrbitLimitMoment ρ) *
-        PowerSeries.mk (quadraticOrbitLimitMoment ρ)))) * hB
+  linear_combination h - (1 - PowerSeries.X * (PowerSeries.C ρ * N - PowerSeries.X * (N * N))) * hB
 
 private lemma coeff_succ_of_X_mul_eq_zero (B K : ℝ⟦X⟧)
     (h : PowerSeries.X * (B * (1 - PowerSeries.X * K) - (K + PowerSeries.X * d⁄dX K)) = 0)

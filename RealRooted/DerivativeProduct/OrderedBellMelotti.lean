@@ -142,21 +142,16 @@ private theorem coeff_kernel_sum (m : ℕ) :
 
 private theorem melottiDefect_eq_zero (p : ℕ) : melottiDefect p = 0 := by
   induction p with
-  | zero =>
-    simp [melottiDefect, melottiPolynomial, orderedBellLogKernel]
+  | zero => simp [melottiDefect, melottiPolynomial, orderedBellLogKernel]
   | succ p ih =>
-    have hshift : ∀ x, (melottiDefect (p + 1)).eval (x + 1) = (melottiDefect (p + 1)).eval x := by
-      intro x
+    have hshift (x : ℝ) :
+        (melottiDefect (p + 1)).eval (x + 1) = (melottiDefect (p + 1)).eval x := by
       have h0 : (melottiDefect p).eval x = 0 := by rw [ih, eval_zero]
       simp only [melottiDefect, eval_sub, eval_finsetSum, eval_mul, eval_C] at h0 ⊢
-      rw [Finset.Nat.sum_antidiagonal_succ, Finset.Nat.sum_antidiagonal_succ]
-      simp only [eval_melottiPolynomial_shift]
+      simp only [Finset.Nat.sum_antidiagonal_succ, eval_melottiPolynomial_shift,
+        melottiPolynomial.eq_1, eval_one, mul_sub, Finset.sum_sub_distrib]
       push_cast
       rw [show ((p : ℝ) + 1 + 1) = p + 2 by ring, eval_derivative_X_mul_shift]
-      have he : (melottiPolynomial 0).eval (x + 1) = (melottiPolynomial 0).eval x := by
-        simp [melottiPolynomial]
-      rw [he]
-      simp only [mul_sub, Finset.sum_sub_distrib]
       linear_combination -h0
     rw [eq_C_of_eval_add_one hshift]
     simp only [melottiDefect, eval_sub, eval_finsetSum, eval_mul, eval_C,
@@ -229,18 +224,13 @@ private theorem one_add_orderedBellLimitMap (u : ℝ) :
 private theorem integral_exp_mul_sin (u : ℝ) :
     ∫ x in (0 : ℝ)..1, Real.exp (u * x) * Real.sin (Real.pi * x) =
       Real.pi * (1 + Real.exp u) / (u ^ 2 + Real.pi ^ 2) := by
-  have hD : 0 < u ^ 2 + Real.pi ^ 2 := by positivity
   have hderiv : ∀ x ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun x => Real.exp (u * x) *
       (u * Real.sin (Real.pi * x) - Real.pi * Real.cos (Real.pi * x)) / (u ^ 2 + Real.pi ^ 2))
       (Real.exp (u * x) * Real.sin (Real.pi * x)) x := by
     intro x _
-    have h1 : HasDerivAt (fun x => u * x) u x := by
-      simpa using (hasDerivAt_id x).const_mul u
-    have h2 : HasDerivAt (fun x => Real.pi * x) Real.pi x := by
-      simpa using (hasDerivAt_id x).const_mul Real.pi
-    have h := (h1.exp.mul ((h2.sin.const_mul u).sub (h2.cos.const_mul Real.pi))).div_const
-      (u ^ 2 + Real.pi ^ 2)
-    convert h using 1
+    have h2 := (hasDerivAt_id' x).const_mul Real.pi
+    convert (((hasDerivAt_id' x).const_mul u).exp.mul
+      ((h2.sin.const_mul u).sub (h2.cos.const_mul Real.pi))).div_const _ using 1
     simp only [Pi.sub_apply]
     field_simp
     ring

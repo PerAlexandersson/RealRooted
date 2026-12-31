@@ -420,21 +420,16 @@ private theorem deriv_identity {β K : ℝ} (p : ℝ[X]) {μ : ℂ} (hμ : μ �
   set V := affineOrderTwoV β K p
   have hk : HasDerivAt (fun ν : ℂ => (K : ℂ) * ν⁻¹) (K * -(μ ^ 2)⁻¹) μ :=
     (hasDerivAt_inv hμ).const_mul _
-  have hy : HasDerivAt (fun ν : ℂ => ν + K * ν⁻¹ - 2 * β) (1 + K * -(μ ^ 2)⁻¹) μ :=
-    ((hasDerivAt_id μ).add hk).sub_const _
-  have hf := ((hasDerivAt_id μ).sub hk).mul ((V.hasDerivAt_aeval _).comp μ hy)
+  have hf := ((hasDerivAt_id μ).sub hk).mul
+    ((V.hasDerivAt_aeval _).comp μ (((hasDerivAt_id μ).add hk).sub_const (2 * (β : ℂ))))
   have hg := ((p.hasDerivAt_aeval _).comp μ ((hasDerivAt_id μ).sub_const (β : ℂ))).sub
     ((p.hasDerivAt_aeval _).comp μ (hk.sub_const (β : ℂ)))
-  have hev : (fun ν : ℂ => (id ν - K * ν⁻¹) *
-      ((fun x => aeval x V) ∘ fun ν : ℂ => ν + K * ν⁻¹ - 2 * β) ν) =ᶠ[nhds μ]
-      fun ν => ((fun x => aeval x p) ∘ fun ν : ℂ => id ν - β) ν -
-        ((fun x => aeval x p) ∘ fun ν : ℂ => K * ν⁻¹ - β) ν := by
+  have h := hf.unique (hg.congr_of_eventuallyEq (by
     filter_upwards [eventually_ne_nhds hμ] with ν hν
     obtain ⟨hs, hpr⟩ :=
       affineOrderTwo_charPoints (β := β) (K := K) (y := ν + K / ν - 2 * β) hν (by ring)
-    simpa [div_eq_mul_inv] using affineOrderTwoV_aeval hs hpr p
-  have h := hf.unique (hg.congr_of_eventuallyEq hev)
-  simp only [id, mul_one, div_eq_mul_inv, Pi.sub_apply, Function.comp_apply] at h ⊢
+    simpa [div_eq_mul_inv] using affineOrderTwoV_aeval hs hpr p))
+  simp only [id, mul_one, div_eq_mul_inv, Pi.add_apply, Pi.sub_apply, Function.comp_apply] at h ⊢
   linear_combination h
 
 /-- At an endpoint `2 c - 2 β` of `I` (`c ^ 2 = K`), the divided difference `V_p` is the

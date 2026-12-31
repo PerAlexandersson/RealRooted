@@ -92,19 +92,10 @@ private lemma mul_cos_mul_sin_le {m₁ m₂ : ℝ} (h₂ : 0 < m₂) (h₁₂ : 
   have hc1 : Real.cos m₁ ≤ Real.cos (m₁ - m₂) :=
     Real.cos_le_cos_of_nonneg_of_le_pi hd0.le (by linarith) (by linarith)
   have hc0 : 0 < Real.cos m₁ := Real.cos_pos_of_mem_Ioo ⟨by linarith, h₁⟩
-  have hs2 : Real.sin m₂ ≤ m₂ := Real.sin_le h₂.le
-  have e1 : m₂ * ((m₁ - m₂) * Real.cos (m₁ - m₂)) ≤ m₂ * Real.sin (m₁ - m₂) :=
-    mul_le_mul_of_nonneg_left htan.le h₂.le
-  have e2 : m₂ * (m₁ - m₂) * Real.cos m₁ ≤ m₂ * (m₁ - m₂) * Real.cos (m₁ - m₂) :=
-    mul_le_mul_of_nonneg_left hc1 (by positivity)
-  have e3 : (m₁ - m₂) * Real.cos m₁ * Real.sin m₂ ≤ (m₁ - m₂) * Real.cos m₁ * m₂ :=
-    mul_le_mul_of_nonneg_left hs2 (by positivity)
-  have hsd := Real.sin_sub m₁ m₂
-  have : m₂ * Real.cos m₂ * Real.sin m₁ - m₁ * Real.cos m₁ * Real.sin m₂ =
-      m₂ * Real.sin (m₁ - m₂) - (m₁ - m₂) * Real.cos m₁ * Real.sin m₂ := by
-    rw [hsd]
-    ring
-  nlinarith
+  rw [Real.sin_sub] at htan
+  nlinarith [mul_nonneg h₂.le (sub_nonneg.2 htan.le),
+    mul_nonneg (mul_nonneg h₂.le hd0.le) (sub_nonneg.2 hc1),
+    mul_nonneg (mul_nonneg hd0.le hc0.le) (sub_nonneg.2 (Real.sin_le h₂.le))]
 
 /-! ### The real system -/
 

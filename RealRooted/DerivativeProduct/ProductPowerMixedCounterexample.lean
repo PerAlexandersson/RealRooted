@@ -157,21 +157,16 @@ theorem isRealRootedIn_assocProduct_shift_self {r : ℝ} (hr : r ∈ Icc (3 / 4 
   rcases eq_or_ne r 1 with rfl | hr1
   · rw [assocProduct_shift_self_one]
     exact ((Splits.C 2).mul ((Splits.X_add_C 4).pow 2)).mul splits_quadratic_factor
-  · have hne : assocProduct 1 (X ^ 2 - C 20) ((X + C 5) ^ 2 - C r) ((X + C 5) ^ 2 - C r) ≠ 0 :=
-      derivProduct_ne_zero hw hA (assocCoeff_zero _ _) (assocCoeff_nonneg zero_le_one hA)
-        (intervalLevel_ne_zero r) (intervalLevel_ne_zero r)
-    have hdeg : (assocProduct 1 (X ^ 2 - C 20) ((X + C 5) ^ 2 - C r)
-        ((X + C 5) ^ 2 - C r)).natDegree = 4 := by
-      rw [assocProduct, natDegree_derivProduct hw hA (assocCoeff_zero _ _)
-        (assocCoeff_nonneg zero_le_one hA) (intervalLevel_ne_zero r) (intervalLevel_ne_zero r),
-        natDegree_intervalLevel]
-    have hsq : 0 < (1 - r) ^ 2 :=
-      (sq_nonneg _).lt_of_ne (pow_ne_zero 2 (sub_ne_zero.2 hr1.symm)).symm
-    obtain ⟨hr₁, hr₂⟩ := hr
-    refine splits_of_five_signs hne hdeg (x₀ := -5) (x₁ := -17 / 4) (x₂ := -4) (x₃ := 0)
-      (x₄ := 5) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_ ?_ ?_ ?_ ?_ <;>
+  · have hdeg : (assocProduct 1 (X ^ 2 - C 20) ((X + C 5) ^ 2 - C r)
+        ((X + C 5) ^ 2 - C r)).natDegree = 4 :=
+      (natDegree_derivProduct hw hA (assocCoeff_zero _ _) (assocCoeff_nonneg zero_le_one hA)
+        (intervalLevel_ne_zero r) (intervalLevel_ne_zero r)).trans (by rw [natDegree_intervalLevel])
+    refine splits_of_five_signs (ne_zero_of_natDegree_gt (n := 0) (by rw [hdeg]; lia)) hdeg
+      (x₀ := -5) (x₁ := -17 / 4) (x₂ := -4) (x₃ := 0) (x₄ := 5)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_ ?_ ?_ ?_ ?_ <;>
     rw [eval_assocProduct_shift_mixed] <;>
-    nlinarith [mul_nonneg (sub_nonneg.2 hr₁) (sub_nonneg.2 hr₂)]
+    nlinarith [mul_nonneg (sub_nonneg.2 hr.1) (sub_nonneg.2 hr.2),
+      sq_pos_iff.2 (sub_ne_zero.2 hr1.symm)]
 
 /-! ### Failure of the mixed endpoint product -/
 
