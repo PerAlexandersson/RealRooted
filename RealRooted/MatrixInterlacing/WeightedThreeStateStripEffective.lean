@@ -248,18 +248,13 @@ theorem weightedThreeStateAmplitude_weighted_gap_eq {r v e k : ℝ}
         (weightedThreeStateAmplitudeB r v (weightedThreeStateAmplitudeA e k))) -
       weightedThreeStateAmplitudeA e k ^ 2 * (1 + 9 * r ^ 2 / (4 * v ^ 2)) =
       4 * k * (1 - e) * ((1 - e) * k ^ 2 + 3 * k + 3) / ((k + 3) * (4 * k + 3)) := by
-  have hgap := weightedThreeStateAmplitude_gap_eq (A := weightedThreeStateAmplitudeA e k)
-    hr hv hk hvk
-  rw [weightedThreeStateAmplitude_gap_closedForm hk] at hgap
+  have hgap := (weightedThreeStateAmplitude_gap_eq (A := weightedThreeStateAmplitudeA e k) hr hv
+    hk hvk).trans (weightedThreeStateAmplitude_gap_closedForm hk)
   have hfrac : 9 * r ^ 2 / (4 * v ^ 2) = 9 / (4 * k + 3) := by
     rw [hvk]
     field_simp
   rw [hfrac] at hgap ⊢
-  have hk3 : 3 + k ≠ 0 := by positivity
-  have hk3' : k + 3 ≠ 0 := by positivity
-  have hk4 : 4 * k + 3 ≠ 0 := by positivity
-  rw [sub_eq_iff_eq_add] at hgap
-  rw [hgap, weightedThreeStateAmplitudeA]
+  rw [sub_eq_iff_eq_add.mp hgap, weightedThreeStateAmplitudeA]
   field_simp
   ring
 

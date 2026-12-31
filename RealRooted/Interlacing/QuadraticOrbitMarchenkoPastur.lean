@@ -148,19 +148,13 @@ private lemma integral_sin_pow_two_mul (k : ℕ) :
   | zero => simp
   | succ k ih =>
     rw [show 2 * (k + 1) = 2 * k + 2 by ring, integral_sin_pow, ih]
-    have h := Nat.succ_mul_centralBinom_succ k
-    have h' : ((k : ℝ) + 1) * ((k + 1).centralBinom : ℝ) = 2 * (2 * k + 1) * k.centralBinom := by
-      exact_mod_cast h
-    have hk : ((k : ℝ) + 1) ≠ 0 := by positivity
-    have hcb : ((k + 1).centralBinom : ℝ) = 2 * (2 * k + 1) * k.centralBinom / (k + 1) := by
-      rw [eq_div_iff hk, ← h']
-      ring
+    have h : ((k : ℝ) + 1) * ((k + 1).centralBinom : ℝ) = 2 * (2 * k + 1) * k.centralBinom := by
+      exact_mod_cast Nat.succ_mul_centralBinom_succ k
     simp only [Real.sin_zero, Real.sin_pi, zero_pow (Nat.succ_ne_zero _), zero_mul, sub_self,
       zero_div, zero_add]
-    rw [hcb]
     push_cast
     field_simp
-    ring
+    linear_combination (-2 * 4 ^ k) * h
 
 /-- `∫₀^π sin x ^ (2 k) cos x ^ 2 = π C(2k, k) / (4 ^ k (2 k + 2))`. -/
 private lemma integral_sin_pow_mul_cos_sq (k : ℕ) :

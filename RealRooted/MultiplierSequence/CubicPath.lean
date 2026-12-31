@@ -239,14 +239,8 @@ theorem finite_recurrence (w : ℚ) (m k : ℤ) (N : ℕ)
         (∑ j ∈ Finset.range N, term w m k j) +
       (5 * (m : ℚ) - 8 * k + 13) *
         (∑ j ∈ Finset.range N, term w m (k - 1) j) := by
-  have h := sum_range_eq_zero_of_certificate
-    (fun j => ((m : ℚ) + 5) * term w (m + 2) k j -
-      ((7 - 6 * w) * m + (18 * w - 16) * k + 11 - 6 * w) *
-        term w (m + 1) k j -
-      6 * (w - 1) * ((m : ℚ) + 1 - k) * term w m k j -
-      (5 * (m : ℚ) - 8 * k + 13) * term w m (k - 1) j)
-    (certificate w m k) N (fun j _ => step w m k j hkm)
-    (certificate_zero w m k) (certificate_end w m k N hkN)
+  have h := sum_range_eq_zero_of_certificate _ (certificate w m k) N
+    (fun j _ => step w m k j hkm) (certificate_zero w m k) (certificate_end w m k N hkN)
   simp only [Finset.sum_sub_distrib, ← Finset.mul_sum] at h
   linear_combination h
 
@@ -313,21 +307,11 @@ theorem coefficient_eq_binomial (w : ℚ) (m k : ℕ) (hk : 2 * k ≤ m) :
     coefficient w m k = ((m - k).choose k : ℚ) *
       ∑ j ∈ Finset.range (k + 1),
         (k.choose j : ℚ) * ((m - 2 * k).choose j : ℚ) * w ^ j / (j + 1) := by
-  rw [coefficient, Finset.mul_sum]
-  symm
-  calc
-    _ = ∑ j ∈ Finset.range (k + 1), term w m k j := by
-      apply Finset.sum_congr rfl
-      intro j hj
-      exact (term_eq_binomial w m k j hk
-        (Nat.le_of_lt_succ (Finset.mem_range.mp hj))).symm
-    _ = _ := by
-      apply Finset.sum_subset (Finset.range_mono (by lia : k + 1 ≤ m + 2))
-      intro j _ hj
-      apply term_zero_of_large_summation
-      left
-      have : k + 1 ≤ j := by simpa using hj
-      lia
+  rw [coefficient, Finset.mul_sum, ← Finset.sum_subset
+    (Finset.range_mono (by lia : k + 1 ≤ m + 2)) fun j _ hj =>
+      term_zero_of_large_summation w m k j (Or.inl (by rw [Finset.mem_range] at hj; lia))]
+  exact Finset.sum_congr rfl fun j hj =>
+    term_eq_binomial w m k j hk (Nat.le_of_lt_succ (Finset.mem_range.mp hj))
 
 /-- The factorial expression agrees with every coefficient, not only its support. -/
 theorem coeff_row (w : ℚ) (m k : ℕ) :

@@ -804,16 +804,11 @@ theorem couplingRayCriterion_of_preservesOrderedPFPairUpTo {N : ℕ} (hN : 3 ≤
   rw [couplingRayCriterion_iff_quadratic_nonneg hp₁ hp₂ hu hv]
   obtain ⟨-, hP, hX⟩ := (PreservesOrderedPFPairUpTo.iff_commonInput N _ _ _ _).mp hpres
   intro t ht r hr
-  refine ⟨lower_of_testP (by lia) hp₁ hp₂ hact hu hv (fun h hh hhN s hs => by
-    simpa only [LinearMap.mulLeft_apply] using (hP h hh hhN s hs).2.2) ht hr, ?_⟩
-  have hup := upper_of_testX hN hp₁ hp₂ hact hu hv (fun h hh hhN s hs => by
-    simpa only [LinearMap.mulLeft_apply] using (hX h hh hhN s hs).2.2) ht (div_pos ht hr)
-  have heq : u * t * p₂.derivativeWeight t + (couplingJ p₁ p₂ t - couplingS N p₁ p₂ t) * r +
-      v * p₁.derivativeWeight t * r ^ 2 = r ^ 2 / t * ((t / r) ^ 2 * u * p₂.derivativeWeight t +
-        t / r * (couplingJ p₁ p₂ t - couplingS N p₁ p₂ t) + v * t * p₁.derivativeWeight t) := by
-    field_simp
-  rw [heq]
-  exact mul_nonneg (by positivity) hup
+  refine ⟨lower_of_testP (by lia) hp₁ hp₂ hact hu hv
+    (fun h hh hhN s hs => (hP h hh hhN s hs).2.2) ht hr, ?_⟩
+  convert mul_nonneg (by positivity : 0 ≤ r ^ 2 / t) (upper_of_testX hN hp₁ hp₂ hact hu hv
+    (fun h hh hhN s hs => (hX h hh hhN s hs).2.2) ht (div_pos ht hr)) using 1
+  field_simp
 
 /-- **Exact coupling theorem** (issue #2150).  For `N ≥ 3`, nonnegative diagonal parameters
 with an active first diagonal (`b₁ + e₁ > 0`) and nonnegative couplings, the block

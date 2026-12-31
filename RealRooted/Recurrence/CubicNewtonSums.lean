@@ -459,23 +459,17 @@ private lemma eval_cubicNewtonSum_phasePoint {β l c θ u : ℝ} (hl : 0 < l) (h
 /-- The Newton sums have degree at most `⌊n / 2⌋`. -/
 theorem cubicNewtonSum_natDegree_le (a b c d : ℝ) (n : ℕ) :
     (cubicNewtonSum a b c d n).natDegree ≤ n / 2 := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
+  induction n using Nat.strong_induction_on with | _ n ih =>
     match n with
-    | 0 => simp [cubicNewtonSum]
-    | 1 => simp [cubicNewtonSum]
-    | 2 =>
-      rw [cubicNewtonSum]
-      exact natDegree_add_le_of_degree_le (by rw [natDegree_C]; lia)
-        ((natDegree_C_mul_le _ _).trans (by simp))
+    | 0 | 1 => simp [cubicNewtonSum]
+    | 2 => exact (congrArg natDegree (cubicNewtonSum_two a b c d)).trans_le (by compute_degree)
     | n + 3 =>
       rw [cubicNewtonSum_succ_succ_succ]
-      have hlin : (C b + C c * X).natDegree ≤ 1 := by compute_degree
-      have hlin' : (C d * X).natDegree ≤ 1 := by compute_degree
-      refine natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le ?_ ?_) ?_
-      · exact (natDegree_C_mul_le _ _).trans ((ih (n + 2) (by lia)).trans (by lia))
-      · exact natDegree_mul_le.trans (by have := ih (n + 1) (by lia); lia)
-      · exact natDegree_mul_le.trans (by have := ih n (by lia); lia)
+      have := ih (n + 2) (by lia)
+      have := ih (n + 1) (by lia)
+      have := ih n (by lia)
+      compute_degree
+      lia
 
 /-- Nonnegative parameters give Newton sums with nonnegative coefficients. -/
 theorem cubicNewtonSum_hasNonnegCoeffs {a b c d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)

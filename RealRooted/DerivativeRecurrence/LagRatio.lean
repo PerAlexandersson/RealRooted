@@ -168,19 +168,15 @@ theorem eval_next {F : ℝ[X]} {S : Finset ℝ} {c E l : ℝ} (a : ℝ → ℝ) 
     (hroot : ∀ s ∈ S, F.eval s = a s * s * (rootPoly c S).derivative.eval s)
     {t : ℝ} (ht : t ∉ S) :
     F.eval t = (rootPoly c S).eval t * (E + l * t + ∑ s ∈ S, a s * (t / (t - s))) := by
-  let R : ℝ[X] := ∑ s ∈ S, C (a s) * rootPoly c (S.erase s)
   have h := congrArg (eval t) (next_eq a h0 hdeg hlead hzero hroot)
-  change eval t (F - (C E + C l * X) * rootPoly c S - X * R) = _ at h
-  have hRt : R.eval t = (rootPoly c S).eval t * ∑ s ∈ S, a s / (t - s) := by
-    simp only [R, eval_finsetSum, eval_mul, eval_C, mul_sum]
+  have hs : (rootPoly c S).eval t * ∑ s ∈ S, a s * (t / (t - s)) =
+      t * ∑ s ∈ S, a s * (rootPoly c (S.erase s)).eval t := by
+    rw [mul_sum, mul_sum]
     refine sum_congr rfl fun s hs => ?_
     rw [eval_rootPoly_erase c hs (ne_of_mem_of_not_mem hs ht).symm]
     ring
-  simp only [eval_sub, eval_mul, eval_add, eval_C, eval_X, hRt, eval_zero] at h
-  have hs : ∑ s ∈ S, a s * (t / (t - s)) = t * ∑ s ∈ S, a s / (t - s) := by
-    rw [mul_sum]; exact sum_congr rfl fun s _ => by ring
-  rw [hs]
-  linear_combination h
+  simp only [eval_sub, eval_mul, eval_add, eval_C, eval_X, eval_finsetSum, eval_zero] at h
+  linear_combination h - hs
 
 /-- If the degree does not grow, the leading coefficient is a sum over the zeros. -/
 theorem coeff_next {F : ℝ[X]} {S : Finset ℝ} {c E : ℝ} (a : ℝ → ℝ) (h0 : (0 : ℝ) ∉ S)
@@ -192,13 +188,9 @@ theorem coeff_next {F : ℝ[X]} {S : Finset ℝ} {c E : ℝ} (a : ℝ → ℝ) (
     (next_eq (l := 0) a h0 hdeg (by rw [hlead, zero_mul]) hzero hroot)
   have hR : (X * ∑ s ∈ S, C (a s) * rootPoly c (S.erase s)).coeff #S =
       (∑ s ∈ S, a s) * c := by
-    rcases S.eq_empty_or_nonempty with rfl | hne
-    · simp
-    · obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero hne.card_pos.ne'
-      rw [hj, Nat.succ_eq_add_one, coeff_X_mul, finsetSum_coeff, sum_mul]
-      refine sum_congr rfl fun s hs => ?_
-      have he : #(S.erase s) = j := by rw [card_erase_of_mem hs]; lia
-      rw [coeff_C_mul, ← he, coeff_rootPoly]
+    rw [mul_sum, finsetSum_coeff, sum_mul]
+    refine sum_congr rfl fun s hs => ?_
+    rw [← card_erase_add_one hs, mul_left_comm, coeff_C_mul, coeff_X_mul, coeff_rootPoly]
   simp only [map_zero, zero_mul, add_zero, coeff_sub, coeff_C_mul, coeff_rootPoly, hR,
     coeff_zero] at h
   linear_combination h

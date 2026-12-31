@@ -24,25 +24,21 @@ public section
 /-- The determinant of the real columns represented by two complex numbers. -/
 @[expose] def realDet (a b : ℂ) : ℝ := a.re * b.im - a.im * b.re
 
+/-- A real combination of two complex numbers vanishes when both coordinates do. -/
+private theorem ofReal_mul_add_ofReal_mul_eq_zero {a b : ℂ} {x y : ℝ}
+    (h₁ : x * a.re + y * b.re = 0) (h₂ : x * a.im + y * b.im = 0) :
+    (x : ℂ) * a + (y : ℂ) * b = 0 :=
+  Complex.ext (by simpa using h₁) (by simpa using h₂)
+
 theorem det_ne_zero_of_injective (a b : ℂ)
     (hinj : ∀ x y : ℝ, (x : ℂ) * a + (y : ℂ) * b = 0 → x = 0 ∧ y = 0) :
     realDet a b ≠ 0 := by
   intro hd
-  have hre : (b.re : ℂ) * a + (-a.re : ℝ) * b = 0 := by
-    apply Complex.ext <;> simp only [Complex.add_re, Complex.add_im, Complex.mul_re,
-      Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
-      sub_zero, add_zero, Complex.zero_re, Complex.zero_im, neg_mul]
-    · ring
-    · dsimp [realDet] at hd
-      linarith
-  obtain ⟨hb, ha⟩ := hinj b.re (-a.re) hre
-  have ha' : a.re = 0 := neg_eq_zero.mp ha
-  have him : (b.im : ℂ) * a + (-a.im : ℝ) * b = 0 := by
-    apply Complex.ext <;> simp [ha', hb]; ring
-  obtain ⟨hb', ha''⟩ := hinj b.im (-a.im) him
-  have ha0 : a = 0 := Complex.ext ha' (neg_eq_zero.mp ha'')
-  have := (hinj 1 0 (by simp [ha0])).1
-  norm_num at this
+  rw [realDet, sub_eq_zero] at hd
+  obtain ⟨-, ha⟩ := hinj b.re (-a.re) (ofReal_mul_add_ofReal_mul_eq_zero (by ring) (by linarith))
+  obtain ⟨-, ha'⟩ := hinj b.im (-a.im) (ofReal_mul_add_ofReal_mul_eq_zero (by linarith) (by ring))
+  have ha0 : a = 0 := Complex.ext (neg_eq_zero.mp ha) (neg_eq_zero.mp ha')
+  exact one_ne_zero (hinj 1 0 (by simp [ha0])).1
 
 /-- The first explicit inverse coefficient for the real evaluation system. -/
 @[expose] def solveFirst (a b c : ℂ) : ℝ :=

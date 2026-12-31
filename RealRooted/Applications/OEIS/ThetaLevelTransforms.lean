@@ -313,22 +313,16 @@ theorem uRow_succ (n : ℕ) :
     uRow (n + 1) = (C 2 + C 3 * X) * uRow n + (X + 1) * (X * (uRow n).derivative) -
       (1 + X) ^ (n + 1) := by
   have hp : (row n).natDegree ≤ n := (EulerForcing.row_degree_pos (fun _ => (2 : ℝ)) n).1.le
-  have hS : ((C 2 + C ((n : ℝ) + 1) * X) * row n +
-      X * (1 - X) * (row n).derivative).natDegree ≤ n + 1 := by
-    rw [show (C 2 + C ((n : ℝ) + 1) * X) * row n + X * (1 - X) * (row n).derivative =
-      levelStep n by rw [levelStep]; ring, levelStep_eq_eulerInsertionStep]
-    exact (natDegree_eulerInsertionStep_le _ _ _).trans (by lia)
-  have hrow : row (n + 1) = ((C 2 + C ((n : ℝ) + 1) * X) * row n +
-      X * (1 - X) * (row n).derivative) + C (-1) * X ^ 0 := by
-    rw [row_succ]
-    simp
-    ring
-  rw [uRow, hrow, homogenizedSubstitution_add hS ((natDegree_C_mul_le _ _).trans (by simp)),
-    homogenizedSubstitution_eulerStep n 2 ((n : ℝ) + 1) hp,
+  have hq : (row (n + 1)).natDegree ≤ n + 1 :=
+    (EulerForcing.row_degree_pos (fun _ => (2 : ℝ)) (n + 1)).1.le
+  have h := homogenizedSubstitution_eulerStep n 2 ((n : ℝ) + 1) hp
+  rw [show (C 2 + C ((n : ℝ) + 1) * X) * row n + X * (1 - X) * (row n).derivative =
+      row (n + 1) + C 1 * X ^ 0 by rw [row_succ, C_1, pow_zero]; ring,
+    homogenizedSubstitution_add hq ((natDegree_C_mul_le _ _).trans (by simp)),
     homogenizedSubstitution_C_mul_X_pow _ _ _ (Nat.zero_le _),
-    show (2 : ℝ) + ((n : ℝ) + 1) - n = 3 by ring, ← uRow]
-  simp only [map_neg, map_one, pow_zero, mul_one, Nat.sub_zero]
-  ring
+    show (2 : ℝ) + ((n : ℝ) + 1) - n = 3 by ring, ← uRow, ← uRow] at h
+  simp only [map_one, pow_zero, mul_one, one_mul, Nat.sub_zero] at h
+  linear_combination h
 
 /-- Every A157012 `u`-row is real-rooted. -/
 theorem uRow_splits (n : ℕ) : (uRow n).Splits := by
