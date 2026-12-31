@@ -433,14 +433,9 @@ theorem isPFPolynomial_of_secondOrderStep_rec {P : ℕ → ℝ[X]} {κ σ μ u v
         (2 * (κ n * u n) - (σ n + κ n) * v n) ^ 2 ≤
           v n ^ 2 * ((σ n + κ n) ^ 2 - 4 * (κ n * μ n)))))
     {n : ℕ} (hn : start ≤ n) : IsPFPolynomial (P n) := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
-  induction m with
-  | zero => simpa using hbase
-  | succ m ih =>
-    have hk : start ≤ start + m := by lia
-    rw [← add_assoc, hrec _ hk]
-    exact isPFPolynomial_secondOrderStep (ih hk) (hσ _ hk) (hμ _ hk) (hu _ hk) (hraise _ hk)
-      (hcoef _ hk)
+  refine Nat.le_induction hbase (fun n hn ih => ?_) n hn
+  rw [hrec n hn]
+  exact isPFPolynomial_secondOrderStep ih (hσ n hn) (hμ n hn) (hu n hn) (hraise n hn) (hcoef n hn)
 
 /-- Every row of `P (n + 1) = (κ θ² + σ θ + μ + X (u + v θ)) P n` splits if the rows before
 `start` split and the hypotheses of `isPFPolynomial_of_secondOrderStep_rec` hold. -/

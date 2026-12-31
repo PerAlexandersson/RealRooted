@@ -47,14 +47,7 @@ theorem rootDistance_comp_C_mul_X {a : ℝ} (ha : 0 < a) (f g : ℝ[X]) :
   unfold rootDistance
   rw [hs, hs, List.zipWith_map]
   simp only [← mul_sub, abs_mul, abs_of_pos (inv_pos.2 ha)]
-  generalize f.roots.sort (· ≤ ·) = xs
-  generalize g.roots.sort (· ≤ ·) = ys
-  induction xs generalizing ys with
-  | nil => simp
-  | cons x xs ih =>
-    rcases ys with _ | ⟨y, ys⟩
-    · simp
-    · simp only [List.zipWith_cons_cons, List.sum_cons, ih, mul_add]
+  rw [← List.map_zipWith (f := (a⁻¹ * ·)), List.sum_map_mul_left, List.map_id']
 
 namespace Poisson
 

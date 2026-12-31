@@ -122,20 +122,15 @@ private theorem natDegree_affineOrderTwoDiv_succ_sub_le (β K : ℝ) (n : ℕ) :
   rcases n with _ | n
   · simp
   have hD := affineOrderTwoDiv_isMonicOfDegree β K
-  have h1 : (affineOrderTwoDiv β K (n + 1) - X * affineOrderTwoDiv β K n).natDegree ≤ n := by
-    have hX := (isMonicOfDegree_X ℝ).mul (hD n)
-    rw [show 1 + n = n + 1 by lia] at hX
-    have := (hD (n + 1)).natDegree_sub_lt (by lia) hX
-    lia
+  have h1 : (affineOrderTwoDiv β K (n + 1) - X * affineOrderTwoDiv β K n).natDegree ≤ n :=
+    Nat.lt_succ_iff.mp ((hD (n + 1)).natDegree_sub_lt (by lia)
+      (by simpa [add_comm] using (isMonicOfDegree_X ℝ).mul (hD n)))
   rw [show affineOrderTwoDiv β K (n + 1 + 1) - (X + C β) * affineOrderTwoDiv β K (n + 1) =
       -C β * (affineOrderTwoDiv β K (n + 1) - X * affineOrderTwoDiv β K n) +
         C (β ^ 2 - K) * affineOrderTwoDiv β K n by
     rw [affineOrderTwoDiv_add_two]; simp only [map_sub, map_pow]; ring]
-  refine (natDegree_add_le _ _).trans (max_le ((natDegree_mul_le).trans ?_)
-    ((natDegree_C_mul_le _ _).trans ?_))
-  · simpa using h1
-  · rw [(hD n).natDegree_eq]
-    lia
+  exact (natDegree_add_le _ _).trans (max_le ((natDegree_mul_le).trans (by simpa using h1))
+    ((natDegree_C_mul_le _ _).trans (hD n).natDegree_eq.le))
 
 /-- `F_p - (y + β) V_p` has degree at most `deg p - 2`. -/
 theorem natDegree_affineOrderTwoF_sub_le (β K : ℝ) (p : ℝ[X]) :

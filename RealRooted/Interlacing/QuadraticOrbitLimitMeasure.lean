@@ -244,15 +244,9 @@ theorem quadraticOrbitLimitMoment_le_catalan (hρ : 2 ≤ ρ) (k : ℕ) :
     rw [catalan_succ', Nat.cast_sum, Finset.mul_sum, Finset.mul_sum]
     refine Finset.sum_le_sum fun p hp => ?_
     have hpk := Finset.mem_antidiagonal.1 hp
-    have h1 := ih p.1 (by lia)
-    have h2 := ih p.2 (by lia)
-    calc ρ * (quadraticOrbitLimitMoment ρ p.1 * quadraticOrbitLimitMoment ρ p.2)
-        ≤ ρ * ((ρ ^ p.1 * catalan p.1) * (ρ ^ p.2 * catalan p.2)) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul h1 h2 (hm _) (by positivity)) (by linarith)
-      _ = ρ ^ (k + 1) * ((catalan p.1 * catalan p.2 : ℕ) : ℝ) := by
-          rw [← hpk]
-          push_cast
-          ring
+    have h := mul_le_mul (ih p.1 (by lia)) (ih p.2 (by lia)) (hm _) (by positivity)
+    rw [← hpk, Nat.cast_mul, pow_succ', pow_add]
+    exact (mul_le_mul_of_nonneg_left h (by linarith)).trans_eq (by ring)
 
 /-- **Moment growth.**  For `2 ≤ ρ`, `0 ≤ m_k ≤ (4 ρ) ^ k`. -/
 theorem quadraticOrbitLimitMoment_le (hρ : 2 ≤ ρ) (k : ℕ) :

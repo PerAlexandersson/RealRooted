@@ -66,22 +66,16 @@ theorem rayCompactification_ray_to_unit (N : ℕ) (p : ℂ[X]) (hp0 : p ≠ 0)
     (hpN : p.natDegree ≤ N) (hp : Admissible (Iic (0 : ℝ)) p) :
     (rayCompactification N p).natDegree = N ∧
       Admissible (Icc (0 : ℝ) 1) (rayCompactification N p) := by
-  have he1 : p.eval 1 ≠ 0 := by
-    intro he
+  have he1 : p.eval 1 ≠ 0 := fun he => by
     obtain ⟨r, hr, heq⟩ := hp.resolve_left hp0 1 he
-    have hr1 : r = 1 := by exact_mod_cast heq
-    subst r
-    norm_num at hr
+    exact absurd (by exact_mod_cast heq : r = 1) (lt_of_le_of_lt hr one_pos).ne
   refine ⟨natDegree_eq_of_le_of_coeff_ne_zero (rayCompactification_degree N p hpN)
-    (by rwa [rayCompactification_coeff_top N p hpN]), Or.inr ?_⟩
-  intro z hz
-  by_cases hz1 : z = 1
-  · subst z
-    exact ⟨1, ⟨by norm_num, le_rfl⟩, by norm_num⟩
-  · have hr := (rayCompactification_root_iff N p hpN z hz1).mp hz
-    obtain ⟨r, hr, he⟩ := hp.resolve_left hp0 _ hr
-    obtain ⟨_, heq⟩ := rayFraction_real_inverse z hz1 r he
-    exact ⟨r / (r - 1), rayFraction_nonpositive r hr, heq⟩
+    (by rwa [rayCompactification_coeff_top N p hpN]), Or.inr fun z hz => ?_⟩
+  rcases eq_or_ne z 1 with rfl | hz1
+  · exact ⟨1, ⟨by norm_num, le_rfl⟩, by norm_num⟩
+  · obtain ⟨r, hr, he⟩ := hp.resolve_left hp0 _
+      ((rayCompactification_root_iff N p hpN z hz1).mp hz)
+    exact ⟨r / (r - 1), rayFraction_nonpositive r hr, (rayFraction_real_inverse z hz1 r he).2⟩
 
 end
 
