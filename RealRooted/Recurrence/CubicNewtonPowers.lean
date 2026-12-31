@@ -290,23 +290,18 @@ theorem cubicNewtonQuotient_pow_coeff_roots {a b c d : ℝ} (ha : 0 < a) (hb : 0
         HasSimpleRoots (PowerSeries.coeff m (cubicNewtonQuotient a b c d ^ r)) ∧
           HasNonnegCoeffs (PowerSeries.coeff m (cubicNewtonQuotient a b c d ^ r)) := by
   obtain ⟨hdeg, hroot, hs, hnn⟩ := cubicNewtonSum_roots ha hb hc hd hcond (m + 2 * r)
-  have hdeg' : (m + 2 * r) / 2 = m / 2 + r := by lia
   obtain ⟨hdeg₁, hroot₁, hs₁, hnn₁⟩ :=
     iterate_derivative_simple (r := r) (by lia) hroot hs hnn
   rw [iterate_derivative_cubicNewtonSum a b c d hr m] at hdeg₁ hroot₁ hs₁ hnn₁
-  set κ : ℝ := ((m + 2 * r : ℕ) : ℝ) * ((r - 1) ! : ℝ) with hκ
-  have hκ0 : 0 < κ := by
-    have : 0 < m + 2 * r := by lia
-    positivity
-  set q := PowerSeries.coeff m (cubicNewtonQuotient a b c d ^ r)
-  have hq : q = C κ⁻¹ * (C κ * q) := by
-    rw [← mul_assoc, ← map_mul, inv_mul_cancel₀ hκ0.ne', map_one, one_mul]
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [natDegree_C_mul hκ0.ne'] at hdeg₁
-    lia
-  · rw [hq]; exact hroot₁.C_mul (inv_ne_zero hκ0.ne')
-  · rw [hq]; exact hs₁.C_mul (inv_ne_zero hκ0.ne')
-  · rw [hq]; exact hasNonnegCoeffs_C_mul (inv_nonneg.mpr hκ0.le) hnn₁
+  have hκ0 : (0 : ℝ) < ((m + 2 * r : ℕ) : ℝ) * ((r - 1) ! : ℝ) :=
+    mul_pos (Nat.cast_pos.2 (by lia)) (by positivity)
+  generalize ((m + 2 * r : ℕ) : ℝ) * ((r - 1) ! : ℝ) = κ at hκ0 hdeg₁ hroot₁ hs₁ hnn₁
+  generalize PowerSeries.coeff m (cubicNewtonQuotient a b c d ^ r) = q at *
+  rw [natDegree_C_mul hκ0.ne'] at hdeg₁
+  refine ⟨by lia, ?_⟩
+  rw [← one_mul q, ← C_1, ← inv_mul_cancel₀ hκ0.ne', C_mul, mul_assoc]
+  exact ⟨hroot₁.C_mul (inv_ne_zero hκ0.ne'), hs₁.C_mul (inv_ne_zero hκ0.ne'),
+    hasNonnegCoeffs_C_mul (inv_nonneg.mpr hκ0.le) hnn₁⟩
 
 /-- Consequently every coefficient `[t ^ m] ((c + d t) / D(x, t)) ^ r`, `r ≥ 1`, is a
 Pólya-frequency polynomial (issue #2310, (8)). -/

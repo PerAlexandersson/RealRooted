@@ -622,18 +622,13 @@ theorem finiteFreeAdditiveJointPencil_strictInterl {D : ℕ} {f h p q : ℝ[X]}
         (finiteFreeAdditiveConvolution D h q) := by
   have hF := MvRealStable.finiteFreeAdditiveJointPencil hfh hpq hf hh hp hq hfdeg.le hhdeg.le
     hpdeg.le hqdeg
-  have h0 := hasPosLeadingCoeff_finiteFreeAdditiveConvolution hhdeg.le hqdeg hh hq
-  have h1 := ((hasPosLeadingCoeff_finiteFreeAdditiveConvolution hfdeg.le hqdeg hf
-    hq).add_and_natDegree (hasPosLeadingCoeff_finiteFreeAdditiveConvolution hhdeg.le hpdeg hh
-      hp)).1
-  have h2 := hasPosLeadingCoeff_finiteFreeAdditiveConvolution hfdeg.le hpdeg hf hp
+  have hc {a b} := hasPosLeadingCoeff_finiteFreeAdditiveConvolution (D := D) (f := a) (g := b)
+  have h1 := ((hc hfdeg.le hqdeg hf hq).add_and_natDegree (hc hhdeg.le hpdeg hh hp)).1
   constructor
-  · simpa [coeff_C, coeff_C_mul_X, coeff_C_mul_X_pow] using hF.strictInterl_coeff_succ 1
-      (by simpa [coeff_C, coeff_C_mul_X, coeff_C_mul_X_pow] using h1)
-      (by simpa [coeff_C, coeff_C_mul_X, coeff_C_mul_X_pow] using h2)
-  · simpa [coeff_C, coeff_C_mul_X, coeff_C_mul_X_pow] using hF.strictInterl_coeff_succ 0
-      (by simpa [coeff_C, coeff_C_mul_X, coeff_C_mul_X_pow] using h0)
-      (by simpa [coeff_C, coeff_C_mul_X, coeff_C_mul_X_pow] using h1)
+  · simpa using hF.strictInterl_coeff_succ 1 (by simpa using h1)
+      (by simpa using hc hfdeg.le hpdeg hf hp)
+  · simpa using hF.strictInterl_coeff_succ 0 (by simpa using hc hhdeg.le hqdeg hh hq)
+      (by simpa using h1)
 
 /-! ### Several pencils -/
 

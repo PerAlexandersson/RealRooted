@@ -265,24 +265,19 @@ private theorem exists_factor_of_roots (P : ℂ[X]) (hN : P.natDegree = 4) {t z�
   have hlc : P.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
   obtain ⟨w, hf, -⟩ := exists_sorted_roots_banded (r := 2) (s := 2) P hN two_pos t
   set m : Multiset ℂ := Finset.univ.val.map w with hm
-  have hprod : P - C t * X ^ 2 = C P.leadingCoeff * (m.map fun z => X - C z).prod := by
-    rw [hf, hm, Multiset.map_map]
-    rfl
-  have hmem {z : ℂ} (hz : P.eval z = t * z ^ 2) : z ∈ m := by
-    obtain ⟨j, hj⟩ := exists_eq_of_isRoot P t hlc w hf z hz
-    exact Multiset.mem_map.2 ⟨j, Finset.mem_univ_val j, hj⟩
+  have hprod : P - C t * X ^ 2 = C P.leadingCoeff * (m.map fun z => X - C z).prod := hf
+  have hmem {z : ℂ} (hz : P.eval z = t * z ^ 2) : z ∈ m :=
+    (exists_eq_of_isRoot P t hlc w hf z hz).elim fun j hj =>
+      Multiset.mem_map.2 ⟨j, Finset.mem_univ_val j, hj⟩
   have hm₁ := hmem h₁
   have hm₂ : z₂ ∈ m.erase z₁ := (Multiset.mem_erase_of_ne h12.symm).2 (hmem h₂)
   have hcard : ((m.erase z₁).erase z₂).card = 2 := by
-    rw [Multiset.card_erase_of_mem hm₂, Multiset.card_erase_of_mem hm₁, hm, Multiset.card_map,
-      Finset.card_val, Finset.card_univ, Fintype.card_fin]
-    rfl
+    rw [Multiset.card_erase_of_mem hm₂, Multiset.card_erase_of_mem hm₁]
+    simp [hm]
   obtain ⟨v₀, v₁, hv⟩ := Multiset.card_eq_two.1 hcard
   refine ⟨v₀, v₁, ?_⟩
   rw [hprod, ← Multiset.cons_erase hm₁, ← Multiset.cons_erase hm₂, hv]
-  simp only [Multiset.map_cons, Multiset.prod_cons, Multiset.insert_eq_cons,
-    Multiset.map_singleton, Multiset.prod_singleton]
-  ring
+  simp [mul_assoc]
 
 /-- **Real cofactor of a conjugate pair.** If `Q - t X² = q₄ (X - v₀)(X - v₁)(X - u)(X - conj u)`
 for a real quartic `Q`, a real `t` and `u ≠ 0`, then `v₀, v₁` are both real or conjugate. -/

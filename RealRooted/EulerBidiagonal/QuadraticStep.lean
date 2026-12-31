@@ -196,15 +196,9 @@ private theorem isPFPolynomial_quadraticStep_strict {κ s m u v : ℝ} {q : ℝ[
   · have hc : 0 < q.coeff 0 := by
       rw [coeff_zero_eq_eval_zero]
       exact eval_zero_pos_of_isNegativeSimple hq
+    have hz (k : ℕ) (hk : 0 < k) : q.coeff k = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
     have hform : quadraticStep κ s m u v q = C (u * q.coeff 0) * X + C (κ * m * q.coeff 0) := by
-      ext (_ | _ | k)
-      · rw [coeff_zero_quadraticStep]
-        simp
-      · rw [coeff_quadraticStep, coeff_eq_zero_of_natDegree_lt (p := q) (n := 0 + 1) (by lia)]
-        simp
-      · rw [coeff_quadraticStep, coeff_eq_zero_of_natDegree_lt (p := q) (n := k + 1 + 1) (by lia),
-          coeff_eq_zero_of_natDegree_lt (p := q) (n := k + 1) (by lia)]
-        simp
+      ext (_ | _ | k) <;> simp [coeff_quadraticStep, coeff_zero_quadraticStep, hz]
     have hu : 0 < u := by simpa using hraise 0 (Nat.zero_le _)
     rw [hform]
     exact IsPFPolynomial.of_realRooted_nonneg

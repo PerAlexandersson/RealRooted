@@ -433,26 +433,21 @@ theorem exists_Icc_of_isPreconnected (Q : ℂ[X]) (hN : Q.natDegree = 4) (hQ0 : 
     ∃ m M : ℝ, m < M ∧ bandedLimitSet Q 2 = Complex.ofReal '' Set.Icc m M := by
   set Λ := bandedLimitSet Q 2 with hΛdef
   set S := Complex.re '' Λ with hS
-  have hΛS : Λ = Complex.ofReal '' S := by
-    ext t
-    constructor
-    · intro ht
-      exact ⟨t.re, ⟨t, ht, rfl⟩, Complex.ext rfl (by simp [hreal t ht])⟩
-    · rintro ⟨_, ⟨t', ht', rfl⟩, rfl⟩
-      have : ((t'.re : ℝ) : ℂ) = t' := Complex.ext rfl (by simp [hreal t' ht'])
-      rw [this]
-      exact ht'
+  have hre : ∀ t ∈ Λ, ((t.re : ℝ) : ℂ) = t := fun t ht => Complex.ext rfl (by simp [hreal t ht])
+  have hΛS : Λ = Complex.ofReal '' S :=
+    Set.ext fun t => ⟨fun ht => ⟨t.re, ⟨t, ht, rfl⟩, hre t ht⟩, by
+      rintro ⟨_, ⟨t', ht', rfl⟩, rfl⟩
+      rwa [hre t' ht']⟩
   have hne : Λ.Nonempty := bandedLimitSet_nonempty (r := 2) (s := 2) Q hN two_pos two_pos hQ0
   have hcpt : IsCompact S := (isCompact_bandedLimitSet Q 2).image Complex.continuous_re
-  have hcon : IsConnected S :=
-    ⟨hne.image _, hconn.image _ Complex.continuous_re.continuousOn⟩
+  have hcon : IsConnected S := ⟨hne.image _, hconn.image _ Complex.continuous_re.continuousOn⟩
   have hIcc := eq_Icc_of_connected_compact hcon hcpt
   refine ⟨sInf S, sSup S, lt_of_le_of_ne ?_ fun heq => ?_, by rw [hΛS, ← hIcc]⟩
   · exact csInf_le_csSup (hne.image _) hcpt.bddBelow hcpt.bddAbove
   · refine not_forall_eq_bandedLimitSet Q hN hQ0 ((sInf S : ℝ) : ℂ) fun t ht => ?_
     have hmem : t.re ∈ Set.Icc (sInf S) (sSup S) := hIcc ▸ ⟨t, ht, rfl⟩
     rw [← heq, Set.Icc_self, Set.mem_singleton_iff] at hmem
-    exact Complex.ext (by simp [hmem]) (by simp [hreal t ht])
+    rw [← hre t ht, hmem]
 
 /-! ### Theorem 1 for real quartics -/
 

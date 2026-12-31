@@ -203,26 +203,21 @@ private theorem isPFPolynomial_touchard_cyclePoly_comp {r : ℝ} (hr : 2 ≤ r) 
     (hn : 2 ≤ n) :
     IsPFPolynomial (basisTransform touchard ((cyclePoly n).comp (C r * X))) := by
   set P := (cyclePoly n).comp (C r * X) with hP
-  have hroot : P.IsRoot 0 := by simp [hP, cyclePoly, IsRoot.def]
-  obtain ⟨p, hp⟩ := (dvd_iff_isRoot).mpr hroot
+  obtain ⟨p, hp⟩ := (dvd_iff_isRoot).mpr (show P.IsRoot 0 by simp [hP, cyclePoly, IsRoot.def])
   rw [map_zero, sub_zero] at hp
   have hlc : 0 ≤ p.leadingCoeff := by
     have hlP : P.leadingCoeff = r ^ (cyclePoly n).natDegree := by
       rw [hP, leadingCoeff_comp (by rw [natDegree_C_mul_X r (by linarith)]; lia),
         (cyclePoly_monic hn).leadingCoeff, leadingCoeff_C_mul_X, one_mul]
     rw [hp, leadingCoeff_mul, leadingCoeff_X, one_mul] at hlP
-    rw [hlP]
-    positivity
+    exact hlP.symm ▸ pow_nonneg (by linarith : (0 : ℝ) ≤ r) _
   have hdisk : ∀ z : ℂ, aeval z p = 0 → (r * z.re - 1) ^ 2 + (r * z.im) ^ 2 ≤ 1 :=
     fun z hz ↦ cycle_root_disk hn r (by rw [← hP, hp, map_mul, hz, mul_zero])
-  have hff : fallingFactorialPolynomial 1 = X := by simp [fallingFactorialPolynomial]
-  rw [hp, ← hff]
+  rw [hp, ← show fallingFactorialPolynomial 1 = X by simp [fallingFactorialPolynomial]]
   refine isPFPolynomial_fallingFactorial_mul_of_leadingCoeff_nonneg 1 hlc
     (fun _ x hx ↦ ?_) (fun _ z hz _ ↦ ?_)
-  · have hz : aeval (x : ℂ) p = 0 := by
-      simpa [← Complex.coe_algebraMap, aeval_algebraMap_apply_eq_algebraMap_eval] using
-        hx.eq_zero
-    simpa using (parabola_of_disk hr (hdisk _ hz)).1
+  · simpa using (parabola_of_disk hr (hdisk (x : ℂ) (by simpa [← Complex.coe_algebraMap,
+      aeval_algebraMap_apply_eq_algebraMap_eval] using hx.eq_zero))).1
   · simpa using (parabola_of_disk hr (hdisk z hz)).2
 
 /-- Sufficiency in issue #2515: for `r = 1` or `2 ≤ r`, every member of the sharp θ-family

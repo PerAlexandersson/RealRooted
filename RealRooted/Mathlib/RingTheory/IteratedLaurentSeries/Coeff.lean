@@ -127,23 +127,18 @@ theorem exists_coeffAt_ne_zero_of_mul (n : ℕ) (γ : Fin n → ℤ)
     have h0 (δ : Fin 0 → ℤ) (x : IteratedLaurentSeries K 0) : coeffAt 0 δ x = x := by
       rw [coeffAt_apply, monomial, Fin.prod_univ_zero, one_mul]
       rfl
-    refine ⟨γ, ?_⟩
-    rw [h0] at h
-    rw [h0, h0]
-    exact ⟨left_ne_zero_of_mul h, right_ne_zero_of_mul h⟩
+    simp only [h0] at h ⊢
+    exact ⟨γ, left_ne_zero_of_mul h, right_ne_zero_of_mul h⟩
   | succ n ih =>
     rw [coeffAt_succ n γ (f * g)] at h
     change coeffAt n _ ((f * g : LaurentSeries (IteratedLaurentSeries K n)).coeff _) ≠ 0 at h
     rw [HahnSeries.coeff_mul, map_sum] at h
     obtain ⟨ij, hij, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
     obtain ⟨α, h1, h2⟩ := ih _ _ _ hne
-    have hsum := (Finset.mem_antidiagonal.mp hij).2.2
-    refine ⟨Fin.snoc α ij.1, ?_, ?_⟩
-    · rw [coeffAt_succ]
-      simpa only [Fin.snoc_castSucc, Fin.snoc_last] using h1
-    · rw [coeffAt_succ]
-      simp only [Pi.sub_apply, Fin.snoc_castSucc, Fin.snoc_last]
-      rwa [show γ (Fin.last n) - ij.1 = ij.2 by rw [← hsum]; abel]
+    have hsum := (eq_sub_of_add_eq' (Finset.mem_antidiagonal.mp hij).2.2).symm
+    refine ⟨Fin.snoc α ij.1, ?_, ?_⟩ <;> rw [coeffAt_succ]
+    · simpa only [Fin.snoc_castSucc, Fin.snoc_last] using h1
+    · simpa only [Pi.sub_def, Pi.sub_apply, Fin.snoc_castSucc, Fin.snoc_last, hsum] using h2
 
 /-- If every factor has its support in an additive submonoid of exponents, so does
 the product. -/

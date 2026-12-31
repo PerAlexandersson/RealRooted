@@ -60,26 +60,20 @@ theorem admissible_complexify_iff (J : Set ℝ) (p : ℝ[X]) :
     Admissible J (complexify p) ↔ p = 0 ∨ IsRealRootedIn J p := by
   constructor
   · intro hp
-    by_cases hp0 : p = 0
-    · exact Or.inl hp0
-    have hmap0 : complexify p ≠ 0 := by simpa [complexify] using hp0
-    obtain ⟨q, _, hq, heq⟩ := hp.exists_real_monic hmap0
+    refine (eq_or_ne p 0).imp_right fun hp0 => ?_
+    obtain ⟨q, _, hq, heq⟩ := hp.exists_real_monic (by simpa [complexify] using hp0)
     have hpq : p = p.leadingCoeff • q := by
       apply Polynomial.map_injective Complex.ofRealHom Complex.ofRealHom.injective
       simpa [complexify, smul_eq_C_mul, leadingCoeff_map_of_injective
         Complex.ofRealHom.injective] using heq
-    right
     rw [hpq, smul_eq_C_mul]
     exact hq.C_mul (leadingCoeff_ne_zero.mpr hp0)
   · rintro (rfl | hp)
     · simpa using admissible_zero J
-    · right
-      intro z hz
-      have hmap0 : complexify p ≠ 0 := by simpa [complexify] using hp.ne_zero
-      have hmem : z ∈ (p.map Complex.ofRealHom).roots :=
-        (mem_roots hmap0).mpr hz
-      rw [hp.splits.roots_map Complex.ofRealHom] at hmem
-      obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hmem
+    · refine Or.inr fun z hz => ?_
+      have hp0 : complexify p ≠ 0 := by simpa [complexify] using hp.ne_zero
+      obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp
+        ((hp.splits.roots_map Complex.ofRealHom).symm ▸ (mem_roots hp0).mpr hz)
       exact ⟨r, hp.mem_of_mem_roots hr, rfl⟩
 
 /-- The higher-rank complex operator has one real normalized operator, with
