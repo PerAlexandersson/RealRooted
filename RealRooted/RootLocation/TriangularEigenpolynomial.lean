@@ -518,13 +518,9 @@ theorem diagEntry_dilateOutput_lt_succ {T : ℝ[X] →ₗ[ℝ] ℝ[X]} {N : ℕ}
     (hPF _ ((natDegree_X_pow_le _).trans hk) (by simp [HasPosLeadingCoeff])
       (isRealRootedIn_X_pow _)).hasNonnegCoeffs k
   have hB := hβ (k + 1) (by lia) hk
-  rw [scalingBound, Nat.add_sub_cancel, div_le_iff₀ (hpos _ hk)] at hB
-  have hk0 : 0 ≤ diagEntry T k := (hpos k (by lia)).le
+  rw [scalingBound, Nat.add_sub_cancel, Nat.cast_succ, div_le_iff₀ (hpos _ hk)] at hB
   have hlt : diagEntry T k < c * diagEntry T (k + 1) := by
-    have : diagEntry T k ≤ β * diagEntry T (k + 1) := by
-      push_cast at hB
-      nlinarith
-    nlinarith [hpos _ hk]
+    nlinarith [hpos _ hk, mul_nonneg k.cast_nonneg (hpos k (by lia)).le]
   rw [diagEntry_dilateOutput, diagEntry_dilateOutput, pow_succ]
   nlinarith [mul_pos (sub_pos.2 hlt) (pow_pos hc0 k)]
 

@@ -444,21 +444,10 @@ theorem exists_Icc_of_isPreconnected (Q : ℂ[X]) (hN : Q.natDegree = 4) (hQ0 : 
 private theorem bandedSymbol_balance (Q : ℝ[X]) (hN : Q.natDegree = 4) {ρ : ℝ} (hρ : ρ ≠ 0)
     (h0 : Q.coeff 0 = ρ ^ 4 * Q.coeff 4) (h1 : Q.coeff 1 = ρ ^ 2 * Q.coeff 3) (k : ℤ) :
     bandedSymbol Q 2 (-k) = ρ ^ (2 * k) * bandedSymbol Q 2 k := by
-  rcases (by lia : k < -2 ∨ k = -2 ∨ k = -1 ∨ k = 0 ∨ k = 1 ∨ k = 2 ∨ 2 < k) with
-    hk | rfl | rfl | rfl | rfl | rfl | hk
+  rcases (by lia : k < -2 ∨ -2 ≤ k ∧ k ≤ 2 ∨ 2 < k) with hk | ⟨hk, hk'⟩ | hk
   · have hc : Q.coeff (-k + 2).toNat = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
     simp [bandedSymbol, show ¬(-k < -2) by lia, hk, hc]
-  · simp only [bandedSymbol]
-    norm_num [h0]
-    field_simp
-  · simp only [bandedSymbol]
-    norm_num [h1]
-    field_simp
-  · simp
-  · simp only [bandedSymbol]
-    norm_num [h1]
-  · simp only [bandedSymbol]
-    norm_num [h0]
+  · interval_cases k <;> norm_num [bandedSymbol, h0, h1] <;> field_simp
   · have hc : Q.coeff (k + 2).toNat = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
     simp [bandedSymbol, show ¬(k < -2) by lia, show -k < -2 by lia, hc]
 

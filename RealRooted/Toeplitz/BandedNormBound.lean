@@ -57,18 +57,13 @@ theorem sum_pow_div_pow {N : ℕ} {ω z₀ : ℂ} (hω : IsPrimitiveRoot ω N) (
   have hω0 : ω ≠ 0 := hω.ne_zero (by lia)
   split_ifs with hpq
   · subst hpq
-    rw [Finset.sum_congr rfl fun j _ =>
-      div_self (pow_ne_zero p (mul_ne_zero hz₀ (pow_ne_zero j hω0)))]
-    simp
+    simp [hz₀, hω0]
   · have hx : ω ^ p / ω ^ q ≠ 1 := fun h =>
       hpq (hω.pow_inj hp hq ((div_eq_one_iff_eq (pow_ne_zero q hω0)).1 h))
     have hterm (j : ℕ) : (z₀ * ω ^ j) ^ p / (z₀ * ω ^ j) ^ q =
-        z₀ ^ p / z₀ ^ q * (ω ^ p / ω ^ q) ^ j := by
-      rw [mul_pow, mul_pow, ← pow_mul, ← pow_mul, div_pow, ← pow_mul, ← pow_mul,
-        mul_div_mul_comm, mul_comm j p, mul_comm j q]
+        z₀ ^ p / z₀ ^ q * (ω ^ p / ω ^ q) ^ j := by ring
     have hxN : (ω ^ p / ω ^ q) ^ N = 1 := by
-      rw [div_pow, ← pow_mul, ← pow_mul, mul_comm p, mul_comm q, pow_mul, pow_mul,
-        hω.pow_eq_one, one_pow, one_pow, div_one]
+      simp [div_pow, pow_right_comm ω p N, pow_right_comm ω q N, hω.pow_eq_one]
     rw [Finset.sum_congr rfl fun j _ => hterm j, ← Finset.mul_sum, geom_sum_eq hx, hxN]
     simp
 

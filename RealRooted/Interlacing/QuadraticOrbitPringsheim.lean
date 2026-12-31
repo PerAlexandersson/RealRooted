@@ -831,19 +831,15 @@ private lemma ev_inverseSeries_ode {ρ s : ℝ} (hU : OnDisc s (inverseSeries ρ
       ev (inverseSeries ρ) y * ev (inverseSeries ρ) y +
         y * (ev (inverseSeries ρ) y + ev (inverseSeries ρ) y - ρ)) =
       1 - ρ * ev (inverseSeries ρ) y + ev (inverseSeries ρ) y * ev (inverseSeries ρ) y := by
-  set U := inverseSeries ρ
   have h := congrArg (fun f => ev f y) (inverseSeries_ode ρ)
   have hCU := (onDisc_C s ρ).mul hU
   have hUU := hU.mul hU
   have hq := ((onDisc_one s).sub hCU).add hUU
   have hl := (onDisc_X s).mul ((hU.add hU).sub (onDisc_C s ρ))
-  have eq : ev (1 - C ρ * U + U * U) y = 1 - ρ * ev U y + ev U y * ev U y := by
-    rw [ev_add ((onDisc_one s).sub hCU) hUU hy, ev_sub (onDisc_one s) hCU hy, ev_one,
-      ev_mul (onDisc_C s ρ) hU hy, ev_C, ev_mul hU hU hy]
-  have el : ev (X * (U + U - C ρ)) y = y * (ev U y + ev U y - ρ) := by
-    rw [ev_mul (onDisc_X s) ((hU.add hU).sub (onDisc_C s ρ)) hy, ev_X,
-      ev_sub (hU.add hU) (onDisc_C s ρ) hy, ev_add hU hU hy, ev_C]
-  rw [ev_mul hU.derivative (hq.add hl) hy, ev_add hq hl hy, eq, el] at h
+  rw [ev_mul hU.derivative (hq.add hl) hy, ev_add hq hl hy, ev_add ((onDisc_one s).sub hCU) hUU hy,
+    ev_sub (onDisc_one s) hCU hy, ev_one, ev_mul (onDisc_C s ρ) hU hy, ev_C, ev_mul hU hU hy,
+    ev_mul (onDisc_X s) ((hU.add hU).sub (onDisc_C s ρ)) hy, ev_X,
+    ev_sub (hU.add hU) (onDisc_C s ρ) hy, ev_add hU hU hy, ev_C] at h
   linear_combination h
 
 /-- **`φ ∘ u = id` on the disc of convergence.**  The differential equation integrates to

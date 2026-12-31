@@ -251,21 +251,15 @@ theorem successorBound_iff_endpoints (c a d b : ℝ) :
         (0 ≤ c - d + b - a ∧ c - d + b - a ≤ 2) := by
   constructor
   · intro h
-    obtain ⟨h₁, h₂⟩ := le_at_endpoints_of_forall_Ioo (g := fun _ => -1)
-      (h := fun s => c * s - a - (d * s - b) - s) (by fun_prop) (by fun_prop)
-      fun s hs₁ hs₂ => (abs_le.1 (h s hs₁ hs₂)).1
-    obtain ⟨h₃, h₄⟩ := le_at_endpoints_of_forall_Ioo (h := fun _ => 1)
-      (g := fun s => c * s - a - (d * s - b) - s) (by fun_prop) (by fun_prop)
-      fun s hs₁ hs₂ => (abs_le.1 (h s hs₁ hs₂)).2
+    obtain ⟨h₁, h₂⟩ := le_at_endpoints_of_forall_Ioo (g := fun s => |c * s - a - (d * s - b) - s|)
+      (h := fun _ => 1) (by fun_prop) (by fun_prop) h
+    rw [abs_le] at h₁ h₂
     exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
   · rintro ⟨⟨h₁, h₂⟩, h₃, h₄⟩ s hs₁ hs₂
-    have hl : 0 ≤ 1 - s := by linarith
-    have hr : 0 ≤ 1 + s := by linarith
-    refine abs_le.2 ⟨?_, ?_⟩
-    · nlinarith [mul_nonneg hl (show 0 ≤ d - c + b - a + 2 by linarith),
-        mul_nonneg hr (show 0 ≤ c - d + b - a by linarith)]
-    · nlinarith [mul_nonneg hl (show 0 ≤ -(d - c + b - a) by linarith),
-        mul_nonneg hr (show 0 ≤ 2 - (c - d + b - a) by linarith)]
+    have hl := sub_nonneg.2 hs₂.le
+    have hr := sub_nonneg.2 hs₁.le
+    exact abs_le.2 ⟨by nlinarith [mul_nonneg hl (sub_nonneg.2 h₁), mul_nonneg hr (sub_nonneg.2 h₃)],
+      by nlinarith [mul_nonneg hl (sub_nonneg.2 h₂), mul_nonneg hr (sub_nonneg.2 h₄)]⟩
 
 /-- The long-cycle step `L - a` with `L = (X² - 1) ∂ + 4 X` is universally compatible with
 the Eulerian step `M = (X² - 1) ∂ + 2 X` on coprime successor-degree interval pairs if and

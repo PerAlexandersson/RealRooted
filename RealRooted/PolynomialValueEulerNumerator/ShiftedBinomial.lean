@@ -285,24 +285,19 @@ theorem shiftedBinomialNumerator_succ (n : ℕ) (α b : ℝ) :
 theorem shiftedBinomialNumerator_one (α b : ℝ) :
     shiftedBinomialNumerator 1 α b =
       C ((α + 1) * b) + C (α + 2 - (2 * α + 1) * b) * X + C (α * (b - 1)) * X ^ 2 := by
-  have hd : (shiftedBinomialSource 1 α b).natDegree = 2 := natDegree_shiftedBinomialSource 1 α b
-  have key := eval_mul_factorial_eq_sum_eulerNumerator_coeff hd
-  have h0 := key 0
-  have h1 := key 1
-  have hm := key (-1)
+  have key := eval_mul_factorial_eq_sum_eulerNumerator_coeff (natDegree_shiftedBinomialSource 1 α b)
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, descPochhammer_eval_eq_prod_range,
     Finset.prod_range_succ, Finset.prod_range_zero, eval_shiftedBinomialSource_asc,
-    ascPochhammer_one, eval_X] at h0 h1 hm
-  norm_num at h0 h1 hm
+    ascPochhammer_one, eval_X] at key
+  norm_num at key
   ext k
   rcases k with _ | _ | _ | k <;>
     simp only [shiftedBinomialNumerator, coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] <;>
-    norm_num
-  · linarith
-  · linarith
-  · linarith
-  · exact coeff_eq_zero_of_natDegree_lt
-      ((natDegree_shiftedBinomialNumerator_le 1 α b).trans_lt (by lia))
+    norm_num <;>
+    first
+    | linarith [key 0, key 1, key (-1)]
+    | exact coeff_eq_zero_of_natDegree_lt
+        ((natDegree_shiftedBinomialNumerator_le 1 α b).trans_lt (by lia))
 
 /-- Reciprocity at rank three and `m = -2`: `h₅ + 7 h₆ = binom(α + 1, 3) (b - 2)^3`. -/
 theorem shiftedBinomialNumerator_three_coeff_five_six (α b : ℝ) :

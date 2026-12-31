@@ -259,10 +259,9 @@ private theorem quarticDiscr_X_sub_C_mul (r c0 c1 c2 c3 : ℝ) :
 discriminant splits: the cubic cofactor then has positive cubic discriminant. -/
 theorem splits_of_quarticDiscr_pos_of_isRoot {p : ℝ[X]} (hdeg : p.natDegree ≤ 4) {r : ℝ}
     (hr : p.IsRoot r) (hdisc : 0 < quarticDiscr p) : p.Splits := by
-  have hpq : (X - C r) * (p /ₘ (X - C r)) = p := mul_divByMonic_eq_iff_isRoot.mpr hr
-  generalize hqdef : p /ₘ (X - C r) = q at hpq
-  have hq : q.natDegree ≤ 3 := by
-    rw [← hqdef, natDegree_divByMonic p (monic_X_sub_C r), natDegree_X_sub_C]
+  obtain ⟨q, hq, hpq⟩ : ∃ q : ℝ[X], q.natDegree ≤ 3 ∧ (X - C r) * q = p := by
+    refine ⟨p /ₘ (X - C r), ?_, mul_divByMonic_eq_iff_isRoot.mpr hr⟩
+    rw [natDegree_divByMonic p (monic_X_sub_C r), natDegree_X_sub_C]
     lia
   have hqf : q = C (q.coeff 3) * X ^ 3 + C (q.coeff 2) * X ^ 2 + C (q.coeff 1) * X +
       C (q.coeff 0) := by
@@ -272,12 +271,8 @@ theorem splits_of_quarticDiscr_pos_of_isRoot {p : ℝ[X]} (hdeg : p.natDegree �
     ring
   have hid := quarticDiscr_X_sub_C_mul r (q.coeff 0) (q.coeff 1) (q.coeff 2) (q.coeff 3)
   rw [← hqf, hpq] at hid
-  have hcd : 0 < cubicDiscr q := by
-    by_contra! h
-    nlinarith [mul_nonpos_of_nonneg_of_nonpos
-      (sq_nonneg (q.coeff 3 * r ^ 3 + q.coeff 2 * r ^ 2 + q.coeff 1 * r + q.coeff 0)) h]
-  rw [← hpq]
-  exact (Splits.X_sub_C r).mul (splits_of_natDegree_le_three_cubicDiscr_nonneg hq hcd.le)
+  exact hpq ▸ (Splits.X_sub_C r).mul (splits_of_natDegree_le_three_cubicDiscr_nonneg hq
+    (pos_of_mul_pos_right (hid ▸ hdisc) (sq_nonneg _)).le)
 
 /-- A quartic `1 + a x + b x ^ 2 + c x ^ 3 + d x ^ 4` with `a > 0` is negative at `-2 / a`
 when `a ^ 4 - 4 b a ^ 2 + 8 c a - 16 d > 0`, so it has a real root in `(-2 / a, 0)`. -/

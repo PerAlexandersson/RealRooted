@@ -700,21 +700,16 @@ private theorem zcoord_succ_identity {m : ℝ} (hm : 0 < m) (a t : ℝ) (d : ℕ
     √m * (√(m + 1) * (1 + a * (m + 1) ^ d * t) - √m * (1 + a * m ^ d * t)) =
       1 / (√(m + 1) / √m + 1) + a * m ^ d * t * (1 / (√(m + 1) / √m + 1) +
         √(m + 1) / √m * ∑ i ∈ Finset.range d, ((m + 1) / m) ^ i) := by
-  have hs : 0 < √m := Real.sqrt_pos.mpr hm
-  have hs' : 0 < √(m + 1) := Real.sqrt_pos.mpr (by linarith)
   have hs2 : √m * √m = m := Real.mul_self_sqrt hm.le
   have hs'2 : √(m + 1) * √(m + 1) = m + 1 := Real.mul_self_sqrt (by linarith)
   have hA : 1 / (√(m + 1) / √m + 1) = √m * √(m + 1) - m := by
-    rw [div_add_one hs.ne', one_div_div, div_eq_iff (by positivity)]
+    rw [div_add_one (Real.sqrt_pos.mpr hm).ne', one_div_div, div_eq_iff (by positivity)]
     linear_combination (-√m) * hs'2 + (-√(m + 1)) * hs2
-  have hρ : (m + 1) ^ d = ((m + 1) / m) ^ d * m ^ d := by
-    rw [← mul_pow, div_mul_cancel₀ _ hm.ne']
   have hg := geom_sum_mul ((m + 1) / m) d
-  have hm1 : (m + 1) / m - 1 = 1 / m := by field_simp; ring
-  rw [hm1] at hg
+  rw [show (m + 1) / m - 1 = 1 / m by field_simp; ring] at hg
   set S := ∑ i ∈ Finset.range d, ((m + 1) / m) ^ i
   have hS : ((m + 1) / m) ^ d = 1 + S / m := by linear_combination -hg
-  rw [hA, hρ, hS]
+  rw [hA, ← div_mul_cancel₀ ((m + 1) ^ d) (pow_ne_zero d hm.ne'), ← div_pow, hS]
   field_simp
   linear_combination (a * m ^ d * t * S * √(m + 1) - a * m ^ d * t * m * √m - √m * m) * hs2
 

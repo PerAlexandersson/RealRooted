@@ -243,16 +243,10 @@ private theorem X_pow_dvd_reversal_sub_model (n : ℕ) :
       orderedBellLogKernel]
   | succ n ih =>
     obtain ⟨E, hE⟩ := ih
-    have hT : (orderedBellReversal n : ℝ⟦X⟧) = reversalModel n + PowerSeries.X ^ (n + 1) * E :=
-      by rw [← hE]; ring
-    have hdT : d⁄dX (orderedBellReversal n : ℝ⟦X⟧) = d⁄dX (reversalModel n) +
-        (PowerSeries.X ^ (n + 1) * d⁄dX E + E * (((n : ℝ⟦X⟧) + 1) * PowerSeries.X ^ n)) := by
-      rw [hT, map_add, Derivation.leibniz, PowerSeries.derivative_X_pow, smul_eq_mul,
-        smul_eq_mul, map_natCast]
-      push_cast
-      ring
     refine ⟨-(1 - PowerSeries.X) * d⁄dX E, ?_⟩
-    rw [coe_orderedBellReversal_succ, reversalModel_succ, hdT, hT]
+    rw [coe_orderedBellReversal_succ, reversalModel_succ, sub_eq_iff_eq_add'.1 hE, map_add,
+      Derivation.leibniz, PowerSeries.derivative_X_pow, smul_eq_mul, smul_eq_mul, map_natCast]
+    push_cast
     ring
 
 private theorem coe_prod_one_sub (s : Multiset ℝ) :

@@ -73,16 +73,11 @@ theorem NormalizedColumns.limit_weight_zero {n d : ℕ} {S : ℝ[X] →ₗ[ℝ] 
   have hpos := hS.coeff_pos j (by lia) hj
   have hcoeff := (continuous_tupleWeights_coeff n j).continuousAt.tendsto.comp hlim
   have hzero : Tendsto (fun k => (S (endpoint n j)).coeff d *
-      (tupleWeights (u k)).coeff j) atTop (𝓝 0) := by
-    apply squeeze_zero ?_ (fun k => hS.weighted_coeff_le_mass (u k) (hu k) j) hL
-    intro k
-    apply mul_nonneg hpos.le
-    apply weights_nonneg
-    intro a ha
-    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp ha
-    exact hu k i
-  have heq := tendsto_nhds_unique (hcoeff.const_mul ((S (endpoint n j)).coeff d)) hzero
-  exact (mul_eq_zero.mp heq).resolve_left hpos.ne'
+      (tupleWeights (u k)).coeff j) atTop (𝓝 0) :=
+    squeeze_zero (fun k => mul_nonneg hpos.le (weights_nonneg _
+      (fun a ha => (List.mem_ofFn.mp ha).elim fun i h => h ▸ hu k i) j))
+      (fun k => hS.weighted_coeff_le_mass (u k) (hu k) j) hL
+  exact (mul_eq_zero.mp (tendsto_nhds_unique (hcoeff.const_mul _) hzero)).resolve_left hpos.ne'
 
 /-- A normalized limiting weight vanishes beyond any nearer surviving index,
 using either extreme of the limiting support (`l:kernel`). -/
