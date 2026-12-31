@@ -501,11 +501,8 @@ theorem BrandenSolus.third_equiv_of_top_degree
     (ha0 : a ≠ 0)
     (hb0 : b ≠ 0)
     (ha_top : a.natDegree = d) :
-    (StrictInterl b p ↔ StrictInterl (idTransform d p) p) :=
-  ⟨BrandenSolus.third_forward_of_top_degree
-    hd hid ha_nonneg hb_nonneg ha0 hb0 ha_top,
-    BrandenSolus.third_converse_of_top_degree
-      hd hid ha_nonneg hb_nonneg ha0 hb0 ha_top⟩
+    (StrictInterl b p ↔ StrictInterl (idTransform d p) p) := by
+  constructor <;> apply_rules [third_forward_of_top_degree, third_converse_of_top_degree]
 
 theorem BrandenSolus.first_equiv_of_natDegree_le
     {d : ℕ} {p a b : ℝ[X]}
@@ -637,12 +634,9 @@ theorem BrandenSolus.last_equiv
     (hb_nonneg : HasNonnegCoeffs b) :
     (StrictInterl (idTransform d p) p ↔
       StrictInterl (rdTransform d (fPolynomial d p)) (fPolynomial d p)) := by
-  rcases hasNonnegCoeffs_pair_of_isIdDecomposition hd hid ha_nonneg hb_nonneg with
-    ⟨hp_nonneg, hId_nonneg⟩
+  obtain ⟨hp, hI⟩ := hasNonnegCoeffs_pair_of_isIdDecomposition hd hid ha_nonneg hb_nonneg
   rw [rdTransform_fPolynomial]
-  exact (strictInterlFPolynomialTransport
-    (u := idTransform d p) (v := p)
-    (idTransform_natDegree_le hd) hd hId_nonneg hp_nonneg).symm
+  exact (strictInterlFPolynomialTransport (idTransform_natDegree_le hd) hd hI hp).symm
 
 private lemma strictInterl_iff_of_eq_X_mul
     {f g f' g' : ℝ[X]} (hf : f = X * f') (hg : g = X * g') :

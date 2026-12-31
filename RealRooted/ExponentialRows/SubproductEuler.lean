@@ -72,12 +72,9 @@ theorem C_mul_inverseEuler_prod_X_add_C {ι : Type*} [DecidableEq ι]
       (∏ i ∈ t, (X + C (r i))) +
         C b * ∑ i ∈ t, C (r i) *
           inverseEuler a b (∏ j ∈ t.erase i, (X + C (r j))) := by
-  have h := inverseEuler_C_mul_add_X_mul_derivative ha hb
-    (∏ i ∈ t, (X + C (r i)))
-  rw [X_mul_derivative_prod_X_add_C, mul_sub, map_add, map_sub,
-    Polynomial.linearMap_C_mul, Polynomial.linearMap_C_mul,
-    Polynomial.linearMap_C_mul] at h
-  simp only [Polynomial.linearMap_C_mul, map_sum] at h
+  have h := inverseEuler_C_mul_add_X_mul_derivative ha hb (∏ i ∈ t, (X + C (r i)))
+  simp only [X_mul_derivative_prod_X_add_C, mul_sub, map_add, map_sub,
+    Polynomial.linearMap_C_mul, map_sum] at h
   rw [map_add, map_mul]
   linear_combination h
 

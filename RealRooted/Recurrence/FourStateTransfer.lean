@@ -194,16 +194,13 @@ theorem row_top_pos (hw : w.Positive) (hz : z.Admissible) (n : ℕ) :
   induction n with
   | zero => simpa only [row_zero, coeff_C_zero] using hz.1
   | succ n ih =>
-      have hzero : (S n).coeff (n + 1) = 0 :=
-        coeff_eq_zero_of_natDegree_lt (by have := (state_degree w z n).1; lia)
+      have h1 := (state_nonneg w z hw hz n).2.1 n
+      have h2 := (state_nonneg w z hw hz n).2.2.1 n
+      obtain ⟨_, hb, hc, hd⟩ := hw n
       rw [row_succ]
-      simp only [add_mul, mul_assoc, coeff_add, coeff_C_mul, coeff_X_mul,
-        hzero, mul_zero, zero_add]
-      have hnonneg := state_nonneg w z hw hz n
-      exact add_pos_of_pos_of_nonneg
-        (add_pos_of_pos_of_nonneg (mul_pos (hw n).2.1 ih)
-          (mul_nonneg (hw n).2.2.1.le (hnonneg.2.1 n)))
-        (mul_nonneg (hw n).2.2.2 (hnonneg.2.2.1 n))
+      simp only [add_mul, mul_assoc, coeff_add, coeff_C_mul, coeff_X_mul, mul_zero, zero_add,
+        coeff_eq_zero_of_natDegree_lt ((state_degree w z n).1.trans_lt (lt_add_one n))]
+      positivity
 
 /-- The `n`-th row has degree exactly `n`. -/
 theorem row_natDegree (hw : w.Positive) (hz : z.Admissible) (n : ℕ) :

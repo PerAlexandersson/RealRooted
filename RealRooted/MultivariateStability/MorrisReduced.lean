@@ -520,17 +520,12 @@ theorem two_mul_add_of_morrisWeight_ne_zero {m : ℕ} {φ : Fin m × Fin m → F
     (h : morrisWeight m (morrisChoiceZExp φ) ≠ 0) :
     2 * morrisChoiceExp φ 0 + morrisChoiceExp φ 1 = m * (m + 1) := by
   have hsum := sum_eq_of_morrisWeight_ne_zero h
-  rw [sum_morrisChoiceZExp] at hsum
   have hbal : 2 * morrisChoiceExp φ 0 + morrisChoiceExp φ 1 +
       ∑ i, ∑ r, morrisCellDeg (φ (i, r)) = 2 * (m * m) := by
     simp only [morrisChoiceExp_apply, mul_sum, ← sum_add_distrib, cell_balance, sum_const,
       card_univ, Fintype.card_fin, smul_eq_mul]
     ring
-  have hm : m * (m + 1) + m * (m - 1) = 2 * (m * m) := by
-    cases m with
-    | zero => rfl
-    | succ n => rw [Nat.add_sub_cancel]; ring
-  lia
+  lia [sum_morrisChoiceZExp φ, Nat.mul_sub_one m m, Nat.le_mul_self m]
 
 /-- Every nonzero term `s^c t^b` of `G_m(s, t)` has `c ≥ N`, Liu--Zhang Lemma `lem:range`. -/
 theorem le_morrisChoiceExp_of_morrisWeight_ne_zero {m : ℕ} {φ : Fin m × Fin m → Fin 3}

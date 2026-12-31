@@ -343,13 +343,9 @@ theorem C_eval_zero_mul_normalizedShiftedJacobi
     C ((shiftedJacobiMonic j (c - 1) (d - 1)).eval 0) *
         normalizedShiftedJacobi j c d =
       shiftedJacobiMonic j (c - 1) (d - 1) := by
-  have hchoose : 0 < Ring.choose ((j : ℝ) + c - 1) j := by
-    apply ring_choose_pos
-    linarith
-  rw [shiftedJacobiMonic, normalizedShiftedJacobi, eval_mul, eval_C,
-    shiftedJacobi_eval_zero,
-    show (j : ℝ) + (c - 1) = (j : ℝ) + c - 1 by ring,
-    ← mul_assoc, ← C_mul]
+  have hchoose : 0 < Ring.choose ((j : ℝ) + c - 1) j := ring_choose_pos (by linarith)
+  rw [shiftedJacobiMonic, normalizedShiftedJacobi, eval_mul, eval_C, shiftedJacobi_eval_zero,
+    show (j : ℝ) + (c - 1) = (j : ℝ) + c - 1 by ring, ← mul_assoc, ← C_mul]
   congr 1
   field_simp [hchoose.ne']
 

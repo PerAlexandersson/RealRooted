@@ -165,15 +165,12 @@ theorem quadraticOrbitStripEndpoint_mem_Ico {ρ : ℝ} (hρ : quadraticOrbitRhoS
     quadraticOrbitStripEndpoint ρ ∈ Ico (Real.cos (π / 4 + 1 / 2))⁻¹ 4 := by
   have hmono := strictMonoOn_quadraticOrbitStripEndpoint
   have hmem : ρ ∈ Ico quadraticOrbitRhoStar 2 := ⟨hρ, hρ2⟩
-  refine ⟨?_, ?_⟩
-  · rw [← quadraticOrbitStripEndpoint_rhoStar]
-    exact (hmono.le_iff_le ⟨le_rfl, hρ.trans_lt hρ2⟩ hmem).2 hρ
-  · set ρ' := (ρ + 2) / 2 with hρ'
-    have hmem' : ρ' ∈ Ico quadraticOrbitRhoStar 2 := ⟨by linarith, by linarith⟩
-    have hle : quadraticOrbitStripEndpoint ρ' ≤ 4 := by
-      refine ge_of_tendsto tendsto_quadraticOrbitStripEndpoint_two ?_
-      filter_upwards [Ioo_mem_nhdsLT (show ρ' < 2 by linarith)] with x hx
-      exact (hmono.le_iff_le hmem' ⟨by linarith [hx.1], hx.2⟩).2 hx.1.le
-    exact (hmono hmem hmem' (by linarith)).trans_le hle
+  have hmem' : (ρ + 2) / 2 ∈ Ico quadraticOrbitRhoStar 2 := ⟨by linarith, by linarith⟩
+  refine ⟨quadraticOrbitStripEndpoint_rhoStar.symm.le.trans
+    (hmono.monotoneOn ⟨le_rfl, hρ.trans_lt hρ2⟩ hmem hρ),
+    (hmono hmem hmem' (by linarith)).trans_le
+      (ge_of_tendsto tendsto_quadraticOrbitStripEndpoint_two ?_)⟩
+  filter_upwards [Ioo_mem_nhdsLT (show (ρ + 2) / 2 < 2 by linarith)] with x hx
+  exact (hmono.le_iff_le hmem' ⟨by linarith [hx.1], hx.2⟩).2 hx.1.le
 
 end RealRooted

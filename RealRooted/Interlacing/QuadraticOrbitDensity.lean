@@ -198,12 +198,9 @@ private lemma tendsto_norm_complexInverse {ρ : ℝ} (hρ : 2 < ρ) :
   have h2 : Tendsto (fun u : ℂ => ‖u‖ ^ 2) (cobounded ℂ ⊓ 𝓟 {u | u.im < 0}) atTop :=
     (tendsto_pow_atTop two_ne_zero).comp (tendsto_norm_cobounded_atTop.mono_left inf_le_left)
   refine tendsto_atTop_mono' _ ?_ (h2.const_mul_atTop (half_pos hh))
-  filter_upwards [h1.eventually (lt_mem_nhds (half_lt_self hh)),
-    (tendsto_norm_cobounded_atTop.eventually_gt_atTop 0).filter_mono inf_le_left] with u hu hu0
+  filter_upwards [h1.eventually (lt_mem_nhds (half_lt_self hh))] with u hu
   rw [norm_div, norm_pow] at hu
-  have hu2 : 0 < ‖u‖ ^ 2 := by positivity
-  rw [lt_div_iff₀ hu2] at hu
-  exact hu.le
+  exact mul_le_of_le_div₀ (norm_nonneg _) (by positivity) hu.le
 
 /-! ### Isolated solutions and convergence of the Cauchy transform -/
 

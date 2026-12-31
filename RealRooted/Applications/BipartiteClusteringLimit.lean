@@ -238,17 +238,13 @@ private theorem support_blockRest {B : ℝ[X][X]} {d : ℕ}
     (hB0 : B.coeff 0 = 0) (hsupp : ∀ i j, (B.coeff j).coeff i ≠ 0 → i + j ≤ d + 1)
     {i j : ℕ} (h : ((blockRest B d).coeff j).coeff i ≠ 0) :
     i + j ≤ d + 1 ∧ j ≠ 0 ∧ ¬(i = d ∧ j = 1) := by
-  by_cases hij : i = d ∧ j = 1
-  · obtain ⟨rfl, rfl⟩ := hij
-    simp [blockRest] at h
-  · have hb : (B.coeff j).coeff i ≠ 0 := by
-      convert h using 1
-      rcases eq_or_ne j 1 with rfl | hj
-      · have hi : d ≠ i := fun h => hij ⟨h.symm, rfl⟩
-        simp [blockRest, coeff_monomial, hi]
-      · simp [blockRest, coeff_monomial, hj.symm]
-    have hj : j ≠ 0 := by rintro rfl; simp [hB0] at hb
-    exact ⟨hsupp i j hb, hj, hij⟩
+  rcases eq_or_ne j 1 with rfl | hj
+  · rcases eq_or_ne d i with rfl | hi
+    · simp [blockRest] at h
+    · exact ⟨hsupp i 1 (by simpa [blockRest, coeff_monomial, hi] using h), one_ne_zero,
+        fun hh => hi hh.1.symm⟩
+  · have hb : (B.coeff j).coeff i ≠ 0 := by simpa [blockRest, coeff_monomial, hj.symm] using h
+    exact ⟨hsupp i j hb, by rintro rfl; simp [hB0] at hb, fun hh => hj hh.2⟩
 
 /-- The substitution `x = s² + s u`, `y = sY`, `t = (-1 + z/s)/(a s^{2d})` turns
 `y + tB` into the polynomial exponent `blockExponent` at `ε = 1/s`. -/
@@ -947,13 +943,10 @@ private theorem tendsto_zcoord_succ {B : ℝ[X][X]} {d : ℕ} {t : ℕ → ℝ} 
       atTop (𝓝 z₀)) :
     Tendsto (fun m : ℕ => √((m + 1 : ℕ) : ℝ) *
       (1 + (B.coeff 1).coeff d * ((m + 1 : ℕ) : ℝ) ^ d * t m)) atTop (𝓝 z₀) := by
-  have hinv : Tendsto (fun m : ℕ => (√(m : ℝ))⁻¹) atTop (𝓝 0) :=
-    tendsto_inv_atTop_zero.comp (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
-  have h := ht.add ((tendsto_zcoord_succ_sub ht).mul hinv)
-  rw [mul_zero, add_zero] at h
-  refine h.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with m hm
-  have hs : √(m : ℝ) ≠ 0 := Real.sqrt_ne_zero'.mpr (by exact_mod_cast hm)
+  have h := ht.add ((tendsto_zcoord_succ_sub ht).mul
+    (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).inv_tendsto_atTop)
+  simp only [Function.comp_def, Pi.inv_apply, mul_zero, add_zero] at h
+  refine h.congr' ((eventually_gt_atTop 0).mono fun m hm => ?_)
   push_cast
   field_simp
   ring

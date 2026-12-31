@@ -267,15 +267,12 @@ theorem strictInterl_isCoprime_derivativeLagFamily_zero_divX {beta : ℝ}
         (derivativeLagFamily beta (n + 2) 0 /ₘ X) ∧
       IsCoprime (derivativeLagFamily beta (n + 1) 0 /ₘ X)
         (derivativeLagFamily beta (n + 2) 0 /ₘ X) := by
+  have hm := lagQuot_monic_natDegree beta
+  have hs := hasSimpleRoots_lagQuot hbeta n
   rw [divByMonic_X_derivativeLagFamily, divByMonic_X_derivativeLagFamily]
-  have hsimple := hasSimpleRoots_lagQuot hbeta n
-  exact (strictInterl_isCoprime_iff_eval_mul_derivative_neg
-    (hasPosLeadingCoeff_of_monic (lagQuot_monic_natDegree beta n).1)
-    (splits_lagQuot hbeta.le n) hsimple.roots_nodup
-    (hasPosLeadingCoeff_of_monic (lagQuot_monic_natDegree beta (n + 1)).1)
-    (by simp [(lagQuot_monic_natDegree beta _).2])
-    (by simp [(lagQuot_monic_natDegree beta _).2])).2
-    fun _ hr => lagQuot_flux_neg hbeta n hsimple hr
+  exact (strictInterl_isCoprime_iff_eval_mul_derivative_neg (hasPosLeadingCoeff_of_monic (hm n).1)
+    (splits_lagQuot hbeta.le n) hs.roots_nodup (hasPosLeadingCoeff_of_monic (hm (n + 1)).1)
+    (by simp [(hm _).2]) (by simp [(hm _).2])).2 fun _ => lagQuot_flux_neg hbeta n hs
 
 /-- The A307419 specialization (`β = 1`, `a = 0`) of
 `strictInterl_isCoprime_derivativeLagFamily_zero_divX`: `Q n / u ≺ Q (n + 1) / u`

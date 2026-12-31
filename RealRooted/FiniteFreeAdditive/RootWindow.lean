@@ -79,15 +79,10 @@ theorem FiniteFreeAdditive.convolutionGamma_eq_factorial_mul_descFactorial (d i 
     (hil : i + l ≤ d) :
     finiteFreeAdditiveConvolutionGamma d i l =
       ((d - i).factorial : ℝ) / d.factorial * ((d - l).descFactorial i : ℝ) := by
-  have h : (d - l - i).factorial * (d - l).descFactorial i = (d - l).factorial :=
-    Nat.factorial_mul_descFactorial (by lia)
-  have h' : ((d - l - i).factorial : ℝ) * ((d - l).descFactorial i : ℝ) =
-      (d - l).factorial := by exact_mod_cast h
-  have hsub : d - i - l = d - l - i := by lia
-  unfold finiteFreeAdditiveConvolutionGamma
-  rw [hsub, ← h']
-  have : ((d - l - i).factorial : ℝ) ≠ 0 := by positivity
-  have : (d.factorial : ℝ) ≠ 0 := by positivity
+  have h : ((d - l - i).factorial : ℝ) * ((d - l).descFactorial i : ℝ) = (d - l).factorial := by
+    exact_mod_cast Nat.factorial_mul_descFactorial (by lia)
+  simp only [finiteFreeAdditiveConvolutionGamma]
+  rw [show d - i - l = d - l - i by lia, ← h]
   field_simp
 
 /-- Inside the degree box, the finite-free additive convolution is the differential operator
