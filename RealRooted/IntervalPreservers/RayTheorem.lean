@@ -58,18 +58,14 @@ theorem complex_ray_iff_tests_proper (N : ℕ) (J : Set ℝ) (hJ : J ≠ Set.uni
     (T : ℂ[X] →ₗ[ℂ] ℂ[X]) :
     (∀ p : ℂ[X], p.natDegree ≤ N → Admissible (Iic (0 : ℝ)) p → Admissible J (T p)) ↔
       RayTests N J T := by
-  constructor
-  · intro h k m hkm t ht
-    have hd := rayTest_data k m t ht
-    exact h _ (hd.1 ▸ hkm) hd.2
-  · intro h p hpd hp
-    by_cases hp0 : p = 0
-    · simpa only [hp0, map_zero] using admissible_zero J
-    have hq := rayCompactification_ray_to_unit N p hp0 hpd hp
-    have hout := complex_exact_degree_scalar_proper N J hJ (T.comp (rayCompactification N))
-      (rayTests_compactification N J T h) (rayCompactification N p) hq.1 hq.2
-    change Admissible J (T (rayCompactification N (rayCompactification N p))) at hout
-    rwa [rayCompactification_involutive N p hpd] at hout
+  refine ⟨fun h k m hkm t ht => h _ ((rayTest_data k m t ht).1 ▸ hkm) (rayTest_data k m t ht).2,
+    fun h p hpd hp => ?_⟩
+  rcases eq_or_ne p 0 with rfl | hp0
+  · simpa only [map_zero] using admissible_zero J
+  have hq := rayCompactification_ray_to_unit N p hp0 hpd hp
+  have hout := complex_exact_degree_scalar_proper N J hJ (T.comp (rayCompactification N))
+    (rayTests_compactification N J T h) (rayCompactification N p) hq.1 hq.2
+  simpa only [LinearMap.comp_apply, rayCompactification_involutive N p hpd] using hout
 
 /-- The whole-ring half-line criterion for every proper real target
 (`thm:ray`). -/

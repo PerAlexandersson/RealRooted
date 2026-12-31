@@ -26,17 +26,11 @@ theorem extensionQuadratic_data : extensionQuadratic.Monic ∧
     extensionQuadratic.natDegree = 2 ∧
     IsRealRootedIn (Ioo (0 : ℝ) 1) extensionQuadratic ∧ HasSimpleRoots extensionQuadratic := by
   have hm : extensionQuadratic.Monic := input_monic _
-  have hd : extensionQuadratic.natDegree = 2 := by
-    change (input [(1 / 3 : ℝ), 2 / 3]).natDegree = 2
-    rw [input_natDegree]
-    rfl
-  refine ⟨hm, hd, ?_, ?_⟩
-  · apply input_rooted
-    intro x hx
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+  refine ⟨hm, input_natDegree _, input_rooted _ _ fun x hx => ?_,
+    HasSimpleRoots.of_roots_nodup hm.ne_zero ?_⟩
+  · simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl <;> norm_num
-  · apply HasSimpleRoots.of_roots_nodup hm.ne_zero
-    rw [extensionQuadratic, input_roots]
+  · rw [extensionQuadratic, input_roots]
     norm_num
 
 /-- A missed test of degree at least two has a single rank-three separator

@@ -106,14 +106,10 @@ private theorem negativeCone_transpose {A B δ x rm rp ρ θ sp sm : ℝ} (hrm :
     negativeConeSexticReal B A δ - C x * X ^ 3 = C (-A) * ((X + C (1 / sm)) * (X - C (1 / sp)) *
       (X ^ 2 - C (2 * (1 / ρ) * cos θ) * X + C ((1 / ρ) ^ 2)) * (X - C (1 / rp)) *
         (X + C (1 / rm))) := by
-  have hA := eval_zero_of_roots hfac
-  apply Polynomial.eq_of_infinite_eval_eq
-  refine Set.Infinite.mono (s := {z : ℝ | z ≠ 0}) (fun z hz => ?_)
-    (Set.finite_singleton 0).infinite_compl
-  simp only [Set.mem_ofPred_eq] at hz ⊢
-  rw [eval_reverse_negativeCone A B δ x z hz, hfac, hA]
+  refine eq_of_infinite_eval_eq _ _ ((Set.finite_singleton 0).infinite_compl.mono fun z hz => ?_)
+  rw [Set.mem_ofPred_eq, eval_reverse_negativeCone A B δ x z hz, hfac, eval_zero_of_roots hfac]
   simp only [eval_mul, eval_add, eval_sub, eval_C, eval_X, eval_pow]
-  field_simp
+  field_simp [show z ≠ 0 from hz]
   ring
 
 private theorem aeval_quadratic_eq_zero (ρ c s : ℝ) (hcs : c ^ 2 + s ^ 2 = 1) :

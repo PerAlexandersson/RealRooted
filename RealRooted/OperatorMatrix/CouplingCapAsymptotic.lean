@@ -228,13 +228,9 @@ theorem leastCoupling_example_three :
     (by norm_num) (by norm_num) le_rfl (by norm_num)
   have hcrit := couplingRayCriterion_leastCoupling
     (couplingQuadJ_nonneg (a := 2) (b := 1) (j := 5) (by norm_num)) hne
-  set W := leastCoupling (fun t ↦ (2 : ℝ) ^ 2 + 5 * t + 1 ^ 2 * t ^ 2)
-    (fun t ↦ 0 * (2 : ℝ) ^ 2 + (3 * ((3 : ℕ) : ℝ) + 4) * t + 1 * 1 ^ 2 * t ^ 2)
-  have h5 := (hcrit 5 (by norm_num)).2
-  simp only [Nat.cast_ofNat] at h5
-  rcases h5 with h | h
-  · norm_num at h
-  · linarith
+  have h := (hcrit 5 (by norm_num)).2.resolve_left (by norm_num)
+  norm_num at h ⊢
+  linarith
 
 /-- The example has the asymptotic expansion `W_N = (N - 1)² / 4 + 1 / 2 + o(1)`; the endpoint
 fractions `0` and `1` contribute the sharp constant `1 / 2`. -/

@@ -291,24 +291,24 @@ private theorem eq_zero_of_forall_mul_eq_zero {a c : ℝ} {k : ℝ → ℝ} (hk 
   have h₂ := (mul_eq_zero.mp (h 2 two_pos)).resolve_right (hk 2 two_pos).ne'
   constructor <;> linarith
 
+/-- An inactive diagonal has zero derivative weight and diagonal value `a - c t`. -/
+private theorem inactive_eval {p : CouplingDiagonal} (hp : p.Nonneg) (hin : p.b + p.e = 0)
+    (N : ℕ) : (∀ t, p.derivativeWeight t = 0) ∧ ∀ t, p.diagonalEval N t = p.a - p.c * t := by
+  have hb : p.b = 0 := by linarith [hp.2.1, hp.2.2.2]
+  have he : p.e = 0 := by linarith [hp.2.1, hp.2.2.2]
+  simp [CouplingDiagonal.derivativeWeight, CouplingDiagonal.diagonalEval, hb, he]
+
 /-- With the first diagonal inactive and the second active, the ray criterion holds exactly when
 the whole first diagonal vanishes. -/
 theorem couplingRayCriterion_iff_of_first_inactive {N : ℕ} {p₁ p₂ : CouplingDiagonal}
     (hp₁ : p₁.Nonneg) (hp₂ : p₂.Nonneg) (hin : p₁.b + p₁.e = 0) (hact : 0 < p₂.b + p₂.e)
     (w : ℝ) :
     CouplingRayCriterion (couplingJ p₁ p₂) (couplingS N p₁ p₂) w ↔ p₁.a = 0 ∧ p₁.c = 0 := by
-  have hb : p₁.b = 0 := by linarith [hp₁.2.1, hp₁.2.2.2]
-  have he : p₁.e = 0 := by linarith [hp₁.2.1, hp₁.2.2.2]
-  have hk (t : ℝ) : p₁.derivativeWeight t = 0 := by
-    simp [CouplingDiagonal.derivativeWeight, hb, he]
+  obtain ⟨hk, hd⟩ := inactive_eval hp₁ hin N
   rw [couplingRayCriterion_iff_of_eq_zero fun t _ => by simp [couplingJ, hk]]
-  have hS (t : ℝ) : couplingS N p₁ p₂ t = -((p₁.a - p₁.c * t) * p₂.derivativeWeight t) := by
-    simp only [couplingS, hk, CouplingDiagonal.diagonalEval, he]
-    ring
-  simp only [hS, neg_eq_zero]
-  refine ⟨eq_zero_of_forall_mul_eq_zero fun t ht => p₂.derivativeWeight_pos hp₂ hact ht, ?_⟩
-  rintro ⟨ha, hc⟩ t _
-  simp [ha, hc]
+  simp only [couplingS, hk, hd, mul_zero, zero_sub, neg_eq_zero]
+  exact ⟨eq_zero_of_forall_mul_eq_zero fun t ht => p₂.derivativeWeight_pos hp₂ hact ht,
+    fun ⟨ha, hc⟩ t _ => by simp [ha, hc]⟩
 
 /-- With the second diagonal inactive and the first active, the ray criterion holds exactly when
 the whole second diagonal vanishes. -/
@@ -316,18 +316,11 @@ theorem couplingRayCriterion_iff_of_second_inactive {N : ℕ} {p₁ p₂ : Coupl
     (hp₁ : p₁.Nonneg) (hp₂ : p₂.Nonneg) (hin : p₂.b + p₂.e = 0) (hact : 0 < p₁.b + p₁.e)
     (w : ℝ) :
     CouplingRayCriterion (couplingJ p₁ p₂) (couplingS N p₁ p₂) w ↔ p₂.a = 0 ∧ p₂.c = 0 := by
-  have hb : p₂.b = 0 := by linarith [hp₂.2.1, hp₂.2.2.2]
-  have he : p₂.e = 0 := by linarith [hp₂.2.1, hp₂.2.2.2]
-  have hk (t : ℝ) : p₂.derivativeWeight t = 0 := by
-    simp [CouplingDiagonal.derivativeWeight, hb, he]
+  obtain ⟨hk, hd⟩ := inactive_eval hp₂ hin N
   rw [couplingRayCriterion_iff_of_eq_zero fun t _ => by simp [couplingJ, hk]]
-  have hS (t : ℝ) : couplingS N p₁ p₂ t = (p₂.a - p₂.c * t) * p₁.derivativeWeight t := by
-    simp only [couplingS, hk, CouplingDiagonal.diagonalEval, he]
-    ring
-  simp only [hS]
-  refine ⟨eq_zero_of_forall_mul_eq_zero fun t ht => p₁.derivativeWeight_pos hp₁ hact ht, ?_⟩
-  rintro ⟨ha, hc⟩ t _
-  simp [ha, hc]
+  simp only [couplingS, hk, hd, mul_zero, sub_zero]
+  exact ⟨eq_zero_of_forall_mul_eq_zero fun t ht => p₁.derivativeWeight_pos hp₁ hact ht,
+    fun ⟨ha, hc⟩ t _ => by simp [ha, hc]⟩
 
 /-- **Second diagonal inactive** (issue #2150).  If `b₂ + e₂ = 0` and `b₁ + e₁ > 0`, then for
 `N ≥ 3` the block preserves ordered PF pairs exactly when the whole second diagonal vanishes. -/
@@ -398,19 +391,13 @@ private theorem side_iff_sqrt {p q s : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hs : 
 private theorem det_iff_sqrt {p q s : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) :
     (0 ≤ s ^ 2 - p ^ 2 - q ^ 2 ∨ (s ^ 2 - p ^ 2 - q ^ 2) ^ 2 ≤ 4 * (p ^ 2 * q ^ 2)) ↔
       (p - q) ^ 2 ≤ s ^ 2 := by
+  have h := mul_nonneg hp hq
+  rw [show 4 * (p ^ 2 * q ^ 2) = (2 * (p * q)) ^ 2 by ring,
+    sq_le_sq (a := s ^ 2 - p ^ 2 - q ^ 2), abs_of_nonneg (mul_nonneg two_pos.le h), abs_le]
   constructor
-  · rintro (h | h)
-    · nlinarith [mul_nonneg hp hq]
-    · by_contra hlt
-      rw [not_le] at hlt
-      have h1 : 2 * (p * q) < p ^ 2 + q ^ 2 - s ^ 2 := by nlinarith
-      nlinarith [mul_nonneg hp hq]
-  · intro h
-    by_cases h0 : 0 ≤ s ^ 2 - p ^ 2 - q ^ 2
-    · exact Or.inl h0
-    · right
-      have h1 : p ^ 2 + q ^ 2 - s ^ 2 ≤ 2 * (p * q) := by nlinarith
-      nlinarith [mul_nonneg hp hq]
+  · rintro (h0 | ⟨h0, -⟩) <;> linarith
+  · exact fun h1 => (le_total 0 (s ^ 2 - p ^ 2 - q ^ 2)).imp_right fun h0 =>
+      ⟨by linarith, by linarith⟩
 
 /-- The two scalar tests of the multiplication block are equivalent to the threshold
 `(√(a₂ c₁) - √(a₁ c₂))² ≤ u v`. -/

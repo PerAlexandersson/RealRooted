@@ -74,16 +74,12 @@ theorem rayPadding_degree (N : ℕ) (p : ℂ[X]) (hp0 : p ≠ 0) (hpd : p.natDeg
 
 private theorem continuous_padding_coeff (p : ℂ[X]) (m j : ℕ) :
     Continuous (fun ε : ℝ => (p * (1 + C (ε : ℂ) * X) ^ m).coeff j) := by
-  have hpow : ∀ m j, Continuous (fun ε : ℝ => ((1 + C (ε : ℂ) * X) ^ m).coeff j) := by
-    intro m
-    induction m with
-    | zero => intro j; simpa only [pow_zero] using continuous_const
+  have hpow (m j : ℕ) : Continuous (fun ε : ℝ => ((1 + C (ε : ℂ) * X) ^ m).coeff j) := by
+    induction m generalizing j with
+    | zero => simpa only [pow_zero] using continuous_const
     | succ m ih =>
-      intro j
       simp only [pow_succ, coeff_mul]
-      apply continuous_finsetSum
-      intro b _
-      apply (ih b.1).mul
+      refine continuous_finsetSum _ fun b _ => (ih b.1).mul ?_
       simp only [coeff_add, coeff_C_mul, coeff_one, coeff_X]
       split_ifs <;> fun_prop
   simp only [coeff_mul]

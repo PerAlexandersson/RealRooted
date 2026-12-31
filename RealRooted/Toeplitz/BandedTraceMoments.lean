@@ -387,17 +387,13 @@ theorem im_bandedMoment_eq_zero {r s : ℕ} (Q : ℂ[X]) (hN : Q.natDegree = r +
     (bandedMoment Q r k).im = 0 := by
   have h1 := tendsto_sum_roots_div_of_eqOn Q hN hr hs hQ (g := fun z => ((z ^ k).im : ℂ))
     (by fun_prop) fun t ht => by
-      have ht' : t = (t.re : ℂ) := Complex.ext rfl (by simp [hreal t ht])
-      rw [ht', ← Complex.ofReal_pow, Complex.ofReal_im, Complex.ofReal_zero]
+      rw [show t = t.re from Complex.ext rfl (by simp [hreal t ht]), ← Complex.ofReal_pow,
+        Complex.ofReal_im, Complex.ofReal_zero]
   have h2 := (Complex.continuous_im.tendsto _).comp (tendsto_sum_roots_pow_div Q r k)
-  have h3 := (Complex.continuous_re.tendsto _).comp h1
-  rw [Complex.zero_re] at h3
-  refine tendsto_nhds_unique h2 (h3.congr fun n => ?_)
+  refine tendsto_nhds_unique h2 (((Complex.continuous_re.tendsto _).comp h1).congr fun n => ?_)
   simp only [Function.comp_apply, Complex.div_natCast_re, Complex.div_natCast_im]
-  congr 1
-  induction (laurentSection (bandedSymbol Q r) n).charpoly.roots using Multiset.induction_on with
-  | empty => simp
-  | cons a t ih => simp [ih]
+  induction (laurentSection (bandedSymbol Q r) n).charpoly.roots using Multiset.induction_on <;>
+    simp_all [add_div]
 
 /-- The finite sections of `b - m` are `T_n(b) - m`. -/
 private theorem laurentSection_sub_C_mul_X_pow (Q : ℂ[X]) (r n : ℕ) (m : ℂ) :
@@ -406,16 +402,7 @@ private theorem laurentSection_sub_C_mul_X_pow (Q : ℂ[X]) (r n : ℕ) (m : ℂ
   ext i j
   simp only [laurentSection, bandedSymbol, Matrix.sub_apply, Matrix.scalar_apply,
     Matrix.diagonal_apply, coeff_sub, coeff_C_mul, coeff_X_pow]
-  by_cases hij : i = j
-  · subst hij
-    have hr0 : ¬((r : ℤ) < 0) := by lia
-    simp [hr0]
-  · have h' : (i : ℤ) ≠ j := fun e => hij (Fin.ext (by exact_mod_cast e))
-    rw [ite_eq_right hij]
-    split_ifs with h1 h2
-    · simp
-    · exact absurd (by lia) h'
-    · simp
+  split_ifs <;> first | lia | ring
 
 /-- **A degenerate limiting spectrum.** For a band of type `(r, s)` with `Q(0) ≠ 0`, if
 `Λ ⊆ {m}` then every positive trace moment of `b - m` vanishes. -/

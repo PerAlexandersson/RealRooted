@@ -438,18 +438,14 @@ private theorem length_le_countP_add_one {a b : ℝ} :
 private theorem length_le_countP_add_two_of_interlaces {a b : ℝ} :
     ∀ {ss rs : List ℝ}, ListInterlaces ss rs → (∀ x ∈ ss, x ∈ Set.Icc a b) →
       rs.length ≤ rs.countP (fun x => decide (x ∈ Set.Icc a b)) + 2
-  | [], [], _, _ => by simp
-  | [], [_], _, _ => by simp
-  | [], _ :: _ :: _, h, _ => by simp [ListInterlaces] at h
-  | _ :: _, [], h, _ => by simp [ListInterlaces] at h
-  | _ :: _, [_], h, _ => by simp [ListInterlaces] at h
+  | [], [], _, _ | [], [_], _, _ => by simp
+  | [], _ :: _ :: _, h, _ | _ :: _, [], h, _ | _ :: _, [_], h, _ => by simp [ListInterlaces] at h
   | s :: ss, r₁ :: r₂ :: rs, h, hss => by
       obtain ⟨-, hsr₂, htail⟩ := h
       have hs := hss s (by simp)
       have ih := length_le_countP_add_one htail (fun x hx => hss x (by simp [hx]))
         (hs.1.trans hsr₂)
-      rw [List.countP_cons]
-      simp only [List.length_cons] at ih ⊢
+      simp only [List.countP_cons, List.length_cons] at ih ⊢
       split_ifs <;> lia
 
 /-- Same-degree interlacing: all right roots but the last one lie in `[a, b]`. -/

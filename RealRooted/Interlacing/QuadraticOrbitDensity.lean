@@ -418,17 +418,12 @@ theorem continuousOn_extendFrom_cauchyTransform (hρ : 2 < ρ) [IsProbabilityMea
     (hmom : ∀ k : ℕ, ∫ x, x ^ k ∂μ = quadraticOrbitLimitMoment ρ k) :
     ContinuousOn (extendFrom {z : ℂ | 0 < z.im} (cauchyTransform μ))
       ({z : ℂ | 0 < z.im} ∪ (↑) '' Ioo 0 (quadraticOrbitEndpoint ρ)) := by
-  refine continuousOn_extendFrom ?_ fun z hz => ?_
-  · rw [closure_setOfPred_lt_im]
-    rintro z (hz | ⟨y, -, rfl⟩)
-    · exact le_of_lt (show 0 < z.im from hz)
-    · simp
-  · rcases hz with hz | ⟨y, hy, rfl⟩
-    · exact ⟨_, (continuousOn_cauchyTransform_upper z hz).mono_of_mem_nhdsWithin
-        self_mem_nhdsWithin⟩
-    · obtain ⟨u, -, -, h⟩ :=
-        exists_tendsto_cauchyTransform_of_quadraticOrbit hρ hsupp hmom hy.1 hy.2
-      exact ⟨u, h⟩
+  refine continuousOn_extendFrom (Set.union_subset subset_closure ?_) ?_
+  · exact Set.image_subset_iff.2 fun y _ => mem_closure_iff_nhdsWithin_neBot.2 (neBot_upper y)
+  · rintro z (hz | ⟨y, hy, rfl⟩)
+    · exact ⟨_, continuousOn_cauchyTransform_upper z hz⟩
+    · exact (exists_tendsto_cauchyTransform_of_quadraticOrbit hρ hsupp hmom hy.1 hy.2).elim
+        fun u hu => ⟨u, hu.2.2⟩
 
 /-- **Transfer of limits to boundary values.**  If `G(z) → L` as `z → x₀` from the upper
 half-plane and `g y` is the boundary value of `G` at the real points `y` near `x₀` (within `s`),
@@ -517,16 +512,12 @@ private lemma hasDerivAt_complexInverse_deriv (hρ : 2 < ρ) :
     HasDerivAt (fun u : ℂ => (2 * u - ρ) * quadraticOrbitLogPrimitive ρ u + 1)
       ((-2 * quadraticOrbitEdgeCurvature ρ : ℝ) : ℂ) (quadraticOrbitCriticalPoint ρ) := by
   obtain ⟨-, har, -, -, -, -⟩ := critical_point hρ
-  have hH := isPrimitive_edgeH hρ
-  have ha : ((quadraticOrbitCriticalPoint ρ : ℝ) : ℂ).re < (ρ - √(ρ ^ 2 - 4)) / 2 ∨
-      ((quadraticOrbitCriticalPoint ρ : ℝ) : ℂ).im ≠ 0 := Or.inl (by rwa [ofReal_re])
-  have h := ((((hasDerivAt_id' ((quadraticOrbitCriticalPoint ρ : ℝ) : ℂ)).const_mul 2).sub_const
-    (ρ : ℂ)).mul (hasDerivAt_quadraticOrbitLogPrimitive hρ ha)).add_const 1
-  refine h.congr_deriv ?_
   have hreal := ((((hasDerivAt_id' (quadraticOrbitCriticalPoint ρ)).const_mul 2).sub_const
-    ρ).mul (hH.hasDerivAt _ har)).add_const 1
-  have heq := (hasDerivAt_phi_deriv hρ).unique hreal
-  rw [logPrimitive_ofReal hρ har, heq]
+    ρ).mul ((isPrimitive_edgeH hρ).hasDerivAt _ har)).add_const 1
+  refine (((((hasDerivAt_id' ((quadraticOrbitCriticalPoint ρ : ℝ) : ℂ)).const_mul 2).sub_const
+    (ρ : ℂ)).mul (hasDerivAt_quadraticOrbitLogPrimitive hρ
+      (Or.inl (by rwa [ofReal_re])))).add_const 1).congr_deriv ?_
+  rw [logPrimitive_ofReal hρ har, (hasDerivAt_phi_deriv hρ).unique hreal]
   push_cast
   ring
 

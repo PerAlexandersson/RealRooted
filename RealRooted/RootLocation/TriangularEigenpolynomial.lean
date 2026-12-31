@@ -182,17 +182,13 @@ monic eigenpolynomial of degree `n` for the eigenvalue `λ_n`. -/
 theorem exists_monic_eigenpolynomial (hT : IsTriangularOperator T) {n : ℕ}
     (hdist : ∀ j < n, diagEntry T j ≠ diagEntry T n) :
     ∃ E : K[X], E.Monic ∧ E.natDegree = n ∧ T E = diagEntry T n • E := by
-  have hXn : (X ^ n : K[X]).degree < ↑(n + 1) :=
-    degree_lt_succ_of_natDegree_le (natDegree_X_pow_le n)
-  have hq : (T (X ^ n) - diagEntry T n • X ^ n).degree < (n : WithBot ℕ) := by
-    refine degree_lt_of_degree_lt_succ_of_coeff ((degree_sub_le _ _).trans_lt
-      (max_lt (hT.degree_apply_lt hXn) ((degree_smul_le _ _).trans_lt hXn))) ?_
-    rw [coeff_sub, AddMonoidAlgebra.coeff_smul_apply, coeff_X_pow_self, diagEntry, smul_eq_mul,
-      mul_one, sub_self]
-  obtain ⟨p, hp, hpq⟩ := hT.exists_apply_sub_smul_eq hdist hq
-  refine ⟨X ^ n - p, monic_X_pow_sub hp, ?_, ?_⟩
-  · refine natDegree_eq_of_degree_eq_some ?_
-    rw [degree_sub_eq_left_of_degree_lt (by rwa [degree_X_pow]), degree_X_pow]
+  have hXn := degree_lt_succ_of_natDegree_le (natDegree_X_pow_le (R := K) n)
+  obtain ⟨p, hp, hpq⟩ := hT.exists_apply_sub_smul_eq hdist
+    (q := T (X ^ n) - diagEntry T n • X ^ n) (degree_lt_of_degree_lt_succ_of_coeff
+      ((degree_sub_le _ _).trans_lt (max_lt (hT.degree_apply_lt hXn)
+        ((degree_smul_le _ _).trans_lt hXn))) (by simp [diagEntry]))
+  refine ⟨X ^ n - p, monic_X_pow_sub hp, natDegree_eq_of_degree_eq_some ?_, ?_⟩
+  · rw [degree_sub_eq_left_of_degree_lt (by rwa [degree_X_pow]), degree_X_pow]
   · rw [map_sub, smul_sub]
     linear_combination -hpq
 
