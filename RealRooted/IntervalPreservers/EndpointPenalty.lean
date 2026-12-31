@@ -68,18 +68,10 @@ theorem weights_eq_zero_of_endpointPenalty_zero (u : List ℝ)
     (hH : endpointPenalty u.length j m (input u) = 0)
     (k : Fin (u.length + 1)) (hk : (k : ℕ) < j ∨ j + m < k) :
     (weights u).coeff k = 0 := by
-  change (∑ k : Fin (u.length + 1), if (k : ℕ) < j ∨ j + m < k then
-    (endpointBasis u.length).repr (truncate u.length (input u)) k else 0) = 0 at hH
-  simp only [endpoint_coordinates_input] at hH
-  apply le_antisymm _ (weights_nonneg u hu k)
-  have hle := single_le_sum (f := fun k : Fin (u.length + 1) =>
-    if (k : ℕ) < j ∨ j + m < k then (weights u).coeff k else 0)
-    (fun l (_ : l ∈ Finset.univ) => by
-      split_ifs
-      · exact weights_nonneg u hu l
-      · exact le_rfl)
-    (mem_univ k)
-  simpa only [ite_eq_left hk, hH] using hle
+  simp only [endpointPenalty, LinearMap.coe_mk, AddHom.coe_mk, endpoint_coordinates_input] at hH
+  have := (sum_eq_zero_iff_of_nonneg fun (l : Fin (u.length + 1)) _ =>
+    ite_nonneg (weights_nonneg u hu l) le_rfl).1 hH k (Finset.mem_univ k)
+  simpa only [ite_eq_left hk] using this
 
 /-- The zero penalty supplies the fixed endpoint factors of the missed
 input, without assumptions on multiplicities of its remaining roots (`t:sharp`). -/

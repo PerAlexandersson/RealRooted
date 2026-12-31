@@ -362,17 +362,13 @@ private theorem weightedStripRow_one_splits_of_grid {rho : ℚ} {r : ℝ} (hr : 
       (stripEvalTriple rho 1 (g i.castSucc) n).1 * (stripEvalTriple rho 1 (g i.succ) n).1 < 0) :
     (weightedStripRow r 1 n).Splits := by
   subst hr
-  have hp : weightedStripRow (rho : ℝ) 1 n ≠ 0 := fun h => by
-    simpa [h] using weightedStripRow_coeff_zero (rho : ℝ) 1 n
-  have hev (t : ℚ) :
-      (weightedStripRow (rho : ℝ) 1 n).eval (t : ℝ) = (stripEvalTriple rho 1 t n).1 := by
-    simpa using (stripEvalTriple_spec rho 1 t n).1
-  refine (splits_nodup_roots_of_strict_sign_changes hp
-    ((weightedStripRow_one_natDegree_le _ n).trans hm) (fun i => (g i : ℝ)) ?_ ?_).2.1
-  · exact Fin.strictMono_iff_lt_succ.2 fun i => by exact_mod_cast (hg i).1
-  · intro i
-    rw [hev, hev]
-    exact_mod_cast (hg i).2
+  have hev (t : ℚ) := (stripEvalTriple_spec rho 1 t n).1
+  simp only [Rat.cast_one] at hev
+  refine (splits_nodup_roots_of_strict_sign_changes
+    (fun h => by simpa [h] using weightedStripRow_coeff_zero (rho : ℝ) 1 n)
+    ((weightedStripRow_one_natDegree_le _ n).trans hm) (fun i => (g i : ℝ))
+    (Fin.strictMono_iff_lt_succ.2 fun i => by exact_mod_cast (hg i).1)
+    fun i => by simpa only [hev] using mod_cast (hg i).2).2.1
 
 /-- At `(rho, e) = (1/16, 1)`, every row `n < 16` outside `{7, 8, 9, 10}` splits. -/
 theorem weightedStripRow_sixteenth_one_splits {n : ℕ} (hn : n < 16) (h : n < 7 ∨ 10 < n) :

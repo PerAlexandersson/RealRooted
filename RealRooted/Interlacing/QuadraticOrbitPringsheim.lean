@@ -748,18 +748,14 @@ private lemma arctan_div_sqrt_lt {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ : ρ < quadra
     Real.arctan (ρ / √(4 - ρ ^ 2)) < π / 4 + 1 / 2 := by
   have hρ2 : ρ < 2 := hρ.trans_le quadraticOrbitRhoStar_le_two
   have hδ := sqrt_four_sub_pos hρ0 hρ2
-  have hδsq : √(4 - ρ ^ 2) ^ 2 = 4 - ρ ^ 2 := Real.sq_sqrt (by nlinarith)
+  have hδsq := Real.sq_sqrt (show 0 ≤ 4 - ρ ^ 2 by nlinarith)
   have harg : ρ / √(4 - ρ ^ 2) / √(1 + (ρ / √(4 - ρ ^ 2)) ^ 2) = ρ / 2 := by
-    have : 1 + (ρ / √(4 - ρ ^ 2)) ^ 2 = (2 / √(4 - ρ ^ 2)) ^ 2 := by
-      field_simp
-      linarith
-    rw [this, Real.sqrt_sq (by positivity)]
-    field_simp
+    rw [(Real.sqrt_eq_iff_mul_self_eq_of_pos (x := 1 + (ρ / √(4 - ρ ^ 2)) ^ 2)
+      (div_pos two_pos hδ)).2 (by field_simp; linarith), div_div_div_cancel_right₀ hδ.ne']
   have hpi := Real.pi_gt_three
   rw [Real.arctan_eq_arcsin, harg, Real.arcsin_lt_iff_lt_sin ⟨by linarith, by linarith⟩
     ⟨by linarith, by linarith⟩]
-  rw [quadraticOrbitRhoStar] at hρ
-  linarith
+  linarith [show quadraticOrbitRhoStar = 2 * Real.sin (π / 4 + 1 / 2) from rfl]
 
 /-- **Positivity of `φ'` (RealRooted issue #2110, §D).**  For `0 ≤ ρ < ρ_*` and `x ≥ 0`,
 `φ'(x) = 1 + (2 x - ρ) H(x) > 0`.  Below `ρ / 2`, with `v = (ρ - 2 x) / δ`, this reads

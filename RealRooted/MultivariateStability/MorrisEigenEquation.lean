@@ -77,18 +77,13 @@ theorem two_mul_sum_morrisLogWeight {x : ι → 𝔽} (hx : Function.Injective x
       ((Fintype.card ι * (Fintype.card ι - 1) : ℕ) : 𝔽) := by
   have h := two_mul_sum_logWeight_mul x fun _ => 1
   simp only [mul_one] at h
-  rw [h]
   have hpt (i j : ι) : (x i - x j) / (x i - x j) = 1 - if i = j then 1 else 0 := by
-    by_cases hij : i = j
-    · subst hij
-      simp
-    · simp [div_self (sub_ne_zero.mpr (hx.ne hij)), hij]
-  simp only [hpt, sum_sub_distrib, sum_const, card_univ, sum_ite_eq, mem_univ, ↓reduceIte,
+    split_ifs with hij <;> simp [hij, sub_eq_zero, hx.eq_iff]
+  simp only [h, hpt, sum_sub_distrib, sum_const, card_univ, sum_ite_eq, mem_univ, ↓reduceIte,
     nsmul_eq_mul, mul_one]
-  rcases Nat.eq_zero_or_pos (Fintype.card ι) with h0 | hpos
-  · simp [h0]
-  · push_cast [Nat.cast_sub hpos]
-    ring
+  rw [Nat.mul_sub_one, Nat.cast_sub (Nat.le_mul_self _)]
+  push_cast
+  ring
 
 private theorem derivation_prod_eq (D : Derivation ℤ 𝔽 𝔽) {α : Type*} (s : Finset α)
     (f : α → 𝔽) (hf : ∀ a ∈ s, f a ≠ 0) :

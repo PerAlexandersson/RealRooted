@@ -346,15 +346,11 @@ theorem tendsto_sub_div_rpow_of_quadraticOrbitInverse {u : ℝ → ℝ}
       (𝓝[>] (quadraticOrbitStripEndpoint quadraticOrbitRhoStar)⁻¹)
       (𝓝 ((3 * (4 - quadraticOrbitRhoStar ^ 2) / 2) ^ (1 / 3 : ℝ))) := by
   obtain ⟨hφa, -, -, -⟩ := critical_values le_rfl rhoStar_lt_two quadraticOrbitStripParam_rhoStar
-  have hmono := strictMono_quadraticOrbitInverse_rhoStar
-  have h := ((tendsto_cube_sub_div_of_quadraticOrbitInverse hu).mono_left
-    (nhdsWithin_mono _ (s := Ioi _) fun y hy => mem_compl_singleton_iff.2 (ne_of_gt hy))).rpow_const
-    (p := 1 / 3) (Or.inr (by norm_num))
-  refine h.congr' ?_
+  refine (((tendsto_cube_sub_div_of_quadraticOrbitInverse hu).mono_left
+    (nhdsGT_le_nhdsNE _)).rpow_const (p := 1 / 3) (Or.inr (by norm_num))).congr' ?_
   filter_upwards [nhdsWithin_le_nhds hu, self_mem_nhdsWithin] with y hy (hyτ : _ < y)
-  have hua : quadraticOrbitStripCriticalPoint quadraticOrbitRhoStar < u y :=
-    hmono.lt_iff_lt.1 (by rw [hy, hφa]; exact hyτ)
-  exact cube_div_rpow (sub_pos.2 hua) (sub_pos.2 hyτ)
+  exact cube_div_rpow (sub_pos.2 (strictMono_quadraticOrbitInverse_rhoStar.lt_iff_lt.1
+    (hφa.trans_lt (hyτ.trans_eq hy.symm)))) (sub_pos.2 hyτ)
 
 /-- **Cube-root local inversion from the left (issue #2114, §5).**  At `ρ = ρ_*`, every local
 inverse `u` of `φ` at `τ = 1 / b(ρ_*)` satisfies `a - u(y) ~ c (τ - y)^{1/3}` as `y ↑ τ`, with

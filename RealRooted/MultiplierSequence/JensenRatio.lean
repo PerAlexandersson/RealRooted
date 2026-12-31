@@ -100,17 +100,13 @@ private theorem coeff_one_shift (hne : ∀ n, v n ≠ 0)
     {n k : ℕ} (hk : k ≤ n + 2) :
     shiftedCoeff v (n + 1) k 1 =
       stepFactor q n * stepFactor q ((k : ℝ) - 1) * commonFactor v n k := by
-  cases k with
-  | zero => simp [shiftedCoeff, stepFactor]
-  | succ k =>
-      have hkn : k ≤ n + 1 := by lia
-      have htail : n + 2 - (k + 1) = n + 1 - k := by lia
-      simp only [shiftedCoeff, show 1 ≤ k + 1 by lia, ite_true,
-        Nat.add_sub_cancel, weightCoeff, ite_eq_left hkn, commonFactor, htail]
-      field_simp [hne]
-      rw [hstep n, hstep k]
-      simp only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
-      ring
+  rcases k with _ | k
+  · simp [shiftedCoeff, stepFactor]
+  · simp (disch := lia) only [shiftedCoeff, ite_eq_left, Nat.add_sub_cancel, weightCoeff,
+      commonFactor, show n + 2 - (k + 1) = n + 1 - k by lia, Nat.cast_succ, add_sub_cancel_right]
+    field_simp [hne]
+    rw [hstep n, hstep k]
+    ring
 
 private theorem coeff_zero (hne : ∀ n, v n ≠ 0)
     (hstep : ∀ n, v (n + 1) = stepFactor q n * v n)
@@ -340,20 +336,15 @@ theorem normalizedJensenRow_isPF {parameters : List ℝ}
 theorem normalizedJensenRow_interlaces {parameters : List ℝ}
     (hp : ∀ a ∈ parameters, 0 < a) (n : ℕ) :
     Interlaces (normalizedJensenRow parameters n) (normalizedJensenRow parameters (n + 1)) := by
-  have hm : IsMultiplierSequence (invPochhammerProduct parameters) :=
-    (isPFMultiplierSequence_iff_multiplierSequence_and_nonneg.mp
-      (isPFMultiplierSequence_invPochhammerProduct hp)).1
-  have hz : ∀ m, (pochhammerJensenPolynomial m parameters parameters).coeff 0 ≠ 0 :=
-    fun m => (pochhammerJensenPolynomial_coeff_pos hp hp (Nat.zero_le m)).ne'
-  have hi : StrictInterl (normalizedJensenRow parameters n)
-      (normalizedJensenRow parameters (n + 1)) := by
-    rw [normalizedJensenRow_eq_jensen hp n, normalizedJensenRow_eq_jensen hp (n + 1)]
-    exact ((strictInterl_twoSidedJensenPolynomial_succ hm hm
-      (invPochhammerProduct_pos hp) (invPochhammerProduct_pos hp) n).C_mul_left
-      (div_ne_zero one_ne_zero (hz n))).C_mul_right
-      (div_ne_zero one_ne_zero (hz (n + 1)))
-  exact hi.toInterlaces (by rw [normalizedJensenRow_natDegree hp n,
+  have hm := (isPFMultiplierSequence_iff_multiplierSequence_and_nonneg.mp
+    (isPFMultiplierSequence_invPochhammerProduct hp)).1
+  have hz := fun m => (pochhammerJensenPolynomial_coeff_pos hp hp (Nat.zero_le m)).ne'
+  refine StrictInterl.toInterlaces ?_ (by rw [normalizedJensenRow_natDegree hp n,
     normalizedJensenRow_natDegree hp (n + 1)])
+  rw [normalizedJensenRow_eq_jensen hp n, normalizedJensenRow_eq_jensen hp (n + 1)]
+  exact ((strictInterl_twoSidedJensenPolynomial_succ hm hm
+    (invPochhammerProduct_pos hp) (invPochhammerProduct_pos hp) n).C_mul_left
+    (div_ne_zero one_ne_zero (hz n))).C_mul_right (div_ne_zero one_ne_zero (hz (n + 1)))
 
 /-- Every normalized Jensen family starts with the constant row one. -/
 theorem normalizedJensenRow_zero (parameters : List ℝ) :

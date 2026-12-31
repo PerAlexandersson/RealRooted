@@ -188,17 +188,13 @@ private theorem coeff_of_factor (Q : ℂ[X]) (t a : ℂ) (w : Fin 4 → ℂ)
     Q.coeff 0 = a * E4 w ∧ Q.coeff 1 = -(a * E3 w) ∧ Q.coeff 2 - t = a * E2 w ∧
       Q.coeff 3 = -(a * E1 w) ∧ Q.coeff 4 = a := by
   rw [prod_four] at hf
-  have h0 := congrArg (fun p => p.coeff 0) hf
-  have h1 := congrArg (fun p => p.coeff 1) hf
-  have h2 := congrArg (fun p => p.coeff 2) hf
-  have h3 := congrArg (fun p => p.coeff 3) hf
-  have h4 := congrArg (fun p => p.coeff 4) hf
+  have h (n : ℕ) := congrArg (fun p => p.coeff n) hf
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · simpa [coeff_X, coeff_C, coeff_X_pow] using h0
-  · simpa [coeff_X, coeff_C, coeff_X_pow] using h1
-  · simpa [coeff_X, coeff_C, coeff_X_pow] using h2
-  · simpa [coeff_X, coeff_C, coeff_X_pow] using h3
-  · simpa [coeff_X, coeff_C, coeff_X_pow] using h4
+  · simpa [coeff_X, coeff_C, coeff_X_pow] using h 0
+  · simpa [coeff_X, coeff_C, coeff_X_pow] using h 1
+  · simpa [coeff_X, coeff_C, coeff_X_pow] using h 2
+  · simpa [coeff_X, coeff_C, coeff_X_pow] using h 3
+  · simpa [coeff_X, coeff_C, coeff_X_pow] using h 4
 
 private theorem prod_div_eq (c : ℂ) (ω w : Fin 4 → ℂ) (hω : ∀ i, ω i ≠ 0)
     (h1 : c * E3 ω = E4 ω * E1 w) (h2 : c ^ 2 * E2 ω = E4 ω * E2 w)

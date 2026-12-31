@@ -35,20 +35,9 @@ theorem complexExtension_monomial (T : ℝ[X] →ₗ[ℝ] ℝ[X]) (j : ℕ) :
 /-- The extension commutes with complexification on every real input (`t:sharp`). -/
 theorem complexExtension_complexify (T : ℝ[X] →ₗ[ℝ] ℝ[X]) (p : ℝ[X]) :
     complexExtension T (complexify p) = complexify (T p) := by
-  have hmap : complexify p = ∑ j ∈ Finset.range (p.natDegree + 1),
-      (p.coeff j : ℂ) • (X : ℂ[X]) ^ j := by
-    change p.map Complex.ofRealHom = _
-    conv_lhs => rw [p.as_sum_range_C_mul_X_pow' (Nat.lt_succ_self _)]
-    simp [Polynomial.map_sum, smul_eq_C_mul]
-  have heq : T p = ∑ j ∈ Finset.range (p.natDegree + 1), p.coeff j • T (X ^ j) := by
-    conv_lhs => rw [p.as_sum_range_C_mul_X_pow' (Nat.lt_succ_self _)]
-    simp only [← smul_eq_C_mul, map_sum, map_smul]
-  rw [hmap, heq]
-  simp only [map_sum, map_smul, complexExtension_monomial]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [← IsScalarTower.algebraMap_smul ℂ]
-  rfl
+  refine LinearMap.congr_fun (f := (complexExtension T).restrictScalars ℝ ∘ₗ complexify)
+    (g := complexify ∘ₗ T) ((basisMonomials ℝ).ext fun j => ?_) p
+  simp [← X_pow_eq_monomial, complexExtension_monomial, complexify]
 
 /-- A uniform real output degree bound survives complexification (`t:sharp`). -/
 theorem complexExtension_degree_le (T : ℝ[X] →ₗ[ℝ] ℝ[X]) (d : ℕ)
