@@ -565,19 +565,15 @@ theorem eval_cubicNewtonSum_normalize {a b c d : ℝ} (ha : a ≠ 0) (hc : c ≠
     (cubicNewtonSum a b c d n).eval x =
       a ^ n * (cubicNewtonSum 1 (b / a ^ 2) 1 (d / (a * c)) n).eval (c * x / a ^ 2) := by
   induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    match n with
-    | 0 => simp [cubicNewtonSum]
-    | 1 => simp [cubicNewtonSum]
+  | ind n ih => match n with
+    | 0 | 1 => simp [cubicNewtonSum]
     | 2 =>
       simp only [cubicNewtonSum, eval_add, eval_C, eval_mul, eval_X]
       field_simp
     | n + 3 =>
-      rw [cubicNewtonSum_succ_succ_succ, cubicNewtonSum_succ_succ_succ]
-      simp only [eval_add, eval_mul, eval_C, eval_X]
-      rw [ih n (by lia), ih (n + 1) (by lia), ih (n + 2) (by lia)]
-      field_simp
-      ring
+      simp only [cubicNewtonSum_succ_succ_succ, eval_add, eval_mul, eval_C, eval_X,
+        ih n (by lia), ih (n + 1) (by lia), ih (n + 2) (by lia)]
+      field
 
 /-- **Parameter normalization** (issue #2314): `C_n(x) = a ^ n Cnorm_n(c x / a ^ 2)`, where `Cnorm`
 uses the parameters `β = b / a ^ 2` and `λ = d / (a c)`. -/

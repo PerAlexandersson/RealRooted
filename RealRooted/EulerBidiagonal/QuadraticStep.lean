@@ -295,14 +295,8 @@ theorem quadraticDefect_nonpos_of_sq_le {κ s m u v : ℝ} (hκ : 0 < κ)
   intro x hx
   rcases eq_or_ne v 0 with rfl | hv
   · exact quadraticDefect_nonpos_of_nonneg hκ hmid (by nlinarith) x hx
-  have h : quadraticDefect κ s m u v x = (κ ^ 2 * ((2 * u - (s + 1) * v) ^ 2 -
-      v ^ 2 * ((s + 1) ^ 2 - 4 * m)) - (v ^ 2 * x - κ * (2 * u - (s + 1) * v)) ^ 2) /
-        (4 * κ * v ^ 2) := by
-    unfold quadraticDefect
-    field_simp
-    ring
-  rw [h]
-  refine div_nonpos_of_nonpos_of_nonneg ?_ (by positivity)
+  rw [quadraticDefect, sub_nonpos, le_div_iff₀ (by positivity)]
+  refine le_of_mul_le_mul_left ?_ (by positivity : 0 < v ^ 2)
   nlinarith [mul_nonneg (sq_nonneg κ) (sub_nonneg.mpr hB),
     sq_nonneg (v ^ 2 * x - κ * (2 * u - (s + 1) * v))]
 

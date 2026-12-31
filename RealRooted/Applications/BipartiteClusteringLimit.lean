@@ -476,18 +476,14 @@ theorem limitKernel_map_zero {B : ℝ[X][X]} {d : ℕ} (hB0 : B.coeff 0 = 0)
     (hsupp : ∀ i j, (B.coeff j).coeff i ≠ 0 → i + j ≤ d + 1) (n : ℕ) :
     (limitKernel B d n).map (evalRingHom 0) =
       hermiteHomogeneous X (C (-blockVariance B d / 2)) n := by
-  rw [blockVariance]
   refine Polynomial.funext fun z => ?_
-  have hc := map_hermiteHomogeneous Complex.ofRealHom z
-    (-((d : ℝ) ^ 2 + 2 * (B.coeff 2).coeff (d - 1) / (B.coeff 1).coeff d) / 2) n
-  simp only [Complex.ofRealHom_eq_coe] at hc
-  push_cast at hc
+  have hc := map_hermiteHomogeneous Complex.ofRealHom z (-blockVariance B d / 2) n
   rw [eval_map_limitKernel, blockExponent_zero hB0 hsupp, eval_hermiteHomogeneous,
     ← blockMomentFunctional_C_mul, map_natCast, factorial_mul_coeff_truncExp,
     blockMomentFunctional_zero, ← coe_mapRingHom, map_hermiteHomogeneous]
-  simp only [coe_mapRingHom, Polynomial.map_sub, Polynomial.map_mul, map_C, map_X,
-    Complex.ofRealHom_eq_coe]
-  push_cast
+  simp only [blockVariance, coe_mapRingHom, Polynomial.map_sub, Polynomial.map_mul, map_C, map_X,
+    Complex.ofRealHom_eq_coe] at hc ⊢
+  push_cast at hc ⊢
   rw [← neg_div, gaussianEval_hermiteHomogeneous_variance, ← hc, Complex.ofReal_re]
 
 /-- **Coefficientwise Hermite limit** (RealRooted #2683). For fixed `n`, the scaled rows
@@ -631,16 +627,10 @@ private theorem lt_of_interlaces {f g : ℝ[X]} {n : ℕ} (hfg : Interlaces f g)
   have hrs' := sort_roots_eq hrs hrs_eq hg0 (by lia) q hq hqr
   have hss' := sort_roots_eq hss hss_eq hf0 hf r hr hrr
   obtain ⟨h1, h2⟩ := listInterlaces_getD_bounds ss rs hli (by simp [hrs', hss'])
-  have a := h1 i (by simp [hss'])
-  have b := h2 i (by simp [hss'])
-  simp only [hrs', List.getD_eq_getElem?_getD, List.length_map, List.length_finRange,
-    Order.lt_add_one_iff, Fin.is_le', getElem?_pos, List.getElem_map, List.getElem_finRange,
-    Fin.cast_mk, Option.getD_some, hss', Fin.is_lt, Fin.eta, Order.add_one_le_iff] at a b
-  refine ⟨lt_of_le_of_ne a fun h => hno (r i) ⟨hrr i, ?_⟩,
-    lt_of_le_of_ne b fun h => hno (r i) ⟨hrr i, ?_⟩⟩
-  · convert hqr i.castSucc using 1
-    exact h.symm
-  · convert hqr i.succ using 1
+  have a : q ⟨i, i.castSucc.2⟩ ≤ r i := by simpa [hrs', hss'] using h1 i (by simp [hss'])
+  have b : r i ≤ q ⟨i + 1, i.succ.2⟩ := by simpa [hrs', hss'] using h2 i (by simp [hss'])
+  exact ⟨lt_of_le_of_ne a fun h => hno _ ⟨hrr i, h ▸ hqr _⟩,
+    lt_of_le_of_ne b fun h => hno _ ⟨hrr i, h ▸ hqr _⟩⟩
 
 private theorem hermite_prod {v : ℝ} (hv : 0 < v) {n : ℕ} (h : Fin n → ℝ) (hh : StrictMono h)
     (hroot : ∀ i, (hermiteHomogeneous X (C (-v / 2)) n).IsRoot (h i)) :

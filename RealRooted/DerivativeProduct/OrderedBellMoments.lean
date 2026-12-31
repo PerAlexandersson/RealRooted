@@ -93,16 +93,12 @@ theorem orderedBellReversal_eq_prod (n : ℕ) :
   have hB := (isRealRootedIn_orderedBellPolynomial n).splits
   have hcard : Multiset.card (orderedBellPolynomial (R := ℝ) n).roots = n := by
     rw [← hB.natDegree_eq_card_roots, orderedBellPolynomial_natDegree]
-  refine eq_of_infinite_eval_eq _ _ ((Set.finite_singleton (0 : ℝ)).infinite_compl.mono ?_)
-  intro w hw
-  have hw : w ≠ 0 := hw
-  simp only [Set.mem_ofPred_eq]
-  rw [eval_orderedBellReversal n hw, hB.eval_eq_prod_roots, leadingCoeff,
+  refine eq_of_infinite_eval_eq _ _ ((Set.finite_singleton (0 : ℝ)).infinite_compl.mono
+    fun w hw => ?_)
+  have h := hcard ▸ pow_card_mul_prod w hw (orderedBellPolynomial (R := ℝ) n).roots
+  rw [Set.mem_ofPred_eq, eval_orderedBellReversal n hw, hB.eval_eq_prod_roots, leadingCoeff,
     orderedBellPolynomial_natDegree, coeff_orderedBellPolynomial_self, eval_mul, eval_C,
-    eval_multiset_prod, Multiset.map_map, mul_left_comm]
-  have h := pow_card_mul_prod w hw (orderedBellPolynomial (R := ℝ) n).roots
-  rw [hcard] at h
-  rw [h]
+    eval_multiset_prod, Multiset.map_map, mul_left_comm, h]
   simp
 
 open scoped PowerSeries

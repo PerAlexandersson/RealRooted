@@ -216,21 +216,14 @@ private lemma hasDerivAt_stripPhi2 {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ2 : ρ < 2) 
 and vanish at `0`). -/
 theorem quadraticOrbitStripLogPrimitive_ofReal {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ2 : ρ < 2) (x : ℝ) :
     quadraticOrbitStripLogPrimitive ρ x = (quadraticOrbitIntegral ρ x : ℂ) := by
-  have hd : ∀ y : ℝ, HasDerivAt (fun y : ℝ => quadraticOrbitStripLogPrimitive ρ y -
-      (quadraticOrbitIntegral ρ y : ℂ)) 0 y := fun y => by
-    have h1 :=
-      (hasDerivAt_stripLogPrimitive hρ0 hρ2 (ofReal_mem_stripDomain hρ0 hρ2 y)).comp_ofReal
-    have h2 := (hasDerivAt_quadraticOrbitIntegral hρ0 hρ2 y).ofReal_comp
-    convert h1.sub h2 using 1
-    push_cast
-    ring
+  have hd (y : ℝ) : HasDerivAt (fun y : ℝ => quadraticOrbitStripLogPrimitive ρ y -
+      (quadraticOrbitIntegral ρ y : ℂ)) 0 y :=
+    ((hasDerivAt_stripLogPrimitive hρ0 hρ2 (ofReal_mem_stripDomain hρ0 hρ2 y)).comp_ofReal.sub
+      (hasDerivAt_quadraticOrbitIntegral hρ0 hρ2 y).ofReal_comp).congr_deriv (by simp)
   have hc := is_const_of_deriv_eq_zero (fun y => (hd y).differentiableAt) (fun y => (hd y).deriv)
     x 0
-  have h0 : quadraticOrbitStripLogPrimitive ρ 0 = 0 := by simp [quadraticOrbitStripLogPrimitive]
-  have h0' : quadraticOrbitIntegral ρ 0 = 0 := by
-    simp [quadraticOrbitIntegral, neg_div, Real.arctan_neg]
-  simp only [ofReal_zero, h0, h0', sub_zero] at hc
-  exact sub_eq_zero.1 hc
+  simpa [quadraticOrbitStripLogPrimitive, quadraticOrbitIntegral, neg_div, Real.arctan_neg,
+    sub_eq_zero] using hc
 
 /-- **On `ℝ`, `φ` is the real inverse** `quadraticOrbitInverse`. -/
 theorem quadraticOrbitStripComplexInverse_ofReal {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ2 : ρ < 2) (x : ℝ) :

@@ -257,17 +257,11 @@ theorem pascalPerturbedEulerian_isPF_le_iff_even_odd (c t : ℝ) (N : ℕ) :
         (∀ k ≤ N, Odd k → t ≤ (c - 1) ^ k) := by
   rw [pascalPerturbedEulerian_isPF_le_iff]
   refine ⟨fun h => ⟨fun k hk he => ?_, fun k hk ho => ?_⟩, fun h k hk => ?_⟩
-  · have := h k hk
-    rw [he.neg_one_pow] at this
-    linarith
-  · have := h k hk
-    rw [ho.neg_one_pow] at this
-    linarith
+  · simpa [he.neg_one_pow, neg_le_iff_add_nonneg, add_comm] using h k hk
+  · simpa [ho.neg_one_pow, ← sub_eq_add_neg] using h k hk
   · rcases Nat.even_or_odd k with he | ho
-    · rw [he.neg_one_pow]
-      linarith [h.1 k hk he]
-    · rw [ho.neg_one_pow]
-      linarith [h.2 k hk ho]
+    · simpa [he.neg_one_pow, neg_le_iff_add_nonneg, add_comm] using h.1 k hk he
+    · simpa [ho.neg_one_pow, ← sub_eq_add_neg] using h.2 k hk ho
 
 /-- Explicit finite-rank region for `1 ≤ c ≤ 2` and `1 ≤ N`. -/
 theorem pascalPerturbedEulerian_isPF_le_iff_of_le_two {c : ℝ} (t : ℝ) {N : ℕ}

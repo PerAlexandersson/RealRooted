@@ -153,20 +153,14 @@ def morrisWeight (m : ℕ) (β : Fin m → ℕ) : ℚ :=
 private theorem morrisWeight_eq_coeffAt (m : ℕ) (β : Fin m → ℕ) :
     morrisWeight m β = IteratedLaurentSeries.coeffAt m
       (fun i => (morrisStaircaseExp m i : ℤ) - β i) (morrisNormalizedWeight ℚ m) := by
-  have hW : ((morrisVandermonde ℚ m) ^ 2)⁻¹ = IteratedLaurentSeries.monomial m
-      (-fun i => (morrisStaircaseExp m i : ℤ)) * morrisNormalizedWeight ℚ m := by
-    rw [morrisNormalizedWeight_eq, ← mul_assoc, ← IteratedLaurentSeries.monomial_add,
-      neg_add_cancel, IteratedLaurentSeries.monomial_zero, one_mul]
   have hβ : ∏ i, IteratedLaurentSeries.X (R := ℚ) m i ^ β i =
       IteratedLaurentSeries.monomial m (fun i => (β i : ℤ)) := by
     simp only [IteratedLaurentSeries.monomial, zpow_natCast]
-  rw [morrisWeight, hW, hβ, mul_comm, ← mul_assoc, ← IteratedLaurentSeries.monomial_add,
-    IteratedLaurentSeries.constantTerm_eq_coeffAt_zero,
+  rw [morrisWeight, morrisNormalizedWeight_eq, IteratedLaurentSeries.coeffAt_monomial_mul, hβ,
+    mul_comm, IteratedLaurentSeries.constantTerm_eq_coeffAt_zero,
     IteratedLaurentSeries.coeffAt_monomial_mul]
-  refine congrArg (fun γ => IteratedLaurentSeries.coeffAt m γ (morrisNormalizedWeight ℚ m)) ?_
-  funext i
-  simp only [Pi.sub_apply, Pi.add_apply, Pi.neg_apply, Pi.zero_apply]
-  ring
+  exact congrArg (fun γ => IteratedLaurentSeries.coeffAt m γ ((morrisVandermonde ℚ m ^ 2)⁻¹))
+    (funext fun i => by simp)
 
 private def prefixCone (n : ℕ) : AddSubmonoid (Fin n → ℤ) where
   carrier := {γ | ∀ k : ℕ, ∑ i : Fin n, (if i.val < k then γ i else 0) ≤ 0}
