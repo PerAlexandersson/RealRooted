@@ -149,17 +149,12 @@ theorem finiteFreeAdditiveEigenpoly_one (hg : g.Monic) (hgD : g.natDegree = D) (
   rw [diagEntry_finiteFreeAdditiveEigenOperator hD hg hgD,
     diagEntry_finiteFreeAdditiveEigenOperator (Nat.zero_le D) hg hgD,
     show Finset.Ioc 0 1 = {1} by rfl, Finset.sum_singleton,
-    coeff_finiteFreeAdditiveEigenOperator_X_pow hD (Nat.zero_le 1), h1,
-    show (1 : ℕ) - 0 = 1 by rfl, factorial_sub_one_div hD,
-    show (1 : ℕ).descFactorial 1 = 1 by rfl] at hrec
-  have hc1 : c - 1 ≠ 0 := sub_ne_zero.2 hc.ne'
-  have hD0 : (D : ℝ) ≠ 0 := by positivity
-  have he0 : E.coeff 0 = g.coeff (D - 1) / (D * (c - 1)) := by
-    rw [eq_div_iff (mul_ne_zero hD0 hc1)]
-    linear_combination (norm := skip) (D : ℝ) * hrec
-    field_simp
-    ring
-  rw [eq_X_add_C_of_natDegree_le_one hEn.le, h1, C_1, one_mul, he0]
+    coeff_finiteFreeAdditiveEigenOperator_X_pow hD (Nat.zero_le 1), h1, Nat.sub_zero,
+    factorial_sub_one_div hD, Nat.descFactorial_one] at hrec
+  rw [eq_X_add_C_of_natDegree_le_one hEn.le, h1, C_1, one_mul]
+  congr 2
+  field_simp [sub_ne_zero.2 hc.ne'] at hrec ⊢
+  linear_combination hrec
 
 /-- **The second eigenpolynomial**, coefficient form: for a monic kernel of degree `D ≥ 2`,
 with `s₁ = g_{D-1}`, `s₂ = g_{D-2}`, `μ = -s₁ / D` and `σ² = ((D - 1) s₁ ^ 2 - 2 D s₂) / D ^ 2`,

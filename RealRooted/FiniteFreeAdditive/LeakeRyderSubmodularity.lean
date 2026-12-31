@@ -415,18 +415,13 @@ private theorem approxFamily_degreePad {n : ℕ} {p : ℝ[X]} (hp : p ≠ 0) (hp
   refine ⟨fun i => continuous_coeff_mul' (fun _ => continuous_const)
     (continuous_coeff_pow' hlin _) i, fun ε => ?_, fun ε => ?_⟩
   · obtain ⟨hne, hs, hroots⟩ := padFactor_props ε
-    have hne' : degreePad n p ε ≠ 0 := mul_ne_zero hp (pow_ne_zero _ hne)
-    refine ⟨hne', hps.mul (hs.pow _), fun t ht => ?_⟩
-    rw [degreePad, roots_mul hne', roots_pow, Multiset.mem_add] at ht
-    rcases ht with ht | ht
-    · exact (le_largestRoot ht).trans (le_max_left _ _)
-    · exact (hroots t (Multiset.mem_of_mem_nsmul ht)).trans (le_max_right _ _)
-  · have hdeg : (degreePad n p ε).natDegree =
-        p.natDegree + (n - p.natDegree) * (C (ε ^ 2) * X + C 1).natDegree := by
-      rw [degreePad, natDegree_mul hp (pow_ne_zero _ (padFactor_props ε).1), natDegree_pow]
-    have hle : (C (ε ^ 2) * X + C 1).natDegree ≤ 1 := natDegree_linear_le
-    have hmul := Nat.mul_le_mul_left (n - p.natDegree) hle
-    rw [hdeg]
+    refine ⟨mul_ne_zero hp (pow_ne_zero _ hne), hps.mul (hs.pow _), fun t ht => ?_⟩
+    rw [degreePad, roots_mul (mul_ne_zero hp (pow_ne_zero _ hne)), roots_pow,
+      Multiset.mem_add] at ht
+    exact ht.elim (fun ht => (le_largestRoot ht).trans (le_max_left _ _)) fun ht =>
+      (hroots t (Multiset.mem_of_mem_nsmul ht)).trans (le_max_right _ _)
+  · rw [degreePad, natDegree_mul hp (pow_ne_zero _ (padFactor_props ε).1), natDegree_pow]
+    have := Nat.mul_le_mul_left (n - p.natDegree) (natDegree_linear_le (a := ε ^ 2) (b := 1))
     constructor <;> lia
 
 /-- Away from `ε = 0` the padded polynomial has full degree. -/

@@ -118,21 +118,14 @@ private theorem morrisVandermonde_succ (K : Type*) [Field K] (m : ℕ) :
       (IteratedLaurentSeries.X (R := K) (m + 1) (Fin.last m) -
         IteratedLaurentSeries.X (m + 1) j) = 1 :=
     prod_eq_one fun j hj => absurd (mem_filter.mp hj).2 (not_lt.mpr (Fin.le_last j))
-  have hrow (i : Fin m) : ∏ j : Fin (m + 1) with i.castSucc < j,
-      (IteratedLaurentSeries.X (R := K) (m + 1) i.castSucc -
-        IteratedLaurentSeries.X (m + 1) j) =
-      (HahnSeries.C (∏ j : Fin m with i < j,
-          (IteratedLaurentSeries.X m i - IteratedLaurentSeries.X m j)) *
-        (HahnSeries.C (IteratedLaurentSeries.X m i) - HahnSeries.single 1 1) :
-          LaurentSeries (IteratedLaurentSeries K m)) := by
-    rw [prod_filter, Fin.prod_univ_castSucc, prod_filter, map_prod]
-    simp only [Fin.castSucc_lt_castSucc_iff, Fin.castSucc_lt_last, ↓reduceIte,
-      IteratedLaurentSeries.X_castSucc, IteratedLaurentSeries.X_last]
-    congr 1
-    exact prod_congr rfl fun j _ => by split_ifs <;> simp
-  rw [morrisVandermonde, Fin.prod_univ_castSucc, hlast, mul_one,
-    prod_congr rfl fun i _ => hrow i, prod_mul_distrib, ← map_prod]
-  rfl
+  rw [morrisVandermonde.eq_1 K (m + 1), morrisVandermonde.eq_1 K m, Fin.prod_univ_castSucc, hlast,
+    mul_one, map_prod, ← prod_mul_distrib]
+  refine prod_congr rfl fun i _ => ?_
+  rw [prod_filter, Fin.prod_univ_castSucc, prod_filter, map_prod]
+  simp only [Fin.castSucc_lt_castSucc_iff, Fin.castSucc_lt_last, ↓reduceIte,
+    IteratedLaurentSeries.X_castSucc, IteratedLaurentSeries.X_last]
+  congr 1
+  exact prod_congr rfl fun j _ => by split_ifs <;> simp
 
 private theorem morrisNormalizedWeight_eq (K : Type*) [Field K] (m : ℕ) :
     morrisNormalizedWeight K m =
@@ -611,13 +604,8 @@ theorem coeff_morrisConstantTermPolynomial_morrisLambdaExp {m q : ℕ} (hq : 2 *
   have hrow0 : morrisRowExp (morrisStaircaseCells q m) = morrisLambdaExp q m := by
     ext j
     rw [morrisRowExp_apply, morrisLambdaExp, Finsupp.coe_equivFunOnFinite_symm, morrisLambda_part]
-    refine card_bij (fun p _ => p.2) (fun p hp => ?_) (fun p hp p' hp' hpp => ?_) (fun i hi => ?_)
-    · simp only [morrisStaircaseCells, mem_filter, mem_univ, true_and] at hp ⊢
-      exact hp.2 ▸ hp.1
-    · simp only [morrisStaircaseCells, mem_filter, mem_univ, true_and] at hp hp'
-      exact Prod.ext (hp.2.trans hp'.2.symm) hpp
-    · simp only [mem_filter, mem_univ, true_and] at hi
-      exact ⟨(j, i), by simp [morrisStaircaseCells, hi], rfl⟩
+    simp only [morrisStaircaseCells, card_filter, filter_filter, Fintype.sum_prod_type]
+    simp [ite_and, and_comm, sum_ite_eq']
   have hcol0 : morrisColExp (morrisStaircaseCells q m) = morrisStaircaseExp m := by
     funext i
     exact colExp_eq_of_column hq _ i fun j => by simp [morrisStaircaseCells]

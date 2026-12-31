@@ -167,21 +167,16 @@ theorem derivation_inv_vandermonde_sq {m : ℕ} {x : Fin m → 𝔽} (hx : Funct
     (i : Fin m) :
     δ i ((∏ a, ∏ b with a < b, (x a - x b)) ^ 2)⁻¹ =
       -2 * morrisLogWeight x i * ((∏ a, ∏ b with a < b, (x a - x b)) ^ 2)⁻¹ := by
-  have hP (a : Fin m) : ∏ b with a < b, (x a - x b) ≠ 0 :=
-    prod_ne_zero_iff.mpr fun b hb => sub_ne_zero.mpr (hx.ne (mem_filter.mp hb).2.ne)
+  have hne (a b : Fin m) (hb : b ∈ filter (a < ·) univ) : x a - x b ≠ 0 :=
+    sub_ne_zero.mpr (hx.ne (mem_filter.mp hb).2.ne)
+  have hP (a : Fin m) : ∏ b with a < b, (x a - x b) ≠ 0 := prod_ne_zero_iff.mpr (hne a)
   have hV : ∏ a, ∏ b with a < b, (x a - x b) ≠ 0 := prod_ne_zero_iff.mpr fun a _ => hP a
-  have hinner (a : Fin m) : δ i (∏ b with a < b, (x a - x b)) / ∏ b with a < b, (x a - x b) =
-      ∑ b with a < b, ((if i = a then x a else 0) - (if i = b then x b else 0)) /
-        (x a - x b) := by
-    rw [derivation_prod_eq _ _ _ fun b hb => sub_ne_zero.mpr (hx.ne (mem_filter.mp hb).2.ne),
-      mul_div_cancel_left₀ _ (hP a)]
-    simp only [map_sub, hδ]
-  have hdV : δ i (∏ a, ∏ b with a < b, (x a - x b)) =
-      morrisLogWeight x i * ∏ a, ∏ b with a < b, (x a - x b) := by
-    rw [derivation_prod_eq _ _ _ fun a _ => hP a, mul_comm]
-    simp only [hinner]
-    rw [sum_lt_ite_split, morrisLogWeight_eq_sum]
-  rw [Derivation.leibniz_inv, Derivation.leibniz_pow, hdV]
+  have hs : ∑ a, δ i (∏ b with a < b, (x a - x b)) / ∏ b with a < b, (x a - x b) =
+      morrisLogWeight x i := by
+    rw [morrisLogWeight_eq_sum, ← sum_lt_ite_split]
+    refine sum_congr rfl fun a _ => ?_
+    simp only [derivation_prod_eq _ _ _ (hne a), mul_div_cancel_left₀ _ (hP a), map_sub, hδ]
+  rw [Derivation.leibniz_inv, Derivation.leibniz_pow, derivation_prod_eq _ _ _ fun a _ => hP a, hs]
   simp only [smul_eq_mul, nsmul_eq_mul]
   field_simp
   ring
@@ -356,12 +351,7 @@ theorem coeffAt_eval₂_X {K : Type*} [Field K] (q : ℕ) (P : MvPolynomial (Fin
     by_cases h : e = d
     · subst h
       simp
-    · have hne : (fun r => (d r : ℤ)) - (fun r => (e r : ℤ)) ≠ 0 := fun h' =>
-        h (Finsupp.ext fun r => by
-          have := congrFun h' r
-          simp only [Pi.sub_apply, Pi.zero_apply, sub_eq_zero, Nat.cast_inj] at this
-          exact this.symm)
-      simp [h, hne]
+    · simp_all [sub_eq_zero, funext_iff, Finsupp.ext_iff, eq_comm]
   | add P Q hP hQ =>
     simp only [MvPolynomial.eval₂_add, map_add, hP, hQ, AddMonoidAlgebra.coeff_add]
     rfl

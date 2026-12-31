@@ -436,21 +436,13 @@ theorem measureReal_Icc_zero_le_of_nonneg {μ : Measure ℝ} [IsFiniteMeasure μ
   have hmono : ∫ x, (Icc 0 s).indicator (fun _ => (2 * s)⁻¹) x ∂μ ≤ ∫ x, -(-s - x)⁻¹ ∂μ := by
     refine integral_mono_ae ((integrable_const _).indicator measurableSet_Icc) hint.neg ?_
     filter_upwards [h0] with x hx
-    have hx' : -(-s - x)⁻¹ = (s + x)⁻¹ := by
-      rw [neg_inv]
-      congr 1
-      ring
+    have hx' : -(-s - x)⁻¹ = (s + x)⁻¹ := by rw [neg_inv, neg_sub, sub_neg_eq_add, add_comm]
     rw [hx']
-    by_cases hxS : x ∈ Icc 0 s
-    · rw [indicator_of_mem hxS]
-      exact inv_anti₀ (by linarith) (by linarith [hxS.2])
-    · rw [indicator_of_notMem hxS]
-      exact inv_nonneg.2 (by linarith)
-  rw [integral_indicator_const _ measurableSet_Icc, smul_eq_mul, integral_neg] at hmono
-  have h2s : 0 < 2 * s := by linarith
-  calc μ.real (Icc 0 s) = 2 * s * (μ.real (Icc 0 s) * (2 * s)⁻¹) := by field_simp
-    _ ≤ 2 * s * -∫ x, (-s - x)⁻¹ ∂μ := mul_le_mul_of_nonneg_left hmono h2s.le
-    _ = -(2 * s * ∫ x, (-s - x)⁻¹ ∂μ) := by ring
+    exact Set.indicator_apply_le' (fun hxS => inv_anti₀ (by linarith) (by linarith [hxS.2]))
+      fun _ => inv_nonneg.2 (by linarith)
+  rw [integral_indicator_const _ measurableSet_Icc, smul_eq_mul, integral_neg,
+    mul_inv_le_iff₀ (by positivity)] at hmono
+  linarith
 
 /-! ### The lower edge -/
 
