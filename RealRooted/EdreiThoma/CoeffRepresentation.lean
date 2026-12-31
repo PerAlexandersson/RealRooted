@@ -133,20 +133,14 @@ private lemma tendsto_prefixValue {γ : ℝ} {α β : ℕ → ℝ} (sα : Summab
     simpa [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hα _)] using sα.mul_right ‖z‖
   have hnβ : Summable fun i => ‖-((β i : ℂ) * z)‖ := by
     simpa [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hβ _)] using sβ.mul_right ‖z‖
-  have hexp : Tendsto (fun M : ℕ => (1 + ((γ * (M : ℝ)⁻¹ : ℝ) : ℂ) * z) ^ M) atTop
-      (𝓝 (Complex.exp (γ * z))) :=
-    (Complex.tendsto_one_add_div_pow_exp (γ * z)).congr fun M => by
-      push_cast
-      ring
   have hnum := (multipliable_one_add_of_summable hnα).hasProd.tendsto_prod_nat
   have hden := (multipliable_one_add_of_summable hnβ).hasProd.tendsto_prod_nat
   have hne : ∏' i, (1 + -((β i : ℂ) * z)) ≠ 0 :=
-    tprod_one_add_ne_zero_of_summable (fun i h => by
-      have h1 : (β i : ℂ) * z = 1 := by linear_combination -h
-      simpa [h1] using hβz i) hnβ
-  have hlim := (hexp.mul hnum).mul (hden.inv₀ hne)
+    tprod_one_add_ne_zero_of_summable (fun i h => (hβz i).ne
+      (by rw [show (β i : ℂ) * z = 1 by linear_combination -h, norm_one])) hnβ
+  have hlim := ((Complex.tendsto_one_add_div_pow_exp (γ * z)).mul hnum).mul (hden.inv₀ hne)
   simp only [← sub_eq_add_neg, ← Finset.prod_inv_distrib] at hlim
-  simpa [prefixValue, Complex.EdreiThoma.edreiFunction, div_eq_mul_inv] using hlim
+  simpa [prefixValue, Complex.EdreiThoma.edreiFunction, div_eq_mul_inv, mul_right_comm] using hlim
 
 /-! ### Uniqueness of coefficients -/
 

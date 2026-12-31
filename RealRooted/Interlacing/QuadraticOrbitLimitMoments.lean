@@ -350,20 +350,14 @@ private lemma IsQuadraticDifferentialOrbit.newtonSeries_succ_mul_ratio
       -euler (ratioSeries ρ γ (newtonSeries (P n))) := by
   have h1 := hP.revSeries_mul_newtonSeries (n + 1)
   rw [hP.revSeries_succ_eq_mul n, euler_mul, hP.euler_revSeries n] at h1
-  have hR0 : revSeries (P n) n ≠ 0 := by
-    intro h
-    have h0 := congrArg (PowerSeries.coeff 0) h
-    have hshape := hP.monic_and_natDegree_eq n
-    have htop : (P n).coeff n = 1 := by simpa only [hshape.2] using hshape.1.coeff_natDegree
-    rw [coeff_revSeries_of_add_eq _ (add_zero n), map_zero, htop] at h0
-    exact one_ne_zero h0
-  have key : revSeries (P n) n * ((newtonSeries (P (n + 1)) - newtonSeries (P n) - 1) *
-      ratioSeries ρ γ (newtonSeries (P n)) + euler (ratioSeries ρ γ (newtonSeries (P n)))) =
-      0 := by
-    push_cast at h1
-    simp only [map_add, map_one] at h1
-    linear_combination h1
-  linear_combination (mul_eq_zero.1 key).resolve_left hR0
+  have hR0 : revSeries (P n) n ≠ 0 := fun h => by
+    have hs := hP.monic_and_natDegree_eq n
+    have htop : (P n).coeff n = 1 := by simpa only [hs.2] using hs.1.coeff_natDegree
+    simpa [coeff_revSeries_of_add_eq _ (add_zero n), htop] using
+      congrArg (PowerSeries.coeff 0) h
+  refine mul_left_cancel₀ hR0 ?_
+  push_cast [map_add, map_one] at h1
+  linear_combination h1
 
 /-! ### The limiting Newton sums -/
 

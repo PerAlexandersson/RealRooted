@@ -225,21 +225,13 @@ private theorem exists_mem_Ioo_ne_exceptional {β K η s : ℝ} (hK : 0 < K) {a 
   push Not at hall
   set P : ℝ[X] := (C s + C (1 - 2 * η) * X) ^ 2 - ((X - C β) ^ 2 - C K)
   have hP : P = 0 := Polynomial.eq_zero_of_infinite_isRoot P <|
-    (Set.Ioo_infinite hab).mono fun r hr => by
-      simp only [Set.mem_ofPred_eq, IsRoot.def, P, eval_sub, eval_pow, eval_add, eval_mul, eval_C,
-        eval_X]
-      rw [hall r hr]
-      ring
+    (Set.Ioo_infinite hab).mono fun r hr => by simpa [P] using sub_eq_zero.2 (hall r hr)
   have ev (x : ℝ) : (s + (1 - 2 * η) * x) ^ 2 - ((x - β) ^ 2 - K) = 0 := by
     have := congrArg (eval x) hP
     simpa [P] using this
-  have e0 := ev 0
-  have e1 := ev 1
-  have e2 := ev (-1)
-  have : K = 0 := by
-    linear_combination (1 - s ^ 2) * e0 + (s ^ 2 / 2 - (s * (1 - 2 * η) - β) / 4) * e1 +
-      (s ^ 2 / 2 + (s * (1 - 2 * η) - β) / 4) * e2
-  linarith
+  exact hK.ne' (by
+    linear_combination (1 - s ^ 2) * ev 0 + (s ^ 2 / 2 - (s * (1 - 2 * η) - β) / 4) * ev 1 +
+      (s ^ 2 / 2 + (s * (1 - 2 * η) - β) / 4) * ev (-1))
 
 /-- A point outside `[e₁, e₂]` together with another point of an order-connected set `J` gives
 an open interval of positive length inside `J` and outside `[e₁, e₂]`. -/

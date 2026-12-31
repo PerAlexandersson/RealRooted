@@ -59,21 +59,15 @@ private lemma eventuallyAnnihilated_of_ratFunc {P : ℕ → ℝ[X]} (D N : (RatF
         PowerSeries.mk (fun n => algebraMap ℝ[X] (RatFunc ℝ) (P n)) = N) :
     EventuallyAnnihilated P := by
   obtain ⟨b, -, hW⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℝ[X]) D
-  refine ⟨IsLocalization.integerNormalization (nonZeroDivisors ℝ[X]) D,
-    (IsLocalization.integerNormalization_eq_zero_iff (M := nonZeroDivisors ℝ[X]) le_rfl
-      D).not.mpr hD, N.natDegree + 1, fun m hm => ?_⟩
-  have hN : PowerSeries.coeff m (N : PowerSeries (RatFunc ℝ)) = 0 := by
-    rw [Polynomial.coeff_coe]
-    exact coeff_eq_zero_of_natDegree_lt (by lia)
-  rw [← hgen, PowerSeries.coeff_mul] at hN
-  simp only [Polynomial.coeff_coe, PowerSeries.coeff_mk] at hN
+  refine ⟨_, (IsLocalization.integerNormalization_eq_zero_iff (M := nonZeroDivisors ℝ[X])
+    le_rfl D).not.mpr hD, N.natDegree + 1, fun m hm => ?_⟩
+  have hN := (congrArg (PowerSeries.coeff m) hgen).trans
+    ((Polynomial.coeff_coe N m).trans (coeff_eq_zero_of_natDegree_lt (by lia)))
+  simp only [PowerSeries.coeff_mul, Polynomial.coeff_coe, PowerSeries.coeff_mk] at hN
   apply IsFractionRing.injective ℝ[X] (RatFunc ℝ)
-  have hcoeff : ∀ i, algebraMap ℝ[X] (RatFunc ℝ)
-      ((IsLocalization.integerNormalization (nonZeroDivisors ℝ[X]) D).coeff i) =
-        algebraMap ℝ[X] (RatFunc ℝ) b * D.coeff i := fun i => by
-    rw [← Polynomial.coeff_map, hW, Algebra.smul_def, Polynomial.algebraMap_apply, coeff_C_mul]
   simp only [PowerSeries.coeff_mul, Polynomial.coeff_coe, PowerSeries.coeff_mk, map_sum,
-    map_mul, map_zero, hcoeff, mul_assoc, ← Finset.mul_sum, hN, mul_zero]
+    map_mul, map_zero, ← Polynomial.coeff_map, hW, Algebra.smul_def,
+    Polynomial.algebraMap_apply, coeff_C_mul, mul_assoc, ← Finset.mul_sum, hN, mul_zero]
 
 /-- A polynomial relation over `ℝ[x]` specializes to a nontrivial relation for
 the values at any point `c`, after dividing out the largest power of `x - c`. -/

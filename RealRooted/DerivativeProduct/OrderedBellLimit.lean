@@ -90,9 +90,7 @@ private theorem abs_sum_map_sub_le {f : ℝ → ℝ} {L : NNReal} (hf : Lipschit
     (xs ys : List ℝ) (hlen : xs.length = ys.length) :
     |(xs.map f).sum - (ys.map f).sum| ≤ L * (xs.zipWith (fun x y => |x - y|) ys).sum := by
   induction xs generalizing ys with
-  | nil =>
-    obtain rfl := List.length_eq_zero_iff.mp hlen.symm
-    simp
+  | nil => simp [List.length_eq_zero_iff.mp hlen.symm]
   | cons x xs ih =>
     rcases ys with _ | ⟨y, ys⟩
     · simp at hlen
@@ -100,13 +98,9 @@ private theorem abs_sum_map_sub_le {f : ℝ → ℝ} {L : NNReal} (hf : Lipschit
       rw [Real.dist_eq, Real.dist_eq] at hxy
       have ht := ih ys (by simpa using hlen)
       simp only [List.map_cons, List.sum_cons, List.zipWith_cons_cons]
-      calc |f x + (xs.map f).sum - (f y + (ys.map f).sum)|
-          ≤ |f x - f y| + |(xs.map f).sum - (ys.map f).sum| := by
-            rw [show f x + (xs.map f).sum - (f y + (ys.map f).sum) =
-              (f x - f y) + ((xs.map f).sum - (ys.map f).sum) by ring]
-            exact abs_add_le _ _
-        _ ≤ L * |x - y| + L * (xs.zipWith (fun x y => |x - y|) ys).sum := add_le_add hxy ht
-        _ = L * (|x - y| + (xs.zipWith (fun x y => |x - y|) ys).sum) := by ring
+      rw [show f x + (xs.map f).sum - (f y + (ys.map f).sum) =
+        (f x - f y) + ((xs.map f).sum - (ys.map f).sum) by ring]
+      linarith [abs_add_le (f x - f y) ((xs.map f).sum - (ys.map f).sum)]
 
 /-- Ordered root matching bounds the difference of integrals of an `L`-Lipschitz function
 against two equal-degree empirical root measures by `L * d₁ / degree`. -/

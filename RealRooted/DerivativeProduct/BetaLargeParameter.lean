@@ -159,22 +159,17 @@ private theorem log_geomRatio_div_le {β : ℝ} (hβ : 1 ≤ β) {n : ℕ} (hn :
   have hβ0 : 0 < β := by linarith
   induction n, hn using Nat.le_induction with
   | base =>
-    rw [geomRatio_one, div_self hβ0.ne', Real.log_one]
     have h := log_one_add_div_le_geomPsi hb (le_refl 0)
-    have h0 : 0 ≤ Real.log (1 + (β - 1) / (0 + 1)) := Real.log_nonneg (by
-      have : 0 ≤ (β - 1) / (0 + 1) := by positivity
-      linarith)
+    have h0 := Real.log_nonneg (le_add_of_nonneg_right (by positivity : 0 ≤ (β - 1) / (0 + 1)))
+    rw [geomRatio_one, div_self hβ0.ne', Real.log_one]
     norm_num at h h0 ⊢
     linarith
   | succ n hn ih =>
     have h0 := geomRatio_pos hβ0 n
-    have hβn : 0 < (β + n) / (n + 1) := by positivity
-    rw [geomRatio_succ, mul_div_right_comm, Real.log_mul (by positivity) hβn.ne']
-    have hstep := log_one_add_div_le_geomPsi hb (Nat.cast_nonneg n)
-    have he : (β + n) / (n + 1) = 1 + (β - 1) / (n + 1) := by field_simp; ring
-    rw [he]
+    rw [geomRatio_succ, mul_div_right_comm, Real.log_mul (by positivity) (by positivity),
+      show (β + n) / (n + 1) = 1 + (β - 1) / (n + 1) by field_simp; ring]
     push_cast
-    linarith
+    linarith [log_one_add_div_le_geomPsi hb (Nat.cast_nonneg n)]
 
 private theorem geomPsi_sub_eq {b : ℝ} (hb : 0 ≤ b) {n : ℝ} (hn : 0 < n) :
     geomPsi b n - geomPsi b 0 =

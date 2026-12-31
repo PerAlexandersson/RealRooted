@@ -219,23 +219,18 @@ private lemma marchenkoPastur_subst {x : ℝ} (hx : x ∈ Ioo 0 (π / 2)) (k : �
 /-- `∫_{[0, 4]} y ^ k (1 / (2 π)) √((4 - y) / y) dy = C_k`. -/
 private lemma setIntegral_marchenkoPasturDensity_pow (k : ℕ) :
     ∫ y in Icc (0 : ℝ) 4, marchenkoPasturDensity y * y ^ k = catalan k := by
-  have hf : ContinuousOn (fun x => 4 * Real.sin x ^ 2) (Icc 0 (π / 2)) := by fun_prop
-  have hff' : ∀ x ∈ Ioo 0 (π / 2),
-      HasDerivAt (fun x => 4 * Real.sin x ^ 2) (8 * Real.sin x * Real.cos x) x := fun x _ =>
-    (((Real.hasDerivAt_sin x).pow 2).const_mul 4).congr_deriv (by ring)
-  have hf' : ∀ x ∈ Ioo 0 (π / 2), 0 ≤ 8 * Real.sin x * Real.cos x := fun x hx => by
-    have hs := Real.sin_pos_of_pos_of_lt_pi hx.1 (by linarith [hx.2, Real.pi_pos])
-    have hc := Real.cos_pos_of_mem_Ioo ⟨by linarith [hx.1, Real.pi_pos], hx.2⟩
-    positivity
   have h := integral_Icc_deriv_smul_of_deriv_nonneg (g := fun y => marchenkoPasturDensity y * y ^ k)
-    hf hff' hf' (by positivity)
-  simp only [Real.sin_zero, Real.sin_pi_div_two, smul_eq_mul] at h
+    (a := 0) (b := π / 2) (f := fun x => 4 * Real.sin x ^ 2)
+    (f' := fun x => 8 * Real.sin x * Real.cos x) (by fun_prop)
+    (fun x _ => (((Real.hasDerivAt_sin x).pow 2).const_mul 4).congr_deriv (by ring))
+    (fun x hx => mul_nonneg (mul_nonneg (by norm_num)
+      (Real.sin_pos_of_pos_of_lt_pi hx.1 (by linarith [hx.2, Real.pi_pos])).le)
+      (Real.cos_pos_of_mem_Ioo ⟨by linarith [hx.1, Real.pi_pos], hx.2⟩).le) (by positivity)
   norm_num at h
   rw [← h, integral_Icc_eq_integral_Ioo, setIntegral_congr_fun measurableSet_Ioo
     fun x hx => marchenkoPastur_subst hx k, integral_const_mul, ← integral_Ioc_eq_integral_Ioo,
-    ← intervalIntegral.integral_of_le (by positivity), integral_sin_pow_mul_cos_sq_half]
-  have hdvd := Nat.succ_dvd_centralBinom k
-  rw [catalan_eq_centralBinom_div, Nat.cast_div hdvd (by positivity)]
+    ← intervalIntegral.integral_of_le (by positivity), integral_sin_pow_mul_cos_sq_half,
+    catalan_eq_centralBinom_div, Nat.cast_div (Nat.succ_dvd_centralBinom k) (by positivity)]
   push_cast
   field_simp
   ring

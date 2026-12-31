@@ -299,23 +299,16 @@ private theorem cdf_eq_of_notMem {μ ν : Measure ℝ} [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] {a b s : ℝ} (hμ : ∀ᵐ x ∂μ, x ∈ Icc a b)
     (hν : ∀ᵐ x ∂ν, x ∈ Icc a b) (hs : s ∉ Ico a b) :
     ProbabilityTheory.cdf μ s = ProbabilityTheory.cdf ν s := by
-  have hcases : s < a ∨ b ≤ s := by
-    by_contra hc
-    push Not at hc
-    exact hs ⟨hc.1, hc.2⟩
-  rw [ProbabilityTheory.cdf_eq_real, ProbabilityTheory.cdf_eq_real]
-  rcases hcases with hsa | hbs
-  · have hsub : Iic s ⊆ {x | ¬ x ∈ Icc a b} := fun x hx hx' =>
-      absurd (lt_of_le_of_lt (Set.mem_Iic.1 hx) hsa) (not_lt.2 hx'.1)
-    have h0 (κ : Measure ℝ) (hκ : ∀ᵐ x ∂κ, x ∈ Icc a b) : κ.real (Iic s) = 0 := by
-      rw [measureReal_def, measure_mono_null hsub (ae_iff.1 hκ), ENNReal.toReal_zero]
+  simp only [ProbabilityTheory.cdf_eq_real, measureReal_def, Set.mem_Ico, not_and_or, not_le,
+    not_lt] at hs ⊢
+  congr 1
+  rcases hs with hsa | hbs
+  · have h0 (κ : Measure ℝ) (hκ : ∀ᵐ x ∂κ, x ∈ Icc a b) : κ (Iic s) = 0 :=
+      measure_eq_zero_iff_ae_notMem.2 (hκ.mono fun x hx hxs => (hsa.trans_le hx.1).not_ge hxs)
     rw [h0 μ hμ, h0 ν hν]
-  · have hsub : (Iic s)ᶜ ⊆ {x | ¬ x ∈ Icc a b} := fun x hx hx' =>
-      hx (Set.mem_Iic.2 (hx'.2.trans hbs))
-    have h1 (κ : Measure ℝ) [IsProbabilityMeasure κ] (hκ : ∀ᵐ x ∂κ, x ∈ Icc a b) :
-        κ.real (Iic s) = 1 := by
-      rw [measureReal_def, (prob_compl_eq_zero_iff measurableSet_Iic).1
-        (measure_mono_null hsub (ae_iff.1 hκ)), ENNReal.toReal_one]
+  · have h1 (κ : Measure ℝ) [IsProbabilityMeasure κ] (hκ : ∀ᵐ x ∂κ, x ∈ Icc a b) :
+        κ (Iic s) = 1 := (prob_compl_eq_zero_iff measurableSet_Iic).1
+      (measure_eq_zero_iff_ae_notMem.2 (hκ.mono fun x hx hxs => hxs (hx.2.trans hbs)))
     rw [h1 μ hμ, h1 ν hν]
 
 private theorem sum_range_sub_two (g : ℕ → ℝ) (M : ℕ) :
