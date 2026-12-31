@@ -219,18 +219,11 @@ private lemma card_filter_le_eq (c : ℝ) (M : Multiset ℝ) :
   induction M using Multiset.induction with
   | empty => simp
   | cons a M ih =>
-      rw [Multiset.filter_cons, Multiset.filter_cons, Multiset.count_cons]
-      by_cases hac : a = c
-      · subst hac
-        simp [ih]
-        lia
-      · rcases lt_or_gt_of_ne hac with h | h
-        · have h1 : ¬ c ≤ a := not_le.mpr h
-          have h2 : ¬ c < a := fun h' => h1 h'.le
-          simp [h1, h2, ih, Ne.symm hac]
-        · have h1 : c ≤ a := h.le
-          simp [h1, h, ih, Ne.symm hac]
-          lia
+    rw [Multiset.filter_cons, Multiset.filter_cons, Multiset.count_cons]
+    rcases lt_trichotomy a c with h | rfl | h
+    · simp [ih, h.not_ge, h.le.not_gt, h.ne']
+    · simp [ih, add_assoc]
+    · simp [ih, h, h.le, h.ne, add_assoc, add_comm]
 
 /-- The weight `φ_s(t) = s / (s - t)`. -/
 private def wt (s t : ℝ) : ℝ := s / (s - t)

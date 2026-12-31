@@ -236,14 +236,8 @@ theorem affineOrderTwoMap_eq_C_mul_charpoly {β K η : ℝ} (s : ℝ) (hη : η 
   rw [affineOrderTwoMap_eq_sub_sum_residue η s hp hm hξ hV, charpoly_arrowheadMatrix, ← hV]
   have hc : C η * C (-(β + s) / η) = -C (β + s) := by
     rw [← C_mul, ← C_neg]
-    congr 1
-    field_simp
-  have hs : ∑ j, C (affineOrderTwoResidue β K p (ξ j)) *
-      ∏ k ∈ Finset.univ.erase j, (X - C (ξ k)) =
-      C η * ∑ j, C (b j ^ 2) * ∏ k ∈ Finset.univ.erase j, (X - C (ξ k)) := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j _ => by rw [← hb, C_mul, mul_assoc]
-  rw [hs]
+    exact congrArg C (by field_simp)
+  simp only [← hb, C_mul, mul_sub, Finset.mul_sum, mul_assoc]
   linear_combination affineOrderTwoV β K p * hc
 
 /-- The roots of `V_p` for a monic input of degree `m + 1` with roots in the open disk

@@ -262,13 +262,7 @@ private theorem coeff_ray_form (γ a d b c : ℝ) (p : ℝ[X]) (j : ℕ) :
     (C γ * p + (C a + C d * X) * derivative p +
       (C b * X - C c * X ^ 2) * derivative (derivative p)).coeff j =
       (γ + d * j - c * (j * (j - 1))) * p.coeff j + ((j + 1) * (a + b * j)) * p.coeff (j + 1) := by
-  have e : C γ * p + (C a + C d * X) * derivative p +
-      (C b * X - C c * X ^ 2) * derivative (derivative p) =
-      C γ * p + C a * derivative p + C d * (X * derivative p) +
-        C b * (X * derivative (derivative p)) - C c * (X ^ 2 * derivative (derivative p)) := by
-    ring
-  rw [e]
-  simp only [coeff_add, coeff_sub, coeff_C_mul]
+  simp only [add_mul, sub_mul, mul_assoc, coeff_add, coeff_sub, coeff_C_mul]
   rcases j with _ | _ | j
   · simp [coeff_derivative]
   · simp [coeff_derivative, coeff_X_mul, coeff_X_pow_mul']

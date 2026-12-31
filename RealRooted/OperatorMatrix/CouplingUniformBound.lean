@@ -210,21 +210,17 @@ private theorem QuadraticRaySide.reverse {j₀ j₁ j₂ p₀ p₁ p₂ w : ℝ}
 quadratic bound tends to zero. -/
 private theorem QuadraticRaySide.const_nonneg {j₀ j₁ j₂ p₀ p₁ p₂ w : ℝ}
     (hside : QuadraticRaySide j₀ j₁ j₂ p₀ p₁ p₂ w) : 0 ≤ p₀ := by
-  by_contra hp₀
-  have hp₀' : p₀ < 0 := lt_of_not_ge hp₀
+  by_contra! hp₀
   have hc : Continuous fun t : ℝ => p₀ + p₁ * t + p₂ * t ^ 2 := by fun_prop
   have hd : Continuous fun t : ℝ => 4 * w * t * (j₀ + j₁ * t + j₂ * t ^ 2) := by fun_prop
   have h1 := (hc.continuousAt (x := 0)).eventually_lt (continuousAt_const (y := (0 : ℝ)))
-    (by simpa using hp₀')
+    (by simpa using hp₀)
   have h2 := (hd.continuousAt (x := 0)).eventually_lt (hc.pow 2).continuousAt
-    (by have : 0 < p₀ ^ 2 := by nlinarith
-        simpa using this)
+    (by simpa using sq_pos_of_neg hp₀)
   obtain ⟨t, ⟨h1, h2⟩, ht⟩ := (((h1.and h2).filter_mono nhdsWithin_le_nhds).and
     (self_mem_nhdsWithin : Set.Ioi (0 : ℝ) ∈ nhdsWithin 0 (Set.Ioi 0))).exists
   simp only [Pi.pow_apply] at h2
-  rcases hside t ht with hs | hs
-  · linarith
-  · linarith
+  rcases hside t ht with hs | hs <;> linarith
 
 /-- The endpoint inequalities `0 ≤ s₀ ≤ j₀` and `0 ≤ s₂ ≤ j₂` are necessary for the ray
 criterion with any coupling (issue #2150, necessity part of the uniform bound). -/

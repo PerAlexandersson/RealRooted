@@ -71,16 +71,12 @@ theorem complexAffineInput_source_roots (a b : ℝ) (hab : a < b) (p : ℂ[X])
       z ∈ Complex.ofReal '' Icc (0 : ℝ) 1 := by
   intro z hz
   have hL : 0 < b - a := sub_pos.mpr hab
-  have hLC : ((b - a : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hL.ne'
-  have hroot : p.IsRoot (((b - a : ℝ) : ℂ) * z + (a : ℂ)) := by
-    simpa only [complexAffineInput, LinearMap.coe_mk, AddHom.coe_mk, IsRoot.def,
-      eval_comp, eval_add, eval_mul, eval_C, eval_X] using hz
-  obtain ⟨r, hr, heq⟩ := hp _ hroot
+  obtain ⟨r, hr, heq⟩ := hp (((b - a : ℝ) : ℂ) * z + a) (by simpa [complexAffineInput] using hz)
   refine ⟨(r - a) / (b - a), ⟨div_nonneg (sub_nonneg.mpr hr.1) hL.le,
     (div_le_one hL).mpr (by linarith [hr.2])⟩, ?_⟩
-  simp only [Complex.ofReal_div, Complex.ofReal_sub]
-  simp only [Complex.ofReal_sub] at hLC heq
-  apply (div_eq_iff hLC).mpr
+  have hLC : (b : ℂ) - a ≠ 0 := by exact_mod_cast hL.ne'
+  push_cast at heq ⊢
+  field_simp
   linear_combination heq
 
 /-- The unit-source theorem also removes arbitrary input scalars in one

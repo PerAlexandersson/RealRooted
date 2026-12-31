@@ -56,18 +56,14 @@ theorem eval_risingFactorialPolynomial_add (h x y : ℝ) (n : ℕ) :
       ∑ ij ∈ antidiagonal n, (n.choose ij.1 : ℝ) *
         ((risingFactorialPolynomial h ij.1).eval y *
           (risingFactorialPolynomial h ij.2).eval x) := by
-  induction n with
-  | zero => simp [risingFactorialPolynomial]
-  | succ n ih =>
-    rw [sum_antidiagonal_choose_succ_mul (fun i j => (risingFactorialPolynomial h i).eval y *
+  refine Nat.rec ?_ (fun n ih => ?_) n
+  · simp [risingFactorialPolynomial]
+  · rw [sum_antidiagonal_choose_succ_mul (fun i j => (risingFactorialPolynomial h i).eval y *
       (risingFactorialPolynomial h j).eval x), eval_risingFactorialPolynomial_succ, ih, sum_mul,
       ← sum_add_distrib]
     refine sum_congr rfl fun ij hij => ?_
-    have hij' := mem_antidiagonal.mp hij
-    rw [← Nat.choose_symm_of_eq_add hij'.symm, eval_risingFactorialPolynomial_succ,
-      eval_risingFactorialPolynomial_succ]
-    have hn : (n : ℝ) = ij.1 + ij.2 := by exact_mod_cast hij'.symm
-    rw [hn]
+    obtain rfl := mem_antidiagonal.mp hij
+    simp only [← Nat.choose_symm_add, eval_risingFactorialPolynomial_succ, Nat.cast_add]
     ring
 
 /-- Translation of a rising factorial, expanded in the rising-factorial basis. -/
@@ -178,19 +174,15 @@ theorem coeff_inv_nonneg_of_coeff_nonpos {φ : PowerSeries ℝ}
     (h0 : PowerSeries.constantCoeff φ = 1)
     (hφ : ∀ k, k ≠ 0 → PowerSeries.coeff k φ ≤ 0) (n : ℕ) :
     0 ≤ PowerSeries.coeff n φ⁻¹ := by
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    rw [PowerSeries.coeff_inv, h0, inv_one]
-    split_ifs with hn
-    · exact zero_le_one
-    rw [neg_mul, one_mul, neg_nonneg]
-    refine sum_nonpos fun x hx => ?_
-    split_ifs with hx2
-    · have hx1 : x.1 ≠ 0 := fun h1 => by
-        have := mem_antidiagonal.mp hx
-        lia
-      exact mul_nonpos_of_nonpos_of_nonneg (hφ _ hx1) (ih _ hx2)
-    · exact le_rfl
+  refine Nat.strong_induction_on n fun n ih => ?_
+  rw [PowerSeries.coeff_inv, h0, inv_one, neg_mul, one_mul]
+  split_ifs with hn
+  · exact zero_le_one
+  refine neg_nonneg.2 (sum_nonpos fun x hx => ?_)
+  rw [HasAntidiagonal.mem_antidiagonal] at hx
+  split_ifs with hx2
+  · exact mul_nonpos_of_nonpos_of_nonneg (hφ _ fun h1 => by lia) (ih _ hx2)
+  · exact le_rfl
 
 /-- **Nonnegativity of `1 / M`.** For shifts in `[0,h]`, the reciprocal of the EGF
 denominator has nonnegative coefficients. -/
@@ -235,21 +227,17 @@ private theorem coeff_egfDenominator_mul_factorial (w s : ι → ℝ) (h : ℝ) 
 theorem average_basisTransform (w s : ι → ℝ) (h : ℝ) (p : ℝ[X]) :
     average w s (basisTransform (risingFactorialPolynomial h) p) =
       basisTransform (risingFactorialPolynomial h) (diffOp (egfDenominator w s h) p) := by
-  have hlin : average w s ∘ₗ basisTransformₗ (risingFactorialPolynomial h) =
-      basisTransformₗ (risingFactorialPolynomial h) ∘ₗ diffOp (egfDenominator w s h) := by
-    apply (Polynomial.basisMonomials ℝ).ext
-    intro n
-    simp only [Polynomial.coe_basisMonomials, monomial_one_right_eq_X_pow, LinearMap.comp_apply,
-      basisTransformₗ_apply, basisTransform_X_pow, diffOp_X_pow, diffOpRow_eq,
-      basisTransform_finset_sum, basisTransform_C_mul_X_pow, average_apply,
-      taylor_risingFactorialPolynomial, smul_sum]
-    rw [sum_comm]
-    refine sum_congr rfl fun ij _ => ?_
-    simp only [smul_eq_C_mul, ← mul_assoc, ← C_mul, ← sum_mul, ← map_sum]
-    refine congrArg (fun c => C c * risingFactorialPolynomial h ij.2) ?_
-    rw [coeff_egfDenominator_mul_factorial, sum_mul]
-    exact sum_congr rfl fun i _ => by ring
-  exact LinearMap.congr_fun hlin p
+  refine LinearMap.congr_fun (f := average w s ∘ₗ basisTransformₗ (risingFactorialPolynomial h))
+    (g := basisTransformₗ (risingFactorialPolynomial h) ∘ₗ diffOp (egfDenominator w s h))
+    ((basisMonomials ℝ).ext fun n => ?_) p
+  simp only [coe_basisMonomials, monomial_one_right_eq_X_pow, LinearMap.comp_apply,
+    basisTransformₗ_apply, basisTransform_X_pow, diffOp_X_pow, diffOpRow_eq,
+    basisTransform_finset_sum, basisTransform_C_mul_X_pow, average_apply,
+    taylor_risingFactorialPolynomial, smul_sum]
+  refine sum_comm.trans (sum_congr rfl fun ij _ => ?_)
+  simp only [smul_eq_C_mul, ← mul_assoc, ← C_mul, ← sum_mul, ← map_sum]
+  rw [coeff_egfDenominator_mul_factorial, sum_mul]
+  exact congrArg (fun c => C c * _) (sum_congr rfl fun i _ => by ring)
 
 /-- **`T M(D) = G_h`.** -/
 theorem transform_diffOp (w s : ι → ℝ) (hsum : ∑ i, w i = 1) (h : ℝ) (p : ℝ[X]) :
@@ -353,17 +341,13 @@ theorem egfDenominator_three_atoms :
   intro M
   have hM : PowerSeries.C 3 * M - (2 - PowerSeries.X) = shiftSeries 1 (1 / 2) := by
     simp only [M, egfDenominator, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, shiftSeries_zero]
-    rw [shiftSeries_self, map_one, one_mul]
-    have h13 : PowerSeries.C (3 : ℝ) * PowerSeries.C (1 / 3) = 1 := by
-      rw [← map_mul]
-      norm_num
-    linear_combination (2 - PowerSeries.X + shiftSeries 1 (1 / 2)) * h13
-  refine ⟨?_, ?_⟩
-  · rw [hM, sq, ← shiftSeries_add, show (1 / 2 + 1 / 2 : ℝ) = 1 by norm_num, shiftSeries_self,
+      Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, shiftSeries_zero, shiftSeries_self,
       map_one, one_mul]
-  · rw [hM, ← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_shiftSeries]
-    simp [risingFactorialPolynomial]
+    have h13 : PowerSeries.C (3 : ℝ) * PowerSeries.C (1 / 3) = 1 := by norm_num [← map_mul]
+    linear_combination (2 - PowerSeries.X + shiftSeries 1 (1 / 2)) * h13
+  rw [hM]
+  refine ⟨by rw [sq, ← shiftSeries_add, add_halves, shiftSeries_self, map_one, one_mul], ?_⟩
+  simp [shiftSeries, risingFactorialPolynomial]
 
 /-- The three equal weights `1/3` sum to one. -/
 theorem sum_three_weights :

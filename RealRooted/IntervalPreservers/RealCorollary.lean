@@ -31,17 +31,13 @@ theorem complexOperator_apply (n : ℕ) (T : ℝ[X] →ₗ[ℝ] ℝ[X])
     complexOperator n T (complexifyBounded n p) = complexify (T p.val) := by
   have hmaps : ((complexOperator n T).restrictScalars ℝ).comp (complexifyBounded n) =
       complexify.comp (T.comp (degreeLT ℝ (n + 1)).subtype) := by
-    apply (degreeLT.basis ℝ (n + 1)).ext
-    intro j
-    have hb : complexifyBounded n (degreeLT.basis ℝ (n + 1) j) =
-        degreeLT.basis ℂ (n + 1) j := by
-      apply Subtype.ext
-      simp only [complexifyBounded_val, degreeLT.basis_val]
-      change (X ^ (j : ℕ) : ℝ[X]).map Complex.ofRealHom = X ^ (j : ℕ)
-      simp
-    simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply, hb,
-      complexOperator, Module.Basis.constr_basis, Submodule.subtype_apply,
-      degreeLT.basis_val]
+    refine (degreeLT.basis ℝ (n + 1)).ext fun j => ?_
+    have hb : complexifyBounded n (degreeLT.basis ℝ (n + 1) j) = degreeLT.basis ℂ (n + 1) j :=
+      Subtype.ext (by
+        simp only [complexifyBounded_val, degreeLT.basis_val]
+        change (X ^ (j : ℕ) : ℝ[X]).map Complex.ofRealHom = X ^ (j : ℕ)
+        simp)
+    simp [complexOperator, hb]
   exact LinearMap.congr_fun hmaps p
 
 /-- The full truncation extension has the expected value on every real
