@@ -286,51 +286,38 @@ private lemma quad_cross (β u v : ℝ) :
     (u ^ 2 + u - β) * (1 + v) ^ 2 - (v ^ 2 + v - β) * (1 + u) ^ 2 =
       (u - v) * ((1 + u) * (1 + v) + β * (2 + u + v)) := by ring
 
+/-- Common contradiction for the two phase-root comparisons. -/
+private lemma phase_aux {β l c c' u u' : ℝ} (hl : 0 < l) (hc' : 0 < c') (hcc : c' < c)
+    (hE : PhaseEq β l c u) (hE' : PhaseEq β l c' u')
+    (hP : 0 < (u ^ 2 + u - β) * (u' ^ 2 + u' - β))
+    (hB : (u' ^ 2 + u' - β) * (1 + u) ^ 2 * (l - u) ≤
+      (u ^ 2 + u - β) * (1 + u') ^ 2 * (l - u')) : False := by
+  unfold PhaseEq at hE hE'
+  refine (mul_pos (mul_pos (by positivity : 0 < 4 * l) (sub_pos.2 (by nlinarith : c' ^ 2 < c ^ 2)))
+    hP).not_ge ?_
+  linear_combination hB - (u' ^ 2 + u' - β) * hE + (u ^ 2 + u - β) * hE'
+
 /-- Below the factorization threshold, a smaller cosine has a larger phase root. -/
 private lemma phase_root_lt_of_pos {β l c c' u u' : ℝ} (hβ : 0 ≤ β) (hl : 0 < l)
     (hc' : 0 < c') (hcc : c' < c) (hu : 0 < u) (hu' : 0 < u')
     (hE : PhaseEq β l c u) (hE' : PhaseEq β l c' u') (hul : u < l)
     (hN : 0 < u ^ 2 + u - β) (hN' : 0 < u' ^ 2 + u' - β) : u < u' := by
-  by_contra h
-  push Not at h
-  have hA : (u' ^ 2 + u' - β) * (1 + u) ^ 2 ≤ (u ^ 2 + u - β) * (1 + u') ^ 2 := by
-    have := quad_cross β u u'
-    have : 0 ≤ (u - u') * ((1 + u) * (1 + u') + β * (2 + u + u')) :=
-      mul_nonneg (by linarith) (by positivity)
-    linarith
-  have hB : (u' ^ 2 + u' - β) * (1 + u) ^ 2 * (l - u) ≤
-      (u ^ 2 + u - β) * (1 + u') ^ 2 * (l - u') :=
-    mul_le_mul hA (by linarith) (by linarith) (by positivity)
-  have hB' : 4 * l * c ^ 2 * ((u' ^ 2 + u' - β) * (u ^ 2 + u - β)) ≤
-      4 * l * c' ^ 2 * ((u' ^ 2 + u' - β) * (u ^ 2 + u - β)) := by
-    unfold PhaseEq at hE hE'
-    linear_combination hB - (u' ^ 2 + u' - β) * hE + (u ^ 2 + u - β) * hE'
-  have hc2 := le_of_mul_le_mul_right hB' (mul_pos hN' hN)
-  have : c ^ 2 ≤ c' ^ 2 := le_of_mul_le_mul_left hc2 (by positivity)
-  nlinarith
+  refine lt_of_not_ge fun h => phase_aux hl hc' hcc hE hE' (mul_pos hN hN')
+    (mul_le_mul ?_ (by linarith) (by linarith) (by positivity))
+  nlinarith [quad_cross β u u', mul_nonneg (sub_nonneg.2 h)
+    (by positivity : 0 ≤ (1 + u) * (1 + u') + β * (2 + u + u'))]
 
 /-- Above the factorization threshold, a smaller cosine has a smaller phase root. -/
 private lemma phase_root_lt_of_neg {β l c c' u u' : ℝ} (hβ : 0 ≤ β) (hl : 0 < l)
     (hc' : 0 < c') (hcc : c' < c) (hu : 0 < u) (hu' : 0 < u')
     (hE : PhaseEq β l c u) (hE' : PhaseEq β l c' u') (hul : l < u)
     (hN : u ^ 2 + u - β < 0) (hN' : u' ^ 2 + u' - β < 0) : u' < u := by
-  by_contra h
-  push Not at h
+  refine lt_of_not_ge fun h => ?_
   have hA : -(u' ^ 2 + u' - β) * (1 + u) ^ 2 ≤ -(u ^ 2 + u - β) * (1 + u') ^ 2 := by
-    have := quad_cross β u' u
-    have : 0 ≤ (u' - u) * ((1 + u') * (1 + u) + β * (2 + u' + u)) :=
-      mul_nonneg (by linarith) (by positivity)
-    linarith
-  have hB : -(u' ^ 2 + u' - β) * (1 + u) ^ 2 * (u - l) ≤
-      -(u ^ 2 + u - β) * (1 + u') ^ 2 * (u' - l) :=
-    mul_le_mul hA (by linarith) (by linarith) (mul_nonneg (by linarith) (by positivity))
-  have hB' : 4 * l * c ^ 2 * ((u' ^ 2 + u' - β) * (u ^ 2 + u - β)) ≤
-      4 * l * c' ^ 2 * ((u' ^ 2 + u' - β) * (u ^ 2 + u - β)) := by
-    unfold PhaseEq at hE hE'
-    linear_combination hB - (u' ^ 2 + u' - β) * hE + (u ^ 2 + u - β) * hE'
-  have hc2 := le_of_mul_le_mul_right hB' (mul_pos_of_neg_of_neg hN' hN)
-  have : c ^ 2 ≤ c' ^ 2 := le_of_mul_le_mul_left hc2 (by positivity)
-  nlinarith
+    nlinarith [quad_cross β u' u, mul_nonneg (sub_nonneg.2 h)
+      (by positivity : 0 ≤ (1 + u') * (1 + u) + β * (2 + u' + u))]
+  exact phase_aux hl hc' hcc hE hE' (mul_pos_of_neg_of_neg hN hN') (by
+    linarith [mul_le_mul hA (by linarith : u - l ≤ u' - l) (by linarith) (by nlinarith)])
 
 /-- The sign of the divided difference of `u ↦ u (u ^ 2 + u - β) / (l - u)` above the
 threshold. -/

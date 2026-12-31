@@ -812,22 +812,17 @@ private theorem closure_windowSet_sign {D : ℕ} {A B : ℝ} {q : ℝ[X]}
     q = 0 ∨ ((∀ x, B < x → 0 < q.eval x) ∧ ∀ x, x < A → 0 < (-1) ^ D * q.eval x) := by
   induction hq using AddSubmonoid.closure_induction with
   | mem p hp =>
-    refine Or.inr ⟨fun x hx => eval_pos_of_roots_le hp.2.2.splits hp.1
-      (fun t ht => (hp.2.2.mem_of_mem_roots ht).2) hx, fun x hx => ?_⟩
-    have h := neg_one_pow_mul_eval_pos_of_roots_ge hp.2.2.splits hp.1
-      (fun t ht => (hp.2.2.mem_of_mem_roots ht).1) hx
-    rwa [hp.2.1] at h
+    exact Or.inr ⟨fun x hx => eval_pos_of_roots_le hp.2.2.splits hp.1
+      (fun t ht => (hp.2.2.mem_of_mem_roots ht).2) hx, fun x hx => hp.2.1 ▸
+      neg_one_pow_mul_eval_pos_of_roots_ge hp.2.2.splits hp.1
+        (fun t ht => (hp.2.2.mem_of_mem_roots ht).1) hx⟩
   | zero => exact Or.inl rfl
   | add x y _ _ hx hy =>
     rcases hx with rfl | hx
     · simpa using hy
-    rcases hy with rfl | hy
-    · simpa using Or.inr hx
-    refine Or.inr ⟨fun t ht => ?_, fun t ht => ?_⟩
-    · rw [eval_add]
-      exact add_pos (hx.1 t ht) (hy.1 t ht)
-    · rw [eval_add, mul_add]
-      exact add_pos (hx.2 t ht) (hy.2 t ht)
+    refine hy.elim (fun h => by simpa [h] using Or.inr hx) fun hy => Or.inr
+      ⟨fun t ht => by simpa using add_pos (hx.1 t ht) (hy.1 t ht), fun t ht => by
+        simpa [mul_add] using add_pos (hx.2 t ht) (hy.2 t ht)⟩
 
 private theorem pencilProduct_coeff_mem_closure (D r : ℕ) {h f : Fin r → ℝ[X]}
     {a b : Fin r → ℝ} (hh : ∀ i, h i ∈ windowSet D (a i) (b i))

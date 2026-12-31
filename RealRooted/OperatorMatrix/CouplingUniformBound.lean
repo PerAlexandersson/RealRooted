@@ -594,19 +594,13 @@ theorem couplingRayCriterion_zero_iff {j₀ j₁ j₂ s₀ s₁ s₂ : ℝ} (hs�
     CouplingRayCriterion (fun t ↦ j₀ + j₁ * t + j₂ * t ^ 2)
         (fun t ↦ s₀ + s₁ * t + s₂ * t ^ 2) 0 ↔
       -2 * √(s₀ * s₂) ≤ s₁ ∧ s₁ ≤ j₁ + 2 * √((j₀ - s₀) * (j₂ - s₂)) := by
-  have hside (x y t : ℝ) : (0 ≤ x ∨ x ^ 2 ≤ 4 * 0 * t * y) ↔ 0 ≤ x := by
-    simp only [mul_zero, zero_mul]
-    exact ⟨fun h => h.elim id fun h =>
-      (pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm h (sq_nonneg x))).ge, Or.inl⟩
-  have hcrit : CouplingRayCriterion (fun t ↦ j₀ + j₁ * t + j₂ * t ^ 2)
-      (fun t ↦ s₀ + s₁ * t + s₂ * t ^ 2) 0 ↔
-      (∀ t : ℝ, 0 < t → 0 ≤ s₀ + s₁ * t + s₂ * t ^ 2) ∧
-        ∀ t : ℝ, 0 < t → 0 ≤ (j₀ - s₀) + (j₁ - s₁) * t + (j₂ - s₂) * t ^ 2 := by
-    simp only [CouplingRayCriterion, ← forall_and]
-    refine forall₂_congr fun t _ => and_congr (hside _ _ _) ?_
-    exact (or_congr_left sub_nonneg.symm).trans ((hside _ _ _).trans
-      ⟨fun h => by linarith, fun h => by linarith⟩)
-  rw [hcrit, quadratic_nonneg_pos_iff hs₀ hs₂,
+  rw [couplingRayCriterion_iff_sqrt_bounds _ _ 0 fun t _ => by simp]
+  simp only [zero_mul, Real.sqrt_zero, mul_zero, add_zero, imp_and, forall_and]
+  have h2 (t : ℝ) : s₀ + s₁ * t + s₂ * t ^ 2 ≤ j₀ + j₁ * t + j₂ * t ^ 2 ↔
+      0 ≤ (j₀ - s₀) + (j₁ - s₁) * t + (j₂ - s₂) * t ^ 2 :=
+    ⟨fun h => by linarith, fun h => by linarith⟩
+  simp only [h2]
+  rw [quadratic_nonneg_pos_iff hs₀ hs₂,
     quadratic_nonneg_pos_iff (sub_nonneg.2 hs₀j) (sub_nonneg.2 hs₂j),
     ← lower_sqrt_iff_square hs₀ hs₂,
     ← lower_sqrt_iff_square (sub_nonneg.2 hs₀j) (sub_nonneg.2 hs₂j)]

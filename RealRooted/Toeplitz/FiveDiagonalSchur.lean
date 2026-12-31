@@ -113,20 +113,15 @@ theorem eval_charpoly_bandedSymbol_two_eq_schur {R : Type*} [CommRing R] (Q : R[
     (t a : R) (ρ : Fin 4 → R) (hf : Q - C t * X ^ 2 = C a * ∏ i, (X - C (ρ i))) (n : ℕ) :
     (laurentSection (bandedSymbol Q 2) n).charpoly.eval t =
       (-a) ^ n * MvPolynomial.eval ρ (TauCeti.diagramSchurPoly 4 R (YoungDiagram.rect 2 n)) := by
-  have hQ : Q.natDegree ≤ 4 := by
-    rw [show Q = C a * ∏ i, (X - C (ρ i)) + C t * X ^ 2 by rw [← hf]; ring]
-    exact natDegree_add_le_of_degree_le
-      ((natDegree_C_mul_le _ _).trans (natDegree_prod_X_sub_C_le ρ))
-      ((natDegree_C_mul_X_pow_le t 2).trans (by norm_num))
+  have hQ : Q.natDegree ≤ 4 :=
+    (natDegree_sub_le_iff_left ((natDegree_C_mul_X_pow_le t 2).trans (by norm_num))).1
+      (hf ▸ (natDegree_C_mul_le _ _).trans (natDegree_prod_X_sub_C_le ρ))
   have hf' : Q.reflect 4 - C t * X ^ 2 = C a * ∏ i, (1 + C (-ρ i) * X) := by
-    have h := congrArg (reflect 4) hf
-    rwa [reflect_sub, reflect_C_mul_X_pow, reflect_C_mul, reflect_prod_X_sub_C,
-      revAt_le (by norm_num)] at h
-  rw [← charpoly_laurentSection_bandedSymbol_reflect Q (show 2 ≤ 4 by norm_num) hQ,
-    show 4 - 2 = 2 from rfl,
-    eval_charpoly_bandedSymbol_eq_schur (Q.reflect 4) 2 t a (fun i => -ρ i) hf' n]
-  congr 1
-  rw [show (fun i => -ρ i) = (-1 : R) • ρ by ext i; simp,
+    simpa only [reflect_sub, reflect_monomial, reflect_C_mul, reflect_prod_X_sub_C,
+      revAt_le (show 2 ≤ 4 by norm_num)] using congrArg (reflect 4) hf
+  rw [← charpoly_laurentSection_bandedSymbol_reflect Q (by norm_num) hQ, show 4 - 2 = 2 from rfl,
+    eval_charpoly_bandedSymbol_eq_schur (Q.reflect 4) 2 t a (fun i => -ρ i) hf' n,
+    show (fun i => -ρ i) = (-1 : R) • ρ by ext i; simp,
     (TauCeti.isHomogeneous_diagramSchurPoly (N := 4) (R := R)
       (μ := YoungDiagram.rect 2 n)).eval_smul, YoungDiagram.card_rect, pow_mul, neg_one_sq,
     one_pow, one_mul]

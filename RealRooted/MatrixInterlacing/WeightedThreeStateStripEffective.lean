@@ -380,19 +380,14 @@ theorem weightedStripKappaSq_cutoff {rho k : ℝ} {n : ℕ} (hrho : 0 < rho)
   have h1 : 0 < 1 - rho := by linarith
   have hq : 0 ≤ q := by positivity
   have hnq : 1 ≤ n * q := by
-    rw [mul_div_assoc', le_div_iff₀ (by positivity), one_mul]
-    exact hn
-  have hkap := weightedStripKappaSq_mul_lt_one hrho hhalf hk
+    rwa [mul_div_assoc', le_div_iff₀ (by positivity), one_mul]
+  have hn0 : n ≠ 0 := fun h => by norm_num [h] at hnq
+  have hk1 : k + 1 ≤ (1 + q * k) ^ n :=
+    (by nlinarith [mul_le_mul_of_nonneg_right hnq hk.le] : k + 1 ≤ 1 + n * (q * k)).trans
+      (one_add_mul_le_pow (by linarith [mul_nonneg hq hk.le]) n)
   have hkap0 := weightedStripKappaSq_nonneg hrho.le hk.le
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [Nat.cast_zero, zero_mul] at hn
-    nlinarith
-  have hbern : 1 + n * (q * k) ≤ (1 + q * k) ^ n :=
-    one_add_mul_le_pow (by nlinarith [mul_nonneg hq hk.le]) n
-  have hk1 : k + 1 ≤ (1 + q * k) ^ n := by nlinarith [mul_le_mul_of_nonneg_right hnq hk.le]
-  have hprod : (weightedStripKappaSq rho k * (1 + q * k)) ^ n < 1 :=
-    pow_lt_one₀ (by positivity) hkap hn0
+  have hprod := pow_lt_one₀ (mul_nonneg hkap0 (by positivity))
+    (weightedStripKappaSq_mul_lt_one hrho hhalf hk) hn0
   rw [mul_pow] at hprod
   nlinarith [mul_le_mul_of_nonneg_left hk1 (pow_nonneg hkap0 n)]
 

@@ -305,25 +305,20 @@ theorem exists_dominant_conj_pair {ℓ k : ℕ} (hℓ : 2 ≤ ℓ) (hℓk : ℓ 
 Bernoulli's inequality. Equality holds at `s = 1/(k-1)`. -/
 private theorem crit_mul_le {k : ℕ} (hk : 2 ≤ k) {s : ℝ} (hs : 0 ≤ s) :
     (k : ℝ) ^ k * s ≤ ((k - 1 : ℕ) : ℝ) ^ (k - 1) * (1 + s) ^ k := by
-  have hK : (2 : ℝ) ≤ k := by exact_mod_cast hk
-  rw [Nat.cast_sub (by lia : 1 ≤ k), Nat.cast_one]
-  set u : ℝ := ((k - 1) * s - 1) / k with hu
-  have hu2 : -2 ≤ u := by
-    rw [hu, le_div_iff₀ (by linarith)]
-    nlinarith
-  have hb := one_add_mul_le_pow hu2 k
-  have e1 : 1 + (k : ℝ) * u = (k - 1) * s := by
-    rw [hu]
+  obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by lia⟩
+  have hm : (1 : ℝ) ≤ m := by exact_mod_cast (by lia : 1 ≤ m)
+  have hb := one_add_mul_le_pow (a := ((m : ℝ) * s - 1) / (m + 1))
+    (by rw [le_div_iff₀ (by positivity)]; nlinarith) (m + 1)
+  have e : 1 + ((m : ℝ) * s - 1) / (m + 1) = m * (1 + s) / (m + 1) := by
     field_simp
     ring
-  have e2 : 1 + u = (k - 1) * (1 + s) / k := by
-    rw [hu]
+  have e1 : 1 + ((m : ℝ) + 1) * (((m : ℝ) * s - 1) / (m + 1)) = m * s := by
     field_simp
     ring
-  have hp : ((k : ℝ) - 1) ^ k = (k - 1) * (k - 1) ^ (k - 1) := by
-    rw [← pow_succ', Nat.sub_add_cancel (by lia : 1 ≤ k)]
-  rw [e1, e2, div_pow, le_div_iff₀ (by positivity), mul_pow, hp] at hb
-  refine le_of_mul_le_mul_left ?_ (by linarith : (0 : ℝ) < k - 1)
+  rw [e, div_pow, le_div_iff₀ (by positivity), mul_pow] at hb
+  push_cast at hb ⊢
+  rw [e1, pow_succ (m : ℝ)] at hb
+  refine le_of_mul_le_mul_left ?_ (by linarith : (0 : ℝ) < m)
   linarith
 
 /-- **Dominant smallest conjugate pair, lag one.** For `ℓ = 1` the signed condition alone does
@@ -542,20 +537,14 @@ theorem mul_pow_ne_of_invariant_ne {K : Type*} [Field K] {ℓ k : ℕ} (hℓ : �
     (hW : (-1) ^ (k - ℓ) * b₁ ^ k / a₁ ^ ℓ ≠ (-1) ^ (k - ℓ) * b₂ ^ k / a₂ ^ ℓ) :
     a₁ * u₁ ^ k ≠ a₂ * u₂ ^ k := by
   have hinv (a b u : K) (ha : a ≠ 0) (h : (trinomial 0 ℓ k 1 b a).IsRoot u) :
-      u ≠ 0 ∧ b * u ^ ℓ = -(1 + a * u ^ k) ∧
-        b ^ k / a ^ ℓ = (b * u ^ ℓ) ^ k / (a * u ^ k) ^ ℓ := by
-    have hz : 1 + b * u ^ ℓ + a * u ^ k = 0 := by
-      simpa [IsRoot.def, trinomial_def] using h
-    have hu : u ≠ 0 := by
-      rintro rfl
-      simp [zero_pow hℓ, zero_pow hk] at hz
-    refine ⟨hu, by linear_combination hz, ?_⟩
-    rw [mul_pow, mul_pow, ← pow_mul, ← pow_mul, mul_comm ℓ k]
+      b ^ k / a ^ ℓ = (-(1 + a * u ^ k)) ^ k / (a * u ^ k) ^ ℓ := by
+    have hz : 1 + b * u ^ ℓ + a * u ^ k = 0 := by simpa [IsRoot.def, trinomial_def] using h
+    have hu : u ≠ 0 := fun h0 => by simp [h0, zero_pow hℓ, zero_pow hk] at hz
+    rw [← show b * u ^ ℓ = -(1 + a * u ^ k) by linear_combination hz, mul_pow, mul_pow,
+      ← pow_mul, ← pow_mul, mul_comm ℓ k]
     field_simp
   intro heq
-  obtain ⟨-, hb₁, hW₁⟩ := hinv a₁ b₁ u₁ ha₁ h₁
-  obtain ⟨-, hb₂, hW₂⟩ := hinv a₂ b₂ u₂ ha₂ h₂
   apply hW
-  rw [mul_div_assoc, mul_div_assoc, hW₁, hW₂, hb₁, hb₂, heq]
+  rw [mul_div_assoc, mul_div_assoc, hinv a₁ b₁ u₁ ha₁ h₁, hinv a₂ b₂ u₂ ha₂ h₂, heq]
 
 end RealRooted.Trinomial

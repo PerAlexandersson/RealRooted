@@ -266,22 +266,17 @@ private lemma endpoint_div_eq {ρ : ℝ} (hρ : 2 < ρ) :
 theorem tendsto_quadraticOrbitEndpoint_div_atTop :
     Tendsto (fun ρ => quadraticOrbitEndpoint ρ / ρ) atTop (𝓝 (Real.exp 1)) := by
   have hw := tendsto_quadraticOrbitEdgeParam_atTop
-  have h1 : Tendsto (fun ρ => quadraticOrbitEdgeParam ρ * Real.exp (quadraticOrbitEdgeParam ρ)⁻¹ /
-      (quadraticOrbitEdgeParam ρ + 1) ^ 2) atTop (𝓝 (1 * Real.exp 1⁻¹ / (1 + 1) ^ 2)) :=
-    (hw.mul ((Real.continuous_exp.tendsto _).comp (hw.inv₀ one_ne_zero))).div
-      ((hw.add tendsto_const_nhds).pow 2) (by norm_num)
+  have h1 := (hw.mul ((Real.continuous_exp.tendsto _).comp (hw.inv₀ one_ne_zero))).div
+    ((hw.add (tendsto_const_nhds (x := (1 : ℝ)))).pow 2) (by norm_num)
   have hs : Tendsto (fun ρ : ℝ => √(ρ ^ 2 - 4) / ρ) atTop (𝓝 1) := by
-    have h4 : Tendsto (fun ρ : ℝ => 4 / ρ ^ 2) atTop (𝓝 0) :=
-      tendsto_const_nhds.div_atTop (tendsto_pow_atTop two_ne_zero)
-    have h := (Real.continuous_sqrt.tendsto _).comp ((tendsto_const_nhds (x := (1 : ℝ))).sub h4)
+    have h := (Real.continuous_sqrt.tendsto _).comp ((tendsto_const_nhds (x := (1 : ℝ))).sub
+      ((tendsto_const_nhds (x := (4 : ℝ))).div_atTop (tendsto_pow_atTop (α := ℝ) two_ne_zero)))
     norm_num at h
     refine h.congr' ?_
     filter_upwards [eventually_gt_atTop 0] with ρ hρ
-    simp only [Function.comp_apply]
-    rw [show 1 - 4 / ρ ^ 2 = (ρ ^ 2 - 4) / ρ ^ 2 by field_simp, Real.sqrt_div' _ (by positivity),
-      Real.sqrt_sq hρ.le]
-  have h2 := ((tendsto_const_nhds (x := (1 : ℝ))).add hs).pow 2 |>.div hs one_ne_zero
-  have h := h1.mul h2
+    simp only [Function.comp_apply, show 1 - 4 / ρ ^ 2 = (ρ ^ 2 - 4) / ρ ^ 2 by field_simp,
+      Real.sqrt_div' (ρ ^ 2 - 4) (sq_nonneg ρ), Real.sqrt_sq hρ.le]
+  have h := h1.mul (((tendsto_const_nhds (x := (1 : ℝ))).add hs).pow 2 |>.div hs one_ne_zero)
   norm_num at h
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop 2] with ρ hρ using (endpoint_div_eq hρ).symm

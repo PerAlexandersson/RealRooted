@@ -731,20 +731,15 @@ private theorem hasDerivAt_arctanWeight {k : ℝ} (hk : 0 < k) (b : ℝ) :
     HasDerivAt (arctanWeight k) (k / (Real.cos b ^ 2 + k ^ 2 * Real.sin b ^ 2)) b := by
   have hD := cos_sq_add_mul_sin_sq_pos hk b
   have hE := cos_sq_add_mul_sin_sq_pos (pow_pos hk 2) b
-  have hN : HasDerivAt (fun b => (k - 1) * Real.sin b * Real.cos b)
-      ((k - 1) * Real.cos b * Real.cos b + (k - 1) * Real.sin b * (-Real.sin b)) b :=
+  have hN : HasDerivAt (fun b => (k - 1) * Real.sin b * Real.cos b) _ b :=
     ((Real.hasDerivAt_sin b).const_mul (k - 1)).mul (Real.hasDerivAt_cos b)
-  have hDd : HasDerivAt (fun b => Real.cos b ^ 2 + k * Real.sin b ^ 2)
-      (2 * Real.cos b * (-Real.sin b) + k * (2 * Real.sin b * Real.cos b)) b := by
-    convert ((Real.hasDerivAt_cos b).pow 2).add (((Real.hasDerivAt_sin b).pow 2).const_mul k)
-      using 1
-    push_cast
-    ring
+  have hDd : HasDerivAt (fun b => Real.cos b ^ 2 + k * Real.sin b ^ 2) _ b :=
+    ((Real.hasDerivAt_cos b).pow 2).add (((Real.hasDerivAt_sin b).pow 2).const_mul k)
   have h : HasDerivAt (arctanWeight k) _ b :=
     (hasDerivAt_id b).add ((hN.div hDd hD.ne').arctan)
   convert h using 1
   have hsc := Real.sin_sq_add_cos_sq b
-  simp only [Pi.div_apply]
+  simp only [Pi.div_apply, Nat.cast_ofNat, Nat.reduceSub, pow_one]
   field_simp
   linear_combination (-(k * Real.cos b ^ 2 + k ^ 3 * Real.sin b ^ 2) *
     (Real.sin b ^ 2 + Real.cos b ^ 2)) * hsc

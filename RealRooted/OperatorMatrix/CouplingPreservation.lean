@@ -86,16 +86,10 @@ private theorem coeff_linearMap_natDegree_pos {p : CouplingDiagonal} (hp : p.Non
   rw [hj, CouplingDiagonal.coeff_linearMap_succ]
   have hjM : (j : ℝ) + 1 ≤ M := by exact_mod_cast (by lia : j + 1 ≤ M)
   rcases hp with ⟨ha, hb, hc, he⟩
-  rcases (eq_or_lt_of_le hb) with hb0 | hbpos
-  · have he0 : 0 < p.e := by linarith
-    have : 0 < (p.c + p.e * ((M : ℝ) - j)) * q.coeff j :=
-      mul_pos (by nlinarith) hnext
-    nlinarith [mul_nonneg (add_nonneg ha (mul_nonneg hb (by positivity : (0 : ℝ) ≤ j + 1)))
-      htop.le]
-  · have : 0 < (p.a + p.b * ((j : ℝ) + 1)) * q.coeff (j + 1) :=
-      mul_pos (by positivity) htop
-    nlinarith [mul_nonneg (add_nonneg hc (mul_nonneg he (by linarith : (0 : ℝ) ≤ M - j)))
-      (hq j)]
+  rcases eq_or_lt_of_le hb with hb0 | hbpos
+  · exact add_pos_of_nonneg_of_pos (by positivity) (mul_pos (by nlinarith) hnext)
+  · exact add_pos_of_pos_of_nonneg (mul_pos (by positivity) htop)
+      (mul_nonneg (add_nonneg hc (mul_nonneg he (by linarith))) (hq j))
 
 /-- A nonnegative polynomial of the form `a h + b h'` with `b ≤ 0` on the nonpositive axis
 lies to the right of the PF input `h`. -/

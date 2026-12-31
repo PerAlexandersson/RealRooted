@@ -211,25 +211,19 @@ theorem input_eq_rescaled (b w : ℝ) (hb : b ≠ 0) (n : ℕ) :
 /-- Nonnegative weights give a PF input, including both parameter boundaries. -/
 theorem input_isPFPolynomial {b w : ℝ} (hb : 0 ≤ b) (hw : 0 ≤ w) (n : ℕ) :
     IsPFPolynomial (input b w n) := by
-  by_cases hb0 : b = 0
-  · subst b
-    rw [input_zero_left]
+  rcases hb.eq_or_lt with rfl | hbpos
+  · rw [input_zero_left]
     simpa only [C_mul_X_pow_eq_monomial] using
-      (IsPFPolynomial.of_C_nonneg
-        (coefficient_nonneg (b := 0) (w := w) (by norm_num) hw n (n / 2))).mul
+      (IsPFPolynomial.of_C_nonneg (coefficient_nonneg hb hw n (n / 2))).mul
         (isPFPolynomial_X_pow (n / 2))
-  by_cases hw0 : w = 0
-  · subst w
-    rw [input_zero_right]
+  rcases hw.eq_or_lt with rfl | hwpos
+  · rw [input_zero_right]
     exact IsPFPolynomial.of_C_nonneg (pow_nonneg hb n)
-  have hbpos : 0 < b := lt_of_le_of_ne hb (Ne.symm hb0)
-  have hwpos : 0 < w := lt_of_le_of_ne hw (Ne.symm hw0)
-  rw [input_eq_rescaled b w hb0]
-  have hcomp : IsPFPolynomial ((input 1 1 n).comp (C (w / b ^ 2) * X)) := by
-    simpa only [C_0, add_zero] using
-      (IsPFPolynomial.comp_C_mul_X_add_C (a := w / b ^ 2) (d := 0)
-        (by positivity) le_rfl (input_one_one_isPFPolynomial n))
-  exact hcomp.const_mul (pow_pos hbpos n)
+  rw [input_eq_rescaled b w hbpos.ne']
+  refine IsPFPolynomial.const_mul (pow_pos hbpos n) ?_
+  simpa only [C_0, add_zero] using
+    IsPFPolynomial.comp_C_mul_X_add_C (a := w / b ^ 2) (d := 0) (by positivity) le_rfl
+      (input_one_one_isPFPolynomial n)
 
 /-- The binary-run rows are PF at every nonnegative pair of weights. -/
 theorem row_isPFPolynomial {b w : ℝ} (hb : 0 ≤ b) (hw : 0 ≤ w) (n : ℕ) :

@@ -437,13 +437,8 @@ derivative of `p` at the boundary point `c - β`. -/
 theorem affineOrderTwoV_eval_endpoint {β K : ℝ} (hK : 0 < K) (p : ℝ[X]) {c : ℝ}
     (hc : c ^ 2 = K) :
     (affineOrderTwoV β K p).eval (2 * c - 2 * β) = (derivative p).eval (c - β) := by
-  have hc0 : (c : ℂ) ≠ 0 := by
-    have : c ≠ 0 := by rintro rfl; simp at hc; linarith
-    exact_mod_cast this
-  have hKc : (K : ℂ) / c = c := by
-    rw [div_eq_iff hc0, ← hc]
-    push_cast
-    ring
+  have hc0 : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 fun h => hK.ne' (by simp [← hc, h])
+  have hKc : (K : ℂ) / c = c := (div_eq_iff hc0).2 (by exact_mod_cast hc.symm.trans (sq c))
   have hd := deriv_identity (β := β) (K := K) p hc0
   rw [hKc, show (K : ℂ) / (c : ℂ) ^ 2 = 1 by rw [← hc]; push_cast; field_simp,
     show (c : ℂ) + c - 2 * β = ((2 * c - 2 * β : ℝ) : ℂ) by push_cast; ring,
@@ -451,10 +446,8 @@ theorem affineOrderTwoV_eval_endpoint {β K : ℝ} (hK : 0 < K) (p : ℝ[X]) {c 
   have hcast (f : ℝ[X]) (x : ℝ) : aeval (x : ℂ) f = ((f.eval x : ℝ) : ℂ) :=
     aeval_algebraMap_apply_eq_algebraMap_eval x f
   simp only [hcast] at hd
-  have h : (((affineOrderTwoV β K p).eval (2 * c - 2 * β) : ℝ) : ℂ) =
-      (((derivative p).eval (c - β) : ℝ) : ℂ) := by
-    linear_combination hd / 2
-  exact_mod_cast h
+  refine Complex.ofReal_injective ?_
+  linear_combination hd / 2
 
 /-- At the endpoints of `I`, `V_p` is nonzero for open-disk inputs. -/
 private theorem affineOrderTwoV_eval_endpoint_ne_zero {β K : ℝ} (hK : 0 < K) {p : ℝ[X]}

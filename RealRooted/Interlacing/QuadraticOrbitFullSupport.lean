@@ -493,23 +493,18 @@ private lemma cauchyTransform_eq_ev {ρ : ℝ} (hρ : 2 ≤ ρ) {μ : Measure �
     (hmom : ∀ k : ℕ, ∫ x, x ^ k ∂μ = quadraticOrbitLimitMoment ρ k) {y : ℝ}
     (hy : quadraticOrbitEndpoint ρ < y) :
     cauchyTransform μ y = (ev (inverseSeries ρ) y⁻¹ : ℂ) := by
-  have hb := quadraticOrbitEndpoint_pos hρ
-  have hy0 : 0 < y := hb.trans hy
-  have hR : ∀ᵐ x ∂μ, |x| ≤ quadraticOrbitEndpoint ρ :=
-    (show ∀ᵐ x ∂μ, x ∈ Icc 0 (quadraticOrbitEndpoint ρ) from mem_ae_iff.2 hsupp).mono
-      fun x hx => by rw [abs_of_nonneg hx.1]; exact hx.2
-  have h1 := hasSum_cauchyTransform hb.le hR (z := (y : ℂ))
+  have hy0 : 0 < y := (quadraticOrbitEndpoint_pos hρ).trans hy
+  have h1 := hasSum_cauchyTransform (quadraticOrbitEndpoint_pos hρ).le
+    ((show ∀ᵐ x ∂μ, x ∈ Icc 0 (quadraticOrbitEndpoint ρ) from mem_ae_iff.2 hsupp).mono
+      fun x hx => (abs_of_nonneg hx.1).le.trans hx.2) (z := (y : ℂ))
     (by rwa [norm_real, Real.norm_of_nonneg hy0.le])
   simp only [hmom] at h1
-  have hs := summable_quadraticOrbitLimitMoment hρ (inv_nonneg.2 hy0.le)
-    (by rw [inv_mul_lt_iff₀ hy0, mul_one]; exact hy)
-  have h2 : HasSum (fun k : ℕ => ((quadraticOrbitLimitMoment ρ k : ℝ) : ℂ) / (y : ℂ) ^ (k + 1))
-      (ev (inverseSeries ρ) y⁻¹ : ℂ) := by
-    convert Complex.hasSum_ofReal.2 (hasSum_ev_inverseSeries hs) using 1
-    funext k
-    push_cast
-    rw [inv_pow, div_eq_mul_inv]
-  exact h1.unique h2
+  refine h1.unique ?_
+  convert Complex.hasSum_ofReal.2 (hasSum_ev_inverseSeries
+    (summable_quadraticOrbitLimitMoment hρ (inv_nonneg.2 hy0.le)
+      (by rw [inv_mul_lt_iff₀ hy0, mul_one]; exact hy))) using 1
+  funext k
+  simp [div_eq_mul_inv]
 
 /-- **`φ (G z) = 1 / z` on the upper half-plane (issue #2114, §3).**  For `ρ > 2` and a
 probability measure `μ` on `[0, b(ρ)]` with the limiting moments `m_k`, the Cauchy transform

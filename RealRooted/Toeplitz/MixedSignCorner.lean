@@ -330,15 +330,10 @@ private theorem uSeq_init (a b x : ℝ) (hb : b ≠ 0) :
   simp only [map_sub, map_add, coeff_C_mul, coeff_X_pow_mul', coeff_mk,
     coeff_one] at h0 h1 h2 h3 h4 h5
   norm_num at h0 h1 h2 h3 h4 h5
-  have e0 : uSeq a b x 0 = 1 := by linear_combination h0
-  have e1 : uSeq a b x 1 = 0 := by linear_combination h1
-  have e2 : uSeq a b x 2 = -b := by linear_combination h2 - b * e0
-  have e3 : uSeq a b x 3 = b ^ 2 * x := by linear_combination h3 - b * e1 + x * b ^ 2 * e0
-  have e4 : uSeq a b x 4 = b ^ 2 - b ^ 3 := by
-    linear_combination h4 - b * e2 + x * b ^ 2 * e1 - b ^ 3 * e0
-  have e5 : uSeq a b x 5 = -2 * b ^ 3 * x := by
-    linear_combination h5 - b * e3 + x * b ^ 2 * e2 - b ^ 3 * e1
-  exact ⟨e0, e1, e2, e3, e4, e5⟩
+  refine ⟨by linear_combination h0, by linear_combination h1, by linear_combination h2 - b * h0,
+    by linear_combination h3 - b * h1 + x * b ^ 2 * h0,
+    by linear_combination h4 - b * h2 + x * b ^ 2 * h1 + (b ^ 2 - b ^ 3) * h0,
+    by linear_combination h5 - b * h3 + x * b ^ 2 * h2 + (b ^ 2 - b ^ 3) * h1 - 2 * x * b ^ 3 * h0⟩
 
 /-- The values `u_0, …, u_6` as polynomials in `a, b, x`, in any commutative ring. -/
 private def uInit {R : Type*} [CommRing R] (a b x : R) : ℕ → R
@@ -816,8 +811,7 @@ private theorem errSeries_five (a b x : ℝ) (hb : b ≠ 0) {i : ℕ} (hi : i < 
 vanishes. -/
 private theorem eq_zero_of_forall_eq_X_mul {ι : Type*} {S : Set ι} {E : ι → ℝ⟦X⟧}
     (h : ∀ p ∈ S, ∃ L ∈ Submodule.span ℝ (E '' S), E p = X * L) : ∀ p ∈ S, E p = 0 := by
-  have key : ∀ n, ∀ p ∈ S, coeff n (E p) = 0 := by
-    intro n
+  have key (n : ℕ) : ∀ p ∈ S, coeff n (E p) = 0 := by
     induction n with
     | zero =>
       intro p hp
@@ -827,14 +821,9 @@ private theorem eq_zero_of_forall_eq_X_mul {ι : Type*} {S : Set ι} {E : ι →
       intro p hp
       obtain ⟨L, hLmem, hL⟩ := h p hp
       rw [hL, coeff_succ_X_mul]
-      have hle : Submodule.span ℝ (E '' S) ≤ LinearMap.ker (coeff (R := ℝ) n) := by
-        rw [Submodule.span_le]
-        rintro _ ⟨q, hq, rfl⟩
-        exact ih q hq
-      exact hle hLmem
-  intro p hp
-  ext n
-  rw [key n p hp, map_zero]
+      exact (Submodule.span_le (p := LinearMap.ker (coeff (R := ℝ) n))).2
+        (Set.image_subset_iff.2 ih) hLmem
+  exact fun p hp => PowerSeries.ext fun n => (key n p hp).trans (map_zero _).symm
 
 private theorem errSeries_eq_zero (a b x : ℝ) (hb : b ≠ 0) :
     errSeries a b x (0, 1) = 0 := by

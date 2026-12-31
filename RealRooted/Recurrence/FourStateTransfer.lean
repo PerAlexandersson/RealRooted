@@ -274,22 +274,17 @@ theorem row_interlaces_and_no_common (hw : w.Positive) (hz : z.Admissible) (n : 
       ∀ r, (S (n + 1)).IsRoot r → ¬ (S n).IsRoot r := by
   induction n with
   | zero =>
-      refine ⟨?_, ?_⟩
-      · rw [row_zero]
-        exact interlaces_C_linear hz.1.ne' (row_natDegree w z hw hz 1)
-      · intro r _ hr
-        have hs : (S 0).eval r ≠ 0 := by simpa only [row_zero, eval_C] using hz.1.ne'
-        exact hs hr.eq_zero
+    refine ⟨by simpa only [row_zero] using
+      interlaces_C_linear hz.1.ne' (row_natDegree w z hw hz 1), fun r _ hr => ?_⟩
+    exact (by simpa only [row_zero, eval_C] using hz.1.ne' : (S 0).eval r ≠ 0) hr.eq_zero
   | succ n ih =>
-      have hsign := fun r hr => row_root_sign w z hw hz n hr (ih.2 r hr)
-      have hi := strictInterl_of_interlaces_eval_mul_neg_succ ih.1
-        (row_leadingCoeff_pos w z hw hz n) (row_leadingCoeff_pos w z hw hz (n + 2))
-        (by rw [row_natDegree w z hw hz, row_natDegree w z hw hz]) hsign
-      refine ⟨hi.toInterlaces (by rw [row_natDegree w z hw hz, row_natDegree w z hw hz]), ?_⟩
-      intro r hr hrprev
-      have h := hsign r hrprev
-      rw [hr.eq_zero, zero_mul] at h
-      exact (lt_irrefl 0) h
+    have hsign := fun r hr => row_root_sign w z hw hz n hr (ih.2 r hr)
+    have hd := row_natDegree w z hw hz
+    have hi := strictInterl_of_interlaces_eval_mul_neg_succ ih.1
+      (row_leadingCoeff_pos w z hw hz n) (row_leadingCoeff_pos w z hw hz (n + 2))
+      (by rw [hd, hd]) hsign
+    exact ⟨hi.toInterlaces (by rw [hd, hd]), fun r hr hrprev => by
+      simpa [hr.eq_zero] using hsign r hrprev⟩
 
 /-- Every row is real-rooted. -/
 theorem row_splits (hw : w.Positive) (hz : z.Admissible) (n : ℕ) : (S n).Splits :=

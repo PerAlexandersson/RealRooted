@@ -140,24 +140,19 @@ private theorem diffOpRow_eq (F : PowerSeries ℝ) (n : ℕ) :
 theorem measureAverage_basisTransform (hμ : HasMoments μ) (h : ℝ) (p : ℝ[X]) :
     measureAverage μ (basisTransform (risingFactorialPolynomial h) p) =
       basisTransform (risingFactorialPolynomial h) (diffOp (measureDenominator μ h) p) := by
-  have hlin : measureAverage μ ∘ₗ basisTransformₗ (risingFactorialPolynomial h) =
-      basisTransformₗ (risingFactorialPolynomial h) ∘ₗ diffOp (measureDenominator μ h) := by
-    apply (Polynomial.basisMonomials ℝ).ext
-    intro n
-    simp only [Polynomial.coe_basisMonomials, monomial_one_right_eq_X_pow, LinearMap.comp_apply,
-      basisTransformₗ_apply, basisTransform_X_pow, diffOp_X_pow]
-    refine Polynomial.funext fun x => ?_
-    rw [eval_measureAverage hμ, diffOpRow_eq, basisTransform_finset_sum, eval_finsetSum]
-    simp only [basisTransform_C_mul_X_pow, eval_mul, eval_C, sub_eq_add_neg,
-      eval_risingFactorialPolynomial_add]
-    rw [integral_finsetSum _ fun ij _ =>
-      ((hμ.integrable_eval_neg _).mul_const _).const_mul _]
-    refine sum_congr rfl fun ij _ => ?_
-    rw [integral_const_mul, integral_mul_const, measureDenominator, PowerSeries.coeff_mk]
-    have h1 : (ij.1.factorial : ℝ) ≠ 0 := by positivity
-    rw [div_mul_cancel₀ _ h1]
-    ring
-  exact LinearMap.congr_fun hlin p
+  change (measureAverage μ ∘ₗ basisTransformₗ (risingFactorialPolynomial h)) p =
+    (basisTransformₗ (risingFactorialPolynomial h) ∘ₗ diffOp (measureDenominator μ h)) p
+  refine LinearMap.congr_fun ((Polynomial.basisMonomials ℝ).ext fun n => ?_) p
+  simp only [Polynomial.coe_basisMonomials, monomial_one_right_eq_X_pow, LinearMap.comp_apply,
+    basisTransformₗ_apply, basisTransform_X_pow, diffOp_X_pow]
+  refine Polynomial.funext fun x => ?_
+  rw [eval_measureAverage hμ, diffOpRow_eq, basisTransform_finset_sum, eval_finsetSum]
+  simp only [basisTransform_C_mul_X_pow, eval_mul, eval_C, sub_eq_add_neg,
+    eval_risingFactorialPolynomial_add]
+  rw [integral_finsetSum _ fun ij _ => ((hμ.integrable_eval_neg _).mul_const _).const_mul _]
+  refine sum_congr rfl fun ij _ => ?_
+  rw [integral_const_mul, integral_mul_const, measureDenominator, PowerSeries.coeff_mk]
+  field_simp
 
 /-- For a measure living on `[0,h]`, every nonconstant coefficient of `M_μ` is nonpositive. -/
 theorem coeff_measureDenominator_nonpos {h : ℝ} (hμ : ∀ᵐ s ∂μ, s ∈ Set.Icc 0 h) {k : ℕ}

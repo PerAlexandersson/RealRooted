@@ -27,22 +27,17 @@ private theorem combo_im_eq_zero {A B : ℝ[X]} (hAB : A ≠ B) {α β : ℂ}
     (hreal : ∀ k, ((α • A.map Complex.ofRealHom + β • B.map Complex.ofRealHom).coeff k).im
       = 0) : β.im = 0 := by
   obtain ⟨k, hk⟩ : ∃ k, A.coeff k ≠ B.coeff k := by
-    by_contra h
-    push Not at h
-    apply hAB
+    contrapose! hAB
     ext k
-    exact h k
+    exact hAB k
   have hs := congrArg Complex.im hsum
   have hr := hreal k
-  simp only [Complex.add_im, Complex.one_im] at hs
   simp only [coeff_add, AddMonoidAlgebra.coeff_smul_apply, coeff_map, Complex.add_im,
-    smul_eq_mul, Complex.mul_im] at hr
-  simp only [Complex.ofRealHom_eq_coe, Complex.ofReal_im, Complex.ofReal_re,
-    mul_zero, zero_add] at hr
-  have hα : α.im = -β.im := by linarith
-  rw [hα] at hr
-  have hmul : β.im * (B.coeff k - A.coeff k) = 0 := by nlinarith
-  exact (mul_eq_zero.mp hmul).resolve_right (sub_ne_zero.mpr hk.symm)
+    smul_eq_mul, Complex.mul_im, Complex.one_im, Complex.ofRealHom_eq_coe, Complex.ofReal_im,
+    Complex.ofReal_re, mul_zero, zero_add] at hr hs
+  have hmul : β.im * (B.coeff k - A.coeff k) = 0 := by
+    linear_combination hr - A.coeff k * hs
+  exact (mul_eq_zero.mp hmul).resolve_right (sub_ne_zero.mpr (Ne.symm hk))
 
 /-- Real monic parts of two independent columns determine real coordinates in
 any real monic combination (`l:sign`). -/

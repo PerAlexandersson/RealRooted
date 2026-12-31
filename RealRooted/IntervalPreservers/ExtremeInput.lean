@@ -68,22 +68,15 @@ theorem eq_zero_of_opposite_squares_le (n : ℕ) (p h : ℝ[X]) (hh : h.natDegre
     (hplus : coefficientSquares n (p + ε • h) ≤ coefficientSquares n p)
     (hminus : coefficientSquares n (p - ε • h) ≤ coefficientSquares n p) : h = 0 := by
   by_contra hh0
-  have hpos : 0 < ∑ k : Fin (n + 1), (h.coeff k) ^ 2 := by
-    apply Finset.sum_pos'
-    · intro k _
-      exact sq_nonneg _
-    · exact ⟨⟨h.natDegree, by lia⟩, mem_univ _, sq_pos_of_ne_zero
-        (leadingCoeff_ne_zero.mpr hh0)⟩
+  have hpos : 0 < ∑ k : Fin (n + 1), (h.coeff k) ^ 2 :=
+    Finset.sum_pos' (fun k _ => sq_nonneg _) ⟨⟨h.natDegree, by lia⟩, mem_univ _,
+      sq_pos_of_ne_zero (leadingCoeff_ne_zero.mpr hh0)⟩
   have hid : coefficientSquares n (p + ε • h) + coefficientSquares n (p - ε • h) =
       2 * coefficientSquares n p + 2 * ε ^ 2 * ∑ k : Fin (n + 1), (h.coeff k) ^ 2 := by
-    unfold coefficientSquares
-    simp only [coeff_add, coeff_sub, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
-    rw [← sum_add_distrib, Finset.mul_sum, Finset.mul_sum, ← sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro k _
-    ring
-  have hε2 : 0 < ε ^ 2 := sq_pos_of_pos hε
-  nlinarith
+    simp only [coefficientSquares, coeff_add, coeff_sub, AddMonoidAlgebra.coeff_smul_apply,
+      smul_eq_mul, Finset.mul_sum, ← sum_add_distrib]
+    exact Finset.sum_congr rfl fun k _ => by ring
+  linarith [mul_pos (sq_pos_of_pos hε) hpos]
 
 end
 

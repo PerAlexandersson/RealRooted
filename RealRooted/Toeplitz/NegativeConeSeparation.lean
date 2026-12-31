@@ -168,18 +168,13 @@ private theorem sep_ineqs_of_roots {A B δ x rm rp ρ θ sp sm : ℝ} (hB : 0 < 
   have hcos : 0 < cos θ := cos_pos_of_mem_Ioo ⟨by linarith [pi_pos], hθ⟩
   have hsin : 0 < sin θ := sin_pos_of_pos_of_lt_pi hθ0 (by linarith [pi_pos])
   have hρ0 : 0 < ρ := by linarith
-  have hrp : 0 < rp := hrm.trans_le hr
   obtain ⟨h1, h2⟩ := eval_pos_of_negativeCone_root hB hδ hρ hcos hsin (cos_sq_add_sin_sq θ) hxL
     (aeval_eq_zero_of_roots hfac)
   have hθπ : θ < π := by linarith [pi_pos]
   have i1 := (mem_Ioo_of_eval_pos hB hrm hsm hρ0 hθ0 hθπ hrs (by positivity) hfac h1).1
   have i2 := (mem_Ioo_of_eval_pos hB hrm hsm hρ0 hθ0 hθπ hrs (by positivity) hfac h2).2
-  constructor
-  · rw [lt_div_iff₀ (by positivity)] at i1
-    rw [le_div_iff₀ hrp]
-    linarith
-  · rw [le_div_iff₀ hρ0]
-    linarith
+  rw [lt_div_iff₀ (by positivity)] at i1
+  exact ⟨(le_div_iff₀ (hrm.trans_le hr)).2 (by linarith), (le_div_iff₀ hρ0).2 (by linarith)⟩
 
 /-- The sextic `z³ (b(z) - x)` evaluated. -/
 private theorem eval_negativeCone (A B δ x z : ℝ) :
