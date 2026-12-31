@@ -89,15 +89,10 @@ theorem PreservesOrderedPF.one_column_letters_iff {m : ℕ}
     PreservesOrderedPF (fun i j => (L i j).linearMap) ↔
       IsWeaklyIncreasingLetterColumn L := by
   rw [preservesOrderedPF_one_column_iff]
-  constructor
-  · rintro ⟨_, hcompare⟩ i k hik
-    exact (column_comparison_preserves_iff_rank (L i 0) (L k 0)).mp (hcompare i k hik)
-  · intro hcolumn
-    constructor
-    · exact fun i p hp => letter_preserves_pf (L i 0) hp
-    · intro i k hik
-      exact (column_comparison_preserves_iff_rank (L i 0) (L k 0)).mpr
-        (hcolumn i k hik)
+  refine ⟨fun ⟨_, h⟩ i k hik => ?_, fun h => ⟨fun i p hp => ?_, fun i k hik => ?_⟩⟩
+  · exact (column_comparison_preserves_iff_rank (L i 0) (L k 0)).mp (h i k hik)
+  · exact letter_preserves_pf (L i 0) hp
+  · exact (column_comparison_preserves_iff_rank (L i 0) (L k 0)).mpr (h i k hik)
 
 /-- The `{1, θ}` board encoded by an optional lower-left corner of its nonempty `1` rectangle.
 `none` encodes the all-`θ` board. -/

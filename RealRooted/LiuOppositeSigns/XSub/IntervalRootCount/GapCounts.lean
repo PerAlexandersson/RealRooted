@@ -64,12 +64,9 @@ theorem NoCommonRoots.one_le_card_xSub_roots_Ioo_of_odd_right_roots
     (hodd : Odd (q.roots.filter (fun x => a < x ∧ x < b)).card) :
     1 ≤ ((X * p - C μ * q).roots.filter
       (fun x => a < x ∧ x < b)).card := by
-  have hP_ne : X * p - C μ * q ≠ 0 :=
-    hno.xSub_ne_zero_of_left_root ha hμ.ne'
-  obtain ⟨c, hac, hcb, hc⟩ :=
-    hno.exists_isRoot_between_X_mul_sub_C_mul_of_odd_right_roots
-      hq_ne hq hab ha hb hμ.ne' hodd
-  exact one_le_card_roots_filter_Ioo_of_isRoot hP_ne hac hcb hc
+  obtain ⟨c, hac, hcb, hc⟩ := hno.exists_isRoot_between_X_mul_sub_C_mul_of_odd_right_roots
+    hq_ne hq hab ha hb hμ.ne' hodd
+  exact one_le_card_roots_filter_Ioo_of_isRoot (hno.xSub_ne_zero_of_left_root ha hμ.ne') hac hcb hc
 
 /-- Positive even right-root count in a left-root gap gives at least two roots
 of the x-subtraction pencil in that gap. -/

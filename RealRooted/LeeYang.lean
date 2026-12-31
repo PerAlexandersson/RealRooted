@@ -211,13 +211,9 @@ theorem PolydiscNonvanishing.prod_crossing {w : Finset ι → ℂ} (hw : Polydis
   induction T using Finset.induction_on with
   | empty => simpa using hw
   | insert j T hjT ih =>
-    have hvj : v ≠ j := fun h => hv (h ▸ Finset.mem_insert_self j T)
-    have := (ih (fun h => hv (Finset.mem_insert_of_mem h))
-      (fun i hi => hc i (Finset.mem_insert_of_mem hi))).mul_crossing hvj
-      (hc j (Finset.mem_insert_self j T))
-    convert this using 2 with S
-    rw [Finset.prod_insert hjT]
-    ring
+    rw [Finset.forall_mem_insert] at hc
+    rw [Finset.mem_insert, not_or] at hv
+    simpa only [Finset.prod_insert hjT, mul_assoc] using (ih hv.2 hc.2).mul_crossing hv.1 hc.1
 
 /-- The Lee–Yang weight of `S`, restricted to interactions within `T`. -/
 def weight (a : ι → ι → ℝ) (T S : Finset ι) : ℂ :=

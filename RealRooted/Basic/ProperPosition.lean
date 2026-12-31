@@ -217,16 +217,11 @@ theorem StrictInterl.roots_le_of_right {f g : ℝ[X]} {c : ℝ}
     (h : StrictInterl f g)
     (hg_le : ∀ r ∈ g.roots, r ≤ c) :
     ∀ r ∈ f.roots, r ≤ c := by
-  rcases h with ⟨hf, hg, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩
-  have hrs_le : ∀ r ∈ rs, r ≤ c :=
-    fun r hr => hg_le r (by simpa [hrs_eq] using Multiset.mem_coe.mpr hr)
   intro r hr
-  have hr' : r ∈ ss := by
-    have : r ∈ (↑ss : Multiset ℝ) := by lia
-    exact Multiset.mem_coe.mp this
-  rcases hshape with ⟨_, hint⟩ | ⟨_, halt⟩
-  · exact listInterlaces_left_le_of_right_le hint hrs_le r hr'
-  · exact listAlternates_left_le_of_right_le halt hrs_le r hr'
+  rcases h with ⟨-, -, ss, rs, -, -, hss_eq, hrs_eq, ⟨-, hs⟩ | ⟨-, hs⟩⟩ <;>
+    simp only [← hss_eq, ← hrs_eq, Multiset.mem_coe] at hr hg_le
+  · exact listInterlaces_left_le_of_right_le hs hg_le r hr
+  · exact listAlternates_left_le_of_right_le hs hg_le r hr
 
 /-- In the same-degree case, `StrictInterl f g` orders the sums of the roots. -/
 theorem StrictInterl.roots_sum_le_of_sameDegree {f g : ℝ[X]}

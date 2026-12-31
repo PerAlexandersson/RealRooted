@@ -95,13 +95,9 @@ theorem NormalizedColumns.input_killed_iff {n d : ℕ} {S : ℝ[X] →ₗ[ℝ] �
     (hu : ∀ a ∈ u, a ∈ Icc (0 : ℝ) 1) :
     (S (input u)).coeff d = 0 ↔ S (input u) = 0 := by
   subst n
-  have hv : ∀ j : Fin (u.length + 1), S (endpoint u.length j) ≠ 0 →
-      0 < (S (endpoint u.length j)).coeff d := by
-    intro j hj
-    obtain ⟨hd, hpos⟩ := hS j (by lia) hj
-    simpa only [← hd, coeff_natDegree] using hpos
   have h := sum_smul_eq_zero_iff (fun j : Fin (u.length + 1) => S (endpoint u.length j))
-    (fun j => (weights u).coeff j) d (fun j => weights_nonneg u hu j) hv
+    (fun j => (weights u).coeff j) d (fun j => weights_nonneg u hu j) fun j hj => by
+      simpa only [← (hS j (by lia) hj).1, coeff_natDegree] using (hS j (by lia) hj).2
   rw [map_input_eq_sum]
   simpa only [finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul] using h.symm
 

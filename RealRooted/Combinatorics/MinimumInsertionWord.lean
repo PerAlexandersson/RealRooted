@@ -116,11 +116,8 @@ theorem ValidFrom.drop {n : Nat} {code : List Nat}
       cases code with
       | nil => simp at hk
       | cons r code =>
-          simp only [List.drop_succ_cons]
-          have hkTail : k ≤ code.length := by simpa using hk
-          have htail := ih hcode.2 hkTail
-          have hadd : n + Nat.succ k = n + 1 + k := by lia
-          rwa [hadd]
+          rw [List.drop_succ_cons, show n + (k + 1) = n + 1 + k by lia]
+          exact ih hcode.2 (by simpa using hk)
 
 @[simp] theorem step_zero (w : List Nat) :
     step 0 w = 1 :: raise w := by

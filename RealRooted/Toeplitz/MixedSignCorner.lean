@@ -289,17 +289,13 @@ private theorem mk_uSeq_mul_expand (a b x : ℝ) (hb : b ≠ 0) :
 private theorem uSeq_add_six (a b x : ℝ) (hb : b ≠ 0) (m : ℕ) :
     uSeq a b x (m + 6) = -b * uSeq a b x (m + 4) + x * b ^ 2 * uSeq a b x (m + 3) -
       b ^ 3 * uSeq a b x (m + 2) + a * b ^ 5 * uSeq a b x m := by
+  have e (k j : ℕ) (hj : j + k = m + 6) :
+      coeff (m + 6) (X ^ k * mk (uSeq a b x)) = uSeq a b x j := by
+    rw [← hj, coeff_X_pow_mul, coeff_mk]
   have h := congrArg (coeff (m + 6)) (mk_uSeq_mul_expand a b x hb)
-  have e2 : coeff (m + 6) (X ^ 2 * mk (uSeq a b x)) = uSeq a b x (m + 4) :=
-    (coeff_X_pow_mul (mk (uSeq a b x)) 2 (m + 4)).trans (coeff_mk _ _)
-  have e3 : coeff (m + 6) (X ^ 3 * mk (uSeq a b x)) = uSeq a b x (m + 3) :=
-    (coeff_X_pow_mul (mk (uSeq a b x)) 3 (m + 3)).trans (coeff_mk _ _)
-  have e4 : coeff (m + 6) (X ^ 4 * mk (uSeq a b x)) = uSeq a b x (m + 2) :=
-    (coeff_X_pow_mul (mk (uSeq a b x)) 4 (m + 2)).trans (coeff_mk _ _)
-  have e6 : coeff (m + 6) (X ^ 6 * mk (uSeq a b x)) = uSeq a b x m :=
-    (coeff_X_pow_mul (mk (uSeq a b x)) 6 m).trans (coeff_mk _ _)
-  simp only [map_sub, map_add, coeff_C_mul, coeff_mk] at h
-  rw [e2, e3, e4, e6, coeff_one, ite_eq_right (by lia)] at h
+  simp only [map_sub, map_add, coeff_C_mul, coeff_mk, e 2 (m + 4) rfl, e 3 (m + 3) rfl,
+    e 4 (m + 2) rfl, e 6 m rfl] at h
+  rw [coeff_one, ite_eq_right (by lia)] at h
   linear_combination h
 
 /-- The first values of `u`. -/
@@ -340,17 +336,11 @@ private theorem uSeq_eq_uInit (a b x : ℝ) (hb : b ≠ 0) {k : ℕ} (hk : k ≤
     uSeq a b x k = uInit a b x k := by
   obtain ⟨e0, e1, e2, e3, e4, e5⟩ := uSeq_init a b x hb
   interval_cases k
-  · exact e0
-  · exact e1
-  · exact e2
-  · exact e3
-  · exact e4
-  · exact e5
-  · have h6 := uSeq_add_six a b x hb 0
-    simp only [zero_add] at h6
-    rw [h6, e4, e3, e2, e0]
-    simp only [uInit]
-    ring
+  exacts [e0, e1, e2, e3, e4, e5,
+    by
+      rw [uSeq_add_six a b x hb 0, e4, e3, e2, e0]
+      simp only [uInit]
+      ring]
 
 /-- The Plucker coordinates `π_{ij}(n) = u_{n+i} u_{n+j+1} - u_{n+j} u_{n+i+1}` of two consecutive
 state vectors of `u`. -/

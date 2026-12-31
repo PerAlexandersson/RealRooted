@@ -85,15 +85,12 @@ private lemma Wseq_eval_zero_pos {a b c d : ℝ} (hb : 0 < b) (hd : 0 < d) :
     ∀ n, 0 < (Wseq a b c d (n + 2)).eval 0 ∧ 0 < (Wseq a b c d (n + 3)).eval 0 := by
   intro n
   induction n with
-  | zero =>
-    simp only [Wseq]
-    simpa only [mul_one, eval_add, eval_mul, eval_C, eval_X, mul_zero, zero_add, add_zero]
-      using ⟨hd, mul_pos hb hd⟩
+  | zero => simp [Wseq, hb, hd]
   | succ n ih =>
-    refine ⟨ih.2, ?_⟩
+    obtain ⟨h1, h2⟩ := ih
+    refine ⟨h2, ?_⟩
     rw [show n + 1 + 3 = (n + 2) + 2 by ring, Wseq_succ_succ]
     simp only [eval_add, eval_mul, eval_C, eval_X, mul_zero, zero_add]
-    have := ih.1; have := ih.2
     positivity
 
 private theorem Wseq_trig (a b c d x r θ : ℝ) (hB : c * x + d = -r ^ 2)

@@ -56,15 +56,12 @@ theorem MvUpperHalfPlaneStable.betaProductAt_or_zero {σ : Type*} [Finite σ]
     (hg : IsRealRootedIn (Icc (-1) 0) g)
     {p : MvPolynomial σ ℂ} (hp : MvUpperHalfPlaneStable p) :
     MvUpperHalfPlaneStableOrZero (betaProductAt q β g p) := by
-  have hcoeff : betaCoeff β = fun k =>
-      ((ascPochhammer ℝ k).eval β)⁻¹ / (k.factorial : ℝ) := by
-    funext k
-    rw [betaCoeff, one_div, mul_inv, mul_comm, div_eq_mul_inv]
+  have hcoeff : betaCoeff β = fun k => ((ascPochhammer ℝ k).eval β)⁻¹ / (k.factorial : ℝ) :=
+    funext fun k => by rw [betaCoeff, one_div, mul_inv, mul_comm, div_eq_mul_inv]
   rw [betaProductAt, hcoeff]
   exact hp.derivProductAt_or_zero q (isPFMultiplierSequence_inv_ascPochhammer hβ)
     (fun n => inv_pos.mpr (ascPochhammer_pos n β hβ)) natDegree_X_mul_X_add_one_le
-    (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-    (by rwa [setOf_eval_X_mul_X_add_one_nonpos])
+    (coeff_two_X_mul_X_add_one ▸ zero_le_one) (setOf_eval_X_mul_X_add_one_nonpos ▸ hg)
 
 /-- Every admissible fixed kernel of an associative quadratic derivative product preserves
 selected-variable stability, including linear and constant weights. -/

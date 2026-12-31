@@ -759,10 +759,7 @@ theorem StrictInterl.convex_left_of_common_factor {d f g : ℝ[X]}
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     StrictInterl f (C a * f + C b * g) := by
   subst hf_def hg_def
-  have hbase : StrictInterl f' (C a * f' + C b * g') :=
-    hfg.convex_left hf'_pos hg'_pos ha hb
-  have hmul : StrictInterl (d * f') (d * (C a * f' + C b * g')) :=
-    hbase.mul_common_factor hd_ne hd_splits
+  have hmul := (hfg.convex_left hf'_pos hg'_pos ha hb).mul_common_factor hd_ne hd_splits
   grind
 
 end RealRooted

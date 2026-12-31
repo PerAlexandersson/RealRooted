@@ -141,13 +141,10 @@ theorem StrictInterl.factorialHadamardProduct_right_of_not_proportional
     (hprop : ∀ c : ℝ, g ≠ C c * f) :
     StrictInterl (factorialHadamardProduct f p) (factorialHadamardProduct g p) ∧
       IsCoprime (factorialHadamardProduct f p) (factorialHadamardProduct g p) := by
-  apply hfg.factorialHadamardProduct_right hf hg hp hp0 hp1
-  intro hdet
-  obtain ⟨c, hc⟩ :=
-    (hfg.coeff_zero_mul_coeff_one_eq_iff_C_mul
-      (hf.hasNonnegCoeffs.pos_leadingCoeff hfg.1.1)
-      (hg.hasNonnegCoeffs.pos_leadingCoeff hfg.2.1.1) hf0).mp (sub_eq_zero.mp hdet)
-  exact hprop c hc
+  refine hfg.factorialHadamardProduct_right hf hg hp hp0 hp1 fun hdet => ?_
+  exact ((hfg.coeff_zero_mul_coeff_one_eq_iff_C_mul
+    (hf.hasNonnegCoeffs.pos_leadingCoeff hfg.1.1)
+    (hg.hasNonnegCoeffs.pos_leadingCoeff hfg.2.1.1) hf0).mp (sub_eq_zero.mp hdet)).elim hprop
 
 /-- In the successive-degree case, nonproportionality is automatic. This
 strict factorial-product theorem still applies when the output degrees

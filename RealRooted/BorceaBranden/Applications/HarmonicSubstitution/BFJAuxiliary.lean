@@ -40,8 +40,7 @@ namespace HasNonnegCoeffs
 nonnegativity. -/
 theorem addAuxiliary {σ : Type*} {P : MvPolynomial σ ℝ}
     (hP : HasNonnegCoeffs P) : HasNonnegCoeffs (MvPolynomial.addAuxiliary P) := by
-  apply hP.aeval
-  exact fun i => (X (some i)).add (X none)
+  exact hP.aeval fun i => (X (some i)).add (X none)
 
 /-- The denominator-cleared harmonic substitution preserves coefficientwise
 nonnegativity. -/

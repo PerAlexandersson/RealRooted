@@ -194,11 +194,8 @@ lemma StrictInterl.of_degree_zero_right_of_degree_one
     simpa [hg_deg1] using Polynomial.splits_iff_card_roots.mp hg_splits)
   have hroots_f : f.roots = 0 := Multiset.card_eq_zero.mp (by
     simpa [hf_deg0] using Polynomial.splits_iff_card_roots.mp hf_splits)
-  refine ⟨⟨hf_ne, hf_splits⟩, ⟨hg_ne, hg_splits⟩, [], [r], by simp,
-    List.pairwise_singleton _ _, ?_, ?_, ?_⟩
-  · simp [hroots_f]
-  · simp [hr_eq]
-  · exact Or.inl ⟨by simp, by simp [ListInterlaces]⟩
+  exact ⟨⟨hf_ne, hf_splits⟩, ⟨hg_ne, hg_splits⟩, [], [r], by simp, List.pairwise_singleton _ _,
+    by simp [hroots_f], by simp [hr_eq], Or.inl ⟨by simp, by simp [ListInterlaces]⟩⟩
 
 /-- **Derivative interlacing**: the derivative of a nonconstant real-rooted
 polynomial `f` interlaces `f`. -/

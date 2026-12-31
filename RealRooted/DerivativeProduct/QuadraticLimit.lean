@@ -606,17 +606,12 @@ theorem SmallParameterPreserving.double_root_inequality {c x : ℝ} {J : Set ℝ
 theorem SmallParameterPreserving.subset_zero {c : ℝ} {J : Set ℝ}
     (h : SmallParameterPreserving c J) (hc : c = 0 ∨ c = 1) : J ⊆ {0} := by
   intro r hr
-  rcases hc with rfl | rfl
-  · have hb := h.double_root_inequality (x := 0) hr (by norm_num [scaledPair, kernel])
-      (by norm_num [scaledPair, kernel, derivative_mul, derivative_pow])
-    norm_num [scaledPair, kernel, derivative_mul, derivative_pow] at hb
-    simp only [Set.mem_singleton_iff]
-    nlinarith [sq_nonneg r]
-  · have hb := h.double_root_inequality (x := -1) hr (by norm_num [scaledPair, kernel])
-      (by norm_num [scaledPair, kernel, derivative_mul, derivative_pow])
-    norm_num [scaledPair, kernel, derivative_mul, derivative_pow] at hb
-    simp only [Set.mem_singleton_iff]
-    nlinarith [sq_nonneg r]
+  have hb := h.double_root_inequality (x := -c) hr
+    (by rcases hc with rfl | rfl <;> norm_num [scaledPair, kernel])
+    (by rcases hc with rfl | rfl <;> norm_num [scaledPair, kernel, derivative_mul, derivative_pow])
+  rcases hc with rfl | rfl <;>
+    norm_num [scaledPair, kernel, derivative_mul, derivative_pow] at hb <;>
+    simp only [Set.mem_singleton_iff] <;> nlinarith [sq_nonneg r]
 
 /-- The limiting mixed square at either discriminant boundary has an explicit double factor. -/
 theorem scaledPair_zero_factor {c : ℝ} (hc : (2 * c - 1) ^ 2 = 3 / 2) (r s : ℝ) :

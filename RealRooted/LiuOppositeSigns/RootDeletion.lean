@@ -48,15 +48,8 @@ theorem X_mul_sub_C_mul_eq_X_sub_C_mul_deleteRootFactor_of_commonRoot
     X * p - C μ * q =
       (X - C r) * (X * deleteRootFactor p r -
         C μ * deleteRootFactor q r) := by
-  calc
-    X * p - C μ * q =
-        X * ((X - C r) * deleteRootFactor p r) -
-          C μ * ((X - C r) * deleteRootFactor q r) := by
-        rw [factor_deleteRootFactor_of_isRoot hp,
-          factor_deleteRootFactor_of_isRoot hq]
-    _ = (X - C r) * (X * deleteRootFactor p r -
-          C μ * deleteRootFactor q r) := by
-        ring
+  linear_combination C μ * factor_deleteRootFactor_of_isRoot hq -
+    X * factor_deleteRootFactor_of_isRoot hp
 
 /-- Splitting of the cofactor x-subtraction pencil lifts across a common
 linear root factor, and conversely descends through that nonzero linear factor.
