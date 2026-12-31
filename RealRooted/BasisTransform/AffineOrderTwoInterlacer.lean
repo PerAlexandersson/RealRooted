@@ -680,19 +680,14 @@ private theorem tendsto_coeff_linear_pow {r b : ℕ → ℝ} {r₀ b₀ : ℝ}
     (hb : Filter.Tendsto b Filter.atTop (nhds b₀)) (n k : ℕ) :
     Filter.Tendsto (fun m => ((C (r m) * X + C (b m)) ^ n).coeff k) Filter.atTop
       (nhds (((C r₀ * X + C b₀) ^ n).coeff k)) := by
-  have hcoeff (r b : ℝ) (f : ℝ[X]) (k : ℕ) :
-      (f * (C r * X + C b)).coeff k = r * (f * X).coeff k + b * f.coeff k := by
-    rw [mul_add, coeff_add, ← mul_assoc, mul_comm f (C r), mul_assoc, coeff_C_mul, coeff_mul_C]
-    ring
   induction n generalizing k with
   | zero => exact tendsto_const_nhds
   | succ n ih =>
-      simp only [pow_succ, hcoeff]
-      rcases k with _ | k
-      · simp only [coeff_mul_X_zero, mul_zero, zero_add]
-        exact hb.mul (ih 0)
-      · simp only [coeff_mul_X]
-        exact (hr.mul (ih k)).add (hb.mul (ih (k + 1)))
+    simp only [pow_succ', add_mul, coeff_add, mul_assoc, coeff_C_mul]
+    rcases k with _ | k
+    · simpa using hb.mul (ih 0)
+    · simp only [coeff_X_mul]
+      exact (hr.mul (ih k)).add (hb.mul (ih (k + 1)))
 
 private theorem tendsto_coeff_comp_linear {r b : ℕ → ℝ} {r₀ b₀ : ℝ}
     (hr : Filter.Tendsto r Filter.atTop (nhds r₀))

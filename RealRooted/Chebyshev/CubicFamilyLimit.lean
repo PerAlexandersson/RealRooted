@@ -117,19 +117,13 @@ private theorem map_evalRingHom_zero (n : ℕ) :
   induction n using Nat.twoStepInduction with
   | zero => simp [scaledRow, ChebyshevTransform.row, shiftedChebyshevFamily]
   | one =>
-    simp only [scaledRow, ChebyshevTransform.row, shiftedChebyshevFamily, constantLagFamily_one,
-      Polynomial.map_add, Polynomial.map_one, Polynomial.map_mul, Polynomial.map_C,
-      Polynomial.map_X, coe_evalRingHom, eval_add, eval_one, eval_X]
-    norm_num
-    ring
+    norm_num [scaledRow, ChebyshevTransform.row, shiftedChebyshevFamily, constantLagFamily_one,
+      map_ofNat C 2, add_comm]
   | more n ih ih1 =>
+    have h0 : eval 0 (A339000.sqrtRow (n + 2)) = 0 := by
+      simpa [comp_zero] using sqrtRow_add_two_comp_zero n
     rw [scaledRow, ChebyshevTransform.row_add_two]
-    simp only [Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_pow,
-      Polynomial.map_one, Polynomial.map_ofNat, Polynomial.map_C, Polynomial.map_X,
-      Polynomial.map_comp, map_map_C_evalRingHom, coe_evalRingHom, eval_add, eval_mul,
-      eval_one, eval_X, eval_ofNat, ih, ih1, sqrtRow_add_two_comp_zero,
-      mul_zero, add_zero, C_1, C_0, one_mul, zero_mul, sub_zero, one_pow]
-    ring
+    simp [Polynomial.map_comp, map_map_C_evalRingHom, ih, ih1, h0, add_comm]
 
 /-- The scaling limit of issue #2297: for fixed `n`, the coefficients of `P_n^{(c)}(y/c)`
 tend, as `c → ∞`, to those of the A085478 row `R_n = ChebyshevTransform.row n`,

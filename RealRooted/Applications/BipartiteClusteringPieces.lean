@@ -188,19 +188,10 @@ theorem card_eq_sum_two (E : Finset (Fin n × Fin 2)) :
 /-- A connected piece with two right vertices has a left vertex adjacent to both. -/
 theorem exists_both_of_connected {E : Finset (Fin n × Fin 2)} (hE : (pieceGraph E).Connected) :
     ∃ i, (i, 0) ∈ E ∧ (i, 1) ∈ E := by
-  by_contra hno
-  push Not at hno
+  by_contra! hno
   have hS : ∀ u v, (pieceGraph E).Adj u v → Sum.elim (fun i => (i, 0) ∈ E) (· = 0) u →
       Sum.elim (fun i => (i, 0) ∈ E) (fun k : Fin 2 => k = 0) v := by
-    rintro (i | k) (j | l) h hu
-    · simp at h
-    · simp only [Sum.elim_inl, Sum.elim_inr] at hu ⊢
-      fin_cases l
-      · rfl
-      · exact absurd h (hno i hu)
-    · simp only [Sum.elim_inl, Sum.elim_inr] at hu ⊢
-      exact hu ▸ h
-    · simp at h
+    simp_all [Sum.forall, Fin.forall_fin_two, imp_not_comm]
   obtain ⟨w⟩ := hE.preconnected (.inr 0) (.inr 1)
   have := mem_of_walk _ hS w rfl
   simp at this

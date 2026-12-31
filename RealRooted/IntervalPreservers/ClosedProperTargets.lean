@@ -78,17 +78,12 @@ theorem universal_iff_test_closure_closed (n : ℕ) (J : Set ℝ) (hJ : IsClosed
       ∀ z : ℂ, p.val.IsRoot z → z ∈ Complex.ofReal '' Icc (0 : ℝ) 1) :
     (∀ T : degreeLT ℂ (n + 1) →ₗ[ℂ] ℂ[X],
       (∀ p ∈ A, Admissible J (T p)) → PreservesExactDegree n J T) ↔ TestsInClosure n A := by
-  constructor
-  · intro h
-    by_contra hclosure
-    obtain ⟨T, _, _, _, hpass, _, hbad⟩ :=
-      exists_complex_separator n J a b hab hsegment A hA hclosure
-    exact hbad (h (T.comp (degreeLT ℂ (n + 1)).subtype) hpass)
-  · intro hclosure T hpass
-    apply (complex_theorem_1_1_proper n J hproper T).mpr
-    intro i j m hsum t ht
-    exact admissible_on_coefficient_closure_closed n J hJ T A hpass _
-      (hclosure i j m hsum t ht)
+  refine ⟨fun h => ?_, fun hclosure T hpass => ?_⟩
+  · by_contra hclosure
+    obtain ⟨T, _, _, _, hp, _, hbad⟩ := exists_complex_separator n J a b hab hsegment A hA hclosure
+    exact hbad (h (T.comp (degreeLT ℂ (n + 1)).subtype) hp)
+  · exact (complex_theorem_1_1_proper n J hproper T).mpr fun i j m hsum t ht =>
+      admissible_on_coefficient_closure_closed n J hJ T A hpass _ (hclosure i j m hsum t ht)
 
 end
 

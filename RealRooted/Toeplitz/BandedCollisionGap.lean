@@ -116,20 +116,14 @@ private theorem widomCoefficient_comp_perm {K : Type*} [Field K] {N r : ℕ}
     (α : Fin N → K) (σ : Equiv.Perm (Fin N)) (I I' : Finset (Fin N))
     (hI : ∀ i, i ∈ I' ↔ σ i ∈ I) :
     widomCoefficient r (α ∘ σ) I' = widomCoefficient r α I := by
-  have h1 : (Matrix.of fun i j : Fin N =>
-      if (j.val < r ↔ i ∈ I') then (α ∘ σ) i ^ (N - 1 - j.val) else 0) =
-      (Matrix.of fun i j : Fin N =>
-        if (j.val < r ↔ i ∈ I) then α i ^ (N - 1 - j.val) else 0).submatrix σ id := by
-    ext i j
-    simp [hI]
-  have h2 : (Matrix.of fun i j : Fin N => (α ∘ σ) i ^ (N - 1 - j.val)) =
-      (Matrix.of fun i j : Fin N => α i ^ (N - 1 - j.val)).submatrix σ id := by
-    ext i j
-    simp
-  have hσ : ((Equiv.Perm.sign σ : ℤ) : K) ≠ 0 := by
-    rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
-  rw [widomCoefficient, widomCoefficient, h1, h2, Matrix.det_permute, Matrix.det_permute]
-  exact mul_div_mul_left _ _ hσ
+  have hσ : ((Equiv.Perm.sign σ : ℤ) : K) ≠ 0 :=
+    (Units.map (Int.castRingHom K : ℤ →* K) σ.sign).ne_zero
+  rw [widomCoefficient, widomCoefficient]
+  convert mul_div_mul_left _ _ hσ using 2
+  · rw [← Matrix.det_permute]
+    exact congrArg Matrix.det (Matrix.ext fun i j => by simp [hI])
+  · rw [← Matrix.det_permute]
+    exact congrArg Matrix.det (Matrix.ext fun i j => by simp)
 
 /-- Closed form of the Widom coefficient for a distinct root alphabet: only cross differences
 between the chosen subset and its complement remain. -/

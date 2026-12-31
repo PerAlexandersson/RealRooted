@@ -72,16 +72,12 @@ private theorem affineOrderTwoMap_pow_add_two (β K η s r : ℝ) (n : ℕ) :
         (C (r - β) * X + C (r ^ 2 - β ^ 2 + K)) *
           affineOrderTwoMap β K η s ((X + C r) ^ n) := by
   have hsq := basisTransform_X_sq_mul (affineOrderTwoBasis_add_two β K η s) ((X + C r) ^ n)
-  have hX : (X + C r) ^ (n + 1) = X * (X + C r) ^ n + C r * (X + C r) ^ n := by
-    rw [pow_succ']
-    ring
+  have hX : (X + C r) ^ (n + 1) = X * (X + C r) ^ n + C r * (X + C r) ^ n := by ring
   have h2 : (X + C r) ^ (n + 2) = X ^ 2 * (X + C r) ^ n + C (2 * r) * (X * (X + C r) ^ n) +
       C (r ^ 2) * (X + C r) ^ n := by
-    rw [pow_add, map_mul, map_pow, map_ofNat]
+    simp only [map_mul, map_pow, map_ofNat]
     ring
-  simp only [affineOrderTwoMap]
-  rw [h2, hX, basisTransform_add, basisTransform_add, basisTransform_add, basisTransform_C_mul,
-    basisTransform_C_mul, basisTransform_C_mul, hsq]
+  simp only [affineOrderTwoMap, h2, hX, basisTransform_add, basisTransform_C_mul, hsq]
   simp only [map_mul, map_sub, map_add, map_pow, map_ofNat]
   ring
 
@@ -276,20 +272,16 @@ theorem affineOrderTwoMap_splits_iff_subset_Icc {β K η s : ℝ} (hK : 0 < K) (
     {J : Set ℝ} (hJ : J.OrdConnected) {a b : ℝ} (ha : a ∈ J) (hb : b ∈ J) (hab : a < b) :
     (∀ p : ℝ[X], p.Splits → (∀ x ∈ p.roots, x ∈ J) → (affineOrderTwoMap β K η s p).Splits) ↔
       J ⊆ Set.Icc (-β - √K) (-β + √K) := by
-  refine ⟨fun h => ?_, fun hJE p hp hroots =>
+  refine ⟨fun h x hx => ?_, fun hJE p hp hroots =>
     affineOrderTwoMap_splits_of_roots_mem_Icc s hK hη hp fun x hx => hJE (hroots x hx)⟩
-  intro x hx
   by_contra hxE
-  obtain ⟨z, hz, hxz⟩ : ∃ z ∈ J, x ≠ z := by
-    rcases eq_or_ne x a with rfl | hxa
-    · exact ⟨b, hb, hab.ne⟩
-    · exact ⟨a, ha, hxa⟩
+  obtain ⟨z, hz, hxz⟩ : ∃ z ∈ J, x ≠ z :=
+    (eq_or_ne x a).elim (fun h => ⟨b, hb, h ▸ hab.ne⟩) fun h => ⟨a, ha, h⟩
   obtain ⟨a', b', hab', hsub, hout⟩ := exists_Ioo_subset_of_not_mem_Icc hJ hx hz hxz hxE
   obtain ⟨y, hy, n, hn⟩ := affineOrderTwoMap_exists_not_splits_pow (η := η) (s := s) hK hab' hout
   refine hn (h _ ((Splits.X_sub_C y).pow n) fun w hw => ?_)
-  rw [roots_pow, roots_X_sub_C, Multiset.mem_nsmul] at hw
-  rw [Multiset.mem_singleton.1 hw.2]
-  exact hsub hy
+  rw [roots_pow, roots_X_sub_C, Multiset.mem_nsmul, Multiset.mem_singleton] at hw
+  exact hw.2 ▸ hsub hy
 
 /-! ### At least `n - 2` output roots in the target interval -/
 

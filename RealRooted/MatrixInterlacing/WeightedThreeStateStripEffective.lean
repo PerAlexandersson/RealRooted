@@ -109,20 +109,16 @@ private theorem weightedThreeState_one_vanish (rho : ℝ) (n : ℕ) :
       (∀ k, 0 < k → n < 2 * k + 1 → (weightedThreeState rho 0 1 1 n).P.coeff k = 0) ∧
       (∀ k, (k = 0 ∨ n < 2 * k) → (weightedThreeState rho 0 1 1 n).D.coeff k = 0) := by
   induction n with
-  | zero =>
-      simp only [weightedThreeState, sub_self, C_0]
-      refine ⟨fun k _ => by simp, fun k hk _ => ?_, fun k _ => by simp⟩
-      simp [coeff_one, hk.ne']
+  | zero => simp [weightedThreeState, coeff_one, Nat.pos_iff_ne_zero]
   | succ n ih =>
-      rcases ih with ⟨hR, hP, hD⟩
-      simp only [weightedThreeState, weightedThreeStateStep, C_0, C_1, zero_mul, one_mul,
-        add_zero]
-      refine ⟨fun k hk => ?_, fun k hk0 hk => ?_, ?_⟩
-      · simp [hR k (by lia), hP k (by lia) (by lia), hD k (Or.inr (by lia))]
-      · simp [hP k hk0 (by lia), hD k (Or.inr (by lia))]
-      · rintro (_ | k) hk
-        · simp [hD 0 (Or.inl rfl)]
-        · simp [coeff_X_mul, hR k (by lia), hD (k + 1) (Or.inr (by lia))]
+    obtain ⟨hR, hP, hD⟩ := ih
+    simp only [weightedThreeState, weightedThreeStateStep, C_0, C_1, zero_mul, one_mul, add_zero]
+    refine ⟨fun k hk => ?_, fun k hk0 hk => ?_, ?_⟩
+    · simp [hR k (by lia), hP k (by lia) (by lia), hD k (Or.inr (by lia))]
+    · simp [hP k hk0 (by lia), hD k (Or.inr (by lia))]
+    · rintro (_ | k) hk
+      · simp [hD 0 (Or.inl rfl)]
+      · simp [coeff_X_mul, hR k (by lia), hD (k + 1) (Or.inr (by lia))]
 
 /-- At `e = 1` and `rho > 0`, the three state coordinates are positive on their supports. -/
 private theorem weightedThreeState_one_pos {rho : ℝ} (hrho : 0 < rho) (n : ℕ) :

@@ -215,17 +215,10 @@ private theorem X_mem_natTower {K : Type*} [Field K] (n : ℕ) (i : Fin n) :
   | zero => exact Fin.elim0 i
   | succ n ih =>
     refine Fin.lastCases ?_ (fun j => ?_) i
-    · have hinv : (HahnSeries.single (1 : ℤ) (1 : IteratedLaurentSeries K n))⁻¹ =
-          HahnSeries.single (-1) 1 := by
-        refine inv_eq_of_mul_eq_one_right ?_
-        rw [HahnSeries.single_mul_single, add_neg_cancel, mul_one, HahnSeries.single_zero_one]
-      rw [IteratedLaurentSeries.X_last]
-      exact ⟨single_mem_natTower 1 (one_mem _),
-        hinv ▸ single_mem_natTower (-1) (one_mem _)⟩
-    · rw [IteratedLaurentSeries.X_castSucc]
-      refine ⟨C_mem_natTower (ih j).1, ?_⟩
-      rw [← map_inv₀]
-      exact C_mem_natTower (ih j).2
+    · rw [IteratedLaurentSeries.X_last, HahnSeries.inv_single, inv_one]
+      exact ⟨single_mem_natTower 1 (one_mem _), single_mem_natTower (-1) (one_mem _)⟩
+    · rw [IteratedLaurentSeries.X_castSucc, ← map_inv₀]
+      exact ⟨C_mem_natTower (ih j).1, C_mem_natTower (ih j).2⟩
 
 private theorem zpow_mem_natTower {K : Type*} [Field K] {n : ℕ}
     {x : IteratedLaurentSeries K n} (hx : x ∈ natTower K n) (hx' : x⁻¹ ∈ natTower K n)

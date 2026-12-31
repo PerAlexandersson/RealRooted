@@ -131,16 +131,12 @@ private lemma stripEndpoint_eq {ρ : ℝ} (hρ : quadraticOrbitRhoStar ≤ ρ) (
   have hρ0 := pos_of_rhoStar_le hρ
   obtain ⟨hv1, he⟩ := quadraticOrbitStripParam_spec hρ hρ2
   have hv0 : 0 < quadraticOrbitStripParam ρ := by linarith
-  have hr : 0 < 1 - (ρ / 2) ^ 2 := by nlinarith
-  have hsq : 0 < √(1 - (ρ / 2) ^ 2) := Real.sqrt_pos.2 hr
-  have hC : stripC (quadraticOrbitStripParam ρ) = (1 + quadraticOrbitStripParam ρ ^ 2) /
-      (2 * quadraticOrbitStripParam ρ) * √(1 - (ρ / 2) ^ 2) := by
-    rw [stripC, stripF, he, Real.cos_arcsin]
+  have hsq : 0 < √(1 - (ρ / 2) ^ 2) := Real.sqrt_pos.2 (by nlinarith)
   have hδ : √(4 - ρ ^ 2) = 2 * √(1 - (ρ / 2) ^ 2) := by
     rw [show 4 - ρ ^ 2 = 2 ^ 2 * (1 - (ρ / 2) ^ 2) by ring, Real.sqrt_mul (by norm_num),
       Real.sqrt_sq (by norm_num)]
-  refine ⟨?_, by rw [hC]; positivity⟩
-  rw [hC, quadraticOrbitStripEndpoint, hδ]
+  simp only [stripC, stripF, he, Real.cos_arcsin, quadraticOrbitStripEndpoint, hδ]
+  refine ⟨?_, by positivity⟩
   field_simp
   ring
 

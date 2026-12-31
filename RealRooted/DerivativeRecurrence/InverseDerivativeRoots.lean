@@ -91,14 +91,9 @@ theorem neg_one_pow_mul_eval_zero_num_pos {θ : ℝ} {a lam : Fin k → ℝ} (hk
     exact Finset.sum_pos (fun j _ ↦ mul_pos (ha j) (hlam j))
       (Finset.univ_nonempty_iff.mpr ⟨⟨0, hk⟩⟩)
   | succ n ih =>
-    have h0 : (num θ a lam (n + 1)).eval 0 = -((((n : ℝ) + 1) * θ + 1) * θ) *
-        (num θ a lam n).eval 0 := by
-      simp only [num, quadA, poleProd, eval_sub, eval_add, eval_mul, eval_C, eval_X, eval_pow,
-        eval_prod, eval_one, mul_zero, zero_mul, add_zero, Finset.prod_const_one]
-      ring
-    have hc : 0 < (((n : ℝ) + 1) * θ + 1) * θ := by positivity
-    rw [h0, pow_succ]
-    nlinarith
+    simp only [pow_succ, num, quadA, poleProd, eval_sub, eval_add, eval_mul, eval_C, eval_X,
+      eval_pow, eval_prod, eval_one, mul_zero, zero_mul, add_zero, Finset.prod_const_one]
+    nlinarith [mul_pos (show 0 < (((n : ℝ) + 1) * θ + 1) * θ by positivity) ih]
 
 /-- The complex zeros of `h ^ e` are the negative reals `-1 / λⱼ`. -/
 private lemma aroots_poleProd_pow_re_neg {lam : Fin k → ℝ} (hlam : ∀ j, 0 < lam j) (e : ℕ) :

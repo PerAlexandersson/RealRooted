@@ -247,15 +247,10 @@ private theorem tendsto_mean_of_tendsto_law {ι : Type*} {l : Filter ι}
     (h : Tendsto (fun i => empiricalRootLaw (P i)) l (𝓝 μ)) :
     Tendsto (fun i => (P i).roots.sum / (P i).natDegree) l
       (𝓝 (∫ x, unitClamp x ∂(μ : Measure ℝ))) := by
-  have hb : ∃ C : ℝ, ∀ x y, dist (unitClamp x) (unitClamp y) ≤ C := ⟨1, fun x y => by
-    rw [Real.dist_eq, abs_le]
-    simp only [unitClamp]
-    constructor <;> linarith [le_max_left (-1 : ℝ) (min x 0), le_max_left (-1 : ℝ) (min y 0),
-      max_le (by norm_num : (-1 : ℝ) ≤ 0) (min_le_right x 0),
-      max_le (by norm_num : (-1 : ℝ) ≤ 0) (min_le_right y 0)]⟩
-  have hL : LipschitzWith 1 unitClamp := (LipschitzWith.id.min_const 0).const_max (-1)
-  refine (tendsto_iff_forall_lipschitz_integral_tendsto.1 h unitClamp hb ⟨1, hL⟩).congr' ?_
-  filter_upwards [hd] with i hi
+  refine (tendsto_iff_forall_lipschitz_integral_tendsto.1 h unitClamp
+    (Metric.isBounded_range_iff.1 ((Metric.isBounded_Icc (-1 : ℝ) 0).subset
+      (range_subset_iff.2 fun x => ⟨le_max_left _ _, max_le (by norm_num) (min_le_right _ _)⟩)))
+    ⟨1, (LipschitzWith.id.min_const 0).const_max (-1)⟩).congr' (hd.mono fun i hi => ?_)
   rw [coe_empiricalRootLaw (hP i).splits hi, integral_empiricalRootMeasure,
     Multiset.map_congr rfl fun x hx => unitClamp_of_mem ((hP i).mem_of_mem_roots hx),
     Multiset.map_id']

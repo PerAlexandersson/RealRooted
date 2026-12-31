@@ -207,15 +207,11 @@ private theorem abs_rootCDF_sub_le_of_card_gt {f h : ℝ[X]} {N K : ℕ} (hf : f
       (q.roots.filter (· ≤ t)).card + (q.roots.filter (t < ·)).card = N := by
     rw [← hqd, hq.natDegree_eq_card_roots, Multiset.card_eq_countP_add_countP (· ≤ t) q.roots]
     simp only [not_le, Multiset.countP_eq_card_filter]
-  have h1 := hcard hf hfd
-  have h2 := hcard hh hhd
-  have hK : |((f.roots.filter (· ≤ t)).card : ℝ) - (h.roots.filter (· ≤ t)).card| ≤ K := by
-    have hz : |((f.roots.filter (· ≤ t)).card : ℤ) - (h.roots.filter (· ≤ t)).card| ≤ K := by
-      have := abs_le.mp hc
-      exact abs_le.mpr ⟨by lia, by lia⟩
-    exact_mod_cast hz
+  obtain ⟨h1, h2⟩ := And.intro (hcard hf hfd) (hcard hh hhd)
   rw [← sub_div, abs_div, Nat.abs_cast]
-  exact div_le_div_of_nonneg_right hK (Nat.cast_nonneg N)
+  refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg N)
+  have := abs_le.mp hc
+  exact_mod_cast abs_le.mpr ⟨by lia, by lia⟩
 
 /-- A monic source with the same image roots: divide out the leading coefficient. -/
 private theorem exists_monic_source {c : ℕ → ℝ} {g : ℝ[X]} {J : Set ℝ} {p : ℝ[X]}

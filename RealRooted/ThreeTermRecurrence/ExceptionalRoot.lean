@@ -87,21 +87,13 @@ theorem splits_row (c ρ : ℝ) (m : ℕ) (x : ℕ → ℝ) : (row c ρ m x).Spl
 theorem sign_between {c ρ : ℝ} {m : ℕ} {x : ℕ → ℝ} (hc : 0 < c) {z : ℝ} {k : ℕ}
     (hz : z < ρ) (hk : k ≤ m) (hleft : ∀ i < k, z < x i) (hright : ∀ i, k ≤ i → i < m → x i < z) :
     0 < (-1) ^ k * (row c ρ m x).eval z := by
-  have hprod : 0 < (-1) ^ k * ∏ i ∈ range m, (z - x i) := by
-    have hneg : 0 < (-1) ^ k * ∏ i ∈ range k, (z - x i) := by
-      have : (-1 : ℝ) ^ k * ∏ i ∈ range k, (z - x i) = ∏ i ∈ range k, (x i - z) := by
-        rw [← card_range k, ← prod_const, card_range, ← prod_mul_distrib]
-        exact prod_congr rfl fun i _ => by ring
-      rw [this]
-      exact prod_pos fun i hi => sub_pos.mpr (hleft i (mem_range.mp hi))
-    rw [← prod_range_mul_prod_Ico _ hk, ← mul_assoc]
-    refine mul_pos hneg (prod_pos fun i hi => ?_)
-    exact sub_pos.mpr (hright i (mem_Ico.mp hi).1 (mem_Ico.mp hi).2)
-  have : (-1) ^ k * (row c ρ m x).eval z =
-      c * (ρ - z) * ((-1) ^ k * ∏ i ∈ range m, (z - x i)) := by
-    simp only [row, eval_mul, eval_C, eval_sub, eval_X, eval_prod]; ring
-  rw [this]
-  exact mul_pos (mul_pos hc (sub_pos.mpr hz)) hprod
+  have h1 : 0 < ∏ i ∈ range k, -(z - x i) :=
+    prod_pos fun i hi => by simpa using hleft i (mem_range.mp hi)
+  have h2 : 0 < ∏ i ∈ Ico k m, (z - x i) :=
+    prod_pos fun i hi => sub_pos.mpr (hright i (mem_Ico.mp hi).1 (mem_Ico.mp hi).2)
+  rw [prod_neg, card_range] at h1
+  simp only [row, eval_mul, eval_C, eval_sub, eval_X, eval_prod, ← prod_range_mul_prod_Ico _ hk]
+  linarith [mul_pos (mul_pos hc (sub_pos.mpr hz)) (mul_pos h1 h2)]
 
 /-- A sign change gives a root. -/
 private theorem root_between {f : ℝ[X]} {s u v : ℝ} (huv : u < v) (hu : 0 < s * f.eval u)

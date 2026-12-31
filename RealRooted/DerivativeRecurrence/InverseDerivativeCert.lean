@@ -512,18 +512,14 @@ private lemma im_div_one_add_mul_sq (c b r : ℝ) :
 `Im (T₁(ir) / h(ir)²) = -∑ⱼ 2 aⱼ λⱼ² r / (1 + λⱼ² r²)²`. -/
 private lemma certIm_zero (θ : ℝ) (a lam : Fin k → ℝ) (r : ℝ) :
     certIm θ a lam 0 r = -∑ j, 2 * (a j * lam j) * lam j * r / (1 + lam j ^ 2 * r ^ 2) ^ 2 := by
-  have hu : ∀ j, 1 + (lam j : ℂ) * (I * r) ≠ 0 := fun j h ↦ by
-    have := congrArg Complex.re h
-    simp at this
   -- Copied from the proof of `boundaryCert_zero` in `InverseDerivativeRoots`.
   have hsum : aeval (I * r) (num θ a lam 0) / aeval (I * r) (poleProd lam ^ (0 + 2)) =
       ∑ j, ((a j * lam j : ℝ) : ℂ) / (1 + (lam j : ℂ) * (I * r)) ^ 2 := by
     simp only [num, seed, poleProd, map_sum, map_mul, map_pow, map_prod, map_add, map_one,
-      aeval_C, aeval_X, Complex.coe_algebraMap, zero_add]
-    rw [Finset.sum_div]
+      aeval_C, aeval_X, Complex.coe_algebraMap, zero_add, Finset.sum_div]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     have hP : ∏ l ∈ Finset.univ.erase j, (1 + (lam l : ℂ) * (I * r)) ≠ 0 :=
-      Finset.prod_ne_zero_iff.mpr fun l _ ↦ hu l
+      Finset.prod_ne_zero_iff.mpr fun l _ h ↦ by simpa using congrArg Complex.re h
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ j), mul_pow,
       mul_div_mul_right _ _ (pow_ne_zero 2 hP), Complex.ofReal_mul]
   rw [certIm, hsum, Complex.im_sum, ← Finset.sum_neg_distrib]
