@@ -116,16 +116,12 @@ theorem integral_inv_normSq_pos [IsFiniteMeasure μ] (hμ : μ ≠ 0) {z : ℂ} 
     nlinarith [mul_self_nonneg (z.re - x)]
   have him : 0 < z.im ^ 2 := by positivity
   have hpos : ∀ x : ℝ, 0 < (normSq (z - x))⁻¹ := fun x => inv_pos.2 (him.trans_le (hlow x))
-  have hint : Integrable (fun x : ℝ => (normSq (z - x))⁻¹) μ := by
-    refine Integrable.of_bound ((continuous_normSq.comp
-      (continuous_const.sub continuous_ofReal)).measurable.inv.aestronglyMeasurable)
-      (z.im ^ 2)⁻¹ (Eventually.of_forall fun x => ?_)
-    rw [Real.norm_of_nonneg (hpos x).le]
-    exact inv_anti₀ him (hlow x)
-  rw [integral_pos_iff_support_of_nonneg (fun x => (hpos x).le) hint]
-  have hsupp : Function.support (fun x : ℝ => (normSq (z - x))⁻¹) = univ :=
-    eq_univ_of_forall fun x => (hpos x).ne'
-  rw [hsupp, Measure.measure_univ_pos]
+  have hint : Integrable (fun x : ℝ => (normSq (z - x))⁻¹) μ :=
+    .of_bound (by fun_prop) (z.im ^ 2)⁻¹ (.of_forall fun x =>
+      (Real.norm_of_nonneg (hpos x).le).trans_le (inv_anti₀ him (hlow x)))
+  rw [integral_pos_iff_support_of_nonneg (fun x => (hpos x).le) hint,
+    show Function.support (fun x : ℝ => (normSq (z - x))⁻¹) = univ from
+      eq_univ_of_forall fun x => (hpos x).ne', Measure.measure_univ_pos]
   exact hμ
 
 /-- `Im G z = -Im z ∫ |z - x|⁻² dμ(x)` for `z ∉ ℝ`. -/

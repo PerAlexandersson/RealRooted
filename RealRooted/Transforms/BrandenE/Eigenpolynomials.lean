@@ -175,19 +175,14 @@ theorem interlaces_eigenpoly_of_preserves (hT : IsTriangularOperator T) {n : ℕ
     (hdom' : ∀ j < n + 1, |diagEntry T j| < |diagEntry T (n + 1)|)
     (hpres : ∀ p q, q.natDegree = n + 1 → Interlaces p q → Interlaces (T p) (T q)) :
     Interlaces (triangularEigenpoly T n) (triangularEigenpoly T (n + 1)) := by
-  have hlam' : diagEntry T (n + 1) ≠ 0 :=
-    abs_pos.1 ((abs_nonneg _).trans_lt (hdom' n (Nat.lt_succ_self n)))
-  have hg : ((X - C (0 : ℝ)) ^ (n + 1)).Monic := (monic_X_sub_C 0).pow (n + 1)
-  have hgn : ((X - C (0 : ℝ)) ^ (n + 1)).natDegree = n + 1 := by simp
   refine hT.interlaces_eigenpoly_of_orbit hlam hdom hdom' ((monic_X_sub_C (0 : ℝ)).pow n)
-    (by simp) hg hgn fun k => ?_
+    (by simp) ((monic_X_sub_C 0).pow (n + 1)) (by simp) fun k => ?_
   induction k with
-  | zero =>
-    simp only [pow_zero, one_apply_eq_self]
-    exact interlaces_X_sub_C_pow 0 n
+  | zero => simpa using interlaces_X_sub_C_pow 0 n
   | succ k ih =>
     rw [pow_succ', mul_apply_eq_comp, mul_apply_eq_comp]
-    exact hpres _ _ (hT.pow_apply_spec hlam' hg hgn k).2 ih
+    exact hpres _ _ (hT.pow_apply_spec (abs_pos.1 ((abs_nonneg _).trans_lt
+      (hdom' n n.lt_succ_self))) ((monic_X_sub_C 0).pow (n + 1)) (by simp) k).2 ih
 
 end IsTriangularOperator
 

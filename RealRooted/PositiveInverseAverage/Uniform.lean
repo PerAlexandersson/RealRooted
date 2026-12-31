@@ -97,19 +97,15 @@ private theorem sum_integral_risingFactorialPolynomial (h : ℝ) (n : ℕ) :
         ∫ s in (0 : ℝ)..h, (risingFactorialPolynomial h ij.1).eval (-s) =
       if n = 0 then h else 0 := by
   set P := risingFactorialPolynomial h (n + 1)
-  have hI : ∫ y in (-h)..0, (derivative P).eval y = if n = 0 then h else 0 := by
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun y _ => P.hasDerivAt y)
-      ((derivative P).continuous.intervalIntegrable _ _)]
-    exact eval_risingFactorialPolynomial_zero_sub h n
+  have hI := (intervalIntegral.integral_eq_sub_of_hasDerivAt (fun y _ => P.hasDerivAt y)
+    ((derivative P).continuous.intervalIntegrable (-h) 0)).trans
+    (eval_risingFactorialPolynomial_zero_sub h n)
   rw [← hI, intervalIntegral.integral_congr
       (fun y _ => eval_derivative_risingFactorialPolynomial h y n),
-    intervalIntegral.integral_finsetSum]
-  · refine sum_congr rfl fun ij _ => ?_
-    have hneg := intervalIntegral.integral_comp_neg (a := 0) (b := h)
-      (fun y => (risingFactorialPolynomial h ij.1).eval y)
-    rw [neg_zero] at hneg
-    rw [intervalIntegral.integral_const_mul, hneg]
-  · exact fun ij _ => Continuous.intervalIntegrable (by fun_prop) _ _
+    intervalIntegral.integral_finsetSum fun ij _ => Continuous.intervalIntegrable (by fun_prop) _ _]
+  refine sum_congr rfl fun ij _ => ?_
+  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_neg
+    (fun y => (risingFactorialPolynomial h ij.1).eval y), neg_zero]
 
 /-- **Closed form of the uniform `M`.** `M(z) · ∑_k h^k z^k / (k + 1) = 1`, where
 `∑_k h^k z^k / (k + 1) = -log(1 - h z) / (h z)`. -/

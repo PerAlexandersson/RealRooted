@@ -156,18 +156,14 @@ private lemma tendsto_arctan_sub {a b t : ℝ} (hab : a < b) (ha : t ≠ a) (hb 
     Tendsto (fun ε => Real.arctan ((b - t) / ε) - Real.arctan ((a - t) / ε)) (𝓝[>] 0)
       (𝓝 ((Ioo a b).indicator (fun _ => π) t)) := by
   rcases lt_or_gt_of_ne ha with hta | hta
-  · have hb' : t < b ∨ b < t := lt_or_gt_of_ne hb
-    rw [indicator_of_notMem fun h : t ∈ Ioo a b => absurd h.1 (not_lt.2 hta.le)]
-    rcases hb' with htb | htb
-    · simpa using (tendsto_arctan_div_of_pos (sub_pos.2 htb)).sub
-        (tendsto_arctan_div_of_pos (sub_pos.2 hta))
-    · exact absurd (htb.trans hta) (not_lt.2 hab.le)
+  · rw [indicator_of_notMem fun h : t ∈ Ioo a b => hta.asymm h.1]
+    simpa using (tendsto_arctan_div_of_pos (sub_pos.2 (hta.trans hab))).sub
+      (tendsto_arctan_div_of_pos (sub_pos.2 hta))
   · rcases lt_or_gt_of_ne hb with htb | htb
     · rw [indicator_of_mem (show t ∈ Ioo a b from ⟨hta, htb⟩)]
-      have h := (tendsto_arctan_div_of_pos (sub_pos.2 htb)).sub
+      simpa using (tendsto_arctan_div_of_pos (sub_pos.2 htb)).sub
         (tendsto_arctan_div_of_neg (sub_neg.2 hta))
-      rwa [sub_neg_eq_add, add_halves] at h
-    · rw [indicator_of_notMem fun h : t ∈ Ioo a b => absurd h.2 (not_lt.2 htb.le)]
+    · rw [indicator_of_notMem fun h : t ∈ Ioo a b => htb.asymm h.2]
       simpa using (tendsto_arctan_div_of_neg (sub_neg.2 htb)).sub
         (tendsto_arctan_div_of_neg (sub_neg.2 hta))
 

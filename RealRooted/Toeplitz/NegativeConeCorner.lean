@@ -89,23 +89,16 @@ private theorem rot2_val (m : ℕ) (i : Fin (m + 2)) :
   · rw [Fin.cast_mk, finAddFlip_apply_mk_right (by lia) (by lia)]
 
 private theorem sign_rot2 (m : ℕ) : Equiv.Perm.sign (rot2 m) = 1 := by
-  set ρ := finRotate (m + 2)
   have hρ (i : Fin (m + 2)) :
-      (ρ i : ℕ) = if (i : ℕ) = m + 1 then 0 else (i : ℕ) + 1 := by
+      (finRotate (m + 2) i : ℕ) = if (i : ℕ) = m + 1 then 0 else (i : ℕ) + 1 := by
     rw [coe_finRotate]
-    by_cases h : i = Fin.last (m + 1)
-    · have h' : (i : ℕ) = m + 1 := by rw [h, Fin.val_last]
-      rw [ite_eq_left h, ite_eq_left h']
-    · have h' : (i : ℕ) ≠ m + 1 := fun h' => h (Fin.ext (by rw [h', Fin.val_last]))
-      rw [ite_eq_right h, ite_eq_right h']
-  have hid : rot2 m * ρ * ρ = 1 := by
+    simp [Fin.ext_iff]
+  have hid : rot2 m * finRotate (m + 2) * finRotate (m + 2) = 1 := by
     ext i
     simp only [Equiv.Perm.coe_mul, Function.comp_apply, Equiv.Perm.coe_one, id_eq, rot2_val, hρ]
     have := i.isLt
     split_ifs <;> lia
-  have hs := congrArg Equiv.Perm.sign hid
-  rw [map_mul, map_mul, map_one, mul_assoc, Int.units_mul_self, mul_one] at hs
-  exact hs
+  simpa [mul_assoc] using congrArg Equiv.Perm.sign hid
 
 /-- The splitting of `Fin (m + 2)` into its first two indices and the rest. -/
 private def split2 (m : ℕ) : Fin 2 ⊕ Fin m ≃ Fin (m + 2) :=

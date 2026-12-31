@@ -264,16 +264,10 @@ theorem trunc_egf_finiteFreeAdditiveEigenpoly_eq_exp (hg : g.Monic) (hgD : g.nat
       trunc (D + 1)
         (mk (fun n => Polynomial.C ((n.factorial : ℝ)⁻¹) * Polynomial.X ^ n) *
           map Polynomial.C (finiteFreeAdditiveEigenExpSeries D g c)) := by
-  rw [trunc_egf_finiteFreeAdditiveEigenpoly hg hgD hc]
-  ext n : 2
-  rw [coeff_trunc, coeff_trunc]
-  split_ifs with hn
-  · rw [coeff_mul, coeff_mul]
-    refine Finset.sum_congr rfl fun p hp => ?_
-    have := Finset.mem_antidiagonal.1 hp
-    rw [coeff_map, coeff_map,
-      coeff_finiteFreeAdditiveEigenScalarSeries_eq_exp hg hgD hc (by lia)]
-  · rfl
+  rw [trunc_egf_finiteFreeAdditiveEigenpoly hg hgD hc, ← trunc_trunc_mul_trunc,
+    ← trunc_trunc_mul_trunc _ (map _ (finiteFreeAdditiveEigenExpSeries D g c)), trunc_map,
+    trunc_map, trunc_finiteFreeAdditiveEigenScalarSeries_eq_exp hg hgD hc]
+  rfl
 
 /-! ### The infinite product -/
 

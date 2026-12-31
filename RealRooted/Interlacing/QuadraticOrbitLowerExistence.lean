@@ -366,16 +366,10 @@ theorem exists_quadraticOrbitComplexInverse_eq {ρ t : ℝ} (hρ : 2 < ρ)
   have ht0 : 0 < t := (inv_pos.2 (quadraticOrbitEndpoint_pos hρ.le)).trans ht
   obtain ⟨α, m, hm', hre, him⟩ :=
     exists_system hκ ht0 (pow_pos (hm.trans hlt) 2) (lowerF_zero_pos hρ ht)
-  have hK : (((ρ + √(ρ ^ 2 - 4)) / 2) ^ 2)⁻¹ = ((ρ - √(ρ ^ 2 - 4)) / 2) ^ 2 := by
-    rw [← inv_pow, inv_eq_of_mul_eq_one_left hpm]
-  rw [hK] at hre him
+  rw [← inv_pow, inv_eq_of_mul_eq_one_left hpm] at hre him
   obtain ⟨u, hu, h⟩ := system_algebra (by ring) hpm (hm.trans hlt) hκ hm' hre him
-  refine ⟨u, hu, ?_⟩
-  have hρC : ((((ρ + √(ρ ^ 2 - 4)) / 2 + (ρ - √(ρ ^ 2 - 4)) / 2 : ℝ)) : ℂ) = ρ := by
-    push_cast
-    ring
-  rw [hρC] at h
-  rw [quadraticOrbitComplexInverse, logPrimitive_eq_log_div hρ hu, h]
+  rw [show ((ρ + √(ρ ^ 2 - 4)) / 2 + (ρ - √(ρ ^ 2 - 4)) / 2 : ℝ) = ρ by ring] at h
+  exact ⟨u, hu, by rw [quadraticOrbitComplexInverse, logPrimitive_eq_log_div hρ hu, h]⟩
 
 /-- **The lower root is a genuine lower solution above the critical value.**  For `ρ > 2` and
 `t > 1 / b(ρ)`, `u = quadraticOrbitLowerRoot ρ t` satisfies `Im u < 0` and `φ(u) = t`. -/

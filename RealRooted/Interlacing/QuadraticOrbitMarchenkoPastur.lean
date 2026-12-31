@@ -179,16 +179,12 @@ private lemma integral_sin_pow_mul_cos_sq (k : ℕ) :
 private lemma integral_sin_pow_mul_cos_sq_half (k : ℕ) :
     ∫ x in (0 : ℝ)..π / 2, Real.sin x ^ (2 * k) * Real.cos x ^ 2 =
       π * k.centralBinom / 4 ^ k / (2 * k + 2) / 2 := by
-  set h : ℝ → ℝ := fun x => Real.sin x ^ (2 * k) * Real.cos x ^ 2 with hdef
-  have hcont : Continuous h := by
-    rw [hdef]
-    fun_prop
-  have hsymm : ∫ x in (0 : ℝ)..π / 2, h (π - x) = ∫ x in π / 2..π, h x := by
-    rw [intervalIntegral.integral_comp_sub_left]
-    congr 1 <;> ring
-  have hh : (fun x => h (π - x)) = h := funext fun x => by
-    simp only [h, Real.sin_pi_sub, Real.cos_pi_sub, neg_sq]
-  rw [hh] at hsymm
+  set h : ℝ → ℝ := fun x => Real.sin x ^ (2 * k) * Real.cos x ^ 2
+  have hcont : Continuous h := by fun_prop
+  have hsymm : ∫ x in (0 : ℝ)..π / 2, h x = ∫ x in π / 2..π, h x := by
+    have := intervalIntegral.integral_comp_sub_left h (a := 0) (b := π / 2) π
+    rw [sub_zero, sub_half] at this
+    simpa [h] using this
   have hadd := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
     (a := 0) (b := π / 2) (c := π) (f := h) (hcont.intervalIntegrable _ _)
     (hcont.intervalIntegrable _ _)

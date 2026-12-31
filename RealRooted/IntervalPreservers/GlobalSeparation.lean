@@ -76,19 +76,14 @@ theorem rooted_target_rescale (a b : ℝ) (hab : a < b) {p : ℝ[X]}
     IsRealRootedIn (Icc a b)
       (affineOutput (b - a)⁻¹ (-a / (b - a)) p) := by
   have hd : 0 < b - a := sub_pos.mpr hab
-  have h := hp.comp_C_mul_X_add_C (-a / (b - a)) (inv_ne_zero hd.ne')
-  apply h.mono
-  intro x hx
-  change 0 ≤ (b - a)⁻¹ * x + -a / (b - a) ∧
-    (b - a)⁻¹ * x + -a / (b - a) ≤ 1 at hx
-  have heq : (b - a)⁻¹ * x + -a / (b - a) = (x - a) / (b - a) := by
+  have h := hp.comp_C_mul_X_add_C_Icc_of_pos (-a / (b - a)) (inv_pos.2 hd)
+  have h0 : (0 - -a / (b - a)) / (b - a)⁻¹ = a := by
     field_simp
     ring
-  rw [heq] at hx
-  have h0 := mul_nonneg hx.1 hd.le
-  have h1 := mul_le_mul_of_nonneg_right hx.2 hd.le
-  rw [div_mul_cancel₀ _ hd.ne'] at h0 h1
-  constructor <;> linarith
+  have h1 : (1 - -a / (b - a)) / (b - a)⁻¹ = b := by
+    field_simp
+    ring
+  rwa [h0, h1] at h
 
 /-- A compact real target containing a nondegenerate segment admits the
 same rank-three separator, passing all other degrees (`t:sharp`, `n≥2`). -/

@@ -53,20 +53,14 @@ private theorem exists_kernel_neg {t w : ℝ} (ht : -1 < t ∧ t < 1) (hw : 1 < 
     ∃ β, (-1 < β ∧ β < 1) ∧ 1 - t ^ 2 + w * (t - β) < 0 := by
   obtain ⟨ht1, ht2⟩ := ht
   rcases lt_abs.mp hw with h | h
-  · have hw0 : 0 < w := by linarith
-    obtain ⟨ε, hε⟩ : ∃ ε, 2 * w * ε = (1 - t) * (w - 1 - t) :=
-      ⟨_, mul_div_cancel₀ _ (by positivity)⟩
+  · obtain ⟨ε, hε⟩ : ∃ ε, 2 * w * ε = (1 - t) * (w - 1 - t) :=
+      ⟨_, mul_div_cancel₀ _ (by linarith)⟩
     have hp := mul_pos (sub_pos.2 ht2) (show 0 < w - 1 - t by linarith)
-    have hε0 : 0 < ε := by nlinarith
-    have hε2 : ε < 2 := by nlinarith
-    exact ⟨1 - ε, ⟨by linarith, by linarith⟩, by nlinarith⟩
-  · have hw0 : w < 0 := by linarith
-    obtain ⟨ε, hε⟩ : ∃ ε, -2 * w * ε = (1 + t) * (t - 1 - w) :=
+    exact ⟨1 - ε, ⟨by nlinarith, by nlinarith⟩, by nlinarith⟩
+  · obtain ⟨ε, hε⟩ : ∃ ε, -2 * w * ε = (1 + t) * (t - 1 - w) :=
       ⟨_, mul_div_cancel₀ _ (by nlinarith)⟩
     have hp := mul_pos (show 0 < 1 + t by linarith) (show 0 < t - 1 - w by linarith)
-    have hε0 : 0 < ε := by nlinarith
-    have hε2 : ε < 2 := by nlinarith
-    exact ⟨-1 + ε, ⟨by linarith, by linarith⟩, by nlinarith⟩
+    exact ⟨-1 + ε, ⟨by nlinarith, by nlinarith⟩, by nlinarith⟩
 
 /-- Two interior roots around `t` that make `t` a root of the left output. -/
 private theorem exists_quadratic_root_pair (c a t : ℝ) (ht : -1 < t ∧ t < 1) :

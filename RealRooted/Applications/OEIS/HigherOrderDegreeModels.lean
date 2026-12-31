@@ -187,17 +187,13 @@ theorem rootMultiplicity_zero_polynomial (n : ℕ) :
     rw [hk, (polynomial_closed_pair k).1, rootMultiplicity_C_mul (even_coefficient_pos k).ne',
       ← sub_zero (X : ℝ[X]), ← map_zero C, rootMultiplicity_X_sub_C_pow]
   · have hk : (2 * k + 1) / 2 = k := by lia
-    have hq : (C ((k : ℝ) ^ 2 + (k : ℝ) + 1) * X + C (((k : ℝ) + 1) ^ 2)) ≠ 0 := by
-      intro h
-      have := congrArg (eval 0) h
-      simp only [eval_add, eval_mul, eval_C, eval_X, mul_zero, zero_add, eval_zero] at this
-      exact absurd this (by positivity)
+    have h0 : eval 0 (C ((k : ℝ) ^ 2 + (k : ℝ) + 1) * X + C (((k : ℝ) + 1) ^ 2)) ≠ 0 := by
+      simp only [eval_add, eval_mul, eval_C, eval_X, mul_zero, zero_add]
+      positivity
     have hX : (X : ℝ[X]) ^ k = (X - C 0) ^ k := by simp
-    rw [hk, polynomial_odd_eq, mul_comm, hX, rootMultiplicity_mul_X_sub_C_pow hq,
-      rootMultiplicity_eq_zero, zero_add]
-    rw [IsRoot.def]
-    simp only [eval_add, eval_mul, eval_C, eval_X, mul_zero, zero_add]
-    positivity
+    rw [hk, polynomial_odd_eq, mul_comm, hX,
+      rootMultiplicity_mul_X_sub_C_pow fun h => h0 (by rw [h, eval_zero]),
+      rootMultiplicity_eq_zero h0, zero_add]
 
 /-- The nonzero root `-(k+1)^2/(k^2+k+1)` of odd model row `2k+1`. -/
 noncomputable def oddRoot (k : ℕ) : ℝ := -(((k : ℝ) ^ 2 + (k : ℝ) + 1)⁻¹ * ((k : ℝ) + 1) ^ 2)

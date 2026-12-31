@@ -415,13 +415,9 @@ theorem exists_conj_factor_of_mem_interior (Q : ℝ[X]) (hN : Q.natDegree = 4)
       0 < u.im ∧ |a| < ‖u‖ ∧ ‖u‖ < |c| := by
   obtain ⟨a, c, u, hf, ha, hc, hu, hau, huc⟩ :=
     conjFactor_of_mem_interior Q hN hQ0 hreal hsym x hε hx
-  have ea : a = (a.re : ℂ) := Complex.ext (by simp) (by simp [ha])
-  have ec : c = (c.re : ℂ) := Complex.ext (by simp) (by simp [hc])
-  refine ⟨a.re, c.re, u, by rw [← ea, ← ec]; exact hf, hu, ?_, ?_⟩
-  · rw [← Real.norm_eq_abs, ← Complex.norm_real, ← ea]
-    exact hau
-  · rw [← Real.norm_eq_abs, ← Complex.norm_real, ← ec]
-    exact huc
+  obtain ⟨a, rfl⟩ : ∃ r : ℝ, a = r := ⟨a.re, Complex.ext (by simp) (by simp [ha])⟩
+  obtain ⟨c, rfl⟩ : ∃ r : ℝ, c = r := ⟨c.re, Complex.ext (by simp) (by simp [hc])⟩
+  exact ⟨a, c, u, hf, hu, by simpa using hau, by simpa using huc⟩
 
 /-- The phase of the upper central root has a nonzero derivative at each interior point. -/
 private theorem hasDerivAt_arg (Q : ℝ[X]) (hN : Q.natDegree = 4)
