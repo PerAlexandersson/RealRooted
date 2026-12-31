@@ -48,18 +48,14 @@ theorem IsFinitePFMultiplierSequence.reverse {d : ℕ} {w : ℕ → ℝ} (hpos :
     (h : IsFinitePFMultiplierSequence d w) :
     IsFinitePFMultiplierSequence d (fun k => w (d - k)) := by
   rw [isFinitePFMultiplierSequence_iff_jensen_isPF] at h ⊢
-  have hdeg : (jensenPolynomial d w).natDegree = d := by
-    apply le_antisymm (natDegree_jensenPolynomial_le d w)
-    apply le_natDegree_of_ne_zero
-    simpa using (hpos d le_rfl).ne'
-  have heq : jensenPolynomial d (fun k => w (d - k)) = (jensenPolynomial d w).reverse := by
-    ext k
-    rw [Polynomial.reverse, hdeg, coeff_reflect, coeff_jensenPolynomial, coeff_jensenPolynomial]
-    by_cases hk : k ≤ d
-    · simp [revAt_le hk, hk, Nat.choose_symm hk]
-    · simp [revAt_eq_self_of_lt (not_le.mp hk), hk]
-  rw [heq]
-  exact h.reverse
+  have hdeg : (jensenPolynomial d w).natDegree = d :=
+    natDegree_eq_of_le_of_coeff_ne_zero (natDegree_jensenPolynomial_le d w)
+      (by simpa using (hpos d le_rfl).ne')
+  convert h.reverse using 2
+  ext k
+  rw [coeff_reverse, hdeg, coeff_jensenPolynomial, coeff_jensenPolynomial]
+  by_cases hk : k ≤ d <;>
+    simp [revAt_le, revAt_eq_self_of_lt, hk, Nat.choose_symm, Nat.lt_of_not_le]
 
 namespace CoefficientMultiplier
 

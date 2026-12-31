@@ -326,13 +326,9 @@ private theorem wasserstein_set_eq {β : ℝ} (hβ : 0 < β) {ds : List ℕ} (hN
       hs.map natDegree = ds ∧ (∀ f ∈ fs, IsRealRootedIn (Icc (-1 : ℝ) 0) f) ∧
       (∀ h ∈ hs, IsRealRootedIn (Icc (-1 : ℝ) 0) h) ∧
       r = rootDistance (betaProductList β fs) (betaProductList β hs) / ds.sum} := by
-  ext r
-  refine exists₂_congr fun fs hs => ?_
-  constructor
-  · rintro ⟨hfd, hhd, hf, hh, rfl⟩
-    exact ⟨hfd, hhd, hf, hh, product_wasserstein_eq hβ hfd hhd hf hh hN⟩
-  · rintro ⟨hfd, hhd, hf, hh, rfl⟩
-    exact ⟨hfd, hhd, hf, hh, (product_wasserstein_eq hβ hfd hhd hf hh hN).symm⟩
+  refine Set.ext fun r => exists₂_congr fun fs hs => ?_
+  simp only [and_congr_right_iff]
+  exact fun hfd hhd hf hh => by rw [product_wasserstein_eq hβ hfd hhd hf hh hN]
 
 /-- **Theorem 3 of issue #2370, Wasserstein form.** Over all choices of `[-1, 0]`-rooted
 factors with prescribed degrees, the greatest Wasserstein distance between the empirical

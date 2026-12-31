@@ -57,18 +57,11 @@ private lemma endpoint_min_cos_integrableOn (c ε X : ℝ) :
       ψ ^ (-(1 / 2 : ℝ))) (Ioc 0 X) := by
   have hg : IntegrableOn (fun ψ : ℝ => ψ ^ (-(1 / 2 : ℝ))) (Ioc 0 X) :=
     (intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := X) (by norm_num)).1
-  refine hg.mono' ?_ ?_
-  · exact (by fun_prop : Measurable (fun ψ : ℝ => min (cos (c - (1 + ε) * ψ))
-      (cos (c - (1 - ε) * ψ)) * ψ ^ (-(1 / 2 : ℝ)))).aestronglyMeasurable
-  · refine (ae_restrict_iff' measurableSet_Ioc).2 (Filter.Eventually.of_forall ?_)
-    intro ψ hψ
-    have hp : 0 ≤ ψ ^ (-(1 / 2 : ℝ)) := rpow_nonneg hψ.1.le _
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hp]
-    have : |min (cos (c - (1 + ε) * ψ)) (cos (c - (1 - ε) * ψ))| ≤ 1 := by
-      rw [abs_le]; constructor
-      · exact le_min (neg_one_le_cos _) (neg_one_le_cos _)
-      · exact (min_le_left _ _).trans (cos_le_one _)
-    nlinarith
+  refine hg.mono' (by fun_prop) (ae_restrict_of_forall_mem measurableSet_Ioc fun ψ hψ => ?_)
+  have hp : 0 ≤ ψ ^ (-(1 / 2 : ℝ)) := rpow_nonneg hψ.1.le _
+  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hp]
+  exact mul_le_of_le_one_left hp (abs_le.2 ⟨le_min (neg_one_le_cos _) (neg_one_le_cos _),
+    (min_le_left _ _).trans (cos_le_one _)⟩)
 
 private lemma endpointCosineEnvelope_ofReal {c ε : ℝ} (hc0 : 0 ≤ c) (hc1 : c < π / 2)
     (hε0 : 0 < ε) (hε1 : ε < 1) :

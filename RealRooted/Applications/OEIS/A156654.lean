@@ -140,20 +140,13 @@ private theorem shiftedBinomialNumerator_eq (n : ℕ) (α b : ℝ) :
 private theorem reflect_eq_sum_C_mul_X_pow {d : ℕ} {h : ℝ[X]} (hh : h.natDegree ≤ d) :
     reflect d h = ∑ k ∈ Finset.range (d + 1), C (h.coeff k) * X ^ (d - k) := by
   ext i
-  rw [coeff_reflect, finsetSum_coeff]
-  simp only [coeff_C_mul_X_pow]
+  simp only [coeff_reflect, finsetSum_coeff, coeff_C_mul_X_pow]
   rcases le_or_gt i d with hi | hi
-  · rw [revAt_le hi, Finset.sum_eq_single (d - i)]
+  · rw [revAt_le hi, Finset.sum_eq_single_of_mem (d - i) (Finset.mem_range.2 (by lia))]
     · simp [Nat.sub_sub_self hi]
-    · intro k hk hne
-      have := Finset.mem_range.1 hk
-      exact ite_eq_right_iff.2 fun h => absurd h (by lia)
-    · intro hni
-      exact absurd (Finset.mem_range.2 (by lia)) hni
+    · exact fun k hk hne => ite_eq_right (by lia [Finset.mem_range.1 hk])
   · rw [revAt_eq_self_of_lt hi, coeff_eq_zero_of_natDegree_lt (by lia)]
-    refine (Finset.sum_eq_zero fun k hk => ite_eq_right_iff.2 fun h => absurd h ?_).symm
-    have := Finset.mem_range.1 hk
-    lia
+    exact (Finset.sum_eq_zero fun k hk => ite_eq_right (by lia [Finset.mem_range.1 hk])).symm
 
 /-- Reciprocity for canonical Euler numerators: the reflected numerator of `p` is the numerator
 of the values `(-1) ^ deg p p(-(m + 1))`. -/

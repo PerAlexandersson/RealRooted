@@ -463,15 +463,11 @@ private theorem testX_outputs {N : ℕ} {p₁ p₂ : CouplingDiagonal} (hp₁ : 
     ((C lam * p₂.linearMap N h + C v * (X * h)).natDegree ≤ N + 1 ∧
       (C lam * (C u * X * h) + p₁.linearMap N (X * h)).natDegree ≤ N + 1) := by
   have hXdeg : (X * h).natDegree ≤ N := natDegree_mul_le.trans (by simp; lia)
-  have hinter : Interl (C lam * h) (X * h) :=
-    ((interl_iff_interl_X_mul hh hh).mp hh.interl_self).C_mul_left_of_nonneg hlam.le
-  have hpf := coupling_outputs_isPFPolynomial hp₁ hp₂ hu hv (hh.const_mul hlam) hh.X_mul hinter
-    ((natDegree_C_mul_le _ _).trans hhN.le) hXdeg
-  have hdeg := natDegree_coupling_outputs_le p₁ p₂ u v (g := C lam * h)
-    ((natDegree_C_mul_le _ _).trans hhN.le) hXdeg
-  have heq : C u * X * (C lam * h) = C lam * (C u * X * h) := by ring
-  rw [p₂.linearMap_C_mul, heq] at hpf hdeg
-  exact ⟨hpf, hdeg⟩
+  have hgN : (C lam * h).natDegree ≤ N := (natDegree_C_mul_le _ _).trans hhN.le
+  rw [mul_left_comm (C lam), ← p₂.linearMap_C_mul]
+  exact ⟨coupling_outputs_isPFPolynomial hp₁ hp₂ hu hv (hh.const_mul hlam) hh.X_mul
+    (((interl_iff_interl_X_mul hh hh).mp hh.interl_self).C_mul_left_of_nonneg hlam.le) hgN hXdeg,
+    natDegree_coupling_outputs_le p₁ p₂ u v hgN hXdeg⟩
 
 /-- The perturbation `c + 1 / (k + 1)` converges to `c`. -/
 private theorem tendsto_add_eps (c : ℝ) :

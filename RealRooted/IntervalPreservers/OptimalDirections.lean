@@ -57,13 +57,9 @@ theorem optimalInput_of_tuple {n d : ℕ} (S : ℝ[X] →ₗ[ℝ] ℝ[X])
       (S (tupleInput w)).coeff d = (S (tupleInput v)).coeff d →
       coefficientSquares n (tupleInput w) ≤ coefficientSquares n (tupleInput v)) :
     OptimalInput n d S (tupleInput v) z := by
-  constructor
-  · intro a ha had har haz
-    obtain ⟨w, hw, hwi⟩ := exists_tupleInput n a har ha had
-    exact hw ▸ hL w hwi (hw.symm ▸ haz)
-  · intro a ha had har haz hmass
-    obtain ⟨w, hw, hwi⟩ := exists_tupleInput n a har ha had
-    exact hw ▸ hQ w hwi (hw.symm ▸ haz) (hw.symm ▸ hmass)
+  refine ⟨fun a ha had har haz => ?_, fun a ha had har haz hmass => ?_⟩ <;>
+    obtain ⟨w, rfl, hwi⟩ := exists_tupleInput n a har ha had
+  exacts [hL w hwi haz, hQ w hwi haz hmass]
 
 /-- Evaluation on the lower-degree factor is real linear (`t:main`). -/
 @[expose] def factorEvaluation (S : ℝ[X] →ₗ[ℝ] ℝ[X]) (q : ℝ[X]) (z : ℂ) (r : ℕ) :

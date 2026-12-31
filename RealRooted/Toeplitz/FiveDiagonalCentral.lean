@@ -479,17 +479,12 @@ theorem not_mem_bandedLimitSet_of_double_of_norm_eq (Q : ℂ[X]) (hN : Q.natDegr
       C Q.leadingCoeff * ((X - C R) * (X - C R) * (X - C s₁) * (X - C s₂)))
     (h₁₂ : ‖s₁‖ = ‖s₂‖) (hR : ‖s₁‖ ≠ ‖R‖) : x ∉ bandedLimitSet Q 2 := by
   rcases lt_or_gt_of_ne hR with h | h
-  · refine not_mem_bandedLimitSet_of_two_lt Q hN hQ x ![s₁, s₂, R, R] ?_
-      (m := (‖s₁‖ + ‖R‖) / 2) (by simp; linarith) (by simp; linarith) (by simp; linarith)
-      (by simp; linarith)
-    rw [hf, Fin.prod_univ_four]
-    simp only [Matrix.cons_val]
-    ring
-  · refine not_mem_bandedLimitSet_of_two_lt Q hN hQ x ![R, R, s₁, s₂] ?_
-      (m := (‖s₁‖ + ‖R‖) / 2) (by simp; linarith) (by simp; linarith) (by simp; linarith)
-      (by simp; linarith)
-    rw [hf, Fin.prod_univ_four]
-    simp only [Matrix.cons_val]
+  · refine not_mem_bandedLimitSet_of_two_lt Q hN hQ x ![s₁, s₂, R, R] ?_ (m := (‖s₁‖ + ‖R‖) / 2)
+      ?_ ?_ ?_ ?_ <;> simp only [Fin.prod_univ_four, Matrix.cons_val] <;>
+      first | linear_combination hf | linarith
+  · refine not_mem_bandedLimitSet_of_two_lt Q hN hQ x ![R, R, s₁, s₂] ?_ (m := (‖s₁‖ + ‖R‖) / 2)
+      ?_ ?_ ?_ ?_ <;> simp only [Fin.prod_univ_four, Matrix.cons_val] <;>
+      first | linear_combination hf | linarith
 
 /-- Complex conjugation permutes the roots of `Q - x X²` for real `Q` and `x`. -/
 private theorem exists_conj_equiv (Q : ℝ[X]) (hN : Q.natDegree = 4) (x : ℝ) (w : Fin 4 → ℂ)

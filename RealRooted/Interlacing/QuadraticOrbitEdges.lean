@@ -623,17 +623,13 @@ theorem measure_singleton_endpoint_eq_zero {ρ : ℝ} (hρ : 2 < ρ) {μ : Measu
     (hmom : ∀ k : ℕ, ∫ x, x ^ k ∂μ = quadraticOrbitLimitMoment ρ k) :
     μ {quadraticOrbitEndpoint ρ} = 0 := by
   set C := 2 * ((quadraticOrbitEndpoint ρ)⁻¹ / √(quadraticOrbitEdgeCurvature ρ)) + 1
-  have hlim : Tendsto (fun s : ℝ => C * (s * √s)) (𝓝[>] 0) (𝓝 0) := by
-    have h : Tendsto (fun s : ℝ => C * (s * √s)) (𝓝 0) (𝓝 (C * (0 * √0))) :=
-      tendsto_const_nhds.mul (tendsto_id.mul (Real.continuous_sqrt.tendsto 0))
-    rw [zero_mul, mul_zero] at h
-    exact h.mono_left nhdsWithin_le_nhds
+  have hlim : Tendsto (fun s : ℝ => C * (s * √s)) (𝓝[>] 0) (𝓝 0) :=
+    ((by fun_prop : Continuous fun s : ℝ => C * (s * √s)).tendsto' 0 0 (by simp)).mono_left
+      nhdsWithin_le_nhds
   have hle : μ.real {quadraticOrbitEndpoint ρ} ≤ 0 := ge_of_tendsto hlim (by
     filter_upwards [self_mem_nhdsWithin, eventually_measureReal_Icc_endpoint_le hρ hsupp hmom
       (C := C) (by linarith)] with s (hs0 : 0 < s) hs
-    have hmem : quadraticOrbitEndpoint ρ ∈
-        Icc (quadraticOrbitEndpoint ρ - s) (quadraticOrbitEndpoint ρ) := ⟨by linarith, le_rfl⟩
-    exact (measureReal_mono (μ := μ) (singleton_subset_iff.2 hmem)).trans hs)
+    exact hs.trans' (measureReal_mono (singleton_subset_iff.2 ⟨by linarith, le_rfl⟩)))
   exact (measureReal_eq_zero_iff (measure_ne_top μ _)).1 (le_antisymm hle measureReal_nonneg)
 
 /-- **No atom at the lower edge (issue #2114, §4).**  For `ρ > 2`, a probability measure on

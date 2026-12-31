@@ -345,15 +345,10 @@ private theorem pow_apply_X_pow_ray {Λ : Module.End ℝ ℝ[X]} {N : ℕ} {a b 
   | zero => simp [rayWeight]
   | succ j ih =>
       rw [pow_succ', mul_apply_eq_comp, ih, ← smul_eq_C_mul, map_smul, hΛ (n - j) (by lia),
-        smul_eq_C_mul, ← mul_assoc, ← C_mul, rayWeight_succ]
-      have hw : rayWeight a b n j * (((n - j : ℕ) : ℝ) * (a + b * (((n - j : ℕ) : ℝ) - 1))) =
-          rayWeight a b n j * (((n : ℝ) - j) * (a + b * ((n : ℝ) - 1 - j))) := by
-        rcases lt_trichotomy j n with h | rfl | h
-        · rw [Nat.cast_sub h.le]
-          ring
-        · simp
-        · simp [rayWeight_eq_zero h]
-      rw [hw, Nat.sub_sub]
+        smul_eq_C_mul, ← mul_assoc, ← C_mul, rayWeight_succ, Nat.sub_sub]
+      rcases le_or_gt j n with h | h
+      · rw [Nat.cast_sub h, sub_right_comm]
+      · simp [rayWeight_eq_zero h]
 
 private theorem coeff_finiteEndomorphismExp_X_pow_ray {Λ : Module.End ℝ ℝ[X]} {N : ℕ}
     {a b : ℝ}

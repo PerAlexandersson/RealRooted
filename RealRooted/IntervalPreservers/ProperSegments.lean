@@ -28,20 +28,12 @@ and supported on the source segment (`thm:interval`). -/
 theorem segmentTest_data (i j m : ℕ) (a b t : ℝ) (hab : a ≤ b) (ht : t ∈ Icc a b) :
     let p : ℂ[X] := (X - C (a : ℂ)) ^ i * (X - C (b : ℂ)) ^ j * (X - C (t : ℂ)) ^ m
     p.Monic ∧ p.natDegree = i + j + m ∧ Admissible (Icc a b) p := by
-  have hm := (((monic_X_sub_C (a : ℂ)).pow i).mul ((monic_X_sub_C (b : ℂ)).pow j)).mul
-    ((monic_X_sub_C (t : ℂ)).pow m)
-  have hd : ((X - C (a : ℂ)) ^ i * (X - C (b : ℂ)) ^ j *
-      (X - C (t : ℂ)) ^ m).natDegree = i + j + m := by
-    rw [(((monic_X_sub_C (a : ℂ)).pow i).mul ((monic_X_sub_C (b : ℂ)).pow j)).natDegree_mul
-      ((monic_X_sub_C (t : ℂ)).pow m),
-      ((monic_X_sub_C (a : ℂ)).pow i).natDegree_mul ((monic_X_sub_C (b : ℂ)).pow j)]
-    simp
+  dsimp only
   have hr := (((IsRealRootedIn.X_sub_C (S := Icc a b) (r := a) ⟨le_rfl, hab⟩).pow i).mul
     ((IsRealRootedIn.X_sub_C (S := Icc a b) (r := b) ⟨hab, le_rfl⟩).pow j)).mul
     ((IsRealRootedIn.X_sub_C ht).pow m)
-  have hc := (admissible_complexify_iff (Icc a b) _).mpr (Or.inr hr)
-  refine ⟨hm, hd, ?_⟩
-  simpa [complexify] using hc
+  refine ⟨by monicity!, by simp [natDegree_mul, X_sub_C_ne_zero], ?_⟩
+  simpa [complexify] using (admissible_complexify_iff (Icc a b) _).mpr (Or.inr hr)
 
 /-- Theorem 1.1 on `[a,b]`, allowing arbitrary nonzero complex input
 scalars and every proper real target. Degree zero and zero outputs are

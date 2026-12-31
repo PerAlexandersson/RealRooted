@@ -394,17 +394,11 @@ private theorem ratio_pos {R : ℝ} (hR : 0 < R) {N : ℕ → ℝ} (hsign : ∀ 
   have h0 := hsign m
   have h1 := hsign (m + 1)
   have h2 := hsign (m + 2)
-  have s0 := hstep m
-  have s1 := hstep (m + 1)
-  rw [pow_succ] at h1 ⊢
-  rw [pow_succ, pow_succ] at h2
-  rcases Nat.even_or_odd m with hm | hm
-  · rw [hm.neg_one_pow] at h0 h1 h2 ⊢
-    have hNm : 0 < N m := by nlinarith
-    nlinarith [mul_pos hNm s1, mul_nonneg (by linarith : 0 ≤ -N (m + 1)) s0.le]
-  · rw [hm.neg_one_pow] at h0 h1 h2 ⊢
-    have hN1 : 0 < N (m + 1) := by nlinarith
-    nlinarith [mul_nonneg (by linarith : 0 ≤ -N m) s1.le, mul_pos hN1 s0]
+  rcases Nat.even_or_odd m with hm | hm <;> simp only [pow_succ, hm.neg_one_pow] at h0 h1 h2 ⊢
+  · have hNm : 0 < N m := by nlinarith [hstep m]
+    nlinarith [mul_pos hNm (hstep (m + 1)), mul_nonneg (by linarith : 0 ≤ -N (m + 1)) (hstep m).le]
+  · have hN1 : 0 < N (m + 1) := by nlinarith [hstep m]
+    nlinarith [mul_nonneg (by linarith : 0 ≤ -N m) (hstep (m + 1)).le, mul_pos hN1 (hstep m)]
 
 end Positivity
 
@@ -489,14 +483,10 @@ private theorem negativeConeCorner_succ_eq {A B δ x : ℝ} (hA : A ≠ 0) (m : 
           ((negativeConeSexticReal A B δ - C x * X ^ 3 : ℝ[X]) : PowerSeries ℝ))⁻¹ *
         PowerSeries.coeff (m + 2) (PowerSeries.C (-A)⁻¹ *
           ((negativeConeSexticReal A B δ - C x * X ^ 3 : ℝ[X]) : PowerSeries ℝ))⁻¹)) := by
-  set f := negativeConeSexticReal A B δ - C x * X ^ 3 with hf
-  have hf0 : f.coeff 0 = -A := coeff_zero_negativeCone_sub A B δ x
-  have hNg (k : ℕ) : PowerSeries.coeff k (PowerSeries.C (-A)⁻¹ * (f : PowerSeries ℝ))⁻¹ =
-      PowerSeries.coeff k (f : PowerSeries ℝ)⁻¹ * (-A) := by
-    rw [PowerSeries.mul_inv_rev, PowerSeries.C_inv, inv_inv, PowerSeries.coeff_mul_C]
-  rw [negativeConeCorner, ← hf, det_laurentSection_bandedSymbol_two f
-    (by rw [hf0]; exact neg_ne_zero.mpr hA) m, hf0, hNg, hNg, hNg]
-  rw [show (-A) ^ (m + 3) = (-1) ^ (m + 1) * A ^ (m + 1) * A ^ 2 by rw [neg_pow]; ring]
+  rw [negativeConeCorner, det_laurentSection_bandedSymbol_two _
+    ((coeff_zero_negativeCone_sub A B δ x).trans_ne (neg_ne_zero.mpr hA)) m,
+    coeff_zero_negativeCone_sub, neg_pow A (m + 3)]
+  simp only [PowerSeries.mul_inv_rev, PowerSeries.C_inv, inv_inv, PowerSeries.coeff_mul_C]
   ring
 
 /-- **Positivity of the corner minors from the separation premise** (RealRooted issue #2157,

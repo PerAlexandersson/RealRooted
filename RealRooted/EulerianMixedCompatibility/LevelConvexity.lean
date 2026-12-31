@@ -49,15 +49,10 @@ theorem splits_sub_C_of_le_of_le {p : ℝ[X]} {a b s : ℝ} (ha : (p - C a).Spli
   obtain ⟨hb1, hb2⟩ := hb.2 t
   simp only [eval_laguerreForm, eval_secondLaguerreForm, derivative_sub, derivative_C,
     sub_zero, eval_sub, eval_C] at ha1 ha2 hb1 hb2 ⊢
-  have hs1 : 0 ≤ s - a := sub_nonneg.2 has
-  have hs2 : 0 ≤ b - s := sub_nonneg.2 hsb
-  constructor
-  · rcases le_total 0 ((derivative (derivative p)).eval t) with h | h
-    · nlinarith [mul_nonneg hs1 h]
-    · nlinarith [mul_nonneg hs2 (neg_nonneg.2 h)]
-  · rcases le_total 0 ((derivative (derivative (derivative (derivative p)))).eval t) with h | h
-    · nlinarith [mul_nonneg hs2 h]
-    · nlinarith [mul_nonneg hs1 (neg_nonneg.2 h)]
+  rcases le_total 0 ((derivative (derivative p)).eval t) with h | h <;>
+    rcases le_total 0 ((derivative (derivative (derivative (derivative p)))).eval t)
+      with h' | h' <;>
+    constructor <;> nlinarith
 
 /-- A level capacity is determined by its two endpoints: for `a ≤ b`, every shift in `[a, b]`
 splits as soon as the two endpoint shifts split. -/

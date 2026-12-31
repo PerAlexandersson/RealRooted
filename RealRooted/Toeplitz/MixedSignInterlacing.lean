@@ -117,18 +117,14 @@ theorem mixedSignCharpoly_turan (a β x : ℝ) (n : ℕ) :
       mixedSignFirstCorner a β x (n + 1) * mixedCorner a β x (n + 1) := by
   have h := det_laurentSection_condensation (mixedSignShifted a β x) n
   have hL : laurentSection (fun k => mixedSignShifted a β x (k - 1)) (n + 1) =
-      -laurentSection (bandedSymbol (mixedSignSextic a β - C x * X ^ 3) 2) (n + 1) := by
-    ext i j
-    rw [Matrix.neg_apply]
-    exact mixedSignShifted_sub_one a β x _
-  rw [hL, Matrix.det_neg, det_mixedSign_transposedCorner] at h
+      -laurentSection (bandedSymbol (mixedSignSextic a β - C x * X ^ 3) 2) (n + 1) :=
+    Matrix.ext fun i j => mixedSignShifted_sub_one a β x _
+  rw [hL, Matrix.det_neg, det_mixedSign_transposedCorner, Fintype.card_fin,
+    ← mixedSignFirstCorner] at h
   simp only [mixedSignCharpoly, eval_charpoly_mixedSign]
-  rw [mixedSignFirstCorner]
-  have hs : ((-1 : ℝ) ^ (n + 1)) * (-1) ^ Fintype.card (Fin (n + 1)) = 1 := by
-    rw [Fintype.card_fin, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
-  linear_combination -h +
-    ((laurentSection (bandedSymbol (mixedSignSextic a β - C x * X ^ 3) 2) (n + 1)).det *
-      mixedCorner a β x (n + 1)) * hs
+  have hs : (-1 : ℝ) ^ (n + 1) * (-1) ^ (n + 1) = 1 := by
+    rw [← pow_add, Even.neg_one_pow ⟨_, rfl⟩]
+  linear_combination -h + (mixedSignFirstCorner a β x (n + 1) * mixedCorner a β x (n + 1)) * hs
 
 private theorem neg_one_zpow_mul_bandedSymbol_mixed (a β x : ℝ) (k : ℤ) :
     (-1 : ℝ) ^ k * bandedSymbol (mixedSignSextic a β - C x * X ^ 3) 2 k =
@@ -141,19 +137,15 @@ theorem mixedSignFirstCorner_neg (a β x : ℝ) (n : ℕ) :
     mixedSignFirstCorner a β (-x) n = mixedSignFirstCorner a β x n := by
   set D : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal fun i => (-1) ^ (i : ℕ) with hD
   have hDD : D.det * D.det = 1 := by
-    rw [hD, Matrix.det_diagonal, ← Finset.prod_mul_distrib]
-    exact Finset.prod_eq_one fun i _ => by
-      rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
+    simp [hD, Matrix.det_diagonal, ← Finset.prod_mul_distrib, ← pow_add]
   have hM : laurentSection (bandedSymbol (mixedSignSextic a β - C (-x) * X ^ 3) 2) n =
-      D * laurentSection (bandedSymbol (mixedSignSextic a β - C x * X ^ 3) 2) n * D := by
-    ext i j
-    rw [hD, Matrix.mul_diagonal, Matrix.diagonal_mul, laurentSection, laurentSection,
-      mul_comm _ ((-1 : ℝ) ^ (j : ℕ)), ← mul_assoc, mul_comm ((-1 : ℝ) ^ (j : ℕ)),
-      neg_one_pow_mul_neg_one_pow]
-    exact (neg_one_zpow_mul_bandedSymbol_mixed a β x _).symm
-  rw [mixedSignFirstCorner, mixedSignFirstCorner, hM, Matrix.det_mul, Matrix.det_mul]
-  linear_combination
-    (laurentSection (bandedSymbol (mixedSignSextic a β - C x * X ^ 3) 2) n).det * hDD
+      D * laurentSection (bandedSymbol (mixedSignSextic a β - C x * X ^ 3) 2) n * D :=
+    Matrix.ext fun i j => by
+      rw [hD, Matrix.mul_diagonal, Matrix.diagonal_mul, laurentSection, laurentSection,
+        ← neg_one_zpow_mul_bandedSymbol_mixed, ← neg_one_pow_mul_neg_one_pow]
+      ring
+  rw [mixedSignFirstCorner, mixedSignFirstCorner, hM, Matrix.det_mul, Matrix.det_mul,
+    mul_right_comm, hDD, one_mul]
 
 end Condensation
 
@@ -234,12 +226,8 @@ private theorem mixedSignFirstCorner_succ_eq {a β x : ℝ} (ha : a ≠ 0) (m : 
           ((mixedSignSextic a β - C x * X ^ 3 : ℝ[X]) : PowerSeries ℝ))⁻¹)) := by
   set f := mixedSignSextic a β - C x * X ^ 3 with hf
   have hf0 : f.coeff 0 = -a := by simp [hf, mixedSignSextic]
-  have hNg (k : ℕ) : PowerSeries.coeff k (PowerSeries.C (-a)⁻¹ * (f : PowerSeries ℝ))⁻¹ =
-      PowerSeries.coeff k (f : PowerSeries ℝ)⁻¹ * (-a) := by
-    rw [PowerSeries.mul_inv_rev, PowerSeries.C_inv, inv_inv, PowerSeries.coeff_mul_C]
-  rw [mixedSignFirstCorner, ← hf, det_laurentSection_bandedSymbol_two f
-    (by rw [hf0]; exact neg_ne_zero.mpr ha) m, hf0, hNg, hNg, hNg]
-  rw [show (-a) ^ (m + 3) = (-1) ^ (m + 1) * a ^ (m + 1) * a ^ 2 by rw [neg_pow]; ring]
+  rw [mixedSignFirstCorner, ← hf, det_laurentSection_bandedSymbol_two f (hf0 ▸ neg_ne_zero.2 ha) m]
+  simp only [hf0, PowerSeries.mul_inv_rev, PowerSeries.C_inv, inv_inv, PowerSeries.coeff_mul_C]
   ring
 
 /-- The normalized reciprocal of `z³ (b₀(z) - x)`, as a power series. -/

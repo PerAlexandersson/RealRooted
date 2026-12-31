@@ -161,15 +161,11 @@ theorem exists_generatingFunction_eq_exp_mul_tprod {d : ℕ → ℝ} (hd : d 0 =
       ∀ z : ℂ, generatingFunction d z = Complex.exp (c * z) * ∏' i, (1 + (γ i : ℂ) * z) := by
   obtain ⟨c, γ, hc, hγ, hsum, hmk, hrep⟩ := exists_params_hasSum hd hs
   refine ⟨c, γ, hc, hγ, hsum, hmk, fun z => ?_⟩
-  have hg : AnalyticOnNhd ℂ
-      (fun z : ℂ => Complex.exp (c * z) * ∏' i, (1 + (γ i : ℂ) * z)) Set.univ := by
-    simpa only [Complex.ofReal_one, pow_zero, one_mul] using
+  refine (analyticOnNhd_generatingFunction hd hs).eqOn_of_preconnected_of_eventuallyEq
+    (by simpa only [Complex.ofReal_one, pow_zero, one_mul] using
       IsLaguerrePolya.analyticOnNhd (IsLaguerrePolyaTypeI.toLaguerrePolya
-        (isLaguerrePolyaTypeI_product (c := 1) zero_le_one 0 hc hγ hsum))
-  refine (analyticOnNhd_generatingFunction hd hs).eqOn_of_preconnected_of_eventuallyEq hg
-    isPreconnected_univ (Set.mem_univ 0) ?_ (Set.mem_univ z)
-  filter_upwards [hrep] with w hw
-  exact hw.tsum_eq
+        (isLaguerrePolyaTypeI_product (c := 1) zero_le_one 0 hc hγ hsum)))
+    isPreconnected_univ (Set.mem_univ 0) (hrep.mono fun w hw => hw.tsum_eq) (Set.mem_univ z)
 
 /-! ### Moments -/
 

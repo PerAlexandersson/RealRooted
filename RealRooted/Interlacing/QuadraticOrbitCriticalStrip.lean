@@ -99,18 +99,13 @@ private lemma rhoStar_bounds :
       0 < quadraticOrbitRhoStar := by
   have hpi := Real.pi_gt_three
   have h1 : π / 4 + 1 / 2 < π / 2 := by linarith
-  refine ⟨h1, Real.cos_pos_of_mem_Ioo ⟨by linarith, h1⟩, ?_, ?_⟩
-  swap
-  · rw [quadraticOrbitRhoStar]
-    have := Real.sin_pos_of_pos_of_lt_pi (x := π / 4 + 1 / 2) (by positivity) (by linarith)
-    positivity
   have hs := Real.sin_lt_sin_of_lt_of_le_pi_div_two (x := π / 4) (y := π / 4 + 1 / 2)
     (by linarith) h1.le (by linarith)
   rw [Real.sin_pi_div_four] at hs
   have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   have h3 : 0 < √2 := by positivity
-  rw [quadraticOrbitRhoStar]
-  nlinarith
+  simp only [quadraticOrbitRhoStar]
+  exact ⟨h1, Real.cos_pos_of_mem_Ioo ⟨by linarith, h1⟩, by nlinarith, by linarith⟩
 
 /-- `arctan (ρ / δ) = arcsin (ρ / 2)` for `0 ≤ ρ < 2`, `δ = √(4 - ρ²)`. -/
 private lemma arctan_div_sqrt_eq {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ2 : ρ < 2) :

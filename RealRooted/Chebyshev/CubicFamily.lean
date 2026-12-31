@@ -989,15 +989,11 @@ theorem variation_le_of_region {c : ℝ} (hc : 0 < c)
   have hr2 : Real.sqrt c ^ 2 = c := Real.sq_sqrt hc.le
   rw [variation]
   split_ifs with h4
-  · have he : 4 * (c + 4) * (1 / (2 * Real.sqrt c) - 1 / (c + 4)) =
-        2 * (c + 4) / Real.sqrt c - 4 := by
-      field_simp
-      ring
-    rw [he, sub_le_iff_le_add, div_le_iff₀ hr0]
+  · rw [mul_sub, mul_one_div, mul_one_div, mul_div_cancel_right₀ _ (by positivity),
+      sub_le_iff_le_add, div_le_iff₀ (by positivity)]
     nlinarith
   · have hr : 2 ≤ Real.sqrt c := by nlinarith
-    have he : 4 * (c + 4) * (1 / (c + 4)) = 4 := by field_simp
-    rw [he]
+    rw [mul_assoc, mul_one_div_cancel (by positivity), mul_one]
     nlinarith [Real.pi_gt_three]
 
 /-- Every `c ≥ 1` belongs to the parameter region (3). -/

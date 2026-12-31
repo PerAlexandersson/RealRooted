@@ -192,16 +192,12 @@ private lemma num_roots_of_cert_of_list {θ : ℝ} {a lam : Fin k → ℝ} (hk :
     (∀ i, (num θ a lam n).rootMultiplicity (z i) = 1) ∧
       ∀ w ∈ (num θ a lam n).aroots ℂ, w.re < 0 ∨ ∃ i, w = z i := by
   obtain ⟨hcard, haxis⟩ := card_aroots_num_re_pos_of_cert hk hθ hθ2 ha hlam hcert
-  have hP : num θ a lam n ≠ 0 :=
-    leadingCoeff_ne_zero.mp (num_natDegree_and_leadingCoeff_pos hk hθ2 ha hlam n).2.ne'
-  have hF := filter_aroots_eq_of_card hP hcard hz hpos hroot
+  have hF := filter_aroots_eq_of_card (leadingCoeff_ne_zero.mp
+    (num_natDegree_and_leadingCoeff_pos hk hθ2 ha hlam n).2.ne') hcard hz hpos hroot
   refine ⟨rootMultiplicity_eq_one_of_filter hz hpos hF, fun w hw ↦ ?_⟩
-  rcases lt_or_gt_of_ne (haxis w hw) with hneg | hre
-  · exact Or.inl hneg
-  · have hmem : w ∈ (Finset.univ.val.map fun i ↦ (z i : ℂ)) :=
-      hF ▸ Multiset.mem_filter.mpr ⟨hw, hre⟩
-    obtain ⟨i, -, rfl⟩ := Multiset.mem_map.mp hmem
-    exact Or.inr ⟨i, rfl⟩
+  refine (lt_or_gt_of_ne (haxis w hw)).imp_right fun hre ↦ ?_
+  have hmem : w ∈ Finset.univ.val.map fun i ↦ (z i : ℂ) := hF ▸ Multiset.mem_filter.mpr ⟨hw, hre⟩
+  exact (Multiset.mem_map.mp hmem).imp fun i hi ↦ hi.2.symm
 
 /-- **Exact root location** (issue #2736, Section 2, target theorem): under the boundary
 certificate, `T_{n+1} = num θ a lam n` has `n` positive zeros `z 0 < ⋯ < z (n - 1)`, all

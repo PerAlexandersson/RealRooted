@@ -532,14 +532,10 @@ theorem strictInterl_inverse_shift {w s : ι → ℝ} {h : ℝ}
   have hdeg : (inverse w s hsum (X * S.comp (X + C h))).natDegree =
       (inverse w s hsum S).natDegree + 1 := by
     rw [natDegree_inverse, natDegree_inverse, natDegree_shift_mul_eq hS0]
-  have hq0 : inverse w s hsum S ≠ 0 := by
-    simpa only [map_zero] using (inverse w s hsum).injective.ne hS0
-  have hp0 : inverse w s hsum (X * S.comp (X + C h)) ≠ 0 :=
-    ne_zero_of_natDegree_gt (n := 0) (by lia)
-  refine (strictInterl_of_allComboRealRooted hq0 hall.left_splits hp0 hall.right_splits hall
-    (Or.inl hdeg.symm)).resolve_right fun hpq => ?_
-  have := hpq.natDegree_le
-  lia
+  refine (strictInterl_of_allComboRealRooted
+    (by simpa only [map_zero] using (inverse w s hsum).injective.ne hS0) hall.left_splits
+    (ne_zero_of_natDegree_gt (n := 0) (by lia)) hall.right_splits hall
+    (Or.inl hdeg.symm)).resolve_right fun hpq => absurd hpq.natDegree_le (by lia)
 
 /-- The zero-aware local edge `A⁻¹ S ≼ A⁻¹ (X * S(X + h))` for every mesh-`h` PF input. -/
 theorem interl_inverse_shift {w s : ι → ℝ} {h : ℝ}

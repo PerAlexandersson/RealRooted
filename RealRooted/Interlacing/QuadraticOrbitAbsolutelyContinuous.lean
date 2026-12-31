@@ -120,17 +120,13 @@ private lemma Ioo_eq_iUnion {b : ℝ} (hb : 0 < b) :
     Ioo 0 b = ⋃ n : ℕ, Ioc (b / ((n : ℝ) + 2)) (b - b / ((n : ℝ) + 2)) := by
   ext y
   simp only [mem_Ioo, mem_iUnion, mem_Ioc]
-  constructor
-  · rintro ⟨hy0, hyb⟩
-    have hm : 0 < min y (b - y) := lt_min hy0 (by linarith)
+  refine ⟨fun ⟨hy0, hyb⟩ => ?_, fun ⟨n, h1, h2⟩ => ?_⟩
+  · have hm : 0 < min y (b - y) := lt_min hy0 (by linarith)
     obtain ⟨n, hn⟩ := exists_nat_gt (b / min y (b - y))
-    rw [div_lt_iff₀ hm] at hn
-    have hlt : b / ((n : ℝ) + 2) < min y (b - y) := by
-      rw [div_lt_iff₀ (by positivity)]
-      nlinarith
+    have hlt : b / ((n : ℝ) + 2) < min y (b - y) :=
+      (div_lt_iff₀ (by positivity)).2 (by nlinarith [(div_lt_iff₀ hm).1 hn])
     exact ⟨n, by linarith [min_le_left y (b - y)], by linarith [min_le_right y (b - y)]⟩
-  · rintro ⟨n, h1, h2⟩
-    have : 0 < b / ((n : ℝ) + 2) := by positivity
+  · have : 0 < b / ((n : ℝ) + 2) := by positivity
     exact ⟨by linarith, by linarith⟩
 
 /-- Lebesgue-almost every point differs from `0` and `b(ρ)`. -/

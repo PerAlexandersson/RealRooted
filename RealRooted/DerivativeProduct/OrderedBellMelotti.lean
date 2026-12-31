@@ -263,19 +263,11 @@ private theorem strictMono_logistic : StrictMono logistic := by
 
 private theorem image_logistic : logistic '' univ = Ioo 0 1 := by
   ext t
-  simp only [image_univ, mem_range, mem_Ioo]
-  constructor
+  simp only [image_univ, mem_range, mem_Ioo, logistic]
+  refine ⟨?_, fun ⟨h0, h1⟩ => ⟨Real.log (t / (1 - t)), ?_⟩⟩
   · rintro ⟨u, rfl⟩
-    have := Real.exp_pos u
-    simp only [logistic]
-    constructor
-    · positivity
-    · rw [div_lt_one (by positivity)]
-      linarith
-  · rintro ⟨h0, h1⟩
-    refine ⟨Real.log (t / (1 - t)), ?_⟩
-    have h2 : 0 < 1 - t := by linarith
-    simp only [logistic, Real.exp_log (div_pos h0 h2)]
+    exact ⟨by positivity, (div_lt_one (by positivity)).2 (by linarith [Real.exp_pos u])⟩
+  · rw [Real.exp_log (div_pos h0 (by linarith))]
     field_simp
     ring
 

@@ -152,21 +152,12 @@ private theorem neg_one_zpow_mul_bandedSymbol (A B δ x : ℝ) (k : ℤ) :
 /-- **Checkerboard symmetry.** The corner minors are even in `x`. -/
 theorem negativeConeCorner_neg (A B δ x : ℝ) (n : ℕ) :
     negativeConeCorner A B δ (-x) n = negativeConeCorner A B δ x n := by
-  set D : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal fun i => (-1) ^ (i : ℕ) with hD
-  have hDD : D.det * D.det = 1 := by
-    rw [hD, Matrix.det_diagonal, ← Finset.prod_mul_distrib]
-    exact Finset.prod_eq_one fun i _ => by
-      rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
-  have hM : laurentSection (bandedSymbol (negativeConeSexticReal A B δ - C (-x) * X ^ 3) 2) n =
-      D * laurentSection (bandedSymbol (negativeConeSexticReal A B δ - C x * X ^ 3) 2) n * D := by
-    ext i j
-    rw [hD, Matrix.mul_diagonal, Matrix.diagonal_mul, laurentSection, laurentSection,
-      mul_comm _ ((-1 : ℝ) ^ (j : ℕ)), ← mul_assoc, mul_comm ((-1 : ℝ) ^ (j : ℕ)),
-      neg_one_pow_mul_neg_one_pow]
-    exact (neg_one_zpow_mul_bandedSymbol A B δ x _).symm
-  rw [negativeConeCorner, negativeConeCorner, hM, Matrix.det_mul, Matrix.det_mul]
-  linear_combination
-    (laurentSection (bandedSymbol (negativeConeSexticReal A B δ - C x * X ^ 3) 2) n).det * hDD
+  have h := laurentSection_geometric
+    (bandedSymbol (negativeConeSexticReal A B δ - C x * X ^ 3) 2) n (-1) (by norm_num)
+  simp only [neg_one_zpow_mul_bandedSymbol] at h
+  rw [negativeConeCorner, negativeConeCorner, h, Matrix.det_mul, Matrix.det_mul,
+    Matrix.det_diagonal, Matrix.det_diagonal, mul_right_comm, ← Finset.prod_mul_distrib]
+  simp
 
 private theorem map_negativeConeSexticReal (A B δ : ℝ) :
     (negativeConeSexticReal A B δ).map Complex.ofRealHom = negativeConeSextic A B δ := by
