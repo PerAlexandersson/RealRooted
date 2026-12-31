@@ -98,19 +98,15 @@ theorem squareCharKernel_add_four (p q : ℝ[X]) (n : ℕ) :
     squareCharKernel p q (n + 4) = 2 * p * squareCharKernel p q (n + 3) -
       (p ^ 2 + 2 * q) * squareCharKernel p q (n + 2) +
       2 * p * q * squareCharKernel p q (n + 1) - q ^ 2 * squareCharKernel p q n := by
-  apply Polynomial.funext
-  intro x
+  refine Polynomial.funext fun x => ?_
   have h (m : ℕ) : (squareCharKernel p q (m + 2)).eval x =
       ((m : ℝ) + 3) / (m + 2) * p.eval x * (squareCharKernel p q (m + 1)).eval x -
         ((m : ℝ) + 4) / (m + 2) * q.eval x * (squareCharKernel p q m).eval x := by
     simp [squareCharKernel]
-  have h2 := h n
-  have h3 := h (n + 1)
-  have h4 := h (n + 2)
-  push_cast at h2 h3 h4
   simp only [eval_sub, eval_add, eval_mul, eval_pow, eval_ofNat]
-  rw [show n + 4 = n + 2 + 2 from rfl, h4, show n + 2 + 1 = n + 1 + 2 from rfl,
-    show n + 3 = n + 1 + 2 from rfl, h3, show n + 1 + 1 = n + 2 from rfl, h2]
+  rw [show n + 4 = n + 2 + 2 from rfl, h (n + 2), show n + 2 + 1 = n + 1 + 2 from rfl,
+    show n + 3 = n + 1 + 2 from rfl, h (n + 1), show n + 1 + 1 = n + 2 from rfl, h n]
+  push_cast
   field_simp
   ring
 

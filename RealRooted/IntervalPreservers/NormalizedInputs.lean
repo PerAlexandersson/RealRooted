@@ -142,13 +142,9 @@ theorem normalize_with_kernel_criterion (n : ℕ) (J : Set ℝ) (hJ : IsCompact 
         (S (input u) ≠ 0 → ((S (input u)).coeff d)⁻¹ • S (input u) ∈
           convexHull ℝ {p | ∃ j : Fin (n + 1), S (endpoint n j) ≠ 0 ∧
             p = ((S (endpoint n j)).coeff d)⁻¹ • S (endpoint n j)}) := by
-  obtain ⟨s, hs, d, S, hcompat, hnorm, hrealtests⟩ :=
-    exists_normalized_real_operator_with_tests n J hJ T hrank htest
-  refine ⟨s, hs, d, S, hcompat, hnorm, hrealtests, fun u hn hu => ⟨?_, ?_⟩⟩
-  · rw [hnorm.input_killed_iff u hn hu]
-    have h := congrArg (· = 0) (hcompat (input u))
-    simpa [complexify, hs] using h
-  · exact hnorm.input_mem_convexHull u hn hu
+  obtain ⟨s, hs, d, S, k, h, r⟩ := exists_normalized_real_operator_with_tests n J hJ T hrank htest
+  refine ⟨s, hs, d, S, k, h, r, fun u h1 h2 => ⟨?_, h.input_mem_convexHull u h1 h2⟩⟩
+  simpa [h.input_killed_iff u h1 h2, complexify, hs] using congrArg (· = 0) (k (input u))
 
 end
 

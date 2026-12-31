@@ -415,14 +415,10 @@ theorem negativeConeCharpoly_strictInterlacing {A B δ : ℝ} (hA : 0 < A) (hB :
         (∀ i, (negativeConeCharpoly A B δ n).IsRoot (t i)) ∧
         ∀ i : Fin n, s i.castSucc < t i ∧ t i < s i.succ := by
   refine strictInterlacing_of_turan (p := negativeConeCharpoly A B δ) (by positivity)
-    (fun m => Matrix.charpoly_monic _)
-    (fun m => by simp [negativeConeCharpoly]) (fun m y hy =>
-      abs_lt_of_isRoot_negativeConeCharpoly hA hB hδ m hy) (fun m y hy => ?_) n
-  have h1 := negativeConeCorner_pos_of_abs_lt hA hB hδ (fun x hx hxL => (hsep x hx hxL).1) hy
-    (m + 1)
-  have h2 := negativeConeCorner_pos_of_abs_lt hB hA hδ (fun x hx hxL => (hsep x hx hxL).2)
-    hy (m + 1)
-  have h := negativeConeCharpoly_turan A B δ y m
-  nlinarith [mul_pos h1 h2]
+    (fun m => Matrix.charpoly_monic _) (fun m => by simp [negativeConeCharpoly])
+    (fun m y hy => abs_lt_of_isRoot_negativeConeCharpoly hA hB hδ m hy) (fun m y hy => ?_) n
+  have h1 := negativeConeCorner_pos_of_abs_lt hA hB hδ (hsep · · · |>.1) hy (m + 1)
+  have h2 := negativeConeCorner_pos_of_abs_lt hB hA hδ (hsep · · · |>.2) hy (m + 1)
+  nlinarith [mul_pos h1 h2, negativeConeCharpoly_turan A B δ y m]
 
 end RealRooted.Toeplitz

@@ -700,17 +700,13 @@ theorem IsQuadraticDifferentialOrbit.nonreal_root_of_limitMoment_neg (hρ : 0 �
       ∃ z : ℂ, ((P n).map Complex.ofRealHom).eval z = 0 ∧ z.im ≠ 0 := by
   obtain ⟨N, hN⟩ := eventually_atTop.1 ((hP.tendsto_signedNewtonSum_div k).eventually_lt_const hk)
   refine ⟨N, fun n hn => ?_⟩
-  by_contra hcon
-  push Not at hcon
-  have hsplit : (P n).Splits := Polynomial.splits_of_all_roots_real hcon
+  by_contra! hcon
   have hnonneg : 0 ≤ (-1) ^ k * newtonSum (P n) k := by
-    rw [newtonSum_eq_roots_powerSum hsplit, Multiset.powerSum, ← Multiset.sum_map_mul_left]
-    refine Multiset.sum_nonneg fun x hx => ?_
-    obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 hx
-    rw [← neg_pow]
-    exact pow_nonneg (neg_nonneg.2
-      (roots_nonpos_of_hasNonnegCoeffs (hP.hasNonnegCoeffs hρ hγ n) r hr)) k
-  have := div_nonneg hnonneg (pow_nonneg (Nat.cast_nonneg n) (k + 1))
-  linarith [hN n hn]
+    rw [newtonSum_eq_roots_powerSum (splits_of_all_roots_real hcon), Multiset.powerSum,
+      ← Multiset.sum_map_mul_left]
+    exact Multiset.sum_nonneg (Multiset.forall_mem_map_iff.2 fun r hr => by
+      simpa [← mul_pow] using pow_nonneg (neg_nonneg.2
+        (roots_nonpos_of_hasNonnegCoeffs (hP.hasNonnegCoeffs hρ hγ n) r hr)) k)
+  exact (hN n hn).not_ge (div_nonneg hnonneg (by positivity))
 
 end RealRooted

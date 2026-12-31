@@ -223,18 +223,14 @@ private theorem rename_kernelConvolution_eq {D : ℕ} {F : ℝ[X][X]}
         (finiteFreeAdditiveKernelConvolutionAt D G (some 0) none
           (MvPolynomial.rename some (bivariateRealization F))) =
       bivariateRealization (bivariateFiniteFreeAdditiveConvolution D F G) := by
-  have hR (j : ℕ) : MvPolynomial.pderiv (some 0)
-      (MvPolynomial.X (some 1) ^ j : MvPolynomial (Option (Fin 2)) ℝ) = 0 := by
-    simp [MvPolynomial.pderiv_X_of_ne (show (some 1 : Option (Fin 2)) ≠ some 0 by decide)]
-  rw [bivariateRealization_eq_sum, map_sum, finiteFreeAdditiveKernelConvolutionAt,
-    Polynomial.sum_def, bivariateFiniteFreeAdditiveConvolution, Polynomial.sum_def, map_sum]
-  simp only [Polynomial.sum_def, map_sum]
-  conv_rhs => rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  simp only [map_mul, map_pow, MvPolynomial.rename_X, rename_aeval_X,
-    finiteFreeAdditiveConvolutionAt_sum, Finset.sum_mul, map_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [finiteFreeAdditiveConvolutionAt_aeval_mul D _ _ (hF j) (hR j)]
+  have hR (j : ℕ) : MvPolynomial.pderiv (some 0 : Option (Fin 2))
+      (MvPolynomial.X (some 1) ^ j : MvPolynomial _ ℝ) = 0 := by
+    simp
+  simp only [bivariateRealization_eq_sum F, finiteFreeAdditiveKernelConvolutionAt,
+    bivariateFiniteFreeAdditiveConvolution, Polynomial.sum_def, map_sum, map_mul, map_pow,
+    MvPolynomial.rename_X, rename_aeval_X, finiteFreeAdditiveConvolutionAt_sum, Finset.sum_mul,
+    finiteFreeAdditiveConvolutionAt_aeval_mul D _ _ (hF _) (hR _)]
+  rw [Finset.sum_comm]
   simp [bivariateRealization, pow_add, mul_assoc]
 
 private theorem degreeOf_aeval_X_le (a : ℝ[X]) :

@@ -348,16 +348,11 @@ private lemma rec_identity {g : ℝ[X]} (hgm : g.Monic) (hgsp : g.Splits) {z : �
         weight * (-z * invGapSum g.roots z 1) + constant + z -
           z ^ 2 * invGapSum g.roots z 2) := by
   have hg := eq_rootProd_of_monic hgm hgsp
-  have hne : ∀ t ∈ g.roots, t ≠ z := by
-    intro t ht htz
-    subst htz
-    exact hz (isRoot_of_mem_roots ht).eq_zero
+  have hne : ∀ t ∈ g.roots, t ≠ z := fun t ht htz => hz (htz ▸ isRoot_of_mem_roots ht).eq_zero
   obtain ⟨_, h1⟩ := rootProd_eval_ne_zero_and_deriv z g.roots hne
   have h2 := rootProd_second_deriv z g.roots hne
   rw [← hg] at h1 h2
-  refine ⟨h1, ?_⟩
-  rw [h1, h2]
-  ring
+  exact ⟨h1, by linear_combination z ^ 2 * h2 + weight * z * h1⟩
 
 /-! ### The top lemma -/
 

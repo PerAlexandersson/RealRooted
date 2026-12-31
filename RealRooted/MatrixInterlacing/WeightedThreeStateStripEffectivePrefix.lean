@@ -220,23 +220,19 @@ theorem quarticDiscr_weightedStripRow_nine_pos {rho e : ℝ} (hrho : 1 / 12 ≤ 
 by the cubic coefficient discriminant. -/
 private theorem weightedStripRow_splits_of_le_seven {rho e : ℝ} (hrho : 1 / 12 ≤ rho)
     (he : e ≤ 1) {n : ℕ} (hn : n ≤ 7) : (weightedStripRow rho e n).Splits := by
-  have hdeg : (weightedStripRow rho e n).natDegree ≤ 3 :=
-    (weightedStripRow_natDegree_le rho e n).trans (by lia)
-  rw [← cubicDiscr_nonneg_iff_splits_of_natDegree_le_three hdeg]
-  rcases le_or_gt n 3 with h3 | h3
-  · rw [cubicDiscr, weightedStripRow_coeff_eq_zero_of_lt rho e (k := 2) (by lia),
-      weightedStripRow_coeff_eq_zero_of_lt rho e (k := 3) (by lia)]
-    simp
-  · obtain ⟨v, d, hv, hd, hrv, hed⟩ := exists_twelfth_shift hrho he
-    interval_cases n
-    · rw [weightedStripRow_four, cubicDiscr_one_add_quadratic, hrv, hed]
-      ring_nf
-      positivity
-    · rw [weightedStripRow_five, cubicDiscr_one_add_quadratic, hrv, hed]
-      refine mul_nonneg (sq_nonneg _) ?_
-      nlinarith [sq_nonneg (d - 11 / 600), mul_nonneg hd hv, sq_nonneg v]
-    · exact (cubicDiscr_weightedStripRow_six_pos hrho he).le
-    · exact (cubicDiscr_weightedStripRow_seven_pos hrho he).le
+  have hdeg := weightedStripRow_natDegree_le rho e n
+  refine (le_or_gt n 3).elim (fun h3 => .of_natDegree_le_one (hdeg.trans (by lia))) fun h3 => ?_
+  rw [← cubicDiscr_nonneg_iff_splits_of_natDegree_le_three (hdeg.trans (by lia))]
+  obtain ⟨v, d, hv, hd, hrv, hed⟩ := exists_twelfth_shift hrho he
+  interval_cases n
+  · rw [weightedStripRow_four, cubicDiscr_one_add_quadratic, hrv, hed]
+    ring_nf
+    positivity
+  · rw [weightedStripRow_five, cubicDiscr_one_add_quadratic, hrv, hed]
+    refine mul_nonneg (sq_nonneg _) ?_
+    nlinarith [sq_nonneg (d - 11 / 600), mul_nonneg hd hv, sq_nonneg v]
+  · exact (cubicDiscr_weightedStripRow_six_pos hrho he).le
+  · exact (cubicDiscr_weightedStripRow_seven_pos hrho he).le
 
 /-- Removing a root `r` multiplies the quartic discriminant by the squared value at `r` of
 the cubic cofactor. -/

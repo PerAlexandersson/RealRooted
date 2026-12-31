@@ -292,20 +292,13 @@ private lemma isTaylor2_of_hasDerivAt {f f' : ℝ → ℝ} {t₀ : ℝ} {K : NNR
 private lemma IsTaylor2.eventually_le_sq {f : ℝ → ℝ} {t₀ : ℝ} (hf : IsTaylor2 t₀ f)
     (h0 : ∀ t, 0 ≤ f t) (ht₀ : f t₀ = 0) : ∃ M, ∀ᶠ t in 𝓝 t₀, f t ≤ M * (t - t₀) ^ 2 := by
   obtain ⟨a, b, M, hM⟩ := hf
-  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.mp hM
-  have ha : a = 0 := by
-    have h := hball (Metric.mem_ball_self hε)
-    simp only [ht₀, sub_self, mul_zero, sub_zero, zero_sub, abs_neg, ne_eq,
-      OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow] at h
-    exact abs_nonpos_iff.mp h
-  refine ⟨2 * M, Metric.eventually_nhds_iff.mpr ⟨ε, hε, fun t ht ↦ ?_⟩⟩
-  have h1 := hball ht
-  have e : 2 * t₀ - t - t₀ = -(t - t₀) := by ring
-  have h2 := hball (y := 2 * t₀ - t) (by rwa [Real.dist_eq, e, abs_neg, ← Real.dist_eq])
-  rw [e, neg_sq, ha] at h2
-  rw [ha] at h1
+  have ha : a = 0 := by simpa [ht₀] using Eventually.self_of_nhds hM
+  have hr : Tendsto (fun t => 2 * t₀ - t) (𝓝 t₀) (𝓝 t₀) := by
+    simpa [two_mul] using (tendsto_id (x := 𝓝 t₀)).const_sub (2 * t₀)
+  refine ⟨2 * M, (hM.and (hr.eventually hM)).mono fun t ⟨h1, h2⟩ => ?_⟩
   have h3 := h0 (2 * t₀ - t)
   rw [abs_le] at h1 h2
+  subst ha
   nlinarith [h1.2, h2.2]
 
 /-- Newton's identities, evaluated at a real vector. -/
