@@ -181,30 +181,23 @@ theorem isRealRootedIn_finiteFreeAdditiveEigenpoly (hg : g.Monic) (hgD : g.natDe
     (hD : 1 ≤ D) {a b : ℝ} (hgab : IsRealRootedIn (Icc a b) g) (hc : 1 < c) {n : ℕ}
     (hn : n ≤ D) :
     IsRealRootedIn (Icc (a / (c - 1)) (b / (c - 1))) (finiteFreeAdditiveEigenpoly D g c n) := by
-  have hT := isTriangularOperator_finiteFreeAdditiveEigenOperator D g c
-  have hc0 : 0 < c := one_pos.trans hc
   have hc1 : 0 < c - 1 := sub_pos.2 hc
   have hab : a ≤ b := by
     obtain ⟨r, hr⟩ : ∃ r, r ∈ g.roots := Multiset.card_pos_iff_exists_mem.1 (by
       rw [← hgab.splits.natDegree_eq_card_roots, hgD]
       lia)
     exact (hgab.mem_of_mem_roots hr).1.trans (hgab.mem_of_mem_roots hr).2
-  have hmaps : MapsRealRootedIn (finiteFreeAdditiveEigenOperator D g c) n
-      (Icc (a / (c - 1)) (b / (c - 1))) (Icc (a / (c - 1)) (b / (c - 1))) := by
-    intro f hf hfI
-    right
-    have h := (IsRealRootedIn.finiteFreeAdditiveConvolution_Icc_of_natDegree_le
-      (hf.trans hn) hgD hfI hgab).comp_C_mul_X_add_C_Icc_of_pos 0 hc0
-    rw [finiteFreeAdditiveEigenOperator_apply]
-    have hA : (a / (c - 1) + a) / c = a / (c - 1) := by field_simp; ring
-    have hB : (b / (c - 1) + b) / c = b / (c - 1) := by field_simp; ring
-    have h' : IsRealRootedIn (Icc ((a / (c - 1) + a) / c) ((b / (c - 1) + b) / c))
-        ((finiteFreeAdditiveConvolution D f g).comp (C c * X)) := by simpa using h
-    rwa [hA, hB] at h'
-  exact hT.isRealRootedIn_triangularEigenpoly
+  have hx (x : ℝ) : (x / (c - 1) + x) / c = x / (c - 1) := by
+    field_simp
+    ring
+  refine isTriangularOperator_finiteFreeAdditiveEigenOperator D g c
+    |>.isRealRootedIn_triangularEigenpoly
     (by rw [diagEntry_finiteFreeAdditiveEigenOperator hn hg hgD]; positivity)
     (dom_of_one_lt hg hgD hc hn) isClosed_Icc (r := a / (c - 1))
-    ⟨le_rfl, div_le_div_of_nonneg_right hab hc1.le⟩ hmaps
+    ⟨le_rfl, div_le_div_of_nonneg_right hab hc1.le⟩ fun f hf hfI => Or.inr ?_
+  rw [finiteFreeAdditiveEigenOperator_apply]
+  simpa [hx] using (IsRealRootedIn.finiteFreeAdditiveConvolution_Icc_of_natDegree_le
+    (hf.trans hn) hgD hfI hgab).comp_C_mul_X_add_C_Icc_of_pos 0 (one_pos.trans hc)
 
 /-- In the degree box, differentiation commutes with convolution by `g`. -/
 theorem derivative_finiteFreeAdditiveConvolution {f : ℝ[X]} (hf : f.natDegree ≤ D)

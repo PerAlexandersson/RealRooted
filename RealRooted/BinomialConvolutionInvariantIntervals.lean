@@ -79,20 +79,12 @@ theorem lower_endpoint {θ A B D l : ℝ} (hθ : 0 < θ) (hA : 0 ≤ A)
   simp only [Function.iterate_zero, id_eq, Function.iterate_one, derivative_add,
     derivative_C_mul_X_pow, derivative_C_mul_X, derivative_C, eval_add, eval_mul, eval_C,
     eval_pow, eval_X, add_zero] at h0 h1
-  have hθi : 0 < θ⁻¹ := inv_pos.mpr hθ
+  have hp := mul_pos hlc (inv_pos.mpr hθ)
   constructor
-  · have he : (-1 : ℝ) ^ (2 + 0) * (1 + θ⁻¹ * A) *
-        ((1 + θ⁻¹ * A) * l ^ 2 + (θ⁻¹ * B - 2 * l) * l + (l ^ 2 + θ⁻¹ * D)) =
-        ((1 + θ⁻¹ * A) * θ⁻¹) * (A * l ^ 2 + B * l + D) := by ring
-    rw [he] at h0
-    exact nonneg_of_mul_nonneg_right (by linarith) (mul_pos hlc hθi)
-  · have he : (-1 : ℝ) ^ (2 + 1) * (1 + θ⁻¹ * A) *
-        ((1 + θ⁻¹ * A) * ((2 : ℕ) : ℝ) * l ^ (2 - 1) + (θ⁻¹ * B - 2 * l)) =
-        -(((1 + θ⁻¹ * A) * θ⁻¹) * (2 * A * l + B)) := by
-      push_cast
-      ring
-    rw [he, neg_nonneg] at h1
-    exact nonpos_of_mul_nonpos_right h1 (mul_pos hlc hθi)
+  · by_contra hw
+    nlinarith [mul_pos hp (neg_pos.2 (not_le.1 hw))]
+  · by_contra hw
+    nlinarith [mul_pos hp (not_le.1 hw)]
 
 /-- The square image of an upper endpoint `u` of an invariant set forces `w(u) ≥ 0` and
 `w'(u) ≥ 0`. -/
@@ -109,20 +101,9 @@ theorem upper_endpoint {θ A B D u : ℝ} (hθ : 0 < θ) (hA : 0 ≤ A)
   simp only [Function.iterate_zero, id_eq, Function.iterate_one, derivative_add,
     derivative_C_mul_X_pow, derivative_C_mul_X, derivative_C, eval_add, eval_mul, eval_C,
     eval_pow, eval_X, add_zero] at h0 h1
-  have hθi : 0 < θ⁻¹ := inv_pos.mpr hθ
-  constructor
-  · have he : (1 + θ⁻¹ * A) *
-        ((1 + θ⁻¹ * A) * u ^ 2 + (θ⁻¹ * B - 2 * u) * u + (u ^ 2 + θ⁻¹ * D)) =
-        ((1 + θ⁻¹ * A) * θ⁻¹) * (A * u ^ 2 + B * u + D) := by ring
-    rw [he] at h0
-    exact nonneg_of_mul_nonneg_right h0 (mul_pos hlc hθi)
-  · have he : (1 + θ⁻¹ * A) *
-        ((1 + θ⁻¹ * A) * ((2 : ℕ) : ℝ) * u ^ (2 - 1) + (θ⁻¹ * B - 2 * u)) =
-        ((1 + θ⁻¹ * A) * θ⁻¹) * (2 * A * u + B) := by
-      push_cast
-      ring
-    rw [he] at h1
-    exact nonneg_of_mul_nonneg_right h1 (mul_pos hlc hθi)
+  have hc : 0 < (1 + θ⁻¹ * A) * θ⁻¹ := by positivity
+  push_cast at h1
+  exact ⟨nonneg_of_mul_nonneg_right (by linarith) hc, nonneg_of_mul_nonneg_right (by linarith) hc⟩
 
 /-- A nonzero quadratic with `A ≥ 0`, nonnegative at `l` with derivative pointing away
 from `x ≠ l`, is positive at `x`. -/

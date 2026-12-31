@@ -230,24 +230,17 @@ private theorem line_generator_of_preserves (T : Module.End ℝ ℝ[X]) (N : ℕ
       finiteEndomorphismLog N T p = C a * derivative p - C c * derivative (derivative p) := by
   obtain ⟨β, γ, hβγ⟩ : ∃ β γ : ℝ,
       differentialCoefficient (finiteEndomorphismLog N T) 2 = C β * X + C γ :=
-    ⟨_, _, eq_X_add_C_of_natDegree_le_one
-      (natDegree_differentialCoefficient_log_two_le T N hT hN)⟩
+    ⟨_, _, eq_X_add_C_of_natDegree_le_one (natDegree_differentialCoefficient_log_two_le T N hT hN)⟩
   have hneg (r : ℝ) : β * r + γ ≤ 0 := by
-    have h := eval_differentialCoefficient_two_nonpos T N hT hpres (Set.mem_univ r) hN
-    rw [hβγ] at h
-    simpa only [eval_add, eval_mul, eval_C, eval_X] using h
-  have hβ : β = 0 := by
-    by_contra hβ
-    have h := hneg ((|γ| + 1) / β)
-    rw [mul_div_cancel₀ _ hβ] at h
-    linarith [neg_abs_le γ]
-  have hγ : γ ≤ 0 := by simpa using hneg 0
-  refine ⟨(finiteEndomorphismLog N T X).coeff 0, -γ, neg_nonneg.mpr hγ, fun p hp => ?_⟩
+    simpa [hβγ] using eval_differentialCoefficient_two_nonpos T N hT hpres (Set.mem_univ r) hN
+  have hβ : β = 0 := not_not.1 fun hβ => by
+    linarith [hneg ((|γ| + 1) / β), mul_div_cancel₀ (|γ| + 1) hβ, neg_abs_le γ]
+  refine ⟨(finiteEndomorphismLog N T X).coeff 0, -γ, neg_nonneg.mpr (by simpa using hneg 0),
+    fun p hp => ?_⟩
   rw [apply_eq_of_differentialCoefficient _ hN (differentialCoefficient_log_zero T N hT)
     (fun m hm hmN => differentialCoefficient_eq_zero_of_infinite T N hT Set.infinite_univ
-      hpres hm hmN) hp, differentialCoefficient_log_one T N hT (by lia), hβγ, hβ, C_0,
-    zero_mul, zero_add, C_neg]
-  ring
+      hpres hm hmN) hp, differentialCoefficient_log_one T N hT (by lia)]
+  simp [hβγ, hβ]
 
 /-- **Line classification of monic triangular embeddings.** For `N ≥ 2`, every finite power
 `Tᵗ`, `t ≥ 0`, of a monic triangular map preserves standard real-rooted polynomials in the

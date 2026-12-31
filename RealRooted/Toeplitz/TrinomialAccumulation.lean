@@ -435,22 +435,12 @@ theorem isLimitOfZeros_of_row_eval_eq_zero {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (h�
   refine isLimitOfZeros_row_eval hℓ hℓk hcop A B hA hw₀ hW (fun h1 => ?_)
     (not_eventually_invariant_eq A B hnc hA _)
   subst h1
-  have hz' : row 1 k (A.eval x₀) (B.eval x₀) n = 0 := by
-    have hm := map_row (evalRingHom x₀) one_ne_zero (show k ≠ 0 by lia) A B n
-    simp only [coe_evalRingHom] at hm
-    rw [← hm]
-    exact hz
+  obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by lia⟩
+  have hz' : row 1 (m + 1) (A.eval x₀) (B.eval x₀) n = 0 := by
+    simpa [hz] using (map_row (evalRingHom x₀) one_ne_zero m.succ_ne_zero A B n).symm
   obtain ⟨w, -, hwc, hweq⟩ := row_zero_invariant_mem_Ico (by lia) hA hz'
-  have hsgn : (-1 : ℂ) ^ k = -(-1) ^ (k - 1) := by
-    rw [show (-1 : ℂ) ^ k = (-1) ^ (k - 1) * (-1) by
-      rw [← pow_succ, Nat.sub_add_cancel (by lia)]]
-    ring
-  have hW' : (-1 : ℂ) ^ (k - 1) * B.eval x₀ ^ k / A.eval x₀ ^ 1 = w₀ := hW
-  have hww : ((w₀ : ℝ) : ℂ) = ((-w : ℝ) : ℂ) := by
-    rw [← hW', Complex.ofReal_neg, ← hweq, pow_one, hsgn]
-    ring
-  rw [Complex.ofReal_injective hww, neg_neg]
-  exact hwc
+  simp only [eval₂_id, pow_one, Nat.add_sub_cancel] at hW
+  rwa [show -w₀ = w by exact_mod_cast (by rw [← hweq, ← hW, pow_succ]; ring : -(w₀ : ℂ) = w)]
 
 /-- **Eventual real-rootedness propagates backwards.** Let `0 < ℓ < k` be coprime and let
 `A, B` be real polynomials with nonconstant signed invariant. If all complex zeros of all

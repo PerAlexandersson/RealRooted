@@ -181,28 +181,22 @@ private theorem abs_coeff_inv_quartic_le {k₁ k₂ k₃ k₄ μ : ℝ} (hμ : 0
     (hk : |k₁| / μ + |k₂| / μ ^ 2 + |k₃| / μ ^ 3 + |k₄| / μ ^ 4 ≤ 1) (n : ℕ) :
     |coeff n ((1 + C k₁ * X + C k₂ * X ^ 2 + C k₃ * X ^ 3 + C k₄ * X ^ 4 : ℝ⟦X⟧)⁻¹)| ≤
       μ ^ n := by
-  obtain ⟨φ, hφ⟩ : ∃ φ : ℝ⟦X⟧,
-      φ = (1 + C k₁ * X + C k₂ * X ^ 2 + C k₃ * X ^ 3 + C k₄ * X ^ 4 : ℝ⟦X⟧)⁻¹ := ⟨_, rfl⟩
-  rw [← hφ]
-  have hK : (1 + C k₁ * X + C k₂ * X ^ 2 + C k₃ * X ^ 3 + C k₄ * X ^ 4 : ℝ⟦X⟧) * φ = 1 := by
-    rw [hφ]
-    exact PowerSeries.mul_inv_cancel _ (by simp)
+  have hK := PowerSeries.mul_inv_cancel
+    (1 + C k₁ * X + C k₂ * X ^ 2 + C k₃ * X ^ 3 + C k₄ * X ^ 4 : ℝ⟦X⟧) (by simp)
+  generalize hφ : (1 + C k₁ * X + C k₂ * X ^ 2 + C k₃ * X ^ 3 + C k₄ * X ^ 4 : ℝ⟦X⟧)⁻¹ = φ at hK ⊢
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     rcases n with _ | m
-    · rw [hφ, coeff_zero_eq_constantCoeff_apply, constantCoeff_inv]
-      simp
+    · simp [← hφ, coeff_zero_eq_constantCoeff_apply, constantCoeff_inv]
     · have h := congrArg (coeff (m + 1)) hK
       simp only [add_mul, one_mul, mul_assoc, map_add, coeff_C_mul, coeff_succ_X_mul,
         coeff_X_pow_mul', coeff_one, Nat.add_one_ne_zero, ↓reduceIte] at h
-      have t₁ := abs_mul_ite_le (k := k₁) hμ ih one_pos
+      have t (k : ℝ) {i : ℕ} (hi : 0 < i) := abs_le.1 (abs_mul_ite_le (k := k) hμ ih hi)
+      have t₁ := t k₁ one_pos
       rw [ite_eq_left (by lia : 1 ≤ m + 1), Nat.add_sub_cancel, pow_one] at t₁
-      have t₂ := abs_mul_ite_le (k := k₂) hμ ih two_pos
-      have t₃ := abs_mul_ite_le (k := k₃) hμ ih three_pos
-      have t₄ := abs_mul_ite_le (k := k₄) hμ ih four_pos
       have hsum := mul_le_of_le_one_left (pow_nonneg hμ.le (m + 1)) hk
-      rw [abs_le] at t₁ t₂ t₃ t₄ ⊢
-      constructor <;> linarith [t₁.1, t₁.2, t₂.1, t₂.2, t₃.1, t₃.2, t₄.1, t₄.2]
+      refine abs_le.2 ⟨?_, ?_⟩ <;>
+        linarith [t₁, t k₂ two_pos, t k₃ three_pos, t k₄ four_pos]
 
 /-- **The dominant positive inverse root.** If `|cₙ| ≤ μⁿ` with `c₀ = 1` and `P ≥ 2μ`, then the
 `n`-th coefficient of `(1 - P t)⁻¹ Σ cₖ tᵏ` is at least `μⁿ`. -/

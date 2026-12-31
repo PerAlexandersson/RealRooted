@@ -391,20 +391,14 @@ theorem restrict_Ioc_eq_withDensity [IsFiniteMeasure μ] {c d : ℝ} {g : ℝ �
   rcases le_or_gt (max p a) (min q b) with hpq | hpq
   · have hca' : c < max p a := hca.trans_le (le_max_right _ _)
     have hbd' : min q b < d := (min_le_right _ _).trans_lt hbd
-    have hint : IntegrableOn (fun x => -π⁻¹ * (g x).im) (Ioc (max p a) (min q b)) :=
-      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hpq).1
-        (intervalIntegrable_im_of_tendsto hg hca' hpq hbd')).const_mul _
-    have hnn : 0 ≤ᵐ[volume.restrict (Ioc (max p a) (min q b))] fun x => -π⁻¹ * (g x).im :=
-      ae_restrict_of_forall_mem measurableSet_Ioc fun x hx => by
-        have hx' : x ∈ Ioo c d := ⟨hca'.trans hx.1, hx.2.trans_lt hbd'⟩
-        have h1 := im_nonpos_of_tendsto (hg x hx')
-        have h2 : 0 ≤ -(g x).im * π⁻¹ := mul_nonneg (by linarith) (inv_nonneg.2 Real.pi_pos.le)
-        change 0 ≤ -π⁻¹ * (g x).im
-        linarith
-    rw [← ofReal_integral_eq_lintegral_ofReal hint hnn, ← intervalIntegral.integral_of_le hpq,
-      intervalIntegral.integral_const_mul, ← measureReal_Ioc_eq_integral_im hg hca' hpq hbd',
-      ofReal_measureReal]
-  · rw [Ioc_eq_empty (not_lt.2 hpq.le), measure_empty, Measure.restrict_empty,
-      lintegral_zero_measure]
+    rw [← ofReal_integral_eq_lintegral_ofReal
+      (((intervalIntegrable_iff_integrableOn_Ioc_of_le hpq).1
+        (intervalIntegrable_im_of_tendsto hg hca' hpq hbd')).const_mul (-π⁻¹))
+      (ae_restrict_of_forall_mem measurableSet_Ioc fun x hx =>
+        mul_nonneg_of_nonpos_of_nonpos (by simp [Real.pi_pos.le])
+          (im_nonpos_of_tendsto (hg x ⟨hca'.trans hx.1, hx.2.trans_lt hbd'⟩))),
+      ← intervalIntegral.integral_of_le hpq, intervalIntegral.integral_const_mul,
+      ← measureReal_Ioc_eq_integral_im hg hca' hpq hbd', ofReal_measureReal]
+  · simp [Ioc_eq_empty (not_lt.2 hpq.le)]
 
 end MeasureTheory

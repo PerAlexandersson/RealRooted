@@ -387,30 +387,20 @@ private theorem weightedStripRow_one_splits_of_grid {rho : ℚ} {r : ℝ} (hr : 
 theorem weightedStripRow_sixteenth_one_splits {n : ℕ} (hn : n < 16) (h : n < 7 ∨ 10 < n) :
     (weightedStripRow (1 / 16) 1 n).Splits := by
   have hr : ((1 / 16 : ℚ) : ℝ) = 1 / 16 := by norm_num
-  interval_cases n
-  · exact weightedStripRow_one_splits_of_grid hr (m := 0) le_rfl ![0] (by decide +kernel)
-  · exact weightedStripRow_one_splits_of_grid hr (m := 0) le_rfl ![0] (by decide +kernel)
-  · exact weightedStripRow_one_splits_of_grid hr (m := 0) le_rfl ![0] (by decide +kernel)
-  · exact weightedStripRow_one_splits_of_grid hr (m := 1) le_rfl ![-17, 0] (by decide +kernel)
-  · exact weightedStripRow_one_splits_of_grid hr (m := 1) le_rfl ![-5, 0] (by decide +kernel)
-  · exact weightedStripRow_one_splits_of_grid hr (m := 2) le_rfl ![-9, -7, 0]
-      (by decide +kernel)
-  · exact weightedStripRow_one_splits_of_grid hr (m := 2) le_rfl ![-3, -3 / 2, 0]
-      (by decide +kernel)
-  · norm_num at h
-  · norm_num at h
-  · norm_num at h
-  · norm_num at h
-  · exact weightedStripRow_one_splits_of_grid hr (m := 5) le_rfl
-      ![-52, -50, -4, -1, -7 / 32, 0] (by decide +kernel)
-  · exact weightedStripRow_one_splits_of_grid hr (m := 5) le_rfl
-      ![-16, -14, -3, -1, -3 / 16, 0] (by decide +kernel)
-  · exact weightedStripRow_one_splits_of_grid hr (m := 6) le_rfl
-      ![-72, -70, -7, -2, -1 / 2, -1 / 8, 0] (by decide +kernel)
-  · exact weightedStripRow_one_splits_of_grid hr (m := 6) le_rfl
-      ![-22, -20, -4, -1, -1 / 2, -1 / 8, 0] (by decide +kernel)
-  · exact weightedStripRow_one_splits_of_grid hr (m := 7) le_rfl
-      ![-96, -94, -9, -3, -1, -1 / 2, -1 / 8, 0] (by decide +kernel)
+  have hg {n m : ℕ} := weightedStripRow_one_splits_of_grid (n := n) (m := m) hr
+  rcases h with h | h <;> interval_cases n
+  · exact hg (m := 0) le_rfl ![0] (by decide +kernel)
+  · exact hg (m := 0) le_rfl ![0] (by decide +kernel)
+  · exact hg (m := 0) le_rfl ![0] (by decide +kernel)
+  · exact hg (m := 1) le_rfl ![-17, 0] (by decide +kernel)
+  · exact hg (m := 1) le_rfl ![-5, 0] (by decide +kernel)
+  · exact hg (m := 2) le_rfl ![-9, -7, 0] (by decide +kernel)
+  · exact hg (m := 2) le_rfl ![-3, -3 / 2, 0] (by decide +kernel)
+  · exact hg (m := 5) le_rfl ![-52, -50, -4, -1, -7 / 32, 0] (by decide +kernel)
+  · exact hg (m := 5) le_rfl ![-16, -14, -3, -1, -3 / 16, 0] (by decide +kernel)
+  · exact hg (m := 6) le_rfl ![-72, -70, -7, -2, -1 / 2, -1 / 8, 0] (by decide +kernel)
+  · exact hg (m := 6) le_rfl ![-22, -20, -4, -1, -1 / 2, -1 / 8, 0] (by decide +kernel)
+  · exact hg (m := 7) le_rfl ![-96, -94, -9, -3, -1, -1 / 2, -1 / 8, 0] (by decide +kernel)
 
 /-- At `(rho, e) = (1/16, 1)`, the rows `n = 7, 8, 9, 10` do not split: each violates the
 polar Laguerre inequality at an explicit rational point. -/

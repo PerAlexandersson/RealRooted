@@ -219,24 +219,15 @@ theorem affineOrderTwoMap_eval_div_eq {β K : ℝ} (η s : ℝ) {p : ℝ[X]} {m 
       η * y + β + s - ∑ j, affineOrderTwoResidue β K p (ξ j) / (y - ξ j) := by
   classical
   have hVy : (affineOrderTwoV β K p).eval y = ∏ k, (y - ξ k) := by simp [hV, eval_prod]
-  have hy' : ∀ j, y - ξ j ≠ 0 := fun j h =>
-    hy (by rw [hVy]; exact Finset.prod_eq_zero (Finset.mem_univ j) h)
-  have hterm : ∀ j, (affineOrderTwoResidue β K p (ξ j) * ∏ k ∈ Finset.univ.erase j, (y - ξ k)) /
-      (affineOrderTwoV β K p).eval y = affineOrderTwoResidue β K p (ξ j) / (y - ξ j) := fun j => by
-    rw [hVy, ← Finset.mul_prod_erase _ (fun k => y - ξ k) (Finset.mem_univ j)]
-    exact mul_div_mul_right _ _ (Finset.prod_ne_zero_iff.2 fun k _ => hy' k)
-  have hsum : (∑ j, (C (affineOrderTwoResidue β K p (ξ j)) *
-      ∏ k ∈ Finset.univ.erase j, (X - C (ξ k))).eval y) / (affineOrderTwoV β K p).eval y =
-      ∑ j, affineOrderTwoResidue β K p (ξ j) / (y - ξ j) := by
-    rw [Finset.sum_div]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [eval_mul, eval_C, eval_prod]
-    simp only [eval_sub, eval_X, eval_C]
-    exact hterm j
+  have hy' := Finset.prod_ne_zero_iff.1 (hVy ▸ hy)
   rw [affineOrderTwoMap_eq_sub_sum_residue η s hp hm hξ hV, eval_sub, eval_mul, eval_finsetSum,
-    sub_div, mul_div_cancel_right₀ _ hy, hsum]
-  simp only [eval_add, eval_mul, eval_C, eval_X]
-  ring
+    sub_div, mul_div_cancel_right₀ _ hy, Finset.sum_div]
+  simp only [eval_add, eval_mul, eval_C, eval_X, eval_prod, eval_sub]
+  rw [add_assoc, sub_right_inj]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [hVy, ← Finset.mul_prod_erase _ (fun k => y - ξ k) (Finset.mem_univ j)]
+  exact mul_div_mul_right _ _ (Finset.prod_ne_zero_iff.2 fun k hk =>
+    hy' k (Finset.mem_of_mem_erase hk))
 
 /-- **Arrowhead representation, algebraic form.** Under the hypotheses of
 `affineOrderTwoMap_eq_sub_sum_residue`, if `η ≠ 0` and `η * b j ^ 2 = γ j`, then

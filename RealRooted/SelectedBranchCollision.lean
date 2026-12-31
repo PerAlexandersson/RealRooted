@@ -273,26 +273,20 @@ private lemma isTaylor2_of_hasDerivAt {f f' : ℝ → ℝ} {t₀ : ℝ} {K : NNR
   refine ⟨f t₀, f' t₀, K, ?_⟩
   filter_upwards [Metric.ball_mem_nhds t₀ hε] with t ht
   set ρ := dist t t₀ with hρ
-  have hmem : ∀ x ∈ Metric.closedBall t₀ ρ, x ∈ U ∩ {t | HasDerivAt f (f' t) t} :=
-    fun x hx ↦ hball (Metric.closedBall_subset_ball ht hx)
+  have hmem := (Metric.closedBall_subset_ball ht).trans hball
   have hderiv : ∀ x ∈ Metric.closedBall t₀ ρ, HasDerivWithinAt (fun s ↦ f s - f' t₀ * s)
-      (f' x - f' t₀) (Metric.closedBall t₀ ρ) x := fun x hx ↦ by
-    have h := (hmem x hx).2.sub ((hasDerivAt_id x).const_mul (f' t₀))
-    rw [mul_one] at h
-    exact h.hasDerivWithinAt
-  have hbound : ∀ x ∈ Metric.closedBall t₀ ρ, ‖f' x - f' t₀‖ ≤ K * ρ := fun x hx ↦ by
-    have h := hK.dist_le_mul x (hmem x hx).1 t₀ (mem_of_mem_nhds hU)
-    rw [Real.dist_eq] at h
-    rw [Real.norm_eq_abs]
-    exact h.trans (mul_le_mul_of_nonneg_left (Metric.mem_closedBall.mp hx) K.2)
+      (f' x - f' t₀) (Metric.closedBall t₀ ρ) x := fun x hx ↦
+    ((hmem hx).2.sub ((hasDerivAt_id x).const_mul (f' t₀))).hasDerivWithinAt.congr_deriv
+      (by ring)
+  have hbound : ∀ x ∈ Metric.closedBall t₀ ρ, ‖f' x - f' t₀‖ ≤ K * ρ := fun x hx ↦
+    (dist_eq_norm _ _).symm.trans_le <| (hK.dist_le_mul x (hmem hx).1 t₀ (mem_of_mem_nhds hU)).trans
+      (mul_le_mul_of_nonneg_left (Metric.mem_closedBall.mp hx) K.2)
   have h := (convex_closedBall t₀ ρ).norm_image_sub_le_of_norm_hasDerivWithin_le hderiv hbound
     (Metric.mem_closedBall_self dist_nonneg) (Metric.mem_closedBall.mpr le_rfl)
-  have hρa : |t - t₀| = ρ := by rw [hρ, Real.dist_eq]
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, hρa] at h
-  have hρ2 : ρ * ρ = (t - t₀) ^ 2 := by rw [hρ, Real.dist_eq, ← sq, sq_abs]
+  rw [← dist_eq_norm t t₀, Real.norm_eq_abs] at h
   calc |f t - f t₀ - f' t₀ * (t - t₀)| = |f t - f' t₀ * t - (f t₀ - f' t₀ * t₀)| := by ring_nf
     _ ≤ K * ρ * ρ := h
-    _ = K * (t - t₀) ^ 2 := by rw [mul_assoc, hρ2]
+    _ = K * (t - t₀) ^ 2 := by rw [mul_assoc, hρ, Real.dist_eq, ← sq, sq_abs]
 
 /-- A nonnegative function vanishing at `t₀` with a second-order Taylor bound is `O((t - t₀)²)`. -/
 private lemma IsTaylor2.eventually_le_sq {f : ℝ → ℝ} {t₀ : ℝ} (hf : IsTaylor2 t₀ f)

@@ -519,29 +519,24 @@ private theorem mss_kernel {n : ℕ} (hn : 1 ≤ n) {α : ℝ} (hα : 0 < α) :
     (X ^ n - C ((n : ℝ) * α) * X ^ (n - 1)).Splits ∧
       (X ^ n - C ((n : ℝ) * α) * X ^ (n - 1)).natDegree = n ∧
       largestRoot (X ^ n - C ((n : ℝ) * α) * X ^ (n - 1)) = n * α := by
-  have hfac : X ^ n - C ((n : ℝ) * α) * X ^ (n - 1) =
-      X ^ (n - 1) * (X - C ((n : ℝ) * α)) := by
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+  have hpos : 0 < ((m + 1 : ℕ) : ℝ) * α := mul_pos (Nat.cast_pos.mpr (by lia)) hα
+  generalize ((m + 1 : ℕ) : ℝ) * α = a at hpos ⊢
+  have hfac : X ^ (m + 1) - C a * X ^ (m + 1 - 1) = X ^ m * (X - C a) := by
     rw [Nat.add_sub_cancel]
     ring
-  have hne : X ^ (n - 1) * (X - C ((n : ℝ) * α)) ≠ 0 :=
-    mul_ne_zero (pow_ne_zero _ X_ne_zero) (X_sub_C_ne_zero _)
-  have hs : (X ^ (n - 1) * (X - C ((n : ℝ) * α))).Splits :=
-    (Splits.X_pow _).mul (Splits.X_sub_C _)
-  have hdeg : (X ^ (n - 1) * (X - C ((n : ℝ) * α))).natDegree = n := by
-    rw [natDegree_mul (pow_ne_zero _ X_ne_zero) (X_sub_C_ne_zero _), natDegree_X_pow,
-      natDegree_X_sub_C]
-    lia
-  have hpos : 0 < (n : ℝ) * α := mul_pos (Nat.cast_pos.mpr (by lia)) hα
+  have hne : X ^ m * (X - C a) ≠ 0 := mul_ne_zero (pow_ne_zero _ X_ne_zero) (X_sub_C_ne_zero _)
+  have hs : (X ^ m * (X - C a)).Splits := (Splits.X_pow _).mul (Splits.X_sub_C _)
+  have hdeg : (X ^ m * (X - C a)).natDegree = m + 1 := by
+    rw [natDegree_mul (pow_ne_zero _ X_ne_zero) (X_sub_C_ne_zero _)]
+    simp
   rw [hfac]
   refine ⟨hs, hdeg, le_antisymm (largestRoot_le hs (by lia) fun t ht => ?_) (le_largestRoot ?_)⟩
-  · rw [roots_mul hne, roots_X_pow, roots_X_sub_C, Multiset.mem_add] at ht
-    rcases ht with ht | ht
-    · rw [Multiset.mem_singleton.mp (Multiset.mem_of_mem_nsmul ht)]
-      exact hpos.le
-    · exact (Multiset.mem_singleton.mp ht).le
-  · rw [roots_mul hne, roots_X_sub_C]
-    exact Multiset.mem_add.mpr (Or.inr (Multiset.mem_singleton_self _))
+  · simp only [roots_mul hne, roots_X_pow, roots_X_sub_C, Multiset.mem_add, Multiset.mem_nsmul,
+      Multiset.mem_singleton] at ht
+    rcases ht with ⟨-, rfl⟩ | rfl
+    exacts [hpos.le, le_rfl]
+  · simp [roots_mul hne]
 
 /-- **The MSS bound** (Leake--Ryder, Theorem 1.9; Marcus--Spielman--Srivastava). For split
 real polynomials `p`, `q` of degree `n ≥ 1` and `α > 0`,

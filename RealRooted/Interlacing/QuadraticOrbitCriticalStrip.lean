@@ -458,24 +458,18 @@ private lemma strip_yz_bounds {ρ : ℝ} (hρ : quadraticOrbitRhoStar ≤ ρ) (h
   set δ := √(4 - ρ ^ 2) with hδdef
   set v := quadraticOrbitStripParam ρ with hvdef
   have hy0 : 0 < v⁻¹ := inv_pos.2 (by linarith)
-  have hy1 : v⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hv1
   have hz0 : 0 < δ / ρ := div_pos hδ hρ0
   have hF : Real.arctan v⁻¹ - v⁻¹ / 2 = Real.arctan (δ / ρ) := by
-    have e1 := Real.arctan_inv_of_pos (by linarith : 0 < v)
     have e2 := Real.arctan_inv_of_pos (div_pos hρ0 hδ)
     rw [inv_div, arctan_div_sqrt_eq hρ0.le hρ2] at e2
-    rw [e1, e2, ← hv, mul_inv]
+    rw [Real.arctan_inv_of_pos (by linarith : 0 < v), e2, ← hv, mul_inv]
     ring
-  have a1 := Real.arctan_le_self hy0.le
-  have a2 := sub_cube_le_arctan hy0.le
-  have a3 := Real.arctan_le_self hz0.le
-  have a4 := sub_cube_le_arctan hz0.le
-  have hy3 : v⁻¹ ^ 3 ≤ v⁻¹ := pow_le_of_le_one hy0.le hy1 (by norm_num)
-  have h6 : v⁻¹ ≤ 6 * (δ / ρ) := by linarith
-  have h216 : v⁻¹ ^ 3 ≤ 216 * (δ / ρ) ^ 3 := by
-    calc v⁻¹ ^ 3 ≤ (6 * (δ / ρ)) ^ 3 := pow_le_pow_left₀ hy0.le h6 3
-      _ = 216 * (δ / ρ) ^ 3 := by ring
-  exact ⟨hz0, hy0, by linarith, by linarith⟩
+  have h6 : v⁻¹ ≤ 6 * (δ / ρ) := by
+    linarith [sub_cube_le_arctan hy0.le, Real.arctan_le_self hz0.le,
+      pow_le_of_le_one hy0.le (inv_le_one_of_one_le₀ hv1) three_ne_zero]
+  have h216 := pow_le_pow_left₀ hy0.le h6 3
+  exact ⟨hz0, hy0, by linarith [Real.arctan_le_self hy0.le, sub_cube_le_arctan hz0.le],
+    by linarith [sub_cube_le_arctan hy0.le, Real.arctan_le_self hz0.le]⟩
 
 /-- **The conditional endpoint tends to `4` (issue #2114, §5).**  `b(ρ) → 4 = b(2)` as
 `ρ ↑ 2`: with `y = 1 / v` and `z = δ / ρ`, `y / (2 z) → 1` and `b = 4 (y / (2 z)) (2 / ρ) /

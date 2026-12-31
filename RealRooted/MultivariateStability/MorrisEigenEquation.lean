@@ -147,16 +147,9 @@ private theorem sum_lt_ite_split {m : ℕ} (x : Fin m → 𝔽) (i : Fin m) :
       ((if i = a then x a else 0) - (if i = b then x b else 0)) / (x a - x b) else 0) =
       (if i = a then (if a < b then x i / (x i - x b) else 0) else 0) +
         (if i = b then (if a < b then x i / (x i - x a) else 0) else 0) := by
-    by_cases hab : a < b
-    · by_cases hia : i = a
-      · subst hia
-        simp [hab, hab.ne]
-      · by_cases hib : i = b
-        · subst hib
-          simp only [hab, hia, ↓reduceIte, zero_sub, zero_add]
-          rw [neg_div, ← div_neg, neg_sub]
-        · simp [hab, hia, hib]
-    · simp [hab]
+    have hn (p q r : 𝔽) : -p / (q - r) = p / (r - q) := by
+      rw [← neg_sub q r, div_neg, neg_div]
+    by_cases hab : a < b <;> by_cases hia : i = a <;> by_cases hib : i = b <;> simp_all
   simp only [sum_filter, hpt, sum_add_distrib]
   rw [sum_comm (f := fun a b => if i = a then (if a < b then x i / (x i - x b) else 0) else 0)]
   simp only [sum_ite_eq, mem_univ, ↓reduceIte, ← sum_add_distrib]

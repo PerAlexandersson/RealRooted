@@ -69,28 +69,22 @@ theorem affineOrderTwoRows_eq_comp {a b c d ℓ m : ℝ} (hd : d ≠ 0) (n : ℕ
     affineOrderTwoRows a b c d ℓ m n =
       (affineOrderTwoBasis (b / d) ((b / d) ^ 2 + a * (b / d) - c) (m / d) (ℓ - m * a / d)
         n).comp (C d * X + C a) := by
+  have hc (x : ℝ) : C (x / d) * C d = C x := by rw [← C_mul, div_mul_cancel₀ x hd]
   induction n using Nat.twoStepInduction with
   | zero => simp
   | one =>
-      have h1 : C (m / d) * C d = C m := by rw [← C_mul, div_mul_cancel₀ m hd]
       have h2 : C (m / d) * C a + C (ℓ - m * a / d) = C ℓ := by
-        rw [← C_mul, ← C_add]
-        congr 1
-        ring
-      rw [affineOrderTwoRows_one, show affineOrderTwoBasis (b / d) ((b / d) ^ 2 + a * (b / d) - c)
-        (m / d) (ℓ - m * a / d) 1 = C (m / d) * X + C (ℓ - m * a / d) from rfl]
-      simp only [add_comp, mul_comp, C_comp, X_comp]
-      linear_combination -X * h1 - h2
+        rw [← C_mul, ← C_add, div_mul_eq_mul_div, add_sub_cancel]
+      simp only [affineOrderTwoRows_one, affineOrderTwoBasis, add_comp, mul_comp, C_comp, X_comp,
+        ← hc m, ← h2]
+      ring
   | more n ih ih' =>
-      have h1 : C (b / d) * C d = C b := by rw [← C_mul, div_mul_cancel₀ b hd]
       have h2 : C (b / d) * C a + C ((b / d) ^ 2 - ((b / d) ^ 2 + a * (b / d) - c)) = C c := by
         rw [← C_mul, ← C_add]
-        congr 1
-        ring
+        ring_nf
       rw [affineOrderTwoRows_add_two, affineOrderTwoBasis_add_two, ih, ih']
-      simp only [add_comp, mul_comp, C_comp, X_comp]
-      linear_combination (-(affineOrderTwoBasis (b / d) ((b / d) ^ 2 + a * (b / d) - c) (m / d)
-        (ℓ - m * a / d) n).comp (C d * X + C a)) * (X * h1 + h2)
+      simp only [add_comp, mul_comp, C_comp, X_comp, ← hc b, ← h2]
+      ring
 
 /-- The basis map of the original rows is the normalized map followed by `y = a + d x`. -/
 theorem basisTransform_affineOrderTwoRows {a b c d ℓ m : ℝ} (hd : d ≠ 0) (p : ℝ[X]) :
