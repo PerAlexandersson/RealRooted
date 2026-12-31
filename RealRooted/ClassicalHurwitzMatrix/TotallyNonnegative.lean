@@ -234,13 +234,9 @@ theorem IsTotallyNonneg.hurwitz_routhReducedPolynomial_hasNonnegCoeffs
     HasNonnegCoeffs
       (routhReducedPolynomial (routhCoefficient odd even) odd even) := by
   intro n
-  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
-  · rw [show k + k = 2 * k by lia, routhReducedPolynomial,
-      coeff_oddEvenPolynomial_even]
-    have hcoeff := h.hurwitz_coeff_nonneg (2 * k + 1)
-    simpa [coeff_oddEvenPolynomial_odd] using hcoeff
-  · rw [routhReducedPolynomial, coeff_oddEvenPolynomial_odd]
-    exact h.hurwitz_routhReducedOddPart_coeff_nonneg hodd k
+  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
+  · simpa [routhReducedPolynomial] using h.hurwitz_coeff_nonneg (2 * k + 1)
+  · simpa [routhReducedPolynomial] using h.hurwitz_routhReducedOddPart_coeff_nonneg hodd k
 
 /-- The classical Hurwitz matrix of `X + a` is totally nonnegative for every
 nonnegative `a`. -/

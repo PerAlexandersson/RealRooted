@@ -119,16 +119,12 @@ theorem HasOnlyNonnegRoots.coeff_zero_nonpos_of_natDegree_eq_one {p : ℝ[X]}
     (hp : HasOnlyNonnegRoots p) (hpdeg : p.natDegree = 1)
     (hplead : 0 < p.leadingCoeff) :
     p.coeff 0 ≤ 0 := by
-  rcases hp with hpzero | ⟨_hsplits, hroot_nonneg⟩
-  · simp [hpzero] at hpdeg
-  have hcoeff1pos : 0 < p.coeff 1 := by simpa [Polynomial.leadingCoeff, hpdeg] using hplead
-  have hcoeff1ne : p.coeff 1 ≠ 0 := hcoeff1pos.ne'
-  have hroot_mem : -(p.coeff 1)⁻¹ * p.coeff 0 ∈ p.roots := by
-    rw [Polynomial.eq_X_add_C_of_natDegree_le_one hpdeg.le,
-      Polynomial.roots_C_mul_X_add_C _ hcoeff1ne]
-    simp
-  have hnonneg : 0 ≤ -(p.coeff 1)⁻¹ * p.coeff 0 := hroot_nonneg _ hroot_mem
-  nlinarith [inv_pos.mpr hcoeff1pos]
+  obtain ⟨-, hroot_nonneg⟩ := hp.resolve_left fun h => by simp [h] at hpdeg
+  have h1 : 0 < p.coeff 1 := by simpa [Polynomial.leadingCoeff, hpdeg] using hplead
+  have hnonneg := hroot_nonneg (-(p.coeff 1)⁻¹ * p.coeff 0) (by
+    rw [Polynomial.eq_X_add_C_of_natDegree_le_one hpdeg.le, Polynomial.roots_C_mul_X_add_C _ h1.ne']
+    simp)
+  nlinarith [inv_pos.mpr h1]
 
 /-! ### Degree-padded sign flip -/
 

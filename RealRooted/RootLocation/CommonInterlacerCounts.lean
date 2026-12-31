@@ -28,14 +28,11 @@ theorem HasCommonInterleaver.card_roots_filter_le {f g : ℝ[X]}
       (g.roots.filter (· ≤ x)).card ≤ (f.roots.filter (· ≤ x)).card + 1 := by
   obtain ⟨q, hq⟩ := h
   have hf := hq f (by simp)
-  have hg := hq g (by simp)
   rcases hf.natDegree_eq_or_eq_succ with hd | hd
-  · have hfd := sameDegreeRootCountOriented_of_strictInterl hf hd x
-    have hgd := sameDegreeRootCountOriented_of_strictInterl hg (hd.trans hdeg.symm) x
-    constructor <;> lia
-  · have hfd := succDegreeRootCountLowerOriented_of_strictInterl hf hd x
-    have hgd := succDegreeRootCountLowerOriented_of_strictInterl hg (by lia) x
-    constructor <;> lia
+  · lia [sameDegreeRootCountOriented_of_strictInterl hf hd x,
+      sameDegreeRootCountOriented_of_strictInterl (hq g (by simp)) (hd.trans hdeg.symm) x]
+  · lia [succDegreeRootCountLowerOriented_of_strictInterl hf hd x,
+      succDegreeRootCountLowerOriented_of_strictInterl (hq g (by simp)) (by lia) x]
 
 /-- Equal-degree polynomials with a common interleaver have upper counts differing by at most
 one. The counts are unnormalized, even when the polynomials are images of a degree-expanding map.
@@ -60,14 +57,9 @@ theorem HasCommonInterleaver.abs_root_cdf_sub_le {f g : ℝ[X]}
     |((f.roots.filter (· ≤ x)).card : ℝ) / f.natDegree -
       ((g.roots.filter (· ≤ x)).card : ℝ) / f.natDegree| ≤ 1 / (f.natDegree : ℝ) := by
   obtain ⟨hf, hg⟩ := h.card_roots_filter_le hdeg x
-  have hf' : ((f.roots.filter (· ≤ x)).card : ℝ) ≤
-      (g.roots.filter (· ≤ x)).card + 1 := by exact_mod_cast hf
-  have hg' : ((g.roots.filter (· ≤ x)).card : ℝ) ≤
-      (f.roots.filter (· ≤ x)).card + 1 := by exact_mod_cast hg
-  have habs : |((f.roots.filter (· ≤ x)).card : ℝ) -
-      (g.roots.filter (· ≤ x)).card| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
-  rw [← sub_div, abs_div, abs_of_pos (show (0 : ℝ) < f.natDegree by exact_mod_cast hpos)]
-  exact div_le_div_of_nonneg_right habs (Nat.cast_nonneg _)
+  rw [← sub_div, abs_div, Nat.abs_cast, div_le_div_iff_of_pos_right (by exact_mod_cast hpos),
+    abs_sub_le_iff]
+  exact ⟨sub_le_iff_le_add'.2 (by exact_mod_cast hf), sub_le_iff_le_add'.2 (by exact_mod_cast hg)⟩
 
 /-- A common-interleaver comparison with an equal-degree polynomial rooted to the left of
 `v` bounds the upper exterior count by one. -/

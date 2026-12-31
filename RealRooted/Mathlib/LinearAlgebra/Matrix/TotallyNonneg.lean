@@ -132,15 +132,11 @@ theorem IsTotallyNonneg.hadamard_det_of_card_le_two {M N : Matrix ι ι R}
     {n : ℕ} {rows cols : Fin n → ι} (hrows : StrictMono rows) (hcols : StrictMono cols)
     (hn : n ≤ 2) :
     0 ≤ ((Matrix.of fun i j => M i j * N i j).submatrix rows cols).det := by
-  rcases n with _ | n
+  obtain rfl | rfl | rfl : n = 0 ∨ n = 1 ∨ n = 2 := by lia
   · simp
-  rcases n with _ | n
-  · rw [Matrix.det_fin_one]
-    simp only [Matrix.submatrix_apply, Matrix.of_apply]
-    exact mul_nonneg (hM.nonneg (rows 0) (cols 0)) (hN.nonneg (rows 0) (cols 0))
-  rcases n with _ | n
+  · simpa [Matrix.det_fin_one] using
+      mul_nonneg (hM.nonneg (rows 0) (cols 0)) (hN.nonneg (rows 0) (cols 0))
   · exact hM.hadamard_det_fin_two hN hrows hcols
-  · simp_all
 
 /-- Simultaneously reversing a rectangular matrix's rows and columns preserves
 its total nonnegativity. -/

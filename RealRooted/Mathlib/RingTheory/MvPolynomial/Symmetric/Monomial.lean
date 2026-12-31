@@ -80,15 +80,12 @@ theorem IsSymmetric.coeff_eq_of_ofSym_eq [Finite σ] [DecidableEq σ]
     (s t : Sym σ n)
     (hst : Nat.Partition.ofSym s = Nat.Partition.ofSym t) :
     P.coeff s.1.toFinsupp = P.coeff t.1.toFinsupp := by
-  obtain ⟨e, he⟩ := exists_perm_map_eq_of_ofSym_eq s t hst
-  have hdomain : s.1.toFinsupp.mapDomain e = t.1.toFinsupp := by
-    ext i
-    rw [← he, Finsupp.mapDomain_equiv_apply, Multiset.toFinsupp_apply,
-      Multiset.toFinsupp_apply]
-    simpa using (Multiset.count_map_eq_count' e s.1 e.injective (e.symm i)).symm
+  obtain ⟨e, rfl⟩ := exists_perm_map_eq_of_ofSym_eq s t hst
+  have hd : (s.map e).1.toFinsupp = s.1.toFinsupp.mapDomain e := by
+    rw [Multiset.toFinsupp_eq_iff, ← Finsupp.toMultiset_map, Multiset.toFinsupp_toMultiset]
+    rfl
   have hc := coeff_rename_mapDomain e e.injective P s.1.toFinsupp
-  rw [hP e, hdomain] at hc
-  exact hc.symm
+  rwa [hP e, ← hd, eq_comm] at hc
 
 /-- A product of variables indexed by a multiset is the monomial whose
 exponent vector records the multiplicities in that multiset. -/

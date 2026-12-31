@@ -31,17 +31,12 @@ real stable. This is the stability input in Liu--Zhang Lemma 4.4. -/
 theorem MvRealStable.esymm {q k : ℕ} (hk : k ≤ q) :
     MvRealStable (esymm (Fin q) ℝ k) := by
   unfold MvRealStable complexifyMv
-  have hpow : ∀ z : ℂ, 0 < z.im → (Polynomial.X ^ k : ℂ[X]).eval z ≠ 0 := by
-    simp only [Polynomial.eval_pow, Polynomial.eval_X]
-    exact fun z hz => pow_ne_zero _ fun h => by simp [h] at hz
-  have hpolar := mvUpperHalfPlaneStable_polarization
-    (p := (Polynomial.X ^ k : ℂ[X])) (by simpa using hk) hpow
+  have hpolar := mvUpperHalfPlaneStable_polarization (p := (Polynomial.X ^ k : ℂ[X]))
+    (by simpa using hk) fun z hz => by simpa using pow_ne_zero k (ne_of_apply_ne Complex.im hz.ne')
   rw [polarization_X_pow hk] at hpolar
   intro z hz hzero
-  apply hpolar z hz
-  rw [MvPolynomial.eval_mul, MvPolynomial.eval_C]
   rw [map_esymm] at hzero
-  rw [hzero, mul_zero]
+  exact hpolar z hz (by simp [hzero])
 
 namespace LiuZhang
 

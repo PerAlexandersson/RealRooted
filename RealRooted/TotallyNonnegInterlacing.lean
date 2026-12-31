@@ -115,14 +115,8 @@ theorem IsTotallyNonneg.leading_charpoly_interlaces {N : ℕ}
     (hA : A.IsTotallyNonneg) :
     RealRooted.Interlaces
       (A.submatrix Fin.castSucc Fin.castSucc).charpoly A.charpoly := by
-  let B : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
-    Matrix.reindex Fin.revPerm Fin.revPerm A
-  have hB : B.IsTotallyNonneg := hA.finRev
-  have hInterlaces := hB.trailing_charpoly_interlaces
-  have hBchar : B.charpoly = A.charpoly := by simpa [B] using Matrix.charpoly_reindex Fin.revPerm A
-  have hBtail : (B.submatrix Fin.succ Fin.succ).charpoly =
-      (A.submatrix Fin.castSucc Fin.castSucc).charpoly := by
-    simpa only [B] using Matrix.charpoly_reindex_finRev_submatrix_succ A
-  simpa only [hBchar, hBtail] using hInterlaces
+  have hB : (Matrix.reindex Fin.revPerm Fin.revPerm A).IsTotallyNonneg := hA.finRev
+  simpa only [Matrix.charpoly_reindex, Matrix.charpoly_reindex_finRev_submatrix_succ] using
+    hB.trailing_charpoly_interlaces
 
 end Matrix

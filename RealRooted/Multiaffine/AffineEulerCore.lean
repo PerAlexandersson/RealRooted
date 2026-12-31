@@ -290,12 +290,9 @@ theorem IsMultiaffine.affineEulerRayleighRow_eq_erase
       (specializeZero (e i) P + MvPolynomial.pderiv (e i) P) *
         MvPolynomial.pderiv (e i) P +
         affineEulerRayleighRemainder e P i := by
-  classical
-  have hdecomp := hP.eq_specializeZero_add_X_mul_pderiv (e i)
-  unfold affineEulerRayleighRow affineEulerRayleighRemainder
-  rw [← Finset.sum_erase_add Finset.univ _ (Finset.mem_univ i),
-    hP.rayleighDifference_self]
-  linear_combination MvPolynomial.pderiv (e i) P * hdecomp
+  rw [affineEulerRayleighRow, affineEulerRayleighRemainder,
+    ← Finset.sum_erase_add _ _ (Finset.mem_univ i), hP.rayleighDifference_self]
+  linear_combination MvPolynomial.pderiv (e i) P * hP.eq_specializeZero_add_X_mul_pderiv (e i)
 
 /-- A multiaffine affine-Euler Rayleigh row is independent of its own row
 coordinate. -/

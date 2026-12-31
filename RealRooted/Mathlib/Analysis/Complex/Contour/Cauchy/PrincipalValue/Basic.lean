@@ -416,14 +416,11 @@ theorem HasCauchyPVAt.congr_curve_ae {γ₁ γ₂ : ℝ → ℂ} {a b : ℝ} {f 
     (h_deriv : ∀ᵐ t ∂MeasureTheory.volume.restrict (Set.uIoc a b),
       γ₁ t ≠ z₀ → deriv γ₁ t = deriv γ₂ t) :
     HasCauchyPVAt γ₂ a b f z₀ L := by
-  refine ⟨?_, ?_⟩
+  refine ⟨?_, h.2.congr' ?_⟩
   · filter_upwards [h.1, self_mem_nhdsWithin] with ε hε hpos
-    exact (intervalIntegrable_congr_ae
-      (truncated_integrand_congr_ae h_eq h_deriv (Set.mem_Ioi.mp hpos))).mp hε
-  · refine Filter.Tendsto.congr' ?_ h.2
-    filter_upwards [self_mem_nhdsWithin] with ε hε
-    exact intervalIntegral.integral_congr_ae_restrict
-      (truncated_integrand_congr_ae h_eq h_deriv (Set.mem_Ioi.mp hε))
+    exact (intervalIntegrable_congr_ae (truncated_integrand_congr_ae h_eq h_deriv hpos)).mp hε
+  · filter_upwards [self_mem_nhdsWithin] with ε hε
+    exact intervalIntegral.integral_congr_ae_restrict (truncated_integrand_congr_ae h_eq h_deriv hε)
 
 /-- The principal value depends on the **curve** only through its values on the open interval
 between `a` and `b`. Agreement on the *open* interval is enough even though the integrand involves
@@ -495,17 +492,10 @@ theorem HasCauchyPVAt.const_mul {γ : ℝ → ℂ} {a b : ℝ} {f : ℂ → ℂ}
 theorem HasCauchyPVAt.add {γ : ℝ → ℂ} {a b : ℝ} {f g : ℂ → ℂ} {z₀ : ℂ} {L₁ L₂ : ℂ}
     (hf : HasCauchyPVAt γ a b f z₀ L₁) (hg : HasCauchyPVAt γ a b g z₀ L₂) :
     HasCauchyPVAt γ a b (fun z => f z + g z) z₀ (L₁ + L₂) := by
-  refine ⟨?_, ?_⟩
-  · filter_upwards [hf.1, hg.1] with ε hfi hgi
-    refine (intervalIntegrable_congr (g := fun t =>
-      (if ‖γ t - z₀‖ > ε then f (γ t) * deriv γ t else 0)
-        + if ‖γ t - z₀‖ > ε then g (γ t) * deriv γ t else 0) fun t _ => ?_).mpr (hfi.add hgi)
-    simp only [gt_iff_lt]
-    split_ifs <;> simp [add_mul]
-  · refine Filter.Tendsto.congr' ?_ (hf.2.add hg.2)
-    filter_upwards [hf.1, hg.1] with ε hfi hgi
-    rw [← intervalIntegral.integral_add hfi hgi]
-    exact intervalIntegral.integral_congr fun t _ => by split_ifs <;> ring
+  refine HasCauchyPVAt.of_tendsto (hf.2.add hg.2) ?_
+  filter_upwards [hf.1, hg.1] with ε hfi hgi
+  simpa only [add_mul, ← intervalIntegral.integral_add hfi hgi, ite_add_ite, add_zero, and_true]
+    using hfi.add hgi
 
 /-- The principal value of the zero integrand is `0` — the additive identity for
 `HasCauchyPVAt.add`. -/

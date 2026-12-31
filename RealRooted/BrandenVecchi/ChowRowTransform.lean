@@ -95,13 +95,9 @@ private theorem IsReflectionInterlacingSeq.collapseBlockFromHead
         IsReflectionInterlacingSeq n (left ++ [f + tail.sum] ++ right)
   | [], h => by simpa using h
   | g :: tail, h => by
-      simpa [List.sum_cons, add_assoc] using
-        IsReflectionInterlacingSeq.collapseBlockFromHead
-          (left := left) (right := right) (f := f + g) tail (by
-            simpa [List.append_assoc] using
-              (IsReflectionInterlacingSeq.replaceAdjacentAdd
-                (by simpa [List.append_assoc] using h)
-                (left := left) (right := tail ++ right)))
+    simp only [List.append_assoc, List.cons_append] at h
+    simpa [add_assoc] using IsReflectionInterlacingSeq.collapseBlockFromHead (left := left)
+      (right := right) (f := f + g) tail (by simpa using h.replaceAdjacentAdd)
 
 /-- Replace a contiguous block by its sum. Empty blocks become a zero entry. -/
 theorem IsReflectionInterlacingSeq.collapseBlock

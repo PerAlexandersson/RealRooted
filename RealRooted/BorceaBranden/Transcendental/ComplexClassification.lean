@@ -46,12 +46,8 @@ theorem HasGlobalStableRankOneRepresentation.preservesComplexStability
   classical
   let _ := Fintype.ofFinite σ
   intro p hp
-  let κ := fun i => p.degreeOf i
-  let q : MvPolynomial.degreeOfLE σ ℂ κ :=
-    ⟨p, (MvPolynomial.mem_degreeOfLE_iff_degreeOf p).2 fun _ => le_rfl⟩
-  have hpreserves :=
-    (hT.onDegreeBox κ).preservesComplexStabilityOnDegreeBox
-  exact hpreserves q hp
+  exact (hT.onDegreeBox fun i => p.degreeOf i).preservesComplexStabilityOnDegreeBox
+    ⟨p, (MvPolynomial.mem_degreeOfLE_iff_degreeOf p).2 fun _ => le_rfl⟩ hp
 
 omit [Fintype σ] in
 private theorem hasGlobalStableRankOneRepresentation_of_range_stableOrZero

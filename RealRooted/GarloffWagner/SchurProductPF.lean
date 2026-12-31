@@ -131,15 +131,12 @@ theorem HasNonnegCoeffs.weightedSum :
       (∀ ap ∈ l, 0 ≤ ap.1) →
       (∀ ap ∈ l, HasNonnegCoeffs ap.2) →
       HasNonnegCoeffs (weightedSum l)
-  | [], _, _ => by
-      intro n
-      simp
-  | (a, p) :: l, hnonneg, hnn => by
-      simpa [weightedSum_cons] using
-        (hasNonnegCoeffs_C_mul (hnonneg (a, p) (by simp)) (hnn (a, p) (by simp))).add
-          (HasNonnegCoeffs.weightedSum l
-            (fun ap hap => hnonneg ap (by simp [hap]))
-            (fun ap hap => hnn ap (by simp [hap])))
+  | [], _, _ => fun n => by simp
+  | (a, p) :: l, h0, h1 => by
+      rw [weightedSum_cons]
+      exact (hasNonnegCoeffs_C_mul (h0 (a, p) (by simp)) (h1 (a, p) (by simp))).add
+        (HasNonnegCoeffs.weightedSum l (fun _ h => h0 _ (by simp [h]))
+          fun _ h => h1 _ (by simp [h]))
 
 /-- Zero-aware weighted common-right cone closure. -/
 theorem interl_weightedSum_right_of_nonneg :

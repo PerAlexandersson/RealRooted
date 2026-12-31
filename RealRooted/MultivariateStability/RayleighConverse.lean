@@ -29,15 +29,11 @@ theorem MvPolynomial.IsRayleigh.allComboRayleigh_specializeZero_pderiv
     (hP : P.IsRayleigh) (hma : P.IsMultiaffine) (i : σ) (α β : ℝ) :
     (MvPolynomial.C α * MvPolynomial.specializeZero i P +
       MvPolynomial.C β * MvPolynomial.pderiv i P).IsRayleigh := by
-  by_cases hα : α = 0
-  · subst α
-    simpa using (hP.pderiv_of_isMultiaffine hma i).C_mul β
-  · have hspecialize := (hP.specializeAt i (β / α)).C_mul α
-    rw [MvPolynomial.IsMultiaffine.specializeAt_eq_specializeZero_add_C_mul_pderiv
-      hma i (β / α)] at hspecialize
-    convert hspecialize using 1
-    rw [mul_add, ← mul_assoc, ← MvPolynomial.C_mul]
-    field_simp
+  rcases eq_or_ne α 0 with rfl | hα
+  · simpa using (hP.pderiv_of_isMultiaffine hma i).C_mul β
+  · convert (hP.specializeAt i (β / α)).C_mul α using 1
+    rw [MvPolynomial.IsMultiaffine.specializeAt_eq_specializeZero_add_C_mul_pderiv hma i (β / α),
+      mul_add, ← mul_assoc, ← MvPolynomial.C_mul, mul_div_cancel₀ _ hα]
 
 /-- A real linear combination of one zero-specialization and its matching
 partial derivative uses only old variables other than that coordinate. -/

@@ -58,13 +58,9 @@ theorem IsStrictlyHurwitzStable.noCommonRoot_rotatedParts
     ¬ ((hurwitzRotatedEvenPart even).IsRoot r ∧
       (hurwitzRotatedOddPart odd).IsRoot r) := by
   rintro ⟨heven, hodd⟩
-  have hne := h.closedUpperHalfPlaneStable_rotatedParts (r : ℂ) (by simp)
-  apply hne
-  rw [eval_hermiteBiehlerPolynomial, eval_complexify_ofReal,
-    eval_complexify_ofReal]
-  change (hurwitzRotatedEvenPart even).eval r = 0 at heven
-  change (hurwitzRotatedOddPart odd).eval r = 0 at hodd
-  rw [heven, hodd]
+  refine h.closedUpperHalfPlaneStable_rotatedParts (r : ℂ) (by simp) ?_
+  rw [eval_hermiteBiehlerPolynomial, eval_complexify_ofReal, eval_complexify_ofReal,
+    heven.eq_zero, hodd.eq_zero]
   simp
 
 /-- If the odd parity input has nonpositive roots, strict Hurwitz stability

@@ -111,9 +111,7 @@ private lemma summable_inverseSeries_iff (ρ t : ℝ) :
 /-- Nonnegative limiting moments give a positive radius (`m₁ = ρ / 2` gives `ρ ≥ 0`). -/
 private lemma summable_inverseSeries_pos {ρ : ℝ} (hm : ∀ k, 0 ≤ quadraticOrbitLimitMoment ρ k) :
     ∃ s, 0 < s ∧ Summable fun n => coeff n (inverseSeries ρ) * s ^ n := by
-  have h1 := hm 1
-  rw [quadraticOrbitLimitMoment_one] at h1
-  exact inverseSeries_summable (by linarith) hm
+  exact inverseSeries_summable (by linarith [hm 1, quadraticOrbitLimitMoment_one ρ]) hm
 
 private lemma OnDisc.summable_of_nonneg {U : ℝ⟦X⟧} (hU : ∀ n, 0 ≤ coeff n U) {s : ℝ}
     (hd : OnDisc s U) {t : ℝ} (h0 : 0 ≤ t) (hts : t < s) :

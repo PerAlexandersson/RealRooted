@@ -87,15 +87,9 @@ theorem MvPolynomial.IsHomogeneous.affineLineRestriction_zero
     (hP : P.IsHomogeneous d) (e : σ → ℝ) :
     MvPolynomial.affineLineRestriction (fun _ => 0) e P =
       Polynomial.C (MvPolynomial.eval e P) * Polynomial.X ^ d := by
-  apply Polynomial.funext
-  intro t
-  rw [MvPolynomial.eval_affineLineRestriction]
-  simp only [Polynomial.eval_mul, Polynomial.eval_C,
-    Polynomial.eval_pow, Polynomial.eval_X]
-  have hvec : (fun i => 0 + e i * t) = t • e := by
-    funext i
-    simp [mul_comm]
-  rw [hvec, hP.eval_smul, mul_comm]
+  refine Polynomial.funext fun t => ?_
+  simp only [MvPolynomial.eval_affineLineRestriction, eval_mul, eval_C, eval_pow, eval_X, zero_add]
+  rw [show (fun i => e i * t) = t • e from funext fun i => mul_comm _ _, hP.eval_smul, mul_comm]
 
 /-- The linear-plane restriction of a homogeneous polynomial is the
 bivariate homogenization of its affine-line restriction through `u` in

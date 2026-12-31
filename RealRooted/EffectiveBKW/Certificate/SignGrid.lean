@@ -26,16 +26,12 @@ theorem IntPoly.natDegree_le (p : IntPoly) : p.polynomial.natDegree ≤ p.length
   induction p with
   | nil => simp [IntPoly.polynomial]
   | cons a p ih =>
-    cases p with
-    | nil => simp [IntPoly.polynomial, ofList_singleton]
-    | cons b p =>
-      change (C (a : ℝ) + X * ofList (b :: p)).natDegree ≤ _
-      apply (natDegree_add_le _ _).trans
-      apply max_le
-      · simp
-      · have hm := (natDegree_mul_le (p := (X : ℝ[X])) (q := ofList (b :: p)))
-        simp only [natDegree_X, IntPoly.polynomial, List.length_cons] at ih hm ⊢
-        lia
+    rcases p with _ | ⟨b, p⟩
+    · simp [IntPoly.polynomial, ofList_singleton]
+    change (C (a : ℝ) + X * ofList (b :: p)).natDegree ≤ _
+    refine (natDegree_add_le _ _).trans (max_le (by simp) (natDegree_mul_le.trans ?_))
+    simp only [natDegree_X, IntPoly.polynomial, List.length_cons] at ih ⊢
+    lia
 
 /-- A univariate polynomial and an increasing list of rational sample points. -/
 structure SignGrid where

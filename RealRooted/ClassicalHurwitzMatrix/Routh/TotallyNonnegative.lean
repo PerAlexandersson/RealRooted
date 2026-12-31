@@ -119,11 +119,8 @@ theorem IsTotallyNonneg.hurwitz_minor_nonneg_of_routhExpand_of_predecessor_close
     (hpred : ∀ i : Fin n, Odd (rows i.succ) →
       rows i.succ = rows i.castSucc + 1) :
     0 ≤ ((hurwitz a).submatrix rows cols).det := by
-  rw [hurwitz_submatrix_det_eq_routhExpand_of_predecessor_closed
-    c a rows cols hfirst hpred]
-  apply h
-  · exact fun i j hij => Nat.add_lt_add_right (hrows hij) 1
-  · exact fun i j hij => Nat.add_lt_add_right (hcols hij) 1
+  rw [hurwitz_submatrix_det_eq_routhExpand_of_predecessor_closed c a rows cols hfirst hpred]
+  exact h (hrows.add_const 1) (hcols.add_const 1)
 
 /-- A strictly increasing row selector is predecessor-closed when every
 selected odd row has its even predecessor among the selected rows. -/

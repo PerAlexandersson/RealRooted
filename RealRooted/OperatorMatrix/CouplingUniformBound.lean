@@ -600,16 +600,9 @@ private theorem singular_side {a b t p q w : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) 
     0 ≤ (a - b * t) * (p * a - q * b * t) ∨
       ((a - b * t) * (p * a - q * b * t)) ^ 2 ≤ 4 * w * t * (a - b * t) ^ 2 := by
   refine (le_or_gt 0 _).imp_right fun hneg => ?_
-  have hrem := couplingRemainder_sq_le ha (by positivity : 0 ≤ b * t) hp hq
-    (by linarith [show (a - b * t) * (p * a - q * (b * t)) =
-      (a - b * t) * (p * a - q * b * t) by ring])
-  calc ((a - b * t) * (p * a - q * b * t)) ^ 2 =
-        (a - b * t) ^ 2 * (p * a - q * (b * t)) ^ 2 := by ring
-    _ ≤ (a - b * t) ^ 2 * (a * (b * t) * (p - q) ^ 2) :=
-        mul_le_mul_of_nonneg_left hrem (sq_nonneg _)
-    _ ≤ (a - b * t) ^ 2 * (4 * w * t) :=
-        mul_le_mul_of_nonneg_left (by nlinarith) (sq_nonneg _)
-    _ = 4 * w * t * (a - b * t) ^ 2 := by ring
+  have hrem := couplingRemainder_sq_le ha (by positivity : 0 ≤ b * t) hp hq (by linarith)
+  nlinarith [mul_le_mul_of_nonneg_left hrem (sq_nonneg (a - b * t)),
+    mul_le_mul_of_nonneg_left hw (mul_nonneg ht.le (sq_nonneg (a - b * t)))]
 
 /-- The singular quadratic boundary `h = j + 2 a b = 0` of issue #2150: the criterion holds
 iff the central value vanishes, `C = 0`, and `a b (theta₀ - theta₂)² ≤ 4 w`.  Thus the least

@@ -96,18 +96,13 @@ lemma Gv_sub_smul (n : ℕ) (u v : Fin (n - 1) → ℝ) (c : ℝ) :
 
 lemma Gv_injective (n : ℕ) (hn : 2 ≤ n) (v : Fin (n - 1) → ℝ) (h : Gv n v = 0) : v = 0 := by
   rw [Gv_eq_Psi n hn, Psi] at h
-  have hc := bbsum_eq_zero n _ h
   have hT : Tv n v = 0 := by
     ext k
     by_cases hk : k ≤ n
-    · rw [hc k hk, coeff_zero]
+    · rw [bbsum_eq_zero n _ h k hk, coeff_zero]
     · rw [coeff_eq_zero_of_natDegree_lt ((Tv_natDegree n hn v).trans_lt (by lia)), coeff_zero]
-  have hW : Wv n v = 0 := by
-    rw [Tv] at hT
-    exact (mul_eq_zero.mp hT).resolve_left (by
-      rw [show (X + 1 : ℝ[X]) = X + C 1 by simp]; exact X_add_C_ne_zero 1)
-  funext i
-  rw [← Wv_coeff n v i, hW, coeff_zero, Pi.zero_apply]
+  have hW : Wv n v = 0 := (mul_eq_zero.mp hT).resolve_left (by simpa using X_add_C_ne_zero (1 : ℝ))
+  exact funext fun i => by simpa [hW] using (Wv_coeff n v i).symm
 
 /-! ## The coefficient matrix -/
 
@@ -272,7 +267,7 @@ theorem exists_first_eigenvector (n : ℕ) (hn : 2 ≤ n) :
     simp [zero_pow (show n - 1 ≠ 0 by lia)])
   refine ⟨v, fun h => ?_, by rw [monicPolynomial_sub, hv], ?_⟩
   · rw [h, Tv_zero] at hv
-    exact pow_ne_zero _ (X_add_C_ne_zero 1) hv.symm
+    exact pow_ne_zero _ (X_add_C_ne_zero (1 : ℝ)) hv.symm
   · have hG : Gv n v = 1 - X := by
       rw [Gv_eq_Psi n hn, hv]
       refine eq_of_eval_eq_off _ _ {1} fun y hy => ?_

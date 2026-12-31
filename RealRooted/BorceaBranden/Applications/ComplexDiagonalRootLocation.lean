@@ -92,15 +92,12 @@ theorem IsPFMultiplierSequence.isUpperHalfPlaneStable_complexDiagonal
     (hgamma0 : ∀ n, gamma n ≠ 0) {p : ℂ[X]}
     (hp : IsUpperHalfPlaneStable p) :
     IsUpperHalfPlaneStable (realDiagonalOperator gamma p) := by
-  rcases IsPFMultiplierSequence.isUpperHalfPlaneStableOrZero_complexDiagonal
-      hgamma hp with
-      hzero | hstable
-  · have hp0 : p ≠ 0 := by
-      intro hpzero
-      subst p
-      exact (hp Complex.I (by simp)) (by simp)
-    exact (realDiagonalOperator_ne_zero hgamma0 hp0 hzero).elim
-  · exact hstable
+  refine Or.resolve_left
+    (IsPFMultiplierSequence.isUpperHalfPlaneStableOrZero_complexDiagonal hgamma hp)
+    fun hzero => ?_
+  refine realDiagonalOperator_ne_zero hgamma0 ?_ hzero
+  rintro rfl
+  exact hp Complex.I (by simp) (by simp)
 
 private theorem realDiagonalOperator_comp_neg_X
     (gamma : ℕ → ℝ) (p : ℂ[X]) :

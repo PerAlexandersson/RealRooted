@@ -286,15 +286,9 @@ theorem HasOnlyNonnegRoots.C_mul_iff {c : ℝ} (hc : c ≠ 0) (p : ℝ[X]) :
   by_cases hp0 : p = 0
   · simp [hp0, HasOnlyNonnegRoots]
   have hne : C c * p ≠ 0 := mul_ne_zero (C_ne_zero.mpr hc) hp0
-  unfold HasOnlyNonnegRoots
-  rw [roots_C_mul p hc]
-  constructor
-  · rintro (h | ⟨hs, hr⟩)
-    · exact absurd h hne
-    · exact Or.inr ⟨hs.of_dvd hne (dvd_mul_left p (C c)), hr⟩
-  · rintro (h | ⟨hs, hr⟩)
-    · exact absurd h hp0
-    · exact Or.inr ⟨hs.C_mul c, hr⟩
+  simp only [HasOnlyNonnegRoots, hp0, hne, false_or, roots_C_mul p hc]
+  exact ⟨fun h => ⟨h.1.of_dvd hne (dvd_mul_left p (C c)), h.2⟩,
+    fun h => ⟨h.1.C_mul c, h.2⟩⟩
 
 private theorem discreteMultiplier_of_natDegree_ne_zero {p : ℝ[X]} {a b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : 0 < a ∨ 0 < b)

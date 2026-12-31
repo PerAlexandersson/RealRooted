@@ -33,16 +33,13 @@ theorem IsRealRootedIn.iterate_derivative_Iic {p : ℝ[X]} {b : ℝ}
     (hp : IsRealRootedIn (Iic b) p) {k : ℕ} (hk : k ≤ p.natDegree) :
     IsRealRootedIn (Iic b) (derivative^[k] p) := by
   induction k generalizing p with
-  | zero => simpa only [Function.iterate_zero, id_eq] using hp
+  | zero => simpa using hp
   | succ k ih =>
     rw [Function.iterate_succ_apply']
-    have hkp : k ≤ p.natDegree := by lia
-    have hq := ih hp hkp
-    have hdeg := natDegree_iterate_derivative_eq_sub hp.ne_zero hkp
-    have hnonconstant : (derivative^[k] p).natDegree ≠ 0 := by lia
-    have hinterl := derivative_interlaces_of_natDegree_ne_zero hq.splits hnonconstant
-    exact ⟨derivative_ne_zero.mpr hnonconstant, hq.splits.derivative,
-      hinterl.toStrictInterl.roots_le_of_right hq.2.2⟩
+    obtain ⟨-, hs, hr⟩ := ih hp (by lia)
+    have hdeg := natDegree_iterate_derivative_eq_sub hp.ne_zero (by lia : k ≤ p.natDegree)
+    exact ⟨derivative_ne_zero.mpr (by lia), hs.derivative,
+      (derivative_interlaces_of_natDegree_ne_zero hs (by lia)).toStrictInterl.roots_le_of_right hr⟩
 
 /-- The upper ray bound allows both inputs to have deficient degree.
 The degree-sum hypothesis retains nonvanishing, including constant output. -/

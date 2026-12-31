@@ -486,16 +486,12 @@ private theorem tendsto_integral_one_add_pow_orderedBell (p : ℕ) :
 arXiv:2507.15908, Theorem 1, transported by `t ↦ -t / (1 + t)`). The empirical root laws of
 the ordered Bell polynomials converge weakly to `orderedBellLimitLaw`. -/
 theorem orderedBellRootLimit : OrderedBellRootLimit := by
-  have hc : (orderedBellLimitLaw : Measure ℝ) (Ioo (-1 : ℝ) 0)ᶜ = 0 := by
-    rw [measure_compl measurableSet_Ioo (measure_ne_top _ _), orderedBellLimitLaw_Ioo,
-      measure_univ, tsub_self]
   have hν : ∀ᵐ x ∂(orderedBellLimitLaw : Measure ℝ), x ∈ Icc (-1 : ℝ) 0 :=
-    (ae_iff.2 hc : ∀ᵐ x ∂(orderedBellLimitLaw : Measure ℝ), x ∈ Ioo (-1 : ℝ) 0).mono
-      fun x hx => Ioo_subset_Icc_self hx
+    Filter.mem_of_superset ((mem_ae_iff_prob_eq_one measurableSet_Ioo).2 orderedBellLimitLaw_Ioo)
+      Ioo_subset_Icc_self
   refine tendsto_of_tendsto_integral_eval ((eventually_ne_atTop 0).mono fun N hN =>
     ae_mem_Icc_empiricalRootLaw_orderedBell hN) hν fun q => ?_
-  rw [integral_eval_eq_sum hν]
-  simp only [integral_one_add_pow_orderedBellLimitLaw]
+  simp only [integral_eval_eq_sum hν, integral_one_add_pow_orderedBellLimitLaw]
   refine (tendsto_finsetSum _ fun i _ =>
     (tendsto_integral_one_add_pow_orderedBell i).const_mul _).congr' ?_
   filter_upwards [eventually_ne_atTop 0] with N hN
