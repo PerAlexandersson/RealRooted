@@ -278,16 +278,10 @@ private theorem exists_isRoot_quartic_of_cert {a b c d : ℝ} (ha : 0 < a)
   have hneg : (1 + C a * X + C b * X ^ 2 + C c * X ^ 3 + C d * X ^ 4 : ℝ[X]).eval (-2 / a) <
       0 := by
     simp only [eval_add, eval_one, eval_mul, eval_C, eval_X, eval_pow]
-    have key : a ^ 4 * (1 + a * (-2 / a) + b * (-2 / a) ^ 2 + c * (-2 / a) ^ 3 +
-        d * (-2 / a) ^ 4) = -(a ^ 4 - 4 * b * a ^ 2 + 8 * c * a - 16 * d) := by
-      field_simp
-      ring
+    field_simp
     nlinarith [pow_pos ha 4]
-  have h0 : (1 + C a * X + C b * X ^ 2 + C c * X ^ 3 + C d * X ^ 4 : ℝ[X]).eval 0 = 1 := by
-    simp
-  obtain ⟨r, -, hr⟩ := exists_isRoot_Ioo_of_eval_mul_neg
-    (div_neg_of_neg_of_pos (by norm_num) ha : -2 / a < 0) (by rw [h0, mul_one]; exact hneg)
-  exact ⟨r, hr⟩
+  exact (exists_isRoot_Ioo_of_eval_mul_neg (div_neg_of_neg_of_pos (by norm_num) ha : -2 / a < 0)
+    (by simpa using hneg)).imp fun r hr => hr.2
 
 /-- For `rho ≥ 1/12` and `e ≤ 1` the row `Q_8` splits: it has a real root in
 `(-2 / a_1, 0)`, and its quartic discriminant is positive. -/

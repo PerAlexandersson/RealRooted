@@ -197,18 +197,14 @@ theorem eq_withDensity_cauchyDensity_of_quadraticOrbit (hρ : 2 < ρ) [IsProbabi
     (hsupp : μ (Icc 0 (quadraticOrbitEndpoint ρ))ᶜ = 0)
     (hmom : ∀ k : ℕ, ∫ x, x ^ k ∂μ = quadraticOrbitLimitMoment ρ k) :
     μ = volume.withDensity fun y => ENNReal.ofReal (cauchyDensity μ y) := by
-  set ν := volume.withDensity fun y => ENNReal.ofReal (cauchyDensity μ y) with hν
-  have hνc : ν (Ioo 0 (quadraticOrbitEndpoint ρ))ᶜ = 0 := by
-    rw [hν, withDensity_apply _ measurableSet_Ioo.compl]
-    refine (lintegral_congr_ae ((ae_restrict_iff' measurableSet_Ioo.compl).2 ?_)).trans
-      lintegral_zero
-    filter_upwards [ae_ne_zero_endpoint ρ] with x hx hxc
-    rw [cauchyDensity_eq_zero_of_notMem_Icc hsupp fun h =>
-      hxc ⟨lt_of_le_of_ne h.1 hx.1.symm, lt_of_le_of_ne h.2 hx.2⟩, ENNReal.ofReal_zero]
-  calc μ = μ.restrict (Ioo 0 (quadraticOrbitEndpoint ρ)) :=
-        (Measure.restrict_eq_self_of_ae_mem (mem_ae_iff.2 (measure_compl_Ioo hρ hsupp hmom))).symm
-    _ = ν.restrict (Ioo 0 (quadraticOrbitEndpoint ρ)) := restrict_Ioo_eq hρ hsupp hmom
-    _ = ν := Measure.restrict_eq_self_of_ae_mem (mem_ae_iff.2 hνc)
+  refine (Measure.restrict_eq_self_of_ae_mem
+      (mem_ae_iff.2 (measure_compl_Ioo hρ hsupp hmom))).symm.trans
+    ((restrict_Ioo_eq hρ hsupp hmom).trans (Measure.restrict_eq_self_of_ae_mem (mem_ae_iff.2 ?_)))
+  refine (withDensity_apply _ measurableSet_Ioo.compl).trans
+    ((setLIntegral_congr_fun_ae measurableSet_Ioo.compl ?_).trans lintegral_zero)
+  filter_upwards [ae_ne_zero_endpoint ρ] with x hx hxc
+  rw [cauchyDensity_eq_zero_of_notMem_Icc hsupp fun h =>
+    hxc ⟨lt_of_le_of_ne h.1 hx.1.symm, lt_of_le_of_ne h.2 hx.2⟩, ENNReal.ofReal_zero]
 
 /-- **Absolute continuity (issue #2114, §§3–4).**  For `ρ > 2`, a probability measure on
 `[0, b(ρ)]` with the limiting moments `m_k` is absolutely continuous with respect to Lebesgue

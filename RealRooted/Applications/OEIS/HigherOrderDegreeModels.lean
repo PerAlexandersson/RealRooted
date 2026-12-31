@@ -165,19 +165,14 @@ nonzero root of row three. -/
 theorem roots_polynomial_mem (n : ℕ) {r : ℝ} (hr : r ∈ (polynomial n).roots) :
     -4 / 3 ≤ r ∧ r ≤ 0 := by
   have h := (mem_roots (polynomial_ne_zero n)).1 hr
-  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
-  · rw [(polynomial_closed_pair k).1, IsRoot, eval_mul, eval_C, eval_pow, eval_X] at h
-    have h0 := (pow_eq_zero_iff'.1 ((mul_eq_zero.1 h).resolve_left
-      (even_coefficient_pos k).ne')).1
-    constructor <;> linarith
-  · rw [polynomial_odd_eq, IsRoot, eval_mul, eval_pow, eval_X] at h
-    rcases mul_eq_zero.1 h with h0 | h1
-    · have := (pow_eq_zero_iff'.1 h0).1
-      constructor <;> linarith
-    · simp only [eval_add, eval_mul, eval_C, eval_X] at h1
-      have hb := odd_coefficient_pos k
-      have hr0 : r < 0 := by nlinarith [sq_nonneg ((k : ℝ) + 1)]
-      exact ⟨by nlinarith [sq_nonneg ((k : ℝ) - 1)], hr0.le⟩
+  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n <;>
+    simp only [(polynomial_closed_pair k).1, polynomial_odd_eq, IsRoot, eval_mul, eval_C, eval_pow,
+      eval_X, eval_add, mul_eq_zero, (even_coefficient_pos k).ne', false_or, pow_eq_zero_iff'] at h
+  · constructor <;> linarith [h.1]
+  · rcases h with ⟨h0, -⟩ | h1
+    · constructor <;> linarith
+    · have hr0 : r < 0 := by nlinarith [odd_coefficient_pos k, sq_nonneg ((k : ℝ) + 1)]
+      exact ⟨by nlinarith [odd_coefficient_pos k, sq_nonneg ((k : ℝ) - 1)], hr0.le⟩
 
 /-- The zero root of model row `n` has multiplicity exactly `n / 2`. -/
 theorem rootMultiplicity_zero_polynomial (n : ℕ) :

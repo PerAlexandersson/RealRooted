@@ -119,16 +119,12 @@ private lemma boundary_hyps {θ : ℝ} {a lam : Fin k → ℝ} (hk : 0 < k) (hθ
       0 < (num θ a lam n).leadingCoeff * (poleProd lam ^ (n + 2)).leadingCoeff ∧
       0 < (-1) ^ n * ((num θ a lam n).eval 0 / (poleProd lam ^ (n + 2)).eval 0) := by
   obtain ⟨hdeg, hlc⟩ := num_natDegree_and_leadingCoeff_pos hk hθ2 ha hlam n
-  have hh0 : (poleProd lam).eval 0 = 1 := by simp [poleProd, eval_prod]
   refine ⟨?_, mul_pos hlc ?_, ?_⟩
   · rw [hdeg, natDegree_pow, natDegree_poleProd hlam]
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt hk
-    simp only [Nat.zero_add, Nat.add_sub_cancel]
-    ring
+    lia
   · rw [leadingCoeff_pow, leadingCoeff, natDegree_poleProd hlam, coeff_poleProd]
     exact pow_pos (Finset.prod_pos fun j _ ↦ hlam j) _
-  · rw [eval_pow, hh0, one_pow, div_one]
-    exact neg_one_pow_mul_eval_zero_num_pos hk hθ ha hlam n
+  · simpa [poleProd, eval_prod] using neg_one_pow_mul_eval_zero_num_pos hk hθ ha hlam n
 
 /-- The boundary certificate of issue #2736 for `T_{n+1} = num θ a lam n`:
 `(-1)^{n+1} Im (T_{n+1}(ir) / h(ir)^{n+2}) > 0` for every `r > 0`. -/

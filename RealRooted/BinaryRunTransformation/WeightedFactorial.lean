@@ -289,19 +289,14 @@ theorem coeff_zero_row (b w : ℝ) (n : ℕ) :
 /-- The transformed row has degree at most half its length, even at zero weights. -/
 theorem row_degree_bound (b w : ℝ) (n : ℕ) :
     (row b w n).natDegree ≤ n / 2 := by
-  apply natDegree_le_iff_coeff_eq_zero.mpr
-  intro k hk
+  refine natDegree_le_iff_coeff_eq_zero.mpr fun k hk => ?_
   rw [coeff_row]
-  apply Finset.sum_eq_zero
-  intro m hm
+  refine Finset.sum_eq_zero fun m _ => ?_
   have hk0 : k ≠ 0 := by lia
-  by_cases hm0 : m = 0
-  · simp [term, hm0, hk0]
-  rw [term, ite_eq_right hm0, ite_eq_right hk0]
-  by_cases hkm : k ≤ m
-  · rw [Nat.choose_eq_zero_of_lt (by lia : n - m < m), Nat.cast_zero]
-    ring
-  · rw [Nat.choose_eq_zero_of_lt (by lia : m - 1 < k - 1), Nat.cast_zero]
-    ring
+  rcases eq_or_ne m 0 with rfl | hm0
+  · simp [term, hk0]
+  rcases le_or_gt k m with h | h
+  · simp [term, hm0, hk0, Nat.choose_eq_zero_of_lt (by lia : n - m < m)]
+  · simp [term, hm0, hk0, Nat.choose_eq_zero_of_lt (by lia : m - 1 < k - 1)]
 
 end RealRooted.WeightedBinaryRun

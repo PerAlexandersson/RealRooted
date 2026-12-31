@@ -135,14 +135,9 @@ theorem quadraticSeparator_monic_pred (n j m : ℕ) (hn : 1 ≤ n) (t w ε : ℝ
   have h1 : (quadraticSeparator n j m t w ε H p).coeff 1 = 1 := by
     rw [quadraticSeparator_coeff_one, hpn, mul_zero, add_zero, ← hdeg,
       coeff_natDegree, hp.leadingCoeff]
-  have hd : (quadraticSeparator n j m t w ε H p).natDegree = 1 := by
-    apply le_antisymm (quadraticSeparator_degree_le_one n j m t w ε H p hpn)
-    apply le_natDegree_of_ne_zero
-    rw [h1]
-    norm_num
-  refine ⟨?_, hd⟩
-  change (quadraticSeparator n j m t w ε H p).leadingCoeff = 1
-  rw [← coeff_natDegree, hd, h1]
+  have hle := quadraticSeparator_degree_le_one n j m t w ε H p hpn
+  exact ⟨monic_of_natDegree_le_of_coeff_eq_one 1 hle h1,
+    le_antisymm hle (le_natDegree_of_ne_zero (by simp [h1]))⟩
 
 /-- Monic degree-`n` inputs give genuine monic quadratics (`e:separator`). -/
 theorem quadraticSeparator_monic_degree (n j m : ℕ) (t w ε : ℝ)

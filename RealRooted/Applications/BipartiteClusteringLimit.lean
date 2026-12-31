@@ -672,17 +672,13 @@ theorem hermiteHomogeneous_derivative_sign {v : ℝ} (hv : 0 < v) {n : ℕ} (h :
     (i : Fin n) :
     0 < (-1 : ℝ) ^ (n - 1 - i) *
       (hermiteHomogeneous X (C (-v / 2)) n).derivative.eval (h i) := by
-  have hfilter : ((Finset.univ.erase i).filter fun j => h i < h j) = Finset.Ioi i := by
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, and_true, Finset.mem_Ioi,
-      hh.lt_iff_lt]
-    exact ⟨fun hj => hj.2, fun hj => ⟨hj.ne', hj⟩⟩
+  have hfilter : ((Finset.univ.erase i).filter fun j => h i < h j) = Finset.Ioi i :=
+    Finset.ext fun j => by simpa [hh.lt_iff_lt] using fun hj : i < j => hj.ne'
   have hsign := sign_prod_sub (Finset.univ.erase i) h (x := h i) fun j hj hij =>
     (Finset.mem_erase.mp hj).1 (hh.injective hij).symm
-  rw [hfilter, Fin.card_Ioi] at hsign
   rw [hermite_prod hv h hh hroot, Polynomial.eval_derivative_C_mul_prod_X_sub_C_univ_at_root,
     one_mul]
-  exact hsign
+  rwa [hfilter, Fin.card_Ioi] at hsign
 
 /-! ### Comparing the coordinates of consecutive left-vertex counts -/
 

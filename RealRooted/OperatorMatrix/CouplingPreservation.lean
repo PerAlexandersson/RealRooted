@@ -858,12 +858,7 @@ theorem preservesOrderedPFPairUpTo_polar_theta_iff {N : ℕ} (hN : 3 ≤ N) {u v
   rw [preservesOrderedPFPairUpTo_coupling_iff hN ⟨le_rfl, le_rfl, le_rfl, zero_le_one⟩
     ⟨le_rfl, zero_le_one, le_rfl, le_rfl⟩ (by norm_num) hu hv,
     ← rayCriterion_polar_theta_iff N (u * v) (mul_nonneg hu hv) (by lia)]
-  have hJ : couplingJ ⟨0, 0, 0, 1⟩ ⟨0, 1, 0, 0⟩ = fun t => t := by
-    funext t
-    simp [couplingJ, CouplingDiagonal.derivativeWeight]
-  have hS : couplingS N ⟨0, 0, 0, 1⟩ ⟨0, 1, 0, 0⟩ = fun t => (N : ℝ) * t := by
-    funext t
-    simp [couplingS, CouplingDiagonal.derivativeWeight, CouplingDiagonal.diagonalEval]
-  rw [hJ, hS]
+  congr! 2 <;> simp [couplingJ, couplingS, CouplingDiagonal.derivativeWeight,
+    CouplingDiagonal.diagonalEval]
 
 end RealRooted.OperatorMatrix

@@ -120,18 +120,14 @@ private theorem eval_shift_mul_eval_shift_neg {S : ℝ[X]} {n : ℕ} {c h : ℝ}
     (hh : 0 < h) (r : Fin n → ℝ) (heval : ∀ y, S.eval y = c * ∏ j, (y - r j))
     (hgap : ∀ i j, i < j → r i + h < r j) (i k : Fin n) (hik : k.val = i.val + 1) :
     S.eval (r i + h) * S.eval (r k + h) < 0 := by
-  have hik' : i < k := Fin.lt_def.mpr (by lia)
   rw [heval, heval, mul_mul_mul_comm, ← prod_mul_distrib, ← mul_prod_erase univ _ (mem_univ k)]
   refine mul_neg_of_pos_of_neg (mul_self_pos.mpr hc)
-    (mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by linarith [hgap i k hik']) (by linarith))
+    (mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by linarith [hgap i k (by lia)]) (by linarith))
       (prod_pos fun j hj => ?_))
   rcases lt_or_gt_of_ne (ne_of_mem_erase hj) with hjk | hjk
-  · have hji : j ≤ i := Fin.le_def.mpr (by have := Fin.lt_def.mp hjk; lia)
-    have h1 := le_of_gap hh hgap hji
-    have h2 := hgap i k hik'
-    exact mul_pos (by linarith) (by linarith)
-  · have hij : i < j := hik'.trans hjk
-    exact mul_pos_of_neg_of_neg (by linarith [hgap i j hij]) (by linarith [hgap k j hjk])
+  · have := le_of_gap hh hgap (show j ≤ i by lia)
+    exact mul_pos (by linarith) (by linarith [hgap i k (by lia)])
+  · exact mul_pos_of_neg_of_neg (by linarith [hgap i j (by lia)]) (by linarith [hgap k j hjk])
 
 /-- At the last shifted root, `S` has the sign of its leading coefficient. -/
 private theorem mul_eval_shift_last_pos {S : ℝ[X]} {n : ℕ} {c h : ℝ} (hc : c ≠ 0)

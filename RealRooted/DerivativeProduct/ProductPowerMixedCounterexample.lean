@@ -63,17 +63,10 @@ private theorem splits_of_five_signs {P : ℝ[X]} (hP : P ≠ 0) (hdeg : P.natDe
     (s₀ : 0 < P.eval x₀) (s₁ : P.eval x₁ < 0) (s₂ : 0 < P.eval x₂) (s₃ : P.eval x₃ < 0)
     (s₄ : 0 < P.eval x₄) : P.Splits := by
   have hmono : StrictMono ![x₀, x₁, x₂, x₃, x₄] := Fin.strictMono_iff_lt_succ.2 fun i ↦ by
-    fin_cases i
-    · simpa using h₀₁
-    · simpa using h₁₂
-    · simpa using h₂₃
-    · simpa using h₃₄
+    fin_cases i <;> simp [h₀₁, h₁₂, h₂₃, h₃₄]
   refine splits_of_strict_sign_changes_fin hP hdeg _ (fun i j h ↦ hmono h) fun i ↦ ?_
-  fin_cases i
-  · simpa using mul_neg_of_pos_of_neg s₀ s₁
-  · simpa using mul_neg_of_neg_of_pos s₁ s₂
-  · simpa using mul_neg_of_pos_of_neg s₂ s₃
-  · simpa using mul_neg_of_neg_of_pos s₃ s₄
+  fin_cases i <;> simp [mul_neg_of_pos_of_neg s₀ s₁, mul_neg_of_neg_of_pos s₁ s₂,
+    mul_neg_of_pos_of_neg s₂ s₃, mul_neg_of_neg_of_pos s₃ s₄]
 
 /-! ### The product formula -/
 

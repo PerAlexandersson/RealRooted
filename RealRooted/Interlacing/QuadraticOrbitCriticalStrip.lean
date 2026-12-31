@@ -129,13 +129,9 @@ private lemma strip_facts {ρ : ℝ} (hρ : quadraticOrbitRhoStar ≤ ρ) (hρ2 
   have hρ0 : 0 < ρ := hs0.trans_le hρ
   have hδ := sqrt_four_sub_pos hρ0.le hρ2
   have hδsq : √(4 - ρ ^ 2) ^ 2 = 4 - ρ ^ 2 := Real.sq_sqrt (by nlinarith)
-  have hρδ : 1 < ρ / √(4 - ρ ^ 2) := by
-    rw [one_lt_div hδ]
-    nlinarith
-  refine ⟨hρ0, hδ, hδsq, hρδ, ?_, ?_⟩
+  refine ⟨hρ0, hδ, hδsq, (one_lt_div hδ).2 (by nlinarith), ?_, ?_⟩
   · rw [stripF_one, Real.le_arcsin_iff_sin_le ⟨by linarith, h1.le⟩ ⟨by linarith, by linarith⟩]
-    rw [quadraticOrbitRhoStar] at hρ
-    linarith
+    linarith [show 2 * Real.sin (π / 4 + 1 / 2) ≤ ρ from hρ]
   · rw [stripF, arctan_div_sqrt_eq hρ0.le hρ2, lt_add_iff_pos_right]
     positivity
 
