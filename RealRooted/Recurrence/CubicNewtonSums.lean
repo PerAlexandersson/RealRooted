@@ -238,17 +238,10 @@ private lemma phaseEq_lt_of_pos {β l c u : ℝ} (hl : 0 < l) (hc : 0 < c) (hu :
   unfold PhaseEq at hE
   have hlc : 0 < 4 * l * c ^ 2 := by positivity
   have hul : u < l := by
-    by_contra h
-    push Not at h
-    have h1 : (1 + u) ^ 2 * (l - u) ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)
-    have h2 : 0 < u ^ 2 + u - β := by nlinarith
-    nlinarith [mul_pos hlc h2]
-  refine ⟨hul, ?_⟩
-  by_contra h
-  push Not at h
-  nlinarith [mul_pos (by positivity : (0 : ℝ) < (1 + u) ^ 2) (by linarith : 0 < l - u),
-    mul_nonpos_of_nonneg_of_nonpos hlc.le h]
+    by_contra! h
+    nlinarith [mul_pos hlc (by nlinarith : 0 < u ^ 2 + u - β),
+      mul_nonneg (sq_nonneg (1 + u)) (sub_nonneg.2 h)]
+  exact ⟨hul, by nlinarith [mul_pos (by positivity : (0 : ℝ) < (1 + u) ^ 2) (sub_pos.2 hul), hlc]⟩
 
 private lemma phaseEq_gt_of_neg {β l c u : ℝ} (hl : 0 < l) (hc : 0 < c) (hu : 0 < u)
     (hE : PhaseEq β l c u) (hN : l ^ 2 + l - β < 0) : l < u ∧ u ^ 2 + u - β < 0 := by

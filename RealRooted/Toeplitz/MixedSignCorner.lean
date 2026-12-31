@@ -184,15 +184,11 @@ theorem mixedCorner_pos_of_gf {a b x r s h : ℝ} (ha : 0 < a) (hb : 0 < b) (hh 
     (hR : ∀ w : ℝ, -a + w + w ^ 2 + b * w ^ 3 = b * (w + r) * (w + s) * (w - h))
     (hgf : mk (mixedCorner a b x) * mixedCornerDen a b x = mixedCornerNum a b) (n : ℕ) :
     0 < mixedCorner a b x n := by
-  have hc : 0 ≤ a * b ^ 2 := by positivity
   have hP : ∀ k, 0 ≤ coeff k (1 + C (a * b ^ 2) * X ^ 3 : ℝ⟦X⟧) := fun k => by
     simp only [map_add, coeff_one, coeff_C_mul, coeff_X_pow]
-    split_ifs <;> linarith
-  have hX : ∀ k, 0 ≤ coeff k (C (b * x ^ 2) * X ^ 3 : ℝ⟦X⟧) := fun k => by
-    rw [coeff_C_mul, coeff_X_pow]
-    split_ifs
-    · positivity
-    · rw [mul_zero]
+    split_ifs <;> positivity
+  have hX : ∀ k, 0 ≤ coeff k (C (b * x ^ 2) * X ^ 3 : ℝ⟦X⟧) := fun k =>
+    coeff_C_mul_X_pow (b * x ^ 2) 3 k ▸ by positivity
   exact pos_of_gf (coeff_inv_mixedCornerA_pos ha hb hh hR) (by simp [mixedCornerA])
     (coeff_inv_mixedCornerB_nonneg ha.le hb.le) (by simp [mixedCornerB]) hP (by simp)
     (coeff_mul_nonneg hX (coeff_pow_nonneg hP 3)) (by simp) hgf n

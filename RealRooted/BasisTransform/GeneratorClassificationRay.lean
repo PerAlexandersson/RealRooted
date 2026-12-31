@@ -144,16 +144,12 @@ theorem eval_apply_X_sub_C_pow (L : Module.End ℝ ℝ[X]) {N m : ℕ} (hm : m �
     (by simpa using hm)]
   change (∑ k ∈ range (N + 1),
     differentialCoefficient L k * derivative^[k] ((X - C r) ^ m)).eval r = _
-  rw [eval_finsetSum, sum_eq_single m]
+  rw [eval_finsetSum, sum_eq_single_of_mem m (mem_range.2 (by lia))]
   · simp [iterate_derivative_X_sub_pow_self, mul_comm]
   · intro k _ hk
-    rw [iterate_derivative_X_sub_pow, eval_mul]
-    rcases lt_or_gt_of_ne hk with h | h
-    · simp [Nat.sub_ne_zero_of_lt h]
-    · simp [Nat.descFactorial_eq_zero_iff_lt.mpr h]
-  · intro h
-    simp only [Finset.mem_range] at h
-    lia
+    rcases lt_or_gt_of_ne hk with h | h <;>
+      simp [iterate_derivative_X_sub_pow, Nat.sub_ne_zero_of_lt h,
+        Nat.descFactorial_eq_zero_iff_lt.mpr h]
 
 /-- On the root set, the differential coefficients of order at least three vanish. -/
 theorem eval_differentialCoefficient_eq_zero (T : Module.End ℝ ℝ[X]) (N : ℕ)

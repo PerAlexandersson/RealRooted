@@ -255,18 +255,14 @@ private lemma pair_above {s : ℝ} (hs : s < 0) :
     ∀ {ss rs : List ℝ}, ListInterlaces ss rs → (∀ r ∈ rs, s < r) →
       (ss.map (wt s)).sum ≤ (rs.map (wt s)).sum
   | [], [], _, _ => by simp
-  | [], [r], _, h => by
-      simpa using (wt_pos hs (h r (by simp))).le
+  | [], [r], _, h => by simpa using (wt_pos hs (h r (by simp))).le
   | [], _ :: _ :: _, hI, _ => by simp [ListInterlaces] at hI
   | _ :: _, [], hI, _ => by simp [ListInterlaces] at hI
   | _ :: _, [_], hI, _ => by simp [ListInterlaces] at hI
   | q :: ss, r₁ :: r₂ :: rs, hI, h => by
       rcases hI with ⟨hr₁q, _, htail⟩
-      have ih := pair_above hs htail (fun r hr => h r (List.mem_cons_of_mem _ hr))
-      have hr₁ : s < r₁ := h r₁ (by simp)
-      have hq := wt_anti_above hs hr₁ hr₁q
-      simp only [List.map_cons, List.sum_cons] at ih ⊢
-      linarith
+      simpa using add_le_add (wt_anti_above hs (h r₁ (by simp)) hr₁q)
+        (pair_above hs htail fun r hr => h r (List.mem_cons_of_mem _ hr))
 
 /-- Pairing through `s`: if `s` is a simple right root, no left root equals
 `s`, and `t*` is below every left root above `s`, then

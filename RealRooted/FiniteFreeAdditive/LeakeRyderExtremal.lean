@@ -135,16 +135,12 @@ private theorem continuous_coeff_finset_prod {ι B : Type*} [TopologicalSpace B]
       ∀ k, Continuous fun x => (∏ i ∈ s, f i x).coeff k := by
   classical
   induction s using Finset.induction_on with
-  | empty =>
-    intro _ k
-    simp only [Finset.prod_empty]
-    exact continuous_const
+  | empty => exact fun _ k => by simpa only [Finset.prod_empty] using continuous_const
   | @insert a s ha ih =>
     intro hf k
     simp only [Finset.prod_insert ha, coeff_mul]
-    exact continuous_finsetSum _ fun ij _ =>
-      (hf a (Finset.mem_insert_self a s) ij.1).mul
-        (ih (fun i hi => hf i (Finset.mem_insert_of_mem hi)) ij.2)
+    exact continuous_finsetSum _ fun ij _ => (hf a (by simp) ij.1).mul
+      (ih (fun i hi => hf i (by simp [hi])) ij.2)
 
 /-- The coefficients of `∏ i, (X - C (x i))` are continuous in the root vector `x`. -/
 theorem continuous_coeff_prod_X_sub_C {n : ℕ} (k : ℕ) :

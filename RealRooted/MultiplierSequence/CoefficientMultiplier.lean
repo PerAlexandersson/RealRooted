@@ -378,19 +378,15 @@ theorem factorial_up {L : ℕ → ℕ} (s : ℕ) (h : L (k + 1) = L k + s) :
 theorem factorial_down {L : ℕ → ℕ} (s : ℕ) (h : L k = L (k + 1) + s) :
     Step (fun i => ((L i).factorial : ℝ)) k
       (∏ i ∈ Finset.range s, ((L k : ℝ) - i)) 1 := by
-  have hup := factorial_up (k := k) (L := fun i => if i = k then L (k + 1) else L k) s
-    (by simp [h])
-  have hprod : (∏ i ∈ Finset.range s, ((L (k + 1) : ℝ) + i + 1)) =
-      ∏ i ∈ Finset.range s, ((L k : ℝ) - i) := by
-    rw [← Finset.prod_range_reflect]
-    refine Finset.prod_congr rfl fun i hi => ?_
-    have hi := Finset.mem_range.mp hi
-    rw [h, Nat.sub_sub, Nat.cast_sub (by lia)]
-    push_cast
-    ring
-  have he := hup.eq
-  simp only [Nat.succ_ne_self, ite_false, ite_true, one_mul] at he
-  exact ⟨hprod ▸ by simpa using hup.right, one_ne_zero, by rw [one_mul, ← hprod, ← he]⟩
+  have hd : ∏ i ∈ Finset.range s, ((L k : ℝ) - i) = (L k).descFactorial s := by
+    rw [← descPochhammer_eval_eq_prod_range, descPochhammer_eval_eq_descFactorial]
+  have hf := Nat.factorial_mul_descFactorial (n := L k) (k := s) (by lia)
+  rw [show L k - s = L (k + 1) by lia] at hf
+  refine ⟨?_, one_ne_zero, ?_⟩
+  · rw [hd, Nat.cast_ne_zero, Ne, Nat.descFactorial_eq_zero_iff_lt]
+    lia
+  · rw [hd, one_mul, mul_comm]
+    exact_mod_cast hf
 
 /-- Binomials inside their triangle have the step of their factorial quotient. -/
 theorem choose {T B : ℕ → ℕ} (h0 : B k ≤ T k) (h1 : B (k + 1) ≤ T (k + 1))

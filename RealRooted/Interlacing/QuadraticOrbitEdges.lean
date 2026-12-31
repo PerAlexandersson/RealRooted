@@ -638,17 +638,13 @@ theorem measure_singleton_zero_eq_zero {ρ : ℝ} (hρ : 2 < ρ) {μ : Measure �
     [IsProbabilityMeasure μ] (hsupp : μ (Icc 0 (quadraticOrbitEndpoint ρ))ᶜ = 0)
     (hmom : ∀ k : ℕ, ∫ x, x ^ k ∂μ = quadraticOrbitLimitMoment ρ k) : μ {0} = 0 := by
   set C := 2 / √(quadraticOrbitLowerEdgeConst ρ) + 1
-  have hlim : Tendsto (fun s : ℝ => C * √s) (𝓝[>] 0) (𝓝 0) := by
-    have h : Tendsto (fun s : ℝ => C * √s) (𝓝 0) (𝓝 (C * √0)) :=
-      tendsto_const_nhds.mul (Real.continuous_sqrt.tendsto 0)
-    rw [Real.sqrt_zero, mul_zero] at h
-    exact h.mono_left nhdsWithin_le_nhds
+  have hlim : Tendsto (fun s : ℝ => C * √s) (𝓝[>] 0) (𝓝 0) :=
+    ((by fun_prop : Continuous fun s : ℝ => C * √s).tendsto' 0 0 (by simp)).mono_left
+      nhdsWithin_le_nhds
   have hle : μ.real {0} ≤ 0 := ge_of_tendsto hlim (by
-    filter_upwards [self_mem_nhdsWithin,
-      eventually_measureReal_Icc_zero_le hρ hsupp hmom (C := C) (by linarith)] with s
-      (hs0 : 0 < s) hs
-    have hmem : (0 : ℝ) ∈ Icc 0 s := ⟨le_rfl, hs0.le⟩
-    exact (measureReal_mono (μ := μ) (singleton_subset_iff.2 hmem)).trans hs)
+    filter_upwards [self_mem_nhdsWithin, eventually_measureReal_Icc_zero_le hρ hsupp hmom
+      (C := C) (by linarith)] with s (hs0 : 0 < s) hs
+    exact hs.trans' (measureReal_mono (singleton_subset_iff.2 ⟨le_rfl, hs0.le⟩)))
   exact (measureReal_eq_zero_iff (measure_ne_top μ _)).1 (le_antisymm hle measureReal_nonneg)
 
 /-! ### Weak limits of the empirical root measures -/

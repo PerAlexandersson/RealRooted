@@ -160,11 +160,7 @@ private lemma integral_sin_pow_two_mul (k : ℕ) :
 private lemma integral_sin_pow_mul_cos_sq (k : ℕ) :
     ∫ x in (0 : ℝ)..π, Real.sin x ^ (2 * k) * Real.cos x ^ 2 =
       π * k.centralBinom / 4 ^ k / (2 * k + 2) := by
-  have hc : ∀ x, Real.sin x ^ (2 * k) * Real.cos x ^ 2 =
-      Real.sin x ^ (2 * k) - Real.sin x ^ (2 * k + 2) := fun x => by
-    rw [Real.cos_sq', pow_add]
-    ring
-  simp_rw [hc]
+  simp_rw [Real.cos_sq', mul_sub, mul_one, ← pow_add]
   rw [intervalIntegral.integral_sub (by apply Continuous.intervalIntegrable; fun_prop)
     (by apply Continuous.intervalIntegrable; fun_prop), integral_sin_pow]
   simp only [Real.sin_zero, Real.sin_pi, zero_pow (Nat.succ_ne_zero _), zero_mul, sub_self,

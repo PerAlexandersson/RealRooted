@@ -280,13 +280,8 @@ theorem finiteFreeAdditiveEigenpoly_two_eq_variance (hg : g.Monic) (hgD : g.natD
   have hD0 : (D : ℝ) ≠ 0 := by positivity
   rw [finiteFreeAdditiveEigenpoly_two hg hgD hD hc,
     coeff_sub_one_eq_neg_sum_roots hg hgD (by lia) hgs, coeff_sub_two_eq_esymm hg hgD hD hgs]
-  have hsq := sq_sum_eq_sum_sq_add_esymm g.roots
-  congr 3
-  · rw [neg_neg]
-  · rw [show (g.roots.map (· ^ 2)).sum = g.roots.sum ^ 2 - 2 * g.roots.esymm 2 by
-      linear_combination -hsq]
-    field_simp
-    ring
+  congr 3 <;> field_simp
+  linear_combination (D : ℝ) * sq_sum_eq_sum_sq_add_esymm g.roots
 
 /-! ### The truncated generating function -/
 

@@ -226,13 +226,9 @@ theorem iterate_derivative_cubicNewtonSum (a b c d : ℝ) {r : ℕ} (hr : 1 ≤ 
     derivative_cubicNewtonSum, iterate_derivative_C_mul]
   have h := coeff_iterate_coeffDeriv (cubicNewtonQuotient a b c d) k (m + 2 * k)
   rw [iterate_coeffDeriv_quotient, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul'] at h
-  simp only [le_add_iff_nonneg_left, zero_le, ↓reduceIte, Nat.add_sub_cancel] at h
-  rw [show cubicNewtonKernel a b c d (m + 2 * k) =
-      PowerSeries.coeff (m + 2 * k) (cubicNewtonQuotient a b c d) from
-    (PowerSeries.coeff_mk _ _).symm, ← h, ← mul_assoc, ← map_mul]
-  congr 2
-  push_cast
-  simp
+  simp only [le_add_iff_nonneg_left, zero_le, ↓reduceIte, Nat.add_sub_cancel,
+    cubicNewtonQuotient, PowerSeries.coeff_mk] at h ⊢
+  simp [← h, mul_assoc]
 
 /-! ### All positive convolution powers -/
 
