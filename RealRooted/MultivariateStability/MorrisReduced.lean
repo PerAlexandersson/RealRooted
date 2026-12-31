@@ -442,25 +442,17 @@ theorem morrisESymmConstantTermPolynomial_eq_sum (m : ℕ) :
           MvPolynomial.X 0) ^ m) =
       ∑ φ : Fin m × Fin m → Fin 3, MvPolynomial.monomial (morrisChoiceExp φ)
         (∏ i, IteratedLaurentSeries.X m i ^ morrisChoiceZExp φ i) := by
-    have hcell (i : Fin m) :
-        (MvPolynomial.C (IteratedLaurentSeries.X (R := ℚ) m i ^ 2) +
-          MvPolynomial.C (IteratedLaurentSeries.X m i) * MvPolynomial.X 1 +
-            MvPolynomial.X 0) ^ m =
-        ∏ _r : Fin m, ∑ k : Fin 3, MvPolynomial.C (IteratedLaurentSeries.X m i ^ morrisCellDeg k) *
-          MvPolynomial.monomial (morrisCellExp k) 1 := by
-      rw [sum_cell, Fin.prod_const]
-    rw [prod_congr rfl fun i _ => hcell i, ← Fintype.prod_prod_type', Fintype.prod_sum]
+    rw [prod_congr rfl fun i _ => (by rw [sum_cell, ← Fin.prod_const m] :
+      (_ : MvPolynomial (Fin 2) (IteratedLaurentSeries ℚ m)) ^ m = ∏ _r : Fin m, _),
+      ← Fintype.prod_prod_type', Fintype.prod_sum]
     refine sum_congr rfl fun φ _ => ?_
     rw [prod_mul_distrib, ← map_prod, ← MvPolynomial.monomial_sum_one, MvPolynomial.C_mul_monomial,
       mul_one, morrisChoiceExp, Fintype.prod_prod_type]
     simp only [morrisChoiceZExp, prod_pow_eq_pow_sum]
-  let ψ : MvPolynomial (Fin 2) (IteratedLaurentSeries ℚ m) →+ MvPolynomial (Fin 2) ℚ :=
-    AddMonoidHom.mk' (IteratedLaurentSeries.constantTermPolynomial m)
-      (IteratedLaurentSeries.constantTermPolynomial_add m)
   rw [morrisESymmConstantTermPolynomial, morrisESymmLaurentPolynomial, hprod, mul_sum]
-  change ψ _ = _
-  rw [map_sum]
-  refine sum_congr rfl fun φ _ => ?_
+  refine (map_sum (AddMonoidHom.mk' (IteratedLaurentSeries.constantTermPolynomial m)
+    (IteratedLaurentSeries.constantTermPolynomial_add m)) _ _).trans
+    (sum_congr rfl fun φ _ => ?_)
   rw [MvPolynomial.C_mul_monomial]
   exact IteratedLaurentSeries.constantTermPolynomial_monomial m _ _
 
