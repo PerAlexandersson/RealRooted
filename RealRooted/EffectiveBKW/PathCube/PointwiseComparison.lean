@@ -96,13 +96,10 @@ theorem amplitudeDenominator_ne_zero_of_pointwise {t b : ℝ}
     (hc : curve.eval t b = 0) (hp : 0 < pointwisePlus.eval t b) :
     amplitudeDenominator t b ≠ 0 := by
   intro hz
-  have he := normSq_amplitudeDenominator hb hab
-  simp only [hz, map_zero] at he
-  have hH : scalarHh t b = 0 := (mul_eq_zero.mp he.symm).resolve_left
-    (mul_ne_zero hb.ne' (pow_ne_zero 2 (scalarD_pos (t := t) hb).ne'))
+  have hH : scalarHh t b = 0 := by
+    simpa [hz, hb.ne', (scalarD_pos (t := t) hb).ne'] using normSq_amplitudeDenominator hb hab
   have hpos := pointwisePlusDifference_pos ht hb hc hp
-  unfold pointwisePlusDifference at hpos
-  rw [hH, mul_zero, zero_sub] at hpos
+  rw [pointwisePlusDifference, hH, mul_zero, zero_sub] at hpos
   linarith [mul_nonneg (pairImaginaryNumerator_nonneg hb hab)
     (sq_nonneg (cofactorSumNumerator t b))]
 

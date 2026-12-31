@@ -191,18 +191,12 @@ theorem perronRoot_rootMultiplicity_eq_one_of_primitive
 /-- Values of a strictly monotone map out of `Fin q` dominate the index. -/
 lemma _root_.Fin.le_val_of_strictMono {q : ℕ} {f : Fin q → Fin n} (hf : StrictMono f)
     (k : Fin q) : (k : ℕ) ≤ (f k : ℕ) := by
-  have H : ∀ m : ℕ, ∀ k : Fin q, (k : ℕ) = m → m ≤ (f k : ℕ) := by
-    intro m
-    induction m with
-    | zero => exact fun k _ => Nat.zero_le _
-    | succ m ih =>
-      intro k hk
-      have hm : m < q := by have := k.isLt; lia
-      have h1 := ih ⟨m, hm⟩ rfl
-      have h2 : f ⟨m, hm⟩ < f k := hf (by simp [Fin.lt_def, hk])
-      have h3 : (f ⟨m, hm⟩ : ℕ) < (f k : ℕ) := h2
-      lia
-  exact H (k : ℕ) k rfl
+  obtain ⟨k, hk⟩ := k
+  induction k with
+  | zero => exact Nat.zero_le _
+  | succ m ih =>
+    have h2 : f ⟨m, by lia⟩ < f ⟨m + 1, hk⟩ := hf (Fin.mk_lt_mk.2 m.lt_succ_self)
+    exact Nat.succ_le_of_lt ((ih (by lia)).trans_lt h2)
 
 /-- The first `q` indices of `Fin n`, as a finite set. -/
 private def topFinset (n q : ℕ) : Finset (Fin n) :=

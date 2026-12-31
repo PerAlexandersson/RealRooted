@@ -116,14 +116,10 @@ theorem aeval_family_turan_ne_zero_of_a₁_eq_zero {c : Parameters} (hc : c.Admi
     (ha : c.a₁ = 0) (m n : ℕ) (z : ℂ) (hz : -c.lam < z.re) :
     Polynomial.aeval z (turan m n (family c)) ≠ 0 := by
   have hb : 0 < c.b₁ := by simpa only [ha, zero_add] using hc.slope_pos
-  have hd : 0 < (c.b₁ + c.b₂) / c.b₁ :=
-    div_pos (add_pos_of_pos_of_nonneg hb hc.b₂_nonneg) hb
-  have hq : z + (c.lam : ℂ) ≠ 0 := by
-    intro heq
-    have hreal := congrArg Complex.re heq
-    simp only [Complex.add_re, Complex.ofReal_re, Complex.zero_re] at hreal
-    linarith
-  exact aeval_turan_ne_zero_of_rising_values _ _ _ hd
+  have hq : z + (c.lam : ℂ) ≠ 0 :=
+    Complex.ne_zero_of_re_pos (by simpa [add_comm] using neg_lt_iff_pos_add.mp hz)
+  exact aeval_turan_ne_zero_of_rising_values _ _ _
+    (div_pos (add_pos_of_pos_of_nonneg hb hc.b₂_nonneg) hb)
     (mul_ne_zero (Complex.ofReal_ne_zero.mpr hb.ne') hq)
     (aeval_family_eq_monomial_rising c ha (hc.a₂_eq_zero ha) hb.ne' z) m n
 

@@ -90,11 +90,8 @@ theorem algebraicSymbol_iteratedPDerivAtDegreeBox {σ : Type*} [Fintype σ] (q :
   induction j with
   | zero => rfl
   | succ j ih =>
-    have hmap : iteratedPDerivAtDegreeBox (R := R) q (j + 1) κ =
-        pderivAfter q κ (iteratedPDerivAtDegreeBox q j κ) := by
-      ext p
-      rfl
-    rw [hmap, algebraicSymbol_pderivAfter, ih]
+    change MvPolynomial.algebraicSymbol κ (pderivAfter q κ (iteratedPDerivAtDegreeBox q j κ)) = _
+    rw [algebraicSymbol_pderivAfter, ih]
     rfl
 
 /-- Iterated derivatives of a power of the linear form `X q + X r`, `q ≠ r`. -/

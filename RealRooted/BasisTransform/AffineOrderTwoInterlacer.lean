@@ -119,12 +119,9 @@ theorem affineOrderTwoDiv_isMonicOfDegree (β K : ℝ) (n : ℕ) :
   | zero => simp
   | one => exact isMonicOfDegree_X ℝ
   | more n ih ih' =>
-      rw [affineOrderTwoDiv_add_two]
-      have h := (isMonicOfDegree_X ℝ).mul ih'
-      rw [show 1 + (n + 1) = n + 2 by lia] at h
-      refine h.add_right ?_
-      refine (natDegree_mul_le).trans_lt ?_
-      rw [ih.natDegree_eq]
+      rw [affineOrderTwoDiv_add_two, show n + 2 = 1 + (n + 1) by lia]
+      refine ((isMonicOfDegree_X ℝ).mul ih').add_right (natDegree_mul_le.trans_lt ?_)
+      have := ih.natDegree_eq
       have : (C β * X + C (β ^ 2 - K)).natDegree ≤ 1 := natDegree_linear_le
       lia
 
@@ -530,13 +527,10 @@ theorem affineOrderTwoV_isRoot_mem_Ioo {β K : ℝ} (hK : 0 < K) {p : ℝ[X]}
   obtain ⟨h₁, h₂⟩ := affineOrderTwoV_isRoot_mem_Icc hK hp (fun z hz => (hroots z hz).le) hr
   have hsq := Real.sq_sqrt hK.le
   refine ⟨h₁.lt_of_ne fun h => ?_, h₂.lt_of_ne fun h => ?_⟩
-  · refine affineOrderTwoV_eval_endpoint_ne_zero (β := β) hK hp hroots (c := -√K)
-      (by rw [neg_sq, hsq]) ?_
-    rw [show 2 * -√K - 2 * β = r by linarith]
-    exact hr
-  · refine affineOrderTwoV_eval_endpoint_ne_zero (β := β) hK hp hroots (c := √K) hsq ?_
-    rw [show 2 * √K - 2 * β = r by linarith]
-    exact hr
+  · exact affineOrderTwoV_eval_endpoint_ne_zero (β := β) hK hp hroots (c := -√K)
+      (by rw [neg_sq, hsq]) (by rwa [show 2 * -√K - 2 * β = r by linarith])
+  · exact affineOrderTwoV_eval_endpoint_ne_zero (β := β) hK hp hroots (c := √K) hsq
+      (by rwa [show 2 * √K - 2 * β = r by linarith])
 
 /-- **Common interlacer, root signs.** At every real root `r` of `V_p`, the values `F_p(r)`
 and `V_p'(r)` have opposite signs. -/
@@ -597,13 +591,10 @@ theorem affineOrderTwoMap_coeff_natDegree (β K η s : ℝ) {p : ℝ[X]} (hpm : 
     coeff_basisTransform_natDegree_eq_one_of_monic
       (fun n => (affineOrderTwoDiv_isMonicOfDegree β K n).natDegree_eq)
       (fun n => (affineOrderTwoDiv_isMonicOfDegree β K n).monic) hpm
-  obtain ⟨m, hm⟩ : ∃ m, p.natDegree = m + 1 := ⟨p.natDegree - 1, by lia⟩
-  rw [hm] at hVd hF ⊢
-  rw [affineOrderTwoMap_eq, coeff_add, hF, add_mul, mul_assoc, coeff_add, coeff_C_mul,
-    coeff_C_mul, coeff_X_mul, coeff_eq_zero_of_natDegree_lt (by lia : _ < m + 1)]
-  rw [show m + 1 - 1 = m by lia] at hVd
-  rw [← hVd, hVm.coeff_natDegree]
-  ring
+  have h := coeff_mul_add_eq_of_natDegree_le (natDegree_linear_le (a := η - 1) (b := s)) hVd.le
+  rw [Nat.add_sub_cancel' hp, ← hVd, hVm.coeff_natDegree] at h
+  rw [affineOrderTwoMap_eq, coeff_add, hF, h]
+  simp
 
 /-! ### Real-rootedness of the basis map -/
 

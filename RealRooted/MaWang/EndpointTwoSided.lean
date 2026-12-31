@@ -76,11 +76,7 @@ theorem affineEndpointStep_roots_mem_Icc_iff {a c : ℝ} {p : ℝ[X]}
   rw [endpointStep_one_eq_intervalDifferentialStep,
     (intervalDifferentialStep_closed (alpha := a) (beta := c) (xi := 0) one_pos
       one_pos (by positivity) hp hs hroots).2.2.2.2.1]
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨by linarith, by linarith⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨by linarith, by linarith⟩
+  constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
 
 /-- The complete two-endpoint Ma--Wang step: degree, leading coefficient,
 real-rootedness, directed weak interlacing, the closed-window criterion, and

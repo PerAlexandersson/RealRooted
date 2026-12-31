@@ -357,18 +357,10 @@ theorem ceilDiv_succ (L k : ℕ) (hL : 0 < L) :
 /-- The affine hit counter always dominates the current threshold. -/
 theorem affineEndpointMultiplicity_threshold (L r n : ℕ) (hL : 0 < L) :
     ((n : ℝ) / L - (r : ℝ) / L) ≤ affineEndpointMultiplicity L r n := by
-  by_cases hrn : r ≤ n
-  · have hceil : n - r ≤ L * affineEndpointMultiplicity L r n := by
-      exact (ceilDiv_le_iff_le_mul hL).mp le_rfl
-    have hcast : ((n - r : ℕ) : ℝ) = (n : ℝ) - r := Nat.cast_sub hrn
-    rw [div_sub_div_same, ← hcast, div_le_iff₀ (by positivity)]
-    exact_mod_cast (show n - r ≤ affineEndpointMultiplicity L r n * L by
-      simpa [mul_comm] using hceil)
-  · have hnr : (n : ℝ) < r := by exact_mod_cast (Nat.lt_of_not_ge hrn)
-    rw [div_sub_div_same]
-    have hneg : ((n : ℝ) - r) / L < 0 :=
-      div_neg_of_neg_of_pos (sub_neg.mpr hnr) (by positivity)
-    exact hneg.le.trans (by positivity)
+  have hceil : n ≤ L * affineEndpointMultiplicity L r n + r :=
+    Nat.sub_le_iff_le_add.mp ((ceilDiv_le_iff_le_mul hL).mp le_rfl)
+  rw [div_sub_div_same, div_le_iff₀' (by positivity), sub_le_iff_le_add]
+  exact_mod_cast hceil
 
 private theorem affineEndpointMultiplicity_eq_iff (L r n : ℕ) (hL : 0 < L) :
     ((n : ℝ) / L - (r : ℝ) / L) = affineEndpointMultiplicity L r n ↔

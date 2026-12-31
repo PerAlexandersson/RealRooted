@@ -80,16 +80,13 @@ half-plane. -/
 theorem _root_.Polynomial.sub_derivative_upperHalfPlaneStable
     (p : Polynomial ℂ) (hp : ∀ z : ℂ, 0 < z.im → p.eval z ≠ 0) :
     ∀ z : ℂ, 0 < z.im → (p - p.derivative).eval z ≠ 0 := by
-  intro z hz
-  have hpz : p.eval z ≠ 0 := hp z hz
+  intro z hz hzero
+  rw [Polynomial.eval_sub, sub_eq_zero] at hzero
   by_cases hdegree : p.natDegree = 0
-  · rw [Polynomial.derivative_of_natDegree_zero hdegree]
-    simpa using hpz
+  · rw [Polynomial.derivative_of_natDegree_zero hdegree] at hzero
+    exact hp z hz (by simpa using hzero)
   have hratio_im := p.derivative_eval_div_eval_im_neg hp hdegree hz
-  intro hzero
-  have heval : p.eval z = p.derivative.eval z :=
-    sub_eq_zero.mp (by simpa only [Polynomial.eval_sub] using hzero)
-  rw [(div_eq_one_iff_eq hpz).mpr heval.symm] at hratio_im
+  rw [← hzero, div_self (hp z hz)] at hratio_im
   simp at hratio_im
 
 /-- Each coordinate logarithmic derivative of a stable multivariate

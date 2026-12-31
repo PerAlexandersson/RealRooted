@@ -335,14 +335,9 @@ lemma aligned_term_of_triangle_eq {ι : Type*} {s : Finset ι} {v : ι → ℂ}
     let sum := ∑ i ∈ s, v i
     v j / ↑‖v j‖ = sum / ↑‖sum‖ := by
   intro sum
-  have h_sum_ne_zero : sum ≠ 0 := by
-    intro h_sum_zero
-    have h_norm_sum : ‖sum‖ = 0 := by rw [h_sum_zero, norm_zero]
-    have h_sum_norms : ∑ i ∈ s, ‖v i‖ = 0 := by rw [← h_sum, h_norm_sum]
-    have h_vj_zero : ‖v j‖ = 0 := norm_eq_zero_of_finset_sum_norm_eq_zero v h_sum_norms j h_j
-    exact h_vj_ne_zero (norm_eq_zero.mp h_vj_zero)
-  have h_aligned := Complex.aligned_of_triangle_eq rfl h_sum h_sum_ne_zero j h_j h_vj_ne_zero
-  exact h_aligned
+  have h_sum_ne_zero : sum ≠ 0 := fun h0 => h_vj_ne_zero (norm_eq_zero.mp
+    (norm_eq_zero_of_finset_sum_norm_eq_zero v (h_sum.symm.trans (norm_eq_zero.2 h0)) j h_j))
+  exact Complex.aligned_of_triangle_eq rfl h_sum h_sum_ne_zero j h_j h_vj_ne_zero
 
 /-- Nonzero terms in a global triangle equality share the phase of the total sum. -/
 lemma Complex.phase_eq_of_fintype_triangle_eq {ι : Type*} [Fintype ι] {v : ι → ℂ}

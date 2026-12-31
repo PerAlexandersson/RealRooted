@@ -60,15 +60,12 @@ theorem aeval_turan_laguerreApproxFamily_ne_zero {c : LaguerreParameters} (hc : 
     {k : ℕ} (hk : 0 < k) (m n : ℕ) (hmn : m + n ≤ 2 * k) {z : ℂ}
     (hz : -c.lam < z.re) : Polynomial.aeval z (turan m n (laguerreApproxFamily c k)) ≠ 0 := by
   obtain ⟨N, hN⟩ := hc.integer_shift
-  have hx : 0 < (z + (c.lam : ℂ)).re := by
-    simp only [Complex.add_re, Complex.ofReal_re]
-    linarith
+  have hx : 0 < (z + (c.lam : ℂ)).re := by simpa [add_comm] using neg_lt_iff_pos_add.mp hz
   have hpair := paired_coeff_laguerreApproxBase (div_pos hc.a₁_pos hc.sigma_pos)
     (div_pos hc.b₂_pos hc.sigma_pos) hc.ratio_pos (one_div_pos.mpr hc.sigma_pos) N hk hx hmn
-  have hidentity := coeff_paired_iterate_derivative
-    (fun j => aeval_laguerreApproxFamily hc hN k j z) m n
-  dsimp only at hpair hidentity
-  rw [hidentity] at hpair
+  dsimp only at hpair
+  rw [coeff_paired_iterate_derivative (fun j => aeval_laguerreApproxFamily hc hN k j z) m n]
+    at hpair
   exact (mul_ne_zero_iff.mp hpair).2
 
 /-- Every finite Turán approximant stays in a degree box independent of `k`. -/
