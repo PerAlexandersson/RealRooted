@@ -205,19 +205,12 @@ private theorem sum_dirac_apply_eq_zero (s : Multiset ℝ) {S : Set ℝ} (hS : M
 private theorem ae_mem_Icc_empiricalRootLaw {p : ℝ[X]} (hp : IsRealRootedIn (Icc (-1 : ℝ) 0) p) :
     ∀ᵐ x ∂(empiricalRootLaw p : Measure ℝ), x ∈ Icc (-1 : ℝ) 0 := by
   by_cases h : IsProbabilityMeasure (empiricalRootMeasure p)
-  · have he : empiricalRootLaw p = ⟨empiricalRootMeasure p, h⟩ := by
-      unfold empiricalRootLaw
-      exact dite_eq_left_of_eq_true (eq_true h)
-    rw [he]
+  · simp only [empiricalRootLaw, h, ↓reduceDIte]
     change ∀ᵐ x ∂empiricalRootMeasure p, x ∈ Icc (-1 : ℝ) 0
     rw [ae_iff, empiricalRootMeasure, smul_apply, rootCountingMeasure,
       sum_dirac_apply_eq_zero (S := {a | a ∉ Icc (-1 : ℝ) 0}) _ measurableSet_Icc.compl
         fun r hr hrc => hrc (hp.mem_of_mem_roots hr), smul_zero]
-  · have he : empiricalRootLaw p = ⟨Measure.dirac 0, inferInstance⟩ := by
-      unfold empiricalRootLaw
-      exact dite_eq_right_of_eq_false (eq_false h)
-    rw [he]
-    change ∀ᵐ x ∂Measure.dirac (0 : ℝ), x ∈ Icc (-1 : ℝ) 0
+  · simp only [empiricalRootLaw, h, ↓reduceDIte]
     exact (ae_dirac_iff measurableSet_Icc).2 ⟨by norm_num, le_rfl⟩
 
 private theorem ae_mem_Icc_orderedBellLimitLaw :

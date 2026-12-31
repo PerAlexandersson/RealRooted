@@ -316,19 +316,15 @@ theorem normalizedJensenRow_eq_jensen {parameters : List ℝ}
     normalizedJensenRow parameters n =
       C (1 / (pochhammerJensenPolynomial n parameters parameters).coeff 0) *
         pochhammerJensenPolynomial n parameters parameters := by
-  have hd := natDegree_twoSidedJensenPolynomial (invPochhammerProduct_pos hp)
-    (invPochhammerProduct_pos hp) n
-  have hz := pochhammerJensenPolynomial_coeff_pos hp hp (Nat.zero_le n)
-  have h := eq_C_mul_of_coeff_ratio (d := n)
-    (p := normalizedJensenRow parameters n)
+  simpa only [normalizedJensenRow_coeff_zero hp n] using eq_C_mul_of_coeff_ratio (d := n)
     (q := pochhammerJensenPolynomial n parameters parameters)
-    (A := fun k => ((k : ℝ) + 1) * (parameters.map (fun a : ℝ => a + k)).prod)
-    (B := fun k => ((n : ℝ) - k) * (parameters.map (fun a : ℝ => a + n - k - 1)).prod)
     (fun k _ => by have := prod_map_add_natCast_pos hp k; positivity)
-    (normalizedJensenRow_natDegree hp n).le hd.le hz.ne'
+    (normalizedJensenRow_natDegree hp n).le
+    (natDegree_twoSidedJensenPolynomial (invPochhammerProduct_pos hp)
+      (invPochhammerProduct_pos hp) n).le
+    (pochhammerJensenPolynomial_coeff_pos hp hp n.zero_le).ne'
     (fun _ hk => normalizedJensenRow_coeff_ratio hp hk)
-    (fun _ hk => pochhammerJensenPolynomial_coeff_ratio hp hp hk)
-  simpa only [normalizedJensenRow_coeff_zero hp n] using h
+    fun _ hk => pochhammerJensenPolynomial_coeff_ratio hp hp hk
 
 /-- For a positive parameter list, every normalized Jensen row is a PF polynomial. -/
 theorem normalizedJensenRow_isPF {parameters : List ℝ}

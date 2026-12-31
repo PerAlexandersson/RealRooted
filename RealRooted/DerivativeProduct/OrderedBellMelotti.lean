@@ -317,16 +317,12 @@ private theorem Gamma_ratio_eq {x : ℝ} (hx1 : x < 1) (p : ℕ) :
   induction p with
   | zero => simp [melottiPolynomial]
   | succ p ih =>
-    have hp : (0 : ℝ) ≤ p := Nat.cast_nonneg p
-    have h1 : Real.Gamma ((p + 1 : ℕ) + 1 - x) = ((p : ℝ) + 1 - x) * Real.Gamma (p + 1 - x) := by
-      rw [show ((p + 1 : ℕ) : ℝ) + 1 - x = ((p : ℝ) + 1 - x) + 1 by push_cast; ring]
-      exact Real.Gamma_add_one (by linarith)
-    have h2 : Real.Gamma ((p + 1 : ℕ) + 1) = ((p : ℝ) + 1) * Real.Gamma (p + 1) := by
-      rw [show ((p + 1 : ℕ) : ℝ) + 1 = ((p : ℝ) + 1) + 1 by push_cast; ring]
-      exact Real.Gamma_add_one (by linarith)
-    have hG : 0 < Real.Gamma (p + 1) := Real.Gamma_pos_of_pos (by linarith)
-    rw [h1, h2, eval_melottiPolynomial_succ, ← mul_assoc, mul_comm (Real.Gamma (1 - x)),
-      mul_assoc, ← ih]
+    have hs : 0 < (p : ℝ) + 1 - x := by linarith [(Nat.cast_nonneg p : (0 : ℝ) ≤ p)]
+    have hG : 0 < Real.Gamma (p + 1) := Real.Gamma_pos_of_pos (by positivity)
+    push_cast
+    rw [show (p : ℝ) + 1 + 1 - x = (p + 1 - x) + 1 by ring, Real.Gamma_add_one hs.ne',
+      Real.Gamma_add_one (Nat.cast_add_one_ne_zero p), eval_melottiPolynomial_succ, ← mul_assoc,
+      mul_comm (Real.Gamma (1 - x)), mul_assoc, ← ih]
     field_simp
 
 private theorem integral_kernel_eq {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) (p : ℕ) :

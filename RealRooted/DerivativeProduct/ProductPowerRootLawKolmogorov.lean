@@ -145,17 +145,12 @@ theorem abs_card_roots_gt_betaProduct_sub_le {β : ℝ} (hβ : 0 < β) {H R R' :
     |(((betaProduct β H R).roots.filter (t < ·)).card : ℤ) -
       ((betaProduct β H R').roots.filter (t < ·)).card| ≤ R.natDegree := by
   have hroots {Q : ℝ[X]} (hQ : IsRealRootedIn univ Q) :
-      (betaProduct β H Q).roots =
-        (betaProduct β H (rootPolynomial (↑Q.roots.toList + 0))).roots := by
-    rw [Multiset.coe_toList, add_zero, show betaProduct β H Q =
-      C Q.leadingCoeff * betaProduct β H (rootPolynomial Q.roots) by
-        rw [← betaProduct_C_mul_right, ← hQ.eq_C_mul_rootPolynomial],
-      roots_C_mul _ (leadingCoeff_ne_zero.mpr hQ.ne_zero)]
-  have hlen {Q : ℝ[X]} (hQ : IsRealRootedIn univ Q) : Q.roots.toList.length = Q.natDegree := by
-    rw [Multiset.length_toList, ← hQ.splits.natDegree_eq_card_roots]
-  rw [hroots hR, hroots hR', ← hlen hR]
-  exact abs_card_gt_betaProduct_rootPolynomial_le hβ hH t _ _
-    (by rw [hlen hR, hlen hR', hd]) 0
+      (betaProduct β H Q).roots = (betaProduct β H (rootPolynomial Q.roots)).roots := by
+    conv_lhs => rw [hQ.eq_C_mul_rootPolynomial, betaProduct_C_mul_right]
+    exact roots_C_mul _ (leadingCoeff_ne_zero.mpr hQ.ne_zero)
+  rw [hroots hR, hroots hR', hR.splits.natDegree_eq_card_roots]
+  simpa using abs_card_gt_betaProduct_rootPolynomial_le hβ hH t R.roots.toList R'.roots.toList
+    (by simp [← hR.splits.natDegree_eq_card_roots, ← hR'.splits.natDegree_eq_card_roots, hd]) 0
 
 /-- A monic source with the same image roots: divide out the leading coefficient. -/
 private theorem exists_monic_source {c : ℕ → ℝ} {g : ℝ[X]} {J : Set ℝ} {p : ℝ[X]}

@@ -644,17 +644,13 @@ theorem IsQuadraticDifferentialOrbit.support_limit (hP : IsQuadraticDifferential
     (hν : ∀ k, (ν k : Measure ℝ) = scaledNegRootMeasure (P (m k)) (m k))
     {μ : ProbabilityMeasure ℝ} (hlim : Tendsto ν atTop (𝓝 μ)) :
     (μ : Measure ℝ).support = Icc 0 (quadraticOrbitEndpoint ρ) := by
-  have hb := quadraticOrbitEndpoint_pos hρ
   refine Subset.antisymm (Measure.support_subset_of_isClosed isClosed_Icc
-    (mem_ae_iff.2 (hP.limit_compl_Icc_endpoint hρ hγ ν hm hν hlim))) ?_
-  rw [← closure_Ioo hb.ne]
-  refine Measure.isClosed_support.closure_subset_iff.2 fun y hy => ?_
+    (mem_ae_iff.2 (hP.limit_compl_Icc_endpoint hρ hγ ν hm hν hlim))) fun y hy => ?_
   refine (Measure.mem_support_iff_forall _).2 fun V hV => ?_
   obtain ⟨l, u, ⟨hl, hu⟩, hsub⟩ := mem_nhds_iff_exists_Ioo_subset.1 hV
-  refine lt_of_lt_of_le (hP.limit_Ioo_pos hρ hγ ν hm hν hlim (le_max_right l 0)
-    (max_lt (lt_min (hl.trans hu) (hl.trans hy.2)) (lt_min (hy.1.trans hu) hb))
-    (min_le_right u _)) (measure_mono fun x hx => hsub ⟨(le_max_left _ _).trans_lt hx.1,
-      hx.2.trans_le (min_le_left _ _)⟩)
+  exact (hP.limit_Ioo_pos hρ hγ ν hm hν hlim le_sup_right (max_lt (lt_min (hl.trans hu)
+    (hl.trans_le hy.2)) (lt_min (hy.1.trans_lt hu) (quadraticOrbitEndpoint_pos hρ)))
+    inf_le_right).trans_le (measure_mono ((Ioo_subset_Ioo le_sup_left inf_le_left).trans hsub))
 
 /-- **Weak convergence with full support (issue #2114, §§2–3).**  For `2 ≤ ρ`, `0 ≤ γ` and ranks
 `m k → ∞`, the empirical root distributions converge weakly to a probability measure with

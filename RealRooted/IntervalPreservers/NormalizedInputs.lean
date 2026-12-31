@@ -117,16 +117,12 @@ theorem NormalizedColumns.input_mem_convexHull {n d : ℕ} {S : ℝ[X] →ₗ[�
       convexHull ℝ {p | ∃ j : Fin (n + 1), S (endpoint n j) ≠ 0 ∧
         p = ((S (endpoint n j)).coeff d)⁻¹ • S (endpoint n j)} := by
   subst n
-  have hv : ∀ j : Fin (u.length + 1), S (endpoint u.length j) ≠ 0 →
-      0 < (S (endpoint u.length j)).coeff d := by
-    intro j hj
-    obtain ⟨hd, hpos⟩ := hS j (by lia) hj
-    simpa only [← hd, coeff_natDegree] using hpos
   rw [map_input_eq_sum] at hne ⊢
-  have h := normalized_mem_convexHull
-    (fun j : Fin (u.length + 1) => S (endpoint u.length j))
-    (fun j => (weights u).coeff j) d (fun j => weights_nonneg u hu j) hv hne
-  simpa only [finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul] using h
+  simpa only [finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul] using
+    normalized_mem_convexHull (fun j : Fin (u.length + 1) => S (endpoint u.length j))
+      (fun j => (weights u).coeff j) d (fun j => weights_nonneg u hu j)
+      (fun j hj => by
+        simpa only [← (hS j (by lia) hj).1, coeff_natDegree] using (hS j (by lia) hj).2) hne
 
 /-- The killed-input and convex-hull conclusions follow from the prescribed
 tests, with no supplied column-positivity hypothesis (`l:sign`, `e:weights`). -/

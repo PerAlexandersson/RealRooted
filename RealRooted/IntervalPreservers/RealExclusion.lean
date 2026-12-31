@@ -59,16 +59,11 @@ theorem NormalizedColumns.column_signs {n d : ℕ} {S : ℝ[X] →ₗ[ℝ] ℝ[X
     ∀ k ≤ n, S (endpoint n k) ≠ 0 →
       (0 < (((S (endpoint n k)).coeff d)⁻¹ • S (endpoint n k)).eval x ↔
         0 < (((S (endpoint n a)).coeff d)⁻¹ • S (endpoint n a)).eval x) := by
-  apply signs_of_successive (fun j => S (endpoint n j)) n _ ?_ a ha0 hfirst
+  refine signs_of_successive (fun j => S (endpoint n j)) n _ ?_ a ha0 hfirst
   intro i j hij hj hi0 hj0 hmid
-  apply same_sign_of_segment
-  intro t ht hzero
-  have hr := hS.segment_rooted J htest i j hij hj hi0 hj0 hmid t ht
-  apply hx
-  apply hr.mem_of_isRoot
-  change ((1 - t) • ((S (endpoint n i)).coeff d)⁻¹ • S (endpoint n i) +
-    t • ((S (endpoint n j)).coeff d)⁻¹ • S (endpoint n j)).eval x = 0
-  simpa only [eval_add, eval_smul, smul_eq_mul] using hzero
+  refine same_sign_of_segment _ _ fun t ht hzero => hx <|
+    (hS.segment_rooted J htest i j hij hj hi0 hj0 hmid t ht).mem_of_isRoot ?_
+  simpa only [IsRoot.def, eval_add, eval_smul, smul_eq_mul] using hzero
 
 /-- Every real zero of a surviving interval-input output lies in `J`
 (`t:main`), without connectedness of `J`. -/

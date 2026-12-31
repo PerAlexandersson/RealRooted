@@ -183,14 +183,10 @@ theorem abs_lt_of_isRoot_negativeConeCharpoly {A B δ : ℝ} (hA : 0 < A) (hB : 
     simp only [Matrix.map_apply, laurentSection, bandedSymbol, ← map_negativeConeSexticReal,
       coeff_map]
     split_ifs <;> simp
-  have hroot : (x : ℂ) ∈
-      (laurentSection (bandedSymbol (negativeConeSextic A B δ) 3) n).charpoly.roots := by
-    rw [← hmap, Matrix.charpoly_map, mem_roots_map (Matrix.charpoly_monic _).ne_zero,
-      show (x : ℂ) = Complex.ofRealHom x from rfl, eval₂_at_apply]
-    rw [IsRoot, negativeConeCharpoly] at hx
-    rw [hx, map_zero]
-  have h := norm_lt_of_mem_roots_charpoly_negativeCone hA hB hδ n _ hroot
-  rwa [Complex.norm_real, Real.norm_eq_abs] at h
+  have hx' := hx.map Complex.ofRealHom
+  rw [negativeConeCharpoly, ← Matrix.charpoly_map, hmap] at hx'
+  simpa using norm_lt_of_mem_roots_charpoly_negativeCone hA hB hδ n (x : ℂ)
+    ((mem_roots (Matrix.charpoly_monic _).ne_zero).2 hx')
 
 /-! ### Interlacing from a Turán inequality -/
 

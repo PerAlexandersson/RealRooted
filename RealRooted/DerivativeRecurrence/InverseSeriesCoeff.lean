@@ -121,17 +121,13 @@ theorem X_mul_derivative_invSeriesW (p : ℝ) :
     X * derivative (invSeriesW p) * (1 - C (p - 1) * invSeriesW p) =
       invSeriesW p * (1 + invSeriesW p) := by
   set w := invSeriesW p with hw
-  have hw0 : constantCoeff w = 0 := constantCoeff_invSeriesW p
   set u : PowerSeries ℝ := (binomialSeries ℝ (-p)).subst w with hu
   have hX : w * u = X := invSeriesW_mul_binomial p
-  have hE := RealRooted.TuranHurwitz.binomial_subst_euler (-p) w hw0
+  have hE := RealRooted.TuranHurwitz.binomial_subst_euler (-p) w (constantCoeff_invSeriesW p)
   have hD := congrArg derivative hX
   rw [Derivation.leibniz, derivative_X] at hD
-  simp only [smul_eq_mul, Algebra.algebraMap_self, RingHom.id_apply] at hE hD
-  have hCp : C (-p) = -C p := by simp
-  have hC1 : C (p - 1) = C p - 1 := by simp
-  rw [hCp] at hE
-  rw [hC1]
+  simp only [smul_eq_mul, Algebra.algebraMap_self, RingHom.id_apply, map_neg, map_sub,
+    map_one] at hE hD ⊢
   linear_combination (derivative w * (1 + w - C p * w)) * hX.symm + w * (1 + w) * hD -
     w * w * hE
 
