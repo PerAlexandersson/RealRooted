@@ -259,20 +259,14 @@ theorem exists_couplingRayCriterion_iff_endpoints {a b j s₀ k s₂ : ℝ} (ha 
     (∃ w, 0 ≤ w ∧ CouplingRayCriterion (fun t ↦ a ^ 2 + j * t + b ^ 2 * t ^ 2)
         (fun t ↦ s₀ + k * t + s₂ * t ^ 2) w) ↔
       0 ≤ s₀ ∧ s₀ ≤ a ^ 2 ∧ 0 ≤ s₂ ∧ s₂ ≤ b ^ 2 := by
-  constructor
-  · rintro ⟨w, -, hw⟩
-    exact couplingRayCriterion_quadratic_endpoints hw
-  · rintro ⟨h0, h0', h2, h2'⟩
-    have ha2 : 0 < a ^ 2 := by positivity
-    have hb2 : 0 < b ^ 2 := by positivity
-    have hS : (fun t ↦ s₀ + k * t + s₂ * t ^ 2) =
-        fun t ↦ s₀ / a ^ 2 * a ^ 2 + k * t + s₂ / b ^ 2 * b ^ 2 * t ^ 2 := by
-      funext t
-      field_simp
-    rw [hS]
-    exact ⟨_, add_nonneg (div_nonneg (sq_nonneg _) (by linarith)) (by positivity),
-      couplingRayCriterion_of_uniform_bound ha.le hb.le (div_nonneg h0 ha2.le)
-        ((div_le_one ha2).2 h0') (div_nonneg h2 hb2.le) ((div_le_one hb2).2 h2') hh le_rfl⟩
+  refine ⟨fun ⟨_, _, hw⟩ ↦ couplingRayCriterion_quadratic_endpoints hw, ?_⟩
+  rintro ⟨h0, h0', h2, h2'⟩
+  have ha2 : 0 < a ^ 2 := by positivity
+  have hb2 : 0 < b ^ 2 := by positivity
+  have key := couplingRayCriterion_of_uniform_bound (k := k) ha.le hb.le (div_nonneg h0 ha2.le)
+    ((div_le_one ha2).2 h0') (div_nonneg h2 hb2.le) ((div_le_one hb2).2 h2') hh le_rfl
+  rw [div_mul_cancel₀ _ ha2.ne', div_mul_cancel₀ _ hb2.ne'] at key
+  exact ⟨_, add_nonneg (div_nonneg (sq_nonneg _) (by linarith)) (by positivity), key⟩
 
 /-! ### The least coupling -/
 

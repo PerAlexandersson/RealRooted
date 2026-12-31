@@ -89,22 +89,16 @@ private theorem coeff_le_coeff_mul_of_nonneg {φ ψ : ℝ⟦X⟧} (hφ : ∀ n, 
 `1 / ((1 - p t)(1 + q t))` is positive: it is `(pⁿ⁺¹ - (-q)ⁿ⁺¹) / (p + q)`. -/
 private theorem coeff_inv_pair_pos {p q : ℝ} (hq : 0 ≤ q) (hqp : q < p) (n : ℕ) :
     0 < coeff n (((1 - C p * X) * (1 + C q * X) : ℝ⟦X⟧)⁻¹) := by
-  have h1 : (1 + C q * X : ℝ⟦X⟧) = 1 - C (-q) * X := by
-    rw [map_neg]
-    ring
-  rw [PowerSeries.mul_inv_rev, h1, inv_one_sub_C_mul_X, inv_one_sub_C_mul_X,
-    coeff_mul]
+  have h1 : (1 + C q * X : ℝ⟦X⟧) = 1 - C (-q) * X := by simp
+  rw [PowerSeries.mul_inv_rev, h1, inv_one_sub_C_mul_X, inv_one_sub_C_mul_X, coeff_mul]
   simp only [coeff_mk]
   rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => (-q) ^ i * p ^ j)]
   have hg := geom_sum₂_mul (-q) p (n + 1)
-  have hidx : ∀ i ∈ Finset.range (n + 1),
-      (-q) ^ i * p ^ (n + 1 - 1 - i) = (-q) ^ i * p ^ (n - i) := fun i _ => by
-    rw [Nat.add_sub_cancel]
-  rw [Finset.sum_congr rfl hidx] at hg
-  have hle : (-q) ^ (n + 1) < p ^ (n + 1) := by
-    calc (-q) ^ (n + 1) ≤ |(-q) ^ (n + 1)| := le_abs_self _
-      _ = q ^ (n + 1) := by rw [abs_pow, abs_neg, abs_of_nonneg hq]
-      _ < p ^ (n + 1) := pow_lt_pow_left₀ hqp hq (Nat.succ_ne_zero n)
+  simp only [Nat.add_sub_cancel] at hg
+  have hle : (-q) ^ (n + 1) < p ^ (n + 1) :=
+    (le_abs_self _).trans_lt (by
+      rw [abs_pow, abs_neg, abs_of_nonneg hq]
+      exact pow_lt_pow_left₀ hqp hq (Nat.succ_ne_zero n))
   nlinarith
 
 /-- **Positivity of `1 / A`** (RealRooted issue #2157, comment of 2026-11-02). If
@@ -275,20 +269,16 @@ private def uSeq (a b x : ℝ) (k : ℕ) : ℝ :=
 private theorem mk_uSeq_mul (a b x : ℝ) (hb : b ≠ 0) :
     mk (uSeq a b x) * (1 + C b * X ^ 2 - C (x * b ^ 2) * X ^ 3 + C (b ^ 3) * X ^ 4 -
       C (a * b ^ 5) * X ^ 6) = 1 := by
-  obtain ⟨Q, hQ⟩ : ∃ Q : ℝ⟦X⟧, Q = ((mixedCornerSexticRev a b x : Polynomial ℝ) : ℝ⟦X⟧) :=
-    ⟨_, rfl⟩
+  set Q : ℝ⟦X⟧ := ((mixedCornerSexticRev a b x : Polynomial ℝ) : ℝ⟦X⟧) with hQ
   have hQ0 : constantCoeff Q ≠ 0 := by
-    rw [hQ, ← coeff_zero_eq_constantCoeff_apply, Polynomial.coeff_coe]
-    simpa [mixedCornerSexticRev] using hb
+    simpa [hQ, mixedCornerSexticRev] using hb
   have hU : mk (uSeq a b x) = C b * rescale b Q⁻¹ := by
     ext k
-    rw [coeff_mk, coeff_C_mul, coeff_rescale, uSeq, hQ, pow_succ]
-    ring
+    rw [coeff_mk, coeff_C_mul, coeff_rescale, uSeq, hQ, pow_succ', mul_assoc]
   have hR : rescale b Q = C b * (1 + C b * X ^ 2 - C (x * b ^ 2) * X ^ 3 + C (b ^ 3) * X ^ 4 -
       C (a * b ^ 5) * X ^ 6) := by
-    simp only [hQ, mixedCornerSexticRev, Polynomial.coe_add, Polynomial.coe_sub,
-      Polynomial.coe_mul, Polynomial.coe_C, Polynomial.coe_X, Polynomial.coe_pow, map_add,
-      map_sub, map_mul, map_pow, rescale_X, rescale_C_eq]
+    push_cast [hQ, mixedCornerSexticRev]
+    simp only [map_add, map_sub, map_mul, map_pow, rescale_X, rescale_C_eq]
     ring
   rw [hU, mul_assoc, mul_left_comm, ← hR, ← map_mul, PowerSeries.inv_mul_cancel _ hQ0, map_one]
 

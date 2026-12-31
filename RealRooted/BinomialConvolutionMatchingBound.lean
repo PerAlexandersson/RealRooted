@@ -123,18 +123,14 @@ theorem mem_closedBall_of_isRoot_complexify_comp {p : ℝ[X]} {R y : ℝ}
     (hz : ((complexify p).comp (X + C (y : ℂ))).IsRoot z) :
     z ∈ Metric.closedBall ((-y - R / 2 : ℝ) : ℂ) (R / 2) := by
   rw [IsRoot.def, eval_comp, eval_add, eval_X, eval_C] at hz
-  obtain ⟨ρ, hρ⟩ := hp.2.1.mem_range_of_isRoot hp.1
-    (show (p.map Complex.ofRealHom).IsRoot (z + y) from hz)
-  have hρr : ρ ∈ p.roots := by
-    rw [mem_roots hp.1, IsRoot.def]
-    rw [complexify, ← hρ, eval_map, eval₂_at_apply, map_eq_zero] at hz
-    exact hz
-  have hmem := hp.2.2 ρ hρr
-  rw [Complex.ofRealHom_eq_coe] at hρ
-  have hz' : z = ((ρ - y : ℝ) : ℂ) := by
-    rw [Complex.ofReal_sub, hρ]
-    ring
-  rw [hz', Metric.mem_closedBall, Complex.dist_eq, ← Complex.ofReal_sub, Complex.norm_real,
+  obtain ⟨ρ, hρ⟩ := hp.2.1.mem_range_of_isRoot hp.1 hz
+  have hmem := hp.2.2 ρ ((mem_roots hp.1).2
+    ((isRoot_map_iff Complex.ofRealHom.injective).1 (hρ ▸ hz)))
+  obtain rfl : z = ((ρ - y : ℝ) : ℂ) := by
+    rw [Complex.ofRealHom_eq_coe] at hρ
+    push_cast
+    linear_combination -hρ
+  rw [Metric.mem_closedBall, Complex.dist_eq, ← Complex.ofReal_sub, Complex.norm_real,
     Real.norm_eq_abs, abs_le]
   constructor <;> linarith [hmem.1, hmem.2]
 

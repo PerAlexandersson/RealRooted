@@ -116,19 +116,10 @@ private theorem logPotential_sub_expansion {μ ν : Measure ℝ} [IsProbabilityM
     |(∫ r, Real.log (x - r) ∂μ - ∫ r, Real.log (x - r) ∂ν) +
         ∑ k ∈ range K, (∫ r, r ^ (k + 1) ∂μ - ∫ r, r ^ (k + 1) ∂ν) / ((k + 1) * x ^ (k + 1))| ≤
       4 * (R / x) ^ (K + 1) := by
-  have h1 := logPotential_expansion hμ hx hRx K
-  have h2 := logPotential_expansion hν hx hRx K
-  have he : (∫ r, Real.log (x - r) ∂μ - ∫ r, Real.log (x - r) ∂ν) +
-      ∑ k ∈ range K, (∫ r, r ^ (k + 1) ∂μ - ∫ r, r ^ (k + 1) ∂ν) / ((k + 1) * x ^ (k + 1)) =
-      (∫ r, Real.log (x - r) ∂μ - Real.log x +
-        ∑ k ∈ range K, (∫ r, r ^ (k + 1) ∂μ) / ((k + 1) * x ^ (k + 1))) -
-      (∫ r, Real.log (x - r) ∂ν - Real.log x +
-        ∑ k ∈ range K, (∫ r, r ^ (k + 1) ∂ν) / ((k + 1) * x ^ (k + 1))) := by
-    simp only [sub_div, Finset.sum_sub_distrib]
-    ring
-  rw [he]
-  refine (abs_sub _ _).trans ?_
-  linarith
+  obtain ⟨h1, h1'⟩ := abs_le.1 (logPotential_expansion hμ hx hRx K)
+  obtain ⟨h2, h2'⟩ := abs_le.1 (logPotential_expansion hν hx hRx K)
+  simp only [sub_div, Finset.sum_sub_distrib]
+  exact abs_le.2 ⟨by linarith, by linarith⟩
 
 /-- **Logarithmic potentials determine moments, asymptotically.** For probability measures
 carried by `[-R, 0]`, convergence to zero of the differences of the logarithmic potentials

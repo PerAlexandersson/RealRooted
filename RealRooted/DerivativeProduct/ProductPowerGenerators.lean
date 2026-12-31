@@ -107,20 +107,16 @@ theorem isRealRootedIn_assocListProduct_of_squarefree (ha : 0 < a) (hw : w.natDe
     (hsq : ∀ i, (assocProduct a w (q i) (q i)).Splits)
     (hsf : ∀ l : List ι, l.Nodup → (assocListProduct a w (l.map q)).Splits) (l : List ι) :
     IsRealRootedIn univ (assocListProduct a w (l.map q)) := by
-  induction hn : l.length using Nat.strong_induction_on generalizing l with
-  | _ n ih =>
+  induction hn : l.length using Nat.strong_induction_on generalizing l with | _ n ih =>
     by_cases hl : l.Nodup
-    · refine IsRealRootedIn.univ_iff.2 ⟨assocListProduct_ne_zero ha.le hw hA ?_, hsf l hl⟩
-      simpa using fun i _ ↦ hq i
+    · exact IsRealRootedIn.univ_iff.2 ⟨assocListProduct_ne_zero ha.le hw hA
+        (by simpa using fun i _ ↦ hq i), hsf l hl⟩
     · obtain ⟨i, l', hp⟩ := exists_perm_cons_cons_of_not_nodup hl
-      have hlen : l'.length < n := by
-        have := hp.length_eq
-        simp only [List.length_cons] at this
-        lia
       rw [assocListProduct_perm ha.le hw hA (hp.map q), List.map_cons, List.map_cons,
         assocListProduct_cons, assocListProduct_cons, ← assocProduct_assoc ha.le hw hA]
       exact assocProduct_isRealRootedIn_univ ha hw hA
-        (isRealRootedIn_of_splits_assocProduct_self ha hw hA (hq i) (hsq i)) (ih _ hlen l' rfl)
+        (isRealRootedIn_of_splits_assocProduct_self ha hw hA (hq i) (hsq i))
+        (ih _ (by simp [← hn, hp.length_eq]) l' rfl)
 
 /-- **Finite generators** (Theorem 3 of issue #2371).  For nonzero generators `q i`, every
 product `q i₁ ⋆ ⋯ ⋆ q iₘ` of generators (with repetitions, so with arbitrary exponents) is

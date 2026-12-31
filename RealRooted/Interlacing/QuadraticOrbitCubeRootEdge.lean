@@ -371,17 +371,13 @@ theorem tendsto_sub_div_rpow_of_quadraticOrbitInverse_left {u : ℝ → ℝ}
       (𝓝[<] (quadraticOrbitStripEndpoint quadraticOrbitRhoStar)⁻¹)
       (𝓝 ((3 * (4 - quadraticOrbitRhoStar ^ 2) / 2) ^ (1 / 3 : ℝ))) := by
   obtain ⟨hφa, -, -, -⟩ := critical_values le_rfl rhoStar_lt_two quadraticOrbitStripParam_rhoStar
-  have hmono := strictMono_quadraticOrbitInverse_rhoStar
-  have h := ((tendsto_cube_sub_div_of_quadraticOrbitInverse hu).mono_left
+  refine (((tendsto_cube_sub_div_of_quadraticOrbitInverse hu).mono_left
     (nhdsWithin_mono _ (s := Iio _) fun y hy => mem_compl_singleton_iff.2 (ne_of_lt hy))).rpow_const
-    (p := 1 / 3) (Or.inr (by norm_num))
-  refine h.congr' ?_
+    (p := 1 / 3) (Or.inr (by norm_num))).congr' ?_
   filter_upwards [nhdsWithin_le_nhds hu, self_mem_nhdsWithin] with y hy (hyτ : y < _)
-  have hua : u y < quadraticOrbitStripCriticalPoint quadraticOrbitRhoStar :=
-    hmono.lt_iff_lt.1 (by rw [hy, hφa]; exact hyτ)
-  rw [← neg_sub (quadraticOrbitStripCriticalPoint quadraticOrbitRhoStar) (u y),
-    ← neg_sub (quadraticOrbitStripEndpoint quadraticOrbitRhoStar)⁻¹ y,
-    Odd.neg_pow (by decide : Odd 3), neg_div_neg_eq]
+  have hua := strictMono_quadraticOrbitInverse_rhoStar.lt_iff_lt.1
+    (hy.trans_lt (hyτ.trans_eq hφa.symm))
+  rw [← neg_sub _ (u y), ← neg_sub _ y, Odd.neg_pow (by decide : Odd 3), neg_div_neg_eq]
   exact cube_div_rpow (sub_pos.2 hua) (sub_pos.2 hyτ)
 
 end RealRooted

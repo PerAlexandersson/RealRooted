@@ -278,20 +278,10 @@ theorem iterate_derivative_cubicNewtonSum_of_log (a b c d : ℝ) {r : ℕ} (hr :
     derivative^[r] (cubicNewtonSum a b c d (m + 2 * r)) =
       C (((m + 2 * r : ℕ) : ℝ) * ((r - 1) ! : ℝ)) *
         PowerSeries.coeff m (cubicNewtonQuotient a b c d ^ r) := by
-  have hG := cubicNewtonDenom_mul_quotient a b c d
-  rw [cubicNewtonDenom_eq_logDenom] at hG
-  have hG' : logDenom (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.C b * PowerSeries.X ^ 2)
-      (PowerSeries.C c + PowerSeries.C d * PowerSeries.X) 2 * cubicNewtonQuotient a b c d =
-        PowerSeries.map C (PowerSeries.C c + PowerSeries.C d * PowerSeries.X) := by
-    rw [hG]
-    simp [PowerSeries.map_C, PowerSeries.map_X]
-  have hA : PowerSeries.constantCoeff
-      (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.C b * PowerSeries.X ^ 2 :
-        PowerSeries ℝ) = 1 := by
-    simp
-  have h := iterate_derivative_logNewtonSum hA one_le_two hG' hr m
-  rw [← cubicNewtonDenom_eq_logDenom] at h
   obtain ⟨k, hk⟩ : ∃ k, m + 2 * r = k + 1 := ⟨m + 2 * r - 1, by lia⟩
-  rw [← h, hk, cubicNewtonSum_eq_logNewtonSum]
+  rw [hk, cubicNewtonSum_eq_logNewtonSum, cubicNewtonDenom_eq_logDenom, ← hk]
+  refine iterate_derivative_logNewtonSum (by simp) one_le_two ?_ hr m
+  rw [← cubicNewtonDenom_eq_logDenom, cubicNewtonDenom_mul_quotient]
+  simp [PowerSeries.map_C, PowerSeries.map_X]
 
 end RealRooted

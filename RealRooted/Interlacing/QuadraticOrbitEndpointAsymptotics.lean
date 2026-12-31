@@ -71,17 +71,13 @@ private lemma edgeParam_arcosh_bounds {ρ : ℝ} (hρ : 2 < ρ) :
   set w := quadraticOrbitEdgeParam ρ
   obtain ⟨hlo, hhi⟩ := log_ratio_bounds hw
   set L := Real.log ((w + 1) / (w - 1))
-  have hw0 : 0 < w := by linarith
   have h1 : 0 < w ^ 2 - 1 := by nlinarith
   have hrw : 2 * w * Real.arcosh (ρ / 2) = w * L - 1 := by
     rw [← hspec]
     field_simp
-  rw [hrw]
-  have hlo' := (div_le_iff₀ hw0).1 hlo
-  have hhi' := (le_div_iff₀ h1).1 hhi
-  refine ⟨by linarith, ?_⟩
-  rw [le_div_iff₀ h1]
-  nlinarith [mul_le_mul_of_nonneg_left hhi' hw0.le]
+  rw [hrw, le_div_iff₀ h1]
+  exact ⟨by linarith [(div_le_iff₀ (by linarith : 0 < w)).1 hlo],
+    by nlinarith [mul_le_mul_of_nonneg_left ((le_div_iff₀ h1).1 hhi) (by linarith : 0 ≤ w)]⟩
 
 /-- `w ≤ 1 + 1 / η` for `ρ > 2`, with `η = arcosh (ρ / 2)`. -/
 private lemma edgeParam_le_one_add {ρ : ℝ} (hρ : 2 < ρ) :

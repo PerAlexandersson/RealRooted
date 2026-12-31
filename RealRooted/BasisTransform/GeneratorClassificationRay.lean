@@ -365,19 +365,15 @@ private theorem coeff_finiteEndomorphismExp_X_pow_ray {Λ : Module.End ℝ ℝ[X
     (t : ℝ) {n k : ℕ} (hn : n ≤ N) (hk : k ≤ n) :
     (finiteEndomorphismExp N t Λ (X ^ n)).coeff k =
       t ^ (n - k) / ((n - k).factorial : ℝ) * rayWeight a b n (n - k) := by
-  rw [finiteEndomorphismExp_apply, finsetSum_coeff, sum_eq_single (n - k)]
-  · rw [pow_apply_X_pow_ray hΛ hn, coeff_C_mul, coeff_C_mul, coeff_X_pow]
-    split_ifs with h
-    · ring
-    · exact absurd (by lia) h
+  rw [finiteEndomorphismExp_apply, finsetSum_coeff,
+    sum_eq_single_of_mem (n - k) (mem_range.2 (by lia))]
+  · rw [pow_apply_X_pow_ray hΛ hn, coeff_C_mul, coeff_C_mul, coeff_X_pow, ite_eq_left (by lia)]
+    ring
   · intro j _ hj
     rw [pow_apply_X_pow_ray hΛ hn, coeff_C_mul, coeff_C_mul, coeff_X_pow]
     split_ifs with h
-    · rw [rayWeight_eq_zero (by lia)]
-      ring
+    · simp [rayWeight_eq_zero (show n < j by lia)]
     · ring
-  · intro h
-    exact absurd (Finset.mem_range.mpr (by lia)) h
 
 private theorem coeff_X_mul_derivative' (B : ℝ[X]) (k : ℕ) :
     (X * derivative B).coeff k = (k : ℝ) * B.coeff k := by
