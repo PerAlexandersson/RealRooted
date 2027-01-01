@@ -69,6 +69,23 @@ theorem weightedStripPhaseRoot_mem_slitPlane {rho r : ℝ} (hrho : 0 < rho)
     subst r
     positivity
 
+/-- For `e < 1`, the extended real residue is below one on the closed interval. -/
+theorem weightedStripAmplitude_lt_one {rho e r : ℝ} (hrho : 0 < rho) (he : e < 1)
+    (hr : r ∈ Set.Icc 0 rho) : weightedStripAmplitude rho e r < 1 := by
+  have hd : 0 < 3 * rho - 2 * r := by linarith [hr.2]
+  rw [weightedStripAmplitude, div_lt_one hd]
+  rcases hr.1.eq_or_lt with h0 | h0
+  · subst h0
+    linarith
+  · nlinarith [mul_pos (sub_pos.2 he) h0, hr.2]
+
+/-- For `e < 1`, the extended phase amplitude stays in the open right half-plane. -/
+theorem weightedStripPhaseAmplitude_re_pos_of_lt_one {rho e r : ℝ} (hrho : 0 < rho)
+    (he : e < 1) (hr : r ∈ Set.Icc 0 rho) : 0 < (weightedStripPhaseAmplitude rho e r).re := by
+  have h := weightedStripAmplitude_lt_one hrho he hr
+  change 0 < (1 - weightedStripAmplitude rho e r) / 2
+  linarith
+
 /-- The extended residue stays in the open right half-plane. -/
 theorem weightedStripPhaseAmplitude_re_pos {rho e r : ℝ} (hrho : 0 < rho)
     (he : 0 ≤ e) (hehalf : e ≤ 1 / 2) (hr : r ∈ Set.Icc 0 rho) :
@@ -102,9 +119,10 @@ theorem weightedStripPhaseAmplitude_continuousOn {rho : ℝ} (hrho : 0 < rho) (e
   simp_rw [Complex.mk_eq_add_mul_I]
   fun_prop (disch := assumption)
 
-/-- The row phase is continuous on the closed characteristic interval. -/
-theorem weightedStripPhase_continuousOn {rho e : ℝ} (hrho : 0 < rho)
-    (he : 0 ≤ e) (hehalf : e ≤ 1 / 2) (n : ℕ) :
+/-- The row phase is continuous on the closed characteristic interval whenever the phase
+amplitude stays in the open right half-plane. -/
+private theorem weightedStripPhase_continuousOn_of_re_pos {rho e : ℝ} (hrho : 0 < rho)
+    (hB : ∀ r ∈ Set.Icc 0 rho, 0 < (weightedStripPhaseAmplitude rho e r).re) (n : ℕ) :
     ContinuousOn (weightedStripPhase rho e n) (Set.Icc 0 rho) := by
   apply ContinuousOn.add
   · apply ContinuousOn.mul continuousOn_const
@@ -113,42 +131,61 @@ theorem weightedStripPhase_continuousOn {rho e : ℝ} (hrho : 0 < rho)
         ((weightedStripPhaseRoot_continuous rho).continuousAt.continuousWithinAt)
   · intro r hr
     apply (Complex.continuousAt_arg (Complex.mem_slitPlane_iff.mpr
-      (Or.inl (weightedStripPhaseAmplitude_re_pos hrho he hehalf hr)))).comp_continuousWithinAt
+      (Or.inl (hB r hr)))).comp_continuousWithinAt
       (weightedStripPhaseAmplitude_continuousOn hrho e r hr)
+
+/-- The row phase is continuous on the closed characteristic interval. -/
+theorem weightedStripPhase_continuousOn {rho e : ℝ} (hrho : 0 < rho)
+    (he : 0 ≤ e) (hehalf : e ≤ 1 / 2) (n : ℕ) :
+    ContinuousOn (weightedStripPhase rho e n) (Set.Icc 0 rho) :=
+  weightedStripPhase_continuousOn_of_re_pos hrho
+    (fun _ hr => weightedStripPhaseAmplitude_re_pos hrho he hehalf hr) n
+
+/-- For `e < 1`, the row phase is continuous on the closed characteristic interval. -/
+theorem weightedStripPhase_continuousOn_of_lt_one {rho e : ℝ} (hrho : 0 < rho) (he : e < 1)
+    (n : ℕ) : ContinuousOn (weightedStripPhase rho e n) (Set.Icc 0 rho) :=
+  weightedStripPhase_continuousOn_of_re_pos hrho
+    (fun _ hr => weightedStripPhaseAmplitude_re_pos_of_lt_one hrho he hr) n
+
+/-- At the zero endpoint, the real residue is `1 / 3`, the scaled root is `sqrt rho`, and the
+complex residue is `1 / 3`. -/
+theorem weightedStripPhase_data_zero {rho : ℝ} (hrho : 0 < rho) (e : ℝ) :
+    weightedStripAmplitude rho e 0 = 1 / 3 ∧
+      weightedStripPhaseRoot rho 0 = (Real.sqrt rho : ℝ) ∧
+      weightedStripPhaseAmplitude rho e 0 = (1 / 3 : ℝ) := by
+  have hA : weightedStripAmplitude rho e 0 = 1 / 3 := by
+    simp only [weightedStripAmplitude, mul_zero, sub_zero]
+    field_simp [hrho.ne']
+  refine ⟨hA, by apply Complex.ext <;> simp [weightedStripPhaseRoot], ?_⟩
+  apply Complex.ext <;> norm_num [weightedStripPhaseAmplitude, hA]
 
 /-- At the zero endpoint, the phase is zero. -/
 theorem weightedStripPhase_zero {rho e : ℝ} (hrho : 0 < rho) (n : ℕ) :
     weightedStripPhase rho e n 0 = 0 := by
-  have hA : weightedStripAmplitude rho e 0 = 1 / 3 := by
-    simp only [weightedStripAmplitude, mul_zero, sub_zero]
-    field_simp [hrho.ne']
-  have hL : weightedStripPhaseRoot rho 0 = (Real.sqrt rho : ℝ) := by
-    apply Complex.ext <;> simp [weightedStripPhaseRoot]
-  have hB : weightedStripPhaseAmplitude rho e 0 = (1 / 3 : ℝ) := by
-    apply Complex.ext <;> norm_num [weightedStripPhaseAmplitude, hA]
+  obtain ⟨-, hL, hB⟩ := weightedStripPhase_data_zero hrho e
   rw [weightedStripPhase, hL, hB,
     Complex.arg_ofReal_of_nonneg (Real.sqrt_nonneg rho),
     Complex.arg_ofReal_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 3)]
   simp
 
+/-- For `e ≤ 1`, the phase at the upper endpoint is `n pi / 2`. -/
+theorem weightedStripPhase_rho_of_le_one {rho e : ℝ} (hrho : 0 < rho) (he : e ≤ 1) (n : ℕ) :
+    weightedStripPhase rho e n rho = n * Real.pi / 2 := by
+  have hA : weightedStripAmplitude rho e rho = e :=
+    (div_eq_iff (ne_of_gt (by linarith))).2 (by ring)
+  have hL : weightedStripPhaseRoot rho rho = (rho * Real.sqrt rho : ℝ) * Complex.I := by
+    apply Complex.ext <;> simp [weightedStripPhaseRoot, show (3 * rho + rho) / 4 = rho by ring]
+  have hB : weightedStripPhaseAmplitude rho e rho = ((1 - e) / 2 : ℝ) := by
+    apply Complex.ext <;> simp [weightedStripPhaseAmplitude, hA]
+  rw [weightedStripPhase, hL, hB, Complex.arg_real_mul _ (mul_pos hrho (Real.sqrt_pos.mpr hrho)),
+    Complex.arg_I, Complex.arg_ofReal_of_nonneg (by linarith : 0 ≤ (1 - e) / 2)]
+  ring
+
 /-- At the upper endpoint, the phase is `n pi / 2`. -/
 theorem weightedStripPhase_rho {rho e : ℝ} (hrho : 0 < rho)
     (hehalf : e ≤ 1 / 2) (n : ℕ) :
-    weightedStripPhase rho e n rho = n * Real.pi / 2 := by
-  have hA : weightedStripAmplitude rho e rho = e := by
-    unfold weightedStripAmplitude
-    field_simp [hrho.ne']
-    ring
-  have hL : weightedStripPhaseRoot rho rho =
-      (rho * Real.sqrt rho : ℝ) * Complex.I := by
-    have hc : (3 * rho + rho) / 4 = rho := by ring
-    apply Complex.ext <;> simp [weightedStripPhaseRoot, hc]
-  have hB : weightedStripPhaseAmplitude rho e rho = ((1 - e) / 2 : ℝ) := by
-    apply Complex.ext <;> simp [weightedStripPhaseAmplitude, hA]
-  rw [weightedStripPhase, hL, hB,
-    Complex.arg_real_mul _ (mul_pos hrho (Real.sqrt_pos.mpr hrho)), Complex.arg_I,
-    Complex.arg_ofReal_of_nonneg (by linarith : 0 ≤ (1 - e) / 2)]
-  ring
+    weightedStripPhase rho e n rho = n * Real.pi / 2 :=
+  weightedStripPhase_rho_of_le_one hrho (by linarith) n
 
 /-- The continuous phase tends to zero at the lower characteristic endpoint. -/
 theorem weightedStripPhase_tendsto_zero {rho e : ℝ} (hrho : 0 < rho)
@@ -220,6 +257,27 @@ theorem weightedStripPhase_exists_passages {rho e : ℝ} (hrho : 0 < rho)
   · rw [weightedStripPhase_zero hrho]
     exact mul_nonneg (Nat.cast_nonneg _) Real.pi_pos.le
   · rw [weightedStripPhase_rho hrho hehalf]
+    have h : (2 : ℝ) * (j + 1) ≤ n := by exact_mod_cast hj
+    nlinarith [mul_le_mul_of_nonneg_right h Real.pi_pos.le]
+
+/-- For `e < 1`, the first passage through `(j+1) pi` and the preceding last passage through
+`j pi` enclose an open phase band.  No monotonicity of the phase is assumed. -/
+theorem weightedStripPhase_exists_passages_of_lt_one {rho e : ℝ} (hrho : 0 < rho)
+    (he : e < 1) (n j : ℕ) (hj : 2 * (j + 1) ≤ n) :
+    ∃ x y, x < y ∧ Set.Icc x y ⊆ Set.Icc 0 rho ∧
+      IsLeast {t | t ∈ Set.Icc 0 rho ∧ weightedStripPhase rho e n t =
+        (j + 1 : ℝ) * Real.pi} y ∧
+      IsGreatest {t | t ∈ Set.Icc 0 y ∧ weightedStripPhase rho e n t =
+        (j : ℝ) * Real.pi} x ∧
+      (∀ t ∈ Set.Ioo x y, weightedStripPhase rho e n t ∈
+        Set.Ioo ((j : ℝ) * Real.pi) ((j + 1 : ℝ) * Real.pi)) ∧
+      ∀ t ∈ Set.Icc 0 rho, t < y →
+        weightedStripPhase rho e n t < (j + 1 : ℝ) * Real.pi := by
+  apply exists_first_last_passages hrho.le (weightedStripPhase_continuousOn_of_lt_one hrho he n)
+  · linarith [Real.pi_pos]
+  · rw [weightedStripPhase_zero hrho]
+    exact mul_nonneg (Nat.cast_nonneg _) Real.pi_pos.le
+  · rw [weightedStripPhase_rho_of_le_one hrho he.le]
     have h : (2 : ℝ) * (j + 1) ≤ n := by exact_mod_cast hj
     nlinarith [mul_le_mul_of_nonneg_right h Real.pi_pos.le]
 

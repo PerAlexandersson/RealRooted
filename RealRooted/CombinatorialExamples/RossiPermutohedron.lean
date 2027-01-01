@@ -328,7 +328,8 @@ theorem natDegree_rossiInvDes {q : ℝ} (hq : 0 < q) (m : ℕ) :
   natDegree_eq_of_le_of_coeff_ne_zero (natDegree_rossiInvDes_le q m) fun h => by
     simpa [h] using neg_one_pow_mul_coeff_rossiInvDes_pos hq m
 
-private theorem rossiEntry_eval_zero (q : ℝ) (m : ℕ) :
+/-- The constant terms of the first-entry rows: only the entry of index `0` is nonzero. -/
+theorem eval_zero_rossiEntry (q : ℝ) (m : ℕ) :
     ∀ i ≤ m, (rossiEntry q m i).eval 0 = if i = 0 then 1 else 0 := by
   induction m with
   | zero =>
@@ -346,7 +347,7 @@ private theorem rossiEntry_eval_zero (q : ℝ) (m : ℕ) :
 /-- The constant term: `S_{m+1}(0) = 1` (only the identity has no descent). -/
 theorem eval_zero_rossiInvDes (q : ℝ) (m : ℕ) : (rossiInvDes q m).eval 0 = 1 := by
   rw [eval_rossiInvDes,
-    sum_congr rfl fun i hi => rossiEntry_eval_zero q m i (by simp at hi; lia)]
+    sum_congr rfl fun i hi => eval_zero_rossiEntry q m i (by simp at hi; lia)]
   simp
 
 /-! ### Strict interlacing of successive polynomials -/
@@ -639,7 +640,7 @@ theorem one_add_pow_le_eval_rossiInvDes {q y : ℝ} (hq : 1 < q)
 
 /-- At a positive root of `S_{k+2}` where `S_{k+1} < 0`, the amplitude bound gives
 `(1 + y) S_{k+3}(y) > 1`. -/
-private theorem one_lt_mul_eval_of_root {q y : ℝ} (hq : 1 < q)
+theorem one_lt_mul_eval_rossiInvDes_of_root {q y : ℝ} (hq : 1 < q)
     (hq2 : 1 ≤ (q - 1) * (q ^ 2 - 1)) (hy : 0 < y) (k : ℕ)
     (hroot : (rossiInvDes q (k + 1)).eval y = 0) (hneg : (rossiInvDes q k).eval y < 0) :
     1 < (1 + y) * (rossiInvDes q (k + 2)).eval y := by
@@ -759,11 +760,14 @@ private theorem isRealRootedIn_of_strictAnti_signs {p : ℝ[X]} {K : ℕ} (hdeg 
         exact mul_neg_of_signs (by simpa using h1) (by simpa using h2)
   exact ⟨⟨hp, hsplit, fun z hz => by simpa using (hbounds z hz).1⟩, hnodup⟩
 
-/-- The signs of `(1 + y) S_{m+2}(y) - 1` at the roots of `S_{m+1}` alternate. -/
-private theorem sample_signs {q : ℝ} (hq : 1 < q) (hq2 : 1 ≤ (q - 1) * (q ^ 2 - 1)) {m : ℕ}
-    {r : Fin m → ℝ} (hrpos : ∀ i, 0 < r i) (hroot : ∀ i, (rossiInvDes q m).IsRoot (r i))
+/-- The signs of `(1 + y) S_{m+2}(y) - 1` at the roots of `S_{m+1}` alternate, provided
+`(1 + y) S_{m+2}(y) > 1` at those roots where `S_m(y) < 0`; the other signs are automatic. -/
+theorem rossiInvDes_sample_signs_of_bound {q : ℝ} {m : ℕ} {r : Fin m → ℝ}
+    (hrpos : ∀ i, 0 < r i)
     (hprev : ∀ i : Fin m, 0 < (-1) ^ (i : ℕ) * (rossiInvDes q (m - 1)).eval (r i))
     (hnext : ∀ i : Fin m, 0 < (-1) ^ ((i : ℕ) + 1) * (rossiInvDes q (m + 1)).eval (r i))
+    (hbound : ∀ i : Fin m, (rossiInvDes q (m - 1)).eval (r i) < 0 →
+      1 < (1 + r i) * (rossiInvDes q (m + 1)).eval (r i))
     (i : Fin m) :
     0 < (-1) ^ ((i : ℕ) + 1) * ((1 + r i) * (rossiInvDes q (m + 1)).eval (r i) - 1) := by
   have hy := hrpos i
@@ -775,13 +779,101 @@ private theorem sample_signs {q : ℝ} (hq : 1 < q) (hq2 : 1 ≤ (q - 1) * (q ^ 
       0 < -(rossiInvDes q (m + 1)).eval (r i))
     nlinarith
   · rw [ho.neg_one_pow] at h1 ⊢
-    obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by have := i.2; lia⟩
-    have h0 : 0 < -1 * (rossiInvDes q k).eval (r i) := by
+    have h0 : 0 < -1 * (rossiInvDes q (m - 1)).eval (r i) := by
       have := hprev i
       rwa [ho.neg_one_pow] at this
-    have h2 : 1 < (1 + r i) * (rossiInvDes q (k + 1 + 1)).eval (r i) :=
-      one_lt_mul_eval_of_root hq hq2 hy k (hroot i) (by linarith)
+    have h2 := hbound i (by linarith)
     linarith
+
+/-- At `t = 1 / (1 + y)` with `y > 0`, the quotient `χ_{m+2}(q;t) / (t - 1)` has the sign of
+`(1 + y) S_{m+2}(y) - 1`. -/
+theorem rossiChiQuot_eval_inv_pos {q y ε : ℝ} (hy : 0 < y) (m : ℕ)
+    (h : 0 < ε * ((1 + y) * (rossiInvDes q (m + 1)).eval y - 1)) :
+    0 < ε * (rossiChiQuot q (m + 2)).eval (1 + y)⁻¹ := by
+  set τ := (1 + y)⁻¹ with hτ
+  have hτpos : 0 < τ := inv_pos.2 (by linarith)
+  have hfac : (rossiChi q (m + 2)).eval τ = (τ - 1) * (rossiChiQuot q (m + 2)).eval τ := by
+    rw [← X_sub_C_one_mul_rossiChiQuot q (by lia : 1 ≤ m + 2)]
+    simp
+  have h1 : (1 - τ) / τ = y := by
+    simp only [hτ]
+    field_simp
+    ring
+  have hchi := eval_rossiChi (q := q) (by lia : 1 ≤ m + 2) hτpos.ne'
+  rw [h1, hfac, show m + 2 - 1 = m + 1 by lia] at hchi
+  have hτ1 : τ * (1 + y) = 1 := by
+    simp only [hτ]
+    field_simp
+  have hpow : τ ^ (m + 1) = τ ^ (m + 2) * (1 + y) := by
+    rw [show m + 2 = m + 1 + 1 from rfl, pow_succ]
+    linear_combination (-(τ ^ (m + 1))) * hτ1
+  rw [hpow] at hchi
+  have key : (1 - τ) * (ε * (rossiChiQuot q (m + 2)).eval τ) =
+      τ ^ (m + 2) * (ε * ((1 + y) * (rossiInvDes q (m + 1)).eval y - 1)) := by
+    linear_combination (-ε) * hchi
+  have hprod : 0 < (1 - τ) * (ε * (rossiChiQuot q (m + 2)).eval τ) := by
+    rw [key]
+    exact _root_.mul_pos (pow_pos hτpos _) h
+  exact pos_of_mul_pos_right hprod (by linarith [inv_lt_one_of_one_lt₀ (by linarith : 1 < 1 + y)])
+
+/-- The sign of `χ_{m+2}(q;t) / (t - 1)` at `t = 0` is `(-1) ^ (m + 1)`. -/
+theorem neg_one_pow_mul_eval_zero_rossiChiQuot_pos {q : ℝ} (hq : 0 < q) (m : ℕ) :
+    0 < (-1) ^ (m + 1) * (rossiChiQuot q (m + 2)).eval 0 := by
+  have h := eval_zero_rossiChi q (by lia : 1 ≤ m + 2)
+  rw [← X_sub_C_one_mul_rossiChiQuot q (by lia : 1 ≤ m + 2),
+    show m + 2 - 1 = m + 1 by lia] at h
+  have : (rossiChiQuot q (m + 2)).eval 0 = (rossiInvDes q (m + 1)).coeff (m + 1) := by
+    simp only [eval_mul, eval_sub, eval_X, eval_C, zero_sub] at h
+    linarith
+  rw [this]
+  exact neg_one_pow_mul_coeff_rossiInvDes_pos hq (m + 1)
+
+/-- A monic polynomial of degree at most `K + 1` with alternating signs at decreasing points
+`1 ≥ τ 0 > ⋯ > τ (K - 1) > 0` (negative at `τ 0`) and the matching sign at `0` has only simple
+positive roots. -/
+theorem isRealRootedIn_Ioi_zero_of_samples {g : ℝ[X]} (hg : g.Monic) {K : ℕ}
+    (hdeg : g.natDegree ≤ K + 1) (τ : Fin K → ℝ) (hanti : StrictAnti τ)
+    (hpos : ∀ i, 0 < τ i) (hle : ∀ i, τ i ≤ 1)
+    (hsign : ∀ i : Fin K, 0 < (-1) ^ ((i : ℕ) + 1) * g.eval (τ i))
+    (h0 : 0 < (-1) ^ (K + 1) * g.eval 0) :
+    IsRealRootedIn (Set.Ioi 0) g ∧ g.roots.Nodup := by
+  obtain ⟨R, hR1, hRpos⟩ := exists_gt_eval_pos (by rw [hg.leadingCoeff]; exact one_pos) 1
+  set s : Fin (K + 2) → ℝ := Fin.cons R (Fin.snoc τ 0 : Fin (K + 1) → ℝ) with hs
+  have hsnoc_anti : StrictAnti (Fin.snoc τ 0 : Fin (K + 1) → ℝ) := by
+    intro a b hab
+    induction b using Fin.lastCases with
+    | last =>
+      induction a using Fin.lastCases with
+      | last => exact absurd hab (lt_irrefl _)
+      | cast a => simpa using hpos a
+    | cast b =>
+      induction a using Fin.lastCases with
+      | last => exact absurd hab (not_lt.2 (Fin.le_last _))
+      | cast a => simpa using hanti (Fin.castSucc_lt_castSucc_iff.1 hab)
+  have hsnoc_lt (j : Fin (K + 1)) : (Fin.snoc τ 0 : Fin (K + 1) → ℝ) j < R := by
+    induction j using Fin.lastCases with
+    | last => simpa using (by linarith : (0 : ℝ) < R)
+    | cast a => simpa using (hle a).trans_lt hR1
+  have hsanti : StrictAnti s := by
+    intro a b hab
+    induction b using Fin.cases with
+    | zero => exact absurd hab (Fin.not_lt_zero _)
+    | succ b =>
+      induction a using Fin.cases with
+      | zero => simpa [s] using hsnoc_lt b
+      | succ a => simpa [s] using hsnoc_anti (Fin.succ_lt_succ_iff.1 hab)
+  have hssign : ∀ j : Fin (K + 2), 0 < (-1) ^ (j : ℕ) * g.eval (s j) := by
+    intro j
+    induction j using Fin.cases with
+    | zero => simpa [s] using hRpos
+    | succ j =>
+      induction j using Fin.lastCases with
+      | last => simpa [s] using h0
+      | cast i => simpa [s] using hsign i
+  obtain ⟨h1, h2⟩ := isRealRootedIn_of_strictAnti_signs (K := K + 1) hdeg s hsanti hssign
+  have hlast : s (Fin.last (K + 1)) = 0 := by simp [s, ← Fin.succ_last]
+  rw [hlast] at h1
+  exact ⟨h1, h2⟩
 
 /-- **Rossi's Conjecture 9.7 for `(q - 1) (q ^ 2 - 1) ≥ 1`.**  For real `q > 1` with
 `(q - 1) (q ^ 2 - 1) ≥ 1` (that is, `q ≥ (1 + √5) / 2`) and `n ≥ 2`, the polynomial
@@ -792,85 +884,17 @@ theorem rossiChiQuot_isRealRootedIn {q : ℝ} (hq : 1 < q) (hq2 : 1 ≤ (q - 1) 
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by lia⟩
   have hq0 : 0 < q := by linarith
   obtain ⟨r, hr, hrpos, hroot, -, hprev, hnext⟩ := exists_roots_rossiInvDes hq0 m
-  have hF := sample_signs hq hq2 hrpos hroot hprev hnext
-  set g := rossiChiQuot q (m + 2) with hg
-  have hfac (t : ℝ) : (rossiChi q (m + 2)).eval t = (t - 1) * g.eval t := by
-    rw [← X_sub_C_one_mul_rossiChiQuot q (by lia : 1 ≤ m + 2)]
-    simp [hg]
-  -- the decreasing sample points `R > τ 0 > ⋯ > τ (m - 1) > 0`
-  set τ : Fin m → ℝ := fun i => (1 + r i)⁻¹ with hτ
-  have hτpos (i : Fin m) : 0 < τ i := inv_pos.2 (by linarith [hrpos i])
-  have hτlt (i : Fin m) : τ i < 1 := inv_lt_one_of_one_lt₀ (by linarith [hrpos i])
-  have hτanti : StrictAnti τ := fun a b hab => by
-    simp only [hτ]
-    exact (inv_lt_inv₀ (by linarith [hrpos b]) (by linarith [hrpos a])).2 (by linarith [hr hab])
-  have hgτ (i : Fin m) : 0 < (-1) ^ ((i : ℕ) + 1) * g.eval (τ i) := by
-    have hy := hrpos i
-    have h1 : (1 - τ i) / τ i = r i := by
-      simp only [hτ]
-      field_simp
-      ring
-    have hchi := eval_rossiChi (q := q) (by lia : 1 ≤ m + 2) (hτpos i).ne'
-    rw [h1, hfac, show m + 2 - 1 = m + 1 by lia] at hchi
-    have hτ1 : τ i * (1 + r i) = 1 := by simp only [hτ]; field_simp
-    have hpow : τ i ^ (m + 1) = τ i ^ (m + 2) * (1 + r i) := by
-      rw [show m + 2 = m + 1 + 1 from rfl, pow_succ]
-      linear_combination (-(τ i ^ (m + 1))) * hτ1
-    rw [hpow] at hchi
-    have key : (1 - τ i) * ((-1) ^ ((i : ℕ) + 1) * g.eval (τ i)) =
-        τ i ^ (m + 2) * ((-1) ^ ((i : ℕ) + 1) *
-          ((1 + r i) * (rossiInvDes q (m + 1)).eval (r i) - 1)) := by
-      linear_combination (-(-1 : ℝ) ^ ((i : ℕ) + 1)) * hchi
-    have hprod : 0 < (1 - τ i) * ((-1) ^ ((i : ℕ) + 1) * g.eval (τ i)) := by
-      rw [key]
-      exact _root_.mul_pos (pow_pos (hτpos i) _) (hF i)
-    exact pos_of_mul_pos_right hprod (by linarith [hτlt i])
-  have hg0 : 0 < (-1) ^ (m + 1) * g.eval 0 := by
-    have h := eval_zero_rossiChi q (by lia : 1 ≤ m + 2)
-    rw [hfac, show m + 2 - 1 = m + 1 by lia] at h
-    have hc := neg_one_pow_mul_coeff_rossiInvDes_pos hq0 (m + 1)
-    have : g.eval 0 = (rossiInvDes q (m + 1)).coeff (m + 1) := by linarith
-    rw [this]
-    exact hc
-  obtain ⟨R, hR1, hRpos⟩ := exists_gt_eval_pos
-    (by rw [(rossiChiQuot_monic q (by lia : 1 ≤ m + 2)).leadingCoeff]; exact one_pos) 1
-  set s : Fin (m + 2) → ℝ := Fin.cons R (Fin.snoc τ 0 : Fin (m + 1) → ℝ) with hs
-  have hsnoc_anti : StrictAnti (Fin.snoc τ 0 : Fin (m + 1) → ℝ) := by
-    intro a b hab
-    induction b using Fin.lastCases with
-    | last =>
-      induction a using Fin.lastCases with
-      | last => exact absurd hab (lt_irrefl _)
-      | cast a => simpa using hτpos a
-    | cast b =>
-      induction a using Fin.lastCases with
-      | last => exact absurd hab (not_lt.2 (Fin.le_last _))
-      | cast a => simpa using hτanti (Fin.castSucc_lt_castSucc_iff.1 hab)
-  have hsnoc_lt (j : Fin (m + 1)) : (Fin.snoc τ 0 : Fin (m + 1) → ℝ) j < R := by
-    induction j using Fin.lastCases with
-    | last => simpa using (by linarith : (0 : ℝ) < R)
-    | cast a => simpa using (hτlt a).trans hR1
-  have hsanti : StrictAnti s := by
-    intro a b hab
-    induction b using Fin.cases with
-    | zero => exact absurd hab (Fin.not_lt_zero _)
-    | succ b =>
-      induction a using Fin.cases with
-      | zero => simpa [s] using hsnoc_lt b
-      | succ a => simpa [s] using hsnoc_anti (Fin.succ_lt_succ_iff.1 hab)
-  have hssign : ∀ j : Fin (m + 2), 0 < (-1) ^ (j : ℕ) * g.eval (s j) := by
-    intro j
-    induction j using Fin.cases with
-    | zero => simpa [s] using hRpos
-    | succ j =>
-      induction j using Fin.lastCases with
-      | last => simpa [s] using hg0
-      | cast i => simpa [s] using hgτ i
-  obtain ⟨h1, h2⟩ := isRealRootedIn_of_strictAnti_signs (K := m + 1)
-    ((natDegree_rossiChiQuot_le q (m + 2)).trans (by lia)) s hsanti hssign
-  have hlast : s (Fin.last (m + 1)) = 0 := by simp [s, ← Fin.succ_last]
-  rw [hlast] at h1
-  exact ⟨h1, h2⟩
+  have hF := rossiInvDes_sample_signs_of_bound hrpos hprev hnext fun i hneg => by
+    obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by have := i.2; lia⟩
+    exact one_lt_mul_eval_rossiInvDes_of_root hq hq2 (hrpos i) k (hroot i) hneg
+  exact isRealRootedIn_Ioi_zero_of_samples (rossiChiQuot_monic q (by lia))
+    ((natDegree_rossiChiQuot_le q (m + 2)).trans (by lia)) (fun i => (1 + r i)⁻¹)
+    (fun a b hab => (inv_lt_inv₀ (by linarith [hrpos b]) (by linarith [hrpos a])).2
+      (by linarith [hr hab]))
+    (fun i => inv_pos.2 (by linarith [hrpos i]))
+    (fun i => (inv_lt_one_of_one_lt₀ (by linarith [hrpos i])).le)
+    (fun i => rossiChiQuot_eval_inv_pos (hrpos i) m (hF i))
+    (neg_one_pow_mul_eval_zero_rossiChiQuot_pos hq0 m)
 
 /-- Consequently `χ_n(q;t)` itself has only simple positive real roots in this range. -/
 theorem rossiChi_isRealRootedIn {q : ℝ} (hq : 1 < q) (hq2 : 1 ≤ (q - 1) * (q ^ 2 - 1))

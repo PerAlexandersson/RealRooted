@@ -120,13 +120,6 @@ theorem rootwiseLE_betaProduct_X_of_le {β γ : ℝ} (hβ : 0 < β) (hβγ : β 
   exact rootwiseLE_of_roots_eq (hroots β hβ) (hroots γ hγ)
     (RootwiseLE.of_strictInterl_sameDegree h4 ((hdeg β hβ).trans (hdeg γ hγ).symm))
 
-private theorem hasPosLeadingCoeff_geometric {β : ℝ} (hβ : 0 < β)
-    (n : ℕ) : HasPosLeadingCoeff (generalizedGeometricPolynomial β n) := by
-  rw [HasPosLeadingCoeff, ← betaTransform_X_pow,
-    leadingCoeff_betaTransform hβ (pow_ne_zero _ X_ne_zero), leadingCoeff_X_pow, one_mul,
-    natDegree_X_pow]
-  exact ascPochhammer_pos n β hβ
-
 private theorem geometric_succ_roots {β : ℝ} (hβ : 0 < β) (n : ℕ) :
     (betaProduct β X (generalizedGeometricPolynomial β n)).roots =
       (generalizedGeometricPolynomial β (n + 1)).roots := by
@@ -146,7 +139,8 @@ theorem rootwiseLE_generalizedGeometricPolynomial {β γ : ℝ} (hβ : 0 < β) (
     have hb := isRealRootedIn_generalizedGeometricPolynomial hβ n
     have hg := isRealRootedIn_generalizedGeometricPolynomial hγ n
     refine rootwiseLE_of_roots_eq (geometric_succ_roots hβ n) (geometric_succ_roots hγ n)
-      ((rootwiseLE_betaProduct_X_of_le hβ hβγ hb (hasPosLeadingCoeff_geometric hβ n)).trans ?_)
+      ((rootwiseLE_betaProduct_X_of_le hβ hβγ hb
+        (hasPosLeadingCoeff_generalizedGeometricPolynomial hβ n)).trans ?_)
     exact ih.betaProduct hγ (IsRealRootedIn.X (by norm_num)) hb.ne_zero hg.ne_zero hb.splits
       hg.splits
 
@@ -293,22 +287,6 @@ theorem OrderedBellRootLimit.tendsto_geometric_iff (hB : OrderedBellRootLimit)
 
 /-! ### The sharp Wasserstein diameter -/
 
-private theorem product_wasserstein_eq {β : ℝ} (hβ : 0 < β)
-    {fs hs : List ℝ[X]} {ds : List ℕ} (hfd : fs.map natDegree = ds)
-    (hhd : hs.map natDegree = ds)
-    (hf : ∀ f ∈ fs, IsRealRootedIn (Icc (-1 : ℝ) 0) f)
-    (hh : ∀ h ∈ hs, IsRealRootedIn (Icc (-1 : ℝ) 0) h) (hN : ds.sum ≠ 0) :
-    (TauCeti.wassersteinEDist 1 (empiricalRootMeasure (betaProductList β fs))
-      (empiricalRootMeasure (betaProductList β hs))).toReal =
-      rootDistance (betaProductList β fs) (betaProductList β hs) / ds.sum := by
-  have hdf : (betaProductList β fs).natDegree = ds.sum := by
-    rw [natDegree_betaProductList hβ (fun f hm => (hf f hm).ne_zero), hfd]
-  have hdh : (betaProductList β hs).natDegree = ds.sum := by
-    rw [natDegree_betaProductList hβ (fun h hm => (hh h hm).ne_zero), hhd]
-  rw [wassersteinEDist_empiricalRootMeasure_toReal
-    (isRealRootedIn_betaProductList hβ hf).splits (isRealRootedIn_betaProductList hβ hh).splits
-    (hdf.trans hdh.symm) (hdf.trans_ne hN), hdf]
-
 private theorem wasserstein_set_eq {β : ℝ} (hβ : 0 < β) {ds : List ℕ} (hN : ds.sum ≠ 0) :
     {r : ℝ | ∃ fs hs : List ℝ[X], fs.map natDegree = ds ∧
       hs.map natDegree = ds ∧ (∀ f ∈ fs, IsRealRootedIn (Icc (-1 : ℝ) 0) f) ∧
@@ -321,7 +299,8 @@ private theorem wasserstein_set_eq {β : ℝ} (hβ : 0 < β) {ds : List ℕ} (hN
       r = rootDistance (betaProductList β fs) (betaProductList β hs) / ds.sum} := by
   refine Set.ext fun r => exists₂_congr fun fs hs => ?_
   simp only [and_congr_right_iff]
-  exact fun hfd hhd hf hh => by rw [product_wasserstein_eq hβ hfd hhd hf hh hN]
+  exact fun hfd hhd hf hh => by
+    rw [wasserstein_betaProductList_eq_rootDistance_div hβ hfd hhd hf hh hN]
 
 /-- **Theorem 3 of issue #2370, Wasserstein form.** Over all choices of `[-1, 0]`-rooted
 factors with prescribed degrees, the greatest Wasserstein distance between the empirical
@@ -354,31 +333,17 @@ theorem sSup_wasserstein_betaProductList {β : ℝ} (hβ : 0 < β) (ds : List �
 
 /-! ### Universal limiting law for varying parameters -/
 
-private theorem endpoint_degree_list (ds : List ℕ) (a : ℝ) :
-    (ds.map fun d => (X + C a : ℝ[X]) ^ d).map natDegree = ds := by
-  simp only [List.map_map, Function.comp_def, natDegree_pow, natDegree_X_add_C, mul_one]
-  change ds.map id = ds
-  exact List.map_id ds
-
-private theorem endpoint_root_location (ds : List ℕ) (a : ℝ)
-    (ha : -a ∈ Icc (-1 : ℝ) 0) :
-    ∀ f ∈ ds.map (fun d => (X + C a : ℝ[X]) ^ d),
-      IsRealRootedIn (Icc (-1 : ℝ) 0) f := by
-  intro f hf
-  obtain ⟨d, _, rfl⟩ := List.mem_map.mp hf
-  simpa only [map_neg, sub_neg_eq_add] using (IsRealRootedIn.X_sub_C ha).pow d
-
 /-- The difference of the empirical means of the two endpoint products is exactly the
 sharp diameter `betaDegreeDiameter β ds`. -/
 private theorem endpoint_mean_sub {β : ℝ} (hβ : 0 < β) {ds : List ℕ} (hN : ds.sum ≠ 0) :
     (betaProductList β (ds.map fun d => (X + C 0 : ℝ[X]) ^ d)).roots.sum / ds.sum -
       (betaProductList β (ds.map fun d => (X + C 1 : ℝ[X]) ^ d)).roots.sum / ds.sum =
       betaDegreeDiameter β ds := by
-  have hu := endpoint_degree_list ds 0
-  have hl := endpoint_degree_list ds 1
+  have hu := map_natDegree_betaEndpoints ds 0
+  have hl := map_natDegree_betaEndpoints ds 1
   simp only [C_0, C_1, add_zero] at hu hl ⊢
   have ho := (rootwiseLE_betaProductList_endpoints hβ hu
-    (by simpa only [C_0, add_zero] using endpoint_root_location ds 0 (by norm_num))).1
+    (by simpa only [C_0, add_zero] using isRealRootedIn_betaEndpoints ds 0 (by norm_num))).1
   rw [← sub_div, ← ho.rootDistance_eq, rootDistance_betaProductList_endpoints hβ ds hN]
   rfl
 
@@ -395,14 +360,15 @@ theorem tendsto_div_of_forall_tendsto_betaProductList {β : ℕ → ℝ} {ds : �
       Tendsto (fun n => (((ds n).foldr max 0 : ℕ) : ℝ) / (ds n).sum) atTop (𝓝 0) := by
   have hpos := hN.eventually (eventually_ge_atTop 1)
   have hdeg (a : ℝ) (ha : -a ∈ Icc (-1 : ℝ) 0) (n : ℕ) := (natDegree_betaProductList (hβ n)
-    fun f hm => (endpoint_root_location (ds n) a ha f hm).ne_zero).trans
-    (congrArg List.sum (endpoint_degree_list (ds n) a))
+    fun f hm => (isRealRootedIn_betaEndpoints (ds n) a ha f hm).ne_zero).trans
+    (congrArg List.sum (map_natDegree_betaEndpoints (ds n) a))
   have hmean (a : ℝ) (ha : -a ∈ Icc (-1 : ℝ) 0) :=
     tendsto_mean_of_tendsto_law
       (P := fun n => betaProductList (β n) ((ds n).map fun d => (X + C a : ℝ[X]) ^ d))
-      (fun n => isRealRootedIn_betaProductList (hβ n) (endpoint_root_location _ a ha))
+      (fun n => isRealRootedIn_betaProductList (hβ n) (isRealRootedIn_betaEndpoints _ a ha))
       (hpos.mono fun n hn => (hdeg a ha n).symm ▸ (by lia : (ds n).sum ≠ 0))
-      (h _ (fun n => endpoint_degree_list _ a) (fun n => endpoint_root_location _ a ha))
+      (h _ (fun n => map_natDegree_betaEndpoints _ a)
+        (fun n => isRealRootedIn_betaEndpoints _ a ha))
   have hd := (hmean 0 (by norm_num)).sub (hmean 1 (by norm_num))
   simp only [hdeg 0 (by norm_num), hdeg 1 (by norm_num), sub_self] at hd
   exact (tendsto_betaDegreeDiameter_zero_iff hβ hN).1

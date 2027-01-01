@@ -35,32 +35,6 @@ noncomputable section
 
 namespace RealRooted
 
-/-! ### Signs at the roots of `S_{n-1}` -/
-
-/-- The sign pattern at the sample points, given the bound at roots for the positive signs. -/
-private theorem sample_signs_of_bound {q : ℝ} {m : ℕ} {r : Fin m → ℝ} (hrpos : ∀ i, 0 < r i)
-    (hroot : ∀ i, (rossiInvDes q m).IsRoot (r i))
-    (hprev : ∀ i : Fin m, 0 < (-1) ^ (i : ℕ) * (rossiInvDes q (m - 1)).eval (r i))
-    (hnext : ∀ i : Fin m, 0 < (-1) ^ ((i : ℕ) + 1) * (rossiInvDes q (m + 1)).eval (r i))
-    (hbound : ∀ y, 0 < y → (rossiInvDes q m).eval y = 0 → (rossiInvDes q (m - 1)).eval y < 0 →
-      1 < (1 + y) * (rossiInvDes q (m + 1)).eval y)
-    (i : Fin m) :
-    0 < (-1) ^ ((i : ℕ) + 1) * ((1 + r i) * (rossiInvDes q (m + 1)).eval (r i) - 1) := by
-  have hy := hrpos i
-  have h1 := hnext i
-  rw [pow_succ] at h1 ⊢
-  rcases Nat.even_or_odd (i : ℕ) with he | ho
-  · rw [he.neg_one_pow] at h1 ⊢
-    have h := _root_.mul_pos (by linarith : (0 : ℝ) < 1 + r i) (by linarith :
-      0 < -(rossiInvDes q (m + 1)).eval (r i))
-    nlinarith
-  · rw [ho.neg_one_pow] at h1 ⊢
-    have h0 : 0 < -1 * (rossiInvDes q (m - 1)).eval (r i) := by
-      have := hprev i
-      rwa [ho.neg_one_pow] at this
-    have h2 := hbound (r i) hy (hroot i) (by linarith)
-    linarith
-
 /-- **Reduction to the bound at roots.**  Let `q ≥ 1` and `n = m + 3`.  If `(1 + y) S_n(y) > 1`
 at every positive root `y` of `S_{n-1}` where `S_{n-2}(y) < 0`, then `χ_n(q;t)` has `n` simple
 positive real roots.  This is the inequality that the amplitude bound provides for
@@ -71,7 +45,8 @@ theorem rossiChi_roots_nodup_of_root_bound {q : ℝ} (hq : 1 ≤ q) (m : ℕ)
     IsRealRootedIn (Set.Ioi 0) (rossiChi q (m + 3)) ∧ (rossiChi q (m + 3)).roots.Nodup := by
   obtain ⟨r, hr, hrpos, hroot, -, hprev, hnext⟩ :=
     exists_roots_rossiInvDes (by linarith : (0 : ℝ) < q) (m + 1)
-  have hF := sample_signs_of_bound hrpos hroot hprev hnext (by simpa using hbound)
+  have hF := rossiInvDes_sample_signs_of_bound hrpos hprev hnext fun i hneg =>
+    hbound _ (hrpos i) (hroot i) hneg
   refine rossiChi_isRealRootedIn_of_samples hq (fun i : Fin m => r i.succ)
     (fun a b hab => hr (Fin.succ_lt_succ_iff.2 hab)) (fun i => hrpos _) fun i => ?_
   have := hF i.succ
