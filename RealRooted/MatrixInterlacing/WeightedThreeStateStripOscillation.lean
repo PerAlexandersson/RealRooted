@@ -176,13 +176,14 @@ theorem weightedStripPhase_im (rho e : ℝ) (n : ℕ) (r : ℝ) :
     zero_mul, add_zero, Complex.exp_ofReal_mul_I_im] using congrArg Complex.im
       (mul_pow_eq_polar (weightedStripPhaseAmplitude rho e r) (weightedStripPhaseRoot rho r) n)
 
-/-- At every integral phase level the oscillation has the prescribed alternating sign. -/
-theorem weightedStripOscillation_sign {rho e r : ℝ} (hrho : 0 < rho)
-    (he : 0 ≤ e) (hehalf : e ≤ 1 / 2) (hr : r ∈ Set.Icc 0 rho)
-    {n : ℕ} (hn : n ≠ 0) (j : ℕ)
-    (hphase : weightedStripPhase rho e n r = (j : ℝ) * Real.pi) :
+/-- If the real mode is dominated by the conjugate pair at `r`, then the oscillation has the
+alternating sign at every integral phase level. -/
+theorem weightedStripOscillation_sign_of_mode_lt {rho e r : ℝ} {n : ℕ}
+    (hbound : |weightedStripAmplitude rho e r * ((1 - r) * Real.sqrt (rho - r)) ^ n| <
+      2 * ‖weightedStripPhaseAmplitude rho e r‖ * ‖weightedStripPhaseRoot rho r‖ ^ n)
+    (j : ℕ) (hphase : weightedStripPhase rho e n r = (j : ℝ) * Real.pi) :
     0 < (-1 : ℝ) ^ j * weightedStripOscillation rho e n r := by
-  have hbound := abs_lt.mp (weightedStripOscillation_mode_lt hrho he hehalf hr hn)
+  have hbound := abs_lt.mp hbound
   have hpolar := re_mul_pow_eq_norm_mul_cos
     (weightedStripPhaseAmplitude rho e r) (weightedStripPhaseRoot rho r) n
   change (weightedStripPhaseAmplitude rho e r * weightedStripPhaseRoot rho r ^ n).re =
@@ -190,6 +191,15 @@ theorem weightedStripOscillation_sign {rho e r : ℝ} (hrho : 0 < rho)
   rw [hphase, Real.cos_nat_mul_pi] at hpolar
   rw [weightedStripOscillation, hpolar]
   rcases neg_one_pow_eq_or ℝ j with h | h <;> rw [h] <;> nlinarith [hbound.1, hbound.2]
+
+/-- At every integral phase level the oscillation has the prescribed alternating sign. -/
+theorem weightedStripOscillation_sign {rho e r : ℝ} (hrho : 0 < rho)
+    (he : 0 ≤ e) (hehalf : e ≤ 1 / 2) (hr : r ∈ Set.Icc 0 rho)
+    {n : ℕ} (hn : n ≠ 0) (j : ℕ)
+    (hphase : weightedStripPhase rho e n r = (j : ℝ) * Real.pi) :
+    0 < (-1 : ℝ) ^ j * weightedStripOscillation rho e n r :=
+  weightedStripOscillation_sign_of_mode_lt
+    (weightedStripOscillation_mode_lt hrho he hehalf hr hn) j hphase
 
 /-- In the open characteristic interval, multiplying the row evaluation by a
 positive factor gives exactly the compactified oscillation. -/

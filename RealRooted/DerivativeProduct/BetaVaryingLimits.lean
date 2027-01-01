@@ -85,13 +85,15 @@ theorem tendsto_betaDegreeDiameter_zero_iff {β : ℕ → ℝ} {ds : ℕ → Lis
     convert hc using 1
     norm_num
 
-private theorem endpoint_degree_list (ds : List ℕ) (a : ℝ) :
+/-- The endpoint products `(X + a) ^ d` have the prescribed degree list. -/
+theorem map_natDegree_betaEndpoints (ds : List ℕ) (a : ℝ) :
     (ds.map fun d => (X + C a : ℝ[X]) ^ d).map natDegree = ds := by
   simp only [List.map_map, Function.comp_def, natDegree_pow, natDegree_X_add_C, mul_one]
   change ds.map id = ds
   exact List.map_id ds
 
-private theorem endpoint_root_location (ds : List ℕ) (a : ℝ)
+/-- For `-a ∈ [-1, 0]`, the endpoint factors `(X + a) ^ d` are rooted in `[-1, 0]`. -/
+theorem isRealRootedIn_betaEndpoints (ds : List ℕ) (a : ℝ)
     (ha : -a ∈ Icc (-1 : ℝ) 0) :
     ∀ f ∈ ds.map (fun d => (X + C a : ℝ[X]) ^ d),
       IsRealRootedIn (Icc (-1 : ℝ) 0) f := by
@@ -117,15 +119,19 @@ theorem tendsto_uniform_rootDistance_betaProductList_iff {β : ℕ → ℝ} {ds 
   · exact hn.mono (fun n hn => ha.trans_le (betaDegreeDiameter_nonneg (hβ n) hn))
   · filter_upwards [hn, hu ε hε] with n hn hu
     have he := hu ((ds n).map fun d => (X + C 1) ^ d) ((ds n).map fun d => (X + C 0) ^ d)
-      (endpoint_degree_list _ _) (endpoint_degree_list _ _)
-      (endpoint_root_location _ _ (by norm_num)) (endpoint_root_location _ _ (by norm_num))
+      (map_natDegree_betaEndpoints _ _) (map_natDegree_betaEndpoints _ _)
+      (isRealRootedIn_betaEndpoints _ _ (by norm_num))
+      (isRealRootedIn_betaEndpoints _ _ (by norm_num))
     simpa only [C_1, C_0, add_zero, rootDistance_betaProductList_endpoints (hβ n) _ hn,
       betaDegreeDiameter] using he
   · filter_upwards [hn, hδ.eventually (gt_mem_nhds hε)] with n hn hlt fs hs hfd hhd hf hh
     exact (rootDistance_betaProductList_le_betaDegreeDiameter (hβ n)
       hfd hhd hf hh hn).trans_lt hlt
 
-private theorem product_wasserstein_eq {β : ℝ} (hβ : 0 < β)
+/-- For `[-1, 0]`-rooted factor lists with a common degree list of positive total `N`, the
+`1`-Wasserstein distance of the empirical root measures of the generalized products is their
+root distance divided by `N`. -/
+theorem wasserstein_betaProductList_eq_rootDistance_div {β : ℝ} (hβ : 0 < β)
     {fs hs : List ℝ[X]} {ds : List ℕ} (hfd : fs.map natDegree = ds)
     (hhd : hs.map natDegree = ds)
     (hf : ∀ f ∈ fs, IsRealRootedIn (Icc (-1 : ℝ) 0) f)
@@ -157,7 +163,7 @@ theorem tendsto_uniform_wasserstein_betaProductList_iff {β : ℕ → ℝ} {ds :
   refine forall₂_congr fun ε hε => eventually_congr
     ((hN.eventually (eventually_ge_atTop 1)).mono fun n hn => ?_)
   have hn' : (ds n).sum ≠ 0 := by lia
-  simp +contextual [product_wasserstein_eq (hβ n) (hN := hn')]
+  simp +contextual [wasserstein_betaProductList_eq_rootDistance_div (hβ n) (hN := hn')]
 
 /-- Every admissible finite product is uniformly close to its generalized geometric
 reference with error at most `(β + D - 1) / (β + N - 1)`. Constants may be retained. -/

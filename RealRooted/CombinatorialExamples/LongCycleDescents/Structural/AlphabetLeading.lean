@@ -102,14 +102,16 @@ private theorem coeff_lossKernel_small_eq_zero {i k h : ℕ} (hi : 5 ≤ i)
     rcases ht with ⟨_, _, hz⟩ | ht <;> lia
   · simp [hc]
 
-/-- The coefficient of degree loss one vanishes. -/
-theorem coeff_lossKernel_one {k : ℕ} (hk : 3 ≤ k) (i : ℕ) :
-    (lossKernel k i).coeff 1 = 0 := by
+/-- The coefficients of degree loss one and two: the first vanishes and the second is
+nonpositive. -/
+private theorem coeff_lossKernel_one_two {k : ℕ} (hk : 3 ≤ k) (i : ℕ) :
+    (lossKernel k i).coeff 1 = 0 ∧ (lossKernel k i).coeff 2 ≤ 0 := by
   by_cases hi : 5 ≤ i
-  · exact coeff_lossKernel_small_eq_zero hi hk (Or.inl rfl)
+  · exact ⟨coeff_lossKernel_small_eq_zero hi hk (Or.inl rfl),
+      (coeff_lossKernel_small_eq_zero hi hk (Or.inr rfl)).le⟩
   · have hit : i ≤ 4 := by lia
     by_cases hki : k ≤ 4
-    · rw [coeff_lossKernel]
+    · rw [coeff_lossKernel, coeff_lossKernel]
       interval_cases i <;> interval_cases k <;>
         norm_num [sum_range_succ,
           show (3 : ℕ).divisors = {1, 3} from by decide +kernel,
@@ -120,27 +122,17 @@ theorem coeff_lossKernel_one {k : ℕ} (hk : 3 ≤ k) (i : ℕ) :
         apply sum_eq_zero
         intro j hj
         exact ite_eq_right (by have := mem_range.mp hj; lia)
-      rw [he, coeff_zero]
+      simp [he]
+
+/-- The coefficient of degree loss one vanishes. -/
+theorem coeff_lossKernel_one {k : ℕ} (hk : 3 ≤ k) (i : ℕ) :
+    (lossKernel k i).coeff 1 = 0 :=
+  (coeff_lossKernel_one_two hk i).1
 
 /-- The coefficient of degree loss two is nonpositive. -/
 theorem coeff_lossKernel_two_nonpos {k : ℕ} (hk : 3 ≤ k) (i : ℕ) :
-    (lossKernel k i).coeff 2 ≤ 0 := by
-  by_cases hi : 5 ≤ i
-  · rw [coeff_lossKernel_small_eq_zero hi hk (Or.inr rfl)]
-  · have hit : i ≤ 4 := by lia
-    by_cases hki : k ≤ 4
-    · rw [coeff_lossKernel]
-      interval_cases i <;> interval_cases k <;>
-        norm_num [sum_range_succ,
-          show (3 : ℕ).divisors = {1, 3} from by decide +kernel,
-          show (4 : ℕ).divisors = {1, 2, 4} from by decide +kernel,
-          ArithmeticFunction.moebius_apply_prime (by decide : Nat.Prime 2),
-          ArithmeticFunction.moebius_apply_prime (by decide : Nat.Prime 3)]
-    · have he : lossKernel k i = 0 := by
-        apply sum_eq_zero
-        intro j hj
-        exact ite_eq_right (by have := mem_range.mp hj; lia)
-      rw [he, coeff_zero]
+    (lossKernel k i).coeff 2 ≤ 0 :=
+  (coeff_lossKernel_one_two hk i).2
 
 private theorem mul_coeff_two (p q : ℚ[X]) :
     (p * q).coeff 2 = p.coeff 0 * q.coeff 2 + p.coeff 1 * q.coeff 1 +

@@ -9,17 +9,12 @@ public import RealRooted.MatrixInterlacing.WeightedThreeStateStripEffective
 public import RealRooted.MatrixInterlacing.WeightedThreeStateStripOscillation
 public import RealRooted.SimpleRoots
 public import RealRooted.MatrixInterlacing.WeightedThreeStateRows
-import all RealRooted.MatrixInterlacing.WeightedThreeStateStripPhase
-import all RealRooted.MatrixInterlacing.WeightedThreeStateStripOscillation
+import RealRooted.MatrixInterlacing.WeightedThreeStateStripPhase
 import RealRooted.MatrixInterlacing.WeightedThreeStateStripRoots
+import RealRooted.MatrixInterlacing.WeightedThreeStateStripInterlacing
 import RealRooted.MatrixInterlacing.WeightedThreeStateStripEffectivePrefix
-import RealRooted.EffectiveBKW.ZeroCount
-import RealRooted.Interlacing.Residue
-import RealRooted.MaWang.CriticalSign
-import RealRooted.MaWang.Weak.DerivativeSign
 import RealRooted.PFPolynomial.Closure
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -35,11 +30,11 @@ rows `Q_n = weightedStripRow rho e n` with `rho > 0` and `e ≤ 1`.
 Write `WeightedStripTailBound rho n` for the uniform amplitude condition (3),
 `(k + 1) κ ^ (2 n) < 1` for every `k > 0`.  Under this condition:
 
-* For `e < 1` we rerun the phase and first-passage argument of issue #2089 on the closed
-  characteristic interval.  The phase amplitude stays in the right half-plane because the
-  real residue is below one, and condition (3) replaces the bound `A ≤ 1/2` in the
-  domination of the real mode.  This gives `n / 2` ordered negative roots, one in each
-  phase band, and the next-row sign at each of them.
+* For `e < 1` we reuse the phase and first-passage argument of issue #2089 on the closed
+  characteristic interval (the `_of_mode_lt` and `_of_gap` lemmas).  The phase amplitude
+  stays in the right half-plane because the real residue is below one, and condition (3)
+  replaces the bound `A ≤ 1/2` in the domination of the real mode.  This gives `n / 2`
+  ordered negative roots, one in each phase band, and the next-row sign at each of them.
 * At `e = 1` the phase amplitude vanishes at `r = rho`, so the phase is not continuous
   there.  We avoid it: rows are affine in `e`, so weak interlacing passes to the limit
   `e → 1`, and the strengthened amplitude estimate rules out common roots.
@@ -90,89 +85,12 @@ theorem weightedStripTailBound_of_cutoff_le {rho : ℝ} {n : ℕ} (hrho : 0 < rh
 
 /-! ### Basic facts for `e ≤ 1` -/
 
-private theorem weightedStripRow_ne_zero (rho e : ℝ) (n : ℕ) : weightedStripRow rho e n ≠ 0 := by
-  intro h
-  have h0 := weightedStripRow_coeff_zero rho e n
-  rw [h, coeff_zero] at h0
-  norm_num at h0
-
 private theorem weightedStripRow_root_neg_of_le_one {rho e : ℝ} (hrho : 0 ≤ rho) (he : e ≤ 1)
     {n : ℕ} {x : ℝ} (hx : (weightedStripRow rho e n).IsRoot x) : x < 0 :=
   roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
     (weightedStripRow_hasNonnegCoeffs_of_le_one hrho he n)
     (by rw [weightedStripRow_coeff_zero]; norm_num) x
     ((mem_roots (weightedStripRow_ne_zero rho e n)).mpr hx)
-
-private theorem weightedStripRow_hasPosLeadingCoeff_of_lt_one {rho e : ℝ} (hrho : 0 ≤ rho)
-    (he : e < 1) (n : ℕ) : HasPosLeadingCoeff (weightedStripRow rho e n) := by
-  rw [HasPosLeadingCoeff, leadingCoeff, weightedStripRow_natDegree_of_lt_one hrho he n]
-  exact weightedStripRow_coeff_pos_of_lt_one hrho he le_rfl
-
-/-! ### The phase for `e < 1` -/
-
-/-- For `e < 1`, the extended real residue is below one on the closed interval. -/
-theorem weightedStripAmplitude_lt_one {rho e r : ℝ} (hrho : 0 < rho) (he : e < 1)
-    (hr : r ∈ Set.Icc 0 rho) : weightedStripAmplitude rho e r < 1 := by
-  have hd : 0 < 3 * rho - 2 * r := by linarith [hr.2]
-  rw [weightedStripAmplitude, div_lt_one hd]
-  rcases hr.1.eq_or_lt with h0 | h0
-  · subst h0
-    linarith
-  · nlinarith [mul_pos (sub_pos.2 he) h0, hr.2]
-
-/-- For `e < 1`, the extended phase amplitude stays in the open right half-plane. -/
-theorem weightedStripPhaseAmplitude_re_pos_of_lt_one {rho e r : ℝ} (hrho : 0 < rho)
-    (he : e < 1) (hr : r ∈ Set.Icc 0 rho) : 0 < (weightedStripPhaseAmplitude rho e r).re := by
-  have h := weightedStripAmplitude_lt_one hrho he hr
-  change 0 < (1 - weightedStripAmplitude rho e r) / 2
-  linarith
-
-/-- For `e < 1`, the row phase is continuous on the closed characteristic interval. -/
-theorem weightedStripPhase_continuousOn_of_lt_one {rho e : ℝ} (hrho : 0 < rho) (he : e < 1)
-    (n : ℕ) : ContinuousOn (weightedStripPhase rho e n) (Set.Icc 0 rho) := by
-  apply ContinuousOn.add
-  · apply ContinuousOn.mul continuousOn_const
-    exact fun r hr => (Complex.continuousAt_arg
-      (weightedStripPhaseRoot_mem_slitPlane hrho hr)).comp_continuousWithinAt
-        ((weightedStripPhaseRoot_continuous rho).continuousAt.continuousWithinAt)
-  · intro r hr
-    apply (Complex.continuousAt_arg (Complex.mem_slitPlane_iff.mpr
-      (Or.inl (weightedStripPhaseAmplitude_re_pos_of_lt_one hrho he hr)))).comp_continuousWithinAt
-      (weightedStripPhaseAmplitude_continuousOn hrho e r hr)
-
-/-- For `e ≤ 1`, the phase at the upper endpoint is `n pi / 2`. -/
-theorem weightedStripPhase_rho_of_le_one {rho e : ℝ} (hrho : 0 < rho) (he : e ≤ 1) (n : ℕ) :
-    weightedStripPhase rho e n rho = n * Real.pi / 2 := by
-  have hA : weightedStripAmplitude rho e rho = e :=
-    (div_eq_iff (ne_of_gt (by linarith))).2 (by ring)
-  have hL : weightedStripPhaseRoot rho rho = (rho * Real.sqrt rho : ℝ) * Complex.I := by
-    apply Complex.ext <;> simp [weightedStripPhaseRoot, show (3 * rho + rho) / 4 = rho by ring]
-  have hB : weightedStripPhaseAmplitude rho e rho = ((1 - e) / 2 : ℝ) := by
-    apply Complex.ext <;> simp [weightedStripPhaseAmplitude, hA]
-  rw [weightedStripPhase, hL, hB, Complex.arg_real_mul _ (mul_pos hrho (Real.sqrt_pos.mpr hrho)),
-    Complex.arg_I, Complex.arg_ofReal_of_nonneg (by linarith : 0 ≤ (1 - e) / 2)]
-  ring
-
-/-- For `e < 1`, the first passage through `(j+1) pi` and the preceding last passage through
-`j pi` enclose an open phase band.  No monotonicity of the phase is assumed. -/
-theorem weightedStripPhase_exists_passages_of_lt_one {rho e : ℝ} (hrho : 0 < rho)
-    (he : e < 1) (n j : ℕ) (hj : 2 * (j + 1) ≤ n) :
-    ∃ x y, x < y ∧ Set.Icc x y ⊆ Set.Icc 0 rho ∧
-      IsLeast {t | t ∈ Set.Icc 0 rho ∧ weightedStripPhase rho e n t =
-        (j + 1 : ℝ) * Real.pi} y ∧
-      IsGreatest {t | t ∈ Set.Icc 0 y ∧ weightedStripPhase rho e n t =
-        (j : ℝ) * Real.pi} x ∧
-      (∀ t ∈ Set.Ioo x y, weightedStripPhase rho e n t ∈
-        Set.Ioo ((j : ℝ) * Real.pi) ((j + 1 : ℝ) * Real.pi)) ∧
-      ∀ t ∈ Set.Icc 0 rho, t < y →
-        weightedStripPhase rho e n t < (j + 1 : ℝ) * Real.pi := by
-  apply exists_first_last_passages hrho.le (weightedStripPhase_continuousOn_of_lt_one hrho he n)
-  · linarith [Real.pi_pos]
-  · rw [weightedStripPhase_zero hrho]
-    exact mul_nonneg (Nat.cast_nonneg _) Real.pi_pos.le
-  · rw [weightedStripPhase_rho_of_le_one hrho he.le]
-    have h : (2 : ℝ) * (j + 1) ≤ n := by exact_mod_cast hj
-    nlinarith [mul_le_mul_of_nonneg_right h Real.pi_pos.le]
 
 /-! ### Amplitude domination from the tail condition -/
 
@@ -234,13 +152,7 @@ theorem weightedStripOscillation_mode_lt_of_tailBound {rho e r : ℝ} (hrho : 0 
   have hn := hcut.ne_zero
   rcases hr.1.eq_or_lt with h0 | h0
   · subst h0
-    have hA : weightedStripAmplitude rho e 0 = 1 / 3 := by
-      simp only [weightedStripAmplitude, mul_zero, sub_zero]
-      field_simp [hrho.ne']
-    have hL : weightedStripPhaseRoot rho 0 = (Real.sqrt rho : ℝ) := by
-      apply Complex.ext <;> simp [weightedStripPhaseRoot]
-    have hB : weightedStripPhaseAmplitude rho e 0 = (1 / 3 : ℝ) := by
-      apply Complex.ext <;> norm_num [weightedStripPhaseAmplitude, hA]
+    obtain ⟨hA, hL, hB⟩ := weightedStripPhase_data_zero hrho e
     have hs := pow_pos (Real.sqrt_pos.2 hrho) n
     rw [hA, hL, hB, Complex.norm_real, Complex.norm_real, sub_zero, sub_zero, one_mul,
       abs_mul, abs_pow, Real.norm_of_nonneg (Real.sqrt_nonneg _),
@@ -287,15 +199,9 @@ integral phase level. -/
 theorem weightedStripOscillation_sign_of_tailBound {rho e r : ℝ} (hrho : 0 < rho)
     (he : e < 1) (hr : r ∈ Set.Icc 0 rho) {n : ℕ} (hcut : WeightedStripTailBound rho n)
     (j : ℕ) (hphase : weightedStripPhase rho e n r = (j : ℝ) * Real.pi) :
-    0 < (-1 : ℝ) ^ j * weightedStripOscillation rho e n r := by
-  have hbound := abs_lt.mp (weightedStripOscillation_mode_lt_of_tailBound hrho he hr hcut)
-  have hpolar := re_mul_pow_eq_norm_mul_cos
-    (weightedStripPhaseAmplitude rho e r) (weightedStripPhaseRoot rho r) n
-  change (weightedStripPhaseAmplitude rho e r * weightedStripPhaseRoot rho r ^ n).re =
-    _ * Real.cos (weightedStripPhase rho e n r) at hpolar
-  rw [hphase, Real.cos_nat_mul_pi] at hpolar
-  rw [weightedStripOscillation, hpolar]
-  rcases neg_one_pow_eq_or ℝ j with h | h <;> rw [h] <;> nlinarith [hbound.1, hbound.2]
+    0 < (-1 : ℝ) ^ j * weightedStripOscillation rho e n r :=
+  weightedStripOscillation_sign_of_mode_lt
+    (weightedStripOscillation_mode_lt_of_tailBound hrho he hr hcut) j hphase
 
 /-! ### Roots for `e < 1` -/
 
@@ -306,31 +212,9 @@ theorem weightedStripOscillation_exists_roots_of_tailBound {rho e : ℝ} {n : �
     ∃ r : Fin (n / 2) → ℝ, StrictMono r ∧ ∀ i,
       r i ∈ Set.Ioo 0 rho ∧ weightedStripOscillation rho e n (r i) = 0 ∧
         weightedStripPhase rho e n (r i) ∈
-          Set.Ioo ((i.val : ℝ) * Real.pi) ((i.val + 1 : ℝ) * Real.pi) := by
-  have hroot (i : Fin (n / 2)) :
-      ∃ t, t ∈ Set.Ioo 0 rho ∧ weightedStripOscillation rho e n t = 0 ∧
-        weightedStripPhase rho e n t ∈
-          Set.Ioo ((i.val : ℝ) * Real.pi) ((i.val + 1 : ℝ) * Real.pi) ∧
-        ∀ z ∈ Set.Icc 0 rho, z ≤ t →
-          weightedStripPhase rho e n z < (i.val + 1 : ℝ) * Real.pi := by
-    obtain ⟨x, y, hxy, hsub, hy, hx, hband, hbefore⟩ :=
-      weightedStripPhase_exists_passages_of_lt_one hrho he n i.val (by have := i.isLt; lia)
-    have hx0 : x ∈ Set.Icc 0 rho := hsub ⟨le_rfl, hxy.le⟩
-    have hsx := weightedStripOscillation_sign_of_tailBound hrho he hx0 hcut i.val hx.1.2
-    have hsy := weightedStripOscillation_sign_of_tailBound hrho he hy.1.1 hcut (i.val + 1)
-      (by simpa only [Nat.cast_add, Nat.cast_one] using hy.1.2)
-    obtain ⟨t, ht, hzero⟩ : ∃ t ∈ Set.Ioo x y, weightedStripOscillation rho e n t = 0 := by
-      have hcont := (weightedStripOscillation_continuousOn (e := e) hrho n).mono hsub
-      rcases neg_one_pow_eq_or ℝ i.val with h | h <;> rw [pow_succ, h] at hsy <;> rw [h] at hsx
-      · exact intermediate_value_Ioo' hxy.le hcont ⟨by linarith, by linarith⟩
-      · exact intermediate_value_Ioo hxy.le hcont ⟨by linarith, by linarith⟩
-    exact ⟨t, ⟨hx0.1.trans_lt ht.1, ht.2.trans_le hy.1.1.2⟩, hzero, hband t ht,
-      fun z hz hzt => hbefore z hz (hzt.trans_lt ht.2)⟩
-  choose r hr using hroot
-  refine ⟨r, fun i j hij => ?_, fun i => ⟨(hr i).1, (hr i).2.1, (hr i).2.2.1⟩⟩
-  by_contra! hn
-  nlinarith [mul_le_mul_of_nonneg_right (show (i.val : ℝ) + 1 ≤ j.val by exact_mod_cast hij)
-    Real.pi_pos.le, (hr j).2.2.1.1, (hr i).2.2.2 (r j) (Set.Ioo_subset_Icc_self (hr j).1) hn]
+          Set.Ioo ((i.val : ℝ) * Real.pi) ((i.val + 1 : ℝ) * Real.pi) :=
+  weightedStripOscillation_exists_roots_of_mode_lt hrho he fun _ _ hr =>
+    weightedStripOscillation_mode_lt_of_tailBound hrho he hr hcut
 
 /-- Under the tail condition and `e < 1`, the row splits with distinct negative roots, which
 have an increasing characteristic parametrization in successive phase bands. -/
@@ -343,45 +227,11 @@ theorem weightedStripRow_roots_of_tailBound_of_lt_one {rho e : ℝ} {n : ℕ} (h
           weightedStripPhase rho e n (r i) ∈
             Set.Ioo ((i.val : ℝ) * Real.pi) ((i.val + 1 : ℝ) * Real.pi)) ∧
         ∀ z ∈ (weightedStripRow rho e n).roots,
-          ∃ i, z = -characteristicScale rho (r i) := by
-  obtain ⟨r, hr, hroot⟩ := weightedStripOscillation_exists_roots_of_tailBound hrho he hcut
-  let x := fun i => -characteristicScale rho (r i)
-  have hx : StrictAnti x := fun i j hij =>
-    neg_lt_neg (characteristicScale_strictMonoOn (hroot i).1 (hroot j).1 (hr hij))
-  have hxroot (i : Fin (n / 2)) : (weightedStripRow rho e n).IsRoot (x i) :=
-    (mul_eq_zero.mp ((weightedStripOscillation_eq_eval (e := e) (hroot i).1.1 (hroot i).1.2
-      n).symm.trans (hroot i).2.1)).resolve_left
-      (pow_ne_zero _ (Real.sqrt_pos.mpr (sub_pos.mpr (hroot i).1.2)).ne')
-  let S := Finset.univ.image x
-  obtain ⟨hsplit, hnodup, hcover⟩ := RealRooted.EffectiveBKW.splits_nodup_of_card_roots_ge
-    (weightedStripRow_ne_zero rho e n) S
-    (fun z hz => by obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hz; exact hxroot i)
-    (by rw [Finset.card_image_of_injective _ hx.injective, Finset.card_univ, Fintype.card_fin,
-      weightedStripRow_natDegree_of_lt_one hrho.le he])
-  refine ⟨hsplit, hnodup, r, hr, fun i => ⟨(hroot i).1, hxroot i, (hroot i).2.2⟩, fun z hz => ?_⟩
-  obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp (hcover ▸ Multiset.mem_toFinset.mpr hz : z ∈ S)
-  exact ⟨i, rfl⟩
+          ∃ i, z = -characteristicScale rho (r i) :=
+  weightedStripRow_roots_of_mode_lt hrho he fun _ _ hr =>
+    weightedStripOscillation_mode_lt_of_tailBound hrho he hr hcut
 
 /-! ### The next-row sign for `e ≤ 1` -/
-
-private theorem next_mul_im_neg_of_gap {A mu a v q : ℝ} {B z : ℂ} {n : ℕ}
-    (hv : 0 < v) (hre : z.re = a) (him : z.im = v)
-    (hgap : A ^ 2 * (mu ^ n) ^ 2 * (v ^ 2 + (mu - a) ^ 2) <
-      4 * Complex.normSq B * Complex.normSq z ^ n * v ^ 2)
-    (hzero : A * mu ^ n + 2 * (B * z ^ n).re = 0)
-    (hnext : q = A * mu ^ (n + 1) + 2 * (B * z ^ (n + 1)).re) :
-    q * (B * z ^ n).im < 0 := by
-  have hmod := Complex.normSq_apply (B * z ^ n)
-  rw [map_mul, map_pow] at hmod
-  have hstrict : (A * mu ^ n * (mu - a)) ^ 2 < (2 * (B * z ^ n).im * v) ^ 2 := by
-    nlinarith [congrArg (fun x : ℝ => 4 * v ^ 2 * x) hmod,
-      congrArg (fun x : ℝ => v ^ 2 * x ^ 2) (show 2 * (B * z ^ n).re = -(A * mu ^ n) by linarith)]
-  have hq : q = A * mu ^ n * (mu - a) - 2 * (B * z ^ n).im * v := by
-    rw [hnext, pow_succ, pow_succ, ← mul_assoc B, Complex.mul_re, hre, him]
-    linear_combination a * hzero
-  refine neg_of_mul_neg_right (a := 2 * v) ?_ (by positivity)
-  rw [hq]
-  nlinarith [sq_nonneg (A * mu ^ n * (mu - a) - 2 * (B * z ^ n).im * v)]
 
 /-- Under the tail condition and `e ≤ 1`, at every negative root of `Q_n` the next row has
 strictly opposite sign to the imaginary part of the dominant mode. -/
@@ -389,24 +239,9 @@ theorem weightedStripRow_eval_mul_im_neg_of_tailBound {rho e r : ℝ} {n : ℕ} 
     (hrrho : r < rho) (he : e ≤ 1) (hcut : WeightedStripTailBound rho n)
     (hroot : (weightedStripRow rho e n).IsRoot (-characteristicScale rho r)) :
     (weightedStripRow rho e (n + 1)).eval (-characteristicScale rho r) *
-      (weightedStripPhaseAmplitude rho e r * weightedStripPhaseRoot rho r ^ n).im < 0 := by
-  let h := Real.sqrt (rho - r)
-  let v := r * Real.sqrt ((3 * rho + r) / 4) / h
-  let A := weightedStripAmplitude rho e r
-  let B := weightedThreeStateAmplitudeB r v A
-  let z : ℂ := 1 + r / 2 + v * Complex.I
-  obtain ⟨hv, hv2, hA, hB, hL⟩ := weightedStripPhase_coordinates (e := e) hr hrrho
-  have hev := weightedStripRow_eval_eq_real_expansion (e := e) (characteristicScale_pos hr hrrho)
-    hv (div_mul_cancel₀ _ (sub_pos.mpr hrrho).ne').symm hv2
-  rw [← hA] at hev
-  have hsign := next_mul_im_neg_of_gap (A := A) (mu := 1 - r) (a := 1 + r / 2)
-    (v := v) (B := B) (z := z) hv (by simp [z]) (by simp [z])
-    (gap_of_tailBound (e := e) hr hrrho he hv hv2 hcut) ((hev n).symm.trans hroot) (hev (n + 1))
-  have hscaled : (weightedStripPhaseAmplitude rho e r *
-      weightedStripPhaseRoot rho r ^ n).im = h ^ n * (B * z ^ n).im := by
-    rw [hB, hL, mul_pow, mul_left_comm B, ← Complex.ofReal_pow, Complex.im_ofReal_mul]
-  rw [hscaled]
-  nlinarith [mul_neg_of_pos_of_neg (pow_pos (Real.sqrt_pos.mpr (sub_pos.mpr hrrho)) n) hsign]
+      (weightedStripPhaseAmplitude rho e r * weightedStripPhaseRoot rho r ^ n).im < 0 :=
+  weightedStripRow_eval_mul_im_neg_of_gap hr hrrho
+    (fun _ hv hv2 => gap_of_tailBound hr hrrho he hv hv2 hcut) hroot
 
 /-- Under the tail condition and `e ≤ 1`, the rows `Q_n` and `Q_(n+1)` have no common real
 root. -/
@@ -452,48 +287,10 @@ theorem weightedStripRow_eval_succ_sign_of_tailBound {rho e r : ℝ} {n : ℕ} (
 /-- Under the tail condition and `e < 1`, consecutive rows strictly interlace. -/
 private theorem weightedStripRow_strictInterl_of_lt_one {rho e : ℝ} {n : ℕ} (hrho : 0 < rho)
     (he : e < 1) (hcut : WeightedStripTailBound rho n) :
-    StrictInterl (weightedStripRow rho e n) (weightedStripRow rho e (n + 1)) := by
-  classical
-  have hp := weightedStripRow_hasPosLeadingCoeff_of_lt_one hrho.le he n
-  have hq := weightedStripRow_hasPosLeadingCoeff_of_lt_one hrho.le he (n + 1)
-  have hpdeg := weightedStripRow_natDegree_of_lt_one hrho.le he n
-  have hqdeg := weightedStripRow_natDegree_of_lt_one hrho.le he (n + 1)
-  obtain ⟨hs, hnd, r, hr, hroot, hcover⟩ :=
-    weightedStripRow_roots_of_tailBound_of_lt_one hrho he hcut
-  set p := weightedStripRow rho e n
-  set q := weightedStripRow rho e (n + 1)
-  by_cases hn : p.natDegree = 0
-  · exact StrictInterl.of_natDegree_eq_zero_left hp.ne_zero hn hq.ne_zero (by lia)
-  · refine strictInterl_of_eval_mul_derivative_neg hs hp hq hn (by lia) (by lia) fun z hz => ?_
-    obtain ⟨i, rfl⟩ := hcover z ((Polynomial.mem_roots hp.ne_zero).mpr hz)
-    let x := fun i => -characteristicScale rho (r i)
-    have hx : StrictAnti x := fun i j hij =>
-      neg_lt_neg (characteristicScale_strictMonoOn (hroot i).1 (hroot j).1 (hr hij))
-    have hmapnd : ((Finset.univ : Finset (Fin (n / 2))).val.map x).Nodup :=
-      Finset.univ.nodup.map hx.injective
-    have hmapsub : (Finset.univ.val.map x : Multiset ℝ) ⊆ p.roots := by
-      intro z hz
-      obtain ⟨j, _, rfl⟩ := Multiset.mem_map.mp hz
-      exact (Polynomial.mem_roots hp.ne_zero).mpr (hroot j).2.1
-    have hmapeq : (Finset.univ.val.map x : Multiset ℝ) = p.roots := by
-      apply Multiset.eq_of_le_of_card_le ((Multiset.le_iff_subset hmapnd).mpr hmapsub)
-      rw [← hs.natDegree_eq_card_roots]
-      simpa only [Multiset.card_map, Finset.card_val, Finset.card_univ, Fintype.card_fin]
-        using hpdeg.le
-    have hcount : p.roots.countP (fun z => x i < z) = i.val := by
-      rw [← hmapeq, Multiset.countP_map]
-      change (Finset.univ.filter (fun j => x i < x j)).card = i.val
-      rw [show Finset.univ.filter (fun j => x i < x j) = Finset.Iio i by
-        ext j; simp [hx.lt_iff_gt], Fin.card_Iio]
-    have hmem : x i ∈ p.roots := (Polynomial.mem_roots hp.ne_zero).mpr (hroot i).2.1
-    have hder := deriv_at_root_sign hs hp (x i) hmem
-      (Multiset.count_eq_one_of_mem hnd hmem)
-    rw [hcount] at hder
-    have hnext := weightedStripRow_eval_succ_sign_of_tailBound hrho he (hroot i).1 hcut i.val
-      (hroot i).2.1 (hroot i).2.2
-    rw [pow_succ, mul_neg_one] at hnext
-    rcases neg_one_pow_eq_or ℝ i.val with h | h <;>
-      rw [h] at hder hnext <;> nlinarith [mul_pos hder hnext]
+    StrictInterl (weightedStripRow rho e n) (weightedStripRow rho e (n + 1)) :=
+  weightedStripRow_strictInterl_succ_of_mode_lt hrho he
+    (fun _ _ hr => weightedStripOscillation_mode_lt_of_tailBound hrho he hr hcut)
+    fun _ hr j => weightedStripRow_eval_succ_sign_of_tailBound hrho he hr hcut j
 
 /-- At `e = 1`, weak interlacing follows from `e < 1` by the coefficientwise limit `e → 1`;
 the tail condition does not depend on `e`. -/

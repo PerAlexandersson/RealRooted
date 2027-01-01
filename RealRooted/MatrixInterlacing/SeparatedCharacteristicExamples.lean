@@ -211,23 +211,29 @@ theorem delayedTailRows_coordinate_two_initial :
       Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
     ring
 
+private theorem delayedA_nonneg : ∀ i, 0 ≤ delayedA i := by
+  intro j
+  fin_cases j <;> norm_num [delayedA]
+
+private theorem delayedB_nonpos : ∀ j, delayedB j ≤ 0 := by
+  intro j
+  fin_cases j
+  norm_num [delayedB]
+
+private theorem delayed_seed_interlacing {seed : Fin 3 → ℝ[X]}
+    (hseed : seed = delayedSeed ∨ seed = delayedTailSeed) :
+    IsInterlacingSeq0NonnegRealRooted (List.ofFn seed) := by
+  rcases hseed with rfl | rfl
+  exacts [delayedSeed_interlacing, delayedTailSeed_interlacing]
+
 /-- Every coordinate in either delayed cubic orbit is PF. -/
 theorem delayedRows_isPFPolynomial
     {seed : Fin 3 → ℝ[X]}
     (hseed : seed = delayedSeed ∨ seed = delayedTailSeed)
     (n : ℕ) (i : Fin 3) :
-    IsPFPolynomial (separatedCharacteristicRows delayedA delayedB seed n i) := by
-  rcases hseed with rfl | rfl
-  · exact separatedCharacteristicRows_isPFPolynomial
-      (a := delayedA) (b := delayedB) (seed := delayedSeed)
-      (by intro j; fin_cases j <;> norm_num [delayedA])
-      (by intro j; fin_cases j; norm_num [delayedB])
-      delayedSeed_interlacing n i
-  · exact separatedCharacteristicRows_isPFPolynomial
-      (a := delayedA) (b := delayedB) (seed := delayedTailSeed)
-      (by intro j; fin_cases j <;> norm_num [delayedA])
-      (by intro j; fin_cases j; norm_num [delayedB])
-      delayedTailSeed_interlacing n i
+    IsPFPolynomial (separatedCharacteristicRows delayedA delayedB seed n i) :=
+  separatedCharacteristicRows_isPFPolynomial delayedA_nonneg delayedB_nonpos
+    (delayed_seed_interlacing hseed) n i
 
 /-- Each coordinate in either delayed cubic orbit interlaces its next value. -/
 theorem interl_delayedRows_succ
@@ -235,18 +241,9 @@ theorem interl_delayedRows_succ
     (hseed : seed = delayedSeed ∨ seed = delayedTailSeed)
     (n : ℕ) (i : Fin 3) :
     Interl (separatedCharacteristicRows delayedA delayedB seed n i)
-      (separatedCharacteristicRows delayedA delayedB seed (n + 1) i) := by
-  rcases hseed with rfl | rfl
-  · exact separatedCharacteristicRows_interl_succ
-      (a := delayedA) (b := delayedB) (seed := delayedSeed)
-      (by intro j; fin_cases j <;> norm_num [delayedA])
-      (by intro j; fin_cases j; norm_num [delayedB])
-      delayedSeed_interlacing n i
-  · exact separatedCharacteristicRows_interl_succ
-      (a := delayedA) (b := delayedB) (seed := delayedTailSeed)
-      (by intro j; fin_cases j <;> norm_num [delayedA])
-      (by intro j; fin_cases j; norm_num [delayedB])
-      delayedTailSeed_interlacing n i
+      (separatedCharacteristicRows delayedA delayedB seed (n + 1) i) :=
+  separatedCharacteristicRows_interl_succ delayedA_nonneg delayedB_nonpos
+    (delayed_seed_interlacing hseed) n i
 
 /-- The delayed scalar recurrence with two exceptional prefix rows. -/
 def delayedTailSequence : ℕ → ℝ[X]

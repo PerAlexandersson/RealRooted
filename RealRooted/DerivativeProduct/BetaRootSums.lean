@@ -95,6 +95,14 @@ theorem leadingCoeff_betaTransform {β : ℝ} (hβ : 0 < β) {p : ℝ[X]} (hp : 
     simp [(geometric_degree_leadingCoeff hβ k).1, (le_natDegree_of_mem_supp k hk).lt_of_ne hkn]
   · exact fun hn => (hn (mem_support_iff.mpr (leadingCoeff_ne_zero.mpr hp))).elim
 
+/-- The generalized geometric polynomials have positive leading coefficient. -/
+theorem hasPosLeadingCoeff_generalizedGeometricPolynomial {β : ℝ} (hβ : 0 < β)
+    (n : ℕ) : HasPosLeadingCoeff (generalizedGeometricPolynomial β n) := by
+  rw [HasPosLeadingCoeff, ← betaTransform_X_pow,
+    leadingCoeff_betaTransform hβ (pow_ne_zero _ X_ne_zero), leadingCoeff_X_pow, one_mul,
+    natDegree_X_pow]
+  exact ascPochhammer_pos n β hβ
+
 private theorem coeff_betaTransform_pred {β : ℝ} (hβ : 0 < β) {p : ℝ[X]} {n : ℕ}
     (hp : p.natDegree ≤ n + 1) :
     2 * (betaTransform β p).coeff n =

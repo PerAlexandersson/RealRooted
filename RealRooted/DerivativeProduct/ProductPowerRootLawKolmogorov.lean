@@ -5,7 +5,7 @@ public import RealRooted.DerivativeProduct.ProductPower
 public import RealRooted.DerivativeProduct.Transform
 public import RealRooted.RootLocation.Basic
 public import Mathlib.Topology.UniformSpace.UniformConvergence
-import RealRooted.DerivativeProduct.BetaFinite
+public import RealRooted.DerivativeProduct.BetaFinite
 import RealRooted.DerivativeProduct.BetaDegree
 import RealRooted.DerivativeProduct.BetaRootCount
 import RealRooted.DerivativeProduct.BetaRootSums
@@ -19,7 +19,7 @@ import RealRooted.DerivativeProduct.ProductPowerOddReference
 import RealRooted.DerivativeProduct.ProductPowerRoots
 import RealRooted.RootLocation.CommonInterlacerCounts
 import RealRooted.RootLocation.Pairing
-import RealRooted.RootPolynomial
+public import RealRooted.RootPolynomial
 import RealRooted.FiniteFreeRootCount
 import RealRooted.LiuOppositeSigns.JensenRootCount
 import Mathlib.Topology.MetricSpace.Pseudo.Basic
@@ -55,24 +55,22 @@ open Polynomial Set Filter Topology
 
 namespace RealRooted
 
-private theorem assocCoeff_inv_eq_betaCoeff {β : ℝ} (hβ : 0 < β) :
+/-- The associative coefficients of `X (X + 1)` at parameter `β⁻¹` are the beta
+coefficients. -/
+theorem assocCoeff_inv_eq_betaCoeff {β : ℝ} (hβ : 0 < β) :
     assocCoeff β⁻¹ ((X * (X + 1) : ℝ[X]).coeff 2) = betaCoeff β := by
   funext k
   rw [coeff_two_X_mul_X_add_one, assocCoeff_one_eq_betaCoeff (inv_pos.mpr hβ), inv_inv]
 
-private theorem assocProduct_inv_eq_betaProduct {β : ℝ} (hβ : 0 < β) (f h : ℝ[X]) :
+/-- The associative product of `X (X + 1)` at parameter `β⁻¹` is the generalized diamond
+product `⋆_β`. -/
+theorem assocProduct_inv_eq_betaProduct {β : ℝ} (hβ : 0 < β) (f h : ℝ[X]) :
     assocProduct β⁻¹ (X * (X + 1)) f h = betaProduct β f h := by
   rw [assocProduct, assocCoeff_inv_eq_betaCoeff hβ]
   rfl
 
-private theorem hasPosLeadingCoeff_generalizedGeometricPolynomial {β : ℝ} (hβ : 0 < β)
-    (n : ℕ) : HasPosLeadingCoeff (generalizedGeometricPolynomial β n) := by
-  rw [HasPosLeadingCoeff, ← betaTransform_X_pow,
-    leadingCoeff_betaTransform hβ (pow_ne_zero _ X_ne_zero), leadingCoeff_X_pow, one_mul,
-    natDegree_X_pow]
-  exact ascPochhammer_pos n β hβ
-
-private theorem betaProductList_replicate_geometric {β : ℝ} (hβ : 0 < β) (m : ℕ) :
+/-- A diamond product of equal generalized geometric polynomials is generalized geometric. -/
+theorem betaProductList_replicate_geometric {β : ℝ} (hβ : 0 < β) (m : ℕ) :
     ∀ k : ℕ, betaProductList β (List.replicate k (generalizedGeometricPolynomial β m)) =
       generalizedGeometricPolynomial β (k * m)
   | 0 => by simp [betaProductList]
@@ -80,7 +78,8 @@ private theorem betaProductList_replicate_geometric {β : ℝ} (hβ : 0 < β) (m
     rw [List.replicate_succ, betaProductList, betaProductList_replicate_geometric hβ m k,
       betaProduct_generalizedGeometricPolynomial hβ, Nat.succ_mul, Nat.add_comm]
 
-private theorem hasPosLeadingCoeff_betaProduct_self {β : ℝ} (hβ : 0 < β) {u : ℝ[X]}
+/-- A nonzero self-square `u ⋆_β u` has positive leading coefficient. -/
+theorem hasPosLeadingCoeff_betaProduct_self {β : ℝ} (hβ : 0 < β) {u : ℝ[X]}
     (hu : u ≠ 0) : HasPosLeadingCoeff (betaProduct β u u) := by
   rcases (leadingCoeff_ne_zero.mpr hu).lt_or_gt with h | h
   · have hn := hasPosLeadingCoeff_neg h
@@ -91,7 +90,7 @@ private theorem hasPosLeadingCoeff_betaProduct_self {β : ℝ} (hβ : 0 < β) {u
 
 /-- Upper root counts of two split polynomials of a common degree control their lower
 counts, normalized by that degree. -/
-private theorem abs_rootCDF_sub_le_of_card_gt {f h : ℝ[X]} {N K : ℕ} (hf : f.Splits)
+theorem abs_rootCDF_sub_le_of_card_gt {f h : ℝ[X]} {N K : ℕ} (hf : f.Splits)
     (hh : h.Splits) (hfd : f.natDegree = N) (hhd : h.natDegree = N) (t : ℝ)
     (hc : |((f.roots.filter (t < ·)).card : ℤ) - (h.roots.filter (t < ·)).card| ≤ K) :
     |((f.roots.filter (· ≤ t)).card : ℝ) / N - ((h.roots.filter (· ≤ t)).card : ℝ) / N| ≤
@@ -100,15 +99,11 @@ private theorem abs_rootCDF_sub_le_of_card_gt {f h : ℝ[X]} {N K : ℕ} (hf : f
       (q.roots.filter (· ≤ t)).card + (q.roots.filter (t < ·)).card = N := by
     rw [← hqd, hq.natDegree_eq_card_roots, Multiset.card_eq_countP_add_countP (· ≤ t) q.roots]
     simp only [not_le, Multiset.countP_eq_card_filter]
-  have h1 := hcard hf hfd
-  have h2 := hcard hh hhd
-  have hK : |((f.roots.filter (· ≤ t)).card : ℝ) - (h.roots.filter (· ≤ t)).card| ≤ K := by
-    have hz : |((f.roots.filter (· ≤ t)).card : ℤ) - (h.roots.filter (· ≤ t)).card| ≤ K := by
-      have := abs_le.mp hc
-      exact abs_le.mpr ⟨by lia, by lia⟩
-    exact_mod_cast hz
+  obtain ⟨h1, h2⟩ := And.intro (hcard hf hfd) (hcard hh hhd)
   rw [← sub_div, abs_div, Nat.abs_cast]
-  exact div_le_div_of_nonneg_right hK (Nat.cast_nonneg N)
+  refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg N)
+  have := abs_le.mp hc
+  exact_mod_cast abs_le.mpr ⟨by lia, by lia⟩
 
 /-- One root move at a time: replacing a list of residual roots by another list of the same
 length changes upper counts of the fixed-kernel image by at most the list length. -/
@@ -153,7 +148,7 @@ theorem abs_card_roots_gt_betaProduct_sub_le {β : ℝ} (hβ : 0 < β) {H R R' :
     (by simp [← hR.splits.natDegree_eq_card_roots, ← hR'.splits.natDegree_eq_card_roots, hd]) 0
 
 /-- A monic source with the same image roots: divide out the leading coefficient. -/
-private theorem exists_monic_source {c : ℕ → ℝ} {g : ℝ[X]} {J : Set ℝ} {p : ℝ[X]}
+theorem exists_monic_source_derivProductPowMap {c : ℕ → ℝ} {g : ℝ[X]} {J : Set ℝ} {p : ℝ[X]}
     (hp : IsRealRootedIn J p) :
     ∃ p₀ : ℝ[X], p₀.Monic ∧ IsRealRootedIn J p₀ ∧ p₀.natDegree = p.natDegree ∧
       (derivProductPowMap (X * (X + 1)) c g p).roots =
@@ -168,7 +163,7 @@ private theorem exists_monic_source {c : ℕ → ℝ} {g : ℝ[X]} {J : Set ℝ}
 
 /-- The image of a monic square rooted in a preserving source set is the generalized diamond
 product of the admissible self-squares `(g - r) ⋆_β (g - r)` over its roots. -/
-private theorem exists_selfSquares {β : ℝ} (hβ : 0 < β) {g : ℝ[X]} (hg : g.natDegree ≠ 0)
+theorem exists_selfSquares_derivProductPowMap {β : ℝ} (hβ : 0 < β) {g : ℝ[X]} (hg : g.natDegree ≠ 0)
     {J : Set ℝ} (hT : ∀ p : ℝ[X], IsRealRootedIn J p →
       (derivProductPowMap (X * (X + 1)) (betaCoeff β) g p).Splits)
     (m : Multiset ℝ) (hm : ∀ r ∈ m, r ∈ J) :
@@ -199,8 +194,8 @@ private theorem exists_selfSquares {β : ℝ} (hβ : 0 < β) {g : ℝ[X]} (hg : 
         betaProduct_assoc hβ]
       rfl
 
-/-- The self-square factor list has the degree profile of the geometric reference. -/
-private theorem map_natDegree_selfSquares {fs : List ℝ[X]} {D : ℕ}
+/-- A list of polynomials of a common degree `D` has the degree profile of a replicate list. -/
+theorem map_natDegree_eq_replicate {fs : List ℝ[X]} {D : ℕ}
     (hf : ∀ f ∈ fs, f.natDegree = D) : fs.map natDegree = List.replicate fs.length D :=
   List.eq_replicate_iff.mpr ⟨by simp, fun x hx => by
     obtain ⟨f, hm, rfl⟩ := List.mem_map.mp hx
@@ -217,7 +212,8 @@ theorem abs_card_roots_gt_derivProductPowMap_even_sub_le {β : ℝ} (hβ : 0 < �
     |(((derivProductPowMap (X * (X + 1)) (betaCoeff β) g p).roots.filter (t < ·)).card : ℤ) -
       ((generalizedGeometricPolynomial β (p.natDegree * g.natDegree)).roots.filter
         (t < ·)).card| ≤ 2 * g.natDegree + 1 := by
-  obtain ⟨p₀, hpm, hp₀, hpd, hroots⟩ := exists_monic_source (c := betaCoeff β) (g := g) hp
+  obtain ⟨p₀, hpm, hp₀, hpd, hroots⟩ :=
+    exists_monic_source_derivProductPowMap (c := betaCoeff β) (g := g) hp
   rw [hroots, ← hpd]
   rw [← hpd] at he
   have href := exists_square_reference_derivProductPowMap (inv_pos.mpr hβ)
@@ -227,7 +223,7 @@ theorem abs_card_roots_gt_derivProductPowMap_even_sub_le {β : ℝ} (hβ : 0 < �
   obtain ⟨q, hqm, hq, hqd, -, hcommon⟩ := href
   have hqr : q = rootPolynomial q.roots := by
     simpa [hqm.leadingCoeff] using hq.eq_C_mul_rootPolynomial
-  obtain ⟨fs, hf, hl, hfe⟩ := exists_selfSquares hβ hg hT q.roots fun r hr =>
+  obtain ⟨fs, hf, hl, hfe⟩ := exists_selfSquares_derivProductPowMap hβ hg hT q.roots fun r hr =>
     hq.mem_of_mem_roots hr
   rw [← hqr] at hfe
   have hdeg {S : Set ℝ} {r : ℝ[X]} (h : IsRealRootedIn S r) :=
@@ -243,7 +239,7 @@ theorem abs_card_roots_gt_derivProductPowMap_even_sub_le {β : ℝ} (hβ : 0 < �
     (fun f hm => ⟨(hf f hm).1, (hf f hm).2.1⟩)
     (fun h hm => (List.eq_of_mem_replicate hm) ▸ ⟨isRealRootedIn_generalizedGeometricPolynomial
       hβ _, hasPosLeadingCoeff_generalizedGeometricPolynomial hβ _⟩)
-    (by rw [map_natDegree_selfSquares fun f hm => (hf f hm).2.2, List.map_replicate,
+    (by rw [map_natDegree_eq_replicate fun f hm => (hf f hm).2.2, List.map_replicate,
       natDegree_generalizedGeometricPolynomial hβ])
     (fun f hm => (hf f hm).2.2.le) t
   rw [betaProductList_replicate_geometric hβ, hlq,
@@ -252,6 +248,69 @@ theorem abs_card_roots_gt_derivProductPowMap_even_sub_le {β : ℝ} (hβ : 0 < �
       ring] at h2
   have h3 := abs_le.mp h2
   exact abs_le.mpr ⟨by lia, by lia⟩
+
+/-- **Odd reference with self-square factors.**  For an odd-degree source `p` rooted in a
+preserving interval and a level `b` of that interval, there are admissible factors
+`f_1, ..., f_L` of degree `2 deg g`, with `deg g + 2 L deg g = deg p · deg g`, such that the
+upper root counts of the image and of `(f_1 ⋆_β ... ⋆_β f_L) ⋆_β (g - b)` differ by at most one
+at every threshold. -/
+theorem exists_odd_selfSquares_derivProductPowMap {β : ℝ} (hβ : 0 < β) {g : ℝ[X]}
+    (hg : g.natDegree ≠ 0) {J : Set ℝ} (hJ : J.OrdConnected)
+    (hT : ∀ p : ℝ[X], IsRealRootedIn J p →
+      (derivProductPowMap (X * (X + 1)) (betaCoeff β) g p).Splits)
+    {p : ℝ[X]} (hp : IsRealRootedIn J p) (ho : Odd p.natDegree) {b : ℝ} (hb : b ∈ J) :
+    ∃ fs : List ℝ[X], (∀ f ∈ fs, IsRealRootedIn (Icc (-1 : ℝ) 0) f ∧ HasPosLeadingCoeff f ∧
+        f.natDegree = 2 * g.natDegree) ∧
+      g.natDegree + fs.length * (2 * g.natDegree) = p.natDegree * g.natDegree ∧
+      ∀ t : ℝ, |(((derivProductPowMap (X * (X + 1)) (betaCoeff β) g p).roots.filter
+          (t < ·)).card : ℤ) -
+        ((betaProduct β (betaProductList β fs) (g - C b)).roots.filter (t < ·)).card| ≤ 1 := by
+  obtain ⟨p₀, hpm, hp₀, hpd, hroots⟩ :=
+    exists_monic_source_derivProductPowMap (c := betaCoeff β) (g := g) hp
+  rw [hroots, ← hpd]
+  rw [← hpd] at ho
+  have href := exists_odd_reference_derivProductPowMap (inv_pos.mpr hβ)
+    natDegree_X_mul_X_add_one_le (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one) hg hJ
+    (by rw [assocCoeff_inv_eq_betaCoeff hβ]; exact hT) hp₀ hpm ho hb
+  simp only [assocProduct_inv_eq_betaProduct hβ, assocCoeff_inv_eq_betaCoeff hβ] at href
+  obtain ⟨q, hqm, hq, hqd, -, hcommon, hrd⟩ := href
+  have hqr : q = rootPolynomial q.roots := by
+    simpa [hqm.leadingCoeff] using hq.eq_C_mul_rootPolynomial
+  obtain ⟨fs, hf, hl, hfe⟩ := exists_selfSquares_derivProductPowMap hβ hg hT q.roots
+    fun r hr => hq.mem_of_mem_roots hr
+  rw [← hqr] at hfe
+  rw [hfe] at hcommon hrd
+  refine ⟨fs, hf, ?_, fun t => ?_⟩
+  · rw [hl, ← hq.splits.natDegree_eq_card_roots, ← hqd, natDegree_pow]
+    ring
+  · have h1 := hcommon.card_roots_filter_gt hrd t
+    exact abs_le.mpr ⟨by lia, by lia⟩
+
+/-- **Admissible head factor.**  For `0 < β ≤ 1`, an admissible `R` of degree `d` and
+admissible factors `f_1, ..., f_L` of degree `2d`, the upper root counts of
+`(f_1 ⋆_β ... ⋆_β f_L) ⋆_β R` and of the generalized geometric reference of the same degree
+differ by at most `2d` at every threshold. -/
+theorem abs_card_gt_betaProduct_admissible_head_sub_le {β : ℝ} (hβ : 0 < β) (hβ1 : β ≤ 1)
+    {R : ℝ[X]} {d : ℕ} (hRa : IsRealRootedIn (Icc (-1 : ℝ) 0) R) (hRp : HasPosLeadingCoeff R)
+    (hRd : R.natDegree = d) {fs : List ℝ[X]}
+    (hf : ∀ f ∈ fs, IsRealRootedIn (Icc (-1 : ℝ) 0) f ∧ HasPosLeadingCoeff f ∧
+      f.natDegree = 2 * d) (t : ℝ) :
+    |(((betaProduct β (betaProductList β fs) R).roots.filter (t < ·)).card : ℤ) -
+      ((generalizedGeometricPolynomial β (d + fs.length * (2 * d))).roots.filter
+        (t < ·)).card| ≤ 2 * d := by
+  have hG := fun n => isRealRootedIn_generalizedGeometricPolynomial hβ n
+  have h := abs_rootCountAbove_betaProductList_sub_le hβ hβ1 (D := 2 * d) (fs := R :: fs)
+    (hs := generalizedGeometricPolynomial β d ::
+      List.replicate fs.length (generalizedGeometricPolynomial β (2 * d)))
+    (List.forall_mem_cons.2 ⟨⟨hRa, hRp⟩, fun f hm => ⟨(hf f hm).1, (hf f hm).2.1⟩⟩)
+    (List.forall_mem_cons.2 ⟨⟨hG _, hasPosLeadingCoeff_generalizedGeometricPolynomial hβ _⟩,
+      fun h hm => (List.eq_of_mem_replicate hm) ▸ ⟨hG _,
+        hasPosLeadingCoeff_generalizedGeometricPolynomial hβ _⟩⟩)
+    (by simp only [List.map_cons, map_natDegree_eq_replicate fun f hm => (hf f hm).2.2,
+      List.map_replicate, natDegree_generalizedGeometricPolynomial hβ, hRd])
+    (List.forall_mem_cons.2 ⟨by rw [hRd]; lia, fun f hm => (hf f hm).2.2.le⟩) t
+  rwa [betaProductList, betaProductList, betaProductList_replicate_geometric hβ,
+    betaProduct_generalizedGeometricPolynomial hβ, betaProduct_comm] at h
 
 /-- **Odd-source root counts.**  For `0 < β ≤ 1` and an odd-degree source rooted in a
 preserving interval, the upper root counts of the image and of the generalized geometric
@@ -264,59 +323,30 @@ theorem abs_card_roots_gt_derivProductPowMap_odd_sub_le {β : ℝ} (hβ : 0 < β
     |(((derivProductPowMap (X * (X + 1)) (betaCoeff β) g p).roots.filter (t < ·)).card : ℤ) -
       ((generalizedGeometricPolynomial β (p.natDegree * g.natDegree)).roots.filter
         (t < ·)).card| ≤ 3 * g.natDegree + 1 := by
-  obtain ⟨p₀, hpm, hp₀, hpd, hroots⟩ := exists_monic_source (c := betaCoeff β) (g := g) hp
-  rw [hroots, ← hpd]
-  rw [← hpd] at ho
   obtain ⟨b, hb⟩ := Multiset.card_pos_iff_exists_mem.mp
-    (show 0 < Multiset.card p₀.roots by
-      rw [← hp₀.splits.natDegree_eq_card_roots]; exact ho.pos)
-  have hbJ := hp₀.mem_of_mem_roots hb
-  have href := exists_odd_reference_derivProductPowMap (inv_pos.mpr hβ)
-    natDegree_X_mul_X_add_one_le (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one) hg hJ
-    (by rw [assocCoeff_inv_eq_betaCoeff hβ]; exact hT) hp₀ hpm ho hbJ
-  simp only [assocProduct_inv_eq_betaProduct hβ, assocCoeff_inv_eq_betaCoeff hβ] at href
-  obtain ⟨q, hqm, hq, hqd, -, hcommon, hrd⟩ := href
-  have hqr : q = rootPolynomial q.roots := by
-    simpa [hqm.leadingCoeff] using hq.eq_C_mul_rootPolynomial
-  obtain ⟨fs, hf, hl, hfe⟩ := exists_selfSquares hβ hg hT q.roots fun r hr =>
-    hq.mem_of_mem_roots hr
-  rw [← hqr] at hfe
-  rw [hfe] at hcommon hrd
-  have h1 := hcommon.card_roots_filter_gt hrd t
-  have hH := isRealRootedIn_betaProductList hβ fun f hm => (hf f hm).1
+    (show 0 < Multiset.card p.roots by rw [← hp.splits.natDegree_eq_card_roots]; exact ho.pos)
+  have hbJ := hp.mem_of_mem_roots hb
+  obtain ⟨fs, hf, hdeg, h1⟩ := exists_odd_selfSquares_derivProductPowMap hβ hg hJ hT hp ho hbJ
   have hgb : IsRealRootedIn univ (g - C b) := by
     have hs := hT _ (IsRealRootedIn.X_sub_C hbJ)
     rw [derivProductPowMap_X_sub_C (betaCoeff_zero β)] at hs
-    exact IsRealRootedIn.univ_iff.mpr
-      ⟨fun h => hg (by simpa using congrArg natDegree h), hs⟩
-  have hG := fun n => isRealRootedIn_generalizedGeometricPolynomial hβ n
-  have h2 := abs_card_roots_gt_betaProduct_sub_le hβ hH hgb ((hG g.natDegree).mono
-    (subset_univ _)) (by rw [natDegree_sub_C, natDegree_generalizedGeometricPolynomial hβ]) t
+    exact IsRealRootedIn.univ_iff.mpr ⟨fun h => hg (by simpa using congrArg natDegree h), hs⟩
+  have hG := isRealRootedIn_generalizedGeometricPolynomial hβ g.natDegree
+  have h2 := abs_card_roots_gt_betaProduct_sub_le hβ
+    (isRealRootedIn_betaProductList hβ fun f hm => (hf f hm).1) hgb (hG.mono (subset_univ _))
+    (by rw [natDegree_sub_C, natDegree_generalizedGeometricPolynomial hβ]) t
   rw [natDegree_sub_C] at h2
-  have hlq : fs.length = q.natDegree := by rw [hl, ← hq.splits.natDegree_eq_card_roots]
-  have h3 := abs_rootCountAbove_betaProductList_sub_le hβ hβ1 (D := 2 * g.natDegree)
-    (fs := generalizedGeometricPolynomial β g.natDegree :: fs)
-    (hs := generalizedGeometricPolynomial β g.natDegree ::
-      List.replicate fs.length (generalizedGeometricPolynomial β (2 * g.natDegree)))
-    (List.forall_mem_cons.2 ⟨⟨hG _, hasPosLeadingCoeff_generalizedGeometricPolynomial hβ _⟩,
-      fun f hm => ⟨(hf f hm).1, (hf f hm).2.1⟩⟩)
-    (List.forall_mem_cons.2 ⟨⟨hG _, hasPosLeadingCoeff_generalizedGeometricPolynomial hβ _⟩,
-      fun h hm => (List.eq_of_mem_replicate hm) ▸ ⟨hG _,
-        hasPosLeadingCoeff_generalizedGeometricPolynomial hβ _⟩⟩)
-    (by simp only [List.map_cons, map_natDegree_selfSquares fun f hm => (hf f hm).2.2,
-      List.map_replicate, natDegree_generalizedGeometricPolynomial hβ])
-    (List.forall_mem_cons.2 ⟨by rw [natDegree_generalizedGeometricPolynomial hβ]; lia,
-      fun f hm => (hf f hm).2.2.le⟩) t
-  rw [betaProductList, betaProductList, betaProductList_replicate_geometric hβ,
-    betaProduct_generalizedGeometricPolynomial hβ, betaProduct_comm, hlq,
-    show g.natDegree + q.natDegree * (2 * g.natDegree) = p₀.natDegree * g.natDegree by
-      rw [← hqd, natDegree_pow]
-      ring] at h3
-  have h4 := abs_le.mp h2
-  have h5 := abs_le.mp h3
+  have h3 := abs_card_gt_betaProduct_admissible_head_sub_le hβ hβ1 hG
+    (hasPosLeadingCoeff_generalizedGeometricPolynomial hβ _)
+    (natDegree_generalizedGeometricPolynomial hβ _) hf t
+  rw [hdeg] at h3
+  have h4 := abs_le.mp (h1 t)
+  have h5 := abs_le.mp h2
+  have h6 := abs_le.mp h3
   exact abs_le.mpr ⟨by lia, by lia⟩
 
-private theorem natDegree_derivProductPowMap_beta {β : ℝ} (hβ : 0 < β) {g : ℝ[X]}
+/-- The image of a source rooted in a preserving set has degree `deg p · deg g`. -/
+theorem natDegree_derivProductPowMap_beta {β : ℝ} (hβ : 0 < β) {g : ℝ[X]}
     (hg : g.natDegree ≠ 0) {J : Set ℝ} {p : ℝ[X]} (hp : IsRealRootedIn J p) :
     (derivProductPowMap (X * (X + 1)) (betaCoeff β) g p).natDegree =
       p.natDegree * g.natDegree :=

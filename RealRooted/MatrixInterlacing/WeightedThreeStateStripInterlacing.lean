@@ -2,6 +2,7 @@ module
 
 public import RealRooted.MatrixInterlacing.WeightedThreeStateStripRootCount
 import RealRooted.MatrixInterlacing.WeightedThreeStateStripRoots
+import RealRooted.MatrixInterlacing.WeightedThreeStateStripEffective
 import RealRooted.Interlacing.Residue
 import RealRooted.MaWang.CriticalSign
 import RealRooted.MaWang.Weak.DerivativeSign
@@ -18,6 +19,11 @@ import Mathlib.Tactic.Ring
 The strengthened amplitude estimate fixes the next-row sign at every old root.
 The phase bands orient these signs and give interlacing with no common roots.
 Source: RealRooted issue #2089, characteristic-root proof.
+
+The sign and interlacing steps are stated for an arbitrary amplitude estimate
+(`weightedStripRow_eval_mul_im_neg_of_gap`) and for `e < 1` with a dominated real mode
+(`weightedStripRow_strictInterl_succ_of_mode_lt`), so that the tail condition of issue #2094
+in `WeightedThreeStateStripEventual` reuses them.
 -/
 
 public section
@@ -30,36 +36,53 @@ namespace RealRooted
 
 private theorem next_mul_im_neg {A mu a v q : ℝ} {B z : ℂ} {n : ℕ}
     (hv : 0 < v) (hre : z.re = a) (him : z.im = v)
-    (hmu : |mu| ≤ ‖z‖)
-    (hgap : A ^ 2 * (v ^ 2 + (mu - a) ^ 2) < 4 * Complex.normSq B * v ^ 2)
+    (hgap : A ^ 2 * (mu ^ n) ^ 2 * (v ^ 2 + (mu - a) ^ 2) <
+      4 * Complex.normSq B * Complex.normSq z ^ n * v ^ 2)
     (hzero : A * mu ^ n + 2 * (B * z ^ n).re = 0)
     (hnext : q = A * mu ^ (n + 1) + 2 * (B * z ^ (n + 1)).re) :
     q * (B * z ^ n).im < 0 := by
-  have hw : 0 < Complex.normSq z ^ n := pow_pos (by
-    rw [Complex.normSq_apply, hre, him]; nlinarith [mul_pos hv hv, mul_self_nonneg a]) n
-  have hpow : (mu ^ n) ^ 2 ≤ Complex.normSq z ^ n := by
-    rw [← pow_mul, mul_comm, pow_mul]
-    refine pow_le_pow_left₀ (sq_nonneg _) ?_ n
-    rw [Complex.normSq_eq_norm_sq]
-    exact sq_le_sq' (abs_le.1 hmu).1 (abs_le.1 hmu).2
-  have hmod : (B * z ^ n).re ^ 2 + (B * z ^ n).im ^ 2 =
-      Complex.normSq B * Complex.normSq z ^ n := by
-    rw [sq, sq, ← Complex.normSq_apply, map_mul, map_pow]
+  have hmod := Complex.normSq_apply (B * z ^ n)
+  rw [map_mul, map_pow] at hmod
   have hstrict : (A * mu ^ n * (mu - a)) ^ 2 < (2 * (B * z ^ n).im * v) ^ 2 := by
-    nlinarith [mul_lt_mul_of_pos_right hgap hw, mul_le_mul_of_nonneg_left hpow
-      (mul_nonneg (sq_nonneg A) (add_nonneg (sq_nonneg v) (sq_nonneg (mu - a)))),
-      congrArg (fun x : ℝ => 4 * v ^ 2 * x) hmod,
-      congrArg (fun x : ℝ => x ^ 2) (show 2 * (B * z ^ n).re = -(A * mu ^ n) by linarith)]
+    nlinarith [congrArg (fun x : ℝ => 4 * v ^ 2 * x) hmod,
+      congrArg (fun x : ℝ => v ^ 2 * x ^ 2) (show 2 * (B * z ^ n).re = -(A * mu ^ n) by linarith)]
   have hq : q = A * mu ^ n * (mu - a) - 2 * (B * z ^ n).im * v := by
-    have hn : q = A * mu ^ n * mu + 2 * ((B * z ^ n) * z).re := by
-      rw [hnext, pow_succ, pow_succ, mul_assoc, mul_assoc]
-    rw [Complex.mul_re, hre, him] at hn
-    linear_combination hn + a * hzero
-  have hprod : q * (2 * (B * z ^ n).im * v) < 0 := by
-    rw [hq]
-    nlinarith [sq_nonneg (A * mu ^ n * (mu - a) - 2 * (B * z ^ n).im * v)]
-  by_contra hn
-  nlinarith [mul_nonneg (not_lt.1 hn) (by positivity : 0 ≤ 2 * v)]
+    rw [hnext, pow_succ, pow_succ, ← mul_assoc B, Complex.mul_re, hre, him]
+    linear_combination a * hzero
+  refine neg_of_mul_neg_right (a := 2 * v) ?_ (by positivity)
+  rw [hq]
+  nlinarith [sq_nonneg (A * mu ^ n * (mu - a) - 2 * (B * z ^ n).im * v)]
+
+/-- At a negative root `-s(r)` of `Q_n`, the strengthened amplitude estimate
+`A ^ 2 (1 - r) ^ (2 n) (v ^ 2 + 9 r ^ 2 / 4) < 4 |B| ^ 2 |λ_+| ^ (2 n) v ^ 2` forces the next
+row to have strictly opposite sign to the imaginary part of the dominant mode. -/
+theorem weightedStripRow_eval_mul_im_neg_of_gap {rho e r : ℝ} {n : ℕ} (hr : 0 < r)
+    (hrrho : r < rho)
+    (hgap : ∀ v : ℝ, 0 < v → v ^ 2 = characteristicScale rho r + 3 * r ^ 2 / 4 →
+      weightedStripAmplitude rho e r ^ 2 * ((1 - r) ^ n) ^ 2 *
+          (v ^ 2 + ((1 - r) - (1 + r / 2)) ^ 2) <
+        4 * Complex.normSq (weightedThreeStateAmplitudeB r v (weightedStripAmplitude rho e r)) *
+          Complex.normSq (1 + r / 2 + v * Complex.I) ^ n * v ^ 2)
+    (hroot : (weightedStripRow rho e n).IsRoot (-characteristicScale rho r)) :
+    (weightedStripRow rho e (n + 1)).eval (-characteristicScale rho r) *
+      (weightedStripPhaseAmplitude rho e r * weightedStripPhaseRoot rho r ^ n).im < 0 := by
+  let h := Real.sqrt (rho - r)
+  let v := r * Real.sqrt ((3 * rho + r) / 4) / h
+  let A := weightedStripAmplitude rho e r
+  let B := weightedThreeStateAmplitudeB r v A
+  let z : ℂ := 1 + r / 2 + v * Complex.I
+  obtain ⟨hv, hv2, hA, hB, hL⟩ := weightedStripPhase_coordinates (e := e) hr hrrho
+  have hev := weightedStripRow_eval_eq_real_expansion (e := e) (characteristicScale_pos hr hrrho)
+    hv (div_mul_cancel₀ _ (sub_pos.mpr hrrho).ne').symm hv2
+  rw [← hA] at hev
+  have hsign := next_mul_im_neg (A := A) (mu := 1 - r) (a := 1 + r / 2)
+    (v := v) (B := B) (z := z) hv (by simp [z]) (by simp [z])
+    (hgap v hv hv2) ((hev n).symm.trans hroot) (hev (n + 1))
+  have hscaled : (weightedStripPhaseAmplitude rho e r *
+      weightedStripPhaseRoot rho r ^ n).im = h ^ n * (B * z ^ n).im := by
+    rw [hB, hL, mul_pow, mul_left_comm B, ← Complex.ofReal_pow, Complex.im_ofReal_mul]
+  rw [hscaled]
+  nlinarith [mul_neg_of_pos_of_neg (pow_pos (Real.sqrt_pos.mpr (sub_pos.mpr hrrho)) n) hsign]
 
 /-- At every negative root in the positive-`rho` strip, the next row has
 strictly opposite sign to the imaginary part of the dominant mode. -/
@@ -68,49 +91,34 @@ theorem weightedStripRow_eval_mul_im_neg {rho e r : ℝ} (hr : 0 < r)
     (hroot : (weightedStripRow rho e n).IsRoot (-characteristicScale rho r)) :
     (weightedStripRow rho e (n + 1)).eval (-characteristicScale rho r) *
       (weightedStripPhaseAmplitude rho e r * weightedStripPhaseRoot rho r ^ n).im < 0 := by
-  let h := Real.sqrt (rho - r)
-  let V := Real.sqrt ((3 * rho + r) / 4)
-  let v := r * V / h
+  refine weightedStripRow_eval_mul_im_neg_of_gap hr hrrho (fun v hv hv2 => ?_) hroot
   let s := characteristicScale rho r
-  let k := s / r ^ 2
   let A := weightedStripAmplitude rho e r
-  let B := weightedThreeStateAmplitudeB r v A
-  let z : ℂ := 1 + r / 2 + v * Complex.I
-  obtain ⟨hv, hv2, hA, hB, hL⟩ := weightedStripPhase_coordinates (e := e) hr hrrho
   have hs : 0 < s := characteristicScale_pos hr hrrho
-  have hc : r ^ 3 = s * (rho - r) :=
-    (div_mul_cancel₀ _ (sub_pos.mpr hrrho).ne').symm
-  have hvk : v ^ 2 = r ^ 2 * (k + 3 / 4) := by
-    dsimp [k]
+  have hvk : v ^ 2 = r ^ 2 * (s / r ^ 2 + 3 / 4) := by
     rw [mul_add, mul_div_cancel₀ _ (sq_pos_of_pos hr).ne']
-    nlinarith [hv2]
+    linarith
   have hgap := weightedThreeStateAmplitude_gap_pos hr hv (div_pos hs (sq_pos_of_pos hr))
     hehalf hvk
-  rw [(weightedThreeStateAmplitudeA_eq_residue hr.ne').trans hA.symm] at hgap
+  have hAk : weightedThreeStateAmplitudeA e (s / r ^ 2) = A :=
+    weightedThreeStateAmplitudeA_eq_characteristic hr hrrho
+  rw [hAk] at hgap
   have hg : A ^ 2 * (v ^ 2 + ((1 - r) - (1 + r / 2)) ^ 2) <
-      4 * Complex.normSq B * v ^ 2 := by
-    have hm := mul_pos hgap (sq_pos_of_pos hv)
+      4 * Complex.normSq (weightedThreeStateAmplitudeB r v A) * v ^ 2 := by
     have heq : A ^ 2 * (1 + 9 * r ^ 2 / (4 * v ^ 2)) * v ^ 2 =
         A ^ 2 * (v ^ 2 + ((1 - r) - (1 + r / 2)) ^ 2) := by
-      field_simp [show v ≠ 0 from hv.ne']
+      field_simp
       ring
-    linarith
-  have hmu : |1 - r| ≤ ‖z‖ :=
-    (abs_lt_of_sq_lt_sq (by
-      rw [Complex.sq_norm, normSq_weightedThreeStateCharacteristicRoot hv2]
-      nlinarith) (norm_nonneg _)).le
-  have heval := weightedStripRow_eval_eq_real_expansion (e := e) hs hv hc hv2 n
-  have heval' := weightedStripRow_eval_eq_real_expansion (e := e) hs hv hc hv2 (n + 1)
-  rw [← hA] at heval heval'
-  have hsign := next_mul_im_neg (A := A) (mu := 1 - r) (a := 1 + r / 2)
-    (v := v) (B := B) (z := z) hv (by simp [z]) (by simp [z]) hmu hg
-    (heval.symm.trans hroot) heval'
-  have hh : 0 < h ^ n := pow_pos (Real.sqrt_pos.mpr (sub_pos.mpr hrrho)) _
-  have hscaled : (weightedStripPhaseAmplitude rho e r *
-      weightedStripPhaseRoot rho r ^ n).im = h ^ n * (B * z ^ n).im := by
-    rw [hB, hL, mul_pow, mul_left_comm B, ← Complex.ofReal_pow, Complex.im_ofReal_mul]
-  rw [hscaled]
-  nlinarith [mul_neg_of_pos_of_neg hh hsign]
+    nlinarith [mul_pos hgap (sq_pos_of_pos hv)]
+  have hZ := normSq_weightedThreeStateCharacteristicRoot hv2
+  have hpow : ((1 - r) ^ n) ^ 2 ≤ Complex.normSq (1 + r / 2 + v * Complex.I) ^ n := by
+    rw [← pow_mul, mul_comm, pow_mul, hZ]
+    exact pow_le_pow_left₀ (sq_nonneg _) (by nlinarith) n
+  have hw : 0 < Complex.normSq (1 + r / 2 + v * Complex.I) ^ n := by
+    rw [hZ]
+    positivity
+  nlinarith [mul_lt_mul_of_pos_right hg hw, mul_le_mul_of_nonneg_left hpow
+    (mul_nonneg (sq_nonneg A) (add_nonneg (sq_nonneg v) (sq_nonneg ((1 - r) - (1 + r / 2)))))]
 
 /-- Adjacent rows in the positive-`rho` strip have no common real root.
 This records strictness separately from `StrictInterl`, which allows shared roots. -/
@@ -150,17 +158,25 @@ theorem weightedStripRow_eval_succ_sign {rho e r : ℝ} (hrho : 0 < rho)
   rcases neg_one_pow_eq_or ℝ j with h | h <;> rw [h] at hsin ⊢ <;>
     nlinarith [mul_pos (mul_pos hB (pow_pos hL n)) hsin]
 
-/-- Consecutive normalized rows in the positive-`rho` half-height strip
-interlace, with orientation fixed by their positive leading coefficients. -/
-theorem weightedStripRow_strictInterl_succ_of_pos {rho e : ℝ} (hrho : 0 < rho)
-    (he : 0 ≤ e) (hehalf : e ≤ 1 / 2) (n : ℕ) :
+/-- For `e < 1`, if the real mode of row `n` is dominated by the conjugate pair on the closed
+characteristic interval and the root of `Q_n` in phase band `j` gives the alternating sign of
+`Q_(n+1)`, then `Q_n` and `Q_(n+1)` strictly interlace. -/
+theorem weightedStripRow_strictInterl_succ_of_mode_lt {rho e : ℝ} {n : ℕ} (hrho : 0 < rho)
+    (he : e < 1) (hmode : n ≠ 0 → ∀ r ∈ Set.Icc 0 rho,
+      |weightedStripAmplitude rho e r * ((1 - r) * Real.sqrt (rho - r)) ^ n| <
+        2 * ‖weightedStripPhaseAmplitude rho e r‖ * ‖weightedStripPhaseRoot rho r‖ ^ n)
+    (hsign : ∀ r ∈ Set.Ioo 0 rho, ∀ j : ℕ,
+      (weightedStripRow rho e n).IsRoot (-characteristicScale rho r) →
+      weightedStripPhase rho e n r ∈ Set.Ioo ((j : ℝ) * Real.pi) ((j + 1 : ℝ) * Real.pi) →
+      0 < (-1 : ℝ) ^ (j + 1) *
+        (weightedStripRow rho e (n + 1)).eval (-characteristicScale rho r)) :
     StrictInterl (weightedStripRow rho e n) (weightedStripRow rho e (n + 1)) := by
   classical
-  have hp := weightedStripRow_hasPosLeadingCoeff hrho.le hehalf n
-  have hq := weightedStripRow_hasPosLeadingCoeff hrho.le hehalf (n + 1)
-  have hpdeg := weightedStripRow_natDegree hrho.le hehalf n
-  have hqdeg := weightedStripRow_natDegree hrho.le hehalf (n + 1)
-  obtain ⟨hs, hnd, r, hr, hroot, hcover⟩ := weightedStripRow_roots_of_pos hrho he hehalf n
+  have hp := weightedStripRow_hasPosLeadingCoeff_of_lt_one hrho.le he n
+  have hq := weightedStripRow_hasPosLeadingCoeff_of_lt_one hrho.le he (n + 1)
+  have hpdeg := weightedStripRow_natDegree_of_lt_one hrho.le he n
+  have hqdeg := weightedStripRow_natDegree_of_lt_one hrho.le he (n + 1)
+  obtain ⟨hs, hnd, r, hr, hroot, hcover⟩ := weightedStripRow_roots_of_mode_lt hrho he hmode
   set p := weightedStripRow rho e n
   set q := weightedStripRow rho e (n + 1)
   by_cases hn : p.natDegree = 0
@@ -190,10 +206,18 @@ theorem weightedStripRow_strictInterl_succ_of_pos {rho e : ℝ} (hrho : 0 < rho)
     have hder := deriv_at_root_sign hs hp (x i) hmem
       (Multiset.count_eq_one_of_mem hnd hmem)
     rw [hcount] at hder
-    have hnext := weightedStripRow_eval_succ_sign hrho he hehalf (hroot i).1 n i.val
-      (hroot i).2.1 (hroot i).2.2
+    have hnext := hsign (r i) (hroot i).1 i.val (hroot i).2.1 (hroot i).2.2
     rw [pow_succ, mul_neg_one] at hnext
     rcases neg_one_pow_eq_or ℝ i.val with h | h <;>
       rw [h] at hder hnext <;> nlinarith [mul_pos hder hnext]
+
+/-- Consecutive normalized rows in the positive-`rho` half-height strip
+interlace, with orientation fixed by their positive leading coefficients. -/
+theorem weightedStripRow_strictInterl_succ_of_pos {rho e : ℝ} (hrho : 0 < rho)
+    (he : 0 ≤ e) (hehalf : e ≤ 1 / 2) (n : ℕ) :
+    StrictInterl (weightedStripRow rho e n) (weightedStripRow rho e (n + 1)) :=
+  weightedStripRow_strictInterl_succ_of_mode_lt hrho (by linarith)
+    (fun hn _ hr => weightedStripOscillation_mode_lt hrho he hehalf hr hn)
+    fun _ hr j => weightedStripRow_eval_succ_sign hrho he hehalf hr n j
 
 end RealRooted

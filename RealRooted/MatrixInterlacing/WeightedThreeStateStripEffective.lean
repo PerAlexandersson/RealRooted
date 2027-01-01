@@ -179,6 +179,19 @@ theorem weightedStripRow_natDegree_of_lt_one {rho e : ℝ} (hrho : 0 ≤ rho) (h
   natDegree_eq_of_le_of_coeff_ne_zero (weightedStripRow_natDegree_le rho e n)
     (weightedStripRow_coeff_pos_of_lt_one hrho he le_rfl).ne'
 
+/-- For `rho ≥ 0` and `e < 1`, every row has positive leading coefficient. -/
+theorem weightedStripRow_hasPosLeadingCoeff_of_lt_one {rho e : ℝ} (hrho : 0 ≤ rho)
+    (he : e < 1) (n : ℕ) : HasPosLeadingCoeff (weightedStripRow rho e n) := by
+  rw [HasPosLeadingCoeff, leadingCoeff, weightedStripRow_natDegree_of_lt_one hrho he n]
+  exact weightedStripRow_coeff_pos_of_lt_one hrho he le_rfl
+
+/-- Every normalized row is nonzero, since its constant coefficient is one. -/
+theorem weightedStripRow_ne_zero (rho e : ℝ) (n : ℕ) : weightedStripRow rho e n ≠ 0 := by
+  intro h
+  have h0 := weightedStripRow_coeff_zero rho e n
+  rw [h, coeff_zero] at h0
+  norm_num at h0
+
 /-- At `e = 1`, the coefficients of the row indexed by `n` vanish above `(n - 1) / 2`. -/
 theorem weightedStripRow_one_coeff_eq_zero (rho : ℝ) {n k : ℕ} (hk : (n - 1) / 2 < k) :
     (weightedStripRow rho 1 n).coeff k = 0 :=

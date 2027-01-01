@@ -16,7 +16,7 @@ Thus a quadratic derivative product with nonnegative weights and unit constant w
 annihilate a stable polynomial. Source: RealRooted issue #2369, Theorem 2.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -60,74 +60,6 @@ private theorem complexificationLinearMap_ne_zero {T : ℝ[X] →ₗ[ℝ] ℝ[X]
     simp [hermiteBiehlerPolynomial, ← smul_eq_C_mul, complexificationLinearMap_complexify],
     hermiteBiehlerPolynomial_eq_zero_iff, map_eq_zero_iff T hT, map_eq_zero_iff T hT] at he
   exact hp ((hermiteBiehlerPolynomial_eq_zero_iff _ _).mpr he)
-
-private def coordinateEval {σ : Type*} (q : σ) (z : σ → ℂ) :
-    MvPolynomial σ ℂ →+* ℂ[X] := by
-  classical
-  exact MvPolynomial.eval₂Hom C (fun i => if i = q then X else C (z i))
-
-private theorem coordinateEval_C {σ : Type*} (q : σ) (z : σ → ℂ) (a : ℂ) :
-    coordinateEval q z (MvPolynomial.C a) = C a := by
-  classical
-  simp [coordinateEval]
-
-private theorem coordinateEval_X {σ : Type*} [DecidableEq σ] (q : σ) (z : σ → ℂ) (i : σ) :
-    coordinateEval q z (MvPolynomial.X i) = if i = q then X else C (z i) := by
-  classical
-  simp [coordinateEval]
-
-private theorem coordinateEval_pderiv {σ : Type*} (q : σ) (z : σ → ℂ)
-    (p : MvPolynomial σ ℂ) :
-    coordinateEval q z (MvPolynomial.pderiv q p) = (coordinateEval q z p).derivative := by
-  classical
-  induction p using MvPolynomial.induction_on with
-  | C a => simp only [MvPolynomial.pderiv_C, map_zero, coordinateEval_C, derivative_C]
-  | add p r hp hr => simp only [map_add, hp, hr]
-  | mul_X p i hp =>
-    by_cases hi : i = q <;> simp [MvPolynomial.pderiv_X, hi, coordinateEval_X, hp] <;> ring
-
-private theorem coordinateEval_iteratedPDerivAt {σ : Type*} (q : σ) (z : σ → ℂ)
-    (j : ℕ) (p : MvPolynomial σ ℂ) :
-    coordinateEval q z (iteratedPDerivAt q j p) =
-      (derivative^[j]) (coordinateEval q z p) := by
-  induction j with
-  | zero => rfl
-  | succ j ih => rw [iteratedPDerivAt, coordinateEval_pderiv, ih, Function.iterate_succ_apply']
-
-private theorem coordinateEval_toMvPolynomial {σ : Type*} (q : σ) (z : σ → ℂ)
-    (p : ℂ[X]) : coordinateEval q z (p.toMvPolynomial q) = p := by
-  classical
-  induction p using Polynomial.induction_on' with
-  | add p r hp hr => rw [map_add, map_add, hp, hr]
-  | monomial n a =>
-    rw [← C_mul_X_pow_eq_monomial]
-    simp only [map_mul, map_pow, Polynomial.toMvPolynomial_C, Polynomial.toMvPolynomial_X,
-      coordinateEval_C, coordinateEval_X, ite_eq_left]
-
-private theorem coordinateEval_derivProductAt {σ : Type*} (q : σ) (z : σ → ℂ)
-    (w : ℝ[X]) (c : ℕ → ℝ) (g : ℝ[X]) (p : MvPolynomial σ ℂ) :
-    coordinateEval q z (derivProductAt q w c g p) =
-      complexificationLinearMap (derivProductLinearMap w c g)
-        (coordinateEval q z p) := by
-  rw [derivProductAt, finiteOrderWeylOperator]
-  simp only [LinearMap.coe_mk, AddHom.coe_mk, map_sum, map_mul,
-    coordinateEval_toMvPolynomial, coordinateEval_iteratedPDerivAt,
-    complexificationLinearMap_derivProduct]
-  exact Fin.sum_univ_eq_sum_range (fun k : ℕ =>
-    complexify (C (c k) * w ^ k * (derivative^[k]) g) *
-      (derivative^[k]) (coordinateEval q z p)) (g.natDegree + 1)
-
-private theorem eval_coordinateEval {σ : Type*} [DecidableEq σ] (q : σ) (z : σ → ℂ)
-    (p : MvPolynomial σ ℂ) (x : ℂ) :
-    (coordinateEval q z p).eval x = MvPolynomial.eval (Function.update z q x) p := by
-  classical
-  induction p using MvPolynomial.induction_on with
-  | C a => simp only [coordinateEval_C, eval_C, MvPolynomial.eval_C]
-  | add p r hp hr => simp only [map_add, eval_add, hp, hr]
-  | mul_X p i hp =>
-    rw [map_mul, eval_mul, hp, coordinateEval_X, MvPolynomial.eval_mul, MvPolynomial.eval_X]
-    congr 1
-    by_cases hi : i = q <;> simp [hi, Function.update]
 
 /-- The selected-variable derivative product sends a stable input to a nonzero polynomial.
 No bound on its degree in the selected variable is needed. -/

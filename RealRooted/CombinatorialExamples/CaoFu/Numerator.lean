@@ -211,4 +211,36 @@ theorem crownPolynomial_centered_coeff_sum_eq (n : ℕ) (Q : Polynomial ℝ)
   rw [← hH, hg, ← Fin.sum_univ_eq_sum_range _ (2 * (n + 1) + 1)]
   exact sum_congr rfl fun i _ => by rw [coordinatePolynomial_coeff]
 
+/-- The even quotient of the centered trace polynomial by `X ^ 2 - 1`, scaled by
+`4 ^ (n + 2) (2 (n + 2))!`. -/
+theorem exists_centeredTracePolynomial_quotient (n : ℕ) :
+    ∃ Q : Polynomial ℝ, Q.natDegree = 2 * (n + 1) ∧ Q.comp (-X) = Q ∧
+      (X ^ 2 - 1) * Q =
+        C ((4 : ℝ) ^ (n + 2) * ((2 * (n + 2)).factorial : ℝ)) *
+          centeredTracePolynomial (n + 1) := by
+  set E := centeredTracePolynomial (n + 1)
+  obtain ⟨U, hU⟩ : X - C (1 : ℝ) ∣ E := dvd_iff_isRoot.mpr (centeredTracePolynomial_eval_one _)
+  obtain ⟨V, hV⟩ : X - C (-1 : ℝ) ∣ U := dvd_iff_isRoot.mpr (by
+    have h := congrArg (Polynomial.eval (-1)) hU
+    simp only [E, centeredTracePolynomial_eval_neg_one, eval_mul, eval_sub, eval_X, eval_C] at h
+    exact (by nlinarith : U.eval (-1) = 0))
+  have hE : E = (X ^ 2 - 1) * V := by rw [hU, hV]; norm_num; ring
+  have hEdeg : E.natDegree = 2 * (n + 2) := centeredTracePolynomial_natDegree (n + 1)
+  have hE0 : E ≠ 0 := fun h => by rw [h, natDegree_zero] at hEdeg; lia
+  rw [hE] at hE0
+  have hF0 := left_ne_zero_of_mul hE0
+  have hVdeg : V.natDegree = 2 * (n + 1) := by
+    have h := congrArg natDegree hE
+    rw [hEdeg, natDegree_mul hF0 (right_ne_zero_of_mul hE0),
+      show (X ^ 2 - 1 : ℝ[X]).natDegree = 2 by compute_degree!] at h
+    lia
+  let a : ℝ := (4 : ℝ) ^ (n + 2) * ((2 * (n + 2)).factorial : ℝ)
+  have hfactor : (X ^ 2 - 1) * (C a * V) = C a * E := by rw [hE]; ring
+  refine ⟨C a * V, by rw [natDegree_C_mul (by dsimp [a]; positivity), hVdeg], ?_, hfactor⟩
+  apply mul_left_cancel₀ hF0
+  have h := congrArg (fun P : Polynomial ℝ => P.comp (-X)) hfactor
+  simp only [mul_comp, sub_comp, pow_comp, X_comp, one_comp, neg_sq, C_comp,
+    show E.comp (-X) = E from centeredTracePolynomial_comp_neg_X _] at h ⊢
+  exact h.trans hfactor.symm
+
 end RealRooted.CaoFu
