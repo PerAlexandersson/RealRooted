@@ -64,15 +64,8 @@ theorem amplitude_le_amplitude_iff (n k : ℕ) (hindex : k < n) (hnext : k + 1 <
     (hpositive : ∀ i, 0 < g i) :
     amplitude g n k ≤ amplitude g n (k + 1)
       ↔ g k * gapProd g n k ≤ g (k + 1) * gapProd g n (k + 1) := by
-  have hproduct : 0 < ∏ j ∈ range n, g j :=
-    Finset.prod_pos (fun j _ => hpositive j)
-  constructor
-  · intro h
-    rw [← amplitude_eq g n k hindex hpositive, ← amplitude_eq g n (k + 1) hnext hpositive]
-    exact mul_le_mul_of_nonneg_right h (le_of_lt hproduct)
-  · intro h
-    rw [← amplitude_eq g n k hindex hpositive, ← amplitude_eq g n (k + 1) hnext hpositive] at h
-    exact le_of_mul_le_mul_right h hproduct
+  rw [← mul_le_mul_iff_left₀ (Finset.prod_pos fun j _ => hpositive j),
+    amplitude_eq g n k hindex hpositive, amplitude_eq g n (k + 1) hnext hpositive]
 
 /-- Removing an in-range index splits a finite range into its lower and upper
 parts. -/

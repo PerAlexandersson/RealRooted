@@ -317,12 +317,9 @@ theorem allComboRealRooted_triangular_sequence_of_certificates
     (hP : ∀ j : ℕ, P (j + 1) = A j (P j) + Q j)
     (hQ : ∀ j : ℕ, Q (j + 1) = K j (Q j)) :
     ∀ j : ℕ, AllComboRealRooted (P j) (Q j) := by
-  intro j
-  induction j with
-  | zero => exact hbase
-  | succ j ih =>
-      simpa [hP j, hQ j] using
-        allComboRealRooted_triangular_step_of_certificate (T := T j) ih (hrow j ih)
+  refine Nat.rec hbase fun j ih => ?_
+  simpa [hP j, hQ j] using
+    allComboRealRooted_triangular_step_of_certificate (T := T j) ih (hrow j ih)
 
 /-- Transport `AllComboRealRooted` along triangular rows whose full
 all-combinations step is supplied directly.

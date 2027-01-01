@@ -122,16 +122,12 @@ private theorem tendsto_scaledAmplitude_rightEdge :
 private theorem arg_scaledAmplitude {t : ℝ} (ht : t < rightEdge) :
     Complex.arg (scaledAmplitude t (realRoot t)) = Complex.arg (amplitude t (realRoot t)) := by
   have hy := pairImag_pos (pairImagSq_realRoot_pos ht)
-  have hne := hy.ne'
   have heq : scaledAmplitude t (realRoot t) =
       (2 * pairImag t (realRoot t) : ℝ) * amplitude t (realRoot t) := by
-    apply Complex.ext
-    · simp [scaledAmplitude, amplitude, Complex.mul_re]
-      ring
-    · simp [scaledAmplitude, amplitude, Complex.mul_im]
-      field_simp
-  rw [heq]
-  exact Complex.arg_real_mul _ (by positivity)
+    apply Complex.ext <;>
+      simp only [scaledAmplitude, amplitude, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
+        Complex.ofReal_im, zero_mul, sub_zero, add_zero] <;> field_simp
+  rw [heq, Complex.arg_real_mul _ (by positivity)]
 
 /-- The total phase tends to `-π/2` from inside the pair ray at the finite endpoint. -/
 theorem tendsto_phase_rightEdge (n : ℕ) :

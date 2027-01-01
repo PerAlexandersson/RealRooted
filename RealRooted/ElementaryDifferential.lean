@@ -212,10 +212,7 @@ theorem applyNegDifferential_esymm
           ((Fintype.card sigma + i - j).choose i •
             MvPolynomial.esymm sigma R (j - i))
       else 0 := by
-  rw [applyNegDifferential_esymm_left, elementaryDifferential_esymm]
-  by_cases hij : i ≤ j
-  · rw [ite_eq_left hij, ite_eq_left hij]
-  · rw [ite_eq_right hij, ite_eq_right hij, mul_zero]
+  rw [applyNegDifferential_esymm_left, elementaryDifferential_esymm, mul_ite, mul_zero]
 
 end
 

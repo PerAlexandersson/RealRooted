@@ -68,14 +68,8 @@ private theorem bandedSymbol_mixedSign (a β : ℝ) (k : ℤ) :
       if k = -3 then -a else if k = -1 then 1 else if k = 1 then 1 else
       if k = 3 then β else 0 := by
   unfold bandedSymbol
-  by_cases hk : k < -((3 : ℕ) : ℤ)
-  · rw [ite_eq_left hk]
-    split_ifs <;> lia
-  · rw [ite_eq_right hk]
-    obtain ⟨m, hm⟩ := Int.eq_ofNat_of_zero_le (by lia : 0 ≤ k + ((3 : ℕ) : ℤ))
-    rw [hm, Int.toNat_natCast, coeff_mixedSignSextic]
-    obtain rfl : k = m - 3 := by lia
-    split_ifs <;> lia
+  rw [coeff_mixedSignSextic]
+  split_ifs <;> lia
 
 /-- The Laurent coefficients of the first corner symbol `z (b₀(z) - x)`. -/
 private theorem bandedSymbol_mixedSignFirst (a β x : ℝ) (k : ℤ) :
@@ -83,14 +77,8 @@ private theorem bandedSymbol_mixedSignFirst (a β x : ℝ) (k : ℤ) :
       if k = -2 then -a else if k = 0 then 1 else if k = 1 then -x else
       if k = 2 then 1 else if k = 4 then β else 0 := by
   unfold bandedSymbol
-  by_cases hk : k < -((2 : ℕ) : ℤ)
-  · rw [ite_eq_left hk]
-    split_ifs <;> lia
-  · rw [ite_eq_right hk]
-    obtain ⟨m, hm⟩ := Int.eq_ofNat_of_zero_le (by lia : 0 ≤ k + ((2 : ℕ) : ℤ))
-    rw [hm, Int.toNat_natCast, coeff_sub, coeff_mixedSignSextic, coeff_C_mul, coeff_X_pow]
-    obtain rfl : k = m - 2 := by lia
-    split_ifs <;> first | lia | ring
+  rw [coeff_sub, coeff_mixedSignSextic, coeff_C_mul, coeff_X_pow]
+  split_ifs <;> first | lia | ring
 
 /-- The characteristic polynomial of the `n`th finite section `T_n(b₀)` of the mixed-sign symbol
 `b₀(z) = -a z⁻³ + z⁻¹ + z + β z³` (RealRooted issue #2157). -/
@@ -549,14 +537,8 @@ private theorem bandedSymbol_mixedSignSwap (a β : ℝ) (k : ℤ) :
       if k = -3 then β else if k = -1 then 1 else if k = 1 then 1 else
       if k = 3 then -a else 0 := by
   unfold bandedSymbol
-  by_cases hk : k < -((3 : ℕ) : ℤ)
-  · rw [ite_eq_left hk]
-    split_ifs <;> lia
-  · rw [ite_eq_right hk]
-    obtain ⟨m, hm⟩ := Int.eq_ofNat_of_zero_le (by lia : 0 ≤ k + ((3 : ℕ) : ℤ))
-    rw [hm, Int.toNat_natCast, coeff_mixedSignSexticSwap]
-    obtain rfl : k = m - 3 := by lia
-    split_ifs <;> lia
+  rw [coeff_mixedSignSexticSwap]
+  split_ifs <;> lia
 
 /-- **Transposition** (RealRooted issue #2157). The sections of the exchanged-sign symbol
 `b₁(z) = β z⁻³ + z⁻¹ + z - a z³` are the transposes of those of `b₀`, so they have the same

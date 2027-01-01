@@ -343,16 +343,13 @@ private theorem taylor_X_sub_C_pow_mul (a : ℝ) (k : ℕ) (Y : ℝ[X]) :
 private theorem apo_eq_zero_of_dvd {n m l : ℕ} {R W : ℝ[X]} {z : ℝ} (hR : R.natDegree ≤ n)
     (hW : W.natDegree ≤ n) (hmR : (X - C z) ^ m ∣ R) (hlW : (X - C z) ^ l ∣ W)
     (hml : n < m + l) : apo n R W = 0 := by
-  rw [← apo_taylor hR hW z]
   obtain ⟨R1, rfl⟩ := hmR
   obtain ⟨W1, rfl⟩ := hlW
-  rw [taylor_X_sub_C_pow_mul, taylor_X_sub_C_pow_mul]
+  rw [← apo_taylor hR hW z, taylor_X_sub_C_pow_mul, taylor_X_sub_C_pow_mul]
   unfold apo
   refine sum_eq_zero fun k hk => ?_
   have hk' : k ≤ n := by simp at hk; lia
-  rcases Nat.lt_or_ge k m with h1 | h1
-  · rw [coeff_X_pow_mul', ite_eq_right (by lia)]; ring
-  · rw [coeff_X_pow_mul' (n := l), ite_eq_right (by lia)]; ring
+  rcases (by lia : ¬ m ≤ k ∨ ¬ l ≤ n - k) with h | h <;> simp [coeff_X_pow_mul', h]
 
 /-- Duality at a single point. -/
 private theorem dvd_of_apo_eq_zero {n k : ℕ} {W : ℝ[X]} {a : ℝ} (hk : k ≤ n)

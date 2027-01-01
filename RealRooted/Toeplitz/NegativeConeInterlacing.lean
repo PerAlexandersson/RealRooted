@@ -50,14 +50,8 @@ private theorem bandedSymbol_negativeCone (A B δ : ℝ) (k : ℤ) :
       if k = -3 then -A else if k = -1 then δ + 6 * A + 3 * B else
       if k = 1 then δ + 3 * A + 6 * B else if k = 3 then -B else 0 := by
   unfold bandedSymbol
-  by_cases hk : k < -((3 : ℕ) : ℤ)
-  · rw [ite_eq_left hk]
-    split_ifs <;> lia
-  · rw [ite_eq_right hk]
-    obtain ⟨m, hm⟩ := Int.eq_ofNat_of_zero_le (by lia : 0 ≤ k + ((3 : ℕ) : ℤ))
-    rw [hm, Int.toNat_natCast, coeff_negativeConeSexticReal]
-    obtain rfl : k = m - 3 := by lia
-    split_ifs <;> lia
+  rw [coeff_negativeConeSexticReal]
+  split_ifs <;> lia
 
 /-- The Laurent coefficients of the corner symbol `z (b(z) - x)`. -/
 private theorem bandedSymbol_negativeConeCorner (A B δ x : ℝ) (k : ℤ) :

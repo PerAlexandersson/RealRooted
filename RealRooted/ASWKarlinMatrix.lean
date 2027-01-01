@@ -179,13 +179,10 @@ theorem aswKarlinMatrix_mulVec_surjective {u : ℕ → ℝ}
     (hconst : 0 < u 0) :
     Function.Surjective (aswKarlinMatrix u degree order blocks).mulVec := by
   intro y
-  have hpivot : IsUnit (aswKarlinPivotMatrix u degree order blocks) :=
-    (aswKarlinPivotMatrix u degree order blocks).isUnit_iff_isUnit_det.mpr
-      (isUnit_iff_ne_zero.mpr
-        (det_aswKarlinPivotMatrix_pos degree order blocks hconst).ne')
-  obtain ⟨w, hw⟩ :=
-    (Matrix.mulVec_surjective_iff_isUnit.mpr hpivot) y
-  refine ⟨aswKarlinExtend degree order blocks hdegree horder w, ?_⟩
-  rw [aswKarlinMatrix_mulVec_extend, hw]
+  obtain ⟨w, hw⟩ := Matrix.mulVec_surjective_iff_isUnit.mpr
+    ((Matrix.isUnit_iff_isUnit_det _).mpr
+      (det_aswKarlinPivotMatrix_pos degree order blocks hconst).ne'.isUnit) y
+  exact ⟨aswKarlinExtend degree order blocks hdegree horder w,
+    (aswKarlinMatrix_mulVec_extend u degree order blocks hdegree horder w).trans hw⟩
 
 end RealRooted

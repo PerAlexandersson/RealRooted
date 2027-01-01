@@ -63,14 +63,7 @@ private lemma apply_singleInput {m n : ℕ}
     (j : Fin n) (f : ℝ[X]) (i : Fin m) :
     apply M (singleInput j f) i = M i j f := by
   classical
-  simp only [apply, singleInput]
-  calc
-    _ = ∑ q, if q = j then M i q f else 0 :=
-      Finset.sum_congr rfl fun q _ => by
-        split
-        · rfl
-        · exact (M i q).map_zero
-    _ = _ := by simp
+  simp [apply, singleInput, apply_ite]
 
 private theorem pairInput_isOrderedPF {n : ℕ} {j l : Fin n} (hjl : j < l)
     {f g : ℝ[X]} (hf : IsPFPolynomial f) (hg : IsPFPolynomial g) (hfg : Interl f g) :
