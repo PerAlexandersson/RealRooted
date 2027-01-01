@@ -65,14 +65,8 @@ private theorem hasSubst_affine
       if s = 0 then C Polynomial.X * map Polynomial.C V else map Polynomial.C U) := by
   apply MvPowerSeries.hasSubst_of_constantCoeff_zero
   intro s
-  change constantCoeff
-    (if s = 0 then C Polynomial.X * map Polynomial.C V else map Polynomial.C U) = 0
-  rw [← coeff_zero_eq_constantCoeff_apply]
-  fin_cases s
-  · change coeff 0 (C Polynomial.X * map Polynomial.C V) = 0
-    rw [coeff_C_mul, coeff_map, coeff_zero_eq_constantCoeff_apply, hV, map_zero, mul_zero]
-  · change coeff 0 (map Polynomial.C U) = 0
-    rw [coeff_map, coeff_zero_eq_constantCoeff_apply, hU, map_zero]
+  change constantCoeff _ = 0
+  fin_cases s <;> simp [← coeff_zero_eq_constantCoeff_apply, coeff_map, hU, hV]
 
 /-- The `t ^ k` coefficient of one monomial term of the affine substitution. -/
 private theorem lcoeff_smul_coeff_prod_pow

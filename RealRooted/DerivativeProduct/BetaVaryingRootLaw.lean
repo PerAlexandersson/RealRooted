@@ -194,13 +194,9 @@ private theorem geometric_one_distance_div_le {β : ℝ} (hβ : 0 < β) {n : ℕ
   have hb : 0 < β + n - 1 := by linarith
   rw [rootDistance_generalizedGeometricPolynomial hβ one_pos hn, add_sub_cancel_left, div_div,
     div_le_iff₀ (by positivity)]
-  have key : (β / n + 1 / n) / 2 * (2 * (β + n - 1) * n * n) = (β + 1) * (β + n - 1) * n := by
-    field_simp
   have habs : |β - 1| ≤ β + 1 := abs_le.mpr ⟨by linarith, by linarith⟩
-  have h2 : (n - 1) * |β - 1| ≤ (β + n - 1) * (β + 1) :=
-    mul_le_mul (by linarith) habs (abs_nonneg _) hb.le
-  rw [key]
-  nlinarith [mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ n)]
+  field_simp
+  nlinarith [mul_nonneg (sub_nonneg.2 hn1) (sub_nonneg.2 habs), sq_nonneg β]
 
 private theorem tendsto_geometric_one_distance {β : ℕ → ℝ} {N : ℕ → ℕ}
     (hβ : ∀ n, 0 < β n) (hN : Tendsto N atTop atTop)

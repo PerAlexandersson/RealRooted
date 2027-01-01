@@ -434,15 +434,12 @@ theorem growingZeroFamily_all_isPFPolynomial_iff
     {a r b c : ℝ} (hr : 0 < r) (hb : r ≤ b) (hc : 0 < c) :
     (∀ n, IsPFPolynomial (growingZeroFamily a r b c n)) ↔
       ∃ A R : ℕ, 0 < R ∧ a = A ∧ r = R := by
-  constructor
-  · intro hall
-    obtain ⟨A, ha⟩ := exists_nat_eq_of_growingZeroFamily_pf hall
-    subst a
-    obtain ⟨R, hR, hrR⟩ :=
-      exists_pos_nat_eq_of_growingZeroFamily_pf A hr hb hc hall
+  refine ⟨fun hall => ?_, ?_⟩
+  · obtain ⟨A, rfl⟩ := exists_nat_eq_of_growingZeroFamily_pf hall
+    obtain ⟨R, hR, hrR⟩ := exists_pos_nat_eq_of_growingZeroFamily_pf A hr hb hc hall
     exact ⟨A, R, hR, rfl, hrR⟩
-  · rintro ⟨A, R, hR, rfl, rfl⟩
-    exact fun n =>
+  · rintro ⟨A, R, hR, rfl, rfl⟩ n
+    exact
       (RealRooted.GrowingZeroFamily.isPFPolynomial_degree_multiplicity_interlacing A R hR hb hc n).1
 
 /-- A growing-zero step with positive derivative parameter preserves

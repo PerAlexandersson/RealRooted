@@ -269,13 +269,9 @@ theorem inner_eq_zero_of_mem_span_range {N m : ℕ}
       (Set.range (fun j => (b (g j) : EuclideanSpace 𝕜 (Fin N)))))
     (i : Fin N) (hi : i ∉ Set.range g) :
     (inner 𝕜 (b i) x : 𝕜) = 0 := by
-  induction hx using Submodule.span_induction with
-  | mem y hy =>
-      obtain ⟨j, rfl⟩ := hy
-      exact b.orthonormal.2 fun e ↦ hi ⟨j, e.symm⟩
-  | zero => simp
-  | add y z _ _ ihy ihz => rw [inner_add_right, ihy, ihz, add_zero]
-  | smul a y _ ihy => rw [inner_smul_right, ihy, mul_zero]
+  refine (Submodule.span_le (p := LinearMap.ker (innerₛₗ 𝕜 (b i)))).2 ?_ hx
+  rintro _ ⟨j, rfl⟩
+  exact b.orthonormal.2 fun e ↦ hi ⟨j, e.symm⟩
 
 /--
 The span of an injective reindexing `b ∘ g` of the eigenbasis has dimension

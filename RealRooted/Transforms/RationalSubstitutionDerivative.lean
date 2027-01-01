@@ -373,13 +373,9 @@ theorem homogenizedSubstitution_dickson_firstDerivative {N : ℕ}
       C (N : ℝ) * X * homogenizedSubstitution N (X ^ 2 + C a) X p +
         (X ^ 2 - C a) *
           homogenizedSubstitution N (X ^ 2 + C a) X p.derivative := by
-  have hW : substitutionWronskian (X ^ 2 + C a) X = X ^ 2 - C a := by
-    simp only [substitutionWronskian, derivative_add, derivative_pow,
-      derivative_X, derivative_C]
-    rw [C_eq_natCast]
-    ring
-  rw [← hW]
-  simpa using (homogenizedSubstitution_firstDerivative
-    (A := X ^ 2 + C a) (B := X) hdeg)
+  have h := homogenizedSubstitution_firstDerivative (A := X ^ 2 + C a) (B := X) hdeg
+  simp only [substitutionWronskian, derivative_add, derivative_X_sq, derivative_X, derivative_C,
+    map_ofNat] at h
+  linear_combination h
 
 end RealRooted

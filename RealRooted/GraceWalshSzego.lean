@@ -380,14 +380,11 @@ private theorem im_cayleyInv_pos_of_lt_dist {c ζ : ℂ} {r : ℝ} (hr : 0 < r)
   set t := ζ - c
   have ht : r ^ 2 < normSq t := by
     rw [normSq_eq_norm_sq]; exact pow_lt_pow_left₀ hζ hr.le two_ne_zero
-  have hne : t - (r : ℂ) ≠ 0 := by
-    intro h; rw [sub_eq_zero] at h; rw [h, Complex.norm_real, Real.norm_of_nonneg hr.le] at hζ
-    exact lt_irrefl _ hζ
+  have hne : t - (r : ℂ) ≠ 0 := sub_ne_zero.2 fun h => by simp [h, abs_of_pos hr] at hζ
   rw [mul_im, I_re, I_im, zero_mul, one_mul, zero_add, div_re, ← add_div]
   apply div_pos _ (normSq_pos.2 hne)
   simp only [add_re, ofReal_re, sub_re, add_im, ofReal_im, sub_im, add_zero, sub_zero]
-  rw [normSq_apply] at ht
-  nlinarith
+  nlinarith [normSq_apply t]
 
 /-- **Grace–Walsh–Szegő coincidence theorem**, open exterior of a disk: if the diagonal of
 `P` has full degree `n`, then every value of `P` on the exterior is a diagonal value there. -/

@@ -574,16 +574,12 @@ theorem hasPosLeadingCoeff_finiteFreeAdditiveConvolution {D : ℕ} {f g : ℝ[X]
     (hfdeg : f.natDegree ≤ D) (hgdeg : g.natDegree = D) (hf : HasPosLeadingCoeff f)
     (hg : HasPosLeadingCoeff g) :
     HasPosLeadingCoeff (finiteFreeAdditiveConvolution D f g) := by
-  have hg0 : g.leadingCoeff ≠ 0 := hg.ne'
-  have hmonic : (g * C g.leadingCoeff⁻¹).Monic := monic_mul_leadingCoeff_inv hg.ne_zero
-  have hdeg : (g * C g.leadingCoeff⁻¹).natDegree = D := by
-    rw [natDegree_mul_C (inv_ne_zero hg0), hgdeg]
-  have hsplit : g = C g.leadingCoeff * (g * C g.leadingCoeff⁻¹) := by
-    rw [mul_comm g, ← mul_assoc, ← C_mul, mul_inv_cancel₀ hg0, C_1, one_mul]
-  rw [hsplit, finiteFreeAdditiveConvolution_C_mul_right, HasPosLeadingCoeff, leadingCoeff_mul,
-    leadingCoeff_C, leadingCoeff_finiteFreeAdditiveConvolution_right hfdeg hf.ne_zero hmonic
-      hdeg]
-  exact mul_pos hg hf
+  have hc : 0 < g.leadingCoeff⁻¹ := inv_pos.2 hg
+  have h := leadingCoeff_finiteFreeAdditiveConvolution_right hfdeg hf.ne_zero
+    (monic_mul_leadingCoeff_inv hg.ne_zero) (by rw [natDegree_mul_C hc.ne', hgdeg])
+  rw [mul_comm g, finiteFreeAdditiveConvolution_C_mul_right, leadingCoeff_mul,
+    leadingCoeff_C] at h
+  exact (mul_pos_iff_of_pos_left hc).1 (lt_of_lt_of_eq hf h.symm)
 
 /-- **Discriminant of the joint pencil** (issue #2359). Under the hypotheses of
 `MvRealStable.finiteFreeAdditiveJointPencil`, `4 H₀(x) H₂(x) ≤ H₁(x) ^ 2` for every real `x`. -/

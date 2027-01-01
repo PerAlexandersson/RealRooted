@@ -56,11 +56,8 @@ theorem hurwitz_routhPolynomialAt_isTotallyNonneg_of_eq_C
       (routhPair odd even (k + i)).1
       (routhPair odd even (k + i)).2) :
     (hurwitz (routhPolynomialAt odd even k).coeff).IsTotallyNonneg := by
-  apply IsTotallyNonneg.hurwitz_routhPolynomialAt_of_chain odd even k n
-  · rw [hfinal]
-    exact hurwitz_C_isTotallyNonneg a ha
-  · exact hodd
-  · exact hcoeff
+  exact IsTotallyNonneg.hurwitz_routhPolynomialAt_of_chain odd even k n
+    (hfinal ▸ hurwitz_C_isTotallyNonneg a ha) hodd hcoeff
 
 /-- Initial-stage specialization of the constant-terminal Routh criterion. -/
 theorem hurwitz_oddEvenPolynomial_isTotallyNonneg_of_routh_eq_C

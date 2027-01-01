@@ -220,14 +220,11 @@ theorem insertionRow_splits_two_size_iff {a b c d : ℝ}
       (PowerSeries.C a * PowerSeries.X + PowerSeries.C c * PowerSeries.X ^ 2)
       (PowerSeries.C b * PowerSeries.X + PowerSeries.C d * PowerSeries.X ^ 2)) n).Splits) ↔
       b * c ≤ a * d := by
-  constructor
-  · intro h
-    by_contra hdet
-    obtain ⟨n, hn⟩ := exists_not_splits_two_size ha hb hc hd (lt_of_not_ge hdet)
-    apply hn
-    rw [← insertionRow_two_size_eq_hermite]
-    exact h n
-  · exact fun hdet n => insertionRow_splits_two_size_of_le ha hb hc hd hdet n
+  refine ⟨fun h => ?_, fun hdet n => insertionRow_splits_two_size_of_le ha hb hc hd hdet n⟩
+  by_contra! hdet
+  obtain ⟨n, hn⟩ := exists_not_splits_two_size ha hb hc hd hdet
+  rw [← insertionRow_two_size_eq_hermite] at hn
+  exact hn (h n)
 
 /-- The formal series for ordered weighted set partitions. The unit inverse
 is valid over the polynomial coefficient ring because the denominator starts at one. -/

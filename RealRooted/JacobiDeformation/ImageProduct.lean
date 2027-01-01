@@ -203,13 +203,10 @@ private theorem image_node_log_derivative
     (hprod : xi * r * z = -U) (hcomp : xi * (1 - r) * (1 - z) = -V) :
     xi * (r - z) / (xi + (U / t + V / (1 - t))) =
       (r - z) + r * (1 - r) / (r - t) - z * (1 - z) / (z - t) := by
-  have hU : U = -(xi * r * z) := by linarith
-  have hV : V = -(xi * (1 - r) * (1 - z)) := by linarith
-  subst U
-  subst V
   rw [div_eq_iff himage]
   field_simp [ht0, ht1, hr, hz]
-  ring
+  linear_combination -(((r - z) * (r - t) + r * (1 - r)) * (z - t) - z * (r - t) * (1 - z)) *
+    ((1 - t) * hprod + t * hcomp)
 
 /-- The fixed-coordinate logarithmic derivative identity for the
 image product.  The hypotheses allow the empty family `Fin 0`. -/

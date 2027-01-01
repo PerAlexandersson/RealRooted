@@ -126,17 +126,14 @@ explicitly by its positive scalar factorization. -/
 theorem gammaSymbolP_odd (m : ℕ) :
     gammaSymbolP (2 * m + 1) m =
       C (2 : ℝ) * ((X - C (-(m + 1 : ℝ) / 2)) * X) := by
-  have hroot :
-      C (2 : ℝ) * C (-1 / 2 + (m : ℝ) * (-1 / 2)) = -C (1 + (m : ℝ)) := by
+  have h : C (2 : ℝ) * C (-(m + 1 : ℝ) / 2) = -C ((m : ℝ) + 1) := by
     rw [← C_mul, ← C_neg]
-    congr 1
-    ring
-  change X * (C ((m : ℝ) + 1) +
-    C ((2 : ℝ) * ((2 * m + 1 : ℕ) : ℝ) - 4 * (m : ℝ)) * X) = _
-  push_cast
-  ring_nf
-  rw [mul_assoc, hroot]
-  ring
+    exact congrArg C (by ring)
+  change X * (C ((m : ℝ) + 1) + C (2 * ((2 * m + 1 : ℕ) : ℝ) - 4 * m) * X) = _
+  rw [show (2 : ℝ) * ((2 * m + 1 : ℕ) : ℝ) - 4 * m = 2 by
+    push_cast
+    ring]
+  linear_combination X * h
 
 /-- The odd first factor has the left root displayed by its factorization. -/
 theorem gammaSymbolP_odd_isRoot_left (m : ℕ) :

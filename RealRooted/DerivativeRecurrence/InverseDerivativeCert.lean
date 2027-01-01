@@ -498,14 +498,10 @@ private lemma im_div_one_add_mul_sq (c b r : ℝ) :
   have hsq : (1 + (b : ℂ) * (I * r)) ^ 2 =
       ((1 - (b * r) ^ 2 : ℝ) : ℂ) + ((2 * b * r : ℝ) : ℂ) * I := by
     push_cast
-    ring_nf
-    rw [I_sq]
-    ring
-  have hden : (1 - (b * r) ^ 2) * (1 - (b * r) ^ 2) + 2 * b * r * (2 * b * r) =
-      (1 + b ^ 2 * r ^ 2) ^ 2 := by ring
+    linear_combination (b * r) ^ 2 * I_sq
   rw [hsq, Complex.div_im]
   simp only [ofReal_im, zero_mul, ofReal_re, add_im, mul_im, I_re, mul_zero, I_im, mul_one,
-    zero_add, add_re, mul_re, sub_zero, normSq_apply, add_zero, zero_div, zero_sub, hden]
+    zero_add, add_re, mul_re, sub_zero, normSq_apply, add_zero, zero_div, zero_sub]
   ring
 
 /-- The seed on the imaginary axis:

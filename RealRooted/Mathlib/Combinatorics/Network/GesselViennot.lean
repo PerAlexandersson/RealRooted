@@ -366,10 +366,7 @@ private lemma getElem_vertices_comp_left {s v t : V} (p₁ : ArrowWalk Q s v) (p
         let _ : _root_.Quiver V := ⟨Q⟩
         simp only [_root_.Quiver.Path.vertices_length]; exact Nat.lt_succ_of_lt hk) := by
   let _ : _root_.Quiver V := ⟨Q⟩
-  have hdl : k < p₁.vertices.dropLast.length := by
-    simp only [List.length_dropLast, _root_.Quiver.Path.vertices_length]; exact hk
-  simp only [_root_.Quiver.Path.vertices_comp]
-  rw [List.getElem_append_left hdl, List.getElem_dropLast hdl]
+  simp [_root_.Quiver.Path.vertices_comp, List.getElem_append_left, hk]
 
 private lemma exists_lt_length_of_mem_splitPrefix_ne {s t v w : V} {p : ArrowWalk Q s t}
     (hv : v ∈ p.vertices) (hw : w ∈ (splitPrefix p hv).vertices) (hwv : w ≠ v) :

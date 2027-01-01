@@ -62,17 +62,12 @@ private theorem gammaV_coeff_zero (n : ℕ) (hn : 2 ≤ n) :
 private theorem gammaU_roots_neg (n : ℕ) (hn : 2 ≤ n) :
     ∀ r, (gammaU n).IsRoot r → r < 0 := by
   intro r hr
-  have hrmem : r ∈ (gammaU n).roots :=
-    (Polynomial.mem_roots (gammaU_ne_zero n hn)).mpr hr
-  have hrle : r ≤ 0 :=
-    roots_nonpos_of_hasNonnegCoeffs (gammaU_hasNonnegCoeffs n hn) r hrmem
-  have hrne : r ≠ 0 := by
-    intro hrzero
-    subst r
-    have heval : (gammaU n).eval 0 = 0 := hr
-    rw [← Polynomial.coeff_zero_eq_eval_zero, gammaU_coeff_zero n hn] at heval
-    norm_num at heval
-  exact lt_of_le_of_ne hrle hrne
+  refine lt_of_le_of_ne (roots_nonpos_of_hasNonnegCoeffs (gammaU_hasNonnegCoeffs n hn) r
+    ((Polynomial.mem_roots (gammaU_ne_zero n hn)).mpr hr)) ?_
+  rintro rfl
+  have heval : (gammaU n).eval 0 = 0 := hr
+  rw [← Polynomial.coeff_zero_eq_eval_zero, gammaU_coeff_zero n hn] at heval
+  norm_num at heval
 
 /-- The gamma components occur in the directed interlacing selected by
 the zero root of `gammaV n` and the nonzero constant term of `gammaU n`. -/

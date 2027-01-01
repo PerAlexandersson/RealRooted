@@ -120,13 +120,10 @@ lemma homogenize_one_add_two_X_pow
   induction n with
   | zero => simp
   | succ n ih =>
-      have hdeg : ((1 + C 2 * X : K[X]) ^ n).natDegree ≤ n := by compute_degree!
-      have hmul := Polynomial.homogenize_mul
-        ((1 + C 2 * X : K[X]) ^ n) (1 + C 2 * X)
-        (m := n) (n := 1) hdeg (by compute_degree!)
-      rw [pow_succ, hmul, ih]
-      simp [Polynomial.homogenize_add, Polynomial.homogenize_C_mul]
-      ring
+    rw [pow_succ, Polynomial.homogenize_mul ((1 + C 2 * X : K[X]) ^ n) (1 + C 2 * X) (m := n)
+      (n := 1) (by compute_degree!) (by compute_degree!), ih]
+    simp [Polynomial.homogenize_add, Polynomial.homogenize_C_mul]
+    ring
 
 theorem cayleyTransform_twoPascal
     {K : Type*} [Field K] (n : ℕ) :

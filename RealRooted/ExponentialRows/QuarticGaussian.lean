@@ -157,15 +157,11 @@ theorem insertionRow_no_common_root_quartic {a b c : ℝ}
     (hb : 0 < b) (hc : 0 < c) (hdisc : b ^ 2 ≤ 4 * a * c) (n : ℕ) :
     let w := markedBlockWeights (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)
     ∀ t, ¬ ((insertionRow w n).IsRoot t ∧ (insertionRow w (n + 1)).IsRoot t) := by
-  let β := b / (2 * c)
-  let γ := a - b ^ 2 / (4 * c)
-  have hβ : 0 < β := div_pos hb (by positivity)
-  have hγ : 0 ≤ γ := by
-    dsimp [γ]
-    rw [sub_nonneg, div_le_iff₀ (by positivity : 0 < 4 * c)]
-    nlinarith
-  have ha : γ + c * β ^ 2 = a := by dsimp [γ, β]; field_simp; ring
-  have he : 2 * c * β = b := by dsimp [β]; field_simp
+  have hβ : 0 < b / (2 * c) := div_pos hb (by positivity)
+  have hγ : 0 ≤ a - b ^ 2 / (4 * c) :=
+    sub_nonneg.2 ((div_le_iff₀ (by positivity)).2 (by nlinarith))
+  have ha : a - b ^ 2 / (4 * c) + c * (b / (2 * c)) ^ 2 = a := by field_simp; ring
+  have he : 2 * c * (b / (2 * c)) = b := by field_simp
   simpa only [ha, he] using insertionRow_no_common_root_quartic_square hβ hγ hc n
 
 end ExponentialRows

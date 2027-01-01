@@ -73,17 +73,11 @@ theorem sum_norm_sq_le_of_im_nonpos {k : ℕ} (ξ : Fin k → ℂ) (hξ : ∀ j,
 lies in the closed lower half-plane. -/
 theorem im_nonpos_of_prod_one_add_ne_zero {k : ℕ} (ξ : Fin k → ℂ)
     (h : ∀ z : ℂ, 0 < z.im → ∏ j, (1 + ξ j * z) ≠ 0) (j : Fin k) : (ξ j).im ≤ 0 := by
-  by_contra hc
-  push Not at hc
-  have hne : ξ j ≠ 0 := by
-    intro h0
-    rw [h0] at hc
-    simp at hc
+  by_contra! hc
+  have hne : ξ j ≠ 0 := fun h0 => by simp [h0] at hc
   apply h (-1 / ξ j)
-  · rw [div_eq_mul_inv, neg_one_mul, neg_im, inv_im]
-    have hnorm : 0 < normSq (ξ j) := normSq_pos.mpr hne
-    rw [neg_div, neg_neg]
-    positivity
+  · rw [div_eq_mul_inv, neg_one_mul, neg_im, inv_im, neg_div, neg_neg]
+    exact div_pos hc (normSq_pos.mpr hne)
   · exact Finset.prod_eq_zero (Finset.mem_univ j) (by field_simp; ring)
 
 /-- A finite product of affine factors satisfies the elementary exponential growth bound. -/

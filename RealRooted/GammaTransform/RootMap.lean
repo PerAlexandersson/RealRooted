@@ -102,12 +102,8 @@ lemma gammaQuadraticFactor_eq_mul_reciprocal {x : ℝ}
     (hx0 : x ≠ 0) (hx1 : x ≠ -1) :
     X - C (gammaRootMap x) * (X + 1) ^ 2 =
       C (-gammaRootMap x) * (X - C x) * (X - C x⁻¹) := by
-  have h1x : 1 + x ≠ 0 := by
-    intro h
-    apply hx1
-    linarith
-  apply Polynomial.funext
-  intro y
+  have h1x : 1 + x ≠ 0 := fun h => hx1 (by linarith)
+  refine Polynomial.funext fun y => ?_
   simp only [eval_sub, eval_X, eval_mul, eval_C, eval_pow, eval_add, eval_one]
   unfold gammaRootMap
   field_simp [hx0, h1x]

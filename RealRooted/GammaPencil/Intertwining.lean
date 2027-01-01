@@ -63,12 +63,9 @@ private lemma gammaEulerianStep_basis_middle (i r : ℕ) :
           (X ^ (i + 1) * (X + 1) ^ (r + 1)) =
       C (((i + 1 : ℕ) : ℝ) + 1) * (X ^ (i + 1) * (X + 1) ^ (r + 2)) +
         C (2 * (((r + 1 : ℕ) : ℝ))) * (X ^ (i + 2) * (X + 1) ^ r) := by
-  rw [derivative_mul, derivative_X_pow_succ, derivative_pow]
-  simp only [Nat.add_sub_cancel, derivative_add, derivative_X, derivative_one,
-    add_zero, mul_one]
-  rw [show r + 2 = (r + 1) + 1 by lia, pow_succ]
-  push_cast
-  norm_num [map_ofNat, map_add, map_mul, map_natCast]
+  simp only [derivative_mul, derivative_pow, Nat.add_sub_cancel,
+    derivative_X, derivative_one, add_zero, mul_one, Nat.cast_add, Nat.cast_mul,
+    Nat.cast_ofNat, Nat.cast_one, map_add, map_mul, map_one, map_natCast, map_ofNat]
   ring
 
 /-- One gamma basis vector is carried to the two adjacent basis vectors in
@@ -101,12 +98,9 @@ private lemma gammaEulerianStep_gammaTransform_sum (m : ℕ) (γ : ℝ[X]) :
           (C ((i : ℝ) + 1) * gammaBasisTerm (m + 1) i +
             C (2 * ((m : ℝ) - 2 * i)) * gammaBasisTerm (m + 1) (i + 1)) := by
   unfold gammaTransform
-  rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro i hi
-  simp only [Finset.mem_range] at hi
-  rw [← Polynomial.smul_eq_C_mul, LinearMap.map_smul,
-    Polynomial.smul_eq_C_mul, gammaEulerianStep_gammaBasisTerm]
+  refine (map_sum _ _ _).trans (Finset.sum_congr rfl fun i hi => ?_)
+  have hi := Finset.mem_range.1 hi
+  rw [← smul_eq_C_mul, map_smul, smul_eq_C_mul, gammaEulerianStep_gammaBasisTerm]
   lia
 
 /-- The gamma transform intertwines `gammaOperator m` with the Eulerian

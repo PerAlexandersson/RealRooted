@@ -69,16 +69,13 @@ theorem hermiteHomogeneous_mul {w s : ℂ} (hw : w ^ 2 = -2 * s) (z : ℂ) (n : 
     hermiteHomogeneous (w * z) s n =
       w ^ n * ((hermiteReal n).map Complex.ofRealHom).eval z := by
   induction n using Nat.twoStepInduction with
-  | zero => simp
-  | one => simp
+  | zero | one => simp
   | more n ih ih' =>
     rw [hermiteHomogeneous_add_two, ih, ih', hermiteReal_add_two]
     simp only [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_X,
       Polynomial.map_C, eval_sub, eval_mul, eval_X, eval_C, Complex.ofRealHom_eq_coe]
-    push_cast
-    simp only [pow_succ]
-    linear_combination (n + 1 : ℂ) * w ^ n *
-      ((hermiteReal n).map Complex.ofRealHom).eval z * hw
+    push_cast [pow_succ]
+    linear_combination (n + 1 : ℂ) * w ^ n * ((hermiteReal n).map Complex.ofRealHom).eval z * hw
 
 /-- Every zero of a homogeneous Hermite polynomial satisfies `x² + νs = 0`
 for some nonnegative real `ν`. This includes the degenerate parameter `s = 0`. -/
