@@ -530,16 +530,10 @@ theorem coeff_truncatedStaircaseRookPolynomial_eq_zero_of_rows_lt
     {n i k : ℕ} (hik : i < k) :
     (truncatedStaircaseRookPolynomial n i).coeff k = 0 := by
   classical
-  rw [truncatedStaircaseRookPolynomial, rookPolynomial_coeff]
-  have hfilter_empty :
-      ((truncatedStaircase n i).nonNestingPlacements.filter fun P => P.card = k) =
-        ∅ := by
-    rw [Finset.filter_eq_empty_iff]
-    intro P hP hcard
-    exact (not_le_of_gt hik) <| hcard ▸
-      card_le_rows_of_truncatedStaircase_isNonNestingPlacement
-        (mem_nonNestingPlacements.mp hP)
-  simp [hfilter_empty]
+  rw [truncatedStaircaseRookPolynomial, rookPolynomial_coeff, Nat.cast_eq_zero,
+    Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  exact fun P hP hcard ↦ (not_le_of_gt hik) <| hcard ▸
+    card_le_rows_of_truncatedStaircase_isNonNestingPlacement (mem_nonNestingPlacements.mp hP)
 
 /-- The zero-row truncated-staircase rook polynomial is one. -/
 @[simp] theorem truncatedStaircaseRookPolynomial_zero_rows (n : ℕ) :

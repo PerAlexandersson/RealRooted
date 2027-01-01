@@ -375,12 +375,8 @@ theorem coeff_coeff_blockExponential (B : ℝ[X][X]) (n k : ℕ) :
       PowerSeries.C (C ((k.factorial : ℝ)⁻¹)) := by
     simp [PowerSeries.algebraMap_apply, ← Polynomial.algebraMap_eq]
   rw [blockExponential, PowerSeries.coeff_C_mul, PowerSeries.coeff_rescale,
-    PowerSeries.coeff_exp, he]
-  rw [show PowerSeries.exp ℝ[X] *
-      ((B : PowerSeries ℝ[X]) ^ k * PowerSeries.C (C ((k.factorial : ℝ)⁻¹))) =
-      PowerSeries.C (C ((k.factorial : ℝ)⁻¹)) *
-        (PowerSeries.exp ℝ[X] * (B : PowerSeries ℝ[X]) ^ k) by ring]
-  rw [PowerSeries.coeff_C_mul, Polynomial.coe_pow]
+    PowerSeries.coeff_exp, he, mul_comm (_ ^ k), mul_left_comm, PowerSeries.coeff_C_mul,
+    Polynomial.coe_pow]
 
 /-- The finite falling-factorial row is exactly `m! n! [xᵐ yⁿ] exp(x+y+tB)`.
 The equality is coefficientwise in the piece-count variable, with no truncation hypothesis

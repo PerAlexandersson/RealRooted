@@ -54,15 +54,9 @@ private theorem choose_mul_complement (n m k : ℕ) :
       Nat.choose n m * Nat.choose (n - m) k := by
   have hk := Nat.choose_mul (n := n) (k := m + k) (s := k) (by lia)
   have hm := Nat.choose_mul (n := n) (k := m + k) (s := m) (by lia)
-  have hsym : Nat.choose (m + k) m = Nat.choose (m + k) k := by
-    simpa [Nat.add_sub_cancel_left] using
-      Nat.choose_symm (n := m + k) (k := k) (by lia)
-  calc
-    Nat.choose n k * Nat.choose (n - k) m =
-        Nat.choose n (m + k) * Nat.choose (m + k) k := by
-          simpa using hk.symm
-    _ = Nat.choose n (m + k) * Nat.choose (m + k) m := by rw [hsym]
-    _ = Nat.choose n m * Nat.choose (n - m) k := by simpa using hm
+  rw [Nat.add_sub_cancel] at hk
+  rw [Nat.add_sub_cancel_left] at hm
+  rw [← hk, ← hm, Nat.choose_symm_add]
 
 /-- Coefficients of a shifted balanced run kernel.  This is the normalization
 matched by `normalizedDiagonalContraction`. -/

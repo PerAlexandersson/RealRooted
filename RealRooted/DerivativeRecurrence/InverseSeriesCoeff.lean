@@ -253,11 +253,8 @@ theorem coeff_two_of_X_mul_derivative_eq {p c : ℝ} {g : PowerSeries ℝ}
     coeff 2 g = (p - c) * coeff 1 g ^ 2 := by
   have hk := congrArg (coeff 2) hE
   obtain ⟨h, rfl⟩ : X ∣ g := X_dvd_iff.mpr hg0
-  generalize (1 - C (p + c - 1) * (X * h))⁻¹ = U at hk
-  rw [show (X * h) ^ 2 = X ^ 2 * h ^ 2 by ring, show (X * h) ^ 3 = X ^ 3 * h ^ 3 by ring,
-    coeff_succ_X_mul, coeff_derivative] at hk
-  simp only [map_add, mul_assoc, coeff_C_mul, coeff_X_pow_mul', coeff_succ_X_mul] at hk
-  simp only [coeff_succ_X_mul, coeff_zero_eq_constantCoeff_apply] at hk ⊢
+  simp only [mul_pow, map_add, mul_assoc, coeff_C_mul, coeff_X_pow_mul', coeff_succ_X_mul,
+    coeff_derivative, coeff_zero_eq_constantCoeff_apply] at hk ⊢
   norm_num at hk
   linarith
 

@@ -215,18 +215,15 @@ theorem degreeOf_prodLin_le_card_filter_ne_zero (A : Matrix σ σ ℝ) (j : σ) 
 /-- Permuting the columns of `A` does not change the capacity of `∏ i, ∑ j, A i j * x j`. -/
 theorem capacity_prodLin_submatrix_id (A : Matrix σ σ ℝ) (e : σ ≃ σ) :
     capacity (prodLin (A.submatrix id e)) = capacity (prodLin A) := by
-  let r : {x : σ → ℝ // ∀ i, 0 < x i} ≃ {x : σ → ℝ // ∀ i, 0 < x i} :=
-    (e.arrowCongr (.refl ℝ)).subtypeEquiv fun x =>
-      ⟨fun h _ => h _, fun h i => by simpa using h (e i)⟩
   unfold capacity
-  refine Equiv.iInf_congr r fun x => ?_
-  change eval (fun j => x.1 (e.symm j)) (prodLin A) / ∏ j, x.1 (e.symm j) =
-    eval x.1 (prodLin (A.submatrix id e)) / ∏ j, x.1 j
-  rw [eval_prodLin, eval_prodLin, e.symm.prod_comp x.1]
+  refine Equiv.iInf_congr ((e.arrowCongr (.refl ℝ)).subtypeEquiv fun x =>
+    ⟨fun h _ => h _, fun h i => by simpa using h (e i)⟩) fun x => ?_
+  simp only [eval_prodLin, Equiv.subtypeEquiv_apply, Equiv.arrowCongr_apply, Equiv.refl_apply,
+    Function.comp_apply, e.symm.prod_comp x.1]
   congr 1
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [← e.sum_comp]
-  simp
+  exact Finset.prod_congr rfl fun i _ => by
+    rw [← e.sum_comp]
+    simp
 
 end ProdLin
 

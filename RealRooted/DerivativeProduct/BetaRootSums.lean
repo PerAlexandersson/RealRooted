@@ -69,12 +69,9 @@ private theorem coeff_geometric_pred {β : ℝ} (hβ : 0 < β) (n : ℕ) :
   induction n with
   | zero => simp [generalizedGeometricPolynomial_succ, generalizedGeometricPolynomial_zero]
   | succ n ih =>
-    rw [coeff_geometric_succ]
-    have htop : (generalizedGeometricPolynomial β (n + 1)).coeff (n + 1) =
-        (ascPochhammer ℝ (n + 1)).eval β := by
-      simpa only [leadingCoeff, (geometric_degree_leadingCoeff hβ (n + 1)).1] using
-        (geometric_degree_leadingCoeff hβ (n + 1)).2
-    rw [htop, ascPochhammer_succ_eval]
+    obtain ⟨h1, h2⟩ := geometric_degree_leadingCoeff hβ (n + 1)
+    simp only [leadingCoeff, h1] at h2
+    rw [coeff_geometric_succ, h2, ascPochhammer_succ_eval]
     push_cast
     nlinarith [ih]
 

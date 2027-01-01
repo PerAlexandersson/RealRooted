@@ -234,13 +234,10 @@ theorem centeredEulerOrbit_package {α : ℝ} (hα : 1 / 2 ≤ α) (n : ℕ) :
       HasSimpleRoots (centeredEulerOrbit α n) ∧
       (centeredEulerOrbit α n).eval 1 = 1 ∧
       (centeredEulerOrbit α n).eval (-1) = (-1 : ℝ) ^ n := by
-  have hαpos : 0 < α := lt_of_lt_of_le (by norm_num) hα
-  exact ⟨centeredEulerOrbit_natDegree hαpos n,
-    centeredEulerOrbit_hasPosLeadingCoeff hαpos n,
-    (centeredEulerOrbit_roots hαpos n).1,
-    (centeredEulerOrbit_roots hαpos n).2,
-    centeredEulerOrbit_eval_one α n,
-    centeredEulerOrbit_eval_neg_one α n⟩
+  have h : 0 < α := by linarith
+  exact ⟨centeredEulerOrbit_natDegree h n, centeredEulerOrbit_hasPosLeadingCoeff h n,
+    (centeredEulerOrbit_roots h n).1, (centeredEulerOrbit_roots h n).2,
+    centeredEulerOrbit_eval_one α n, centeredEulerOrbit_eval_neg_one α n⟩
 
 /-! ### Propagation of large critical values -/
 

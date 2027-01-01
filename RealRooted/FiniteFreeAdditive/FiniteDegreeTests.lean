@@ -50,15 +50,11 @@ theorem coeff_finiteDifferentialTest_of_le
     (finiteDifferentialTest N h).coeff (N - j) =
       (N.descFactorial j : ℝ) * h.coeff j := by
   rw [finiteDifferentialTest, applyAsDifferentialOperator_eq_sum_range_right,
-    Polynomial.natDegree_X_pow, Polynomial.finsetSum_coeff]
-  rw [Finset.sum_eq_single_of_mem j (Finset.mem_range.mpr (Nat.lt_succ_of_le hj))]
-  · rw [Polynomial.coeff_C_mul, Polynomial.coeff_iterate_derivative,
-      Nat.sub_add_cancel hj]
-    simp only [nsmul_eq_mul, Polynomial.coeff_X_pow_self, mul_one]
-    ring
+    Polynomial.natDegree_X_pow, Polynomial.finsetSum_coeff,
+    Finset.sum_eq_single_of_mem j (Finset.mem_range.mpr (Nat.lt_succ_of_le hj))]
+  · simp [Polynomial.coeff_iterate_derivative, Nat.sub_add_cancel hj, mul_comm]
   · intro k _ hkj
-    rw [Polynomial.coeff_C_mul, Polynomial.coeff_iterate_derivative]
-    simp [coeff_X_pow, show N - j + k ≠ N by lia]
+    simp [Polynomial.coeff_iterate_derivative, coeff_X_pow, show N - j + k ≠ N by lia]
 
 /-- The degree-`N` monomial test has degree at most `N`. -/
 theorem natDegree_finiteDifferentialTest_le (N : ℕ) (h : ℝ[X]) :

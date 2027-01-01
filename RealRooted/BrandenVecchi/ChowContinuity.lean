@@ -108,12 +108,8 @@ theorem coeff_chowS_eq_sum (n : ℕ) (p : ℝ[X])
         (p.coeff (Polynomial.revAt n i) - p.coeff i) := by
   rw [Polynomial.chowS]
   change ((p.reflect n - p) /ₘ (X - C (1 : ℝ))).coeff j = _
-  have hreflect : (p.reflect n).natDegree ≤ n := by
-    simpa [max_eq_left hp] using
-      (Polynomial.natDegree_reflect_le (N := n) (p := p))
-  rw [coeff_divByMonic_X_sub_one_eq_sum_Icc _
-    ((Polynomial.natDegree_sub_le _ _).trans
-      (max_le hreflect hp))]
+  rw [coeff_divByMonic_X_sub_one_eq_sum_Icc _ ((Polynomial.natDegree_sub_le _ _).trans
+    (max_le (Polynomial.natDegree_reflect_le.trans (max_eq_left hp).le) hp))]
   simp only [Polynomial.coeff_sub, Polynomial.coeff_reflect]
 
 /-- On a uniformly bounded degree slice, every coefficient of `chowS` is a

@@ -41,16 +41,13 @@ theorem coeff_row_zero_odd (m k : ℕ) :
     (row 0 (2 * m + 1)).coeff k =
       ((m + 1).choose k : ℝ) * (m.choose k : ℝ) / (k + 1 : ℝ) := by
   rw [coeff_row, rowCoefficient]
-  have he : (2 * m + 1 + 1) / 2 + 1 = m + 2 := by lia
-  rw [he, Finset.sum_eq_single (m + 1)]
+  rw [show (2 * m + 1 + 1) / 2 + 1 = m + 2 by lia, Finset.sum_eq_single_of_mem (m + 1) (by simp)]
   · rw [show 2 * m + 1 + 1 - (m + 1) = m + 1 by lia,
-      show 2 * m + 1 + 1 - 2 * (m + 1) = 0 by lia,
-      show 2 * m + 1 - (m + 1) = m by lia,
-      pow_zero, Nat.choose_self, Nat.cast_one, one_mul, one_mul]
+      show 2 * m + 1 + 1 - 2 * (m + 1) = 0 by lia, show 2 * m + 1 - (m + 1) = m by lia]
+    simp
   · intro j hj hjm
-    have hjle : j ≤ m := by have := Finset.mem_range.mp hj; lia
+    have := Finset.mem_range.mp hj
     rw [zero_pow (by lia : 2 * m + 1 + 1 - 2 * j ≠ 0), mul_zero, zero_mul, zero_mul]
-  · simp
 
 /-- At horizontal weight zero, even time coefficients are the existing Narayana rows. -/
 theorem row_zero_odd_eq_narayanaPolynomial (m : ℕ) :

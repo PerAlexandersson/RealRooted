@@ -161,17 +161,12 @@ ambient degree box strictly positive. -/
 theorem coeff_gammaTransform_pos_of_nonneg_of_coeff_zero_pos
     {d : ℕ} {γ : ℝ[X]} (hγ : HasNonnegCoeffs γ) (hγ0 : 0 < γ.coeff 0)
     {k : ℕ} (hk : k ≤ d) : 0 < (gammaTransform d γ).coeff k := by
-  classical
   unfold gammaTransform
   rw [Polynomial.finsetSum_coeff]
-  apply Finset.sum_pos'
-  · intro i hi
-    exact (hasNonnegCoeffs_C_mul (hγ i)
-      (hasNonnegCoeffs_gammaBasisTerm d i)) k
-  · refine ⟨0, by simp, ?_⟩
-    simp only [gammaBasisTerm_zero, coeff_C_mul]
-    rw [show (X + 1 : ℝ[X]) = 1 + X by ring, Polynomial.coeff_one_add_X_pow]
-    exact mul_pos hγ0 (by exact_mod_cast Nat.choose_pos hk)
+  refine Finset.sum_pos' (fun i _ => hasNonnegCoeffs_C_mul (hγ i)
+    (hasNonnegCoeffs_gammaBasisTerm d i) k) ⟨0, by simp, ?_⟩
+  simp only [gammaBasisTerm_zero, coeff_C_mul, coeff_X_add_one_pow]
+  exact mul_pos hγ0 (by exact_mod_cast Nat.choose_pos hk)
 
 lemma isRealRooted_X_add_one_pow (n : ℕ) :
     ((X + 1 : ℝ[X]) ^ n ≠ 0 ∧ ((X + 1 : ℝ[X]) ^ n).Splits) :=

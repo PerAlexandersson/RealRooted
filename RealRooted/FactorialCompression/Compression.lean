@@ -33,12 +33,8 @@ private theorem choose_mul_multiplier (N ℓ k : ℕ) (hk : k ≤ N) :
       (N.factorial : ℝ) / ((N + ℓ).factorial : ℝ) * (commonKernel (N + ℓ)).coeff k := by
   by_cases hguard : 2 * k ≤ N + ℓ
   · have hfac : (Nat.choose N k : ℝ) * (k.factorial : ℝ) * ((N - k).factorial : ℝ) =
-        (N.factorial : ℝ) := by
-      exact_mod_cast Nat.choose_mul_factorial_mul_factorial hk
+        (N.factorial : ℝ) := mod_cast Nat.choose_mul_factorial_mul_factorial hk
     rw [multiplier, ite_eq_left hguard, coeff_commonKernel, ite_eq_left hguard]
-    have hkfac : (k.factorial : ℝ) ≠ 0 := by positivity
-    have hmfac : ((N + ℓ).factorial : ℝ) ≠ 0 := by positivity
-    have hden : ((N + ℓ - 2 * k).factorial : ℝ) ≠ 0 := by positivity
     field_simp
     nlinarith [hfac]
   · simp only [multiplier, coeff_commonKernel, hguard, ite_false, mul_zero]

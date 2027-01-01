@@ -43,15 +43,9 @@ theorem checkerboard_mul {R : Type*} [CommRing R] {n : ℕ}
     checkerboard (A * B) = checkerboard A * checkerboard B := by
   ext i j
   simp only [checkerboard, Matrix.mul_apply, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k _
-  have hk : ((-1 : R) ^ k.val) * ((-1 : R) ^ k.val) = 1 := by
-    rw [← mul_pow]
-    simp
-  calc
-    _ = (-1 : R) ^ i.val * ((-1 : R) ^ j.val * (A i k * B k j)) *
-        (((-1 : R) ^ k.val) * ((-1 : R) ^ k.val)) := by rw [hk, mul_one]
-    _ = _ := by ring
+  refine Finset.sum_congr rfl fun k _ => ?_
+  have hk : ((-1 : R) ^ k.val) * ((-1 : R) ^ k.val) = 1 := by simp [← mul_pow]
+  linear_combination -((-1 : R) ^ i.val * (-1 : R) ^ j.val * (A i k * B k j)) * hk
 
 /-- Leading sections commute with checkerboard signs. -/
 @[simp] theorem checkerboard_submatrix_castSucc {R : Type*} [CommRing R] {n : ℕ}

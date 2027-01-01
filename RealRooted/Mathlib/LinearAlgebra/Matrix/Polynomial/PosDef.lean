@@ -311,14 +311,8 @@ private theorem coeff_quadratic_sum_eq_zero {n : Type*} [Fintype n]
     (hkernel : ∀ i, ∑ k, L i k * a k = 0) :
     (∑ i, ∑ k, v i * G i k * v k).coeff N = 0 := by
   rw [finsetSum_coeff]
-  simp_rw [finsetSum_coeff, hterm]
-  calc
-    ∑ i, ∑ k, a i * L i k * a k = ∑ i, a i * (∑ k, L i k * a k) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [Finset.mul_sum]
-      simp only [mul_assoc]
-    _ = 0 := by simp only [hkernel, mul_zero, Finset.sum_const_zero]
+  simp_rw [finsetSum_coeff, hterm, mul_assoc, ← Finset.mul_sum, hkernel]
+  simp
 
 /-- Lowering one diagonal degree while fixing all others lowers their total degree. -/
 private theorem sum_diag_natDegree_lt {n : Type*} [Fintype n]

@@ -77,14 +77,11 @@ private theorem coeff_movingSquareRows_self_and_gt (c : ℝ) (n : ℕ) :
   induction n with
   | zero => exact ⟨by simp, fun k hk => by simp [coeff_one, hk.ne']⟩
   | succ n ih =>
-      refine ⟨?_, fun k hk => ?_⟩
-      · rw [coeff_movingSquareRows_succ, ih.2 _ (by lia)]
-        simpa using ih.1
-      · rw [coeff_movingSquareRows_succ, ih.2 _ (by lia)]
-        split_ifs
+      refine ⟨?_, fun k hk => ?_⟩ <;> rw [coeff_movingSquareRows_succ, ih.2 _ (by lia)]
+      · simpa using ih.1
+      · split_ifs
         · simp
-        · rw [ih.2 (k - 1) (by lia)]
-          simp
+        · simp [ih.2 (k - 1) (by lia)]
 
 /-- The `n`-th moving Euler-square row has degree `n`. -/
 theorem natDegree_movingSquareRows (c : ℝ) (n : ℕ) :

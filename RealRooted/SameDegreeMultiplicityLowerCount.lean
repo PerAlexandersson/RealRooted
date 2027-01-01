@@ -215,13 +215,9 @@ lemma coeff_taylor_eq_sum_range_of_natDegree_le
         (k.choose j : ℝ) * p.coeff k * a ^ (k - j) := by
   rw [taylor_coeff, hasseDeriv_apply, sum_def, eval_finsetSum]
   simp only [eval_monomial]
-  apply Finset.sum_subset
-  · intro k hk
-    exact Finset.mem_range.mpr (Nat.lt_succ_of_le
-      (le_trans (le_natDegree_of_mem_supp k hk) hp))
-  · intro k _ hk
-    rw [notMem_support_iff.mp hk]
-    simp
+  refine Finset.sum_subset (fun k hk ↦ Finset.mem_range.mpr ?_) fun k _ hk ↦ ?_
+  · exact Nat.lt_succ_of_le ((le_natDegree_of_mem_supp k hk).trans hp)
+  · simp [notMem_support_iff.mp hk]
 
 /-- Taylor coefficients vary continuously in every coefficientwise-continuous
 uniformly bounded-degree polynomial family. -/

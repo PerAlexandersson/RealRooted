@@ -31,17 +31,10 @@ namespace Complex.Contour
 /-- The Cauchy-kernel integral around a circle vanishes when its pole is outside the circle. -/
 theorem circleIntegral_sub_inv_eq_zero_of_lt_dist {c w : ℂ} {R : ℝ} (hR : 0 ≤ R)
     (hw : R < dist w c) : (∮ z in C(c, R), (z - w)⁻¹) = 0 := by
-  have hdiff : DifferentiableOn ℂ (fun z => (z - w)⁻¹) ({w}ᶜ) := by
-    intro z hz
-    have hzw : z ≠ w := by simpa using hz
-    exact ((differentiableAt_id.sub_const w).inv
-      (sub_ne_zero.mpr hzw)).differentiableWithinAt
-  have hsub : closedBall c R ⊆ ({w}ᶜ) := by
-    intro z hz
-    have hzc : dist z c ≤ R := mem_closedBall.mp hz
-    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
-    rintro rfl
-    exact absurd hzc (not_le.mpr hw)
+  have hdiff : DifferentiableOn ℂ (fun z => (z - w)⁻¹) ({w}ᶜ) := fun z hz =>
+    ((differentiableAt_id.sub_const w).inv (sub_ne_zero.mpr hz)).differentiableWithinAt
+  have hsub : closedBall c R ⊆ ({w}ᶜ) := fun z hz (h : z = w) =>
+    not_le.mpr hw (h ▸ mem_closedBall.mp hz)
   exact (hdiff.diffContOnCl_ball hsub).circleIntegral_eq_zero hR
 
 /-- Away from a circle, its winding number is the normalized Cauchy-kernel circle integral. -/

@@ -127,13 +127,9 @@ theorem coeff_smirnovSubstitutionFixed_eq_zero_of_lt {m : ℕ}
     PowerSeries.coeff n (smirnovSubstitutionFixed t weight k) = 0 := by
   classical
   rw [smirnovSubstitutionFixed, map_sum]
-  apply Finset.sum_eq_zero
-  intro word hword
+  refine Finset.sum_eq_zero fun word _ ↦ ?_
   rw [PowerSeries.coeff_C_mul]
-  change _ * PowerSeries.coeff n
-      (wordWeight weight word) = 0
-  rw [coeff_smirnovWordWeight_eq_zero_of_lt weight hweight word hnk]
-  simp
+  exact mul_eq_zero_of_right _ (coeff_smirnovWordWeight_eq_zero_of_lt weight hweight word hnk)
 
 /-- A last-letter contribution indexed by `k` has word length `k+1`, so its
 coefficients below that length vanish. -/

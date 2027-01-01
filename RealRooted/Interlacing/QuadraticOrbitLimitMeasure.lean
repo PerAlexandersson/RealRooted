@@ -392,13 +392,10 @@ private lemma clampPow_bounds {B : ℝ} (hB : 0 < B) (j l : ℕ) {y : ℝ} (hy :
   · rw [min_eq_left h, max_eq_right hy, sub_self]
     exact ⟨le_rfl, by positivity⟩
   · rw [min_eq_right h, max_eq_right hB.le]
-    have hBj : 0 ≤ B ^ j := pow_nonneg hB.le j
-    have hyl : 1 ≤ y ^ l / B ^ l := by
-      rw [le_div_iff₀ (pow_pos hB l), one_mul]
-      exact pow_le_pow_left₀ hB.le h l
     refine ⟨pow_le_pow_left₀ hB.le h j, ?_⟩
     rw [pow_add, mul_div_assoc]
-    nlinarith [pow_nonneg hy j]
+    nlinarith [pow_nonneg hy j, pow_nonneg hB.le j,
+      (one_le_div (pow_pos hB l)).2 (pow_le_pow_left₀ hB.le h l)]
 
 /-- A weak limit has the moments `M_j` (uniform integrability from the higher moments). -/
 private lemma integral_pow_limit_of_moments (h0 : ∀ k, (ν k : Measure ℝ) (Set.Iio 0) = 0)

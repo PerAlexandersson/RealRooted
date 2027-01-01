@@ -102,15 +102,11 @@ theorem coeff_singletonExponentialRow_pos {B : PowerSeries ℝ}
     (hpos : 0 < PowerSeries.coeff 1 B) {n k : ℕ} (hk : k ≤ n) :
     0 < (singletonExponentialRow B n).coeff k := by
   rw [coeff_singletonExponentialRow hB]
-  apply mul_pos (by positivity)
+  refine mul_pos (by positivity) ?_
   rw [mul_comm (PowerSeries.exp ℝ)]
-  apply (PowerSeries.coeff_pow_mul_zero_and_pos B (PowerSeries.exp ℝ) 1 hnn
-    (by
-      intro j hj
-      have hj0 : j = 0 := by lia
-      simpa only [hj0, PowerSeries.coeff_zero_eq_constantCoeff_apply] using hB) hpos
-    (by intro j; rw [PowerSeries.coeff_exp]; positivity) k).2 n
-  simpa only [one_mul] using hk
+  exact (PowerSeries.coeff_pow_mul_zero_and_pos B (PowerSeries.exp ℝ) 1 hnn
+    (fun j hj ↦ by simpa [show j = 0 by lia] using hB) hpos
+    (by intro j; rw [PowerSeries.coeff_exp]; positivity) k).2 n (by simpa using hk)
 
 /-- Positive linear marked activity makes the parameter degree exactly `n`. -/
 theorem natDegree_singletonExponentialRow {B : PowerSeries ℝ}

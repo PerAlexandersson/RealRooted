@@ -38,17 +38,13 @@ theorem coeff_comp_neg_X_eq_neg_one_pow_mul {R : Type*} [CommRing R] (p : R[X]) 
 theorem coeff_prod_one_add_C_mul_X_nonneg {ι : Type*} (s : Finset ι) (α : ι → ℝ)
     (hα : ∀ i ∈ s, 0 ≤ α i) (n : ℕ) :
     0 ≤ (∏ i ∈ s, (1 + C (α i) * X : ℝ[X])).coeff n := by
-  classical
-  induction s using Finset.induction_on generalizing n with
-  | empty =>
-    by_cases hn : n = 0 <;> simp [coeff_one, hn]
-  | @insert a s ha ih =>
-    have hαa : 0 ≤ α a := hα a (Finset.mem_insert_self _ _)
-    have hαs : ∀ i ∈ s, 0 ≤ α i := fun i hi => hα i (Finset.mem_insert_of_mem hi)
-    rw [Finset.prod_insert ha, coeff_mul]
-    refine Finset.sum_nonneg fun p _ => mul_nonneg ?_ (ih hαs p.2)
-    simp only [coeff_add, coeff_one, coeff_C_mul, coeff_X]
+  refine Finset.prod_induction _ (fun q : ℝ[X] => ∀ k, 0 ≤ q.coeff k)
+    (fun p q hp hq k => ?_) (fun k => ?_) (fun i hi k => ?_) n
+  · exact coeff_mul p q k ▸ Finset.sum_nonneg fun x _ => mul_nonneg (hp _) (hq _)
+  · rw [coeff_one]
     split_ifs <;> positivity
+  · simp only [coeff_add, coeff_one, coeff_C_mul, coeff_X]
+    split_ifs <;> linarith [hα i hi]
 
 /-- Products of normalized negative linear factors have constant coefficient one. -/
 theorem coeff_zero_prod_one_sub_C_mul_X {R ι : Type*} [CommRing R]

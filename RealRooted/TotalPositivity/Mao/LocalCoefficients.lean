@@ -130,13 +130,10 @@ private theorem coeff_rdf_triple {n : ℕ} (r : Fin n → ℝ)
       (rootDeletionFactor r {i, j, k}).coeff 2 = r i * r j + r i * r k + r j * r k ∧
       (rootDeletionFactor r {i, j, k}).coeff 3 = r i * r j * r k := by
   rw [rootDeletionFactor_triple r hij hik hjk]
-  have h := coeff_one_mul_lin (r i)
-    ((1 + Polynomial.C (r j) * Polynomial.X) * (1 + Polynomial.C (r k) * Polynomial.X))
-  have hjk' := coeff_rdf_pair r hjk
-  rw [rootDeletionFactor_pair r hjk] at hjk'
-  refine ⟨by rw [h.1, hjk'.1], by rw [h.2.1, hjk'.1, hjk'.2.1]; ring,
-    by rw [h.2.2.1, hjk'.2.1, hjk'.2.2.1]; ring,
-    by rw [h.2.2.2, hjk'.2.2.1, hjk'.2.2.2]; ring⟩
+  obtain ⟨h0, h1, h2, h3⟩ := coeff_one_mul_lin (r i) (rootDeletionFactor r {j, k})
+  obtain ⟨g0, g1, g2, g3⟩ := coeff_rdf_pair r hjk
+  rw [← rootDeletionFactor_pair r hjk, h0, h1, h2, h3, g0, g1, g2, g3]
+  exact ⟨rfl, by ring, by ring, by ring⟩
 
 private theorem coeffMinor_three_eval (p₀ p₁ p₂ : ℝ[X]) (k₀ k₁ k₂ : ℕ) :
     coeffMinor ![p₀, p₁, p₂] ![k₀, k₁, k₂] =

@@ -125,13 +125,10 @@ theorem coeff_sourceCoefficient {τ : Type*}
   classical
   unfold sourceCoefficient
   rw [coeff_coeff_sumAlgEquiv]
-  have hmap :
-      (d.sumElim (Finsupp.single default k)).mapDomain
-          (Equiv.sumComm τ (Fin 1)) =
-        (Finsupp.single default k).sumElim d := by
-    ext (i | i) <;> simp
-  rw [← hmap, coeff_rename_mapDomain
-    (Equiv.sumComm τ (Fin 1)) (Equiv.sumComm τ (Fin 1)).injective]
+  rw [← coeff_rename_mapDomain (Equiv.sumComm τ (Fin 1)) (Equiv.sumComm τ (Fin 1)).injective
+    P (d.sumElim (Finsupp.single default k))]
+  congr 1
+  ext (i | i) <;> simp
 
 theorem degreeOf_sourceCoefficient_le {τ : Type*}
     (P : MvPolynomial (τ ⊕ Fin 1) ℂ) (k : ℕ) (j : τ) :

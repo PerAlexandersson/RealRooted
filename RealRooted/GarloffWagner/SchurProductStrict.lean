@@ -55,16 +55,13 @@ private theorem coeff_zero_or_one_ne_zero_linearCombo {f g : ℝ[X]}
     (hdet : f.coeff 0 * g.coeff 1 - f.coeff 1 * g.coeff 0 ≠ 0)
     {a b : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) :
     (C a * f + C b * g).coeff 0 ≠ 0 ∨ (C a * f + C b * g).coeff 1 ≠ 0 := by
-  by_contra h
-  push Not at h
-  have h0 : a * f.coeff 0 + b * g.coeff 0 = 0 := by simpa only [coeff_add, coeff_C_mul] using h.1
-  have h1 : a * f.coeff 1 + b * g.coeff 1 = 0 := by simpa only [coeff_add, coeff_C_mul] using h.2
-  have ha : a * (f.coeff 0 * g.coeff 1 - f.coeff 1 * g.coeff 0) = 0 := by
-    linear_combination g.coeff 1 * h0 - g.coeff 0 * h1
-  have hb : b * (f.coeff 0 * g.coeff 1 - f.coeff 1 * g.coeff 0) = 0 := by
-    linear_combination f.coeff 0 * h1 - f.coeff 1 * h0
-  exact hab.elim (fun h => h ((mul_eq_zero.mp ha).resolve_right hdet))
-    (fun h => h ((mul_eq_zero.mp hb).resolve_right hdet))
+  by_contra! h
+  simp only [coeff_add, coeff_C_mul] at h
+  obtain ⟨h0, h1⟩ := h
+  refine hab.elim (fun ha ↦ ha ((mul_eq_zero.mp ?_).resolve_right hdet))
+    fun hb ↦ hb ((mul_eq_zero.mp ?_).resolve_right hdet)
+  · linear_combination g.coeff 1 * h0 - g.coeff 0 * h1
+  · linear_combination f.coeff 0 * h1 - f.coeff 1 * h0
 
 /-- Every nontrivial image pencil under a PF factorial multiplier has simple
 roots if the input pencil is real-rooted and its constant and linear

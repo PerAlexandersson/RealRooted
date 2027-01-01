@@ -54,15 +54,10 @@ lemma bezoutMatrix.det_eq_zero_of_common_root
     (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n)
     (h_pr : p.eval r = 0) (h_qr : q.eval r = 0) :
     (bezoutMatrix n p q).det = 0 := by
-  by_contra h_det
-  have h_inj : Function.Injective (bezoutMatrix n p q).mulVec :=
-    Matrix.mulVec_injective_iff_isUnit.mpr
-      ((isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr h_det))
-  have h_vec_ne : (fun j : Fin n => r ^ (j : ℕ)) ≠ 0 := fun h ↦
-    one_ne_zero (congr_fun h ⟨0, Nat.pos_of_ne_zero hn⟩)
-  exact h_vec_ne <| h_inj <|
-    (mulVec_vandermonde_eq_zero_of_common_root hp hq h_pr h_qr).trans
-      (mulVec_zero _).symm
+  rw [← Matrix.exists_mulVec_eq_zero_iff]
+  exact ⟨fun j : Fin n => r ^ (j : ℕ),
+    fun h ↦ one_ne_zero (congr_fun h ⟨0, Nat.pos_of_ne_zero hn⟩),
+    mulVec_vandermonde_eq_zero_of_common_root hp hq h_pr h_qr⟩
 
 lemma bezoutMatrix.not_posDef_of_common_root
     {p q : ℝ[X]} {n : ℕ} {r : ℝ} (hn : n ≠ 0)
@@ -111,13 +106,10 @@ lemma bezoutMatrix.vandermonde_off_diagonal (p q : ℝ[X]) (n : ℕ)
     (k l : Fin n) (hkl : k ≠ l) :
     dotProduct (fun i : Fin n ↦ r k ^ (i : ℕ))
     ((bezoutMatrix n p q).mulVec (fun j : Fin n ↦ r l ^ (j : ℕ))) = 0 := by
-  have h_bezoutian : ∑ i : Fin n, ∑ j : Fin n,
-      bezoutEntry p q i.val j.val * r k ^ i.val * r l ^ j.val = 0 := by
-    have h_mul := bezoutEntry.bilinear_mul_sub p q (r k) (r l) hp hq
-    grind
-  convert h_bezoutian using 1
-  · simp only [bezoutMatrix, Polynomial.bezoutMatrix, Matrix.mulVec, dotProduct,
-      Finset.mul_sum, mul_comm, mul_left_comm]
+  convert (mul_eq_zero.mp ((bezoutEntry.bilinear_mul_sub p q (r k) (r l) hp hq).trans
+    (by simp [hr_roots]))).resolve_left (sub_ne_zero.mpr (hr_inj.ne hkl)) using 1
+  simp only [bezoutMatrix, Polynomial.bezoutMatrix, Matrix.mulVec, dotProduct,
+    Finset.mul_sum, mul_comm, mul_left_comm]
 
 lemma bezoutMatrix.vandermonde_eq_diagonal (p q : ℝ[X]) (n : ℕ)
     (r : Fin n → ℝ) (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n)
