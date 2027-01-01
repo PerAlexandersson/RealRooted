@@ -9,6 +9,7 @@ import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.Derivative
 import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.Inequality
 import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.Operator
 import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.Zeros
+import RealRooted.RiemannHypothesis
 
 /-!
 # Laguerre–Pólya class
@@ -24,9 +25,10 @@ references = [
   "Levin1964",
   "Hutchinson1923",
   "Kurtz1992",
+  "Jensen1913",
 ]
-authors = ["Pólya", "Schur", "Hutchinson", "Kurtz"]
-years = [1914, 1923, 1992]
+authors = ["Pólya", "Schur", "Hutchinson", "Kurtz", "Jensen"]
+years = [1913, 1914, 1923, 1992]
 
 [[definitions]]
 name = "RealRooted.IsLaguerrePolya"
@@ -83,6 +85,11 @@ label = "Hutchinson: $∑ a_k z^k$ with $a_k > 0$ and $a_{k+1}^2 ≥ 4 a_k a_{k+
 name = "RealRooted.Kurtz.coefficient_criterion"
 module = "RealRooted.Kurtz"
 label = "Kurtz: positive coefficients with $a_k^2 > 4 a_{k-1} a_{k+1}$ give real roots"
+
+[[theorems]]
+name = "RealRooted.riemannHypothesis_iff_riemannXiJensenPolynomial_splits"
+module = "RealRooted.RiemannHypothesis"
+label = "Jensen–Pólya: the Riemann hypothesis iff all Jensen polynomials of ξ are real-rooted"
 -->
 
 <!-- realrooted-catalog-content -->
@@ -126,6 +133,15 @@ $k\ge0$, then $\sum_ka_kz^k$ is in the Laguerre–Pólya class.
 **Theorem (Kurtz).** [@Kurtz1992] Let $\sum_{k=0}^na_kx^k$ have degree $n\ge2$, with $a_k>0$
 for $0\le k\le n$ and $a_k^2>4a_{k-1}a_{k+1}$ for $0<k<n$. Then all its roots are real.
 
+**Theorem (Jensen–Pólya criterion).** [@Jensen1913] Let $\xi$ be the Riemann xi function,
+$\gamma(k)=k!\,\xi^{(2k)}(1/2)/(2k)!$ and
+$J_{d,n}(x)=\sum_{k=0}^d\binom dk\gamma(n+k)x^k$. The Riemann hypothesis holds if and only
+if every $J_{d,n}$ has only real zeros. This is an equivalence and does not decide the Riemann
+hypothesis. The function $\Theta$ with $\Theta(z^2)=\xi(1/2+z)$ has Taylor coefficients
+$\gamma(k)/k!$, and the Riemann hypothesis says exactly that $\Theta$ is in the
+Laguerre–Pólya class; see C. O'Sullivan,
+[arXiv:2007.13582](https://arxiv.org/abs/2007.13582).
+
 ## Use
 
 Type I functions are the exponential generating functions of PF multiplier sequences in the
@@ -144,7 +160,8 @@ satisfy Kurtz's strict inequalities and approximate the series on every disc.
 
 ## References
 
-[@SchurPolya1914]; [@Levin1964, Ch. VIII]; [@Hutchinson1923]; [@Kurtz1992]. See also
+[@SchurPolya1914]; [@Levin1964, Ch. VIII]; [@Hutchinson1923]; [@Kurtz1992]; [@Jensen1913];
+C. O'Sullivan, [arXiv:2007.13582](https://arxiv.org/abs/2007.13582). See also
 [Kurtz's theorem](sf:kurtzTheorem) on symmetricfunctions.com.
 <!-- /realrooted-catalog-content -->
 -/

@@ -81,6 +81,11 @@ module = "RealRooted.BrandenVecchi.ChowInfinitePF"
 label = "Pólya frequency generating series give Pólya frequency Chow polynomials"
 
 [[theorems]]
+name = "RealRooted.BrandenVecchi.IsReflectionInterlacingSeq.chowRowTransform"
+module = "RealRooted.BrandenVecchi.ChowRowTransform"
+label = "Brändén–Vecchi: the Chow row transform preserves reflection interlacing"
+
+[[theorems]]
 objects = ["Chow polynomials of simplicial posets"]
 name = "RealRooted.HosterStump.isRealRooted_chowOfFlagH_flagH"
 module = "RealRooted.HosterStump.PosetChow"
@@ -91,6 +96,11 @@ objects = ["Augmented Chow polynomials of simplicial posets"]
 name = "RealRooted.HosterStump.isRealRooted_augChowOfFlagH_flagH"
 module = "RealRooted.HosterStump.PosetChow"
 label = "The augmented Chow polynomial of such a poset is real-rooted"
+
+[[theorems]]
+name = "RealRooted.HosterStump.isRealRooted_chowOfFlagH_dualFlagH_flagH"
+module = "RealRooted.HosterStump.PosetChow"
+label = "Hoster–Stump: the dual Chow polynomial of such a poset is real-rooted"
 
 [[theorems]]
 name = "RealRooted.HosterStump.strictInterl_chowOfFlagH_dualFlagH_augChowOfFlagH_flagH"
@@ -171,7 +181,13 @@ matrix.
 ## Proof
 
 Brändén and Vecchi resolve a totally nonnegative matrix by Whitney elimination, as on the
-[Brändén–Saud Leite page](rr:branden-leite). Hoster and Stump write the $\gamma$-polynomials of
+[Brändén–Saud Leite page](rr:branden-leite). Call a list $f_0,\dots,f_m$ of polynomials of
+degree at most $n$ *reflection interlacing* if
+$f_0,\dots,f_m,x^nf_m(1/x),\dots,x^nf_0(1/x)$ is an interlacing sequence of polynomials with
+nonnegative coefficients, each zero or real-rooted. The key step
+[@BrandenVecchi2025x, Thm. 4.13] is that with $s=f_0+\dots+f_m$, the list
+$g_0,\dots,g_{m+1}$ with $g_k=x\,S_n(s)+\sum_{j\ge k}f_j$ is then reflection interlacing
+for the bound $n+1$. Hoster and Stump write the $\gamma$-polynomials of
 the three Chow polynomials through refined descent polynomials, using Stanley's formula for the
 flag $h$-vector, and prove interlacing relations between them. Binder and Vecchi write
 $\underline H^i_{r,n}$ as a reversed derangement transform and the augmented variant as a

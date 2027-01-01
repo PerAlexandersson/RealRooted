@@ -70,6 +70,11 @@ module = "RealRooted.GraceWalshSzego"
 label = "Grace–Walsh–Szegő coincidence theorem for closed disks"
 
 [[theorems]]
+name = "RealRooted.exists_eval_const_eq_of_mem_ball"
+module = "RealRooted.GraceWalshSzego"
+label = "Grace–Walsh–Szegő coincidence theorem for open disks"
+
+[[theorems]]
 name = "RealRooted.exists_eval_const_eq_of_im_div_pos"
 module = "RealRooted.GraceWalshSzego"
 label = "Coincidence theorem for open half-planes"
@@ -111,9 +116,9 @@ $k$th elementary symmetric polynomial. Its diagonal $z_1=\dots=z_n=z$ is $p(z)$.
 **Theorem (Grace–Walsh–Szegő).** [@Walsh1922; @Szego1922] Let $P\in\mathbb C[z_1,\dots,z_n]$
 be symmetric and multiaffine, with diagonal $p$. Then $P=\operatorname{Pol}_n(p)$, and $P$ is
 stable if and only if $p$ has no zero in the open upper half-plane. If $P$ is real, then $P$ is
-real stable if and only if $p$ is nonzero and real-rooted. Moreover, if $C$ is a disk or a
-half-plane, then for all $\zeta_1,\dots,\zeta_n\in C$ there is $\zeta\in C$ with
-$P(\zeta_1,\dots,\zeta_n)=P(\zeta,\dots,\zeta)$.
+real stable if and only if $p$ is nonzero and real-rooted. Moreover, if $C$ is an open or
+closed disk or an open half-plane, then for all $\zeta_1,\dots,\zeta_n\in C$ there is
+$\zeta\in C$ with $P(\zeta_1,\dots,\zeta_n)=P(\zeta,\dots,\zeta)$.
 
 **Theorem (blockwise polarization).** Replace each variable $z_i$ of $P$, of degree at most
 $\kappa_i$ in $z_i$, by $\kappa_i$ new variables and polarize in each block. The result is

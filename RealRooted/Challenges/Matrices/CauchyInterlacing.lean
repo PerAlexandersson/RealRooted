@@ -1,6 +1,7 @@
 module
 
 import RealRooted.CauchyInterlacing
+import RealRooted.CauchyInterlacing.Converse
 import RealRooted.CauchyInterlacing.Polynomial
 import RealRooted.CauchyInterlacing.PseudoSimilarity
 import RealRooted.CauchyInterlacing.RankOne
@@ -20,8 +21,8 @@ references = [
   "Fisk2005x",
   "Godsil2017",
 ]
-authors = ["Cauchy", "Fischer", "Courant", "Weyl", "Fisk"]
-years = [1905, 1920, 2005]
+authors = ["Cauchy", "Fischer", "Courant", "Weyl", "Fisk", "Ricardo S. Leite", "Tomei"]
+years = [1905, 1920, 2005, 2021]
 
 [[definitions]]
 name = "RealRooted.sortedEigenvalues"
@@ -46,6 +47,11 @@ property = "interlacing"
 name = "RealRooted.principalSubmatrix_charpoly_interlaces"
 module = "RealRooted.CauchyInterlacing.Polynomial"
 label = "Characteristic polynomials of a principal submatrix interlace"
+
+[[theorems]]
+name = "RealRooted.exists_hermitian_sortedEigenvalues_eq_of_interlace"
+module = "RealRooted.CauchyInterlacing.Converse"
+label = "Leite–Tomei: every interlacing spectrum is attained by a Hermitian bordering"
 
 [[theorems]]
 name = "RealRooted.courant_fischer"
@@ -115,6 +121,13 @@ $$
 $$
 If $A$ is real symmetric, then $\chi_{A'}\ll\chi_A$ for the characteristic polynomials.
 
+**Theorem (Leite–Tomei, converse).** Let $\nu_0,\dots,\nu_N$ be real numbers with
+$\nu_{k+1}\le\lambda_k\le\nu_k$ for $0\le k<N$. Then there is a Hermitian
+$(N+1)\times(N+1)$ matrix $B$ whose leading principal $N\times N$ submatrix is $A$ and whose
+eigenvalues are $\nu_0,\dots,\nu_N$. This is due to R. S. Leite and C. Tomei,
+[arXiv:2108.06285](https://arxiv.org/abs/2108.06285). The new diagonal entry of $B$ cannot
+always be chosen positive, contrary to the condition printed there.
+
 **Theorem (Weyl, rank-one update).** Let $v\in\mathbb K^N$ and $B=A+vv^*$. Then
 $\lambda_k(A)\le\lambda_k(B)$ for all $k$, and $\lambda_k(B)\le\lambda_{k-1}(A)$ for $k\ge1$.
 If $A$ is real symmetric and $v$ is real, then $\chi_A\ll\chi_B$.
@@ -151,7 +164,8 @@ for $A$ with those for $A'$ and $B$, whose Rayleigh quotients agree with or domi
 ## References
 
 [@Fischer1905; @Courant1920; @Fisk2005x], and [@Godsil2017] for the graph-theoretic
-applications. See also [Cauchy interlacing](sf:cauchyInterlacingTheorem) on
-symmetricfunctions.com.
+applications. R. S. Leite and C. Tomei, *A geometric approach to spectrum interlacing*,
+[arXiv:2108.06285](https://arxiv.org/abs/2108.06285). See also
+[Cauchy interlacing](sf:cauchyInterlacingTheorem) on symmetricfunctions.com.
 <!-- /realrooted-catalog-content -->
 -/
