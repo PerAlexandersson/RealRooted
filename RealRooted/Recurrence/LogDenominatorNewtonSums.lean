@@ -6,6 +6,7 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import RealRooted.Recurrence.CubicNewtonPowers
 import Mathlib.RingTheory.PowerSeries.Derivative
 import RealRooted.Mathlib.RingTheory.PowerSeries.LogarithmMul
+import RealRooted.Mathlib.RingTheory.PowerSeries.CoeffDerivative
 import Mathlib.Tactic
 
 /-!
@@ -34,6 +35,9 @@ the recurrence-defined `cubicNewtonSum` are the Newton sums of `cubicNewtonDenom
 noncomputable section
 
 open Polynomial
+open PowerSeries (coeffDerivative coeff_coeffDerivative coeff_iterate_coeffDerivative
+  coeffDerivative_sub coeffDerivative_neg coeffDerivative_mul coeffDerivative_C
+  coeffDerivative_X_pow coeffDerivative_pow coeffDerivative_map_C coeffDerivative_derivative)
 open scoped Nat
 
 namespace RealRooted
@@ -75,72 +79,11 @@ theorem logDenom_mul_quotient {A B : PowerSeries K} (hA : PowerSeries.constantCo
 
 /-! ### Coefficientwise differentiation in `x` -/
 
-/-- Coefficientwise derivative in `x` of a power series in `t` over `K[x]`. -/
-private def coeffDeriv (f : PowerSeries K[X]) : PowerSeries K[X] :=
-  PowerSeries.mk fun n => derivative (PowerSeries.coeff n f)
-
-private lemma coeff_coeffDeriv (f : PowerSeries K[X]) (n : ℕ) :
-    PowerSeries.coeff n (coeffDeriv f) = derivative (PowerSeries.coeff n f) :=
-  PowerSeries.coeff_mk _ _
-
-private lemma coeffDeriv_sub (f g : PowerSeries K[X]) :
-    coeffDeriv (f - g) = coeffDeriv f - coeffDeriv g := by
-  refine PowerSeries.ext fun n => ?_
-  simp [coeff_coeffDeriv]
-
-private lemma coeffDeriv_neg (f : PowerSeries K[X]) : coeffDeriv (-f) = -coeffDeriv f := by
-  refine PowerSeries.ext fun n => ?_
-  simp [coeff_coeffDeriv]
-
-private lemma coeffDeriv_mul (f g : PowerSeries K[X]) :
-    coeffDeriv (f * g) = coeffDeriv f * g + f * coeffDeriv g := by
-  refine PowerSeries.ext fun n => ?_
-  simp only [coeff_coeffDeriv, map_add, PowerSeries.coeff_mul, derivative_sum, derivative_mul,
-    Finset.sum_add_distrib]
-
-private lemma coeffDeriv_C (p : K[X]) :
-    coeffDeriv (PowerSeries.C p) = PowerSeries.C (derivative p) := by
-  refine PowerSeries.ext fun n => ?_
-  simp only [coeff_coeffDeriv, PowerSeries.coeff_C]
-  split_ifs <;> simp
-
-private lemma coeffDeriv_X_pow (k : ℕ) : coeffDeriv (PowerSeries.X ^ k : PowerSeries K[X]) = 0 := by
-  refine PowerSeries.ext fun n => ?_
-  simp only [coeff_coeffDeriv, PowerSeries.coeff_X_pow, map_zero]
-  split_ifs <;> simp
-
-private lemma coeffDeriv_map (A : PowerSeries K) : coeffDeriv (PowerSeries.map C A) = 0 := by
-  refine PowerSeries.ext fun n => ?_
-  simp [coeff_coeffDeriv, PowerSeries.coeff_map]
-
-private lemma coeffDeriv_pow (f : PowerSeries K[X]) (k : ℕ) :
-    coeffDeriv (f ^ (k + 1)) = PowerSeries.C (C ((k : K) + 1)) * f ^ k * coeffDeriv f := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, coeffDeriv_mul, ih]
-    push_cast
-    simp only [map_add, map_one]
-    ring
-
-/-- Coefficientwise `x`-differentiation commutes with `t`-differentiation. -/
-private lemma coeffDeriv_derivative (f : PowerSeries K[X]) :
-    coeffDeriv (PowerSeries.derivative f) = PowerSeries.derivative (coeffDeriv f) := by
-  refine PowerSeries.ext fun n => ?_
-  simp [coeff_coeffDeriv, PowerSeries.coeff_derivative, derivative_mul]
-
-private lemma coeff_iterate_coeffDeriv (f : PowerSeries K[X]) (k n : ℕ) :
-    PowerSeries.coeff n (coeffDeriv^[k] f) = derivative^[k] (PowerSeries.coeff n f) := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', coeff_coeffDeriv, ih]
-
 /-- `∂_x D = -t ^ s B`. -/
 private lemma coeffDeriv_logDenom (A B : PowerSeries K) (s : ℕ) :
-    coeffDeriv (logDenom A B s) = -(PowerSeries.X ^ s * PowerSeries.map C B) := by
-  simp only [logDenom, coeffDeriv_sub, coeffDeriv_mul, coeffDeriv_map, coeffDeriv_C,
-    coeffDeriv_X_pow, derivative_X, map_one]
+    coeffDerivative (logDenom A B s) = -(PowerSeries.X ^ s * PowerSeries.map C B) := by
+  simp only [logDenom, coeffDerivative_sub, coeffDerivative_mul, coeffDerivative_map_C,
+    coeffDerivative_C, coeffDerivative_X_pow, derivative_X, map_one]
   ring
 
 /-! ### The two derivative identities -/
@@ -148,9 +91,9 @@ private lemma coeffDeriv_logDenom (A B : PowerSeries K) (s : ℕ) :
 /-- `∂_x (B / D) = t ^ s (B / D) ^ 2`. -/
 private lemma coeffDeriv_quotient {A B : PowerSeries K} (hA : PowerSeries.constantCoeff A = 1)
     {s : ℕ} (hs : 1 ≤ s) {G : PowerSeries K[X]} (hG : logDenom A B s * G = PowerSeries.map C B) :
-    coeffDeriv G = PowerSeries.X ^ s * G ^ 2 := by
-  have h := congrArg coeffDeriv hG
-  rw [coeffDeriv_mul, coeffDeriv_logDenom, coeffDeriv_map] at h
+    coeffDerivative G = PowerSeries.X ^ s * G ^ 2 := by
+  have h := congrArg coeffDerivative hG
+  rw [coeffDerivative_mul, coeffDeriv_logDenom, coeffDerivative_map_C] at h
   apply (isUnit_logDenom hA hs).mul_left_cancel
   linear_combination h - PowerSeries.X ^ s * G * hG
 
@@ -158,17 +101,17 @@ private lemma coeffDeriv_quotient {A B : PowerSeries K} (hA : PowerSeries.consta
 private lemma coeffDeriv_neg_logOf [CharZero K] {A B : PowerSeries K}
     (hA : PowerSeries.constantCoeff A = 1)
     {s : ℕ} (hs : 1 ≤ s) {G : PowerSeries K[X]} (hG : logDenom A B s * G = PowerSeries.map C B) :
-    coeffDeriv (-PowerSeries.logOf (logDenom A B s)) = PowerSeries.X ^ s * G := by
+    coeffDerivative (-PowerSeries.logOf (logDenom A B s)) = PowerSeries.X ^ s * G := by
   have hD1 := constantCoeff_logDenom (B := B) hA hs
   have : HasUniqueDiv K[X] := .of_module_rat K[X]
   set D := logDenom A B s
-  rw [coeffDeriv_neg, neg_eq_iff_eq_neg]
+  rw [coeffDerivative_neg, neg_eq_iff_eq_neg]
   apply PowerSeries.derivative.ext
-  · rw [← coeffDeriv_derivative]
+  · rw [← coeffDerivative_derivative]
     apply (isUnit_logDenom (B := B) hA hs).mul_left_cancel
     have h1 := PowerSeries.mul_derivative_logOf D hD1
-    have h2 := congrArg coeffDeriv h1
-    rw [coeffDeriv_mul, coeffDeriv_logDenom, coeffDeriv_derivative D, coeffDeriv_logDenom]
+    have h2 := congrArg coeffDerivative h1
+    rw [coeffDerivative_mul, coeffDeriv_logDenom, coeffDerivative_derivative D, coeffDeriv_logDenom]
       at h2
     have h3 := congrArg PowerSeries.derivative hG
     simp only [map_neg, Derivation.leibniz, smul_eq_mul] at h2 h3 ⊢
@@ -176,7 +119,7 @@ private lemma coeffDeriv_neg_logOf [CharZero K] {A B : PowerSeries K}
       (PowerSeries.derivative (PowerSeries.X ^ s : PowerSeries K[X]) -
         PowerSeries.X ^ s * PowerSeries.derivative (PowerSeries.logOf D)) * hG +
       PowerSeries.X ^ s * G * h1
-  · rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_coeffDeriv,
+  · rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_coeffDerivative,
       PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.constantCoeff_logOf hD1]
     simp [zero_pow (show s ≠ 0 by lia)]
 
@@ -184,14 +127,14 @@ private lemma coeffDeriv_neg_logOf [CharZero K] {A B : PowerSeries K}
 private lemma iterate_coeffDeriv_mul_quotient {A B : PowerSeries K}
     (hA : PowerSeries.constantCoeff A = 1) {s : ℕ} (hs : 1 ≤ s) {G : PowerSeries K[X]}
     (hG : logDenom A B s * G = PowerSeries.map C B) (k : ℕ) :
-    coeffDeriv^[k] (PowerSeries.X ^ s * G) =
+    coeffDerivative^[k] (PowerSeries.X ^ s * G) =
       PowerSeries.C (C (k ! : K)) * (PowerSeries.X ^ (s * (k + 1)) * G ^ (k + 1)) := by
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [Function.iterate_succ_apply', ih, coeffDeriv_mul, coeffDeriv_C, derivative_C,
-      map_zero, zero_mul, zero_add, coeffDeriv_mul, coeffDeriv_X_pow, zero_mul, zero_add,
-      coeffDeriv_pow, coeffDeriv_quotient hA hs hG]
+    rw [Function.iterate_succ_apply', ih, coeffDerivative_mul, coeffDerivative_C, derivative_C,
+      map_zero, zero_mul, zero_add, coeffDerivative_mul, coeffDerivative_X_pow, zero_mul, zero_add,
+      coeffDerivative_pow, coeffDeriv_quotient hA hs hG]
     push_cast [Nat.factorial_succ]
     simp only [map_mul, map_add, map_one, map_natCast]
     ring
@@ -208,7 +151,7 @@ theorem iterate_derivative_logNewtonSum [CharZero K] {A B : PowerSeries K}
     derivative^[r] (logNewtonSum (logDenom A B s) (m + s * r)) =
       C (((m + s * r : ℕ) : K) * ((r - 1) ! : K)) * PowerSeries.coeff m (G ^ r) := by
   obtain ⟨k, rfl⟩ : ∃ k, r = k + 1 := ⟨r - 1, by lia⟩
-  have h := coeff_iterate_coeffDeriv (-PowerSeries.logOf (logDenom A B s)) (k + 1)
+  have h := coeff_iterate_coeffDerivative (-PowerSeries.logOf (logDenom A B s)) (k + 1)
     (m + s * (k + 1))
   rw [Function.iterate_succ_apply, coeffDeriv_neg_logOf hA hs hG,
     iterate_coeffDeriv_mul_quotient hA hs hG, PowerSeries.coeff_C_mul,
