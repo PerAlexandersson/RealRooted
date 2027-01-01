@@ -164,18 +164,13 @@ theorem multisetPolynomial_roots_nonpos (bounds : Multiset ℕ) :
 /-- Reflect the Euler derivative comparison to obtain the weak polar comparison. -/
 private theorem interl_polarTheta_self {p : ℝ[X]} (hp : IsPFPolynomial p)
     {h : ℕ} (hd : p.natDegree ≤ h) : Interl (polarTheta h p) p := by
-  let q := reciprocalShift h p
-  have hq : IsPFPolynomial q := hp.reciprocalShift hd
-  have hqd : q.natDegree ≤ h := (natDegree_reflect_le).trans (max_le le_rfl hd)
-  have htheta : Interl q (theta q) := by
-    exact interl_mul_X_of_interl hq.derivative_interl_self
-      hq.hasNonnegCoeffs.derivative hq.hasNonnegCoeffs
-  have hswap := reciprocalShift_reverses_interl hq (theta_preserves_pf hq)
-    hqd ((natDegree_theta_le q).trans hqd) htheta
-  change Interl (reciprocalShift h (theta (reciprocalShift h p)))
-    (reciprocalShift h (reciprocalShift h p)) at hswap
-  rw [← polarTheta_eq_reciprocalShift_theta_reciprocalShift h p hd] at hswap
-  simpa only [reciprocalShift, reflect_reflect] using hswap
+  have hq := hp.reciprocalShift hd
+  have hqd : (reciprocalShift h p).natDegree ≤ h := natDegree_reflect_le.trans (max_le le_rfl hd)
+  rw [polarTheta_eq_reciprocalShift_theta_reciprocalShift h p hd]
+  simpa only [reciprocalShift, reflect_reflect] using reciprocalShift_reverses_interl hq
+    (theta_preserves_pf hq) hqd ((natDegree_theta_le _).trans hqd)
+    (interl_mul_X_of_interl hq.derivative_interl_self hq.hasNonnegCoeffs.derivative
+      hq.hasNonnegCoeffs)
 
 /-- A degree-bounded PF input precedes its nonnegative binomial step. -/
 theorem interl_binomialStep {p : ℝ[X]} (hp : IsPFPolynomial p)

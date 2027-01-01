@@ -157,12 +157,9 @@ theorem integral_momentMeasure {f : ℝ → ℝ} (hf : Continuous f) :
         8 / Real.pi * (Real.cos b ^ 2 / (1 + 4 * Real.cos b ^ 2)) *
           f (2 / Real.sqrt 5 * Real.sin b) := by
   have hi := ChebyshevTransform.integrable_of_continuous momentMeasure_ae_mem hf
-  have hia := hi.mono_measure (show ENNReal.ofReal atomMass • Measure.dirac 1 ≤
-    momentMeasure from Measure.le_add_right le_rfl)
-  have hic := hi.mono_measure (show continuousMeasure ≤ momentMeasure from
-    Measure.le_add_left le_rfl)
-  rw [momentMeasure, integral_add_measure hia hic, integral_smul_measure,
-    integral_dirac, ENNReal.toReal_ofReal (by linarith [atomMass_ge] : 0 ≤ atomMass),
+  rw [momentMeasure, integral_add_measure (hi.mono_measure (Measure.le_add_right le_rfl))
+      (hi.mono_measure (Measure.le_add_left le_rfl)), integral_smul_measure, integral_dirac,
+    ENNReal.toReal_ofReal (by linarith [atomMass_ge] : 0 ≤ atomMass),
     smul_eq_mul, continuousMeasure_integral, integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le radius_pos.le, integral_density hf]
 

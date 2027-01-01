@@ -65,15 +65,12 @@ private lemma interl_sum4_right {p q₁ q₂ q₃ q₄ : ℝ[X]} {a₁ a₂ a₃
     (n₁ : HasNonnegCoeffs q₁) (n₂ : HasNonnegCoeffs q₂) (n₃ : HasNonnegCoeffs q₃)
     (n₄ : HasNonnegCoeffs q₄) (ha₁ : 0 ≤ a₁) (ha₂ : 0 ≤ a₂) (ha₃ : 0 ≤ a₃) (ha₄ : 0 ≤ a₄) :
     Interl p (C a₁ * q₁ + C a₂ * q₂ + C a₃ * q₃ + C a₄ * q₄) := by
-  have n₁₂ : HasNonnegCoeffs (C a₁ * q₁ + C a₂ * q₂) :=
-    (hasNonnegCoeffs_C_mul ha₁ n₁).add (hasNonnegCoeffs_C_mul ha₂ n₂)
-  have n₁₂₃ : HasNonnegCoeffs (C a₁ * q₁ + C a₂ * q₂ + C a₃ * q₃) :=
-    n₁₂.add (hasNonnegCoeffs_C_mul ha₃ n₃)
-  have s₁₂ := interl_nonneg_combo_right_of_common_left_of_nonneg h₁ h₂ n₁ n₂ ha₁ ha₂
-  have s₁₂₃ := interl_add_right_of_common_left_of_nonneg s₁₂
-    (h₃.C_mul_right_of_nonneg ha₃) n₁₂ (hasNonnegCoeffs_C_mul ha₃ n₃)
-  exact interl_add_right_of_common_left_of_nonneg s₁₂₃
-    (h₄.C_mul_right_of_nonneg ha₄) n₁₂₃ (hasNonnegCoeffs_C_mul ha₄ n₄)
+  have n₁₂ := (hasNonnegCoeffs_C_mul ha₁ n₁).add (hasNonnegCoeffs_C_mul ha₂ n₂)
+  have n₃ := hasNonnegCoeffs_C_mul ha₃ n₃
+  exact interl_add_right_of_common_left_of_nonneg (interl_add_right_of_common_left_of_nonneg
+    (interl_nonneg_combo_right_of_common_left_of_nonneg h₁ h₂ n₁ n₂ ha₁ ha₂)
+    (h₃.C_mul_right_of_nonneg ha₃) n₁₂ n₃) (h₄.C_mul_right_of_nonneg ha₄) (n₁₂.add n₃)
+    (hasNonnegCoeffs_C_mul ha₄ n₄)
 
 /-- The step with nonzero `r`: the output is `(r, L, N)` with `N = a L + b X r +
 (c - a l) X p + d X u`, and `r`, `L` are both common left interleavers of the four summands. -/

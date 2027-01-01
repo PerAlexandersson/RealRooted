@@ -341,13 +341,10 @@ theorem hasStableRankOneRepresentation_of_preserves_of_shiftedBox_eq_zero
     {W : σ → ℂ} (hperturb : HasShiftedBoxPerturbations κ W)
     (hzero : T (shiftedBoxPolynomial κ W) = 0) :
     HasStableRankOneRepresentation κ T := by
-  apply hasStableRankOneRepresentation_of_range_stableOrZero
-  intro f
+  refine hasStableRankOneRepresentation_of_range_stableOrZero fun f => ?_
   obtain ⟨ε, hε, hstable⟩ := hperturb f
-  have hout := hT (shiftedBoxPolynomial κ W + ε • f) hstable
-  have hscaled : MvUpperHalfPlaneStableOrZero (ε • T f) := by
-    simpa [map_add, map_smul, hzero] using hout
-  exact mvUpperHalfPlaneStableOrZero_of_smul hε hscaled
+  refine mvUpperHalfPlaneStableOrZero_of_smul hε ?_
+  simpa [map_add, map_smul, hzero] using hT _ hstable
 
 /-- The complete necessity implication, reduced to the robust perturbation
 lemma for upper-half-plane shifted boxes. -/

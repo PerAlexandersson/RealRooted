@@ -50,14 +50,11 @@ theorem interiorRow_next_eval_neg_pos {n : ℕ} (hn : 8 ≤ n)
     0 < (interiorRow (n + 1)).eval (-t) := by
   obtain ⟨ha, -, -, hratio⟩ := interiorRow_coefficient_bounds hn
   have ha' := (interiorRow_coefficient_bounds (n := n + 1) (by lia)).1
-  have hta : t * (interiorRow n).coeff 0 ≤ 2 := (le_div_iff₀ ha).mp htbound
-  have hprod := mul_le_mul_of_nonneg_left hratio ht.le
-  have hw : t * (interiorRow (n + 1)).coeff 0 ≤ 21 / 5 := by nlinarith only [hta, hprod]
+  have hw : t * (interiorRow (n + 1)).coeff 0 ≤ 21 / 5 := by
+    nlinarith only [(le_div_iff₀ ha).mp htbound, mul_le_mul_of_nonneg_left hratio ht.le]
   have he := interiorRow_mul_eval_neg_ge (n := n + 1) (by lia) hs ht.le hw
-  have hleft : 0 < t * (interiorRow (n + 1)).coeff 0 *
-      (1 - (4 / 25 : ℝ) * (t * (interiorRow (n + 1)).coeff 0)) :=
-    mul_pos (mul_pos ht ha') (by linarith)
-  nlinarith only [he, hleft, ht]
+  nlinarith only [he, ht, mul_pos (mul_pos ht ha') (show 0 < 1 - (4 / 25 : ℝ) *
+    (t * (interiorRow (n + 1)).coeff 0) by linarith)]
 
 /-- The new lower endpoint lies inside the old upper endpoint. -/
 theorem amplitudeDomain_nonempty {n : ℕ} (hn : 8 ≤ n) :

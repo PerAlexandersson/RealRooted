@@ -36,17 +36,11 @@ private lemma interleaves_map_neg {ss rs : List ℝ}
 private lemma interlaces_reverse_map_neg {ss rs : List ℝ}
     (h : ListInterlaces ss rs) (hlen : ss.length + 1 = rs.length) :
     ListInterlaces (ss.map Neg.neg).reverse (rs.map Neg.neg).reverse := by
-  have hi := interleaves_of_listInterlaces_of_length hlen h
-  have him := interleaves_map_neg hi
+  have him := interleaves_map_neg (interleaves_of_listInterlaces_of_length hlen h)
   have hlen' : (ss.map Neg.neg).length + 1 = (rs.map Neg.neg).length := by simpa using hlen
-  change List.Interleaves (Function.swap (fun x y : ℝ => x ≤ y))
-      (ss.map Neg.neg) (rs.map Neg.neg) at him
-  have hir := (List.interleaves_reverse_reverse_of_length_eq_length_add_one
-    (r := fun x y : ℝ => x ≤ y) hlen').2 him
-  have hlen'' : ((ss.map Neg.neg).reverse).length + 1 =
-      ((rs.map Neg.neg).reverse).length := by
-    simpa using hlen
-  exact listInterlaces_of_interleaves_of_length hlen'' hir
+  exact listInterlaces_of_interleaves_of_length (by simpa using hlen)
+    ((List.interleaves_reverse_reverse_of_length_eq_length_add_one
+      (r := fun x y : ℝ => x ≤ y) hlen').2 him)
 
 /-- Reflection through the origin preserves legacy interlacing. -/
 lemma interlaces_comp_neg_X {g f : ℝ[X]} (h : Interlaces g f) :
