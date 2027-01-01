@@ -10,6 +10,8 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Multiset.Sort
 import RealRooted.Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Tactic
+import Mathlib.Topology.Algebra.Polynomial
+import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Roots of splitting polynomials
@@ -34,13 +36,27 @@ point from their root counts, for instance when proving interlacing.
   two non-root points forces `p.eval x * q.eval y < 0`.
 * `Polynomial.Splits.even_intCard_roots_gt_sub_iff_eval_pos_iff`: two such polynomials have the
   same sign at a common non-root `x` iff the difference of their root counts above `x` is even.
+* `Polynomial.exists_isRoot_Ioo_of_eval_mul_neg`: a strict sign change of a real polynomial
+  forces a root in between (the intermediate value theorem).
 -/
 
 public section
 
 noncomputable section
 
+/-- Two consecutive values of an alternating sign pattern have opposite signs. -/
+theorem mul_neg_of_neg_one_pow_mul_pos {a b : ℝ} {n : ℕ}
+    (ha : 0 < (-1 : ℝ) ^ n * a) (hb : 0 < (-1 : ℝ) ^ (n + 1) * b) : a * b < 0 := by
+  rcases neg_one_pow_eq_or ℝ n with h | h <;> simp only [h, pow_succ] at ha hb <;> nlinarith
+
 namespace Polynomial
+
+/-- A real polynomial with strictly opposite signs at `a < b` has a root in `Set.Ioo a b`. -/
+theorem exists_isRoot_Ioo_of_eval_mul_neg {p : ℝ[X]} {a b : ℝ} (hab : a < b)
+    (hsign : p.eval a * p.eval b < 0) : ∃ c ∈ Set.Ioo a b, p.IsRoot c := by
+  rcases mul_neg_iff.mp hsign with ⟨ha, hb⟩ | ⟨ha, hb⟩
+  · exact intermediate_value_Ioo' hab.le p.continuous.continuousOn ⟨hb, ha⟩
+  · exact intermediate_value_Ioo hab.le p.continuous.continuousOn ⟨ha, hb⟩
 
 /-- The length of a list representing all roots of a splitting polynomial is
 its natural degree. -/

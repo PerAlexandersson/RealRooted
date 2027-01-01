@@ -78,21 +78,8 @@ theorem interlaces_of_one_add_X_positive_coeff_with_base
   have hpos (n : ℕ) : HasPosLeadingCoeff (P n) :=
     (hnn n).pos_leadingCoeff fun h => by simpa [h] using heval0 n
   have hdeg_succ (n : ℕ) : (P n).natDegree + 1 = (P (n + 1)).natDegree := by simp_all
-  have hno : ∀ n, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r := by
-    intro n
-    induction n with
-    | zero => simp_all
-    | succ n ih =>
-      intro r hr1 hr0
-      have hev : (P (n + 2)).eval r =
-          (1 + r) * (P (n + 1)).eval r + (c n * r) * (P n).eval r := by simp_all
-      rw [IsRoot] at hr1 hr0
-      rcases (by simpa [hr0, hr1, (hc_pos n).ne'] using hev : r = 0 ∨ (P n).eval r = 0)
-        with rfl | hev
-      · simp [heval0] at hr0
-      · exact ih r hr0 hev
   exact (RealRooted.LiuWang.strictInterl_current_one_add_X_positive_t_lag_sequence
-    (c := c) hbase hpos hnn (fun n => le_of_lt (hc_pos n)) hrec hdeg_succ hno n).toInterlaces
+    (c := c) hbase hpos hnn (fun n => le_of_lt (hc_pos n)) hrec hdeg_succ n).toInterlaces
       (hdeg_succ n)
 
 theorem interlaces_of_one_add_X_positive_coeff

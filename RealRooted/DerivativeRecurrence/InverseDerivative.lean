@@ -13,6 +13,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Mathlib.Topology.Order.MonotoneContinuity
+import Mathlib.Order.Fin.Tuple
 import Mathlib.Analysis.Calculus.LocalExtr.Rolle
 import Mathlib.Topology.Algebra.Order.Polynomial
 import Mathlib.Topology.Algebra.Polynomial
@@ -569,58 +570,29 @@ theorem exists_interlacing_pos_roots_num_succ {θ : ℝ} {a lam : Fin k → ℝ}
       div_ne_zero (neg_ne_zero.mpr (eval_quadA_pos hθ hθ2 v).ne')
         (mul_pos (Real.rpow_pos_of_pos hv θ) hv).ne'
     exact (derivFn_eq_zero_iff a hθ hθ2 hlam hv (n + 1)).mp ((mul_eq_zero.mp h).resolve_left hS)
-  have hlower : ∀ j : Fin (n + 1), ∃ lo, 0 ≤ lo ∧ Tendsto G (𝓝[>] lo) (𝓝 0) ∧
-      (∀ i : Fin n, i.castSucc < j → z i ≤ lo) ∧ (∀ i : Fin n, j ≤ i.castSucc → lo < z i) := by
-    intro j
-    rcases Nat.eq_zero_or_pos j.val with hj | hj
-    · refine ⟨0, le_rfl, tendsto_derivFn_nhdsGT_zero a lam hθ n, fun i hi ↦ ?_,
-        fun i _ ↦ hzpos i⟩
-      rw [Fin.lt_def] at hi
-      simp only [Fin.val_castSucc] at hi
-      lia
-    · have hjn : j.val - 1 < n := by have := j.isLt; lia
-      refine ⟨z ⟨j.val - 1, hjn⟩, (hzpos _).le, (hGlim _).mono_left nhdsWithin_le_nhds,
-        fun i hi ↦ hz.monotone ?_, fun i hi ↦ hz ?_⟩
-      · rw [Fin.lt_def] at hi
-        simp only [Fin.val_castSucc] at hi
-        rw [Fin.le_def]
-        simp only
-        lia
-      · rw [Fin.le_def] at hi
-        simp only [Fin.val_castSucc] at hi
-        rw [Fin.lt_def]
-        simp only
-        lia
-  have hw : ∀ j : Fin (n + 1), ∃ w, 0 < w ∧ G' w = 0 ∧
-      (∀ i : Fin n, i.castSucc < j → z i < w) ∧ (∀ i : Fin n, j ≤ i.castSucc → w < z i) := by
-    intro j
-    obtain ⟨lo, hlo0, hlo, hloz, hlozz⟩ := hlower j
-    by_cases hjn : j.val = n
-    · obtain ⟨c, hc, hc0⟩ := exists_hasDerivAt_eq_zero_Ioi hlo
-        (tendsto_derivFn_atTop hk hθ2 ha hlam n) fun x hx ↦ hG x (hlo0.trans_lt hx)
-      refine ⟨c, hlo0.trans_lt hc, hc0, fun i hi ↦ (hloz i hi).trans_lt hc, fun i hi ↦ ?_⟩
-      rw [Fin.le_def] at hi
-      simp only [Fin.val_castSucc] at hi
-      have := i.isLt
-      lia
-    · have hjn' : j.val < n := by have := j.isLt; lia
-      set i₁ : Fin n := ⟨j.val, hjn'⟩
-      have hji : j ≤ i₁.castSucc := by rw [Fin.le_def]; simp [i₁]
-      obtain ⟨c, hc, hc0⟩ := exists_hasDerivAt_eq_zero' (hlozz i₁ hji) hlo
-        ((hGlim i₁).mono_left nhdsWithin_le_nhds) fun x hx ↦ hG x (hlo0.trans_lt hx.1)
-      refine ⟨c, hlo0.trans_lt hc.1, hc0, fun i hi ↦ (hloz i hi).trans_lt hc.1,
-        fun i hi ↦ hc.2.trans_le (hz.monotone ?_)⟩
-      rw [Fin.le_def] at hi ⊢
-      simpa [i₁] using hi
-  choose w hwpos hw0 hwlo hwhi using hw
-  refine ⟨w, fun j₁ j₂ h ↦ ?_, fun j ↦ ⟨hwpos j, hcrit _ (hwpos j) (hw0 j)⟩,
-    fun i ↦ ⟨hwhi _ i le_rfl, hwlo _ i (Fin.castSucc_lt_succ ..)⟩⟩
-  have hj : j₁.val < n := by have := j₂.isLt; rw [Fin.lt_def] at h; lia
-  refine (hwhi j₁ ⟨j₁.val, hj⟩ ?_).trans (hwlo j₂ ⟨j₁.val, hj⟩ ?_)
-  · rw [Fin.le_def]
-    simp
-  · rw [Fin.lt_def] at h ⊢
-    simpa using h
+  -- Rolle's theorem on `(0, z 0), (z 0, z 1), …, (z (n - 1), ∞)`, with lower endpoints `e`.
+  let e : Fin (n + 1) → ℝ := Fin.cons 0 z
+  have he : StrictMono e := Fin.strictMono_cons.2 ⟨hzpos, hz⟩
+  have he0 (j : Fin (n + 1)) : 0 ≤ e j := by
+    refine Fin.cases ?_ (fun i ↦ ?_) j <;> simp [e, (hzpos _).le]
+  have helim (j : Fin (n + 1)) : Tendsto G (𝓝[>] e j) (𝓝 0) := by
+    refine Fin.cases ?_ (fun i ↦ ?_) j
+    · simpa [e] using tendsto_derivFn_nhdsGT_zero a lam hθ n
+    · simpa [e] using (hGlim i).mono_left nhdsWithin_le_nhds
+  have hw (j : Fin (n + 1)) : ∃ w, e j < w ∧ G' w = 0 ∧ ∀ i : Fin n, j = i.castSucc → w < z i := by
+    refine Fin.lastCases ?_ (fun i ↦ ?_) j
+    · obtain ⟨c, hc, hc0⟩ := exists_hasDerivAt_eq_zero_Ioi (helim _)
+        (tendsto_derivFn_atTop hk hθ2 ha hlam n) fun x hx ↦ hG x ((he0 _).trans_lt hx)
+      exact ⟨c, hc, hc0, fun i hi ↦ absurd hi (Fin.castSucc_lt_last i).ne'⟩
+    · obtain ⟨c, hc, hc0⟩ := exists_hasDerivAt_eq_zero'
+        ((he i.castSucc_lt_succ).trans_eq (Fin.cons_succ ..)) (helim _)
+        ((hGlim i).mono_left nhdsWithin_le_nhds) fun x hx ↦ hG x ((he0 _).trans_lt hx.1)
+      exact ⟨c, hc.1, hc0, fun i' hi' ↦ by rw [← Fin.castSucc_injective _ hi']; exact hc.2⟩
+  choose w hwlo hw0 hwhi using hw
+  have hwz (i : Fin n) : w i.castSucc < z i ∧ z i < w i.succ :=
+    ⟨hwhi _ i rfl, by simpa [e] using hwlo i.succ⟩
+  exact ⟨w, Fin.strictMono_iff_lt_succ.2 fun i ↦ (hwz i).1.trans (hwz i).2,
+    fun j ↦ ⟨(he0 j).trans_lt (hwlo j), hcrit _ ((he0 j).trans_lt (hwlo j)) (hw0 j)⟩, hwz⟩
 
 /-- **At least `n` positive roots** (issue #2736, Section 3): for `k ≥ 1`, `0 < θ < 2` and
 positive `aⱼ`, `λⱼ`, the numerator `T_{n+1}` has `n` distinct positive roots (Rolle's theorem

@@ -5,7 +5,7 @@ public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import RealRooted.EffectiveBKW.Phase
-import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
+public import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
 import Mathlib.Order.Fin.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -91,12 +91,8 @@ theorem splits_nodup_of_strictAnti_alternating {p : Polynomial ℝ} {J : Set ℝ
     lia
   simpa [h, zpow_add₀, zpow_mul] using hsign j.rev
 
-/-- A finite set of distinct real roots reaching the degree accounts for every root.
-This form combines arbitrary interior and exterior root certificates. -/
-theorem splits_nodup_of_card_roots_ge {p : Polynomial ℝ} (hp : p ≠ 0)
-    (s : Finset ℝ) (hs : ∀ x ∈ s, p.IsRoot x) (hdegree : p.natDegree ≤ s.card) :
-    p.Splits ∧ p.roots.Nodup ∧ p.roots.toFinset = s :=
-  Polynomial.splits_nodup_of_natDegree_le_card hp s hs hdegree
+@[deprecated (since := "2027-01-01")]
+alias splits_nodup_of_card_roots_ge := Polynomial.splits_nodup_of_natDegree_le_card
 
 /-- Disjoint root regions close a degree budget by adding their cardinalities. -/
 theorem splits_nodup_of_disjoint_roots {p : Polynomial ℝ} (hp : p ≠ 0)
@@ -109,7 +105,7 @@ theorem splits_nodup_of_disjoint_roots {p : Polynomial ℝ} (hp : p ≠ 0)
     rcases Finset.mem_union.mp hx with hx | hx
     · exact hs x hx
     · exact ht x hx
-  exact (splits_nodup_of_card_roots_ge hp (s ∪ t) hu
+  exact (Polynomial.splits_nodup_of_natDegree_le_card hp (s ∪ t) hu
     (by simpa only [Finset.card_union_of_disjoint hst] using hdegree)).imp_right And.left
 
 namespace PairExpansion

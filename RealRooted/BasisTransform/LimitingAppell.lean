@@ -3,7 +3,7 @@ module
 public import RealRooted.BasisTransform.AppellRigidity
 
 import RealRooted.BasisTransform.AppellTranslationRigidity
-import RealRooted.RootContinuity
+import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real
 import RealRooted.LaguerreSamuelson
 import RealRooted.Linear
 import RealRooted.Hadamard.Newton
@@ -251,24 +251,6 @@ private theorem rescaledBasisPower_splits
   change (C ((s ^ N)⁻¹) * G.comp (C (-(s ^ 2)) + C s * X)).Splits
   rw [← haffine, ← comp_assoc]
   exact (isRealRooted_comp_C_mul_X hshift.1 hshift.2 hs).2.C_mul _
-
-private theorem rescaledBasisPower_monic
-    {P : ℕ → ℝ[X]} (hPdeg : ∀ n, (P n).natDegree = n)
-    (hPmonic : ∀ n, (P n).Monic) (N m : ℕ) :
-    (rescaledBasisPower P N m).Monic := by
-  let s : ℝ := m + 1
-  have hs : s ≠ 0 := by positivity
-  have hin : ((X + C (s ^ 2)) ^ N : ℝ[X]).Monic := (monic_X_add_C _).pow N
-  have hG := basisTransform_monic_of_monic hPdeg hPmonic hin
-  have hd := basisTransform_natDegree_eq hPdeg (fun n => (hPmonic n).ne_zero) hin.ne_zero
-  rw [natDegree_pow, natDegree_X_add_C, mul_one] at hd
-  rw [rescaledBasisPower]
-  change (C ((s ^ N)⁻¹) *
-    (basisTransform P ((X + C (s ^ 2)) ^ N)).comp (C (-(s ^ 2)) + C s * X)).Monic
-  rw [add_comm (C (-(s ^ 2)))]
-  refine monic_C_mul_of_mul_leadingCoeff_eq_one ?_
-  rw [leadingCoeff_comp (by rw [natDegree_linear hs]; exact one_ne_zero), hG.leadingCoeff,
-    leadingCoeff_linear hs, one_mul, hd, inv_mul_cancel₀ (pow_ne_zero N hs)]
 
 private theorem rescaledBasisPower_natDegree
     {P : ℕ → ℝ[X]} (hPdeg : ∀ n, (P n).natDegree = n)
@@ -606,19 +588,6 @@ theorem limitingAppellCoefficient_one_nonneg
   have := hs.2 (2 * d 1) (by simp only [heq, roots_X_sub_C, Multiset.mem_singleton])
   linarith
 
-/-- Coefficientwise limits of monic split degree-`N` polynomials give a split
-limiting Appell polynomial. -/
-theorem limitingAppellPolynomial_splits_of_coeff_tendsto
-    {d : ℕ → ℝ} (hd₀ : d 0 = 1) {N : ℕ} {p : ℕ → ℝ[X]}
-    (hpMonic : ∀ m, (p m).Monic)
-    (hpDegree : ∀ m, (p m).natDegree = N)
-    (hpSplits : ∀ m, (p m).Splits)
-    (hcoeff : ∀ i, Tendsto (fun m ↦ (p m).coeff i) atTop
-      (nhds ((limitingAppellPolynomial d N).coeff i))) :
-    (limitingAppellPolynomial d N).Splits := by
-  exact splits_of_monic_of_coeff_tendsto (limitingAppellPolynomial_monic hd₀ N) hpMonic
-    (fun m => by rw [hpDegree, limitingAppellPolynomial_natDegree hd₀]) hpSplits hcoeff
-
 /-- A root-preserving degree-triangular monic basis has split limiting Appell
 polynomials for its canonical even differential coefficients. -/
 theorem limitingAppellPolynomial_splits_of_basisTransform
@@ -628,14 +597,10 @@ theorem limitingAppellPolynomial_splits_of_basisTransform
       (∀ r ∈ p.roots, r ≤ 0) → (basisTransform P p).Splits) (N : ℕ) :
     (limitingAppellPolynomial
       (fun j => (appellCoefficient P (2 * j)).coeff j) N).Splits := by
-  apply limitingAppellPolynomial_splits_of_coeff_tendsto
-    (d := fun j => (appellCoefficient P (2 * j)).coeff j) (N := N)
-    (coeff_zero_appellCoefficient_zero_eq_one hPdeg hPmonic)
-    (p := rescaledBasisPower P N)
-  · exact rescaledBasisPower_monic hPdeg hPmonic N
-  · exact rescaledBasisPower_natDegree hPdeg hPmonic N
-  · exact rescaledBasisPower_splits hPdeg hPmonic hpres N
-  · exact tendsto_coeff_rescaledBasisPower hPdeg hPmonic hpres N
+  exact splits_of_tendsto_coeff (l := atTop)
+    (fun m => (rescaledBasisPower_natDegree hPdeg hPmonic N m).le)
+    (tendsto_coeff_rescaledBasisPower hPdeg hPmonic hpres N)
+    (.of_forall (rescaledBasisPower_splits hPdeg hPmonic hpres N))
 
 /-- All even top differential coefficients of a root-preserving monic basis
 obey the sharp factorial bounds. -/

@@ -10,11 +10,9 @@ public import RealRooted.Basic.ProperPosition
 /-!
 # No common roots of consecutive recurrence rows
 
-Positive-lag Liu–Wang sequence theorems such as
-`RealRooted.LiuWang.strictInterl_derivative_lag_sequence_of_root_signs` take the
-hypothesis
+Consecutive rows of a recurrence often have no common root,
 
-`hno : ∀ n r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r`.
+`∀ n r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r`.
 
 This file proves it for the two common recurrence shapes.
 
@@ -82,9 +80,9 @@ variable {U V W : ℕ → ℝ[X]}
 
 The hypotheses are those of
 `RealRooted.LiuWang.strictInterl_derivative_lag_sequence_of_root_signs`, in the
-same order, with two changes: `W n` is strictly negative at the roots of
-`P (n + 1)`, and the no-common-root hypothesis is only required for rows `0` and
-`1`.  The interlacing `P n ≪ P (n + 1)` is proved alongside, by the same
+same order, with three changes: the rows `P (n + 1)` have degree at least `2`,
+`W n` is strictly negative at the roots of `P (n + 1)`, and rows `0` and `1` have no
+common root.  The interlacing `P n ≪ P (n + 1)` is proved alongside, by the same
 induction. -/
 theorem derivLag_not_isRoot_of_isRoot_succ
     (hbase : StrictInterl (P 0) (P 1))
@@ -114,7 +112,7 @@ theorem derivLag_not_isRoot_of_isRoot_succ
         rw [hrec n] at hdeg_next
         have hstep := LiuWang.strictInterl_derivative_lag_of_nonpos hsrc.2
           (hint.toInterlaces (hdeg_succ n)) (hpos n) (hpos (n + 1))
-          (by rw [← hrec n]; exact hpos (n + 2)) (by lia) (by lia) hno
+          (by rw [← hrec n]; exact hpos (n + 2)) (by lia) (by lia)
           (hV_nonpos n hsrc) (fun r hr => (hW_neg n hsrc r hr).le)
         rw [← hrec n] at hstep
         refine ⟨hstep, fun r h2 h1 => hno r h1 ?_⟩

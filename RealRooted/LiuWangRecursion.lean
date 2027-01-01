@@ -42,14 +42,11 @@ theorem strictInterl_derivative_lag_of_nonpos {f g u v w : ℝ[X]}
     (hF_pos : HasPosLeadingCoeff (u * f + v * f.derivative + w * g))
     (hdeg_lo : f.natDegree ≤ (u * f + v * f.derivative + w * g).natDegree)
     (hdeg_hi : (u * f + v * f.derivative + w * g).natDegree ≤ f.natDegree + 1)
-    (hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r)
     (hv_nonpos : ∀ r, f.IsRoot r → v.eval r ≤ 0)
     (hw_nonpos : ∀ r, f.IsRoot r → w.eval r ≤ 0) :
-    StrictInterl f (u * f + v * f.derivative + w * g) := by
-  exact (fun _ : (∀ r, f.IsRoot r → ¬ g.IsRoot r) ↦
-    strictInterl_derivative_lag_of_eval_nonpos
-      hf_pos.ne_zero hf hf_pos hgf.toStrictInterl hg_pos
-      hF_pos hdeg_lo hdeg_hi hv_nonpos hw_nonpos) hno
+    StrictInterl f (u * f + v * f.derivative + w * g) :=
+  strictInterl_derivative_lag_of_eval_nonpos hf_pos.ne_zero hf hf_pos hgf.toStrictInterl hg_pos
+    hF_pos hdeg_lo hdeg_hi hv_nonpos hw_nonpos
 
 /-- General sequence criterion for derivative--lag recurrences.  The degree may
 stay fixed or rise by one, and consecutive rows may share roots. -/
@@ -89,16 +86,15 @@ theorem strictInterl_derivative_lag_sequence_of_root_signs
     (hW_nonpos :
       ∀ n : Nat, P (n + 1) ≠ 0 ∧ (P (n + 1)).Splits →
         ∀ r, (P (n + 1)).IsRoot r → (W n).eval r ≤ 0)
-    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree)
-    (hno : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) :
-    ∀ n : Nat, StrictInterl (P n) (P (n + 1)) := by
-  exact (fun _ : (∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) ↦
-    strictInterl_sequence_of_derivative_lag
-      hbase hpos hrec hV_nonpos hW_nonpos
-      (fun n ↦ by rw [← hdeg_succ (n + 1)]; lia)
-      (fun n ↦ by rw [← hdeg_succ (n + 1)])) hno
+    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree) :
+    ∀ n : Nat, StrictInterl (P n) (P (n + 1)) :=
+  strictInterl_sequence_of_derivative_lag hbase hpos hrec hV_nonpos hW_nonpos
+    (fun n ↦ by rw [← hdeg_succ (n + 1)]; lia) fun n ↦ by rw [← hdeg_succ (n + 1)]
 
-/-- Sequence-level Liu--Wang induction with direct root-sign side conditions. -/
+/-- Sequence-level Liu--Wang induction with direct root-sign side conditions.
+
+The no-common-root hypothesis `hno` is not needed by the proof; it is kept only for the
+existing callers. -/
 theorem strictInterl_derivative_lag_sequence
     {P : Nat → ℝ[X]} {U V W : Nat → ℝ[X]}
     (hbase : StrictInterl (P 0) (P 1))
@@ -113,14 +109,8 @@ theorem strictInterl_derivative_lag_sequence
     (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree)
     (hno : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) :
     ∀ n : Nat, StrictInterl (P n) (P (n + 1)) :=
-  strictInterl_derivative_lag_sequence_of_root_signs
-    hbase hpos hrec
-    (fun n _ r hr => hV_nonpos n r hr)
-    (fun n _ r hr => hW_nonpos n r hr)
-    hdeg_succ hno
+  (fun _ ↦ strictInterl_derivative_lag_sequence_of_root_signs hbase hpos hrec
+    (fun n _ ↦ hV_nonpos n) (fun n _ ↦ hW_nonpos n) hdeg_succ) hno
 
 end RealRooted.LiuWang
 
-namespace RealRooted
-
-end RealRooted

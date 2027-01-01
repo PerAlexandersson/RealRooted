@@ -4,6 +4,7 @@ public import RealRooted.AllCombo
 public import RealRooted.AffineDerivative
 public import RealRooted.Mathlib.Algebra.Polynomial.Derivative
 public import RealRooted.ObreschkoffConverse.DegreeGap
+public import Mathlib.RingTheory.Polynomial.Wronskian
 import RealRooted.PosCombo
 import RealRooted.MaWang.Strong
 import RealRooted.MaWang.StrictSigns.RootSigns
@@ -32,6 +33,11 @@ section
 /-- The Wronskian `g * f' - f * g'` of the polynomials `f` and `g`. -/
 def ObreschkoffConverse.wronskianPoly (f g : ℝ[X]) : ℝ[X] :=
   g * f.derivative - f * g.derivative
+
+/-- `wronskianPoly f g` is Mathlib's Wronskian `Polynomial.wronskian g f`. -/
+theorem ObreschkoffConverse.wronskianPoly_eq_wronskian (f g : ℝ[X]) :
+    wronskianPoly f g = wronskian g f := by
+  rw [wronskianPoly, wronskian, mul_comm f]
 
 open ObreschkoffConverse
 

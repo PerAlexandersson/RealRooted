@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Polynomial.Splits
 import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.RingTheory.Polynomial.Wronskian
 
 /-!
 # Closed conditions on roots of polynomial limits
@@ -18,7 +19,9 @@ Pointwise limits of complex polynomials of bounded degree preserve any closed
 condition satisfied by all roots of the approximating polynomials
 (`Polynomial.roots_mem_of_eventually_of_tendsto_eval`, along any nontrivial filter).
 Coefficientwise convergence in bounded degree gives such pointwise convergence
-(`Polynomial.tendsto_eval_of_tendsto_coeff`) and bounds the degree of the limit
+(`Polynomial.tendsto_eval_of_tendsto_coeff`), also for derivatives
+(`Polynomial.tendsto_coeff_derivative`) and Wronskians
+(`Polynomial.tendsto_eval_wronskian_of_tendsto_coeff`), and bounds the degree of the limit
 (`Polynomial.natDegree_le_of_tendsto_coeff`).  The real-rooted corollaries are in
 `RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real`.
 -/
@@ -53,6 +56,31 @@ theorem tendsto_eval_of_tendsto_coeff {R : Type*} [CommSemiring R] [TopologicalS
     _root_.funext fun i => eval_eq_sum_range' (Nat.lt_succ_of_le (hpdeg i)) x
   rw [hsum, eval_eq_sum_range' (Nat.lt_succ_of_le hfdeg) x]
   exact tendsto_finsetSum _ fun k _ => (hp k).mul_const _
+
+/-- Coefficientwise convergence passes to derivatives. -/
+theorem tendsto_coeff_derivative {R : Type*} [Semiring R] [TopologicalSpace R]
+    [IsTopologicalSemiring R] {p : ι → R[X]} {f : R[X]}
+    (hp : ∀ k, Tendsto (fun i => (p i).coeff k) l (𝓝 (f.coeff k))) (k : ℕ) :
+    Tendsto (fun i => (derivative (p i)).coeff k) l (𝓝 ((derivative f).coeff k)) := by
+  simpa only [coeff_derivative] using (hp (k + 1)).mul_const ((k : R) + 1)
+
+/-- In bounded degree, coefficientwise convergence gives convergence of the evaluations of the
+Wronskians. -/
+theorem tendsto_eval_wronskian_of_tendsto_coeff [l.NeBot] {p q : ι → ℝ[X]} {f g : ℝ[X]}
+    {N : ℕ} (hpdeg : ∀ i, (p i).natDegree ≤ N) (hqdeg : ∀ i, (q i).natDegree ≤ N)
+    (hp : ∀ k, Tendsto (fun i => (p i).coeff k) l (𝓝 (f.coeff k)))
+    (hq : ∀ k, Tendsto (fun i => (q i).coeff k) l (𝓝 (g.coeff k))) (x : ℝ) :
+    Tendsto (fun i => (wronskian (p i) (q i)).eval x) l (𝓝 ((wronskian f g).eval x)) := by
+  have hfdeg := natDegree_le_of_tendsto_coeff hpdeg hp
+  have hgdeg := natDegree_le_of_tendsto_coeff hqdeg hq
+  have hd {r : ℝ[X]} (hr : r.natDegree ≤ N) : (derivative r).natDegree ≤ N :=
+    (natDegree_derivative_le _).trans (by lia)
+  simp only [wronskian, eval_sub, eval_mul]
+  exact ((tendsto_eval_of_tendsto_coeff hpdeg hfdeg hp x).mul
+    (tendsto_eval_of_tendsto_coeff (fun i => hd (hqdeg i)) (hd hgdeg)
+      (tendsto_coeff_derivative hq) x)).sub
+    ((tendsto_eval_of_tendsto_coeff (fun i => hd (hpdeg i)) (hd hfdeg)
+      (tendsto_coeff_derivative hp) x).mul (tendsto_eval_of_tendsto_coeff hqdeg hgdeg hq x))
 
 /-! ### Closed root conditions -/
 

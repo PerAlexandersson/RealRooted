@@ -51,7 +51,7 @@ theorem RootCountBranches.of_compatible_of_noCommonRoots
   have hf' := hf.applyTDerivList hpos
   have hg' := hg.applyTDerivList hpos
   exact ⟨_, _, applyTDerivList_ne_zero hsgn.left_ne_zero,
-    applyTDerivList_ne_zero hsgn.right_ne_zero, hf', hg', hfrel, hgrel,
+    applyTDerivList_ne_zero hsgn.right_ne_zero, hfrel, hgrel,
     RootCountBranches.of_compatible_of_noCommonRoots_of_hasSimpleRoots hf' hg'
       (by simpa [OppositeLeadingSigns] using hsgn) hno' (by simpa using hf_deg)
       (by simpa using hg_deg)

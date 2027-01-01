@@ -4,6 +4,7 @@ public import Mathlib
 import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real
 import RealRooted.ThreeTermRecurrence.OrderTwoLimitZeros
 import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
+import RealRooted.Mathlib.Algebra.Polynomial.Splits
 
 /-!
 # Wang–Zhang's affine three-term recurrence

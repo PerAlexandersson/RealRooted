@@ -228,70 +228,24 @@ private theorem roots_of_grid_signs {r : ℝ[X]} {L : ℝ} {k : ℕ} (hL : 0 < L
     r.Splits ∧ r.roots.Nodup ∧ ∃ t : Fin (k + 1) → ℝ, StrictMono t ∧
       (∀ j, |t j| < L ∧ r.IsRoot (t j)) ∧ (∀ i : Fin k, t i.castSucc < s i ∧ s i < t i.succ) ∧
       ∀ z ∈ r.roots, ∃ j, z = t j := by
-  let x : Fin (k + 1 + 1) → ℝ := fun j =>
-    if (j : ℕ) = 0 then -L else if h : (j : ℕ) - 1 < k then s ⟨j - 1, h⟩ else L
-  have hxs (i : Fin k) : x i.castSucc.succ = s i := by
-    simp only [x, Fin.val_succ, Fin.val_castSucc, Nat.add_sub_cancel, Nat.add_eq_zero_iff,
-      one_ne_zero, and_false, ↓reduceIte, i.isLt, ↓reduceDIte]
-  have hxs' (i : Fin k) : x i.succ.castSucc = s i := by
-    rw [← Fin.succ_castSucc]
-    exact hxs i
   have hsL' (i : Fin k) : -L < s i ∧ s i < L := abs_lt.mp (hsL i)
-  have hx0 (j : Fin (k + 1 + 1)) (h : (j : ℕ) = 0) : x j = -L := by
-    simp only [x, h, ↓reduceIte]
-  have hxm (j : Fin (k + 1 + 1)) (h0 : (j : ℕ) ≠ 0) (h : (j : ℕ) - 1 < k) :
-      x j = s ⟨j - 1, h⟩ := by simp only [x, h0, h, ↓reduceIte, ↓reduceDIte]
-  have hxl (j : Fin (k + 1 + 1)) (h0 : (j : ℕ) ≠ 0) (h : ¬ (j : ℕ) - 1 < k) : x j = L := by
-    simp only [x, h0, h, ↓reduceIte, ↓reduceDIte]
-  have hx : StrictMono x := by
-    refine Fin.strictMono_iff_lt_succ.mpr fun i => ?_
-    have hi1 : (i.succ : ℕ) ≠ 0 := by simp
-    have hi2 : (i.succ : ℕ) - 1 = i := by simp
-    by_cases hi : (i : ℕ) = 0
-    · rw [hx0 _ (by simpa using hi)]
-      by_cases hk : (i : ℕ) < k
-      · rw [hxm i.succ hi1 (by lia)]
-        exact (hsL' _).1
-      · rw [hxl i.succ hi1 (by lia)]
-        linarith
-    · have hi3 : (i.castSucc : ℕ) - 1 < k := by simp only [Fin.val_castSucc]; lia
-      rw [hxm i.castSucc (by simpa using hi) hi3]
-      by_cases hk : (i : ℕ) < k
-      · rw [hxm i.succ hi1 (by lia)]
-        exact hs (Fin.mk_lt_mk.mpr (by simp only [Fin.val_castSucc, Fin.val_succ]; lia))
-      · rw [hxl i.succ hi1 (by lia)]
-        exact (hsL' _).2
   have hpos : 0 < r.degree := by
     rw [degree_eq_natDegree hmon.ne_zero, hdeg]
     exact_mod_cast Nat.succ_pos k
-  have hxsign (j : Fin (k + 1 + 1)) : 0 < (-1) ^ (k + 1 - j) * r.eval (x j) := by
-    simp only [x]
-    split_ifs with h1 h2
-    · rw [h1, Nat.sub_zero, ← hdeg]
-      exact neg_one_pow_mul_eval_neg_pos hmon hpos hroot
-    · have := hsign ⟨j - 1, h2⟩
-      rwa [show k + 1 - (j : ℕ) = k - (j - 1) by lia]
-    · rw [show k + 1 - (j : ℕ) = 0 by lia, pow_zero, one_mul]
-      exact eval_pos_of_roots_lt hmon hpos hroot
-  have hgrid (i : Fin (k + 1)) : r.eval (x i.castSucc) * r.eval (x i.succ) < 0 := by
-    have h1 := hxsign i.castSucc
-    have h2 := hxsign i.succ
-    rw [Fin.val_castSucc] at h1
-    rw [Fin.val_succ, show k + 1 - ((i : ℕ) + 1) = k - i by lia] at h2
-    rw [show k + 1 - (i : ℕ) = k - i + 1 by lia, pow_succ] at h1
-    rcases neg_one_pow_eq_or ℝ (k - i) with he | he
-    · rw [he] at h1 h2
-      nlinarith
-    · rw [he] at h1 h2
-      nlinarith
+  have hxsign (j : Fin (k + 1 + 1)) :
+      0 < (-1) ^ (k + 1 - j.val) *
+        r.eval ((Fin.cons (-L) (Fin.snoc s L) : Fin (k + 1 + 1) → ℝ) j) := by
+    refine Fin.cases ?_ (fun j ↦ Fin.lastCases ?_ (fun i ↦ ?_) j) j
+    · simpa [hdeg] using neg_one_pow_mul_eval_neg_pos hmon hpos hroot
+    · simpa using eval_pos_of_roots_lt hmon hpos hroot
+    · simpa using hsign i
   obtain ⟨⟨-, hspl, hnd, -⟩, t, ht, htr, hall⟩ :=
-    splits_nodup_ordered_roots_of_strict_sign_changes hmon.ne_zero hdeg.le x hx hgrid
-  refine ⟨hspl, hnd, t, ht, fun j => ⟨hroot _ (htr j).2.2, (htr j).2.2⟩, fun i => ?_, hall⟩
-  have h1 := (htr i.castSucc).2.1
-  have h2 := (htr i.succ).1
-  rw [hxs] at h1
-  rw [hxs'] at h2
-  exact ⟨h1, h2⟩
+    splits_nodup_ordered_roots_of_strict_sign_changes hmon.ne_zero hdeg.le _
+      (Fin.strictMono_cons_snoc hs (fun i ↦ (hsL' i).1) (fun i ↦ (hsL' i).2) (by linarith))
+      (eval_mul_eval_neg_of_alternating_sub hxsign)
+  refine ⟨hspl, hnd, t, ht, fun j => ⟨hroot _ (htr j).2.2, (htr j).2.2⟩, fun i => ⟨?_, ?_⟩, hall⟩
+  · simpa using (htr i.castSucc).2.1
+  · simpa [← Fin.succ_castSucc] using (htr i.succ).1
 
 /-- The interlacing invariant: `p (n + 1)` has simple real roots `s` in `(-L, L)`, and `p n`
 alternates in sign on them. -/
@@ -339,11 +293,8 @@ theorem strictInterlacing_of_turan {p : ℕ → ℝ[X]} {L : ℝ} (hL : 0 < L)
         ∀ i : Fin n, s i.castSucc < t i ∧ t i < s i.succ := by
   obtain ⟨hspl, hnd, s, hs, hsr, -, hsign⟩ :=
     interlacing_invariant hL hmon hdeg hroot hturan n
-  have hgrid (i : Fin n) : (p n).eval (s i.castSucc) * (p n).eval (s i.succ) < 0 := by
-    have h := mul_pos (hsign i.castSucc) (hsign i.succ)
-    rw [Fin.val_castSucc, Fin.val_succ, show n - (i : ℕ) = n - (i + 1) + 1 by lia, pow_succ] at h
-    rcases neg_one_pow_eq_or ℝ (n - (i + 1)) with he | he <;> rw [he] at h <;> nlinarith
-  obtain ⟨t, -, ht⟩ := exists_ordered_roots_of_strict_sign_changes s hs hgrid
+  obtain ⟨t, -, ht⟩ := exists_ordered_roots_of_strict_sign_changes s hs
+    (eval_mul_eval_neg_of_alternating_sub hsign)
   exact ⟨hspl, hnd, s, t, hs, hsr, fun i => (ht i).2.2, fun i => ⟨(ht i).1, (ht i).2.1⟩⟩
 
 

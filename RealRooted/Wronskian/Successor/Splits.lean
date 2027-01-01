@@ -18,24 +18,6 @@ open Polynomial
 
 namespace RealRooted
 
-/-- Alternating signs on an ordered tuple force a root in every consecutive gap. -/
-private lemma exists_root_between_of_alternating_signs {n : ℕ} {g : ℝ[X]}
-    (s : Fin (n + 1) → ℝ) (hs_mono : StrictMono s)
-    (hsgn : ∀ k : Fin (n + 1), g.eval (s k) * (-1) ^ (n - k.val) < 0) :
-    ∀ k : Fin n, ∃ x, s k.castSucc < x ∧ x < s k.succ ∧ g.IsRoot x := by
-  intro k
-  have hlt : s k.castSucc < s k.succ := hs_mono (by simp)
-  have hsc := hsgn k.castSucc
-  have hss := hsgn k.succ
-  have hk := k.isLt
-  simp only [Fin.val_castSucc, Fin.val_succ] at hsc hss
-  obtain ⟨m, hm⟩ : ∃ m, n - k.val = m + 1 := ⟨n - (k.val + 1), by lia⟩
-  rw [hm] at hsc
-  rw [show n - (k.val + 1) = m by lia] at hss
-  rcases neg_one_pow_eq_or ℝ m with h | h <;> rw [pow_succ, h] at hsc <;> rw [h] at hss
-  · exact exists_root_between_of_eval_pos_neg _ _ hlt (by linarith) (by linarith)
-  · exact exists_root_between_of_eval_neg_pos _ _ hlt (by linarith) (by linarith)
-
 /-- Roots before, between, and after an ordered tuple account for the full degree. -/
 private theorem splits_of_roots_around_strictMono {n : ℕ} {g : ℝ[X]}
     (hg_deg : g.natDegree = n + 2) (s : Fin (n + 1) → ℝ) (hs_mono : StrictMono s)
@@ -84,7 +66,9 @@ theorem splits_of_wronskian_neg_succ_of_isRoot {n : ℕ}
     (exists_root_lt_of_posLeadingCoeff_eval_mul_negOnePow_neg hg_pos hg_deg (s 0)
       (by simpa using hgsign 0))
     (exists_root_gt_of_posLeadingCoeff_eval_neg hg_pos hg_deg (s (Fin.last n)) hlast_sign)
-    (exists_root_between_of_alternating_signs s hs_mono hgsign)
+    fun k ↦ (exists_isRoot_Ioo_of_eval_mul_neg (hs_mono k.castSucc_lt_succ) (by
+      simpa using sign_change_p_of_derivative_mul_pos (p := -g) hf_pos hf_deg
+        (fun t ht ↦ by simpa using hW t ht) s hs_mono hs_roots k)).imp fun _ h ↦ ⟨h.1.1, h.1.2, h.2⟩
 
 /-- A strict negative Wronskian transfers splitness from `f` to its
 positive-leading one-degree-higher companion `g`. -/

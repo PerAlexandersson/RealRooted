@@ -5,11 +5,11 @@ Authors: Per Alexandersson
 -/
 module
 
-import Mathlib.Topology.Algebra.Polynomial
-public import Mathlib.Topology.Order.IntermediateValue
+import RealRooted.Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.Tactic.Linarith
+import Mathlib.Order.Fin.Tuple
 public import Mathlib.Basic.Real.Basic
 
 /-!
@@ -21,8 +21,9 @@ intervals has one distinct root in each interval, and no other roots.
 The kernel is stated for an increasing grid `x : Fin (n + 1) → ℝ`. We also give the
 `ℕ`-indexed form (`x : ℕ → ℝ` increasing on `0, …, n`), the alternating-sign form
 `0 < (-1) ^ (L + i) * p.eval (x i)`, and the forms with one extra sign point to the left
-or to the right of the grid. Its proof uses Mathlib's intermediate value theorem and
-root-count bound directly.
+or to the right of the grid. The most general form takes `n` separated intervals
+`l i < u i ≤ l j` (`i < j`) instead of a grid. Its proof combines the intermediate value
+theorem `Polynomial.exists_isRoot_Ioo_of_eval_mul_neg` with Mathlib's root-count bound.
 -/
 
 public section
@@ -31,10 +32,20 @@ open Set Finset
 
 noncomputable section
 
-/-- Two consecutive values of an alternating sign pattern have opposite signs. -/
-theorem mul_neg_of_neg_one_pow_mul_pos {a b : ℝ} {n : ℕ}
-    (ha : 0 < (-1 : ℝ) ^ n * a) (hb : 0 < (-1 : ℝ) ^ (n + 1) * b) : a * b < 0 := by
-  rcases neg_one_pow_eq_or ℝ n with h | h <;> simp only [h, pow_succ] at ha hb <;> nlinarith
+/-- Appending a point to a tuple keeps it strictly increasing exactly when the point lies
+above every entry. -/
+theorem Fin.strictMono_snoc {α : Type*} [Preorder α] {n : ℕ} {f : Fin n → α} {a : α} :
+    StrictMono (Fin.snoc f a : Fin (n + 1) → α) ↔ StrictMono f ∧ ∀ i, f i < a := by
+  rw [← Fin.insertNth_last', Fin.strictMono_insertNth_iff]
+  simp [Fin.castSucc_lt_last, (Fin.castSucc_lt_last _).not_ge]
+
+/-- Adding a point below and a point above a strictly increasing tuple keeps it strictly
+increasing. -/
+theorem Fin.strictMono_cons_snoc {α : Type*} [Preorder α] {n : ℕ} {f : Fin n → α} {a b : α}
+    (hf : StrictMono f) (ha : ∀ i, a < f i) (hb : ∀ i, f i < b) (hab : a < b) :
+    StrictMono (Fin.cons a (Fin.snoc f b) : Fin (n + 2) → α) :=
+  Fin.strictMono_cons.2 ⟨fun j ↦ Fin.lastCases (by simpa using hab) (fun i ↦ by simpa using ha i)
+    j, Fin.strictMono_snoc.2 ⟨hf, hb⟩⟩
 
 namespace Polynomial
 
@@ -44,12 +55,46 @@ theorem eval_mul_eval_neg_of_alternating {p : ℝ[X]} {n L : ℕ} {x : Fin (n + 
     p.eval (x i.castSucc) * p.eval (x i.succ) < 0 :=
   mul_neg_of_neg_one_pow_mul_pos (hsign i.castSucc) (by simpa [add_assoc] using hsign i.succ)
 
-/-- A real polynomial with strictly opposite signs at `a < b` has a root in `Set.Ioo a b`. -/
-theorem exists_isRoot_Ioo_of_eval_mul_neg {p : ℝ[X]} {a b : ℝ} (hab : a < b)
-    (hsign : p.eval a * p.eval b < 0) : ∃ c ∈ Set.Ioo a b, p.IsRoot c := by
-  rcases mul_neg_iff.mp hsign with ⟨ha, hb⟩ | ⟨ha, hb⟩
-  · exact intermediate_value_Ioo' hab.le p.continuous.continuousOn ⟨hb, ha⟩
-  · exact intermediate_value_Ioo hab.le p.continuous.continuousOn ⟨ha, hb⟩
+/-- The sign pattern `0 < (-1) ^ (n - i) * p.eval (x i)`, positive at the last grid point, gives
+strict sign changes. -/
+theorem eval_mul_eval_neg_of_alternating_sub {p : ℝ[X]} {n : ℕ} {x : Fin (n + 1) → ℝ}
+    (hsign : ∀ i, 0 < (-1 : ℝ) ^ (n - i.val) * p.eval (x i)) (i : Fin n) :
+    p.eval (x i.castSucc) * p.eval (x i.succ) < 0 := by
+  have h := hsign i.castSucc
+  rw [Fin.val_castSucc, show n - i.val = n - (i.val + 1) + 1 by lia] at h
+  rw [mul_comm]
+  exact mul_neg_of_neg_one_pow_mul_pos (hsign i.succ) h
+
+/-- Strict sign changes on `n` separated open intervals select one root in each. The selected
+roots inherit the order of the intervals. -/
+theorem exists_ordered_roots_of_sign_changes_on_intervals {p : ℝ[X]} {n : ℕ}
+    (l u : Fin n → ℝ) (hlu : ∀ i, l i < u i) (hsep : ∀ i j, i < j → u i ≤ l j)
+    (hsign : ∀ i, p.eval (l i) * p.eval (u i) < 0) :
+    ∃ r : Fin n → ℝ, StrictMono r ∧ ∀ i, l i < r i ∧ r i < u i ∧ p.IsRoot (r i) := by
+  choose r hr using fun i ↦ exists_isRoot_Ioo_of_eval_mul_neg (hlu i) (hsign i)
+  exact ⟨r, fun i j hij ↦ ((hr i).1.2.trans_le (hsep i j hij)).trans (hr j).1.1,
+    fun i ↦ ⟨(hr i).1.1, (hr i).1.2, (hr i).2⟩⟩
+
+/-- Strict sign changes on `n` separated open intervals exhaust the roots of a nonzero polynomial
+of degree at most `n`: it has degree `n`, splits, and its roots are one increasing root in each
+interval. -/
+theorem roots_eq_ofFn_of_sign_changes_on_intervals {p : ℝ[X]} {n : ℕ}
+    (hp : p ≠ 0) (hdegree : p.natDegree ≤ n)
+    (l u : Fin n → ℝ) (hlu : ∀ i, l i < u i) (hsep : ∀ i j, i < j → u i ≤ l j)
+    (hsign : ∀ i, p.eval (l i) * p.eval (u i) < 0) :
+    ∃ r : Fin n → ℝ, StrictMono r ∧ (∀ i, l i < r i ∧ r i < u i ∧ p.IsRoot (r i)) ∧
+      (↑(List.ofFn r) : Multiset ℝ) = p.roots ∧ p.Splits ∧ p.natDegree = n := by
+  obtain ⟨r, hrmono, hr⟩ := exists_ordered_roots_of_sign_changes_on_intervals l u hlu hsep hsign
+  have hle : (↑(List.ofFn r) : Multiset ℝ) ≤ p.roots :=
+    (Multiset.le_iff_subset (Multiset.coe_nodup.2 (List.nodup_ofFn.2 hrmono.injective))).2
+      fun z hz ↦ by
+        obtain ⟨i, rfl⟩ := List.mem_ofFn.1 (Multiset.mem_coe.1 hz)
+        exact (mem_roots hp).2 (hr i).2.2
+  have hcard := Multiset.card_le_card hle
+  have hdeg := card_roots' p
+  simp only [Multiset.coe_card, List.length_ofFn] at hcard
+  have heq := Multiset.eq_of_le_of_card_le hle (by simpa using hdeg.trans hdegree)
+  exact ⟨r, hrmono, hr, heq, splits_iff_card_roots.2 (by lia), by lia⟩
 
 /-- Strict sign changes at an increasing grid select one root in every open
 gap. The selected roots inherit the grid order. -/
@@ -57,12 +102,9 @@ theorem exists_ordered_roots_of_strict_sign_changes {p : ℝ[X]} {n : ℕ}
     (x : Fin (n + 1) → ℝ) (hx : StrictMono x)
     (hsign : ∀ i : Fin n, p.eval (x i.castSucc) * p.eval (x i.succ) < 0) :
     ∃ r : Fin n → ℝ, StrictMono r ∧
-      ∀ i, x i.castSucc < r i ∧ r i < x i.succ ∧ p.IsRoot (r i) := by
-  choose r hr using fun i : Fin n =>
-    exists_isRoot_Ioo_of_eval_mul_neg (hx i.castSucc_lt_succ) (hsign i)
-  exact ⟨r, fun i j hij => ((hr i).1.2.trans_le
-    (hx.monotone (Fin.succ_le_castSucc_iff.mpr hij))).trans (hr j).1.1,
-    fun i => ⟨(hr i).1.1, (hr i).1.2, (hr i).2⟩⟩
+      ∀ i, x i.castSucc < r i ∧ r i < x i.succ ∧ p.IsRoot (r i) :=
+  exists_ordered_roots_of_sign_changes_on_intervals _ _ (fun i ↦ hx i.castSucc_lt_succ)
+    (fun _ _ hij ↦ hx.monotone (Fin.succ_le_castSucc_iff.mpr hij)) hsign
 
 /-- A strict sign grid exhausts the roots of a nonzero polynomial whose degree
 is at most the number of gaps. The roots are simple, lie between the outer
@@ -76,21 +118,14 @@ theorem splits_nodup_ordered_roots_of_strict_sign_changes {p : ℝ[X]} {n : ℕ}
       ∃ r : Fin n → ℝ, StrictMono r ∧
         (∀ i, x i.castSucc < r i ∧ r i < x i.succ ∧ p.IsRoot (r i)) ∧
         ∀ z ∈ p.roots, ∃ i, z = r i := by
-  classical
-  obtain ⟨r, hrmono, hr⟩ :=
-    exists_ordered_roots_of_strict_sign_changes x hx hsign
-  have hnd : (univ.val.map r).Nodup := univ.nodup.map hrmono.injective
-  have hle : univ.val.map r ≤ p.roots := (Multiset.le_iff_subset hnd).mpr fun z hz => by
-    obtain ⟨i, -, rfl⟩ := Multiset.mem_map.mp hz
-    exact (mem_roots hp).mpr (hr i).2.2
-  have hcard : (univ.val.map r).card = n := by simp
-  have hdeg := card_roots' p
-  have heq : univ.val.map r = p.roots := Multiset.eq_of_le_of_card_le hle (by lia)
-  have hcover : ∀ z ∈ p.roots, ∃ i, z = r i := fun z hz => by
-    obtain ⟨i, -, rfl⟩ := Multiset.mem_map.mp (heq ▸ hz)
-    exact ⟨i, rfl⟩
-  refine ⟨⟨by lia, splits_iff_card_roots.mpr (by lia), heq ▸ hnd, fun z hz => ?_⟩,
-    r, hrmono, hr, hcover⟩
+  obtain ⟨r, hrmono, hr, heq, hspl, hdeg⟩ :=
+    roots_eq_ofFn_of_sign_changes_on_intervals hp hdegree _ _
+    (fun i ↦ hx i.castSucc_lt_succ) (fun _ _ hij ↦ hx.monotone (Fin.succ_le_castSucc_iff.mpr hij))
+    hsign
+  have hcover (z : ℝ) (hz : z ∈ p.roots) : ∃ i, z = r i :=
+    (List.mem_ofFn.1 (Multiset.mem_coe.1 (heq ▸ hz))).imp fun _ h ↦ h.symm
+  refine ⟨⟨hdeg, hspl, heq ▸ Multiset.coe_nodup.2 (List.nodup_ofFn.2 hrmono.injective),
+    fun z hz ↦ ?_⟩, r, hrmono, hr, hcover⟩
   obtain ⟨i, rfl⟩ := hcover z hz
   exact ⟨(hx.monotone (Fin.zero_le i.castSucc)).trans_lt (hr i).1,
     (hr i).2.1.trans_le (hx.monotone (Fin.le_last i.succ))⟩
@@ -182,11 +217,8 @@ theorem splits_nodup_roots_of_strict_sign_changes_snoc {p : ℝ[X]} {n : ℕ}
     p.natDegree = n + 1 ∧ p.Splits ∧ p.roots.Nodup ∧
       ∀ z ∈ p.roots, x 0 < z ∧ z < b := by
   have hp : p ≠ 0 := fun hp ↦ by simp [hp] at hb_sign
-  have hq : StrictMono (Fin.snoc x b : Fin (n + 1 + 1) → ℝ) := by
-    refine Fin.strictMono_iff_lt_succ.mpr (Fin.lastCases ?_ fun j ↦ ?_)
-    · simpa using hb
-    · simpa only [Fin.succ_castSucc, Fin.snoc_castSucc] using hx j.castSucc_lt_succ
-  have h := splits_nodup_roots_of_strict_sign_changes hp hdegree _ hq
+  have h := splits_nodup_roots_of_strict_sign_changes hp hdegree _
+    (Fin.strictMono_snoc.2 ⟨hx, fun i ↦ (hx.monotone (Fin.le_last i)).trans_lt hb⟩)
     (Fin.lastCases (by simpa using hb_sign) fun j ↦ by
       simpa only [Fin.succ_castSucc, Fin.snoc_castSucc] using hsign j)
   refine ⟨h.1, h.2.1, h.2.2.1, fun z hz ↦ ?_⟩

@@ -120,7 +120,7 @@ theorem RightRootCountBranch.of_forall_pos_exists_close
     let ⟨f', g', r', s', a, b, e, f, h⟩ := hclose ρ hρ
     ⟨g', f', s', r', b, a, f, e, h.toLeftBranch_symm⟩).toRightBranch_symm_of_lt hrlt
 
-/-- Liu's disjunctive root-count branch is closed under close splitting approximations. -/
+/-- Liu's disjunctive root-count branch is closed under close approximations. -/
 theorem RootCountBranches.of_forall_pos_exists_roots_rel
     {f g : ℝ[X]} (hf_ne : f ≠ 0) (hg_ne : g ≠ 0)
     (hf : f.Splits) (hg : g.Splits) (hno : NoCommonRoots f g)
@@ -129,8 +129,6 @@ theorem RootCountBranches.of_forall_pos_exists_roots_rel
       ∃ f' g' : ℝ[X],
         f' ≠ 0 ∧
         g' ≠ 0 ∧
-        f'.Splits ∧
-        g'.Splits ∧
         Multiset.Rel
           (fun x x' : ℝ => |x' - x| < ρ)
           f.roots f'.roots ∧
@@ -150,7 +148,7 @@ theorem RootCountBranches.of_forall_pos_exists_roots_rel
         (s < r → LeftRootCountBranch f' g' r' s') := by
     let δ := min ρ (|r - s| / 2)
     have hδ : 0 < δ := lt_min hρ (half_pos (abs_pos.mpr (sub_ne_zero.mpr hne)))
-    obtain ⟨f', g', hf', hg', -, -, hff, hgg, r', s', hb⟩ := hclose δ hδ
+    obtain ⟨f', g', hf', hg', hff, hgg, r', s', hb⟩ := hclose δ hδ
     have hle : δ ≤ ρ := min_le_left _ _
     have hgap : δ ≤ |r - s| / 2 := min_le_right _ _
     refine ⟨f', g', r', s', hf', hg', hff.mono fun _ _ _ _ h => h.trans_le hle,

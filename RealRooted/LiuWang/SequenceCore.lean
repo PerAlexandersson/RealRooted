@@ -78,15 +78,11 @@ theorem strictInterl_nonpos_lag_sequence_of_inductive_nonpos {P : Nat → ℝ[X]
     (hB_nonpos : ∀ n : Nat, P (n + 1) ≠ 0 ∧ (P (n + 1)).Splits →
       ∀ r, (P (n + 1)).IsRoot r → (B n).eval r ≤ 0)
     (hrec : ∀ n : Nat, P (n + 2) = A n * P (n + 1) + B n * P n)
-    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree)
-    (hno : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) :
-    ∀ n : Nat, StrictInterl (P n) (P (n + 1)) := by
-  exact (fun _ : (∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) ↦
-    strictInterl_succ_of_recurrence_of_eval_nonpos_of_splits
-      hbase hpos hrec
-      (fun n ↦ by rw [← hdeg_succ (n + 1)]; lia)
-      (fun n ↦ by rw [← hdeg_succ (n + 1)])
-      (fun n hs ↦ hB_nonpos n ⟨(hpos (n + 1)).ne_zero, hs⟩)) hno
+    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree) :
+    ∀ n : Nat, StrictInterl (P n) (P (n + 1)) :=
+  strictInterl_succ_of_recurrence_of_eval_nonpos_of_splits hbase hpos hrec
+    (fun n ↦ by rw [← hdeg_succ (n + 1)]; lia) (fun n ↦ by rw [← hdeg_succ (n + 1)])
+    fun n hs ↦ hB_nonpos n ⟨(hpos (n + 1)).ne_zero, hs⟩
 
 /-- Denominator-fused Liu--Wang induction for a scalar left factor.
 

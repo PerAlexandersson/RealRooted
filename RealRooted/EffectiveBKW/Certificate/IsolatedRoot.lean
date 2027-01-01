@@ -9,6 +9,7 @@ import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
+import RealRooted.Mathlib.Algebra.Polynomial.Splits
 
 /-!
 # Rational isolating intervals

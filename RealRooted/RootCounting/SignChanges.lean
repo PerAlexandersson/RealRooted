@@ -103,7 +103,7 @@ at `d` increasing finite points and the first finite value has the sign
 opposite to its far-left leading-term sign.  The missing far-left test point
 is supplied by `exists_left_endpoint_sign`. -/
 theorem splits_of_sign_changes_with_left_endpoint {p : ℝ[X]} {d : ℕ}
-    (hd : 0 < d) (hp : p ≠ 0) (hdegree : p.natDegree = d)
+    (hd : 0 < d) (hdegree : p.natDegree = d)
     (hlc : 0 < p.leadingCoeff)
     (r : Fin d → ℝ)
     (hr : ∀ i j, i < j → r i < r j)
@@ -113,19 +113,8 @@ theorem splits_of_sign_changes_with_left_endpoint {p : ℝ[X]} {d : ℕ}
         p.eval (r ⟨k + 1, hk⟩) < 0) :
     p.Splits := by
   obtain ⟨m, rfl⟩ : ∃ m, d = m + 1 := ⟨d - 1, by lia⟩
-  obtain ⟨R, hRlt, hRsign⟩ := exists_left_endpoint_sign hdegree hlc (r 0)
-  have hmono : StrictMono (Fin.cons R r : Fin (m + 2) → ℝ) := by
-    refine Fin.strictMono_iff_lt_succ.2 fun i => ?_
-    refine Fin.cases ?_ (fun j => ?_) i
-    · simpa using hRlt
-    · simpa using hr _ _ j.castSucc_lt_succ
-  refine splits_of_strict_sign_changes_fin hp hdegree _ (fun i j h => hmono h) fun i => ?_
-  refine Fin.cases ?_ (fun j => ?_) i
-  · have hfirst' : (-1 : ℝ) ^ (m + 1) * p.eval (r 0) < 0 := hfirst
-    simp only [Fin.castSucc_zero, Fin.cons_zero, Fin.cons_succ]
-    rcases neg_one_pow_eq_or ℝ (m + 1) with h | h <;> rw [h] at hRsign hfirst' <;> nlinarith
-  · simp only [← Fin.succ_castSucc, Fin.cons_succ]
-    exact hsign j (Nat.succ_lt_succ j.2)
+  exact (splits_nodup_roots_of_sign_changes_of_left_escape hdegree hlc r (fun _ _ h => hr _ _ h)
+    hfirst fun i => hsign i (Nat.succ_lt_succ i.2)).1
 
 private theorem positive_signed_eval_of_approx {p : ℝ[X]} {d : ℕ}
     {x A : Fin d → ℝ} (hA : ∀ i, 0 < A i)
