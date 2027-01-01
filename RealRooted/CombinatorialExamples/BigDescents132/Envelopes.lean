@@ -453,62 +453,50 @@ theorem elementary_sym_eq (σ : ℝ) :
   · linear_combination (1 / 2 : ℂ) * (h1 + hm1)
   · linear_combination (1 / 6 : ℂ) * (h2 - 3 * h1 - hm1)
 
-theorem fd1_eq_T0 (σ : ℝ) :
-    fd1 σ = -2 - fkap σ / 2 + (3 / 2 : ℂ) * fT0 σ := by
-  rcases elementary_sym_eq σ with ⟨hE1, _, _⟩
+/-- The common algebra behind `fd1_eq_T0` and `fd2_eq_T0`, for the denominator `D1` of
+`elementary_sym_eq`. -/
+private theorem fT0_D1_data (σ : ℝ) {D1 : ℂ}
+    (hD1 : D1 = 8 * Complex.I * (fsu σ : ℂ) ^ 3 * (fdc σ : ℂ) * fzcInv σ * fw σ) :
+    D1 ≠ 0 ∧ (fs σ : ℂ) = 1 + (fsu σ : ℂ) ^ 2 ∧
+      fzcInv σ = (fs σ : ℂ) - (fsu σ : ℂ) * fY σ ∧
+      D1 = 4 * (fsu σ : ℂ) ^ 2 * ((fsu σ : ℂ) * (fY σ) ^ 3 - (fs σ : ℂ) ^ 2) ∧
+      fT0 σ = (4 * (fsu σ : ℂ) * fzcInv σ * (fs σ : ℂ) ^ 2) / (fY σ * D1) := by
   have hsu : (fsu σ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (fsu_pos σ).ne'
   have hdc : (fdc σ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (fdc_pos σ).ne'
   have hZ : fzcInv σ ≠ 0 := fzcInv_ne_zero σ
-  have hY : fY σ ≠ 0 := fY_ne_zero σ
   have hw : fw σ ≠ 0 := fw_ne_zero σ
-  set D1 : ℂ := 8 * Complex.I * (fsu σ : ℂ) ^ 3 * (fdc σ : ℂ) * fzcInv σ * fw σ
-  have hD1_ne : D1 ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) Complex.I_ne_zero)
-      (pow_ne_zero 3 hsu)) hdc) hZ) hw
   have hs_eq : (fs σ : ℂ) = 1 + (fsu σ : ℂ) ^ 2 := by unfold fs fu; push_cast; rfl
   have hZ_eq : fzcInv σ = (fs σ : ℂ) - (fsu σ : ℂ) * fY σ := by
     have hre : fzcInv σ = ((1 - fsu σ * σ : ℝ) : ℂ) - ((fsu σ * fdc σ : ℝ) : ℂ) * Complex.I := by
       apply Complex.ext <;> simp [fzcInv]
     rw [hre, hs_eq]; unfold fY; push_cast; ring
-  have hD1_Y : D1 = 4 * (fsu σ : ℂ) ^ 2 * ((fsu σ : ℂ) * (fY σ) ^ 3 - (fs σ : ℂ) ^ 2) := by
-    have h := D1_eq_Y_w σ; dsimp only at h
-    rw [show D1 = 8 * Complex.I * (fsu σ : ℂ) ^ 3 * (fdc σ : ℂ) * fzcInv σ * fw σ from rfl,
-      ← h, hZ_eq, hs_eq]; ring
-  have hT0_D1 : fT0 σ = (4 * (fsu σ : ℂ) * fzcInv σ * (fs σ : ℂ) ^ 2) / (fY σ * D1) := by
-    unfold fT0; dsimp only [D1]; field_simp [hsu, hdc, hZ, hY, hw, Complex.I_ne_zero]; ring
+  refine ⟨?_, hs_eq, hZ_eq, ?_, ?_⟩ <;> rw [hD1]
+  · exact mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num)
+      Complex.I_ne_zero) (pow_ne_zero 3 hsu)) hdc) hZ) hw
+  · have h := D1_eq_Y_w σ; dsimp only at h
+    rw [← h, hZ_eq, hs_eq]; ring
+  · unfold fT0; field_simp [hsu, hdc, hZ, fY_ne_zero σ, hw, Complex.I_ne_zero]; ring
+
+theorem fd1_eq_T0 (σ : ℝ) :
+    fd1 σ = -2 - fkap σ / 2 + (3 / 2 : ℂ) * fT0 σ := by
+  rcases elementary_sym_eq σ with ⟨hE1, _, _⟩
+  set D1 : ℂ := 8 * Complex.I * (fsu σ : ℂ) ^ 3 * (fdc σ : ℂ) * fzcInv σ * fw σ with hD1
+  obtain ⟨hD1_ne, hs_eq, hZ_eq, hD1_Y, hT0_D1⟩ := fT0_D1_data σ hD1
   have hgoal : fl0 σ + fl1 σ + fl2 σ - (3 / 2 : ℂ) * fkap σ = (3 / 2 : ℂ) * fT0 σ := by
     rw [hE1, fkap_eq, hT0_D1]
-    field_simp [hsu, hY, hD1_ne]
+    field_simp [Complex.ofReal_ne_zero.mpr (fsu_pos σ).ne', fY_ne_zero σ, hD1_ne]
     rw [hD1_Y, hZ_eq, hs_eq]; ring
   unfold fd1; linear_combination hgoal
 
 theorem fd2_eq_T0 (σ : ℝ) :
     fd2 σ = -1 - 4 * fkap σ + (fkap σ + 1) * fT0 σ := by
   rcases elementary_sym_eq σ with ⟨_, hE2, _⟩
-  have hsu : (fsu σ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (fsu_pos σ).ne'
-  have hdc : (fdc σ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (fdc_pos σ).ne'
-  have hZ : fzcInv σ ≠ 0 := fzcInv_ne_zero σ
-  have hY : fY σ ≠ 0 := fY_ne_zero σ
-  have hw : fw σ ≠ 0 := fw_ne_zero σ
-  set D1 : ℂ := 8 * Complex.I * (fsu σ : ℂ) ^ 3 * (fdc σ : ℂ) * fzcInv σ * fw σ
-  have hD1_ne : D1 ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) Complex.I_ne_zero)
-      (pow_ne_zero 3 hsu)) hdc) hZ) hw
-  have hs_eq : (fs σ : ℂ) = 1 + (fsu σ : ℂ) ^ 2 := by unfold fs fu; push_cast; rfl
-  have hZ_eq : fzcInv σ = (fs σ : ℂ) - (fsu σ : ℂ) * fY σ := by
-    have hre : fzcInv σ = ((1 - fsu σ * σ : ℝ) : ℂ) - ((fsu σ * fdc σ : ℝ) : ℂ) * Complex.I := by
-      apply Complex.ext <;> simp [fzcInv]
-    rw [hre, hs_eq]; unfold fY; push_cast; ring
-  have hD1_Y : D1 = 4 * (fsu σ : ℂ) ^ 2 * ((fsu σ : ℂ) * (fY σ) ^ 3 - (fs σ : ℂ) ^ 2) := by
-    have h := D1_eq_Y_w σ; dsimp only at h
-    rw [show D1 = 8 * Complex.I * (fsu σ : ℂ) ^ 3 * (fdc σ : ℂ) * fzcInv σ * fw σ from rfl,
-      ← h, hZ_eq, hs_eq]; ring
-  have hT0_D1 : fT0 σ = (4 * (fsu σ : ℂ) * fzcInv σ * (fs σ : ℂ) ^ 2) / (fY σ * D1) := by
-    unfold fT0; dsimp only [D1]; field_simp [hsu, hdc, hZ, hY, hw, Complex.I_ne_zero]; ring
+  set D1 : ℂ := 8 * Complex.I * (fsu σ : ℂ) ^ 3 * (fdc σ : ℂ) * fzcInv σ * fw σ with hD1
+  obtain ⟨hD1_ne, hs_eq, hZ_eq, hD1_Y, hT0_D1⟩ := fT0_D1_data σ hD1
   have hgoal : fl0 σ * fl1 σ + fl0 σ * fl2 σ + fl1 σ * fl2 σ - (fkap σ) ^ 2 =
       (fkap σ + 1) * fT0 σ := by
     rw [hE2, fkap_eq, hT0_D1]
-    field_simp [hsu, hY, hD1_ne]
+    field_simp [Complex.ofReal_ne_zero.mpr (fsu_pos σ).ne', fY_ne_zero σ, hD1_ne]
     rw [hD1_Y, hZ_eq, hs_eq]; ring
   unfold fd2; linear_combination hgoal
 
@@ -655,11 +643,12 @@ theorem sin_two_pi_div_three_sub_fth (σ : ℝ) :
     rw [this, Real.cos_pi_sub, Real.cos_pi_div_three]
   rw [hs, hc, cos_fth, sin_fth]; ring
 
-theorem fr2_inv_gt_of_ge_two {σ : ℝ} (hσ : 2 ≤ σ) :
-    (47 / 200 : ℝ) < 1 + fsu σ * (σ - fdr σ) := by
-  have ht : 5 ≤ ftau σ := by unfold ftau; nlinarith
-  have htp : 0 < ftau σ := by linarith
-  have hst : 0 < Real.sqrt (ftau σ) := Real.sqrt_pos.mpr htp
+/-- For `σ > 0`, a lower bound `1 - c < 1 + fsu σ * (σ - fdr σ)` follows from a cubic
+inequality in `τ = ftau σ`, via `fdr σ - σ = 3 / ((fdr σ + σ) (2 fc σ + 2τ + 1))`. -/
+private theorem one_sub_lt_one_add_fsu_mul {σ c : ℝ} (hσ : 0 < σ) (hc : 0 < c)
+    (hpoly : 9 * ftau σ ^ 3 < 4 * c ^ 2 * (ftau σ - 1) * (2 * ftau σ + 1) ^ 2) :
+    1 - c < 1 + fsu σ * (σ - fdr σ) := by
+  have htp : 0 < ftau σ := by unfold ftau; positivity
   have hc1 := fc_gt_tau_add_half σ
   have hc2 := fc_sq σ; have hdr2 := fdr_sq σ
   have hdiff_id : (fdr σ - σ) * (fdr σ + σ) * (2 * fc σ + 2 * ftau σ + 1) = 3 := by
@@ -667,7 +656,7 @@ theorem fr2_inv_gt_of_ge_two {σ : ℝ} (hσ : 2 ≤ σ) :
       have : σ ^ 2 = ftau σ - 1 := by unfold ftau; ring
       nlinarith
     rw [h1]; nlinarith
-  have hdr_gt : σ < fdr σ := by have := fdr_gt_abs σ; rwa [abs_of_pos (by linarith)] at this
+  have hdr_gt : σ < fdr σ := by have := fdr_gt_abs σ; rwa [abs_of_pos hσ] at this
   have hden_lb : 4 * σ * (2 * ftau σ + 1) < (fdr σ + σ) * (2 * fc σ + 2 * ftau σ + 1) := by
     nlinarith
   have hdr_sub_ub : fdr σ - σ < 3 / (4 * σ * (2 * ftau σ + 1)) := by
@@ -682,60 +671,30 @@ theorem fr2_inv_gt_of_ge_two {σ : ℝ} (hσ : 2 ≤ σ) :
     calc fsu σ * (fdr σ - σ)
         < 2 * ftau σ * Real.sqrt (ftau σ) * (3 / (4 * σ * (2 * ftau σ + 1))) := h1
       _ = 3 * ftau σ * Real.sqrt (ftau σ) / (2 * σ * (2 * ftau σ + 1)) := by field_simp; ring
-  have hrat_ub : 3 * ftau σ * Real.sqrt (ftau σ) / (2 * σ * (2 * ftau σ + 1)) < 153 / 200 := by
+  have hrat_ub : 3 * ftau σ * Real.sqrt (ftau σ) / (2 * σ * (2 * ftau σ + 1)) < c := by
     rw [div_lt_iff₀ (by positivity)]
-    have hsq : (3 * ftau σ * Real.sqrt (ftau σ)) ^ 2 < ((153 / 200 : ℝ) * (2 * σ * (2 * ftau σ +
-      1))) ^ 2 := by
+    have hsq : (3 * ftau σ * Real.sqrt (ftau σ)) ^ 2 < (c * (2 * σ * (2 * ftau σ + 1))) ^ 2 := by
       rw [mul_pow, mul_pow, Real.sq_sqrt htp.le]
       have hsig2 : σ ^ 2 = ftau σ - 1 := by unfold ftau; ring
-      have hexp : ((153 / 200 : ℝ) * (2 * σ * (2 * ftau σ + 1))) ^ 2 =
-          (23409 / 10000 : ℝ) * (ftau σ - 1) * (2 * ftau σ + 1) ^ 2 := by rw [← hsig2]; ring
-      rw [hexp]; nlinarith [sq_nonneg (ftau σ - 5)]
+      have hexp : (c * (2 * σ * (2 * ftau σ + 1))) ^ 2 =
+          4 * c ^ 2 * (ftau σ - 1) * (2 * ftau σ + 1) ^ 2 := by rw [← hsig2]; ring
+      rw [hexp]; linarith
     have hposL : 0 < 3 * ftau σ * Real.sqrt (ftau σ) := by positivity
-    have hposR : 0 < (153 / 200 : ℝ) * (2 * σ * (2 * ftau σ + 1)) := by positivity
+    have hposR : 0 < c * (2 * σ * (2 * ftau σ + 1)) := by positivity
     nlinarith
   linarith
+
+theorem fr2_inv_gt_of_ge_two {σ : ℝ} (hσ : 2 ≤ σ) :
+    (47 / 200 : ℝ) < 1 + fsu σ * (σ - fdr σ) := by
+  have ht : 5 ≤ ftau σ := by unfold ftau; nlinarith
+  linarith [one_sub_lt_one_add_fsu_mul (σ := σ) (c := 153 / 200) (by linarith) (by norm_num)
+    (by nlinarith [sq_nonneg (ftau σ - 5)])]
 
 theorem fr2_inv_gt_of_ge_four {σ : ℝ} (hσ : 4 ≤ σ) :
     (62 / 250 : ℝ) < 1 + fsu σ * (σ - fdr σ) := by
   have ht : 17 ≤ ftau σ := by unfold ftau; nlinarith
-  have htp : 0 < ftau σ := by linarith
-  have hst : 0 < Real.sqrt (ftau σ) := Real.sqrt_pos.mpr htp
-  have hc1 := fc_gt_tau_add_half σ
-  have hc2 := fc_sq σ; have hdr2 := fdr_sq σ
-  have hdiff_id : (fdr σ - σ) * (fdr σ + σ) * (2 * fc σ + 2 * ftau σ + 1) = 3 := by
-    have h1 : (fdr σ - σ) * (fdr σ + σ) = 2 * fc σ - 2 * ftau σ - 1 := by
-      have : σ ^ 2 = ftau σ - 1 := by unfold ftau; ring
-      nlinarith
-    rw [h1]; nlinarith
-  have hdr_gt : σ < fdr σ := by have := fdr_gt_abs σ; rwa [abs_of_pos (by linarith)] at this
-  have hden_lb : 4 * σ * (2 * ftau σ + 1) < (fdr σ + σ) * (2 * fc σ + 2 * ftau σ + 1) := by
-    nlinarith
-  have hdr_sub_ub : fdr σ - σ < 3 / (4 * σ * (2 * ftau σ + 1)) := by
-    have hpos1 : 0 < (fdr σ + σ) * (2 * fc σ + 2 * ftau σ + 1) :=
-      mul_pos (by linarith [fdr_pos σ]) (by linarith [fc_pos σ])
-    rw [show fdr σ - σ = 3 / ((fdr σ + σ) * (2 * fc σ + 2 * ftau σ + 1)) by
-      rw [eq_div_iff hpos1.ne']; linarith]
-    exact div_lt_div_of_pos_left (by norm_num) (by positivity) hden_lb
-  have hprod_ub : fsu σ * (fdr σ - σ) < 3 * ftau σ * Real.sqrt (ftau σ) / (2 * σ * (2 * ftau σ + 1))
-    := by
-    have h1 := mul_lt_mul'' (fsu_lt_two_tau_sqrt σ) hdr_sub_ub (fsu_pos σ).le (by linarith)
-    calc fsu σ * (fdr σ - σ)
-        < 2 * ftau σ * Real.sqrt (ftau σ) * (3 / (4 * σ * (2 * ftau σ + 1))) := h1
-      _ = 3 * ftau σ * Real.sqrt (ftau σ) / (2 * σ * (2 * ftau σ + 1)) := by field_simp; ring
-  have hrat_ub : 3 * ftau σ * Real.sqrt (ftau σ) / (2 * σ * (2 * ftau σ + 1)) < 188 / 250 := by
-    rw [div_lt_iff₀ (by positivity)]
-    have hsq : (3 * ftau σ * Real.sqrt (ftau σ)) ^ 2 < ((188 / 250 : ℝ) * (2 * σ * (2 * ftau σ +
-      1))) ^ 2 := by
-      rw [mul_pow, mul_pow, Real.sq_sqrt htp.le]
-      have hsig2 : σ ^ 2 = ftau σ - 1 := by unfold ftau; ring
-      have hexp : ((188 / 250 : ℝ) * (2 * σ * (2 * ftau σ + 1))) ^ 2 =
-          (35344 / 15625 : ℝ) * (ftau σ - 1) * (2 * ftau σ + 1) ^ 2 := by rw [← hsig2]; ring
-      rw [hexp]; nlinarith [sq_nonneg (ftau σ - 17)]
-    have hposL : 0 < 3 * ftau σ * Real.sqrt (ftau σ) := by positivity
-    have hposR : 0 < (188 / 250 : ℝ) * (2 * σ * (2 * ftau σ + 1)) := by positivity
-    nlinarith
-  linarith
+  linarith [one_sub_lt_one_add_fsu_mul (σ := σ) (c := 188 / 250) (by linarith) (by norm_num)
+    (by nlinarith [sq_nonneg (ftau σ - 17)])]
 
 /-! ### 4. Analytic Tail Envelopes (`σ ≤ -10`, `σ ≥ 4`) & Global Monotone Trig Bounds -/
 

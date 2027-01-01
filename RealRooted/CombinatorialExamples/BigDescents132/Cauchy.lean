@@ -221,73 +221,62 @@ private theorem continuousAt_Brect_at_inv_s {SD : ℂ → ℂ} {σ : ℝ}
     linear_combination -(delta_sub_plin_sq w (fs σ)) - hsq w -
       4 * w * (1 - fs σ * w) * ((fs σ : ℂ) ^ 2 * w ^ 2 - fs σ * w + 1) * hsm1
 
+/-- Dividing `e^{u + iv}` by `R e^{iθ}` gives modulus `e^u / R` and argument `v - θ`. -/
+private theorem exp_div_polar (u v R θ : ℝ) :
+    Complex.exp ((u : ℂ) + (v : ℂ) * Complex.I) / ((R : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)) =
+      ((Real.exp u / R : ℝ) : ℂ) * Complex.exp (((v - θ : ℝ) : ℂ) * Complex.I) := by
+  rw [div_mul_eq_div_div_swap, ← Complex.exp_sub, Complex.ofReal_div, Complex.ofReal_exp,
+    div_mul_eq_mul_div, ← Complex.exp_add]
+  congr 2; push_cast; ring
+
+/-- Real and imaginary parts of `1 - e^{u + iv} / (R e^{iθ})`. -/
+private theorem one_sub_exp_div_polar_re_im (u v R θ : ℝ) :
+    (1 - Complex.exp ((u : ℂ) + (v : ℂ) * Complex.I) /
+        ((R : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))).re =
+      1 - (Real.exp u / R) * Real.cos (v - θ) ∧
+    (1 - Complex.exp ((u : ℂ) + (v : ℂ) * Complex.I) /
+        ((R : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))).im =
+      -(Real.exp u / R) * Real.sin (v - θ) := by
+  rw [exp_div_polar, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+  constructor
+  · simp only [Complex.sub_re, Complex.one_re, Complex.mul_re, Complex.add_re, Complex.add_im,
+      Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]; ring
+  · simp only [Complex.sub_im, Complex.one_im, Complex.mul_im, Complex.add_re, Complex.add_im,
+      Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]; ring
+
+private theorem conj_fzc_polar (σ : ℝ) :
+    starRingEnd ℂ (fzc σ) = (fR σ : ℂ) * Complex.exp (((-fth σ : ℝ) : ℂ) * Complex.I) := by
+  rw [fzc_polar, map_mul, Complex.conj_ofReal, ← Complex.exp_conj]; simp [Complex.conj_ofReal]
+
 private theorem exp_div_fzc_eq (σ u v : ℝ) :
     Complex.exp ((u : ℂ) + (v : ℂ) * Complex.I) / fzc σ =
       ((Real.exp u / fR σ : ℝ) : ℂ) * Complex.exp (((v - fth σ : ℝ) : ℂ) * Complex.I) := by
-  rw [fzc_polar, Complex.exp_add, ← Complex.ofReal_exp, div_eq_mul_inv, mul_inv,
-    ← Complex.exp_neg, ← Complex.ofReal_inv]
-  have h1 : (Real.exp u : ℂ) * Complex.exp ((v : ℂ) * Complex.I) *
-      (((fR σ)⁻¹ : ℝ) : ℂ) * Complex.exp (-((fth σ : ℂ) * Complex.I)) =
-      ((Real.exp u / fR σ : ℝ) : ℂ) *
-        (Complex.exp ((v : ℂ) * Complex.I) * Complex.exp (-((fth σ : ℂ) * Complex.I))) := by
-    push_cast; ring
-  have hre : (Real.exp u : ℂ) * Complex.exp ((v : ℂ) * Complex.I) *
-      ((((fR σ)⁻¹ : ℝ) : ℂ) * Complex.exp (-((fth σ : ℂ) * Complex.I))) =
-      (Real.exp u : ℂ) * Complex.exp ((v : ℂ) * Complex.I) *
-        (((fR σ)⁻¹ : ℝ) : ℂ) * Complex.exp (-((fth σ : ℂ) * Complex.I)) := by ring
-  rw [hre, h1, ← Complex.exp_add]
-  congr 2; push_cast; ring
+  rw [fzc_polar, exp_div_polar]
 
 private theorem exp_div_conj_fzc_eq (σ u v : ℝ) :
     Complex.exp ((u : ℂ) + (v : ℂ) * Complex.I) / starRingEnd ℂ (fzc σ) =
       ((Real.exp u / fR σ : ℝ) : ℂ) * Complex.exp (((v + fth σ : ℝ) : ℂ) * Complex.I) := by
-  have hconj : starRingEnd ℂ (fzc σ) = (fR σ : ℂ) * Complex.exp (-((fth σ : ℂ) * Complex.I)) := by
-    rw [fzc_polar, map_mul, Complex.conj_ofReal, ← Complex.exp_conj]; simp [Complex.conj_ofReal]
-  rw [hconj, Complex.exp_add, ← Complex.ofReal_exp, div_eq_mul_inv, mul_inv,
-    ← Complex.exp_neg, neg_neg, ← Complex.ofReal_inv]
-  have h1 : (Real.exp u : ℂ) * Complex.exp ((v : ℂ) * Complex.I) *
-      (((fR σ)⁻¹ : ℝ) : ℂ) * Complex.exp ((fth σ : ℂ) * Complex.I) =
-      ((Real.exp u / fR σ : ℝ) : ℂ) *
-        (Complex.exp ((v : ℂ) * Complex.I) * Complex.exp ((fth σ : ℂ) * Complex.I)) := by
-    push_cast; ring
-  have hre : (Real.exp u : ℂ) * Complex.exp ((v : ℂ) * Complex.I) *
-      ((((fR σ)⁻¹ : ℝ) : ℂ) * Complex.exp ((fth σ : ℂ) * Complex.I)) =
-      (Real.exp u : ℂ) * Complex.exp ((v : ℂ) * Complex.I) *
-        (((fR σ)⁻¹ : ℝ) : ℂ) * Complex.exp ((fth σ : ℂ) * Complex.I) := by ring
-  rw [hre, h1, ← Complex.exp_add]
-  congr 2; push_cast; ring
+  rw [conj_fzc_polar, exp_div_polar, sub_neg_eq_add]
 
 private theorem one_sub_exp_div_fzc_re_im (σ u v : ℝ) :
     (1 - Complex.exp ((u : ℂ) + (v : ℂ) * Complex.I) / fzc σ).re =
       1 - (Real.exp u / fR σ) * Real.cos (v - fth σ) ∧
     (1 - Complex.exp ((u : ℂ) + (v : ℂ) * Complex.I) / fzc σ).im =
       -(Real.exp u / fR σ) * Real.sin (v - fth σ) := by
-  rw [exp_div_fzc_eq, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
-  constructor
-  · simp only [Complex.sub_re, Complex.one_re, Complex.mul_re, Complex.add_re, Complex.add_im,
-      Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]; ring
-  · simp only [Complex.sub_im, Complex.one_im, Complex.mul_im, Complex.add_re, Complex.add_im,
-      Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]; ring
+  rw [fzc_polar]; exact one_sub_exp_div_polar_re_im u v _ _
 
 private theorem one_sub_exp_div_conj_fzc_re_im (σ u v : ℝ) :
     (1 - Complex.exp ((u : ℂ) + (v : ℂ) * Complex.I) / starRingEnd ℂ (fzc σ)).re =
       1 - (Real.exp u / fR σ) * Real.cos (v + fth σ) ∧
     (1 - Complex.exp ((u : ℂ) + (v : ℂ) * Complex.I) / starRingEnd ℂ (fzc σ)).im =
       -(Real.exp u / fR σ) * Real.sin (v + fth σ) := by
-  rw [exp_div_conj_fzc_eq, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
-  constructor
-  · simp only [Complex.sub_re, Complex.one_re, Complex.mul_re, Complex.add_re, Complex.add_im,
-      Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]; ring
-  · simp only [Complex.sub_im, Complex.one_im, Complex.mul_im, Complex.add_re, Complex.add_im,
-      Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]; ring
+  rw [conj_fzc_polar, ← sub_neg_eq_add v]; exact one_sub_exp_div_polar_re_im u v _ _
 
 private theorem one_sub_exp_div_real_im (r u v : ℝ) :
     (1 - Complex.exp ((u : ℂ) + (v : ℂ) * Complex.I) / (r : ℂ)).im =
       -(Real.exp u / r) * Real.sin v := by
-  rw [Complex.exp_add, ← Complex.ofReal_exp, Complex.exp_mul_I, ← Complex.ofReal_cos,
-    ← Complex.ofReal_sin, mul_div_right_comm, ← Complex.ofReal_div]
-  simp only [Complex.sub_im, Complex.one_im, Complex.mul_im, Complex.add_re, Complex.add_im,
-    Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]; ring
+  have h := (one_sub_exp_div_polar_re_im u v r 0).2
+  rwa [Complex.ofReal_zero, zero_mul, Complex.exp_zero, mul_one, sub_zero] at h
 
 private theorem one_sub_exp_div_fzc_slit {σ u v : ℝ} (hv1 : -Real.pi ≤ v) (hv2 : v ≤ 0) :
     1 - Complex.exp ((u : ℂ) + (v : ℂ) * Complex.I) / fzc σ ∈ Complex.slitPlane := by
@@ -308,24 +297,17 @@ private theorem one_sub_exp_div_fzc_slit {σ u v : ℝ} (hv1 : -Real.pi ≤ v) (
       exact Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
     exact (mul_pos_of_neg_of_neg (neg_lt_zero.mpr hpos) hsin).ne'
 
+/-- The conjugate slit statement, reflected from `one_sub_exp_div_fzc_slit` at `-v`. -/
 private theorem one_sub_exp_div_conj_fzc_slit {σ u v : ℝ} (hv1 : 0 ≤ v) (hv2 : v ≤ Real.pi) :
     1 - Complex.exp ((u : ℂ) + (v : ℂ) * Complex.I) / starRingEnd ℂ (fzc σ) ∈ Complex.slitPlane :=
       by
-  have hm := fth_mem_Ioo σ
-  have hri := one_sub_exp_div_conj_fzc_re_im σ u v
-  have hpos : 0 < Real.exp u / fR σ := div_pos (Real.exp_pos u) (fR_pos σ)
-  rw [Complex.mem_slitPlane_iff]
-  rcases lt_trichotomy (v + fth σ) Real.pi with hlt | heq | hgt
-  · right; rw [hri.2]
-    have hsin : 0 < Real.sin (v + fth σ) := Real.sin_pos_of_pos_of_lt_pi (by linarith) hlt
-    exact (mul_neg_of_neg_of_pos (neg_lt_zero.mpr hpos) hsin).ne
-  · left; rw [hri.1, heq, Real.cos_pi]; linarith
-  · right; rw [hri.2]
-    have hsin : Real.sin (v + fth σ) < 0 := by
-      have hsub : v + fth σ = (v + fth σ - Real.pi) + Real.pi := by ring
-      rw [hsub, Real.sin_add_pi, neg_lt_zero]
-      exact Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [Real.pi_pos])
-    exact (mul_pos_of_neg_of_neg (neg_lt_zero.mpr hpos) hsin).ne'
+  have h := one_sub_exp_div_fzc_slit (σ := σ) (u := u) (v := -v) (by linarith) (by linarith)
+  have hf := one_sub_exp_div_fzc_re_im σ u (-v)
+  have hc := one_sub_exp_div_conj_fzc_re_im σ u v
+  rw [show -v - fth σ = -(v + fth σ) by ring, Real.cos_neg, Real.sin_neg] at hf
+  rw [Complex.mem_slitPlane_iff, hf.1, hf.2] at h
+  rw [Complex.mem_slitPlane_iff, hc.1, hc.2]
+  exact h.imp id fun h0 h1 => h0 (by linarith)
 
 private theorem exp_ne_inv_s_of_ne_zero {σ u v : ℝ} (hv1 : -Real.pi ≤ v) (hv2 : v ≤ Real.pi) (hv0 :
   v ≠ 0) :

@@ -3,7 +3,6 @@ module
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Polynomial.Derivative
 public import RealRooted.Recurrence.ReciprocalFactorial
-import RealRooted.Recurrence.Telescoping
 import RealRooted.Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Tactic
 
@@ -11,9 +10,10 @@ import Mathlib.Tactic
 # The native A273717 recurrence and its coefficients
 
 The row at index `m` counts bargraphs of semiperimeter `m + 2`.
-We retain the first factorial telescope and its coefficient endpoint from
+The recurrence and the factorial coefficient sum `a273717Coeff` are from
 `sqrt-of-2/real-rooted-oeis-proofs`, `ProofsOeis/A273717.lean` at `9686881`.
-The cubic multiplier in the sibling application replaces the separate tail telescope.
+Their agreement, `A273717_coeff_eq_Pc`, is proved in `A273717/Identification.lean`
+through the Catalan generating function instead of a factorial telescope.
 -/
 
 @[expose] public section
@@ -104,29 +104,6 @@ def a273717Factorial (z : ℤ) : ℝ :=
 def a273717ReciprocalFactorial (z : ℤ) : ℝ :=
   (reciprocalFactorial z : ℝ)
 
-private lemma a273717Factorial_neg {z : ℤ} (hz : z < 0) : a273717Factorial z = 0 :=
-  ite_eq_right (by lia)
-
-private lemma a273717ReciprocalFactorial_neg {z : ℤ} (hz : z < 0) :
-    a273717ReciprocalFactorial z = 0 := by
-  simp [a273717ReciprocalFactorial, reciprocalFactorial_of_neg hz]
-
-private lemma a273717ReciprocalFactorial_shift (z : ℤ) :
-    a273717ReciprocalFactorial z = ((z : ℝ) + 1) * a273717ReciprocalFactorial (z + 1) := by
-  rw [a273717ReciprocalFactorial, a273717ReciprocalFactorial]
-  exact_mod_cast (by simpa using reciprocalFactorial_sub_nat (z + 1) 1)
-
-private lemma a273717Factorial_shift {z : ℤ} (hz : 0 ≤ z) :
-    a273717Factorial (z + 1) = ((z : ℝ) + 1) * a273717Factorial z := by
-  have h1 : (z + 1).toNat = z.toNat + 1 := by lia
-  have hc : ((z.toNat : ℕ) : ℝ) = (z : ℝ) := by
-    exact_mod_cast congrArg (fun w : ℤ => (w : ℝ)) (Int.toNat_of_nonneg hz)
-  rw [a273717Factorial, a273717Factorial, ite_eq_left hz,
-    ite_eq_left (by lia : (0 : ℤ) ≤ z + 1), h1,
-    Nat.factorial_succ]
-  push_cast
-  rw [hc]
-
 /-! ### The closed coefficient formula for `A273717` -/
 
 /-- The factorial summand in the A273717 coefficient formula. -/
@@ -135,244 +112,8 @@ def a273717Term (m k j : ℤ) : ℝ :=
     a273717ReciprocalFactorial (j + 1) *
     a273717ReciprocalFactorial (k - j) * a273717ReciprocalFactorial (m - 2 * k - j)
 
-private lemma a273717Term_zero_of_lt {m k j : ℤ} (h : k < j ∨ m < k) :
-    a273717Term m k j = 0 := by
-  rcases h with h | h
-  · rw [a273717Term, a273717ReciprocalFactorial_neg (by lia : k - j < 0)]; ring
-  · rw [a273717Term, a273717Factorial_neg (by lia : m - k < 0)]; ring
-
-private lemma a273717Term_zero_of_two_lt {m k j : ℤ} (hj : 0 ≤ j) (h : m < 2 * k) :
-    a273717Term m k j = 0 := by
-  rw [a273717Term, a273717ReciprocalFactorial_neg (by lia : m - 2 * k - j < 0)]; ring
-
-/-- The first-telescope coefficient formula for the native A273717 recurrence. -/
+/-- The factorial-sum coefficient formula for the native A273717 recurrence. -/
 def a273717Coeff (m : ℕ) (k : ℤ) : ℝ :=
   ∑ j ∈ Finset.range (m + 2), a273717Term (m : ℤ) k (j : ℤ)
-
-private lemma a273717Coeff_eq_sum_range (m : ℕ) (k : ℤ) {B : ℕ} (hB : m + 2 ≤ B) :
-    a273717Coeff m k = ∑ j ∈ Finset.range B, a273717Term (m : ℤ) k (j : ℤ) := by
-  rw [a273717Coeff]
-  refine Finset.sum_subset (Finset.range_subset_range.2 hB) fun x _ hxs => ?_
-  have hx' : m + 2 ≤ x := by simpa using hxs
-  refine a273717Term_zero_of_lt ?_
-  rcases le_or_gt k (m : ℤ) with h | h
-  · exact Or.inl (by exact_mod_cast lt_of_le_of_lt h (by exact_mod_cast (by lia : m < x)))
-  · exact Or.inr h
-
-private lemma a273717Coeff_zero_of_two_lt (m : ℕ) {k : ℤ} (h : (m : ℤ) < 2 * k) :
-    a273717Coeff m k = 0 := by
-  refine Finset.sum_eq_zero ?_
-  exact fun x _ => a273717Term_zero_of_two_lt (by positivity) h
-
-private lemma a273717Coeff_zero_of_neg (m : ℕ) {k : ℤ} (h : k < 0) : a273717Coeff m k = 0 := by
-  refine Finset.sum_eq_zero ?_
-  exact fun x _ => a273717Term_zero_of_lt (Or.inl (lt_of_lt_of_le h (by positivity)))
-
-private def A273717Pg (m k j : ℤ) : ℝ :=
-  -24 * ((m : ℝ) + 1 - (k : ℝ)) * a273717Factorial (m - k) * (2 : ℝ) ^ (m - 2 * k - j) *
-    a273717ReciprocalFactorial (j - 1) * a273717ReciprocalFactorial j *
-    a273717ReciprocalFactorial (k - j) * a273717ReciprocalFactorial (m - 2 * k - j + 2)
-
-/-- The common atom product appearing in every term of the Gosper certificate. -/
-private def A273717Pat (m k j : ℤ) : ℝ :=
-  a273717Factorial (m - k) * (2 : ℝ) ^ (m - 2 * k - j) * a273717ReciprocalFactorial (j + 1) ^ 2 *
-    a273717ReciprocalFactorial (k - j) * a273717ReciprocalFactorial (m - 2 * k - j + 2)
-
-private lemma A273717pow_two (m k j : ℤ) :
-    (2 : ℝ) ^ (m - 2 * k - j + 2) = 4 * (2 : ℝ) ^ (m - 2 * k - j) := by
-  rw [zpow_add₀ (two_ne_zero : (2:ℝ) ≠ 0)]; norm_num; ring
-
-private lemma A273717pow_one (m k j : ℤ) :
-    (2 : ℝ) ^ (m - 2 * k - j + 1) = 2 * (2 : ℝ) ^ (m - 2 * k - j) := by
-  rw [zpow_add₀ (two_ne_zero : (2:ℝ) ≠ 0)]; norm_num; ring
-
-private lemma A273717pow_neg (m k j : ℤ) :
-    (2 : ℝ) ^ (m - 2 * k - j - 1) = (2 : ℝ) ^ (m - 2 * k - j) / 2 := by
-  rw [zpow_sub₀ (two_ne_zero : (2:ℝ) ≠ 0)]; norm_num
-
-private lemma a273717Term_expand0 (m k j : ℤ) :
-    a273717Term m k j =
-      ((j : ℝ) + 1) * ((m : ℝ) + 1 - 2 * k - j) * ((m : ℝ) + 2 - 2 * k - j) *
-        A273717Pat m k j := by
-  rw [a273717Term, A273717Pat, a273717ReciprocalFactorial_shift j,
-    a273717ReciprocalFactorial_shift (m - 2 * k - j),
-    a273717ReciprocalFactorial_shift (m - 2 * k - j + 1),
-    show m - 2 * k - j + 1 + 1 = m - 2 * k - j + 2 from by ring]
-  push_cast
-  ring
-
-private lemma a273717Term_expand1 (m k j : ℤ) (hkm : k ≤ m) :
-    a273717Term (m + 1) k j =
-      2 * ((m : ℝ) + 1 - k) * ((j : ℝ) + 1) * ((m : ℝ) + 2 - 2 * k - j) *
-        A273717Pat m k j := by
-  rw [a273717Term, A273717Pat,
-    show m + 1 - k = m - k + 1 from by ring,
-    show m + 1 - 2 * k - j = m - 2 * k - j + 1 from by ring,
-    a273717Factorial_shift (by lia : (0:ℤ) ≤ m - k), a273717ReciprocalFactorial_shift j,
-    a273717ReciprocalFactorial_shift (m - 2 * k - j + 1),
-    show m - 2 * k - j + 1 + 1 = m - 2 * k - j + 2 from by ring,
-    A273717pow_one]
-  push_cast
-  ring
-
-private lemma a273717Term_expand2 (m k j : ℤ) (hkm : k ≤ m) :
-    a273717Term (m + 2) k j =
-      4 * ((m : ℝ) + 2 - k) * ((m : ℝ) + 1 - k) * ((j : ℝ) + 1) *
-        A273717Pat m k j := by
-  rw [a273717Term, A273717Pat,
-    show m + 2 - k = m - k + 1 + 1 from by ring,
-    show m + 2 - 2 * k - j = m - 2 * k - j + 2 from by ring,
-    a273717Factorial_shift (by lia : (0:ℤ) ≤ m - k + 1),
-    a273717Factorial_shift (by lia : (0:ℤ) ≤ m - k), a273717ReciprocalFactorial_shift j,
-    A273717pow_two]
-  push_cast
-  ring
-
-private lemma a273717Term_expand3 (m k j : ℤ) (hkm : k ≤ m) :
-    a273717Term m (k - 1) j =
-      4 * ((m : ℝ) + 1 - k) * ((j : ℝ) + 1) * ((k : ℝ) - j) *
-        A273717Pat m k j := by
-  rw [a273717Term, A273717Pat, show m - (k - 1) = m - k + 1 from by ring,
-    show m - 2 * (k - 1) - j = m - 2 * k - j + 2 from by ring, A273717pow_two,
-    a273717Factorial_shift (by lia : (0:ℤ) ≤ m - k), a273717ReciprocalFactorial_shift j,
-    a273717ReciprocalFactorial_shift (k - 1 - j), show k - 1 - j + 1 = k - j from by ring]
-  push_cast
-  ring
-
-private lemma A273717Pg_expand (m k j : ℤ) :
-    A273717Pg m k j =
-      -24 * ((m : ℝ) + 1 - k) * (j : ℝ) * ((j : ℝ) + 1) ^ 2 * A273717Pat m k j := by
-  rw [A273717Pg, A273717Pat, a273717ReciprocalFactorial_shift (j - 1),
-    show j - 1 + 1 = j from by ring,
-    a273717ReciprocalFactorial_shift j]
-  push_cast
-  ring
-
-private lemma A273717Pg_expand_succ (m k j : ℤ) :
-    A273717Pg m k (j + 1) =
-      -12 * ((m : ℝ) + 1 - k) * ((j : ℝ) + 1) * ((k : ℝ) - j) * ((m : ℝ) + 2 - 2 * k - j) *
-        A273717Pat m k j := by
-  rw [A273717Pg, A273717Pat]
-  simp only [add_sub_cancel_right, sub_add_eq_sub_sub, sub_add_cancel, A273717pow_neg,
-    show m - 2 * k - j - 1 + 2 = m - 2 * k - j + 1 from by ring,
-    show m - 2 * k - j + 1 + 1 = m - 2 * k - j + 2 from by ring,
-    a273717ReciprocalFactorial_shift j, a273717ReciprocalFactorial_shift (k - j - 1),
-    a273717ReciprocalFactorial_shift (m - 2 * k - j + 1)]
-  push_cast
-  ring
-
-private lemma A273717Pstep (m k j : ℤ) (hkm : k ≤ m) :
-    ((m : ℝ) + 5) * a273717Term (m + 2) k j
-      - (16 + 8 * (m : ℝ) - 14 * (k : ℝ)) * a273717Term (m + 1) k j
-      - (12 * (k : ℝ) - 12 - 12 * (m : ℝ)) * a273717Term m k j
-      - (13 + 5 * (m : ℝ) - 8 * (k : ℝ)) * a273717Term m (k - 1) j
-    = A273717Pg m k (j + 1) - A273717Pg m k j := by
-  rw [a273717Term_expand2 m k j hkm, a273717Term_expand1 m k j hkm,
-    a273717Term_expand3 m k j hkm, a273717Term_expand0 m k j,
-    A273717Pg_expand_succ, A273717Pg_expand]
-  ring
-
-private lemma A273717Pg_zero_of_zero (m k : ℤ) : A273717Pg m k 0 = 0 := by
-  rw [A273717Pg, show (0 : ℤ) - 1 = -1 from by ring,
-    a273717ReciprocalFactorial_neg (by norm_num : (-1 : ℤ) < 0)]
-  ring
-
-private lemma A273717Pg_zero_of_lt (m k j : ℤ) (h : k < j) : A273717Pg m k j = 0 := by
-  rw [A273717Pg, a273717ReciprocalFactorial_neg (by lia : k - j < 0)]
-  ring
-
-private theorem a273717Coeff_rec (m : ℕ) (k : ℤ) (hkm : k ≤ (m : ℤ)) :
-    ((m : ℝ) + 5) * a273717Coeff (m + 2) k
-      = (16 + 8 * (m : ℝ) - 14 * (k : ℝ)) * a273717Coeff (m + 1) k
-        + (12 * (k : ℝ) - 12 - 12 * (m : ℝ)) * a273717Coeff m k
-        + (13 + 5 * (m : ℝ) - 8 * (k : ℝ)) * a273717Coeff m (k - 1) := by
-  have key : ∑ j ∈ Finset.range (m + 4),
-      (((m : ℝ) + 5) * a273717Term ((m : ℤ) + 2) k (j : ℤ)
-        - (16 + 8 * (m : ℝ) - 14 * (k : ℝ)) * a273717Term ((m : ℤ) + 1) k (j : ℤ)
-        - (12 * (k : ℝ) - 12 - 12 * (m : ℝ)) * a273717Term (m : ℤ) k (j : ℤ)
-        - (13 + 5 * (m : ℝ) - 8 * (k : ℝ)) * a273717Term (m : ℤ) (k - 1) (j : ℤ)) = 0 := by
-    refine sum_range_eq_zero_of_certificate _
-      (fun j : ℕ => A273717Pg (m : ℤ) k (j : ℤ)) (m + 4) ?_ ?_ ?_
-    · intro j _
-      simpa only [Nat.cast_add, Nat.cast_one, Int.cast_natCast] using
-        A273717Pstep (m : ℤ) k (j : ℤ) hkm
-    · simpa using A273717Pg_zero_of_zero (m : ℤ) k
-    · apply A273717Pg_zero_of_lt
-      push_cast
-      lia
-  simp only [Finset.sum_sub_distrib, ← Finset.mul_sum] at key
-  rw [a273717Coeff_eq_sum_range (m + 2) k (B := m + 4) le_rfl,
-    a273717Coeff_eq_sum_range (m + 1) k (B := m + 4) (by lia),
-    a273717Coeff_eq_sum_range m k (B := m + 4) (by lia),
-    a273717Coeff_eq_sum_range m (k - 1) (B := m + 4) (by lia)]
-  push_cast
-  linarith [key]
-
-/-! ### Agreement of the closed formula with the recurrence -/
-
-private lemma A273717_two_eq : A273717 2 = 4 + X := by
-  apply Polynomial.funext
-  intro r
-  simp only [A273717, one_div, CharP.cast_eq_zero, mul_zero, add_zero, inv_div,
-    neg_mul, map_neg, map_mul, derivative_ofNat, derivative_one, zero_add, sub_zero,
-    mul_neg, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, div_mul_div_cancel₀',
-    div_self, map_one, one_mul, mul_one, eval_add, eval_mul, eval_C, eval_ofNat,
-    eval_neg, eval_X]
-  grind
-
-private lemma A273717_three_eq : A273717 3 = 8 + 5 * X := by
-  apply Polynomial.funext
-  intro r
-  simp only [A273717, one_div, Nat.cast_one, mul_one, neg_mul, map_neg, map_mul,
-    CharP.cast_eq_zero, mul_zero, add_zero, inv_div, derivative_ofNat, derivative_one,
-    zero_add, sub_zero, mul_neg, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
-    div_mul_div_cancel₀', div_self, map_one, one_mul, derivative_mul,
-    derivative_C, zero_mul, neg_zero, derivative_X, map_add, map_sub,
-    add_halves, eval_add, eval_neg, eval_mul, eval_C, eval_X, eval_ofNat, eval_sub]
-  grind
-
-private lemma A273717_coeff_eq_Pc_small (m : ℕ) (hm : m ≤ 3) (k : ℕ) :
-    (A273717 m).coeff k = a273717Coeff m (k : ℤ) := by
-  by_cases hk : k ≤ 1
-  · interval_cases m <;> interval_cases k <;>
-      norm_num [A273717_two_eq, A273717_three_eq,
-        show A273717 0 = 1 from rfl, show A273717 1 = 2 from rfl, a273717Coeff,
-        Finset.sum_range_succ, a273717Term, a273717Factorial,
-        a273717ReciprocalFactorial, reciprocalFactorial, Nat.factorial, Polynomial.coeff_one]
-  · rw [A273717_above m k (by lia),
-      a273717Coeff_zero_of_two_lt m (by lia)]
-
-/-- The native recurrence agrees with its factorial coefficient sum. -/
-lemma A273717_coeff_eq_Pc : ∀ (m k : ℕ),
-    (A273717 m).coeff k = a273717Coeff m (k : ℤ) := by
-  refine fun m => Nat.strong_induction_on m fun m ih k => ?_
-  by_cases hm : m ≤ 3
-  · exact A273717_coeff_eq_Pc_small m hm k
-  obtain ⟨n, rfl⟩ : ∃ n, m = n + 4 := ⟨m - 4, by lia⟩
-  by_cases hk : n + 2 < k
-  · exact (A273717_above _ _ (by lia)).trans
-      (a273717Coeff_zero_of_two_lt _ (by push_cast; lia)).symm
-  have hrec := A273717_coeff_succ (n + 2) k
-  have hPrec := a273717Coeff_rec (n + 2) (k : ℤ) (by exact_mod_cast not_lt.mp hk)
-  have h1 := ih (n + 3) (by lia) k
-  have h2 := ih (n + 2) (by lia) k
-  simp only [show n + 2 + 2 = n + 4 by lia, show n + 2 + 1 = n + 3 by lia] at hrec hPrec
-  refine mul_left_cancel₀ (by positivity : ((n : ℝ) + 2 + 5) ≠ 0) ?_
-  rcases Nat.eq_zero_or_pos k with rfl | hk0
-  · rw [ite_eq_right (by lia), ite_eq_right (by lia)] at hrec
-    push_cast at hrec hPrec h1 h2 ⊢
-    rw [hrec, hPrec, h1, h2, a273717Coeff_zero_of_neg (n + 2) (show (-1 : ℤ) < 0 by norm_num)]
-    ring
-  · obtain ⟨t, rfl⟩ : ∃ t, k = t + 1 := ⟨k - 1, by lia⟩
-    have h3 := ih (n + 2) (by lia) t
-    rw [ite_eq_left (by lia : 1 ≤ t + 1), show t + 1 - 1 = t by lia] at hrec
-    rw [show ((t + 1 : ℕ) : ℤ) - 1 = (t : ℤ) by push_cast; ring] at hPrec
-    push_cast at hrec hPrec h1 h2 h3 ⊢
-    split_ifs at hrec with h
-    · rw [hrec, hPrec, h1, h2, h3]
-      ring
-    · obtain rfl : t = 0 := by lia
-      rw [hrec, hPrec, h1, h2, h3]
-      ring
 
 end RealRooted.Applications.OEIS
