@@ -134,14 +134,6 @@ private theorem algebraicSymbol_kernelDegreeBox {σ : Type*} [Fintype σ] [Decid
   simp only [map_pow, MvPolynomial.rename_X]
   ring
 
-private theorem mvRealStable_pow {σ : Type*} {P : MvPolynomial σ ℝ}
-    (hP : MvRealStable P) (n : ℕ) : MvRealStable (P ^ n) := by
-  induction n with
-  | zero => simpa using (MvRealStable.one (sigma := σ))
-  | succ n ih =>
-      rw [pow_succ]
-      exact ih.mul hP
-
 /-- Convolution in a selected coordinate by a kernel `G(z, w)` that is real stable as a
 bivariate polynomial preserves real stability. The kernel variable `w` is placed in another
 coordinate; spectator degrees are unrestricted and the output may be zero. -/
@@ -157,7 +149,7 @@ theorem finiteFreeAdditiveKernelConvolutionAt_realStableOrZero
     (κ := κ) (T := kernelDegreeBox D G q w κ)
     (algebraicSymbol_kernelDegreeBox q w D hGdeg κ (by simp [κ]) ▸
       (kernelSymbolFactor_realStable hG q w).mul (MvRealStable.finset_prod _ _ fun i _ =>
-        mvRealStable_pow (MvRealStable.X_add_X _ _) _))
+        MvRealStable.pow (MvRealStable.X_add_X _ _) _))
     ⟨P, (MvPolynomial.mem_degreeOfLE_iff_degreeOf _).2 fun i => by
       by_cases hi : i = q <;> simp_all [κ]⟩ hP
   rwa [kernelDegreeBox_apply] at h
@@ -690,7 +682,7 @@ theorem mvRealStableOrZero_finiteFreeAdditivePencilProduct (D r : ℕ) {h f : Fi
   | zero =>
     refine Or.inr ?_
     rw [finiteFreeAdditivePencilProduct, map_pow, map_pow]
-    simpa [bivariateRealization] using mvRealStable_pow (MvRealStable.X (0 : Fin 2)) D
+    simpa [bivariateRealization] using MvRealStable.pow (MvRealStable.X (0 : Fin 2)) D
   | succ r ih =>
     rcases ih (h := Fin.tail h) (f := Fin.tail f) (fun i => hfh i.succ) (fun i => hh i.succ)
       (fun i => hf i.succ) (fun i => hhdeg i.succ) (fun i => hfdeg i.succ) with h0 | hs

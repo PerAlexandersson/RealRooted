@@ -256,14 +256,6 @@ private theorem finiteFreeAdditiveConvolutionSymbol_realStable
   simpa [finiteFreeAdditiveConvolutionSymbol, complexifyMv, complexify,
     Polynomial.hom_eval₂, Polynomial.eval_map, ← RingHom.comp_assoc, hC] using hzero
 
-private theorem mvRealStable_pow {σ : Type*} {P : MvPolynomial σ ℝ}
-    (hP : MvRealStable P) (n : ℕ) : MvRealStable (P ^ n) := by
-  induction n with
-  | zero => simpa using (MvRealStable.one (sigma := σ))
-  | succ n ih =>
-      rw [pow_succ]
-      exact ih.mul hP
-
 /-- Coordinate convolution by a nonzero split factor preserves real stability on every
 degree box whose selected coordinate has degree bound `D`. The output may be zero. -/
 theorem BorceaBranden.PreservesRealStabilityOnDegreeBox.finiteFreeAdditiveConvolution
@@ -278,7 +270,7 @@ theorem BorceaBranden.PreservesRealStabilityOnDegreeBox.finiteFreeAdditiveConvol
   rw [algebraicSymbol_finiteFreeAdditiveConvolutionDegreeBox q D hgdeg κ hκ]
   apply (finiteFreeAdditiveConvolutionSymbol_realStable hg0 hgs q).mul
   apply MvRealStable.finset_prod
-  exact fun i hi => mvRealStable_pow (MvRealStable.X_add_X (Sum.inl i) (Sum.inr i)) (κ i)
+  exact fun i hi => MvRealStable.pow (MvRealStable.X_add_X (Sum.inl i) (Sum.inr i)) (κ i)
 
 /-- Coordinate convolution preserves real stability with arbitrary spectator variables. Only
 the selected coordinate is required to have degree at most `D`; the output may be zero. -/

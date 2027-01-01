@@ -509,6 +509,13 @@ theorem MvRealStable.one {sigma : Type*} :
   simpa only [MvRealStable, complexifyMv, map_one] using
     (MvUpperHalfPlaneStable.one (sigma := sigma))
 
+/-- Powers preserve multivariate real stability. -/
+theorem MvRealStable.pow {sigma : Type*} {P : MvPolynomial sigma ℝ}
+    (hP : MvRealStable P) (n : ℕ) : MvRealStable (P ^ n) := by
+  induction n with
+  | zero => simpa using (MvRealStable.one (sigma := sigma))
+  | succ n ih => simpa only [pow_succ] using ih.mul hP
+
 /-- Multiplication by a nonzero real constant preserves multivariate real
 stability. -/
 theorem MvRealStable.C_mul {sigma : Type*}
