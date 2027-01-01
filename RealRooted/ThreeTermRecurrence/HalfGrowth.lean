@@ -30,13 +30,10 @@ private theorem half_four_step (hrec : ∀ n, P (n + 2) = a n * P (n + 1) + b n 
       (C ((a (n + 2)).coeff 0) * C ((a (n + 1)).coeff 0) * C ((a n).coeff 0) +
         C ((a n).coeff 0) * b (n + 2) + C ((a (n + 2)).coeff 0) * b (n + 1)) * P (n + 2) -
       C ((a (n + 2)).coeff 0) * (b (n + 1) * b n) * P n := by
-  have h0 := hrec n
-  have h1 := hrec (n + 1)
-  have h2 := hrec (n + 2)
-  rw [← eq_C_of_natDegree_le_zero (ha n)] at *
-  rw [← eq_C_of_natDegree_le_zero (ha (n + 1))] at *
-  rw [← eq_C_of_natDegree_le_zero (ha (n + 2))] at *
-  linear_combination (a n) * h2 + (a n) * (a (n + 2)) * h1 - (a (n + 2)) * (b (n + 1)) * h0
+  rw [← eq_C_of_natDegree_le_zero (ha n), ← eq_C_of_natDegree_le_zero (ha (n + 1)),
+    ← eq_C_of_natDegree_le_zero (ha (n + 2))]
+  linear_combination (a n) * hrec (n + 2) + (a n) * (a (n + 2)) * hrec (n + 1) -
+    (a (n + 2)) * (b (n + 1)) * hrec n
 
 private theorem half_sub_interlaces (hrec : ∀ n, P (n + 2) = a n * P (n + 1) + b n * P n)
     (ha : ∀ n, (a n).natDegree ≤ 0) (hα : ∀ n, 0 < (a n).coeff 0)

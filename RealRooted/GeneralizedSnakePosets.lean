@@ -559,14 +559,9 @@ theorem firstColumnRemainder_injOn_nonNestingPlacementsWithCell
     Set.InjOn (firstColumnRemainder i)
       ↑((ferrers lam).nonNestingPlacementsWithCell (i, 1)) := by
   intro P hP Q hQ hrem
-  change P ∈ (ferrers lam).nonNestingPlacementsWithCell (i, 1) at hP
-  change Q ∈ (ferrers lam).nonNestingPlacementsWithCell (i, 1) at hQ
-  rw [mem_nonNestingPlacementsWithCell] at hP hQ
-  calc
-    P = firstColumnExtension i (firstColumnRemainder i P) :=
-      (firstColumnExtension_firstColumnRemainder hP.1 hP.2).symm
-    _ = firstColumnExtension i (firstColumnRemainder i Q) := by rw [hrem]
-    _ = Q := firstColumnExtension_firstColumnRemainder hQ.1 hQ.2
+  rw [Finset.mem_coe, mem_nonNestingPlacementsWithCell] at hP hQ
+  rw [← firstColumnExtension_firstColumnRemainder hP.1 hP.2, hrem,
+    firstColumnExtension_firstColumnRemainder hQ.1 hQ.2]
 
 /-- For a fixed first-column cell `(i,1)`, shifted remainders of valid
 placements containing that cell are exactly the valid placements on the first

@@ -107,15 +107,11 @@ theorem finiteFreeAdditiveDerivativeNormalization_monic
     {D m : ℕ} (hmD : m ≤ D) {g : ℝ[X]} (hg : g.Monic)
     (hgdeg : g.natDegree = D) :
     (finiteFreeAdditiveDerivativeNormalization D m g).Monic := by
-  change (finiteFreeAdditiveDerivativeNormalization D m g).leadingCoeff = 1
-  rw [leadingCoeff,
-    natDegree_finiteFreeAdditiveDerivativeNormalization hmD hg.ne_zero hgdeg]
+  subst hgdeg
   have hcoeff := normalization_differential_coefficient hmD (show 0 ≤ m by lia) g
-  simp only [Nat.sub_zero] at hcoeff
-  rw [div_self (by positivity : (m.factorial : ℝ) ≠ 0), one_mul,
-    div_self (by positivity : (D.factorial : ℝ) ≠ 0), one_mul] at hcoeff
-  rw [hcoeff]
-  simpa [← hgdeg] using hg.coeff_natDegree
+  rw [Monic, leadingCoeff,
+    natDegree_finiteFreeAdditiveDerivativeNormalization hmD hg.ne_zero rfl]
+  simpa [div_self, Nat.factorial_ne_zero, hg.coeff_natDegree] using hcoeff
 
 /-- Convolution by a monic degree-`D` factor preserves the degree of every nonzero input in
 the degree box. -/

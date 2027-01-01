@@ -109,16 +109,11 @@ theorem generalizedLaguerre_roots_nonpos (n : ℕ) {α : ℝ} (hα : -1 ≤ α) 
 theorem generalizedLaguerre_roots_neg (n : ℕ) {α : ℝ} (hα : -1 < α) :
     ∀ r ∈ (generalizedLaguerre n α).roots, r < 0 := by
   intro r hr
-  have hr_le := generalizedLaguerre_roots_nonpos n hα.le r hr
-  have hr_ne : r ≠ 0 := by
-    intro hr_zero
-    subst r
-    have hroot := (Polynomial.mem_roots
-      (monic_generalizedLaguerre n α).ne_zero).mp hr
-    rw [Polynomial.IsRoot.def, generalizedLaguerre_eval_zero] at hroot
-    have hpos := ascPochhammer_pos n (α + 1) (by linarith)
-    linarith
-  exact lt_of_le_of_ne hr_le hr_ne
+  refine (generalizedLaguerre_roots_nonpos n hα.le r hr).lt_of_ne ?_
+  rintro rfl
+  have hroot := (Polynomial.mem_roots (monic_generalizedLaguerre n α).ne_zero).mp hr
+  rw [Polynomial.IsRoot.def, generalizedLaguerre_eval_zero] at hroot
+  linarith [ascPochhammer_pos n (α + 1) (by linarith)]
 
 /-- Consecutive polynomials have no common root in the open parameter range. -/
 theorem generalizedLaguerre_noCommonRoot_succ (n : ℕ) {α : ℝ}

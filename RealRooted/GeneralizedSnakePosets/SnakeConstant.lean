@@ -110,16 +110,13 @@ theorem generalizedSnakeBoard_replicate_R (n : ℕ) :
 theorem generalizedSnakeBoard_replicate_L (n : ℕ) :
     generalizedSnakeBoard (List.replicate n SnakeLetter.L) =
       rotate n (truncatedStaircase (n + 1) (n + 1)) := by
-  apply ext_cells
-  ext ⟨r, c⟩
-  rw [mem_generalizedSnakeBoard_cells, mem_snakeIncomparableBoard_replicate_L_cells]
-  simp only [List.length_replicate, rotate, Finset.mem_image, mem_truncatedStaircase_cells,
-    Prod.exists, Prod.mk.injEq]
-  constructor
-  · rintro ⟨hc, hr, -, hcr⟩
-    exact ⟨n - r, n - c, ⟨by lia, by lia⟩, by lia, by lia⟩
-  · rintro ⟨a, b, ⟨ha, hb⟩, rfl, rfl⟩
-    exact ⟨Nat.sub_le _ _, Nat.sub_le _ _, Nat.sub_le _ _, by lia⟩
+  refine ext_cells (Finset.ext fun ⟨r, c⟩ => ?_)
+  simp only [mem_generalizedSnakeBoard_cells, mem_snakeIncomparableBoard_replicate_L_cells,
+    List.length_replicate, rotate, Finset.mem_image, mem_truncatedStaircase_cells, Prod.exists,
+    Prod.mk.injEq]
+  refine ⟨fun ⟨hc, hr, _, hcr⟩ => ⟨n - r, n - c, ⟨by lia, by lia⟩, by lia, by lia⟩, ?_⟩
+  rintro ⟨a, b, ⟨ha, hb⟩, rfl, rfl⟩
+  exact ⟨Nat.sub_le _ _, Nat.sub_le _ _, Nat.sub_le _ _, by lia⟩
 
 /-- **Constant-word input of the snake interlacing theorem:** the snake polynomial of a
 constant word of length `n` is the modified Narayana polynomial `P_{n+1}`. -/

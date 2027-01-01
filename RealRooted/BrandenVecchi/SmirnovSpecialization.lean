@@ -47,12 +47,8 @@ theorem finiteSignedLetterWeight_replicate_one_zero
     finiteSignedLetterWeight (List.replicate p (1 : ℝ))
         (List.replicate q 0) letter =
       zeroOneSignedLetterWeight letter := by
-  rcases letter.exists_negative_or_positive with
-    ⟨i, hi⟩ | ⟨i, hi⟩
-  · rw [hi, finiteSignedLetterWeight_negative]
-    simp
-  · rw [hi, finiteSignedLetterWeight_positive]
-    simp
+  rcases letter.exists_negative_or_positive with ⟨i, hi⟩ | ⟨i, hi⟩ <;>
+    simp [hi, finiteSignedLetterWeight_negative, finiteSignedLetterWeight_positive]
 
 /-- Under the zero/one specialization, a word with nonzero letter-weight
 contains only positive letters. -/

@@ -33,16 +33,11 @@ roots in the corresponding open disks just to the right in squared radius. -/
 theorem forall_isRoot_norm_sq_le_iff_eventually_lt (p : ℂ[X]) (r : ℝ) :
     (∀ z : ℂ, p.IsRoot z → ‖z‖ ^ 2 ≤ r) ↔
       ∀ᶠ s in 𝓝[>] r, ∀ z : ℂ, p.IsRoot z → ‖z‖ ^ 2 < s := by
-  constructor
-  · intro h
-    filter_upwards [self_mem_nhdsWithin] with s hs z hz
+  refine ⟨fun h => ?_, fun h z hz => ?_⟩
+  · filter_upwards [self_mem_nhdsWithin] with s hs z hz
     exact (h z hz).trans_lt hs
-  · intro h z hz
-    by_contra hle
-    have hs : ∀ᶠ s in 𝓝[>] r, s < ‖z‖ ^ 2 :=
-      (eventually_lt_nhds (not_le.1 hle)).filter_mono nhdsWithin_le_nhds
-    obtain ⟨s, hp, hsz⟩ := (h.and hs).exists
-    exact lt_asymm (hp z hz) hsz
+  · exact ge_of_tendsto (tendsto_id.mono_left nhdsWithin_le_nhds)
+      (h.mono fun s hs => (hs z hz).le)
 
 /-- Dilation of the variable identifies an open radius-`r` disk with the open
 unit disk. The coefficient scale of `p` is retained. -/

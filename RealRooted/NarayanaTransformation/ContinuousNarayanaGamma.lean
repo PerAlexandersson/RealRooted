@@ -108,13 +108,10 @@ theorem gammaTransform_continuousNarayanaGamma {theta : ℝ}
       narayanaInterpolation theta n := by
   rw [narayanaInterpolation_eq_sum_gamma htheta]
   unfold gammaTransform continuousNarayanaGamma
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [Polynomial.coeff_sum_range_monomial,
-    ite_eq_left (Finset.mem_range.mp hk)]
-  simp only [gammaBasisTerm]
-  unfold continuousNarayanaGammaCoeff
-  ring
+  refine Finset.sum_congr rfl fun k hk => ?_
+  rw [Polynomial.coeff_sum_range_monomial, ite_eq_left (Finset.mem_range.mp hk)]
+  simp only [gammaBasisTerm, continuousNarayanaGammaCoeff]
+  ring_nf
 
 private lemma coeff_continuousNarayanaGamma_of_two_mul_le
     (theta : ℝ) {n k : ℕ} (hk : 2 * k ≤ n) :

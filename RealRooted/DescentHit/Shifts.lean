@@ -26,16 +26,11 @@ theorem getElem_shifts (n : ℕ) (S : Finset ℕ) (i : ℕ) (h : i < (shifts n S
 theorem getElem_lowerFrom (k : ℕ) (a : List ℕ) (i : ℕ) (h : i < (lowerFrom k a).length) :
     (lowerFrom k a)[i] =
       if i < k then a[i]'(by simpa using h) else a[i]'(by simpa using h) - 1 := by
-  simp only [lowerFrom, List.getElem_append, List.length_take, List.getElem_take,
-    List.getElem_map, List.getElem_drop]
+  have hlen : i < a.length := by simpa using h
   by_cases hik : i < k
-  · have : i < min k a.length := by simpa using And.intro hik (by simpa using h)
-    simp [this, hik]
-  · have : ¬ i < min k a.length := by lia
-    have hlen : i < a.length := by simpa using h
-    simp [this, hik]
-    congr 2
-    lia
+  · simp [lowerFrom, hik, hlen]
+  · simp [lowerFrom, List.getElem_append, hik, min_eq_left (show k ≤ a.length by lia),
+      Nat.add_sub_of_le (show k ≤ i by lia)]
 
 /-! ### Lowering -/
 

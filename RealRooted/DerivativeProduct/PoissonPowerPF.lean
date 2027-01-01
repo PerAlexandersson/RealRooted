@@ -95,17 +95,14 @@ theorem starCPowMap_C_ne_zero {a : ℝ} (ha : 0 < a) {p : ℝ[X]}
 evaluation point is positive. -/
 theorem forall_starCPowMap_C_ne_zero_iff (a : ℝ) :
     (∀ p : ℝ[X], IsPFPolynomial p → p ≠ 0 → starCPowMap 1 (C a) p ≠ 0) ↔ 0 < a := by
-  constructor
-  · intro h
-    by_contra ha
-    have hp : IsPFPolynomial (X - C a) := by
-      simpa only [map_neg, sub_eq_add_neg] using
-        isPFPolynomial_X_add_C (neg_nonneg.mpr (le_of_not_gt ha))
-    have hn := h _ hp (X_sub_C_ne_zero a)
-    apply hn
-    rw [starCPowMap_C]
-    simp only [eval_sub, eval_X, eval_C, sub_self, map_zero]
-  · exact fun ha p hp hn => starCPowMap_C_ne_zero ha hp hn
+  refine ⟨fun h => ?_, fun ha p hp hn => starCPowMap_C_ne_zero ha hp hn⟩
+  by_contra ha
+  have hp : IsPFPolynomial (X - C a) := by
+    simpa only [map_neg, sub_eq_add_neg] using
+      isPFPolynomial_X_add_C (neg_nonneg.mpr (le_of_not_gt ha))
+  refine h _ hp (X_sub_C_ne_zero a) ?_
+  rw [starCPowMap_C]
+  simp only [eval_sub, eval_X, eval_C, sub_self, map_zero]
 
 /-- The zero kernel extracts the input constant coefficient. It may therefore annihilate
 nonzero PF inputs. -/

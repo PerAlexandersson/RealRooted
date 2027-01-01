@@ -100,12 +100,9 @@ theorem finiteFreeAdditiveConvolution_eq_pred {n : ℕ} (hn : 1 ≤ n) {p : ℝ[
       C ((n : ℝ)⁻¹) * finiteFreeAdditiveConvolution (n - 1) p (derivative q) := by
   rw [finiteFreeAdditiveConvolution_eq_lowerDegree (Nat.sub_le n 1) hp,
     finiteFreeAdditiveDerivativeNormalization, finiteFreeAdditiveConvolution_C_mul_right,
-    show n - (n - 1) = 1 by lia, Function.iterate_one]
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
-  simp only [Nat.add_sub_cancel]
+    show n - (n - 1) = 1 by lia, Function.iterate_one,
+    ← Nat.mul_factorial_pred (Nat.one_le_iff_ne_zero.mp hn), Nat.cast_mul]
   congr 2
-  rw [Nat.factorial_succ]
-  push_cast
   field_simp
 
 /-! ### Continuity -/

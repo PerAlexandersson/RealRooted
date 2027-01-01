@@ -85,15 +85,9 @@ theorem gap_ge_of_rootfree {p : ℝ[X]} {s₁ s₂ : ℝ} {j : ℕ} (hj : 1 ≤ 
     (hjlen : j < (rootMags p).length) (hc₁ : Multiset.card (rootsAbove p s₁) = j)
     (hc₂ : Multiset.card (rootsAbove p s₂) = j) :
     rootSeq p (j - 1) < s₁ ∧ s₂ ≤ rootSeq p j := by
-  constructor
-  · refine rootSeq_lt_of_lt_card ?_
-    rw [hc₁]
-    lia
-  · by_contra hcon
-    push Not at hcon
-    have hge := card_ge_of_rootSeq_lt hjlen hcon
-    rw [hc₂] at hge
-    lia
+  refine ⟨rootSeq_lt_of_lt_card (by lia), not_lt.1 fun hcon => ?_⟩
+  have := card_ge_of_rootSeq_lt hjlen hcon
+  lia
 
 /-- A root-free interval with equal endpoint counts yields an outer magnitude gap. -/
 theorem outer_gap_of_count {p : ℝ[X]} {s₁ s₂ : ℝ} {j : ℕ} (hj : 1 ≤ j)

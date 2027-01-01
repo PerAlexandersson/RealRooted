@@ -31,10 +31,7 @@ theorem generalized_laguerre_second_derivative_bilinear
     ∀ n, P (n + 1) =
       (C m * X + C (-(0 : ℝ)) * X ^ 2) * (P n).derivative +
         (C (c + m * (n : ℝ)) + C (1 + 0 * (n : ℝ)) * X) * P n := by
-  intro n
-  rw [generalized_laguerre_second_derivative_reduced hzero hrec n]
-  simp
-  ring
+  simpa [add_comm] using generalized_laguerre_second_derivative_reduced hzero hrec
 
 /-- Every row of a generalized-Laguerre second-derivative sequence has degree
 equal to its index. -/

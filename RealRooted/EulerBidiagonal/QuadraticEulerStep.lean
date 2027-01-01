@@ -118,16 +118,11 @@ theorem generalStep_X_mul (κ a b u v : ℝ) (p : ℝ[X]) :
 theorem generalStep_sub (κ a b u v ρ : ℝ) (p : ℝ[X]) :
     generalStep κ a b u v ((X - C ρ) * p) =
       (X - C ρ) * generalStep κ a b u v p + X * generalComparison κ a b v p := by
-  rw [sub_mul]
-  calc
-    generalStep κ a b u v (X * p - C ρ * p) =
-        generalStep κ a b u v (X * p) - C ρ * generalStep κ a b u v p := by
-      have h := (generalStepLinearMap κ a b u v).map_sub (X * p) (ρ • p)
-      rw [(generalStepLinearMap κ a b u v).map_smul] at h
-      simpa only [generalStepLinearMap_apply, smul_eq_C_mul] using h
-    _ = (X - C ρ) * generalStep κ a b u v p + X * generalComparison κ a b v p := by
-      rw [generalStep_X_mul]
-      ring
+  have h := (generalStepLinearMap κ a b u v).map_sub (X * p) (ρ • p)
+  rw [(generalStepLinearMap κ a b u v).map_smul] at h
+  simp only [generalStepLinearMap_apply, smul_eq_C_mul, generalStep_X_mul] at h
+  rw [sub_mul, h]
+  ring
 
 /-- Root-local quadratic identity (I4). -/
 theorem eval_mul_generalStep_of_generalComparison_eval_eq_zero
@@ -439,12 +434,7 @@ theorem generalStep_sign_of_input_sign
     0 < (-1 : ℝ) ^ (j + 1) *
       (generalStep κ a b u v q).eval σ := by
   rw [pow_succ]
-  generalize hE : (-1 : ℝ) ^ j = e at hqsign ⊢
-  have he : e * e = 1 := by rw [← hE, ← pow_add]; exact Even.neg_one_pow ⟨_, rfl⟩
-  have hmul : (e * q.eval σ) *
-      (e * (generalStep κ a b u v q).eval σ) < 0 := by
-    nlinarith
-  nlinarith
+  rcases neg_one_pow_eq_or ℝ j with h | h <;> rw [h] at hqsign ⊢ <;> nlinarith
 
 theorem hasSimpleRoots_of_sign_changes_with_left_endpoint
     {p : ℝ[X]} {d : ℕ} (hd : 0 < d) (hp : p ≠ 0)

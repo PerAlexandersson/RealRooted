@@ -214,13 +214,8 @@ theorem firstColumnRatio_zero_succ
     (hR : Matrix.IsTotallyNonneg R) {n : ℕ}
     (hzero : firstColumnRatio R n = 0) :
     firstColumnRatio R (n + 1) = 0 := by
-  have hnum : R (n + 1) 0 = 0 := by
-    by_cases hn : R n 0 = 0
-    · exact firstColumn_zero_succ hunit hR hn
-    · simpa [firstColumnRatio, hn] using hzero
-  have hnext : R (n + 1 + 1) 0 = 0 :=
-    firstColumn_zero_succ hunit hR hnum
-  simp [firstColumnRatio, hnext]
+  have hnum : R (n + 1) 0 = 0 := by rw [← firstColumnRatio_mul hunit hR, hzero, zero_mul]
+  simp [firstColumnRatio, firstColumn_zero_succ hunit hR hnum]
 
 theorem rowPolynomial_monic
     {R : LowerTriangularMatrix ℝ}

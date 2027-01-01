@@ -188,16 +188,13 @@ private theorem summable_bound (k : ℕ) {r : ℝ} (hr0 : 0 < r) (hr : r < 1) :
 theorem hasDerivAt_eulerianPowerSum (k : ℕ) {r : ℝ} (hr0 : 0 < r) (hr : r < 1) {q : ℂ}
     (hq : q ∈ Metric.ball (0 : ℂ) r) :
     HasDerivAt (eulerianPowerSum k) (∑' m : ℕ, (m : ℂ) ^ (k + 1) * q ^ (m - 1)) q := by
-  refine hasDerivAt_tsum_of_isPreconnected (u := fun m : ℕ => (m : ℝ) ^ (k + 1) * r ^ (m - 1))
-    (summable_bound k hr0 hr) Metric.isOpen_ball ((convex_ball (0 : ℂ) r).isPreconnected)
-    (fun m y _ => hasDerivAt_term k m y) ?_ (y₀ := 0) (Metric.mem_ball_self hr0) ?_ hq
-  · intro m y hy
-    have hy' : ‖y‖ < r := by simpa [Complex.dist_eq] using hy
-    rw [norm_mul, norm_pow, norm_pow, Complex.norm_natCast]
-    exact mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (norm_nonneg y) (le_of_lt hy') _) (by positivity)
-  · exact summable_of_ne_finset_zero (s := {0}) fun m hm => by
-      simp [zero_pow (by simpa using hm)]
+  refine hasDerivAt_tsum_of_isPreconnected (summable_bound k hr0 hr) Metric.isOpen_ball
+    ((convex_ball (0 : ℂ) r).isPreconnected) (fun m y _ => hasDerivAt_term k m y) ?_
+    (Metric.mem_ball_self hr0) (summable_of_ne_finset_zero (s := {0}) fun m hm => by simp_all) hq
+  intro m y hy
+  simp only [norm_mul, norm_pow, Complex.norm_natCast]
+  gcongr
+  exact (mem_ball_zero_iff.1 hy).le
 
 private theorem one_sub_ne_zero {q : ℂ} (hq : ‖q‖ < 1) : (1 : ℂ) - q ≠ 0 := by
   exact sub_ne_zero.mpr fun h => by

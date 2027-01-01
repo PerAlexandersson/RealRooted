@@ -181,17 +181,11 @@ lemma gammaBasisTerm_succ_succ (d i : ℕ) :
 
 lemma gammaTransform_X_mul_two (d : ℕ) (γ : ℝ[X]) :
     gammaTransform (d + 2) (X * γ) = X * gammaTransform d γ := by
-  refine Polynomial.induction_on' γ ?_ ?_
-  · intro p q hp hq
-    rw [show X * (p + q) = X * p + X * q by grind, gammaTransform_add, gammaTransform_add, hp, hq]
-    ring
-  · intro n a
-    by_cases h : n ≤ d / 2
-    · have hs : n + 1 ≤ (d + 2) / 2 := by lia
+  refine Polynomial.induction_on' γ (fun p q hp hq => ?_) fun n a => ?_
+  · rw [mul_add, gammaTransform_add, gammaTransform_add, hp, hq, mul_add]
+  · by_cases h : n ≤ d / 2 <;>
       simp [Polynomial.X_mul_monomial, gammaTransform_monomial, h,
         gammaBasisTerm_succ_succ, mul_assoc, mul_comm]
-    · have hs : ¬ n + 1 ≤ (d + 2) / 2 := by lia
-      simp [Polynomial.X_mul_monomial, gammaTransform_monomial, h]
 
 /-- If `γ` fits the ambient degree `d`, increasing that degree by two
 multiplies its gamma transform by `(X + 1) ^ 2`. -/
@@ -362,15 +356,9 @@ theorem gammaTransform_injective_of_natDegree_le {d : ℕ} {γ δ : ℝ[X]}
     (hγ : γ.natDegree ≤ d / 2) (hδ : δ.natDegree ≤ d / 2)
     (hEq : gammaTransform d γ = gammaTransform d δ) :
     γ = δ := by
-  rcases Nat.mod_two_eq_zero_or_one d with hd_even | hd_odd
-  · have hd : d = 2 * (d / 2) := by lia
-    have hEq' : gammaTransform (2 * (d / 2)) γ = gammaTransform (2 * (d / 2)) δ := by lia
-    exact gammaTransform_even_injective (d / 2)
-      hγ hδ hEq'
-  · have hd : d = 2 * (d / 2) + 1 := by lia
-    have hEq' : gammaTransform (2 * (d / 2) + 1) γ = gammaTransform (2 * (d / 2) + 1) δ := by lia
-    exact gammaTransform_odd_injective (d / 2)
-      hγ hδ hEq'
+  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' d
+  · exact gammaTransform_even_injective m (by lia) (by lia) hEq
+  · exact gammaTransform_odd_injective m (by lia) (by lia) hEq
 
 /-- Within the ambient degree bound, a gamma transform vanishes exactly when
 its gamma polynomial vanishes. -/

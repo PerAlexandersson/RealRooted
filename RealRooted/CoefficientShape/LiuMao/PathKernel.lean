@@ -228,11 +228,7 @@ private theorem gvec_red (d : ℕ) (u : ℕ → ℝ) (n j : ℕ) :
   have := gammaK_red (d := d) (n := n) (k := k) (by lia) (j : ℝ)
   rw [div_eq_iff (by positivity)]
   push_cast at this ⊢
-  calc ((n : ℝ) + 1 - j) * (u k * (d.choose k : ℝ) * gammaK d (n + 1) (j : ℝ) k) +
-        ((j : ℝ) + 1) * (u k * (d.choose k : ℝ) * gammaK d (n + 1) ((j : ℝ) + 1) k)
-      = u k * (d.choose k : ℝ) * (((n : ℝ) + 1 - j) * gammaK d (n + 1) (j : ℝ) k +
-        ((j : ℝ) + 1) * gammaK d (n + 1) ((j : ℝ) + 1) k) := by ring
-    _ = _ := by rw [this]; ring
+  linear_combination (u k * (d.choose k : ℝ)) * this
 
 /-- Iterated degree reduction from level `m + r` down to level `m`. -/
 noncomputable def descend (m : ℕ) : ℕ → (ℕ → ℝ) → (ℕ → ℝ)

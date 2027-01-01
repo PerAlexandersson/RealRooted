@@ -320,15 +320,12 @@ private theorem h2_b {n : ℕ} {b : ℕ → ℝ} (hb : IsULC (n + 1) b) :
     ∀ i j, i < j → dR b n j * sh (dL b) i ≤ dR b n i * sh (dL b) j := by
   intro i j hij
   rw [sh_dL, sh_dL]
-  simp only [dR]
   by_cases hj : j ≤ n + 1
-  · rw [Nat.cast_sub hj, Nat.cast_sub (by lia)]
-    push_cast
-    have hij' : (i : ℝ) < j := by exact_mod_cast hij
-    have := mul_nonneg (mul_nonneg (hb.1 i) (hb.1 j))
-      (by nlinarith : (0:ℝ) ≤ ((n : ℝ) + 1) * ((j : ℝ) - i))
-    linear_combination this
-  · rw [hb.2.1 j (by lia)]; simp
+  · have hij' : (i : ℝ) < j := by exact_mod_cast hij
+    simp only [dR, Nat.cast_sub hj, Nat.cast_sub (hij.le.trans hj), Nat.cast_add, Nat.cast_one]
+    nlinarith [mul_nonneg (mul_nonneg (hb.1 i) (hb.1 j))
+      (by nlinarith : (0 : ℝ) ≤ ((n : ℝ) + 1) * ((j : ℝ) - i))]
+  · simp [dR, hb.2.1 j (by lia)]
 
 /-! ### Convolution identities -/
 

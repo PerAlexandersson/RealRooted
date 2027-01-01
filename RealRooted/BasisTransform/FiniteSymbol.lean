@@ -32,12 +32,8 @@ private theorem hasNonnegCoeffs_basisTransform_of_natDegree_le
     HasNonnegCoeffs (Polynomial.basisTransform P p) := by
   intro j
   rw [Polynomial.coeff_basisTransform, Polynomial.sum_def]
-  apply Finset.sum_nonneg
-  intro k hk
-  apply mul_nonneg (hp k)
-  apply hP k
-  exact (Polynomial.le_natDegree_of_ne_zero
-    (Polynomial.mem_support_iff.mp hk)).trans hpdeg
+  exact Finset.sum_nonneg fun k hk => mul_nonneg (hp k)
+    (hP k ((Polynomial.le_natDegree_of_ne_zero (Polynomial.mem_support_iff.mp hk)).trans hpdeg) j)
 
 /-- The finite algebraic symbol of the basis transform `X ^ n ↦ P n` is
 the binomially weighted homogenization of the basis images `P n`. -/
