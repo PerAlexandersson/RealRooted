@@ -98,7 +98,7 @@ theorem weightedStripRow_eval_mul_im_neg {rho e r : ℝ} (hr : 0 < r)
   have hvk : v ^ 2 = r ^ 2 * (s / r ^ 2 + 3 / 4) := by
     rw [mul_add, mul_div_cancel₀ _ (sq_pos_of_pos hr).ne']
     linarith
-  have hgap := weightedThreeStateAmplitude_gap_pos hr hv (div_pos hs (sq_pos_of_pos hr))
+  have hgap := weightedThreeStateAmplitude_gap_pos hv (div_pos hs (sq_pos_of_pos hr))
     hehalf hvk
   have hAk : weightedThreeStateAmplitudeA e (s / r ^ 2) = A :=
     weightedThreeStateAmplitudeA_eq_characteristic hr hrrho

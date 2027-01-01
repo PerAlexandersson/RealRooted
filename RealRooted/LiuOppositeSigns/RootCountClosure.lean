@@ -1,22 +1,20 @@
 module
 
-import RealRooted.CommonInterleaver.SameDegreeRootCount
-import RealRooted.CommonInterleaver.RootCountCombinatorics
 public import RealRooted.LiuOppositeSigns
 import RealRooted.LiuOppositeSigns.RootCountRelStability
 public import RealRooted.LiuOppositeSigns.NoCommonRoots
 import RealRooted.RootMatchingSort
 import RealRooted.LiuOppositeSigns.RootDeletion
-import RealRooted.RootCountJump
-import RealRooted.CommonInterleaver.IntervalLemmas
 public import RealRooted.CommonInterleaver.RootDesc
 
 /-!
 # Closure of Liu root-count compatibility
 
-This file closes finite same-degree and successor-degree root inequalities
-under arbitrarily small pointwise perturbations.  It is the ordered-root limit
-step used after derivative-shift regularization.
+This file shows that Liu root-count compatibility, and hence Liu's left and right
+root-count branches, are closed under arbitrarily small perturbations of the ordered
+roots.  The compatibility closure needs no degree relation: at a threshold away from all
+roots, close roots give the same root counts.  It is the ordered-root limit step used
+after derivative-shift regularization.
 -/
 
 public section
@@ -26,305 +24,60 @@ namespace LiuOppositeSigns
 
 open Polynomial
 
-private theorem abs_getD_sub_getD_lt_of_forall₂
-    {xs ys : List ℝ} {ρ : ℝ}
-    (h : List.Forall₂ (fun x y : ℝ => |y - x| < ρ) xs ys)
-    {i : ℕ} (hxs : i < xs.length) (hys : i < ys.length) :
-    |ys.getD i 0 - xs.getD i 0| < ρ := by
-  rw [list_getD_eq_getElem_of_lt ys i 0 hys,
-    list_getD_eq_getElem_of_lt xs i 0 hxs]
-  exact h.get hxs hys
+/-- Along two entrywise `ρ`-close lists, the entries of the first list strictly above `x` and
+the entries of the second list at or above `x` are equally many, provided every entry of the first
+list is at distance at least `ρ` from `x`. -/
+private theorem length_filter_lt_eq_length_filter_le_of_forall₂
+    {xs ys : List ℝ} {x ρ : ℝ} (hfar : ∀ a ∈ xs, ρ ≤ |a - x|)
+    (h : List.Forall₂ (fun a b : ℝ => |b - a| < ρ) xs ys) :
+    (xs.filter (x < ·)).length = (ys.filter (x ≤ ·)).length := by
+  refine (List.rel_filter (R := fun a b : ℝ => ρ ≤ |a - x| ∧ |b - a| < ρ) ?_
+    ((List.forall₂_and_left _ _).2 ⟨hfar, h⟩)).length_eq
+  intro a b ⟨hax, hab⟩
+  rw [abs_lt] at hab
+  simp only [decide_eq_true_eq]
+  rcases abs_cases (a - x) with ⟨h, _⟩ | ⟨h, _⟩ <;> constructor <;> intro <;> linarith
 
-private theorem getD_le_of_forall_pos_exists_close
-    {xs ys : List ℝ} {i j : ℕ}
-    (hi : i < xs.length) (hj : j < ys.length)
-    (hclose : ∀ ρ : ℝ, 0 < ρ →
-      ∃ xs' ys' : List ℝ,
-        List.Forall₂ (fun x x' : ℝ => |x' - x| < ρ) xs xs' ∧
-        List.Forall₂ (fun y y' : ℝ => |y' - y| < ρ) ys ys' ∧
-        xs'.getD i 0 ≤ ys'.getD j 0) :
-    xs.getD i 0 ≤ ys.getD j 0 := by
-  exact le_of_forall_pos_exists_close_le fun ρ hρ =>
-    have ⟨xs', ys', hxx', hyy', hle⟩ := hclose ρ hρ
-    ⟨_, _, abs_getD_sub_getD_lt_of_forall₂ hxx' hi (hxx'.length_eq ▸ hi),
-      abs_getD_sub_getD_lt_of_forall₂ hyy' hj (hyy'.length_eq ▸ hj), hle⟩
-
-/-- Same-degree root-count compatibility is closed under close finite crossings. -/
-theorem RootCountCompatible.of_forall_pos_exists_close_sameDegreeCrossing
-    {f g : ℝ[X]} (hf_ne : f ≠ 0) (hg_ne : g ≠ 0)
-    (hf : f.Splits) (hg : g.Splits) (hdeg : g.natDegree = f.natDegree)
-    (hclose : ∀ ρ : ℝ, 0 < ρ →
-      ∃ rf rg : List ℝ,
-        List.Forall₂ (fun x x' : ℝ => |x' - x| < ρ) (rootSeqDesc f) rf ∧
-        List.Forall₂ (fun y y' : ℝ => |y' - y| < ρ) (rootSeqDesc g) rg ∧
-        (∀ j, 1 ≤ j → j < f.natDegree →
-          rg.getD j 0 ≤ rf.getD (j - 1) 0) ∧
-        (∀ j, 1 ≤ j → j < f.natDegree →
-          rf.getD j 0 ≤ rg.getD (j - 1) 0)) :
-    RootCountCompatible f g := by
-  have hlower := sameDegreeRootCount_of_rootCrossing hf hg hdeg
-    ⟨fun j hj1 hj => getD_le_of_forall_pos_exists_close
-      (by simpa only [rootSeqDesc_length hg, hdeg] using hj)
-      (by rw [rootSeqDesc_length hf]; lia) fun ρ hρ =>
-        have ⟨rf, rg, hff, hgg, hfg⟩ := hclose ρ hρ
-        ⟨rg, rf, hgg, hff, hfg.1 j hj1 hj⟩,
-      fun j hj1 hj => getD_le_of_forall_pos_exists_close
-      (by simpa only [rootSeqDesc_length hf] using hj)
-      (by rw [rootSeqDesc_length hg, hdeg]; lia) fun ρ hρ =>
-        have ⟨rf, rg, hff, hgg, hfg⟩ := hclose ρ hρ
-        ⟨rf, rg, hff, hgg, hfg.2 j hj1 hj⟩⟩
-  exact RootCountCompatible.of_rootCountAbove_bounds_of_nonRoot hf_ne hg_ne
-    (fun x _ _ => sameDegreeRootCountAbove_of_rootCount hf hg hdeg hlower x)
-
-/-- Successor-degree root-count compatibility is closed under close finite crossings. -/
-theorem RootCountCompatible.of_forall_pos_exists_close_succDegreeCrossing
-    {f g : ℝ[X]} (hf_ne : f ≠ 0) (hg_ne : g ≠ 0)
-    (hf : f.Splits) (hg : g.Splits)
-    (hdeg : g.natDegree = f.natDegree + 1)
-    (hclose : ∀ ρ : ℝ, 0 < ρ →
-      ∃ rf rg : List ℝ,
-        List.Forall₂ (fun x x' : ℝ => |x' - x| < ρ) (rootSeqDesc f) rf ∧
-        List.Forall₂ (fun y y' : ℝ => |y' - y| < ρ) (rootSeqDesc g) rg ∧
-        (∀ j, 1 ≤ j → j ≤ f.natDegree →
-          rg.getD j 0 ≤ rf.getD (j - 1) 0) ∧
-        (∀ j, 1 ≤ j → j < f.natDegree →
-          rf.getD j 0 ≤ rg.getD (j - 1) 0)) :
-    RootCountCompatible f g := by
-  have hlf := rootSeqDesc_length hf
-  have hlg := rootSeqDesc_length hg
-  have hlower := succDegreeRootCount_of_rootCrossing hf hg hdeg
-    ⟨fun j hj1 hj ↦ getD_le_of_forall_pos_exists_close (by lia) (by lia) fun ρ hρ ↦ by
-      obtain ⟨rf, rg, hff, hgg, hfg⟩ := hclose ρ hρ
-      exact ⟨rg, rf, hgg, hff, hfg.1 j hj1 hj⟩,
-    fun j hj1 hj ↦ getD_le_of_forall_pos_exists_close (by lia) (by lia) fun ρ hρ ↦ by
-      obtain ⟨rf, rg, hff, hgg, hfg⟩ := hclose ρ hρ
-      exact ⟨rf, rg, hff, hgg, hfg.2 j hj1 hj⟩⟩
-  exact RootCountCompatible.of_rootCountAbove_bounds_of_nonRoot hf_ne hg_ne
-    fun x _ _ ↦ succDegreeRootCountAbove_of_rootCount hf hg hdeg hlower x
-
-/-- Same-degree root-count compatibility is closed under close compatible pairs. -/
-theorem RootCountCompatible.of_forall_pos_exists_close_sameDegreeCompatible
+/-- Root-count compatibility is closed under close compatible pairs: if, for every `ρ > 0`,
+some compatible pair has descending root sequences entrywise `ρ`-close to those of `p` and `q`,
+then `p` and `q` are compatible.  No degree relation between `p` and `q` is needed. -/
+theorem RootCountCompatible.of_forall_pos_exists_close
     {p q : ℝ[X]} (hp_ne : p ≠ 0) (hq_ne : q ≠ 0)
-    (hp : p.Splits) (hq : q.Splits)
-    (hdeg : q.natDegree = p.natDegree)
     (hclose : ∀ ρ : ℝ, 0 < ρ →
       ∃ p' q' : ℝ[X],
-        p' ≠ 0 ∧
-        q' ≠ 0 ∧
-        p'.Splits ∧
-        q'.Splits ∧
-        List.Forall₂
-          (fun x x' : ℝ => |x' - x| < ρ)
-          (rootSeqDesc p) (rootSeqDesc p') ∧
-        List.Forall₂
-          (fun y y' : ℝ => |y' - y| < ρ)
-          (rootSeqDesc q) (rootSeqDesc q') ∧
+        List.Forall₂ (fun x x' : ℝ => |x' - x| < ρ) (rootSeqDesc p) (rootSeqDesc p') ∧
+        List.Forall₂ (fun y y' : ℝ => |y' - y| < ρ) (rootSeqDesc q) (rootSeqDesc q') ∧
         RootCountCompatible p' q') :
     RootCountCompatible p q := by
-  refine RootCountCompatible.of_forall_pos_exists_close_sameDegreeCrossing
-    hp_ne hq_ne hp hq hdeg ?_
-  intro ρ hρ
-  obtain ⟨p', q', hp'_ne, hq'_ne, hp'_split, hq'_split,
-      hpp', hqq', hcompat'⟩ :=
-    hclose ρ hρ
-  have hpdeg : p'.natDegree = p.natDegree := by
-    simpa only [rootSeqDesc_length hp'_split, rootSeqDesc_length hp] using hpp'.length_eq.symm
-  have hqdeg : q'.natDegree = q.natDegree := by
-    simpa only [rootSeqDesc_length hq'_split, rootSeqDesc_length hq] using hqq'.length_eq.symm
-  have hdeg' : q'.natDegree = p'.natDegree := by rw [hqdeg, hpdeg, hdeg]
-  have hcount' :=
-    rootCountAbove_diff_le_one_of_nonRoot_isRoot hp'_ne hq'_ne
-      (fun x hpx hqx =>
-        hcompat'.rootCountAbove_bounds_of_nonRoot hp'_ne hq'_ne hpx hqx)
-  exact ⟨rootSeqDesc p', rootSeqDesc q', hpp', hqq',
-    by simpa only [hpdeg] using
-      (rootCrossing_of_rootCountAbove_diff_le_one
-        hp'_split hq'_split hdeg' hcount')⟩
-
-/-- Successor-degree root-count compatibility is closed under close compatible pairs. -/
-theorem RootCountCompatible.of_forall_pos_exists_close_succDegreeCompatible
-    {p q : ℝ[X]} (hp_ne : p ≠ 0) (hq_ne : q ≠ 0)
-    (hp : p.Splits) (hq : q.Splits)
-    (hdeg : q.natDegree = p.natDegree + 1)
-    (hclose : ∀ ρ : ℝ, 0 < ρ →
-      ∃ p' q' : ℝ[X],
-        p' ≠ 0 ∧
-        q' ≠ 0 ∧
-        p'.Splits ∧
-        q'.Splits ∧
-        List.Forall₂
-          (fun x x' : ℝ => |x' - x| < ρ)
-          (rootSeqDesc p) (rootSeqDesc p') ∧
-        List.Forall₂
-          (fun y y' : ℝ => |y' - y| < ρ)
-          (rootSeqDesc q) (rootSeqDesc q') ∧
-        RootCountCompatible p' q') :
-    RootCountCompatible p q := by
-  refine RootCountCompatible.of_forall_pos_exists_close_succDegreeCrossing
-    hp_ne hq_ne hp hq hdeg ?_
-  intro ρ hρ
-  obtain ⟨p', q', hp'_ne, hq'_ne, hp'_split, hq'_split,
-      hpp', hqq', hcompat'⟩ :=
-    hclose ρ hρ
-  have hpdeg : p'.natDegree = p.natDegree := by
-    simpa only [rootSeqDesc_length hp'_split, rootSeqDesc_length hp] using hpp'.length_eq.symm
-  have hqdeg : q'.natDegree = q.natDegree := by
-    simpa only [rootSeqDesc_length hq'_split, rootSeqDesc_length hq] using hqq'.length_eq.symm
-  have hdeg' : q'.natDegree = p'.natDegree + 1 := by rw [hqdeg, hpdeg, hdeg]
-  have hcount' :=
-    rootCountAbove_diff_le_one_of_nonRoot_isRoot hp'_ne hq'_ne
-      (fun x hpx hqx =>
-        hcompat'.rootCountAbove_bounds_of_nonRoot hp'_ne hq'_ne hpx hqx)
-  exact ⟨rootSeqDesc p', rootSeqDesc q', hpp', hqq',
-    by simpa only [hpdeg] using
-      (succDegreeRootCrossing_of_rootCountAbove
-        hp'_split hq'_split hdeg' hcount')⟩
-
-/-- A fixed left branch is closed under close approximations, given that compatibility of the
-deleted first polynomial with the second is closed under close compatible pairs. -/
-private theorem LeftRootCountBranch.of_forall_pos_exists_close_of_count_closed
-    {f g : ℝ[X]} {r s : ℝ}
-    (hf_ne : f ≠ 0) (hg_ne : g ≠ 0)
-    (hr : IsLargestRoot f r) (hs : IsLargestRoot g s)
-    (hcount_closed : (∀ ρ : ℝ, 0 < ρ →
-      ∃ p' q' : ℝ[X], p' ≠ 0 ∧ q' ≠ 0 ∧ p'.Splits ∧ q'.Splits ∧
-        List.Forall₂ (fun x x' : ℝ => |x' - x| < ρ)
-          (rootSeqDesc (deleteRootFactor f r)) (rootSeqDesc p') ∧
-        List.Forall₂ (fun y y' : ℝ => |y' - y| < ρ) (rootSeqDesc g) (rootSeqDesc q') ∧
-        RootCountCompatible p' q') →
-      RootCountCompatible (deleteRootFactor f r) g)
-    (hclose : ∀ ρ : ℝ, 0 < ρ →
-      ∃ f' g' : ℝ[X], ∃ r' s' : ℝ,
-        f' ≠ 0 ∧
-        g' ≠ 0 ∧
-        f'.Splits ∧
-        g'.Splits ∧
-        Multiset.Rel
-          (fun x x' : ℝ => |x' - x| < ρ)
-          f.roots f'.roots ∧
-        Multiset.Rel
-          (fun y y' : ℝ => |y' - y| < ρ)
-          g.roots g'.roots ∧
-        LeftRootCountBranch f' g' r' s') :
-    LeftRootCountBranch f g r s := by
-  choose! F G R S hF hG hFs hGs hFF hGG hB using hclose
-  refine ⟨hr, hs, ?_, hcount_closed fun ρ hρ => ?_⟩
-  · exact le_of_forall_pos_exists_close_le fun ρ hρ => ⟨S ρ, R ρ,
-      _root_.RealRooted.IsLargestRoot.abs_sub_lt_of_roots_rel hg_ne (hG ρ hρ) hs
-        (hB ρ hρ).g_largest (hGG ρ hρ), _root_.RealRooted.IsLargestRoot.abs_sub_lt_of_roots_rel
-        hf_ne (hF ρ hρ) hr (hB ρ hρ).f_largest (hFF ρ hρ), (hB ρ hρ).largest_ge⟩
-  · have := (hB ρ hρ).f_largest
-    refine ⟨deleteRootFactor (F ρ) (R ρ), G ρ, this.deleteRootFactor_ne_zero (hF ρ hρ),
-      hG ρ hρ, this.deleteRootFactor_splits (hFs ρ hρ), hGs ρ hρ, ?_, ?_, (hB ρ hρ).count⟩
-    · simpa only [rootSeqDesc_eq_sort_ge] using
-        forall₂_sort_ge_deleteRootFactor_of_roots_rel hf_ne (hF ρ hρ) hr this (hFF ρ hρ)
-    · simpa only [rootSeqDesc_eq_sort_ge] using forall₂_sort_ge_of_rel_abs_sub_lt (hGG ρ hρ)
-
-/-- A fixed left branch is closed under close same-degree approximations. -/
-theorem LeftRootCountBranch.of_forall_pos_exists_close_of_sameDegree
-    {f g : ℝ[X]} {r s : ℝ}
-    (hf_ne : f ≠ 0) (hg_ne : g ≠ 0)
-    (hf : f.Splits) (hg : g.Splits)
-    (hr : IsLargestRoot f r) (hs : IsLargestRoot g s)
-    (hdeg : f.natDegree = g.natDegree)
-    (hclose : ∀ ρ : ℝ, 0 < ρ →
-      ∃ f' g' : ℝ[X], ∃ r' s' : ℝ,
-        f' ≠ 0 ∧
-        g' ≠ 0 ∧
-        f'.Splits ∧
-        g'.Splits ∧
-        Multiset.Rel
-          (fun x x' : ℝ => |x' - x| < ρ)
-          f.roots f'.roots ∧
-        Multiset.Rel
-          (fun y y' : ℝ => |y' - y| < ρ)
-          g.roots g'.roots ∧
-        LeftRootCountBranch f' g' r' s') :
-    LeftRootCountBranch f g r s :=
-  LeftRootCountBranch.of_forall_pos_exists_close_of_count_closed hf_ne hg_ne hr hs
-    (RootCountCompatible.of_forall_pos_exists_close_succDegreeCompatible
-      (hr.deleteRootFactor_ne_zero hf_ne) hg_ne (hr.deleteRootFactor_splits hf) hg
-      (by
-        rw [natDegree_deleteRootFactor]
-        have hf_degree_pos := hr.natDegree_pos hf_ne
-        lia))
-    hclose
-
-/-- A fixed left branch is closed when the first degree is one larger. -/
-theorem LeftRootCountBranch.of_forall_pos_exists_close_of_degree_eq_succ
-    {f g : ℝ[X]} {r s : ℝ}
-    (hf_ne : f ≠ 0) (hg_ne : g ≠ 0)
-    (hf : f.Splits) (hg : g.Splits)
-    (hr : IsLargestRoot f r) (hs : IsLargestRoot g s)
-    (hdeg : f.natDegree = g.natDegree + 1)
-    (hclose : ∀ ρ : ℝ, 0 < ρ →
-      ∃ f' g' : ℝ[X], ∃ r' s' : ℝ,
-        f' ≠ 0 ∧
-        g' ≠ 0 ∧
-        f'.Splits ∧
-        g'.Splits ∧
-        Multiset.Rel
-          (fun x x' : ℝ => |x' - x| < ρ)
-          f.roots f'.roots ∧
-        Multiset.Rel
-          (fun y y' : ℝ => |y' - y| < ρ)
-          g.roots g'.roots ∧
-        LeftRootCountBranch f' g' r' s') :
-    LeftRootCountBranch f g r s :=
-  LeftRootCountBranch.of_forall_pos_exists_close_of_count_closed hf_ne hg_ne hr hs
-    (RootCountCompatible.of_forall_pos_exists_close_sameDegreeCompatible
-      (hr.deleteRootFactor_ne_zero hf_ne) hg_ne (hr.deleteRootFactor_splits hf) hg
-      (by
-        rw [natDegree_deleteRootFactor]
-        have hf_degree_pos := hr.natDegree_pos hf_ne
-        lia))
-    hclose
-
-/-- A fixed left branch is closed when the first degree is two larger. -/
-theorem LeftRootCountBranch.of_forall_pos_exists_close_of_degree_eq_succ_succ
-    {f g : ℝ[X]} {r s : ℝ}
-    (hf_ne : f ≠ 0) (hg_ne : g ≠ 0)
-    (hf : f.Splits) (hg : g.Splits)
-    (hr : IsLargestRoot f r) (hs : IsLargestRoot g s)
-    (hdeg : f.natDegree = g.natDegree + 2)
-    (hclose : ∀ ρ : ℝ, 0 < ρ →
-      ∃ f' g' : ℝ[X], ∃ r' s' : ℝ,
-        f' ≠ 0 ∧
-        g' ≠ 0 ∧
-        f'.Splits ∧
-        g'.Splits ∧
-        Multiset.Rel
-          (fun x x' : ℝ => |x' - x| < ρ)
-          f.roots f'.roots ∧
-        Multiset.Rel
-          (fun y y' : ℝ => |y' - y| < ρ)
-          g.roots g'.roots ∧
-        LeftRootCountBranch f' g' r' s') :
-    LeftRootCountBranch f g r s := by
-  refine LeftRootCountBranch.of_forall_pos_exists_close_of_count_closed hf_ne hg_ne hr hs
-    (fun hcompat => ?_) hclose
-  refine (RootCountCompatible.of_forall_pos_exists_close_succDegreeCompatible
-    hg_ne (hr.deleteRootFactor_ne_zero hf_ne) hg (hr.deleteRootFactor_splits hf) ?_
-    fun ρ hρ => ?_).symm
-  · rw [natDegree_deleteRootFactor]
-    have hf_degree_pos := hr.natDegree_pos hf_ne
-    lia
-  · obtain ⟨p', q', hp'_ne, hq'_ne, hp'_split, hq'_split, hpp', hqq', hcompat'⟩ :=
-      hcompat ρ hρ
-    exact ⟨q', p', hq'_ne, hp'_ne, hq'_split, hp'_split, hqq', hpp', hcompat'.symm⟩
+  refine RootCountCompatible.of_rootCountAbove_abs_sub_le_one_of_nonRoot hp_ne hq_ne
+    fun x hpx hqx => ?_
+  have hx : x ∉ ((p.roots + q.roots).toFinset : Set ℝ) := by
+    rw [Finset.mem_coe, Multiset.mem_toFinset, Multiset.mem_add, mem_roots hp_ne, mem_roots hq_ne]
+    exact fun h => h.elim hpx hqx
+  obtain ⟨ρ, hρ, hball⟩ :=
+    Metric.isOpen_iff.1 (p.roots + q.roots).toFinset.finite_toSet.isClosed.isOpen_compl x hx
+  obtain ⟨p', q', hpp', hqq', hcompat⟩ := hclose ρ hρ
+  have hcoe (f : ℝ[X]) : (rootSeqDesc f : Multiset ℝ) = f.roots := by simp [rootSeqDesc]
+  have hcount {f f' : ℝ[X]} (hf : f.roots ≤ p.roots + q.roots)
+      (h : List.Forall₂ (fun a b : ℝ => |b - a| < ρ) (rootSeqDesc f) (rootSeqDesc f')) :
+      (f.roots.filter (x < ·)).card = rootCountAtOrAbove f' x := by
+    rw [rootCountAtOrAbove, ← hcoe f, ← hcoe f', Multiset.filter_coe, Multiset.filter_coe,
+      Multiset.coe_card, Multiset.coe_card]
+    refine length_filter_lt_eq_length_filter_le_of_forall₂ (fun a ha => not_lt.1 fun hlt =>
+      hball (by rwa [Metric.mem_ball, Real.dist_eq]) ?_) h
+    simpa using Multiset.mem_of_le hf (hcoe f ▸ Multiset.mem_coe.2 ha)
+  rw [hcount (Multiset.le_add_right _ _) hpp', hcount (Multiset.le_add_left _ _) hqq']
+  exact hcompat x
 
 /-- A fixed left branch is closed under close approximations. -/
 theorem LeftRootCountBranch.of_forall_pos_exists_close
     {f g : ℝ[X]} {r s : ℝ}
     (hf_ne : f ≠ 0) (hg_ne : g ≠ 0)
-    (hf : f.Splits) (hg : g.Splits)
     (hr : IsLargestRoot f r) (hs : IsLargestRoot g s)
     (hclose : ∀ ρ : ℝ, 0 < ρ →
       ∃ f' g' : ℝ[X], ∃ r' s' : ℝ,
         f' ≠ 0 ∧
         g' ≠ 0 ∧
-        f'.Splits ∧
-        g'.Splits ∧
         Multiset.Rel
           (fun x x' : ℝ => |x' - x| < ρ)
           f.roots f'.roots ∧
@@ -333,30 +86,28 @@ theorem LeftRootCountBranch.of_forall_pos_exists_close
           g.roots g'.roots ∧
         LeftRootCountBranch f' g' r' s') :
     LeftRootCountBranch f g r s := by
-  obtain ⟨f', g', r', s', hf0, hg0, hfs, hgs, hf2, hg2, hb⟩ := hclose 1 zero_lt_one
-  have hd := hb.natDegree_eq_or_eq_succ_or_eq_succ_succ hf0 hfs hgs
-  rw [hfs.natDegree_eq_card_roots.trans
-      ((Multiset.card_eq_card_of_rel hf2).symm.trans hf.natDegree_eq_card_roots.symm),
-    hgs.natDegree_eq_card_roots.trans
-      ((Multiset.card_eq_card_of_rel hg2).symm.trans hg.natDegree_eq_card_roots.symm)] at hd
-  rcases hd with h | h | h
-  · exact of_forall_pos_exists_close_of_sameDegree hf_ne hg_ne hf hg hr hs h hclose
-  · exact of_forall_pos_exists_close_of_degree_eq_succ hf_ne hg_ne hf hg hr hs h hclose
-  · exact of_forall_pos_exists_close_of_degree_eq_succ_succ hf_ne hg_ne hf hg hr hs h hclose
+  choose! F G R S hF hG hFF hGG hB using hclose
+  refine ⟨hr, hs, ?_, RootCountCompatible.of_forall_pos_exists_close
+    (hr.deleteRootFactor_ne_zero hf_ne) hg_ne fun ρ hρ => ?_⟩
+  · exact le_of_forall_pos_exists_close_le fun ρ hρ => ⟨S ρ, R ρ,
+      IsLargestRoot.abs_sub_lt_of_roots_rel hg_ne (hG ρ hρ) hs (hB ρ hρ).g_largest (hGG ρ hρ),
+      IsLargestRoot.abs_sub_lt_of_roots_rel hf_ne (hF ρ hρ) hr (hB ρ hρ).f_largest (hFF ρ hρ),
+      (hB ρ hρ).largest_ge⟩
+  · refine ⟨deleteRootFactor (F ρ) (R ρ), G ρ, ?_, ?_, (hB ρ hρ).count⟩
+    · simpa only [rootSeqDesc_eq_sort_ge] using forall₂_sort_ge_deleteRootFactor_of_roots_rel
+        hf_ne (hF ρ hρ) hr (hB ρ hρ).f_largest (hFF ρ hρ)
+    · simpa only [rootSeqDesc_eq_sort_ge] using forall₂_sort_ge_of_rel_abs_sub_lt (hGG ρ hρ)
 
 /-- A fixed right branch is closed under close approximations. -/
 theorem RightRootCountBranch.of_forall_pos_exists_close
     {f g : ℝ[X]} {r s : ℝ}
     (hf_ne : f ≠ 0) (hg_ne : g ≠ 0)
-    (hf : f.Splits) (hg : g.Splits)
     (hr : IsLargestRoot f r) (hs : IsLargestRoot g s)
     (hrlt : r < s)
     (hclose : ∀ ρ : ℝ, 0 < ρ →
       ∃ f' g' : ℝ[X], ∃ r' s' : ℝ,
         f' ≠ 0 ∧
         g' ≠ 0 ∧
-        f'.Splits ∧
-        g'.Splits ∧
         Multiset.Rel
           (fun x x' : ℝ => |x' - x| < ρ)
           f.roots f'.roots ∧
@@ -365,9 +116,9 @@ theorem RightRootCountBranch.of_forall_pos_exists_close
           g.roots g'.roots ∧
         RightRootCountBranch f' g' r' s') :
     RightRootCountBranch f g r s := by
-  exact (LeftRootCountBranch.of_forall_pos_exists_close hg_ne hf_ne hg hf hs hr fun ρ hρ ↦
-    let ⟨f', g', r', s', a, b, c, d, e, f, h⟩ := hclose ρ hρ
-    ⟨g', f', s', r', b, a, d, c, f, e, h.toLeftBranch_symm⟩).toRightBranch_symm_of_lt hrlt
+  exact (LeftRootCountBranch.of_forall_pos_exists_close hg_ne hf_ne hs hr fun ρ hρ ↦
+    let ⟨f', g', r', s', a, b, e, f, h⟩ := hclose ρ hρ
+    ⟨g', f', s', r', b, a, f, e, h.toLeftBranch_symm⟩).toRightBranch_symm_of_lt hrlt
 
 /-- Liu's disjunctive root-count branch is closed under close splitting approximations. -/
 theorem RootCountBranches.of_forall_pos_exists_roots_rel
@@ -392,17 +143,17 @@ theorem RootCountBranches.of_forall_pos_exists_roots_rel
   obtain ⟨s, hs⟩ := exists_isLargestRoot hg_ne hg (Nat.pos_of_ne_zero hg_deg)
   have hne : r ≠ s := by rintro rfl; exact hno r hr.isRoot hs.isRoot
   have approx (ρ : ℝ) (hρ : 0 < ρ) :
-      ∃ f' g' : ℝ[X], ∃ r' s' : ℝ, f' ≠ 0 ∧ g' ≠ 0 ∧ f'.Splits ∧ g'.Splits ∧
+      ∃ f' g' : ℝ[X], ∃ r' s' : ℝ, f' ≠ 0 ∧ g' ≠ 0 ∧
         Multiset.Rel (fun x y : ℝ => |y - x| < ρ) f.roots f'.roots ∧
         Multiset.Rel (fun x y : ℝ => |y - x| < ρ) g.roots g'.roots ∧
         (r < s → RightRootCountBranch f' g' r' s') ∧
         (s < r → LeftRootCountBranch f' g' r' s') := by
     let δ := min ρ (|r - s| / 2)
     have hδ : 0 < δ := lt_min hρ (half_pos (abs_pos.mpr (sub_ne_zero.mpr hne)))
-    obtain ⟨f', g', hf', hg', hfs, hgs, hff, hgg, r', s', hb⟩ := hclose δ hδ
+    obtain ⟨f', g', hf', hg', -, -, hff, hgg, r', s', hb⟩ := hclose δ hδ
     have hle : δ ≤ ρ := min_le_left _ _
     have hgap : δ ≤ |r - s| / 2 := min_le_right _ _
-    refine ⟨f', g', r', s', hf', hg', hfs, hgs, hff.mono fun _ _ _ _ h => h.trans_le hle,
+    refine ⟨f', g', r', s', hf', hg', hff.mono fun _ _ _ _ h => h.trans_le hle,
       hgg.mono fun _ _ _ _ h => h.trans_le hle, ?_⟩
     have hfr := hb.elim (fun h => h.f_largest) (fun h => h.f_largest)
     have hgs' := hb.elim (fun h => h.g_largest) (fun h => h.g_largest)
@@ -417,15 +168,15 @@ theorem RootCountBranches.of_forall_pos_exists_roots_rel
       exact hb.resolve_right fun hr' => by linarith [hr'.largest_lt]
   rcases lt_or_gt_of_ne hne with h | h
   · apply RootCountBranches.of_right
-    apply RightRootCountBranch.of_forall_pos_exists_close hf_ne hg_ne hf hg hr hs h
+    apply RightRootCountBranch.of_forall_pos_exists_close hf_ne hg_ne hr hs h
     intro ρ hρ
-    obtain ⟨p, q, x, y, hp, hq, hps, hqs, hfp, hgq, hR, _⟩ := approx ρ hρ
-    exact ⟨p, q, x, y, hp, hq, hps, hqs, hfp, hgq, hR h⟩
+    obtain ⟨p, q, x, y, hp, hq, hfp, hgq, hR, _⟩ := approx ρ hρ
+    exact ⟨p, q, x, y, hp, hq, hfp, hgq, hR h⟩
   · apply RootCountBranches.of_left
-    apply LeftRootCountBranch.of_forall_pos_exists_close hf_ne hg_ne hf hg hr hs
+    apply LeftRootCountBranch.of_forall_pos_exists_close hf_ne hg_ne hr hs
     intro ρ hρ
-    obtain ⟨p, q, x, y, hp, hq, hps, hqs, hfp, hgq, _, hL⟩ := approx ρ hρ
-    exact ⟨p, q, x, y, hp, hq, hps, hqs, hfp, hgq, hL h⟩
+    obtain ⟨p, q, x, y, hp, hq, hfp, hgq, _, hL⟩ := approx ρ hρ
+    exact ⟨p, q, x, y, hp, hq, hfp, hgq, hL h⟩
 
 end LiuOppositeSigns
 end RealRooted
