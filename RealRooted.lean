@@ -3558,3 +3558,8 @@ public import RealRooted.CombinatorialExamples.ZigzagEulerian.Interlacing
 public import RealRooted.CombinatorialExamples.ZigzagEulerian.Multiplication
 public import RealRooted.CombinatorialExamples.ZigzagEulerian.Residues
 public import RealRooted.CombinatorialExamples.ZigzagEulerian.TransitionBounds
+public import RealRooted.CombinatorialExamples.ZigzagEulerian.EulerRatios
+public import RealRooted.CombinatorialExamples.ZigzagEulerian.FiniteBounds
+public import RealRooted.CombinatorialExamples.ZigzagEulerian.LegalWords
+public import RealRooted.CombinatorialExamples.ZigzagEulerian.WordMoments
+public import RealRooted.CombinatorialExamples.ZigzagEulerian.WordPairs

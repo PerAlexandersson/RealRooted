@@ -3,6 +3,7 @@ module
 public import RealRooted.CombinatorialExamples.ZigzagEulerian.Multiplication
 public import RealRooted.CombinatorialExamples.ZigzagEulerian.Residues
 public import RealRooted.Basic.ProperPosition
+import RealRooted.CombinatorialExamples.ZigzagEulerian.EulerRatios
 import RealRooted.CombinatorialExamples.ZigzagEulerian.TransitionBounds
 import RealRooted.IntervalDifferential.LinearInsertion
 import RealRooted.IntervalDifferential.MobiusRoots
@@ -12,9 +13,9 @@ import RealRooted.Interlacing.MobiusTransform
 /-!
 # Interlacing from bounds on the zig-zag recurrence
 
-We prove the induction for the actual permutation enumerators. Its two inputs
-are scalar inequalities on Euler coefficients and the multiplication matrix.
-In particular, we do not use a root bound for a centered polynomial.
+We prove the induction for the actual permutation enumerators. Its scalar bounds
+come from finite counts of weak alternating words, pairs of walks and
+indecomposable legal words, together with formal series recurrences.
 -/
 
 public section

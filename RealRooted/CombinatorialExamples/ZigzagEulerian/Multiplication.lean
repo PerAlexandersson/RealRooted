@@ -7,6 +7,7 @@ import RealRooted.CombinatorialExamples.ZigzagEulerian.WordSeries
 import RealRooted.CombinatorialExamples.ZigzagEulerian.Degree
 import RealRooted.IntervalDifferential.CenteredBasis
 import RealRooted.IntervalDifferential.Degree
+import RealRooted.CenteredEulerian.Riccati
 
 /-!
 # Multiplication by the alphabet parameter in the zig-zag basis
@@ -31,8 +32,29 @@ def ratio (k : ℕ) : ℝ := eulerCoeff k / eulerCoeff (k + 1)
 def transition (n j : ℕ) : ℝ :=
   ∑ k ∈ range (n + 1), ratio k * alpha n k * beta j (k + 1)
 
+/-- The quadratic recurrence counts splits at the largest letter. -/
+theorem eulerCoeff_pos_of_recurrence (n : ℕ) : 0 < eulerCoeff n := by
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    cases n with
+    | zero => rw [eulerCoeff_zero]; norm_num
+    | succ n =>
+      have he := congrArg (PowerSeries.coeff n) derivative_eulerS
+      rw [PowerSeries.coeff_derivative, PowerSeries.coeff_C_mul, map_add, sq,
+        PowerSeries.coeff_mul, PowerSeries.coeff_one] at he
+      have hp : 0 < ∑ p ∈ antidiagonal n, eulerCoeff p.1 * eulerCoeff p.2 := by
+        apply sum_pos
+        · intro p hp
+          rw [mem_antidiagonal] at hp
+          exact mul_pos (ih p.1 (by lia)) (ih p.2 (by lia))
+        · exact ⟨(n, 0), by simp⟩
+      apply pos_of_mul_pos_left _ (show (0 : ℝ) ≤ n + 1 by positivity)
+      unfold eulerCoeff at hp ⊢
+      rw [he]
+      split <;> positivity
+
 theorem ratio_pos (k : ℕ) : 0 < ratio k :=
-  div_pos (eulerCoeff_pos _) (eulerCoeff_pos _)
+  div_pos (eulerCoeff_pos_of_recurrence _) (eulerCoeff_pos_of_recurrence _)
 
 /-- We shift the dual basis by one before multiplying back by the original basis. -/
 theorem X_mul_polynomial (n : ℕ) :
@@ -49,7 +71,7 @@ theorem X_mul_polynomial (n : ℕ) :
     split_ifs with h
     · subst m
       rw [mul_one, mul_right_comm, show ratio k * eulerCoeff (k + 1) = eulerCoeff k from
-        div_mul_cancel₀ _ (eulerCoeff_pos _).ne']
+        div_mul_cancel₀ _ (eulerCoeff_pos_of_recurrence _).ne']
     · ring
   rw [Finset.sum_comm, Finset.sum_congr rfl hk]
   cases m with
