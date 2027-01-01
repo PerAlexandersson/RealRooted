@@ -247,18 +247,11 @@ theorem num_pos_roots_strictInterlace_of_cert {θ : ℝ} {a lam : Fin k → ℝ}
 
 private lemma neg_im_div_sq_pos {c b r : ℝ} (hc : 0 < c) (hb : 0 < b) (hr : 0 < r) :
     0 < -((c : ℂ) / (1 + (b : ℂ) * (I * r)) ^ 2).im := by
-  have hsq : (1 + (b : ℂ) * (I * r)) ^ 2 =
-      ((1 - (b * r) ^ 2 : ℝ) : ℂ) + ((2 * b * r : ℝ) : ℂ) * I := by
-    push_cast
-    ring_nf
-    rw [I_sq]
-    ring
-  rw [hsq, Complex.div_im]
-  simp only [ofReal_im, zero_mul, ofReal_re, add_im, mul_im, I_re, mul_zero, I_im, mul_one,
-    zero_add, add_re, mul_re, sub_zero, normSq_apply, add_zero, zero_div, zero_sub, neg_neg]
-  have hden : 0 < (1 - (b * r) ^ 2) * (1 - (b * r) ^ 2) + 2 * b * r * (2 * b * r) := by
-    nlinarith [mul_pos hb hr, mul_self_nonneg (1 - (b * r) ^ 2)]
-  exact div_pos (by positivity) hden
+  simp only [sq, div_im, ofReal_im, mul_re, add_re, one_re, ofReal_re, I_re, zero_mul, I_im,
+    mul_zero, sub_self, mul_im, one_mul, zero_add, add_zero, mul_one, add_im, one_im,
+    normSq_apply, zero_div, zero_sub, neg_neg]
+  exact div_pos (by positivity)
+    (by nlinarith [mul_pos hb hr, mul_self_nonneg (1 - b * r * (b * r))])
 
 /-- The boundary certificate holds for `T₁` (the case `m = 1` of issue #2736):
 `Im (T₁(ir) / h(ir)²) = Im ∑ⱼ aⱼ λⱼ / (1 + iλⱼ r)² < 0` for `r > 0`. -/

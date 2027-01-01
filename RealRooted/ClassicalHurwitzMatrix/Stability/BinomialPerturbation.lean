@@ -186,17 +186,12 @@ private def normalizedPerturbationCoefficient (n : ℕ) (a : ℕ → ℝ) (k : �
 private lemma normalizedPerturbationCoefficient_apply
     {n j : ℕ} (a : ℕ → ℝ) (hj : j ∈ Finset.Icc 1 (n / 2)) :
     normalizedPerturbationCoefficient n a (n - 2 * j) = (a j : ℂ) / 4 ^ j := by
-  rw [normalizedPerturbationCoefficient, Finset.sum_eq_single j]
+  rw [normalizedPerturbationCoefficient, Finset.sum_eq_single_of_mem j hj]
   · simp
   · intro i hi hij
-    simp only [ite_eq_right_iff]
-    intro heq
-    have hi' := Finset.mem_Icc.mp hi
-    have hj' := Finset.mem_Icc.mp hj
-    exfalso
-    apply hij
-    lia
-  · exact fun h ↦ (h hj).elim
+    have := Finset.mem_Icc.mp hi
+    have := Finset.mem_Icc.mp hj
+    exact ite_eq_right_iff.mpr fun _ => absurd (by lia) hij
 
 private lemma normalizedPerturbationCoefficient_eq_zero
     {n k : ℕ} (a : ℕ → ℝ)

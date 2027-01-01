@@ -181,18 +181,15 @@ theorem coeff_affineThetaJensenPolynomial_of_le (n k : ℕ) (hk : k ≤ n) :
 /-- The affine-theta Jensen row has degree equal to its rank. -/
 theorem natDegree_affineThetaJensenPolynomial (n : ℕ) :
     (affineThetaJensenPolynomial n).natDegree = n := by
-  apply Nat.le_antisymm
-  · exact (natDegree_C_mul_le _ _).trans
-      ((natDegree_diagonalOperator_le _ _).trans
-        ((Polynomial.reverse_natDegree_le _).trans_eq (middle_natDegree n)))
-  · apply le_natDegree_of_ne_zero
-    rw [coeff_affineThetaJensenPolynomial_of_le n n le_rfl]
-    simp only [Nat.sub_self, Nat.choose_zero_right, Nat.cast_one]
-    have hleft := leftWeight_pos n
-    have hright := rightWeight_pos 0
-    have hn : (0 : ℝ) ≤ n := by positivity
-    have hlast : (0 : ℝ) < 2 * n + 2 - n := by nlinarith
-    positivity
+  refine natDegree_eq_of_le_of_coeff_ne_zero ((natDegree_C_mul_le _ _).trans
+    ((natDegree_diagonalOperator_le _ _).trans
+      ((Polynomial.reverse_natDegree_le _).trans_eq (middle_natDegree n)))) ?_
+  rw [coeff_affineThetaJensenPolynomial_of_le n n le_rfl]
+  simp only [Nat.sub_self, Nat.choose_zero_right, Nat.cast_one]
+  have hlast : (0 : ℝ) < 2 * n + 2 - n := by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
+  have := leftWeight_pos n
+  have := rightWeight_pos 0
+  positivity
 
 private theorem middle_isPF (n : ℕ) : IsPFPolynomial (affineThetaMiddle n) := by
   have hsplits := (source_interlaces_succ n).2.1.2

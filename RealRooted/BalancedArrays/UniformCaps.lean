@@ -277,18 +277,15 @@ theorem natDegree_balancedArrayPoly_le_succ (hd : 0 < d) :
 /-- Adding a row raises the degree by at most one. -/
 theorem natDegree_balancedArrayPoly_succ_le (hd : 0 < d) :
     (balancedArrayPoly (n + 1) d r).natDegree ≤ (balancedArrayPoly n d r).natDegree + 1 := by
-  cases hD : (balancedArrayPoly (n + 1) d r).natDegree with
-  | zero => exact Nat.zero_le _
-  | succ k =>
-    have hlead : (balancedArrayPoly (n + 1) d r).coeff (k + 1) ≠ 0 := by
-      rw [← hD, coeff_natDegree, ne_eq, leadingCoeff_eq_zero]
-      exact balancedArrayPoly_ne_zero
-    rw [coeff_balancedArrayPoly hd, Nat.cast_ne_zero] at hlead
-    have hpos := balancedArrayCount_pos_of_succ hd (Nat.pos_of_ne_zero hlead)
-    have : k ≤ (balancedArrayPoly n d r).natDegree := le_natDegree_of_ne_zero (by
-      rw [coeff_balancedArrayPoly hd, Nat.cast_ne_zero]
-      lia)
-    lia
+  refine natDegree_le_iff_coeff_eq_zero.mpr fun m hm => ?_
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : m ≠ 0)
+  by_contra hne
+  rw [coeff_balancedArrayPoly hd, Nat.cast_eq_zero] at hne
+  have := balancedArrayCount_pos_of_succ hd (Nat.pos_of_ne_zero hne)
+  have : k ≤ (balancedArrayPoly n d r).natDegree := le_natDegree_of_ne_zero (by
+    rw [coeff_balancedArrayPoly hd, Nat.cast_ne_zero]
+    lia)
+  lia
 
 /-- Consecutive degrees differ by `0` or `1`. -/
 theorem natDegree_balancedArrayPoly_succ (hd : 0 < d) :

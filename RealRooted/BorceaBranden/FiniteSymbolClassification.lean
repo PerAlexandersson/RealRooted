@@ -174,14 +174,8 @@ private theorem norm_pow_le_shift_majorant_pow
     ‖z‖ ^ m ≤
       (1 + ‖W‖ / W.im + 1 / W.im) ^ κ * ‖z + W‖ ^ κ := by
   obtain ⟨hzle, hone⟩ := norm_le_shift_majorant z W hz hW
-  calc
-    ‖z‖ ^ m ≤
-        ((1 + ‖W‖ / W.im + 1 / W.im) * ‖z + W‖) ^ m :=
-      pow_le_pow_left₀ (norm_nonneg z) hzle m
-    _ ≤ ((1 + ‖W‖ / W.im + 1 / W.im) * ‖z + W‖) ^ κ :=
-      pow_le_pow_right₀ hone hm
-    _ = (1 + ‖W‖ / W.im + 1 / W.im) ^ κ *
-        ‖z + W‖ ^ κ := by rw [mul_pow]
+  rw [← mul_pow]
+  exact (pow_le_pow_left₀ (norm_nonneg z) hzle m).trans (pow_le_pow_right₀ hone hm)
 
 /-- Evaluation of one bounded monomial is uniformly dominated by the shifted
 box product. -/

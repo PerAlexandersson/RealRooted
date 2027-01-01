@@ -90,17 +90,12 @@ theorem normalizedRPolynomialFamily_hasCommonLeftInterleaver
 theorem normalizedRPolynomialFamily_sum_splits
     (m ε : ℕ) (hm : 0 < m) :
     (normalizedRPolynomialFamily m ε).sum.Splits := by
-  have hcommon :=
-    normalizedRPolynomialFamily_hasCommonLeftInterleaver m ε hm
-  have hpositive : ∀ p ∈ normalizedRPolynomialFamily m ε,
-      HasPosLeadingCoeff p := by
-    intro p hp
-    simp only [normalizedRPolynomialFamily, Finset.mem_toList,
-      List.mem_map] at hp
-    obtain ⟨d, _, rfl⟩ := hp
-    exact normalizedRPolynomial_hasPosLeadingCoeff m ε d
-  exact (isRealRooted_sum_of_commonLeftInterleaver hcommon hpositive
+  refine (isRealRooted_sum_of_commonLeftInterleaver
+    (normalizedRPolynomialFamily_hasCommonLeftInterleaver m ε hm) (fun p hp => ?_)
     (by simp [normalizedRPolynomialFamily])).2
+  simp only [normalizedRPolynomialFamily, Finset.mem_toList, List.mem_map] at hp
+  obtain ⟨d, _, rfl⟩ := hp
+  exact normalizedRPolynomial_hasPosLeadingCoeff m ε d
 
 /-- The normalized family with a scalar weight attached to each offset. -/
 def weightedNormalizedRPolynomialFamily

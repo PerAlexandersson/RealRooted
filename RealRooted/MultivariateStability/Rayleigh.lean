@@ -93,16 +93,9 @@ theorem ofReal_add_mul_ne_zero_of_im_pos
     (c d : ℝ) (z : ℂ) (hcd : c ≠ 0 ∨ d ≠ 0) (hz : 0 < z.im) :
     (c : ℂ) + (d : ℂ) * z ≠ 0 := by
   intro hzero
-  have him := congrArg Complex.im hzero
-  simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re,
-    Complex.ofReal_im, zero_mul, zero_add, Complex.zero_im] at him
-  have hmul : d * z.im = 0 := by linarith
-  rcases mul_eq_zero.mp hmul with hd | hz0
-  · have hre := congrArg Complex.re hzero
-    simp only [hd, Complex.ofReal_zero, zero_mul, add_zero,
-      Complex.ofReal_re, Complex.zero_re] at hre
-    exact hcd.resolve_right (fun h ↦ h hd) hre
-  · exact (ne_of_gt hz) hz0
+  have hd : d = 0 := by simpa [hz.ne'] using congrArg Complex.im hzero
+  have hc : c = 0 := by simpa [hd] using congrArg Complex.re hzero
+  exact hcd.elim (· hc) (· hd)
 
 /-- For a real bivariate coefficient form, the Rayleigh property is exactly
 nonnegativity of the coefficient determinant. -/

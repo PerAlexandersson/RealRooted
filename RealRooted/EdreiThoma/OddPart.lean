@@ -101,17 +101,11 @@ private theorem circleAverage_posLog_le {K : ℂ → ℂ} (hK : Differentiable �
 private theorem norm_deriv_le_exp {P : ℂ → ℂ} (hP : Differentiable ℂ P) {C : ℝ}
     (hC : 0 ≤ C) (hb : ∀ z, ‖P z‖ ≤ Real.exp (C * (1 + ‖z‖) ^ 2)) (z : ℂ) :
     ‖deriv P z‖ ≤ Real.exp (C * (2 + ‖z‖) ^ 2) := by
-  have := Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (c := z) (R := 1)
-    (C := Real.exp (C * (2 + ‖z‖) ^ 2)) one_pos hP.diffContOnCl ?_
-  · simpa using this
-  · intro w hw
-    rw [mem_sphere_iff_norm] at hw
-    refine (hb w).trans ?_
-    have : 1 + ‖w‖ ≤ 2 + ‖z‖ := by
-      have := norm_sub_norm_le w z
-      linarith
-    exact Real.exp_le_exp.mpr
-      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) this 2) hC)
+  refine (Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (c := z) (R := 1)
+    (C := Real.exp (C * (2 + ‖z‖) ^ 2)) one_pos hP.diffContOnCl fun w hw => ?_).trans_eq (div_one _)
+  rw [mem_sphere_iff_norm] at hw
+  refine (hb w).trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left ?_ hC))
+  exact pow_le_pow_left₀ (by positivity) (by linarith [norm_sub_norm_le w z]) 2
 
 private theorem posMean_bdd {g : ℂ → ℂ} (hg : Differentiable ℂ g) (R : ℝ) :
     ∃ B, ∀ r ∈ Set.Ioc 0 R, posMean g r ≤ B := by

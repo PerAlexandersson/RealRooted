@@ -699,17 +699,11 @@ private theorem not_interl_X_cube_X_sq_add_X_cube :
 private theorem not_interl_X_add_X_sq_X_cube :
     ¬ Interl (X + X ^ 2 : ℝ[X]) (X ^ 3) := by
   intro h
-  have hreduced : Interl (1 + X : ℝ[X]) (X ^ 2) := by
-    apply Interl.of_mul_X_both
-    convert h using 1 <;> ring
-  have hstrict := hreduced.toStrictInterl_of_ne
-    (ne_zero_of_natDegree_eq_succ (by compute_degree!))
-    (pow_ne_zero 2 X_ne_zero)
-  have hbad := strictInterl_of_strictInterl_X_mul_of_nonneg
-    (f := X) (g := 1 + X)
-    (by convert hstrict using 1; ring)
-    hasNonnegCoeffs_X (hasNonnegCoeffs_one.add hasNonnegCoeffs_X)
-  exact not_interl_X_X_add_one (by simpa [add_comm] using hbad.toInterl)
+  have hstrict := h.toStrictInterl_of_ne
+    (ne_zero_of_natDegree_eq_succ (by compute_degree!)) (pow_ne_zero 3 X_ne_zero)
+  exact not_interl_X_sq_X_add_X_sq (strictInterl_of_strictInterl_X_mul_of_nonneg
+    (by rwa [← pow_succ']) (hasNonnegCoeffs_X.pow 2)
+    (hasNonnegCoeffs_X.add (hasNonnegCoeffs_X.pow 2))).toInterl
 
 private theorem X_sq_add_one_not_splits :
     ¬ (X ^ 2 + 1 : ℝ[X]).Splits := by

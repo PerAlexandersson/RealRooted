@@ -193,16 +193,10 @@ theorem natDegree_coupling_outputs_le {N : ℕ} (p₁ p₂ : CouplingDiagonal) (
     {g f : ℝ[X]} (hgN : g.natDegree ≤ N) (hfN : f.natDegree ≤ N) :
     (p₂.linearMap N g + C v * f).natDegree ≤ N + 1 ∧
       (C u * X * g + p₁.linearMap N f).natDegree ≤ N + 1 := by
-  have hgX : (C u * X * g).natDegree ≤ N + 1 := by
-    rw [mul_assoc]
-    exact (natDegree_C_mul_le _ _).trans
-      ((natDegree_mul_le (p := (X : ℝ[X])) (q := g)).trans
-        (by simpa [Nat.add_comm] using Nat.add_le_add_right hgN 1))
-  exact ⟨(natDegree_add_le _ _).trans (max_le
-    ((p₂.natDegree_linearMap_le N g).trans (Nat.add_le_add_right hgN 1))
-    ((natDegree_C_mul_le _ _).trans (hfN.trans (Nat.le_succ _)))),
-    (natDegree_add_le _ _).trans (max_le hgX
-      ((p₁.natDegree_linearMap_le N f).trans (Nat.add_le_add_right hfN 1)))⟩
+  have hgX := natDegree_mul_le_of_le (natDegree_mul_le_of_le (natDegree_C u).le natDegree_X_le) hgN
+  exact ⟨natDegree_add_le_of_degree_le ((p₂.natDegree_linearMap_le N g).trans (by lia))
+      ((natDegree_C_mul_le _ _).trans (by lia)),
+    natDegree_add_le_of_degree_le (by lia) ((p₁.natDegree_linearMap_le N f).trans (by lia))⟩
 
 /-- For this nonnegative block, bounded preservation asks precisely for directed output order;
 coordinatewise PF is already a theorem. This is a reduction, not a scalar ray classification. -/

@@ -464,15 +464,12 @@ theorem ofSym_le_morrisLambda {m q : ℕ} (hq : 2 * (m - 1) ≤ q) (s : Sym (Fin
     Nat.Partition.ofSym s ≤ morrisLambda m := by
   rw [coeff_morrisConstantTermPolynomial] at h
   obtain ⟨M, hM, hne⟩ := exists_ne_zero_of_sum_ne_zero h
-  have hrow := (mem_filter.mp hM).2
   rw [← Nat.Partition.conjugate_le_conjugate_iff, morrisLambda,
     Nat.Partition.conjugate_conjugate, Nat.Partition.le_iff_prefixSum_le]
   intro k
   rw [MvPolynomial.conjugate_prefixSum_ofSym_eq_sum_min]
-  have hcount (r : Fin q) : s.1.count r = morrisRowExp M r := by
-    rw [hrow, Multiset.toFinsupp_apply]
-  simp only [hcount]
-  exact staircase_prefixSum_le hq M hne k
+  simpa [(mem_filter.mp hM).2, Multiset.toFinsupp_apply] using
+    staircase_prefixSum_le hq M hne k
 
 /-! ### The top coefficient -/
 

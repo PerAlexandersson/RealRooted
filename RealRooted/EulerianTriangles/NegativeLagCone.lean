@@ -93,16 +93,13 @@ private theorem negativeLagEulerRow_succ (r s : ℕ → ℝ) : ∀ n,
     negativeLagEulerRow r s (n + 1) =
       C (s (n + 1)) * negativeLagEulerOperator (negativeLagEulerRow r s n) +
         C (negativeLagProduct r (n + 1)) := by
-  intro n
-  induction n with
-  | zero =>
-      simp [negativeLagEulerOperator, negativeLagProduct]
-      ring
-  | succ n ih =>
-      rw [negativeLagEulerRow_succ_succ, ih]
-      simp only [map_mul]
-      simp [negativeLagProduct, Finset.prod_range_succ]
-      ring
+  refine Nat.rec ?_ fun n ih ↦ ?_
+  · simp [negativeLagEulerOperator, negativeLagProduct]
+    ring
+  · rw [negativeLagEulerRow_succ_succ, ih]
+    simp only [map_mul]
+    simp [negativeLagProduct, Finset.prod_range_succ]
+    ring
 
 private theorem negativeLagProduct_mul_ratioProduct (r s : ℕ → ℝ)
     (hs : ∀ n, 1 ≤ n → 0 < s n) (n : ℕ) :
@@ -159,15 +156,10 @@ private theorem negativeLagRatioProduct_scaled_succ_le (r s : ℕ → ℝ)
     (hrs : ∀ n : ℕ, 1 ≤ n → (n : ℝ) * r n ≤ s n) (n : ℕ) :
     (n + 1 : ℕ) * negativeLagRatioProduct r s (n + 1) ≤
       negativeLagRatioProduct r s n := by
-  rw [negativeLagRatioProduct_succ]
-  have hs' := hs (n + 1) (by lia)
-  have hratio : ((n : ℝ) + 1) * (r (n + 1) / s (n + 1)) ≤ 1 := by
-    rw [show ((n : ℝ) + 1) * (r (n + 1) / s (n + 1)) =
-      (((n : ℝ) + 1) * r (n + 1)) / s (n + 1) by ring, div_le_one hs']
-    simpa using hrs (n + 1) (by lia)
-  have hnonneg := negativeLagRatioProduct_nonneg r s hr hs n
-  push_cast
-  nlinarith
+  rw [negativeLagRatioProduct_succ, Nat.cast_succ, mul_left_comm]
+  refine mul_le_of_le_one_right (negativeLagRatioProduct_nonneg r s hr hs n) ?_
+  rw [← mul_div_assoc, div_le_one (hs (n + 1) (by lia))]
+  simpa using hrs (n + 1) (by lia)
 
 private theorem coeff_cayleyTransform_negativeLagInput (r s : ℕ → ℝ)
     (n k : ℕ) (hk : k ≤ n) :
@@ -262,17 +254,11 @@ private def negativeLagWeights (r s : ℕ → ℝ) (n : ℕ) : List (ℝ × ℝ[
 private theorem negativeLagInput_eq_bernsteinExpansion (r s : ℕ → ℝ) (n : ℕ) :
     negativeLagInput r s n = Polynomial.bernsteinExpansion n
       (Polynomial.cayleyTransform n (negativeLagInput r s n)) := by
-  let q := Polynomial.cayleyTransform n (negativeLagInput r s n)
-  have hinput : (negativeLagInput r s n).natDegree ≤ n :=
-    (negativeLagInput_degree_pos r s n).1.le
-  have hq : q.natDegree ≤ n := by
-    simp only [q]
-    rw [Polynomial.cayleyTransform_eq_mobiusTransform]
-    exact Polynomial.natDegree_mobiusTransform_le (n := n) (a := 1) (b := 0)
-      (c := -1) (d := 1) hinput
-  rw [Polynomial.bernsteinExpansion_eq_mobiusTransform hq]
-  exact (Polynomial.mobiusTransform_one_zero_one_one_cayleyTransform
-    (n := n) hinput).symm
+  have hinput := (negativeLagInput_degree_pos r s n).1.le
+  rw [Polynomial.bernsteinExpansion_eq_mobiusTransform]
+  · exact (Polynomial.mobiusTransform_one_zero_one_one_cayleyTransform n hinput).symm
+  · rw [Polynomial.cayleyTransform_eq_mobiusTransform]
+    exact Polynomial.natDegree_mobiusTransform_le _ _ _ _ _ hinput
 
 private theorem weightedSum_negativeLagWeights (r s : ℕ → ℝ) (n : ℕ) :
     weightedSum (negativeLagWeights r s n) = brandenE (negativeLagInput r s n) := by

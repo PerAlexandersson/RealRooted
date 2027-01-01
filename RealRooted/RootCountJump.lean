@@ -511,13 +511,7 @@ theorem not_card_filter_gt_add_two_le_of_card_filter_gt_sub_eq
       ((s.filter (b < ·)).card : ℤ) - (t.filter (b < ·)).card) :
     ¬ ((s.filter (b < ·)).card + 2 ≤ (s.filter (a < ·)).card) := by
   intro hdrop
-  have ht_int : ((t.filter (a < ·)).card : ℤ) =
-      ((t.filter (b < ·)).card : ℤ) := by
-    exact_mod_cast ht
-  have hdrop_int : ((s.filter (b < ·)).card : ℤ) + 2 ≤
-      ((s.filter (a < ·)).card : ℤ) := by
-    exact_mod_cast hdrop
-  linarith
+  lia
 
 /-- A strict-upper count drop by at least two is impossible if the endpoint
 counts agree with those of a multiset whose strict-upper count is constant

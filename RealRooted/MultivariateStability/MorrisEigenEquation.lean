@@ -126,13 +126,10 @@ theorem map_mul_morrisEulerOp {M : Type*} [AddCommGroup M] (Φ : 𝔽 →+ M) {x
       (Fintype.card ι * (Fintype.card ι - 1)) • Φ (W * G) := by
   have key (i : ι) : W * (δ i G + 2 * morrisLogWeight x i * δ i G - δ i (δ i G)) =
       δ i (W * G - W * δ i G) + 2 * morrisLogWeight x i * (W * G) := by
-    rw [map_sub, Derivation.leibniz, Derivation.leibniz, hW]
-    simp only [smul_eq_mul]
+    simp only [map_sub, Derivation.leibniz, hW, smul_eq_mul]
     ring
-  rw [morrisEulerOp, mul_sum, sum_congr rfl fun i _ => key i, map_sum]
-  simp only [map_add, hΦ, zero_add]
-  rw [← map_sum, ← sum_mul, ← mul_sum, two_mul_sum_morrisLogWeight hx, ← nsmul_eq_mul,
-    map_nsmul]
+  simp only [morrisEulerOp, mul_sum, key, map_sum, map_add, hΦ, zero_add]
+  rw [← map_sum, ← sum_mul, ← mul_sum, two_mul_sum_morrisLogWeight hx, ← nsmul_eq_mul, map_nsmul]
 
 private theorem sum_lt_ite_split {m : ℕ} (x : Fin m → 𝔽) (i : Fin m) :
     ∑ a, ∑ b with a < b,

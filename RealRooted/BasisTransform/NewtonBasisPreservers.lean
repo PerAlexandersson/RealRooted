@@ -178,11 +178,8 @@ private theorem newtonBasisPolynomial_eq_rising_comp
   induction n with
   | zero => simp [newtonBasisPolynomial, risingFactorialPolynomial]
   | succ n ih =>
-      rw [newtonBasisPolynomial_succ, risingFactorialPolynomial_succ_mul,
-        mul_comp, ih fun j hj => hc j (hj.trans (Nat.lt_succ_self n)),
-        hc n (Nat.lt_succ_self n)]
-      simp only [add_comp, X_comp, C_comp]
-      rw [map_add]
+      rw [newtonBasisPolynomial_succ, risingFactorialPolynomial_succ_mul, mul_comp,
+        ih fun j hj => hc j (by lia), hc n (by lia), add_comp, X_comp, C_comp, map_add]
       ring
 
 private theorem basisTransform_eq_of_eq_on_support
