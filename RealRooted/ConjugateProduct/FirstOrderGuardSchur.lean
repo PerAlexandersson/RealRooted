@@ -56,12 +56,9 @@ theorem coeff_firstOrderFullSchurRow_one (p : ℂ[X]) {k : ℕ} (hk : k ≤ p.na
       2 * R * (realRadialSchurMinor p k).derivative.eval R := by
   rw [firstOrderFullSchurRow, coeff_firstOrderFullRow,
     coeff_firstOrderMinor_one_eq_two_mul_derivative _
-      (det_schurPolynomialMatrix p.coeff hk) (Complex.ofReal_ne_zero.mpr hR)]
-  have he : (radialSchurMinor p.coeff p.natDegree k).derivative.eval (R : ℂ) =
-      (((realRadialSchurMinor p k).derivative.eval R : ℝ) : ℂ) := by
-    rw [← map_realRadialSchurMinor p hk, derivative_map]
-    exact eval_map_apply (p := (realRadialSchurMinor p k).derivative) Complex.ofRealHom R
-  rw [he]
+      (det_schurPolynomialMatrix p.coeff hk) (Complex.ofReal_ne_zero.mpr hR),
+    ← map_realRadialSchurMinor p hk, derivative_map,
+    show (R : ℂ) = Complex.ofRealHom R from rfl, eval_map_apply]
   norm_num [Complex.mul_re]
 
 /-- Real descent of the full determinant identity retains the exact common

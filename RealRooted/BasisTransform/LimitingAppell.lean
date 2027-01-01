@@ -413,35 +413,30 @@ theorem limitingAppellSquarePolynomial_natDegree
     rw [coeff_limitingAppellSquarePolynomial_top, hd₀]
     norm_num
 
+private theorem coeff_limitingAppellSquarePolynomial_sub
+    (d : ℕ → ℝ) {n j : ℕ} (hj : j ≤ n) :
+    (limitingAppellSquarePolynomial d n).coeff (n - j) =
+      (-1 : ℝ) ^ j * ((2 * n).descFactorial (2 * j) : ℝ) * d j := by
+  rw [coeff_limitingAppellSquarePolynomial,
+    Finset.sum_eq_single_of_mem j (Finset.mem_range.mpr (by lia))]
+  · simp
+  · intro k hk hkj
+    have := Finset.mem_range.mp hk
+    rw [ite_eq_right (by lia)]
+
 /-- The next-to-top coefficient of the polynomial in the squared variable. -/
 theorem coeff_limitingAppellSquarePolynomial_next
     (d : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n) :
     (limitingAppellSquarePolynomial d n).coeff (n - 1) =
       -((2 * n).descFactorial 2 : ℝ) * d 1 := by
-  rw [coeff_limitingAppellSquarePolynomial, Finset.sum_eq_single 1]
-  · norm_num
-  · intro j hj hj1
-    rw [ite_eq_right]
-    have hjle : j ≤ n := by simpa using Finset.mem_range.mp hj
-    lia
-  · intro hnot
-    exfalso
-    exact hnot (Finset.mem_range.mpr (Nat.lt_succ_of_le hn))
+  simpa using coeff_limitingAppellSquarePolynomial_sub d hn
 
 /-- The third coefficient from the top of the polynomial in the squared variable. -/
 theorem coeff_limitingAppellSquarePolynomial_next_two
     (d : ℕ → ℝ) {n : ℕ} (hn : 2 ≤ n) :
     (limitingAppellSquarePolynomial d n).coeff (n - 2) =
       ((2 * n).descFactorial 4 : ℝ) * d 2 := by
-  rw [coeff_limitingAppellSquarePolynomial, Finset.sum_eq_single 2]
-  · norm_num
-  · intro j hj hj2
-    rw [ite_eq_right]
-    have hjle : j ≤ n := by simpa using Finset.mem_range.mp hj
-    lia
-  · intro hnot
-    exfalso
-    exact hnot (Finset.mem_range.mpr (Nat.lt_succ_of_le hn))
+  simpa using coeff_limitingAppellSquarePolynomial_sub d hn
 
 /-- Squaring expansion recovers the even limiting Appell polynomial. -/
 theorem expand_limitingAppellSquarePolynomial (d : ℕ → ℝ) (n : ℕ) :
@@ -462,20 +457,6 @@ theorem limitingAppellSquarePolynomial_splits_and_roots_nonneg
       ∀ r ∈ (limitingAppellSquarePolynomial d n).roots, 0 ≤ r := by
   apply Polynomial.splits_and_forall_roots_nonneg_of_splits_expand_two
   rwa [expand_limitingAppellSquarePolynomial]
-
-private theorem coeff_limitingAppellSquarePolynomial_sub
-    (d : ℕ → ℝ) {n j : ℕ} (hj : j ≤ n) :
-    (limitingAppellSquarePolynomial d n).coeff (n - j) =
-      (-1 : ℝ) ^ j * ((2 * n).descFactorial (2 * j) : ℝ) * d j := by
-  rw [coeff_limitingAppellSquarePolynomial, Finset.sum_eq_single j]
-  · simp
-  · intro k hk hkj
-    rw [ite_eq_right]
-    have hk' : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-    lia
-  · intro hnot
-    exfalso
-    exact hnot (Finset.mem_range.mpr (Nat.lt_succ_of_le hj))
 
 /-- The elementary symmetric functions of the squared roots are the
 falling-factorial multiples of the limiting Appell coefficients. -/

@@ -51,14 +51,10 @@ theorem coeff_scaled_normalizedLaguerre {alpha : ℝ} (halpha : 0 < alpha)
     (C (((rising alpha k)⁻¹ : ℝ) : ℂ) *
       ((generalizedLaguerre k (alpha - 1)).map Complex.ofRealHom).comp (C y * X)).coeff r =
       (((k.choose r : ℝ) / rising alpha r : ℝ) : ℂ) * y ^ r := by
-  have hmap : C (((rising alpha k)⁻¹ : ℝ) : ℂ) *
-        ((generalizedLaguerre k (alpha - 1)).map Complex.ofRealHom).comp (C y * X) =
-      ((C ((rising alpha k)⁻¹) * generalizedLaguerre k (alpha - 1)).map
-        Complex.ofRealHom).comp (C y * X) := by
-    simp only [Polynomial.map_mul, Polynomial.map_C, mul_comp, C_comp]
-    rfl
-  rw [hmap, comp_C_mul_X_coeff, coeff_map, coeff_normalized_generalizedLaguerre halpha]
-  rfl
+  rw [coeff_C_mul, comp_C_mul_X_coeff, coeff_map,
+    ← coeff_normalized_generalizedLaguerre halpha, coeff_C_mul]
+  push_cast [Complex.ofRealHom_eq_coe]
+  ring
 
 /-- The binomial factor after complex scaling. -/
 theorem coeff_scaled_binomial (a : ℂ) (k r : ℕ) :

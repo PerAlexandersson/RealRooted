@@ -129,16 +129,11 @@ theorem coeff_zero_binaryRunPolynomial_of_pos (n m : ℕ) (hm0 : 0 < m) :
 theorem coeff_binaryRunPolynomial_eq_zero_of_lt
     {n m k : ℕ} (hmk : m < k) :
     (binaryRunPolynomial n m).coeff k = 0 := by
-  have hk0 : 0 < k := lt_of_le_of_lt (Nat.zero_le m) hmk
-  by_cases hm0 : m = 0
-  · subst m
-    rw [binaryRunPolynomial_zero, Polynomial.coeff_one,
-      ite_eq_right hk0.ne']
-  rw [coeff_binaryRunPolynomial_of_pos_formula n m k
-    (Nat.pos_of_ne_zero hm0) hk0]
-  have hchoose : Nat.choose (m - 1) (k - 1) = 0 :=
-    Nat.choose_eq_zero_of_lt (by lia)
-  simp [hchoose]
+  rcases Nat.eq_zero_or_pos m with rfl | hm0
+  · rw [binaryRunPolynomial_zero, Polynomial.coeff_one, ite_eq_right (by lia)]
+  · rw [coeff_binaryRunPolynomial_of_pos_formula n m k hm0 (by lia),
+      Nat.choose_eq_zero_of_lt (by lia : m - 1 < k - 1)]
+    simp
 
 /-- The diagonal coefficient of `J_{n,k}` is the normalized path-matching
 number `choose (n+1-k) k / choose n k`. -/

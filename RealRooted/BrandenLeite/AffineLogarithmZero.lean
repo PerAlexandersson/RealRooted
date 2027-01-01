@@ -21,13 +21,9 @@ theorem coeff_zero_affineLogCoeff (Q B : PowerSeries ℝ)
   let H := map Polynomial.C Q - C Polynomial.X * map Polynomial.C B
   let φ : Polynomial ℝ →+* ℝ := Polynomial.evalRingHom 0
   have hH : constantCoeff H = 1 := constantCoeff_map_C_sub_C_X_mul_map_C hQ hB
-  have hmap : map φ H = Q := by
-    ext m
-    simp [H, φ, coeff_map]
+  have hmap : map φ H = Q := PowerSeries.ext fun m => by simp [H, φ, coeff_map]
   have hlog : map φ (-logOf H) = -logOf Q := by rw [map_neg, map_logOf φ H hH, hmap]
-  have hc := congrArg (coeff n) hlog
-  simpa only [coeff_map, affineLogCoeff, H, φ,
-    Polynomial.coe_evalRingHom, ← Polynomial.coeff_zero_eq_eval_zero] using hc
+  simpa [affineLogCoeff, H, φ, Polynomial.coeff_zero_eq_eval_zero] using congrArg (coeff n) hlog
 
 /-- A nonempty positive linear product gives a strictly positive constant
 parameter coefficient in every positive logarithmic row. -/

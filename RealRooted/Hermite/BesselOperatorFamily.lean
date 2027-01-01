@@ -60,15 +60,11 @@ theorem coeff_besselOperator_natDegree_sub (lambda : ℝ) (r : ℕ) (f : ℝ[X])
     (hr : r ≤ f.natDegree) :
     (besselOperator lambda r f).coeff (f.natDegree - r) =
       (f.natDegree.choose r : ℝ) * f.leadingCoeff := by
-  rw [coeff_besselOperator, sum_eq_single 0]
-  · norm_num [Nat.sub_add_cancel hr, Nat.descFactorial_eq_factorial_mul_choose,
-      coeff_natDegree]
-    have hfac : (r.factorial : ℝ) ≠ 0 := by positivity
-    field_simp
-    simp
-  · intro k hk hk0
-    rw [f.coeff_eq_zero_of_natDegree_lt (by lia), mul_zero]
-  · simp
+  rw [coeff_besselOperator, sum_eq_single 0 (fun k _ hk0 => by
+    rw [f.coeff_eq_zero_of_natDegree_lt (by lia), mul_zero]) (by simp)]
+  norm_num [Nat.sub_add_cancel hr, Nat.descFactorial_eq_factorial_mul_choose, coeff_natDegree]
+  field_simp
+  simp
 
 /-- A nonzero polynomial of degree at least `r` loses exactly `r` degrees under
 the `r`th finite Bessel operator. -/

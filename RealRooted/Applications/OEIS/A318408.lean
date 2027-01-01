@@ -85,14 +85,9 @@ lemma coeff_restrictedEulerian_succ (m k : ℕ) :
       ((k : ℝ) + 1) * (restrictedEulerian m).coeff (k + 1)
         + ((m : ℝ) - k) * (restrictedEulerian m).coeff k
         + (generalizedEulerian 1 (m + 1)).coeff (k + 1) := by
-  rw [restrictedEulerian_succ, show C (m : ℝ) * X * restrictedEulerian m
-      + X * (1 - X) * (restrictedEulerian m).derivative =
-        X * (C (m : ℝ) * restrictedEulerian m + (restrictedEulerian m).derivative
-          - X * (restrictedEulerian m).derivative) by ring]
-  rw [coeff_add, coeff_X_mul, coeff_sub, coeff_add, coeff_C_mul, coeff_derivative]
-  cases k with
-  | zero => simp; ring
-  | succ k => rw [coeff_X_mul, coeff_derivative]; push_cast; ring
+  rw [restrictedEulerian_succ, coeff_add, coeff_add, mul_assoc, coeff_C_mul, coeff_X_mul,
+    show (X * (1 - X) : ℝ[X]) = X - X ^ 2 by ring, coeff_X_sub_X_sq_mul_derivative]
+  ring
 
 /-- The closed form through two consecutive Eulerian polynomials. -/
 theorem one_sub_X_sq_mul_restrictedEulerian (m : ℕ) :

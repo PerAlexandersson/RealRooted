@@ -34,14 +34,10 @@ theorem coeff_shiftedJacobi_ne_zero_of_degree_sum (ℓ u : ℕ) (α β : ℝ)
     (shiftedJacobi ℓ α β).coeff ℓ ≠ 0 := by
   rw [coeff_shiftedJacobi]
   simp only [le_refl, ite_true, Nat.sub_self, Ring.choose_zero_right, mul_one]
-  apply mul_ne_zero (pow_ne_zero _ (by norm_num))
-  intro hz
-  have harg : (ℓ : ℝ) + α + β + ℓ = ℓ + (α + β + ℓ) := by ring
-  rw [harg, choose_add_nat_eq_zero_iff] at hz
+  refine mul_ne_zero (pow_ne_zero _ (by norm_num)) fun hz => ?_
+  rw [show (ℓ : ℝ) + α + β + ℓ = ℓ + (α + β + ℓ) by ring, choose_add_nat_eq_zero_iff] at hz
   obtain ⟨p, _, hpℓ, hα⟩ := hz
-  have : (p : ℝ) ≤ ℓ := by exact_mod_cast hpℓ
-  have : (ℓ : ℝ) ≤ u := by exact_mod_cast hℓu
-  linarith
+  linarith [(Nat.cast_le (α := ℝ)).2 hpℓ, (Nat.cast_le (α := ℝ)).2 hℓu]
 
 /-- Exact degree of the lower standard model. -/
 theorem natDegree_shiftedJacobi_of_degree_sum (ℓ u : ℕ) (α β : ℝ)

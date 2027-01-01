@@ -70,11 +70,8 @@ private lemma alternating_sum_bounds {c : ℕ → ℝ}
   | zero => simp [hnonneg 0]
   | succ n ih =>
     rw [sum_range_succ_alternating]
-    have : 0 ≤ ∑ j ∈ Finset.range n, (-1 : ℝ) ^ j * c (j + 1) ∧
-        ∑ j ∈ Finset.range n, (-1 : ℝ) ^ j * c (j + 1) ≤ c 1 :=
-      ih (fun j ↦ hnonneg (j + 1)) (fun a b hab ↦ hanti (Nat.succ_le_succ hab))
-    have : c 1 ≤ c 0 := hanti (Nat.zero_le 1)
-    refine ⟨?_, ?_⟩ <;> linarith
+    obtain ⟨h1, h2⟩ := ih (fun j ↦ hnonneg (j + 1)) (fun a b hab ↦ hanti (Nat.succ_le_succ hab))
+    constructor <;> linarith [hanti (Nat.zero_le 1)]
 
 private lemma alternating_sum_ge {c : ℕ → ℝ}
     (hnonneg : ∀ j, 0 ≤ c j) (hanti : Antitone c) (n : ℕ) :

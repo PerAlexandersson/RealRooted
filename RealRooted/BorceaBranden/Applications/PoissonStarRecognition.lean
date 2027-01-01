@@ -57,15 +57,8 @@ theorem commutes_raising_iff_eq_starC (c : ℝ) (T : ℝ[X] →ₗ[ℝ] ℝ[X]) 
     (∀ p, T (X * (p + C c * p.derivative)) =
       X * (T p + C c * (T p).derivative)) ↔
       ∀ p, T p = starC c (T 1) p := by
-  constructor
-  · exact eq_starC_of_commutes_raising T
-  · intro h p
-    calc
-      T (X * (p + C c * p.derivative)) =
-          starC c (T 1) (X * (p + C c * p.derivative)) := h _
-      _ = X * (starC c (T 1) p + C c * (starC c (T 1) p).derivative) :=
-        starC_raising c (T 1) p
-      _ = X * (T p + C c * (T p).derivative) := by rw [← h p]
+  refine ⟨eq_starC_of_commutes_raising T, fun h p => ?_⟩
+  rw [h (X * (p + C c * p.derivative)), starC_raising, ← h p]
 
 /-- For a commuting real-linear operator and a nonnegative parameter, PF preservation
 is equivalent to its value at `1` being PF. -/
@@ -175,11 +168,8 @@ theorem commutes_raising_iff_factorial_mul_eq_of_finite
     (∀ p, T (X * (p + C c * p.derivative)) =
       X * (T p + C c * (T p).derivative)) ↔
       ∀ j, C (j.factorial : ℝ) * A j = C (c ^ j) * X ^ j * (derivative^[j]) (A 0) := by
-  have hlocal (p : ℝ[X]) : T p = ∑ j ∈ Finset.range (p.natDegree + 1),
-      A j * (derivative^[j]) p := by
-    rw [hA, sum_mul_iterate_derivative_eq_sum_input_degree A r htail]
-  have h1 : T 1 = A 0 := by simpa using hlocal 1
-  rw [← h1]
+  have hlocal := fun p => (hA p).trans (sum_mul_iterate_derivative_eq_sum_input_degree A r htail p)
+  rw [← show T 1 = A 0 by simpa using hlocal 1]
   exact commutes_raising_iff_factorial_mul_eq c T A hlocal
 
 end

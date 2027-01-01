@@ -212,17 +212,14 @@ lemma constantCoeff_subst_eq {b : ℝ⟦X⟧} (hb : constantCoeff b = 0) (g : �
 /-- Coefficients of `C * g(b)`. -/
 lemma coeff_mul_subst {b : ℝ⟦X⟧} (hb : constantCoeff b = 0) (P g : ℝ⟦X⟧) (m : ℕ) :
     coeff m (P * g.subst b) = ∑ j ∈ Finset.range (m + 1), coeff j g * coeff m (P * b ^ j) := by
-  rw [coeff_mul]
   have : ∀ p ∈ Finset.antidiagonal m, coeff p.1 P * coeff p.2 (g.subst b) =
       ∑ j ∈ Finset.range (m + 1), coeff j g * (coeff p.1 P * coeff p.2 (b ^ j)) := by
     intro p hp
-    rw [coeff_subst_eq_sum hb g (M := m) (by
-      have := Finset.mem_antidiagonal.mp hp; lia), Finset.mul_sum]
-    apply Finset.sum_congr rfl; intro j _; ring
-  rw [Finset.sum_congr rfl this, Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [← Finset.mul_sum, coeff_mul]
+    rw [coeff_subst_eq_sum hb g (M := m)
+      (Finset.mem_antidiagonal.mp hp ▸ Nat.le_add_left _ _), Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => by ring
+  rw [coeff_mul, Finset.sum_congr rfl this, Finset.sum_comm]
+  exact Finset.sum_congr rfl fun j _ => by rw [← Finset.mul_sum, coeff_mul]
 
 lemma subst_one' (b : ℝ⟦X⟧) (hb : constantCoeff b = 0) : (1 : ℝ⟦X⟧).subst b = 1 := by
   rw [← coe_substAlgHom (hasSubst_of_cc_zero hb), map_one]

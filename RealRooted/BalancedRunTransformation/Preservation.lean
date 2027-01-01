@@ -109,12 +109,9 @@ theorem coeff_comp_balancedRunTransform_eq_sum_range
         p.coeff m *
           (((Nat.choose m k : ℝ) * (Nat.choose (n - m) k : ℝ)) /
             (Nat.choose n k : ℝ)) := by
-  rw [comp_balancedRunTransform_eq_sum_range hp,
-    Polynomial.finsetSum_coeff]
-  apply Finset.sum_congr rfl
-  intro m hm
-  rw [coeff_C_mul, coeff_comp_balancedRunPolynomial]
-  exact Nat.le_of_lt_succ (Finset.mem_range.mp hm)
+  rw [comp_balancedRunTransform_eq_sum_range hp, Polynomial.finsetSum_coeff]
+  refine Finset.sum_congr rfl fun m hm => ?_
+  rw [coeff_C_mul, coeff_comp_balancedRunPolynomial _ _ _ (by simpa [Nat.lt_succ_iff] using hm)]
 
 /-- The shifted balanced transform has degree at most `⌊n/2⌋` on the
 degree-`n` input box. -/

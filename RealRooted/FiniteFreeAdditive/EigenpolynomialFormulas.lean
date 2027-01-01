@@ -108,13 +108,9 @@ theorem coeff_finiteFreeAdditiveEigenOperator_X_pow {r j : ℕ} (hr : r ≤ D) (
         r.descFactorial (r - j)) := by
   rw [finiteFreeAdditiveEigenOperator_apply, comp_C_mul_X_coeff,
     coeff_finiteFreeAdditiveConvolution_left ((natDegree_X_pow_le r).trans hr),
-    Finset.sum_eq_single (r - j)]
-  · rw [show j + (r - j) = r by lia, coeff_X_pow_self, mul_one, mul_comm]
-  · intro i _ hi
-    simp [coeff_X_pow, show j + i ≠ r by lia]
-  · intro h
-    simp only [Finset.mem_range] at h
-    lia
+    Finset.sum_eq_single_of_mem (r - j) (Finset.mem_range.2 (by lia)) fun i _ hi => by
+      simp [coeff_X_pow, show j + i ≠ r by lia]]
+  rw [show j + (r - j) = r by lia, coeff_X_pow_self, mul_one, mul_comm]
 
 private theorem factorial_sub_one_div (hD : 1 ≤ D) :
     ((D - 1).factorial : ℝ) / D.factorial = 1 / D := by

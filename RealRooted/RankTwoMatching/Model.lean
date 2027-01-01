@@ -64,14 +64,11 @@ private theorem coeff_prod_one_add_C_mul_X {I : Type*}
     (∏ i ∈ s, (1 + Polynomial.C (c i) * Polynomial.X)).coeff k =
       ∑ A ∈ s.powersetCard k, ∏ i ∈ A, c i := by
   classical
-  rw [Finset.prod_one_add, Polynomial.finsetSum_coeff]
-  have hterm (A : Finset I) :
-      (∏ i ∈ A, (Polynomial.C (c i) * Polynomial.X)).coeff k =
-        if k = A.card then ∏ i ∈ A, c i else 0 := by
-    rw [prod_C_mul_X_eq, Polynomial.coeff_C_mul_X_pow]
-  simp_rw [hterm]
-  rw [Finset.powersetCard_eq_filter, Finset.sum_filter]
-  simp only [eq_comm]
+  rw [Finset.prod_one_add, Polynomial.finsetSum_coeff, Finset.powersetCard_eq_filter,
+    Finset.sum_filter]
+  refine Finset.sum_congr rfl fun A _ => ?_
+  rw [prod_C_mul_X_eq, Polynomial.coeff_C_mul_X_pow]
+  exact if_congr eq_comm rfl rfl
 
 /-- The double disjoint-subset weight is the diagonal bivariate coefficient of
 the normalized rank-two product. -/

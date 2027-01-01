@@ -72,11 +72,8 @@ theorem coeff_binomialTransform_of_natDegree_le {d : ℕ} (M : ℕ) (p : ℝ[X])
         p.coeff j * (j.choose k : ℝ) * ((M - j).choose k : ℝ)) / (k + 1 : ℝ) := by
   rw [coeff_binomialTransform]
   congr 1
-  apply Finset.sum_subset (Finset.range_mono (Nat.add_le_add_right hd 1))
-  intro j _ hj
-  have hjd : p.natDegree < j := by
-    have hjd : p.natDegree + 1 ≤ j := by simpa only [Finset.mem_range, not_lt] using hj
-    lia
-  rw [coeff_eq_zero_of_natDegree_lt hjd, zero_mul, zero_mul]
+  refine Finset.sum_subset (Finset.range_mono (by lia)) fun j _ hj => ?_
+  rw [coeff_eq_zero_of_natDegree_lt (by simp only [Finset.mem_range, not_lt] at hj; lia),
+    zero_mul, zero_mul]
 
 end RealRooted.FibonacciLaurent
