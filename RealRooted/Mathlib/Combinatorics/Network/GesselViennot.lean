@@ -675,13 +675,10 @@ theorem det_totalPathWeight_eq_sum_nonIntersecting_id [Finite V] [∀ x y, Finit
     (Matrix.of fun i j : Fin r ↦ totalPathWeight hacyc w (A i) (B j)).det =
       ∑ P ∈ nonIntersectingFinset hacyc A B 1, pathTupleWeight w P := by
   rw [det_totalPathWeight_eq_sum_nonIntersecting hacyc w A B,
-    Fintype.sum_eq_single (1 : Equiv.Perm (Fin r))]
+    Fintype.sum_eq_single 1 fun σ hσ ↦ ?_]
   · simp
-  · intro σ hσ
-    have hempty : nonIntersectingFinset hacyc A B σ = ∅ :=
-      Finset.eq_empty_iff_forall_notMem.mpr fun P hP ↦
-        hord σ hσ P ((mem_nonIntersectingFinset hacyc).mp hP)
-    simp [hempty]
+  · simp [Finset.sum_eq_zero fun P hP ↦
+      (hord σ hσ P ((mem_nonIntersectingFinset hacyc).mp hP)).elim]
 
 end LGVDeterminant
 

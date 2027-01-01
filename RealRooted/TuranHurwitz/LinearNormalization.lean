@@ -58,14 +58,11 @@ theorem derivative_linearArgument (a b t : ℂ) (q : PowerSeries ℂ)
     (hF : PowerSeries.constantCoeff (linearScale a t q) ≠ 0) :
     PowerSeries.derivative (linearArgument a b t q) =
       PowerSeries.C (a * (b + 2 * a * t)) * (linearScale a t q)⁻¹ ^ 2 := by
-  have hcancel := PowerSeries.mul_inv_cancel (linearScale a t q) hF
-  have hdet := linearNormalization_determinant a b t q
-  rw [linearArgument, PowerSeries.derivative.leibniz, derivative_linearNumerator _ _ _ _ hq,
-    PowerSeries.derivative_inv', derivative_linearScale _ _ _ hq]
-  simp only [smul_eq_mul]
+  simp only [linearArgument, PowerSeries.derivative.leibniz, derivative_linearNumerator _ _ _ _ hq,
+    PowerSeries.derivative_inv', derivative_linearScale _ _ _ hq, smul_eq_mul]
   linear_combination
-    -(PowerSeries.C (b + a * t) * (linearScale a t q)⁻¹) * hcancel +
-    ((linearScale a t q)⁻¹ ^ 2) * hdet
+    -(PowerSeries.C (b + a * t) * (linearScale a t q)⁻¹) * PowerSeries.mul_inv_cancel _ hF +
+    ((linearScale a t q)⁻¹ ^ 2) * linearNormalization_determinant a b t q
 
 /-- The numerator and scale squares differ by the original quadratic vector field. -/
 theorem linearNormalization_quadratic (a b t : ℂ) (q : PowerSeries ℂ) :

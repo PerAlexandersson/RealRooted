@@ -304,16 +304,13 @@ falling-factorial coordinate by `a k`. -/
 theorem descPochhammerBasis_repr_apply_eq_mul_repr {a : ℕ → ℝ} {T : ℝ[X] →ₗ[ℝ] ℝ[X]}
     (hT : ∀ i, T (descPochhammer ℝ i) = a i • descPochhammer ℝ i) (p : ℝ[X]) (k : ℕ) :
     (descPochhammerBasis ℝ).repr (T p) k = a k * (descPochhammerBasis ℝ).repr p k := by
-  have e : ∀ i, descPochhammerBasis ℝ i = descPochhammer ℝ i := fun i =>
-    descPochhammerBasis_apply i
-  have h : (descPochhammerBasis ℝ).coord k ∘ₗ T =
-      a k • (descPochhammerBasis ℝ).coord k := by
-    refine (descPochhammerBasis ℝ).ext fun i => ?_
-    rw [LinearMap.comp_apply, e i, hT i, ← e i, map_smul, LinearMap.smul_apply,
-      Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
-    split_ifs <;> simp_all
-  have := LinearMap.congr_fun h p
-  simpa using this
+  have e : ∀ i, descPochhammerBasis ℝ i = descPochhammer ℝ i := descPochhammerBasis_apply
+  have h : (descPochhammerBasis ℝ).coord k ∘ₗ T = a k • (descPochhammerBasis ℝ).coord k :=
+    (descPochhammerBasis ℝ).ext fun i => by
+      rw [LinearMap.comp_apply, e i, hT i, ← e i, map_smul, LinearMap.smul_apply,
+        Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
+      split_ifs <;> simp_all
+  simpa using LinearMap.congr_fun h p
 
 private theorem roots_descPochhammer (n : ℕ) :
     (descPochhammer ℝ n).roots = (Multiset.range n).map fun j : ℕ => (j : ℝ) := by

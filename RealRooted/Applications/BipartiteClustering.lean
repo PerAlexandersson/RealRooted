@@ -297,15 +297,11 @@ private def pencil (n : ℕ) : Matrix (Fin n) (Fin n) ℝ[X] :=
 private lemma det_pencil (n : ℕ) : (pencil n).det = row n := by
   have hmul : pencil n * (upperSum n).map C =
       1 + (X : ℝ[X]) • (production n).map C := by
-    rw [pencil, Matrix.add_mul, Matrix.smul_mul, ← Matrix.map_mul,
-      upperSum_right_inverse]
-    simp only [← Matrix.map_mul, production]
-    simp [Matrix.map_one, map_zero, map_one]
+    rw [pencil, Matrix.add_mul, Matrix.smul_mul, ← Matrix.map_mul, upperSum_right_inverse]
+    simp [← Matrix.map_mul, production]
+  have hu : ((upperSum n).map C).det = (1 : ℝ[X]) :=
+    (C.map_det (upperSum n)).symm.trans (by rw [upperSum_det, map_one])
   have hdet := congrArg Matrix.det hmul
-  have hu : ((upperSum n).map C).det = (1 : ℝ[X]) := by
-    calc
-      _ = C (upperSum n).det := (C.map_det (upperSum n)).symm
-      _ = 1 := by rw [upperSum_det, map_one]
   rwa [Matrix.det_mul, hu, mul_one] at hdet
 
 private lemma pencil_eq_banded (n : ℕ) :

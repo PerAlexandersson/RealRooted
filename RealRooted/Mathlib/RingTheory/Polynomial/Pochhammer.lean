@@ -50,11 +50,8 @@ theorem descPochhammer_eval_two_mul {R : Type*} [Field R] [CharZero R]
   induction k with
   | zero => norm_num [descPochhammer_zero]
   | succ k ih =>
-      rw [show 2 * (k + 1) = (2 * k + 1) + 1 by lia]
-      rw [descPochhammer_succ_eval, descPochhammer_succ_eval, ih]
-      rw [pow_succ, descPochhammer_succ_eval, descPochhammer_succ_eval]
-      push_cast
-      ring
+      simp only [mul_add_one, descPochhammer_succ_eval, ih, pow_succ]
+      grind
 
 /-- The descending-Pochhammer ratio at doubled parameters factors into its
 two adjacent half-shifted ratios. -/

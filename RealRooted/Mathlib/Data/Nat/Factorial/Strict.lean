@@ -27,13 +27,10 @@ theorem descFactorial_lt_descFactorial_of_lt_of_pos
   obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : l ≠ 0)
   rw [descFactorial_succ, descFactorial_succ]
   have hjle : j ≤ a := by lia
-  have hsub : a - j < b - j := Nat.sub_lt_sub_right hjle hab
   calc
-    (a - j) * a.descFactorial j <
-        (b - j) * a.descFactorial j :=
-      Nat.mul_lt_mul_of_pos_right hsub (descFactorial_pos.mpr hjle)
-    _ ≤ (b - j) * b.descFactorial j :=
-      Nat.mul_le_mul_left _ (descFactorial_le j hab.le)
+    (a - j) * a.descFactorial j < (b - j) * a.descFactorial j :=
+      Nat.mul_lt_mul_of_pos_right (by lia) (descFactorial_pos.mpr hjle)
+    _ ≤ (b - j) * b.descFactorial j := Nat.mul_le_mul_left _ (descFactorial_le j hab.le)
 
 /-- Comparing descending factorials gives a strict binomial-factorial product
 bound without using natural-number division. -/

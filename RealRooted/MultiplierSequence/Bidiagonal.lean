@@ -132,12 +132,9 @@ theorem diagonalOperator_congr_of_eq_on_degree
     diagonalOperator gamma p = diagonalOperator delta p := by
   ext k
   rw [coeff_diagonalOperator, coeff_diagonalOperator]
-  by_cases hk : k ≤ d
+  rcases le_or_gt k d with hk | hk
   · rw [hgamma k hk]
-  · have hdk : d < k := Nat.lt_of_not_ge hk
-    have hklt : p.natDegree < k := lt_of_le_of_lt hp hdk
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt hklt]
-    ring
+  · simp [Polynomial.coeff_eq_zero_of_natDegree_lt (hp.trans_lt hk)]
 
 theorem bidiagonalOperator_congr_of_eq_on_degree
     {alpha beta alpha' beta' : ℕ → ℝ} {p : ℝ[X]} {d : ℕ}

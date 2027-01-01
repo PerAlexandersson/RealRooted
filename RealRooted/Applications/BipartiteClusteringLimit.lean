@@ -96,11 +96,8 @@ private theorem derivative_truncExp (f : A[X]) (N : ℕ) :
   rw [truncExp, truncExp, map_sum, Finset.sum_range_succ', Finset.mul_sum]
   simp only [map_rat_smul, derivative_pow, pow_zero, derivative_one, smul_zero, add_zero]
   refine Finset.sum_congr rfl fun k _ => ?_
-  have h : C ((k + 1 : ℕ) : A) * f ^ k * derivative f =
-      ((k + 1 : ℕ) : ℚ) • (derivative f * f ^ k) := by
-    rw [Nat.cast_smul_eq_nsmul, nsmul_eq_mul, map_natCast]
-    ring
-  rw [Nat.add_sub_cancel, h, smul_smul, mul_smul_comm, Nat.factorial_succ]
+  rw [Nat.add_sub_cancel, map_natCast, ← nsmul_eq_mul, smul_mul_assoc, ← Nat.cast_smul_eq_nsmul ℚ,
+    smul_smul, mul_comm (f ^ k), mul_smul_comm, Nat.factorial_succ]
   congr 1
   push_cast
   field_simp

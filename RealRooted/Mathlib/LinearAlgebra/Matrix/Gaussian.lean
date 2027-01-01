@@ -177,14 +177,10 @@ theorem det_exponentialWronskianMatrix_eq {q : ℕ}
     (y : Fin q → ℝ) (t : ℝ) :
     (exponentialWronskianMatrix y t).det =
       (∏ i, Real.exp (t * y i)) * (vandermonde y).det := by
-  have hmatrix :
-      exponentialWronskianMatrix y t =
-        of fun i j =>
-          Real.exp (t * y i) * vandermonde y i j := by
+  have hmatrix : exponentialWronskianMatrix y t =
+      of fun i j => Real.exp (t * y i) * vandermonde y i j := by
     ext i j
-    simp only [exponentialWronskianMatrix_apply, of_apply,
-      vandermonde_apply]
-    ring
+    simp [mul_comm]
   rw [hmatrix, det_mul_column]
 
 /-- The exponential Wronskian has the positive orientation required in

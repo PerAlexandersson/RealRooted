@@ -290,13 +290,10 @@ private theorem derivative_pinching_midpoint_degree_leadingCoeff {h : ℝ[X]}
         h.natDegree - 1 ∧
       (derivative ((X - C a) * (X - C b) * h -
         (X - C ((a + b) / 2)) ^ 2 * h)).leadingCoeff < 0 := by
-  have hba : 0 < b - a := sub_pos.mpr hab
-  have hpos : 0 < (b - a) ^ 2 / 4 := by positivity
-  have hc : -((b - a) ^ 2 / 4) < 0 := by linarith
-  rw [pinching_difference_midpoint, derivative_C_mul]
-  refine ⟨by rw [natDegree_C_mul hc.ne, natDegree_derivative], ?_⟩
-  rw [leadingCoeff_mul, leadingCoeff_C]
-  exact mul_neg_of_neg_of_pos hc (hh.derivative (by lia))
+  have hc : -((b - a) ^ 2 / 4) < 0 := neg_neg_of_pos (div_pos (pow_pos (sub_pos.2 hab) 2) four_pos)
+  rw [pinching_difference_midpoint, derivative_C_mul, natDegree_C_mul hc.ne, natDegree_derivative,
+    leadingCoeff_mul, leadingCoeff_C]
+  exact ⟨rfl, mul_neg_of_neg_of_pos hc (hh.derivative (by lia))⟩
 
 /-- A greatest matching parameter is strictly above the midpoint. This is the
 degree-loss part of the derivative analogue of Leake--Ryder, Proposition 4.4. -/

@@ -51,15 +51,12 @@ theorem derivative_reverse_factorialJensenPolynomial_succ (n : ℕ) (s : ℝ) :
     (factorialJensenPolynomial (n + 1) s).reverse.derivative =
       C (n + 1 : ℝ) * (factorialJensenPolynomial n s).reverse := by
   ext k
-  rw [coeff_derivative, coeff_C_mul, coeff_reverse_factorialJensenPolynomial,
-    coeff_reverse_factorialJensenPolynomial]
-  by_cases hk : k ≤ n
-  · rw [ite_eq_left (by lia : k + 1 ≤ n + 1), ite_eq_left hk, show n + 1 - (k + 1) = n - k by lia]
-    have hc : (n + 1 : ℝ) * (n.choose k : ℝ) =
-        ((n + 1).choose (k + 1) : ℝ) * (k + 1 : ℝ) := by
-      exact_mod_cast Nat.add_one_mul_choose_eq n k
-    rw [div_mul_eq_mul_div, ← mul_div_assoc, ← hc]
-  · rw [ite_eq_right (by lia : ¬ k + 1 ≤ n + 1), ite_eq_right hk, zero_mul, mul_zero]
+  simp only [coeff_derivative, coeff_C_mul, coeff_reverse_factorialJensenPolynomial,
+    Nat.add_le_add_iff_right, Nat.add_sub_add_right]
+  split_ifs
+  · field_simp
+    exact_mod_cast (Nat.add_one_mul_choose_eq n k).symm
+  · simp
 
 private theorem strictInterl_reverse_factorialJensenPolynomial_succ (n : ℕ) {s : ℝ}
     (hs : 1 ≤ s) :
