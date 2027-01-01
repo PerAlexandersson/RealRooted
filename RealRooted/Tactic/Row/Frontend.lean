@@ -81,6 +81,9 @@ this module holds the front ends.  The routes in their own modules (`Row.PathPow
 `Row.FTransform`, `Row.PowerForm`, `Row.Reverse`, `Row.ParityProduct`, `Row.LagFeedback`, …)
 register with `@[rr_row_route_impl]` and are called through `runRowRoute`; the front end does
 not import them.  `RealRooted.Tactic.RowInterlacing` imports the front end with every route.
+
+Each registered model gets a fresh heartbeat clock capped by the allowance of the row-tactic
+call (`withRowHeartbeats`, after `ProofsOeis/Tactic/Heartbeat.lean` of real-rooted-oeis-proofs).
 -/
 
 public meta section
@@ -481,16 +484,12 @@ private def nestedRowModelSucceeds (tac : TacticM Unit) : TacticM Bool := do
   return (← nestedRowModelAttempt tac) matches .ok _
 
 /-- Registered models are untrusted search candidates.  Give each one a fresh but bounded
-budget, without raising a smaller budget chosen by the caller.  Nested attempts deliberately
-share this clock, so a failed candidate cannot aggregate several fresh allowances.  The cap is
-about twice the slowest successful application measured (A286785, 186000 heartbeats). -/
-private def rowModelAttempt (tac : TacticM α) : TacticM (Except MessageData α) := do
-  let cap := 400000 * 1000
-  withTheReader Core.Context
-      (fun context =>
-        { context with maxHeartbeats :=
-            if context.maxHeartbeats == 0 then cap else min context.maxHeartbeats cap }) do
-    withCurrHeartbeats <| nestedRowModelAttempt tac false
+budget, without raising a smaller budget chosen by the caller and within the allowance of the
+row-tactic call.  Nested attempts deliberately share this clock, so a failed candidate cannot
+aggregate several fresh allowances.  The cap is about twice the slowest successful application
+measured (A286785, 186000 heartbeats). -/
+private def rowModelAttempt (tac : TacticM α) : TacticM (Except MessageData α) :=
+  withRowHeartbeats (cap := 400000 * 1000) <| nestedRowModelAttempt tac false
 
 /-- Close one polynomial identity obtained from a model recurrence. -/
 private def closeRowModelIdentity (P : Ident) : TacticM Unit := do

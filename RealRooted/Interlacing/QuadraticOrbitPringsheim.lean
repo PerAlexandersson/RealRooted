@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 
+import TauCeti.RingTheory.PowerSeries.Rescale
 import Mathlib.Analysis.Analytic.ChangeOrigin
 import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.Analysis.Analytic.OfScalars
@@ -434,10 +435,6 @@ private lemma rescale_X_mul_derivative (a : ℝ) (f : ℝ⟦X⟧) :
       coeff_rescale, pow_succ]
     ring
 
-private lemma rescale_C' (a r : ℝ) : rescale a (C r) = C r := by
-  ext n
-  rcases n with _ | n <;> simp [coeff_rescale, coeff_C]
-
 private lemma coeff_X_mul_derivative (f : ℝ⟦X⟧) (n : ℕ) :
     coeff n (X * d⁄dX f) = n * coeff n f := by
   rcases n with _ | n
@@ -461,7 +458,7 @@ private lemma momentSeries_identity (ρ : ℝ) :
   have hG : rescale (-1 : ℝ) (1 + C ρ * X * mk (quadraticOrbitLimitNewtonSum ρ) +
       X ^ 2 * mk (quadraticOrbitLimitNewtonSum ρ) ^ 2) =
       1 - C ρ * X * momentSeries ρ + X ^ 2 * momentSeries ρ ^ 2 := by
-    simp only [map_add, map_mul, map_pow, map_one, rescale_X, rescale_C', hM, map_neg]
+    simp only [map_add, map_mul, map_pow, map_one, rescale_X, rescale_C, hM, map_neg]
     ring
   have h := congrArg (rescale (-1 : ℝ)) (quadraticOrbitLimitNewtonSum_series_identity ρ)
   rw [map_mul, map_neg, rescale_X_mul_derivative, map_sub, map_add, rescale_X_mul_derivative,

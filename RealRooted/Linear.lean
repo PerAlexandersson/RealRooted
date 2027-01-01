@@ -329,6 +329,13 @@ lemma StrictInterl.comp_C_mul_X {f g : ℝ[X]} (h : StrictInterl f g)
   · exact Or.inr ⟨by simpa using hlen, listAlternates_of_interleaves_of_length
       (by simpa using hlen) ((interleaves_of_listAlternates_of_length hlen h).map _ @hmono)⟩
 
+/-- An increasing affine change of variable preserves `StrictInterl`.
+
+Ported from real-rooted-oeis-proofs (`ProofsOeis/Tactic/RowStrictInterlTransfer.lean`). -/
+lemma StrictInterl.comp_C_mul_X_add_C {f g : ℝ[X]} (h : StrictInterl f g) {a : ℝ} (ha : 0 < a)
+    (b : ℝ) : StrictInterl (f.comp (C a * X + C b)) (g.comp (C a * X + C b)) := by
+  simpa only [comp_assoc, add_comp, X_comp, C_comp] using (h.comp_X_add_C b).comp_C_mul_X ha
+
 /-- Reflection through the origin reverses same-degree proper position. -/
 lemma StrictInterl.comp_neg_X_of_natDegree_eq {f g : ℝ[X]}
     (h : StrictInterl f g) (hdeg : f.natDegree = g.natDegree) :
@@ -365,6 +372,11 @@ lemma Interl.comp_C_mul_X {f g : ℝ[X]} (h : Interl f g) {a : ℝ} (ha : 0 < a)
   · simpa using interl_zero_left (g.comp (C a * X))
   · simpa using interl_zero_right (f.comp (C a * X))
   · exact (hstrict.comp_C_mul_X ha).toInterl
+
+/-- An increasing affine change of variable preserves zero-aware proper position. -/
+lemma Interl.comp_C_mul_X_add_C {f g : ℝ[X]} (h : Interl f g) {a : ℝ} (ha : 0 < a) (b : ℝ) :
+    Interl (f.comp (C a * X + C b)) (g.comp (C a * X + C b)) := by
+  simpa only [comp_assoc, add_comp, X_comp, C_comp] using (h.comp_X_add_C b).comp_C_mul_X ha
 
 /-- Reflection about `1 / 2` reverses same-degree zero-aware proper position. -/
 lemma Interl.comp_one_sub_X_of_natDegree_eq {f g : ℝ[X]} (h : Interl f g)

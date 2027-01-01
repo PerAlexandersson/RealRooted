@@ -302,4 +302,15 @@ theorem imaginaryCentralDifference_spec {h : ℝ} (hh : 0 < h)
     leadingCoeff_imaginaryCentralDifference hpdeg h,
     (isSimpleRealRooted_imaginaryCentralDifference hh hp0 hps hpdeg).2⟩
 
+/-- A positive imaginary central difference of a split polynomial splits.  No degree or
+nonvanishing hypothesis is needed: constants are sent to `0`.
+
+Ported from real-rooted-oeis-proofs (`ProofsOeis/Tactic/RowCentralDifference.lean`). -/
+theorem imaginaryCentralDifference_splits {h : ℝ} (hh : 0 < h) {p : ℝ[X]} (hp : p.Splits) :
+    (imaginaryCentralDifference h p).Splits := by
+  rcases Nat.eq_zero_or_pos p.natDegree with hd | hd
+  · rw [imaginaryCentralDifference_eq_zero_of_natDegree_eq_zero hd]
+    exact Splits.zero
+  exact (isSimpleRealRooted_imaginaryCentralDifference hh (ne_zero_of_natDegree_gt hd) hp hd).2.1
+
 end RealRooted

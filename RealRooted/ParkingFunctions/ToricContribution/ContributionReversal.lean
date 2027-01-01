@@ -64,8 +64,8 @@ private theorem choose_offset_succ_mul
     show k + t + 1 - (k + 1) = t by lia, show k + t + 1 - k = t + 1 by lia]
   linear_combination (ε + 2 * k + 1) * h1.symm + (t + 1) * h2.symm
 
-/-- The Catalan quotient in successive reversed packet coefficients. -/
-private theorem catalan_succ_mul (q : ℕ) :
+/-- The first-order recurrence of the Catalan numbers, `(q + 2) C_{q+1} = 2 (2q + 1) C_q`. -/
+theorem catalan_succ_mul (q : ℕ) :
     (q + 2) * catalan (q + 1) =
       2 * (2 * q + 1) * catalan q := by
   have hcentral := Nat.succ_mul_centralBinom_succ q

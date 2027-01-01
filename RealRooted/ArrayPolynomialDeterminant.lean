@@ -9,8 +9,7 @@ public import RealRooted.Mathlib.LinearAlgebra.Matrix.TotallyNonneg.Bidiagonal
 import RealRooted.Mathlib.LinearAlgebra.Matrix.TotallyNonneg.Mul
 public import RealRooted.PFPolynomial
 public import RealRooted.PolyaFrequencyConvolution
-import RealRooted.Mathlib.Algebra.Polynomial.Reverse
-import RealRooted.Mathlib.LinearAlgebra.Matrix.Charpoly.DeterminantPencil
+import RealRooted.TotallyNonnegPencil
 public import RealRooted.Mathlib.LinearAlgebra.Matrix.Gaussian
 
 @[expose] public section
@@ -26,7 +25,9 @@ namespace RealRooted
 # Determinant matrices for array-counting polynomials
 
 This file collects the finite totally nonnegative matrices used in the
-determinant proof of real-rootedness for `A262704`.
+determinant proof of real-rootedness for `A262704`.  The kernel
+`WeightedHessenberg.kernel N d e` is defined for arbitrary scalings; `arrayKernelFin` is the
+case of the array scalings `arrayUScale` and `arrayVScale`.
 -/
 
 /-- A row-and-column scaled lower-ones matrix. -/
@@ -65,6 +66,34 @@ one. -/
   rw [Matrix.det_of_isUpperTriangular (scaledLowerFin_transpose_blockTriangular N d)]
   simp [scaledLowerFin, hd]
 
+namespace WeightedHessenberg
+
+/-- The product `scaledLowerFin N e * scaledLowerFin N d` of two scaled lower-ones matrices, for
+arbitrary scalings `d` and `e`.  It is the inverse of the band matrix `bandBase N d e`.
+
+Ported from real-rooted-oeis-proofs (`ProofsOeis/Tactic/RowWeightedHessenbergMatrices.lean`). -/
+def kernel (N : ℕ) (d e : Fin (N + 1) → ℝ) :
+    Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
+  scaledLowerFin N e * scaledLowerFin N d
+
+/-- Positive scalings give a totally nonnegative kernel.
+
+Ported from real-rooted-oeis-proofs
+(`ProofsOeis/Tactic/RowWeightedHessenbergMatrices.lean`). -/
+theorem kernel_isTotallyNonneg (N : ℕ) (d e : Fin (N + 1) → ℝ)
+    (hd : ∀ i, 0 < d i) (he : ∀ i, 0 < e i) :
+    (kernel N d e).IsTotallyNonneg :=
+  (scaledLowerFin_isTotallyNonneg N e he).mul
+    (scaledLowerFin_isTotallyNonneg N d hd)
+
+/-- Nonzero scalings give a kernel of determinant one. -/
+theorem kernel_det (N : ℕ) (d e : Fin (N + 1) → ℝ)
+    (hd : ∀ i, d i ≠ 0) (he : ∀ i, e i ≠ 0) :
+    (kernel N d e).det = 1 := by
+  rw [kernel, Matrix.det_mul, scaledLowerFin_det N e he, scaledLowerFin_det N d hd, one_mul]
+
+end WeightedHessenberg
+
 /-- The cumulative products of the lower-bidiagonal weights
 `u i = 1 / (i ^ 2 * (i - 1))`. -/
 def arrayUScale {N : ℕ} (i : Fin (N + 1)) : ℝ :=
@@ -87,16 +116,18 @@ lemma arrayVScale_pos {N : ℕ} (i : Fin (N + 1)) : 0 < arrayVScale i := by
 def arrayKernelFin (N : ℕ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   scaledLowerFin N arrayVScale * scaledLowerFin N arrayUScale
 
+/-- The array kernel is the weighted Hessenberg kernel for the array scalings. -/
+theorem arrayKernelFin_eq_kernel (N : ℕ) :
+    arrayKernelFin N = WeightedHessenberg.kernel N arrayUScale arrayVScale :=
+  rfl
+
 theorem arrayKernelFin_isTotallyNonneg (N : ℕ) :
     (arrayKernelFin N).IsTotallyNonneg :=
-  (scaledLowerFin_isTotallyNonneg N arrayVScale arrayVScale_pos).mul
-    (scaledLowerFin_isTotallyNonneg N arrayUScale arrayUScale_pos)
+  WeightedHessenberg.kernel_isTotallyNonneg N _ _ arrayUScale_pos arrayVScale_pos
 
-@[simp] theorem arrayKernelFin_det (N : ℕ) : (arrayKernelFin N).det = 1 := by
-  rw [arrayKernelFin, Matrix.det_mul, scaledLowerFin_det, scaledLowerFin_det]
-  · norm_num
-  · exact fun i => (arrayUScale_pos i).ne'
-  · exact fun i => (arrayVScale_pos i).ne'
+@[simp] theorem arrayKernelFin_det (N : ℕ) : (arrayKernelFin N).det = 1 :=
+  WeightedHessenberg.kernel_det N _ _ (fun i => (arrayUScale_pos i).ne')
+    (fun i => (arrayVScale_pos i).ne')
 
 /-- A finite upper-bidiagonal matrix, with diagonal `a` and superdiagonal
 one. At `a = 0` this is the upper shift matrix. -/
@@ -224,9 +255,9 @@ theorem arrayPerturbedKernelFin_complex_roots_nonneg (N : ℕ) (δ : ℝ)
 def arrayKernelShiftFin (N : ℕ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   arrayPerturbedKernelFin N 0
 
-/-- The actual determinant kernel has real nonnegative spectrum. This is the
-specialized Gantmacher--Krein conclusion needed for `A262704`; it avoids any
-general density theorem for totally nonnegative matrices. -/
+/-- The actual determinant kernel has real nonnegative spectrum. This is a
+specialized Gantmacher--Krein argument; it avoids any general density theorem
+for totally nonnegative matrices. -/
 theorem arrayKernelShiftFin_complex_roots_nonneg (N : ℕ) :
     ∀ z ∈ (((arrayKernelShiftFin N).map
       (algebraMap ℝ ℂ)).charpoly.roots),
@@ -247,17 +278,6 @@ theorem arrayKernelShiftFin_complex_roots_nonneg (N : ℕ) :
   · exact fun k z hz => arrayPerturbedKernelFin_complex_roots_nonneg N (δ k)
       (inv_pos.2 (by positivity)) z hz
 
-private theorem charpoly_splits_of_complex_roots_real
-    {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
-    (hroots : ∀ z ∈ ((A.map (algebraMap ℝ ℂ)).charpoly.roots),
-      ∃ r : ℝ, (r : ℂ) = z) : A.charpoly.Splits := by
-  apply Polynomial.Splits.of_splits_map_of_injective
-    (algebraMap ℝ ℂ).injective (IsAlgClosed.splits _)
-  intro z hz
-  have hz' : z ∈ (A.map (algebraMap ℝ ℂ)).charpoly.roots := by rwa [Matrix.charpoly_map]
-  obtain ⟨r, hrz⟩ := hroots z hz'
-  exact ⟨r, hrz⟩
-
 /-- The normalized determinant polynomial `det (I + X * B⁻¹ S)`. -/
 def arrayDetPolynomialFin (N : ℕ) : Polynomial ℝ :=
   Matrix.det (1 + (Polynomial.X : Polynomial ℝ) •
@@ -268,26 +288,16 @@ theorem arrayKernelShiftFin_isTotallyNonneg (N : ℕ) :
   arrayPerturbedKernelFin_isTotallyNonneg N 0 (by norm_num)
 
 theorem arrayDetPolynomialFin_hasNonnegCoeffs (N : ℕ) :
-    HasNonnegCoeffs (arrayDetPolynomialFin N) := by
-  intro k
-  rw [arrayDetPolynomialFin, Matrix.coeff_det_one_add_X_smul_eq_sum_minors]
-  exact Finset.sum_nonneg fun s _ =>
-    (arrayKernelShiftFin_isTotallyNonneg N).principalMinor_nonneg s
-
-theorem arrayDetPolynomialFin_splits (N : ℕ) :
-    (arrayDetPolynomialFin N).Splits := by
-  rw [arrayDetPolynomialFin,
-    det_one_add_X_smul_eq_reverse_charpoly_comp_neg_X]
-  apply (Polynomial.Splits.reverse ?_).comp_of_natDegree_le_one
-  · simp
-  · exact charpoly_splits_of_complex_roots_real fun z hz => by
-      obtain ⟨r, hr, hrz⟩ := arrayKernelShiftFin_complex_roots_nonneg N z hz
-      exact ⟨r, hrz⟩
+    HasNonnegCoeffs (arrayDetPolynomialFin N) :=
+  (arrayKernelShiftFin_isTotallyNonneg N).hasNonnegCoeffs_det_one_add_X_smul
 
 /-- The normalized determinant polynomial is Pólya-frequency. -/
 theorem arrayDetPolynomialFin_isPFPolynomial (N : ℕ) :
     IsPFPolynomial (arrayDetPolynomialFin N) :=
-  IsPFPolynomial.of_realRooted_nonneg
-    (arrayDetPolynomialFin_hasNonnegCoeffs N) (arrayDetPolynomialFin_splits N)
+  (arrayKernelShiftFin_isTotallyNonneg N).isPFPolynomial_det_one_add_X_smul
+
+theorem arrayDetPolynomialFin_splits (N : ℕ) :
+    (arrayDetPolynomialFin N).Splits :=
+  (arrayDetPolynomialFin_isPFPolynomial N).splits
 
 end RealRooted

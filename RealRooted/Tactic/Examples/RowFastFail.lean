@@ -9,7 +9,8 @@ import Mathlib.Tactic.Linter.UnusedTactic
 /-!
 # Row-tactic fast-failure regressions
 
-Known unsupported application goals fail with their route error under a tight heartbeat cap.
+Known unsupported application goals fail with their route error under a tight heartbeat cap,
+and a call stops when it has used up its allowance `rr.row.totalHeartbeats`.
 -/
 
 public section
@@ -48,6 +49,28 @@ elab_rules : tactic
       unless message.startsWith expected do
         throwError "row tactic returned an unexpected route error:{indentD message}"
       logInfo "row tactic failed before timeout with the expected route error"
+
+/-- Run a row tactic with the call allowance `rr.row.totalHeartbeats` set to `budget` thousand
+heartbeats, and require an ordinary error that reports the allowance. -/
+syntax (name := rrRowAllowanceFail)
+  "rr_row_allowance_fail " "(" &"budget" " := " num ")" " in " tactic : tactic
+
+-- The helper fails by design here, leaving the goal unchanged.
+local allow_unused_tactic rrRowAllowanceFail
+
+elab_rules : tactic
+  | `(tactic| rr_row_allowance_fail (budget := $budget:num) in $tac:tactic) => do
+      let result ← tryCatchRuntimeEx
+        (withOptions (·.set `rr.row.totalHeartbeats budget.getNat) do
+          withoutRecover (Term.withoutErrToSorry (evalTactic tac))
+          pure none)
+        (fun error => pure (some error))
+      let some error := result | throwError "row tactic unexpectedly succeeded"
+      if error.isRuntime then throw error
+      let message ← error.toMessageData.toString
+      unless (message.splitOn "rr.row.totalHeartbeats").length > 1 do
+        throwError "row tactic failed without reporting its allowance:{indentD message}"
+      logInfo "row tactic stopped at its call allowance"
 
 /-!
 Each budget (thousands of heartbeats, per route) is approximately three times the measured
@@ -90,3 +113,17 @@ example : type_of% @Applications.OEIS.lowerReentrantCorner_strictInterl := by
   intro n
   rr_row_fast_fail strictNoStrategy (budget := 10) in rr_row_strictInterl
   exact Applications.OEIS.lowerReentrantCorner_strictInterl n
+
+/-!
+With an allowance of one thousand heartbeats for the whole call, nested route attempts cannot
+refill it: the call stops with an ordinary error naming `rr.row.totalHeartbeats`.
+-/
+
+/--
+info: row tactic stopped at its call allowance
+-/
+#guard_msgs in
+example : type_of% @Applications.EulerianVariations.ternaryRunPolynomial_strictInterl := by
+  intro n
+  rr_row_allowance_fail (budget := 1) in rr_row_strictInterl
+  exact Applications.EulerianVariations.ternaryRunPolynomial_strictInterl n

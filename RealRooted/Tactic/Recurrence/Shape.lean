@@ -40,6 +40,20 @@ row tactics trace their failed strategies under `trace.rr.row`.
 
 `rr_row_side` closes the side goals of the row theorems; the `?` variants of the row
 tactics print an `apply … <;> rr_row_side` certificate.
+
+## One session per call
+
+A row-tactic call, including the row tactics that its routes run for side goals, shares one
+`RowSession` (`withRowSession`, entered by `withRowAttemptLog`):
+
+* a heartbeat allowance `rr.row.totalHeartbeats` for the whole call.  Every route attempt
+  still gets a fresh local clock of `maxHeartbeats`, but capped by what the call has left, so
+  nested retries cannot refill the allowance (`withRowHeartbeats`);
+* the routes that used their whole local clock on a goal, which are not run again on the same
+  goal (`rowRoute`).
+
+The session follows `ProofsOeis/Tactic/RowSession.lean` and `ProofsOeis/Tactic/Heartbeat.lean`
+of the real-rooted-oeis-proofs repository (`withBudget`, `withCap` and the `exhausted` memo).
 -/
 
 public meta section
@@ -60,6 +74,13 @@ register_option rr.row.explain : Bool := {
 register_option rr.row.explain.heartbeats : Bool := {
   defValue := true
   descr := "include heartbeat counts in row tactic explain tables"
+}
+
+/-- The heartbeat allowance of one row-tactic call, shared by all its route attempts. -/
+register_option rr.row.totalHeartbeats : Nat := {
+  defValue := 0
+  descr := "heartbeats (in thousands) that one row tactic call may use in total, including \
+    its nested route attempts and nested row tactics; 0 means four times maxHeartbeats"
 }
 
 /-- Comma-separated stable route names that row-tactic front ends must skip. -/
@@ -612,8 +633,92 @@ def recShape? (P : Name) (params : Array Expr := #[]) : MetaM (Option RecShape) 
   | .ok r => return if r.canonical && r.shift == 0 then some r.shape else none
   | .error _ => return none
 
-/-- Run `tac` with a fresh heartbeat budget, distinguishing a heartbeat timeout from other
-failures before converting its exception to a message. -/
+/-! ### The session of a row-tactic call -/
+
+/-- The state shared by all route attempts of one row-tactic call, including the row tactics
+that its routes run for side goals.  The references survive the backtracking of failed
+attempts. -/
+structure RowSession where
+  /-- the heartbeat counter when the call started -/
+  startHeartbeats : Nat
+  /-- the heartbeats the whole call may use (raw units), `0` for no limit -/
+  limit : Nat
+  /-- whether an attempt ran out of the allowance of the call -/
+  exhausted : IO.Ref Bool
+  /-- routes that used their whole local clock, with the goal abstracted over its local
+  variables and the disabled routes -/
+  timedOut : IO.Ref (Array (Name × String × Expr))
+
+/-- The session of the current row-tactic call.  It lives in the environment of the
+elaboration branch, so that parallel declarations do not share it. -/
+initialize rowSessionExt : EnvExtension (Option RowSession) ←
+  registerEnvExtension (pure none) (asyncMode := .local)
+
+/-- The session of the current row-tactic call, if any. -/
+def rowSession? : CoreM (Option RowSession) :=
+  return rowSessionExt.getState (← getEnv)
+
+/-- The raw heartbeats the call has left, if it has an allowance. -/
+def RowSession.left? (session : RowSession) : BaseIO (Option Nat) := do
+  if session.limit == 0 then return none
+  return some (session.limit - ((← IO.getNumHeartbeats) - session.startHeartbeats))
+
+/-- Run a row-tactic call in a session: the outermost call opens one, with the allowance
+`rr.row.totalHeartbeats` (by default four times `maxHeartbeats`), and nested row tactics join
+it.  If the call fails after using up its allowance, the error says so; it stays an ordinary
+error, which combinators such as `first` can catch. -/
+def withRowSession (tac : TacticM α) : TacticM α := do
+  if (← rowSession?).isSome then return ← tac
+  let total := rr.row.totalHeartbeats.get (← getOptions) * 1000
+  let clock := (← readThe Core.Context).maxHeartbeats
+  let limit := if total != 0 then total else 4 * clock
+  let session : RowSession := {
+    startHeartbeats := ← IO.getNumHeartbeats, limit, exhausted := ← IO.mkRef false
+    timedOut := ← IO.mkRef #[] }
+  modifyEnv (rowSessionExt.setState · (some session))
+  try
+    tryCatchRuntimeEx tac fun error => do
+      if (← session.exhausted.get) && !error.isInterrupt && !error.isRuntime then
+        throwError "{error.toMessageData}\n\nThe call used up its allowance of {limit / 1000} \
+          heartbeats; use `set_option rr.row.totalHeartbeats <num>` to raise it."
+      throw error
+  finally
+    modifyEnv (rowSessionExt.setState · none)
+
+/-- Run `tac` with a fresh local heartbeat clock of `maxHeartbeats` (at most `cap` if it is
+nonzero), capped by what the row-tactic call has left: a nested clock restart never refills
+the allowance of the call. -/
+def withRowHeartbeats (tac : TacticM α) (cap : Nat := 0) : TacticM α := do
+  let clock := (← readThe Core.Context).maxHeartbeats
+  let localMax := if cap == 0 then clock else if clock == 0 then cap else min cap clock
+  let session? ← rowSession?
+  let left? ← match session? with
+    | some session => session.left?
+    | none => pure none
+  let limit := match left? with
+    | some left => if localMax == 0 then left else min localMax left
+    | none => localMax
+  if let (some session, some 0) := (session?, left?) then
+    session.exhausted.set true
+    Core.throwMaxHeartbeat `rowTacticCall `rr.row.totalHeartbeats session.limit
+  tryCatchRuntimeEx
+    (withTheReader Core.Context (fun context => { context with maxHeartbeats := limit })
+      (withCurrHeartbeats tac))
+    fun error => do
+      if let (some session, some _) := (session?, left?) then
+        if Exception.isMaxHeartbeat error && (localMax == 0 || limit < localMax) then
+          session.exhausted.set true
+      throw error
+
+/-- Whether an attempt started now would get its whole local clock of `maxHeartbeats`. -/
+private def rowFullClock : TacticM Bool := do
+  let clock := (← readThe Core.Context).maxHeartbeats
+  let some session ← rowSession? | return true
+  let some left ← session.left? | return true
+  return clock != 0 && clock ≤ left
+
+/-- Run `tac` with a fresh heartbeat budget (`withRowHeartbeats`), distinguishing a heartbeat
+timeout from other failures before converting its exception to a message. -/
 private def rowAttemptClassified (tac : TacticM α) :
     TacticM (Except RowAttemptError α) := do
   let s ← saveState
@@ -621,7 +726,7 @@ private def rowAttemptClassified (tac : TacticM α) :
   Core.resetMessageLog
   tryCatchRuntimeEx
     (do
-      let a ← withCurrHeartbeats (withoutRecover (Term.withoutErrToSorry tac))
+      let a ← withRowHeartbeats (withoutRecover (Term.withoutErrToSorry tac))
       let new ← Core.getMessageLog
       if let some m := new.toList.find? (·.severity == .error) then
         s.restore (restoreInfo := true)
@@ -635,7 +740,8 @@ private def rowAttemptClassified (tac : TacticM α) :
       let err := if Exception.isMaxHeartbeat e then RowAttemptError.timedOut else .failed
       return .error (err e.toMessageData))
 
-/-- Run `tac` with a fresh heartbeat budget and without error recovery.  An error that
+/-- Run `tac` with a fresh heartbeat budget, capped by the allowance of the row-tactic call,
+and without error recovery.  An error that
 `tac` only logs (for instance from a nested `by` block) counts as a failure.  On failure
 restore the state, including the info trees, and return the error: the info trees of the
 failed attempts would otherwise stay alive until the end of the declaration. -/
@@ -674,19 +780,48 @@ private def recordRowSkip (name : Name) (reason : String)
     log.modify fun entries =>
       entries.push ⟨name, activeRowAttemptDepth entries, false, .skipped, 0, reason⟩
 
+/-- The goal of a route, for the memo of routes that used their whole clock: the route, the
+disabled routes, and the main target abstracted over its local variables. -/
+private def rowRouteKey (name : Name) : TacticM (Option (Name × String × Expr)) := do
+  let some goal := (← getUnsolvedGoals).head? | return none
+  let target ← instantiateMVars (← goal.getType)
+  if target.hasMVar then return none
+  let locals := (collectFVars {} target).fvarIds.map mkFVar
+  return some (name, rr.row.disable.get (← getOptions), target.abstract locals)
+
 /-- Run a named row route and append its outcome, reason, and heartbeat cost to the call-local
-attempt log.  With no log this is exactly `rowAttempt`. -/
+attempt log.  With no log this is `rowAttempt`.  A route that used its whole local clock on a
+goal is not run on the same goal again in the same call; it fails at once. -/
 def rowRoute (name : Name) (tac : TacticM α) (log? : Option RowAttemptLog := none) :
     TacticM (Except MessageData α) := do
   if ← rowRouteDisabled name then
     let reason := m!"disabled by rr.row.disable"
     recordRowSkip name "disabled by rr.row.disable" log?
     return .error reason
-  let some log := log? | return ← rowAttempt tac
+  let session? ← rowSession?
+  let key? ← if session?.isSome then rowRouteKey name else pure none
+  if let (some session, some key) := (session?, key?) then
+    if (← session.timedOut.get).contains key then
+      let reason := "the route already used its whole heartbeat clock on this goal"
+      if let some log := log? then
+        log.modify fun entries =>
+          entries.push ⟨name, activeRowAttemptDepth entries, false, .timedOut, 0, reason⟩
+      return .error m!"{reason}"
+  let full ← rowFullClock
+  let remember (result : Except RowAttemptError α) : TacticM Unit := do
+    if let (some session, some key, .error (.timedOut _)) := (session?, key?, result) then
+      if full then session.timedOut.modify (·.push key)
+  let some log := log? | do
+    let result ← rowAttemptClassified tac
+    remember result
+    return match result with
+      | .ok a => .ok a
+      | .error (.failed message) | .error (.timedOut message) => .error message
   let (index, depth) ← reserveRowAttempt log name
   let start ← IO.getNumHeartbeats
   let result ← rowAttemptClassified tac
   let heartbeats := (← IO.getNumHeartbeats) - start
+  remember result
   match result with
   | .ok a =>
       finishRowAttempt log index ⟨name, depth, false, .ok, heartbeats, "-"⟩
@@ -765,10 +900,10 @@ def explainRowAttempts (log : RowAttemptLog) : TacticM Unit := do
       else s!"{route}  {outcome}  {entry.reason}"]
   logInfo m!"rr.row explain:\n{String.intercalate "\n" lines}"
 
-/-- Run a row front end with a fresh call-local attempt log and explain it on success or
-failure.  Row tactics called inside it (for side goals or fallbacks) do not print their own
-tables: only the outermost call explains. -/
-def withRowAttemptLog (tac : RowAttemptLog → TacticM α) : TacticM α := do
+/-- Run a row front end in the session of the call (`withRowSession`) with a fresh call-local
+attempt log, and explain it on success or failure.  Row tactics called inside it (for side
+goals or fallbacks) do not print their own tables: only the outermost call explains. -/
+def withRowAttemptLog (tac : RowAttemptLog → TacticM α) : TacticM α := withRowSession do
   let log ← IO.mkRef #[]
   tryCatchRuntimeEx
     (do

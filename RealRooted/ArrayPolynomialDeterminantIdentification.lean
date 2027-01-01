@@ -3,6 +3,8 @@ module
 public import RealRooted.ArrayPolynomialDeterminantRecurrence
 public import RealRooted.ArrayPolynomialSchur
 import RealRooted.Mathlib.Algebra.Polynomial.Coeff
+import RealRooted.Mathlib.LinearAlgebra.Matrix.TotallyNonneg.Mul
+import RealRooted.TotallyNonnegPencil
 public import RealRooted.ArrayPolynomialWeights
 public import RealRooted.ArrayPolynomialDeterminant
 
@@ -19,7 +21,9 @@ namespace RealRooted
 # Identification of the array determinant
 
 This file identifies the lower-Hessenberg determinant recurrence with the
-totally nonnegative determinant polynomial used for `A262704`.
+totally nonnegative determinant polynomial used for `A262704`.  The band matrix
+`WeightedHessenberg.bandBase N d e` and its PF pencil `bandPencil_isPFPolynomial` work for
+arbitrary positive scalings; `arrayBandBaseFin` is the case of the array scalings.
 -/
 
 /-- The weighted lower shift associated with a sequence of nonzero scale
@@ -79,6 +83,78 @@ theorem scaledLowerDifferenceFin_mul_scaledLowerFin (N : ℕ)
     scaledLowerShiftFin_mul_scaledLowerFin N d hd]
   abel
 
+namespace WeightedHessenberg
+
+/-- The lower three-band matrix `(1 - S_d) (1 - S_e)` built from two arbitrary scalings, where
+`S_d = scaledLowerShiftFin N d`.
+
+Ported from real-rooted-oeis-proofs
+(`ProofsOeis/Tactic/RowWeightedHessenbergMatrices.lean`). -/
+def bandBase (N : ℕ) (d e : Fin (N + 1) → ℝ) :
+    Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
+  scaledLowerDifferenceFin N d * scaledLowerDifferenceFin N e
+
+/-- The band matrix inverts the kernel.
+
+Ported from real-rooted-oeis-proofs
+(`ProofsOeis/Tactic/RowWeightedHessenbergMatrices.lean`). -/
+theorem bandBase_mul_kernel (N : ℕ) (d e : Fin (N + 1) → ℝ)
+    (hd : ∀ i, d i ≠ 0) (he : ∀ i, e i ≠ 0) :
+    bandBase N d e * kernel N d e = 1 := by
+  rw [bandBase, kernel, mul_assoc, ← mul_assoc (scaledLowerDifferenceFin N e),
+    scaledLowerDifferenceFin_mul_scaledLowerFin N e he, one_mul,
+    scaledLowerDifferenceFin_mul_scaledLowerFin N d hd]
+
+/-- Ported from real-rooted-oeis-proofs
+(`ProofsOeis/Tactic/RowWeightedHessenbergMatrices.lean`). -/
+theorem bandBase_det (N : ℕ) (d e : Fin (N + 1) → ℝ)
+    (hd : ∀ i, d i ≠ 0) (he : ∀ i, e i ≠ 0) :
+    (bandBase N d e).det = 1 := by
+  simpa [Matrix.det_mul, kernel_det N d e hd he] using
+    congrArg Matrix.det (bandBase_mul_kernel N d e hd he)
+
+/-- A factorization certificate for a three-band polynomial pencil.
+
+Ported from real-rooted-oeis-proofs
+(`ProofsOeis/Tactic/RowWeightedHessenbergMatrices.lean`). -/
+theorem bandPencil_eq (N : ℕ) (d e : Fin (N + 1) → ℝ)
+    (hd : ∀ i, d i ≠ 0) (he : ∀ i, e i ≠ 0) (δ : ℝ) :
+    (bandBase N d e).map Polynomial.C +
+        (Polynomial.X : ℝ[X]) • (upperBidiagonalFin N δ).map Polynomial.C =
+      (bandBase N d e).map Polynomial.C *
+        (1 + (Polynomial.X : ℝ[X]) •
+          (kernel N d e * upperBidiagonalFin N δ).map Polynomial.C) := by
+  rw [mul_add, mul_one, Algebra.mul_smul_comm]
+  congr 1
+  rw [Matrix.map_mul, ← mul_assoc, ← Matrix.map_mul, bandBase_mul_kernel N d e hd he]
+  simp
+
+/-- The band pencil has the normalized determinant of `kernel N d e * upperBidiagonalFin N δ`. -/
+theorem det_bandPencil (N : ℕ) (d e : Fin (N + 1) → ℝ)
+    (hd : ∀ i, d i ≠ 0) (he : ∀ i, e i ≠ 0) (δ : ℝ) :
+    ((bandBase N d e).map Polynomial.C +
+        (Polynomial.X : ℝ[X]) • (upperBidiagonalFin N δ).map Polynomial.C).det =
+      (1 + (Polynomial.X : ℝ[X]) •
+        (kernel N d e * upperBidiagonalFin N δ).map Polynomial.C).det := by
+  have h : ((bandBase N d e).map Polynomial.C).det = 1 :=
+    (RingHom.map_det Polynomial.C _).symm.trans (by rw [bandBase_det N d e hd he, map_one])
+  rw [bandPencil_eq N d e hd he δ, Matrix.det_mul, h, one_mul]
+
+/-- Every positive pair of scale vectors gives a PF pencil, with no fixed choice of weights or
+matrix size.
+
+Ported from real-rooted-oeis-proofs
+(`ProofsOeis/Tactic/RowWeightedHessenbergMatrices.lean`). -/
+theorem bandPencil_isPFPolynomial (N : ℕ) (d e : Fin (N + 1) → ℝ)
+    (hd : ∀ i, 0 < d i) (he : ∀ i, 0 < e i) (δ : ℝ) (hδ : 0 ≤ δ) :
+    IsPFPolynomial ((bandBase N d e).map Polynomial.C +
+      (Polynomial.X : ℝ[X]) • (upperBidiagonalFin N δ).map Polynomial.C).det := by
+  rw [det_bandPencil N d e (fun i => (hd i).ne') (fun i => (he i).ne') δ]
+  exact ((kernel_isTotallyNonneg N d e hd he).mul
+    (upperBidiagonalFin_isTotallyNonneg N δ hδ)).isPFPolynomial_det_one_add_X_smul
+
+end WeightedHessenberg
+
 lemma scaledLowerShiftFin_mul_apply_succ (N : ℕ)
     (d e : Fin (N + 1) → ℝ) (r : ℕ) (hr : r + 1 < N + 1)
     (j : Fin (N + 1)) :
@@ -100,13 +176,9 @@ def arrayBandBaseFin (N : ℕ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
     scaledLowerDifferenceFin N arrayVScale
 
 theorem arrayBandBaseFin_mul_arrayKernelFin (N : ℕ) :
-    arrayBandBaseFin N * arrayKernelFin N = 1 := by
-  rw [arrayBandBaseFin, arrayKernelFin, mul_assoc,
-    ← mul_assoc (scaledLowerDifferenceFin N arrayVScale),
-    scaledLowerDifferenceFin_mul_scaledLowerFin N arrayVScale
-      (fun i => (arrayVScale_pos i).ne'), one_mul,
-    scaledLowerDifferenceFin_mul_scaledLowerFin N arrayUScale
-      (fun i => (arrayUScale_pos i).ne')]
+    arrayBandBaseFin N * arrayKernelFin N = 1 :=
+  WeightedHessenberg.bandBase_mul_kernel N arrayUScale arrayVScale
+    (fun i => (arrayUScale_pos i).ne') (fun i => (arrayVScale_pos i).ne')
 
 /-- First lower-bidiagonal weight. -/
 def arrayUWeight (n : ℕ) : ℝ :=
@@ -198,9 +270,9 @@ lemma arrayBandBaseFin_apply (N : ℕ) (i j : Fin (N + 1)) :
         arrayUWeight_mul_arrayVWeight_pred (j + 3) (by lia)
     · simp [h1, h2, h3]
 
-lemma arrayBandBaseFin_det (N : ℕ) : (arrayBandBaseFin N).det = 1 := by
-  have hdet := congrArg Matrix.det (arrayBandBaseFin_mul_arrayKernelFin N)
-  simpa [Matrix.det_mul] using hdet
+lemma arrayBandBaseFin_det (N : ℕ) : (arrayBandBaseFin N).det = 1 :=
+  WeightedHessenberg.bandBase_det N arrayUScale arrayVScale
+    (fun i => (arrayUScale_pos i).ne') (fun i => (arrayVScale_pos i).ne')
 
 lemma arrayBandPolynomialMatrix_eq (N : ℕ) :
     (arrayBandBaseFin N).map Polynomial.C +
@@ -243,12 +315,9 @@ lemma arrayBandBaseFin_map_mul_arrayDetMatrix (N : ℕ) :
           (arrayKernelShiftFin N).map Polynomial.C) =
       (arrayBandBaseFin N).map Polynomial.C +
         (Polynomial.X : ℝ[X]) •
-          (upperBidiagonalFin N 0).map Polynomial.C := by
-  rw [mul_add, mul_one, Algebra.mul_smul_comm]
-  congr 1
-  rw [arrayKernelShiftFin, arrayPerturbedKernelFin, Matrix.map_mul,
-    ← mul_assoc, ← Matrix.map_mul, arrayBandBaseFin_mul_arrayKernelFin]
-  simp
+          (upperBidiagonalFin N 0).map Polynomial.C :=
+  (WeightedHessenberg.bandPencil_eq N arrayUScale arrayVScale
+    (fun i => (arrayUScale_pos i).ne') (fun i => (arrayVScale_pos i).ne') 0).symm
 
 /-- The normalized array polynomial in its lower-Hessenberg determinant
 form. -/
@@ -258,16 +327,9 @@ def arrayNormalizedDeterminant (n : ℕ) : ℝ[X] :=
 
 lemma arrayNormalizedDeterminant_succ_eq (N : ℕ) :
     arrayNormalizedDeterminant (N + 1) = arrayDetPolynomialFin N := by
-  rw [arrayNormalizedDeterminant, ← arrayBandPolynomialMatrix_eq,
-    ← arrayBandBaseFin_map_mul_arrayDetMatrix, Matrix.det_mul]
-  have hdetMap : ((arrayBandBaseFin N).map Polynomial.C).det = 1 := by
-    calc
-      ((arrayBandBaseFin N).map Polynomial.C).det =
-          Polynomial.C (arrayBandBaseFin N).det :=
-        (RingHom.map_det Polynomial.C (arrayBandBaseFin N)).symm
-      _ = 1 := by simp [arrayBandBaseFin_det]
-  rw [hdetMap, one_mul]
-  rfl
+  rw [arrayNormalizedDeterminant, ← arrayBandPolynomialMatrix_eq]
+  exact WeightedHessenberg.det_bandPencil N arrayUScale arrayVScale
+    (fun i => (arrayUScale_pos i).ne') (fun i => (arrayVScale_pos i).ne') 0
 
 theorem arrayNormalizedDeterminant_isPFPolynomial (n : ℕ) :
     IsPFPolynomial (arrayNormalizedDeterminant n) := by

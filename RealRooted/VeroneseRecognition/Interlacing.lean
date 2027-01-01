@@ -145,9 +145,8 @@ theorem interl_affineVeroneseProductRow_succ
     {H : ℝ[X]} (hH : IsPFPolynomial H) (n : ℕ) :
     Interl (affineVeroneseProductRow r j α β a b H n)
       (affineVeroneseProductRow r j α β a b H (n + 1)) := by
-  have h := ((interl_veroneseProductRow_succ hr hj ha hb hH n).comp_X_add_C α).comp_C_mul_X
-    hβ
-  simpa [affineVeroneseProductRow, comp_assoc, add_comm] using h
+  simpa [affineVeroneseProductRow, add_comm] using
+    (interl_veroneseProductRow_succ hr hj ha hb hH n).comp_C_mul_X_add_C hβ α
 
 /-- The affine recognition equation and its PF seed certify consecutive-row
 interlacing for every positive slope and every real translation. -/

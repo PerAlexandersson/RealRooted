@@ -72,12 +72,10 @@ theorem continuousNarayanaGamma_add_two_eq_gammaOperator
   rw [mul_inv_cancel_left₀ ha]
   linear_combination (1 / 2 : ℝ) * heval
 
+/-- Ported from real-rooted-oeis-proofs (`ProofsOeis/Tactic/RowCatalanPathReflection.lean`). -/
 private theorem reflect_linear (a b : ℝ) :
     reflect 1 (C a + C b * X) = C b + C a * X := by
-  rw [show (C a + C b * X : ℝ[X]) = C a * X ^ 0 + C b * X ^ 1 by simp,
-    reflect_add, reflect_C_mul_X_pow, reflect_C_mul_X_pow]
-  rw [show revAt 1 0 = 1 by decide, show revAt 1 1 = 0 by decide]
-  norm_num
+  simp only [reflect_add, reflect_C, reflect_C_mul, reflect_one_X, pow_one, mul_one]
   ring
 
 private theorem reflect_gamma_derivative_multiplier :

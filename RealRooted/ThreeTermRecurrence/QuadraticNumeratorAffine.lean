@@ -94,9 +94,8 @@ private theorem interlaces_comp_affine {f g : ℝ[X]} (h : Interlaces f g)
     Interlaces (f.comp (C a * X + C b)) (g.comp (C a * X + C b)) := by
   have hpos {a : ℝ} (ha : 0 < a) :
       Interlaces (f.comp (C a * X + C b)) (g.comp (C a * X + C b)) := by
-    have he := ((h.toStrictInterl.comp_X_add_C b).comp_C_mul_X ha).toInterlaces (by
+    exact (h.toStrictInterl.comp_C_mul_X_add_C ha b).toInterlaces (by
       simpa [natDegree_comp, ha.ne'] using h.2.2.1)
-    simpa [comp_assoc] using he
   rcases ha.lt_or_gt with ha | ha
   · have he := interlaces_comp_neg_X (hpos (neg_pos.2 ha))
     simpa [comp_assoc, C_neg] using he

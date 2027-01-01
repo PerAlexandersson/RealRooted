@@ -2,7 +2,6 @@ module
 
 public import RealRooted.Transforms.FallingFactorialTransformRules
 import RealRooted.Transforms.FallingFactorialTransformSimple
-import RealRooted.Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Algebra.Polynomial.Splits
 import Mathlib.RingTheory.Polynomial.Pochhammer
 
@@ -11,7 +10,10 @@ import Mathlib.RingTheory.Polynomial.Pochhammer
 
 We formalize the factorization in the unpublished manuscript *A123382: a short
 proof*, using the referee's endpoint conventions. The literal downstream
-recurrence transforms to a positive multiple of `(2 X+3)_n`.
+recurrence transforms to a positive multiple of `(2 X+3)_n`.  This is the instance
+`scale = 4`, `transformParameter = alpha = 3/2`, `beta = boundary = 3` of the general
+rising-product criterion `FallingFactorialPochhammer` in
+`RealRooted.Transforms.FallingFactorialTransformRules`.
 -/
 
 @[expose] public section
@@ -42,144 +44,51 @@ def A123382 : ℕ → ℝ[X]
           (-120 + (-56 * n) + 16 * (3 + (n : ℝ)) ^ 2)) * X ^ 2) * A123382 n
 
 
-private def step (n : ℕ) (p q : ℝ[X]) : ℝ[X] :=
-  C ((9 * (n : ℝ) + 24)) * ((1 - C 4 * X) * (X * p.derivative)) +
-    C ((2 * (n : ℝ) ^ 2 + 25 * n + 53) / 2) * ((1 - C 4 * X) * p) +
-    C ((9 * (n : ℝ) + 24) * (3 * n + 7) / 2) * (C 4 * (X * p)) +
-    C (((n : ℝ) + 1) * (2 * n + 3) / 2) *
-      ((1 - C 4 * X) * ((1 - C 4 * X) * q))
+open FallingFactorialWindow RisingProductSource FallingFactorialPochhammer
+
+private def leading (n : ℕ) : ℝ := ((n : ℝ) + 4) * (2 * n + 7)
+
+private def coeffA (n : ℕ) : ℝ := 9 * (n : ℝ) + 24
+
+private def coeffB (n : ℕ) : ℝ := (2 * (n : ℝ) ^ 2 + 25 * n + 53) / 2
+
+private def coeffC (n : ℕ) : ℝ := (9 * (n : ℝ) + 24) * (3 * n + 7) / 2
+
+private def coeffD (n : ℕ) : ℝ := ((n : ℝ) + 1) * (2 * n + 3) / 2
+
+private theorem leading_ne_zero (n : ℕ) : leading n ≠ 0 := by
+  unfold leading
+  positivity
 
 private theorem recurrence (n : ℕ) :
-    A123382 (n + 2) = C (((n : ℝ) + 4) * (2 * n + 7))⁻¹ *
-      step n (A123382 (n + 1)) (A123382 n) := by
+    C (leading n) * A123382 (n + 2) =
+      step 4 (coeffA n) (coeffB n) (coeffC n) (coeffD n) (A123382 (n + 1)) (A123382 n) := by
   rw [A123382]
   apply Polynomial.funext
   intro z
-  simp only [step, eval_add, eval_mul, eval_C, eval_X, eval_pow, eval_sub, eval_one]
+  simp only [step, leading, coeffA, coeffB, coeffC, coeffD, eval_add, eval_mul, eval_C, eval_X,
+    eval_pow, eval_sub, eval_one]
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   field_simp
   ring
 
-private theorem theta_degree (p : ℝ[X]) : (X * p.derivative).natDegree ≤ p.natDegree := by
-  simpa using natDegree_C_mul_add_affine_mul_derivative_le p 0 0 1
-
-private theorem factor_degree (p : ℝ[X]) :
-    ((1 - C 4 * X) * p).natDegree ≤ p.natDegree + 1 := by
-  have hlin : (1 - C 4 * X : ℝ[X]).natDegree ≤ 1 := by compute_degree
-  exact natDegree_mul_le.trans (by lia)
+/-- The A123382 coefficients satisfy the rising-product residual condition. -/
+private theorem residual_eq_zero (n : ℕ) :
+    residual (3 / 2) 3 3 (3 / 2) n (coeffA n) (coeffB n) (coeffC n) (coeffD n) (leading n) =
+      0 := by
+  apply Polynomial.funext
+  intro z
+  simp only [FallingFactorialPochhammer.residual, shiftFactor, linear, shiftProduct, ratio,
+    leading, coeffA, coeffB, coeffC, coeffD, eval_add, eval_mul, eval_C, eval_X, eval_sub,
+    eval_zero, Nat.cast_add, Nat.cast_one]
+  have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  field_simp
+  ring
 
 /-- Every literal row has degree at most its row index. -/
-theorem natDegree_A123382_le (n : ℕ) : (A123382 n).natDegree ≤ n := by
-  induction n using Nat.twoStepInduction with
-  | zero => simp [A123382]
-  | one => simp [A123382]
-  | more n h0 h1 =>
-      rw [recurrence]
-      apply (natDegree_C_mul_le _ _).trans
-      unfold step
-      apply natDegree_add_le_of_degree_le
-      · apply natDegree_add_le_of_degree_le
-        · apply natDegree_add_le_of_degree_le
-          · exact (natDegree_C_mul_le _ _).trans
-              ((factor_degree _).trans (by have := theta_degree (A123382 (n + 1)); lia))
-          · exact (natDegree_C_mul_le _ _).trans ((factor_degree _).trans (by lia))
-        · exact (natDegree_C_mul_le _ _).trans
-            ((natDegree_C_mul_le _ _).trans
-              ((natDegree_mul_le).trans (by rw [natDegree_X]; lia)))
-      · exact (natDegree_C_mul_le _ _).trans
-          ((factor_degree _).trans (by have := factor_degree (A123382 n); lia))
-
-private def normalization (n : ℕ) : ℝ :=
-  (ascPochhammer ℝ n).eval (3 / 2) / (ascPochhammer ℝ n).eval 3
-
-private theorem normalization_pos (n : ℕ) : 0 < normalization n :=
-  div_pos (ascPochhammer_pos n _ (by norm_num)) (ascPochhammer_pos n _ (by norm_num))
-
-private theorem normalization_succ (n : ℕ) :
-    normalization (n + 1) = normalization n * (2 * (n : ℝ) + 3) / (2 * n + 6) := by
-  simp only [normalization, ascPochhammer_succ_eval]
-  field_simp
-  ring
-
-private def factorialRow (n : ℕ) : ℝ[X] :=
-  (ascPochhammer ℝ n).comp (C 2 * X + C 3)
-
-private theorem factorialRow_succ (n : ℕ) :
-    factorialRow (n + 1) = (C 2 * X + C ((n : ℝ) + 3)) * factorialRow n := by
-  simp only [factorialRow, ascPochhammer_succ_right, mul_comp, add_comp, X_comp,
-    natCast_comp]
-  simp only [map_add, map_natCast]
-  ring
-
-private theorem factorialRow_shift (n : ℕ) :
-    (C 2 * X + C ((n : ℝ) + 2)) * (factorialRow (n + 1)).comp (X - 1) =
-      (C 2 * X + C 1) * (C 2 * X + C 2) * factorialRow n := by
-  refine Polynomial.funext fun z => ?_
-  have h := ascPochhammer_eval_succ (S := ℝ) (n + 1) (2 * z + 1)
-  have h2 : (ascPochhammer ℝ (n + 1)).eval (2 * z + 1 + 1) =
-      (2 * z + 2) * (ascPochhammer ℝ n).eval (2 * z + 3) := by
-    rw [ascPochhammer_succ_left]
-    simp only [eval_mul, eval_X, eval_comp, eval_add, eval_one]
-    ring_nf
-  simp only [factorialRow, eval_mul, eval_add, eval_C, eval_comp, eval_X, eval_sub, eval_one,
-    show 2 * (z - 1) + 3 = 2 * z + 1 by ring]
-  push_cast at h ⊢
-  linear_combination -h + (2 * z + 1) * h2
-
-private theorem transform_step (n : ℕ) {p q : ℝ[X]}
-    (hp : p.natDegree ≤ n + 1) (hq : q.natDegree ≤ n) :
-    fallingFactorialTransform (3 / 2) 4 (n + 2) (step n p q) =
-      C (9 * (n : ℝ) + 24) * ((C (3 / 2 + ((n : ℝ) + 1)) - X) *
-        (X * fallingFactorialTransform (3 / 2) 4 (n + 1) p -
-          X * (fallingFactorialTransform (3 / 2) 4 (n + 1) p).comp (X - 1))) +
-      C ((2 * (n : ℝ) ^ 2 + 25 * n + 53) / 2) *
-        ((C (3 / 2 + ((n : ℝ) + 1)) - X) *
-          fallingFactorialTransform (3 / 2) 4 (n + 1) p) +
-      C ((9 * (n : ℝ) + 24) * (3 * n + 7) / 2) *
-        (X * (fallingFactorialTransform (3 / 2) 4 (n + 1) p).comp (X - 1)) +
-      C (((n : ℝ) + 1) * (2 * n + 3) / 2) *
-        ((C (3 / 2 + ((n : ℝ) + 1)) - X) *
-          ((C (3 / 2 + (n : ℝ)) - X) * fallingFactorialTransform (3 / 2) 4 n q)) := by
-  have hθ := (theta_degree p).trans hp
-  have hf : ((1 - C 4 * X) * q).natDegree ≤ n + 1 :=
-    (factor_degree q).trans (by lia)
-  have hx := fallingFactorialTransform_smul_X (by norm_num : (4 : ℝ) ≠ 0)
-    (3 / 2) (n + 1) p
-  rw [fallingFactorialTransform_C_mul] at hx
-  simp only [step, fallingFactorialTransform_add, fallingFactorialTransform_C_mul]
-  rw [fallingFactorialTransform_one_sub_smul_X (by norm_num) _ hθ,
-    fallingFactorialTransform_one_sub_smul_X (by norm_num) _ hp, hx,
-    fallingFactorialTransform_one_sub_smul_X (by norm_num) _ hf,
-    fallingFactorialTransform_one_sub_smul_X (by norm_num) _ hq,
-    fallingFactorialTransform_X_mul_derivative]
-  simp only [Nat.cast_add, Nat.cast_one]
-
-private theorem model_recurrence (n : ℕ) :
-    C (((n : ℝ) + 4) * (2 * n + 7)) *
-        (C (normalization (n + 2)) * factorialRow (n + 2)) =
-      C (9 * (n : ℝ) + 24) * ((C (3 / 2 + ((n : ℝ) + 1)) - X) *
-        (X * (C (normalization (n + 1)) * factorialRow (n + 1)) -
-          X * (C (normalization (n + 1)) * factorialRow (n + 1)).comp (X - 1))) +
-      C ((2 * (n : ℝ) ^ 2 + 25 * n + 53) / 2) *
-        ((C (3 / 2 + ((n : ℝ) + 1)) - X) *
-          (C (normalization (n + 1)) * factorialRow (n + 1))) +
-      C ((9 * (n : ℝ) + 24) * (3 * n + 7) / 2) *
-        (X * (C (normalization (n + 1)) * factorialRow (n + 1)).comp (X - 1)) +
-      C (((n : ℝ) + 1) * (2 * n + 3) / 2) *
-        ((C (3 / 2 + ((n : ℝ) + 1)) - X) *
-          ((C (3 / 2 + (n : ℝ)) - X) * (C (normalization n) * factorialRow n))) := by
-  refine Polynomial.funext fun z => ?_
-  have hs := congrArg (eval z) (factorialRow_shift n)
-  have hrow := congrArg (eval z) (factorialRow_succ n)
-  have hrow2 := congrArg (eval z) (factorialRow_succ (n + 1))
-  rw [normalization_succ (n + 1), normalization_succ n]
-  simp only [eval_mul, eval_add, eval_C, eval_X, eval_comp, eval_sub, eval_one, Nat.cast_add,
-    Nat.cast_one] at hs hrow hrow2 ⊢
-  rw [hrow2, hrow]
-  linear_combination (norm := skip)
-    -(normalization n * (2 * (n : ℝ) + 3) / (2 * n + 6) * (9 * n + 24) / 2 * z) * hs
-  field_simp
-  ring
+theorem natDegree_A123382_le (n : ℕ) : (A123382 n).natDegree ≤ n :=
+  row_degree A123382 4 coeffA coeffB coeffC coeffD leading leading_ne_zero
+    (by simp [A123382]) (by simp [A123382]) recurrence n
 
 /-- The weighted falling-factorial transform of the literal row is exactly
 `((3/2)_n / (3)_n) (2 X+3)_n`. -/
@@ -187,56 +96,24 @@ theorem fallingFactorialTransform_A123382 (n : ℕ) :
     fallingFactorialTransform (3 / 2) 4 n (A123382 n) =
       C ((ascPochhammer ℝ n).eval (3 / 2) / (ascPochhammer ℝ n).eval 3) *
         (ascPochhammer ℝ n).comp (C 2 * X + C 3) := by
-  change fallingFactorialTransform (3 / 2) 4 n (A123382 n) =
-    C (normalization n) * factorialRow n
-  induction n using Nat.twoStepInduction with
-  | zero =>
-      rw [A123382, ← C_1, fallingFactorialTransform_C]
-      simp [normalization, factorialRow]
-  | one =>
-      have h4 : (1 + 4 * X : ℝ[X]) = C 1 + C 4 * (X * C 1) := by
-        rw [map_ofNat]
-        simp
-      rw [A123382, h4, fallingFactorialTransform_add, fallingFactorialTransform_C,
-        fallingFactorialTransform_smul_X (by norm_num) _ 0, fallingFactorialTransform_C]
-      refine Polynomial.funext fun z => ?_
-      norm_num [normalization, factorialRow]
-      ring
-  | more n h0 h1 =>
-      rw [recurrence, fallingFactorialTransform_C_mul,
-        transform_step n (natDegree_A123382_le (n + 1)) (natDegree_A123382_le n), h0, h1,
-        ← model_recurrence, ← mul_assoc, ← C_mul, inv_mul_cancel₀ (by positivity), C_1, one_mul]
-
-private theorem factorialRow_properties (n : ℕ) :
-    (factorialRow n).natDegree = n ∧ IsPFPolynomial (factorialRow n) ∧
-      0 < (factorialRow n).coeff 0 := by
-  refine ⟨by simp [factorialRow, natDegree_comp, ascPochhammer_natDegree], ?_, ?_⟩
-  · induction n with
-    | zero => simpa only [factorialRow, ascPochhammer_zero, one_comp] using IsPFPolynomial.one
-    | succ n ih =>
-        rw [factorialRow_succ]
-        refine IsPFPolynomial.mul ?_ ih
-        simpa only [C_0, sub_zero] using
-          IsPFPolynomial.C_mul_X_add_C_sub_C
-            (a := 2) (d := (n : ℝ) + 3) (u := 0) (by norm_num) (by positivity) le_rfl
-  · simpa [factorialRow, coeff_zero_eq_eval_zero, eval_comp] using
-      ascPochhammer_pos n 3 (by norm_num)
+  have hzero : fallingFactorialTransform (3 / 2) 4 0 (A123382 0) = scaled (3 / 2) 3 3 0 := by
+    rw [A123382, ← C_1, fallingFactorialTransform_C]
+    simp [scaled, normalization, row]
+  have hone : fallingFactorialTransform (3 / 2) 4 1 (A123382 1) = scaled (3 / 2) 3 3 1 := by
+    rw [A123382, show (1 + 4 * X : ℝ[X]) = 1 + C (2 * (3 / 2) / 3 * 4) * X by
+      rw [show (2 * (3 / 2) / 3 * 4 : ℝ) = 4 by norm_num, map_ofNat]]
+    exact initial_one (by norm_num) (by norm_num) (by norm_num)
+  exact eq_transformed_source A123382 (scaled (3 / 2) 3 3) (3 / 2) 4 coeffA coeffB coeffC coeffD
+    leading (by norm_num) leading_ne_zero natDegree_A123382_le recurrence
+    (fun k => source_recurrence _ _ _ _ k _ _ _ _ _ (residual_eq_zero k)) hzero hone n
 
 private theorem transformed_properties (n : ℕ) :
     (fallingFactorialTransform (3 / 2) 4 n (A123382 n)).natDegree = n ∧
       HasPosLeadingCoeff (fallingFactorialTransform (3 / 2) 4 n (A123382 n)) ∧
       (fallingFactorialTransform (3 / 2) 4 n (A123382 n)).Splits ∧
       ∀ r ∈ (fallingFactorialTransform (3 / 2) 4 n (A123382 n)).roots, r < 0 := by
-  obtain ⟨hdeg, hpf, hc0⟩ := factorialRow_properties n
-  have hpos := normalization_pos n
-  have hconstant : 0 < (C (normalization n) * factorialRow n).coeff 0 := by
-    simpa using mul_pos hpos hc0
-  have hnonzero : C (normalization n) * factorialRow n ≠ 0 := fun h => by simp [h] at hconstant
-  have hpf := hpf.const_mul hpos
-  rw [show _ = C (normalization n) * factorialRow n from fallingFactorialTransform_A123382 n]
-  exact ⟨by rw [natDegree_C_mul hpos.ne', hdeg], hpf.hasNonnegCoeffs.pos_leadingCoeff hnonzero,
-    (hpf.ne_zero_and_splits hnonzero).2,
-    roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hpf.hasNonnegCoeffs hconstant.ne'⟩
+  rw [show _ = scaled (3 / 2) 3 3 n from fallingFactorialTransform_A123382 n]
+  exact scaled_properties (by norm_num) (by norm_num) (by norm_num) n
 
 /-- Every A123382 row has degree `n`, positive constant coefficient, and only
 strictly negative real roots. The constant row is included. -/

@@ -4,6 +4,7 @@ public import RealRooted.ExponentialRows.CubicThresholdRows
 import RealRooted.ExponentialRows.CubicThresholdInverse
 import RealRooted.ExponentialRows.CubicThresholdNewtonSign
 import RealRooted.Mathlib.Algebra.Polynomial.Reverse
+import TauCeti.RingTheory.PowerSeries.Rescale
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.RingTheory.PowerSeries.Substitution
@@ -265,10 +266,6 @@ private theorem eventually_not_splits_of_reflected_recurrences (G : ℕ → Poly
   rw [hd, hU n 0] at hR
   exact hn.not_ge (newton_coeff_nonneg_of_splits hsplit (hm n) (hpos n) (hep n) (by rwa [hdeg n]) k)
 
-private theorem rescale_const (e r : ℝ) : rescale e (C r) = C r := by
-  ext1 i
-  by_cases hi : i = 0 <;> simp [coeff_rescale, coeff_C, hi]
-
 private theorem ref_add (e : ℝ) (l : ℕ) (f g : Polynomial ℝ) :
     reflectedRescaled e l (f + g) = reflectedRescaled e l f + reflectedRescaled e l g := by
   simp only [reflectedRescaled, Polynomial.reflect_add, Polynomial.coe_add, map_add]
@@ -276,7 +273,7 @@ private theorem ref_add (e : ℝ) (l : ℕ) (f g : Polynomial ℝ) :
 private theorem ref_scale (e : ℝ) (l : ℕ) (r : ℝ) (f : Polynomial ℝ) :
     reflectedRescaled e l (Polynomial.C r * f) = C r * reflectedRescaled e l f := by
   simp only [reflectedRescaled, Polynomial.reflect_C_mul, Polynomial.coe_mul, Polynomial.coe_C,
-    map_mul, rescale_const]
+    map_mul, rescale_C]
 
 private theorem ref_X (e : ℝ) (l : ℕ) (f : Polynomial ℝ) (hf : f.natDegree ≤ l) :
     reflectedRescaled e (l + 1) (Polynomial.X * f) = reflectedRescaled e l f := by
