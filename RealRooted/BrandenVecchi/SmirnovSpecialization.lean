@@ -105,12 +105,8 @@ theorem isSignedWord_zero_negative_iff_isSmirnovWord
   | zero => simp [IsSmirnovWord]
   | succ n =>
       rw [isSignedWord_succ_iff]
-      change
-        (∀ i : Fin n,
-          w i.castSucc ≠ w i.succ ∨ (w i.castSucc).IsNegative) ↔ _
-      simp only [SignedLetter.isNegative_iff_val_lt, Nat.not_lt_zero,
-        or_false]
-      simp [IsSmirnovWord, positiveWordEquiv]
+      simp [signedAdjacent_iff_eq_imp_isNegative, SignedLetter.isNegative_iff_val_lt, IsSmirnovWord,
+    positiveWordEquiv]
 
 /-- The admissible words on a purely positive signed alphabet and the literal
 Smirnov words are canonically equivalent. -/

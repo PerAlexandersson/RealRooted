@@ -146,14 +146,11 @@ theorem iterate_derivative_legendreReal_differential_equation (k m : ℕ) :
     (1 - X ^ 2) * derivative^[k + 2] (P m) - C (2 * ((k : ℝ) + 1)) * X * derivative^[k + 1] (P m) +
       C (((m : ℝ) - k) * ((m : ℝ) + k + 1)) * derivative^[k] (P m) = 0 := by
   induction k with
-  | zero =>
-    simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq]
-    linear_combination (norm := ring_C) legendreReal_differential_equation m
+  | zero => simpa [Function.iterate_succ, map_ofNat C 2] using legendreReal_differential_equation m
   | succ k ih =>
     have hd := congrArg derivative ih
-    simp only [derivative_add, derivative_sub, derivative_mul, derivative_pow, derivative_X,
-      derivative_one, derivative_C, derivative_zero, zero_mul, zero_add, mul_one, zero_sub,
-      Nat.reduceSub, pow_one, ← iterate_derivative_succ] at hd
+    simp only [derivative_add, derivative_sub, derivative_mul, derivative_C, derivative_X_pow,
+      derivative_one, derivative_X, derivative_zero, ← iterate_derivative_succ] at hd
     linear_combination (norm := ring_C) hd
 
 /-- Bonnet's recurrence for `P^{(k)}`:
@@ -238,13 +235,10 @@ theorem iterate_derivative_legendreReal_eval_one_pos {k n : ℕ} (h : k ≤ n) :
   | zero => simp
   | succ k ih =>
     have hode := congrArg (eval 1) (iterate_derivative_legendreReal_differential_equation k n)
-    simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_one, eval_X, eval_C,
-      eval_zero, one_pow, sub_self, zero_mul, mul_one] at hode
-    have hk : (k : ℝ) + 1 ≤ n := by exact_mod_cast h
-    have hpos : 0 < ((n : ℝ) - k) * ((n : ℝ) + k + 1) * (derivative^[k] (P n)).eval 1 :=
-      mul_pos (mul_pos (by linarith) (by positivity)) (ih (by lia))
-    refine pos_of_mul_pos_right (a := 2 * ((k : ℝ) + 1)) ?_ (by positivity)
-    linear_combination hpos + hode
+    simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_one, eval_X, eval_C, eval_zero] at hode
+    have hpos := mul_pos (mul_pos (sub_pos.2 (Nat.cast_lt.2 h))
+      (by positivity : (0 : ℝ) < n + k + 1)) (ih (by lia))
+    nlinarith [hpos, hode, (by positivity : (0 : ℝ) < (k : ℝ) + 1)]
 
 /-- The derivatives of `P_n` of order at most `n` do not vanish at `-1`. -/
 theorem iterate_derivative_legendreReal_eval_neg_one_ne_zero {k n : ℕ} (h : k ≤ n) :

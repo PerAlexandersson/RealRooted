@@ -704,14 +704,11 @@ theorem isRealRooted_of_isRealRooted_fPolynomial_natDegree_of_hasNonnegCoeffs
     (hfp_splits : (fPolynomial p.natDegree p).Splits)
     (hpnn : HasNonnegCoeffs p) : (p ≠ 0 ∧ p.Splits) := by
   have hp0 : p ≠ 0 := fun hpz => by simp_all
-  have hfpdeg : (fPolynomial p.natDegree p).natDegree = p.natDegree :=
-    fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero le_rfl hpnn hp0
-  have hgt : ∀ x ∈ (fPolynomial p.natDegree p).roots, -1 < x :=
+  exact isRealRooted_of_fPolynomial_natDegree_roots_gt_neg_one
+    (fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero le_rfl hpnn hp0) hfp_ne hfp_splits
     fun _ hx =>
       root_gt_neg_one_of_mem_roots_fPolynomial_natDegree_of_isRealRooted_of_hasNonnegCoeffs
         hfp_ne hpnn hx
-  exact
-    isRealRooted_of_fPolynomial_natDegree_roots_gt_neg_one hfpdeg hfp_ne hfp_splits hgt
 
 theorem isRealRooted_of_isRealRooted_fPolynomial_of_hasNonnegCoeffs
     {d : ℕ} {p : ℝ[X]} (hpd : p.natDegree ≤ d)

@@ -141,13 +141,10 @@ lemma iterateTDeriv {f g : ℝ[X]} (h : Compatible f g)
     Compatible (RealRooted.iterateTDeriv eps n f)
       (RealRooted.iterateTDeriv eps n g) := by
   intro α β hα hβ
+  rw [← RealRooted.iterateTDeriv_linear_combo]
   rcases h α β hα hβ with hzero | hrr
-  · left
-    rw [← RealRooted.iterateTDeriv_linear_combo, hzero]
-    simp
-  · right
-    rw [← RealRooted.iterateTDeriv_linear_combo]
-    exact ⟨RealRooted.iterateTDeriv_ne_zero hrr.1,
+  · simp [hzero]
+  · exact Or.inr ⟨RealRooted.iterateTDeriv_ne_zero hrr.1,
       RealRooted.splits_iterateTDeriv heps hrr.2⟩
 
 /-- If `f` and `g` are compatible and `f` has positive leading coefficient, then `f` is nonzero

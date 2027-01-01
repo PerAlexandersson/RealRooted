@@ -340,15 +340,11 @@ theorem largestRoot_add_largestRoot_derivative_derivative_le {F : ℝ[X]} (hF : 
     (hdeg : 3 ≤ F.natDegree) :
     largestRoot F + largestRoot (derivative (derivative F)) ≤
       2 * largestRoot (derivative F) := by
-  suffices key : ∀ m, 3 ≤ m → ∀ G : ℝ[X], G.Splits → G.natDegree = m →
-      largestRoot G + largestRoot (derivative (derivative G)) ≤
-        2 * largestRoot (derivative G) from key _ hdeg F hF rfl
-  intro m hm
-  induction m, hm using Nat.le_induction with
-  | base => exact fun G hG hGd => concavity_of_ih le_rfl (fun h => absurd h (by norm_num)) hG hGd
-  | succ m hm ih =>
-    exact fun G hG hGd =>
-      concavity_of_ih (by lia) (fun _ G' hG' hGd' => ih G' hG' (by lia)) hG hGd
+  generalize hm : F.natDegree = m at hdeg
+  induction m, hdeg using Nat.le_induction generalizing F with
+  | base => exact concavity_of_ih le_rfl (fun h => absurd h (by norm_num)) hF hm
+  | succ m hm' ih =>
+    exact concavity_of_ih (by lia) (fun _ _ hG hGd => ih hG (by lia)) hF hm
 
 /-! ### The derivative lemma -/
 

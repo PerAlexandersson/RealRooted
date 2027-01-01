@@ -27,16 +27,10 @@ namespace ToricContribution
 theorem jCoeff_succ_mul (m ε k : ℕ) :
     ((ε : ℝ) + 2 + k) * (k + 1) * jCoeff m ε (k + 1) =
       (1 - (m : ℝ) + k) * ((m : ℝ) + 2 + ε + k) * jCoeff m ε k := by
-  simp only [jCoeff]
-  rw [realRisingFactorial_succ, realRisingFactorial_succ,
-    realRisingFactorial_succ, Nat.factorial_succ]
-  have hC : 0 < realRisingFactorial ((ε : ℝ) + 2) k := by
-    apply realRisingFactorial_pos
-    positivity
-  have hk : 0 < (k.factorial : ℝ) := by positivity
-  have hsucc : 0 < (k : ℝ) + 1 := by positivity
+  simp only [jCoeff, realRisingFactorial_succ, Nat.factorial_succ]
+  have hC := (realRisingFactorial_pos k (by positivity : (0 : ℝ) < ε + 2)).ne'
   push_cast
-  field_simp [hC.ne', hk.ne', hsucc.ne']
+  field_simp
 
 /-- Differentiating an insertion operator shifts both parameters and contributes
 the scalar correction `-b`. -/

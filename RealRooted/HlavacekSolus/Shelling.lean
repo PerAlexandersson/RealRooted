@@ -106,12 +106,9 @@ theorem isRealRooted_of_perm_sum_of_isInterlacingSeq
     (hpos : ∀ p ∈ ordered, HasPosLeadingCoeff p)
     (hne : pieces ≠ []) :
     pieces.sum ≠ 0 ∧ pieces.sum.Splits := by
-  have hordered_ne : ordered ≠ [] := by
-    intro hnil
-    subst ordered
-    exact hne (by simpa using hperm)
-  have hordered_rr := isRealRooted_sum_of_isInterlacingSeq hseq hreal hpos hordered_ne
-  rwa [hperm.sum_eq] at hordered_rr
+  rw [← hperm.sum_eq]
+  exact isRealRooted_sum_of_isInterlacingSeq hseq hreal hpos
+    fun hnil => hne (by simpa [hnil] using hperm)
 
 
 variable {U α : Type*} [DecidableEq U] [DecidableEq α]
