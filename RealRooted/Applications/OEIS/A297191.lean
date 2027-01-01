@@ -259,17 +259,12 @@ private lemma isCoprime_X_add_C_of_eval {p : ℝ[X]} (a : ℝ)
 private lemma isCoprime_polynomial_succ (n : ℕ) :
     IsCoprime (polynomial n) (polynomial (n + 1)) := by
   induction n with
-  | zero => simp only [polynomial]; exact isCoprime_one_left
+  | zero => exact isCoprime_one_left
   | succ n ih =>
-    have hX : IsCoprime (polynomial (n+1)) (X ^ 2) := by
-      apply IsCoprime.pow_right
-      have := isCoprime_X_add_C_of_eval (p := polynomial (n+1)) 0 (by simp [eval_zero_polynomial])
-      simpa using this.symm
-    have h2 : IsCoprime (polynomial (n + 1)) (-(X ^ 2 * polynomial n)) :=
-      (hX.mul_right ih.symm).neg_right
-    have := h2.add_mul_left_right (1 + 4 * X + X ^ 2)
-    rw [polynomial_add_two]
-    convert this using 1; ring
+    rw [polynomial_add_two, IsCoprime.mul_sub_right_right_iff]
+    refine IsCoprime.mul_right ?_ ih.symm
+    simpa using (isCoprime_X_add_C_of_eval (p := polynomial (n + 1)) 0
+      (by simp [eval_zero_polynomial])).symm.pow_right (n := 2)
 
 /-- `H_n` and `P_{n+1}` have no common root (so the interlacing is root-disjoint). -/
 theorem isCoprime_halfStep_polynomial_succ (n : ℕ) :

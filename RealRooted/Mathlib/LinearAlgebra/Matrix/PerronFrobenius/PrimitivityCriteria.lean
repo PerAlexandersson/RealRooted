@@ -213,13 +213,9 @@ lemma irreducible_one_element_implies_diagonal_pos [Fintype n]
   let : Quiver n := toQuiver A
   obtain ⟨p, hp_pos⟩ := hA_irred.connected i i
   obtain ⟨j, p', e, rfl⟩ := (Quiver.Path.length_ne_zero_iff_eq_cons (p := p)).1 hp_pos.ne'
-  have h_sub : Subsingleton n := by
-    rcases (Fintype.card_eq_one_iff).1 h_card_one with ⟨a, ha⟩
-    exact ⟨fun x y => by simp [ha x, ha y]⟩
-  have : Subsingleton n := h_sub
-  have hji : j = i := Subsingleton.elim _ _
-  have e_pos : 0 < A j i := e.down
-  simpa [hji] using e_pos
+  obtain ⟨a, ha⟩ := Fintype.card_eq_one_iff.1 h_card_one
+  obtain rfl := (ha j).trans (ha i).symm
+  exact e.down
 
 /-- Every row sum of an irreducible nonnegative matrix is strictly positive
 (no zero row). -/

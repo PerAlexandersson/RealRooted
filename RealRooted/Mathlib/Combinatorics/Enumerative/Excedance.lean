@@ -91,18 +91,9 @@ theorem excedanceCount_inv_eq_antiExcedanceCount (σ : Perm (Fin n)) :
 /-- The inversion set of the inverse permutation is equinumerous with the original one. -/
 theorem inversionCount_inv (σ : Perm (Fin n)) :
     (σ⁻¹).inversionCount = σ.inversionCount := by
-  let e : (Fin n × Fin n) ≃ (Fin n × Fin n) :=
-    (Equiv.prodCongr σ σ).trans (Equiv.prodComm (Fin n) (Fin n))
   unfold inversionCount
-  symm
-  refine card_bij (fun p _ => e p) ?_ ?_ ?_
-  · intro p hp
-    simpa [inversionSet, e, and_comm] using hp
-  · exact fun p hp q hq heq => e.injective heq
-  · intro p hp
-    refine ⟨e.symm p, ?_, ?_⟩
-    · simpa [inversionSet, e, and_comm] using hp
-    · exact e.apply_symm_apply p
+  refine card_equiv ((Equiv.prodCongr σ⁻¹ σ⁻¹).trans (Equiv.prodComm _ _)) fun p => ?_
+  simp [inversionSet, and_comm]
 
 /-- The inversion number is bounded by the number of strictly ordered pairs. -/
 theorem inversionCount_le (σ : Perm (Fin n)) :

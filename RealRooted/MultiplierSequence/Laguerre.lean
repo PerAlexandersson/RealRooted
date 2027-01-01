@@ -64,17 +64,11 @@ theorem isPFMultiplierSequence_natCast_add {r : ℝ} (hr : 0 ≤ r) :
 private theorem isPFMultiplierSequence_prod_sub_of_nonpos :
     ∀ (s : Multiset ℝ), (∀ a ∈ s, a ≤ 0) →
       IsPFMultiplierSequence (fun k => (s.map (fun a => (k : ℝ) - a)).prod) := by
-  intro s
-  induction s using Multiset.induction_on with
-  | empty =>
-      intro _
-      simpa using isPFMultiplierSequence_one_sequence
-  | cons a s ih =>
-      intro hs
-      have ha : 0 ≤ -a := by linarith [hs a (Multiset.mem_cons_self a s)]
-      have hs' := ih fun b hb => hs b (Multiset.mem_cons_of_mem hb)
-      simpa [Multiset.map_cons, Multiset.prod_cons, sub_eq_add_neg] using
-        (isPFMultiplierSequence_natCast_add ha).mul hs'
+  refine fun s => Multiset.induction_on s
+    (fun _ => by simpa using isPFMultiplierSequence_one_sequence) fun a s ih hs => ?_
+  have ha := neg_nonneg.2 (hs a (Multiset.mem_cons_self a s))
+  simpa [Multiset.map_cons, Multiset.prod_cons, sub_eq_add_neg] using
+    (isPFMultiplierSequence_natCast_add ha).mul (ih fun b hb => hs b (Multiset.mem_cons_of_mem hb))
 
 private theorem eval_natCast_eq_leadingCoeff_mul_prod {φ : ℝ[X]} (hφ : φ.Splits) (k : ℕ) :
     φ.eval (k : ℝ) = φ.leadingCoeff * (φ.roots.map (fun a => (k : ℝ) - a)).prod := by

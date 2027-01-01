@@ -98,11 +98,8 @@ theorem isFixed_removeNth (u : Fin (n + 1) → Fin N) (p : Fin (n + 1)) (hp : Is
   have hne : rank u (p.succAbove i) ≠ p.val := by
     exact fun hc => Fin.succAbove_ne p i (rank_injective u (hc.trans hp.symm))
   have hval : (p.succAbove i).val = if i.val < p.val then i.val else i.val + 1 := by
-    split_ifs with hip
-    · rw [Fin.succAbove_of_castSucc_lt p i (by simpa [Fin.lt_def] using hip)]; simp
-    · rw [Fin.succAbove_of_le_castSucc p i (by simp [Fin.le_def]; lia)]; simp
-  unfold IsFixed
-  rw [hval]
+    split_ifs <;> simp [Fin.succAbove, Fin.lt_def, *]
+  rw [IsFixed, IsFixed, hval]
   by_cases hk : key u p < key u (p.succAbove i) <;> simp_all <;> lia
 
 /-- Number of letters of `u'` smaller than `a`. -/

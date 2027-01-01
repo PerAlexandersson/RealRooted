@@ -34,14 +34,11 @@ lemma isInterlacingSeq0Nonneg_sparseLinearPairSeq
   constructor
   · rw [isInterlacingSeq0_iff_pairwise, sparseLinearPairSeq, List.pairwise_ofFn]
     intro p q hpq
-    have hlinear := interl_one_affine_linear (b := b) ha
-    split_ifs <;> simp_all only [interl_zero_left, interl_zero_right] <;> grind
+    split_ifs <;> grind [interl_zero_left, interl_zero_right, interl_one_affine_linear (b := b) ha]
   · simp only [sparseLinearPairSeq, List.forall_mem_ofFn_iff]
     intro k
     split_ifs
-    · exact hasNonnegCoeffs_one
-    · exact hasNonnegCoeffs_affine_linear ha.le hb.le
-    · exact hasNonnegCoeffs_zero
+    exacts [hasNonnegCoeffs_one, hasNonnegCoeffs_affine_linear ha.le hb.le, hasNonnegCoeffs_zero]
 
 /-- The sparse test sequence also lies in the zero-aware real-rooted family. -/
 lemma isInterlacingSeq0NonnegRealRooted_sparseLinearPairSeq
