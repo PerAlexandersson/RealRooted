@@ -33,14 +33,8 @@ theorem isIndepSet_insert_iff {V : Type u} [DecidableEq V]
     G.IsIndepSet ((insert v s : Finset V) : Set V) ↔
       G.IsIndepSet (s : Set V) ∧ ∀ w ∈ s, ¬ G.Adj v w := by
   have hvw : ∀ w ∈ s, v ≠ w := fun w hw h ↦ hv (h ▸ hw)
-  simp only [Finset.coe_insert, SimpleGraph.isIndepSet_iff_isAntichain_adj]
-  constructor
-  · intro h
-    exact ⟨h.subset (Set.subset_insert _ _), fun w hw ↦
-      h (Set.mem_insert _ _) (Set.mem_insert_of_mem _ hw) (hvw w hw)⟩
-  · rintro ⟨h, hn⟩
-    exact h.insert (fun w hw _ ↦ by simpa only [G.adj_comm] using hn w hw)
-      (fun w hw _ ↦ hn w hw)
+  simp only [Finset.coe_insert, ← SimpleGraph.isClique_compl, SimpleGraph.isClique_insert]
+  exact and_congr_right fun _ ↦ forall₂_congr fun w hw ↦ by simp [hvw w hw]
 
 /-- Independent sets on `insert v S` split into those avoiding `v` and those
 containing `v`.  In the latter case the remaining vertices must lie in the

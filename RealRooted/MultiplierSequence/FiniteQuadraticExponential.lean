@@ -74,10 +74,7 @@ theorem isFinitePFMultiplierSequence_exp_quadratic_iff
   have hj := isPFPolynomial_jensenPolynomial_of_finitePFMultiplierSequence (h.mono hd)
   have hlog := hj.coeffLogConcaveUpTo_of_isPF_jensenPolynomial 1 (by norm_num) (by norm_num)
   norm_num at hlog
-  have hexp : Real.exp (C₀ + (A * 4 + B * 2 + C₀)) ≤
-      Real.exp ((A + B + C₀) + (A + B + C₀)) := by
-    simpa only [Real.exp_add, pow_two] using hlog
-  have := Real.exp_le_exp.mp hexp
+  simp only [← Real.exp_add, pow_two, Real.exp_le_exp] at hlog
   linarith
 
 /-- In degrees zero and one every exponential quadratic weight preserves PF. -/

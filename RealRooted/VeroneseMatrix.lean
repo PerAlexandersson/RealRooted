@@ -554,14 +554,8 @@ theorem isInterlacingSeq0Nonneg_and_real_veroneseSectionPolynomialListDesc_one
     IsInterlacingSeq0Nonneg (veroneseSectionPolynomialListDesc r (1 : ℝ[X])) ∧
       ∀ f ∈ veroneseSectionPolynomialListDesc r (1 : ℝ[X]),
         f ≠ 0 → (f ≠ 0 ∧ f.Splits) := by
-  have hlist := veroneseSectionPolynomialListDesc_one_eq_oneSupportSeq (r := r) hr
-  let last : Fin r := ⟨r - 1, by lia⟩
-  rw [hlist]
-  refine ⟨isInterlacingSeq0Nonneg_oneSupportSeq last, ?_⟩
-  intro f hf hf0
-  rw [oneSupportSeq, List.mem_ofFn] at hf
-  rcases hf with ⟨i, rfl⟩
-  split <;> simp_all
+  rw [veroneseSectionPolynomialListDesc_one_eq_oneSupportSeq hr]
+  exact isInterlacingSeq0NonnegRealRooted_oneSupportSeq _
 
 /-- General monic product case for the matrix route: for any product of
 linear factors `X + a` with `a ≥ 0`, the descending Veronese sections are

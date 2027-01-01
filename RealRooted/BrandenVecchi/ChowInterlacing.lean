@@ -102,12 +102,9 @@ private theorem isInterlacingSeqNonneg_six {a b c d e f : ℝ[X]}
     (hab : StrictInterl a b) (hbc : StrictInterl b c) (hcd : StrictInterl c d)
     (hde : StrictInterl d e) (hef : StrictInterl e f) (haf : StrictInterl a f) :
     IsInterlacingSeqNonneg [a, b, c, d, e, f] := by
-  apply isInterlacingSeqNonneg_of_getD_chain (by simp)
-  · simp_all
-  · intro k hk
-    simp at hk
-    interval_cases k <;> simpa
-  · simpa
+  refine isInterlacingSeqNonneg_of_getD_chain (by simp) (by simp_all) (fun k hk => ?_) (by simpa)
+  simp at hk
+  interval_cases k <;> simpa
 
 /-- An eight-term strict chain with interlacing endpoints is an interlacing sequence. -/
 private theorem isInterlacingSeqNonneg_eight {a b c d e f g h : ℝ[X]}
