@@ -82,14 +82,11 @@ theorem four_le_radius_pow {θ : ℝ} {n : ℕ} (hθ : θ ∈ Ioo 0 π)
     rw [radius, show (π - π / 4) / 3 = π / 4 by ring, cos_pi_div_four]
     nlinarith [sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
   rw [← hvalue]
-  by_cases h : θ ≤ π / 4
-  · exact radius_pow_le_of_phase_le hθ ⟨by positivity, by linarith [pi_pos]⟩ h
-      (by linarith)
-  · have hmono := radius_strictMonoOn.monotoneOn
-      (show π / 4 ∈ Icc 0 π from ⟨by positivity, by linarith [pi_pos]⟩)
-      ⟨hθ.1.le, hθ.2.le⟩ (le_of_not_ge h)
-    exact (pow_le_pow_left₀ (radius_pos ⟨by positivity, by linarith [pi_pos]⟩).le
-      hmono 4).trans (pow_le_pow_right₀ (radius_mem hθ).1.le hn)
+  have h4 : π / 4 ∈ Icc 0 π := ⟨by positivity, by linarith [pi_pos]⟩
+  rcases le_or_gt θ (π / 4) with h | h
+  · exact radius_pow_le_of_phase_le hθ ⟨by positivity, by linarith [pi_pos]⟩ h (by linarith)
+  · exact (pow_le_pow_left₀ (radius_pos h4).le (radius_strictMonoOn.monotoneOn h4
+      (Ioo_subset_Icc_self hθ) h.le) 4).trans (pow_le_pow_right₀ (radius_mem hθ).1.le hn)
 
 private theorem parameter_pi_div_eight : (22 / 15 : ℝ) < parameter (π / 8) := by
   have h := cos_two_mul ((π - π / 8) / 3)

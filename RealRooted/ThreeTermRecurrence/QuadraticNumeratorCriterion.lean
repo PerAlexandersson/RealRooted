@@ -52,15 +52,11 @@ theorem forall_simple_strict_interlacing_iff {s u v : ℝ} (hs : 0 < s) :
       Interlaces (polynomial s u v n) (polynomial s u v (n + 1)) ∧
       ∀ r, ¬ ((polynomial s u v n).IsRoot r ∧
         (polynomial s u v (n + 1)).IsRoot r)) ↔ v < s := by
-  constructor
-  · intro h
-    exact (forall_strictInterl_no_common_root_iff hs).1 fun n =>
-      ⟨(h n).2.1.toStrictInterl, (h n).2.2⟩
-  · intro hv n
-    refine ⟨isSimpleRealRooted_of_lt hs hv u n, ?_, no_common_root_of_lt hs hv u n⟩
-    exact (strictInterl_of_lt hs hv u n).toInterlaces (by
-      rw [(isMonicOfDegree s u v n).natDegree_eq,
-        (isMonicOfDegree s u v (n + 1)).natDegree_eq])
+  refine ⟨fun h => (forall_strictInterl_no_common_root_iff hs).1 fun n =>
+    ⟨(h n).2.1.toStrictInterl, (h n).2.2⟩, fun hv n => ?_⟩
+  refine ⟨isSimpleRealRooted_of_lt hs hv u n, (strictInterl_of_lt hs hv u n).toInterlaces ?_,
+    no_common_root_of_lt hs hv u n⟩
+  rw [(isMonicOfDegree s u v n).natDegree_eq, (isMonicOfDegree s u v (n + 1)).natDegree_eq]
 
 /-- An exact denominator-cleared identity gives the same sharp all-row criterion. -/
 theorem forall_splits_iff_of_identity {P : ℕ → ℝ[X]} {s u v : ℝ} (hs : 0 < s)

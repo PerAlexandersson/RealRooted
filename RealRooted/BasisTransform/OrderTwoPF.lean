@@ -526,15 +526,11 @@ theorem forall_orderTwoBasis_isPFPolynomial_iff_eval_zero_nonneg
     {a b c s : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (hs : 0 ≤ s) :
     (∀ n, IsPFPolynomial (orderTwoBasis a b c s n)) ↔
       ∀ n, 0 ≤ (orderTwoBasis a b c s n).eval 0 := by
-  constructor
-  · intro h n
-    rw [← Polynomial.coeff_zero_eq_eval_zero]
+  refine ⟨fun h n => ?_, fun h n => ?_⟩
+  · rw [← Polynomial.coeff_zero_eq_eval_zero]
     exact (h n).hasNonnegCoeffs 0
-  · intro h n
-    have hconstants : ∀ m, 0 ≤ orderTwoConstants a c s m := by
-      intro m
+  · obtain ⟨hdisc, hinitial⟩ := (orderTwoConstants_nonneg_iff ha hs).1 fun m => by
       simpa [orderTwoBasis_eval_zero] using h m
-    obtain ⟨hdisc, hinitial⟩ := (orderTwoConstants_nonneg_iff ha hs).1 hconstants
     exact orderTwoBasis_isPFPolynomial_of_conditions ha hb hs hdisc hinitial n
 
 /-- Constant-term nonnegativity for every row has the sharp discriminant and

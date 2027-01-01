@@ -133,12 +133,8 @@ private theorem frozenSinkWeight_leaf (c : V) (L : Finset V) (O : Orientation G)
   have heq : (insert c L).filter (fun u => G.Adj u v) = {c} := by
     ext u
     simp only [mem_filter, mem_insert, mem_singleton]
-    constructor
-    · rintro ⟨rfl | hu, ha⟩
-      · rfl
-      · exact (hI hu hv (G.ne_of_adj ha) ha).elim
-    · rintro rfl
-      exact ⟨Or.inl rfl, hL v hv⟩
+    exact ⟨fun ⟨h, ha⟩ => h.elim id fun hu => (hI hu hv (G.ne_of_adj ha) ha).elim,
+      fun h => ⟨Or.inl h, h ▸ hL v hv⟩⟩
   rw [heq, card_singleton, pow_one]
 
 private theorem frozenIndepPoly_star (c : V) (L : Finset V) (O : Orientation G)

@@ -415,14 +415,11 @@ theorem finiteEndomorphismPower_eq_raySemigroupTransform (T : Module.End ℝ ℝ
       finiteEndomorphismLog N T p = C a * derivative p + C b * X * derivative (derivative p))
     (t : ℝ) {p : ℝ[X]} (hp : p.natDegree ≤ N) :
     finiteEndomorphismPower N t T p = raySemigroupTransform a b t p := by
-  have hΛ (m : ℕ) (hm : m ≤ N) : finiteEndomorphismLog N T (X ^ m) =
-      C ((m : ℝ) * (a + b * ((m : ℝ) - 1))) * X ^ (m - 1) := by
-    rw [hlog _ (by simpa using hm), ray_generator_X_pow]
-  have h := linearMap_eq_of_X_pow (f := finiteEndomorphismExp N t (finiteEndomorphismLog N T))
-    (g := raySemigroupEnd a b t) (fun n hn => by
-      rw [raySemigroupEnd_apply, raySemigroupTransform_X_pow,
-        finiteEndomorphismExp_X_pow_ray hΛ t hn]) hp
-  rw [finiteEndomorphismPower_apply_eq_exp, h, raySemigroupEnd_apply]
+  rw [finiteEndomorphismPower_apply_eq_exp, ← raySemigroupEnd_apply]
+  refine linearMap_eq_of_X_pow (fun n hn => ?_) hp
+  rw [raySemigroupEnd_apply, raySemigroupTransform_X_pow]
+  exact finiteEndomorphismExp_X_pow_ray (fun m hm => by
+    rw [hlog _ (by simpa using hm), ray_generator_X_pow]) t hn
 
 private theorem preserves_ray_of_generator (T : Module.End ℝ ℝ[X]) (N : ℕ)
     (hT : ∀ n ≤ N, (T (X ^ n)).Monic ∧ (T (X ^ n)).natDegree = n) {a b : ℝ}

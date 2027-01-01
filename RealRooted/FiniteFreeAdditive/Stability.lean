@@ -307,11 +307,8 @@ theorem finiteFreeAdditiveConvolution_add_left
   ext j
   simp only [coeff_add, coeff_finiteFreeAdditiveConvolution]
   split_ifs
-  · simp only [finiteFreeAdditiveConvolutionCoeff, coeff_add]
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro i hi
-    ring
+  · simp only [finiteFreeAdditiveConvolutionCoeff, coeff_add, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun i _ => by ring
   · simp
 
 /-- A constant input is multiplied by the ambient top coefficient of the kernel. -/
