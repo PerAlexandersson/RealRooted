@@ -456,18 +456,12 @@ lemma interlaces_liuWangRec_threshold_succ (d : Nat) :
 `1 ≤ n ≤ d + 1`, and also at the threshold step `n = d + 2`. -/
 lemma isRealRooted_liuWangRec_of_le_threshold (d n : Nat)
     (hn : 1 ≤ n) (hnd : n ≤ d + 2) : ((liuWangRec d n) ≠ 0 ∧ (liuWangRec d n).Splits) := by
-  rcases Nat.eq_or_lt_of_le hnd with hEq | hlt
-  · subst hEq
-    exact (interlaces_liuWangRec_threshold d).1
+  rcases Nat.eq_or_lt_of_le hnd with rfl | hlt
+  · exact (interlaces_liuWangRec_threshold d).1
   rcases hn.eq_or_lt with rfl | hn_lt
   · simp
-  · have hInter :
-        Interlaces (liuWangRec d (n - 1)) (liuWangRec d n) := by
-      have hn_sub : 1 ≤ n - 1 := by lia
-      have hlt' : (n - 1) + 1 ≤ d + 1 := by lia
-      have hEq' : n - 1 + 1 = n := Nat.sub_add_cancel hn
-      simpa [hEq'] using interlaces_liuWangRec_of_lt_threshold d (n - 1) hn_sub hlt'
-    exact hInter.1
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+  exact (interlaces_liuWangRec_of_lt_threshold d m (by lia) (by lia)).1
 
 /-- Every root of the recurrence family is nonpositive through the same range:
 the strict regime gives negative roots, and the threshold step adds the first
