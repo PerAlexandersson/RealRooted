@@ -80,16 +80,12 @@ theorem derivative_coshSeries : PowerSeries.derivative coshSeries = sinhSeries :
 theorem coshSeries_sq_sub_sinhSeries_sq : coshSeries ^ 2 - sinhSeries ^ 2 = 1 := by
   have hpair : PowerSeries.exp ℝ * PowerSeries.rescale (-1) (PowerSeries.exp ℝ) = 1 := by
     simpa only [PowerSeries.evalNegHom] using PowerSeries.exp_mul_exp_neg_eq_one (A := ℝ)
-  have hhalf : (PowerSeries.C (1 / 2 : ℝ) : PowerSeries ℝ) +
-      PowerSeries.C (1 / 2 : ℝ) = 1 := by
+  have hhalf : PowerSeries.C (1 / 2 : ℝ) + PowerSeries.C (1 / 2 : ℝ) = (1 : PowerSeries ℝ) := by
     rw [← map_add]
     norm_num
-  calc
-    _ = (PowerSeries.C (1 / 2 : ℝ) + PowerSeries.C (1 / 2 : ℝ)) ^ 2 *
-        (PowerSeries.exp ℝ * PowerSeries.rescale (-1) (PowerSeries.exp ℝ)) := by
-          dsimp [sinhSeries, coshSeries]
-          ring
-    _ = 1 := by rw [hhalf, hpair]; ring
+  dsimp only [sinhSeries, coshSeries]
+  linear_combination (PowerSeries.C (1 / 2 : ℝ) + PowerSeries.C (1 / 2 : ℝ)) ^ 2 * hpair +
+    (PowerSeries.C (1 / 2 : ℝ) + PowerSeries.C (1 / 2 : ℝ) + 1) * hhalf
 
 /-- The Riccati equation for tanh holds as a formal-series identity. -/
 theorem derivative_tanhSeries : PowerSeries.derivative tanhSeries = 1 - tanhSeries ^ 2 := by

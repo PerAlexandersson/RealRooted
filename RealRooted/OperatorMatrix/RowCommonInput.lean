@@ -48,16 +48,13 @@ private lemma compatible_of_pf_combo {f g : ℝ[X]}
 private lemma compatible_of_pf_pos {f g : ℝ[X]}
     (hf : IsPFPolynomial f) (hg : IsPFPolynomial g)
     (h : ∀ r : ℝ, 0 < r → IsPFPolynomial (C r * f + g)) : Compatible f g := by
-  apply compatible_of_pf_combo
-  intro a b ha hb
+  refine compatible_of_pf_combo fun a b ha hb => ?_
   rcases eq_or_lt_of_le ha with rfl | ha
   · simpa using (IsPFPolynomial.of_C_nonneg hb).mul hg
   rcases eq_or_lt_of_le hb with rfl | hb
   · simpa using (IsPFPolynomial.of_C_nonneg ha.le).mul hf
-  have heq : C a * f + C b * g = C b * (C (a / b) * f + g) := by
-    rw [mul_add, ← mul_assoc, ← C_mul, mul_div_cancel₀ _ hb.ne']
-  rw [heq]
-  exact (h (a / b) (div_pos ha hb)).const_mul hb
+  convert (h (a / b) (div_pos ha hb)).const_mul hb using 1
+  rw [mul_add, ← mul_assoc, ← C_mul, mul_div_cancel₀ _ hb.ne']
 
 /-- For PF endpoints, compatibility is equivalent to all positive ratio combinations being PF.
 Zero combination weights are supplied by the endpoints. -/

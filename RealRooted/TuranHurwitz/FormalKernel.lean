@@ -135,14 +135,11 @@ theorem derivative_hyperbolicKernel (d : ℝ) :
     PowerSeries.derivative (hyperbolicKernel d) =
       PowerSeries.C (C d) * Z * PowerSeries.derivative sinhSquarePolynomialSeries *
         hyperbolicKernel (d + 1) := by
-  rw [hyperbolicKernel, derivative_subst_algebra _ _ hasSubst_kernelArgument,
-    derivative_binomialSeries, PowerSeries.subst_mul hasSubst_kernelArgument,
-    subst_C_algebra _ _ hasSubst_kernelArgument]
-  rw [show -d - 1 = -(d + 1) by ring]
-  change PowerSeries.C (C (-d)) * hyperbolicKernel (d + 1) *
-    PowerSeries.derivative kernelArgument = _
-  rw [derivative_kernelArgument]
-  simp only [map_neg]
+  unfold hyperbolicKernel
+  rw [derivative_subst_algebra _ _ hasSubst_kernelArgument, derivative_binomialSeries,
+    PowerSeries.subst_mul hasSubst_kernelArgument, subst_C_algebra _ _ hasSubst_kernelArgument,
+    show -d - 1 = -(d + 1) by ring, derivative_kernelArgument]
+  simp only [map_neg, Polynomial.algebraMap_eq, Algebra.algebraMap_self, RingHom.id_apply]
   ring
 
 private theorem derivative_sinhSquarePolynomialSeries_sq :

@@ -550,12 +550,9 @@ theorem compressedRunIndex_injective {q p n : ℕ} :
           Σ k : ℕ,
             Σ _skeleton : Fin k → SignedLetter q p,
               Fin k →₀ ℕ) := by
-  intro left right hindex
-  apply List.ofFn_injective
-  apply (runLengthEquiv (SignedLetter q p)).injective
-  apply RunLengthData.ext
-  simpa only [runLengthEquiv, Equiv.coe_fn_mk, runIndexRuns_compressedRunIndex] using
-    congrArg runIndexRuns hindex
+  refine fun left right hindex => List.ofFn_injective <|
+    (runLengthEquiv (SignedLetter q p)).injective <| RunLengthData.ext ?_
+  simpa [runLengthEquiv] using congrArg runIndexRuns hindex
 
 theorem RunLengthData.sum_lengthTuple {q p : ℕ}
     (data : RunLengthData (SignedLetter q p)) :

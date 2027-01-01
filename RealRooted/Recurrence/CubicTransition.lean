@@ -140,13 +140,10 @@ theorem cubicTransitionIterate_isOrderedPFTriple {α γ w : ℝ}
       (cubicTransitionIterate α γ w n).p
       (cubicTransitionIterate α γ w n).r := by
   induction n with
-  | zero =>
-      exact ⟨IsPFPolynomial.one, IsPFPolynomial.of_C_nonneg hγ,
-        IsPFPolynomial.of_C_nonneg (sq_nonneg γ), interl_C_C 1 γ,
-        interl_C_C 1 (γ ^ 2), interl_C_C γ (γ ^ 2)⟩
-  | succ n ih =>
-      simpa [cubicTransitionIterate, cubicTransitionStep] using
-        PreservesCubicTransition.of_nonneg hα hγ hw _ _ _ ih
+  | zero => exact ⟨.one, .of_C_nonneg hγ, .of_C_nonneg (sq_nonneg γ), interl_C_C 1 γ,
+      interl_C_C 1 (γ ^ 2), interl_C_C γ (γ ^ 2)⟩
+  | succ n ih => simpa [cubicTransitionIterate, cubicTransitionStep] using
+      PreservesCubicTransition.of_nonneg hα hγ hw _ _ _ ih
 
 /-- The projected family has the initial values `1`, `γ`, and `γ²`. -/
 theorem cubicTransitionFamily_initial (α γ w : ℝ) :

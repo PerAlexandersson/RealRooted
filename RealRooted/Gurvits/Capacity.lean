@@ -204,13 +204,10 @@ theorem degreeOf_prodLin_le_card_filter_ne_zero (A : Matrix σ σ ℝ) (j : σ) 
   rw [Finset.card_filter]
   refine (degreeOf_prod_le j _ _).trans (Finset.sum_le_sum fun i _ => ?_)
   refine (degreeOf_sum_le j _ _).trans (Finset.sup_le fun k _ => ?_)
-  by_cases hk : k = j
-  · subst hk
-    by_cases hA : A i k = 0
-    · simp [hA]
-    · simpa [hA, degreeOf_X] using degreeOf_C_mul_le (X k : MvPolynomial σ ℝ) k (A i k)
-  · exact (degreeOf_C_mul_le (X k : MvPolynomial σ ℝ) j (A i k)).trans
-      (by simp [degreeOf_X, Ne.symm hk])
+  by_cases hA : A i k = 0
+  · simp [hA]
+  · grw [degreeOf_C_mul_le (X k : MvPolynomial σ ℝ) j (A i k), degreeOf_X]
+    split_ifs <;> simp_all
 
 /-- Permuting the columns of `A` does not change the capacity of `∏ i, ∑ j, A i j * x j`. -/
 theorem capacity_prodLin_submatrix_id (A : Matrix σ σ ℝ) (e : σ ≃ σ) :

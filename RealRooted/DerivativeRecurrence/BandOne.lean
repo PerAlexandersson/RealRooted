@@ -149,12 +149,9 @@ theorem constant_step (hU : U.natDegree ≤ 1) (hq : q.natDegree = 0)
         U.coeff 1 * q.coeff 0 + (L * p).coeff 1 ∧
       (U * q + V * q.derivative + L * p).coeff 0 =
         U.coeff 0 * q.coeff 0 + L.coeff 0 * p.coeff 0 := by
+  obtain ⟨c, rfl⟩ := natDegree_eq_zero.mp hq
   rw [step_of_natDegree_eq_zero hq]
-  refine ⟨natDegree_add_le_of_degree_le
-    ((natDegree_mul_le_of_le hU hq.le).trans (by lia)) hLp, ?_, ?_⟩
-  · rw [coeff_add, eq_C_of_natDegree_eq_zero hq, coeff_mul_C]
-    simp
-  · simp
+  refine ⟨natDegree_add_le_of_degree_le ((natDegree_mul_C_le U c).trans hU) hLp, ?_, ?_⟩ <;> simp
 
 /-- The degree cap and both endpoints with zero predecessor. The lag multiplier
 is absent, so no bound on it and no degree for the zero polynomial are required. -/

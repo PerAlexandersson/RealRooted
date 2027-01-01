@@ -124,13 +124,10 @@ private lemma slit_of {ρ : ℝ} (hρ : 2 < ρ) {u : ℂ}
 private lemma deriv_algebra {u p m k : ℂ} (hp : p ≠ 0) (hm : m ≠ 0) (hk : k ≠ 0)
     (hup : u - p ≠ 0) (hum : u - m ≠ 0) (hkpm : p - m = k) :
     (-(1 / p) / (1 - u / p) - -(1 / m) / (1 - u / m)) / k = 1 / ((u - p) * (u - m)) := by
-  have h1 : 1 - u / p = -(u - p) / p := by
+  have h (r : ℂ) (hr : r ≠ 0) : 1 - u / r = -(u - r) / r := by
     field_simp
     ring
-  have h2 : 1 - u / m = -(u - m) / m := by
-    field_simp
-    ring
-  rw [h1, h2, ← hkpm]
+  rw [h p hp, h m hm, ← hkpm]
   have hpm : p - m ≠ 0 := hkpm ▸ hk
   field_simp
   ring

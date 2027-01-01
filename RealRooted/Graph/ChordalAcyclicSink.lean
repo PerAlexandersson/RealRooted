@@ -872,13 +872,9 @@ theorem deleteClosedNeighborSupport_last {m : ℕ}
     deleteClosedNeighborSupport P.graph S (Fin.last m) =
       (P.prefixSupport S \ P.lastEarlierNeighbors).map
         Fin.castSuccEmb := by
-  classical
   ext v
-  refine Fin.lastCases ?_ (fun x ↦ ?_) v
-  · simp [deleteClosedNeighborSupport]
-  · simp [deleteClosedNeighborSupport, P.mem_prefixSupport,
-      P.mem_lastEarlierNeighbors_iff, Fin.castSucc_inj,
-      P.graph.adj_comm]
+  refine Fin.lastCases ?_ (fun x ↦ ?_) v <;> simp [deleteClosedNeighborSupport,
+    P.mem_prefixSupport, P.mem_lastEarlierNeighbors_iff, Fin.castSucc_inj, P.graph.adj_comm]
 
 /-- Last-vertex recurrence for a weighted independence polynomial, expressed
 entirely on the prefix graph. -/

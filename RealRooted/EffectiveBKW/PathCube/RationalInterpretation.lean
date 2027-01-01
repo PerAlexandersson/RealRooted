@@ -32,11 +32,8 @@ private theorem quadratic_mul_cofactor (a b s p : ℝ) :
 theorem denominator_factorization {t b : ℝ} (hb : 0 < b) (hc : curve.eval t b = 0) :
     denominator t = quadratic (pairReal t b) b * cofactorSeries t b := by
   have h₁ : cofactorLinear t b - 2 * pairReal t b = -(1 + 3 * t) := by
-    rw [cofactorLinear_eq hb]
-    ring
-  have h₄ : b * cofactorConstant t b = scalarPi t := by
-    unfold cofactorConstant
-    field_simp
+    linarith [cofactorLinear_eq (t := t) hb]
+  have h₄ : b * cofactorConstant t b = scalarPi t := mul_div_cancel₀ _ hb.ne'
   unfold cofactorSeries
   rw [quadratic_mul_cofactor, h₁, pair_cofactor_middle hb hc, pair_cofactor_cubic hb, h₄]
   simp only [denominator, scalarE, scalarC, scalarPi, map_neg, pow_one]

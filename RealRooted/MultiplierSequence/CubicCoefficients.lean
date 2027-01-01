@@ -68,11 +68,8 @@ private lemma cubicPowerCoeff_identity (N : ℕ) (w : ℝ) :
       C (N : ℝ[X]) * (C (1 + X) * cubicKernel w ^ N +
         C (C (4 * w) * X) * (X * cubicKernel w ^ N) +
         C (C (3 * w ^ 2) * X ^ 2) * (X ^ 2 * cubicKernel w ^ N)) := by
-  have h := cubicKernel_mul_derivative_pow N w
-  rw [derivative_cubicKernel] at h
-  calc
-    _ = cubicKernel w * derivative (cubicKernel w ^ N) := by rw [cubicKernel]; ring
-    _ = _ := h.trans (by ring)
+  linear_combination cubicKernel_mul_derivative_pow N w + C (N : ℝ[X]) * cubicKernel w ^ N *
+    derivative_cubicKernel w - derivative (cubicKernel w ^ N) * cubicKernel.eq_1 w
 
 /-- The linear coefficient of a cubic power. -/
 theorem cubicPowerCoeff_one (N : ℕ) (w : ℝ) :

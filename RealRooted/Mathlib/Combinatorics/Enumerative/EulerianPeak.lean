@@ -320,13 +320,9 @@ private lemma count_pk (N : ℕ) (l : List ℕ) (hN : ∀ x ∈ l, x < N)
         (fun j => (l.insertIdx j N).peakSet.card = m)).card =
       (if l.peakSet.card = m then 2 * l.peakSet.card + 2 else 0) +
       (if l.peakSet.card + 1 = m then l.length - 1 - 2 * l.peakSet.card else 0) := by
-  have hKc := card_filter_peak_insertion_eq N l hN hl
-  have hval := peak_insertion_card_eq_or_eq_succ N l hN
-  have hsub : l.length + 1 - (2 * l.peakSet.card + 2) =
-      l.length - 1 - 2 * l.peakSet.card := by lia
-  simpa only [Finset.card_range, hsub] using card_filter_eq_of_eq_or_eq_succ
-    (range (l.length + 1)) (fun j => (l.insertIdx j N).peakSet.card)
-      l.peakSet.card (2 * l.peakSet.card + 2) m hval hKc
+  rw [card_filter_eq_of_eq_or_eq_succ _ _ _ _ m (peak_insertion_card_eq_or_eq_succ N l hN)
+    (card_filter_peak_insertion_eq N l hN hl), Finset.card_range]
+  split_ifs <;> lia
 private def perms (n : ℕ) : List (List ℕ) :=
   (List.range n).reverse.permutations'
 

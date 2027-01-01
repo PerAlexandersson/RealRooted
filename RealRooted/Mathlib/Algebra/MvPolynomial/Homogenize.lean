@@ -183,11 +183,7 @@ theorem dehomogenize_pderiv_some {σ R : Type*} [CommSemiring R]
   induction p using MvPolynomial.induction_on with
   | C r => simp
   | add p q hp hq => simp [hp, hq]
-  | mul_X p j hp =>
-      cases j with
-      | none => simp [hp]
-      | some j =>
-          by_cases hij : i = j <;> simp_all
+  | mul_X p j hp => cases j <;> simp_all [Pi.single_apply, apply_ite dehomogenize]
 
 /-- Ordinary homogenization is homogeneous of the requested total degree. -/
 theorem ordinaryHomogenization_isHomogeneous

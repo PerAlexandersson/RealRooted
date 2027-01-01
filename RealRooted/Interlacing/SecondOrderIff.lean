@@ -506,17 +506,8 @@ private theorem secondOrderRayOperator_hasNonnegCoeffs
 entries strictly to its right. -/
 private theorem countP_lt_anti {s : Multiset ℝ} {x y : ℝ} (hxy : y ≤ x) :
     s.countP (fun r ↦ x < r) ≤ s.countP (fun r ↦ y < r) := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | @cons r s ih =>
-      by_cases hxr : x < r
-      · have hyr : y < r := hxy.trans_lt hxr
-        simp [hxr, hyr, ih]
-      · by_cases hyr : y < r
-        · rw [Multiset.countP_cons_of_neg _ hxr,
-            Multiset.countP_cons_of_pos _ hyr]
-          exact ih.trans (Nat.le_succ _)
-        · simpa [hxr, hyr] using ih
+  simp only [Multiset.countP_eq_card_filter]
+  exact Multiset.card_le_card (Multiset.monotone_filter_right s fun r hr => hxy.trans_lt hr)
 
 /-- Appending a strict upper endpoint to a strictly increasing finite family
 preserves strict monotonicity. -/

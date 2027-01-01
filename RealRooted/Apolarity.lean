@@ -518,16 +518,12 @@ theorem exists_binomialLift_eq {n : Nat} (Q : ℂ[X]) (hQ : Q.natDegree ≤ n) :
 private theorem convex_multiset_avg_mem {s : Set ℂ} (hs : Convex ℝ s)
     {S : Multiset ℂ} (hS : S ≠ 0) (hz : ∀ z ∈ S, z ∈ s) :
     S.sum / (S.card : ℂ) ∈ s := by
-  have hfin : ∀ (t : Finset ℂ) (w : ℂ → ℝ), (∀ z ∈ t, 0 ≤ w z) →
-      (∑ z ∈ t, w z = 1) → (∀ z ∈ t, z ∈ s) → (∑ z ∈ t, w z • z) ∈ s := by
-    intros t w hw hsum hmem
-    convert hs.sum_mem _ _ _ <;> aesop
-  convert hfin S.toFinset (fun z => (S.count z : ℝ) / S.card) _ _ _ using 1
-  · simp [div_eq_inv_mul, ← Finset.mul_sum _ _ _, mul_assoc,
-      Finset.sum_multiset_count]
-  · exact fun _ _ => div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-  · rw [← Finset.sum_div, div_eq_iff] <;> norm_cast <;> simp_all
-  · grind
+  have h := hs.centerMass_mem (t := S.toEnumFinset) (w := fun _ => (1 : ℝ)) (z := Prod.fst)
+    (fun _ _ => zero_le_one) (by simp [Multiset.card_pos.2 hS]) fun x hx =>
+    hz _ (Multiset.mem_of_mem_toEnumFinset hx)
+  convert h using 1
+  simp [Finset.centerMass, Multiset.card_toEnumFinset, div_eq_inv_mul, Algebra.smul_def,
+    ← Multiset.sum_eq_sum_toEnumFinset]
 
 /-
 Geometric core of Laguerre's theorem.  If `w` lies outside the closed disk,

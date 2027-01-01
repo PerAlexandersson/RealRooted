@@ -614,15 +614,9 @@ private theorem complex_pencil_ne_zero {f g : ℝ[X]} (hf : f ≠ 0)
     {w : ℂ} (hw : 0 < w.im) :
     complexify g + C w * complexify f ≠ 0 := by
   intro hzero
-  have hcoeff := congrArg (fun P : ℂ[X] => P.coeff f.natDegree) hzero
-  simp only [coeff_add, coeff_C_mul, coeff_zero] at hcoeff
-  have hcoe : (g.coeff f.natDegree : ℂ) +
-      w * (f.leadingCoeff : ℂ) = 0 := by
-    simpa [complexify, coeff_natDegree] using hcoeff
-  have him := congrArg Complex.im hcoe
-  have hmul : w.im * f.leadingCoeff = 0 := by simpa [Complex.add_im, Complex.mul_im] using him
-  have hlead : f.leadingCoeff = 0 := (mul_eq_zero.mp hmul).resolve_left hw.ne'
-  exact (leadingCoeff_ne_zero.mpr hf) hlead
+  have him := congrArg (fun P : ℂ[X] => (P.coeff f.natDegree).im) hzero
+  have h : w.im = 0 ∨ f = 0 := by simpa [complexify, coeff_natDegree] using him
+  exact h.elim hw.ne' hf
 
 /-- A bounded-degree evaluation limit of stable pencils with nonzero direction is a stable
 pencil (Hurwitz). -/

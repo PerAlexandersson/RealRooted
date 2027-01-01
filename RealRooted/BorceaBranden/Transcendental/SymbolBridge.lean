@@ -86,14 +86,11 @@ private theorem degreeOf_invertVariableAt_self_le
     (i : υ) (d : ℕ) (hdegree : p.degreeOf i ≤ d) :
     (invertVariableAt d i p).degreeOf i ≤ d := by
   unfold invertVariableAt
-  change (MvPolynomial.rename (Equiv.optionSubtypeNe i)
-    (invertVariable d (MvPolynomial.rename (Equiv.optionSubtypeNe i).symm p))).degreeOf
-      ((Equiv.optionSubtypeNe i) none) ≤ d
-  rw [MvPolynomial.degreeOf_rename_of_injective
-    (Equiv.optionSubtypeNe i).injective]
-  have hrename := MvPolynomial.degreeOf_rename_of_injective
-    (Equiv.optionSubtypeNe i).symm.injective i (p := p)
-  exact degreeOf_invertVariable_none_le d (by simpa using hrename.trans_le hdegree)
+  nth_rewrite 1 [← Equiv.optionSubtypeNe_none i]
+  rw [MvPolynomial.degreeOf_rename_of_injective (Equiv.optionSubtypeNe i).injective]
+  refine degreeOf_invertVariable_none_le d ?_
+  simpa using (MvPolynomial.degreeOf_rename_of_injective
+    (Equiv.optionSubtypeNe i).symm.injective i (p := p)).trans_le hdegree
 
 private theorem degreeOf_invertVariableAt_of_ne_le
     {υ : Type*} [DecidableEq υ] {p : MvPolynomial υ ℂ}
@@ -421,13 +418,8 @@ theorem degreeOf_signedRightBoxReciprocal_inr_le
     (signedRightBoxReciprocal β p).degreeOf (Sum.inr i) ≤ β i := by
   classical
   rw [← invertRightVariables_eq_signedRightBoxReciprocal β p hdegree]
-  let d := rightInversionBounds β p
-  let s := rightVariableList τ σ
-  have hd : ∀ x, p.degreeOf x ≤ d x := by
-    rintro (j | j)
-    · exact le_rfl
-    · exact hdegree j
-  exact degreeOf_invertVariables_le d s p hd (Sum.inr i)
+  exact degreeOf_invertVariables_le (rightInversionBounds β p) (rightVariableList τ σ) p
+    (Sum.forall.2 ⟨fun _ => le_rfl, hdegree⟩) (Sum.inr i)
 
 private theorem neg_one_pow_box_sub_mul (β α : σ →₀ ℕ) (hαβ : α ≤ β) :
     (-1 : ℂ) ^ (∑ i, (β i - α i)) * (-1 : ℂ) ^ (∑ i, α i) =
