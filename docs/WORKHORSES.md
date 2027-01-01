@@ -273,7 +273,7 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 75 | `RealRooted.hasNonnegCoeffs_C` | `RealRooted.Basic.Coefficients` |  |
 | 66 | `RealRooted.hasNonnegCoeffs_X` | `RealRooted.Basic.Coefficients` |  |
 | 62 | `RealRooted.hasPosLeadingCoeff_of_monic` | `RealRooted.Basic.Coefficients` |  |
-| 50 | `RealRooted.hasPosLeadingCoeff_C_mul` | `RealRooted.Basic.Coefficients` |  |
+| 51 | `RealRooted.hasPosLeadingCoeff_C_mul` | `RealRooted.Basic.Coefficients` |  |
 | 49 | `RealRooted.HasNonnegCoeffs.diagonalOperator` | `RealRooted.MultiplierSequence` | Nonnegative diagonal coefficients preserve nonnegative coefficients. |
 | 42 | `RealRooted.HasNonnegCoeffs.weightedSum` | `RealRooted.GarloffWagner.SchurProductPF` |  |
 | 38 | `RealRooted.hasNonnegCoeffs_finsetSum` | `RealRooted.Basic.Coefficients` |  |
@@ -289,9 +289,9 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 11 | `RealRooted.HasNonnegCoeffs.add` | `RealRooted.Basic.Coefficients` |  |
 | 11 | `RealRooted.hasNonnegCoeffs_X_add_C` | `RealRooted.WagnerX.NonnegativeRoots` |  |
 | 11 | `RealRooted.hasPosLeadingCoeff_X_sub_C_mul` | `RealRooted.Linear` |  |
+| 11 | `RealRooted.hasPosLeadingCoeff_add_of_natDegree_lt_left` | `RealRooted.Linear` | If the left summand has strictly larger degree and positive leading coefficient, then the sum also has positive leading coefficient. |
 | 10 | `MvPolynomial.HasNonnegCoeffs.X` | `RealRooted.Mathlib.Algebra.MvPolynomial.Nonnegative` |  |
 | 10 | `RealRooted.HasNonnegCoeffs.eulerInsertionStep` | `RealRooted.EulerianMixedCompatibility.Insertion` | Nonnegative boundary and coefficient weights preserve coefficient nonnegativity up to the declared degree bound. |
-| 10 | `RealRooted.HasNonnegCoeffs.mul` | `RealRooted.Basic.Coefficients` |  |
 
 ## natDegree
 
@@ -443,6 +443,7 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 6 | `RealRooted.brandenE_mul_X_add_C` | `RealRooted.Transforms.BrandenE.Basic` | Affine-factor form of `brandenE_X_mul`. |
 | 6 | `RealRooted.derivProduct_X_left` | `RealRooted.DerivativeProduct.Basic` | The action of `X` from the left: `X ⋆ g = X * g + c 1 * w * g'` when `c 0 = 1`. |
 | 6 | `RealRooted.eulerInsertionStep_eq` | `RealRooted.EulerianMixedCompatibility.Insertion` |  |
+| 5 | `RealRooted.IntervalDifferential.intervalOperator_apply` | `RealRooted.IntervalDifferential.EndpointWeight` |  |
 | 5 | `RealRooted.brandenE_X_mul` | `RealRooted.Transforms.BrandenE.Basic` | Multiplication by `X` before `brandenE` becomes the Euler differential operator afterwards. |
 | 5 | `RealRooted.complexify_iterate_derivative` | `RealRooted.HermiteBiehler.Basic` | Complexification commutes with iterated derivatives. |
 | 5 | `RealRooted.isNonnegLinearForm_one` | `RealRooted.RowThreshold` |  |
@@ -451,7 +452,6 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 4 | `PowerSeries.two_mul_mul_derivative_sqrt` | `RealRooted.Mathlib.RingTheory.PowerSeries.Sqrt` | The linear differential equation `2 f (sqrt f)' = f' sqrt f`. |
 | 4 | `RealRooted.GeneralizedSnakePosets.FiniteSkewBoard.rookPolynomial_eq_nonNestingPlacements_sum` | `RealRooted.GeneralizedSnakePosets.FiniteBoard` | The rook polynomial as a sum over the named finite set of non-nesting placements. |
 | 4 | `RealRooted.HermitePoulain.applyAsDifferentialOperator_X_mul` | `RealRooted.Hermite.Poulain` |  |
-| 4 | `RealRooted.IntervalDifferential.intervalOperator_apply` | `RealRooted.IntervalDifferential.EndpointWeight` |  |
 
 ## nonvanishing
 

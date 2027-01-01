@@ -40,14 +40,11 @@ theorem hurwitz_tail_of_zero {c : ℕ → R} (h0 : c 0 = 0) :
       (hurwitz c).submatrix (fun i ↦ i + 1) (fun j ↦ j + 1) := by
   ext i j
   simp only [hurwitz_apply, submatrix_apply]
-  by_cases hij : i ≤ 2 * j
-  · rw [ite_eq_left hij, ite_eq_left (by lia)]
-    congr 1
-    lia
-  · rw [ite_eq_right hij]
-    by_cases hborder : i = 2 * j + 1
-    · rw [hborder, ite_eq_left (by lia), show 2 * (j + 1) - (2 * j + 1 + 1) = 0 by lia, h0]
-    · rw [ite_eq_right (by lia)]
+  split_ifs with h1 h2 h2
+  · exact congrArg c (by lia)
+  · exact absurd h2 (by lia)
+  · rw [show 2 * (j + 1) - (i + 1) = 0 by lia, h0]
+  · rfl
 
 end Entries
 

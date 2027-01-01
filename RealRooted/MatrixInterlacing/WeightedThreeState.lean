@@ -34,15 +34,11 @@ private lemma interl_affine_affine_of_cross_nonneg
     {u v U V : ℝ} (hu : 0 ≤ u) (hU : 0 ≤ U) (hV : 0 ≤ V)
     (hcross : u * V ≤ U * v) :
     Interl (C u * X + C v) (C U * X + C V) := by
-  rcases hu.eq_or_lt with rfl | hu
-  · simp only [C_0, zero_mul, zero_add]
-    rcases hU.eq_or_lt with rfl | hU
-    · simpa using interl_C_C v V
-    · exact interl_C_affine_linear hU
-  · rcases hU.eq_or_lt with rfl | hU
-    · have hV0 : V = 0 := by nlinarith
-      simp [hV0, interl_zero_right]
-    · exact interl_affine_linear_affine_linear_of_cross hu hU hcross
+  rcases hu.eq_or_lt with rfl | hu <;> rcases hU.eq_or_lt with rfl | hU
+  · simpa using interl_C_C v V
+  · simpa using interl_C_affine_linear hU
+  · simp [show V = 0 by nlinarith, interl_zero_right]
+  · exact interl_affine_linear_affine_linear_of_cross hu hU hcross
 
 /-- For affine polynomials, interlacing reduces to a coefficient cross inequality,
 including vanishing slopes. -/

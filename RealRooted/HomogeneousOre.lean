@@ -368,11 +368,8 @@ theorem homogeneous_induced_two_coordinate_cone_backend_of_step_preservers
       Q j = P (j + 1) - oreAffineDerivativeLinearMap (ell j) (m j) (P j))
     (hQnext : ∀ j : ℕ, Q (j + 1) = polynomialMulLinearMap (k j) (Q j)) :
     ∀ j : ℕ, AllComboRealRooted (P j) (Q j) := by
-  refine allComboRealRooted_triangular_sequence_of_step_preservers
-    hbase hstep ?_ hQnext
-  intro j
-  rw [hQstate j]
-  simp [sub_eq_add_neg, add_assoc, add_left_comm, add_comm]
+  refine allComboRealRooted_triangular_sequence_of_step_preservers hbase hstep (fun j ↦ ?_) hQnext
+  simp [hQstate j, sub_eq_add_neg, add_assoc, add_left_comm, add_comm]
 
 /-- Closed-form `Splits` exit from the direct step-preserver homogeneous
 induced-cone backend. -/

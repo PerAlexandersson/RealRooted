@@ -106,14 +106,11 @@ theorem interl_veroneseProductRow_succ {r j : ℕ} (hr : 0 < r) (hj : j < r)
     {H : ℝ[X]} (hH : IsPFPolynomial H) (n : ℕ) :
     Interl (veroneseProductRow r j a b H n)
       (veroneseProductRow r j a b H (n + 1)) := by
-  have hnext : veroneseProductParent a b H (n + 1) =
-      (C (a n) + C (b n) * X) * veroneseProductParent a b H n := by
-    simp only [veroneseProductParent, Finset.prod_range_succ]
-    ring
   unfold veroneseProductRow
-  rw [hnext]
-  exact interl_veroneseSectionPolynomial_linearFactor_mul hr hj (ha n) (hb n).le
-    (isPFPolynomial_veroneseProductParent ha hb hH n)
+  convert interl_veroneseSectionPolynomial_linearFactor_mul hr hj (ha n) (hb n).le
+    (isPFPolynomial_veroneseProductParent ha hb hH n) using 2
+  simp only [veroneseProductParent, Finset.prod_range_succ]
+  ring
 
 /-- Nonzero consecutive canonical product-parent rows weakly interlace. -/
 theorem strictInterl_veroneseProductRow_succ {r j : ℕ} (hr : 0 < r) (hj : j < r)

@@ -242,14 +242,11 @@ theorem hurwitz_col_shift_add (c : ℕ → ℝ) (j : ℕ) :
       hurwitz c i (j + d) = hurwitz c (i - 2 * d) j := by
   intro d
   induction d with
-  | zero =>
-      simp
+  | zero => simp
   | succ d ih =>
-      intro i h
-      have h1 : hurwitz c i (j + (d + 1)) = hurwitz c (i - 2) (j + d) := by
-        have hji : j + (d + 1) = (j + d) + 1 := by lia
-        rw [hji, hurwitz_col_shift c (by lia)]
-      grind
+    intro i h
+    rw [← add_assoc, hurwitz_col_shift c (by lia), ih _ (by lia),
+      show i - 2 - 2 * d = i - 2 * (d + 1) by lia]
 
 /-! ### The corner-zero `3 × 3` case -/
 

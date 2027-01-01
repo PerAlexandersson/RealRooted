@@ -207,14 +207,11 @@ private theorem interl_X_mul_add_add_X_mul {P M W : ℝ[X]} (hPM : Interl P M)
     (nnM : HasNonnegCoeffs M) (nnW : HasNonnegCoeffs W) (sP : P ≠ 0 → P.Splits)
     (sM : M ≠ 0 → M.Splits) (sW : W ≠ 0 → W.Splits) :
     Interl (X * P + (M + W)) (X * (P + M) + W) := by
-  have key := Interl.window_three (f₁ := M) (f₂ := W) (f₃ := X * P) (f₄ := X * M) hMW
+  convert Interl.window_three (f₁ := M) (f₂ := W) (f₃ := X * P) (f₄ := X * M) hMW
     (interl_mul_X_of_interl hPM nnP nnM) (interl_mul_X_of_interl (Interl.refl sM) nnM nnM)
     (interl_mul_X_of_interl hMW nnM nnW)
     hPM.mul_X_both nnM nnW nnP.X_mul
-    nnM.X_mul (splits_add_X_mul_of_interl hPW nnP nnW sP sW)
-  rw [show X * P + (M + W) = M + W + X * P by ring,
-    show X * (P + M) + W = W + X * P + X * M by ring]
-  exact key
+    nnM.X_mul (splits_add_X_mul_of_interl hPW nnP nnW sP sW) using 1 <;> ring
 
 end HosterStump
 

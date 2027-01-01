@@ -132,12 +132,8 @@ the compensated exponential integral scales by `k^s`. -/
 theorem integral_exp_neg_mul_sub_one_add_mul (s : ℝ) {k : ℝ} (hk : 0 < k) :
     (∫ h in Ioi (0 : ℝ), (exp (-(k * h)) - 1 + k * h) * h ^ (-1 - s)) =
       k ^ s * fractionalEulerConstant s := by
-  have heq : (∫ h in Ioi (0 : ℝ),
-      (exp (-(k * h)) - 1 + k * h) * h ^ (-1 - s)) =
-      ∫ h in Ioi (0 : ℝ), k ^ (1 + s) * fractionalEulerKernel s (k * h) := by
-    apply setIntegral_congr_fun measurableSet_Ioi
-    exact fun h hh => exp_neg_mul_sub_one_add_mul_eq s hk hh
-  rw [heq, integral_const_mul, integral_comp_mul_left_Ioi _ 0 hk]
+  rw [setIntegral_congr_fun measurableSet_Ioi fun h hh => exp_neg_mul_sub_one_add_mul_eq s hk hh,
+    integral_const_mul, integral_comp_mul_left_Ioi _ 0 hk]
   simp only [mul_zero, smul_eq_mul, ← mul_assoc]
   unfold fractionalEulerConstant
   rw [Real.rpow_add hk, Real.rpow_one]

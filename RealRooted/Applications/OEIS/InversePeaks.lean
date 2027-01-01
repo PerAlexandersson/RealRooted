@@ -168,17 +168,12 @@ theorem inversePeakEulerian_hasPosLeadingCoeff (n : ℕ) :
 /-- Every real root is strictly negative. -/
 theorem inversePeakEulerian_root_neg (n : ℕ) {r : ℝ}
     (hr : (inversePeakEulerian n).IsRoot r) : r < 0 := by
-  have hpos := inversePeakEulerian_hasPosLeadingCoeff n
-  have hmem : r ∈ (inversePeakEulerian n).roots := (mem_roots hpos.ne_zero).mpr hr
-  have hrle := roots_nonpos_of_hasNonnegCoeffs
-    (inversePeakEulerian_hasNonnegCoeffs n) r hmem
-  apply lt_of_le_of_ne hrle
-  intro hr0
-  subst r
-  rw [Polynomial.IsRoot.def] at hr
-  have heval : eval 0 (inversePeakEulerian n) = 1 := by
-    rw [← coeff_zero_eq_eval_zero, inversePeakEulerian_coeff_zero]
-  simp_all
+  have hrle := roots_nonpos_of_hasNonnegCoeffs (inversePeakEulerian_hasNonnegCoeffs n) r
+    ((mem_roots (inversePeakEulerian_hasPosLeadingCoeff n).ne_zero).mpr hr)
+  refine hrle.lt_of_ne ?_
+  rintro rfl
+  rw [Polynomial.IsRoot.def, ← coeff_zero_eq_eval_zero, inversePeakEulerian_coeff_zero] at hr
+  exact one_ne_zero hr
 
 private theorem inversePeakEulerian_degree_step (n : ℕ) :
     (inversePeakEulerian (n + 1)).natDegree = (inversePeakEulerian n).natDegree ∨

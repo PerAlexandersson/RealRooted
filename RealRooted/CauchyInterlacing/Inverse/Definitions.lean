@@ -338,11 +338,8 @@ theorem convex_stdOrthant (n : ℕ) : Convex ℝ (stdOrthant n) := by
 theorem interior_stdOrthant (n : ℕ) :
     interior (stdOrthant n) = {p : EuclideanSpace ℝ (Fin n) | ∀ i : Fin n, 0 < p i} := by
   let e : EuclideanSpace ℝ (Fin n) ≃ₜ (Fin n → ℝ) := (EuclideanSpace.equiv (Fin n) ℝ).toHomeomorph
-  have hpre : stdOrthant n = e ⁻¹' Set.univ.pi (fun _ ↦ Set.Ici (0 : ℝ)) := by
-    ext p
-    simp only [stdOrthant, Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_pi, Set.mem_univ,
-      Set.mem_Ici, forall_true_left]
-    rfl
+  have hpre : stdOrthant n = e ⁻¹' Set.univ.pi (fun _ ↦ Set.Ici (0 : ℝ)) :=
+    Set.ext fun p => ⟨fun h i _ => h i, fun h i => h i (Set.mem_univ i)⟩
   rw [hpre, ← e.preimage_interior, interior_pi_set Set.finite_univ]
   ext p
   simp only [Set.mem_preimage, Set.mem_pi, Set.mem_univ, interior_Ici, Set.mem_Ioi,

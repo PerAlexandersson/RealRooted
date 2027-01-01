@@ -37,17 +37,13 @@ theorem coeff_invOneSubPow (e k : ℕ) :
 /-- The full majorant series has sum `(1 - q)⁻ᵉ`. -/
 theorem hasSum_majorantCoeff {q : ℝ} (hq : 0 ≤ q) (hq1 : q < 1) (e : ℕ) :
     HasSum (fun k ↦ (majorantCoeff e k : ℝ) * q ^ k) (1 / (1 - q) ^ e) := by
-  cases e with
-  | zero =>
-      have h : (fun k ↦ (majorantCoeff 0 k : ℝ) * q ^ k) =
-          (fun k : ℕ ↦ if k = 0 then (1 : ℝ) else 0) := by
-        funext k
-        by_cases hk : k = 0 <;> simp [majorantCoeff, hk]
-      simpa [h] using (hasSum_ite_eq (0 : ℕ) (1 : ℝ))
-  | succ e =>
-      simpa [majorantCoeff] using
-        hasSum_choose_mul_geometric_of_norm_lt_one e
-          (r := q) (by simpa [Real.norm_eq_abs, abs_of_nonneg hq] using hq1)
+  rcases e with _ | e
+  · simpa [majorantCoeff] using
+      hasSum_single (f := fun k ↦ (majorantCoeff 0 k : ℝ) * q ^ k) 0
+        fun k hk ↦ by simp [majorantCoeff, hk]
+  · simpa [majorantCoeff] using
+      hasSum_choose_mul_geometric_of_norm_lt_one e
+        (r := q) (by simpa [Real.norm_eq_abs, abs_of_nonneg hq] using hq1)
 
 /-- The part of the majorant series starting at coefficient `M`. -/
 noncomputable def majorantTail (q : ℝ) (e M : ℕ) : ℝ :=

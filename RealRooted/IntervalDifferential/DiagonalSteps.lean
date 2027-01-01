@@ -105,13 +105,10 @@ private theorem intervalLinearFactor_lagInterp (c a : ℝ) (E F : ℝ[X]) :
       ∑ r ∈ E.roots.toFinset, C (F.eval r / E.derivative.eval r) *
         intervalLinearFactor c a (E /ₘ (X - C r)) := by
   classical
-  have hscalar (t : ℝ) (P : ℝ[X]) :
-      intervalOperator c (C t * P) = C t * intervalOperator c P := by
-    rw [← smul_eq_C_mul, (intervalOperator c).map_smul, smul_eq_C_mul]
-  simp only [intervalLinearFactor, lagInterp, map_sum, Finset.mul_sum, hscalar,
-    ← Finset.sum_sub_distrib, mul_sub]
-  apply Finset.sum_congr rfl
-  intro r _
+  simp only [intervalLinearFactor, lagInterp, map_sum, Finset.mul_sum, ← Finset.sum_sub_distrib,
+    mul_sub]
+  refine Finset.sum_congr rfl fun r _ => ?_
+  simp only [intervalOperator_apply, derivative_C_mul]
   ring
 
 /-- Positive input residues and kernels give the required strict sign at every new root. -/
