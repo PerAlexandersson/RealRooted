@@ -38,16 +38,10 @@ theorem derivative_energy {l : ℝ} (hl : l ≠ 0) {p : ℝ[X]}
     (hp : X * (1 - X) * p.derivative.derivative +
       (1 - 2 * X) * p.derivative + C l * p = 0) :
     (energy l p).derivative = C l⁻¹ * (2 * X - 1) * p.derivative ^ 2 := by
-  apply Polynomial.funext
-  intro x
-  have h := congrArg (fun q : ℝ[X] => q.eval x) hp
-  simp only [eval_add, eval_mul, eval_sub, eval_one, eval_X, eval_ofNat,
-    eval_C, eval_zero] at h
-  simp only [energy, derivative_add, derivative_pow, derivative_mul, derivative_C,
-    derivative_X, derivative_sub, derivative_one, eval_add, eval_mul, eval_sub,
-    eval_pow, eval_C, eval_X, eval_ofNat, eval_one, eval_zero]
-  field_simp
-  linear_combination 2 * p.derivative.eval x * h
+  have hinv : C l⁻¹ * C l = 1 := by rw [← C_mul, inv_mul_cancel₀ hl, C_1]
+  simp only [energy, derivative_add, derivative_sq, derivative_mul, derivative_C, derivative_X,
+    derivative_sub, derivative_one, map_ofNat]
+  linear_combination (2 * C l⁻¹ * p.derivative) * hp - (2 * p * p.derivative) * hinv
 
 /-- The Sonin energy of a polynomial solution attains its minimum at `1/2`. -/
 theorem energy_center_le {l : ℝ} (hl : 0 < l) {p : ℝ[X]}

@@ -65,13 +65,10 @@ private lemma derivativeProductAux_interlacing {r : ℕ → ℝ}
     IsInterlacingSeq0NonnegRealRooted
       (List.ofFn (Fin.lastCases (v (Fin.last (m + 1)))
         (derivativeProductAux r m n v))) := by
-  have h := partialProductMatrix_variableLastRow_preserves (q := fun _ => 0)
-    hr (m := m + 1) (fun _ _ => le_rfl) (by simp) (N := n + 1) (by positivity)
-    (List.ofFn v) (by simp) hv
+  have h := partialProductMatrix_variableLastRow_preserves (q := fun _ => 0) hr (m := m + 1)
+    (fun _ _ => le_rfl) (by simp) (N := n + 1) (by positivity) (List.ofFn v) (by simp) hv
   rw [variableLastRowMatrix_action] at h
-  change IsInterlacingSeq0NonnegRealRooted (List.ofFn (Fin.lastCases
-    (v (Fin.last (m + 1))) (fun i =>
-      ∑ j, C (partialProductMatrix r (m + 1) (n + 1) i j) * v j)))
+  unfold derivativeProductAux
   simpa using h
 
 /-- A nonnegative combination of a zero-aware interlacing pair splits,

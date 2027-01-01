@@ -146,13 +146,9 @@ private lemma derivative_Rk_zero : (1 - X) * d⁄dX (Rk 0) = 2 * Rk 0 := by
 private lemma derivative_Rk_succ (k : ℕ) :
     (1 - X) * d⁄dX (Rk (k + 1)) =
       2 * ((k : ℝ⟦X⟧) + 1) * Rk k + (2 * (k : ℝ⟦X⟧) + 4) * Rk (k + 1) := by
-  have hy : d⁄dX (X * (2 - X) : ℝ⟦X⟧) = 2 - 2 * X := by
-    have h2 : d⁄dX (2 : ℝ⟦X⟧) = 0 := by
-      rw [show (2 : ℝ⟦X⟧) = 1 + 1 by norm_num, map_add, Derivation.map_one_eq_zero, add_zero]
-    simp only [Derivation.leibniz, map_sub, h2, derivative_X, zero_sub, smul_eq_mul, mul_neg,
-      mul_one]
-    ring
-  simp only [Rk, Derivation.leibniz, derivative_pow, derivative_g0, hy, smul_eq_mul]
+  have h2 : d⁄dX (2 : ℝ⟦X⟧) = 0 := Derivation.map_natCast _ 2
+  simp only [Rk, Derivation.leibniz, derivative_pow, derivative_g0, map_sub, h2, derivative_X,
+    smul_eq_mul]
   rw [show 2 * (k + 1) + 2 - 1 = 2 * k + 3 by lia, show k + 1 - 1 = k by lia]
   push_cast
   linear_combination (2 * (k + 1) * (X * (2 - X)) ^ k * g0 ^ (2 * k + 2) * ((1 - X) * g0 + 1) +

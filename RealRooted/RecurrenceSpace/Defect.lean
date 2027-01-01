@@ -244,11 +244,8 @@ theorem derivativeRecurrence_of_liftDefect_eq_zero
       C (delta n)⁻¹ * affineIndex A₁ A₀ n * P n := by
   have h := hlift n
   rw [liftDefect, hdelta n] at h
-  have hc : C (delta n) ≠ 0 := C_ne_zero.mpr (hdelta_ne n)
-  apply mul_left_cancel₀ hc
-  rw [mul_add]
-  simp only [← mul_assoc, ← C_mul, mul_inv_cancel₀ (hdelta_ne n), C_1, one_mul]
-  linear_combination h
+  have hinv : C (delta n)⁻¹ * C (delta n) = 1 := by rw [← C_mul, inv_mul_cancel₀ (hdelta_ne _), C_1]
+  linear_combination C (delta n)⁻¹ * h - P (n + 1) * hinv
 
 end
 

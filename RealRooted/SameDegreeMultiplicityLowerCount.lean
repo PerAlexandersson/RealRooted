@@ -227,14 +227,8 @@ theorem continuousAt_coeff_taylor_of_continuousAt_coeff
     (hcoeff : ∀ i, ContinuousAt (fun u => (p u).coeff i) t)
     (a : ℝ) (j : ℕ) :
     ContinuousAt (fun u => (taylor a (p u)).coeff j) t := by
-  rw [show (fun u => (taylor a (p u)).coeff j) =
-      fun u => ∑ k ∈ Finset.range (n + 1),
-        (k.choose j : ℝ) * (p u).coeff k * a ^ (k - j) by
-    funext u
-    exact coeff_taylor_eq_sum_range_of_natDegree_le
-      (p u) a j n (hdegree u)]
-  exact tendsto_finsetSum _ fun k _ =>
-    (continuousAt_const.mul (hcoeff k)).mul continuousAt_const
+  simp_rw [coeff_taylor_eq_sum_range_of_natDegree_le _ a j n (hdegree _)]
+  exact tendsto_finsetSum _ fun k _ => (continuousAt_const.mul (hcoeff k)).mul continuousAt_const
 
 /-
 If `j` is below the multiplicity of `a` as a root of `p ≠ 0`, then the

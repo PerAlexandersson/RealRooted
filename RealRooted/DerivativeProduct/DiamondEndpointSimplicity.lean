@@ -50,14 +50,10 @@ private theorem diamond_endpoint_data {e ε : ℝ}
       (X * (X + 1) : ℝ[X]).derivative.eval e = ε ∧ ε ^ 2 = 1 ∧ ε ≠ 0 ∧
         Icc (-1 : ℝ) 0 ⊆ {r | 0 ≤ ε * (e - r)} := by
   rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · refine ⟨by simp, by simp, by norm_num, one_ne_zero, ?_⟩
-    intro r hr
-    simp only [mem_ofPred_eq, one_mul, zero_sub]
-    linarith [hr.2]
-  · refine ⟨by norm_num, by norm_num [derivative_mul], by norm_num, by norm_num, ?_⟩
-    intro r hr
-    simp only [mem_ofPred_eq, neg_mul, one_mul]
-    linarith [hr.1]
+  · exact ⟨by simp, by simp, by norm_num, one_ne_zero,
+      fun r hr => (show 0 ≤ _ by linarith [hr.2])⟩
+  · exact ⟨by norm_num, by norm_num [derivative_mul], by norm_num, by norm_num,
+      fun r hr => (show 0 ≤ _ by linarith [hr.1])⟩
 
 /-- The oriented first derivative formula at either generalized diamond endpoint. -/
 theorem eval_derivative_betaProductPowMap {β e ε : ℝ} (hβ : 0 < β)

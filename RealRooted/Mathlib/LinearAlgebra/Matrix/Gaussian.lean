@@ -125,15 +125,10 @@ theorem det_exponentialKernelMatrix_add_const_left {q : ℕ}
     (exponentialKernelMatrix (fun i => x i + c) y).det =
       (∏ j, Real.exp (c * y j)) *
         (exponentialKernelMatrix x y).det := by
-  have hmatrix :
-      exponentialKernelMatrix (fun i => x i + c) y =
-        of fun i j =>
-          Real.exp (c * y j) * exponentialKernelMatrix x y i j := by
-    ext i j
-    simp only [exponentialKernelMatrix_apply, of_apply]
-    rw [show (x i + c) * y j = c * y j + x i * y j by ring,
-      Real.exp_add]
-  rw [hmatrix, det_mul_row]
+  rw [← det_mul_row]
+  congr 1
+  ext i j
+  simp [exponentialKernelMatrix_apply, mul_add, Real.exp_add, mul_comm]
 
 /-- Translating all second coordinates multiplies the exponential-kernel
 determinant by an explicit positive row factor. -/

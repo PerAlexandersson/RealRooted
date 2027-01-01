@@ -65,15 +65,9 @@ theorem det_map_add_X_smul_eq_det_mul_of_mul_eq_one
     (M A B : Matrix n n R) (hAB : A * B = 1) :
     det (M.map C + (X : R[X]) • A.map C) =
       C A.det * det ((X : R[X]) • (1 : Matrix n n R[X]) + (B * M).map C) := by
-  have hmul :
-      A.map C * ((X : R[X]) • (1 : Matrix n n R[X]) + (B * M).map C) =
-        M.map C + (X : R[X]) • A.map C := by
-    rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one, ← Matrix.map_mul]
-    have hcancel : A * (B * M) = M := by rw [← Matrix.mul_assoc, hAB, Matrix.one_mul]
-    rw [hcancel, add_comm]
-  rw [← hmul, Matrix.det_mul]
-  congr 1
-  exact (C.map_det A).symm
+  have hcancel : A * (B * M) = M := by rw [← Matrix.mul_assoc, hAB, Matrix.one_mul]
+  rw [show C A.det = det (A.map C) from C.map_det A, ← Matrix.det_mul, Matrix.mul_add,
+    Matrix.mul_smul, Matrix.mul_one, ← Matrix.map_mul, hcancel, add_comm]
 
 
 /-- Reflection of a characteristic polynomial gives the positive affine

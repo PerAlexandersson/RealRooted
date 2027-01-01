@@ -86,13 +86,9 @@ theorem derivativeRecurrence_strictInterl_of_degree_pattern {D : ℕ → ℕ}
     (hpos : ∀ n, 0 < (P n).leadingCoeff) (hA : ∀ n r, (P n).IsRoot r → (A n).eval r ≤ 0)
     (h0 : (P 0).Splits) (n : ℕ) : StrictInterl (P n) (P (n + 1)) := by
   have key (m : ℕ) (hs : (P m).Splits) : StrictInterl (P m) (P (m + 1)) := by
-    apply derivativeRecurrence_strictInterl_step (hrec m) hs (by rw [hdeg]; exact hD m) (hpos m)
-      (hpos (m + 1)) <;> first
-      | exact hA m
-      | (rw [hdeg, hdeg]; rcases hstep m with h | h <;> lia)
-  induction n with
-  | zero => exact key 0 h0
-  | succ n ih => exact key (n + 1) ih.2.1.2
+    refine derivativeRecurrence_strictInterl_step (hrec m) hs (by rw [hdeg]; exact hD m) (hpos m)
+      (hpos (m + 1)) ?_ ?_ (hA m) <;> rw [hdeg, hdeg] <;> rcases hstep m with h | h <;> lia
+  exact Nat.rec (key 0 h0) (fun n ih => key (n + 1) ih.2.1.2) n
 
 theorem derivativeRecurrence_interlaces
     (hrec : ∀ n, P (n + 1) = A n * (P n).derivative + B n * P n)
