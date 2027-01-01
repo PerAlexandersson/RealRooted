@@ -99,18 +99,10 @@ private theorem nonpos_of_div_mem_Icc {x : ℝ} (hx : (-1) * x + 1 ≠ 0)
 /-- A point whose image `x / (1 + x)` is nonpositive lies in `[-1, 0]`, and `x ≠ -1`. -/
 private theorem mem_Icc_of_div_nonpos {x : ℝ} (hx : 1 * x + 1 ≠ 0)
     (h : (1 * x + 0) / (1 * x + 1) ∈ Iic (0 : ℝ)) : x ∈ Icc (-1 : ℝ) 0 := by
-  have ht := div_mul_cancel₀ (1 * x + 0) hx
-  generalize (1 * x + 0) / (1 * x + 1) = t at *
-  have h0 : t ≤ 0 := h
-  have hxt : x * (1 - t) = t := by linear_combination (-1 : ℝ) * ht
-  have hx1 : (x + 1) * (1 - t) = 1 := by linear_combination hxt
-  constructor
-  · by_contra hlt
-    push Not at hlt
-    nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ -(x + 1)) (by linarith : (0 : ℝ) ≤ 1 - t)]
-  · by_contra hpos
-    push Not at hpos
-    nlinarith [mul_nonneg hpos.le (by linarith : (0 : ℝ) ≤ 1 - t)]
+  simp only [one_mul, add_zero, mem_Iic] at h hx
+  rcases hx.lt_or_gt with hlt | hgt
+  · exact absurd h (not_le.2 (div_pos_of_neg_of_neg (by linarith) hlt))
+  · exact ⟨by linarith, by linarith [(div_le_iff₀ hgt).1 h]⟩
 
 /-- A polynomial of degree exactly `D` rooted in `[-1, 0]` has Cayley transform
 `(1 - X)^D p (X / (1 - X))` rooted in `(-∞, 0]`. -/

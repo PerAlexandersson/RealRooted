@@ -522,14 +522,10 @@ theorem mvUpperHalfPlaneStable_iff_eval_diagonalProjection_ne_zero {n : ℕ}
     (hma : MvPolynomial.IsMultiaffine P) :
     MvUpperHalfPlaneStable P ↔
       ∀ w : ℂ, 0 < w.im → (diagonalProjection n P).eval w ≠ 0 := by
-  constructor
-  · intro hP w hw
-    rw [eval_diagonalProjection]
-    exact hP _ fun _ => hw
-  · intro h
-    rw [← polarization_diagonalProjection hsym hma]
-    exact mvUpperHalfPlaneStable_polarization
-      (natDegree_diagonalProjection_le
-        ⟨P, (MvPolynomial.mem_degreeOfLE_iff_degreeOf P).2 hma⟩) h
+  refine ⟨fun hP w hw => (eval_diagonalProjection n P w) ▸ hP _ fun _ => hw, fun h => ?_⟩
+  rw [← polarization_diagonalProjection hsym hma]
+  exact mvUpperHalfPlaneStable_polarization
+    (natDegree_diagonalProjection_le
+      ⟨P, (MvPolynomial.mem_degreeOfLE_iff_degreeOf P).2 hma⟩) h
 
 end RealRooted

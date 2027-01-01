@@ -90,13 +90,8 @@ private theorem mul_geomRatio_mono {β : ℝ} (hβ : 0 < β) {k n : ℕ} (hkn : 
   induction n, hkn using Nat.le_induction with
   | base => exact le_rfl
   | succ n _ ih =>
-    rw [geomRatio_succ]
     have h0 := geomRatio_pos hβ n
-    have he : ((n + 1 : ℕ) : ℝ) * ((ascPochhammer ℝ n).eval β / (n.factorial : ℝ) *
-        ((β + n) / (n + 1))) = (ascPochhammer ℝ n).eval β / (n.factorial : ℝ) * (β + n) := by
-      push_cast
-      field_simp
-    rw [he]
+    rw [geomRatio_succ, Nat.cast_succ, mul_left_comm, mul_div_cancel₀ _ (by positivity)]
     nlinarith
 
 /-- **Bound (4) of issue #2370.** With `r_k = (β)_k / k!`, for `0 < β ≤ 1` and `1 ≤ k ≤ n`,

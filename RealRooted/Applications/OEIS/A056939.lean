@@ -111,12 +111,8 @@ private lemma modelCoeff_factor {n k : ℕ} (hk : k ≤ n) :
       ((n : ℝ) + 4 - k) * ((n : ℝ) + 3 - k) ^ 2 *
         ((n : ℝ) + 2 - k) ^ 2 * ((n : ℝ) + 1 - k) *
           commonFactor n k := by
-  rw [modelCoeff, commonFactor]
-  rw [show n + 1 - k = (n - k) + 1 by lia,
-    show n + 2 - k = (n - k) + 1 + 1 by lia,
-    show n + 3 - k = (n - k) + 1 + 1 + 1 by lia,
-    show n + 4 - k = (n - k) + 1 + 1 + 1 + 1 by lia]
-  simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
+  simp only [modelCoeff, commonFactor, Nat.sub_add_comm hk, Nat.factorial_succ, Nat.cast_mul,
+    Nat.cast_add, Nat.cast_one]
   field_simp
   rw [Nat.cast_sub hk]
   ring

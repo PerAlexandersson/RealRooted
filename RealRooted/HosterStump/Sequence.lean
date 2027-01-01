@@ -111,12 +111,9 @@ private theorem lowerPartialSums_getD (fs : List ℝ[X]) (k : ℕ) (hk : k < fs.
     cases k with
     | zero => simp [lowerPartialSums]
     | succ k =>
-      have hk' : k < fs.length := by simpa using hk
-      have hk'' : k < (lowerPartialSums fs).length := by rwa [lowerPartialSums_length]
+      have ih := ih k (Nat.lt_of_succ_lt_succ hk)
       rw [Finset.sum_range_succ' _ (k + 1)]
-      simp only [lowerPartialSums, List.getD_cons_succ, List.getD_cons_zero]
-      rw [List.getD_eq_getElem _ _ (by simpa using hk''), List.getElem_map,
-        ← List.getD_eq_getElem _ _ hk'', ih k hk', add_comm]
+      simp_all [lowerPartialSums, List.getD_eq_getElem?_getD, lowerPartialSums_length, add_comm]
 
 private theorem lowerPartialSums_append_singleton (l : List ℝ[X]) (a : ℝ[X]) :
     lowerPartialSums (l ++ [a]) = lowerPartialSums l ++ [l.sum + a] := by

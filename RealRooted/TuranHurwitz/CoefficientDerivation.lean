@@ -44,11 +44,8 @@ theorem map_subst_algebraHom {R A B : Type*} [CommRing R] [CommRing A] [CommRing
   change MvPowerSeries.map φ.toRingHom (f.subst g) = _
   rw [← subst_map_algebraMap f g hg, PowerSeries.map_subst hg]
   have hφ : (f.map (algebraMap R A)).map φ.toRingHom =
-      f.map (algebraMap R B) := by
-    apply PowerSeries.ext
-    intro n
-    simp only [PowerSeries.coeff_map]
-    exact φ.commutes _
+      f.map (algebraMap R B) :=
+    PowerSeries.ext fun n => φ.commutes _
   rw [hφ, subst_map_algebraMap _ _ (hg.map φ.toRingHom)]
   rfl
 

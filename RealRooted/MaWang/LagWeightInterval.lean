@@ -58,13 +58,8 @@ theorem lt_lagWeightThreshold_iff {f G : ℝ[X]} (hf : f ≠ 0) (s : ℝ) :
   classical
   simp only [lagWeightThreshold, Finset.lt_inf_iff (WithTop.coe_lt_top s),
     Multiset.mem_toFinset, mem_roots hf]
-  constructor
-  · intro h r hr ha
-    simpa only [ite_eq_left ha, WithTop.coe_lt_coe] using h r hr
-  · intro h r hr
-    split_ifs with ha
-    · exact WithTop.coe_lt_coe.mpr (h r hr ha)
-    · exact WithTop.coe_lt_top s
+  refine forall₂_congr fun r hr => ?_
+  split_ifs with ha <;> simp [ha]
 
 /-- No positive lag ratio means that there is no finite upper bound. -/
 theorem lagWeightThreshold_eq_top_iff {f G : ℝ[X]} (hf : f ≠ 0) :

@@ -315,15 +315,12 @@ private lemma mem_vertices_comp_iff {s v t w : V} (p₁ : ArrowWalk Q s v) (p₂
   rw [ArrowWalk.vertices_comp, List.mem_append]
   have hend : p₁.vertices.dropLast ++ [v] = p₁.vertices :=
     @_root_.Quiver.Path.dropLast_append_end_eq V ⟨Q⟩ s v p₁
-  constructor
-  · rintro (hw | hw)
-    · left; rw [← hend]; exact List.mem_append_left _ hw
-    · exact Or.inr hw
-  · rintro (hw | hw)
-    · rw [← hend, List.mem_append, List.mem_singleton] at hw
-      exact hw.elim Or.inl fun hwv ↦
-        Or.inr (hwv ▸ @_root_.Quiver.Path.start_mem_vertices V ⟨Q⟩ v t p₂)
-    · exact Or.inr hw
+  conv_rhs => rw [← hend, List.mem_append, List.mem_singleton]
+  refine ⟨Or.imp_left Or.inl, ?_⟩
+  rintro ((hw | rfl) | hw)
+  · exact Or.inl hw
+  · exact Or.inr (@_root_.Quiver.Path.start_mem_vertices V ⟨Q⟩ _ t p₂)
+  · exact Or.inr hw
 
 private lemma mem_vertices_splitPrefix_of_mem {s t v w : V} {p : ArrowWalk Q s t}
     (hv : v ∈ p.vertices) (hw : w ∈ (splitPrefix p hv).vertices) : w ∈ p.vertices :=

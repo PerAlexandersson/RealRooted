@@ -118,17 +118,13 @@ def morrisElementarySubmodule (q N : ℕ) :
 theorem morrisElementary_mem_morrisDegreeSubmodule {q N n : ℕ}
     (mu : n.Partition) (hmu : mu.parts.card ≤ q) (hn : n ≤ N) :
     morrisElementary (R := ℝ) q mu ∈ morrisDegreeSubmodule q N := by
-  rw [morrisElementary,
-    esymmPart_conjugate_eq_msymm_add_lower mu hmu]
-  apply Submodule.add_mem
-  · exact msymm_mem_morrisDegreeSubmodule mu hmu hn
-  · apply Submodule.sum_mem
-    intro eta _
-    apply Submodule.smul_mem
-    by_cases hlen : eta.parts.card ≤ q
-    · exact msymm_mem_morrisDegreeSubmodule eta hlen hn
-    · rw [msymm_eq_zero_of_card_lt eta (by simpa using Nat.lt_of_not_ge hlen)]
-      exact Submodule.zero_mem _
+  rw [morrisElementary, esymmPart_conjugate_eq_msymm_add_lower mu hmu]
+  refine Submodule.add_mem _ (msymm_mem_morrisDegreeSubmodule mu hmu hn)
+    (Submodule.sum_mem _ fun eta _ => Submodule.smul_mem _ _ ?_)
+  by_cases hlen : eta.parts.card ≤ q
+  · exact msymm_mem_morrisDegreeSubmodule eta hlen hn
+  · rw [msymm_eq_zero_of_card_lt eta (by simpa using Nat.lt_of_not_ge hlen)]
+    exact Submodule.zero_mem _
 
 theorem morrisDegreeSubmodule_eq_elementary (q N : ℕ) :
     morrisDegreeSubmodule q N = morrisElementarySubmodule q N := by

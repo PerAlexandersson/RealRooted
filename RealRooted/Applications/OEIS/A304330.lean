@@ -38,17 +38,10 @@ def mOperator (p : ℝ[X]) : ℝ[X] :=
 
 theorem mOperator_eq_bidiagonalOperator (p : ℝ[X]) :
     mOperator p = bidiagonalOperator alpha beta p := by
-  rw [show alpha = fun k : ℕ => 1 + 1 * (k : ℝ) by
-    funext k
-    unfold alpha
-    ring,
-    show beta = fun k : ℕ => 6 + 4 * (k : ℝ) by
-      funext k
-      unfold beta
-      ring]
-  rw [bidiagonalOperator_affine_weights]
-  simp only [mOperator]
-  rw [map_one]
+  rw [show alpha = fun k : ℕ => 1 + 1 * (k : ℝ) from funext fun k => by simp [alpha, add_comm],
+    show beta = fun k : ℕ => 6 + 4 * (k : ℝ) from funext fun k => by simp [beta, add_comm],
+    bidiagonalOperator_affine_weights]
+  simp only [mOperator, map_one]
   ring
 
 /-- Differentiate a term of the binomial symbol with respect to its first variable. -/

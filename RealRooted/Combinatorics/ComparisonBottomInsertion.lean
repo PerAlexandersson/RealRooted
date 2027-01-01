@@ -393,14 +393,10 @@ theorem mem_comparisonBottomSupport_exceptional_pair_bounds
     (hbound : ∀ y ∈ comparisonBottomSupport w, y ≤ n)
     (hx : x ∈ comparisonBottomSupport (step 0 (step 1 w))) :
     1 ≤ x ∧ x ≤ n + 2 := by
-  rw [comparisonBottomSupport_exceptional_pair hw,
-    Finset.mem_insert] at hx
-  rcases hx with rfl | hx
+  rw [comparisonBottomSupport_exceptional_pair hw, Finset.mem_insert, Finset.mem_map] at hx
+  rcases hx with rfl | ⟨y, hy, rfl⟩
   · lia
-  · rw [Finset.mem_map] at hx
-    obtain ⟨y, hy, hxy⟩ := hx
-    change y + 2 = x at hxy
-    subst x
+  · change 1 ≤ y + 2 ∧ y + 2 ≤ n + 2
     constructor <;> lia [hbound y hy]
 
 /-- The comparison-bottom monomial of an exceptional pair is the shifted old

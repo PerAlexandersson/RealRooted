@@ -261,17 +261,11 @@ lemma isRealRooted_comp_C_mul_X
 private lemma listAlternates_reverse_map_one_sub {ss rs : List ℝ}
     (hlen : ss.length = rs.length) (halt : ListAlternates ss rs) :
     ListAlternates (rs.reverse.map (1 - ·)) (ss.reverse.map (1 - ·)) := by
-  apply listAlternates_of_interleaves_of_length
-  · simp [hlen]
-  have hold : List.Interleaves (· ≤ ·) rs ss :=
-    interleaves_of_listAlternates_of_length hlen halt
-  have hreverse :
-      List.Interleaves (fun a b : ℝ => b ≤ a) ss.reverse rs.reverse := by
-    apply (List.interleaves_reverse_reverse_of_length_eq_length hlen).2
-    simpa [Function.swap] using hold
-  exact List.Interleaves.map hreverse (fun x : ℝ ↦ 1 - x) (by
-    intro a b hab
-    linarith)
+  refine listAlternates_of_interleaves_of_length (by simp [hlen]) ?_
+  refine List.Interleaves.map (r := fun a b : ℝ ↦ b ≤ a) ?_ (fun x : ℝ ↦ 1 - x)
+    fun a b hab ↦ by linarith
+  refine (List.interleaves_reverse_reverse_of_length_eq_length hlen).2 ?_
+  simpa [Function.swap] using interleaves_of_listAlternates_of_length hlen halt
 
 private lemma roots_comp_one_sub_X (p : ℝ[X]) :
     (p.comp (1 - X)).roots = p.roots.map (1 - ·) := by

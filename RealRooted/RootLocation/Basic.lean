@@ -105,17 +105,14 @@ protected theorem X (h0 : (0 : ℝ) ∈ S) : IsRealRootedIn S (X : ℝ[X]) := by
 theorem mul_iff : IsRealRootedIn S (p * q) ↔ IsRealRootedIn S p ∧ IsRealRootedIn S q := by
   constructor
   · rintro ⟨hpq, hs, hr⟩
-    have hp : p ≠ 0 := left_ne_zero_of_mul hpq
-    have hq : q ≠ 0 := right_ne_zero_of_mul hpq
-    have hs' := (splits_mul hp hq).1 hs
-    rw [roots_mul hpq] at hr
-    exact ⟨⟨hp, hs'.1, fun r h => hr r (Multiset.mem_add.2 (Or.inl h))⟩,
-      ⟨hq, hs'.2, fun r h => hr r (Multiset.mem_add.2 (Or.inr h))⟩⟩
-  · rintro ⟨⟨hp, hps, hpr⟩, ⟨hq, hqs, hqr⟩⟩
-    refine ⟨mul_ne_zero hp hq, hps.mul hqs, fun r hr => ?_⟩
-    rw [roots_mul (mul_ne_zero hp hq)] at hr
-    rcases Multiset.mem_add.1 hr with h | h
-    exacts [hpr r h, hqr r h]
+    obtain ⟨hp, hq⟩ := mul_ne_zero_iff.1 hpq
+    obtain ⟨hs1, hs2⟩ := (splits_mul hp hq).1 hs
+    simp only [roots_mul hpq, Multiset.mem_add, or_imp, forall_and] at hr
+    exact ⟨⟨hp, hs1, hr.1⟩, hq, hs2, hr.2⟩
+  · rintro ⟨⟨hp, hps, hpr⟩, hq, hqs, hqr⟩
+    refine ⟨mul_ne_zero hp hq, hps.mul hqs, ?_⟩
+    simp only [roots_mul (mul_ne_zero hp hq), Multiset.mem_add, or_imp, forall_and]
+    exact ⟨hpr, hqr⟩
 
 /-- A product of polynomials rooted in `S` is rooted in `S`. -/
 protected theorem mul (hp : IsRealRootedIn S p) (hq : IsRealRootedIn S q) :

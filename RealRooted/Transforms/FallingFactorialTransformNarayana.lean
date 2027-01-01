@@ -83,18 +83,13 @@ private theorem model_succ (α : ℝ) (n : ℕ) :
 
 private theorem model_shift (α : ℝ) (n : ℕ) :
     (model α (n + 1)).comp (X - 1) = (X + C (α - 1)) * model α n := by
-  rw [model, ascPochhammer_succ_left, mul_comp, X_comp, comp_assoc]
   have h1 : (X + C α : ℝ[X]).comp (X - 1) = X + C (α - 1) := by
-    simp only [add_comp, X_comp, C_comp, map_sub, map_one]
+    rw [add_comp, X_comp, C_comp, map_sub, map_one]
     ring
-  have h2 : (X + 1 : ℝ[X]).comp (X + C α) = X + C (α + 1) := by
-    simp only [add_comp, X_comp, one_comp, map_add, map_one]
+  have h2 : (X + 1 : ℝ[X]).comp (X + C (α - 1)) = X + C α := by
+    rw [add_comp, X_comp, one_comp, map_sub, map_one]
     ring
-  rw [h2, mul_comp, comp_assoc, h1]
-  have h3 : (X + C (α + 1) : ℝ[X]).comp (X - 1) = X + C α := by
-    simp only [add_comp, X_comp, C_comp, map_add, map_one, one_comp]
-    ring
-  rw [h3, model]
+  rw [model, comp_assoc, h1, ascPochhammer_succ_left, mul_comp, X_comp, comp_assoc, h2, model]
 
 private theorem model_step {α : ℝ} (hα : 0 < α) (n : ℕ) :
     model α (n + 2) = C (((n : ℝ) + 2 * α)⁻¹) *

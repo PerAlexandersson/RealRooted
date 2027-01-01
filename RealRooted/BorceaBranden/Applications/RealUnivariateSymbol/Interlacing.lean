@@ -48,13 +48,10 @@ theorem linearMap_allComboRealRooted_of_finiteSymbol_stable
     (hpdeg : p.natDegree ≤ d) (hqdeg : q.natDegree ≤ d)
     (hall : AllComboRealRooted p q) :
     AllComboRealRooted (T p) (T q) := by
-  apply allComboRealRooted_map_of_pencil hall
-  intro a b hab
-  apply linearMap_splits_of_finiteSymbol_stable hSymbol
-  · exact (Polynomial.natDegree_add_le _ _).trans (max_le
-      ((Polynomial.natDegree_C_mul_le a p).trans hpdeg)
-      ((Polynomial.natDegree_C_mul_le b q).trans hqdeg))
-  · exact hab.2
+  refine allComboRealRooted_map_of_pencil hall fun a b hab =>
+    linearMap_splits_of_finiteSymbol_stable hSymbol
+      (natDegree_add_le_of_degree_le ((natDegree_C_mul_le a p).trans hpdeg)
+        ((natDegree_C_mul_le b q).trans hqdeg)) hab.2
 
 /-- A stable finite symbol preserves an interlacing pair up to the order and
 zero ambiguities recorded by `Interl`. -/

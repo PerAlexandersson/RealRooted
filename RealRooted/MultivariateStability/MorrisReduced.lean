@@ -465,16 +465,8 @@ theorem mul_succ_eq_two_mul_morrisHStarOrder_add (m : ℕ) :
     m * (m + 1) = 2 * morrisHStarOrder m + 2 * morrisReducedHalfDeg m := by
   rw [morrisHStarOrder, morrisReducedHalfDeg]
   obtain ⟨r, rfl | rfl⟩ := Nat.even_or_odd' m
-  · have h1 : (2 * r + 1) ^ 2 = 4 * (r * r + r) + 1 := by ring
-    have h2 : (2 * r) ^ 2 = 4 * (r * r) := by ring
-    have h3 : 2 * r * (2 * r + 1) = 4 * (r * r) + 2 * r := by ring
-    rw [h1, h2, h3]
-    lia
-  · have h1 : (2 * r + 1 + 1) ^ 2 = 4 * (r * r + 2 * r + 1) := by ring
-    have h2 : (2 * r + 1) ^ 2 = 4 * (r * r + r) + 1 := by ring
-    have h3 : (2 * r + 1) * (2 * r + 1 + 1) = 4 * (r * r) + 6 * r + 2 := by ring
-    rw [h1, h2, h3]
-    lia
+  · lia
+  · lia
 
 private theorem sum_range_sub_two_mul (m : ℕ) :
     ∑ i ∈ range m, (m - 2 * i) = (m + 1) ^ 2 / 4 := by

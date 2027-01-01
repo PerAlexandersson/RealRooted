@@ -75,12 +75,9 @@ theorem monic_pencil_splits_of_posCombo
     ∀ t : ℝ, 0 < t →
       ((X - C a) * (X - C b) + C t * ((X - C c) * (X - C d))).Splits := by
   intro t ht
-  have hcombo := hpc (lam := 1) (μ := t * A / B) one_pos (by positivity)
-  have key : C (1 : ℝ) * (C A * ((X - C a) * (X - C b)))
-        + C (t * A / B) * (C B * ((X - C c) * (X - C d)))
-      = C A * ((X - C a) * (X - C b) + C t * ((X - C c) * (X - C d))) := by grind
-  rw [key] at hcombo
-  exact (splits_C_mul_iff hA.ne' _).1 hcombo
+  refine (splits_C_mul_iff hA.ne' _).1 ?_
+  convert hpc (lam := 1) (μ := t * A / B) one_pos (by positivity) using 1
+  grind
 
 /-- If the monic pencil `(X - a) * (X - b) + t * (X - c) * (X - d)` splits for
 every `t > 0`, with `a ≤ b` and `c ≤ d`, then the roots are not separated:
