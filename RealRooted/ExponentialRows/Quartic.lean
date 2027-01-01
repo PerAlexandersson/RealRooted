@@ -74,14 +74,10 @@ theorem quartic_blockProduct_eq {a b c : ℝ} (hc : c ≠ 0)
       C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4 := by
   rw [blockProduct_eq]
   simp only [prod_range_succ, prod_range_zero, one_mul]
-  calc
-    C c * (X ^ 2 * ((X + C (quarticRoots a b c 0)) *
-        (X + C (quarticRoots a b c 1)))) =
-        C (c * (quarticRoots a b c 0 * quarticRoots a b c 1)) * X ^ 2 +
-          C (c * (quarticRoots a b c 0 + quarticRoots a b c 1)) * X ^ 3 + C c * X ^ 4 := by
-      simp only [map_add, map_mul]
-      ring
-    _ = _ := by rw [quarticRoots_sum a b c hc, quarticRoots_mul hc hdisc]
+  have hs := congrArg C (quarticRoots_sum a b c hc)
+  have hm := congrArg C (quarticRoots_mul hc hdisc)
+  simp only [map_add, map_mul] at hs hm
+  linear_combination X ^ 3 * hs + X ^ 2 * hm
 
 /-- Quartic exponential rows are nonzero and real-rooted for nonnegative discriminant.
 The degenerate case `a = 0` and equality in the discriminant bound are included. -/

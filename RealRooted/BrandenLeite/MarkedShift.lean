@@ -90,14 +90,11 @@ theorem regularizedLowerShift_pow_apply_self
   induction r with
   | zero => simp
   | succ r ih =>
-      rw [pow_succ,
-        Matrix.mul_apply_self_of_upper_zero
-          (regularizedLowerShift ε N ^ r) (regularizedLowerShift ε N)
-          (fun i j hij =>
-            regularizedLowerShift_pow_apply_eq_zero_of_lt ε N r hij)
-          (fun i j hij =>
-            regularizedLowerShift_apply_eq_zero_of_lt ε N hij),
-        ih, regularizedLowerShift_apply_self, pow_succ]
+      rw [pow_succ, Matrix.mul_apply_self_of_upper_zero (regularizedLowerShift ε N ^ r)
+          (regularizedLowerShift ε N)
+          (fun _ _ hij => regularizedLowerShift_pow_apply_eq_zero_of_lt ε N r hij)
+          (fun _ _ hij => regularizedLowerShift_apply_eq_zero_of_lt ε N hij), ih,
+        regularizedLowerShift_apply_self, pow_succ]
 
 /-- Powers of a nonnegative regularized shift are totally nonnegative. -/
 theorem regularizedLowerShift_pow_isTotallyNonneg

@@ -606,14 +606,11 @@ theorem rPolynomial_eval_mul_jPolynomial_derivative_pos_of_isRoot
     0 < (rPolynomial m ε d).eval x *
       (jPolynomial m ε).derivative.eval x := by
   have hJ_data := jPolynomial_intervalRootData m ε hm
-  have hJ_ne := hJ_data.ne_zero
-  obtain ⟨i, hi⟩ := exists_index_eq_of_mem_roots
+  obtain ⟨i, rfl⟩ := exists_index_eq_of_mem_roots
     (jPolynomialRoot m ε) hJ_data.strictMono_orderedRoot
-    (fun i => hJ_data.orderedRoot_isRoot i) hJ_ne hJ_data.natDegree_eq.le
-    x ((mem_roots hJ_ne).mpr hx)
-  rw [← hi]
-  exact rPolynomial_eval_mul_jPolynomial_derivative_pos
-    m ε d hm hd_pos hd i
+    (fun i => hJ_data.orderedRoot_isRoot i) hJ_data.ne_zero hJ_data.natDegree_eq.le
+    x ((mem_roots hJ_data.ne_zero).mpr hx)
+  exact rPolynomial_eval_mul_jPolynomial_derivative_pos m ε d hm hd_pos hd i
 
 end ToricContribution
 end ParkingFunctions

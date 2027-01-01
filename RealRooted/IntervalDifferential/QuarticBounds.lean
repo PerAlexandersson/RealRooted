@@ -116,14 +116,8 @@ theorem quartic_seed_scalar_bounds_of_disk (k p : ℝ)
         Complex.normSq c ≤ 13 / 3) :
     0 < 33 - 3 * k + p ∧ p < 45 / 2 ∧ 0 < 81 + 9 * k + p := by
   have hlow := quartic_quadratic_lower_bound_of_disk k p (-3) hroots
-  have hp := quartic_constant_abs_le_of_disk k p hroots
-  have hlast := quartic_quadratic_eval_nine_pos_of_disk k p hroots
-  constructor
-  · nlinarith
-  constructor
-  · have := (abs_le.mp hp).2
-    nlinarith
-  · exact hlast
+  have hp := (abs_le.mp (quartic_constant_abs_le_of_disk k p hroots)).2
+  exact ⟨by nlinarith, by nlinarith, quartic_quadratic_eval_nine_pos_of_disk k p hroots⟩
 
 /-- Every transformed quartic satisfying the actual complex disk condition
 has four simple roots strictly inside `(-1, 1)`. -/

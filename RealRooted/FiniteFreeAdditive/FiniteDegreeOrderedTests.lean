@@ -448,16 +448,12 @@ private theorem reflect_C_mul_X_add_one_pow_at_cap
     {N r : ℕ} (s : ℝ) (hrN : r ≤ N) :
     reflect N ((C s * X + 1) ^ r : ℝ[X]) =
       X ^ (N - r) * (X + C s) ^ r := by
-  calc
-    reflect N ((C s * X + 1) ^ r : ℝ[X]) =
-        reflect (r + (N - r)) (((C s * X + 1) ^ r) * 1) := by
-          rw [Nat.add_sub_of_le hrN, mul_one]
-    _ = reflect r ((C s * X + 1) ^ r) * reflect (N - r) 1 := by
-      rw [Polynomial.reflect_mul _ _
-        (natDegree_C_mul_X_add_one_pow_le r s) (by simp)]
-    _ = X ^ (N - r) * (X + C s) ^ r := by
-      rw [reflect_C_mul_X_add_one_pow, Polynomial.reflect_one]
-      ring
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hrN
+  have h := Polynomial.reflect_mul ((C s * X + 1) ^ r) (1 : ℝ[X])
+    (natDegree_C_mul_X_add_one_pow_le r s) (by simp : (1 : ℝ[X]).natDegree ≤ d)
+  rw [mul_one, Polynomial.reflect_one, reflect_C_mul_X_add_one_pow] at h
+  rw [h, Nat.add_sub_cancel_left]
+  ring
 
 /-- The monomial image of the explicit higher-order symbol is
 `X ^ (N - r) * (X + s) ^ r`. -/
