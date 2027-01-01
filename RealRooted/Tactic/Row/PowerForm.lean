@@ -22,6 +22,9 @@ multipliers are `A j n = α j n · q ^ (k - j)` for one linear `q` keeps the for
 most three) exactly from the computed rows; `powerFormInterlaces` proves the interlacing.  The
 form may start after a few rows (A128540: `P 0 = 1`, then `P m = m (1 + X) X ^ (m - 1)`); the
 theorems then apply to `m ↦ P (m + s)` and the first `s` rows are split off.
+
+Each side goal gets a fresh heartbeat clock capped by the allowance of the row-tactic call
+(`withRowHeartbeats`, after `ProofsOeis/Tactic/Heartbeat.lean` of real-rooted-oeis-proofs).
 -/
 
 public meta section
@@ -139,14 +142,15 @@ private def nPolyRealTerm (cs : Array Rat) (n : Ident) : TacticM Term := do
     acc ← `($(← ratTerm cs[i]!) + ($n : ℝ) * $acc)
   return acc
 
-/-- Run `tac` on the goal `g` with a fresh heartbeat budget; it must close `g`. -/
+/-- Run `tac` on the goal `g` with a fresh heartbeat budget, capped by the allowance of the
+row-tactic call; it must close `g`. -/
 private def closeFresh (g : MVarId) (tac : TacticM Unit) : TacticM Unit := do
   setGoals [g]
-  withCurrHeartbeats tac
+  withRowHeartbeats tac
   unless (← getGoals).isEmpty do throwError "rr_row_interlaces: goals remain"
 
 /-- Prove `Interlaces (P t) (P (t + 1))` for a recurrence with a power form.  Every side goal
-gets its own heartbeat budget. -/
+gets its own heartbeat budget, within the allowance of the call. -/
 def powerFormInterlaces (L : LinRecData) (pf : PowerForm) : TacticM Unit := withMainContext do
   let P := mkIdent L.P
   -- the rows before the form starts
