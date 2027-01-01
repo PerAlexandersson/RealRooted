@@ -1390,14 +1390,11 @@ theorem diagonalProjectionDegreeBoxGeneral_blockwisePolarization
     (p : MvPolynomial.degreeOfLE σ ℂ κ) :
     diagonalProjectionDegreeBoxGeneral κ
         (blockwisePolarizationDegreeBoxGeneral κ p) = p := by
-  change ((diagonalProjectionDegreeBoxGeneral κ).comp
-    (blockwisePolarizationDegreeBoxGeneral κ)) p =
-      (LinearMap.id : MvPolynomial.degreeOfLE σ ℂ κ →ₗ[ℂ] _) p
-  refine LinearMap.congr_fun ?_ p
-  apply (MvPolynomial.basisDegreeOfLE (R := ℂ) κ).ext
-  intro m
-  rw [LinearMap.comp_apply, LinearMap.id_apply]
-  exact diagonalProjectionDegreeBoxGeneral_blockwisePolarization_basis κ m
+  have h : (diagonalProjectionDegreeBoxGeneral κ).comp
+      (blockwisePolarizationDegreeBoxGeneral κ) = LinearMap.id :=
+    (MvPolynomial.basisDegreeOfLE (R := ℂ) κ).ext
+      (diagonalProjectionDegreeBoxGeneral_blockwisePolarization_basis κ)
+  exact LinearMap.congr_fun h p
 
 /-- Lift an operator on degree box `κ` to its multiaffine polarized source by
 precomposing with diagonal projection. -/

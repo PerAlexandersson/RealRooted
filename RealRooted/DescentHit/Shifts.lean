@@ -273,11 +273,8 @@ theorem eq_one_and_exists_of_zero_mem {a : List ℕ}
     a[k] = 1 ∧ ∃ M, ((a.take k ++ (a.drop (k + 1)).map (· - 1)).map (· + 1)).toFinset =
       Finset.Icc 1 M := by
   obtain ⟨hc, ⟨p, hP, hcp⟩, ⟨q, l, hQ, hq, hql⟩⟩ := chain_split_getElem h h1 hk
-  have key := mem_E (P := a.take k) hc hQ hq
-  rw [key, hP] at h0
-  refine ⟨by lia, max l (p + 1), ?_⟩
-  ext v
-  rw [List.mem_toFinset, Finset.mem_Icc, mem_map_succ, key, hP]
-  lia
+  refine ⟨?_, max l (p + 1), Finset.ext fun v ↦ ?_⟩ <;>
+    simp only [List.mem_toFinset, Finset.mem_Icc, mem_map_succ, mem_E (P := a.take k) hc hQ hq,
+      hP] at h0 ⊢ <;> lia
 
 end RealRooted.DescentHit

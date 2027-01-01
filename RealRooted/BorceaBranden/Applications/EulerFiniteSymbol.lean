@@ -67,11 +67,7 @@ theorem eulerAffineBidiagonalSymbol_eq (d : ℕ) (hd : 1 ≤ d) :
           MvPolynomial.C ((d + 1 : ℕ) : ℝ) * MvPolynomial.X 0 * MvPolynomial.X 1 +
           MvPolynomial.C ((d + 1 : ℕ) : ℝ) * MvPolynomial.X 0 +
           MvPolynomial.X 1) := by
-  have halpha : eulerAlphaWithConstant 1 = eulerAlpha := by
-    funext k
-    simp [eulerAlpha, eulerAlphaWithConstant]
-    ring
-  rw [← halpha]
+  rw [← show eulerAlphaWithConstant 1 = eulerAlpha from funext fun k => add_comm 1 (k : ℝ)]
   simpa using eulerAffineBidiagonalSymbolWithConstant_eq (1 : ℝ) d hd
 
 /-- The irreducible quadratic factor of the Euler bidiagonal symbol is stable.

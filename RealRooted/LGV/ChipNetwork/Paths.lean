@@ -173,16 +173,9 @@ theorem vertexAt_mem_vertices {v w : Vertex S N} (p : Quiver.Path v w)
 theorem eq_of_mem_vertices_of_stage_eq {v w x y : Vertex S N}
     (p : Quiver.Path v w) (hx : x ∈ p.vertices) (hy : y ∈ p.vertices)
     (hstage : stage x = stage y) : x = y := by
-  let Q : _root_.LGV.RankedQuiverNetwork ℕ (Vertex S N) Unit :=
-    { source := fun _ ↦ v
-      sink := fun _ ↦ w
-      rank := stageRank S N
-      rank_decreases := fun e ↦ stageRank_decreases e
-      edgeWeight := fun _ ↦ 0 }
-  apply Q.eq_of_mem_vertices_of_rank_eq p hx hy
-  simp only [Q, stageRank]
-  change x.1.val = y.1.val at hstage
-  rw [hstage]
+  refine (rankedNetwork (R := ℕ) (fun _ _ ↦ 0) (fun _ _ ↦ 0) (fun _ : Fin 1 ↦ v)
+    fun _ ↦ w).eq_of_mem_vertices_of_rank_eq p hx hy ?_
+  exact congrArg (S - ·) hstage
 
 /-- The path vertex at offset `r` lies at the corresponding absolute stage. -/
 theorem stage_vertexAt {v w : Vertex S N} (p : Quiver.Path v w)

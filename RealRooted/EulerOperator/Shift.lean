@@ -86,13 +86,9 @@ theorem eulerShift_injOn_natDegree_le
     Set.InjOn (eulerShift a) {p : R[X] | p.natDegree ≤ N} := by
   intro p hp q hq hpq
   ext k
-  by_cases hk : k ≤ N
-  · have hcoeff := congrArg (fun f : R[X] ↦ f.coeff k) hpq
-    simp only [coeff_eulerShift] at hcoeff
-    exact mul_left_cancel₀ (ha k hk) hcoeff
-  · have hNk : N < k := lt_of_not_ge hk
-    rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hp hNk),
-      coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hq hNk)]
+  obtain hk | hk := le_or_gt k N
+  · simpa [coeff_eulerShift, ha k hk] using congrArg (fun f : R[X] ↦ f.coeff k) hpq
+  · simp [coeff_eq_zero_of_natDegree_lt, hp.trans_lt hk, hq.trans_lt hk]
 
 /-- The shifted Euler operator is injective when none of its diagonal factors
 can vanish. -/
