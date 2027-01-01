@@ -213,16 +213,7 @@ private theorem eq_of_conjFactor {P : ℂ[X]} (hP : P.leadingCoeff ≠ 0) {t a c
     (h : ConjFactor P t a c u) (hz : P.eval z = t * z ^ 2) :
     z = a ∨ z = c ∨ z = u ∨ z = conj u := by
   have h0 := congrArg (eval z) h.1
-  simp only [eval_sub, eval_mul, eval_C, eval_pow, eval_X, hz, sub_self] at h0
-  rcases mul_eq_zero.1 h0.symm with h1 | h1
-  · exact absurd h1 hP
-  rcases mul_eq_zero.1 h1 with h1 | h1
-  · rcases mul_eq_zero.1 h1 with h1 | h1
-    · rcases mul_eq_zero.1 h1 with h1 | h1
-      · exact Or.inl (sub_eq_zero.1 h1)
-      · exact Or.inr (Or.inl (sub_eq_zero.1 h1))
-    · exact Or.inr (Or.inr (Or.inl (sub_eq_zero.1 h1)))
-  · exact Or.inr (Or.inr (Or.inr (sub_eq_zero.1 h1)))
+  simpa [hz, hP, sub_eq_zero, or_assoc] using h0.symm
 
 /-- In a `ConjFactor` configuration, `u` is the only root in the upper half plane. -/
 private theorem eq_of_conjFactor_of_im_pos {P : ℂ[X]} (hP : P.leadingCoeff ≠ 0) {t a c u z : ℂ}

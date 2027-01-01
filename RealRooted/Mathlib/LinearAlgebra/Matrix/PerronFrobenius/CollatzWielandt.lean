@@ -408,13 +408,10 @@ theorem eq_perron_root_of_positive_eigenvector
     (hr_pos : 0 < r)
     (h_eig : A *ᵥ v = r • v) :
     r = CollatzWielandt.perronRoot (A := A) := by
-  have h₁ : r ≤ CollatzWielandt.perronRoot (A := A) :=
-    CollatzWielandt.eigenvalue_le_perron_root_of_positive_eigenvector
-      (A := A) hA_nonneg hr_pos hv_pos h_eig
-  have h₂ : CollatzWielandt.perronRoot (A := A) ≤ r :=
-    CollatzWielandt.eigenvalue_is_ub_of_positive_eigenvector
-      hA_nonneg hr_pos hv_pos h_eig
-  exact le_antisymm h₁ h₂
+  exact le_antisymm
+    (CollatzWielandt.eigenvalue_le_perron_root_of_positive_eigenvector
+      (A := A) hA_nonneg hr_pos hv_pos h_eig)
+    (CollatzWielandt.eigenvalue_is_ub_of_positive_eigenvector hA_nonneg hr_pos hv_pos h_eig)
 
 omit [Nonempty n] in
 open scoped Classical in

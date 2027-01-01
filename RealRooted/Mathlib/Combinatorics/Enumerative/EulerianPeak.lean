@@ -125,13 +125,8 @@ private lemma des_cons (a : ℕ) (m : List ℕ) :
   | nil => simp [IsDes]
   | cons b m =>
     rw [List.descentSet_cons_cons]
-    have hd : _root_.Disjoint (if b < a then ({0} : Finset ℕ) else ∅)
-        ((b :: m).descentSet.map ⟨Nat.succ, Nat.succ_injective⟩) := by
-      split_ifs <;> simp [Finset.disjoint_left]
-    rw [Finset.card_union_of_disjoint hd, Finset.card_map]
-    have hdes : IsDes (a :: b :: m) 0 ↔ b < a := by simp [IsDes]
-    simp only [hdes]
-    split_ifs <;> simp
+    by_cases hba : b < a <;>
+      simp [hba, IsDes, add_comm]
 
 private lemma pk_cons (a : ℕ) (m : List ℕ) :
     (a :: m).peakSet.card = (if IsPk (a :: m) 1 then 1 else 0) +

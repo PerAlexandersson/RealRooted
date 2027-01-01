@@ -57,12 +57,9 @@ theorem endpoint_first_character_derivProductPowMap (hc0 : c 0 = 1)
       p.eval (g.eval e + c 1 * w.derivative.eval e * g.derivative.eval e) := by
   induction p using Polynomial.induction_on with
   | C a => simp [derivProductPowMap_C]
-  | add p q hp hq =>
-    simp only [map_add, eval_add] at *
-    linear_combination hp + hq
+  | add p q hp hq => simpa [mul_add, add_add_add_comm] using congrArg₂ (· + ·) hp hq
   | monomial n a ih =>
-    have hx : C a * X ^ (n + 1) = X * (C a * X ^ n) := by ring
-    rw [hx, derivProductPowMap_X_mul, endpoint_first_character_mul hc0 he, ih]
+    rw [pow_succ', mul_left_comm, derivProductPowMap_X_mul, endpoint_first_character_mul hc0 he, ih]
     simp only [eval_mul, eval_X]
 
 /-- The first endpoint derivative is a divided difference of source evaluations. -/

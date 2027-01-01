@@ -38,16 +38,11 @@ private theorem descFactorial_eq_mul_inv_ascPochhammer {n d k : ℕ}
     (hkd : k ≤ d) (hdn : d ≤ n) :
     (n.descFactorial k : ℝ) = (n.descFactorial d : ℝ) *
       ((ascPochhammer ℝ (d - k)).eval ((n - d + 1 : ℕ) : ℝ))⁻¹ := by
-  rw [ascPochhammer_nat_eq_natCast_descFactorial,
-    show n - d + 1 + (d - k) - 1 = n - k by lia]
-  have hne : ((n - k).descFactorial (d - k) : ℝ) ≠ 0 := by
-    exact_mod_cast (Nat.descFactorial_pos.mpr (by lia : d - k ≤ n - k)).ne'
-  have hmul : ((n - k).descFactorial (d - k) : ℝ) * n.descFactorial k =
-      n.descFactorial d := by
-    exact_mod_cast Nat.descFactorial_mul_descFactorial (n := n) (k := k) (m := d) hkd
-  rw [← div_eq_mul_inv]
-  apply (eq_div_iff hne).mpr
-  simpa only [mul_comm] using hmul
+  have hne : ((n - k).descFactorial (d - k) : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.2 (Nat.descFactorial_pos.2 (by lia)).ne'
+  rw [ascPochhammer_nat_eq_natCast_descFactorial, show n - d + 1 + (d - k) - 1 = n - k by lia,
+    ← div_eq_mul_inv, eq_div_iff hne, mul_comm]
+  exact_mod_cast Nat.descFactorial_mul_descFactorial hkd
 
 /-- Above the input degree, falling-factorial multiplication is a nonzero
 scalar times a reversal-conjugated reciprocal-Pochhammer transform. -/

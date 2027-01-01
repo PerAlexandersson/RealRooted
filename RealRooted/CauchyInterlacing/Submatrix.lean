@@ -63,15 +63,10 @@ theorem embedSubmatrix_dotProduct_self {d N : ℕ} (f : Fin d → Fin N)
     star (embedSubmatrix f x) ⬝ᵥ embedSubmatrix f x = star x ⬝ᵥ x := by
   simp only [dotProduct, Pi.star_apply]
   rw [sum_embedSubmatrix f hf]
-  · apply Finset.sum_congr rfl
-    intro i _
-    rw [embedSubmatrix_apply f hf]
+  · simp [embedSubmatrix_apply f hf]
   · intro j hj
     have hnot : ¬∃ i, f i = j := by simpa [Finset.mem_image] using hj
-    have hz : embedSubmatrix f x j = 0 := by
-      simpa [embedSubmatrix] using
-        (Function.extend_apply' x (0 : Fin N → 𝕜) j hnot)
-    simp [hz]
+    simp [embedSubmatrix, Function.extend_apply' x (0 : Fin N → 𝕜) j hnot]
 
 /-- The Rayleigh quotient of a principal submatrix agrees with that of the
 full matrix on a zero-extended vector. -/

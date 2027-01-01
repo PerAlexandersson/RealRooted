@@ -198,16 +198,12 @@ private theorem scaledReversal_coeff_eq_factorial_mul :
 
 private lemma divFactorial_scaledReversal_eq_reflect (n : ℕ) :
     divFactorial (scaledReversal n) = Polynomial.reflect n (polynomial n) := by
-  apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
-  intro k
+  ext k
   rw [coeff_divFactorial, Polynomial.coeff_reflect]
-  by_cases hk : k ≤ n
+  rcases le_or_gt k n with hk | hkn
   · rw [Polynomial.revAt_le hk, scaledReversal_coeff_eq_factorial_mul n k hk]
-    have hfac : (Nat.factorial k : ℝ) ≠ 0 := by positivity
-    simp_all
-  · have hkn : n < k := by lia
-    rw [Polynomial.revAt_eq_self_of_lt hkn,
-      (scaledReversal_top_and_above n).2 k hkn,
+    simp [Nat.factorial_ne_zero]
+  · rw [Polynomial.revAt_eq_self_of_lt hkn, (scaledReversal_top_and_above n).2 k hkn,
       (coeff_invariant n).2.2.1 k hkn]
     simp
 

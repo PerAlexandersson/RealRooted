@@ -112,17 +112,13 @@ private theorem assocProduct_assoc' (ha : 0 < a) (hw : w.natDegree ≤ 2) (hA : 
 private theorem derivProductPow_two_mul (ha : 0 < a) (hw : w.natDegree ≤ 2) (hA : 0 ≤ w.coeff 2)
     (m : ℕ) : derivProductPow w (assocCoeff a (w.coeff 2)) q (2 * m) =
       derivProductPow w (assocCoeff a (w.coeff 2)) (assocProduct a w q q) m := by
-  have hc0 := assocCoeff_zero a (w.coeff 2)
   have hassoc := assocProduct_assoc' ha hw hA
-  have h2 : derivProductPow w (assocCoeff a (w.coeff 2)) q 2 = assocProduct a w q q := by
-    rw [derivProductPow_succ, derivProductPow_succ, derivProductPow_zero,
-      derivProduct_one_right_of_zero_eq_one hc0]
-    rfl
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [show 2 * (m + 1) = 2 + 2 * m by ring, derivProductPow_add hc0 hassoc, ih, h2,
-      derivProductPow_succ]
+    rw [show 2 * (m + 1) = 2 * m + 1 + 1 by ring, derivProductPow_succ, derivProductPow_succ,
+      ← hassoc, ih, derivProductPow_succ]
+    rfl
 
 /-- **Two-test criterion for product powers.**  For `q ≠ 0`, every product power `q^{⋆n}` is
 real-rooted if and only if both `q` and `q ⋆ q` are real-rooted. -/

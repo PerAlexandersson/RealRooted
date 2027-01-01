@@ -67,14 +67,9 @@ theorem endpointGamma_roots {n : ℕ} (hn : n ≤ 9) {c : ℝ}
     (endpointGamma n c).natDegree = n / 2 ∧
       (endpointGamma n c).Splits ∧ (endpointGamma n c).roots.Nodup ∧
       ∀ r ∈ (endpointGamma n c).roots, r < 0 := by
-  have hne : endpointGamma n c ≠ 0 := by
-    intro hz
-    have he := endpointGamma_coeff_zero hn c
-    rw [hz, coeff_zero] at he
-    linarith
-  obtain ⟨⟨hd, hs, hnd, hroots⟩, -⟩ :=
-    splits_nodup_ordered_roots_of_strict_sign_changes hne (endpointGamma_degree_le hn c)
-      (seedGrid n) (seedGrid_strictMono hn) (seedGrid_signs hn hc hc1)
+  obtain ⟨⟨hd, hs, hnd, hroots⟩, -⟩ := splits_nodup_ordered_roots_of_strict_sign_changes
+    (fun hz ↦ hc.ne (by simpa [hz] using endpointGamma_coeff_zero hn c))
+    (endpointGamma_degree_le hn c) (seedGrid n) (seedGrid_strictMono hn) (seedGrid_signs hn hc hc1)
   exact ⟨hd, hs, hnd, fun r hr => (hroots r hr).2.trans_eq (seedGrid_last hn)⟩
 
 /-- Every corrected low-degree endpoint deformation has exactly its degree

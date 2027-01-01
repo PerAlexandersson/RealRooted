@@ -240,16 +240,13 @@ theorem derivProduct_coeff_eq_zero_of_assoc {w : ℝ[X]} {c : ℕ → ℝ} (hw :
     (hc0 : c 0 = 1) (hc1 : c 1 = 0)
     (hassoc : ∀ f g h, derivProduct w c (derivProduct w c f g) h =
       derivProduct w c f (derivProduct w c g h)) {j : ℕ} (hj : j ≠ 0) : c j = 0 := by
-  have hshift : ∀ k : ℕ, ((k : ℝ) + 1) * c (k + 1) = 0 := by
-    apply eq_zero_of_derivProduct_derivative_eq_zero hw
-    intro f g
-    have he := hassoc X f g
-    simp only [derivProduct_X_left hc0, hc1, C_0, zero_mul, add_zero] at he
-    have hd := derivProduct_X_mul_sub (w := w) (c := c) f g
-    rw [he, sub_self] at hd
-    exact (mul_eq_zero.mp hd.symm).resolve_left hw
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
-  exact (mul_eq_zero.mp (hshift k)).resolve_left (by positivity)
+  refine (mul_eq_zero.mp (?_ : ((k : ℝ) + 1) * c (k + 1) = 0)).resolve_left (by positivity)
+  refine eq_zero_of_derivProduct_derivative_eq_zero
+    (d := fun k : ℕ => ((k : ℝ) + 1) * c (k + 1)) hw (fun f g => ?_) k
+  exact (mul_eq_zero.mp ((derivProduct_X_mul_sub f g).symm.trans (sub_eq_zero.2 (by
+    simpa only [derivProduct_X_left hc0, hc1, C_0, zero_mul, add_zero]
+      using hassoc X f g)))).resolve_left hw
 
 /-- A zero weight gives ordinary multiplication, independently of all higher weights. -/
 theorem derivProduct_zero_weight {c : ℕ → ℝ} (hc0 : c 0 = 1) (f g : ℝ[X]) :

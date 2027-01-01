@@ -172,11 +172,8 @@ theorem derivative_derivative_hyperbolicKernel (d : ℝ) :
       PowerSeries.C (C (d * (d + 1))) * Z ^ 2 *
         PowerSeries.derivative sinhSquarePolynomialSeries ^ 2 * hyperbolicKernel (d + 2) := by
   let : Algebra ℝ[X] (PowerSeries ℝ[X]) := MvPowerSeries.instAlgebra
-  rw [derivative_hyperbolicKernel, PowerSeries.derivative.leibniz,
-    PowerSeries.derivative.leibniz, PowerSeries.derivative.leibniz,
-    PowerSeries.derivative_C, PowerSeries.derivative_C, derivative_hyperbolicKernel]
-  rw [show d + 1 + 1 = d + 2 by ring]
-  simp only [smul_eq_mul, map_mul, mul_zero, add_zero]
+  simp only [derivative_hyperbolicKernel, PowerSeries.derivative.leibniz,
+    PowerSeries.derivative_C, smul_eq_mul, map_mul, show d + 1 + 1 = d + 2 by ring]
   ring
 
 /-- EPDE holds in `ℝ[z]⟦t⟧`, with both derivatives interpreted formally. -/

@@ -194,31 +194,17 @@ private lemma delete_short_support (a n : ℕ) :
     Graph.deleteClosedNeighborSupport conflictGraph (support a (n + 4)) (short a) =
       support (a + 2) (n + 2) := by
   ext e
-  cases e with
-  | short i =>
-      simp only [Graph.deleteClosedNeighborSupport, mem_filter, mem_erase,
-        short_mem_support, conflictGraph_adj_short_short, ne_eq,
-        PathSquareEdge.short.injEq]
-      lia
-  | long i =>
-      simp only [Graph.deleteClosedNeighborSupport, mem_filter, mem_erase,
-        long_mem_support, conflictGraph_adj_short_long, ne_eq]
-      lia
+  cases e <;> simp only [Graph.deleteClosedNeighborSupport, mem_filter, mem_erase,
+    short_mem_support, long_mem_support, conflictGraph_adj_short_short,
+    conflictGraph_adj_short_long, ne_eq, PathSquareEdge.short.injEq] <;> lia
 
 private lemma delete_long_support (a n : ℕ) :
     Graph.deleteClosedNeighborSupport conflictGraph (support a (n + 4)) (long a) =
       insert (long (a + 1)) (support (a + 3) (n + 1)) := by
   ext e
-  cases e with
-  | short i =>
-      simp only [Graph.deleteClosedNeighborSupport, mem_filter, mem_erase,
-        short_mem_support, conflictGraph_adj_long_short, mem_insert, ne_eq]
-      lia
-  | long i =>
-      simp only [Graph.deleteClosedNeighborSupport, mem_filter, mem_erase,
-        long_mem_support, conflictGraph_adj_long_long, mem_insert,
-        PathSquareEdge.long.injEq, ne_eq]
-      lia
+  cases e <;> simp only [Graph.deleteClosedNeighborSupport, mem_filter, mem_erase,
+    short_mem_support, long_mem_support, conflictGraph_adj_long_short,
+    conflictGraph_adj_long_long, mem_insert, PathSquareEdge.long.injEq, ne_eq] <;> lia
 
 private lemma delete_second_long_support (a n : ℕ) :
     Graph.deleteClosedNeighborSupport conflictGraph

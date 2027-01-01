@@ -209,11 +209,7 @@ private lemma diag_pos_of_pd {n : ℕ} (R Q : Matrix (Fin n) (Fin n) ℝ) (d : F
     (hpos : R.PosDef) (k : Fin n) : 0 < d k := by
   have e2 : (Q *ᵥ Pi.single k 1) ᵥ* Q = Pi.single k 1 := by
     rw [← vecMul_transpose, vecMul_vecMul, hQ, vecMul_one]
-  have hne : Q *ᵥ Pi.single k (1:ℝ) ≠ 0 := by
-    intro h0
-    have := congrFun e2 k
-    rw [h0] at this
-    simp at this
+  have hne : Q *ᵥ Pi.single k (1:ℝ) ≠ 0 := fun h0 => by simpa [h0] using congrFun e2 k
   have h := hpos.dotProduct_mulVec_pos hne
   have e1 : Q * diagonal d * Qᵀ * Q = Q * diagonal d := by rw [mul_assoc, hQ, mul_one]
   rw [star_trivial, hR, mulVec_mulVec, e1, ← mulVec_mulVec, dotProduct_mulVec, e2] at h

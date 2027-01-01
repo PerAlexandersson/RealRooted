@@ -237,16 +237,7 @@ private theorem eq_of_factor4 {P : ℂ[X]} {t a w₀ w₁ w₂ w₃ z : ℂ} (ha
     (hf : P - C t * X ^ 2 = C a * ((X - C w₀) * (X - C w₁) * (X - C w₂) * (X - C w₃)))
     (hz : P.eval z = t * z ^ 2) : z = w₀ ∨ z = w₁ ∨ z = w₂ ∨ z = w₃ := by
   have h0 := congrArg (eval z) hf
-  simp only [eval_sub, eval_mul, eval_C, eval_pow, eval_X, hz, sub_self] at h0
-  rcases mul_eq_zero.1 h0.symm with h1 | h1
-  · exact absurd h1 ha
-  rcases mul_eq_zero.1 h1 with h1 | h1
-  · rcases mul_eq_zero.1 h1 with h1 | h1
-    · rcases mul_eq_zero.1 h1 with h1 | h1
-      · exact Or.inl (sub_eq_zero.1 h1)
-      · exact Or.inr (Or.inl (sub_eq_zero.1 h1))
-    · exact Or.inr (Or.inr (Or.inl (sub_eq_zero.1 h1)))
-  · exact Or.inr (Or.inr (Or.inr (sub_eq_zero.1 h1)))
+  simpa [hz, ha, sub_eq_zero, or_assoc] using h0.symm
 
 /-- The factors of a factorization of `P - t X²` are roots. -/
 private theorem eval_of_factor4 {P : ℂ[X]} {t a w₀ w₁ w₂ w₃ z : ℂ}

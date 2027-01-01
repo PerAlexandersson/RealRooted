@@ -154,12 +154,9 @@ private theorem enorm_cdf_sub_le_indicator {μ ν : Measure ℝ} [IsProbabilityM
   · rw [indicator_of_mem hs, Pi.one_apply, Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_le_one,
       abs_le]
     constructor <;> linarith [cdf_nonneg μ s, cdf_le_one μ s, cdf_nonneg ν s, cdf_le_one ν s]
-  · rcases not_and_or.1 hs with hs | hs
-    · rw [cdf_eq_zero_of_ae_mem_Icc hμ (not_le.1 hs), cdf_eq_zero_of_ae_mem_Icc hν (not_le.1 hs)]
-      simp
-    · rw [cdf_eq_one_of_ae_mem_Icc hμ (not_le.1 hs).le,
-        cdf_eq_one_of_ae_mem_Icc hν (not_le.1 hs).le]
-      simp
+  · rcases not_and_or.1 hs with hs | hs <;> rw [not_le] at hs
+    · simp [cdf_eq_zero_of_ae_mem_Icc hμ hs, cdf_eq_zero_of_ae_mem_Icc hν hs]
+    · simp [cdf_eq_one_of_ae_mem_Icc hμ hs.le, cdf_eq_one_of_ae_mem_Icc hν hs.le]
 
 private theorem measure_singleton_of_continuousAt {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {s : ℝ} (hs : ContinuousAt (cdf μ) s) : μ {s} = 0 := by

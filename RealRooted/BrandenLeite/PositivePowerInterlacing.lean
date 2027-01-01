@@ -42,14 +42,11 @@ theorem det_weightedDerivativeKernel_fin_pos_of_coeff_one_pos
     (n : ℕ) :
     0 < ((weightedDerivativeKernel κ (fun k => PowerSeries.coeff k B)).submatrix
       Fin.val Fin.val : Matrix (Fin n) (Fin n) ℝ).det := by
-  rw [Matrix.det_of_isLowerTriangular _
-    (weightedDerivativeKernel_isLowerTriangular_fin κ B hB n)]
-  apply Finset.prod_pos
-  intro i _
-  have hidx : i.val + 1 - i.val = 1 := by lia
-  simp only [Matrix.submatrix_apply, weightedDerivativeKernel,
-    show i.val ≤ i.val + 1 by lia, ite_true, hidx, Nat.cast_one, mul_one]
-  exact mul_pos (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) hκ) hB₁
+  rw [Matrix.det_of_isLowerTriangular _ (weightedDerivativeKernel_isLowerTriangular_fin κ B hB n)]
+  refine Finset.prod_pos fun i _ => ?_
+  simp only [Matrix.submatrix_apply, weightedDerivativeKernel, show i.val ≤ i.val + 1 by lia,
+    ite_true, show i.val + 1 - i.val = 1 by lia, Nat.cast_one, mul_one]
+  positivity
 
 /-- TN signed denominator and numerator kernels force consecutive canonical
 rows to interlace when the numerator has valuation one.

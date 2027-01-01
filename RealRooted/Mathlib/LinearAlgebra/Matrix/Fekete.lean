@@ -93,15 +93,9 @@ private lemma det_submatrix_one_pos {n : ℕ} {M : Matrix (Fin n) (Fin 1) ℝ}
       0 < (M.submatrix (fun a : Fin 1 ↦ ⟨i₀ + a.1, by lia⟩) id).det) :
     ∀ ⦃rows : Fin 1 → Fin n⦄, 0 < (M.submatrix rows id).det := by
   intro rows
-  have hi : (rows 0).1 + 1 ≤ n := (rows 0).2
-  have hmat : M.submatrix rows id =
-      M.submatrix (fun a : Fin 1 ↦ ⟨(rows 0).1 + a.1, by lia⟩) id := by
-    ext a b
-    have ha : a = 0 := Subsingleton.elim a 0
-    subst ha
-    simp
-  rw [hmat]
-  exact hcontig hi
+  convert hcontig (i₀ := (rows 0).1) (rows 0).2 using 2
+  ext a b
+  simp [Subsingleton.elim a 0]
 
 /-- Fekete's lemma for rectangular `n × k` real matrices: if every `(k - 1) × (k - 1)` minor on
 the first `k - 1` columns is strictly positive and every contiguous `k × k` minor is strictly

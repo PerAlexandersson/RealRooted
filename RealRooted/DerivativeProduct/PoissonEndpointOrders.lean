@@ -50,14 +50,10 @@ private theorem endpointCharacter_eq_add_of_vanishing (κ : ℝ)
     endpointCharacter κ m g =
       g.eval 0 + κ ^ m * ((derivative^[m]) g).eval 0 := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
-  rw [endpointCharacter, Finset.sum_range_succ, Finset.sum_range_succ']
-  have hs : ∑ k ∈ range n, (((n + 1).choose (k + 1) : ℝ) * κ ^ (k + 1) *
-      ((derivative^[k + 1]) g).eval 0) = 0 := by
-    apply Finset.sum_eq_zero
-    intro k hk
-    rw [hz (k + 1) (by lia) (by have := mem_range.mp hk; lia), mul_zero]
-  simp only [hs, zero_add, Nat.choose_zero_right, Nat.choose_self, Nat.cast_one,
-    pow_zero, one_mul, Function.iterate_zero, id_eq]
+  rw [endpointCharacter, Finset.sum_range_succ, Finset.sum_range_succ',
+    Finset.sum_eq_zero (s := range n) fun k hk ↦ ?_]
+  · simp
+  · rw [hz (k + 1) (by lia) (by have := mem_range.mp hk; lia), mul_zero]
 
 /-- If the kernel is flat through order `m-1`, a source vanishing at its endpoint level
 has zero derivatives below `m`, and its normalized `m`th derivative is evaluation at the

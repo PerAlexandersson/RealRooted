@@ -106,13 +106,10 @@ lemma descPoly_natDegree (n j : ℕ) (hn : n ≠ 0) :
   have hd : (descPoly n j).natDegree = j := by
     rw [descPoly, natDegree_comp, h1, descPochhammer_natDegree, mul_one]
   refine ⟨hd, ?_⟩
-  have := leadingCoeff_comp (p := descPochhammer ℝ j) (q := C (n : ℝ) * X)
-    (by rw [h1]; norm_num)
-  rw [leadingCoeff,
-    show ((descPochhammer ℝ j).comp (C (n : ℝ) * X)).natDegree = j from hd] at this
-  rw [descPoly, this, (monic_descPochhammer ℝ j).leadingCoeff, descPochhammer_natDegree,
-    leadingCoeff_C_mul_X]
-  simp
+  have := coeff_comp_degree_mul_degree (p := descPochhammer ℝ j) (q := C (n : ℝ) * X)
+    (h1.trans_ne one_ne_zero)
+  rwa [descPochhammer_natDegree, h1, mul_one, (monic_descPochhammer ℝ j).leadingCoeff,
+    leadingCoeff_C_mul_X, one_mul] at this
 
 lemma bernOp_descPoly (n j : ℕ) (hn : n ≠ 0) :
     bernOp n (descPoly n j) = C (n.descFactorial j : ℝ) * X ^ j := by
