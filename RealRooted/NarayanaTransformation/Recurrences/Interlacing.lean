@@ -68,7 +68,6 @@ theorem strictInterl_narayanaPolynomial_succ (m n : ℕ) :
       rw [eval_mul, eval_C]
       exact mul_nonpos_of_nonneg_of_nonpos (by positivity)
         (two_mul_sub_two_mul_sq_nonpos_of_nonpos (narayanaPolynomial_root_nonpos hr)))
-    (fun _ _ _ => by simp) (fun k => by simp only [natDegree_narayanaPolynomial])
-    (fun k r hr => narayanaPolynomial_no_common_root m (k + 1) r hr) n
+    (fun _ _ _ => by simp) (fun k => by simp only [natDegree_narayanaPolynomial]) n
 
 end RealRooted

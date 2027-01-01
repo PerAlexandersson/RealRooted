@@ -1,7 +1,6 @@
 module
 
 public import RealRooted.MaWang.CountBounds
-import RealRooted.WagnerRightSum.Sign
 import RealRooted.WagnerX.ListInterlacing
 public import RealRooted.Basic.Coefficients
 public import RealRooted.Basic.RootLists
@@ -182,15 +181,13 @@ lemma eval_mul_eval_nonpos_of_interlacing_consecutive {g : ℝ[X]}
   nlinarith [mul_nonpos_of_nonneg_of_nonpos (sq_nonneg g.leadingCoeff) this]
 
 /-- Strict IVT bridge: strictly opposite endpoint signs give a real root in the
-open interval. -/
+open interval.  This is `Polynomial.exists_isRoot_Ioo_of_eval_mul_neg` with the interval
+membership unfolded into two inequalities. -/
 lemma exists_isRoot_between_of_eval_mul_neg {p : ℝ[X]} {a b : ℝ}
     (hab : a < b) (hsign : p.eval a * p.eval b < 0) :
-    ∃ c, a < c ∧ c < b ∧ p.IsRoot c := by
-  obtain ⟨c, hac, hcb, hc_root⟩ :=
-    exists_isRoot_between_of_eval_mul_nonpos (le_of_lt hab) (le_of_lt hsign)
-  have hca : c ≠ a := fun h => by simp_all
-  have hcb' : c ≠ b := fun h => by simp_all
-  grind
+    ∃ c, a < c ∧ c < b ∧ p.IsRoot c :=
+  let ⟨c, hc, hroot⟩ := exists_isRoot_Ioo_of_eval_mul_neg hab hsign
+  ⟨c, hc.1, hc.2, hroot⟩
 
 end RealRooted.MaWang
 

@@ -128,8 +128,8 @@ theorem exists_comparison_root_lt_roots_of_pos
       (generalComparison κ a b v q).eval r0 < 0 := by
     rw [hG0]
     nlinarith [mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by linarith : 0 < 2 * κ) hr0neg) hprod]
-  obtain ⟨e, -, he2, heroot⟩ :=
-    MaWang.exists_isRoot_between_of_eval_mul_neg (p := generalComparison κ a b v q) hR hmul
+  obtain ⟨e, ⟨-, he2⟩, heroot⟩ :=
+    exists_isRoot_Ioo_of_eval_mul_neg (p := generalComparison κ a b v q) hR hmul
   refine ⟨e, heroot, fun r hr => ?_⟩
   rw [← hrs_eq] at hr
   rcases List.mem_cons.mp (Multiset.mem_coe.mp hr) with rfl | hr

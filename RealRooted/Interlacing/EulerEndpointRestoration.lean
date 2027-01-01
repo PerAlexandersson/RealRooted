@@ -42,10 +42,10 @@ private theorem exists_exterior_roots_of_reciprocal_endpoint_signs
     simpa [Multiset.countP_eq_zero.mpr fun r hr =>
       not_lt_of_ge (hmax r (isRoot_of_mem_roots hr))] using deriv_at_root_sign hs hg rmax hr
         (Multiset.count_eq_one_of_mem hgs.roots_nodup hr)
-  obtain ⟨u, hru, hus, hPu⟩ := MaWang.exists_isRoot_between_of_eval_mul_neg
+  obtain ⟨u, ⟨hru, hus⟩, hPu⟩ := exists_isRoot_Ioo_of_eval_mul_neg
     (hrootbound rmax hrmax) (mul_neg_of_pos_of_neg
       ((pos_iff_pos_of_mul_pos (hflux rmax hrmax)).mpr hdpos) hsmall)
-  obtain ⟨v, hsv, hv0, hPv⟩ := MaWang.exists_isRoot_between_of_eval_mul_neg
+  obtain ⟨v, ⟨hsv, hv0⟩, hPv⟩ := exists_isRoot_Ioo_of_eval_mul_neg
     (neg_neg_of_pos hs0) (mul_neg_of_neg_of_pos hsmall hP0)
   have hu0 : u < 0 := hus.trans (neg_neg_of_pos hs0)
   refine ⟨u, v, hru, hus.trans hsv, hv0, hPu, hPv, hinv hPrec hPu hu0.ne,

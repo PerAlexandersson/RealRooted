@@ -391,10 +391,10 @@ theorem insertionOperator_X_sub_C_data
   have h1 : F.eval 1 < 0 := by
     simpa [F, insertionOperator_eval_one] using
       mul_neg_of_neg_of_pos (sub_neg.mpr (sub_pos.mp hba)) (sub_pos.mpr hu.2)
-  obtain ⟨x, hx, hxu, hxr⟩ :=
-    exists_isRoot_between_of_eval_mul_neg hu.1 (mul_neg_of_neg_of_pos h0 hu')
-  obtain ⟨y, huy, hy, hyr⟩ :=
-    exists_isRoot_between_of_eval_mul_neg hu.2 (mul_neg_of_pos_of_neg hu' h1)
+  obtain ⟨x, ⟨hx, hxu⟩, hxr⟩ :=
+    exists_isRoot_Ioo_of_eval_mul_neg hu.1 (mul_neg_of_neg_of_pos h0 hu')
+  obtain ⟨y, ⟨huy, hy⟩, hyr⟩ :=
+    exists_isRoot_Ioo_of_eval_mul_neg hu.2 (mul_neg_of_pos_of_neg hu' h1)
   have hnd : (↑[x, y] : Multiset ℝ).Nodup := by simp [(hxu.trans huy).ne]
   have heq : F.roots = (↑[x, y] : Multiset ℝ) := by
     symm

@@ -238,7 +238,7 @@ theorem evenBinomPolyReal_add_exists_roots_in_tangent_intervals
     exact MaWang.exists_isRoot_between_of_eval_mul_neg hleft
       (mul_neg_of_signed_pos (hgridSign (j + 1) hj) (hgridSign j (by lia)) ⟨j, by lia⟩)
   · obtain ⟨R, hR, hRsign⟩ := exists_left_endpoint_sign hpdegree hplead (grid (d - 1))
-    obtain ⟨x, -, hx, hroot⟩ := MaWang.exists_isRoot_between_of_eval_mul_neg hR
+    obtain ⟨x, ⟨-, hx⟩, hroot⟩ := exists_isRoot_Ioo_of_eval_mul_neg hR
       (mul_neg_of_signed_pos hRsign (hgridSign (d - 1) (by lia)) ⟨d - 1, by lia⟩)
     exact ⟨x, hx, hroot⟩
 

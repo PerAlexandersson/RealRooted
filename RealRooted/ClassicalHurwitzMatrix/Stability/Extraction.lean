@@ -57,14 +57,10 @@ theorem natDegree_contract_two_divX_le_of_natDegree_le
 
 /-- Every real polynomial is the odd/even polynomial built from its canonical
 odd and even coefficient contractions. -/
+@[deprecated oddEvenPolynomial_oddPart_evenPart +typeChanged (since := "2027-01-01")]
 theorem oddEvenPolynomial_contract_divX_contract (p : ℝ[X]) :
     oddEvenPolynomial (Polynomial.contract 2 p.divX)
-      (Polynomial.contract 2 p) = p := by
-  ext n
-  rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
-  · rw [coeff_oddEvenPolynomial_even, Polynomial.coeff_contract (by decide),
-      mul_comm]
-  · rw [coeff_oddEvenPolynomial_odd, Polynomial.coeff_contract (by decide),
-      Polynomial.coeff_divX, mul_comm]
+      (Polynomial.contract 2 p) = p :=
+  oddEvenPolynomial_oddPart_evenPart p
 
 end RealRooted

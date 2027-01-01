@@ -59,7 +59,7 @@ theorem isHurwitzStable_of_hurwitz_isTotallyNonneg
   let odd := contract 2 p.divX
   let even := contract 2 p
   let c := routhCoefficient odd even
-  have heq : oddEvenPolynomial odd even = p := oddEvenPolynomial_contract_divX_contract p
+  have heq : oddEvenPolynomial odd even = p := oddEvenPolynomial_oddPart_evenPart p
   have ho : 0 < odd.coeff 0 := by simpa [odd, coeff_contract, coeff_divX] using hpone
   have he : 0 < even.coeff 0 := by simpa [even, coeff_contract] using hpzero
   obtain ⟨hqdeg, hqlead⟩ :=

@@ -126,10 +126,10 @@ lemma exists_two_isRoot_between_X_mul_sub_C_mul_of_left_roots_right_root_signs
       a < c₁ ∧ c₁ < y ∧ y < c₂ ∧ c₂ < b ∧
         (X * p - C μ * q).IsRoot c₁ ∧ (X * p - C μ * q).IsRoot c₂ := by
   have hfactor : 0 < -μ * y := mul_pos_of_neg_of_neg (by linarith) hy_neg
-  obtain ⟨c₁, hac₁, hc₁y, hc₁⟩ := exists_isRoot_between_of_eval_mul_neg hay (by
+  obtain ⟨c₁, ⟨hac₁, hc₁y⟩, hc₁⟩ := exists_isRoot_Ioo_of_eval_mul_neg hay (by
     rw [eval_X_mul_sub_C_mul_of_left_isRoot ha, eval_X_mul_sub_C_mul_of_right_isRoot hy]
     nlinarith)
-  obtain ⟨c₂, hyc₂, hc₂b, hc₂⟩ := exists_isRoot_between_of_eval_mul_neg hyb (by
+  obtain ⟨c₂, ⟨hyc₂, hc₂b⟩, hc₂⟩ := exists_isRoot_Ioo_of_eval_mul_neg hyb (by
     rw [eval_X_mul_sub_C_mul_of_right_isRoot hy, eval_X_mul_sub_C_mul_of_left_isRoot hb]
     nlinarith)
   exact ⟨c₁, c₂, hac₁, hc₁y, hyc₂, hc₂b, hc₁, hc₂⟩

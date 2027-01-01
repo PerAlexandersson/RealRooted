@@ -89,7 +89,7 @@ theorem strictInterl_of_isHurwitzStable_oddEvenPolynomial {p q : ℝ[X]}
   let odd : ℕ → ℝ[X] := fun k => contract 2 (G (s k)).divX
   let even : ℕ → ℝ[X] := fun k => contract 2 (G (s k))
   have hoddEven : ∀ k, oddEvenPolynomial (odd k) (even k) = G (s k) := fun k =>
-    oddEvenPolynomial_contract_divX_contract _
+    oddEvenPolynomial_oddPart_evenPart _
   have hnn : ∀ k, HasNonnegCoeffs (oddEvenPolynomial (odd k) (even k)) := fun k =>
     (hoddEven k).symm ▸ hasNonnegCoeffs_of_forall_coeff_pos (hcoeff k)
   have hinterl : ∀ k, StrictInterl (odd k) (even k) := by

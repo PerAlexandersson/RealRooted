@@ -71,8 +71,8 @@ theorem
   have hP_ne : P ≠ 0 := by simpa [P] using hno.xSub_ne_zero_of_left_root ha.isRoot hμ.ne'
   obtain ⟨hP_a_pos, hP_y_neg⟩ :=
     hpair.eval_xSub_pos_and_neg_of_left_largest_right_root_neg hno ha hy_mem hay hy_neg hμ
-  obtain ⟨c₁, hac₁, hc₁y, hc₁_root⟩ :=
-    exists_isRoot_between_of_eval_mul_neg (p := P) hay
+  obtain ⟨c₁, ⟨hac₁, hc₁y⟩, hc₁_root⟩ :=
+    exists_isRoot_Ioo_of_eval_mul_neg (p := P) hay
       (mul_neg_of_pos_of_neg hP_a_pos hP_y_neg)
   obtain ⟨c₂, hyc₂, hc₂_root⟩ :=
     exists_isRoot_ge_of_eval_nonpos_of_tendsto_atTop_atTop
@@ -215,8 +215,8 @@ theorem
   rcases lt_or_eq_of_le hy_nonpos with hy_neg | hy_zero
   · obtain ⟨hP_a_pos, hP_y_neg⟩ :=
       hpair.eval_xSub_pos_and_neg_of_left_largest_right_root_neg hno ha hy_mem hay hy_neg hμ
-    obtain ⟨c, hac, _hcy, hc_root⟩ :=
-      exists_isRoot_between_of_eval_mul_neg (p := P) hay
+    obtain ⟨c, ⟨hac, _hcy⟩, hc_root⟩ :=
+      exists_isRoot_Ioo_of_eval_mul_neg (p := P) hay
         (mul_neg_of_pos_of_neg hP_a_pos hP_y_neg)
     exact one_le_card_roots_filter_ge_of_isRoot hP_ne (le_of_lt hac) hc_root
   · subst y

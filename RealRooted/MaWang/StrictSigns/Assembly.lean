@@ -32,8 +32,8 @@ theorem exists_strictSignInterleaving {F : ℝ[X]} :
   | r₁ :: r₂ :: rest, hrs_sorted, hsign => by
       have hr₁r₂ : r₁ < r₂ := (List.rel_of_pairwise_cons hrs_sorted (by simp)).lt_of_ne fun h =>
         (hsign [] rfl).not_ge (by subst h; exact mul_self_nonneg _)
-      obtain ⟨u, hu₁, hu₂, hu_root⟩ :=
-        exists_isRoot_between_of_eval_mul_neg hr₁r₂ (by simpa using hsign [] rfl)
+      obtain ⟨u, ⟨hu₁, hu₂⟩, hu_root⟩ :=
+        exists_isRoot_Ioo_of_eval_mul_neg hr₁r₂ (by simpa using hsign [] rfl)
       obtain ⟨us, hl, hi, hr, hp⟩ := exists_strictSignInterleaving (F := F) (r₂ :: rest)
         (List.pairwise_cons.mp hrs_sorted).2 fun _ hEq => by grind
       refine ⟨u :: us, by simp [hl], ⟨hu₁.le, hu₂.le, hi⟩, ?_, ?_⟩ <;>

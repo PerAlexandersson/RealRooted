@@ -411,7 +411,7 @@ private lemma two_le_card_roots_filter_le_of_gap_signs
       (P.eval y < 0 ∧ 0 < P.eval a ∧ Odd upper)) :
     2 ≤ (P.roots.filter (fun x => x ≤ a)).card := by
   have hdeg : 0 < P.degree := natDegree_pos_iff_degree_pos.mp (by lia)
-  obtain ⟨c, hyc, hca, hc⟩ := exists_isRoot_between_of_eval_mul_neg hya (mul_neg_iff.2 (by tauto))
+  obtain ⟨c, ⟨hyc, hca⟩, hc⟩ := exists_isRoot_Ioo_of_eval_mul_neg hya (mul_neg_iff.2 (by tauto))
   obtain ⟨c₁, hc₁y, hc₁⟩ : ∃ c₁ ≤ y, P.IsRoot c₁ := hsign.elim
     (fun ⟨hy, _, heven⟩ => exists_isRoot_le_of_eval_nonneg_of_tendsto_atBot_atBot hy.le
       (tendsto_eval_atBot_atBot_of_neg_posLeadingCoeff_even hnegP_pos hdeg
@@ -493,7 +493,7 @@ theorem
       rcases hsign with ⟨hy, ha, _⟩ | ⟨hy, ha, _⟩
       · exact mul_neg_of_pos_of_neg hy ha
       · exact mul_neg_of_neg_of_pos hy ha
-    obtain ⟨c, _, hca, hc⟩ := exists_isRoot_between_of_eval_mul_neg hya hmul
+    obtain ⟨c, ⟨_, hca⟩, hc⟩ := exists_isRoot_Ioo_of_eval_mul_neg hya hmul
     exact one_le_card_roots_filter_le_of_isRoot hP_ne hca.le hc
   · subst y
     have hP_zero : P.IsRoot (0 : ℝ) := by simp [P, eval_X_mul_sub_C_mul_of_right_isRoot hy]
