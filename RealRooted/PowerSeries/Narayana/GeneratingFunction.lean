@@ -88,6 +88,12 @@ theorem series_eq : (series : PowerSeries (Polynomial A)) =
     at h
   linear_combination -h
 
+/-- The Narayana Lagrange equation has no other formal power-series solution. -/
+theorem eq_series_of_eq {T : PowerSeries (Polynomial A)}
+    (hT : T = X * (1 + T) * (1 + C Polynomial.X * T)) : T = series :=
+  eq_of_quadratic_eq_zero (1 - (1 + C Polynomial.X) * X) (C Polynomial.X * X) X _ _
+    (by simp) (by simp) (by linear_combination -hT) (by linear_combination -(series_eq (A := A)))
+
 /-- The selected Lagrange branch has zero constant coefficient. -/
 @[simp] theorem constantCoeff_series : constantCoeff (series : PowerSeries (Polynomial A)) = 0 :=
   constantCoeff_quadraticCatalan _ _ _ (by simp)

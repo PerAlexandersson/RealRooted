@@ -8,7 +8,6 @@ module
 import RealRooted.Mathlib.Combinatorics.Enumerative.InverseStatistics
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Mathlib.Data.Finset.Max
-import Mathlib.Data.Finset.Sort
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Ring
@@ -265,18 +264,18 @@ theorem avoids_p123_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
 example : (univ.filter fun σ : Equiv.Perm (Fin 4) => Avoids132 σ).card = 14 := by decide
 example : (univ.filter fun σ : Equiv.Perm (Fin 4) => Avoids123 σ).card = 14 := by decide
 
-/-! ### Auxiliary material: pattern avoidance for lists of distinct naturals -/
+/-! ### Pattern avoidance for lists of distinct naturals -/
 
 section Aux
 
 open scoped List
 
 /-- A list avoids the 3-letter "pattern" `R` if no length-3 sublist `[a, b, c]` satisfies `R`. -/
-private def LAvoids (R : ℕ → ℕ → ℕ → Prop) (l : List ℕ) : Prop :=
+def LAvoids (R : ℕ → ℕ → ℕ → Prop) (l : List ℕ) : Prop :=
   ∀ a b c, [a, b, c] <+ l → ¬ R a b c
 
 /-- The pattern 132. -/
-private def R132 : ℕ → ℕ → ℕ → Prop := fun a b c => a < c ∧ c < b
+def R132 : ℕ → ℕ → ℕ → Prop := fun a b c => a < c ∧ c < b
 
 /-- The pattern 123. -/
 private def R123 : ℕ → ℕ → ℕ → Prop := fun a b c => a < b ∧ b < c
@@ -288,7 +287,7 @@ private lemma LAvoids.mono {R} {l₁ l₂ : List ℕ} (h : l₁ <+ l₂)
 /-! #### From permutations of `Fin n` to lists -/
 
 /-- The one-line notation of a permutation, as a list of naturals. -/
-private def toL {n : ℕ} (σ : Equiv.Perm (Fin n)) : List ℕ := List.ofFn (fun i => (σ i : ℕ))
+def toL {n : ℕ} (σ : Equiv.Perm (Fin n)) : List ℕ := List.ofFn (fun i => (σ i : ℕ))
 
 /-- Shared core of `avoids132_iff` and `avoids123_iff`, for an arbitrary pattern `R`. -/
 private theorem avoids_pattern_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) (R : ℕ → ℕ → ℕ → Prop) :
@@ -300,7 +299,8 @@ private theorem avoids_pattern_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) (R : ℕ 
   · exact fun h i j k hij hjk ↦ h _ _ _ <|
       (triple_sublist_ofFn _ _ _ _).mpr ⟨i, j, k, hij, hjk, rfl, rfl, rfl⟩
 
-private theorem avoids132_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
+/-- `132`-avoidance of a permutation is `132`-avoidance of its one-line notation. -/
+theorem avoids132_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     Avoids132 σ ↔ LAvoids R132 (toL σ) :=
   avoids_pattern_iff σ R132
 
@@ -317,21 +317,24 @@ private lemma toL_perm {n : ℕ} (σ : Equiv.Perm (Fin n)) : toL σ ~ List.range
 
 open Classical in
 /-- The set of rearrangements of `L` satisfying `P`. -/
-private noncomputable def perms (P : List ℕ → Prop) (L : List ℕ) : Finset (List ℕ) :=
+noncomputable def perms (P : List ℕ → Prop) (L : List ℕ) : Finset (List ℕ) :=
   L.permutations.toFinset.filter P
 
-private lemma mem_perms {P : List ℕ → Prop} {L l : List ℕ} :
+/-- Membership in `perms P L`. -/
+lemma mem_perms {P : List ℕ → Prop} {L l : List ℕ} :
     l ∈ perms P L ↔ l ~ L ∧ P l := by
   classical
   simp [perms]
 
-private lemma perms_congr {P : List ℕ → Prop} {L L' : List ℕ} (h : L ~ L') :
+/-- `perms P L` only depends on `L` up to permutation. -/
+lemma perms_congr {P : List ℕ → Prop} {L L' : List ℕ} (h : L ~ L') :
     perms P L = perms P L' := by
   ext l
   simp only [mem_perms]
   exact ⟨fun ⟨a, b⟩ => ⟨a.trans h, b⟩, fun ⟨a, b⟩ => ⟨a.trans h.symm, b⟩⟩
 
-private theorem card_perm_filter {n : ℕ} (P : List ℕ → Prop)
+/-- Counting permutations of `Fin n` is counting the rearrangements of `List.range n`. -/
+theorem card_perm_filter {n : ℕ} (P : List ℕ → Prop)
     (Q : Equiv.Perm (Fin n) → Prop) [DecidablePred Q] (hPQ : ∀ σ, Q σ ↔ P (toL σ)) :
     (univ.filter Q).card = (perms P (List.range n)).card := by
   apply Finset.card_bij (fun σ _ => toL σ)
@@ -432,66 +435,64 @@ private theorem key132 (m : ℕ) (s : List ℕ) (hs : s.Pairwise (· < ·)) (hm 
         (fun b hb => hm b (List.mem_of_mem_take (hB.subset hb)))
         (fun a ha b hb => hBA b (hB.subset hb) a (hA.subset ha))⟩
 
-private theorem count132 : ∀ n (L : List ℕ), L.Nodup → L.length = n →
-    (perms (LAvoids R132) L).card = catalan n := by
+/-- **Simion–Schmidt decomposition**, weighted: a `132`-avoiding rearrangement of `m :: s`, where
+`m` exceeds every entry of the increasing list `s`, is uniquely `A ++ m :: B` with `A` and `B`
+`132`-avoiding rearrangements of `s.drop j` and `s.take j`. -/
+theorem sum_perms_cons_avoid132 {M : Type*} [AddCommMonoid M] (F : List ℕ → M) (m : ℕ)
+    (s : List ℕ) (hs : s.Pairwise (· < ·)) (hm : ∀ x ∈ s, x < m) :
+    ∑ l ∈ perms (LAvoids R132) (m :: s), F l = ∑ j ∈ Finset.range (s.length + 1),
+      ∑ A ∈ perms (LAvoids R132) (s.drop j), ∑ B ∈ perms (LAvoids R132) (s.take j),
+        F (A ++ m :: B) := by
+  let parts (j : ℕ) := perms (LAvoids R132) (s.drop j) ×ˢ perms (LAvoids R132) (s.take j)
+  have hset : perms (LAvoids R132) (m :: s) = ((Finset.range (s.length + 1)).sigma parts).image
+      (fun p => p.2.1 ++ m :: p.2.2) := by
+    ext l
+    rw [mem_perms, key132 m s hs hm l]
+    simp only [Finset.mem_image, Finset.mem_sigma, parts, Finset.mem_product, mem_perms,
+      Sigma.exists, Prod.exists, and_assoc]
+    grind
+  rw [hset, Finset.sum_image, Finset.sum_sigma]
+  · exact Finset.sum_congr rfl fun j _ => Finset.sum_product _ _ _
+  · rintro ⟨j, A, B⟩ h ⟨k, A', B'⟩ h' he
+    simp only [Finset.mem_coe, Finset.mem_sigma, Finset.mem_range, parts, Finset.mem_product,
+      mem_perms] at h h'
+    have ha : m ∉ A := fun e => lt_irrefl _ (hm m (List.mem_of_mem_drop (h.2.1.1.subset e)))
+    have hb : m ∉ B := fun e => lt_irrefl _ (hm m (List.mem_of_mem_take (h.2.2.1.subset e)))
+    obtain ⟨rfl, _, rfl⟩ := (List.append_cons_inj_of_notMem ha hb).mp
+      (show A ++ m :: B = A' ++ m :: B' from he)
+    have hl := h.2.1.1.length_eq.symm.trans h'.2.1.1.length_eq
+    rw [List.length_drop, List.length_drop] at hl
+    have : j = k := by lia
+    subst k
+    rfl
+
+private theorem count132 : ∀ n (s : List ℕ), s.Pairwise (· < ·) → s.length = n →
+    (perms (LAvoids R132) s).card = catalan n := by
   intro n
   induction n using Nat.strong_induction_on with
   | _ n ih =>
-    intro L hL hlen
+    intro s hs hlen
     rcases n with _ | n
     · obtain rfl := List.length_eq_zero_iff.mp hlen
       have h : LAvoids R132 [] := fun a b c h => by simp at h
       simp [perms, Finset.filter_singleton, h]
-    · have hne : L.toFinset.Nonempty := by rw [List.toFinset_nonempty_iff]; grind
-      set m := L.toFinset.max' hne
-      set s := (L.toFinset.erase m).sort (· ≤ ·)
-      have hmL : m ∈ L := List.mem_toFinset.mp (Finset.max'_mem _ _)
-      have hsnd : s.Nodup := Finset.sort_nodup _ _
-      have hs : s.Pairwise (· < ·) := (Finset.sortedLT_sort _).pairwise
-      have hmem (x) : x ∈ s ↔ x ≠ m ∧ x ∈ L := by simp [s]
-      have hm : ∀ x ∈ s, x < m := by
-        intro x hx
-        rw [hmem] at hx
-        exact lt_of_le_of_ne (Finset.le_max' _ _ (List.mem_toFinset.mpr hx.2)) hx.1
-      have hslen : s.length = n := by
-        rw [Finset.length_sort, Finset.card_erase_of_mem (Finset.max'_mem _ _),
-          List.toFinset_card_of_nodup hL, hlen]; rfl
-      have hLs : L ~ m :: s := by
-        rw [List.perm_ext_iff_of_nodup hL (List.nodup_cons.mpr ⟨by simp [s], hsnd⟩)]
-        intro a
-        rw [List.mem_cons, hmem]
-        grind
-      let parts (j : ℕ) := perms (LAvoids R132) (s.drop j) ×ˢ perms (LAvoids R132) (s.take j)
-      have hset : perms (LAvoids R132) L = ((Finset.range (s.length + 1)).sigma parts).image
-          (fun p => p.2.1 ++ m :: p.2.2) := by
-        ext l
-        rw [perms_congr hLs, mem_perms, key132 m s hs hm l]
-        simp only [Finset.mem_image, Finset.mem_sigma, parts, Finset.mem_product, mem_perms,
-          Sigma.exists, Prod.exists, and_assoc]
-        grind
-      rw [hset, Finset.card_image_of_injOn]
-      · rw [Finset.card_sigma, catalan_succ, ← Finset.sum_range
-          (fun i => catalan i * catalan (n - i)), hslen]
-        refine Finset.sum_congr rfl fun j hj => ?_
-        rw [Finset.mem_range] at hj
-        unfold parts
-        rw [Finset.card_product,
-          ih (n - j) (by lia) _ (hsnd.sublist (List.drop_sublist _ _))
-            (by rw [List.length_drop, hslen]),
-          ih j (by lia) _ (hsnd.sublist (List.take_sublist _ _))
-            (by rw [List.length_take, hslen]; lia), mul_comm]
-      · rintro ⟨j, A, B⟩ h ⟨k, A', B'⟩ h' he
-        simp only [Finset.mem_coe, Finset.mem_sigma, Finset.mem_range, parts,
-          Finset.mem_product, mem_perms] at h h'
-        have ha : m ∉ A := fun e => lt_irrefl _ (hm m (List.mem_of_mem_drop (h.2.1.1.subset e)))
-        have hb : m ∉ B := fun e => lt_irrefl _ (hm m (List.mem_of_mem_take (h.2.2.1.subset e)))
-        obtain ⟨rfl, _, rfl⟩ := (List.append_cons_inj_of_notMem ha hb).mp
-          (show A ++ m :: B = A' ++ m :: B' from he)
-        have hl := h.2.1.1.length_eq.symm.trans h'.2.1.1.length_eq
-        rw [List.length_drop, List.length_drop] at hl
-        have : j = k := by lia
-        subst k
-        rfl
+    · have hne : s ≠ [] := by rintro rfl; simp at hlen
+      have he := List.dropLast_append_getLast hne
+      have hp : s ~ s.getLast hne :: s.dropLast := by
+        have := List.perm_append_comm (l₁ := s.dropLast) (l₂ := [s.getLast hne])
+        rwa [he, List.singleton_append] at this
+      have hslen : s.dropLast.length = n := by simp [hlen]
+      rw [← he, List.pairwise_append] at hs
+      rw [perms_congr hp, Finset.card_eq_sum_ones, sum_perms_cons_avoid132 _ _ _ hs.1
+          fun x hx => hs.2.2 x hx _ (List.mem_singleton_self _),
+        catalan_succ, ← Finset.sum_range (fun i => catalan i * catalan (n - i)), hslen]
+      refine Finset.sum_congr rfl fun j hj => ?_
+      rw [Finset.mem_range] at hj
+      simp only [Finset.sum_const, smul_eq_mul, mul_one]
+      rw [ih (n - j) (by lia) _ (hs.1.sublist (List.drop_sublist _ _))
+          (by rw [List.length_drop, hslen]),
+        ih j (by lia) _ (hs.1.sublist (List.take_sublist _ _))
+          (by rw [List.length_take, hslen]; lia), mul_comm]
 
 /-! #### A common refined recursion for 123- and 132-avoiders -/
 
@@ -766,7 +767,7 @@ private theorem count123_range (n : ℕ) :
     (perms (LAvoids R123) (List.range n)).card = catalan n := by
   rw [perms_range_123, count123_G n _ n List.nodup_range List.length_range, cnt_range,
     ← cnt_range n, ← count132_G n _ n List.nodup_range List.length_range, ← perms_range_132,
-    count132 n _ List.nodup_range List.length_range]
+    count132 n _ List.pairwise_lt_range List.length_range]
 
 end Aux
 
@@ -776,7 +777,7 @@ of the right block, both 132-avoiding, giving Mathlib's `catalan_succ`.) -/
 theorem card_avoids132 (n : ℕ) :
     (univ.filter fun σ : Equiv.Perm (Fin n) => Avoids132 σ).card = catalan n := by
   rw [card_perm_filter (LAvoids R132) _ avoids132_iff]
-  exact count132 n _ List.nodup_range List.length_range
+  exact count132 n _ List.pairwise_lt_range List.length_range
 
 /-- Simion–Schmidt: 123-avoiding permutations are counted by the Catalan numbers.
 (Hint: Simion–Schmidt's bijection with 132-avoiders fixing the left-to-right minima, or a direct
