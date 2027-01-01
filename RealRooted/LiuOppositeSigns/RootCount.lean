@@ -498,11 +498,8 @@ theorem RootCountCompatible.of_rootCountAbove_bounds_of_nonRoot
         ((q.roots.filter (x < ·)).card : ℤ) -
           (p.roots.filter (x < ·)).card ≤ 1) :
     RootCountCompatible p q :=
-  RootCountCompatible.of_rootCountAbove_abs_sub_le_one_of_nonRoot hp_ne hq_ne
-    fun x hpx hqx => by
-      have hxbound := hbound x hpx hqx
-      rw [abs_le]
-      exact ⟨by linarith [hxbound.2], hxbound.1⟩
+  RootCountCompatible.of_rootCountAbove_abs_sub_le_one_of_nonRoot hp_ne hq_ne fun x hpx hqx =>
+    abs_sub_le_iff.2 (hbound x hpx hqx)
 
 end LiuOppositeSigns
 end RealRooted

@@ -165,12 +165,8 @@ theorem _root_.Matrix.IsTP2.interlacingSeqNonneg_cons_tp2AffineStep
     {f : Fin (n + 1) → ℝ[X]} (hf : IsInterlacingSeqNonneg (List.ofFn f))
     (hne : ∀ i, tp2AffineStep A b f i ≠ 0) :
     IsInterlacingSeqNonneg (f 0 :: List.ofFn (tp2AffineStep A b f)) := by
-  refine (hA.interlacingSeq0NonnegRealRooted_cons_tp2AffineStep hcol hb hf).sublist_of_ne
-    (List.Sublist.refl _) ?_
-  intro p hp
-  rcases List.mem_cons.mp hp with rfl | hp
-  · exact (hf.realRooted _ (List.mem_ofFn.mpr ⟨0, rfl⟩)).1
-  · obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hp
-    exact hne i
+  exact (hA.interlacingSeq0NonnegRealRooted_cons_tp2AffineStep hcol hb hf).sublist_of_ne
+    (.refl _) (List.forall_mem_cons.2
+      ⟨(hf.realRooted _ (List.mem_ofFn.mpr ⟨0, rfl⟩)).1, List.forall_mem_ofFn_iff.2 hne⟩)
 
 end RealRooted

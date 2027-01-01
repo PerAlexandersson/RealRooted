@@ -500,16 +500,13 @@ theorem SmallParameterPreserving.subset_nonneg {c : ℝ} {J : Set ℝ}
 theorem SmallParameterPreserving.isBounded {c : ℝ} {J : Set ℝ}
     (h : SmallParameterPreserving c J) : Bornology.IsBounded J := by
   obtain ⟨δ, hδ, ht⟩ := h
-  have htests (r : ℝ) (hr : r ∈ J) :
-      (betaProduct (δ / 2) (kernel c - C r) (kernel c - C r)).Splits := by
-    have hs := ht (δ / 2) (by positivity) (half_lt_self hδ) ((X - C r) ^ 2)
-      ((IsRealRootedIn.X_sub_C hr).pow 2)
-    rw [pow_two, derivProductPowMap_X_sub_C_mul (betaCoeff_zero _),
-      derivProductPowMap_X_sub_C (betaCoeff_zero _)] at hs
-    exact hs
-  have hb := source_subset_Icc_of_betaProduct_self_tests (by positivity : 0 < δ / 2)
-    (by rw [(kernel_monic_natDegree c).2]; norm_num) htests
-  exact (Metric.isBounded_Icc _ _).subset hb
+  refine (Metric.isBounded_Icc _ _).subset (source_subset_Icc_of_betaProduct_self_tests
+    (g := kernel c) (by positivity : 0 < δ / 2) (by simp [(kernel_monic_natDegree c).2]) ?_)
+  intro r hr
+  have hs := ht (δ / 2) (by positivity) (half_lt_self hδ) ((X - C r) ^ 2)
+    ((IsRealRootedIn.X_sub_C hr).pow 2)
+  rwa [pow_two, derivProductPowMap_X_sub_C_mul (betaCoeff_zero _),
+    derivProductPowMap_X_sub_C (betaCoeff_zero _)] at hs
 
 /-- Small-parameter preservation on a nonempty source set forces the sharp quadratic
 kernel discriminant condition. In particular no nonempty source set works outside it. -/
@@ -678,11 +675,8 @@ theorem SmallParameterPreserving.parameters {c : ℝ} {J : Set ℝ}
       ((c = (2 - Real.sqrt 6) / 4 ∨ c = (2 + Real.sqrt 6) / 4) →
         J ⊆ Set.Ici ((1 + 2 * Real.sqrt 2) / 24)) ∧
       ((c = 0 ∨ c = 1) → J = {0}) := by
-  refine ⟨h.isBounded, h.subset_nonneg, h.mem_parameter_interval hJ, ?_, ?_⟩
-  · intro hc
-    apply h.subset_boundary_ray
-    have hs := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 6)
-    rcases hc with rfl | rfl <;> nlinarith
-  · exact fun hc => (smallParameterPreserving_iff_singleton_zero hc hJ).mp h
+  refine ⟨h.isBounded, h.subset_nonneg, h.mem_parameter_interval hJ, fun hc =>
+    h.subset_boundary_ray ?_, fun hc => (smallParameterPreserving_iff_singleton_zero hc hJ).1 h⟩
+  rcases hc with rfl | rfl <;> nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 6 by norm_num)]
 
 end RealRooted.QuadraticProduct

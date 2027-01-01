@@ -213,17 +213,14 @@ lemma StrictInterlSameDegree.C_mul_C_mul_iff {p q : ℝ[X]} {u v : ℝ}
 interlacing relation. -/
 theorem StrictInterlSameDegree.toStrictInterl {p q : ℝ[X]}
     (h : StrictInterlSameDegree p q) : StrictInterl p q := by
-  obtain ⟨⟨hp_ne, hp_splits⟩, ⟨hq_ne, hq_splits⟩, hdeg, h_inter⟩ := h
+  obtain ⟨hp, hq, hdeg, h_inter⟩ := h
   have h_len : (p.roots.sort (· ≤ ·)).length = (q.roots.sort (· ≤ ·)).length := by
     simp [Polynomial.splits_iff_card_roots.mp, *]
   rw [List.interleaves_reverse_reverse_of_length_eq_length h_len] at h_inter
-  have h_le : List.Interleaves (· ≤ ·) (q.roots.sort (· ≤ ·))
-      (p.roots.sort (· ≤ ·)) := h_inter.mono fun _ _ hab ↦ le_of_lt hab
-  exact
-    ⟨⟨hp_ne, hp_splits⟩, ⟨hq_ne, hq_splits⟩, p.roots.sort (· ≤ ·),
-      q.roots.sort (· ≤ ·), Multiset.pairwise_sort .., Multiset.pairwise_sort ..,
-      Multiset.sort_eq _ _, Multiset.sort_eq _ _,
-      Or.inr ⟨h_len, (listAlternates_iff_interleaves_of_length h_len).2 h_le⟩⟩
+  exact ⟨hp, hq, p.roots.sort (· ≤ ·), q.roots.sort (· ≤ ·), Multiset.pairwise_sort ..,
+    Multiset.pairwise_sort .., Multiset.sort_eq _ _, Multiset.sort_eq _ _,
+    Or.inr ⟨h_len, (listAlternates_iff_interleaves_of_length h_len).2
+      (h_inter.mono fun _ _ => le_of_lt)⟩⟩
 
 /-- Strict same-degree interleaving excludes every common real root. -/
 theorem StrictInterlSameDegree.isCoprime {p q : ℝ[X]}

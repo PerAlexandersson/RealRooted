@@ -527,11 +527,8 @@ theorem SharpResidueMinimizers.exists_upper_degree_word
     ∃ w, IsLagWord r active w ∧ wordLag w = n ∧
       B * (w.map degree).sum + K (n % q) = A * n := by
   obtain ⟨w, hw, hlag, hcost, _⟩ := h.exists_exact_minimizer hn
-  refine ⟨w, hw, hlag, ?_⟩
-  have hsum := wordCost_add_scaledDegree_eq
-    (w := w) (fun l hl ↦ hδ l (hw l hl).1)
-  rw [hcost, hlag] at hsum
-  lia
+  have := wordCost_add_scaledDegree_eq (w := w) fun l hl ↦ hδ l (hw l hl).1
+  exact ⟨w, hw, hlag, by simpa only [hcost, hlag, add_comm] using this⟩
 
 /-- The lower bridge theorem in the scaled form
 `D * trailingDegree = C * n + K`. -/
@@ -543,11 +540,8 @@ theorem SharpResidueMinimizers.exists_lower_degree_word
     ∃ w, IsLagWord r active w ∧ wordLag w = n ∧
       D * (w.map trailingDegree).sum = C * n + K (n % q) := by
   obtain ⟨w, hw, hlag, hcost, _⟩ := h.exists_exact_minimizer hn
-  refine ⟨w, hw, hlag, ?_⟩
-  have hsum := wordCost_add_scaledTrailingDegree_eq
-    (w := w) (fun l hl ↦ hexcess l (hw l hl).1)
-  rw [hcost, hlag] at hsum
-  simpa only [add_comm] using hsum.symm
+  have := wordCost_add_scaledTrailingDegree_eq (w := w) fun l hl ↦ hexcess l (hw l hl).1
+  exact ⟨w, hw, hlag, by simpa only [hcost, hlag, add_comm] using this.symm⟩
 
 /-! ## The fractional `(2, 3)` example -/
 

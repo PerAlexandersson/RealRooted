@@ -33,11 +33,8 @@ theorem RootCountBranches.of_crossOwned
     (hno : NoCommonRoots f g) (hcross : CrossOwnedNotOddGaps f g) :
     RootCountBranches f g := by
   obtain ⟨r, s, hr, hs⟩ := exists_largestRoots hf hg hsgn hf_deg hg_deg
-  exact RootCountBranches.of_crossOwned_consecutive_roots
-    hsgn.left_ne_zero hsgn.right_ne_zero hr hs
-    (fun _ hc => hsimple_f.roots_count_eq_one hc)
-    (fun _ hc => hsimple_g.roots_count_eq_one hc)
-    hno hcross
+  exact RootCountBranches.of_crossOwned_consecutive_roots hsgn.left_ne_zero hsgn.right_ne_zero hr hs
+    (fun _ => hsimple_f.roots_count_eq_one) (fun _ => hsimple_g.roots_count_eq_one) hno hcross
 
 /-- In the no-common, nonconstant splitting regime, compatibility supplies the
 strictly positive-combination real-rootedness hypothesis.  A zero positive

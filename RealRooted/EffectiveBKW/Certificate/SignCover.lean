@@ -53,15 +53,12 @@ def SignCover.check (c : SignCover) (b : Branch) : Bool :=
 theorem SignCover.check_sound {c : SignCover} {b : Branch}
     (hb : b.check = true) (h : c.check b = true) {t : ℝ}
     (ht : t ∈ Icc b.lo.val b.hi.val) : 0 < c.f.eval t (b.y t) := by
-  have hcov : Branch.covers b.lo b.hi b.cells = true := by
-    simp only [Branch.check, Bool.and_eq_true] at hb
-    exact hb.1.1.2
-  obtain ⟨inner, hi, hti⟩ := Branch.covers_sound hcov ht
-  simp only [check, Bool.and_eq_true] at h
-  obtain ⟨outer, ho, hcontains⟩ :=
-    List.any_eq_true.mp (List.all_eq_true.mp h.1 inner hi)
+  have hsound := Branch.check_sound hb
+  simp only [Branch.check, Bool.and_eq_true] at hb
+  obtain ⟨inner, hi, hti⟩ := Branch.covers_sound hb.1.1.2 ht
+  simp only [check, Bool.and_eq_true, List.all_eq_true, List.any_eq_true] at h
+  obtain ⟨outer, ho, hcontains⟩ := h.1 inner hi
   obtain ⟨hdom, hstrip⟩ := BranchCell.contains_sound hcontains
-  exact IntPoly2.posOnBox_sound (List.all_eq_true.mp h.2 outer ho) (hdom hti)
-    (hstrip ((Branch.check_sound hb).2.2 inner hi t hti))
+  exact IntPoly2.posOnBox_sound (h.2 outer ho) (hdom hti) (hstrip (hsound.2.2 inner hi t hti))
 
 end RealRooted.EffectiveBKW

@@ -55,14 +55,11 @@ theorem X_mul_derivative_prod_X_add_C {ι : Type*} [DecidableEq ι]
     X * (∏ i ∈ s, (X + C (r i))).derivative =
       C (s.card : ℝ) * ∏ i ∈ s, (X + C (r i)) -
         ∑ i ∈ s, C (r i) * ∏ j ∈ s.erase i, (X + C (r j)) := by
-  rw [derivative_prod_finset]
-  simp only [map_add, derivative_X, derivative_C, add_zero, mul_one, mul_sum]
-  have heq (i : ι) (hi : i ∈ s) :
-      X * ∏ j ∈ s.erase i, (X + C (r j)) =
-        (∏ j ∈ s, (X + C (r j))) - C (r i) * ∏ j ∈ s.erase i, (X + C (r j)) := by
-    rw [← Finset.mul_prod_erase s (fun j => X + C (r j)) hi]
-    ring
-  rw [Finset.sum_congr rfl heq, sum_sub_distrib, sum_const, nsmul_eq_mul, map_natCast]
+  rw [derivative_prod_finset, eq_sub_iff_add_eq]
+  simp only [map_add, derivative_X, derivative_C, add_zero, mul_one, mul_sum, ← sum_add_distrib,
+    ← add_mul]
+  rw [Finset.sum_congr rfl fun i hi => Finset.mul_prod_erase s (fun j => X + C (r j)) hi]
+  simp
 
 /-- The inverse Euler image of a product is its leading-degree term plus
 nonnegative multiples of inverse Euler images of single-factor deletions. -/

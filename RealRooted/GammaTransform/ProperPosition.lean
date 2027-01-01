@@ -67,13 +67,8 @@ private lemma StrictInterl.sorted_roots_shape {f g : ℝ[X]} (h : StrictInterl f
     ((ss.length + 1 = rs.length ∧ ListInterlaces ss rs) ∨
       (ss.length = rs.length ∧ ListAlternates ss rs)) := by
   rcases h with ⟨_, _, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩
-  have hss_sort : ss = f.roots.sort (· ≤ ·) := by
-    apply List.Perm.eq_of_pairwise' hss (Multiset.pairwise_sort _ _)
-    exact Multiset.coe_eq_coe.mp (hss_eq.trans (Multiset.sort_eq _ _).symm)
-  have hrs_sort : rs = g.roots.sort (· ≤ ·) := by
-    apply List.Perm.eq_of_pairwise' hrs (Multiset.pairwise_sort _ _)
-    exact Multiset.coe_eq_coe.mp (hrs_eq.trans (Multiset.sort_eq _ _).symm)
-  simpa [hss_sort, hrs_sort] using hshape
+  simpa [← hss_eq, ← hrs_eq, List.mergeSort_eq_self _ hss,
+    List.mergeSort_eq_self _ hrs] using hshape
 
 private lemma sort_roots_eq_map_gammaRootMap_preferredRoots
     {d : ℕ} {γ : ℝ[X]} (hγdeg : γ.natDegree ≤ d / 2)
