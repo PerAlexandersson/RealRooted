@@ -206,7 +206,8 @@ def diffOp (F : PowerSeries ℝ) : ℝ[X] →ₗ[ℝ] ℝ[X] :=
 @[simp] theorem diffOp_X_pow (F : PowerSeries ℝ) (n : ℕ) : diffOp F (X ^ n) = diffOpRow F n := by
   simp [diffOp]
 
-private theorem diffOpRow_eq (F : PowerSeries ℝ) (n : ℕ) :
+/-- The row `F(D) Xⁿ` expanded in monomials. -/
+theorem diffOpRow_eq (F : PowerSeries ℝ) (n : ℕ) :
     diffOpRow F n = ∑ ij ∈ antidiagonal n,
       C (PowerSeries.coeff ij.1 F * ij.1.factorial * n.choose ij.1) * X ^ ij.2 := by
   rw [diffOpRow, Nat.sum_antidiagonal_eq_sum_range_succ_mk]

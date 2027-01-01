@@ -149,15 +149,6 @@ theorem uniformDenominator_mul_negLog {h : ℝ} (hh : h ≠ 0) :
   linear_combination uniformDenominator h * hL +
     (PowerSeries.C h * PowerSeries.X) * uniformDenominator_mul_logQuotient hh
 
-private theorem diffOpRow_eq (F : PowerSeries ℝ) (n : ℕ) :
-    diffOpRow F n = ∑ ij ∈ antidiagonal n,
-      C (PowerSeries.coeff ij.1 F * ij.1.factorial * n.choose ij.1) * X ^ ij.2 := by
-  rw [diffOpRow, Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  refine sum_congr rfl fun k _ => ?_
-  rw [iterate_derivative_X_pow_eq_C_mul, Nat.descFactorial_eq_factorial_mul_choose]
-  simp only [Nat.cast_mul, C_mul]
-  ring
-
 /-- **The uniform average of a rising factorial.** With `A q(x) = (1/h) ∫₀ʰ q(x - s) ds`,
 `A G_h(Xⁿ) = G_h(M(D) Xⁿ)` for `M = uniformDenominator h`: the uniform analogue of
 `average_basisTransform`. -/

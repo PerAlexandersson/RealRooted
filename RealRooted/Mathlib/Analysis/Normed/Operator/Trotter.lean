@@ -5,6 +5,7 @@ Authors: Per Alexandersson
 -/
 module
 
+public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.Analysis.Normed.Operator.Basic
 import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -15,7 +16,9 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 For bounded operators `A` and `B` on a real Banach space,
 `(exp ((t / n) • A) * exp ((t / n) • B)) ^ n` tends to `exp (t • (A + B))`.
 No commutativity hypothesis is needed. The proof bounds the one-step defect by `C s²` from the
-exponential power series and telescopes the difference of `n`-th powers.
+exponential power series and telescopes the difference of `n`-th powers. The same argument,
+`tendsto_pow_exp_of_norm_sub_exp_le`, gives Euler's limit `(1 + (t / n) • A) ^ n → exp (t • A)`
+and any other product formula with a quadratic one-step defect.
 
 The proof was found by Aristotle (Harmonic).
 -/
@@ -79,6 +82,14 @@ private lemma exp_pow_eq (X : 𝔸) (k : ℕ) :
       ((NormedSpace.expSeries_radius_eq_top ℝ 𝔸).symm ▸ edist_lt_top _ _)]
     congr 1; push_cast; rw [add_smul, one_smul]
 
+/-- The second-order remainder of `exp (s • X)` is `O(s²)`, uniformly for `|s| ≤ T`. -/
+theorem NormedSpace.norm_exp_smul_sub_one_sub_le (X : 𝔸) {s T : ℝ} (hs : |s| ≤ T) :
+    ‖NormedSpace.exp (s • X) - 1 - s • X‖ ≤ ‖X‖ ^ 2 * Real.exp (T * ‖X‖) * s ^ 2 := by
+  refine (norm_exp_sub_one_sub_le _).trans ?_
+  rw [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
+  have := Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hs (norm_nonneg X))
+  nlinarith [mul_nonneg (sq_nonneg s) (sq_nonneg ‖X‖)]
+
 omit [CompleteSpace 𝔸] in
 private lemma norm_one_add_smul_le (h1 : ‖(1 : 𝔸)‖ ≤ 1) (s : ℝ) (X : 𝔸) :
     ‖1 + s • X‖ ≤ 1 + |s| * ‖X‖ := by
@@ -97,13 +108,7 @@ private theorem local_estimate (h1 : ‖(1 : 𝔸)‖ ≤ 1) (A B : 𝔸) (T s :
         + (1 + T * ‖A‖) * (‖B‖ ^ 2 * Real.exp (T * ‖B‖)) + ‖A‖ * ‖B‖
         + ‖A + B‖ ^ 2 * Real.exp (T * ‖A + B‖)) * s ^ 2 := by
   have hT : ∀ X : 𝔸, |s| * ‖X‖ ≤ T * ‖X‖ := fun X => mul_le_mul_of_nonneg_right hs (norm_nonneg _)
-  have e : ∀ X : 𝔸,
-      ‖NormedSpace.exp (s • X) - 1 - s • X‖ ≤ ‖X‖ ^ 2 * Real.exp (T * ‖X‖) * s ^ 2 := by
-    intro X
-    refine (norm_exp_sub_one_sub_le _).trans ?_
-    rw [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
-    have := Real.exp_le_exp.2 (hT X)
-    nlinarith [mul_nonneg (sq_nonneg s) (sq_nonneg ‖X‖)]
+  have e (X : 𝔸) := NormedSpace.norm_exp_smul_sub_one_sub_le X hs
   have eB : ‖NormedSpace.exp (s • B)‖ ≤ Real.exp (T * ‖B‖) := by
     refine (norm_exp_le' h1 _).trans (Real.exp_le_exp.2 ?_)
     rw [norm_smul, Real.norm_eq_abs]; exact hT B
@@ -143,6 +148,42 @@ private theorem telescope (P Q : 𝔸) (M K : ℝ) (hP : ‖P‖ ≤ M) (hM : 1 
     nlinarith [mul_le_mul_of_nonneg_left (one_le_mul_of_one_le_of_one_le hMn hM) hδ]
 
 
+
+/-- **Product formulas with a quadratic defect.** If `‖P s‖ ≤ exp (|s| c)` for all `s` and
+`P s` agrees with `exp (s • A)` up to `C s²` for `|s| ≤ |t|`, then
+`P (t / n) ^ n → exp (t • A)`. The proof telescopes the difference of `n`-th powers. -/
+theorem tendsto_pow_exp_of_norm_sub_exp_le (h1 : ‖(1 : 𝔸)‖ ≤ 1) (P : ℝ → 𝔸) (A : 𝔸)
+    {t c C : ℝ} (hc : 0 ≤ c) (hP : ∀ s, ‖P s‖ ≤ Real.exp (|s| * c))
+    (hPA : ∀ s, |s| ≤ |t| → ‖P s - NormedSpace.exp (s • A)‖ ≤ C * s ^ 2) :
+    Tendsto (fun n : ℕ => P (t / (n + 1 : ℕ)) ^ (n + 1)) atTop
+      (𝓝 (NormedSpace.exp (t • A))) := by
+  set K := Real.exp (|t| * ‖A‖)
+  set L := Real.exp (|t| * c)
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  refine squeeze_zero (fun _ => norm_nonneg _) (fun n => ?_)
+    ((tendsto_const_div_atTop_nhds_zero_nat (C * t ^ 2 * K * L)).comp (tendsto_add_atTop_nat 1))
+  simp only [Function.comp_apply]
+  set N : ℕ := n + 1 with hN
+  have hNpos : (0 : ℝ) < N := by positivity
+  set s : ℝ := t / N with hs
+  have hsN : (N : ℝ) * |s| = |t| := by rw [hs, abs_div, Nat.abs_cast]; field_simp
+  set Q := NormedSpace.exp (s • A)
+  have hQN : Q ^ N = NormedSpace.exp (t • A) := by
+    rw [exp_pow_eq, smul_smul, hs, mul_div_cancel₀ _ hNpos.ne']
+  set M := Real.exp (|s| * c)
+  have hQ : ‖Q‖ ≤ Real.exp (|s| * ‖A‖) := by simpa [norm_smul] using norm_exp_le' h1 (s • A)
+  have hM : 1 ≤ M := Real.one_le_exp (by positivity)
+  have hMN : M ^ N = L := by rw [← Real.exp_nat_mul, ← mul_assoc, hsN]
+  have hQk : ∀ k < N, ‖Q ^ k‖ ≤ K := fun k hk ↦
+    (norm_pow_le_of_one h1 _ _).trans ((pow_le_pow_left₀ (norm_nonneg _) hQ k).trans
+      (by rw [← Real.exp_nat_mul]; exact Real.exp_le_exp.2 (by rw [← mul_assoc, ← hsN]; gcongr)))
+  calc ‖P s ^ N - NormedSpace.exp (t • A)‖ ≤ N * ‖P s - Q‖ * K * L :=
+      hMN ▸ hQN ▸ telescope (P s) Q M K (hP s) hM N hQk
+    _ ≤ N * (C * s ^ 2) * K * L := by
+        gcongr
+        exact hPA s (hsN ▸ le_mul_of_one_le_left (abs_nonneg _) (Nat.one_le_cast.2 (by lia)))
+    _ = _ := by rw [hs]; field_simp
+
 /-- The Lie--Trotter product formula for two bounded real linear operators on a Banach
 space. No commutativity hypothesis is imposed. -/
 theorem ContinuousLinearMap.tendsto_exp_add_trotter
@@ -156,43 +197,13 @@ theorem ContinuousLinearMap.tendsto_exp_add_trotter
       atTop
       (nhds (NormedSpace.exp (t • (A + B)))) := by
   have h1 : ‖(1 : E →L[ℝ] E)‖ ≤ 1 := ContinuousLinearMap.norm_id_le
-  set T := |t|
-  set C := ‖A‖ ^ 2 * Real.exp (T * ‖A‖) * Real.exp (T * ‖B‖)
-        + (1 + T * ‖A‖) * (‖B‖ ^ 2 * Real.exp (T * ‖B‖)) + ‖A‖ * ‖B‖
-        + ‖A + B‖ ^ 2 * Real.exp (T * ‖A + B‖)
-  set K := Real.exp (T * ‖A + B‖)
-  set L := Real.exp (T * (‖A‖ + ‖B‖))
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  refine squeeze_zero (fun _ => norm_nonneg _) (fun n => ?_)
-    ((tendsto_const_div_atTop_nhds_zero_nat (C * t ^ 2 * K * L)).comp (tendsto_add_atTop_nat 1))
-  simp only [Function.comp_apply]
-  set N : ℕ := n + 1 with hN
-  have hNpos : (0 : ℝ) < N := by positivity
-  set s : ℝ := t / N with hs
-  have hsN : (N : ℝ) * |s| = T := by rw [hs, abs_div, Nat.abs_cast]; field_simp; rfl
-  set P := NormedSpace.exp (s • A) * NormedSpace.exp (s • B)
-  set Q := NormedSpace.exp (s • (A + B))
-  have hQN : Q ^ N = NormedSpace.exp (t • (A + B)) := by
-    rw [exp_pow_eq, smul_smul, hs, mul_div_cancel₀ _ hNpos.ne']
-  set M := Real.exp (|s| * (‖A‖ + ‖B‖))
-  have ha (X : E →L[ℝ] E) : ‖NormedSpace.exp (s • X)‖ ≤ Real.exp (|s| * ‖X‖) := by
+  have ha (s : ℝ) (X : E →L[ℝ] E) : ‖NormedSpace.exp (s • X)‖ ≤ Real.exp (|s| * ‖X‖) := by
     simpa [norm_smul] using norm_exp_le' h1 (s • X)
-  have hP : ‖P‖ ≤ M := by
-    refine (norm_mul_le _ _).trans ((mul_le_mul (ha A) (ha B) (norm_nonneg _)
-      (by positivity)).trans_eq ?_)
-    rw [← Real.exp_add, ← mul_add]
-  have hM : 1 ≤ M := Real.one_le_exp (by positivity)
-  have hMN : M ^ N = L := by rw [← Real.exp_nat_mul, ← mul_assoc, hsN]
-  have hQk : ∀ k < N, ‖Q ^ k‖ ≤ K := fun k hk ↦
-    (norm_pow_le_of_one h1 _ _).trans ((pow_le_pow_left₀ (norm_nonneg _) (ha (A + B)) k).trans
-      (by rw [← Real.exp_nat_mul]; exact Real.exp_le_exp.2 (by rw [← mul_assoc, ← hsN]; gcongr)))
-  calc ‖P ^ N - NormedSpace.exp (t • (A + B))‖ ≤ N * ‖P - Q‖ * K * L :=
-      hMN ▸ hQN ▸ telescope P Q M K hP hM N hQk
-    _ ≤ N * (C * s ^ 2) * K * L := by
-        gcongr
-        exact local_estimate h1 A B T s
-          (hsN ▸ le_mul_of_one_le_left (abs_nonneg _) (Nat.one_le_cast.2 (by lia)))
-    _ = _ := by rw [hs]; field_simp
+  refine tendsto_pow_exp_of_norm_sub_exp_le h1 _ (A + B) (c := ‖A‖ + ‖B‖) (by positivity)
+    (fun s => ?_) fun s hs => local_estimate h1 A B |t| s hs
+  refine (norm_mul_le _ _).trans ((mul_le_mul (ha s A) (ha s B) (norm_nonneg _)
+    (by positivity)).trans_eq ?_)
+  rw [← Real.exp_add, ← mul_add]
 
 /-- Pointwise form of the Lie--Trotter product formula. -/
 theorem ContinuousLinearMap.tendsto_exp_add_trotter_apply

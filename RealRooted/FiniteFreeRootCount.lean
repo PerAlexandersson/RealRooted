@@ -2,6 +2,7 @@ module
 
 public import RealRooted.FiniteFreeMultiplicative
 import RealRooted.Hadamard.Grace
+import RealRooted.Hadamard.RootIntervals
 import RealRooted.LiuOppositeSigns.JensenRootCount
 import RealRooted.OperatorPreservesInterlacing
 public import RealRooted.RootPolynomial
@@ -69,29 +70,15 @@ theorem splits_finiteFreeMultiplicativeConvolution {d : ℕ} {p q : ℝ[X]}
 
 /-! ## Orienting the Schur--Szegő operator -/
 
-/-- Fixed-right-factor Schur--Szegő composition as a real linear map. -/
-private def schurSzegoRightLinearMap (d : ℕ) (p : ℝ[X]) :
-    ℝ[X] →ₗ[ℝ] ℝ[X] where
-  toFun := fun q ↦ schurSzegoComp d q p
-  map_add' f g := schurSzegoComp_add_left d f g p
-  map_smul' c f := by
-    simp only [smul_eq_C_mul]
-    exact schurSzegoComp_C_mul_left d c f p
-
-@[simp] private theorem schurSzegoRightLinearMap_apply
-    (d : ℕ) (p f : ℝ[X]) :
-    schurSzegoRightLinearMap d p f = schurSzegoComp d f p :=
-  rfl
-
 /-- A fixed PF right factor preserves real-rootedness up to a zero output. -/
-private theorem schurSzegoRightLinearMap_preservesRealRootedOrZeroUpTo
+private theorem schurSzegoCompRightLinearMap_preservesRealRootedOrZeroUpTo
     {d : ℕ} {p : ℝ[X]} (hp : IsPFPolynomial p) (hpdeg : p.natDegree ≤ d) :
     ∀ q : ℝ[X], q.natDegree ≤ d →
       (q ≠ 0 ∧ q.Splits) →
-      schurSzegoRightLinearMap d p q = 0 ∨
-        (schurSzegoRightLinearMap d p q).Splits := by
+      schurSzegoCompRightLinearMap d p q = 0 ∨
+        (schurSzegoCompRightLinearMap d p q).Splits := by
   intro q hqdeg hq
-  rw [schurSzegoRightLinearMap_apply, schurSzegoComp_comm]
+  rw [schurSzegoCompRightLinearMap_apply, schurSzegoComp_comm]
   exact finiteSchurSzegoComposition
     hp hpdeg hqdeg hq.2
 
@@ -104,9 +91,9 @@ private theorem schurSzegoComp_interl_or_reverse
     (hfg : StrictInterl f g) :
     Interl (schurSzegoComp d f p) (schurSzegoComp d g p) ∨
       Interl (schurSzegoComp d g p) (schurSzegoComp d f p) := by
-  refine interl_or_reverse_map_of_pencil (T := schurSzegoRightLinearMap d p)
+  refine interl_or_reverse_map_of_pencil (T := schurSzegoCompRightLinearMap d p)
     (allComboRealRooted_of_strictInterl hfg) fun a b hab => ?_
-  exact schurSzegoRightLinearMap_preservesRealRootedOrZeroUpTo hp hpdeg _
+  exact schurSzegoCompRightLinearMap_preservesRealRootedOrZeroUpTo hp hpdeg _
     (Polynomial.natDegree_add_le_of_degree_le ((Polynomial.natDegree_C_mul_le a f).trans hfdeg)
       ((Polynomial.natDegree_C_mul_le b g).trans hgdeg)) hab
 

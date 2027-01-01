@@ -138,33 +138,15 @@ theorem weightedHermiteMatrix_eq_sum_complexRoots (p g : ℝ[X])
       ((p.complexRoots.map fun z => g.eval₂ Complex.ofRealHom z * z ^ (i.val + j.val)).sum).re :=
   weightedNewtonSum_eq_sum_complexRoots p g _
 
-/-- The complex root multiset of a real polynomial is invariant under conjugation. -/
-theorem complexRoots_map_conj (p : ℝ[X]) :
-    p.complexRoots.map (starRingEnd ℂ) = p.complexRoots := by
-  have hp : (p.map Complex.ofRealHom).map (starRingEnd ℂ) = p.map Complex.ofRealHom := by
-    ext k
-    simp only [coeff_map, Complex.ofRealHom_eq_coe, Complex.conj_ofReal]
-  have he := (IsAlgClosed.splits (p.map Complex.ofRealHom)).roots_map (starRingEnd ℂ)
-  rw [hp] at he
-  exact he.symm
-
 /-- For real-splitting polynomials, weighted moments are weighted real-root sums
 with the original multiplicities. -/
 theorem weightedNewtonSum_eq_sum_roots {p : ℝ[X]} (hp : p.Splits) (g : ℝ[X]) (k : ℕ) :
     weightedNewtonSum p k g = (p.roots.map fun r => g.eval r * r ^ k).sum := by
-  induction g using Polynomial.induction_on' with
-  | add g h ihg ihh =>
-    rw [map_add, ihg, ihh]
-    simp only [eval_add, add_mul, Multiset.sum_map_add]
-  | monomial j a =>
-    simp only [weightedNewtonSum, lsum_apply, sum_monomial_index,
-      LinearMap.smul_apply, LinearMap.id_coe, id_eq, smul_eq_mul, mul_zero,
-      eval_monomial, newtonSum_eq_roots_powerSum hp, Multiset.powerSum]
-    have he (r : ℝ) : a * r ^ j * r ^ k = a * r ^ (k + j) := by
-      rw [pow_add]
-      ring
-    simp_rw [he]
-    rw [Multiset.sum_map_mul_left]
-    exact mul_comm _ _
+  rw [weightedNewtonSum_eq_sum_complexRoots, complexRoots, hp.roots_map, Multiset.map_map,
+    ← Complex.reLm_coe, map_multiset_sum, Multiset.map_map]
+  refine congrArg Multiset.sum (Multiset.map_congr rfl fun r _ => ?_)
+  simp only [Function.comp_apply, Complex.reLm_coe]
+  change (g.eval₂ Complex.ofRealHom (Complex.ofRealHom r) * Complex.ofRealHom r ^ k).re = _
+  rw [eval₂_at_apply, ← map_pow, ← map_mul, Complex.ofRealHom_eq_coe, Complex.ofReal_re]
 
 end Polynomial

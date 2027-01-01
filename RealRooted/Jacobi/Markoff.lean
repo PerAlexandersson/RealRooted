@@ -1,6 +1,6 @@
 module
 
-public import RealRooted.JacobiOrthogonality
+public import RealRooted.Jacobi.Orthogonality
 import RealRooted.Jacobi
 import RealRooted.Jacobi.Orthogonality.Integral
 import RealRooted.Bezoutian.WronskianConverse
@@ -18,6 +18,12 @@ import RealRooted.Mathlib.Algebra.Polynomial.Degree.Operations
 
 This file develops the parameter derivative and strict sign argument for the
 first parameter of beta-one shifted Jacobi polynomials.
+
+We encode the beta-one Jacobi inner product through its rational moments
+`jacobiBetaOneMoment`, which agree with `shiftedJacobiMoment α 1` for `-1 < α`.
+This keeps the polynomial orthogonality argument finite; the power-log integral
+enters only when strict monotonicity is extracted from the derivative of this
+moment functional.
 -/
 
 @[expose] public section
@@ -28,6 +34,137 @@ open scoped ContDiff
 noncomputable section
 
 namespace RealRooted
+
+/-! ### Algebraic orthogonality through beta-one moments -/
+
+/-- The `k`th moment of `x ^ α * (1 - x)` on the unit interval. -/
+def jacobiBetaOneMoment (α : ℝ) (k : ℕ) : ℝ :=
+  (((α + k + 1) * (α + k + 2))⁻¹ : ℝ)
+
+/-- The legacy rational beta-one moments agree with the general shifted
+Jacobi moments in the classical parameter range. -/
+theorem jacobiBetaOneMoment_eq_shiftedJacobiMoment
+    {α : ℝ} (hα : -1 < α) (k : ℕ) :
+    jacobiBetaOneMoment α k = shiftedJacobiMoment α 1 k := by
+  symm
+  simpa only [jacobiBetaOneMoment] using shiftedJacobiMoment_beta_one hα k
+
+/-- The beta-one Jacobi moment functional on real polynomials. -/
+def jacobiBetaOneFunctional (α : ℝ) (p : ℝ[X]) : ℝ :=
+  Polynomial.momentFunctional (jacobiBetaOneMoment α) p
+
+/-- The symmetric beta-one Jacobi pairing. -/
+def jacobiBetaOneInner (α : ℝ) (p q : ℝ[X]) : ℝ :=
+  Polynomial.momentPairing (jacobiBetaOneMoment α) p q
+
+@[simp]
+theorem jacobiBetaOneFunctional_zero (α : ℝ) :
+    jacobiBetaOneFunctional α 0 = 0 :=
+  Polynomial.momentFunctional_zero _
+
+@[simp]
+theorem jacobiBetaOneFunctional_add (α : ℝ) (p q : ℝ[X]) :
+    jacobiBetaOneFunctional α (p + q) =
+      jacobiBetaOneFunctional α p + jacobiBetaOneFunctional α q :=
+  Polynomial.momentFunctional_add _ p q
+
+@[simp]
+theorem jacobiBetaOneFunctional_C_mul (α c : ℝ) (p : ℝ[X]) :
+    jacobiBetaOneFunctional α (C c * p) =
+      c * jacobiBetaOneFunctional α p :=
+  Polynomial.momentFunctional_C_mul _ c p
+
+@[simp]
+theorem jacobiBetaOneFunctional_monomial (α c : ℝ) (k : ℕ) :
+    jacobiBetaOneFunctional α (monomial k c) =
+      c * jacobiBetaOneMoment α k :=
+  Polynomial.momentFunctional_monomial _ c k
+
+@[simp]
+theorem jacobiBetaOneFunctional_X_pow (α : ℝ) (k : ℕ) :
+    jacobiBetaOneFunctional α (X ^ k) = jacobiBetaOneMoment α k :=
+  Polynomial.momentFunctional_X_pow _ k
+
+theorem jacobiBetaOneInner_comm (α : ℝ) (p q : ℝ[X]) :
+    jacobiBetaOneInner α p q = jacobiBetaOneInner α q p :=
+  Polynomial.momentPairing_comm _ p q
+
+@[simp]
+theorem jacobiBetaOneInner_zero_left (α : ℝ) (p : ℝ[X]) :
+    jacobiBetaOneInner α 0 p = 0 :=
+  Polynomial.momentPairing_zero_left _ p
+
+@[simp]
+theorem jacobiBetaOneInner_zero_right (α : ℝ) (p : ℝ[X]) :
+    jacobiBetaOneInner α p 0 = 0 :=
+  Polynomial.momentPairing_zero_right _ p
+
+@[simp]
+theorem jacobiBetaOneInner_add_left (α : ℝ) (p q s : ℝ[X]) :
+    jacobiBetaOneInner α (p + q) s =
+      jacobiBetaOneInner α p s + jacobiBetaOneInner α q s :=
+  Polynomial.momentPairing_add_left _ p q s
+
+@[simp]
+theorem jacobiBetaOneInner_add_right (α : ℝ) (p q s : ℝ[X]) :
+    jacobiBetaOneInner α p (q + s) =
+      jacobiBetaOneInner α p q + jacobiBetaOneInner α p s :=
+  Polynomial.momentPairing_add_right _ p q s
+
+@[simp]
+theorem jacobiBetaOneInner_sum_right {ι : Type*} (α : ℝ) (p : ℝ[X])
+    (s : Finset ι) (q : ι → ℝ[X]) :
+    jacobiBetaOneInner α p (∑ i ∈ s, q i) =
+      ∑ i ∈ s, jacobiBetaOneInner α p (q i) :=
+  Polynomial.momentPairing_sum_right _ p s q
+
+@[simp]
+theorem jacobiBetaOneInner_C_mul_left (α c : ℝ) (p q : ℝ[X]) :
+    jacobiBetaOneInner α (C c * p) q =
+      c * jacobiBetaOneInner α p q :=
+  Polynomial.momentPairing_C_mul_left _ c p q
+
+@[simp]
+theorem jacobiBetaOneInner_C_mul_right (α c : ℝ) (p q : ℝ[X]) :
+    jacobiBetaOneInner α p (C c * q) =
+      c * jacobiBetaOneInner α p q :=
+  Polynomial.momentPairing_C_mul_right _ c p q
+
+theorem jacobiBetaOneInner_monomial (α a b : ℝ) (i j : ℕ) :
+    jacobiBetaOneInner α (monomial i a) (monomial j b) =
+      a * b * jacobiBetaOneMoment α (i + j) :=
+  Polynomial.momentPairing_monomial _ a b i j
+
+/-- The legacy beta-one functional is the specialization of the general
+shifted Jacobi functional in the classical parameter range. -/
+theorem jacobiBetaOneFunctional_eq_shiftedJacobiFunctional
+    {α : ℝ} (hα : -1 < α) (p : ℝ[X]) :
+    jacobiBetaOneFunctional α p = shiftedJacobiFunctional α 1 p :=
+  congrArg (Polynomial.momentFunctional · p)
+    (funext (jacobiBetaOneMoment_eq_shiftedJacobiMoment hα))
+
+/-- The legacy beta-one pairing is the specialization of the general shifted
+Jacobi pairing in the classical parameter range. -/
+theorem jacobiBetaOneInner_eq_shiftedJacobiInner
+    {α : ℝ} (hα : -1 < α) (p q : ℝ[X]) :
+    jacobiBetaOneInner α p q = shiftedJacobiInner α 1 p q :=
+  jacobiBetaOneFunctional_eq_shiftedJacobiFunctional hα (p * q)
+
+@[simp]
+theorem jacobiBetaOneInner_monomial_right (α c : ℝ) (p : ℝ[X]) (n : ℕ) :
+    jacobiBetaOneInner α p (monomial n c) =
+      c * jacobiBetaOneInner α p (X ^ n) := by
+  rw [← C_mul_X_pow_eq_monomial, jacobiBetaOneInner_C_mul_right]
+
+/-- Beta-one shifted Jacobi polynomials are orthogonal to every polynomial of
+strictly smaller degree. -/
+theorem shiftedJacobi_betaOneInner_eq_zero {α : ℝ} (hα : -1 < α)
+    {n : ℕ} (q : ℝ[X]) (hq : q.natDegree < n) :
+    jacobiBetaOneInner α (shiftedJacobi n α 1) q = 0 := by
+  rw [jacobiBetaOneInner_eq_shiftedJacobiInner hα]
+  exact shiftedJacobiInner_eq_zero hα (by norm_num) q hq
+
+/-! ### The parameter derivative -/
 
 /-- The logarithmic beta-one moment, obtained by differentiating the ordinary
 moment with respect to the exponent. -/
@@ -42,23 +179,20 @@ def jacobiBetaOneLogFunctional (α : ℝ) (p : ℝ[X]) : ℝ :=
 theorem jacobiBetaOneLogFunctional_add (α : ℝ) (p q : ℝ[X]) :
     jacobiBetaOneLogFunctional α (p + q) =
       jacobiBetaOneLogFunctional α p +
-        jacobiBetaOneLogFunctional α q := by
-  simpa only [jacobiBetaOneLogFunctional] using
-    Polynomial.momentFunctional_add (jacobiBetaOneLogMoment α) p q
+        jacobiBetaOneLogFunctional α q :=
+  Polynomial.momentFunctional_add _ p q
 
 @[simp]
 theorem jacobiBetaOneLogFunctional_C_mul (α c : ℝ) (p : ℝ[X]) :
     jacobiBetaOneLogFunctional α (C c * p) =
-      c * jacobiBetaOneLogFunctional α p := by
-  simpa only [jacobiBetaOneLogFunctional] using
-    Polynomial.momentFunctional_C_mul (jacobiBetaOneLogMoment α) c p
+      c * jacobiBetaOneLogFunctional α p :=
+  Polynomial.momentFunctional_C_mul _ c p
 
 @[simp]
 theorem jacobiBetaOneLogFunctional_monomial (α c : ℝ) (k : ℕ) :
     jacobiBetaOneLogFunctional α (monomial k c) =
-      c * jacobiBetaOneLogMoment α k := by
-  simpa only [jacobiBetaOneLogFunctional] using
-    Polynomial.momentFunctional_monomial (jacobiBetaOneLogMoment α) c k
+      c * jacobiBetaOneLogMoment α k :=
+  Polynomial.momentFunctional_monomial _ c k
 
 /-- The logarithmic moment is the derivative of the ordinary beta-one moment. -/
 theorem hasDerivAt_jacobiBetaOneMoment {α : ℝ} (hα : -1 < α) (k : ℕ) :
@@ -92,9 +226,8 @@ theorem hasDerivAt_jacobiBetaOneFunctional {α : ℝ} (hα : -1 < α)
 theorem jacobiBetaOneLogFunctional_sum {ι : Type*} (α : ℝ)
     (s : Finset ι) (p : ι → ℝ[X]) :
     jacobiBetaOneLogFunctional α (∑ i ∈ s, p i) =
-      ∑ i ∈ s, jacobiBetaOneLogFunctional α (p i) := by
-  simpa only [jacobiBetaOneLogFunctional] using
-    Polynomial.momentFunctional_sum (jacobiBetaOneLogMoment α) s p
+      ∑ i ∈ s, jacobiBetaOneLogFunctional α (p i) :=
+  Polynomial.momentFunctional_sum _ s p
 
 @[simp]
 theorem jacobiBetaOneInner_sum_left {ι : Type*} (α : ℝ)

@@ -127,15 +127,6 @@ theorem constantCoeff_measureDenominator [IsProbabilityMeasure μ] (h : ℝ) :
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, measureDenominator, PowerSeries.coeff_mk]
   simp [risingFactorialPolynomial]
 
-private theorem diffOpRow_eq (F : PowerSeries ℝ) (n : ℕ) :
-    diffOpRow F n = ∑ ij ∈ antidiagonal n,
-      C (PowerSeries.coeff ij.1 F * ij.1.factorial * n.choose ij.1) * X ^ ij.2 := by
-  rw [diffOpRow, Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  refine sum_congr rfl fun k _ => ?_
-  rw [iterate_derivative_X_pow_eq_C_mul, Nat.descFactorial_eq_factorial_mul_choose]
-  simp only [Nat.cast_mul, C_mul]
-  ring
-
 /-- **`A_μ G_h = G_h M_μ(D)`** on every polynomial, for every measure with finite moments. -/
 theorem measureAverage_basisTransform (hμ : HasMoments μ) (h : ℝ) (p : ℝ[X]) :
     measureAverage μ (basisTransform (risingFactorialPolynomial h) p) =

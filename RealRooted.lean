@@ -1118,7 +1118,6 @@ public import RealRooted.JacobiDeformation.RootGeometry
 public import RealRooted.JacobiDeformation.Shift
 public import RealRooted.JacobiDeformation.SpectralKernel
 public import RealRooted.JacobiDeformation.Strict
-public import RealRooted.JacobiOrthogonality
 public import RealRooted.JensenPencilContraction
 public import RealRooted.JensenPencilPositiveContraction
 public import RealRooted.Kurtz

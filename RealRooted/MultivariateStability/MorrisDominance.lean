@@ -2,7 +2,7 @@ module
 
 public import RealRooted.MultivariateStability.MorrisConstantTerm
 public import RealRooted.MultivariateStability.MorrisEigenfunction
-import RealRooted.Mathlib.RingTheory.IteratedLaurentSeries.Coeff
+public import RealRooted.Mathlib.RingTheory.IteratedLaurentSeries.Coeff
 import RealRooted.MultivariateStability.MorrisSpecialization
 import RealRooted.Mathlib.RingTheory.LaurentSeries.Geometric
 import RealRooted.Mathlib.RingTheory.MvPolynomial.Symmetric.Monomial
@@ -45,16 +45,20 @@ theorem morrisStaircaseExp_antitone (m : ℕ) : Antitone (morrisStaircaseExp m) 
   simp only [morrisStaircaseExp]
   lia
 
-private def morrisFactor (K : Type*) [Field K] (m : ℕ) (i : Fin m) :
+/-- The factor `zₘ² / (zᵢ - zₘ)²` contributed by the new variable `zₘ`, expanded as a Laurent
+series in `zₘ` over the field of the first `m` variables. -/
+def morrisFactor (K : Type*) [Field K] (m : ℕ) (i : Fin m) :
     LaurentSeries (IteratedLaurentSeries K m) :=
   HahnSeries.C (IteratedLaurentSeries.X m i ^ 2) *
     ((HahnSeries.C (IteratedLaurentSeries.X m i) - HahnSeries.single 1 1) ^ 2)⁻¹
 
-private def morrisUnit {K : Type*} [Field K] (m : ℕ) (i : Fin m) :
+/-- The variable `zᵢ` as a unit of the iterated Laurent field. -/
+def morrisUnit {K : Type*} [Field K] (m : ℕ) (i : Fin m) :
     (IteratedLaurentSeries K m)ˣ :=
   Units.mk0 (IteratedLaurentSeries.X m i) (IteratedLaurentSeries.X_ne_zero m i)
 
-private def morrisNormalizedWeight (K : Type*) [Field K] :
+/-- The normalized weight `z^a / Δₘ(z)²`, built one variable at a time from `morrisFactor`. -/
+def morrisNormalizedWeight (K : Type*) [Field K] :
     (m : ℕ) → IteratedLaurentSeries K m
   | 0 => 1
   | m + 1 => (HahnSeries.C (morrisNormalizedWeight K m) * ∏ i : Fin m, morrisFactor K m i :
@@ -68,7 +72,8 @@ private theorem morrisFactor_eq {K : Type*} [Field K] (m : ℕ) (i : Fin m) :
     HahnSeries.ofPowerSeries_C, ← LaurentSeries.inv_C_sub_single_one, inv_pow]
   rfl
 
-private theorem morrisFactor_coeff {K : Type*} [Field K] (m : ℕ) (i : Fin m) (s : ℕ) :
+/-- The coefficients of `morrisFactor` in nonnegative degree. -/
+theorem morrisFactor_coeff {K : Type*} [Field K] (m : ℕ) (i : Fin m) (s : ℕ) :
     (morrisFactor K m i).coeff s = IteratedLaurentSeries.C m ((s : K) + 1) *
       IteratedLaurentSeries.monomial m (Pi.single i (-(s : ℤ))) := by
   have hX := IteratedLaurentSeries.X_ne_zero (K := K) m i
@@ -84,7 +89,8 @@ private theorem morrisFactor_coeff {K : Type*} [Field K] (m : ℕ) (i : Fin m) (
   field_simp
   ring
 
-private theorem morrisFactor_coeff_of_neg {K : Type*} [Field K] (m : ℕ) (i : Fin m) {n : ℤ}
+/-- `morrisFactor` is a power series in the new variable. -/
+theorem morrisFactor_coeff_of_neg {K : Type*} [Field K] (m : ℕ) (i : Fin m) {n : ℤ}
     (hn : n < 0) : (morrisFactor K m i).coeff n = 0 := by
   rw [morrisFactor, HahnSeries.C_mul_eq_smul, HahnSeries.coeff_smul, smul_eq_mul,
     show IteratedLaurentSeries.X (R := K) m i =
@@ -105,7 +111,8 @@ private theorem prod_morrisFactor_coeff_zero {K : Type*} [Field K] (m : ℕ) :
     IteratedLaurentSeries K m) * _) ^ 2 = 1
   rw [Units.mul_inv, one_pow]
 
-private theorem morrisVandermonde_succ (K : Type*) [Field K] (m : ℕ) :
+/-- Peeling the last variable off the Vandermonde product. -/
+theorem morrisVandermonde_succ (K : Type*) [Field K] (m : ℕ) :
     morrisVandermonde K (m + 1) = (HahnSeries.C (morrisVandermonde K m) *
       ∏ i : Fin m, (HahnSeries.C (IteratedLaurentSeries.X m i) - HahnSeries.single 1 1) :
         LaurentSeries (IteratedLaurentSeries K m)) := by
@@ -122,7 +129,8 @@ private theorem morrisVandermonde_succ (K : Type*) [Field K] (m : ℕ) :
   congr 1
   exact prod_congr rfl fun j _ => by split_ifs <;> simp
 
-private theorem morrisNormalizedWeight_eq (K : Type*) [Field K] (m : ℕ) :
+/-- The normalized weight is `z^a / Δₘ(z)²` for the staircase exponents `a`. -/
+theorem morrisNormalizedWeight_eq (K : Type*) [Field K] (m : ℕ) :
     morrisNormalizedWeight K m =
       IteratedLaurentSeries.monomial m (fun i => (morrisStaircaseExp m i : ℤ)) *
         ((morrisVandermonde K m) ^ 2)⁻¹ := by
@@ -150,7 +158,8 @@ def morrisWeight (m : ℕ) (β : Fin m → ℕ) : ℚ :=
   IteratedLaurentSeries.constantTerm m
     (((morrisVandermonde ℚ m) ^ 2)⁻¹ * ∏ i, IteratedLaurentSeries.X m i ^ β i)
 
-private theorem morrisWeight_eq_coeffAt (m : ℕ) (β : Fin m → ℕ) :
+/-- The weights are coefficients of the normalized weight. -/
+theorem morrisWeight_eq_coeffAt (m : ℕ) (β : Fin m → ℕ) :
     morrisWeight m β = IteratedLaurentSeries.coeffAt m
       (fun i => (morrisStaircaseExp m i : ℤ) - β i) (morrisNormalizedWeight ℚ m) := by
   have hβ : ∏ i, IteratedLaurentSeries.X (R := ℚ) m i ^ β i =
@@ -181,41 +190,43 @@ private theorem prefix_succ {n : ℕ} (γ : Fin (n + 1) → ℤ) (k : ℕ) :
   rw [Fin.sum_univ_castSucc]
   simp only [Fin.val_castSucc, Fin.val_last]
 
-private theorem morrisFactor_mem_prefixCone {K : Type*} [Field K] (m : ℕ) (i : Fin m)
-    (δ : Fin (m + 1) → ℤ)
+private theorem exists_of_coeffAt_morrisFactor_ne_zero {K : Type*} [Field K] (m : ℕ)
+    (i : Fin m) (δ : Fin (m + 1) → ℤ)
     (h : IteratedLaurentSeries.coeffAt (m + 1) δ (morrisFactor K m i) ≠ 0) :
-    δ ∈ prefixCone (m + 1) := by
+    ∃ s : ℕ, δ (Fin.last m) = s ∧ (fun j => δ j.castSucc) = Pi.single i (-(s : ℤ)) := by
   rw [IteratedLaurentSeries.coeffAt_succ] at h
-  obtain ⟨s, hs⟩ := Int.eq_ofNat_of_zero_le (le_of_not_gt fun hneg =>
-    h (by rw [morrisFactor_coeff_of_neg m i hneg, map_zero]))
+  rcases lt_or_ge (δ (Fin.last m)) 0 with hneg | hnn
+  · simp only [morrisFactor_coeff_of_neg m i hneg, map_zero, ne_eq, not_true_eq_false] at h
+  obtain ⟨s, hs⟩ := Int.eq_ofNat_of_zero_le hnn
   rw [hs, morrisFactor_coeff, IteratedLaurentSeries.coeffAt_C_mul,
     ← mul_one (IteratedLaurentSeries.monomial m _),
     IteratedLaurentSeries.coeffAt_monomial_mul, IteratedLaurentSeries.coeffAt_one] at h
-  have hδ : (fun j => δ j.castSucc) = (Pi.single i (-(s : ℤ)) : Fin m → ℤ) := by
-    by_contra hne
-    simp only [sub_eq_zero, hne, ↓reduceIte, mul_zero, ne_eq, not_true_eq_false] at h
-  refine mem_prefixCone.mpr fun k => ?_
-  rw [prefix_succ, hs]
-  simp only [congrFun hδ]
-  rw [sum_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj, ite_self])
-    (fun h => (h (mem_univ i)).elim), Pi.single_eq_same]
-  split_ifs <;> lia [i.isLt]
+  exact ⟨s, hs, sub_eq_zero.mp (by_contra fun h0 => h (by simp only [h0, ↓reduceIte, mul_zero]))⟩
 
-private theorem morrisNormalizedWeight_mem_prefixCone {K : Type*} [Field K] (m : ℕ) :
-    ∀ γ, IteratedLaurentSeries.coeffAt m γ (morrisNormalizedWeight K m) ≠ 0 →
-      γ ∈ prefixCone m := by
+/-- **Support of the normalized weight.** Let `S n` be additive submonoids of exponent vectors
+containing every exponent of a single factor `zₘ^s zᵢ^(-s)`, and stable under appending a zero
+exponent. Then every exponent in the support of `morrisNormalizedWeight K m` lies in `S m`. -/
+theorem mem_of_coeffAt_morrisNormalizedWeight_ne_zero (S : (n : ℕ) → AddSubmonoid (Fin n → ℤ))
+    (h0 : ∀ γ, γ ∈ S 0)
+    (hlift : ∀ m (α : Fin (m + 1) → ℤ), α (Fin.last m) = 0 →
+      (fun j => α j.castSucc) ∈ S m → α ∈ S (m + 1))
+    (hfac : ∀ m (i : Fin m) (s : ℕ) (δ : Fin (m + 1) → ℤ), δ (Fin.last m) = s →
+      (fun j => δ j.castSucc) = Pi.single i (-(s : ℤ)) → δ ∈ S (m + 1))
+    {K : Type*} [Field K] (m : ℕ) :
+    ∀ γ, IteratedLaurentSeries.coeffAt m γ (morrisNormalizedWeight K m) ≠ 0 → γ ∈ S m := by
   induction m with
-  | zero => exact fun γ _ => mem_prefixCone.mpr fun k => by simp
+  | zero => exact fun γ _ => h0 γ
   | succ m ih =>
     intro γ hγ
     obtain ⟨α, h1, h2⟩ := IteratedLaurentSeries.exists_coeffAt_ne_zero_of_mul (m + 1) γ
       (HahnSeries.C (morrisNormalizedWeight K m)) (∏ i : Fin m, morrisFactor K m i) hγ
-    have hrest := IteratedLaurentSeries.coeffAt_prod_mem (m + 1) (prefixCone (m + 1)) univ
-      (morrisFactor K m) (fun i _ δ hδ => morrisFactor_mem_prefixCone m i δ hδ) _ h2
+    have hrest := IteratedLaurentSeries.coeffAt_prod_mem (m + 1) (S (m + 1)) univ
+      (morrisFactor K m) (fun i _ δ hδ => by
+        obtain ⟨s, hs, hδ⟩ := exists_of_coeffAt_morrisFactor_ne_zero m i δ hδ
+        exact hfac m i s δ hs hδ) _ h2
     rw [IteratedLaurentSeries.coeffAt_succ, HahnSeries.C_apply, HahnSeries.coeff_single] at h1
-    split_ifs at h1 with h0
-    · have hα : α ∈ prefixCone (m + 1) := by simpa [mem_prefixCone, prefix_succ, h0] using ih _ h1
-      simpa only [add_sub_cancel] using (prefixCone (m + 1)).add_mem hα hrest
+    split_ifs at h1 with hα
+    · simpa only [add_sub_cancel] using (S (m + 1)).add_mem (hlift m α hα (ih _ h1)) hrest
     · simp at h1
 
 private theorem coeffAt_zero_morrisNormalizedWeight {K : Type*} [Field K] (m : ℕ) :
@@ -237,7 +248,16 @@ theorem prefix_le_of_morrisWeight_ne_zero {m : ℕ} {β : Fin m → ℕ}
     ∑ i : Fin m with i.val < k, morrisStaircaseExp m i ≤
       ∑ i : Fin m with i.val < k, β i := by
   rw [morrisWeight_eq_coeffAt] at h
-  have hk := mem_prefixCone.mp (morrisNormalizedWeight_mem_prefixCone m _ h) k
+  have hk := mem_prefixCone.mp (mem_of_coeffAt_morrisNormalizedWeight_ne_zero prefixCone
+    (fun γ => mem_prefixCone.mpr fun k => by simp)
+    (fun m α hα h => mem_prefixCone.mpr fun k => by
+      simpa [prefix_succ, hα] using mem_prefixCone.mp h k)
+    (fun m i s δ hs hδ => mem_prefixCone.mpr fun k => by
+      rw [prefix_succ, hs]
+      simp only [congrFun hδ]
+      rw [sum_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj, ite_self])
+        (fun h => (h (mem_univ i)).elim), Pi.single_eq_same]
+      split_ifs <;> lia [i.isLt]) m _ h) k
   rw [sum_filter, sum_filter]
   zify
   rw [← sub_nonpos, ← sum_sub_distrib]

@@ -902,7 +902,8 @@ private theorem eval_zero_blockRow (B : ℝ[X][X]) (m n : ℕ) : 0 < (blockRow B
   rw [← coeff_zero_eq_eval_zero, coeff_zero_blockRow]
   exact one_pos
 
-private theorem isRoot_sortedRoot {f : ℝ[X]} {n : ℕ} (hf : HasSimpleNegativeRoots f)
+/-- Each sorted root of a polynomial with simple negative roots is a root. -/
+theorem isRoot_sortedRoot {f : ℝ[X]} {n : ℕ} (hf : HasSimpleNegativeRoots f)
     (hfdeg : f.natDegree = n) (i : Fin n) : f.IsRoot (sortedRoot f i) := by
   subst hfdeg
   obtain ⟨-, rf, hrf, hroot⟩ := id hf
