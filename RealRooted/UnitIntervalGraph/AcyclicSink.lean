@@ -391,14 +391,9 @@ theorem extendOrientation_sinkCount_of_fullCut_of_noSink {m : ℕ}
     (hfull : cut.lower = a.lastEarlierNeighbors)
     (hnoSink : ∀ x ∈ a.lastEarlierNeighbors, ¬O.IsSink x) :
     (a.extendOrientation O cut).sinkCount = O.sinkCount + 1 := by
-  rw [a.extendOrientation_sinkCount_of_fullCut O cut hfull]
-  congr 1
-  rw [Graph.Orientation.sinkCount]
-  congr 1
-  ext x
-  simp only [Finset.mem_filter, Graph.Orientation.mem_sinks]
-  exact ⟨fun h ↦ h.1, fun hxSink ↦
-    ⟨hxSink, fun hxK ↦ hnoSink x hxK hxSink⟩⟩
+  rw [a.extendOrientation_sinkCount_of_fullCut O cut hfull, Graph.Orientation.sinkCount,
+    Finset.filter_true_of_mem (p := fun x ↦ x ∉ a.lastEarlierNeighbors)
+      fun x hx hxK => hnoSink x hxK ((O.mem_sinks x).1 hx)]
 
 /-- A clique contains at most one sink of the ambient orientation. -/
 theorem isSink_eq_of_mem_lastEarlierNeighbors {m : ℕ}

@@ -136,15 +136,9 @@ theorem finiteFreeAdditiveConvolution_ne_zero_of_natDegree_eq (d : ℕ) {p q : �
     (hp0 : p ≠ 0) (hq0 : q ≠ 0) :
     finiteFreeAdditiveConvolution d p q ≠ 0 := by
   intro hzero
-  have hcoeff := congrArg (fun r : ℝ[X] => r.coeff d) hzero
-  rw [coeff_finiteFreeAdditiveConvolution_top, Polynomial.coeff_zero] at hcoeff
-  have hpcoeff : p.coeff d ≠ 0 := by
-    rw [← hpdeg, Polynomial.coeff_natDegree]
-    exact Polynomial.leadingCoeff_ne_zero.mpr hp0
-  have hqcoeff : q.coeff d ≠ 0 := by
-    rw [← hqdeg, Polynomial.coeff_natDegree]
-    exact Polynomial.leadingCoeff_ne_zero.mpr hq0
-  exact mul_ne_zero hpcoeff hqcoeff hcoeff
+  have h := congrArg (fun r : ℝ[X] => r.coeff d) hzero
+  rw [coeff_finiteFreeAdditiveConvolution_top, Polynomial.coeff_zero] at h
+  exact mul_ne_zero (by simpa [← hpdeg] using hp0) (by simpa [← hqdeg] using hq0) h
 
 /-- Exact-degree nonzero inputs give finite-free additive convolution of the
 same degree. -/
@@ -172,12 +166,9 @@ theorem finiteFreeAdditiveConvolutionCoeff_comm (d k : ℕ) (p q : ℝ[X]) :
   rw [← Finset.sum_range_reflect
     (fun i => finiteFreeAdditiveConvolutionGamma d i (k - i) *
       q.coeff (d - i) * p.coeff (d - (k - i))) (k + 1)]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hik : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  simp only [Nat.add_sub_cancel]
-  rw [Nat.sub_sub_self hik,
-    finiteFreeAdditiveConvolutionGamma_symm]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  simp only [Nat.add_sub_cancel, Nat.sub_sub_self (Finset.mem_range_succ_iff.mp hi)]
+  rw [finiteFreeAdditiveConvolutionGamma_symm]
   ring
 
 /-- Finite-free additive convolution is commutative. -/

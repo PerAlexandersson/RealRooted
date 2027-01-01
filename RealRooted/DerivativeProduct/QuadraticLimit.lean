@@ -67,11 +67,8 @@ private theorem firstOrder_degree (a : ℝ) {p : ℝ[X]} (hd : p.natDegree ≠ 0
     (X * (X + 1) * p.derivative + C a * p).natDegree = p.natDegree + 1 ∧
       (X * (X + 1) * p.derivative + C a * p).leadingCoeff =
         p.natDegree * p.leadingCoeff := by
-  have hp : p ≠ 0 := ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero hd)
-  have h := natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
-    p 0 1 1 a 0 (by simp) (by
-      simpa only [one_mul, add_zero] using
-        mul_ne_zero (Nat.cast_ne_zero.mpr hd) (leadingCoeff_ne_zero.mpr hp))
+  have h := natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add p 0 1 1 a 0
+    (by simp) (by simp [hd, ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero hd)])
   have heq : (C (1 : ℝ) * X + C 1 * X ^ 2) * p.derivative +
       (C a + C 0 * X) * p + 0 = X * (X + 1) * p.derivative + C a * p := by
     simp only [C_1, map_zero, zero_mul, add_zero, one_mul]

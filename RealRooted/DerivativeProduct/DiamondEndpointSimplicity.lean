@@ -60,16 +60,12 @@ theorem eval_derivative_betaProductPowMap {β e ε : ℝ} (hβ : 0 < β)
     (he : e = 0 ∧ ε = 1 ∨ e = -1 ∧ ε = -1) (g p : ℝ[X]) :
     ε * (derivProductPowMap (X * (X + 1)) (betaCoeff β) g p).derivative.eval e =
       β * (p.eval (g.eval e + ε * g.derivative.eval e / β) - p.eval (g.eval e)) := by
-  obtain ⟨hw, hw', _, _, _⟩ := diamond_endpoint_data he
+  obtain ⟨hw, hw', -⟩ := diamond_endpoint_data he
   have h := eval_derivative_derivProductPowMap (betaCoeff_zero β) hw g p
-  rw [betaCoeff_one, hw'] at h
-  have hb : β⁻¹ * ε * g.derivative.eval e = ε * g.derivative.eval e / β := by ring
-  rw [hb] at h
-  calc
-    _ = β * (β⁻¹ * ε *
-        (derivProductPowMap (X * (X + 1)) (betaCoeff β) g p).derivative.eval e) := by
-      field_simp
-    _ = _ := congrArg (β * ·) h
+  rw [betaCoeff_one, hw', show β⁻¹ * ε * g.derivative.eval e = ε * g.derivative.eval e / β
+    by ring] at h
+  rw [← h]
+  field_simp
 
 private theorem diamond_self_test_data {β : ℝ} (hβ : 0 < β) {g : ℝ[X]}
     (hg : g.natDegree ≠ 0) {e ε : ℝ}

@@ -353,17 +353,7 @@ lemma get_finChoices (m : ℕ) (phi : Fin (m + 1) → ℕ)
 private lemma fin_mono_of_adjacent {m : ℕ} {phi : Fin (m + 1) → ℕ}
     (hstep : ∀ i : Fin m, phi i.castSucc ≤ phi i.succ) :
     ∀ i j : Fin (m + 1), i ≤ j → phi i ≤ phi j := by
-  intro i j hij
-  have hmain := Nat.le_induction (m := i.1)
-    (motive := fun n _ => ∀ hn : n < m + 1, phi i ≤ phi ⟨n, hn⟩)
-    (by intro hn; simp)
-    (by
-      intro n hin ih hsucc
-      have hs := hstep ⟨n, by lia⟩
-      change phi ⟨n, _⟩ ≤ phi ⟨n + 1, _⟩ at hs
-      exact (ih (by lia)).trans hs)
-    j.1 hij
-  exact hmain j.2
+  exact Fin.monotone_iff_le_succ.mpr hstep
 
 private lemma finChoices_mono_of_adjacent {m : ℕ}
     {phi : Fin (m + 1) → ℕ} {delete : Fin (m + 1) → Bool}

@@ -405,13 +405,8 @@ theorem finiteComplexSymbolClassification :
         HasStableRankOneRepresentation κ T ∨
           MvUpperHalfPlaneStable (MvPolynomial.algebraicSymbol κ T) := by
   intro σ _ κ T
-  constructor
-  · exact rankOne_or_algebraicSymbol_stable_of_preserves
-  · rintro (hrank | hSymbol)
-    · exact hrank.preservesComplexStabilityOnDegreeBox
-    · intro p hp
-      exact RealRooted.BorceaBranden.finiteSymbol_preserves_stability_general
-        κ T hSymbol p hp
+  exact ⟨rankOne_or_algebraicSymbol_stable_of_preserves, Or.rec
+    (·.preservesComplexStabilityOnDegreeBox) (finiteSymbol_preserves_stability_general κ T)⟩
 
 /-- Outside the rank-at-most-one alternative, the complex finite-symbol
 classification has the familiar form: an operator preserves stability if and

@@ -69,15 +69,12 @@ theorem fallingFactorialTransform_smul_X {s : ℝ} (hs : s ≠ 0) (α : ℝ)
     fallingFactorialTransform α s (n + 1) (C s * (X * p)) =
       X * (fallingFactorialTransform α s n p).comp (X - 1) := by
   induction p using Polynomial.induction_on' with
-  | add p q hp hq =>
-      simp only [mul_add, fallingFactorialTransform_add, add_comp, hp, hq]
+  | add p q hp hq => simp only [mul_add, fallingFactorialTransform_add, add_comp, hp, hq]
   | monomial k a =>
-      rw [X_mul_monomial, C_mul_monomial]
-      simp only [fallingFactorialTransform_monomial, Nat.add_sub_add_right,
-        mul_comp, C_comp, mul_left_comm X, falling_shift, pow_succ]
-      congr 1
-      congr 1
-      field_simp
+    simp only [X_mul_monomial, C_mul_monomial, fallingFactorialTransform_monomial,
+      Nat.add_sub_add_right, mul_comp, C_comp, mul_left_comm X, falling_shift, pow_succ]
+    congr 2
+    field_simp
 
 /-- Increasing the order inserts the factor `α+n-k` in coefficient degree `k`. -/
 theorem fallingFactorialTransform_succ (α s : ℝ) {n : ℕ} {p : ℝ[X]}

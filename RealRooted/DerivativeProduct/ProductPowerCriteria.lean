@@ -58,17 +58,13 @@ is positive. -/
 theorem eval_assocProduct_self_pos (ha : 0 < a) (hA : 0 ≤ w.coeff 2) (hq : q ≠ 0) {x : ℝ}
     (hx : 0 < w.eval x) : 0 < (assocProduct a w q q).eval x := by
   unfold assocProduct derivProduct
-  rw [eval_finsetSum]
-  refine Finset.sum_pos' (fun k _ ↦ ?_)
-    ⟨q.natDegree, Finset.mem_range.mpr (Nat.lt_succ_self _), ?_⟩
-  · simp only [eval_mul, eval_C, eval_pow]
-    rw [mul_assoc _ (eval x (derivative^[k] q)) (eval x (derivative^[k] q))]
-    exact mul_nonneg (mul_nonneg (assocCoeff_pos ha hA k).le (pow_pos hx k).le)
-      (mul_self_nonneg _)
-  · simp only [eval_mul, eval_C, eval_pow]
-    rw [mul_assoc _ (eval x (derivative^[q.natDegree] q)) (eval x (derivative^[q.natDegree] q))]
-    exact mul_pos (mul_pos (assocCoeff_pos ha hA _) (pow_pos hx _))
-      (mul_self_pos.mpr (eval_iterate_derivative_natDegree_ne_zero hq x))
+  simp only [eval_finsetSum, eval_mul, eval_C, eval_pow, mul_assoc, ← sq]
+  refine Finset.sum_pos' (fun k _ ↦ ?_) ⟨q.natDegree, by simp, ?_⟩
+  · have := assocCoeff_pos ha hA k
+    positivity
+  · have := assocCoeff_pos ha hA q.natDegree
+    have := eval_iterate_derivative_natDegree_ne_zero hq x
+    positivity
 
 /-- If `q ⋆ q` is real-rooted, then all its roots lie in `W = {r | w r ≤ 0}`. -/
 theorem isRealRootedIn_of_splits_assocProduct_self (ha : 0 < a) (hw : w.natDegree ≤ 2)

@@ -115,18 +115,10 @@ theorem polynomialValueSeq_causalFwdDiff_iter (p : ℝ[X]) :
 /-- Evaluation at `1` selects the top Newton coefficient. -/
 theorem finiteEulerNumerator_eval_one (d : ℕ) (a : ℕ → ℝ) :
     (finiteEulerNumerator d a).eval 1 = a d := by
-  classical
-  simp only [finiteEulerNumerator, eval_finsetSum, eval_mul, eval_C, eval_pow,
-    eval_X, eval_sub, eval_one, one_pow, sub_self]
-  rw [Finset.sum_eq_single d]
+  rw [finiteEulerNumerator, eval_finsetSum, Finset.sum_range_succ,
+    Finset.sum_eq_zero fun k hk => ?_]
   · simp
-  · intro k hk hkd
-    have hkd' : k < d := by
-      have hkle : k ≤ d := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-      exact lt_of_le_of_ne hkle hkd
-    have hsub : d - k ≠ 0 := Nat.ne_of_gt (Nat.sub_pos_of_lt hkd')
-    simp [hsub]
-  · simp
+  · simp [Nat.sub_ne_zero_of_lt (Finset.mem_range.mp hk)]
 
 /-- The canonical Euler numerator evaluates at `1` to the leading coefficient
 times the degree factorial. -/

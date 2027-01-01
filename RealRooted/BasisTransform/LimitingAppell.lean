@@ -448,14 +448,9 @@ theorem expand_limitingAppellSquarePolynomial (d : ℕ → ℝ) (n : ℕ) :
     expand ℝ 2 (limitingAppellSquarePolynomial d n) =
       limitingAppellPolynomial d (2 * n) := by
   rw [limitingAppellSquarePolynomial, limitingAppellPolynomial]
-  simp only [show 2 * n / 2 + 1 = n + 1 by lia, map_sum, expand_eq_comp_X_pow,
-    mul_comp, C_comp, pow_comp, X_comp]
-  apply Finset.sum_congr rfl
-  intro j hj
-  have hjle : j ≤ n := by
-    have := Finset.mem_range.mp hj
-    lia
-  rw [← pow_mul]
+  simp only [show 2 * n / 2 + 1 = n + 1 by lia, map_sum, expand_eq_comp_X_pow, mul_comp, C_comp,
+    pow_comp, X_comp, ← pow_mul]
+  refine Finset.sum_congr rfl fun j _ => ?_
   congr 2
   lia
 

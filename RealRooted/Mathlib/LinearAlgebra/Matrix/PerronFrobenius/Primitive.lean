@@ -72,14 +72,9 @@ lemma forall_mul_mulVec_pow_lt_mulVec_mulVec_pow_of_residual
     (hz_nonneg : ∀ i, 0 ≤ z i) (hz_ne_zero : z ≠ 0) :
     ∀ i, r * ((A ^ k) *ᵥ v) i < (A *ᵥ ((A ^ k) *ᵥ v)) i := by
   intro i
-  let Az := (A ^ k) *ᵥ z
-  have h_pos_term : 0 < Az i := (positive_mul_vec_of_nonneg_vec hAk_pos hz_nonneg hz_ne_zero) i
-  have h_calc : (A *ᵥ ((A ^ k) *ᵥ v)) i = r * ((A ^ k) *ᵥ v) i + Az i := by
-    subst z
-    simp only [Az, mulVec_sub, mulVec_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    rw [add_comm, ← sub_eq_iff_eq_add, mulVec_mulVec, mulVec_mulVec, ← pow_succ', pow_succ]
-  rw [h_calc]
-  exact lt_add_of_pos_right _ h_pos_term
+  have h := positive_mul_vec_of_nonneg_vec hAk_pos hz_nonneg hz_ne_zero i
+  rw [hz, mulVec_sub, mulVec_smul, mulVec_mulVec, ← pow_succ, pow_succ', ← mulVec_mulVec] at h
+  simpa using h
 
 /-- A nonzero nonnegative residual for a primitive matrix produces a strictly better
 Collatz-Wielandt test vector. -/

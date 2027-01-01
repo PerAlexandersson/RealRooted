@@ -108,12 +108,9 @@ theorem forall_differential_images_iff_isPFPolynomial_and_interl
           Interl (applyAsDifferentialOperator h p)
             (applyAsDifferentialOperator k p)) ↔
       IsPFPolynomial k ∧ Interl k h := by
-  constructor
-  · exact isPFPolynomial_and_interl_of_forall_differential_images
-  · intro hk p hp
-    apply RealRooted.HasKreinCompanionExpansion.isPFPolynomial_and_interl hh hh0 _ hp
-    exact (isPFPolynomial_and_interl_iff_hasKreinCompanionExpansion
-      hh hh0).mp hk
+  refine ⟨isPFPolynomial_and_interl_of_forall_differential_images, fun hk p hp => ?_⟩
+  exact RealRooted.HasKreinCompanionExpansion.isPFPolynomial_and_interl hh hh0
+    ((isPFPolynomial_and_interl_iff_hasKreinCompanionExpansion hh hh0).mp hk) hp
 
 /-- The finite-cap companion cone: the parent Jensen test is PF, and either it
 vanishes or the child Jensen test has a nonnegative Krein expansion in it. -/

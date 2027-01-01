@@ -111,12 +111,8 @@ theorem expected_det_sub_vecMulVec {S : Type*} [CommRing S] (f : S →+* R) {ι 
   simp only [map_vecMulVec, det_sub_vecMulVec_trace, mul_sub, Finset.sum_sub_distrib]
   rw [← Finset.sum_mul, ← map_sum, hp, map_one, one_mul]
   congr 1
-  have hsecondMoment : (∑ j, p j • vecMulVec (v j) (v j)).map f =
-      ∑ j, f (p j) • vecMulVec (fun a => f (v j a)) (fun b => f (v j b)) := by
-    ext a b
-    simp [Matrix.sum_apply, vecMulVec_apply, map_sum]
-  rw [hsecondMoment, Finset.mul_sum, trace_sum]
+  rw [← f.mapMatrix_apply, map_sum, Matrix.mul_sum, trace_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Matrix.mul_smul, trace_smul, smul_eq_mul]
+  simp [RingHom.mapMatrix_apply, Matrix.map_smul', map_vecMulVec]
 
 end Matrix

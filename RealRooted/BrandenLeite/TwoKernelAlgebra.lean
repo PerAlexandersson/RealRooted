@@ -74,12 +74,8 @@ theorem finiteToeplitz_kernelProduct {R : Type*} [CommSemiring R]
       finiteToeplitz
         (fun n => PowerSeries.coeff n (g ^ (q + 1) * h ^ q)) N := by
   rw [finiteToeplitz_mul, finiteToeplitz_pow, finiteToeplitz_mul]
-  congr 1
-  funext n
   simp only [mk_coeff_eq]
-  congr 1
-  rw [pow_succ, mul_pow]
-  ac_rfl
+  rw [show g * (h * g) ^ q = g ^ (q + 1) * h ^ q by ring]
 
 /-- The column-zero entry of the finite kernel product is the literal formal
 power-series coefficient. -/

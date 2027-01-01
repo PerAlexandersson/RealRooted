@@ -117,10 +117,7 @@ theorem exists_phase_avoidsZeros_aswKarlin_with_last_lt_order_pi
         0 < phase ∧
           phase + ((blocks * (degree + order - 1) : ℕ) : ℝ) * θ <
             ((blocks * order : ℕ) : ℝ) * Real.pi := by
-  exact
-    exists_phase_avoidsZeros_with_last_lt_nat_mul_pi
-      (N := blocks * (degree + order - 1))
-      (orderBound := blocks * order) hmargin degree order blocks
+  exact exists_phase_avoidsZeros_with_last_lt_nat_mul_pi hmargin degree order blocks
 
 @[simp]
 lemma aswKarlinPhasedRootVector_zero_phase (z : ℂ) (degree order blocks : ℕ) :

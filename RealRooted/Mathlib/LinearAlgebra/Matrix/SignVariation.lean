@@ -146,31 +146,21 @@ lemma filter_sign_eq_replicate_one_of_forall_nonneg (l : List ℝ)
     (h : ∀ x ∈ l, 0 ≤ x) :
     (l.map SignType.sign).filter (· ≠ 0) =
       replicate ((l.map SignType.sign).filter (· ≠ 0)).length (1 : SignType) := by
-  apply List.eq_replicate_of_mem
-  intro s hs
-  have hs_filter := List.mem_filter.mp hs
-  rcases hs_filter with ⟨hsmem, hsne_bool⟩
-  simp only [List.mem_map] at hsmem
-  rcases hsmem with ⟨x, hx, rfl⟩
-  have hsne : SignType.sign x ≠ 0 := of_decide_eq_true hsne_bool
-  have hx_ne : x ≠ 0 := sign_ne_zero.mp hsne
-  have hx_pos : 0 < x := lt_of_le_of_ne (h x hx) (Ne.symm hx_ne)
-  exact sign_eq_one_iff.mpr hx_pos
+  refine List.eq_replicate_of_mem fun s hs => ?_
+  obtain ⟨hsmem, hne⟩ := List.mem_filter.mp hs
+  obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hsmem
+  have hx_ne : x ≠ 0 := sign_ne_zero.mp (of_decide_eq_true hne)
+  exact sign_eq_one_iff.mpr (lt_of_le_of_ne (h x hx) hx_ne.symm)
 
 lemma filter_sign_eq_replicate_neg_one_of_forall_nonpos (l : List ℝ)
     (h : ∀ x ∈ l, x ≤ 0) :
     (l.map SignType.sign).filter (· ≠ 0) =
       replicate ((l.map SignType.sign).filter (· ≠ 0)).length (-1 : SignType) := by
-  apply List.eq_replicate_of_mem
-  intro s hs
-  have hs_filter := List.mem_filter.mp hs
-  rcases hs_filter with ⟨hsmem, hsne_bool⟩
-  simp only [List.mem_map] at hsmem
-  rcases hsmem with ⟨x, hx, rfl⟩
-  have hsne : SignType.sign x ≠ 0 := of_decide_eq_true hsne_bool
-  have hx_ne : x ≠ 0 := sign_ne_zero.mp hsne
-  have hx_neg : x < 0 := lt_of_le_of_ne (h x hx) hx_ne
-  exact sign_eq_neg_one_iff.mpr hx_neg
+  refine List.eq_replicate_of_mem fun s hs => ?_
+  obtain ⟨hsmem, hne⟩ := List.mem_filter.mp hs
+  obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hsmem
+  have hx_ne : x ≠ 0 := sign_ne_zero.mp (of_decide_eq_true hne)
+  exact sign_eq_neg_one_iff.mpr (lt_of_le_of_ne (h x hx) hx_ne)
 
 /-- A list of real numbers with no negative entries has no sign variations. -/
 lemma signVariations_eq_zero_of_forall_nonneg (l : List ℝ)

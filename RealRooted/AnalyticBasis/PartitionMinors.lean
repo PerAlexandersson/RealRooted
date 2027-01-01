@@ -189,14 +189,11 @@ theorem finitePartitionMinor_mul_diagonal {n : ℕ} {R : Type*} [CommRing R]
     finitePartitionMinor (A * Matrix.diagonal d) j i hji hin μ hμ =
       (∏ c : Fin j, d (partitionFinColEmb j μ hμ c)) *
         finitePartitionMinor A j i hji hin μ hμ := by
-  rw [finitePartitionMinor_def, finitePartitionMinor_def]
-  have hsub : (A * Matrix.diagonal d).submatrix (initialRowEmb j i hji hin)
-        (partitionFinColEmb j μ hμ) =
-      A.submatrix (initialRowEmb j i hji hin) (partitionFinColEmb j μ hμ) *
-        Matrix.diagonal (fun c : Fin j ↦ d (partitionFinColEmb j μ hμ c)) := by
-    ext r c
-    simp [Matrix.mul_diagonal]
-  rw [hsub, Matrix.det_mul, Matrix.det_diagonal, mul_comm]
+  rw [finitePartitionMinor_def, finitePartitionMinor_def,
+    ← Matrix.det_mul_row (fun c : Fin j ↦ d (partitionFinColEmb j μ hμ c))]
+  congr 1
+  ext r c
+  simp [Matrix.mul_diagonal, mul_comm]
 
 /-- The factorial normalizing constant
 `C_λ = λ_j! (λ_{j-1} + 1)! ⋯ (λ_1 + j - 1)! = ∏_{c < j} (μ.rowLen (j - 1 - c) + c)!`. -/

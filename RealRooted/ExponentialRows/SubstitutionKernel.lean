@@ -194,15 +194,12 @@ theorem exponentialKernelRow_one_of_ode {B : PowerSeries ℝ} {a b l : ℝ}
     (hode : PowerSeries.derivative B =
       PowerSeries.C a + PowerSeries.C b * PowerSeries.X + PowerSeries.C l * B) :
     exponentialKernelRow B 1 = C a * X := by
-  have h := congrArg (fun H => factorialCoeff H 0)
-    (derivative_exponentialKernel_of_ode hB hode)
-  rw [factorialCoeff_derivative, factorialCoeff_add, factorialCoeff_add,
-    factorialCoeff_C_mul, factorialCoeff_C_mul, factorialCoeff_C_mul,
+  have h := congrArg (fun H => factorialCoeff H 0) (derivative_exponentialKernel_of_ode hB hode)
+  simp only [factorialCoeff_derivative, factorialCoeff_add, factorialCoeff_C_mul,
     factorialCoeff_parameterDerivative] at h
   have hz : factorialCoeff (PowerSeries.X * exponentialKernel B) 0 = 0 := by simp [factorialCoeff]
-  change exponentialKernelRow B 1 = _ at h
   have hk0 : factorialCoeff (exponentialKernel B) 0 = 1 := exponentialKernelRow_zero hB
-  simpa only [hk0, hz, derivative_one, mul_one, mul_zero, add_zero] using h
+  exact h.trans (by simp only [hk0, hz, derivative_one, mul_one, mul_zero, add_zero])
 
 /-- The factorial kernel rows obey the three-term differential recurrence. -/
 theorem exponentialKernelRow_add_two_of_ode {B : PowerSeries ℝ} {a b l : ℝ}

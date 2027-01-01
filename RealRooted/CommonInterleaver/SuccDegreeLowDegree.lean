@@ -242,13 +242,10 @@ private lemma exists_quadratic_factor_of_natDegree_two
       g = C b * ((X - C β) * (X - C γ)) := by
   obtain ⟨r, s, hrs⟩ : ∃ r s, g.roots = {r, s} :=
     Multiset.card_eq_two.mp (by rw [Polynomial.splits_iff_card_roots.mp hg_split, hgdeg])
-  rcases le_total s r with hle | hle
-  · refine ⟨g.leadingCoeff, r, s, hg_pos, hle, hrs, ?_⟩
-    simpa [hrs, Multiset.insert_eq_cons, mul_comm] using hg_split.eq_prod_roots
-  · refine ⟨g.leadingCoeff, s, r, hg_pos, hle, ?_, ?_⟩
-    · rw [hrs]
-      exact Multiset.pair_comm r s
-    · simpa [hrs, Multiset.insert_eq_cons, mul_comm] using hg_split.eq_prod_roots
+  wlog h : s ≤ r generalizing r s
+  · exact this s r (hrs.trans (Multiset.pair_comm r s)) (le_of_not_ge h)
+  exact ⟨g.leadingCoeff, r, s, hg_pos, h, hrs,
+    by simpa [hrs, Multiset.insert_eq_cons, mul_comm] using hg_split.eq_prod_roots⟩
 
 /-- Normal-form core of the degree-one succ-degree base case: for a degree-one
 `f` and degree-two `g` in a positive-combination family, the smaller root `γ`

@@ -755,17 +755,12 @@ private lemma isOpen_upperHalfPlane (τ : Type*) [Finite τ] : IsOpen (upperHalf
 private lemma exists_upperHalfPlane_eval_ne_zero {τ : Type*} {q : MvPolynomial τ ℂ}
     (hq : q ≠ 0) :
     ∃ y ∈ upperHalfPlane τ, MvPolynomial.eval y q ≠ 0 := by
-  by_contra hcon
-  push Not at hcon
-  apply hq
-  rw [MvPolynomial.funext_set_iff (fun _ => {w : ℂ | 0 < w.im})]
-  · intro x hx
-    simp only [map_zero]
-    exact hcon x (fun i => hx i (Set.mem_univ i))
-  · intro i
-    have h : {w : ℂ | 0 < w.im} ∈ 𝓝 Complex.I :=
-      (isOpen_lt continuous_const Complex.continuous_im).mem_nhds (by simp)
-    exact infinite_of_mem_nhds _ h
+  by_contra! hcon
+  refine hq ((MvPolynomial.funext_set_iff (fun _ => {w : ℂ | 0 < w.im}) fun i => ?_).2
+    fun x hx => ?_)
+  · exact infinite_of_mem_nhds Complex.I
+      ((isOpen_lt continuous_const Complex.continuous_im).mem_nhds (by simp))
+  · simpa using hcon x fun i => hx i trivial
 
 private lemma eval_line_poly {τ : Type*} (q : MvPolynomial τ ℂ) (z d : τ → ℂ) (t : ℂ) :
     Polynomial.eval t (MvPolynomial.aeval

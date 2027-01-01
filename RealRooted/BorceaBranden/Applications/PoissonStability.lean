@@ -98,14 +98,9 @@ private theorem fin_sum_choose_of_le {σ : Type*} (n m : ℕ)
       MvPolynomial.C (n.choose (j : ℕ) : ℂ) * A j) =
       ∑ j ∈ Finset.range (n + 1),
         MvPolynomial.C (n.choose j : ℂ) * A j := by
-  rw [Fin.sum_univ_eq_sum_range
-    (fun j => MvPolynomial.C (n.choose j : ℂ) * A j) (m + 1)]
-  symm
-  apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hnm))
-  intro j hjm hjn
-  simp only [Finset.mem_range] at hjm hjn
-  have hlt : n < j := by lia
-  simp [Nat.choose_eq_zero_of_lt hlt]
+  rw [Fin.sum_univ_eq_sum_range (fun j => MvPolynomial.C (n.choose j : ℂ) * A j) (m + 1)]
+  refine (Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hnm)) fun j _ hj => ?_).symm
+  simp [Nat.choose_eq_zero_of_lt (by simpa using hj : n < j)]
 
 private theorem finiteOrderWeylOperator_monomial_eq_action
     {τ : Type*} (d : Bool →₀ ℕ) (c : ℂ) (m : ℕ)

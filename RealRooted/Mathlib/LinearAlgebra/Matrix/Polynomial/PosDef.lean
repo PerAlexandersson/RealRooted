@@ -210,13 +210,10 @@ private theorem exists_real_transpose_mul_mul_eq_one_of_posDef {n : Type*}
     CStarAlgebra.isStrictlyPositive_iff_exists_isUnit_and_isSelfAdjoint_and_eq_mul_self.mp
       hH.isStrictlyPositive
   have hSdet : IsUnit S.det := (Matrix.isUnit_iff_isUnit_det S).mp hSunit
+  have hST : Sᵀ = S := (conjTranspose_eq_transpose_of_trivial S).symm.trans hSself.star_eq
   refine ⟨S⁻¹, S.isUnit_nonsing_inv_det hSdet, ?_⟩
-  have hST : Sᵀ = S := by
-    simpa only [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] using
-      hSself.star_eq
   rw [transpose_nonsing_inv, hST, hfactor]
-  simp only [← Matrix.mul_assoc, S.nonsing_inv_mul hSdet, one_mul,
-    S.mul_nonsing_inv hSdet]
+  simp [← Matrix.mul_assoc, S.nonsing_inv_mul hSdet, S.mul_nonsing_inv hSdet]
 
 private def diagDegreeSum {n : Type*} [Fintype n] (G : Matrix n n ℝ[X]) : ℕ :=
   ∑ i, (G i i).natDegree
