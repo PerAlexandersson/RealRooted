@@ -32,8 +32,9 @@ theorem IsPolyaFreqSeq.log_concave {a : ℕ → ℝ} (h : IsPolyaFreqSeq a) (n :
   simpa [pow_two] using h.minor2 (p := n + 1) (q := n + 2) (s := 1)
     (by lia) (by lia) (by lia)
 
-/-- One-step bound `a n ≤ (a 1)^n` (from the minors with rows `(1, n+1)`, columns `(0, 1)`). -/
-private theorem IsPolyaFreqSeq.le_pow_one {a : ℕ → ℝ} (h : IsPolyaFreqSeq a)
+/-- One-step bound `a n ≤ (a 1)^n` for a normalized Pólya-frequency sequence (from the minors
+with rows `(1, n+1)`, columns `(0, 1)`). -/
+theorem IsPolyaFreqSeq.le_pow_one {a : ℕ → ℝ} (h : IsPolyaFreqSeq a)
     (h0 : a 0 = 1) (n : ℕ) : a n ≤ a 1 ^ n := by
   induction n with
   | zero => simp [h0]

@@ -11,102 +11,21 @@ This file proves the finite-minor statement behind the row-finite `J(c)`
 action used in one algebraic Routh step.
 -/
 
-@[expose] public section
+public section
 
 namespace Matrix
 
-private def routhChoiceRow (row : ℕ) (choice : Bool) : ℕ :=
-  if row % 2 = 0 ∧ choice = true then row else row + 1
-
-private lemma le_routhChoiceRow (row : ℕ) (choice : Bool) :
-    row ≤ routhChoiceRow row choice := by
-  unfold routhChoiceRow
-  split_ifs <;> lia
-
-private lemma routhChoiceRow_le_add_one (row : ℕ) (choice : Bool) :
-    routhChoiceRow row choice ≤ row + 1 := by
-  unfold routhChoiceRow
-  split_ifs <;> lia
-
-private def routhExtendChoices (k : ℕ) (choices : Fin k → Bool)
-    (value : Bool) (i : Fin (k + 1)) : Bool :=
-  if h : (i : ℕ) < k then choices ⟨i, h⟩ else value
-
-private def routhHybrid {n : ℕ} (rows cols : Fin n → ℕ)
-    (M : Matrix ℕ ℕ ℝ) (c : ℝ) (k : ℕ) (choices : Fin k → Bool) :
-    Matrix (Fin n) (Fin n) ℝ :=
-  .of fun i j ↦
-    if h : (i : ℕ) < k then
-      M (routhChoiceRow (rows i) (choices ⟨i, h⟩)) (cols j)
-    else
-      routhExpand c M (rows i) (cols j)
-
-private theorem routhHybrid_nonneg_aux {n : ℕ} (rows cols : Fin n → ℕ)
-    (hrows : StrictMono rows) (hcols : StrictMono cols)
-    (M : Matrix ℕ ℕ ℝ) (hM : M.IsTotallyNonneg) (c : ℝ) (hc : 0 ≤ c)
-    (d k : ℕ) (hk : k ≤ n) (hd : n - k = d) (choices : Fin k → Bool) :
-    0 ≤ (routhHybrid rows cols M c k choices).det := by
-  induction d generalizing n k choices with
-  | zero =>
-      obtain rfl : k = n := by lia
-      let rows' : Fin k → ℕ := fun i ↦ routhChoiceRow (rows i) (choices i)
-      have h_eq : routhHybrid rows cols M c k choices = M.submatrix rows' cols := by
-        ext i j
-        simp [routhHybrid, rows']
-      rw [h_eq]
-      by_cases hinj : Function.Injective rows'
-      · refine hM (Monotone.strictMono_of_injective (fun i j hij ↦ ?_) hinj) hcols
-        rcases hij.eq_or_lt with rfl | hij
-        · rfl
-        · exact (routhChoiceRow_le_add_one _ _).trans
-            (Nat.succ_le_of_lt ((hrows hij).trans_le (le_routhChoiceRow _ _)))
-      · obtain ⟨i, j, heq, hne⟩ := Function.not_injective_iff.mp hinj
-        exact (det_zero_of_row_eq hne (by ext q; simp [heq])).ge
-  | succ d ih =>
-      have hk_lt : k < n := by lia
-      let H (v : Bool) := routhHybrid rows cols M c (k + 1) (routhExtendChoices k choices v)
-      have hH (v : Bool) : 0 ≤ (H v).det := ih rows cols hrows hcols (k + 1) (by lia) (by lia) _
-      have hrow (v : Bool) (i : Fin n) (hik : i ≠ ⟨k, hk_lt⟩) :
-          H v i = routhHybrid rows cols M c k choices i := by
-        have hik' : (i : ℕ) ≠ k := fun h ↦ hik (Fin.ext h)
-        ext j
-        by_cases hi : (i : ℕ) < k
-        · simp [H, routhHybrid, routhExtendChoices, hi, show (i : ℕ) ≤ k by lia]
-        · simp [H, routhHybrid, routhExtendChoices, hi, show ¬(i : ℕ) ≤ k by lia]
-      by_cases heven : rows ⟨k, hk_lt⟩ % 2 = 0
-      · have hupd : routhHybrid rows cols M c k choices =
-            updateRow (H false) ⟨k, hk_lt⟩ (c • H true ⟨k, hk_lt⟩ + H false ⟨k, hk_lt⟩) := by
-          ext i j
-          by_cases hik : i = ⟨k, hk_lt⟩
-          · subst hik
-            simp [H, routhHybrid, routhExtendChoices, routhChoiceRow, routhExpand, heven]
-          · rw [updateRow_ne hik, hrow false i hik]
-        have hB : updateRow (H false) ⟨k, hk_lt⟩ (H true ⟨k, hk_lt⟩) = H true := by
-          ext i j
-          by_cases hik : i = ⟨k, hk_lt⟩
-          · simp [hik]
-          · rw [updateRow_ne hik, hrow false i hik, hrow true i hik]
-        rw [hupd, det_updateRow_add, det_updateRow_smul, updateRow_eq_self, hB]
-        exact add_nonneg (mul_nonneg hc (hH true)) (hH false)
-      · convert hH false using 2
-        ext i j
-        by_cases hik : i = ⟨k, hk_lt⟩
-        · subst hik
-          simp [H, routhHybrid, routhExtendChoices, routhChoiceRow, routhExpand, heven]
-        · rw [hrow false i hik]
-
 /-- The row-finite Routh expansion preserves total nonnegativity when its
-elimination coefficient is nonnegative. -/
+elimination coefficient is nonnegative: every row is a nonnegative combination of two
+consecutive rows. -/
 protected theorem IsTotallyNonneg.routhExpand (hM : M.IsTotallyNonneg)
-    (c : ℝ) (hc : 0 ≤ c) : (routhExpand c M).IsTotallyNonneg := by
-  intro n rows cols hrows hcols
-  have h_eq : (routhExpand c M).submatrix rows cols =
-      routhHybrid rows cols M c 0 Fin.elim0 := by
-    ext i j
-    simp [routhHybrid]
-  rw [h_eq]
-  exact routhHybrid_nonneg_aux rows cols hrows hcols M hM c hc n 0
-    (Nat.zero_le n) (Nat.sub_zero n) Fin.elim0
+    (c : ℝ) (hc : 0 ≤ c) : (routhExpand c M).IsTotallyNonneg :=
+  hM.of_apply_eq_mul_add_mul (u := fun i => if i % 2 = 0 then c else 0) (v := fun _ => 1)
+    (f := fun i => i) (g := fun i => i + 1) (fun _ => by split_ifs <;> simp [hc])
+    (fun _ => zero_le_one) (fun _ _ h => by simp only [max_le_iff, le_min_iff]; lia)
+    fun i j => by
+      simp only [routhExpand]
+      split_ifs <;> simp
 
 /-- Total nonnegativity after Routh expansion controls every nonempty minor
 whose odd rows have their even predecessors. -/

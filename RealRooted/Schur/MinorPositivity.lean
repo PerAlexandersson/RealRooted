@@ -17,26 +17,17 @@ theorem det_bidiagonal_submatrix_pos {a : ℝ} (ha : 0 < a) {n : ℕ}
     {rows cols : Fin n → ℕ} (hrows : StrictMono rows) (hcols : StrictMono cols)
     (hlo : ∀ i, cols i ≤ rows i) (hhi : ∀ i, rows i ≤ cols i + 1) :
     0 < ((bidiagonal a).submatrix rows cols).det := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    let S := (bidiagonal a).submatrix rows cols
-    have ht : 0 < (S.submatrix Fin.succ Fin.succ).det :=
-      ih (hrows.comp Fin.strictMono_succ) (hcols.comp Fin.strictMono_succ)
-        (fun i => hlo i.succ) (fun i => hhi i.succ)
-    change 0 < S.det
-    by_cases heq : rows 0 = cols 0
-    · have h0j (j : Fin n) : S 0 j.succ = 0 := by
-        have := hcols (Fin.succ_pos j)
-        simp [S, show rows 0 ≠ cols j.succ by lia, show rows 0 ≠ cols j.succ + 1 by lia]
-      rw [det_succ_row_zero, Fin.sum_univ_succ]
-      simpa [show S 0 0 = a by simp [S, heq], h0j] using mul_pos ha ht
-    · have heq' : rows 0 = cols 0 + 1 := by have := hlo 0; have := hhi 0; lia
-      have hi0 (i : Fin n) : S i.succ 0 = 0 := by
-        have := hrows (Fin.succ_pos i)
-        simp [S, show rows i.succ ≠ cols 0 by lia, show rows i.succ ≠ cols 0 + 1 by lia]
-      rw [det_succ_column_zero, Fin.sum_univ_succ]
-      simpa [show S 0 0 = 1 by simp [S, heq'], hi0] using ht
+  rw [show bidiagonal a = lowerBidiagonal (fun _ => a) (fun _ => 1) from rfl,
+    det_submatrix_lowerBidiagonal _ _ hrows hcols]
+  refine Finset.prod_pos fun i _ => ?_
+  have := hlo i
+  have := hhi i
+  simp only [lowerBidiagonal_apply]
+  split_ifs
+  · exact ha
+  · exact one_pos
+  · exfalso
+    lia
 
 /-- Polynomial multiplication agrees with finite Toeplitz multiplication. -/
 theorem toeplitzFin_coeff_mul (p q : ℝ[X]) (N : ℕ) :

@@ -173,19 +173,6 @@ private lemma hasFPowerSeriesAt_ofScalars {b : ℕ → ℂ} {f : ℂ → ℂ}
 
 /-! ### The identification -/
 
-/-- `p_n ≤ p_1 ^ n` for a normalized Pólya-frequency sequence. -/
-private theorem le_pow_one_of_isPolyaFreqSeq {a : ℕ → ℝ} (h : IsPolyaFreqSeq a)
-    (h0 : a 0 = 1) (n : ℕ) : a n ≤ a 1 ^ n := by
-  induction n with
-  | zero => simp [h0]
-  | succ n ih =>
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp
-    have := h.minor2 (p := 1) (q := n + 1) (s := 1) (by lia) le_rfl one_pos
-    simp [h0] at this
-    rw [pow_succ]
-    nlinarith [h.nonneg 1, h.nonneg n]
-
 private lemma coeff_zero_canonicalPrefixProduct (γ : ℝ) (α β : ℕ → ℝ) (M : ℕ) :
     PowerSeries.coeff 0 (canonicalPrefixProduct 1 0 γ α β M) = 1 := by
   have hg (b : ℝ) : PowerSeries.constantCoeff (geometricFactor b) = 1 := by
@@ -217,7 +204,7 @@ theorem eq_coeff_canonicalProduct_of_hasSum {a : ℕ → ℝ} {γ : ℝ} {α β 
   set K := c 1 + 1 with hK
   have hpK : ∀ᶠ M in atTop, ∀ k, p M k ≤ K ^ k := by
     filter_upwards [(hp 1).eventually (Iic_mem_nhds (lt_add_one (c 1)))] with M hM k
-    exact (le_pow_one_of_isPolyaFreqSeq (hpf M) (hp0 M) k).trans
+    exact ((hpf M).le_pow_one (hp0 M) k).trans
       (pow_le_pow_left₀ ((hpf M).nonneg 1) hM k)
   set B := ∑' i, β i
   have hB : 0 ≤ B := tsum_nonneg hβ

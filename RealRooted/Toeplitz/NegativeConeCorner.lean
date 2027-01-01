@@ -7,6 +7,7 @@ import TauCeti.RingTheory.PowerSeries.Geometric
 import Mathlib.RingTheory.PowerSeries.Substitution
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.GroupTheory.Perm.Fin
+import RealRooted.EdreiThoma.PFSeries
 import RealRooted.PositiveInverseAverage.Series
 import Mathlib.Tactic
 
@@ -42,39 +43,6 @@ namespace RealRooted.Toeplitz
 section Jacobi
 
 open Polynomial
-
-/-- The lower-triangular `N × N` Toeplitz block of a sequence. -/
-private def lowerToep (a : ℕ → ℝ) (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
-  Matrix.of fun i j => if (j : ℕ) ≤ i then a (i - j) else 0
-
-/-- Adapted from `toepMat_mul` in `RealRooted.EdreiThoma.PFSeries`: lower-triangular Toeplitz
-blocks of mutually inverse sequences are inverse matrices. -/
-private theorem lowerToep_mul {a c : ℕ → ℝ}
-    (hconv : ∀ n, ∑ k ∈ Finset.range (n + 1), c k * a (n - k) = if n = 0 then 1 else 0)
-    (N : ℕ) : lowerToep a N * lowerToep c N = 1 := by
-  ext i j
-  simp only [Matrix.mul_apply, lowerToep, Matrix.of_apply, Matrix.one_apply]
-  set F : ℕ → ℝ := fun l => (if l ≤ (i : ℕ) then a (i - l) else 0) *
-    (if (j : ℕ) ≤ l then c (l - j) else 0) with hF
-  have hz (l : ℕ) (hl : ¬ ((j : ℕ) ≤ l ∧ l ≤ i)) : F l = 0 := by
-    simp only [hF]
-    split_ifs <;> simp_all
-  change ∑ l : Fin N, F l = _
-  rcases lt_or_ge (i : ℕ) j with hij | hij
-  · rw [ite_eq_right (Fin.ne_of_lt hij)]
-    exact Finset.sum_eq_zero fun l _ => hz l (by lia)
-  · rw [Fin.sum_univ_eq_sum_range F N,
-      ← Finset.sum_subset (s₁ := Finset.Ico (j : ℕ) (i + 1))
-        (fun l hl => Finset.mem_range.mpr (Nat.lt_of_lt_of_le (Finset.mem_Ico.mp hl).2 i.2))
-        fun l _ hl => hz l fun h => hl (Finset.mem_Ico.mpr ⟨h.1, Nat.lt_succ_of_le h.2⟩),
-      Finset.sum_Ico_eq_sum_range, show (i : ℕ) + 1 - j = (i - j : ℕ) + 1 by lia]
-    refine (Finset.sum_congr rfl fun q hq => ?_).trans ((hconv (i - j)).trans ?_)
-    · simp only [Finset.mem_range] at hq
-      simp only [hF]
-      rw [ite_eq_left (by lia), ite_eq_left (by lia), mul_comm,
-        Nat.add_sub_cancel_left, Nat.sub_add_eq]
-    · exact if_congr ((by lia : (i : ℕ) - j = 0 ↔ (i : ℕ) = j).trans Fin.ext_iff.symm)
-        rfl rfl
 
 /-- The rotation of `Fin (m + 2)` that moves the first two indices to the end. -/
 private def rot2 (m : ℕ) : Equiv.Perm (Fin (m + 2)) :=
@@ -131,11 +99,11 @@ theorem det_laurentSection_bandedSymbol_two (f : ℝ[X]) (hf : f.coeff 0 ≠ 0) 
       (fun p q => PowerSeries.coeff p (f : PowerSeries ℝ)⁻¹ *
         PowerSeries.coeff q (f : PowerSeries ℝ)), PowerSeries.coeff_one] at h
     simpa only [hg, Polynomial.coeff_coe] using h
-  have hAB := lowerToep_mul (a := fun k => f.coeff k) (c := g) hconv (n + 1 + 2)
+  have hAB := toepMat_mul (a := fun k => f.coeff k) (c := g) hconv (n + 1 + 2)
   have key := Matrix.det_submatrix_comp_inr_eq_sign_mul_det_mul_det_submatrix_comp_inl
     _ _ hAB (split2 (n + 1)) (rot2 (n + 1)) 1
   rw [sign_rot2, Equiv.Perm.sign_one] at key
-  have hL : (lowerToep (fun k => f.coeff k) (n + 1 + 2)).submatrix
+  have hL : (toepMat (fun k => f.coeff k) (n + 1 + 2)).submatrix
       (⇑(1 : Equiv.Perm (Fin (n + 1 + 2))) ∘ ⇑(split2 (n + 1)) ∘ Sum.inr)
       (⇑(rot2 (n + 1)) ∘ ⇑(split2 (n + 1)) ∘ Sum.inr) =
       laurentSection (bandedSymbol f 2) (n + 1) := by
@@ -144,14 +112,14 @@ theorem det_laurentSection_bandedSymbol_two (f : ℝ[X]) (hf : f.coeff 0 ≠ 0) 
       rw [rot2_val, split2_inr, ite_eq_right (by lia)]
       lia
     simp only [Matrix.submatrix_apply, Function.comp_apply, Equiv.Perm.coe_one, id_eq,
-      lowerToep, Matrix.of_apply, laurentSection, bandedSymbol, split2_inr]
+      toepMat, toeplitz_apply, Matrix.of_apply, laurentSection, bandedSymbol, split2_inr]
     rw [hr]
     by_cases h : (k : ℤ) - (l : ℤ) < -(2 : ℕ)
     · rw [ite_eq_right (by lia), ite_eq_left h]
     · rw [ite_eq_left (by lia), ite_eq_right h]
       congr 1
       lia
-  have hR : (lowerToep g (n + 1 + 2)).submatrix
+  have hR : (toepMat g (n + 1 + 2)).submatrix
       (⇑(rot2 (n + 1)) ∘ ⇑(split2 (n + 1)) ∘ Sum.inl)
       (⇑(1 : Equiv.Perm (Fin (n + 1 + 2))) ∘ ⇑(split2 (n + 1)) ∘ Sum.inl) =
       !![g (n + 1), g n; g (n + 2), g (n + 1)] := by
@@ -159,15 +127,15 @@ theorem det_laurentSection_bandedSymbol_two (f : ℝ[X]) (hf : f.coeff 0 ≠ 0) 
     have hr := rot2_val (n + 1) (split2 (n + 1) (Sum.inl a))
     rw [split2_inl, ite_eq_left a.isLt] at hr
     simp only [Matrix.submatrix_apply, Function.comp_apply, Equiv.Perm.coe_one, id_eq,
-      lowerToep, Matrix.of_apply, hr, split2_inl]
+      toepMat, toeplitz_apply, Matrix.of_apply, hr, split2_inl]
     fin_cases a <;> fin_cases b <;> simp
-  have hdet : (lowerToep (fun k => f.coeff k) (n + 1 + 2)).det = f.coeff 0 ^ (n + 3) := by
+  have hdet : (toepMat (fun k => f.coeff k) (n + 1 + 2)).det = f.coeff 0 ^ (n + 3) := by
     rw [Matrix.det_of_isLowerTriangular]
-    · simp only [lowerToep, Matrix.of_apply, le_refl, ite_true, Nat.sub_self,
+    · simp only [toepMat, toeplitz_apply, Matrix.of_apply, le_refl, ite_true, Nat.sub_self,
         Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     · intro i j hij
       have : i < j := hij
-      simp only [lowerToep, Matrix.of_apply]
+      simp only [toepMat, toeplitz_apply, Matrix.of_apply]
       rw [ite_eq_right (by rw [Fin.lt_def] at this; lia)]
   rw [hL, hR, hdet, Matrix.det_fin_two_of] at key
   rw [key]

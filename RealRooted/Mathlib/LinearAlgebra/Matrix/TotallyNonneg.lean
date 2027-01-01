@@ -25,6 +25,7 @@ nonnegative.
 ## Main definitions
 
 * `Matrix.IsTotallyNonnegRect`: rectangular total nonnegativity.
+* `Matrix.lowerBidiagonal`: the lower-bidiagonal matrix with diagonal `d` and subdiagonal `s`.
 
 ## Main statements
 
@@ -37,6 +38,12 @@ nonnegative.
   preserves total nonnegativity.
 * `Matrix.IsTotallyNonneg.hadamard_det_of_card_le_two`: minors of size at most two of the
   Hadamard product of two totally nonnegative matrices are nonnegative.
+* `Matrix.det_submatrix_lowerBidiagonal`, `Matrix.isTotallyNonneg_lowerBidiagonal`: every ordered
+  minor of the lower-bidiagonal matrix `Matrix.lowerBidiagonal d s` is the product of its diagonal
+  entries, so it is totally nonnegative for nonnegative `d` and `s`.
+* `Matrix.IsTotallyNonneg.of_apply_eq_mul_add_mul`: replacing each row of a totally nonnegative
+  matrix by a nonnegative combination of two of its rows, in an order-compatible way, preserves
+  total nonnegativity.
 -/
 
 @[expose] public section
@@ -147,5 +154,95 @@ theorem IsTotallyNonnegRect.finRev {R : Type*} [CommRing R] [PartialOrder R]
   rw [← Matrix.det_submatrix_equiv_self Fin.revPerm]
   exact hA (fun _ _ h ↦ Fin.rev_lt_rev.2 (hrows (Fin.rev_lt_rev.2 h)))
     (fun _ _ h ↦ Fin.rev_lt_rev.2 (hcols (Fin.rev_lt_rev.2 h)))
+
+/-- A lower-bidiagonal matrix with diagonal `d` and subdiagonal `s`. -/
+def lowerBidiagonal (d s : ℕ → R) : Matrix ℕ ℕ R :=
+  Matrix.of fun i j => if i = j then d i else if i = j + 1 then s j else 0
+
+omit [PartialOrder R] [IsStrictOrderedRing R] in
+@[simp] lemma lowerBidiagonal_apply (d s : ℕ → R) (i j : ℕ) :
+    lowerBidiagonal d s i j =
+      if i = j then d i else if i = j + 1 then s j else 0 :=
+  rfl
+
+omit [PartialOrder R] [IsStrictOrderedRing R] in
+/-- Every ordered minor of a lower-bidiagonal matrix is the product of its diagonal entries. -/
+theorem det_submatrix_lowerBidiagonal (d s : ℕ → R) {n : ℕ} {rows cols : Fin n → ℕ}
+    (hrows : StrictMono rows) (hcols : StrictMono cols) :
+    ((lowerBidiagonal d s).submatrix rows cols).det =
+      ∏ i, lowerBidiagonal d s (rows i) (cols i) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    let S := (lowerBidiagonal d s).submatrix rows cols
+    have hS : S 0 0 * (S.submatrix Fin.succ Fin.succ).det =
+        ∏ i, lowerBidiagonal d s (rows i) (cols i) := by
+      rw [Fin.prod_univ_succ, submatrix_submatrix,
+        ih (hrows.comp Fin.strictMono_succ) (hcols.comp Fin.strictMono_succ)]
+      rfl
+    rcases lt_or_ge (cols 0) (rows 0) with h | h
+    · have hcol (i : Fin n) : S i.succ 0 = 0 := by
+        have hi := hrows (Fin.succ_pos i)
+        simp [S, show rows i.succ ≠ cols 0 by lia, show rows i.succ ≠ cols 0 + 1 by lia]
+      rw [← hS, det_succ_column_zero S, Fin.sum_univ_succ]
+      simp [hcol]
+    · have hrow (j : Fin n) : S 0 j.succ = 0 := by
+        have hj := hcols (Fin.succ_pos j)
+        simp [S, show rows 0 ≠ cols j.succ by lia, show rows 0 ≠ cols j.succ + 1 by lia]
+      rw [← hS, det_succ_row_zero S, Fin.sum_univ_succ]
+      simp [hrow]
+
+/-- Every variable lower-bidiagonal matrix with nonnegative entries is totally
+nonnegative. Zero diagonal and subdiagonal entries are allowed. -/
+theorem isTotallyNonneg_lowerBidiagonal (d s : ℕ → R)
+    (hd : ∀ i, 0 ≤ d i) (hs : ∀ i, 0 ≤ s i) :
+    (lowerBidiagonal d s).IsTotallyNonneg := by
+  intro n rows cols hrows hcols
+  rw [det_submatrix_lowerBidiagonal d s hrows hcols]
+  refine Finset.prod_nonneg fun i _ => ?_
+  simp only [lowerBidiagonal_apply]
+  split_ifs
+  exacts [hd _, hs _, le_rfl]
+
+/-- Replacing every row `r` of a totally nonnegative matrix `M` by the nonnegative combination
+`u r • M (f r) + v r • M (g r)` of two of its rows preserves total nonnegativity, provided every
+row used for an earlier row is at most every row used for a later one. -/
+theorem IsTotallyNonneg.of_apply_eq_mul_add_mul {M A : Matrix ℕ ℕ R} (hM : M.IsTotallyNonneg)
+    {u v : ℕ → R} {f g : ℕ → ℕ} (hu : ∀ r, 0 ≤ u r) (hv : ∀ r, 0 ≤ v r)
+    (hfg : ∀ r r', r < r' → max (f r) (g r) ≤ min (f r') (g r'))
+    (hA : ∀ r j, A r j = u r * M (f r) j + v r * M (g r) j) :
+    A.IsTotallyNonneg := by
+  classical
+  intro n rows cols hrows hcols
+  let P : Fin n → Fin n → R := fun i j => u (rows i) * M (f (rows i)) (cols j)
+  let Q : Fin n → Fin n → R := fun i j => v (rows i) * M (g (rows i)) (cols j)
+  have hPQ : A.submatrix rows cols = of P + of Q := by
+    ext i j
+    simp [P, Q, hA]
+  have hdet : (of P + of Q).det = ∑ s : Finset (Fin n), (of (s.piecewise P Q)).det :=
+    detRowAlternating.map_add_univ P Q
+  rw [hPQ, hdet]
+  refine Finset.sum_nonneg fun s _ => ?_
+  let r (i : Fin n) : ℕ := if i ∈ s then f (rows i) else g (rows i)
+  have hs : of (s.piecewise P Q) =
+      of fun i j => (if i ∈ s then u (rows i) else v (rows i)) * M.submatrix r cols i j := by
+    ext i j
+    by_cases hi : i ∈ s <;> simp [P, Q, r, hi]
+  rw [hs, det_mul_column]
+  refine mul_nonneg (Finset.prod_nonneg fun i _ => ?_) ?_
+  · split_ifs
+    exacts [hu _, hv _]
+  have hr : Monotone r := by
+    intro i j hij
+    rcases hij.eq_or_lt with rfl | hij
+    · rfl
+    have := hfg _ _ (hrows hij)
+    simp only [max_le_iff, le_min_iff] at this
+    simp only [r]
+    split_ifs <;> lia
+  by_cases hinj : Function.Injective r
+  · exact hM (hr.strictMono_of_injective hinj) hcols
+  · obtain ⟨i, j, heq, hne⟩ := Function.not_injective_iff.mp hinj
+    exact (det_zero_of_row_eq hne (by ext q; simp [heq])).ge
 
 end Matrix

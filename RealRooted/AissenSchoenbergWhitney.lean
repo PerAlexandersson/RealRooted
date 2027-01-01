@@ -290,33 +290,11 @@ lemma bidiagonal_apply (a : ℝ) (i j : ℕ) :
     bidiagonal a i j = if i = j then a else if i = j + 1 then 1 else 0 :=
   rfl
 
+/-- `bidiagonal a` is `Matrix.lowerBidiagonal` with diagonal `a` and subdiagonal `1`, so it is
+totally nonnegative for `0 ≤ a`. -/
 theorem bidiagonal_isTotallyNonneg (a : ℝ) (ha : 0 ≤ a) :
-    IsTotallyNonneg (bidiagonal a) := by
-  intro n
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      intro rows cols hrows hcols
-      set S := (bidiagonal a).submatrix rows cols with hS
-      have hmin : 0 ≤ det (S.submatrix Fin.succ Fin.succ) := by
-        rw [hS, submatrix_submatrix]
-        exact ih (hrows.comp Fin.strictMono_succ) (hcols.comp Fin.strictMono_succ)
-      have h00 : 0 ≤ S 0 0 := by
-        simp only [S, submatrix_apply, bidiagonal_apply]
-        split_ifs <;> linarith
-      rcases lt_or_ge (cols 0) (rows 0) with hlt | hge
-      · have hi (i : Fin n) : S i.succ 0 = 0 := by
-          have := hrows (Fin.succ_pos i)
-          simp only [S, submatrix_apply, bidiagonal_apply]
-          grind
-        rw [det_succ_column_zero, Fin.sum_univ_succ]
-        simpa [hi] using mul_nonneg h00 hmin
-      · have hj (j : Fin n) : S 0 j.succ = 0 := by
-          have := hcols (Fin.succ_pos j)
-          simp only [S, submatrix_apply, bidiagonal_apply]
-          grind
-        rw [det_succ_row_zero, Fin.sum_univ_succ]
-        simpa [hj] using mul_nonneg h00 hmin
+    IsTotallyNonneg (bidiagonal a) :=
+  isTotallyNonneg_lowerBidiagonal (fun _ => a) (fun _ => 1) (fun _ => ha) fun _ => zero_le_one
 
 lemma toeplitz_const_coeff (c : ℝ) :
     toeplitz (fun n ↦ (C c : ℝ[X]).coeff n) = c • 1 := by
@@ -361,79 +339,6 @@ otherwise. -/
 def mShift (M : Matrix ℕ ℕ ℝ) (i j : ℕ) : ℝ :=
   if i = 0 then 0 else M (i - 1) j
 
-/-- The `n × n` matrix with entries taken from rows `rows i` and columns `cols j` of `M`.  Row `i`
-uses `M` or `mShift M` as chosen by `choices i` for `i < k`, and `a • M + mShift M` for `i ≥ k`. -/
-def hybrid {n : ℕ} (rows cols : Fin n → ℕ) (M : Matrix ℕ ℕ ℝ) (a : ℝ) (k : ℕ)
-    (choices : Fin k → Bool) : Matrix (Fin n) (Fin n) ℝ :=
-  .of fun i j ↦
-    if h : (i : ℕ) < k then
-      if choices ⟨i, h⟩ then M (rows i) (cols j) else mShift M (rows i) (cols j)
-    else
-      a * M (rows i) (cols j) + mShift M (rows i) (cols j)
-
-/-- The extension of `choices` to `Fin (k + 1)` taking the value `val` at the last index. -/
-def extendChoices (k : ℕ) (choices : Fin k → Bool) (val : Bool) (i : Fin (k + 1)) : Bool :=
-  if h : (i : ℕ) < k then choices ⟨i, h⟩ else val
-
-private theorem det_hybrid_nonneg {n : ℕ} (rows cols : Fin n → ℕ) (hrows : StrictMono rows)
-    (hcols : StrictMono cols) (M : Matrix ℕ ℕ ℝ) (hM : M.IsTotallyNonneg) (a : ℝ)
-    (ha : 0 ≤ a) (d : ℕ) (k : ℕ) (hk : k ≤ n) (hd : n - k = d)
-    (choices : Fin k → Bool) :
-    0 ≤ (hybrid rows cols M a k choices).det := by
-  induction d generalizing n k choices with
-  | zero =>
-    have : k = n := by lia
-    subst k
-    by_cases hz : ∃ i : Fin n, choices i = false ∧ rows i = 0
-    · obtain ⟨i, hc, hr⟩ := hz
-      exact (det_eq_zero_of_row_eq_zero i fun j => by
-        simp [hybrid, hc, hr, mShift]).ge
-    let r (i : Fin n) := if choices i then rows i else rows i - 1
-    have he : hybrid rows cols M a n choices = M.submatrix r cols := by
-      ext i j
-      have h (hc : choices i = false) : rows i ≠ 0 := fun hi => hz ⟨i, hc, hi⟩
-      cases hc : choices i with
-      | false => simp [hybrid, r, hc, mShift, h hc]
-      | true => simp [hybrid, r, hc]
-    rw [he]
-    have hm : Monotone r := by
-      intro i j hij
-      rcases hij.eq_or_lt with rfl | h
-      · exact le_rfl
-      have := hrows h
-      unfold r
-      grind
-    by_cases hi : Function.Injective r
-    · exact hM (hm.strictMono_of_injective hi) hcols
-    unfold Function.Injective at hi
-    push Not at hi
-    obtain ⟨i, j, heq, hne⟩ := hi
-    exact (det_zero_of_row_eq hne (by ext l; simp [heq])).ge
-  | succ d ih =>
-    let t : Fin n := ⟨k, by lia⟩
-    let N (b : Bool) := hybrid rows cols M a (k + 1) (extendChoices k choices b)
-    have hn (b) : 0 ≤ (N b).det := ih rows cols hrows hcols _ (by lia) (by lia) _
-    have hoff (i : Fin n) (hi : i ≠ t) (b) :
-        N b i = hybrid rows cols M a k choices i := by
-      have : (i : ℕ) ≠ k := fun h => hi (Fin.ext h)
-      ext j
-      simp only [N, hybrid, extendChoices, Matrix.of_apply]
-      grind
-    have he : hybrid rows cols M a k choices =
-        updateRow (N false) t (a • N true t + N false t) := by
-      ext i j
-      by_cases h : i = t
-      · subst i
-        simp [N, t, hybrid, extendChoices]
-      rw [updateRow_ne h, hoff i h]
-    have hu : updateRow (N false) t (N true t) = N true := by
-      ext i j
-      by_cases h : i = t
-      · simp [h]
-      rw [updateRow_ne h, hoff i h, hoff i h]
-    rw [he, det_updateRow_add, det_updateRow_smul, hu, updateRow_eq_self]
-    exact add_nonneg (mul_nonneg ha (hn true)) (hn false)
-
 lemma toeplitz_linear_mul (r : ℝ) (q : ℝ[X]) :
     toeplitz (fun n ↦ ((X - C r) * q).coeff n) =
     .of fun i j ↦ (-r) * toeplitz q.coeff i j +
@@ -446,11 +351,13 @@ lemma IsPolyaFreqSeq.linear_mul {r : ℝ} (hr : r ≤ 0) {q : ℝ[X]}
     (hq : IsPolyaFreqSeq q.coeff) :
     IsPolyaFreqSeq (fun n ↦ ((X - C r) * q).coeff n) := by
   rw [IsPolyaFreqSeq, toeplitz_linear_mul]
-  intro n rows cols hrows hcols
-  convert det_hybrid_nonneg rows cols hrows hcols (toeplitz q.coeff) hq (-r) (neg_nonneg.mpr hr)
-    n 0 (Nat.zero_le n) (Nat.sub_zero n) Fin.elim0 using 2
-  ext i j
-  simp [hybrid, mShift, Matrix.of_apply]
+  exact IsTotallyNonneg.of_apply_eq_mul_add_mul (M := toeplitz q.coeff) hq (u := fun _ => -r)
+    (v := fun i => if i = 0 then 0 else 1) (f := fun i => i) (g := fun i => i - 1)
+    (fun _ => neg_nonneg.mpr hr)
+    (fun _ => by split_ifs <;> simp) (fun _ _ h => by simp only [max_le_iff, le_min_iff]; lia)
+    fun i j => by
+      simp only [mShift, Matrix.of_apply]
+      split_ifs <;> simp
 
 lemma IsPolyaFreqSeq.prod_X_sub_C (s : Multiset ℝ) (hs : ∀ r ∈ s, r ≤ 0) :
     IsPolyaFreqSeq (fun n ↦ (s.map fun r ↦ X - C r).prod.coeff n) := by
