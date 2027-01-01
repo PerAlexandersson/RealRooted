@@ -124,14 +124,10 @@ theorem FilteredOperator.apply_eq_zero_iff (L : FilteredOperator (K := K))
     (hdegree : p.natDegree = k) (hf : LinearRecurrence.shiftAction p f = 0)
     (hweight : ∀ w ∈ L.support, w.indexOrder + w.derivativeOrder < h) :
     L.apply f = 0 ↔ ∀ n < h * k, L.apply f n = 0 := by
-  constructor
-  · intro hzero n _
-    rw [hzero]
-    rfl
-  · intro hinit
-    apply LinearRecurrence.eq_zero_of_monic_of_shiftAction_eq_zero (hp.pow h)
-      (L.shiftAction_pow_apply_eq_zero p h f hf hweight)
-    rwa [hp.natDegree_pow, hdegree]
+  refine ⟨fun hzero n _ => congrFun hzero n, fun hinit => ?_⟩
+  apply LinearRecurrence.eq_zero_of_monic_of_shiftAction_eq_zero (hp.pow h)
+    (L.shiftAction_pow_apply_eq_zero p h f hf hweight)
+  rwa [hp.natDegree_pow, hdegree]
 
 end
 

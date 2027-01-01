@@ -244,12 +244,9 @@ protected lemma CommonInterleaver.RootSlots.le_of_mem_rootSlots_of_lt
     (hx : x ∈ rootSlotInterval rs ⟨i, by lia⟩)
     (hy : y ∈ rootSlotInterval rs ⟨j, hj⟩) :
     y ≤ x := by
-  have hi_lt : i < rs.length := by lia
-  have hx_lower : rs.get ⟨i, hi_lt⟩ ≤ x :=
-    CommonInterleaver.RootSlots.rootSlot_lower_bound (rs := rs) hrs_ne hi_lt hx
-  have hy_upper : y ≤ rs.get ⟨j - 1, by lia⟩ :=
-    CommonInterleaver.RootSlots.rootSlot_upper_bound hrs_ne (by lia) (by lia) hy
-  exact hy_upper.trans <| (get_le_get_of_pairwise_ge hrs (by lia)).trans hx_lower
+  exact (RootSlots.rootSlot_upper_bound hrs_ne (by lia) (by lia) hy).trans
+    ((get_le_get_of_pairwise_ge hrs (by lia)).trans
+      (RootSlots.rootSlot_lower_bound hrs_ne (by lia) hx))
 
 
 end

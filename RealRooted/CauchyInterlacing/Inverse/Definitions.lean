@@ -264,14 +264,11 @@ theorem IsEigenbasisMatrix.isHermitian {S Q : Matrix (Fin n) (Fin n) 𝕜} {lam 
   have hQ1 : Q * Qᴴ = 1 := by
     simpa [star_eq_conjTranspose] using (Matrix.mem_unitaryGroup_iff.mp h.1)
   have hS : S = Q * Matrix.diagonal (fun i ↦ (lam i : 𝕜)) * Qᴴ := by
-    calc S = (Q * Qᴴ) * S * (Q * Qᴴ) := by simp [hQ1]
-      _ = Q * (Qᴴ * S * Q) * Qᴴ := by simp only [Matrix.mul_assoc]
-      _ = Q * Matrix.diagonal (fun i ↦ (lam i : 𝕜)) * Qᴴ := by rw [h.2]
-  rw [hS, IsHermitian, conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose,
-    Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
-  congr 2
-  ext i j
-  by_cases hij : i = j <;> simp [hij, RCLike.star_def, RCLike.conj_ofReal]
+    rw [← h.2, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hQ1, Matrix.one_mul, Matrix.mul_assoc, hQ1,
+      Matrix.mul_one]
+  rw [hS]
+  exact isHermitian_mul_mul_conjTranspose Q
+    (isHermitian_diagonal_iff.mpr fun i ↦ RCLike.conj_ofReal (lam i))
 
 /-- Isometric `ℝ`-linear embedding `ℝⁿ → 𝕜ⁿ` sending `p ↦ Q p`. -/
 def orthantCoordMap (Q : Matrix (Fin n) (Fin n) 𝕜) (hQ : Q ∈ Matrix.unitaryGroup (Fin n) 𝕜) :

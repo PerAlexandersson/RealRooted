@@ -292,17 +292,9 @@ theorem hasNonnegCoeffs_hermiteHomogeneous_zero_C_mul_X {c : ℝ} (hc : 0 ≤ c)
 /-- Diagonal heat at nonnegative times preserves coefficient nonnegativity. -/
 theorem HasNonnegCoeffs.heatDiagonal {c : ℝ} (hc : 0 ≤ c) {p : ℝ[X]}
     (hp : HasNonnegCoeffs p) : HasNonnegCoeffs (heatDiagonal c p) := by
-  apply hasNonnegCoeffs_finsetSum
-  intro k hk
-  clear hk
-  have hd : HasNonnegCoeffs ((derivative^[k]) p) := by
-    induction k with
-    | zero => exact hp
-    | succ k ih =>
-      rw [Function.iterate_succ_apply']
-      exact ih.derivative
+  refine hasNonnegCoeffs_finsetSum _ _ fun k _ => ?_
   exact ((hasNonnegCoeffs_C (by positivity : (0 : ℝ) ≤ (k.factorial : ℝ)⁻¹)).mul
-    (hasNonnegCoeffs_hermiteHomogeneous_zero_C_mul_X hc k)).mul hd
+    (hasNonnegCoeffs_hermiteHomogeneous_zero_C_mul_X hc k)).mul (hp.iterate_derivative k)
 
 /-- Every coefficient of a diagonal heat deformation depends continuously on time. -/
 theorem continuous_coeff_heatDiagonal (p : ℝ[X]) (i : ℕ) :
