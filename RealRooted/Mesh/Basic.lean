@@ -117,6 +117,24 @@ theorem iff_roots_nodup_pairwise_gap {p : ℝ[X]} {α : ℝ} (hα : 0 < α) :
       List.getElem?_eq_getElem hi0, List.getElem?_eq_getElem hi,
       Option.getD_some] using (show rs[i] + α ≤ rs[i + 1] by linarith)
 
+/-- For a positive mesh bound, the roots of `p` are listed by a strictly increasing function
+on `Fin p.natDegree` whose values are pairwise at least `α` apart. -/
+theorem exists_ordered_roots {p : ℝ[X]} {α : ℝ} (hp : p.MeshGE α) (hα : 0 < α) :
+    ∃ r : Fin p.natDegree → ℝ, StrictMono r ∧ Finset.univ.val.map r = p.roots ∧
+      ∀ i j, i < j → r i + α ≤ r j := by
+  classical
+  have hnd := hp.roots_nodup hα
+  have hcard : p.roots.toFinset.card = p.natDegree := by
+    rw [Multiset.toFinset_card_of_nodup hnd, splits_iff_card_roots.mp hp.1]
+  have hmem := fun k => Multiset.mem_toFinset.1 (Finset.orderEmbOfFin_mem _ hcard k)
+  refine ⟨p.roots.toFinset.orderEmbOfFin hcard, OrderEmbedding.strictMono _, ?_, fun i j hij => ?_⟩
+  · have := congrArg Finset.val (Finset.map_orderEmbOfFin_univ p.roots.toFinset hcard)
+    rwa [Finset.map_val, Multiset.toFinset_val, hnd.dedup] at this
+  · have hlt := OrderEmbedding.strictMono (p.roots.toFinset.orderEmbOfFin hcard) hij
+    have hdist := ((iff_roots_nodup_pairwise_gap hα).mp hp).2.2 _ (hmem i) _ (hmem j) hlt.ne
+    rw [abs_of_nonpos (sub_nonpos.mpr hlt.le)] at hdist
+    linarith
+
 /-- A polynomial with a repeated root cannot have a positive mesh bound. -/
 theorem not_of_roots_not_nodup {p : ℝ[X]} (hdup : ¬p.roots.Nodup) {α : ℝ}
     (hα : 0 < α) : ¬p.MeshGE α :=

@@ -140,27 +140,28 @@ def complexRoots (p : ℝ[X]) : Multiset ℂ :=
 def complexNewtonSum (p : ℝ[X]) (k : ℕ) : ℂ :=
   (complexRoots p).powerSum k
 
-private lemma map_star_complexification (p : ℝ[X]) :
-    (p.map Complex.ofRealHom).map (starRingEnd ℂ) =
-      p.map Complex.ofRealHom := by
-  ext k
-  simp [coeff_map]
+/-- The complex root multiset of a real polynomial is invariant under conjugation. -/
+theorem complexRoots_map_conj (p : ℝ[X]) :
+    p.complexRoots.map (starRingEnd ℂ) = p.complexRoots := by
+  have hp : (p.map Complex.ofRealHom).map (starRingEnd ℂ) = p.map Complex.ofRealHom := by
+    ext k
+    simp only [coeff_map, Complex.ofRealHom_eq_coe, Complex.conj_ofReal]
+  have he := (IsAlgClosed.splits (p.map Complex.ofRealHom)).roots_map (starRingEnd ℂ)
+  rw [hp] at he
+  exact he.symm
 
-private lemma map_star_complexRoots (p : ℝ[X]) :
-    (complexRoots p).map (starRingEnd ℂ) = complexRoots p := by
-  have h := (IsAlgClosed.splits (p.map Complex.ofRealHom)).roots_map
-    (starRingEnd ℂ)
-  rw [map_star_complexification] at h
-  exact h.symm
+/-- The distinct complex roots of a real polynomial are closed under conjugation. -/
+theorem conj_mem_complexRoots_toFinset (p : ℝ[X]) (z : ℂ)
+    (hz : z ∈ p.complexRoots.toFinset) : starRingEnd ℂ z ∈ p.complexRoots.toFinset := by
+  classical
+  apply Multiset.mem_toFinset.mpr
+  rw [← complexRoots_map_conj]
+  exact Multiset.mem_map.mpr ⟨z, Multiset.mem_toFinset.mp hz, rfl⟩
 
 private lemma star_complexNewtonSum (p : ℝ[X]) (k : ℕ) :
     star (complexNewtonSum p k) = complexNewtonSum p k := by
   change (starRingEnd ℂ) (complexNewtonSum p k) = complexNewtonSum p k
-  rw [complexNewtonSum, Multiset.map_powerSum, map_star_complexRoots]
-
-private lemma complexNewtonSum_im (p : ℝ[X]) (k : ℕ) :
-    (complexNewtonSum p k).im = 0 :=
-  Complex.conj_eq_iff_im.mp (star_complexNewtonSum p k)
+  rw [complexNewtonSum, Multiset.map_powerSum, complexRoots_map_conj]
 
 /-- The real Newton sum obtained from the roots of a real polynomial. -/
 def newtonSum (p : ℝ[X]) (k : ℕ) : ℝ :=
@@ -344,12 +345,8 @@ theorem splits_iff_hermiteMatrix_posSemidef {p : ℝ[X]} (hp : p.Monic) :
   have hzmem : z ∈ complexRoots p := by rwa [complexRoots, mem_roots (hp.map _).ne_zero]
   have hzfin : z ∈ (complexRoots p).toFinset := Multiset.mem_toFinset.mpr hzmem
   have hzstar : star z ≠ z := fun h => hzreal (Complex.conj_eq_iff_im.mp h)
-  have hstar (w : ℂ) (hw : w ∈ (complexRoots p).toFinset) :
-      star w ∈ (complexRoots p).toFinset := by
-    rw [Multiset.mem_toFinset] at hw ⊢
-    simpa only [map_star_complexRoots] using
-      (Multiset.mem_map.mpr ⟨w, hw, rfl⟩ : star w ∈
-        (complexRoots p).map (starRingEnd ℂ))
+  have hstar (w : ℂ) (hw : w ∈ (complexRoots p).toFinset) : star w ∈ (complexRoots p).toFinset :=
+    conj_mem_complexRoots_toFinset p w hw
   have hcard : (complexRoots p).toFinset.card ≤ p.natDegree := by
     convert Multiset.toFinset_card_le (complexRoots p) using 1
     rw [complexRoots, ← (IsAlgClosed.splits

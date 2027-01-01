@@ -74,24 +74,6 @@ theorem natDegree_transform (w s : ι → ℝ) (hsum : ∑ i, w i = 1)
   · exact basisTransform_natDegree_eq (natDegree_risingFactorialPolynomial h)
       (fun n => (monic_risingFactorialPolynomial h n).ne_zero) hp
 
-private theorem exists_ordered_roots_of_mesh {p : ℝ[X]} {h : ℝ}
-    (hp : p.MeshGE h) (hh : 0 < h) :
-    ∃ r : Fin p.natDegree → ℝ, StrictMono r ∧ univ.val.map r = p.roots ∧
-      ∀ i j, i < j → r i + h ≤ r j := by
-  classical
-  have hnd := hp.roots_nodup hh
-  have hcard : p.roots.toFinset.card = p.natDegree := by
-    rw [Multiset.toFinset_card_of_nodup hnd, splits_iff_card_roots.mp hp.1]
-  have hmem := fun k => Multiset.mem_toFinset.1 (Finset.orderEmbOfFin_mem _ hcard k)
-  refine ⟨p.roots.toFinset.orderEmbOfFin hcard, OrderEmbedding.strictMono _, ?_, fun i j hij => ?_⟩
-  · have := congrArg Finset.val (Finset.map_orderEmbOfFin_univ p.roots.toFinset hcard)
-    rwa [Finset.map_val, Multiset.toFinset_val, hnd.dedup] at this
-  · have hlt := OrderEmbedding.strictMono (p.roots.toFinset.orderEmbOfFin hcard) hij
-    have hdist := ((Polynomial.MeshGE.iff_roots_nodup_pairwise_gap hh).mp hp).2.2 _ (hmem i) _
-      (hmem j) hlt.ne
-    rw [abs_of_nonpos (sub_nonpos.mpr hlt.le)] at hdist
-    linarith
-
 /-- A finite positive inverse average sends mesh-`h` PF polynomials to PF polynomials when
 all shifts lie in `[0,h]`. This is a root-location consequence, not a coefficient test. -/
 theorem isPFPolynomial_inverse {w s : ι → ℝ} {h : ℝ}
@@ -101,7 +83,7 @@ theorem isPFPolynomial_inverse {w s : ι → ℝ} {h : ℝ}
     IsPFPolynomial (inverse w s hsum p) := by
   by_cases hp0 : p = 0
   · simpa only [hp0, map_zero] using IsPFPolynomial.zero
-  obtain ⟨r, hrmono, hrroots, hgap⟩ := exists_ordered_roots_of_mesh hmesh hh
+  obtain ⟨r, hrmono, hrroots, hgap⟩ := hmesh.exists_ordered_roots hh
   obtain ⟨hqs, z, _, hzroots, hzloc⟩ := inverse_roots hw hsum hs hp0 rfl r hrroots
     hrmono.monotone (fun i j hij => by simpa only [sub_zero] using
       (le_sub_iff_add_le.mpr (hgap i j hij)))

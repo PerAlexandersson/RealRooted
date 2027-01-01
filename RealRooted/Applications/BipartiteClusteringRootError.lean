@@ -37,13 +37,6 @@ private theorem natDegree_scaledBlockRow_le_max {B : ℝ[X][X]} {d : ℕ} (hB0 :
   · rw [scaledBlockRow_eq_map_limitKernel hB0 hsupp ha hm]
     exact natDegree_map_le.trans (le_max_left _ _)
 
-private theorem isRoot_sortedRoot {f : ℝ[X]} {n : ℕ} (hf : HasSimpleNegativeRoots f)
-    (hfdeg : f.natDegree = n) (i : Fin n) : f.IsRoot (sortedRoot f i) := by
-  subst hfdeg
-  obtain ⟨-, rf, hrf, hroot⟩ := id hf
-  rw [sortedRoot_eq hf.isRealRooted.1 rfl rf hrf (fun j => (hroot j).2) i]
-  exact (hroot i).2
-
 /-- **Sharp scaled root expansion** (RealRooted #2683). The scaled roots
 `√m (1 + a m^d ρ_{m,n,k})` differ from the Hermite roots `h_{n,k}` by `O(m^{-1/2})`. -/
 theorem isBigO_scaled_sortedRoot_blockRow {B : ℝ[X][X]} {d : ℕ} (hB0 : B.coeff 0 = 0)

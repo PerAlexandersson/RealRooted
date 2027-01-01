@@ -113,13 +113,6 @@ private theorem complexRoots_count_conj (p : ℝ[X]) (z : ℂ) :
       rw [complexRoots_map_conj]
     _ = _ := Multiset.count_map_eq_count' (starRingEnd ℂ) _ (starRingEnd ℂ).injective _
 
-private theorem complexRoots_toFinset_conj (p : ℝ[X]) (z : ℂ)
-    (hz : z ∈ p.complexRoots.toFinset) : conj z ∈ p.complexRoots.toFinset := by
-  classical
-  apply Multiset.mem_toFinset.mpr
-  rw [← complexRoots_map_conj]
-  exact Multiset.mem_map.mpr ⟨z, Multiset.mem_toFinset.mp hz, rfl⟩
-
 private theorem weightedHermiteMatrix_quadraticForm_sum (p g : ℝ[X])
     (b : Fin p.natDegree → ℝ) :
     (weightedHermiteMatrix p g).toQuadraticForm' b =
@@ -132,7 +125,7 @@ private theorem weightedHermiteMatrix_quadraticForm_sum (p g : ℝ[X])
   classical
   rw [weightedHermiteMatrix_quadraticForm, Finset.sum_multiset_map_count]
   simp only [Complex.re_sum, nsmul_eq_mul, ← Complex.ofReal_natCast, Complex.re_ofReal_mul]
-  refine sum_conjugate_pairs _ (complexRoots_toFinset_conj p) _ fun z _ => ?_
+  refine sum_conjugate_pairs _ (conj_mem_complexRoots_toFinset p) _ fun z _ => ?_
   rw [complexRoots_count_conj, conjugate_eval₂,
     ← Complex.conj_re (g.eval₂ Complex.ofRealHom z * _)]
   simp [map_sum]
@@ -210,7 +203,7 @@ theorem weightedHermiteMatrix_signature {p : ℝ[X]} (hp : p.Monic) (hd : p.natD
   have he := conjugateNodeEvaluation_surjective p.complexRoots.toFinset (Nat.pos_of_ne_zero hd)
     ((Multiset.toFinset_card_le _).trans_eq (by
       rw [complexRoots, ← (IsAlgClosed.splits (p.map Complex.ofRealHom)).natDegree_eq_card_roots,
-        hp.natDegree_map])) (complexRoots_toFinset_conj p)
+        hp.natDegree_map])) (conj_mem_complexRoots_toFinset p)
   rw [Matrix.signature_def, ← rootCoordinateForm_comp,
     QuadraticForm.sigPos_comp_of_surjective _ he, QuadraticForm.sigNeg_comp_of_surjective _ he,
     rootCoordinateForm, QuadraticForm.sigPos_prod, QuadraticForm.sigNeg_prod,

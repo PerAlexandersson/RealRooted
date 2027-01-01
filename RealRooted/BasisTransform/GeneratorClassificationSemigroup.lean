@@ -7,6 +7,7 @@ public import Mathlib.Analysis.Normed.Operator.Completeness
 public import Mathlib.Analysis.SpecificLimits.Basic
 import RealRooted.BasisTransform.GeneratorClassificationPerturbation
 import RealRooted.BasisTransform.GeneratorClassificationRay
+import RealRooted.Mathlib.Analysis.Normed.Operator.Trotter
 import RealRooted.RootLocation.DerivativeSigns
 import RealRooted.WagnerX.NonnegativeRoots
 import Mathlib.Algebra.Polynomial.Taylor
@@ -48,128 +49,18 @@ section Euler
 
 variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸]
 
-omit [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸] in
-private lemma norm_pow_le_of_one (h1 : ‖(1 : 𝔸)‖ ≤ 1) (A : 𝔸) (n : ℕ) :
-    ‖A ^ n‖ ≤ ‖A‖ ^ n := by
-  rcases n with _ | n
-  · simpa using h1
-  · exact norm_pow_le' A n.succ_pos
-
-private lemma real_exp_eq_tsum (r : ℝ) : Real.exp r = ∑' n : ℕ, r ^ n / n.factorial := by
-  rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
-
-omit [CompleteSpace 𝔸] in
-private lemma norm_exp_le' (h1 : ‖(1 : 𝔸)‖ ≤ 1) (A : 𝔸) :
-    ‖NormedSpace.exp A‖ ≤ Real.exp ‖A‖ := by
-  rw [NormedSpace.exp_eq_tsum ℝ, real_exp_eq_tsum]
-  refine (norm_tsum_le_tsum_norm (NormedSpace.norm_expSeries_summable' A)).trans ?_
-  refine Summable.tsum_le_tsum (fun n => ?_) (NormedSpace.norm_expSeries_summable' A)
-    (Real.summable_pow_div_factorial _)
-  rw [norm_smul, div_eq_inv_mul, norm_inv, Real.norm_natCast]
-  exact mul_le_mul_of_nonneg_left (norm_pow_le_of_one h1 A n) (by positivity)
-
-private theorem norm_exp_sub_one_sub_le (A : 𝔸) :
-    ‖NormedSpace.exp A - 1 - A‖ ≤ ‖A‖ ^ 2 * Real.exp ‖A‖ := by
-  have hs := NormedSpace.expSeries_summable' (𝕂 := ℝ) A
-  have key : NormedSpace.exp A - 1 - A =
-      ∑' n : ℕ, ((n + 2).factorial⁻¹ : ℝ) • A ^ (n + 2) := by
-    rw [NormedSpace.exp_eq_tsum ℝ]
-    beta_reduce
-    rw [hs.tsum_eq_zero_add, ((summable_nat_add_iff 1).2 hs).tsum_eq_zero_add]
-    simp
-  have hn : Summable fun n : ℕ => ‖((n + 2).factorial⁻¹ : ℝ) • A ^ (n + 2)‖ :=
-    (summable_nat_add_iff 2).2 (NormedSpace.norm_expSeries_summable' (𝕂 := ℝ) A)
-  rw [key, real_exp_eq_tsum, ← tsum_mul_left]
-  refine (norm_tsum_le_tsum_norm hn).trans (Summable.tsum_le_tsum (fun n => ?_) hn
-    ((Real.summable_pow_div_factorial _).mul_left _))
-  rw [norm_smul, norm_inv, Real.norm_natCast,
-    show ‖A‖ ^ 2 * (‖A‖ ^ n / n.factorial) = (n.factorial : ℝ)⁻¹ * ‖A‖ ^ (n + 2) by ring]
-  gcongr
-  · lia
-  · exact norm_pow_le' A (by lia)
-
-private lemma exp_pow_eq (A : 𝔸) (k : ℕ) :
-    NormedSpace.exp A ^ k = NormedSpace.exp ((k : ℝ) • A) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih, ← NormedSpace.exp_add_of_commute_of_mem_ball (𝕂 := ℝ)
-      ((Commute.refl A).smul_left _)
-      ((NormedSpace.expSeries_radius_eq_top ℝ 𝔸).symm ▸ edist_lt_top _ _)
-      ((NormedSpace.expSeries_radius_eq_top ℝ 𝔸).symm ▸ edist_lt_top _ _)]
-    congr 1; push_cast; rw [add_smul, one_smul]
-
-omit [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸] in
-private theorem telescope (P Q : 𝔸) (M K : ℝ) (hP : ‖P‖ ≤ M) (hM : 1 ≤ M) :
-    ∀ n : ℕ, (∀ k < n, ‖Q ^ k‖ ≤ K) →
-      ‖P ^ n - Q ^ n‖ ≤ n * ‖P - Q‖ * K * M ^ n := by
-  intro n
-  induction n with
-  | zero => intro _; simp
-  | succ n ih =>
-    intro hQ
-    have hK : 0 ≤ K := (norm_nonneg _).trans (hQ 0 (by lia))
-    have ih' := ih (fun k hk => hQ k (by lia))
-    have hMn : 1 ≤ M ^ n := one_le_pow₀ hM
-    have hδ := mul_nonneg (norm_nonneg (P - Q)) hK
-    have eq : P ^ (n + 1) - Q ^ (n + 1) = P * (P ^ n - Q ^ n) + (P - Q) * Q ^ n := by
-      rw [pow_succ', pow_succ']
-      noncomm_ring
-    rw [eq]
-    grw [norm_add_le, norm_mul_le, norm_mul_le, hP, ih', hQ n (by lia)]
-    push_cast
-    rw [pow_succ]
-    nlinarith [mul_le_mul_of_nonneg_left (one_le_mul_of_one_le_of_one_le hMn hM) hδ]
-
 /-- **Euler's limit** in a real Banach algebra: `(1 + (t / n) A) ^ n → exp (t A)`. -/
 theorem tendsto_one_add_smul_pow_exp (h1 : ‖(1 : 𝔸)‖ ≤ 1) (A : 𝔸) (t : ℝ) :
     Tendsto (fun n : ℕ => (1 + (t / (n + 1 : ℕ)) • A) ^ (n + 1)) atTop
       (𝓝 (NormedSpace.exp (t • A))) := by
-  set K := Real.exp (|t| * ‖A‖)
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  refine squeeze_zero (fun _ => norm_nonneg _) (fun n => ?_)
-    ((tendsto_const_div_atTop_nhds_zero_nat (t ^ 2 * ‖A‖ ^ 2 * K ^ 3)).comp
-      (tendsto_add_atTop_nat 1))
-  simp only [Function.comp_apply]
-  set N : ℕ := n + 1 with hN
-  have hNpos : (0 : ℝ) < N := by positivity
-  set s : ℝ := t / N with hs
-  have hsN : (N : ℝ) * |s| = |t| := by
-    rw [hs, abs_div, Nat.abs_cast]
-    field_simp
-  set M := Real.exp (|s| * ‖A‖)
-  have hM : 1 ≤ M := Real.one_le_exp (by positivity)
-  have hMN : M ^ N = K := by rw [← Real.exp_nat_mul, ← mul_assoc, hsN]
-  have hMK : M ≤ K := by
-    rw [← hMN]
-    exact le_self_pow₀ hM (by lia)
-  have hQN : NormedSpace.exp (s • A) ^ N = NormedSpace.exp (t • A) := by
-    rw [exp_pow_eq, smul_smul, hs, mul_div_cancel₀ _ hNpos.ne']
-  have hQ : ‖NormedSpace.exp (s • A)‖ ≤ M := by
-    simpa [norm_smul] using norm_exp_le' h1 (s • A)
-  have hP : ‖1 + s • A‖ ≤ M := by
-    refine (norm_add_le _ _).trans ?_
-    rw [norm_smul, Real.norm_eq_abs]
+  refine tendsto_pow_exp_of_norm_sub_exp_le h1 (fun s => 1 + s • A) A
+    (C := ‖A‖ ^ 2 * Real.exp (|t| * ‖A‖)) (norm_nonneg A)
+    (fun s => (norm_add_le _ _).trans ?_) fun s hs => ?_
+  · rw [norm_smul, Real.norm_eq_abs]
     linarith [Real.add_one_le_exp (|s| * ‖A‖)]
-  have hQk : ∀ k < N, ‖NormedSpace.exp (s • A) ^ k‖ ≤ K := fun k hk =>
-    (norm_pow_le_of_one h1 _ _).trans ((pow_le_pow_left₀ (norm_nonneg _) hQ k).trans
-      (by rw [← hMN]; exact pow_le_pow_right₀ hM hk.le))
-  have hPQ : ‖1 + s • A - NormedSpace.exp (s • A)‖ ≤ s ^ 2 * ‖A‖ ^ 2 * K := by
-    rw [norm_sub_rev, show NormedSpace.exp (s • A) - (1 + s • A) =
+  · rw [norm_sub_rev, show NormedSpace.exp (s • A) - (1 + s • A) =
       NormedSpace.exp (s • A) - 1 - s • A by abel]
-    refine (norm_exp_sub_one_sub_le _).trans ?_
-    rw [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
-    have : 0 ≤ s ^ 2 * ‖A‖ ^ 2 := by positivity
-    nlinarith
-  have htel := telescope _ _ M K hP hM N hQk
-  rw [hQN, hMN] at htel
-  refine htel.trans ?_
-  have hK0 : 0 ≤ K := (Real.exp_pos _).le
-  calc (N : ℝ) * ‖1 + s • A - NormedSpace.exp (s • A)‖ * K * K
-      ≤ N * (s ^ 2 * ‖A‖ ^ 2 * K) * K * K := by gcongr
-    _ = t ^ 2 * ‖A‖ ^ 2 * K ^ 3 / N := by
-        rw [hs]
-        field_simp
+    exact NormedSpace.norm_exp_smul_sub_one_sub_le A hs
 
 end Euler
 
