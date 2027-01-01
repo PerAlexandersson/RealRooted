@@ -132,15 +132,11 @@ theorem jacobi_exceptional_parameters_iff (ℓ u : ℕ) (α β : ℝ)
     (∃ p : ℕ, ℓ < p ∧ p ≤ u ∧ α = -(p : ℝ)) ↔
       ∃ p q : ℕ, ℓ < p ∧ p ≤ u ∧ ℓ < q ∧ q ≤ u ∧
         α = -(p : ℝ) ∧ β = -(q : ℝ) ∧ p + q = ℓ + u + 1 := by
-  constructor
-  · rintro ⟨p, hℓp, hpu, hα⟩
-    let q := ℓ + u + 1 - p
-    have hq : p + q = ℓ + u + 1 := by dsimp [q]; lia
-    refine ⟨p, q, hℓp, hpu, by dsimp [q]; lia, by dsimp [q]; lia, hα, ?_, hq⟩
-    have hq' : (p : ℝ) + q = ℓ + u + 1 := by exact_mod_cast hq
-    linarith
-  · rintro ⟨p, q, hℓp, hpu, _, _, hα, _, _⟩
-    exact ⟨p, hℓp, hpu, hα⟩
+  refine ⟨fun ⟨p, hℓp, hpu, hα⟩ => ?_,
+    fun ⟨p, _, hℓp, hpu, _, _, hα, _, _⟩ => ⟨p, hℓp, hpu, hα⟩⟩
+  obtain ⟨q, hq⟩ : ∃ q, p + q = ℓ + u + 1 := ⟨ℓ + u + 1 - p, by lia⟩
+  have hq' : (p : ℝ) + q = ℓ + u + 1 := by exact_mod_cast hq
+  exact ⟨p, q, hℓp, hpu, by lia, by lia, hα, by linarith, hq⟩
 
 /-- The two natural candidate indices give the same differential equation. -/
 theorem jacobiSolutionSpace_eq (n m : ℕ) (α β : ℝ)

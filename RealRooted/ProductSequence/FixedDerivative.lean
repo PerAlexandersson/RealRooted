@@ -172,11 +172,8 @@ private lemma lagDifference_derivative_succ (q : ℝ[X]) (a : ℝ) (r : ℕ) :
   change -(X - C a) * derivative^[r + 1] (q * (X - C a) ^ n) +
       derivative^[r + 1] (q * (X - C a) ^ (n + 1)) =
     (r + 1 : ℝ[X]) * derivative^[r] (q * (X - C a) ^ n)
-  rw [show q * (X - C a) ^ (n + 1) =
-    (q * (X - C a) ^ n) * (X - C a) by rw [pow_succ]; ring]
-  rw [iterate_derivative_mul_X_sub_C]
-  simp only [Nat.add_sub_cancel, nsmul_eq_mul]
-  push_cast
+  rw [pow_succ, ← mul_assoc, iterate_derivative_mul_X_sub_C]
+  simp only [Nat.add_sub_cancel, nsmul_eq_mul, Nat.cast_add, Nat.cast_one]
   ring
 
 private lemma lagDifference_pow_derivative_eq_zero (q : ℝ[X]) (a : ℝ) :

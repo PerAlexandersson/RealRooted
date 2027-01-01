@@ -113,16 +113,13 @@ private theorem kernelSymbolFactor_realStable {σ : Type*} {G : ℝ[X][X]}
     (hG : MvRealStable (bivariateRealization G)) (q w : σ) :
     MvRealStable (kernelSymbolFactor G q w) := by
   intro z hz
-  have h := hG (fun i => MvPolynomial.eval z (complexifyMv
-    (![MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q),
-      MvPolynomial.X (Sum.inl w)] i))) (by
-    intro i
-    fin_cases i
-    · simpa [complexifyMv] using add_pos (hz (Sum.inl q)) (hz (Sum.inr q))
-    · simpa [complexifyMv] using hz (Sum.inl w))
+  have h := hG (MvPolynomial.eval z ∘ complexifyMv ∘
+    ![MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q), MvPolynomial.X (Sum.inl w)]) (by
+    simpa [Fin.forall_fin_two, complexifyMv] using
+      And.intro (add_pos (hz (Sum.inl q)) (hz (Sum.inr q))) (hz (Sum.inl w)))
   rw [kernelSymbolFactor, complexifyMv, MvPolynomial.eval_map, MvPolynomial.aeval_eq_bind₁,
     ← MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂Hom_bind₁]
-  simpa [complexifyMv, MvPolynomial.eval_map] using h
+  simpa [complexifyMv, MvPolynomial.eval_map, Function.comp_def] using h
 
 private theorem algebraicSymbol_kernelDegreeBox {σ : Type*} [Fintype σ] [DecidableEq σ]
     (q w : σ) (D : ℕ) {G : ℝ[X][X]} (hG : ∀ k, (G.coeff k).natDegree ≤ D)

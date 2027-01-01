@@ -31,14 +31,11 @@ theorem jensenPolynomial_descPochhammer (d : ℕ) (C : ℝ) :
   ext j
   rw [coeff_jensenPolynomial, coeff_reciprocalShift]
   by_cases hj : j ≤ d
-  · rw [Polynomial.revAt_le hj, coeff_generalizedLaguerre]
-    simp only [hj, Nat.sub_le, ite_true, Nat.sub_sub_self hj, Nat.choose_symm hj]
-    rw [descPochhammer_eval_eq_ascPochhammer]
-    congr 3
-    rw [Nat.cast_sub hj]
-    ring
-  · rw [Polynomial.revAt_eq_self_of_lt (by lia), coeff_generalizedLaguerre]
-    simp only [hj, ite_false]
+  · rw [Polynomial.revAt_le hj, coeff_generalizedLaguerre, descPochhammer_eval_eq_ascPochhammer]
+    simp only [hj, Nat.sub_le, ite_true, Nat.sub_sub_self hj, Nat.choose_symm hj,
+      Nat.cast_sub hj]
+    ring_nf
+  · simp [hj, Polynomial.revAt_eq_self_of_lt (not_le.mp hj), coeff_generalizedLaguerre]
 
 /-- Falling factorials form a finite PF multiplier through every degree below `C + 1`. -/
 theorem isPFPolynomial_jensenPolynomial_descPochhammer {d : ℕ} {C : ℝ}
