@@ -94,14 +94,11 @@ private theorem weightedThreeState_nonneg {rho e : ℝ} (hrho : 0 ≤ rho) (he :
       HasNonnegCoeffs (weightedThreeState rho 0 1 e n).P ∧
       HasNonnegCoeffs (weightedThreeState rho 0 1 e n).D := by
   induction n with
-  | zero =>
-      exact ⟨hasNonnegCoeffs_C (sub_nonneg.mpr he), hasNonnegCoeffs_one, hasNonnegCoeffs_zero⟩
+  | zero => exact ⟨hasNonnegCoeffs_C (sub_nonneg.mpr he), hasNonnegCoeffs_one, hasNonnegCoeffs_zero⟩
   | succ n ih =>
-      rcases ih with ⟨hRnn, hPnn, hDnn⟩
-      simp only [weightedThreeState, weightedThreeStateStep, C_0, C_1, zero_mul, one_mul,
-        add_zero]
-      exact ⟨(hRnn.add ((hasNonnegCoeffs_C hrho).mul hPnn)).add hDnn, hPnn.add hDnn,
-        (hasNonnegCoeffs_X.mul hRnn).add hDnn⟩
+    simp only [weightedThreeState, weightedThreeStateStep, C_0, C_1, zero_mul, one_mul, add_zero]
+    exact ⟨(ih.1.add ((hasNonnegCoeffs_C hrho).mul ih.2.1)).add ih.2.2, ih.2.1.add ih.2.2,
+      (hasNonnegCoeffs_X.mul ih.1).add ih.2.2⟩
 
 /-- At `e = 1` the seed coordinate `R` vanishes, which lowers every support by one half. -/
 private theorem weightedThreeState_one_vanish (rho : ℝ) (n : ℕ) :
@@ -326,11 +323,8 @@ theorem weightedStripKappaSq_antitone {rho rho' k : ℝ} (hrho : 0 ≤ rho) (hle
   rw [weightedStripKappaSq_eq_rForm hk, weightedStripKappaSq_eq_rForm hk]
   have h1 : 0 < 1 + k := by linarith
   have hr0 : 0 ≤ rho * k / (1 + k) := by positivity
-  have hrr : rho * k / (1 + k) ≤ rho' * k / (1 + k) :=
-    div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hle hk) h1.le
-  have hr1 : rho' * k / (1 + k) ≤ 1 := by
-    rw [div_le_one h1]
-    nlinarith
+  have hrr : rho * k / (1 + k) ≤ rho' * k / (1 + k) := by gcongr
+  have hr1 : rho' * k / (1 + k) ≤ 1 := (div_le_one h1).2 (by nlinarith)
   apply div_le_div₀ (sq_nonneg _) _ (by positivity)
   · nlinarith [mul_le_mul hrr hrr hr0 (hr0.trans hrr)]
   · nlinarith

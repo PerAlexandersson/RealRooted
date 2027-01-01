@@ -36,11 +36,8 @@ theorem trailing_charpoly_interlaces_of_tridiagonal_of_nonneg_product {N : ℕ}
     RealRooted.Interlaces
       (T.submatrix Fin.succ Fin.succ).charpoly T.charpoly := by
   obtain ⟨S, hS, hSchar, hStrailing⟩ :=
-    exists_hermitianModel_of_tridiagonal_of_nonneg_product
-      T hlower hupper hprod
-  have hInterlaces :=
-    RealRooted.principalSubmatrix_charpoly_interlaces S hS 0
-  simpa only [Fin.succAbove_zero, hSchar, hStrailing] using hInterlaces
+    exists_hermitianModel_of_tridiagonal_of_nonneg_product T hlower hupper hprod
+  exact hSchar ▸ hStrailing ▸ RealRooted.principalSubmatrix_charpoly_interlaces S hS 0
 
 /-- A real tridiagonal matrix whose paired adjacent entries have nonnegative
 product has weak leading-principal characteristic-polynomial interlacing. No

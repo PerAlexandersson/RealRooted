@@ -24,17 +24,9 @@ namespace MvPolynomial
 theorem totalDegree_le_sum_degreeOf {σ R : Type*} [Fintype σ] [CommSemiring R]
     (p : MvPolynomial σ R) :
     p.totalDegree ≤ ∑ i, p.degreeOf i := by
-  classical
-  rw [totalDegree]
-  apply Finset.sup_le
-  intro d hd
-  calc
-    d.sum (fun _ e => e) = ∑ i, d i := by
-      rw [Finsupp.sum_fintype]
-      intro
-      rfl
-    _ ≤ ∑ i, p.degreeOf i :=
-      Finset.sum_le_sum fun i _ => le_degreeOf_of_mem_support i hd
+  refine Finset.sup_le fun d hd => ?_
+  rw [Finsupp.sum_fintype _ _ fun _ => rfl]
+  exact Finset.sum_le_sum fun i _ => le_degreeOf_of_mem_support i hd
 
 /-- A variable outside the range of `f` does not occur in `rename f P`. -/
 theorem degreeOf_rename_eq_zero_of_notMem_range {σ τ R : Type*} [CommSemiring R]

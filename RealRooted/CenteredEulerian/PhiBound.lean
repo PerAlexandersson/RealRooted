@@ -65,15 +65,12 @@ lemma sum_uM_le {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ^ 2 < 6) (K : ℕ) :
   have hnn : NonnegPS uM := domPS_sinS_uM.nonneg
   refine (sum_le_sum_two_mul (fun k => mul_nonneg (hnn k) (pow_nonneg hx0 k)) K).trans ?_
   have : ∀ r, coeff (2 * r) uM * x ^ (2 * r) + coeff (2 * r + 1) uM * x ^ (2 * r + 1) =
-      x * (x ^ 2 / 6) ^ r := by
-    intro r
-    rw [uM, coeff_mk, coeff_mk, ite_eq_left (even_two_mul r), ite_eq_right (by simp [parity_simps]),
-      show (2 * r + 1) / 2 = r by lia]
-    rw [pow_succ, pow_mul, div_pow, div_pow, one_pow]; ring
-  simp_rw [this]
-  have hg := geom_partial_le (y := x ^ 2 / 6) (by positivity) (by linarith) K
-  rw [← Finset.mul_sum, div_eq_mul_one_div x]
-  exact mul_le_mul_of_nonneg_left hg hx0
+      x * (x ^ 2 / 6) ^ r := fun r => by
+    rw [uM, coeff_mk, coeff_mk, ite_eq_left (even_two_mul r),
+      ite_eq_right (by simp [parity_simps]), Nat.mul_add_div (by norm_num)]
+    ring
+  simp_rw [this, ← Finset.mul_sum, div_eq_mul_one_div x]
+  exact mul_le_mul_of_nonneg_left (geom_partial_le (by positivity) (by linarith) K) hx0
 
 /-! ### The majorant of `w` -/
 

@@ -754,18 +754,13 @@ theorem normalization_pos (a : Data n) {q : ℝ} (hq : 0 ≤ q) :
 
 theorem weight_nonneg (a : Data n) {q : ℝ} (hq : 0 ≤ q) (i : Fin n) :
     0 ≤ weight a q i := by
-  apply div_nonneg
-  · apply mul_nonneg
-    · apply mul_nonneg
-      · positivity
-      · unfold Data.insertionNumerator Data.suffixFactor
-        apply Finset.prod_nonneg
-        intro j hj
-        split
-        · exact qNat_nonneg hq _
-        · positivity
-    · exact (prefixNormalization_pos a hq _).le
-  · exact (prefixNormalization_pos a hq _).le
+  have hp := fun k => (prefixNormalization_pos a hq k).le
+  refine div_nonneg (mul_nonneg (mul_nonneg (by positivity) ?_) (hp _)) (hp _)
+  unfold Data.insertionNumerator Data.suffixFactor
+  refine Finset.prod_nonneg fun j _ => ?_
+  split
+  · exact qNat_nonneg hq _
+  · positivity
 
 /-- Prefix form of the normalized weighted-independence identity. Keeping all
 prefix supports in the ambient graph avoids any relabelling quotient. -/

@@ -92,17 +92,12 @@ theorem wordMatrix_singleton {R : Type*} [Semiring R] (c : Chip R N) :
 theorem wordMatrix_apply_eq_zero_of_lt {R : Type*} [Semiring R]
     (word : List (Chip R N)) {i j : Fin (N + 1)} (hij : i < j) :
     wordMatrix word i j = 0 := by
-  induction word generalizing i j with
-  | nil => simp [hij.ne]
+  suffices (wordMatrix word).BlockTriangular OrderDual.toDual from this hij
+  induction word with
+  | nil => exact Matrix.blockTriangular_one
   | cons c word ih =>
       rw [show wordMatrix (c :: word) = c.matrix * wordMatrix word by simp [wordMatrix]]
-      rw [Matrix.mul_apply]
-      apply Finset.sum_eq_zero
-      intro k _
-      by_cases hik : i < k
-      · rw [c.matrix_apply_eq_zero_of_lt hik, zero_mul]
-      · have hkj : k < j := (le_of_not_gt hik).trans_lt hij
-        rw [ih hkj, mul_zero]
+      exact Matrix.BlockTriangular.mul (fun _ _ h ↦ c.matrix_apply_eq_zero_of_lt h) ih
 
 /-- Diagonal edge weights read from a finite chip word. -/
 def wordDiagonal {R : Type*} (word : List (Chip R N)) :

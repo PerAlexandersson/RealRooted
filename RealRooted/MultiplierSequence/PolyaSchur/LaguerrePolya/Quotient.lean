@@ -43,15 +43,12 @@ private theorem weierstrassFactor_one_mul_correction (r : ℝ) (hr : r ≠ 0)
     weierstrassFactor 1 ((r : ℂ)⁻¹ * z) ^ m *
       (((-r) ^ m : ℝ) * exp (((-(m : ℝ) * r⁻¹ : ℝ) : ℂ) * z)) =
         (z - r) ^ m := by
-  have hr' : (r : ℂ) ≠ 0 := ofReal_ne_zero.mpr hr
-  rw [weierstrassFactor_one_left, mul_pow, ← exp_nat_mul]
-  push_cast
-  rw [mul_mul_mul_comm, ← exp_add]
-  have he : (m : ℂ) * ((r : ℂ)⁻¹ * z) + (-(m : ℂ) * (r : ℂ)⁻¹) * z = 0 := by ring
-  rw [he, exp_zero, mul_one, ← mul_pow]
+  push_cast [weierstrassFactor_one_left, mul_pow, ← exp_nat_mul]
+  rw [mul_mul_mul_comm, ← exp_add,
+    show (m : ℂ) * ((r : ℂ)⁻¹ * z) + (-(m : ℂ) * (r : ℂ)⁻¹) * z = 0 by ring, exp_zero,
+    mul_one, ← mul_pow]
   congr 1
-  field_simp [hr']
-  ring
+  linear_combination z * mul_inv_cancel₀ (ofReal_ne_zero.mpr hr)
 
 /-- The divisor support of a nonzero Laguerre–Pólya function lies on the real axis. -/
 theorem IsLaguerrePolya.ofReal_re_eq_of_mem_divisor_support {f : ℂ → ℂ}

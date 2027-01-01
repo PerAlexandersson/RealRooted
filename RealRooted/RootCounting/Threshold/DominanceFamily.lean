@@ -120,15 +120,12 @@ private theorem upperDominanceRadius_lt_lowerDominanceRadius_succ
     (hc : 1 < c) (hpos : ∀ i, i ≤ N → 0 < p.coeff i)
     (hnext : j + 1 ≤ N) :
     upperDominanceRadius p c j < lowerDominanceRadius p c (j + 1) := by
-  have hc0 : 0 < c := by linarith
   have h2 := hpos j (by lia)
   have h3 := hpos (j + 1) hnext
-  rw [upperDominanceRadius, lowerDominanceRadius]
-  have hidx : j + 1 - 1 = j := by lia
-  rw [hidx, div_lt_div_iff₀ (mul_pos hc0 h3) h3]
-  nlinarith [mul_pos h2 h3,
-    mul_pos (mul_pos (by linarith : (0 : ℝ) < c - 1)
-      (by linarith : (0 : ℝ) < c + 1)) (mul_pos h2 h3)]
+  rw [upperDominanceRadius, lowerDominanceRadius, Nat.add_sub_cancel,
+    div_lt_div_iff₀ (mul_pos (zero_lt_one.trans hc) h3) h3]
+  nlinarith [mul_pos (mul_pos (sub_pos.2 hc) (add_pos (zero_lt_one.trans hc) one_pos))
+    (mul_pos h2 h3)]
 
 private theorem exists_outer_geometric_root_family_of_logConcave_aux
     {p : ℝ[X]} {N J d : ℕ} {c theta s0 s1 : ℝ}

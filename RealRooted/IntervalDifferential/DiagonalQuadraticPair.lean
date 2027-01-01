@@ -137,15 +137,12 @@ private theorem witness_value_neg {s A K : ℝ} (hA : 0 ≤ A) (hs : 0 < s) (hs1
     16 * s ^ 2 / 177147 * (8 * s * (160 * s ^ 3 + 3000 * s ^ 2 - 20142 * s + 37179) -
       24 * A * (176 * s ^ 3 + 2718 * s ^ 2 - 14094 * s + 19683) +
       81 * K * (44 * s ^ 2 + 357 * s - 1215)) < 0 := by
-  have hs2 : s ^ 2 ≤ s / 4 := by nlinarith
-  have hs3 : s ^ 3 ≤ s / 16 := by nlinarith [mul_le_mul_of_nonneg_left hs2 hs.le]
-  have hp0 : 160 * s ^ 3 + 3000 * s ^ 2 - 20142 * s + 37179 ≤ 37179 := by nlinarith
+  have h2 := mul_nonneg hs.le (sub_nonneg.2 hs1)
+  have h3 := mul_nonneg (sq_nonneg s) (sub_nonneg.2 hs1)
   have hp1 : 0 ≤ 176 * s ^ 3 + 2718 * s ^ 2 - 14094 * s + 19683 := by
     nlinarith [pow_pos hs 3, pow_pos hs 2]
-  have hp2 : 44 * s ^ 2 + 357 * s - 1215 ≤ -1123 := by nlinarith
   refine mul_neg_of_pos_of_neg (by positivity) ?_
-  nlinarith [mul_le_mul_of_nonneg_left hp0 (show 0 ≤ 8 * s by linarith), mul_nonneg hA hp1,
-    mul_le_mul_of_nonneg_left hp2 (show 0 ≤ 81 * K by linarith)]
+  nlinarith [mul_nonneg hA hp1, mul_nonneg (sub_nonneg.2 hsK) h2, h2, h3]
 
 /-- A negative value stays negative after adding a small positive multiple of any `k`. -/
 private theorem exists_small_affine_neg {w : ℝ} (k : ℝ) (hw : w < 0) :

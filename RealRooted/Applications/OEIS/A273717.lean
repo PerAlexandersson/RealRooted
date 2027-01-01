@@ -172,12 +172,9 @@ theorem A273717_eq_of_recurrence {P : ℕ → ℝ[X]} (h0 : P 0 = 1) (h1 : P 1 =
         C (16 + 8 * (n : ℝ)) * P (n + 1) +
         (C (-12 - 12 * (n : ℝ)) + C (5 + 5 * (n : ℝ)) * X) * P n)
     (m : ℕ) : P m = A273717 m := by
-  induction m using Nat.twoStepInduction with
-  | zero => exact h0
-  | one => exact h1
-  | more m ih0 ih1 =>
-      apply mul_left_cancel₀ (show C ((m : ℝ) + 5) ≠ 0 from C_ne_zero.mpr (by positivity))
-      rw [hrec, A273717_rec, ih0, ih1]
+  refine Nat.twoStepInduction h0 h1 (fun m ih0 ih1 => ?_) m
+  refine mul_left_cancel₀ (C_ne_zero.mpr (by positivity : (m : ℝ) + 5 ≠ 0)) ?_
+  rw [hrec, A273717_rec, ih0, ih1]
 
 /-- A downstream native recurrence proof needs only its two seed identities and recurrence. -/
 theorem A273717_splits_of_recurrence {P : ℕ → ℝ[X]} (h0 : P 0 = 1) (h1 : P 1 = 2)

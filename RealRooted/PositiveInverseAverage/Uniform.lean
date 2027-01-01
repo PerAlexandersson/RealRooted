@@ -145,15 +145,9 @@ theorem uniformDenominator_mul_negLog {h : ℝ} (hh : h ≠ 0) :
       PowerSeries.C h * PowerSeries.X := by
   have hL : PowerSeries.mk (fun k : ℕ => h ^ k / k) =
       PowerSeries.C h * (PowerSeries.mk (fun k : ℕ => h ^ k / (k + 1)) * PowerSeries.X) := by
-    ext k
-    rcases k with _ | k
-    · simp
-    · rw [PowerSeries.coeff_mk, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_mul_X,
-        PowerSeries.coeff_mk]
-      push_cast
-      ring
-  rw [hL]
-  linear_combination (PowerSeries.C h * PowerSeries.X) * uniformDenominator_mul_logQuotient hh
+    ext (_ | k) <;> simp [PowerSeries.coeff_succ_mul_X, pow_succ', mul_div_assoc]
+  linear_combination uniformDenominator h * hL +
+    (PowerSeries.C h * PowerSeries.X) * uniformDenominator_mul_logQuotient hh
 
 private theorem diffOpRow_eq (F : PowerSeries ℝ) (n : ℕ) :
     diffOpRow F n = ∑ ij ∈ antidiagonal n,

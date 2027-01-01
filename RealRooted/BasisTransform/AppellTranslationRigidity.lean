@@ -231,13 +231,9 @@ theorem two_mul_coeff_one_appellCoefficient_two_eq_zero_iff
       (∀ r ∈ p.roots, r ≤ 0) → (basisTransform P p).Splits) :
     2 * (appellCoefficient P 2).coeff 1 = 0 ↔
       ∀ k, (appellCoefficient P k).natDegree = 0 := by
-  constructor
-  · exact appellCoefficient_natDegree_eq_zero_of_quadraticCoefficient_eq_zero
-      hPdeg hPmonic hpres
-  · intro hconstant
-    have hcoeff : (appellCoefficient P 2).coeff 1 = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by rw [hconstant 2]; norm_num)
-    rw [hcoeff, mul_zero]
+  refine ⟨appellCoefficient_natDegree_eq_zero_of_quadraticCoefficient_eq_zero
+    hPdeg hPmonic hpres, fun h => ?_⟩
+  simp [coeff_eq_zero_of_natDegree_lt, h 2]
 
 /-- For a root-preserving monic basis, vanishing of the canonical quadratic
 coefficient, constant differential coefficients, translation commutation,

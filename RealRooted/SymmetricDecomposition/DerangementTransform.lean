@@ -308,13 +308,10 @@ theorem transform_magicExpansion_strictInterl {d : ℕ} (hd : 2 ≤ d) {c : ℕ 
     (hc : ∀ k, k ≤ d → 0 ≤ c k) (hpos : ∃ k, k ≤ d ∧ 0 < c k) :
     StrictInterl (transform ((1 + X) ^ d)) (transform (magicExpansion d c)) ∧
       StrictInterl (transform (magicExpansion d c)) (polynomial d) := by
-  obtain ⟨n, rfl⟩ : ∃ n, d = n + 1 := ⟨d - 1, by lia⟩
-  have hA : transform ((1 + X) ^ (n + 1)) ≠ 0 := by
-    rw [transform_one_add_X_pow_succ_eq]
-    exact (generalizedEulerian_degree_and_monic 1 n).2.ne_zero
-  have hdne : polynomial (n + 1) ≠ 0 := by
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
-    simpa [polynomial] using (monic_sturmDerangementsExc (n := m + 2) (by lia)).ne_zero
+  obtain ⟨n, rfl⟩ : ∃ n, d = n + 2 := ⟨d - 2, by lia⟩
+  have hdne : polynomial (n + 2) ≠ 0 := (monic_sturmDerangementsExc (by lia)).ne_zero
+  have hA := (transform_one_add_X_pow_succ_eq (n + 1)).trans_ne
+    (generalizedEulerian_degree_and_monic 1 (n + 1)).2.ne_zero
   have hf := transform_magicExpansion_ne_zero hd hc hpos
   have h := transform_magicExpansion_interl hc
   exact ⟨h.1.toStrictInterl_of_ne hA hf, h.2.toStrictInterl_of_ne hf hdne⟩

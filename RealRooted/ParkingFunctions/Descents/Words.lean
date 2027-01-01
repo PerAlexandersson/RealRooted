@@ -157,14 +157,9 @@ theorem wordDescentRefined_sum_ne_zero (m : ℕ) (hm : 0 < m) (r : ℕ) :
   | zero =>
       simp [wordDescentRefined, hm.ne']
   | succ r ih =>
-      have hdata := wordDescentRefined_interlacing m (r + 1)
-      let i : Fin (wordDescentRefined m (r + 1)).length :=
-        ⟨0, by simpa using hm⟩
-      refine sum_ne_zero_of_hasNonnegCoeffs_of_mem_ne_zero
-        hdata.1.2 (List.get_mem _ i) ?_
-      change (wordDescentRefined m (r + 1))[0]'(by simpa using hm) ≠ 0
-      rw [wordDescentRefined_succ_get m r ⟨0, hm⟩]
-      simpa using ih
+      exact sum_ne_zero_of_hasNonnegCoeffs_of_mem_ne_zero
+        (wordDescentRefined_interlacing m (r + 1)).1.2 (List.getElem_mem (by simpa using hm))
+        ((wordDescentRefined_succ_get m r ⟨0, hm⟩).trans_ne (by simpa using ih))
 
 /-- Descent polynomial of all words of length `n` on an alphabet of size `m`.
 The empty word has weight `1`; positive lengths use the last-letter refinement. -/

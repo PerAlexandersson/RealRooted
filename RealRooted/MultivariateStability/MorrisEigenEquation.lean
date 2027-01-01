@@ -59,17 +59,12 @@ theorem morrisLogWeight_eq_sum (x : ι → 𝔽) (i : ι) :
 private theorem two_mul_sum_logWeight_mul (x g : ι → 𝔽) :
     2 * ∑ i, morrisLogWeight x i * g i = ∑ i, ∑ j, (x i * g i - x j * g j) / (x i - x j) := by
   have h : ∑ i, ∑ j, x j * g j / (x i - x j) = -∑ i, ∑ j, x i * g i / (x i - x j) := by
-    rw [sum_comm, ← sum_neg_distrib]
-    refine sum_congr rfl fun i _ => ?_
-    rw [← sum_neg_distrib]
-    refine sum_congr rfl fun j _ => ?_
-    rw [← neg_sub (x i), div_neg]
-  simp only [sub_div, sum_sub_distrib]
-  rw [h, sub_neg_eq_add, ← two_mul]
+    rw [sum_comm]
+    simp only [← sum_neg_distrib]
+    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by rw [← neg_sub (x i), div_neg]
+  simp only [sub_div, sum_sub_distrib, h, sub_neg_eq_add, ← two_mul]
   congr 1
-  refine sum_congr rfl fun i _ => ?_
-  rw [morrisLogWeight_eq_sum, sum_mul]
-  exact sum_congr rfl fun j _ => by ring
+  simp only [morrisLogWeight_eq_sum, sum_mul, div_mul_eq_mul_div]
 
 /-- `2 ∑ᵢ Aᵢ = n(n - 1)` for distinct `x₁, …, xₙ`, since `Aᵢ + Aⱼ` pairs to one. -/
 theorem two_mul_sum_morrisLogWeight {x : ι → 𝔽} (hx : Function.Injective x) :

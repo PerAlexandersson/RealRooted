@@ -255,11 +255,8 @@ private theorem unshifted_shifted {n k : ℕ} (D : Finset (Fin (n + 1)))
     (hD : ∀ i ∈ D, i.val + 1 < n + 1)
     (v : {v : Fin (n + 1) → Fin k // v ∈ forcedGapWords (n + 1) k D}) :
     unshiftedTuple D hD (shiftedTuple D hD v) = v := by
-  apply Subtype.ext
-  funext i
-  apply Fin.ext
-  have hge := strictTuple_ge_index (shiftedTuple D hD v).1
-    (shiftedTuple D hD v).2 i
+  refine Subtype.ext (funext fun i => Fin.ext ?_)
+  have hge := strictTuple_ge_index (shiftedTuple D hD v).1 (shiftedTuple D hD v).2 i
   have hp := gapPrefix_le_val D i
   change i.val ≤ shiftedRank D v.1 i at hge
   change shiftedRank D v.1 i - i.val + gapPrefix D i = (v.1 i).val

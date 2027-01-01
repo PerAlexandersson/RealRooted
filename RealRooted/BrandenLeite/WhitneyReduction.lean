@@ -56,15 +56,11 @@ theorem whitneyClearFirstAux_apply_eq_final_of_lt {N : ℕ}
     (t : ℕ) (ht : t ≤ N) (i j : Fin (N + 1))
     (hi : N - t < i.val) :
     whitneyClearFirstAux A t i j = whitneyClearFirstAux A N i j := by
-  have hstable : ∀ u, t ≤ u → u ≤ N →
-      whitneyClearFirstAux A u i j = whitneyClearFirstAux A t i j := by
-    intro u htu huN
-    induction u, htu using Nat.le_induction with
-    | base => rfl
-    | succ u htu ih =>
-        rw [whitneyClearFirstAux_succ_apply_of_ne A u (by lia) i j (by lia)]
-        exact ih (by lia)
-  exact (hstable N ht le_rfl).symm
+  induction ht using Nat.decreasingInduction with
+  | self => rfl
+  | of_succ t htN ih =>
+    rw [← whitneyClearFirstAux_succ_apply_of_ne A t htN i j (by lia)]
+    exact ih (by lia)
 
 /-- The completed bottom-up Whitney sweep has the expected adjacent-row
 formula on its trailing block. -/

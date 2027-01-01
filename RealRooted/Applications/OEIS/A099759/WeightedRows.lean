@@ -48,15 +48,12 @@ theorem weightedRow_eq_endpoints (w : ℝ) (n : ℕ) :
     weightedRow w (n + 1) = C w * row (n + 1) + C (1 - w) * (1 + X ^ (n + 1)) := by
   induction n with
   | zero =>
-    simp [weightedRow, row, map_sub]
-    ring
+    simp [weightedRow, row, map_sub, ← add_mul]
   | succ n ih =>
     rw [weightedRow, ih]
-    conv_rhs => rw [row]
-    simp only [derivative_mul, derivative_C, derivative_one, derivative_X_pow,
+    simp only [row, derivative_mul, derivative_C, derivative_one, derivative_X_pow,
       Nat.add_sub_cancel, zero_mul, zero_add, map_sub, map_add, map_mul, map_one,
       Nat.cast_add, Nat.cast_one]
-    simp only [pow_succ]
     ring
 
 /-- A weighted row with nonzero weight is a scaled equal-endpoint deformation. -/

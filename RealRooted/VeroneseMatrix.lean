@@ -549,16 +549,13 @@ lemma veroneseSectionPolynomialListDesc_one_eq_oneSupportSeq
     {r : ℕ} (hr : 0 < r) :
     veroneseSectionPolynomialListDesc r (1 : ℝ[X]) =
       oneSupportSeq r ⟨r - 1, by lia⟩ := by
-  apply List.ext_get
-  · simp [veroneseSectionPolynomialListDesc, oneSupportSeq]
-  · intro n hn₁ hn₂
-    let i : Fin r := ⟨n, by simpa [veroneseSectionPolynomialListDesc] using hn₁⟩
-    simp only [veroneseSectionPolynomialListDesc, oneSupportSeq, List.get_ofFn,
-      Fin.ext_iff]
-    by_cases hlast : n = r - 1
-    · simpa [hlast] using veroneseSectionPolynomial_one_of_zero hr
-    · have hk : 0 < r - 1 - n := by have := i.2; lia
-      simpa [hlast] using veroneseSectionPolynomial_one_of_pos hr hk
+  refine List.ext_get (by simp [veroneseSectionPolynomialListDesc, oneSupportSeq])
+    fun n hn₁ hn₂ => ?_
+  have hn : n < r := by simpa [veroneseSectionPolynomialListDesc] using hn₁
+  simp only [veroneseSectionPolynomialListDesc, oneSupportSeq, List.get_ofFn, Fin.ext_iff]
+  by_cases hlast : n = r - 1
+  · simpa [hlast] using veroneseSectionPolynomial_one_of_zero hr
+  · simpa [hlast] using veroneseSectionPolynomial_one_of_pos hr (by lia : 0 < r - 1 - n)
 
 theorem isInterlacingSeq0Nonneg_and_real_veroneseSectionPolynomialListDesc_one
     {r : ℕ} (hr : 0 < r) :
