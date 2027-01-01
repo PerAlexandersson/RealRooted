@@ -159,19 +159,8 @@ def coloredSetPartitionsPrefix (c m : Nat) : Nat → List ℝ[X]
       coloredSetPartitions c m (n + 1) :: coloredSetPartitionsPrefix c m n := rfl
 
 theorem isSturmSeq_coloredSetPartitionsPrefix (c m : Nat) :
-    ∀ n : Nat, IsSturmSeq (coloredSetPartitionsPrefix c m n) := by
-  intro n
-  induction n with
-  | zero =>
-      simp [coloredSetPartitionsPrefix, IsSturmSeq]
-  | succ n ih =>
-      cases n with
-      | zero =>
-          simpa [coloredSetPartitionsPrefix, IsSturmSeq] using
-            interlaces_coloredSetPartitions_zero_one c m
-      | succ k =>
-          simpa [coloredSetPartitionsPrefix, IsSturmSeq] using
-            And.intro (interlaces_coloredSetPartitions_succ c m (k + 1)) ih
+    ∀ n : Nat, IsSturmSeq (coloredSetPartitionsPrefix c m n) :=
+  isSturmSeq_of_interlaces_succ (interlaces_coloredSetPartitions_succ c m) rfl fun _ ↦ rfl
 
 /-- The type `B` set-partition family is the first nontrivial colored
 specialization. -/

@@ -2998,6 +2998,7 @@ public import RealRooted.FiniteFreeAdditive.LeakeRyderLargestRoot
 public import RealRooted.FiniteFreeAdditive.LeakeRyderMatchedPinching
 public import RealRooted.FiniteFreeAdditive.LeakeRyderPinching
 public import RealRooted.FiniteFreeAdditive.LeakeRyderPinchingBounds
+public import RealRooted.FiniteFreeAdditive.LeakeRyderPinchingKernel
 public import RealRooted.FiniteFreeAdditive.LeakeRyderRemainder
 public import RealRooted.FiniteFreeAdditive.LeakeRyderRootSign
 public import RealRooted.FiniteFreeAdditive.LeakeRyderRootWindow

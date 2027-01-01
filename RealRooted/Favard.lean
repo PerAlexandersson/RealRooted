@@ -110,13 +110,8 @@ theorem isSturmSeq_reverse_range_map_of_favard
     (hrec : SatisfiesFavardRecurrence P α β)
     (hβ : ∀ n : Nat, 0 < β (n + 1)) :
     ∀ n : Nat, IsSturmSeq ((List.range (n + 1)).reverse.map P) :=
-  fun n ↦ by
-  induction n with
-  | zero => simp [IsSturmSeq]
-  | succ n ih =>
-      have hdeg : (P n).natDegree + 1 = (P (n + 1)).natDegree := by simp only [hrec.natDegree_eq]
-      have hinter := (favardInterlacing hrec hβ n).toInterlaces hdeg
-      simpa [IsSturmSeq, List.range_succ] using And.intro hinter ih
+  isSturmSeq_reverse_range_map fun n ↦
+    (favardInterlacing hrec hβ n).toInterlaces (by simp only [hrec.natDegree_eq])
 
 /-- Reversed finite prefixes of a positive Favard family are generalized
 Sturm sequences. -/

@@ -7,7 +7,7 @@ module
 
 public import RealRooted.FiniteFreeAdditive.LeakeRyderLargestRoot
 import RealRooted.FiniteFreeAdditive.LeakeRyderContinuity
-import RealRooted.FiniteFreeAdditive.LeakeRyderDegreeLoss
+import RealRooted.FiniteFreeAdditive.LeakeRyderPinchingKernel
 import RealRooted.FiniteFreeAdditive.LeakeRyderDeformation
 import RealRooted.FiniteFreeAdditive.LeakeRyderPinching
 import RealRooted.FiniteFreeAdditive.LeakeRyderRootSign
@@ -32,8 +32,8 @@ concavity lemma in the repaired proof of Theorem 1.10 (RealRooted issue #2362).
 
 The arguments mirror the convolution versions: differentiation preserves proper
 position (`StrictInterl.derivative`), the midpoint comparison follows from
-positivity above the roots, and the midpoint exclusion uses the second
-coefficient bound at a degree drop.
+positivity above the roots, and the matched decomposition is an instance of the
+operator-independent kernel `midpoint_lt_and_largestRoot_eq_of_isGreatest`.
 -/
 
 public section
@@ -264,20 +264,6 @@ private theorem continuous_coeff_derivative_pinching_difference (h : ℝ[X]) (a 
   simp only [derivative_sub, coeff_sub]
   exact continuous_const.sub (continuous_coeff_derivative_pinching h i)
 
-/-- The largest root of the derivative of the remainder is continuous away
-from the midpoint. -/
-private theorem continuousAt_largestRoot_derivative_pinching_difference {h : ℝ[X]}
-    (hh : HasPosLeadingCoeff h) (hhs : h.Splits) (hdeg : 1 ≤ h.natDegree) {a b μ : ℝ}
-    (hμ : a + b < 2 * μ) :
-    ContinuousAt (fun ν : ℝ =>
-      largestRoot (derivative ((X - C a) * (X - C b) * h - (X - C ν) ^ 2 * h))) μ := by
-  have hnear : ∀ᶠ ν in 𝓝 μ, a + b < 2 * ν := (isOpen_lt (by fun_prop) (by fun_prop)).mem_nhds hμ
-  exact continuousAt_largestRoot (d := h.natDegree) (by lia)
-    (fun i _ => (continuous_coeff_derivative_pinching_difference h a b i).continuousAt)
-    (hnear.mono fun ν hν => (degree_eq_iff_natDegree_eq_of_pos (by lia)).2
-      (derivative_pinching_difference_properties hh hhs hν).2.2)
-    (hnear.mono fun ν hν => (derivative_pinching_difference_properties hh hhs hν).2.1)
-
 /-- At the midpoint the derivative of the remainder loses one degree and has
 negative leading coefficient when the selected roots are distinct. -/
 private theorem derivative_pinching_midpoint_degree_leadingCoeff {h : ℝ[X]}
@@ -290,58 +276,6 @@ private theorem derivative_pinching_midpoint_degree_leadingCoeff {h : ℝ[X]}
   rw [pinching_difference_midpoint, derivative_C_mul, natDegree_C_mul hc.ne, natDegree_derivative,
     leadingCoeff_mul, leadingCoeff_C]
   exact ⟨rfl, mul_neg_of_neg_of_pos hc (hh.derivative (by lia))⟩
-
-/-- A greatest matching parameter is strictly above the midpoint. This is the
-degree-loss part of the derivative analogue of Leake--Ryder, Proposition 4.4. -/
-private theorem midpoint_lt_of_isGreatest_derivative_pinching {h : ℝ[X]}
-    (hh : HasPosLeadingCoeff h) (hhs : h.Splits) (hdeg : 1 ≤ h.natDegree) {a b μ : ℝ}
-    (hab : a < b)
-    (hmax : IsGreatest
-      {ν ∈ Icc ((a + b) / 2) b |
-        largestRoot (derivative ((X - C ν) ^ 2 * h)) =
-          largestRoot (derivative ((X - C a) * (X - C b) * h))} μ) :
-    (a + b) / 2 < μ := by
-  let m := (a + b) / 2
-  let Q := fun ν : ℝ => derivative ((X - C ν) ^ 2 * h)
-  let R := fun ν : ℝ => derivative ((X - C a) * (X - C b) * h - (X - C ν) ^ 2 * h)
-  let t := largestRoot (derivative ((X - C a) * (X - C b) * h))
-  by_contra hnot
-  have heq : μ = m := le_antisymm (le_of_not_gt hnot) hmax.1.1.1
-  have hnear : ∀ᶠ ν in 𝓝[>] m, ν ∈ Ioc m b := by
-    filter_upwards [self_mem_nhdsWithin,
-      nhdsWithin_le_nhds (eventually_lt_nhds (show m < b by dsimp [m]; linarith))]
-      with ν hν hνb
-    exact ⟨hν, hνb.le⟩
-  have hprops : ∀ᶠ ν in 𝓝[>] m, HasPosLeadingCoeff (R ν) ∧ (R ν).Splits ∧
-      (R ν).natDegree = h.natDegree := by
-    filter_upwards [hnear] with ν hν
-    exact derivative_pinching_difference_properties hh hhs
-      (by dsimp [m] at hν; linarith [hν.1])
-  have hbound : ∀ᶠ ν in 𝓝[>] m, ∀ z ∈ (R ν).roots, z ≤ largestRoot (Q b) := by
-    filter_upwards [hnear] with ν hν z hz
-    have hle : t ≤ largestRoot (Q ν) := hmax.1.2.symm.le.trans
-      (largestRoot_derivative_pinching_mono hh hhs (heq ▸ hν.1.le))
-    have hlt : t < largestRoot (Q ν) := lt_of_le_of_ne hle fun hequal =>
-      lt_irrefl _ (hν.1.trans_le ((hmax.2 ⟨⟨hν.1.le, hν.2⟩, hequal.symm⟩).trans_eq heq))
-    exact (le_largestRoot hz).trans
-      ((largestRoot_derivative_pinching_difference_lt hh hhs hdeg
-        (by dsimp [m] at hν; linarith [hν.1]) hν.2
-        (by dsimp [m] at hν; linarith [hν.1]) hlt).le.trans
-        (largestRoot_derivative_pinching_mono hh hhs hν.2))
-  obtain ⟨hmiddeg, hmidneg⟩ : (R m).natDegree = h.natDegree - 1 ∧ (R m).leadingCoeff < 0 :=
-    derivative_pinching_midpoint_degree_leadingCoeff hh hdeg hab
-  have hpred : (R m).coeff (h.natDegree - 1) < 0 := by
-    rwa [← hmiddeg, coeff_natDegree]
-  have hcoeff (i : ℕ) : Continuous (fun ν => (R ν).coeff i) :=
-    continuous_coeff_derivative_pinching_difference h a b i
-  have htoplim : Tendsto (fun ν => (R ν).coeff h.natDegree) (𝓝[>] m) (𝓝 0) := by
-    rw [← coeff_eq_zero_of_natDegree_lt (p := R m) (n := h.natDegree) (by rw [hmiddeg]; lia)]
-    exact (hcoeff _).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-  exact hpred.not_ge (coeff_pred_nonneg_of_tendsto (by lia : 0 < h.natDegree)
-    (hprops.mono fun _ hx => hx.2.2) (hprops.mono fun _ hx => hx.2.1)
-    (hprops.mono fun _ hx => hx.1) hbound htoplim
-    ((hcoeff (h.natDegree - 1)).continuousAt.tendsto.mono_left
-      (nhdsWithin_le_nhds : 𝓝[>] m ≤ 𝓝 m)))
 
 /-- At the upper endpoint the roots of the derivative of the remainder are
 bounded by the largest derivative root of the original polynomial. -/
@@ -367,56 +301,6 @@ private theorem eval_largestRoot_derivative_pinching {h : ℝ[X]} (hh : h ≠ 0)
   rw [natDegree_derivative, natDegree_pinching hh]
   lia
 
-/-- For a greatest matching parameter, the remainder has the original largest
-derivative root, and the parameter is strictly above the midpoint. -/
-private theorem largestRoot_derivative_pinching_difference_eq_of_isGreatest {h : ℝ[X]}
-    (hh : HasPosLeadingCoeff h) (hhs : h.Splits) (hdeg : 1 ≤ h.natDegree) {a b μ : ℝ}
-    (hab : a < b)
-    (hmax : IsGreatest
-      {ν ∈ Icc ((a + b) / 2) b |
-        largestRoot (derivative ((X - C ν) ^ 2 * h)) =
-          largestRoot (derivative ((X - C a) * (X - C b) * h))} μ) :
-    (a + b) / 2 < μ ∧
-      largestRoot (derivative ((X - C a) * (X - C b) * h - (X - C μ) ^ 2 * h)) =
-        largestRoot (derivative ((X - C a) * (X - C b) * h)) := by
-  have hμ := midpoint_lt_of_isGreatest_derivative_pinching hh hhs hdeg hab hmax
-  refine ⟨hμ, ?_⟩
-  have hRprops := derivative_pinching_difference_properties hh hhs
-    (show a + b < 2 * μ by linarith)
-  have hP := eval_largestRoot_derivative_pinching hh.ne_zero hhs a b
-  have hQ : (derivative ((X - C μ) ^ 2 * h)).eval
-      (largestRoot (derivative ((X - C a) * (X - C b) * h))) = 0 := by
-    rw [← hmax.1.2]
-    simpa only [sq] using eval_largestRoot_derivative_pinching hh.ne_zero hhs μ μ
-  have htroot : largestRoot (derivative ((X - C a) * (X - C b) * h)) ∈
-      (derivative ((X - C a) * (X - C b) * h - (X - C μ) ^ 2 * h)).roots := by
-    apply (mem_roots hRprops.1.ne_zero).mpr
-    change eval _ _ = 0
-    rw [derivative_sub, eval_sub, hP, hQ, sub_self]
-  apply le_antisymm _ (le_largestRoot htroot)
-  rcases hmax.1.1.2.eq_or_lt with heq | hlt
-  · subst μ
-    exact largestRoot_le hRprops.2.1 (by rw [hRprops.2.2]; lia)
-      (derivative_pinching_right_roots_le hh hhs hab)
-  · have htail : ∀ᶠ ν in 𝓝[>] μ,
-        largestRoot (derivative ((X - C a) * (X - C b) * h - (X - C ν) ^ 2 * h)) ≤
-          largestRoot (derivative ((X - C ν) ^ 2 * h)) := by
-      filter_upwards [self_mem_nhdsWithin,
-        nhdsWithin_le_nhds (eventually_lt_nhds hlt)] with ν hν hνb
-      have hmid := hμ.trans (show μ < ν from hν)
-      have hle : largestRoot (derivative ((X - C a) * (X - C b) * h)) ≤
-          largestRoot (derivative ((X - C ν) ^ 2 * h)) :=
-        hmax.1.2.symm.trans_le (largestRoot_derivative_pinching_mono hh hhs hν.le)
-      exact (largestRoot_derivative_pinching_difference_lt hh hhs hdeg
-        (by linarith) hνb.le (by linarith)
-        (hle.lt_of_ne fun e => (not_le_of_gt hν) (hmax.2 ⟨⟨hmid.le, hνb.le⟩, e.symm⟩))).le
-    have hR := continuousAt_largestRoot_derivative_pinching_difference hh hhs hdeg
-      (show a + b < 2 * μ by linarith)
-    have hQc : ContinuousAt (fun ν => largestRoot (derivative ((X - C ν) ^ 2 * h))) μ :=
-      (continuous_largestRoot_derivative_pinching hh.ne_zero hhs).continuousAt
-    exact (le_of_tendsto_of_tendsto (hR.tendsto.mono_left nhdsWithin_le_nhds)
-      (hQc.tendsto.mono_left nhdsWithin_le_nhds) htail).trans_eq hmax.1.2
-
 /-- **Matched derivative pinching** (the derivative analogue of Leake--Ryder,
 Proposition 4.4). For two distinct selected roots and a nonconstant cofactor,
 there is a pinching parameter strictly above the midpoint for which both the
@@ -431,8 +315,18 @@ theorem exists_derivative_pinching_largestRoots_eq {h : ℝ[X]} (hh : HasPosLead
         largestRoot (derivative ((X - C a) * (X - C b) * h - (X - C μ) ^ 2 * h)) =
           largestRoot (derivative ((X - C a) * (X - C b) * h)) := by
   obtain ⟨μ, hmax⟩ := exists_isGreatest_derivative_pinching_largestRoot_eq hh hhs hab.le
-  have hmatched :=
-    largestRoot_derivative_pinching_difference_eq_of_isGreatest hh hhs hdeg hab hmax
+  have hmatched := midpoint_lt_and_largestRoot_eq_of_isGreatest (d := h.natDegree) hab
+    (by lia) (fun _ hν => derivative_pinching_difference_properties hh hhs hν)
+    (derivative_pinching_midpoint_degree_leadingCoeff hh hdeg hab)
+    (continuous_coeff_derivative_pinching_difference h a b)
+    (fun _ _ => by rw [derivative_sub, eval_sub]) (derivative_pinching_right_roots_le hh hhs hab)
+    (fun _ hνb hν hlt => largestRoot_derivative_pinching_difference_lt hh hhs hdeg
+      (by linarith) hνb hν hlt)
+    (fun _ _ hxy => largestRoot_derivative_pinching_mono hh hhs hxy)
+    (continuous_largestRoot_derivative_pinching hh.ne_zero hhs)
+    (eval_largestRoot_derivative_pinching hh.ne_zero hhs a b)
+    (fun ν => by simpa only [sq] using eval_largestRoot_derivative_pinching hh.ne_zero hhs ν ν)
+    hmax
   exact ⟨μ, ⟨hmatched.1, hmax.1.1.2⟩, hmax.1.2, hmatched.2⟩
 
 end RealRooted.LeakeRyder
