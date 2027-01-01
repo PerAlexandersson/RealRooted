@@ -126,13 +126,7 @@ theorem charpoly_leftMulMatrix {R S n : Type*} [CommRing R] [Ring S] [Algebra R 
     (Algebra.leftMulMatrix b pb.gen).charpoly = minpoly R pb.gen := by
   let _ : Module.Free R S := Module.Free.of_basis b
   let _ : Module.Finite R S := Module.Finite.of_basis b
-  calc
-    (Algebra.leftMulMatrix b pb.gen).charpoly = (Algebra.lmul R S pb.gen).charpoly := by
-      simpa only [Algebra.leftMulMatrix_apply] using
-        LinearMap.charpoly_toMatrix (Algebra.lmul R S pb.gen) b
-    _ = (Algebra.leftMulMatrix pb.basis pb.gen).charpoly := by
-      simpa only [Algebra.leftMulMatrix_apply] using
-        (LinearMap.charpoly_toMatrix (Algebra.lmul R S pb.gen) pb.basis).symm
-    _ = minpoly R pb.gen := _root_.charpoly_leftMulMatrix pb
+  rw [← _root_.charpoly_leftMulMatrix pb, Algebra.leftMulMatrix_apply, Algebra.leftMulMatrix_apply,
+    LinearMap.charpoly_toMatrix, LinearMap.charpoly_toMatrix]
 
 end PowerBasis

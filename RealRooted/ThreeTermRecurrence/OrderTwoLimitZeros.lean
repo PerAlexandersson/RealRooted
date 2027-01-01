@@ -407,10 +407,7 @@ theorem chebyshev_two_step_ne_zero_of_degree_lt {A B : ℝ[X]} {W : ℕ → ℝ[
   · simp [h0]
   · intro hzero
     have hdeg := chebyshev_two_step_natDegree_of_degree_lt hA hB h0 h1 hrec (n + 1)
-    rw [hzero, natDegree_zero] at hdeg
-    have hpos : 0 < A.natDegree * (n + 1) :=
-      Nat.mul_pos (Nat.pos_of_ne_zero hA) (by lia)
-    lia
+    simp [hzero, hA] at hdeg
 
 /-- A nonreal liminf limit of zeros forces every sufficiently late nonzero real polynomial
 to fail to split over `ℝ`. This is the real-rootedness obstruction supplied by Sokal,

@@ -73,13 +73,10 @@ private theorem cA_coeff {h : ℂ → ℂ} (hh : Differentiable ℂ h) {ρ : ℝ
     (hρ : 0 < ρ) (n : ℕ) :
     circleAverage (fun z => (z ^ n)⁻¹ * h z) 0 ρ = iteratedDeriv n h 0 / n.factorial := by
   rw [circleAverage_eq_circleIntegral hρ.ne']
-  have h1 : (∮ z in C(0, ρ), (z - 0)⁻¹ • ((z ^ n)⁻¹ * h z)) =
-      ∮ z in C(0, ρ), (1 / (z - 0) ^ (n + 1)) • h z := by
-    apply circleIntegral.integral_congr hρ.le; intro z hz
-    simp only [sub_zero, smul_eq_mul, pow_succ]
-    field_simp
-  rw [h1, (hh.diffContOnCl (s := Metric.ball (0:ℂ) ρ)).circleIntegral_one_div_sub_center_pow_smul
-    hρ n, smul_smul, smul_eq_mul]
+  have h := (hh.diffContOnCl (s := Metric.ball (0:ℂ) ρ)).circleIntegral_one_div_sub_center_pow_smul
+    hρ n
+  simp only [sub_zero, smul_eq_mul, one_div, ← mul_assoc, ← mul_inv, ← pow_succ'] at h ⊢
+  rw [h]
   have : (2 * ↑π * I) ≠ 0 := two_pi_I_ne_zero
   field_simp
 

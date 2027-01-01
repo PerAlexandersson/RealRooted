@@ -191,15 +191,11 @@ private theorem choose_div_choose_eq_factorial_div_factorial_mul_descFactorial
     {D m k : ℕ} (hmD : m ≤ D) (hkm : k ≤ m) :
     (m.choose k : ℝ) / (D.choose k : ℝ) =
       (m.factorial : ℝ) / D.factorial * ((D - k).descFactorial (D - m) : ℝ) := by
-  have hcD : (D.choose k : ℝ) ≠ 0 :=
-    Nat.cast_choose_ne_zero (R := ℝ) (hkm.trans hmD)
-  have hfact : (D.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero D
-  field_simp [hcD, hfact]
-  have h := factorial_mul_choose_mul_descFactorial hmD hkm
-  have hreal : (m.choose k : ℝ) * D.factorial =
-      m.factorial * (D.choose k * (D - k).descFactorial (D - m)) := by
-    exact_mod_cast h.symm
-  simpa [mul_assoc, mul_comm, mul_left_comm] using hreal
+  have hcD : (D.choose k : ℝ) ≠ 0 := Nat.cast_choose_ne_zero (R := ℝ) (hkm.trans hmD)
+  have h := congrArg (Nat.cast : ℕ → ℝ) (factorial_mul_choose_mul_descFactorial hmD hkm)
+  push_cast at h
+  field_simp
+  linarith
 
 /-- The degree reduction is a scaled reversal of an iterated derivative of the reversal of `G`.
 This is the form used to transport its root interval by Rolle's theorem. -/

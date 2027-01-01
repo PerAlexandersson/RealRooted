@@ -109,12 +109,9 @@ theorem cWeight_recurrence_one (m : ℕ) :
   have h1 : ((m : ℝ) + 2) ≠ 0 := by positivity
   have h2 : ((m : ℝ) + 3) ≠ 0 := by positivity
   rw [cWeight_one_index (m + 3) (by lia), cWeight_one_index (m + 2) (by lia),
-    cWeight_zero_index]
-  have hA : alphaC (m + 3)
-      = (2 * ((m : ℝ) + 3) - 1) / (((m : ℝ) + 3) ^ 2 * ((m : ℝ) + 2) ^ 2) := by
-    unfold alphaC; push_cast; ring
-  rw [hA]
+    cWeight_zero_index, alphaC]
   push_cast
+  rw [add_sub_assoc, show (3 : ℝ) - 1 = 2 by norm_num]
   field_simp
   ring
 

@@ -84,13 +84,10 @@ theorem charpoly_add_vecMulVec (A : Matrix n n R) (u v : n → R) :
     (A + vecMulVec u v).charpoly =
       A.charpoly - (C ∘ v) ⬝ᵥ ((charmatrix A).adjugate *ᵥ (C ∘ u)) := by
   have h : charmatrix (A + vecMulVec u v) = charmatrix A + vecMulVec (-(C ∘ u)) (C ∘ v) := by
-    ext i j
-    by_cases hij : i = j
-    · subst hij
-      simp [vecMulVec_apply]
-      ring
-    · simp [vecMulVec_apply, hij]
-      ring
+    ext i j : 1
+    simp only [charmatrix_apply, Matrix.add_apply, vecMulVec_apply, Pi.neg_apply,
+      Function.comp_apply, map_add, map_mul]
+    ring
   rw [charpoly, h, det_add_vecMulVec, mulVec_neg, dotProduct_neg, ← sub_eq_add_neg]
   rfl
 

@@ -1303,11 +1303,8 @@ private theorem coe_blockwisePolarizationDegreeBoxGeneral_eq_normalized_sum
         MvPolynomial.C ((MvPolynomial.boxChoose κ r.1 : ℂ)⁻¹) *
           MvPolynomial.C (p.1.coeff r.1) *
             blockElementarySymmetric κ r.1 := by
-  rw [coe_blockwisePolarizationDegreeBoxGeneral_eq_sum]
-  apply Fintype.sum_congr
-  intro r
-  rw [blockwisePolarizationBasis_eq_normalized]
-  ring
+  simp_rw [coe_blockwisePolarizationDegreeBoxGeneral_eq_sum,
+    blockwisePolarizationBasis_eq_normalized, mul_left_comm, ← mul_assoc]
 
 /-- Specializing the untouched output variables commutes with blockwise
 polarization of the source variables. -/

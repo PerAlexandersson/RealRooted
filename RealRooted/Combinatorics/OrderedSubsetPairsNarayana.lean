@@ -35,15 +35,12 @@ theorem card_orderedKSubsetPairs_eq_narayanaTransformCoeff_one (n k : ℕ) :
 theorem card_orderedKSubsetPairs_eq_choose_mul_choose_succ_div (n k : ℕ) :
     (orderedKSubsetPairs n k).card =
       Nat.choose n k * Nat.choose (n + 1) k / (k + 1) := by
-  have hreal := card_orderedKSubsetPairs_eq_narayanaTransformCoeff_one n k
   have hmulR : (((k + 1) * (orderedKSubsetPairs n k).card : ℕ) : ℝ) =
       (Nat.choose n k * Nat.choose (n + 1) k : ℕ) := by
-    rw [Nat.cast_mul, hreal]
-    unfold RealRooted.narayanaTransformCoeff
-    rw [show Nat.choose (1 + k) k = k + 1 by
-      simp [Nat.add_comm, Nat.choose_succ_self_right]]
-    norm_num [Nat.cast_add]
-    field_simp [show (k + 1 : ℝ) ≠ 0 by positivity]
+    rw [Nat.cast_mul, card_orderedKSubsetPairs_eq_narayanaTransformCoeff_one,
+      RealRooted.narayanaTransformCoeff, add_comm 1 k, Nat.choose_succ_self_right]
+    push_cast
+    field_simp
   exact Nat.eq_div_of_mul_eq_right (by simp) (Nat.cast_injective hmulR)
 
 end Finset

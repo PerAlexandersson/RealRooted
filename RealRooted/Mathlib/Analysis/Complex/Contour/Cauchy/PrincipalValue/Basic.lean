@@ -458,14 +458,11 @@ theorem cauchyPVAt_congr_curve_ae {γ₁ γ₂ : ℝ → ℂ} {a b : ℝ} {f : �
     (h_deriv : ∀ᵐ t ∂MeasureTheory.volume.restrict (Set.uIoc a b),
       γ₁ t ≠ z₀ → deriv γ₁ t = deriv γ₂ t) :
     cauchyPVAt γ₁ a b f z₀ = cauchyPVAt γ₂ a b f z₀ := by
-  have hev : (fun ε => ∫ t in a..b, if ‖γ₁ t - z₀‖ > ε then f (γ₁ t) * deriv γ₁ t else 0)
-      =ᶠ[nhdsWithin (0 : ℝ) (Set.Ioi 0)]
-      (fun ε => ∫ t in a..b, if ‖γ₂ t - z₀‖ > ε then f (γ₂ t) * deriv γ₂ t else 0) := by
-    filter_upwards [self_mem_nhdsWithin] with ε hε
-    exact intervalIntegral.integral_congr_ae_restrict
-      (truncated_integrand_congr_ae h_eq h_deriv (Set.mem_Ioi.mp hε))
   unfold cauchyPVAt Filter.limUnder
-  rw [Filter.map_congr hev]
+  rw [Filter.map_congr]
+  filter_upwards [self_mem_nhdsWithin] with ε hε
+  exact intervalIntegral.integral_congr_ae_restrict
+    (truncated_integrand_congr_ae h_eq h_deriv (Set.mem_Ioi.mp hε))
 
 /-- Value form of `HasCauchyPVAt.congr_curve`. -/
 theorem cauchyPVAt_congr_curve {γ₁ γ₂ : ℝ → ℂ} {a b : ℝ} {f : ℂ → ℂ} {z₀ : ℂ}

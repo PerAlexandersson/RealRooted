@@ -538,11 +538,8 @@ lemma cellWeight_mul_coeffAt_eq_sum {e : ρ × κ} (he : e ∈ B.cells) (a : κ 
   rw [sum_powerset_insert (notMem_erase e B.cells)]
   have h0 : ∑ T ∈ (B.cells.erase e).powerset,
       (if IsLevel a k T ∧ e ∈ T then B.weight T else 0) = 0 :=
-    sum_eq_zero fun T hT => by
-      have heT : e ∉ T := fun h => notMem_erase e B.cells (mem_powerset.1 hT h)
-      simp [heT]
-  rw [h0, zero_add]
-  exact sum_congr rfl fun T _ => by simp
+    sum_eq_zero fun T hT => ite_eq_right fun h => notMem_erase e B.cells (mem_powerset.1 hT h.2)
+  simp [h0]
 
 /-- Cell deletion at the level of coefficients. -/
 lemma coeffAt_cell_deletion {e : ρ × κ} (he : e ∈ B.cells) (a : κ → ℕ) (k : ℕ) :
