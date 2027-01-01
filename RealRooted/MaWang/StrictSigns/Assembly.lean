@@ -52,6 +52,21 @@ theorem exists_roots_strictly_interlacing_of_consecutive_signs {F : ℝ[X]} {rs 
       us.Pairwise (· < ·) :=
   exists_strictSignInterleaving (F := F) rs hrs_sorted hsign
 
+/-- A strictly increasing list of roots of a nonzero polynomial whose length reaches the
+degree lists all the roots; in particular the polynomial splits. -/
+theorem coe_eq_roots_of_pairwise_lt {F : ℝ[X]} {ws : List ℝ} (hF : F ≠ 0)
+    (hpw : ws.Pairwise (· < ·)) (hroot : ∀ x ∈ ws, F.IsRoot x)
+    (hlen : F.natDegree ≤ ws.length) :
+    (↑ws : Multiset ℝ) = F.roots ∧ F.Splits ∧ ws.length = F.natDegree := by
+  have hsub : (↑ws : Multiset ℝ) ≤ F.roots :=
+    (Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hpw.imp ne_of_lt))).2 fun x hx =>
+      (mem_roots hF).2 (hroot x hx)
+  have h₁ := Multiset.card_le_card hsub
+  have h₂ := card_roots' F
+  rw [Multiset.coe_card] at h₁
+  exact ⟨Multiset.eq_of_le_of_card_le hsub (by rw [Multiset.coe_card]; lia),
+    splits_of_le_roots_of_natDegree_le_card hsub (by rw [Multiset.coe_card]; lia), by lia⟩
+
 /-- If a nonzero polynomial has strictly alternating signs on consecutive
 roots of a real-rooted polynomial and has smaller degree, then it is the
 degree-one left interlacer. -/
@@ -72,15 +87,10 @@ theorem interlaces_of_consecutive_signs_of_natDegree_lt
       (F := F) (Multiset.pairwise_sort f.roots (· ≤ ·)) (by grind)
   have hrs_len : rs.length = f.natDegree := by
     rw [← splits_iff_card_roots.mp hf_splits, ← hrs_eq, Multiset.coe_card]
-  have hus_sub : (↑us : Multiset ℝ) ≤ F.roots := by
-    rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hus_pw.imp ne_of_lt))]
-    exact fun x hx => by simp_all
-  have hle : us.length ≤ F.roots.card := by simpa using Multiset.card_le_card hus_sub
-  have hF := card_roots' F
-  exact ⟨⟨hf_ne, hf_splits⟩,
-    ⟨hF_ne, splits_iff_card_roots.mpr (le_antisymm hF (by lia))⟩, by lia, rs, us,
-    Multiset.pairwise_sort f.roots (· ≤ ·), hus_pw.imp le_of_lt, hrs_eq,
-    Multiset.eq_of_le_of_card_le hus_sub (by simp only [Multiset.coe_card]; lia), hus_int⟩
+  obtain ⟨hus_eq, hF_splits, hus_deg⟩ :=
+    coe_eq_roots_of_pairwise_lt hF_ne hus_pw hus_roots (by lia)
+  exact ⟨⟨hf_ne, hf_splits⟩, ⟨hF_ne, hF_splits⟩, by lia, rs, us,
+    Multiset.pairwise_sort f.roots (· ≤ ·), hus_pw.imp le_of_lt, hrs_eq, hus_eq, hus_int⟩
 
 /-- A lower-degree polynomial which has the derivative's strict sign at every
 root is a strict interlacer.  The degree inequality and strict signs already
@@ -294,14 +304,9 @@ theorem strictInterl_same_of_strict_signs_of_right_root
   obtain ⟨r, rs', rfl⟩ := List.exists_cons_of_ne_nil (by grind : rs ≠ [])
   have hall := listInterlaces_all_lt_of_upperBound hus_int huR_lt
   have hws_pw : (us ++ [uR]).Pairwise (· < ·) := by grind
-  have hws_sub : (↑(us ++ [uR]) : Multiset ℝ) ≤ F.roots := by
-    rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hws_pw.imp ne_of_lt))]
-    intro x hx
-    rcases List.mem_append.mp (Multiset.mem_coe.mp hx) with hx_us | hx_uR <;> simp_all
-  have hws_len : (us ++ [uR]).length = F.natDegree := by simp_all
-  have hws_eq : (↑(us ++ [uR]) : Multiset ℝ) = F.roots := by
-    apply Multiset.eq_of_le_of_card_le hws_sub
-    simpa [Multiset.coe_card, hws_len] using card_roots' F
+  obtain ⟨hws_eq, hF_splits, hws_len⟩ := coe_eq_roots_of_pairwise_lt hF_ne hws_pw
+    (fun x hx => by rcases List.mem_append.mp hx with hx | hx <;> simp_all)
+    (by simp only [List.length_append, List.length_singleton]; lia)
   have hshape : ListAlternates (r :: rs') (us ++ [uR]) := by
     rcases us with _ | ⟨s, ss⟩
     · simp [ListAlternates, ListInterlaces, (huR_lt r (by simp)).le, show rs' = [] by grind]
@@ -309,31 +314,8 @@ theorem strictInterl_same_of_strict_signs_of_right_root
       · simp [ListInterlaces] at hus_int
       · exact ⟨hus_int.1, listInterlaces_of_interlacing_append_right (by lia) hus_int.2.2
           hus_int.2.1 (by grind)⟩
-  exact ⟨⟨hf_ne, hf_splits⟩, ⟨hF_ne, Polynomial.splits_iff_card_roots.mpr
-    (by rw [← hws_eq, Multiset.coe_card, hws_len])⟩, r :: rs', us ++ [uR], hrs_sorted,
+  exact ⟨⟨hf_ne, hf_splits⟩, ⟨hF_ne, hF_splits⟩, r :: rs', us ++ [uR], hrs_sorted,
     hws_pw.imp le_of_lt, hrs_eq, hws_eq, Or.inr ⟨by lia, hshape⟩⟩
-
-/-- Add one outer point on each side of a sorted interlacing layout. -/
-private theorem listInterlaces_with_outer :
-    ∀ {us rs : List ℝ},
-      rs ≠ [] →
-      rs.Pairwise (· ≤ ·) →
-      ListInterlaces us rs →
-      ∀ {uL uR : ℝ},
-        (∀ r ∈ rs, uL ≤ r) →
-        (∀ r ∈ rs, r ≤ uR) →
-        ListInterlaces rs (uL :: us ++ [uR])
-  | _, [], hrs_ne, _, _, _, _, _, _ => (hrs_ne rfl).elim
-  | [], [r], _, _, _, _, _, hL, hR => by
-      simp [ListInterlaces, hL r (by simp), hR r (by simp)]
-  | [], _ :: _ :: _, _, _, hint, _, _, _, _
-  | _ :: _, [_], _, _, hint, _, _, _, _ => by simp [ListInterlaces] at hint
-  | s :: ss, r₁ :: r₂ :: rs, _, hrs, ⟨hr₁s, hsr₂, htail⟩, uL, uR, hL, hR => by
-      have hrs_tail := (List.pairwise_cons.mp hrs).2
-      exact ⟨hL r₁ (by simp), hr₁s, listInterlaces_with_outer (by simp) hrs_tail htail
-        (fun r hr => (List.mem_cons.mp hr).elim (· ▸ hsr₂) fun hr' =>
-          hsr₂.trans (hrs_tail.rel_head (List.mem_cons_of_mem _ hr')))
-        fun r hr => hR r (List.mem_cons_of_mem _ hr)⟩
 
 /-- Assemble a differ-by-1 `StrictInterl` statement from strict sign changes on a sorted
 root list together with one strict outer root on each side. -/
@@ -365,17 +347,12 @@ private theorem strictInterl_of_strict_signs_of_strict_outer_roots
     have h2 : (us ++ [uR]).Pairwise (· < ·) := by grind
     refine List.pairwise_cons.mpr ⟨fun x hx => ?_, h2⟩
     rcases List.mem_append.mp hx with hx | hx <;> simp_all
-  have hws_eq : (↑(uL :: us ++ [uR]) : Multiset ℝ) = F.roots := by
-    refine Multiset.eq_of_le_of_card_le ?_ ((card_roots' F).trans (by simp_all))
-    rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hws_pw.imp ne_of_lt))]
-    intro x hx
-    rw [Multiset.mem_coe] at hx
-    rw [Polynomial.mem_roots hF_ne]
-    grind
-  exact ⟨⟨hf_ne, hf_splits⟩, ⟨hF_ne, Polynomial.splits_iff_card_roots.mpr (by
-    rw [← hws_eq, Multiset.coe_card]; simp_all)⟩, r :: rs', uL :: us ++ [uR], hrs_sorted,
-    hws_pw.imp le_of_lt, hrs_eq, hws_eq, Or.inl ⟨by simp_all, listInterlaces_with_outer
-      (by simp) hrs_sorted hus_int (fun r hr => (huL_lt r hr).le) fun r hr => (huR_lt r hr).le⟩⟩
+  obtain ⟨hws_eq, hF_splits, -⟩ := coe_eq_roots_of_pairwise_lt hF_ne hws_pw (by grind)
+    (by simp only [List.cons_append, List.length_cons, List.length_append]; lia)
+  exact ⟨⟨hf_ne, hf_splits⟩, ⟨hF_ne, hF_splits⟩, r :: rs', uL :: us ++ [uR], hrs_sorted,
+    hws_pw.imp le_of_lt, hrs_eq, hws_eq, Or.inl ⟨by simp_all,
+      listInterlaces_of_interlacing_append_right (by simp) hus_int (huL_lt r (by simp)).le
+        fun r hr => (huR_lt r hr).le⟩⟩
 
 /-- Right-hand IVT bridge: if a polynomial is nonpositive at `r` and tends to
 `+∞` at `+∞`, then it has a real root to the right of `r`. -/
@@ -511,6 +488,7 @@ namespace RealRooted
 
 export MaWang
   (exists_roots_strictly_interlacing_of_consecutive_signs
+    coe_eq_roots_of_pairwise_lt
     interlaces_of_consecutive_signs_of_natDegree_lt
     interlaces_of_eval_mul_derivative_pos
     mul_neg_of_mul_neg_of_mul_neg

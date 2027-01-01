@@ -7,7 +7,6 @@ public import Mathlib.Algebra.Polynomial.Splits
 import RealRooted.EffectiveBKW.ZeroCount
 import RealRooted.RootCounting.SignChanges
 import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
-import Mathlib.Order.Fin.Tuple
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -23,19 +22,6 @@ public section
 open Polynomial Set
 
 namespace RealRooted.EffectiveBKW.Tiling4
-
-private theorem splits_nodup_lt_of_left_sign {p : ℝ[X]} {K : ℕ} {β : ℝ}
-    (hdegree : p.natDegree ≤ K + 1) (x : Fin (K + 1) → ℝ) (hx : StrictMono x)
-    (hchange : ∀ i : Fin K, p.eval (x i.castSucc) * p.eval (x i.succ) < 0)
-    (hbound : x (Fin.last K) < β) {a : ℝ} (ha : a < x 0)
-    (hsign : p.eval a * p.eval (x 0) < 0) :
-    p.Splits ∧ p.roots.Nodup ∧ ∀ z ∈ p.roots, z < β := by
-  have hp : p ≠ 0 := by intro hp; simp [hp] at hsign
-  have hq : StrictMono (Fin.cons a x : Fin (K + 1 + 1) → ℝ) := Fin.strictMono_cons.mpr
-    ⟨fun j ↦ ha.trans_le (hx.monotone (Fin.zero_le j)), hx⟩
-  have h := Polynomial.splits_nodup_roots_of_strict_sign_changes hp hdegree _ hq
-    (Fin.forall_fin_succ.2 ⟨by simpa using hsign, fun j ↦ by simpa using hchange j⟩)
-  exact ⟨h.2.1, h.2.2.1, fun z hz ↦ ((h.2.2.2 z hz).2).trans (by simpa using hbound)⟩
 
 /-- The odd row has exactly the number of roots furnished by its interior sample gaps. -/
 theorem splits_nodup_odd_of_alternating (k : ℕ)
@@ -61,9 +47,10 @@ theorem splits_nodup_even_of_alternating (k : ℕ)
   have hl : 0 < p.leadingCoeff := (monic_polynomial_even (k + 1)).leadingCoeff ▸ one_pos
   have hn : p.eval (x 0) < 0 := by
     simpa [x, p, pow_succ, pow_mul] using hsign (Fin.last (2 * k + 1))
-  obtain ⟨a, ha, hpos⟩ := RealRooted.exists_left_endpoint_sign hd hl (x 0)
-  exact splits_nodup_lt_of_left_sign hd.le x (fun _ _ hij ↦ hs (Fin.rev_strictAnti hij))
-    (eval_mul_eval_rev_neg (L := 0) s (by simpa [p] using hsign)) (hmem _) ha
-    (mul_neg_of_pos_of_neg (by simpa [pow_add, pow_mul] using hpos) hn)
+  have he : (-1 : ℝ) ^ (2 * k + 1 + 1) = 1 := Even.neg_one_pow ⟨k + 1, by ring⟩
+  obtain ⟨h1, h2, h3⟩ := RealRooted.splits_nodup_roots_of_sign_changes_of_left_escape hd hl x
+    (fun _ _ hij ↦ hs (Fin.rev_strictAnti hij)) (by rwa [he, one_mul])
+    (eval_mul_eval_rev_neg (L := 0) s (by simpa [p] using hsign))
+  exact ⟨h1, h2, fun z hz ↦ (h3 z hz).trans (hmem _)⟩
 
 end RealRooted.EffectiveBKW.Tiling4

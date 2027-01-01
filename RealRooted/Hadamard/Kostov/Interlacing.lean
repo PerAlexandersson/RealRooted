@@ -44,29 +44,13 @@ lemma exists_root_of_mul_neg (R : ℝ[X]) {a b : ℝ} (hab : a < b)
     (h : R.eval a * R.eval b < 0) : ∃ r, a < r ∧ r < b ∧ R.eval r = 0 :=
   (exists_isRoot_Ioo_of_eval_mul_neg hab h).imp fun _ hr => ⟨hr.1.1, hr.1.2, hr.2⟩
 
-private lemma root_witnesses_of_alt (R : ℝ[X]) (p : ℕ → ℝ) (k : ℕ)
-    (hinc : ∀ i < k, p i < p (i + 1))
-    (halt : ∀ i < k, R.eval (p i) * R.eval (p (i + 1)) < 0) :
-    ∃ r : ℕ → ℝ,
-      (∀ i, i < k → p i < r i ∧ r i < p (i + 1) ∧ R.eval (r i) = 0) ∧
-        Set.InjOn r (Finset.range k) := by
-  choose! r hr using fun i (hi : i < k) => exists_root_of_mul_neg R (hinc i hi) (halt i hi)
-  refine ⟨r, hr, fun a ha b hb hab => ?_⟩
-  simp only [Finset.coe_range, Set.mem_Iio] at ha hb
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with h | h
-  · linarith [(hr a ha).2.1, (hr b hb).1, chain_le hinc (a + 1) b h hb.le]
-  · linarith [(hr b hb).2.1, (hr a ha).1, chain_le hinc (b + 1) a h ha.le]
-
 /-- A nonzero polynomial with `k` strict sign changes has degree at least `k`. -/
 lemma le_natDegree_of_alt (R : ℝ[X]) (hR : R ≠ 0) (p : ℕ → ℝ) (k : ℕ)
     (hinc : ∀ i < k, p i < p (i + 1)) (halt : ∀ i < k, R.eval (p i) * R.eval (p (i + 1)) < 0) :
     k ≤ R.natDegree := by
-  obtain ⟨r, hr, hinj⟩ := root_witnesses_of_alt R p k hinc halt
-  have hmaps : Set.MapsTo r (Finset.range k) R.roots.toFinset := fun i hi =>
-    Multiset.mem_toFinset.mpr ((mem_roots hR).mpr (hr i (Finset.mem_range.mp hi)).2.2)
-  simpa using (Finset.card_le_card_of_injOn r hmaps hinj).trans
-    ((Multiset.toFinset_card_le _).trans (card_roots' R))
+  obtain ⟨s, rfl, hs⟩ := exists_finset_roots_of_strict_sign_changes_nat hinc halt
+  exact (Finset.card_le_card fun r hr => Multiset.mem_toFinset.mpr
+    ((mem_roots hR).mpr (hs r hr).1)).trans ((Multiset.toFinset_card_le _).trans (card_roots' R))
 
 lemma mul_neg_of_sign_eq_neg {a b : ℝ} (ha : a ≠ 0)
     (h : SignType.sign a = -SignType.sign b) : a * b < 0 := by
@@ -149,15 +133,8 @@ lemma signVariations_alt_idx : ∀ (N : ℕ) (P : ℝ[X]), P.support.card = N �
 /-- Roots produced by strict sign changes. -/
 lemma exists_roots_of_alt (R : ℝ[X]) (p : ℕ → ℝ) (k : ℕ)
     (hinc : ∀ i < k, p i < p (i + 1)) (halt : ∀ i < k, R.eval (p i) * R.eval (p (i + 1)) < 0) :
-    ∃ s : Finset ℝ, s.card = k ∧ ∀ r ∈ s, R.eval r = 0 ∧ p 0 < r ∧ r < p k := by
-  obtain ⟨r, hr, hinj⟩ := root_witnesses_of_alt R p k hinc halt
-  refine ⟨(Finset.range k).image r, by rw [Finset.card_image_of_injOn hinj, Finset.card_range],
-    fun x hx => ?_⟩
-  obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
-  rw [Finset.mem_range] at hi
-  obtain ⟨h1, h2, h3⟩ := hr i hi
-  exact ⟨h3, lt_of_le_of_lt (chain_le hinc 0 i (Nat.zero_le _) hi.le) h1,
-    lt_of_lt_of_le h2 (chain_le hinc (i + 1) k hi le_rfl)⟩
+    ∃ s : Finset ℝ, s.card = k ∧ ∀ r ∈ s, R.eval r = 0 ∧ p 0 < r ∧ r < p k :=
+  exists_finset_roots_of_strict_sign_changes_nat hinc halt
 
 /-- **Variation diminishing for sign changes.**  If `B_n F` has `k` strict sign changes in
 `(0,1)`, so does `F` (for `F` vanishing at `0` and `1`). -/
@@ -290,97 +267,124 @@ lemma eigPoly_alt (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) : Alt (eigPoly n m)
   obtain ⟨z, hz, hz01, hG⟩ := eigPoly_eq_prod_sorted n m hm hmn
   rw [hG]; exact alt_of_prod z hz hz01
 
-/-- Every combination `G_{m+1} - c G_m` has at least `m - 2` strict sign changes in `(0,1)`
-(forward iteration of the Bernstein operator, where `G_m` dominates, plus variation
+/-- For `m < d ≤ n`, every combination `G_d - c G_m` has at least `m - 2` strict sign changes
+in `(0,1)` (forward iteration of the Bernstein operator, where `G_m` dominates, plus variation
 diminishing). -/
-lemma alt_comb (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 1 ≤ n) (c : ℝ) :
-    Alt (eigPoly n (m + 1) - c • eigPoly n m) (m - 2) := by
-  have hn : 2 ≤ n := by lia
+lemma alt_comb_gen (n m d : ℕ) (hm : 2 ≤ m) (hmd : m < d) (hdn : d ≤ n) (c : ℝ) :
+    Alt (eigPoly n d - c • eigPoly n m) (m - 2) := by
   by_cases hc : c = 0
-  · rw [hc, zero_smul, sub_zero]
-    exact (eigPoly_alt n (m + 1) (by lia) hmn).mono (by lia)
+  · simpa [hc] using (eigPoly_alt n d (by lia) hdn).mono (by lia)
+  rcases Nat.eq_zero_or_pos (m - 2) with hk | hk
+  · simpa [hk] using alt_zero (eigPoly n d - c • eigPoly n m)
   set k := m - 2 with hkdef
   set f := eigPoly n m with hf
-  set g := eigPoly n (m + 1) with hg
+  set g := eigPoly n d with hg
   set H := g - c • f with hH
   have hH0 : H.eval 0 = 0 := by
-    simp [hH, hf, hg, eigPoly_eval_zero n m hm (by lia), eigPoly_eval_zero n (m + 1) (by lia) hmn]
+    simp [hH, hf, hg, eigPoly_eval_zero n m hm (by lia), eigPoly_eval_zero n d (by lia) hdn]
   have hH1 : H.eval 1 = 0 := by
-    simp [hH, hf, hg, eigPoly_eval_one n m hm (by lia), eigPoly_eval_one n (m + 1) (by lia) hmn]
+    simp [hH, hf, hg, eigPoly_eval_one n m hm (by lia), eigPoly_eval_one n d (by lia) hdn]
   obtain ⟨q, hq0, hq1, hqinc, hqalt⟩ := eigPoly_alt n m hm (by lia)
+  have hfq : ∀ i ≤ k, f.eval (q i) ≠ 0 := fun i hi => by
+    rcases hi.lt_or_eq with h | h
+    · exact left_ne_zero_of_mul (hqalt i h).ne
+    · rw [h]
+      simpa [Nat.sub_add_cancel hk] using right_ne_zero_of_mul (hqalt (k - 1) (by lia)).ne
   have hμ : 0 < mu n m := mu_pos n m (by lia)
-  have hBr : ∀ r : ℕ, ((bernOp n) ^ r) H =
-      (mu n (m + 1)) ^ r • g - (c * (mu n m) ^ r) • f := by
-    intro r
-    rw [hH, map_sub, map_smul, hg, hf, bernOp_pow_eigPoly n m hm (by lia),
-      bernOp_pow_eigPoly n (m + 1) (by lia) hmn, smul_smul]
   set D : ℕ → ℝ := fun r => -(c * (mu n m) ^ r) with hD
   have hD0 : ∀ r, D r ≠ 0 := fun r => neg_ne_zero.mpr (mul_ne_zero hc (pow_ne_zero _ hμ.ne'))
+  have hS : ∀ (r : ℕ) (y : ℝ), (((bernOp n) ^ r) H).eval y / D r =
+      f.eval y - (mu n d / mu n m) ^ r * (g.eval y / c) := fun r y => by
+    rw [hH, map_sub, map_smul, hg, hf, bernOp_pow_eigPoly n m hm (by lia),
+      bernOp_pow_eigPoly n d (by lia) hdn, smul_smul]
+    simp only [eval_sub, eval_smul, smul_eq_mul, hD, div_pow]
+    field_simp; ring
   have hT : ∀ y : ℝ, Filter.Tendsto (fun r : ℕ => (((bernOp n) ^ r) H).eval y / D r)
-      Filter.atTop (nhds (f.eval y)) := by
-    intro y
-    have hS : ∀ r : ℕ, (((bernOp n) ^ r) H).eval y / D r =
-        f.eval y - (mu n (m + 1) / mu n m) ^ r * (g.eval y / c) := by
-      intro r
-      rw [hBr]
-      simp only [eval_sub, eval_smul, smul_eq_mul, hD, div_pow]
-      field_simp
-      ring
+      Filter.atTop (nhds (f.eval y)) := fun y => by
     simp_rw [hS]
-    simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one
-      (div_nonneg (mu_pos n (m + 1) hmn).le hμ.le)
-      ((div_lt_one hμ).2 (mu_succ_lt n m (by lia) (by lia)))).mul_const
+    simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg (mu_pos n d hdn).le hμ.le)
+      ((div_lt_one hμ).2 (mu_lt_of_lt n m d (by lia) hmd hdn))).mul_const
       (g.eval y / c)).const_sub (f.eval y)
-  have hev : ∀ i ∈ Finset.range k, ∀ᶠ r in Filter.atTop,
-      (((bernOp n) ^ r) H).eval (q i) / D r * ((((bernOp n) ^ r) H).eval (q (i + 1)) / D r) < 0 :=
-    fun i hi => ((hT (q i)).mul (hT (q (i + 1)))).eventually_lt_const
-      (hqalt i (Finset.mem_range.mp hi))
+  have hev : ∀ i ∈ Finset.range (k + 1), ∀ᶠ r in Filter.atTop,
+      0 < (((bernOp n) ^ r) H).eval (q i) / D r * f.eval (q i) := fun i hi =>
+    ((hT (q i)).mul_const _).eventually_const_lt
+      (mul_self_pos.2 (hfq i (by simpa [Nat.lt_succ_iff] using hi)))
   obtain ⟨r, hr⟩ := ((Filter.eventually_all_finset _).mpr hev).exists
-  refine Alt.of_bernOp_pow hn r H hH0 hH1 k ⟨q, hq0, hq1, hqinc, fun i hi => ?_⟩
-  have e := hr i (Finset.mem_range.mpr hi)
-  rw [div_mul_div_comm] at e
-  by_contra h
-  exact e.not_ge (div_nonneg (not_lt.1 h) (mul_self_nonneg _))
+  refine Alt.of_bernOp_pow (n := n) (by lia) r H hH0 hH1 k ⟨q, hq0, hq1, hqinc, fun i hi => ?_⟩
+  have h12 := mul_pos (hr i (Finset.mem_range.mpr (by lia)))
+    (hr (i + 1) (Finset.mem_range.mpr (by lia)))
+  refine neg_of_mul_pos_left ?_ (hqalt i hi).le
+  convert mul_pos h12 (sq_pos_of_ne_zero (hD0 r)) using 1
+  field_simp [hD0 r]
+  rfl
+
+/-- Every combination `G_{m+1} - c G_m` has at least `m - 2` strict sign changes in `(0,1)`. -/
+lemma alt_comb (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 1 ≤ n) (c : ℝ) :
+    Alt (eigPoly n (m + 1) - c • eigPoly n m) (m - 2) :=
+  alt_comb_gen n m (m + 1) hm (by lia) hmn c
+
+/-- If `p(s) = p'(s) = 0` then `(X - s)^2 ∣ p`. -/
+lemma sq_dvd_of_eval_deriv (p : ℝ[X]) (s : ℝ) (h : p.eval s = 0)
+    (h' : (derivative p).eval s = 0) : (X - C s) ^ 2 ∣ p := by
+  by_cases hp : p = 0
+  · simp [hp]
+  rw [← le_rootMultiplicity_iff hp]
+  lia [(one_lt_rootMultiplicity_iff_isRoot hp).mpr ⟨h, h'⟩]
+
+/-- Dividing out a factor that is nonpositive on `(0,1)` keeps the strict sign changes in
+`(0,1)`, so the degree of the cofactor is at least their number. -/
+lemma add_natDegree_le_of_alt_of_eq_mul {F P Q : ℝ[X]} (hF : F ≠ 0) (hFPQ : F = P * Q)
+    (hP : ∀ y, 0 < y → y < 1 → P.eval y ≤ 0) {k : ℕ} (halt : Alt F k) :
+    k + P.natDegree ≤ F.natDegree := by
+  obtain ⟨hP0, hQ0⟩ := mul_ne_zero_iff.mp (hFPQ ▸ hF)
+  obtain ⟨p, hp0, hp1, hinc, halt⟩ := halt
+  have hw (i : ℕ) (hi : i ≤ k) : P.eval (p i) ≤ 0 :=
+    hP _ (hp0.trans_le (chain_le hinc 0 i (Nat.zero_le _) hi))
+      ((chain_le hinc i k hi le_rfl).trans_lt hp1)
+  have hk := le_natDegree_of_alt Q hQ0 p k hinc fun i hi => by
+    have := halt i hi
+    rw [hFPQ, eval_mul, eval_mul] at this
+    by_contra! hge
+    nlinarith [mul_nonneg (mul_nonneg_of_nonpos_of_nonpos (hw i hi.le) (hw (i + 1) hi)) hge]
+  rw [hFPQ, natDegree_mul hP0 hQ0]
+  lia
 
 /-- A polynomial vanishing at `0`, `1` and doubly at an interior point `t`, with `k` strict sign
 changes in `(0,1)`, has degree at least `k + 4`. -/
 lemma double_root_degree (F : ℝ[X]) (hF : F ≠ 0) (h0 : F.eval 0 = 0) (h1 : F.eval 1 = 0)
     (t : ℝ) (ht0 : 0 < t) (ht1 : t < 1) (hFt : F.eval t = 0)
     (hF't : (derivative F).eval t = 0) (k : ℕ) (halt : Alt F k) : k + 4 ≤ F.natDegree := by
-  obtain ⟨F1, hF1⟩ : X ∣ F := X_dvd_iff.mpr (by rw [coeff_zero_eq_eval_zero, h0])
-  obtain ⟨F2, hF2⟩ := dvd_iff_isRoot.mpr (show F1.IsRoot 1 by simpa [hF1] using h1)
-  have ht1' : t - 1 ≠ 0 := sub_ne_zero.mpr ht1.ne
-  obtain ⟨F3, hF3⟩ := dvd_iff_isRoot.mpr (show F2.IsRoot t by
-    simpa [hF1, hF2, ht0.ne', ht1'] using hFt)
-  have hFeq : F = (X - C t) * (X * (X - C 1) * F3) := by rw [hF1, hF2, hF3]; ring
-  obtain ⟨F4, hF4⟩ := dvd_iff_isRoot.mpr (show F3.IsRoot t by
-    have := hF't
-    rw [hFeq, derivative_mul] at this
-    simp only [derivative_sub, derivative_X, derivative_C, sub_zero, one_mul, eval_add,
-      eval_mul, eval_sub, eval_X, eval_C, sub_self, zero_mul, add_zero] at this
-    exact (mul_eq_zero.mp this).resolve_left (mul_ne_zero ht0.ne' ht1'))
-  have hFeq' : F = (X * (X - C 1) * (X - C t) ^ 2) * F4 := by rw [hFeq, hF4]; ring
-  obtain ⟨hP, hF4ne⟩ := mul_ne_zero_iff.mp (hFeq' ▸ hF)
-  have hdeg : F.natDegree = 4 + F4.natDegree := by
-    rw [hFeq', natDegree_mul hP hF4ne,
-      (monic_X.mul (monic_X_sub_C 1)).natDegree_mul ((monic_X_sub_C t).pow 2),
-      monic_X.natDegree_mul (monic_X_sub_C 1), (monic_X_sub_C t).natDegree_pow, natDegree_X,
-      natDegree_X_sub_C, natDegree_X_sub_C]
-  obtain ⟨p, hp0, hp1, hinc, halt⟩ := halt
-  have hpin : ∀ i ≤ k, 0 < p i ∧ p i < 1 := fun i hi =>
-    ⟨lt_of_lt_of_le hp0 (chain_le hinc 0 i (Nat.zero_le _) hi),
-      lt_of_le_of_lt (chain_le hinc i k hi le_rfl) hp1⟩
-  have hw : ∀ i ≤ k, p i * (p i - 1) * (p i - t) ^ 2 ≤ 0 := fun i hi =>
-    mul_nonpos_of_nonpos_of_nonneg
-      (mul_nonpos_of_nonneg_of_nonpos (hpin i hi).1.le (by linarith [(hpin i hi).2])) (sq_nonneg _)
-  have hk := le_natDegree_of_alt F4 hF4ne p k hinc (fun i hi => by
-    have := halt i hi
-    rw [hFeq'] at this
-    simp only [eval_mul, eval_X, eval_sub, eval_C, eval_pow] at this
-    by_contra hge
-    push Not at hge
-    linarith [mul_nonneg (mul_nonneg_of_nonpos_of_nonpos (hw i hi.le) (hw (i + 1) hi)) hge])
+  have hcop : ∀ a b : ℝ, a ≠ b → IsCoprime (X - C a) (X - C b) := fun a b hab =>
+    isCoprime_X_sub_C_of_isUnit_sub (sub_ne_zero.mpr hab).isUnit
+  obtain ⟨F4, hFeq'⟩ : (X - C 0) * (X - C 1) * (X - C t) ^ 2 ∣ F :=
+    IsCoprime.mul_dvd ((hcop 0 t ht0.ne).pow_right.mul_left (hcop 1 t ht1.ne').pow_right)
+      (IsCoprime.mul_dvd (hcop 0 1 (by norm_num)) (dvd_iff_isRoot.mpr h0)
+        (dvd_iff_isRoot.mpr h1))
+      (sq_dvd_of_eval_deriv F t hFt hF't)
+  have h := add_natDegree_le_of_alt_of_eq_mul hF hFeq' (fun y hy0 hy1 => by
+    simp only [eval_mul, eval_X, eval_sub, eval_C, eval_pow]
+    exact mul_nonpos_of_nonpos_of_nonneg
+      (mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)) (sq_nonneg _)) halt
+  have hP : ((X - C 0) * (X - C 1) * (X - C t) ^ 2 : ℝ[X]).natDegree = 4 := by compute_degree!
   lia
+
+/-- If `f` has no double zero at `t` and no combination `g - c • f` has a double zero at `t`,
+then the Wronskian `f g' - f' g` does not vanish at `t`. -/
+lemma wronskian_eval_ne_zero {f g : ℝ[X]} {t : ℝ}
+    (hf : f.eval t = 0 → (derivative f).eval t ≠ 0)
+    (hH : ∀ c : ℝ, (g - c • f).eval t = 0 → (derivative (g - c • f)).eval t = 0 → False) :
+    (f * derivative g - derivative f * g).eval t ≠ 0 := by
+  intro hW
+  simp only [eval_sub, eval_mul] at hW
+  by_cases hft : f.eval t = 0
+  · have hf't := hf hft
+    have hgt : g.eval t = 0 := by simpa [hft, hf't] using hW
+    refine hH ((derivative g).eval t / (derivative f).eval t) (by simp [hgt, hft]) ?_
+    simp [hf't]
+  · refine hH (g.eval t / f.eval t) (by simp [hft]) ?_
+    simp only [derivative_sub, derivative_smul, eval_sub, eval_smul, smul_eq_mul]
+    field_simp
+    linear_combination hW
 
 /-- The Wronskian `G_m G_{m+1}' - G_m' G_{m+1}` has no zero in `(0,1)`: otherwise a suitable
 combination `G_{m+1} - c G_m` would have a double zero there, which is incompatible with its
@@ -410,42 +414,38 @@ lemma wronskian_ne_zero (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 1 ≤ n) (t : ℝ)
     have := natDegree_sub_le g (c • f)
     have := natDegree_smul_le c f
     lia
-  intro hW
-  simp only [eval_sub, eval_mul] at hW
-  by_cases hft : f.eval t = 0
-  · have hf't : (derivative f).eval t ≠ 0 := fun h' => by
-      have := double_root_degree f hfmon.ne_zero hf0 hf1 t ht0 ht1 hft h' (m - 2)
-        (eigPoly_alt n m hm (by lia))
-      lia
-    have hgt : g.eval t = 0 := by simpa [hft, hf't] using hW
-    refine hH ((derivative g).eval t / (derivative f).eval t) (by simp [hgt, hft]) ?_
-    simp [hf't]
-  · refine hH (g.eval t / f.eval t) (by simp [hft]) ?_
-    simp only [derivative_sub, derivative_smul, eval_sub, eval_smul, smul_eq_mul]
-    field_simp
-    linear_combination hW
+  refine wronskian_eval_ne_zero (fun hft h' => ?_) hH
+  have := double_root_degree f hfmon.ne_zero hf0 hf1 t ht0 ht1 hft h' (m - 2)
+    (eigPoly_alt n m hm (by lia))
+  lia
 
-/-- Between two zeros of `G_{m+1}` in `(0,1)` there is a zero of `G_m` (Rolle). -/
-lemma zero_between (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 1 ≤ n) (a b : ℝ) (ha0 : 0 < a)
-    (hab : a < b) (hb1 : b < 1) (hga : (eigPoly n (m + 1)).eval a = 0)
-    (hgb : (eigPoly n (m + 1)).eval b = 0) :
-    ∃ t, a < t ∧ t < b ∧ (eigPoly n m).eval t = 0 := by
-  set f := eigPoly n m with hf
-  set g := eigPoly n (m + 1) with hg
-  have hW := wronskian_ne_zero n m hm hmn
+/-- Sturm separation: if the Wronskian `f g' - f' g` has no zero in `(lo, hi)`, then between
+two zeros of `g` in `(lo, hi)` there is a zero of `f` (Rolle applied to `g / f`). -/
+lemma exists_zero_between_of_wronskian_ne_zero {f g : ℝ[X]} {lo hi : ℝ}
+    (hW : ∀ t, lo < t → t < hi → (f * derivative g - derivative f * g).eval t ≠ 0)
+    {a b : ℝ} (ha0 : lo < a) (hab : a < b) (hb1 : b < hi) (hga : g.eval a = 0)
+    (hgb : g.eval b = 0) :
+    ∃ t, a < t ∧ t < b ∧ f.eval t = 0 := by
   by_contra! hno
   have hfne : ∀ x ∈ Set.Icc a b, f.eval x ≠ 0 := by
     intro x ⟨h1, h2⟩ h
     rcases eq_or_lt_of_le h1 with rfl | h1
-    · exact hW _ ha0 (by linarith) (by simp [← hf, ← hg, h, hga])
+    · exact hW _ ha0 (by linarith) (by simp [h, hga])
     rcases eq_or_lt_of_le h2 with rfl | h2
-    · exact hW _ (by linarith) hb1 (by simp [← hf, ← hg, h, hgb])
+    · exact hW _ (by linarith) hb1 (by simp [h, hgb])
     exact hno x h1 h2 h
   obtain ⟨c, ⟨hc1, hc2⟩, hc⟩ := exists_deriv_eq_zero hab
     (g.continuous.continuousOn.div f.continuous.continuousOn hfne) (by simp [hga, hgb])
   have hfc := hfne c ⟨hc1.le, hc2.le⟩
   rw [deriv_div g.differentiableAt f.differentiableAt hfc] at hc
   exact hW c (by linarith) (by linarith) (by simpa [hfc, mul_comm] using hc)
+
+/-- Between two zeros of `G_{m+1}` in `(0,1)` there is a zero of `G_m` (Rolle). -/
+lemma zero_between (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 1 ≤ n) (a b : ℝ) (ha0 : 0 < a)
+    (hab : a < b) (hb1 : b < 1) (hga : (eigPoly n (m + 1)).eval a = 0)
+    (hgb : (eigPoly n (m + 1)).eval b = 0) :
+    ∃ t, a < t ∧ t < b ∧ (eigPoly n m).eval t = 0 :=
+  exists_zero_between_of_wronskian_ne_zero (wronskian_ne_zero n m hm hmn) ha0 hab hb1 hga hgb
 
 lemma interlace_of_between {k : ℕ} (z : Fin k → ℝ) (u : Fin (k + 1) → ℝ)
     (hz : StrictMono z)

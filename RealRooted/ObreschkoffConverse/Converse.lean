@@ -28,7 +28,7 @@ section
 /-- Same-degree companion to
 `interlaces_of_consecutive_signs_of_natDegree_lt`: if a nonzero polynomial `F`
 has strict sign changes on consecutive roots of a real-rooted polynomial `f`,
-has the same degree as `f`, and has one extra outer root on either side, then
+has the same degree as `f`, and has one extra root left of all roots of `f`, then
 `F` is real-rooted. This is the exact assembly step needed for the non-cancel
 opposite-sign branch in the forward same-degree Obreschkoff theorem. -/
 private theorem isRealRooted_of_consecutive_signs_of_natDegree_eq_of_outer_root
@@ -40,9 +40,7 @@ private theorem isRealRooted_of_consecutive_signs_of_natDegree_eq_of_outer_root
       ∀ (pre : List ℝ) {r₁ r₂ : ℝ} {rest : List ℝ},
         f.roots.sort (· ≤ ·) = pre ++ r₁ :: r₂ :: rest →
         F.eval r₁ * F.eval r₂ < 0)
-    (houter :
-      (∃ uL, F.IsRoot uL ∧ ∀ r, f.IsRoot r → uL < r) ∨
-      (∃ uR, F.IsRoot uR ∧ ∀ r, f.IsRoot r → r < uR)) : (F ≠ 0 ∧ F.Splits) := by
+    (houter : ∃ uL, F.IsRoot uL ∧ ∀ r, f.IsRoot r → uL < r) : (F ≠ 0 ∧ F.Splits) := by
   let rs := f.roots.sort (· ≤ ·)
   have hrs_eq : (↑rs : Multiset ℝ) = f.roots := Multiset.sort_eq ..
   have hrs_sorted : rs.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
@@ -52,25 +50,13 @@ private theorem isRealRooted_of_consecutive_signs_of_natDegree_eq_of_outer_root
   have hrs_len : rs.length = f.natDegree := by
     rw [show rs = f.roots.sort (· ≤ ·) by lia, Multiset.length_sort,
       Polynomial.splits_iff_card_roots.mp hf_splits]
-  have hrs_ne : rs ≠ [] := by grind
-  have key {ws : List ℝ} (hpw : ws.Pairwise (· < ·)) (hr : ∀ x ∈ ws, F.IsRoot x)
-      (hlen : ws.length = F.natDegree) : F ≠ 0 ∧ F.Splits := by
-    refine ⟨hF_ne, Polynomial.splits_iff_card_roots.mpr (le_antisymm (card_roots' F) ?_)⟩
-    simpa [hlen] using Multiset.card_le_card
-      ((Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hpw.imp ne_of_lt))).2 fun x hx =>
-        (mem_roots hF_ne).2 (hr x hx))
-  rcases houter with ⟨uL, huL_root, huL_lt⟩ | ⟨uR, huR_root, huR_lt⟩
-  · obtain ⟨r₀, rs', hrs_cons⟩ := List.exists_cons_of_ne_nil hrs_ne
-    have hr₀ : f.IsRoot r₀ := (mem_roots hf_ne).mp (by rw [← hrs_eq, hrs_cons]; simp)
-    have hlt : ∀ u ∈ us, uL < u := fun u hu =>
-      (huL_lt r₀ hr₀).trans_le (listInterlaces_all_ge us rs' r₀ (by lia) u hu)
-    exact key (ws := uL :: us) (by simp_all) (by simp_all) (by simp_all)
-  · have hu_root : f.IsRoot (rs.getLast hrs_ne) :=
-      (mem_roots hf_ne).mp (by rw [← hrs_eq]; simp)
-    have hlt : ∀ u ∈ us, u < uR := fun u hu =>
-      (listInterlaces_all_le_getLast hrs_ne hrs_sorted hus_int u hu).trans_lt
-        (huR_lt _ hu_root)
-    exact key (ws := us ++ [uR]) (by grind) (by grind) (by simp_all)
+  obtain ⟨uL, huL_root, huL_lt⟩ := houter
+  obtain ⟨r₀, rs', hrs_cons⟩ := List.exists_cons_of_ne_nil (by grind : rs ≠ [])
+  have hr₀ : f.IsRoot r₀ := (mem_roots hf_ne).mp (by rw [← hrs_eq, hrs_cons]; simp)
+  have hlt : ∀ u ∈ us, uL < u := fun u hu =>
+    (huL_lt r₀ hr₀).trans_le (listInterlaces_all_ge us rs' r₀ (by lia) u hu)
+  exact ⟨hF_ne, (coe_eq_roots_of_pairwise_lt hF_ne (List.pairwise_cons.2 ⟨hlt, hus_pw⟩)
+    (List.forall_mem_cons.2 ⟨huL_root, hus_roots⟩) (by simp only [List.length_cons]; lia)).2.1⟩
 
 /-- A degree-one interlacing has a leftmost right-hand root below every left root. -/
 private theorem exists_leftmost_root_lt_roots_of_interlaces {f g : ℝ[X]}
@@ -182,8 +168,8 @@ theorem ObreschkoffConverse.isRealRooted_of_interlaces_eval_mul_neg_same_any_lc
     isRealRooted_of_consecutive_signs_of_natDegree_eq_of_outer_root
       hgf.1.1 hgf.1.2 hF_ne hdeg (by lia)
       (consecutive_eval_mul_neg_of_interlaces hgf hno hroot_sign)
-      (Or.inl (exists_left_outer_root_of_neg_leadingCoeff hgf hg_pos hdeg hdeg_pos hno
-        hroot_sign (lt_of_le_of_ne (not_lt.mp hF_pos) (leadingCoeff_ne_zero.mpr hF_ne))))
+      (exists_left_outer_root_of_neg_leadingCoeff hgf hg_pos hdeg hdeg_pos hno
+        hroot_sign (lt_of_le_of_ne (not_lt.mp hF_pos) (leadingCoeff_ne_zero.mpr hF_ne)))
 
 private theorem strictInterl_of_allComboRealRooted_of_no_common
     (hstep :
