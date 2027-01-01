@@ -125,12 +125,9 @@ theorem coeff_twoKernelRow {R : Type*} [CommSemiring R]
   rw [twoKernelRow]
   simp_rw [C_mul_X_pow_eq_monomial]
   rw [Polynomial.coeff_sum_range_monomial]
-  by_cases hk : k ≤ n
-  · simp [hk]
-  · rw [ite_eq_right (Nat.lt_succ_iff.not.mpr hk)]
-    exact
-      (coeff_twoKernelTerm_eq_zero_of_lt hzero
-        (Nat.lt_of_not_ge hk)).symm
+  split_ifs with hk
+  · rfl
+  · exact (coeff_twoKernelTerm_eq_zero_of_lt hzero (by lia)).symm
 
 /-- Every literal two-kernel row has degree at most its series index. -/
 theorem natDegree_twoKernelRow_le {R : Type*} [CommSemiring R]

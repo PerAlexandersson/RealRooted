@@ -356,14 +356,9 @@ theorem coeff_generatorSemigroup {N : ℕ} {L : Module.End ℝ ℝ[X]}
     (generatorSemigroup N L t p).coeff n = Real.exp (t * (L (X ^ n)).coeff n) * p.coeff n := by
   refine tendsto_nhds_unique (tendsto_coeff_euler_generatorSemigroup hL t (hp.trans hn) n) ?_
   simp_rw [coeff_one_add_smul_pow hL _ _ hp hn]
-  refine Tendsto.mul_const _ ?_
-  have h := (Real.tendsto_one_add_div_pow_exp (t * (L (X ^ n)).coeff n)).comp
-    (tendsto_add_atTop_nat 1)
-  refine h.congr fun m => ?_
-  simp only [Function.comp_apply]
-  congr 1
-  push_cast
-  ring
+  refine Tendsto.mul_const _ (((Real.tendsto_one_add_div_pow_exp _).comp
+    (tendsto_add_atTop_nat 1)).congr fun m => ?_)
+  simp [mul_div_right_comm]
 
 /-- The exponential of a filtration-preserving map does not raise degree. -/
 theorem natDegree_generatorSemigroup_le_natDegree {N : ℕ} {L : Module.End ℝ ℝ[X]}

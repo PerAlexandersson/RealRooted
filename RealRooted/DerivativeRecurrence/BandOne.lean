@@ -99,16 +99,13 @@ private theorem coeff_lag (hL : L.natDegree ≤ δ + 1) (hp : p.natDegree ≤ d)
     (hd : d + δ = m) :
     (L * p).coeff m = L.coeff δ * p.coeff d +
       L.coeff (δ + 1) * (if d = 0 then 0 else p.coeff (d - 1)) := by
-  cases d with
-  | zero =>
-      have hm : m = δ := by lia
-      rw [hm, eq_C_of_natDegree_le_zero hp, coeff_mul_C]
-      simp
-  | succ d =>
-      have heq : m = δ + d + 1 := by lia
-      rw [heq, coeff_mul_add_add_one_eq_of_natDegree_le hL hp]
-      simp
-      ring
+  subst hd
+  rcases d with _ | d
+  · rw [eq_C_of_natDegree_le_zero hp, coeff_mul_C]
+    simp
+  · rw [show d + 1 + δ = δ + d + 1 by lia, coeff_mul_add_add_one_eq_of_natDegree_le hL hp]
+    simp
+    ring
 
 /-- The prospective coefficient in degree `m`, including a constant predecessor.
 All casts of degrees are real casts; no sign assumptions on the output are used. -/

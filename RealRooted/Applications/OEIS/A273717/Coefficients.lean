@@ -81,15 +81,11 @@ private theorem coeff_laurent_binomial (r k : ℕ) :
       LaurentPolynomial ℝ).coeff (-1)) =
       ∑ j ∈ Finset.range (k + 1),
         (k.choose j : ℝ) * (r.choose (j + 1) : ℝ) * 2 ^ (r - (j + 1)) := by
-  rw [add_comm (1 : LaurentPolynomial ℝ),
-    add_pow (LaurentPolynomial.T 1 : LaurentPolynomial ℝ) 1 k, Finset.mul_sum,
-    AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
-  apply Finset.sum_congr rfl
-  intro j _
-  simp only [one_pow, mul_one, LaurentPolynomial.T_pow]
-  rw [← mul_assoc, mul_comm _ (k.choose j : LaurentPolynomial ℝ),
-    ← map_natCast LaurentPolynomial.C, ← LaurentPolynomial.single_eq_C,
-    AddMonoidAlgebra.coeff_single_zero_mul, coeff_two_add_T_neg_pow_mul_T, mul_assoc]
+  rw [add_comm (1 : LaurentPolynomial ℝ), add_pow (LaurentPolynomial.T 1 : LaurentPolynomial ℝ) 1 k]
+  simp only [Finset.mul_sum, AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, one_pow, mul_one,
+    LaurentPolynomial.T_pow, ← mul_assoc, AddMonoidAlgebra.coeff_mul_natCast,
+    coeff_two_add_T_neg_pow_mul_T]
+  exact Finset.sum_congr rfl fun j _ => by ring
 
 /-- Each time summand is a monomial in the parameter. -/
 private theorem coeff_logarithmTerm (N m k : ℕ) :

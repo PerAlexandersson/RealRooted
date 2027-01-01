@@ -323,17 +323,14 @@ then `v = -s` satisfies `1 ≤ c₁ v ≤ 1 / (1 - ε)` and `|c₁ v - 1| ≤ ε
 private theorem coeff_one_mul_neg_bounds {c s ε : ℝ} (hsneg : s < 0) (hε1 : 0 < 1 - ε)
     (hmge : (1 - ε) * c ≤ -s⁻¹) (hmle : -s⁻¹ ≤ c) :
     1 ≤ c * -s ∧ c * -s ≤ 1 / (1 - ε) ∧ |c * -s - 1| ≤ ε / (1 - ε) := by
-  have hs0 := hsneg.ne
-  have hvm : (-s) * (-s⁻¹) = 1 := by field_simp
+  have hvm : s * s⁻¹ = 1 := mul_inv_cancel₀ hsneg.ne
   have hpos := (neg_pos.2 hsneg).le
-  have hav1 : 1 ≤ c * -s := by nlinarith [mul_le_mul_of_nonneg_left hmle hpos]
-  have hav2 : c * -s ≤ 1 / (1 - ε) := by
-    rw [le_div_iff₀ hε1]
-    nlinarith [mul_le_mul_of_nonneg_left hmge hpos]
-  refine ⟨hav1, hav2, ?_⟩
-  rw [abs_of_nonneg (sub_nonneg.2 hav1)]
-  have : ε / (1 - ε) = 1 / (1 - ε) - 1 := by field_simp; ring
-  linarith
+  have h1 := mul_le_mul_of_nonneg_left hmle hpos
+  have h2 := mul_le_mul_of_nonneg_left hmge hpos
+  have hav1 : 1 ≤ c * -s := by nlinarith
+  refine ⟨hav1, (le_div_iff₀ hε1).2 (by nlinarith), ?_⟩
+  rw [abs_of_nonneg (sub_nonneg.2 hav1), le_div_iff₀ hε1]
+  nlinarith
 
 /-- **Derivative amplitude at the largest root.**  If `s` is the largest, simple root of `p`
 and `c₀ = 1`, `2 c₂ = ε c₁²` with `ε < 1/2`, then `-s p'(s)` lies in

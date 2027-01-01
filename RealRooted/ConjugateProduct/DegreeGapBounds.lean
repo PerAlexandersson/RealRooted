@@ -74,16 +74,13 @@ theorem coefficientMagnitudeBound_le_mul_div_pow {p : K[X]} {d : ℕ}
     (hd : p.natDegree ≤ d) {r s : ℝ} (hr : 0 < r) (hrs : r ≤ s) :
     coefficientMagnitudeBound p s ≤ coefficientMagnitudeBound p r * (s / r) ^ d := by
   rw [coefficientMagnitudeBound, coefficientMagnitudeBound, Finset.sum_mul]
-  apply Finset.sum_le_sum
-  intro j hj
-  have hjd : j ≤ d := (Nat.le_of_lt_succ (Finset.mem_range.mp hj)).trans hd
-  have hp : (s / r) ^ j ≤ (s / r) ^ d :=
-    pow_le_pow_right₀ ((one_le_div hr).mpr hrs) hjd
-  have he : ‖p.coeff j‖ * s ^ j = (‖p.coeff j‖ * r ^ j) * (s / r) ^ j := by
-    rw [div_pow]
-    field_simp
-  rw [he]
-  exact mul_le_mul_of_nonneg_left hp (mul_nonneg (norm_nonneg _) (pow_nonneg hr.le _))
+  refine Finset.sum_le_sum fun j hj ↦ ?_
+  have hp : (s / r) ^ j ≤ (s / r) ^ d := pow_le_pow_right₀ ((one_le_div hr).mpr hrs)
+    ((Nat.le_of_lt_succ (Finset.mem_range.mp hj)).trans hd)
+  calc ‖p.coeff j‖ * s ^ j = (‖p.coeff j‖ * r ^ j) * (s / r) ^ j := by
+        rw [div_pow]
+        field_simp
+    _ ≤ _ := by gcongr
 
 /-- A concrete strict lower bound on the radius suffices for the code's
 quarter-tail inequality. This proves that searching larger integer radii terminates. -/

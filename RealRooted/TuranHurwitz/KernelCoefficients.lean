@@ -82,14 +82,11 @@ theorem coeff_even_hyperbolicKernel_roots {d : ℝ} (hd : 0 < d) (n : ℕ) :
       (PowerSeries.coeff (2 * n) (hyperbolicKernel d)).Splits ∧
       ∀ r ∈ (PowerSeries.coeff (2 * n) (hyperbolicKernel d)).roots,
         r ∈ Set.Icc (-1 : ℝ) 0 := by
-  have hfac : ((2 * n).factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
-  have hrow := intervalRow_splits_and_roots_mem_Icc hd n
+  have hfac : ((2 * n).factorial : ℝ)⁻¹ ≠ 0 := by simp [Nat.factorial_ne_zero]
   have hne : intervalRow d n ≠ 0 := leadingCoeff_ne_zero.mp
     (intervalRow_natDegree_and_leadingCoeff_pos hd n).2.ne'
-  rw [coeff_even_hyperbolicKernel]
-  refine ⟨mul_ne_zero (C_ne_zero.mpr (inv_ne_zero hfac)) hne,
-    hrow.1.C_mul _, ?_⟩
-  rw [roots_C_mul _ (inv_ne_zero hfac)]
-  exact hrow.2
+  obtain ⟨hs, hr⟩ := intervalRow_splits_and_roots_mem_Icc hd n
+  rw [coeff_even_hyperbolicKernel, roots_C_mul _ hfac]
+  exact ⟨mul_ne_zero (C_ne_zero.mpr hfac) hne, hs.C_mul _, hr⟩
 
 end RealRooted.TuranHurwitz

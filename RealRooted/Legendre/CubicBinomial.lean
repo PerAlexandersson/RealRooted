@@ -80,15 +80,12 @@ theorem coeff_polynomial_zero (n : ℕ) (a : ℕ → ℝ) :
   rw [polynomial, finsetSum_coeff]
   simp only [coeff_C_mul, coeff_binomialSection n _ 0 (Nat.zero_le n), Nat.sub_zero,
     Nat.choose_zero_right, Nat.cast_one, one_mul]
-  rw [sum_eq_single 0]
+  rw [sum_eq_single_of_mem 0 (by simp)]
   · simp
   · intro j hj hj0
-    rw [Nat.choose_eq_zero_of_lt (by
-      have := mem_range.mp hj
-      have : n / 2 ≤ n := Nat.div_le_self n 2
-      lia : n - j < n)]
+    have := mem_range.mp hj
+    rw [Nat.choose_eq_zero_of_lt (by lia : n - j < n)]
     simp
-  · simp
 
 /-- Only the zeroth section contributes to the leading coefficient in degree `n`. -/
 theorem coeff_polynomial_self (n : ℕ) (a : ℕ → ℝ) :
