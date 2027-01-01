@@ -110,17 +110,14 @@ theorem mapsRealRootedIn_compTwoXAddOne (n : ℕ) :
 theorem triangularEigenpoly_compTwoXAddOne (n : ℕ) :
     triangularEigenpoly compTwoXAddOne n = (X + 1) ^ n := by
   have hd : ∀ j < n, diagEntry compTwoXAddOne j ≠ diagEntry compTwoXAddOne n := fun j hj => by
-    rw [diagEntry_compTwoXAddOne, diagEntry_compTwoXAddOne]
-    exact (pow_lt_pow_right₀ one_lt_two hj).ne
+    simp [diagEntry_compTwoXAddOne, hj.ne]
   have hm : ((X + 1 : ℝ[X]) ^ n).Monic := by simpa using (monic_X_add_C (1 : ℝ)).pow n
-  refine (isTriangularOperator_compTwoXAddOne.eq_triangularEigenpoly hd hm ?_ ?_).symm
-  · simp
-  · rw [compTwoXAddOne_apply, pow_comp, add_comp, X_comp, one_comp, diagEntry_compTwoXAddOne,
-      smul_eq_C_mul]
-    simp only [map_pow, map_ofNat, map_one]
-    rw [← mul_pow]
-    congr 1
-    ring
+  refine (isTriangularOperator_compTwoXAddOne.eq_triangularEigenpoly hd hm (by simp) ?_).symm
+  rw [compTwoXAddOne_apply, pow_comp, add_comp, X_comp, one_comp, diagEntry_compTwoXAddOne,
+    smul_eq_C_mul]
+  simp only [map_pow, map_ofNat, map_one, ← mul_pow]
+  congr 1
+  ring
 
 /-- The basiswise monic normalization of `f ↦ f (2 x + 1)` is `f ↦ f (x + 1 / 2)`. -/
 theorem monicNormalization_compTwoXAddOne (f : ℝ[X]) :

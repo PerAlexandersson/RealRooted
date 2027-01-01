@@ -113,12 +113,8 @@ theorem valueMarkedAcyclicPolynomial_eq_markedPolynomial {n : ℕ}
     valueMarkedAcyclicPolynomial P.graph (· < ·) a =
       DistinctValues.markedPolynomial (P.degreeColumns a) := by
   induction n with
-  | zero =>
-      rw [P.valueMarkedAcyclicPolynomial_zero]
-      simp [degreeColumns]
-  | succ n ih =>
-      rw [P.valueMarkedAcyclicPolynomial_succ, P.degreeColumns_succ,
-        DistinctValues.markedPolynomial_append_singleton, ih]
+  | zero => simp [P.valueMarkedAcyclicPolynomial_zero, degreeColumns]
+  | succ n ih => simp [P.valueMarkedAcyclicPolynomial_succ, P.degreeColumns_succ, ih]
 
 /-- Sorting earlier-degree columns gives the same graph orientation sum. -/
 theorem valueMarkedAcyclicPolynomial_eq_sorted {n : ℕ}
@@ -169,16 +165,10 @@ theorem valueMarkedAcyclicPolynomial_eq_markedPolynomial
     (P : ReversePerfectEliminationOrder G) (a : V → ℝ) :
     valueMarkedAcyclicPolynomial G P.order.lt a =
       DistinctValues.markedPolynomial (P.degreeColumns a) := by
-  have hr : (fun x y => P.order.lt (P.equivFin x) (P.equivFin y)) =
-      (fun x y : Fin (Fintype.card V) => x < y) := by
-    funext x y
-    exact propext (P.equivFin_lt_iff x y).symm
-  have hiso := valueMarkedAcyclicPolynomial_iso P.finModelIso P.order.lt a
-  change valueMarkedAcyclicPolynomial P.finModel.graph
-      (fun x y => P.order.lt (P.equivFin x) (P.equivFin y)) (a ∘ P.equivFin) = _ at hiso
-  rw [hr, P.finModel.valueMarkedAcyclicPolynomial_eq_markedPolynomial,
-    P.degreeColumns_finModel] at hiso
-  exact hiso.symm
+  rw [← P.degreeColumns_finModel, ← P.finModel.valueMarkedAcyclicPolynomial_eq_markedPolynomial,
+    ← valueMarkedAcyclicPolynomial_iso P.finModelIso P.order.lt a]
+  congr! 3 with x y
+  exact (P.equivFin_lt_iff x y).symm
 
 /-- The graph sum equals the sorted earlier-degree height-list polynomial,
 with offsets carried along. -/

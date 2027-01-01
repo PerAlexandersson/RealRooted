@@ -224,9 +224,6 @@ theorem weightedBooleanSwapOrbitNormalForm_one
         left right := by
   rw [weightedBooleanSwapOrbitNormalForm, booleanSwapOrbitNormalForm,
     weightedBooleanVariableChoiceSum_one]
-  apply congrArg (fun q : MvPolynomial σ R =>
-    q * booleanVariableChoiceSum fixed active left right)
-  apply congrArg MvPolynomial.C
   norm_num
 
 /-- Nonnegative independent pair weights give the weighted Boolean orbit

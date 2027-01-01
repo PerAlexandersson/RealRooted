@@ -107,16 +107,11 @@ theorem weightedLowerShift_isTotallyNonneg
     {R : Type*} [CommRing R] [PartialOrder R] [IsStrictOrderedRing R]
     {b : ℕ → R} (hb : ∀ i, 0 ≤ b i) (N : ℕ) :
     (weightedLowerShift b N).IsTotallyNonneg := by
-  have heq : weightedLowerShift b N =
-      Matrix.lowerBidiagonalFin (N + 1) 0 (fun j => b (j + 1)) := by
-    ext i j
-    simp only [weightedLowerShift_apply, Matrix.lowerBidiagonalFin_apply]
-    by_cases hij : i = j
-    · subst i; simp
-    · grind
-  rw [heq]
-  exact Matrix.isTotallyNonneg_lowerBidiagonalFin
-    (N + 1) 0 (fun j => b (j + 1)) (by simp) (fun i => hb (i + 1))
+  convert Matrix.isTotallyNonneg_lowerBidiagonalFin
+    (N + 1) 0 (fun j => b (j + 1)) (by simp) (fun i => hb (i + 1)) using 1
+  ext i j
+  simp only [weightedLowerShift_apply, Matrix.lowerBidiagonalFin_apply, Pi.zero_apply]
+  grind
 
 /-- The elementary chip which adds `b (s+1)` times row `s` to row `s+1`. -/
 def weightedLowerChip (b : ℕ → ℝ) {N : ℕ} (s : Fin N) :
@@ -147,12 +142,9 @@ theorem weightedLowerChip_mul_apply
       if i = s.succ then
         A i j + b (s.val + 1) * A s.castSucc j
       else A i j := by
-  by_cases his : i = s.succ
-  · subst i
-    simp [weightedLowerChip]
-  · rw [ite_eq_right his]
-    exact Matrix.transvection_mul_apply_of_ne
-      s.succ s.castSucc i j his (b (s.val + 1)) A
+  split_ifs with his
+  · simp [his, weightedLowerChip]
+  · exact Matrix.transvection_mul_apply_of_ne s.succ s.castSucc i j his (b (s.val + 1)) A
 
 /-- Multiplication by the weighted shift reads the preceding row. -/
 theorem weightedLowerShift_mul_apply_succ
@@ -161,14 +153,9 @@ theorem weightedLowerShift_mul_apply_succ
     (j : Fin (N + 1)) :
     (weightedLowerShift b N * A) s.succ j =
       b (s.val + 1) * A s.castSucc j := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single s.castSucc]
-  · simp [weightedLowerShift_apply]
-  · intro k _ hks
-    rw [weightedLowerShift_apply, ite_eq_right, zero_mul]
-    intro heq
-    apply hks
-    exact Fin.ext (by simpa using heq.symm)
+  rw [Matrix.mul_apply, Finset.sum_eq_single s.castSucc (fun k _ hks => ?_) (by simp)]
   · simp
+  · simp [show (s : ℕ) ≠ k from fun h => hks (Fin.ext h.symm)]
 
 /-- The finite Green kernel `I + B + ... + B^N`. -/
 def weightedGreenKernel {R : Type*} [Semiring R]

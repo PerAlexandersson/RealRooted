@@ -382,16 +382,10 @@ theorem union_nonNestingPlacementsWithoutCells_withCells
     (B : FiniteSkewBoard) (S : Finset (ℕ × ℕ)) :
     B.nonNestingPlacementsWithoutCells S ∪ B.nonNestingPlacementsWithCells S =
       B.nonNestingPlacements := by
-  classical
   ext P
-  rw [Finset.mem_union, mem_nonNestingPlacementsWithoutCells,
+  simp only [Finset.mem_union, mem_nonNestingPlacementsWithoutCells,
     mem_nonNestingPlacementsWithCells, mem_nonNestingPlacements]
-  constructor
-  · rintro (h | h) <;> exact h.1
-  · intro hP
-    by_cases hS : ∃ a ∈ S, a ∈ P
-    · exact Or.inr ⟨hP, hS⟩
-    · exact Or.inl ⟨hP, fun a haS haP => hS ⟨a, haS, haP⟩⟩
+  grind
 
 /-- The placement sum for a finite board splits according to occupancy of a
 finite cell set. -/

@@ -203,14 +203,11 @@ theorem truncatedStaircaseRookPolynomial_three_rows (n : ℕ) (hn : 3 ≤ n) :
       1 + C ((3 * n - 3 : ℕ) : ℝ) * X +
         C ((Nat.choose n 2 + (n - 2) * n : ℕ) : ℝ) * X ^ 2 +
           C (Nat.choose n 3 : ℝ) * X ^ 3 := by
-  have hbottom := truncatedStaircaseBottomRowExpansion_all n 2
-  dsimp [truncatedStaircaseBottomRowExpansion] at hbottom
+  refine Eq.trans (truncatedStaircaseBottomRowExpansion_all n 2) ?_
   rw [truncatedStaircaseRookPolynomial_two_rows,
-    truncatedStaircaseRookPolynomial_two_rows_tail_sum n (by lia)] at hbottom
-  rw [hbottom]
+    truncatedStaircaseRookPolynomial_two_rows_tail_sum n (by lia)]
   push_cast [Nat.cast_sub (by lia : 2 ≤ n), Nat.cast_sub (by lia : 1 ≤ 2 * n),
-    Nat.cast_sub (by lia : 3 ≤ 3 * n)]
-  simp only [map_sub, map_add, map_mul, map_ofNat, map_one]
+    Nat.cast_sub (by lia : 3 ≤ 3 * n), map_sub, map_add, map_mul, map_ofNat, map_one]
   ring
 
 /-- Tail sum of three-row truncated-staircase rook polynomials. -/
