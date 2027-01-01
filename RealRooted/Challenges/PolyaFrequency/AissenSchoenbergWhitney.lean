@@ -48,6 +48,16 @@ headline = true
 symcat = "aissenSchoenbergWhitney"
 
 [[theorems]]
+name = "RealRooted.aissenSchoenbergWhitneyForward"
+module = "RealRooted.AissenSchoenbergWhitney"
+label = "Aissen–Schoenberg–Whitney: PF coefficients give a split polynomial with zeros ≤ 0"
+
+[[theorems]]
+name = "RealRooted.aissenSchoenbergWhitney_reverse"
+module = "RealRooted.AissenSchoenbergWhitney"
+label = "Aissen–Schoenberg–Whitney: nonnegative coefficients and real zeros ≤ 0 give PF"
+
+[[theorems]]
 name = "RealRooted.EdreiThoma.exists_canonicalProduct_representation"
 module = "RealRooted.EdreiThoma.Converse"
 label = "Edrei: a Pólya frequency sequence with a₀ = 1 has a canonical product representation"
@@ -97,7 +107,10 @@ frequency sequence.
 
 **Theorem (Aissen–Schoenberg–Whitney).** [@AissenSchoenbergWhitney1952] The coefficient
 sequence of a real polynomial $p$ is a Pólya frequency sequence if and only if $p$ is a PF
-polynomial.
+polynomial. In detail, if the coefficients of $p$ form a Pólya frequency sequence, then $p$
+splits over $\mathbb R$ and all its zeros are nonpositive. Conversely, if $p$ has nonnegative
+coefficients and splits over $\mathbb R$ with all zeros nonpositive, then its coefficients form
+a Pólya frequency sequence.
 
 **Theorem (Edrei).** [@Edrei1953] Let $(a_n)$ be a Pólya frequency sequence with $a_0=1$.
 There are $\gamma\ge0$ and $\alpha_i,\beta_i\ge0$ with $\sum_i(\alpha_i+\beta_i)<\infty$ such
