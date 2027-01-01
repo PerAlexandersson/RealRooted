@@ -33,15 +33,11 @@ theorem gammaOperator_coeff (n k : ℕ) (p : ℝ[X]) :
       ((k : ℝ) + 2) * p.coeff (k + 1) +
         (2 * (n : ℝ) - 4 * (k : ℝ)) * p.coeff k := by
   rw [gammaOperator_apply]
-  rw [show
-      (1 + C (2 * (n : ℝ)) * X) * p +
-          X * (1 - C (4 : ℝ) * X) * p.derivative =
-        (C (1 : ℝ) * X + C (-4 : ℝ) * X ^ 2) * p.derivative +
-          (C (1 : ℝ) + C (2 * (n : ℝ)) * X) * p by
-        simp only [map_neg, map_one]
-        ring]
-  rw [coeff_quadratic_derivative_add_linear_mul_succ]
-  ring
+  refine (congrArg (fun q : ℝ[X] => q.coeff (k + 1)) ?_).trans
+    ((coeff_quadratic_derivative_add_linear_mul_succ p 1 (-4) 1 (2 * n) k).trans ?_)
+  · simp only [map_neg, map_one]
+    ring
+  · ring
 
 /-! ### One-step positivity and degree control -/
 
@@ -137,15 +133,9 @@ private theorem gammaV_coeff_one_add_two (n : ℕ) :
   induction n with
   | zero => simp [gammaV]
   | succ n ih =>
-      calc
-        (gammaV (n + 1 + 2)).coeff 1 =
-            2 * (gammaV (n + 2)).coeff 1 := by
-              change (gammaOperator (n + 2) (gammaV (n + 2))).coeff 1 = _
-              rw [gammaOperator_coeff]
-              rw [show (gammaV (n + 2)).coeff 0 = 0 from
-                gammaV_constantCoeff_add_two n]
-              ring
-        _ = 2 ^ (n + 1) := by rw [ih, pow_succ]; ring
+    change (gammaOperator (n + 2) (gammaV (n + 2))).coeff 1 = _
+    rw [gammaOperator_coeff, ← constantCoeff_apply, gammaV_constantCoeff_add_two n, ih]
+    ring
 
 theorem gammaV_coeff_one (n : ℕ) (hn : 2 ≤ n) :
     (gammaV n).coeff 1 = 2 ^ (n - 2) := by

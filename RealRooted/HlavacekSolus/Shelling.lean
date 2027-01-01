@@ -286,13 +286,10 @@ private lemma hPolynomial_unionList_of_pairwise_disjoint
   induction Ss with
   | nil => simp [unionList, hPolynomial, faceCount]
   | cons S Ss ih =>
-      have hdisj : Disjoint S (unionList Ss) := by
-        rw [Finset.disjoint_left]
-        intro a haS haU
-        rcases (mem_unionList_iff.mp haU) with ⟨T, hT, haT⟩
-        exact (Finset.disjoint_left.mp ((List.pairwise_cons.mp hSs).1 T hT)) haS haT
-      rw [unionList, hPolynomial_union_disjoint hdisj, ih (List.pairwise_cons.mp hSs).2]
-      simp
+      obtain ⟨h1, h2⟩ := List.pairwise_cons.mp hSs
+      have hdisj : Disjoint S (unionList Ss) := Finset.disjoint_left.2 fun a haS haU =>
+        (mem_unionList_iff.mp haU).elim fun T ⟨hT, haT⟩ => Finset.disjoint_left.1 (h1 T hT) haS haT
+      simp [unionList, hPolynomial_union_disjoint hdisj, ih h2]
 
 /-- The faces in `faces` contained in the `i`-th facet of `order` and in some earlier facet. -/
 def priorIntersectionFaces (faces : Finset (Finset V))

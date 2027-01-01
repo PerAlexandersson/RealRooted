@@ -30,26 +30,17 @@ theorem gaussianEval_hermiteAuxiliary_add_four (β γ c t : ℂ) (n : ℕ) :
   dsimp only
   rw [show n + 4 = (n + 2) + 2 by lia, hermiteAuxiliary_add_two]
   simp only [add_mul, one_mul, mul_assoc, gaussianEval_add, gaussianEval_C_mul,
-    gaussianEval_X_mul]
-  rw [derivative_hermiteAuxiliary β (γ * t) (n + 1),
-    derivative_hermiteAuxiliary β (γ * t) n]
-  simp only [gaussianEval_add, gaussianEval_C_mul]
+    gaussianEval_X_mul, derivative_hermiteAuxiliary]
   push_cast
   ring
 
 private lemma gaussianEval_hermiteAuxiliary_two (β q s : ℂ) :
     gaussianEval s (hermiteAuxiliary β q 2) = 1 + 2 * q + 2 * s * β ^ 2 := by
-  have hp : hermiteAuxiliary β q 2 = monomial 0 (1 + 2 * q) +
-      monomial 1 (2 * β + 2) + monomial 2 (β ^ 2) := by
-    simp only [hermiteAuxiliary, hermiteHomogeneous_add_two,
-      hermiteHomogeneous_zero, ← C_mul_X_pow_eq_monomial, pow_zero, mul_one,
-      map_add, map_mul, map_pow, map_one, map_ofNat]
-    rw [hermiteHomogeneous_one]
-    ring
-  rw [hp]
-  simp only [gaussianEval_add, gaussianEval_monomial, hermiteHomogeneous_zero,
-    hermiteHomogeneous_one, hermiteHomogeneous_add_two, zero_add,
-    mul_one, mul_zero, Nat.cast_one]
+  rw [hermiteAuxiliary_add_two]
+  simp only [hermiteAuxiliary, zero_add, hermiteHomogeneous_one, mul_add, mul_one, add_mul,
+    one_mul, mul_assoc, CharP.cast_eq_zero, hermiteHomogeneous_zero, gaussianEval_add,
+    gaussianEval_one, gaussianEval_C_mul, gaussianEval_X, mul_zero, add_zero, gaussianEval_X_mul,
+    derivative_mul, derivative_C, zero_mul, derivative_X, gaussianEval_C, gaussianEval_mul_C]
   ring
 
 private lemma gaussianEval_hermiteAuxiliary_three (β q s : ℂ) :

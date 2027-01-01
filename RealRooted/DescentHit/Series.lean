@@ -244,18 +244,12 @@ theorem numerator_eq_X_mul (q : ℝ) {D : List ℕ} (h0 : 0 ∈ D) :
 
 private theorem geom_sum_inv_mul_pow {q : ℝ} (hq : q ≠ 0) (k : ℕ) :
     (∑ i ∈ Finset.range k, q⁻¹ ^ i) * q ^ k = q * ∑ i ∈ Finset.range k, q ^ i := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Finset.sum_range_succ', Finset.sum_range_succ]
-    have hk : (∑ i ∈ Finset.range k, q⁻¹ ^ (i + 1)) * q ^ (k + 1) =
-        (∑ i ∈ Finset.range k, q⁻¹ ^ i) * q ^ k := by
-      rw [Finset.sum_mul, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [pow_succ q⁻¹, pow_succ q]
-      field_simp
-    rw [add_mul, hk, ih]
-    ring
+  rw [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_range_reflect]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_lt (Finset.mem_range.1 hi)
+  rw [show i + m + 1 - 1 - i = m by lia]
+  have h : q⁻¹ ^ m * q ^ m = 1 := by rw [← mul_pow, inv_mul_cancel₀ hq, one_pow]
+  linear_combination (q * q ^ i) * h
 
 private theorem prod_geom_inv {q : ℝ} (hq : q ≠ 0) (m : ℕ) (D : List ℕ) :
     q ^ D.sum * q ^ (D.length * m) *

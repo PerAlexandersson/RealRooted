@@ -49,14 +49,8 @@ private lemma gammaTransform_three_mul_of_natDegree_le
     (hr : r.natDegree ≤ c / 2) :
     gammaTransform (a + b + c) (p * q * r) =
       gammaTransform a p * gammaTransform b q * gammaTransform c r := by
-  calc
-    gammaTransform (a + b + c) (p * q * r) =
-        gammaTransform (a + b) (p * q) * gammaTransform c r := by
-      rw [gammaTransform_mul_of_natDegree_le]
-      · exact Polynomial.natDegree_mul_le.trans (by lia)
-      · exact hr
-    _ = gammaTransform a p * gammaTransform b q * gammaTransform c r := by
-      rw [gammaTransform_mul_of_natDegree_le hp hq]
+  have hpq : (p * q).natDegree ≤ (a + b) / 2 := natDegree_mul_le.trans (by lia)
+  rw [gammaTransform_mul_of_natDegree_le hpq hr, gammaTransform_mul_of_natDegree_le hp hq]
 
 /-- The ambient-degree gamma transform of a family of gamma-polynomials. -/
 def transformedPolynomial (Γ : ℕ → ℝ[X]) (n : ℕ) : ℝ[X] :=

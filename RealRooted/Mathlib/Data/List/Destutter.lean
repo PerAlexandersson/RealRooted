@@ -74,11 +74,8 @@ private theorem getLast?_destutter'_ne
   | cons b l ih =>
       by_cases hab : a = b
       · subst b
-        simpa only [List.destutter'_cons, ne_eq, not_true_eq_false, ↓reduceIte,
-          List.getLast?_cons_cons] using ih a
-      · rw [List.destutter'_cons, ite_eq_left hab,
-          List.getLast?_cons_of_ne_nil (List.destutter'_ne_nil _ _), ih,
-          List.getLast?_cons_cons]
+        simpa using ih a
+      · simp [hab, ih, List.getLast?_cons_of_ne_nil (List.destutter'_ne_nil _ _)]
 
 /-- Destuttering by disequality preserves the final element. -/
 theorem getLast?_destutter_ne

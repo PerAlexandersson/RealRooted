@@ -142,15 +142,12 @@ noncomputable def gaussianEval (s : ℂ) (p : ℂ[X]) : ℂ :=
 theorem gaussianEval_X_mul (s : ℂ) (p : ℂ[X]) :
     gaussianEval s (X * p) = 2 * s * gaussianEval s p.derivative := by
   induction p using Polynomial.induction_on' with
-  | add p q ih ih' => simp [mul_add, derivative_add, ih, ih', mul_add]
+  | add p q ih ih' => simp [mul_add, derivative_add, ih, ih']
   | monomial j a =>
     rw [X_mul_monomial, gaussianEval_monomial]
-    cases j with
-    | zero => simp only [Nat.zero_add, hermiteHomogeneous_one, monomial_zero_left,
-        derivative_C, gaussianEval_zero, mul_zero]
-    | succ j =>
-      rw [derivative_monomial_succ, gaussianEval_monomial, hermiteHomogeneous_add_two]
-      simp only [zero_mul, zero_add]
+    rcases j with _ | j
+    · simp [hermiteHomogeneous_one]
+    · rw [derivative_monomial_succ, gaussianEval_monomial, hermiteHomogeneous_add_two]
       push_cast
       ring
 

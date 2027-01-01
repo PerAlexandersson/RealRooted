@@ -190,16 +190,13 @@ private lemma getLast_eq_zero_of_roots_nonpos_coeff_zero {g : ℝ[X]} {rs : List
     (hg : g ≠ 0) (hroots : ∀ r ∈ g.roots, r ≤ 0) (hg0 : g.coeff 0 = 0)
     (hrs_sorted : rs.Pairwise (· ≤ ·)) (hrs_eq : (↑rs : Multiset ℝ) = g.roots) :
     ∃ hrs_ne : rs ≠ [], rs.getLast hrs_ne = 0 := by
-  have h0_root : (0 : ℝ) ∈ g.roots := by
-    rw [Polynomial.mem_roots']
-    refine ⟨hg, ?_⟩
-    rwa [Polynomial.IsRoot.def, ← Polynomial.coeff_zero_eq_eval_zero]
-  have h0_mem : (0 : ℝ) ∈ rs := Multiset.mem_coe.mp (by simpa [hrs_eq] using h0_root)
-  have hrs_ne : rs ≠ [] := by grind
-  refine ⟨hrs_ne, le_antisymm ?_ (hrs_sorted.rel_getLast h0_mem)⟩
-  apply hroots
-  rw [← hrs_eq]
-  exact Multiset.mem_coe.mpr (List.getLast_mem hrs_ne)
+  have h0_mem : (0 : ℝ) ∈ rs := by
+    rw [← Multiset.mem_coe, hrs_eq, Polynomial.mem_roots hg, Polynomial.IsRoot.def,
+      ← Polynomial.coeff_zero_eq_eval_zero]
+    exact hg0
+  have hrs_ne : rs ≠ [] := List.ne_nil_of_mem h0_mem
+  refine ⟨hrs_ne, le_antisymm (hroots _ (hrs_eq ▸ Multiset.mem_coe.2 (List.getLast_mem hrs_ne)))
+    (hrs_sorted.rel_getLast h0_mem)⟩
 
 /-- Same-degree right-zero reduction at the `StrictInterl` level.
 

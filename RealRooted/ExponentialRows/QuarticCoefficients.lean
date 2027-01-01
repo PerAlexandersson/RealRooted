@@ -38,16 +38,12 @@ theorem hasNonnegCoeffs_insertionRow_quartic {a b c : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (n : ℕ) :
     HasNonnegCoeffs (insertionRow (markedBlockWeights
       (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)) n) := by
-  apply hasNonnegCoeffs_insertionRow
-  intro r
+  refine hasNonnegCoeffs_insertionRow (fun r m => ?_) n
   unfold markedBlockWeights
   split_ifs
-  · exact hasNonnegCoeffs_one
-  · apply hasNonnegCoeffs_C_mul _ hasNonnegCoeffs_X
-    have hB := ((hasNonnegCoeffs_C ha).mul (hasNonnegCoeffs_X.pow 2)).add
-      ((hasNonnegCoeffs_C hb).mul (hasNonnegCoeffs_X.pow 3)) |>.add
-      ((hasNonnegCoeffs_C hc).mul (hasNonnegCoeffs_X.pow 4))
-    exact mul_nonneg (by positivity) (hB r)
+  · exact hasNonnegCoeffs_one m
+  · simp only [coeff_C_mul_X, coeff_add, coeff_C_mul_X_pow]
+    positivity
 
 /-- No quartic row can have more than `n / 2` marked components. -/
 theorem natDegree_insertionRow_quartic_le (a b c : ℝ) (n : ℕ) :

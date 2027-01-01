@@ -550,12 +550,8 @@ theorem generatorSemigroup_preserves_ray_iff {N : ℕ} (hN : 2 ≤ N) {L : Modul
       ∃ γ a d b c : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ ∀ p : ℝ[X], p.natDegree ≤ N →
         L p = C γ * p + (C a + C d * X) * derivative p +
           (C b * X - C c * X ^ 2) * derivative (derivative p) := by
-  constructor
-  · intro hpres
-    obtain ⟨ha, hb, hc, hform⟩ := generator_form_of_preserves_ray hN hL hpres
-    exact ⟨_, _, _, _, _, ha, hb, hc, hform⟩
-  · rintro ⟨γ, a, d, b, c, ha, hb, hc, hform⟩
-    exact generatorSemigroup_preserves_ray_of_form ha hb hc hform
+  exact ⟨fun hpres => ⟨_, _, _, _, _, generator_form_of_preserves_ray hN hL hpres⟩,
+    fun ⟨_, _, _, _, _, ha, hb, hc, hf⟩ => generatorSemigroup_preserves_ray_of_form ha hb hc hf⟩
 
 /-- **Generator classification on a bounded interval** (issue #2173, main theorem, item 3).
 For `N ≥ 2`, `ℓ < h` and `L` preserving the degree filtration, every `exp (t L)`, `t ≥ 0`,

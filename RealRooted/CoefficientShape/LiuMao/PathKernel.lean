@@ -445,16 +445,12 @@ private theorem gvec_eq_kernel (d : ℕ) (u : ℕ → ℝ) {m i : ℕ} (hi : i �
     gvec d u m i = ((d.factorial : ℝ) / rise ((m : ℝ) + 2) d) *
       ∑ k ∈ range (d + 1),
         ((i + k).choose i * (m - i + (d - k)).choose (m - i) : ℝ) * u k := by
-  unfold gvec; rw [mul_sum]
-  apply sum_congr rfl; intro k hk; rw [mem_range] at hk; unfold gammaK
-  rw [show (m : ℝ) - i + 1 = ((m - i : ℕ) : ℝ) + 1 by rw [Nat.cast_sub hi],
-    rise_nat_add_one, rise_nat_add_one, Nat.add_comm i k, Nat.choose_symm_add,
-    show m - i + (d - k) = (d - k) + (m - i) by lia, Nat.choose_symm_add]
-  have h := Nat.choose_mul_factorial_mul_factorial (show k ≤ d by lia)
-  have h' : (d.choose k : ℝ) * (k.factorial : ℝ) * ((d - k).factorial : ℝ) = (d.factorial : ℝ) := by
-    exact_mod_cast h
-  rw [Nat.add_comm k i, Nat.choose_symm_add, Nat.add_comm (d - k) (m - i),
-    Nat.choose_symm_add, ← h']; ring
+  rw [gvec, mul_sum]
+  refine sum_congr rfl fun k hk => ?_
+  have h : (d.choose k : ℝ) * k.factorial * (d - k).factorial = d.factorial :=
+    mod_cast Nat.choose_mul_factorial_mul_factorial (Nat.lt_succ_iff.1 (mem_range.1 hk))
+  rw [gammaK, ← Nat.cast_sub hi, rise_nat_add_one, rise_nat_add_one, ← h]
+  ring
 
 /-! ### The main result -/
 
