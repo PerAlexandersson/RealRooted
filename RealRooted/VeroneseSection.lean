@@ -257,14 +257,11 @@ private theorem toeplitz_veroneseSectionSeq (a : ℕ → ℝ) {r k n c : ℕ}
       toeplitz (veroneseSectionSeq r k a) n c := by
   dsimp [toeplitz, veroneseSectionSeq]
   by_cases hc : c ≤ n
-  · rw [ite_eq_left hc, ite_eq_left (by
-      exact Nat.le_trans (Nat.mul_le_mul_left r hc) (Nat.le_add_left _ _))]
-    congr 1
-    rw [Nat.add_sub_assoc (Nat.mul_le_mul_left r hc), ← Nat.mul_sub_left_distrib]
-  · rw [ite_eq_right hc, ite_eq_right]
-    intro h
-    have := Nat.mul_le_mul_left r (Nat.succ_le_of_lt (Nat.lt_of_not_ge hc))
-    lia
+  · have h := Nat.mul_le_mul_left r hc
+    rw [ite_eq_left hc, ite_eq_left (by lia : r * c ≤ k + r * n), Nat.add_sub_assoc h,
+      ← Nat.mul_sub_left_distrib]
+  · have h := Nat.mul_le_mul_left r (Nat.succ_le_of_lt (Nat.lt_of_not_ge hc))
+    rw [ite_eq_right hc, ite_eq_right (by lia : ¬ r * c ≤ k + r * n)]
 
 /-- Even rows of `veronesePairLace` are Toeplitz rows for the sections of
 the first sequence. -/

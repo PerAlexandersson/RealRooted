@@ -192,16 +192,9 @@ private theorem thetaX_rowCut_ne_internalColumnCut {m n : ℕ} (hm : 2 ≤ m) (h
     (c : Fin (n + 1)) (s : Fin (m - 1)) :
     @thetaXBoardOf m n (Sum.inl c) ≠ thetaXBoardOf (Sum.inr s) := by
   intro heq
-  let i0 : Fin m := ⟨0, by lia⟩
-  let i1 : Fin m := ⟨s.1 + 1, by have := s.2; lia⟩
-  let j0 : Fin n := ⟨0, by lia⟩
-  have heq0 := congrFun (congrFun heq i0) j0
-  have heq1 := congrFun (congrFun heq i1) j0
-  have hs0 : ¬ s.1 + 1 ≤ i0.1 := by simp only [i0]; lia
-  have hs1 : s.1 + 1 ≤ i1.1 := by simp only [i1, le_refl]
-  simp only [thetaXBoardOf, hs0, ite_false] at heq0
-  simp only [thetaXBoardOf, hs1, ite_true] at heq1
-  exact Letter.noConfusion (heq0.symm.trans heq1)
+  have h0 := congrFun (congrFun heq ⟨0, by lia⟩) ⟨0, by lia⟩
+  have h1 := congrFun (congrFun heq ⟨s.1 + 1, by have := s.2; lia⟩) ⟨0, by lia⟩
+  simp_all [thetaXBoardOf]
 
 private theorem thetaXBoardOf_injective {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) :
     Function.Injective (@thetaXBoardOf m n) := by

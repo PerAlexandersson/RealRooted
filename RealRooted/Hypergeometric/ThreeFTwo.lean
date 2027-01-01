@@ -142,15 +142,12 @@ theorem threeFTwoCoeff_alternating_pos {a₁ a₂ b₁ b₂ : ℝ}
     {n k : ℕ} (hk : k ≤ n) :
     0 < (-1 : ℝ) ^ k * threeFTwoCoeff a₁ a₂ b₁ b₂ n k := by
   have hchoose : (0 : ℝ) < n.choose k := by exact_mod_cast Nat.choose_pos hk
-  obtain ⟨hu₁, hu₂⟩ := upperParameters_pos hb₁ hb₂ n
-  have hsign : (-1 : ℝ) ^ k * (-1) ^ k = 1 := by
-    rw [← mul_pow]
-    simp
-  dsimp [threeFTwoCoeff]
-  rw [mul_div_assoc, ← mul_assoc, ← mul_assoc, ← mul_assoc, hsign, one_mul]
-  simpa only [mul_div_assoc] using div_pos (mul_pos (mul_pos hchoose (ascPochhammer_pos k _ hu₁))
-    (ascPochhammer_pos k _ hu₂))
-    (mul_pos (ascPochhammer_pos k _ ha₁) (ascPochhammer_pos k _ ha₂))
+  have := ascPochhammer_pos k _ (upperParameters_pos hb₁ hb₂ n).1
+  have := ascPochhammer_pos k _ (upperParameters_pos hb₁ hb₂ n).2
+  have := ascPochhammer_pos k _ ha₁
+  have := ascPochhammer_pos k _ ha₂
+  simp only [threeFTwoCoeff, ← mul_assoc, mul_div_assoc', ← mul_pow]
+  positivity
 
 /-- Positive parameters prevent any loss of degree, including at the weak boundary. -/
 theorem natDegree_threeFTwo {a₁ a₂ b₁ b₂ : ℝ}

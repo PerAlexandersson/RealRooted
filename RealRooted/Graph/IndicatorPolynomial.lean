@@ -133,16 +133,10 @@ theorem thinnedIndicatorPolynomial_coeff_nonneg (mass : Ω → ℝ) (events : Ω
     (r : V → ℝ) (hmass : ∀ ω, 0 ≤ mass ω) (hr : ∀ v, r v ∈ Set.Icc 0 1) (n : ℕ) :
     0 ≤ (thinnedIndicatorPolynomial mass events r).coeff n := by
   rw [thinnedIndicatorPolynomial, Polynomial.finsetSum_coeff]
-  apply Finset.sum_nonneg
-  intro ω _
-  apply (show HasNonnegCoeffs (C (mass ω) *
-    ∏ v ∈ events ω, (C (1 - r v) + C (r v) * X)) from ?_)
-  apply HasNonnegCoeffs.mul
-  · exact hasNonnegCoeffs_C (hmass ω)
-  · apply hasNonnegCoeffs_finsetProd
-    intro v _
-    exact (hasNonnegCoeffs_C (sub_nonneg.mpr (hr v).2)).add
-      ((hasNonnegCoeffs_C (hr v).1).mul hasNonnegCoeffs_X)
+  refine Finset.sum_nonneg fun ω _ => (hasNonnegCoeffs_C_mul (hmass ω)
+    (hasNonnegCoeffs_finsetProd _ _ fun v _ => ?_)) n
+  exact (hasNonnegCoeffs_C (sub_nonneg.mpr (hr v).2)).add
+    (hasNonnegCoeffs_C_mul (hr v).1 hasNonnegCoeffs_X)
 
 omit [Fintype V] [DecidableEq V] in
 /-- Normalized configuration weights give a normalized generating polynomial. -/

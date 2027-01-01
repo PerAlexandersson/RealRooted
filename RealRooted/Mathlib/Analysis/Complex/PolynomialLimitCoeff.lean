@@ -69,15 +69,12 @@ theorem tendsto_coeff_ofReal_of_tendstoLocallyUniformly {p : ℕ → ℝ[X]} {f 
       (fun n (z : ℂ) => ((p n).map Complex.ofRealHom).eval z) f atTop) (k : ℕ) :
     Tendsto (fun n => ((p n).coeff k : ℂ)) atTop
       (𝓝 (iteratedDeriv k f 0 / k.factorial)) := by
-  have hk : (k.factorial : ℂ) ≠ 0 := by exact_mod_cast k.factorial_ne_zero
-  have hd : ∀ n, Differentiable ℂ fun z : ℂ => ((p n).map Complex.ofRealHom).eval z :=
-    fun n => ((p n).map Complex.ofRealHom).differentiable
-  have h := (tendstoLocallyUniformlyOn_univ.mpr (hf.iteratedDeriv hd k)).tendsto_at
-    (Set.mem_univ (0 : ℂ))
+  have h := (hf.iteratedDeriv (fun n => ((p n).map Complex.ofRealHom).differentiable)
+    k).tendstoLocallyUniformlyOn.tendsto_at (Set.mem_univ (0 : ℂ))
   simp only [iteratedDeriv_fun_eval, eval_zero_iterate_derivative, coeff_map,
     Complex.ofRealHom_eq_coe] at h
   convert h.div_const (k.factorial : ℂ) using 2 with n
-  rw [mul_div_cancel_left₀ _ hk]
+  rw [mul_div_cancel_left₀ _ (by exact_mod_cast k.factorial_ne_zero)]
 
 /-- If real polynomials converge locally uniformly on `ℂ` to `f`, then their `k`-th
 coefficients converge to the real part of the `k`-th Taylor coefficient of `f` at `0`. -/

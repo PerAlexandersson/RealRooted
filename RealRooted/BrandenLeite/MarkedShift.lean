@@ -198,16 +198,10 @@ theorem tendsto_regularizedLowerShift (N : ℕ) :
     Tendsto (fun m => regularizedLowerShift (markedShiftEpsilon m) N)
       atTop (𝓝 (lowerShift N)) := by
   rw [← regularizedLowerShift_zero]
-  apply tendsto_pi_nhds.mpr
-  intro i
-  apply tendsto_pi_nhds.mpr
-  intro j
+  refine tendsto_pi_nhds.2 fun i => tendsto_pi_nhds.2 fun j => ?_
   by_cases hij : i = j
-  · simpa [regularizedLowerShift_apply, hij] using
-      tendsto_markedShiftEpsilon
-  · by_cases hsucc : i.val = j.val + 1
-    · simp [regularizedLowerShift_apply, hij, hsucc]
-    · simp [regularizedLowerShift_apply, hij, hsucc]
+  · simpa [regularizedLowerShift_apply, hij] using tendsto_markedShiftEpsilon
+  · by_cases hsucc : i.val = j.val + 1 <;> simp [regularizedLowerShift_apply, hij, hsucc]
 
 /-- The marked approximations converge entrywise to the marked strict kernel. -/
 theorem tendsto_markedShiftApproximation

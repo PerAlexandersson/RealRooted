@@ -72,16 +72,10 @@ private lemma tendsto_of_notMem_Icc [IsFiniteMeasure μ] {c d y : ℝ} (h : μ (
     (hy : y ∉ Icc c d) :
     Tendsto (cauchyTransform μ) (𝓝[{z : ℂ | 0 < z.im}] (y : ℂ))
       (𝓝 ((∫ x, (y - x)⁻¹ ∂μ : ℝ) : ℂ)) := by
-  rw [mem_Icc, not_and_or, not_le, not_le] at hy
-  rcases hy with hy | hy
-  · exact (tendsto_cauchyTransform_of_measure_Ioo_eq_zero (c := y - 1) (d := c)
-      (measure_mono_null (t := (Icc c d)ᶜ)
-        (fun x hx (hx' : x ∈ Icc c d) => (not_le.2 hx.2) hx'.1) h)
-      ⟨by linarith, hy⟩).mono_left nhdsWithin_le_nhds
-  · exact (tendsto_cauchyTransform_of_measure_Ioo_eq_zero (c := d) (d := y + 1)
-      (measure_mono_null (t := (Icc c d)ᶜ)
-        (fun x hx (hx' : x ∈ Icc c d) => (not_le.2 hx.1) hx'.2) h)
-      ⟨hy, by linarith⟩).mono_left nhdsWithin_le_nhds
+  obtain ⟨c', d', hy', hsub⟩ :=
+    mem_nhds_iff_exists_Ioo_subset.1 (isClosed_Icc.isOpen_compl.mem_nhds hy)
+  exact (tendsto_cauchyTransform_of_measure_Ioo_eq_zero (measure_mono_null hsub h) hy').mono_left
+    nhdsWithin_le_nhds
 
 /-- **The density vanishes off the support interval.**  If a finite measure `μ` lives on
 `[c, d]`, then `cauchyDensity μ y = 0` for `y ∉ [c, d]`. -/

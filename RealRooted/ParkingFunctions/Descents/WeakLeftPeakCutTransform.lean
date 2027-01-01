@@ -85,17 +85,10 @@ theorem terminalPairMixReal_two_one :
 theorem terminalXPairMixReal_two_one :
     terminalXPairMixReal 2 1 = ![C 4 * X, C 4 * X] := by
   funext j
-  fin_cases j
-  · rw [terminalXPairMixReal_succ_eq_cutTransformQ,
-      terminalPairMixReal_two_zero, terminalXPairMixReal_two_zero]
-    simp [cutTransformQ, cutPrefix, cutStrictSuffix, Fin.sum_univ_two]
-    simp only [Polynomial.C_ofNat]
-    ring
-  · rw [terminalXPairMixReal_succ_eq_cutTransformQ,
-      terminalPairMixReal_two_zero, terminalXPairMixReal_two_zero]
-    simp [cutTransformQ, cutPrefix, cutStrictSuffix, Fin.sum_univ_two]
-    simp only [Polynomial.C_ofNat]
-    ring
+  rw [terminalXPairMixReal_succ_eq_cutTransformQ, terminalPairMixReal_two_zero,
+    terminalXPairMixReal_two_zero]
+  fin_cases j <;> norm_num [cutTransformQ, cutPrefix, cutStrictSuffix, Fin.sum_univ_two,
+    C_ofNat, mul_comm, ← add_mul]
 
 /-- In the reversed-`P`, then `Q`, convention, the first updated family is
 `[4, 2 + 2X, 4X, 4X]`. -/

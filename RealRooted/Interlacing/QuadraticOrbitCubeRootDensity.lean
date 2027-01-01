@@ -643,11 +643,8 @@ theorem tendsto_density_div_rpow_of_stripComplexInverse {u : ℝ → ℂ}
         |y - (quadraticOrbitStripEndpoint quadraticOrbitRhoStar)⁻¹| ^ (1 / 3 : ℝ))
       (𝓝[≠] (quadraticOrbitStripEndpoint quadraticOrbitRhoStar)⁻¹)
       (𝓝 (√3 / (2 * π) * (3 * (4 - quadraticOrbitRhoStar ^ 2) / 2) ^ (1 / 3 : ℝ))) := by
-  have h := (tendsto_im_div_rpow_of_stripComplexInverse hu hsol).const_mul (-π⁻¹)
-  convert h using 1
-  · ext y
-    ring
-  · field_simp
+  convert (tendsto_im_div_rpow_of_stripComplexInverse hu hsol).const_mul (-π⁻¹) using 2 <;>
+    field_simp
 
 
 /-! ### Existence of the lower branch at `ρ_*` -/

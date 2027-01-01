@@ -125,12 +125,9 @@ private theorem tendsto_integral_sub_empiricalRootLaw {ι : Type*} {l : Filter �
     {f : ℝ → ℝ} {L : NNReal} (hf : LipschitzWith L f) :
     Tendsto (fun i => ∫ x, f x ∂(empiricalRootLaw (P i) : Measure ℝ) -
       ∫ x, f x ∂(empiricalRootLaw (Q i) : Measure ℝ)) l (𝓝 0) := by
-  have h := hdist.const_mul (L : ℝ)
-  rw [mul_zero] at h
-  refine squeeze_zero_norm' ?_ h
+  refine squeeze_zero_norm' ?_ (by simpa using hdist.const_mul (L : ℝ))
   filter_upwards [hpos] with i hi
-  rw [coe_empiricalRootLaw (hP i) hi, coe_empiricalRootLaw (hQ i) ((hd i) ▸ hi),
-    Real.norm_eq_abs]
+  rw [coe_empiricalRootLaw (hP i) hi, coe_empiricalRootLaw (hQ i) (hd i ▸ hi), Real.norm_eq_abs]
   exact abs_integral_empiricalRootMeasure_sub_le (hP i) (hQ i) (hd i) hf
 
 /-- Two families of split polynomials of equal, eventually positive degrees whose

@@ -175,14 +175,9 @@ lemma tendsto_eval_xSubQuadraticQuadratic_atTop_atTop (a b c d μ : ℝ) :
         (X * ((X - C a) * (X - C b)) -
           C μ * ((X - C c) * (X - C d))).eval x)
       atTop atTop := by
-  let P : ℝ[X] :=
-    X * ((X - C a) * (X - C b)) -
-      C μ * ((X - C c) * (X - C d))
-  apply P.tendsto_atTop_of_leadingCoeff_nonneg
-  · apply natDegree_pos_iff_degree_pos.mp
-    simp [P, natDegree_xSubQuadraticQuadratic]
-  · have h := (hasPosLeadingCoeff_xSubQuadraticQuadratic a b c d μ).le
-    simpa [P] using h
+  exact Polynomial.tendsto_atTop_of_leadingCoeff_nonneg
+    (natDegree_pos_iff_degree_pos.mp (by simp [natDegree_xSubQuadraticQuadratic]))
+    (hasPosLeadingCoeff_xSubQuadraticQuadratic a b c d μ).le
 
 private lemma splits_of_two_sign_changes_of_cubic {p : ℝ[X]} {a b c d : ℝ}
     (hp_ne : p ≠ 0) (hdeg : p.natDegree ≤ 3)
