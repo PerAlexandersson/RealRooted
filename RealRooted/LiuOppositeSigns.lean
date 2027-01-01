@@ -199,13 +199,10 @@ private lemma least_root_eq_largest_of_no_root_above_threshold
     (hgap_f : ∀ z ∈ f.roots, z ≤ c ∨ b < z)
     (hnext : ¬ ∃ d : ℝ, b < d ∧ (f.IsRoot d ∨ g.IsRoot d)) :
     c = r := by
-  apply le_antisymm (hleast r hx (Or.inl hr.isRoot))
-  by_contra hnot
-  have hcr : c < r := lt_of_not_ge hnot
-  by_cases hrb : r ≤ b
-  · have hr_mem : r ∈ f.roots := (Polynomial.mem_roots hf_ne).mpr hr.isRoot
-    rcases hgap_f r hr_mem with hle | hlt <;> linarith
-  · exact False.elim (hnext ⟨r, lt_of_not_ge hrb, Or.inl hr.isRoot⟩)
+  refine (hleast r hx (Or.inl hr.isRoot)).antisymm (le_of_not_gt fun hcr => ?_)
+  rcases hgap_f r ((Polynomial.mem_roots hf_ne).mpr hr.isRoot) with hle | hlt
+  · exact hcr.not_ge hle
+  · exact hnext ⟨r, hlt, Or.inl hr.isRoot⟩
 
 /-- Consecutive combined roots owned by the same polynomial force an odd
 difference of the two strict-upper root counts between them. -/

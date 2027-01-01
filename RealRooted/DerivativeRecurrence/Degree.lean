@@ -122,13 +122,10 @@ theorem leadingCoeff_pos_of_top_coeff_step (hP0 : P 0 ≠ 0) (h0 : (P 0).natDegr
       (P (n + 1)).coeff (D₀ + d * (n + 1)) = lam n * (P n).coeff (D₀ + d * n))
     (hlam : ∀ n, 0 < lam n) (n : ℕ) :
     0 < (P n).leadingCoeff := by
-  have hdeg := natDegree_eq_of_top_coeff_step hP0 h0 hle hcoeff (fun n => (hlam n).ne')
-  induction n with
-  | zero => rwa [leadingCoeff, h0]
-  | succ n ih =>
-      rw [leadingCoeff, hdeg (n + 1), hcoeff n (hdeg n).le]
-      rw [leadingCoeff, hdeg n] at ih
-      exact mul_pos (hlam n) ih
+  have hdeg := natDegree_eq_of_top_coeff_step hP0 h0 hle hcoeff fun n => (hlam n).ne'
+  simp only [leadingCoeff, hdeg]
+  refine Nat.rec (by simpa using hl0) (fun n ih => ?_) n
+  exact (hcoeff n (hdeg n).le).symm ▸ mul_pos (hlam n) ih
 
 end Induction
 

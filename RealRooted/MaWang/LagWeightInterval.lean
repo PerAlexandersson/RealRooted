@@ -46,15 +46,9 @@ theorem le_lagWeightThreshold_iff {f G : ℝ[X]} (hf : f ≠ 0) (s : ℝ) :
       ∀ r, f.IsRoot r → 0 < G.eval r / f.derivative.eval r →
         s ≤ -r / (G.eval r / f.derivative.eval r) := by
   classical
-  simp only [lagWeightThreshold, Finset.le_inf_iff, Multiset.mem_toFinset,
-    mem_roots hf]
-  constructor
-  · intro h r hr ha
-    simpa only [ite_eq_left ha, WithTop.coe_le_coe] using h r hr
-  · intro h r hr
-    split_ifs with ha
-    · exact WithTop.coe_le_coe.mpr (h r hr ha)
-    · exact le_top
+  simp only [lagWeightThreshold, Finset.le_inf_iff, Multiset.mem_toFinset, mem_roots hf]
+  refine forall₂_congr fun r hr => ?_
+  split_ifs with ha <;> simp [ha]
 
 /-- The strict interior is equivalent to strict bounds at every active root. -/
 theorem lt_lagWeightThreshold_iff {f G : ℝ[X]} (hf : f ≠ 0) (s : ℝ) :

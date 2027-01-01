@@ -231,16 +231,10 @@ lemma le_mulVec
     (hA_nonneg : ∀ i j, 0 ≤ A i j) {v : n → ℝ} (hv_nonneg : ∀ i, 0 ≤ v i)
     (_ : v ≠ 0) :
     (collatzWielandtFn A v) • v ≤ A *ᵥ v := by
-  let r := collatzWielandtFn A v
   intro i
-  by_cases hi_supp : v i > 0
-  · have h_le_div : r ≤ (A *ᵥ v) i / v i :=
-      le_ratio (A := A) i hi_supp
-    simp only [Pi.smul_apply, smul_eq_mul]
-    exact (le_div_iff₀ hi_supp).mp h_le_div
-  · have h_vi_zero : v i = 0 := by linarith [hv_nonneg i, not_lt.mp hi_supp]
-    simp only [Pi.smul_apply, smul_eq_mul, h_vi_zero, mul_zero]
-    exact Matrix.mulVec_nonneg hA_nonneg hv_nonneg i
+  rcases (hv_nonneg i).eq_or_lt with h | h
+  · simpa [← h] using Matrix.mulVec_nonneg hA_nonneg hv_nonneg i
+  · exact (le_div_iff₀ h).mp (le_ratio (A := A) i h)
 
 open scoped Classical in
 /-- The set of values from the Collatz-Wielandt function is bounded above by the maximum row sum
@@ -474,14 +468,8 @@ theorem le_of_subinvariant
     {lambda : ℝ} (h_sub : lambda • w ≤ A *ᵥ w) :
     lambda ≤ collatzWielandtFn A w := by
   obtain ⟨i, hi⟩ := Pi.exists_pos_of_nonneg_of_ne_zero hw_nonneg hw_ne_zero
-  let S := {j | 0 < w j}.toFinset
-  have hSi : i ∈ {j | 0 < w j}.toFinset := Set.mem_toFinset.mpr hi
-  have hS_nonempty : S.Nonempty := ⟨i, hSi⟩
-  rw [collatzWielandtFn, dite_eq_left hS_nonempty]
-  apply Finset.le_inf'
-  intro j hj
-  have hw_j_pos : 0 < w j := by simpa [S] using hj
-  exact (le_div_iff₀ hw_j_pos).mpr (h_sub j)
+  rw [collatzWielandtFn_eq_inf' A (x := w) ⟨i, by simpa using hi⟩]
+  exact Finset.le_inf' _ _ fun j hj => (le_div_iff₀ (by simpa using hj)).mpr (h_sub j)
 
 end CollatzWielandt
 

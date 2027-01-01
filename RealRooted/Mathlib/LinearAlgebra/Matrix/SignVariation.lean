@@ -109,15 +109,8 @@ lemma length_destutter_append_replicate_le_succ (s : SignType)
     ((l ++ replicate n s).destutter (· ≠ ·)).length ≤
       (l.destutter (· ≠ ·)).length + 1 := by
   cases l with
-  | nil =>
-      cases n with
-      | zero => simp
-      | succ n =>
-          simp only [List.nil_append]
-          rw [length_destutter_replicate_signType s n]
-          simp
-  | cons a l =>
-      exact length_destutter'_append_replicate_le_succ a s l n
+  | nil => cases n <;> simp [length_destutter_replicate_signType]
+  | cons a l => exact length_destutter'_append_replicate_le_succ a s l n
 
 lemma length_destutter'_one_replicate_one_append_neg_one_le_two (m n : ℕ) :
     (destutter' (fun x y : SignType => x ≠ y) (1 : SignType)

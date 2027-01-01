@@ -75,14 +75,9 @@ private theorem lcoeff_smul_coeff_prod_pow
     (c : R) (e : Fin 2 →₀ ℕ) (n k : ℕ) :
     (Polynomial.lcoeff R k) (c • coeff n (e.prod fun s d => (a s) ^ d)) =
       if e 0 = k then c * coeff n (V ^ (e 0) * U ^ (e 1)) else 0 := by
-  have hp : (e.prod fun s d => (a s) ^ d) =
-      (C Polynomial.X * map Polynomial.C V) ^ (e 0) * (map Polynomial.C U) ^ (e 1) := by
-    rw [e.prod_fintype _ (fun s => pow_zero _), Fin.prod_univ_two, ha₀, ha₁]
-  rw [LinearMap.map_smul, Polynomial.lcoeff_apply, hp, coeff_coeff_affine_monomial]
-  simp only [smul_eq_mul]
-  by_cases he : e 0 = k
-  · rw [ite_eq_left he.symm, ite_eq_left he]
-  · rw [ite_eq_right (Ne.symm he), ite_eq_right he, mul_zero]
+  rw [LinearMap.map_smul, Polynomial.lcoeff_apply, e.prod_fintype _ (fun s => pow_zero _),
+    Fin.prod_univ_two, ha₀, ha₁, coeff_coeff_affine_monomial, smul_eq_mul, mul_ite, mul_zero]
+  exact if_congr eq_comm rfl rfl
 
 /-- Substituting `tV(u)` for the first variable and `U(u)` for the
 second variable extracts the first-variable exponent exactly. The

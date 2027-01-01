@@ -58,15 +58,11 @@ private theorem leanderXOutputRegion_hasPosLeadingCoeff {n : ℕ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a ≠ 0 ∨ b ≠ 0)
     (hpos : ∀ h, HasPosLeadingCoeff (f h)) (h : Fin n) :
     HasPosLeadingCoeff (leanderXOutputRegion f i j a b h) := by
-  have hba : b ≠ 0 ∨ a ≠ 0 := hab.symm
   unfold leanderXOutputRegion
-  split
-  next =>
-    exact (leanderAffineFactor_hasPosLeadingCoeff hb ha hba).mul (hpos h).X_mul
-  next =>
-    split
-    next => exact (hpos h).X_mul
-    next => exact (leanderAffineFactor_hasPosLeadingCoeff hb ha hba).mul (hpos h)
+  split_ifs
+  · exact (leanderAffineFactor_hasPosLeadingCoeff hb ha hab.symm).mul (hpos h).X_mul
+  · exact (hpos h).X_mul
+  · exact (leanderAffineFactor_hasPosLeadingCoeff hb ha hab.symm).mul (hpos h)
 
 private theorem leanderXOutputRegion_compatible_of_lt {n : ℕ}
     (f : Fin n → ℝ[X]) (i j : Fin n) {a b : ℝ}
