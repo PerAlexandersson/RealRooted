@@ -56,28 +56,6 @@ namespace RealRooted.InverseDerivative
 
 variable {k : ℕ}
 
--- Copied from `RealRooted.DerivativeRecurrence.InverseDerivative` (private there).
-private lemma natDegree_linear_le (c : ℝ) : (1 + C c * X).natDegree ≤ 1 := by
-  compute_degree
-
--- Copied from `RealRooted.DerivativeRecurrence.InverseDerivative` (private there).
-private lemma natDegree_poleProd_le (lam : Fin k → ℝ) : (poleProd lam).natDegree ≤ k := by
-  unfold poleProd
-  refine (natDegree_prod_le _ _).trans ?_
-  simpa using Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) ↦ natDegree_linear_le (lam j)
-
--- Copied from `RealRooted.DerivativeRecurrence.InverseDerivative` (private there).
-private lemma coeff_poleProd (lam : Fin k → ℝ) : (poleProd lam).coeff k = ∏ j, lam j := by
-  have h := coeff_prod_of_natDegree_le (s := Finset.univ) (fun j ↦ 1 + C (lam j) * X) 1
-    fun j _ ↦ natDegree_linear_le (lam j)
-  simpa [poleProd, coeff_one, coeff_C_mul_X] using h
-
--- Copied from `RealRooted.DerivativeRecurrence.InverseDerivative` (private there).
-private lemma natDegree_poleProd {lam : Fin k → ℝ} (hlam : ∀ j, 0 < lam j) :
-    (poleProd lam).natDegree = k :=
-  natDegree_eq_of_le_of_coeff_ne_zero (natDegree_poleProd_le lam)
-    (by rw [coeff_poleProd]; exact (Finset.prod_pos fun j _ ↦ hlam j).ne')
-
 /-- The constant term alternates in sign: `(-1)^n T_{n+1}(0) > 0`, since
 `T_{m+1}(0) = -(mθ + 1) θ T_m(0)` and `T₁(0) = ∑ⱼ aⱼ λⱼ`. -/
 theorem neg_one_pow_mul_eval_zero_num_pos {θ : ℝ} {a lam : Fin k → ℝ} (hk : 0 < k)

@@ -75,67 +75,37 @@ def snakeCrossCoverEdge (w : SnakeWord) (a b : ℕ) : Bool :=
     | SnakeLetter.L => a == snakeRowCode gap && b == snakeColCode (gap + 1)
     | SnakeLetter.R => a == snakeColCode gap && b == snakeRowCode (gap + 1)
 
+/-- Cross-chain covers in a constant snake word: every gap `d < n` contributes the cover
+of the constant letter. -/
+private theorem snakeCrossCoverEdge_replicate {n a b : ℕ} (ℓ : SnakeLetter) :
+    snakeCrossCoverEdge (List.replicate n ℓ) a b = true ↔
+      ∃ d, d < n ∧ (match ℓ with
+        | SnakeLetter.L => a == snakeRowCode d && b == snakeColCode (d + 1)
+        | SnakeLetter.R => a == snakeColCode d && b == snakeRowCode (d + 1)) = true := by
+  rw [snakeCrossCoverEdge]
+  simp only [List.length_replicate, List.any_eq_true, List.mem_range]
+  have hget {idx : ℕ} (hidx : idx < n) : (List.replicate n ℓ).getD idx SnakeLetter.L = ℓ := by
+    simp [hidx]
+  constructor
+  · rintro ⟨idx, hidx, hbool⟩
+    exact ⟨n - (idx + 1), by lia, by rwa [hget hidx] at hbool⟩
+  · rintro ⟨d, hd, hbool⟩
+    refine ⟨n - 1 - d, by lia, ?_⟩
+    rwa [hget (by lia), show n - (n - 1 - d + 1) = d by lia]
+
 /-- Cross-chain covers in an all-`R` snake word are exactly the edges
 `col d < row (d + 1)` for `d < n`. -/
 theorem snakeCrossCoverEdge_replicate_R {n a b : ℕ} :
     snakeCrossCoverEdge (List.replicate n SnakeLetter.R) a b = true ↔
       ∃ d, d < n ∧ a = snakeColCode d ∧ b = snakeRowCode (d + 1) := by
-  rw [snakeCrossCoverEdge]
-  simp only [List.length_replicate, List.any_eq_true, List.mem_range]
-  constructor
-  · rintro ⟨idx, hidx, hbool⟩
-    have hget : (List.replicate n SnakeLetter.R)[idx]?.getD SnakeLetter.L =
-        SnakeLetter.R := by
-      simp [hidx]
-    simp only [List.getD_eq_getElem?_getD, hget, Bool.and_eq_true,
-      beq_iff_eq] at hbool
-    rcases hbool with ⟨ha, hb⟩
-    exact ⟨n - (idx + 1), by lia, ha, hb⟩
-  · rintro ⟨d, hd, ha, hb⟩
-    let idx := n - 1 - d
-    have hidx : idx < n := by
-      dsimp [idx]
-      lia
-    have hgap : n - (idx + 1) = d := by
-      dsimp [idx]
-      lia
-    have hget : (List.replicate n SnakeLetter.R)[idx]?.getD SnakeLetter.L =
-        SnakeLetter.R := by
-      simp [hidx]
-    exact ⟨idx, hidx, by
-      simp only [List.getD_eq_getElem?_getD, hget, ha, hgap, BEq.rfl, hb,
-        Bool.and_self]⟩
+  simp [snakeCrossCoverEdge_replicate]
 
 /-- Cross-chain covers in an all-`L` snake word are exactly the edges
 `row d < col (d + 1)` for `d < n`. -/
 theorem snakeCrossCoverEdge_replicate_L {n a b : ℕ} :
     snakeCrossCoverEdge (List.replicate n SnakeLetter.L) a b = true ↔
       ∃ d, d < n ∧ a = snakeRowCode d ∧ b = snakeColCode (d + 1) := by
-  rw [snakeCrossCoverEdge]
-  simp only [List.length_replicate, List.any_eq_true, List.mem_range]
-  constructor
-  · rintro ⟨idx, hidx, hbool⟩
-    have hget : (List.replicate n SnakeLetter.L)[idx]?.getD SnakeLetter.L =
-        SnakeLetter.L := by
-      simp [hidx]
-    simp only [List.getD_eq_getElem?_getD, hget, Bool.and_eq_true,
-      beq_iff_eq] at hbool
-    rcases hbool with ⟨ha, hb⟩
-    exact ⟨n - (idx + 1), by lia, ha, hb⟩
-  · rintro ⟨d, hd, ha, hb⟩
-    let idx := n - 1 - d
-    have hidx : idx < n := by
-      dsimp [idx]
-      lia
-    have hgap : n - (idx + 1) = d := by
-      dsimp [idx]
-      lia
-    have hget : (List.replicate n SnakeLetter.L)[idx]?.getD SnakeLetter.L =
-        SnakeLetter.L := by
-      simp [hidx]
-    exact ⟨idx, hidx, by
-      simp only [List.getD_eq_getElem?_getD, hget, ha, hgap, BEq.rfl, hb,
-        Bool.and_self]⟩
+  simp [snakeCrossCoverEdge_replicate]
 
 /-- Arithmetic for the reverse enumeration of final-suffix cover gaps. -/
 theorem snakeSuffixCoverIndex_spec {n k d : ℕ}

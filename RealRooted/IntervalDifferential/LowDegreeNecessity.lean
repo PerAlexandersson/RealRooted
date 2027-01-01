@@ -171,6 +171,38 @@ private theorem sameDegree_witness_false (c a d b s : ℝ) (hc : 0 ≤ c) (hd : 
   have hder := eval_derivative_mul_pos_of_nonneg c a s hc (rootPoly_splits ss) hn' hFi hFs hT
   nlinarith [mul_pos hder hR, sq_nonneg ((rootPoly ss).eval s)]
 
+/-- `sameDegree_witness_false` for root lists `[x₁, x₂]` and `[y₁, y₂]` with
+`-1 < x₁ < y₁ < x₂ < y₂ < 1`. -/
+private theorem sameDegree_witness_false_two (c a d b s : ℝ) (hc : 0 ≤ c) (hd : 0 ≤ d)
+    (hall : ∀ F E : ℝ[X], StrictInterl F E → IsCoprime F E → F.natDegree = E.natDegree →
+      F.natDegree = 2 → HasPosLeadingCoeff F → HasPosLeadingCoeff E →
+      (∀ r ∈ F.roots, -1 < r ∧ r < 1) → (∀ r ∈ E.roots, -1 < r ∧ r < 1) →
+      StrictInterl (intervalLinearFactor c a F) (intervalLinearFactor d b E))
+    {x₁ x₂ y₁ y₂ : ℝ} (h₁ : -1 < x₁) (h₂ : x₁ < y₁) (h₃ : y₁ < x₂) (h₄ : x₂ < y₂)
+    (h₅ : y₂ < 1) (hT : (intervalLinearFactor c a (rootPoly [x₁, x₂])).eval s = 0)
+    (hFs : (rootPoly [x₁, x₂]).eval s ≠ 0)
+    (hR : 0 < (intervalLinearFactor d b (rootPoly [y₁, y₂])).eval s *
+      (rootPoly [x₁, x₂]).eval s) : False := by
+  refine sameDegree_witness_false c a d b s hc hd (ss := [x₁, x₂]) (rs := [y₁, y₂]) hall
+    rfl (List.cons_ne_nil _ _) ?_ ?_ ?_ ?_ ?_ ?_ hT hFs hR
+  · simp only [List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false, forall_eq,
+      List.Pairwise.nil, and_true, IsEmpty.forall_iff, implies_true]
+    linarith
+  · simp only [List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false, forall_eq,
+      List.Pairwise.nil, and_true, IsEmpty.forall_iff, implies_true]
+    linarith
+  · simp only [ListAlternates, ListInterlaces, and_true]
+    exact ⟨by linarith, by linarith, by linarith⟩
+  · intro x hx hx'
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx hx'
+    rcases hx with rfl | rfl <;> rcases hx' with h | h <;> linarith
+  · intro x hx
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+    rcases hx with rfl | rfl <;> constructor <;> linarith
+  · intro x hx
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+    rcases hx with rfl | rfl <;> constructor <;> linarith
+
 /-- Lower bound: a negative difference `w(s) < 0` is refuted by `F = (X - u)(X - v)` with
 `T F (s) = 0` and its small right shift `E = (X - u - μ)(X - v - μ)`. -/
 private theorem sameDegree_lower (c a d b : ℝ) (hc : 0 ≤ c) (hd : 0 ≤ d)
@@ -211,25 +243,8 @@ private theorem sameDegree_lower (c a d b : ℝ) (hc : 0 ≤ c) (hd : 0 ≤ d)
     (lt_min (sub_pos.2 (hus.trans hsv)) (sub_pos.2 hv))
   have hμ₁ := hμB.trans_le (min_le_left _ _)
   have hμ₂ := hμB.trans_le (min_le_right _ _)
-  refine sameDegree_witness_false c a d b s hc hd (ss := [u, v]) (rs := [u + μ, v + μ]) hall
-    rfl (List.cons_ne_nil _ _) ?_ ?_ ?_ ?_ ?_ ?_ hT hFs hgμ
-  · simp only [List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false, forall_eq,
-      List.Pairwise.nil, and_true, IsEmpty.forall_iff, implies_true]
-    linarith
-  · simp only [List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false, forall_eq,
-      List.Pairwise.nil, and_true, IsEmpty.forall_iff, implies_true]
-    linarith
-  · simp only [ListAlternates, ListInterlaces, and_true]
-    exact ⟨by linarith, by linarith, by linarith⟩
-  · intro x hx hx'
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx hx'
-    rcases hx with rfl | rfl <;> rcases hx' with h | h <;> linarith
-  · intro x hx
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-    rcases hx with rfl | rfl <;> constructor <;> linarith
-  · intro x hx
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-    rcases hx with rfl | rfl <;> constructor <;> linarith
+  exact sameDegree_witness_false_two c a d b s hc hd hall hu (by linarith) (by linarith)
+    (by linarith) (by linarith) hT hFs hgμ
 
 /-- Upper bound: `w(s) > 2` is refuted by `F = (X - α)(X - u)(X - v)` with `α` near `-1` and
 `T F (s) = 0`, against a small perturbation `E` of `(X - u)(X - v)(X - 1)`. -/
@@ -539,17 +554,10 @@ private theorem succ_right_upper (c a d b : ℝ) (hc : 0 ≤ c) (hb : |b| < d)
   have hD : 0 < D := by nlinarith [mul_pos (sub_pos.2 hsr) (show 0 < 1 - s by linarith)]
   obtain ⟨q, hq⟩ : ∃ q, (q - s) * D = (s - r) * (1 - s ^ 2) :=
     ⟨s + (s - r) * (1 - s ^ 2) / D, by rw [add_sub_cancel_left, div_mul_cancel₀ _ hD.ne']⟩
-  have hqs : q < s := by
-    have h' : (q - s) * D < 0 := by
-      rw [hq]
-      exact mul_neg_of_neg_of_pos (by linarith) (by nlinarith)
-    linarith [neg_of_mul_neg_left h' hD.le]
+  have hs2 : 0 < 1 - s ^ 2 := by nlinarith
+  have hqs : q < s := by nlinarith [mul_pos (sub_pos.2 hsr) hs2]
   have hq1 : -1 < q := by
-    have h' : (q + 1) * D = (1 + s) * (D - (r - s) * (1 - s)) := by linear_combination hq
-    have h'' : 0 < (q + 1) * D := by
-      rw [h']
-      exact mul_pos (by linarith) (by linarith)
-    linarith [pos_of_mul_pos_left h'' hD.le]
+    nlinarith [mul_pos (show 0 < 1 + s by linarith) (show 0 < D - (r - s) * (1 - s) by linarith)]
   exact succ_witness_false c a d b s r q hc (by linarith [abs_nonneg b]) hall
     ⟨by linarith, by linarith⟩ ⟨hq1, by linarith⟩ (by linarith) hsr.ne hqs.ne'
     (succ_root_eq d b s r q hq) (by linarith)
@@ -586,17 +594,9 @@ private theorem succ_left_upper (c a d b : ℝ) (hc : 0 ≤ c) (hb : |b| < d)
   have hD : D < 0 := by linarith
   obtain ⟨q, hq⟩ : ∃ q, (q - s) * D = (s - r) * (1 - s ^ 2) :=
     ⟨s + (s - r) * (1 - s ^ 2) / D, by rw [add_sub_cancel_left, div_mul_cancel₀ _ hD.ne]⟩
-  have hqs : s < q := by
-    have h' : 0 < (q - s) * (-D) := by
-      rw [mul_neg, hq]
-      nlinarith [mul_pos (sub_pos.2 hsr) hs2]
-    linarith [pos_of_mul_pos_left h' (by linarith)]
+  have hqs : s < q := by nlinarith [mul_pos (sub_pos.2 hsr) hs2]
   have hqr : q < r := by
-    have h' : (r - q) * (-D) = (r - s) * (-D - (1 - s ^ 2)) := by linear_combination hq
-    have h'' : 0 < (r - q) * (-D) := by
-      rw [h']
-      exact mul_pos (by linarith) (by linarith)
-    linarith [pos_of_mul_pos_left h'' (by linarith)]
+    nlinarith [mul_pos (sub_pos.2 hsr) (show 0 < -D - (1 - s ^ 2) by linarith)]
   exact succ_witness_false c a d b s r q hc (by linarith [abs_nonneg b]) hall
     ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ hqr.ne hsr.ne hqs.ne
     (succ_root_eq d b s r q hq) (by linarith)
@@ -631,17 +631,9 @@ private theorem succ_left_lower (c a d b : ℝ) (hc : 0 ≤ c) (hb : |b| < d)
   have hD : 0 < D := by nlinarith [mul_pos (sub_pos.2 hrs) (show 0 < 1 + s by linarith)]
   obtain ⟨q, hq⟩ : ∃ q, (q - s) * D = (s - r) * (1 - s ^ 2) :=
     ⟨s + (s - r) * (1 - s ^ 2) / D, by rw [add_sub_cancel_left, div_mul_cancel₀ _ hD.ne']⟩
-  have hqs : s < q := by
-    have h' : 0 < (q - s) * D := by
-      rw [hq]
-      exact mul_pos (by linarith) (by nlinarith)
-    linarith [pos_of_mul_pos_left h' hD.le]
+  have hqs : s < q := by nlinarith [mul_pos (sub_pos.2 hrs) (show 0 < 1 - s ^ 2 by nlinarith)]
   have hq1 : q < 1 := by
-    have h' : (1 - q) * D = (1 - s) * (D - (s - r) * (1 + s)) := by linear_combination -hq
-    have h'' : 0 < (1 - q) * D := by
-      rw [h']
-      exact mul_pos (by linarith) (by linarith)
-    linarith [pos_of_mul_pos_left h'' hD.le]
+    nlinarith [mul_pos (show 0 < 1 - s by linarith) (show 0 < D - (s - r) * (1 + s) by linarith)]
   exact succ_witness_false c a d b s r q hc (by linarith [abs_nonneg b]) hall
     ⟨by linarith, by linarith⟩ ⟨by linarith, hq1⟩ (by linarith) hrs.ne' hqs.ne
     (succ_root_eq d b s r q hq) (by linarith)
@@ -678,18 +670,9 @@ private theorem succ_right_lower (c a d b : ℝ) (hc : 0 ≤ c) (hb : |b| < d)
   have hD : D < 0 := by linarith
   obtain ⟨q, hq⟩ : ∃ q, (q - s) * D = (s - r) * (1 - s ^ 2) :=
     ⟨s + (s - r) * (1 - s ^ 2) / D, by rw [add_sub_cancel_left, div_mul_cancel₀ _ hD.ne]⟩
-  have hqs : q < s := by
-    have h' : 0 < (s - q) * (-D) := by
-      have : (s - q) * (-D) = (s - r) * (1 - s ^ 2) := by linear_combination hq
-      rw [this]
-      exact mul_pos (by linarith) hs2
-    linarith [pos_of_mul_pos_left h' (by linarith)]
+  have hqs : q < s := by nlinarith [mul_pos (sub_pos.2 hrs) hs2]
   have hqr : r < q := by
-    have h' : (q - r) * (-D) = (s - r) * (-D - (1 - s ^ 2)) := by linear_combination -hq
-    have h'' : 0 < (q - r) * (-D) := by
-      rw [h']
-      exact mul_pos (by linarith) (by linarith)
-    linarith [pos_of_mul_pos_left h'' (by linarith)]
+    nlinarith [mul_pos (sub_pos.2 hrs) (show 0 < -D - (1 - s ^ 2) by linarith)]
   exact succ_witness_false c a d b s r q hc (by linarith [abs_nonneg b]) hall
     ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ hqr.ne' hrs.ne' hqs.ne'
     (succ_root_eq d b s r q hq) (by linarith)
@@ -794,25 +777,8 @@ private theorem sameDegree_two_upper_core (c a d b s α q : ℝ) (hc : 0 ≤ c) 
   obtain ⟨μ, hμ, hμB, hgμ⟩ := exists_small_pos hg hg0 (lt_min (sub_pos.2 hαq) (sub_pos.2 hq))
   have hμ₁ := hμB.trans_le (min_le_left _ _)
   have hμ₂ := hμB.trans_le (min_le_right _ _)
-  refine sameDegree_witness_false c a d b s hc hd (ss := [α, q]) (rs := [q - μ, 1 - μ]) hall
-    rfl (List.cons_ne_nil _ _) ?_ ?_ ?_ ?_ ?_ ?_ hT hFs hgμ
-  · simp only [List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false, forall_eq,
-      List.Pairwise.nil, and_true, IsEmpty.forall_iff, implies_true]
-    linarith
-  · simp only [List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false, forall_eq,
-      List.Pairwise.nil, and_true, IsEmpty.forall_iff, implies_true]
-    linarith
-  · simp only [ListAlternates, ListInterlaces, and_true]
-    exact ⟨by linarith, by linarith, by linarith⟩
-  · intro x hx hx'
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx hx'
-    rcases hx with rfl | rfl <;> rcases hx' with h | h <;> linarith
-  · intro x hx
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-    rcases hx with rfl | rfl <;> constructor <;> linarith
-  · intro x hx
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-    rcases hx with rfl | rfl <;> constructor <;> linarith
+  exact sameDegree_witness_false_two c a d b s hc hd hall hα (by linarith) (by linarith)
+    (by linarith) (by linarith) hT hFs hgμ
 
 /-- `w(1) ≤ 2` from degree-two pairs: `s` near `1`, `α` near `-1` and `q ∈ (α, s)`. -/
 private theorem sameDegree_two_right_upper (c a d b : ℝ) (ha : |a| < c) (hd : 0 ≤ d)
@@ -846,18 +812,9 @@ private theorem sameDegree_two_right_upper (c a d b : ℝ) (ha : |a| < c) (hd : 
   have hD : D < 0 := by linarith
   obtain ⟨q, hq⟩ : ∃ q, (q - s) * D = (s - α) * (1 - s ^ 2) :=
     ⟨s + (s - α) * (1 - s ^ 2) / D, by rw [add_sub_cancel_left, div_mul_cancel₀ _ hD.ne]⟩
-  have hqs : q < s := by
-    have h' : 0 < (s - q) * (-D) := by
-      have : (s - q) * (-D) = (s - α) * (1 - s ^ 2) := by linear_combination hq
-      rw [this]
-      exact mul_pos (by linarith) hs2
-    linarith [pos_of_mul_pos_left h' (by linarith)]
+  have hqs : q < s := by nlinarith [mul_pos (sub_pos.2 hαs) hs2]
   have hαq : α < q := by
-    have h' : (q - α) * (-D) = (s - α) * (-D - (1 - s ^ 2)) := by linear_combination -hq
-    have h'' : 0 < (q - α) * (-D) := by
-      rw [h']
-      exact mul_pos (by linarith) (by linarith)
-    linarith [pos_of_mul_pos_left h'' (by linarith)]
+    nlinarith [mul_pos (sub_pos.2 hαs) (show 0 < -D - (1 - s ^ 2) by linarith)]
   exact sameDegree_two_upper_core c a d b s α q ((abs_nonneg a).trans ha.le) hd hall
     (by linarith) hαq (by linarith) hs₂ hαs.ne' hqs.ne' (succ_root_eq c a s α q hq)
     (by linarith)
@@ -892,17 +849,9 @@ private theorem sameDegree_two_left_upper (c a d b : ℝ) (ha : |a| < c) (hd : 0
   have hD : 0 < D := by nlinarith [mul_pos (sub_pos.2 hαs) (show 0 < 1 + s by linarith)]
   obtain ⟨q, hq⟩ : ∃ q, (q - s) * D = (s - α) * (1 - s ^ 2) :=
     ⟨s + (s - α) * (1 - s ^ 2) / D, by rw [add_sub_cancel_left, div_mul_cancel₀ _ hD.ne']⟩
-  have hqs : s < q := by
-    have h' : 0 < (q - s) * D := by
-      rw [hq]
-      exact mul_pos (by linarith) (by nlinarith)
-    linarith [pos_of_mul_pos_left h' hD.le]
+  have hqs : s < q := by nlinarith [mul_pos (sub_pos.2 hαs) (show 0 < 1 - s ^ 2 by nlinarith)]
   have hq1 : q < 1 := by
-    have h' : (1 - q) * D = (1 - s) * (D - (s - α) * (1 + s)) := by linear_combination -hq
-    have h'' : 0 < (1 - q) * D := by
-      rw [h']
-      exact mul_pos (by linarith) (by linarith)
-    linarith [pos_of_mul_pos_left h'' hD.le]
+    nlinarith [mul_pos (show 0 < 1 - s by linarith) (show 0 < D - (s - α) * (1 + s) by linarith)]
   exact sameDegree_two_upper_core c a d b s α q ((abs_nonneg a).trans ha.le) hd hall
     (by linarith) (by linarith) hq1 hs₂ hαs.ne' hqs.ne (succ_root_eq c a s α q hq)
     (by linarith)

@@ -174,34 +174,6 @@ private theorem not_preservesOrderedPFPair_of_top_row_one_x (c d : Letter) :
   simpa only [Letter.linearMap_one, Letter.linearMap_x, pow_two] using
     (hpreserves 1 X IsPFPolynomial.one isPFPolynomial_X interl_one_X).1
 
-private theorem not_preservesOrderedPFPair_of_top_row_one_theta (c d : Letter) :
-    ¬ PreservesOrderedPFPair Letter.one.linearMap Letter.theta.linearMap
-      c.linearMap d.linearMap := by
-  intro hpreserves
-  obtain ⟨hpf, _, _⟩ := hpreserves (X + 1) (X * (X + 1))
-    isPFPolynomial_X_add_one
-    (IsPFPolynomial.X_mul isPFPolynomial_X_add_one)
-    interl_P_Q
-  apply not_isPFPolynomial_one_add_two_X_add_two_X_sq
-  change IsPFPolynomial ((X + 1) + X * (X * (X + 1)).derivative) at hpf
-  convert hpf using 1
-  simp only [derivative_mul, derivative_X, derivative_add, mul_one, one_mul, mul_add]
-  ring
-
-private theorem not_preservesOrderedPFPair_of_top_row_theta_x (c d : Letter) :
-    ¬ PreservesOrderedPFPair Letter.theta.linearMap Letter.x.linearMap
-      c.linearMap d.linearMap := by
-  intro hpreserves
-  obtain ⟨hpf, _, _⟩ := hpreserves (X + 1) (X * (X + 1))
-    isPFPolynomial_X_add_one
-    (IsPFPolynomial.X_mul isPFPolynomial_X_add_one)
-    interl_P_Q
-  apply not_isPFPolynomial_X_add_X_sq_add_X_cu
-  change IsPFPolynomial (X * (X + 1).derivative + X * (X * (X + 1))) at hpf
-  convert hpf using 1
-  simp only [derivative_add, derivative_X, derivative_one, mul_one, add_zero]
-  ring
-
 private theorem not_preservesOrderedPFPair_of_bottom_row_one_x (a b : Letter) :
     ¬ PreservesOrderedPFPair a.linearMap b.linearMap Letter.one.linearMap Letter.x.linearMap := by
   intro hpreserves
@@ -209,33 +181,53 @@ private theorem not_preservesOrderedPFPair_of_bottom_row_one_x (a b : Letter) :
   simpa only [Letter.linearMap_one, Letter.linearMap_x, pow_two] using
     (hpreserves 1 X IsPFPolynomial.one isPFPolynomial_X interl_one_X).2.1
 
-private theorem not_preservesOrderedPFPair_of_bottom_row_one_theta (a b : Letter) :
-    ¬ PreservesOrderedPFPair a.linearMap b.linearMap
-      Letter.one.linearMap Letter.theta.linearMap := by
-  intro hpreserves
-  obtain ⟨_, hpf, _⟩ := hpreserves (X + 1) (X * (X + 1))
-    isPFPolynomial_X_add_one
-    (IsPFPolynomial.X_mul isPFPolynomial_X_add_one)
-    interl_P_Q
+/-- A preserver applied to the test pair `X + 1 ≪ X (X + 1)`. -/
+private theorem preserves_P_Q {a b c d : ℝ[X] →ₗ[ℝ] ℝ[X]}
+    (h : PreservesOrderedPFPair a b c d) :
+    IsPFPolynomial (a (X + 1) + b (X * (X + 1))) ∧
+      IsPFPolynomial (c (X + 1) + d (X * (X + 1))) ∧
+      Interl (a (X + 1) + b (X * (X + 1))) (c (X + 1) + d (X * (X + 1))) :=
+  h _ _ isPFPolynomial_X_add_one (IsPFPolynomial.X_mul isPFPolynomial_X_add_one) interl_P_Q
+
+/-- The row `(1, θ)` sends the test pair to `1 + 2 X + 2 X²`, which is not PF. -/
+private theorem not_isPFPolynomial_row_one_theta :
+    ¬ IsPFPolynomial (Letter.one.linearMap (X + 1) + Letter.theta.linearMap (X * (X + 1))) := by
+  intro hpf
   apply not_isPFPolynomial_one_add_two_X_add_two_X_sq
   change IsPFPolynomial ((X + 1) + X * (X * (X + 1)).derivative) at hpf
   convert hpf using 1
   simp only [derivative_mul, derivative_X, derivative_add, mul_one, one_mul, mul_add]
   ring
 
-private theorem not_preservesOrderedPFPair_of_bottom_row_theta_x (a b : Letter) :
-    ¬ PreservesOrderedPFPair a.linearMap b.linearMap
-      Letter.theta.linearMap Letter.x.linearMap := by
-  intro hpreserves
-  obtain ⟨_, hpf, _⟩ := hpreserves (X + 1) (X * (X + 1))
-    isPFPolynomial_X_add_one
-    (IsPFPolynomial.X_mul isPFPolynomial_X_add_one)
-    interl_P_Q
+/-- The row `(θ, X)` sends the test pair to `X + X² + X³`, which is not PF. -/
+private theorem not_isPFPolynomial_row_theta_x :
+    ¬ IsPFPolynomial (Letter.theta.linearMap (X + 1) + Letter.x.linearMap (X * (X + 1))) := by
+  intro hpf
   apply not_isPFPolynomial_X_add_X_sq_add_X_cu
   change IsPFPolynomial (X * (X + 1).derivative + X * (X * (X + 1))) at hpf
   convert hpf using 1
   simp only [derivative_add, derivative_X, derivative_one, mul_one, add_zero]
   ring
+
+private theorem not_preservesOrderedPFPair_of_top_row_one_theta (c d : Letter) :
+    ¬ PreservesOrderedPFPair Letter.one.linearMap Letter.theta.linearMap
+      c.linearMap d.linearMap := fun h =>
+  not_isPFPolynomial_row_one_theta (preserves_P_Q h).1
+
+private theorem not_preservesOrderedPFPair_of_top_row_theta_x (c d : Letter) :
+    ¬ PreservesOrderedPFPair Letter.theta.linearMap Letter.x.linearMap
+      c.linearMap d.linearMap := fun h =>
+  not_isPFPolynomial_row_theta_x (preserves_P_Q h).1
+
+private theorem not_preservesOrderedPFPair_of_bottom_row_one_theta (a b : Letter) :
+    ¬ PreservesOrderedPFPair a.linearMap b.linearMap
+      Letter.one.linearMap Letter.theta.linearMap := fun h =>
+  not_isPFPolynomial_row_one_theta (preserves_P_Q h).2.1
+
+private theorem not_preservesOrderedPFPair_of_bottom_row_theta_x (a b : Letter) :
+    ¬ PreservesOrderedPFPair a.linearMap b.linearMap
+      Letter.theta.linearMap Letter.x.linearMap := fun h =>
+  not_isPFPolynomial_row_theta_x (preserves_P_Q h).2.1
 
 private theorem roots_P : (X + 1 : ℝ[X]).roots = ↑([-1] : List ℝ) := by
   change (X + C 1 : ℝ[X]).roots = _
@@ -267,74 +259,58 @@ private theorem not_interl_X_mul_P_X : ¬ Interl (X * (X + 1)) X := by
     (by norm_num) (by norm_num) roots_X_mul_P roots_X
     (by norm_num [ListInterlaces, ListAlternates])
 
+/-- The columns of a preserver applied to `X + 1`, paired with `0`, interlace. -/
+private theorem interl_columns_X_add_one {a b c d : ℝ[X] →ₗ[ℝ] ℝ[X]}
+    (h : PreservesOrderedPFPair a b c d) :
+    Interl (a (X + 1)) (c (X + 1)) ∧ Interl (b (X + 1)) (d (X + 1)) := by
+  obtain ⟨-, -, h₁⟩ := h (X + 1) 0
+    isPFPolynomial_X_add_one IsPFPolynomial.zero (interl_zero_right (X + 1))
+  obtain ⟨-, -, h₂⟩ := h 0 (X + 1)
+    IsPFPolynomial.zero isPFPolynomial_X_add_one (interl_zero_left (X + 1))
+  simp only [LinearMap.map_zero, add_zero, zero_add] at h₁ h₂
+  exact ⟨h₁, h₂⟩
+
+private theorem not_interl_theta_one :
+    ¬ Interl (Letter.theta.linearMap (X + 1)) (Letter.one.linearMap (X + 1)) := by
+  simpa only [Letter.linearMap_theta, Letter.linearMap_one, RealRooted.theta, derivative_add,
+    derivative_X, derivative_one, add_zero, mul_one] using not_interl_X_X_add_one
+
+private theorem not_interl_x_one :
+    ¬ Interl (Letter.x.linearMap (X + 1)) (Letter.one.linearMap (X + 1)) := by
+  simpa only [Letter.linearMap_x, Letter.linearMap_one] using not_interl_X_mul_P_P
+
+private theorem not_interl_x_theta :
+    ¬ Interl (Letter.x.linearMap (X + 1)) (Letter.theta.linearMap (X + 1)) := by
+  simpa only [Letter.linearMap_x, Letter.linearMap_theta, RealRooted.theta, derivative_add,
+    derivative_X, derivative_one, add_zero, mul_one] using not_interl_X_mul_P_X
+
 private theorem not_preservesOrderedPFPair_of_left_column_theta_one (b d : Letter) :
     ¬ PreservesOrderedPFPair Letter.theta.linearMap b.linearMap
-      Letter.one.linearMap d.linearMap := by
-  intro hpreserves
-  obtain ⟨_, _, hinterl⟩ := hpreserves (X + 1) 0
-    isPFPolynomial_X_add_one IsPFPolynomial.zero (interl_zero_right (X + 1))
-  apply not_interl_X_X_add_one
-  simpa only [Letter.linearMap_theta, Letter.linearMap_one, LinearMap.map_zero,
-    add_zero, RealRooted.theta, derivative_add, derivative_X, derivative_one, mul_one]
-    using hinterl
+      Letter.one.linearMap d.linearMap := fun h =>
+  not_interl_theta_one (interl_columns_X_add_one h).1
 
 private theorem not_preservesOrderedPFPair_of_left_column_x_one (b d : Letter) :
-    ¬ PreservesOrderedPFPair Letter.x.linearMap b.linearMap Letter.one.linearMap d.linearMap := by
-  intro hpreserves
-  obtain ⟨_, _, hinterl⟩ := hpreserves (X + 1) 0
-    isPFPolynomial_X_add_one IsPFPolynomial.zero (interl_zero_right (X + 1))
-  apply not_interl_X_mul_P_P
-  simpa only [Letter.linearMap_x, Letter.linearMap_one, LinearMap.map_zero, add_zero]
-    using hinterl
+    ¬ PreservesOrderedPFPair Letter.x.linearMap b.linearMap Letter.one.linearMap d.linearMap :=
+  fun h => not_interl_x_one (interl_columns_X_add_one h).1
 
 private theorem not_preservesOrderedPFPair_of_left_column_x_theta (b d : Letter) :
     ¬ PreservesOrderedPFPair Letter.x.linearMap b.linearMap
-      Letter.theta.linearMap d.linearMap := by
-  intro hpreserves
-  obtain ⟨_, _, hinterl⟩ := hpreserves (X + 1) 0
-    isPFPolynomial_X_add_one IsPFPolynomial.zero (interl_zero_right (X + 1))
-  apply not_interl_X_mul_P_X
-  simpa only [Letter.linearMap_x, Letter.linearMap_theta, LinearMap.map_zero,
-    add_zero, RealRooted.theta, derivative_add, derivative_X, derivative_one, mul_one]
-    using hinterl
+      Letter.theta.linearMap d.linearMap := fun h =>
+  not_interl_x_theta (interl_columns_X_add_one h).1
 
 private theorem not_preservesOrderedPFPair_of_right_column_theta_one (a c : Letter) :
     ¬ PreservesOrderedPFPair a.linearMap Letter.theta.linearMap
-      c.linearMap Letter.one.linearMap := by
-  intro hpreserves
-  obtain ⟨_, _, hinterl⟩ := hpreserves 0 (X + 1)
-    IsPFPolynomial.zero isPFPolynomial_X_add_one (interl_zero_left (X + 1))
-  apply not_interl_X_X_add_one
-  simpa only [Letter.linearMap_theta, Letter.linearMap_one, LinearMap.map_zero,
-    zero_add, RealRooted.theta, derivative_add, derivative_X, derivative_one, mul_one, add_zero]
-    using hinterl
+      c.linearMap Letter.one.linearMap := fun h =>
+  not_interl_theta_one (interl_columns_X_add_one h).2
 
 private theorem not_preservesOrderedPFPair_of_right_column_x_one (a c : Letter) :
-    ¬ PreservesOrderedPFPair a.linearMap Letter.x.linearMap c.linearMap Letter.one.linearMap := by
-  intro hpreserves
-  obtain ⟨_, _, hinterl⟩ := hpreserves 0 (X + 1)
-    IsPFPolynomial.zero isPFPolynomial_X_add_one (interl_zero_left (X + 1))
-  apply not_interl_X_mul_P_P
-  simpa only [Letter.linearMap_x, Letter.linearMap_one, LinearMap.map_zero, zero_add]
-    using hinterl
+    ¬ PreservesOrderedPFPair a.linearMap Letter.x.linearMap c.linearMap Letter.one.linearMap :=
+  fun h => not_interl_x_one (interl_columns_X_add_one h).2
 
 private theorem not_preservesOrderedPFPair_of_right_column_x_theta (a c : Letter) :
     ¬ PreservesOrderedPFPair a.linearMap Letter.x.linearMap
-      c.linearMap Letter.theta.linearMap := by
-  intro hpreserves
-  obtain ⟨_, _, hinterl⟩ := hpreserves 0 (X + 1)
-    IsPFPolynomial.zero isPFPolynomial_X_add_one (interl_zero_left (X + 1))
-  apply not_interl_X_mul_P_X
-  simpa only [Letter.linearMap_x, Letter.linearMap_theta, LinearMap.map_zero,
-    zero_add, RealRooted.theta, derivative_add, derivative_X, derivative_one, mul_one, add_zero]
-    using hinterl
-
-/-- Outputs of an ordered-PF-pair preserver on the inputs `X + 1 ≪ X * (X + 1)`. -/
-private theorem interl_of_preserves {a b c d : ℝ[X] →ₗ[ℝ] ℝ[X]}
-    (h : PreservesOrderedPFPair a b c d) :
-    Interl (a (X + 1) + b (X * (X + 1))) (c (X + 1) + d (X * (X + 1))) :=
-  (h _ _ isPFPolynomial_X_add_one (IsPFPolynomial.X_mul isPFPolynomial_X_add_one)
-    interl_P_Q).2.2
+      c.linearMap Letter.theta.linearMap := fun h =>
+  not_interl_x_theta (interl_columns_X_add_one h).2
 
 /-- The first exceptional Ferrers block in the table does not preserve ordered
 PF pairs. -/
@@ -343,7 +319,7 @@ private theorem not_preservesOrderedPFPair_one_one_theta_one :
       Letter.theta.linearMap Letter.one.linearMap := by
   intro hpreserves
   apply not_interl_square_P_X_mul_X_add_two
-  convert interl_of_preserves hpreserves using 1 <;>
+  convert (preserves_P_Q hpreserves).2.2 using 1 <;>
     simp only [Letter.linearMap_one, Letter.linearMap_theta, RealRooted.theta, derivative_add,
       derivative_X, derivative_one] <;> ring
 
@@ -451,7 +427,7 @@ private theorem not_preservesOrderedPFPair_one_one_x_theta :
       Letter.x.linearMap Letter.theta.linearMap := by
   intro hpreserves
   apply not_interl_square_P_X_mul_three_X_add_two
-  convert interl_of_preserves hpreserves using 1 <;>
+  convert (preserves_P_Q hpreserves).2.2 using 1 <;>
     simp only [Letter.linearMap_one, Letter.linearMap_theta, Letter.linearMap_x, RealRooted.theta,
       derivative_mul, derivative_add, derivative_X, derivative_one] <;> ring
 
@@ -476,7 +452,7 @@ private theorem not_preservesOrderedPFPair_theta_one_x_x :
       Letter.x.linearMap Letter.x.linearMap := by
   intro hpreserves
   apply not_interl_X_mul_X_add_two_X_mul_square_P
-  convert interl_of_preserves hpreserves using 1 <;>
+  convert (preserves_P_Q hpreserves).2.2 using 1 <;>
     simp only [Letter.linearMap_one, Letter.linearMap_theta, Letter.linearMap_x, RealRooted.theta,
       derivative_add, derivative_X, derivative_one] <;> ring
 
@@ -501,7 +477,7 @@ private theorem not_preservesOrderedPFPair_x_theta_x_x :
       Letter.x.linearMap Letter.x.linearMap := by
   intro hpreserves
   apply not_interl_X_mul_three_X_add_two_X_mul_square_P
-  convert interl_of_preserves hpreserves using 1 <;>
+  convert (preserves_P_Q hpreserves).2.2 using 1 <;>
     simp only [Letter.linearMap_theta, Letter.linearMap_x, RealRooted.theta, derivative_mul,
       derivative_add, derivative_X, derivative_one] <;> ring
 

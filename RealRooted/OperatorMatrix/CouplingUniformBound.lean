@@ -155,17 +155,6 @@ theorem couplingRayCriterion_of_uniform_bound {a b j k θ₀ θ₂ w : ℝ} (ha 
           (le_max_left _ _))) (by ring) (by ring)).imp
       (fun h => by linarith) fun h => (sub_sq_comm _ _).trans_le h
 
-/-- A positive rescaling of one scalar side of the ray test can be cancelled. -/
-private theorem raySide_of_pos_rescaling {p h w t : ℝ} (ht : 0 < t)
-    (hp : 0 ≤ p * t ∨ (p * t) ^ 2 ≤ 4 * w * t * (h * t)) :
-    0 ≤ p ∨ p ^ 2 ≤ 4 * w * h := by
-  rcases hp with hp | hp
-  · left
-    exact nonneg_of_mul_nonneg_left hp ht
-  · right
-    have hmul : t ^ 2 * p ^ 2 ≤ t ^ 2 * (4 * w * h) := by convert hp using 1 <;> ring
-    exact le_of_mul_le_mul_left hmul (sq_pos_of_pos ht)
-
 /-- The two scalar disjunctions are the interval-distance bound. -/
 private theorem scalar_criterion_iff_distance {c h w : ℝ} (hw : 0 ≤ w) (hh : 0 < h) :
     ((0 ≤ c ∨ c ^ 2 ≤ 4 * w * h) ∧ (c ≤ h ∨ (h - c) ^ 2 ≤ 4 * w * h)) ↔
@@ -191,20 +180,6 @@ theorem uniform_bound_le_of_couplingRayCriterion {a b j k θ₀ θ₂ w : ℝ} (
       sub_nonneg.mp id⟩
 
 /-! ### Necessity of the endpoint inequalities -/
-
-/-- Inverting the positive parameter exchanges the constant and quadratic terms. -/
-private theorem QuadraticRaySide.reverse {j₀ j₁ j₂ p₀ p₁ p₂ w : ℝ}
-    (h : QuadraticRaySide j₀ j₁ j₂ p₀ p₁ p₂ w) :
-    QuadraticRaySide j₂ j₁ j₀ p₂ p₁ p₀ w := by
-  intro t ht
-  have rev (a b c : ℝ) : c + b * t + a * t ^ 2 = t ^ 2 * (a + b * t⁻¹ + c * t⁻¹ ^ 2) := by
-    field_simp
-    ring
-  rw [rev p₀ p₁ p₂, rev j₀ j₁ j₂]
-  refine (h t⁻¹ (inv_pos.mpr ht)).imp (mul_nonneg (sq_nonneg t)) fun hp => ?_
-  rw [mul_pow]
-  refine (mul_le_mul_of_nonneg_left hp (sq_nonneg _)).trans_eq ?_
-  field_simp
 
 /-- A one-sided quadratic ray test forces a nonnegative constant term: near `t = 0` the
 quadratic bound tends to zero. -/
@@ -521,37 +496,9 @@ theorem tendsto_leastCoupling_sub_atBot {a b j θ₀ θ₂ : ℝ} (ha : 0 < a) (
 
 /-! ### Zero coupling -/
 
-/-- Elimination of a positive scalar from a quadratic with nonnegative end coefficients. -/
-private theorem quadratic_nonneg_pos_iff {A B C₀ : ℝ} (hA : 0 ≤ A) (hC : 0 ≤ C₀) :
-    (∀ r : ℝ, 0 < r → 0 ≤ A + B * r + C₀ * r ^ 2) ↔
-      0 ≤ B ∨ B ^ 2 ≤ 4 * A * C₀ := by
-  refine ⟨fun h => (le_or_gt 0 B).imp_right fun hB => ?_, ?_⟩
-  · have hd := discrim_le_zero (a := C₀) (b := B) (c := A) fun r => by
-      rcases lt_or_ge 0 r with hr | hr
-      · nlinarith [h r hr]
-      · nlinarith [mul_nonneg hC (sq_nonneg r), mul_nonneg_of_nonpos_of_nonpos hB.le hr]
-    dsimp [discrim] at hd
-    nlinarith
-  · rintro (hB | hB) r hr
-    · positivity
-    · have hd : discrim C₀ B A ≤ 0 := by
-        dsimp [discrim]
-        nlinarith
-      nlinarith [Quadratic.nonneg_of_nonneg_of_discrim_nonpos hC hA hd r]
-
 private theorem lower_sqrt_iff_square {A C₀ s : ℝ} (hA : 0 ≤ A) (hC : 0 ≤ C₀) :
     -2 * √(A * C₀) ≤ s ↔ 0 ≤ s ∨ s ^ 2 ≤ 4 * A * C₀ := by
-  have hsqrt : 0 ≤ √(A * C₀) := Real.sqrt_nonneg _
-  have hsqrt_sq : √(A * C₀) ^ 2 = A * C₀ := Real.sq_sqrt (mul_nonneg hA hC)
-  constructor
-  · intro h
-    by_cases hs : 0 ≤ s
-    · exact Or.inl hs
-    · right
-      nlinarith
-  · rintro (hs | hs)
-    · nlinarith
-    · nlinarith
+  rw [neg_two_mul_sqrt_le_iff (mul_nonneg hA hC), mul_assoc]
 
 /-- The zero-coupling criterion (5) of issue #2150: under the endpoint inequalities, the ray
 criterion holds with `w = 0` exactly when `-2 √(s₀ s₂) ≤ s₁ ≤ j₁ + 2 √((j₀ - s₀) (j₂ - s₂))`,
@@ -567,8 +514,8 @@ theorem couplingRayCriterion_zero_iff {j₀ j₁ j₂ s₀ s₁ s₂ : ℝ} (hs�
       0 ≤ (j₀ - s₀) + (j₁ - s₁) * t + (j₂ - s₂) * t ^ 2 :=
     ⟨fun h => by linarith, fun h => by linarith⟩
   simp only [h2]
-  rw [quadratic_nonneg_pos_iff hs₀ hs₂,
-    quadratic_nonneg_pos_iff (sub_nonneg.2 hs₀j) (sub_nonneg.2 hs₂j),
+  rw [forall_pos_quadratic_nonneg_iff hs₀ hs₂,
+    forall_pos_quadratic_nonneg_iff (sub_nonneg.2 hs₀j) (sub_nonneg.2 hs₂j),
     ← lower_sqrt_iff_square hs₀ hs₂,
     ← lower_sqrt_iff_square (sub_nonneg.2 hs₀j) (sub_nonneg.2 hs₂j)]
   exact and_congr Iff.rfl ⟨fun h => by linarith, fun h => by linarith⟩

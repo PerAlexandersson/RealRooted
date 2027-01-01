@@ -124,20 +124,6 @@ private theorem isBigO_of_eventually_not {l : Filter ℝ} {a b j θ₀ θ₂ c :
       _ = 2 * |c| * |k|⁻¹ * M k := by ring
   linarith
 
-/-- The interval distance to the right of the interval (copied from
-`CouplingCapAsymptotic`, where it is private). -/
-private theorem couplingIntervalDistance_of_le {c h : ℝ} (hc : h ≤ c) (hh : 0 ≤ h) :
-    couplingIntervalDistance c h = c - h := by
-  unfold couplingIntervalDistance
-  rw [max_eq_right (show -c ≤ c - h by linarith), max_eq_right (sub_nonneg.2 hc)]
-
-/-- The interval distance to the left of the interval (copied from `CouplingCapAsymptotic`,
-where it is private). -/
-private theorem couplingIntervalDistance_of_nonpos {c h : ℝ} (hc : c ≤ 0) (hh : 0 ≤ h) :
-    couplingIntervalDistance c h = -c := by
-  unfold couplingIntervalDistance
-  rw [max_eq_left (show c - h ≤ -c by linarith), max_eq_right (neg_nonneg.2 hc)]
-
 /-- The rate `O(|k|⁻¹)` in the sharpness (2) of issue #2150, tail `k → +∞`:
 `W(k) - D(k) - eta = O(k⁻¹)`. -/
 theorem isBigO_leastCoupling_sub_atTop {a b j θ₀ θ₂ : ℝ} (ha : 0 < a) (hb : 0 < b)

@@ -67,19 +67,6 @@ private lemma exists_quadraticDifferentialOrbit (ρ γ : ℝ) :
     ∃ P : ℕ → ℝ[X], IsQuadraticDifferentialOrbit P ρ γ :=
   ⟨fun n => (rhoGammaOperator ρ γ)^[n] 1, rfl, fun _ => Function.iterate_succ_apply' _ _ _⟩
 
-/-- `m_k = (-1) ^ k μ_k`, recovered from the public polynomial-growth statements. -/
-private lemma quadraticOrbitLimitMoment_eq (ρ : ℝ) (k : ℕ) :
-    quadraticOrbitLimitMoment ρ k = (-1) ^ k * quadraticOrbitLimitNewtonSum ρ k := by
-  obtain ⟨P, hP⟩ := exists_quadraticDifferentialOrbit ρ 0
-  obtain ⟨Q, -, hQc, hQ⟩ := hP.exists_newtonSum_eq_eval k
-  obtain ⟨R, -, hRc, hR⟩ := hP.exists_signedNewtonSum_eq_eval k
-  have h : R = C ((-1) ^ k) * Q := by
-    refine Polynomial.eq_of_infinite_eval_eq _ _
-      ((Set.infinite_range_of_injective Nat.cast_injective).mono ?_)
-    rintro _ ⟨n, rfl⟩
-    simp only [Set.mem_ofPred_eq, eval_mul, eval_C, ← hR n, ← hQ n]
-  rw [← hRc, ← hQc, h, coeff_C_mul]
-
 /-- The zeroth limiting moment is `m₀ = 1`. -/
 theorem quadraticOrbitLimitMoment_zero (ρ : ℝ) : quadraticOrbitLimitMoment ρ 0 = 1 := by
   rw [quadraticOrbitLimitMoment_eq, quadraticOrbitLimitNewtonSum_zero, pow_zero, one_mul]

@@ -330,104 +330,11 @@ private lemma complexInverse_ne_of_le {ρ : ℝ} (hρ : 2 < ρ) {g : ℝ}
     linarith [div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg
       (mul_pos (sub_pos.2 hgp) (sub_pos.2 hgm)) (sub_neg.2 hlog)) hκ]
 
-/-- The first positive critical point `a` of `φ` on `[0, r₋)`: `φ' > 0` on `[0, a)`,
-`φ' < 0` on `(a, r₋)` and `φ a = 1 / b(ρ)`.  The first two items and the last are the
-computation of `radius_gt_two` in `QuadraticOrbitEndpoint`. -/
-private lemma critical_data {ρ : ℝ} (hρ : 2 < ρ) :
-    ∃ a, 0 < a ∧ a < (ρ - √(ρ ^ 2 - 4)) / 2 ∧
-      (∀ x ∈ Ico 0 a, 0 < (2 * x - ρ) * edgeH ρ x + 1) ∧
-      (∀ x ∈ Ioo a ((ρ - √(ρ ^ 2 - 4)) / 2), (2 * x - ρ) * edgeH ρ x + 1 < 0) ∧
-      phi ρ (edgeH ρ) a = (quadraticOrbitEndpoint ρ)⁻¹ := by
-  obtain ⟨hκ, -, -⟩ := sqrt_facts hρ
-  obtain ⟨hw1, -⟩ := quadraticOrbitEdgeParam_spec hρ
-  have hwρ := edgeParam_lt hρ
-  have hFw := edgeF_edgeParam hρ
-  set κ := √(ρ ^ 2 - 4) with hκdef
-  set w := quadraticOrbitEdgeParam ρ with hwdef
-  set η := Real.arcosh (ρ / 2) with hηdef
-  set a := (ρ - κ * w) / 2 with hadef
-  have hva : (ρ - 2 * a) / κ = w := by
-    rw [hadef]
-    field_simp
-    ring
-  have ha0 : 0 < a := by
-    have := (lt_div_iff₀ hκ).1 hwρ
-    rw [hadef]
-    linarith
-  have har : a < (ρ - κ) / 2 := by
-    rw [hadef]
-    nlinarith
-  have hcrit : (2 * a - ρ) * edgeH ρ a + 1 = 0 := by
-    have h := edgeH_deriv_eq hρ a
-    rw [← hκdef, hva, ← hηdef] at h
-    have hL : logRatio w - 2 * η = w⁻¹ := by
-      have h' := hFw
-      rw [edgeF, mul_inv] at h'
-      linarith
-    rw [h, hL, mul_inv_cancel₀ (by linarith), sub_self]
-  have hpos : ∀ x ∈ Ico 0 a, 0 < (2 * x - ρ) * edgeH ρ x + 1 := by
-    intro x hx
-    have h := edgeH_deriv_eq hρ x
-    rw [← hκdef] at h
-    rw [h]
-    set v := (ρ - 2 * x) / κ with hvdef
-    have hvw : w < v := by
-      rw [hvdef, lt_div_iff₀ hκ]
-      linarith [hx.2]
-    have hF := strictAntiOn_edgeF hw1 (hw1.trans hvw) hvw
-    rw [hFw, edgeF] at hF
-    have hv0 : 0 < v := by linarith
-    have h2v : (2 * v)⁻¹ = v⁻¹ / 2 := by
-      rw [mul_inv]
-      ring
-    have hlt : logRatio v - 2 * η < v⁻¹ := by linarith
-    have : v * (logRatio v - 2 * η) < 1 := by
-      calc v * (logRatio v - 2 * η) < v * v⁻¹ := mul_lt_mul_of_pos_left hlt hv0
-        _ = 1 := mul_inv_cancel₀ hv0.ne'
-    linarith
-  have hneg : ∀ x ∈ Ioo a ((ρ - κ) / 2), (2 * x - ρ) * edgeH ρ x + 1 < 0 := by
-    intro x hx
-    have h := edgeH_deriv_eq hρ x
-    rw [← hκdef] at h
-    rw [h]
-    set v := (ρ - 2 * x) / κ with hvdef
-    have hvw : v < w := by
-      rw [hvdef, div_lt_iff₀ hκ]
-      linarith [hx.1]
-    have hv1 : 1 < v := by
-      rw [hvdef, one_lt_div hκ]
-      linarith [hx.2]
-    have hF := strictAntiOn_edgeF hv1 hw1 hvw
-    rw [hFw, edgeF] at hF
-    have hv0 : 0 < v := by linarith
-    have h2v : (2 * v)⁻¹ = v⁻¹ / 2 := by
-      rw [mul_inv]
-      ring
-    have hgt : v⁻¹ < logRatio v - 2 * η := by linarith
-    have : 1 < v * (logRatio v - 2 * η) := by
-      calc 1 = v * v⁻¹ := (mul_inv_cancel₀ hv0.ne').symm
-        _ < v * (logRatio v - 2 * η) := mul_lt_mul_of_pos_left hgt hv0
-    linarith
-  have hφ : phi ρ (edgeH ρ) a = (quadraticOrbitEndpoint ρ)⁻¹ := by
-    have hHa : edgeH ρ a = (κ * w)⁻¹ := by
-      have h2a : 2 * a - ρ = -(κ * w) := by
-        rw [hadef]
-        ring
-      rw [h2a] at hcrit
-      exact eq_inv_of_mul_eq_one_left (by linear_combination -hcrit)
-    have hq := q_eq hρ a
-    rw [← hκdef, hva] at hq
-    rw [quadraticOrbitEndpoint_of_two_lt hρ, ← hκdef, ← hwdef, phi, hHa, hq]
-    have hw0 : w ≠ 0 := by linarith
-    have hw2 : w ^ 2 - 1 ≠ 0 := by nlinarith
-    field_simp
-  exact ⟨a, ha0, har, hpos, hneg, hφ⟩
-
 /-- **`φ < 1 / y` on `(-∞, r₋)` for `0 < y < b(ρ)`.**  `φ` is negative on `(-∞, 0)` and
 bounded by its critical value `φ(a) = 1 / b(ρ)` on `[0, r₋)`. -/
 private lemma phi_lt_inv {ρ : ℝ} (hρ : 2 < ρ) {x y : ℝ} (hx : x < (ρ - √(ρ ^ 2 - 4)) / 2)
     (hy0 : 0 < y) (hyb : y < quadraticOrbitEndpoint ρ) : phi ρ (edgeH ρ) x < y⁻¹ := by
-  obtain ⟨a, ha0, har, hpos, hneg, hφa⟩ := critical_data hρ
+  obtain ⟨a, -, ha0, har, hpos, -, hneg, hφa, -⟩ := critical_data hρ
   obtain ⟨hm, -, -⟩ := rootFacts hρ
   have hH := isPrimitive_edgeH hρ
   rcases lt_or_ge x 0 with hx0 | hx0
@@ -501,7 +408,7 @@ theorem quadraticOrbitComplexInverse_cauchyTransform {ρ : ℝ} (hρ : 2 < ρ) {
     [IsProbabilityMeasure μ] (hsupp : μ (Icc 0 (quadraticOrbitEndpoint ρ))ᶜ = 0)
     (hmom : ∀ k : ℕ, ∫ x, x ^ k ∂μ = quadraticOrbitLimitMoment ρ k) {z : ℂ} (hz : 0 < z.im) :
     quadraticOrbitComplexInverse ρ (cauchyTransform μ z) = z⁻¹ := by
-  obtain ⟨a, ha0, har, hpos, -, hφa⟩ := critical_data hρ
+  obtain ⟨a, -, ha0, har, hpos, -, -, hφa, -⟩ := critical_data hρ
   have hH := isPrimitive_edgeH hρ
   have hb := quadraticOrbitEndpoint_pos hρ.le
   have hμ := IsProbabilityMeasure.ne_zero μ

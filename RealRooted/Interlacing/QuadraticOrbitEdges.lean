@@ -119,7 +119,7 @@ theorem quadraticOrbitLowerEdgeConst_pos {ρ : ℝ} (hρ : 2 < ρ) :
 
 /-! ### The critical point -/
 
-/-- The explicit critical point `a = (ρ - κ w) / 2` is the one of `critical_data`, with
+/-- The explicit critical point `a = (ρ - κ w) / 2` of `critical_data`, with
 `H(a) = 1 / (κ w)`. -/
 private lemma critical_point {ρ : ℝ} (hρ : 2 < ρ) :
     0 < quadraticOrbitCriticalPoint ρ ∧
@@ -129,44 +129,8 @@ private lemma critical_point {ρ : ℝ} (hρ : 2 < ρ) :
       phi ρ (edgeH ρ) (quadraticOrbitCriticalPoint ρ) = (quadraticOrbitEndpoint ρ)⁻¹ ∧
       edgeH ρ (quadraticOrbitCriticalPoint ρ) =
         (√(ρ ^ 2 - 4) * quadraticOrbitEdgeParam ρ)⁻¹ := by
-  obtain ⟨hκ, -, -⟩ := sqrt_facts hρ
-  obtain ⟨hw1, -⟩ := quadraticOrbitEdgeParam_spec hρ
-  have hwρ := edgeParam_lt hρ
-  have hFw := edgeF_edgeParam hρ
-  obtain ⟨a', -, -, hpos, hneg, hφ⟩ := critical_data hρ
-  set κ := √(ρ ^ 2 - 4) with hκdef
-  set w := quadraticOrbitEdgeParam ρ with hwdef
-  set a := quadraticOrbitCriticalPoint ρ with hadef
-  have hva : (ρ - 2 * a) / κ = w := by
-    rw [hadef, quadraticOrbitCriticalPoint]
-    field_simp
-    ring
-  have ha0 : 0 < a := by
-    have := (lt_div_iff₀ hκ).1 hwρ
-    rw [hadef, quadraticOrbitCriticalPoint]
-    linarith
-  have har : a < (ρ - κ) / 2 := by
-    rw [hadef, quadraticOrbitCriticalPoint]
-    nlinarith
-  have hcrit : (2 * a - ρ) * edgeH ρ a + 1 = 0 := by
-    have h := edgeH_deriv_eq hρ a
-    rw [← hκdef, hva] at h
-    have hL : logRatio w - 2 * Real.arcosh (ρ / 2) = w⁻¹ := by
-      have h' := hFw
-      rw [edgeF, mul_inv] at h'
-      linarith
-    rw [h, hL, mul_inv_cancel₀ (by linarith), sub_self]
-  have haa : a = a' := by
-    rcases lt_trichotomy a a' with h | h | h
-    · exact absurd hcrit (hpos a ⟨ha0.le, h⟩).ne'
-    · exact h
-    · exact absurd hcrit (hneg a ⟨h, har⟩).ne
-  refine ⟨ha0, har, haa ▸ hpos, hcrit, haa ▸ hφ, ?_⟩
-  have h2a : 2 * a - ρ = -(κ * w) := by
-    rw [hadef, quadraticOrbitCriticalPoint]
-    ring
-  rw [h2a] at hcrit
-  exact eq_inv_of_mul_eq_one_left (by linear_combination -hcrit)
+  obtain ⟨a, rfl, ha0, har, hpos, hcrit, -, hφ, hHa⟩ := critical_data hρ
+  exact ⟨ha0, har, hpos, hcrit, hφ, hHa⟩
 
 /-- **`φ''(a) = -2 A` (issue #2114, §4).**  The derivative `φ'(x) = (2 x - ρ) H(x) + 1` of
 `φ = q H` has derivative `-2 A` at the critical point `a`. -/

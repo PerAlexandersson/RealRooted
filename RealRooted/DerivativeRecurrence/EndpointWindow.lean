@@ -1,6 +1,6 @@
 module
 
-public import RealRooted.DerivativeRecurrence.RootWindow
+import RealRooted.DerivativeRecurrence.RootWindow
 import RealRooted.Basic.AffineInterlacing
 import RealRooted.Interlacing.NegativeRoots
 import RealRooted.DerivativeRecurrence.Interlacing
@@ -151,42 +151,6 @@ theorem roots_ge_iff_neg_one_pow_mul_eval_nonneg_of_interlaces (hinter : Interla
         hFL) t ht |>.le
 
 end Endpoint
-
-section Sequence
-
-variable {P A B : ℕ → ℝ[X]} {D₀ : ℕ}
-
-/-- Interlacing for a derivative recurrence with a window callback that may use the
-newly proved interlacing relation before placing the next row in its window. -/
-theorem derivativeRecurrence_interlaces_of_endpoint_windows (W : ℕ → ℝ → Prop)
-    (hrec : ∀ n, P (n + 1) = A n * (P n).derivative + B n * P n)
-    (hdeg : ∀ n, (P n).natDegree = D₀ + n) (hpos : ∀ n, 0 < (P n).leadingCoeff)
-    (hA : ∀ n x, W n x → (A n).eval x ≤ 0)
-    (hW : ∀ n, (P n).Splits → (∀ t ∈ (P n).roots, W n t) →
-      Interlaces (P n) (P (n + 1)) → ∀ t ∈ (P (n + 1)).roots, W (n + 1) t)
-    (h0 : (P 0).Splits) (hW0 : ∀ t ∈ (P 0).roots, W 0 t)
-    (h01 : D₀ = 0 → Interlaces (P 0) (P 1)) :
-    ∀ n, Interlaces (P n) (P (n + 1)) := by
-  have hroot : ∀ n, (∀ t ∈ (P n).roots, W n t) → ∀ r, (P n).IsRoot r →
-      (A n).eval r ≤ 0 := fun n hw r hr => hA n r (hw r
-        ((mem_roots (leadingCoeff_ne_zero.mp (hpos n).ne')).mpr hr))
-  have key : ∀ n, (P n).Splits ∧ (∀ t ∈ (P n).roots, W n t) ∧
-      Interlaces (P n) (P (n + 1)) := by
-    intro n
-    induction n with
-    | zero =>
-        refine ⟨h0, hW0, ?_⟩
-        rcases Nat.eq_zero_or_pos D₀ with hD | hD
-        · exact h01 hD
-        · exact derivativeRecurrence_interlaces_step hrec hdeg hpos 0 (hroot 0 hW0) h0 (by lia)
-    | succ n ih =>
-        obtain ⟨hs, hw, hi⟩ := ih
-        have hw' := hW n hs hw hi
-        exact ⟨hi.1.2, hw', derivativeRecurrence_interlaces_step hrec hdeg hpos (n + 1)
-          (hroot (n + 1) hw') hi.1.2 (by lia)⟩
-  exact fun n => (key n).2.2
-
-end Sequence
 
 end RealRooted
 
