@@ -196,15 +196,12 @@ theorem residueDerivative_apply_last (hr : 0 < r) (v : Fin r → K[X]) :
     residueDerivative hr v ⟨r - 1, by lia⟩ = C (r : K) * (v ⟨0, hr⟩).derivative := by
   ext n
   change (((veroneseRecompose r v).derivative).veroneseSection r (r - 1)).coeff n = _
-  rw [coeff_veroneseSection hr, coeff_derivative, coeff_C_mul, coeff_derivative]
-  have hn : r - 1 + r * n + 1 = 0 + r * (n + 1) := by lia
-  simp only [hn]
   have hv := congrArg (fun p : K[X] => p.coeff (n + 1))
     (veroneseSection_veroneseRecompose hr v ⟨0, hr⟩)
   rw [coeff_veroneseSection hr] at hv
-  rw [hv]
-  push_cast
-  rw [Nat.cast_sub (by lia : 1 ≤ r), Nat.cast_one]
+  rw [coeff_veroneseSection hr, coeff_derivative, coeff_C_mul, coeff_derivative,
+    show r - 1 + r * n + 1 = 0 + r * (n + 1) by lia, hv]
+  push_cast [Nat.cast_sub (show 1 ≤ r by lia)]
   ring
 
 end RealRooted.Veronese

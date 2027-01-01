@@ -241,13 +241,8 @@ private theorem quarticDiscr_X_sub_C_mul (r c0 c1 c2 c3 : ℝ) :
       (c3 * r ^ 3 + c2 * r ^ 2 + c1 * r + c0) ^ 2 *
         cubicDiscr (C c3 * X ^ 3 + C c2 * X ^ 2 + C c1 * X + C c0) := by
   rw [cubicDiscr_of_coeffs]
-  have h : (X - C r) * (C c3 * X ^ 3 + C c2 * X ^ 2 + C c1 * X + C c0) =
-      C c3 * X ^ 4 + C (c2 - r * c3) * X ^ 3 + C (c1 - r * c2) * X ^ 2 +
-        C (c0 - r * c1) * X + C (-(r * c0)) := by
-    simp only [map_sub, map_mul, map_neg]
-    ring
-  rw [h]
-  simp only [quarticDiscr, coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C]
+  simp only [quarticDiscr, sub_mul, coeff_sub, coeff_X_mul, coeff_X_mul_zero, coeff_C_mul,
+    coeff_add, coeff_X_pow, coeff_X, coeff_C]
   norm_num
   ring
 

@@ -85,17 +85,14 @@ private theorem rootSquareSum_mul {A B : ℝ[X]} (hA : A ≠ 0) (hB : B ≠ 0) :
 private theorem rootSquareSum_le (Q : ℝ[X])
     (hdisk : ∀ z : ℂ, (Q.map (algebraMap ℝ ℂ)).eval z = 0 →
       Complex.normSq z ≤ 25 / 16) : rootSquareSum Q ≤ (25 / 16 : ℝ) * Q.natDegree := by
-  by_cases hQ : Q = 0
-  · simp [hQ, rootSquareSum]
-  · have hh := Multiset.sum_le_card_nsmul
-      (((Q.map (algebraMap ℝ ℂ)).roots).map fun z => (z ^ 2).re) (25 / 16 : ℝ) (by
-        intro x hx
-        obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.mp hx
-        have he := hdisk z ((mem_roots (Polynomial.map_ne_zero hQ)).mp hz)
-        simp only [Complex.normSq_apply, pow_two, Complex.mul_re] at he ⊢
-        nlinarith [sq_nonneg z.im])
-    simpa only [rootSquareSum, Multiset.card_map, nsmul_eq_mul,
-      ← (IsAlgClosed.splits _).natDegree_eq_card_roots, natDegree_map, mul_comm] using hh
+  have hh := Multiset.sum_le_card_nsmul
+    (((Q.map (algebraMap ℝ ℂ)).roots).map fun z => (z ^ 2).re) (25 / 16 : ℝ)
+    (Multiset.forall_mem_map_iff.mpr fun z hz => by
+      have he := hdisk z (mem_roots'.mp hz).2
+      simp only [Complex.normSq_apply, pow_two, Complex.mul_re] at he ⊢
+      nlinarith [sq_nonneg z.im])
+  simpa only [rootSquareSum, Multiset.card_map, nsmul_eq_mul,
+    ← (IsAlgClosed.splits _).natDegree_eq_card_roots, natDegree_map, mul_comm] using hh
 
 private def rootPair (z : ℂ) : ℝ[X] :=
   X ^ 2 - C (2 * z.re) * X + C (‖z‖ ^ 2)

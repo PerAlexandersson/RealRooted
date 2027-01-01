@@ -237,13 +237,7 @@ private theorem reverse_moment {U : ℕ → ℕ → ℝ⟦X⟧}
     (s : ℝ) (eps : ℕ → ℝ) (n : ℕ) :
     U n 0 * momentStep s (eps n) (unitRatio U n 0) (unitRatio U n 1) (unitRatio U n 2)
       = finiteMomentNumerator s (eps n) (U n 1) (U n 2) (U n 3) := by
-  have h0 := unit_tel hc n 0
-  have h1 := unit_tel hc n 1
-  have h2 := unit_tel hc n 2
-  change U n 0 * unitRatio U n 0 = U n 1 at h0
-  change U n 1 * unitRatio U n 1 = U n 2 at h1
-  change U n 2 * unitRatio U n 2 = U n 3 at h2
-  rw [← h2, ← h1, ← h0]
+  rw [← unit_tel hc n 2, ← unit_tel hc n 1, ← unit_tel hc n 0]
   unfold momentStep finiteMomentNumerator
   ring
 

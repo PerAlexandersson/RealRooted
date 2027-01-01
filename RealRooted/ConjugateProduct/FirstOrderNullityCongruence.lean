@@ -66,12 +66,9 @@ theorem rootMultiplicity_det_conjTranspose_mul_mul
       G.det.rootMultiplicity r := by
   have hdet (A : Matrix ι ι ℂ) : (A.map Polynomial.C).det = Polynomial.C A.det :=
     (RingHom.map_det Polynomial.C A).symm
-  have hUdet : U.det ≠ 0 := isUnit_iff_ne_zero.mp ((isUnit_iff_isUnit_det U).mp hU)
-  have hstar : Uᴴ.det ≠ 0 := by
-    rw [det_conjTranspose]
-    exact star_ne_zero.mpr hUdet
-  rw [det_mul, det_mul, hdet, hdet]
-  rw [mul_comm (Polynomial.C Uᴴ.det * G.det), ← mul_assoc, ← Polynomial.C_mul]
-  exact Polynomial.rootMultiplicity_C_mul (mul_ne_zero hUdet hstar)
+  rw [det_mul, det_mul, hdet, hdet, mul_comm (Polynomial.C Uᴴ.det * G.det), ← mul_assoc,
+    ← Polynomial.C_mul]
+  exact Polynomial.rootMultiplicity_C_mul (mul_ne_zero ((isUnit_iff_isUnit_det U).mp hU).ne_zero
+    ((isUnit_iff_isUnit_det _).mp hU.star).ne_zero)
 
 end Matrix

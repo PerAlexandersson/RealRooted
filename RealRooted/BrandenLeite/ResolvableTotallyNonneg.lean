@@ -107,14 +107,11 @@ theorem restoreAux_isTotallyNonneg (N k t : ℕ) (hk : k < N)
       (resolution.coefficientStage N (k + 1))) :
     Matrix.IsTotallyNonneg (resolution.restoreAux N k t) := by
   induction t with
-  | zero =>
-      simpa only [restoreAux_zero] using hstage
+  | zero => simpa only [restoreAux_zero] using hstage
   | succ t ih =>
-      have hktN : k + t < N := by lia
-      rw [resolution.restoreAux_succ_of_lt N k t hktN]
-      exact ((ih (by lia)).toRect.whitneyRestoreFirst_nonneg
-        (⟨k + t, hktN⟩ : Fin N) (resolution.lambda (k + t) k)
-        (resolution.lambda_nonneg (k + t) k (by lia))).toSquare
+      rw [resolution.restoreAux_succ_of_lt N k t (by lia)]
+      exact ((ih (by lia)).toRect.whitneyRestoreFirst_nonneg ⟨k + t, by lia⟩
+        (resolution.lambda (k + t) k) (resolution.lambda_nonneg _ _ (by lia))).toSquare
 
 theorem coefficientStage_isTotallyNonneg (N k : ℕ) (hk : k ≤ N) :
     Matrix.IsTotallyNonneg (resolution.coefficientStage N k) := by

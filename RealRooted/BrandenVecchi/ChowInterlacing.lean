@@ -215,16 +215,9 @@ theorem reflect_X_mul_chowS_add_self {n : ℕ} {g : ℝ[X]}
     (hdegree : g.natDegree ≤ n) :
     (X * chowS n g + g).reflect n = X * chowS n g + g := by
   have hq : X * chowS n g + g = chowS n g + g.reflect n := by
-    have hfactor := X_sub_one_mul_chowS n g hdegree
-    calc
-      X * chowS n g + g =
-          chowS n g + ((X - 1) * chowS n g + g) := by ring
-      _ = chowS n g + g.reflect n := by rw [hfactor]; ring
-  calc
-    (X * chowS n g + g).reflect n =
-        (chowS n g + g.reflect n).reflect n := congrArg (reflect n) hq
-    _ = (chowS n g).reflect n + (g.reflect n).reflect n := reflect_add _ _ _
-    _ = X * chowS n g + g := by rw [reflect_chowS n g hdegree, reflect_reflect]
+    linear_combination X_sub_one_mul_chowS n g hdegree
+  refine (congrArg (reflect n) hq).trans ?_
+  rw [reflect_add, reflect_chowS n g hdegree, reflect_reflect]
 
 /-- The nonzero terms in the seven-edge Chow extension form a strict interlacing sequence. -/
 private theorem IsReflectionInterlacingSeq.chowSExtension_filter_ne_zero

@@ -151,13 +151,9 @@ lemma rootMultiplicity_tDeriv_of_multiple
     (hm2 : 2 ≤ p.rootMultiplicity a)
     (hT_ne : tDeriv eps p ≠ 0) :
     (tDeriv eps p).rootMultiplicity a = p.rootMultiplicity a - 1 := by
-  set m := p.rootMultiplicity a
-  apply le_antisymm
-  · rw [Polynomial.rootMultiplicity_le_iff hT_ne]
-    have hm_eq : m - 1 + 1 = m := by lia
-    rw [hm_eq]
-    exact not_pow_dvd_tDeriv_of_multiple heps hp_ne hm2
-  · exact rootMultiplicity_sub_one_le_rootMultiplicity_tDeriv a hT_ne
+  refine le_antisymm ?_ (rootMultiplicity_sub_one_le_rootMultiplicity_tDeriv a hT_ne)
+  rw [Polynomial.rootMultiplicity_le_iff hT_ne, Nat.sub_add_cancel (by lia)]
+  exact not_pow_dvd_tDeriv_of_multiple heps hp_ne hm2
 
 /-! ## Degree and real-rootedness preservation -/
 

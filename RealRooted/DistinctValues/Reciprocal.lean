@@ -123,13 +123,10 @@ theorem reciprocal_map {σ R S : Type*} [Fintype σ] [CommSemiring R] [CommSemir
 theorem reciprocal_reciprocal {σ R : Type*} [Fintype σ] [CommSemiring R]
     {P : MvPolynomial σ R} (hP : MvPolynomial.IsMultiaffine P) :
     reciprocal (reciprocal P) = P := by
-  classical
-  conv_lhs => rw [MvPolynomial.as_sum P, reciprocal_sum, reciprocal_sum]
+  rw [MvPolynomial.as_sum P, reciprocal_sum, reciprocal_sum]
   simp only [reciprocal_monomial]
-  conv_rhs => rw [MvPolynomial.as_sum P]
-  apply Finset.sum_congr rfl
-  intro d hd
-  apply congrArg (fun e => MvPolynomial.monomial e (P.coeff d))
+  refine Finset.sum_congr rfl fun d hd => ?_
+  congr 2
   ext i
   have hi := MvPolynomial.degreeOf_le_iff.mp (hP i) d hd
   simp only [complementExponent_apply]

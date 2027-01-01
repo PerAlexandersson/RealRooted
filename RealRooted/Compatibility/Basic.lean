@@ -114,17 +114,12 @@ compatibility. -/
 lemma reflect_iff_natDegree_le {f g : ℝ[X]} {N : ℕ}
     (hfN : f.natDegree ≤ N) (hgN : g.natDegree ≤ N) :
     Compatible (reflect N f) (reflect N g) ↔ Compatible f g := by
-  refine ⟨?_, fun h => h.reflect_of_natDegree_le hfN hgN⟩
-  intro h
-  have hf_ref_N : (reflect N f).natDegree ≤ N :=
-    Polynomial.natDegree_reflect_le.trans <| by rw [max_eq_left hfN]
-  have hg_ref_N : (reflect N g).natDegree ≤ N :=
-    Polynomial.natDegree_reflect_le.trans <| by rw [max_eq_left hgN]
-  have hback : Compatible (reflect N (reflect N f)) (reflect N (reflect N g)) :=
-    Compatible.reflect_of_natDegree_le
-      (f := reflect N f) (g := reflect N g) (N := N) h hf_ref_N hg_ref_N
-  intro α β hα hβ
-  simpa [Polynomial.reflect_reflect] using hback α β hα hβ
+  refine ⟨fun h α β hα hβ => ?_, fun h => h.reflect_of_natDegree_le hfN hgN⟩
+  have hf : (reflect N f).natDegree ≤ N :=
+    Polynomial.natDegree_reflect_le.trans (max_le le_rfl hfN)
+  have hg : (reflect N g).natDegree ≤ N :=
+    Polynomial.natDegree_reflect_le.trans (max_le le_rfl hgN)
+  simpa [Polynomial.reflect_reflect] using (h.reflect_of_natDegree_le hf hg) α β hα hβ
 
 /-- Article 3.1: compatibility is preserved by differentiation. -/
 lemma derivative {f g : ℝ[X]} (h : Compatible f g) :

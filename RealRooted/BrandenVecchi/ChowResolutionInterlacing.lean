@@ -175,15 +175,10 @@ theorem resolvedChowDerangement_eq_zero_or_splits
     (resolution : BrandenLeite.Resolution A) {n k : ℕ} (hk : k ≤ n) :
     resolvedChowDerangement resolution n k = 0 ∨
       (resolvedChowDerangement resolution n k).Splits := by
-  by_cases hzero : resolvedChowDerangement resolution n k = 0
-  · exact Or.inl hzero
-  · have hrow := resolvedChowRow_reflectionInterlacing resolution n
-    have hmem : resolvedChowDerangement resolution n k ∈
-        resolvedChowRow resolution n :=
-      List.mem_map.mpr ⟨k, by simpa using hk, rfl⟩
-    exact Or.inr <| hrow.closedSequence.splits (by
-      simp only [reflectionClosure, List.mem_append]
-      exact Or.inl hmem) hzero
+  refine or_iff_not_imp_left.2 fun hzero => ?_
+  refine (resolvedChowRow_reflectionInterlacing resolution n).closedSequence.splits ?_ hzero
+  simp only [reflectionClosure, List.mem_append]
+  exact Or.inl (List.mem_map.mpr ⟨k, by simpa using hk, rfl⟩)
 
 /-- A nonnegative combination of one transformed resolving row is a
 Pólya-frequency polynomial, with the zero polynomial allowed. -/

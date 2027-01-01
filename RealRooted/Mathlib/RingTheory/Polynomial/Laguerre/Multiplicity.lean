@@ -63,17 +63,13 @@ theorem rootMultiplicity_zero_add_generalizedLaguerre
 theorem rootMultiplicity_zero_generalizedLaguerre_eq_iff
     (n m : ℕ) (α : K) (hm : 1 ≤ m) (hmn : m ≤ n) :
     (generalizedLaguerre n α).rootMultiplicity 0 = m ↔ α = -(m : K) := by
-  constructor
-  · intro h
-    have hr := (rootMultiplicity_pos (monic_generalizedLaguerre n α).ne_zero).mp
-      (by rw [h]; lia)
-    have := rootMultiplicity_zero_add_generalizedLaguerre n α hr
-    rw [h] at this
-    exact eq_neg_of_add_eq_zero_right this
-  · intro h
-    have hr := (isRoot_zero_generalizedLaguerre_iff n α).mpr ⟨m, hm, hmn, h⟩
-    have heq := rootMultiplicity_zero_add_generalizedLaguerre n α hr
-    exact Nat.cast_injective (R := K) (by linear_combination heq - h)
+  refine ⟨fun h => ?_, ?_⟩
+  · exact eq_neg_of_add_eq_zero_right (h ▸ rootMultiplicity_zero_add_generalizedLaguerre n α
+      ((rootMultiplicity_pos (monic_generalizedLaguerre n α).ne_zero).mp (by rw [h]; lia)))
+  · rintro rfl
+    have := rootMultiplicity_zero_add_generalizedLaguerre n (-(m : K))
+      ((isRoot_zero_generalizedLaguerre_iff n _).mpr ⟨m, hm, hmn, rfl⟩)
+    exact Nat.cast_injective (R := K) (by linear_combination this)
 
 omit [CharZero K] in
 /-- Outside the negative integer endpoint parameters, the multiplicity at zero is zero. -/
@@ -91,15 +87,12 @@ theorem rootMultiplicity_generalizedLaguerre_le_one
     (n : ℕ) (α r : K) (hr : r ≠ 0) :
     (generalizedLaguerre n α).rootMultiplicity r ≤ 1 := by
   by_cases hroot : (generalizedLaguerre n α).IsRoot r
-  · have hder := eval_derivative_ne_zero_of_second_order_ode
+  · refine not_lt.mp fun hmult => eval_derivative_ne_zero_of_second_order_ode
       (monic_generalizedLaguerre n α).ne_zero
       (A := X) (B := C (α + 1) + X) (C₀ := -C (n : K))
       (by simpa [laguerreDifferentialOperator, sub_eq_add_neg] using
         sub_eq_zero.mpr (generalizedLaguerre_ode n α)) hroot (by simpa using hr)
-    have h := one_lt_rootMultiplicity_iff_isRoot
-      (monic_generalizedLaguerre n α).ne_zero (t := r)
-    by_contra hmult
-    exact hder ((h.mp (by lia)).2)
+      ((one_lt_rootMultiplicity_iff_isRoot (monic_generalizedLaguerre n α).ne_zero).mp hmult).2
   · simp [rootMultiplicity_eq_zero hroot]
 
 /-- Laguerre polynomials are separable exactly when their parameter avoids

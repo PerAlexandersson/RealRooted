@@ -118,11 +118,8 @@ theorem resolvedChowDerangement_succ
         ∑ j ∈ Finset.Ico k (n + 1),
           C (resolution.lambda n j) *
             resolvedChowDerangement resolution n j := by
-  rw [resolvedChowDerangement,
-    resolution.polynomial_eq_pow_add_sum hk, LinearMap.map_add,
-    chowDerangedTransform_X_pow, map_sum]
-  simp only [chowDerangedTransform_C_mul, resolvedChowDerangement]
-  rw [chowDerangement_succ_eq_resolvedChowWeightSum resolution n]
+  simp [resolvedChowDerangement, resolution.polynomial_eq_pow_add_sum hk,
+    chowDerangement_succ_eq_resolvedChowWeightSum resolution n]
 
 end Resolution
 

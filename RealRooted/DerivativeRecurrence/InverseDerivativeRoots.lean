@@ -164,16 +164,12 @@ private lemma rootMultiplicity_eq_one_of_filter {P : ℝ[X]} {n : ℕ} {z : Fin 
     (hz : StrictMono z) (hpos : ∀ i, 0 < z i)
     (hF : (P.aroots ℂ).filter (fun w ↦ 0 < w.re) = Finset.univ.val.map fun i ↦ (z i : ℂ))
     (i : Fin n) : P.rootMultiplicity (z i) = 1 := by
-  classical
-  have hnd : (Finset.univ.val.map fun i ↦ (z i : ℂ)).Nodup :=
-    Finset.univ.nodup.map fun i j h ↦ hz.injective (Complex.ofReal_injective h)
   have hcount : (P.aroots ℂ).count (z i : ℂ) = 1 := by
-    rw [← Multiset.count_filter_of_pos (p := fun w : ℂ ↦ 0 < w.re) (by simpa using hpos i), hF]
-    exact Multiset.count_eq_one_of_mem hnd
-      (Multiset.mem_map.mpr ⟨i, Finset.mem_univ_val i, rfl⟩)
-  rw [aroots_def, count_roots, ← Complex.coe_algebraMap,
+    rw [← Multiset.count_filter_of_pos (p := fun w : ℂ ↦ 0 < w.re) (by simpa using hpos i), hF,
+      Multiset.count_map_eq_count' _ _ fun i j h ↦ hz.injective (Complex.ofReal_injective h)]
+    exact Multiset.count_eq_one_of_mem Finset.univ.nodup (Finset.mem_univ_val i)
+  rwa [aroots_def, count_roots, ← Complex.coe_algebraMap,
     ← eq_rootMultiplicity_map (algebraMap ℝ ℂ).injective] at hcount
-  exact hcount
 
 /-- Under the boundary certificate, a list of `n` distinct positive zeros of `T_{n+1}` is the
 complete list of its zeros with nonnegative real part; these zeros are simple and all other

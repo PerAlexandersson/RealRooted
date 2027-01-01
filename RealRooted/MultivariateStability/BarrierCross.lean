@@ -47,18 +47,9 @@ private theorem barrierLine_eq_ratio {m : ℕ} (i j : Fin m)
 
 private theorem ratioDerivative_differentiableAt (F G : ℝ[X]) {t : ℝ}
     (hF : F.eval t ≠ 0) : DifferentiableAt ℝ (PickRatio.polynomialRatioDerivative F G) t := by
-  have hnum := (G.derivative.hasDerivAt t).mul (F.hasDerivAt t)
-  have hnum' := (G.hasDerivAt t).mul (F.derivative.hasDerivAt t)
-  have hnum'' := hnum.sub hnum'
-  have hden := (F.hasDerivAt t).pow 2
-  have h := hnum''.mul (hden.inv (pow_ne_zero 2 hF))
-  change DifferentiableAt ℝ (fun s =>
-    (G.derivative.eval s * F.eval s - G.eval s * F.derivative.eval s) /
-      (F.eval s) ^ 2) t
-  have hd := h.differentiableAt
-  convert hd using 1
-  funext s
-  rfl
+  have hnum := ((G.derivative.hasDerivAt t).mul (F.hasDerivAt t)).sub
+    ((G.hasDerivAt t).mul (F.derivative.hasDerivAt t))
+  exact (hnum.mul (((F.hasDerivAt t).pow 2).inv (pow_ne_zero 2 hF))).differentiableAt
 private theorem barrierLine_data {m : ℕ} {p : MvPolynomial (Fin m) ℝ}
     {z : Fin m → ℝ} (hstable : MvRealStable p) (habove : AboveRoots p z)
     (i j : Fin m) :

@@ -237,14 +237,11 @@ theorem polynomial_strictInterl_append_singleton (columns : List (ℕ × ℝ)) (
     (hbound : ∀ d ∈ columns, d.1 ≤ c.1)
     (hprev : ∀ d ∈ columns, d.2 + (d.1 : ℝ) ≠ 0) (hnext : c.2 + (c.1 : ℝ) ≠ 0) :
     StrictInterl (polynomial columns) (polynomial (columns ++ [c])) := by
-  apply (polynomial_interl_append_singleton columns c hsorted ha hc hbound).toStrictInterl_of_ne
-    (polynomial_ne_zero columns hprev)
-  apply polynomial_ne_zero
-  intro d hd
+  refine (polynomial_interl_append_singleton columns c hsorted ha hc hbound).toStrictInterl_of_ne
+    (polynomial_ne_zero columns hprev) (polynomial_ne_zero _ fun d hd => ?_)
   rcases List.mem_append.mp hd with hd | hd
   · exact hprev d hd
-  · have hdc : d = c := by simpa using hd
-    simpa [hdc] using hnext
+  · simpa [List.mem_singleton.mp hd] using hnext
 
 end
 

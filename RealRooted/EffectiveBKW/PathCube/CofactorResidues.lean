@@ -75,13 +75,9 @@ theorem realResidue_sub_sq {a c u v w x y : ℝ} (hc : 0 < c) (hxy : x ≠ y) :
         (residueDenominator a (a ^ 2 + c ^ 2) (-(x + y)) (x * y) ^ 2 *
           ((-(x + y)) ^ 2 - 4 * (x * y))) := by
   rw [← pairDistance_mul]
-  have hx : pairDistance a c x ≠ 0 := by unfold pairDistance; positivity
-  have hy : pairDistance a c y ≠ 0 := by unfold pairDistance; positivity
-  have hdisc : (-(x + y)) ^ 2 - 4 * (x * y) = (x - y) ^ 2 := by ring
-  rw [hdisc]
-  unfold realResidue numeratorValue residueDifferenceNumerator
-  field_simp [hx, hy, sub_ne_zero.mpr hxy, sub_ne_zero.mpr hxy.symm]
-  unfold pairDistance
+  rw [show (-(x + y)) ^ 2 - 4 * (x * y) = (x - y) ^ 2 by ring]
+  unfold realResidue numeratorValue residueDifferenceNumerator pairDistance
+  field_simp [sub_ne_zero.mpr hxy, sub_ne_zero.mpr hxy.symm]
   ring
 
 end RealRooted.EffectiveBKW.PathCube.RationalSeries

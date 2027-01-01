@@ -169,12 +169,8 @@ theorem region_of_variation_le {c : ℝ} (hc : 0 < c)
   · exact region_of_one_le h1
   have hr0 : 0 < Real.sqrt c := Real.sqrt_pos.2 hc
   have hr2 : Real.sqrt c ^ 2 = c := Real.sq_sqrt hc.le
-  have he : 4 * (c + 4) * variation c = 2 * (c + 4) / Real.sqrt c - 4 := by
-    have h4 : c ≤ 4 := by linarith
-    simp only [variation, h4, ↓reduceIte]
-    field_simp
-    ring
-  rw [he, sub_le_iff_le_add, div_le_iff₀ hr0] at hdom
+  simp only [variation, show c ≤ 4 by linarith, ↓reduceIte] at hdom
+  field_simp at hdom
   nlinarith
 
 /-- For `c > 0`, the parameter region (3) is equivalent to the domination

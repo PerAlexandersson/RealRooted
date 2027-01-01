@@ -257,12 +257,9 @@ theorem rootCount_diff_le_one_of_posCombo_sameDegree_natDegree_le_two
     (hfdeg : f.natDegree ≤ 2) (x : ℝ) :
       ((f.roots.filter (· ≤ x)).card : ℤ) - (g.roots.filter (· ≤ x)).card ≤ 1 ∧
       ((g.roots.filter (· ≤ x)).card : ℤ) - (f.roots.filter (· ≤ x)).card ≤ 1 := by
-  by_cases hle : f.natDegree ≤ 1
-  · exact rootCount_diff_le_one_of_posCombo_sameDegree_natDegree_le_one
-      hf_pos hg_pos hfg hdeg hle x
-  · have htwo : f.natDegree = 2 := by lia
-    exact rootCount_diff_le_one_of_posCombo_sameDegree_natDegree_eq_two
-      hf_pos hg_pos hfg hdeg htwo x
+  exact (show f.natDegree ≤ 1 ∨ f.natDegree = 2 by lia).elim
+    (rootCount_diff_le_one_of_posCombo_sameDegree_natDegree_le_one hf_pos hg_pos hfg hdeg · x)
+    (rootCount_diff_le_one_of_posCombo_sameDegree_natDegree_eq_two hf_pos hg_pos hfg hdeg · x)
 
 /-- Degree-`≤ 2` base case for the upper-threshold same-degree analytic
 root-count target in the positive-combination/equal-degree setting. -/
@@ -274,12 +271,9 @@ theorem rootCountAbove_diff_le_one_of_posCombo_sameDegree_natDegree_le_two
     (hfdeg : f.natDegree ≤ 2) (x : ℝ) :
       ((f.roots.filter (x < ·)).card : ℤ) - (g.roots.filter (x < ·)).card ≤ 1 ∧
       ((g.roots.filter (x < ·)).card : ℤ) - (f.roots.filter (x < ·)).card ≤ 1 := by
-  by_cases hle : f.natDegree ≤ 1
-  · exact rootCountAbove_diff_le_one_of_posCombo_sameDegree_natDegree_le_one
-      hf_pos hg_pos hfg hdeg hle x
-  · have htwo : f.natDegree = 2 := by lia
-    exact rootCountAbove_diff_le_one_of_posCombo_sameDegree_natDegree_eq_two
-      hf_pos hg_pos hfg hdeg htwo x
+  exact (show f.natDegree ≤ 1 ∨ f.natDegree = 2 by lia).elim
+    (rootCountAbove_diff_le_one_of_posCombo_sameDegree_natDegree_le_one hf_pos hg_pos hfg hdeg · x)
+    (rootCountAbove_diff_le_one_of_posCombo_sameDegree_natDegree_eq_two hf_pos hg_pos hfg hdeg · x)
 
 /-- Low-degree base case for the same-degree root-crossing target.  Through
 degree one the interior crossing inequalities are vacuous. -/
