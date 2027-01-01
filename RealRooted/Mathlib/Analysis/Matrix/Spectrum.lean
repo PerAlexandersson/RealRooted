@@ -34,18 +34,14 @@ variable {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ}
 nonnegative. -/
 theorem posSemidef_one_add_smul (hM : M.IsHermitian) (s : ℝ)
     (hs : ∀ i, 0 ≤ 1 + s * hM.eigenvalues i) : (1 + s • M).PosSemidef := by
-  set U : Matrix (Fin d) (Fin d) ℝ := (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℝ)
-  have hspec : M = U * diagonal hM.eigenvalues * star U := by
-    conv_lhs => rw [hM.spectral_theorem, Unitary.conjStarAlgAut_apply]
-    simp [U]
-  have hUU : U * star U = 1 := Unitary.coe_mul_star_self _
-  have hD : diagonal (fun i => 1 + s * hM.eigenvalues i) = 1 + s • diagonal hM.eigenvalues := by
+  have hD : diagonal (fun i => 1 + s * hM.eigenvalues i) =
+      1 + s • diagonal (RCLike.ofReal ∘ hM.eigenvalues) := by
     ext i j; by_cases hij : i = j <;> simp [hij, diagonal]
-  have : 1 + s • M = U * diagonal (fun i => 1 + s * hM.eigenvalues i) * Uᴴ := by
-    rw [hD, ← star_eq_conjTranspose, mul_add, add_mul, mul_one, hUU, Matrix.mul_smul,
-      Matrix.smul_mul, ← hspec]
-  rw [this]
-  exact PosSemidef.mul_mul_conjTranspose_same (posSemidef_diagonal_iff.mpr hs) U
+  have hB : 1 + s • M = Unitary.conjStarAlgAut ℝ _ hM.eigenvectorUnitary
+      (diagonal fun i => 1 + s * hM.eigenvalues i) := by
+    rw [hD, map_add, map_one, map_smul, ← hM.spectral_theorem]
+  rw [hB, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose]
+  exact PosSemidef.mul_mul_conjTranspose_same (posSemidef_diagonal_iff.mpr hs) _
 
 /-- If `det (1 + x M) ≠ 0` for all `x ∈ (-1, 1)`, the eigenvalues of the symmetric matrix `M`
 lie in `[-1, 1]`, so `(1 ± M) / 2` are positive semidefinite. -/

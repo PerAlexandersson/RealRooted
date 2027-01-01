@@ -42,30 +42,19 @@ private lemma quadratic_factor_of_roots {a b c r₁ r₂ : ℝ}
     (hr₁ : a * r₁ ^ 2 + b * r₁ + c = 0)
     (hr₂ : a * r₂ ^ 2 + b * r₂ + c = 0) (x : ℝ) :
     a * x ^ 2 + b * x + c = a * (x - r₁) * (x - r₂) := by
-  have hsum : a * (r₁ + r₂) = -b := by
-    have hdiff : (r₁ - r₂) * (a * (r₁ + r₂) + b) = 0 := by linear_combination hr₁ - hr₂
-    have : a * (r₁ + r₂) + b = 0 :=
-      (mul_eq_zero.mp hdiff).resolve_left (sub_ne_zero.mpr hne)
-    linarith
-  have hprod : a * (r₁ * r₂) = c := by linear_combination r₁ * hsum - hr₁
-  rw [show b = -a * (r₁ + r₂) by nlinarith, show c = a * (r₁ * r₂) by
-    nlinarith]
-  ring
+  have hsum : a * (r₁ + r₂) + b = 0 := by
+    refine (mul_eq_zero.mp (?_ : (r₁ - r₂) * (a * (r₁ + r₂) + b) = 0)).resolve_left
+      (sub_ne_zero.mpr hne)
+    linear_combination hr₁ - hr₂
+  linear_combination (x - r₁) * hsum + hr₁
 
 private lemma quadratic_pos_eventually_atTop (A B d M : ℝ) (hA : 0 < A) :
     ∃ x > M, 0 < A * x ^ 2 + B * x + d := by
-  let g : ℝ[X] := C A * X ^ 2 + C B * X + C d
-  have hgdeg : g.natDegree = 2 := natDegree_quadratic hA.ne'
-  have hglc : 0 < g.leadingCoeff := by
-    rw [show g = C A * X ^ 2 + C B * X + C d by rfl,
-      leadingCoeff_quadratic hA.ne']
-    exact hA
-  have hdegree : 0 < g.degree :=
-    natDegree_pos_iff_degree_pos.mp (by simp [hgdeg])
-  have htends := tendsto_atTop_of_leadingCoeff_nonneg hdegree hglc.le
+  have htends := tendsto_atTop_of_leadingCoeff_nonneg (P := C A * X ^ 2 + C B * X + C d)
+    (by simp [degree_quadratic hA.ne']) (hA.le.trans_eq (leadingCoeff_quadratic hA.ne').symm)
   obtain ⟨x, hx⟩ :=
     ((htends.eventually (eventually_gt_atTop 0)).and (eventually_gt_atTop M)).exists
-  exact ⟨x, hx.2, by simpa [g, quadratic_eval] using hx.1⟩
+  exact ⟨x, hx.2, by simpa [quadratic_eval] using hx.1⟩
 
 private lemma roots_eq_of_two_distinct_roots {p : ℝ[X]} {r₁ r₂ : ℝ}
     (hpdeg : p.natDegree = 2) (hr : r₁ < r₂)

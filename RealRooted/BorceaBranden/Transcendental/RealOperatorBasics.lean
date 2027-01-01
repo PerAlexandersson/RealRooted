@@ -117,15 +117,11 @@ theorem preservesRealStability_of_realTranscendentalSymbol_stableLimit
     (T : MvPolynomial σ ℝ →ₗ[ℝ] MvPolynomial σ ℝ)
     (hT : IsRealStableLimit (realTranscendentalSymbolPolynomial T)) :
     PreservesRealStability T := by
-  classical
   intro p hp
-  have hcomplex : IsComplexStableLimit
-      (transcendentalSymbolPolynomial (complexificationMvLinearMap T)) := by
-    rw [transcendentalSymbolPolynomial_complexificationMvLinearMap]
-    exact hT.isComplexStableLimit
-  have hout := preservesComplexStability_of_transcendentalSymbol_stableLimit
-    (complexificationMvLinearMap T) hcomplex (complexifyMv p) hp
-  rw [complexificationMvLinearMap_complexify] at hout
-  exact mvRealStableOrZero_iff_complexifyMv.mpr hout
+  refine mvRealStableOrZero_iff_complexifyMv.mpr ?_
+  rw [← complexificationMvLinearMap_complexify]
+  refine preservesComplexStability_of_transcendentalSymbol_stableLimit _ ?_ _ hp
+  rw [transcendentalSymbolPolynomial_complexificationMvLinearMap]
+  exact hT.isComplexStableLimit
 
 end RealRooted.BorceaBranden

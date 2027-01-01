@@ -158,14 +158,8 @@ theorem positiveSplitLeftSuccDegreeTranslatedXSubRightFamily {f g : ℝ[X]} (r :
     (hgnn : HasNonnegCoeffs (g.comp (X + C r)))
     (hdeg : f.natDegree = g.natDegree + 1) (μ : ℝ) (hμ : 0 < μ) :
     (X * f.comp (X + C r) - C μ * g.comp (X + C r)).Splits := by
-  let p := f.comp (X + C r)
-  let q := g.comp (X + C r)
-  have hpair_shift : PositiveSplitRootCountPair p q := by simpa [p, q] using hpair.comp_X_add_C r
-  have hdeg_shift : p.natDegree = q.natDegree + 1 := by
-    simpa [p, q, Polynomial.natDegree_comp] using hdeg
-  simpa [p, q] using
-    hpair_shift.xSub_splits_of_left_successor_nonneg
-      hfnn hgnn hdeg_shift hμ
+  exact (hpair.comp_X_add_C r).xSub_splits_of_left_successor_nonneg hfnn hgnn
+    (by simpa [Polynomial.natDegree_comp] using hdeg) hμ
 
 end LiuOppositeSigns
 end RealRooted

@@ -87,15 +87,10 @@ theorem polynomialValueSeries_eq_eulerNumerator_mul_invOneSubPow (p : ℝ[X]) :
       (polynomialValueEulerNumerator p : PowerSeries ℝ) *
         (PowerSeries.invOneSubPow ℝ (p.natDegree + 1)).val := by
   ext n
-  rw [PowerSeries.coeff_mk,
-    polynomialValueSeq_eq_sum_choose_fwdDiff_upto_natDegree]
-  rw [polynomialValueEulerNumerator,
-    finiteEulerNumerator_mul_invOneSubPow]
-  simp only [map_sum, PowerSeries.coeff_C_mul,
-    coeff_X_pow_mul_invOneSubPow, nsmul_eq_mul]
-  apply Finset.sum_congr rfl
-  intro k _
-  ring
+  rw [PowerSeries.coeff_mk, polynomialValueSeq_eq_sum_choose_fwdDiff_upto_natDegree,
+    polynomialValueEulerNumerator, finiteEulerNumerator_mul_invOneSubPow]
+  simp only [map_sum, PowerSeries.coeff_C_mul, coeff_X_pow_mul_invOneSubPow, nsmul_eq_mul]
+  exact Finset.sum_congr rfl fun k _ => by ring
 
 /-- Iterating causal forward differences through the actual degree of a
 polynomial-value sequence gives the coefficients of its canonical Euler

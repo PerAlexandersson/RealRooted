@@ -88,15 +88,11 @@ theorem quadraticLinear_differential :
     discriminant * ((fun f ↦ powerSeriesEulerDerivation f - 4 * f)^[2]) quadraticLinear +
       differentialV * (powerSeriesEulerDerivation quadraticLinear - 4 * quadraticLinear) +
       differentialW * quadraticLinear + 4 * numeratorDenominator = 0 := by
-  simp only [Function.iterate_succ_apply', Function.iterate_zero_apply,
-    quadraticLinear, discriminant, differentialV, differentialW, numeratorDenominator,
-    map_add, map_sub, map_zero, Derivation.map_natCast,
-    ← map_pow (PowerSeries.C (R := Polynomial ℝ)), Derivation.leibniz, smul_eq_mul,
-    powerSeriesEulerDerivation_C,
-    powerSeriesEulerDerivation_X_pow, powerSeriesEulerDerivation_X,
-    powerSeriesEulerDerivation_ofNat, Derivation.map_one_eq_zero,
-    mul_zero, add_zero]
-  simp only [map_mul, map_one, map_ofNat, map_pow]
+  simp only [Function.iterate_succ_apply', Function.iterate_zero_apply, quadraticLinear,
+    discriminant, differentialV, differentialW, numeratorDenominator, map_add, map_sub, map_mul,
+    map_zero, Derivation.map_natCast, Derivation.leibniz, Derivation.leibniz_pow, smul_eq_mul,
+    powerSeriesEulerDerivation_C, powerSeriesEulerDerivation_X, powerSeriesEulerDerivation_ofNat,
+    Derivation.map_one_eq_zero, mul_zero, add_zero, map_one, map_ofNat, nsmul_eq_mul]
   ring
 
 /-- The square-root numerator satisfies its homogeneous polynomial certificate. -/

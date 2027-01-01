@@ -79,12 +79,9 @@ private lemma prod_mul_prod_nonneg_of_same_neg_count {s₁ s₂ : Multiset ℝ}
     (hg_neg : ∀ x ∈ s₂, p x → g x ≤ 0)
     (hcount : s₁.countP p = s₂.countP p) :
     0 ≤ (s₁.map f).prod * (s₂.map g).prod := by
-  have h1 := sign_of_prod_countP s₁ f p hf_pos hf_neg
-  have h2 := sign_of_prod_countP s₂ g p hg_pos hg_neg
-  rw [hcount] at h1
-  have hsq : (-1 : ℝ) ^ s₂.countP p * (-1 : ℝ) ^ s₂.countP p = 1 := by
-    rw [← pow_add, ← two_mul, pow_mul]; simp
-  nlinarith [mul_nonneg h1 h2]
+  have h := mul_nonneg (sign_of_prod_countP s₁ f p hf_pos hf_neg)
+    (sign_of_prod_countP s₂ g p hg_pos hg_neg)
+  rwa [hcount, mul_mul_mul_comm, ← mul_pow, neg_mul_neg, one_mul, one_pow, one_mul] at h
 
 /-- If all factors in two lists are nonpositive and the lists have the same
 length, then the products have the same sign parity, so their product is

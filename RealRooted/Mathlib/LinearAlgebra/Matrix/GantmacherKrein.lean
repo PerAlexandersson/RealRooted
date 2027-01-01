@@ -73,17 +73,12 @@ product over the underlying finite set. -/
 theorem prod_powersetEnum {q : ℕ} {R : Type*} [CommMonoid R]
     (s : Set.powersetCard (Fin n) q) (f : Fin n → R) :
     ∏ k, f (powersetEnum s k) = ∏ i ∈ (s : Finset (Fin n)), f i := by
-  have himg : Finset.univ.image (powersetEnum s) = (s : Finset (Fin n)) := by
-    ext i
-    simp only [Finset.mem_image, Finset.mem_univ, true_and]
-    exact ⟨fun ⟨k, hk⟩ =>
-        (Set.powersetCard.mem_range_ofFinEmbEquiv_symm_iff_mem s i).1 ⟨k, hk⟩,
-      fun hi => (Set.powersetCard.mem_range_ofFinEmbEquiv_symm_iff_mem s i).2 hi⟩
-  calc ∏ k, f (powersetEnum s k)
-      = ∏ i ∈ Finset.univ.image (powersetEnum s), f i :=
-        (Finset.prod_image fun x _ y _ h =>
-          (strictMono_powersetEnum s).injective h).symm
-    _ = ∏ i ∈ (s : Finset (Fin n)), f i := by rw [himg]
+  rw [← Finset.prod_image (f := f) (g := powersetEnum s) fun x _ y _ h =>
+    (strictMono_powersetEnum s).injective h]
+  congr 1
+  ext i
+  simp only [Finset.mem_image, Finset.mem_univ, true_and]
+  exact Set.powersetCard.mem_range_ofFinEmbEquiv_symm_iff_mem s i
 
 /-- The compound charpoly factorization is invariant under permuting the
 eigenvalue enumeration. -/
