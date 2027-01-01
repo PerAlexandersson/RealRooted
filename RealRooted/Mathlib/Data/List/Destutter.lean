@@ -95,12 +95,8 @@ theorem IsPrefix.getLast?_eq_of_destutter_length_le
       (l₂.destutter (· ≠ ·)).length ≤
         (l₁.destutter (· ≠ ·)).length) :
     l₁.getLast? = l₂.getLast? := by
-  have heq :
-      l₁.destutter (· ≠ ·) =
-        l₂.destutter (· ≠ ·) :=
-    (h.destutter (R := fun x y : α => x ≠ y)).eq_of_length_le hlen
-  simpa only [List.getLast?_destutter_ne] using
-    congrArg List.getLast? heq
+  rw [← List.getLast?_destutter_ne l₁, ← List.getLast?_destutter_ne l₂,
+    (h.destutter (R := fun x y : α => x ≠ y)).eq_of_length_le hlen]
 
 private theorem destutter'_append_cons_self_ne
     {α : Type*} [DecidableEq α] (b a : α) (l₁ l₂ : List α) :

@@ -53,16 +53,12 @@ with only nonnegative roots has a real-stable bivariate lift `p(x * y)`. -/
 theorem HasOnlyNonnegRoots.mvRealStable_xyLift {p : ℝ[X]}
     (hp : HasOnlyNonnegRoots p) (hpne : p ≠ 0) :
     MvRealStable (xyLift p) := by
-  rcases hp with hpzero | ⟨hsplits, hroots⟩
-  · exact (hpne hpzero).elim
+  obtain ⟨hsplits, hroots⟩ := hp.resolve_left hpne
   intro z hz
   rw [eval_complexifyMv_xyLift, eval_map_ofReal_eq_prod hsplits]
-  refine mul_ne_zero (by simp [hpne]) ?_
-  apply Multiset.prod_ne_zero
+  refine mul_ne_zero (by simp [hpne]) (Multiset.prod_ne_zero ?_)
   simp only [Multiset.mem_map, not_exists, not_and]
-  rintro r hrmem
-  exact sub_ne_zero.mpr
-    (mul_ne_ofReal_of_im_pos (hz 0) (hz 1) (hroots r hrmem))
+  exact fun r hr => sub_ne_zero.mpr (mul_ne_ofReal_of_im_pos (hz 0) (hz 1) (hroots r hr))
 
 /-- Gribinski--Marcus, Lemma 2.5, in the project's zero-aware root language.
 The nonzero hypothesis excludes the identically zero lift. -/
@@ -210,28 +206,20 @@ theorem HasOnlyNonposRoots.degreeSignFlip_hasOnlyNonnegRoots
     {n : ℕ} {p : ℝ[X]} (hp : HasOnlyNonposRoots p) (hpdeg : p.natDegree ≤ n) :
     HasOnlyNonnegRoots (degreeSignFlip n p) := by
   rcases hp with rfl | ⟨hsplits, hroots⟩
-  · left
-    rw [degreeSignFlip_eq_C_mul_comp_neg_X n (by simp)]
-    simp
-  · right
-    refine ⟨degreeSignFlip_splits_of_splits hpdeg hsplits, ?_⟩
-    intro r hr
-    rw [roots_degreeSignFlip hpdeg] at hr
-    rcases Multiset.mem_map.mp hr with ⟨x, hx, rfl⟩
+  · exact Or.inl (by simp [degreeSignFlip])
+  · refine Or.inr ⟨degreeSignFlip_splits_of_splits hpdeg hsplits, fun r hr => ?_⟩
+    rw [roots_degreeSignFlip hpdeg, Multiset.mem_map] at hr
+    obtain ⟨x, hx, rfl⟩ := hr
     exact neg_nonneg.mpr (hroots x hx)
 
 theorem HasOnlyNonnegRoots.degreeSignFlip_hasOnlyNonposRoots
     {n : ℕ} {p : ℝ[X]} (hp : HasOnlyNonnegRoots p) (hpdeg : p.natDegree ≤ n) :
     HasOnlyNonposRoots (degreeSignFlip n p) := by
   rcases hp with rfl | ⟨hsplits, hroots⟩
-  · left
-    rw [degreeSignFlip_eq_C_mul_comp_neg_X n (by simp)]
-    simp
-  · right
-    refine ⟨degreeSignFlip_splits_of_splits hpdeg hsplits, ?_⟩
-    intro r hr
-    rw [roots_degreeSignFlip hpdeg] at hr
-    rcases Multiset.mem_map.mp hr with ⟨x, hx, rfl⟩
+  · exact Or.inl (by simp [degreeSignFlip])
+  · refine Or.inr ⟨degreeSignFlip_splits_of_splits hpdeg hsplits, fun r hr => ?_⟩
+    rw [roots_degreeSignFlip hpdeg, Multiset.mem_map] at hr
+    obtain ⟨x, hx, rfl⟩ := hr
     exact neg_nonpos.mpr (hroots x hx)
 
 theorem degreeSignFlip_two_quadratic (a b c : ℝ) :

@@ -85,14 +85,10 @@ theorem IsSymmetric.mem_morrisDegreeSubmodule {q N : ℕ}
     (hdeg : P.totalDegree ≤ N) :
     P ∈ morrisDegreeSubmodule q N := by
   rw [← P.sum_homogeneousComponent]
-  apply Submodule.sum_mem
-  intro n hn
-  rw [Finset.mem_range] at hn
-  apply mem_morrisDegreeSubmodule_of_homogeneous
-  · intro e
-    rw [rename_homogeneousComponent, hP e]
-  · exact homogeneousComponent_isHomogeneous n P
-  · exact (Nat.lt_succ_iff.mp hn).trans hdeg
+  refine Submodule.sum_mem _ fun n hn => mem_morrisDegreeSubmodule_of_homogeneous
+    (fun e => by rw [rename_homogeneousComponent, hP e])
+    (homogeneousComponent_isHomogeneous n P)
+    ((Nat.lt_succ_iff.mp (Finset.mem_range.mp hn)).trans hdeg)
 
 theorem isSymmetric_of_mem_morrisDegreeSubmodule {q N : ℕ}
     {P : MvPolynomial (Fin q) ℝ}

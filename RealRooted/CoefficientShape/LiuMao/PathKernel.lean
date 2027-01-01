@@ -700,16 +700,12 @@ private theorem Cmat_diag_witness (d1 d2 k : ℕ) (h : Cmat a b d1 d2 k k ≠ 0)
 private theorem Cmat_diag_ne_zero (ha : GLC a) (hb : GLC b) {d1 d2 k i j : ℕ} (hi : i ≤ d2)
     (hj : j ≤ d1) (hik : i ≤ k) (hjk : j ≤ k) (hai : a (k - i) ≠ 0) (hbj : b (k - j) ≠ 0) :
     Cmat a b d1 d2 k k ≠ 0 := by
-  unfold Cmat; intro h0
-  have h1 := (sum_eq_zero_iff_of_nonneg (fun x _ => sum_nonneg fun y _ =>
-    mul_nonneg (mul_nonneg (ha.toep_nonneg _ _) (Hk_nonneg _ _ _ _)) (hb.toep_nonneg _ _))).mp
-    h0 i (by rw [mem_range]; lia)
-  have h2 := (sum_eq_zero_iff_of_nonneg (fun y _ =>
-    mul_nonneg (mul_nonneg (ha.toep_nonneg _ _) (Hk_nonneg _ _ _ _)) (hb.toep_nonneg _ _))).mp
-    h1 j (by rw [mem_range]; lia)
-  unfold toep at h2
-  rw [ite_eq_left hik, ite_eq_left hjk] at h2
-  exact mul_ne_zero (mul_ne_zero hai (Hk_pos hi hj).ne') hbj h2
+  unfold Cmat
+  have hnn x y : 0 ≤ toep a k x * Hk d1 d2 x y * toep b k y :=
+    mul_nonneg (mul_nonneg (ha.toep_nonneg _ _) (Hk_nonneg _ _ _ _)) (hb.toep_nonneg _ _)
+  refine (sum_pos' (fun x _ => sum_nonneg fun y _ => hnn x y) ⟨i, mem_range.2 (by lia), ?_⟩).ne'
+  refine sum_pos' (fun y _ => hnn i y) ⟨j, mem_range.2 (by lia), (hnn i j).lt_of_ne' ?_⟩
+  simp [toep, hik, hjk, hai, hbj, (Hk_pos hi hj).ne']
 
 /-- The diagonal of `C` has no internal zeros. -/
 theorem Cmat_diag_niz (ha : GLC a) (hb : GLC b) (d1 d2 : ℕ) {α β γ : ℕ} (hαβ : α < β)

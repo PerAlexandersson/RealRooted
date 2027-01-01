@@ -128,14 +128,10 @@ theorem IsSimplicialCliqueOn.sdiff_right {V : Type u} [DecidableEq V]
     {G : _root_.SimpleGraph V} [DecidableRel G.Adj] {S K : Finset V}
     (hK : IsSimplicialCliqueOn G S K) (L : Finset V) :
     IsSimplicialCliqueOn G (S \ L) (K \ L) := by
-  classical
-  refine ⟨Finset.sdiff_subset_sdiff hK.1 Subset.rfl,
-    hK.2.1.subset (by simp), ?_⟩
-  intro v hv
-  apply (hK.2.2 v (Finset.mem_sdiff.mp hv).1).subset
-  intro x hx
-  simp only [neighborOutsideCliqueOn, neighborSetOn, Finset.mem_coe,
-    Finset.mem_sdiff, Finset.mem_filter] at hx ⊢
+  refine ⟨Finset.sdiff_subset_sdiff hK.1 Subset.rfl, hK.2.1.subset (by simp), fun v hv => ?_⟩
+  refine (hK.2.2 v (Finset.mem_sdiff.mp hv).1).subset fun x hx => ?_
+  simp only [neighborOutsideCliqueOn, neighborSetOn, Finset.mem_coe, Finset.mem_sdiff,
+    Finset.mem_filter] at hx ⊢
   tauto
 
 /-- Chudnovsky--Seymour Lemma 2.4, in finite-support form.  In a claw-free

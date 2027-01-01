@@ -484,14 +484,11 @@ theorem IsPolyaFreqSeq.of_forall_pos_add_C_mul_splits {p q : ℝ[X]}
     (hpnn : HasNonnegCoeffs p) (hqnn : HasNonnegCoeffs q)
     (hfamily : ∀ {μ : ℝ}, 0 < μ → (p + C μ * q).Splits) :
     IsPolyaFreqSeq p.coeff :=
-  IsPolyaFreqSeq.of_forall_pos_add_mul
-    (a := p.coeff) (b := q.coeff) (by
-      intro μ hμ
-      have hnn : HasNonnegCoeffs (p + C μ * q) :=
-        hpnn.add (hasNonnegCoeffs_C_mul hμ.le hqnn)
-      convert aissenSchoenbergWhitney_reverse hnn (hfamily hμ)
-        (roots_nonpos_of_hasNonnegCoeffs hnn) using 1
-      funext n
-      simp [Polynomial.coeff_C_mul])
+  IsPolyaFreqSeq.of_forall_pos_add_mul (a := p.coeff) (b := q.coeff) fun {μ} hμ => by
+    have hnn : HasNonnegCoeffs (p + C μ * q) := hpnn.add (hasNonnegCoeffs_C_mul hμ.le hqnn)
+    convert aissenSchoenbergWhitney_reverse hnn (hfamily hμ)
+      (roots_nonpos_of_hasNonnegCoeffs hnn) using 1
+    funext n
+    simp [Polynomial.coeff_C_mul]
 
 end RealRooted

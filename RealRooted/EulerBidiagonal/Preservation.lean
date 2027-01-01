@@ -28,15 +28,11 @@ theorem IsPFPolynomial.eulerBidiagonal_step {a b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : 0 < a * b)
     {p : ℝ[X]} (hp : IsPFPolynomial p) :
     IsPFPolynomial (EulerBidiagonal.step a b p) := by
-  have hT : ∀ {q : ℝ[X]}, IsNegativeSimple q ->
-      q.natDegree ≤ p.natDegree ->
-      IsPFPolynomial (EulerBidiagonal.stepLinearMap a b q) := by
-    intro q hq _
-    simpa only [EulerBidiagonal.stepLinearMap_apply] using
-      (EulerBidiagonal.mapsNegativeSimpleBySucc_step ha hb hab hq).1.isPFPolynomial
-  have h := isPFPolynomial_map_of_isNegativeSimple_of_natDegree_le
-    (EulerBidiagonal.stepLinearMap a b) hT hp le_rfl
-  simpa only [EulerBidiagonal.stepLinearMap_apply] using h
+  simpa only [EulerBidiagonal.stepLinearMap_apply] using
+    isPFPolynomial_map_of_isNegativeSimple_of_natDegree_le (EulerBidiagonal.stepLinearMap a b)
+      (fun hq _ => by
+        simpa only [EulerBidiagonal.stepLinearMap_apply] using
+          (EulerBidiagonal.mapsNegativeSimpleBySucc_step ha hb hab hq).1.isPFPolynomial) hp le_rfl
 
 /-- The Euler step is the coefficient-bidiagonal operator with weights
 `(k + a) (k + b)` and `1`. -/

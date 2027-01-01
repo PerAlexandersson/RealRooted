@@ -130,14 +130,9 @@ lemma CoeffLogConcaveUpTo.strict_increase_prev {d : ℕ} {a : ℕ → ℝ}
     {k : ℕ} (hk0 : 0 < k) (hk : k + 1 ≤ d) (hrise : a k < a (k + 1))
     (hpos_k : a k ≠ 0) :
     a (k - 1) < a k := by
-  have hlc_k := hlc k hk0 (by lia)
-  have hk_nonneg : 0 ≤ a k :=
-    hnonneg k (by lia)
-  have hk_pos : 0 < a k :=
-    lt_of_le_of_ne hk_nonneg (Ne.symm hpos_k)
-  by_contra hnot
-  push Not at hnot
-  nlinarith [hlc_k, hrise, hk_pos, hnot]
+  have hk_pos : 0 < a k := (hnonneg k (by lia)).lt_of_ne' hpos_k
+  by_contra! hnot
+  nlinarith [hlc k hk0 (by lia)]
 
 /-- No strict decrease can occur before a maximal coefficient of a nonnegative
 log-concave sequence with no internal zeros. -/

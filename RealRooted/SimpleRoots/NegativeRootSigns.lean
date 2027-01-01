@@ -117,15 +117,11 @@ theorem HasSimpleNegativeRoots.separable {P : Polynomial ℝ}
 /-- Every root is among the degree-sized list of strictly negative roots. -/
 theorem HasSimpleNegativeRoots.root_neg {P : Polynomial ℝ}
     (h : HasSimpleNegativeRoots P) {x : ℝ} (hx : P.eval x = 0) : x < 0 := by
-  have hP : P ≠ 0 := h.isRealRooted.1
   obtain ⟨r, hr, hroots⟩ := h.2
-  rw [Polynomial.splits_eq_C_mul_prod hP rfl r (fun i ↦ (hroots i).2) hr.injective,
+  rw [Polynomial.splits_eq_C_mul_prod h.isRealRooted.1 rfl r (fun i ↦ (hroots i).2) hr.injective,
     Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_prod] at hx
-  have hz : ∏ i : Fin P.natDegree, (X - C (r i)).eval x = 0 :=
-    (mul_eq_zero.mp hx).resolve_left h.1.ne'
-  obtain ⟨i, _, hi⟩ := Finset.prod_eq_zero_iff.mp hz
-  have heq : x = r i := by simpa only [Polynomial.eval_sub, Polynomial.eval_X,
-    Polynomial.eval_C, sub_eq_zero] using hi
+  obtain ⟨i, -, hi⟩ := Finset.prod_eq_zero_iff.mp ((mul_eq_zero.mp hx).resolve_left h.1.ne')
+  have heq : x = r i := by simpa [sub_eq_zero] using hi
   rw [heq]
   exact (hroots i).1
 

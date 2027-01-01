@@ -293,15 +293,11 @@ real-rooted interlacing sequence. -/
 theorem IsReflectionInterlacingSeq.chowRowTransform_direct
     {n : ℕ} {fs : List ℝ[X]} (h : IsReflectionInterlacingSeq n fs) :
     IsInterlacingSeq0NonnegRealRooted (chowRowTransform n fs) := by
-  refine ⟨⟨?_, fun p hp => chowRowTransform_nonnegCoeffs h hp⟩, ?_⟩
-  · rw [isInterlacingSeq0_iff_pairwise, List.pairwise_iff_get]
-    intro i j hij
-    have hi : i.val < fs.length + 1 := by simpa using i.isLt
-    have hj : j.val < fs.length + 1 := by simpa using j.isLt
-    have hp := chowRowTransform_interl_of_lt h hij hj
-    rwa [← getElem_chowRowTransform hi, ← getElem_chowRowTransform hj] at hp
-  · intro p hp hp_ne
-    rcases List.mem_map.mp hp with ⟨k, _, rfl⟩
+  refine ⟨⟨?_, fun p hp => chowRowTransform_nonnegCoeffs h hp⟩, fun p hp hp_ne => ?_⟩
+  · rw [isInterlacingSeq0_iff_pairwise, List.pairwise_iff_getElem]
+    intro i j hi hj hij
+    simpa [chowRowTransform] using chowRowTransform_interl_of_lt h hij (by simpa using hj)
+  · rcases List.mem_map.mp hp with ⟨k, _, rfl⟩
     exact ⟨hp_ne, (chowRowTerm_isPF h).ne_zero_and_splits hp_ne |>.2⟩
 
 theorem chowRowTransform_eq_suffixSums_of_chowS_eq_zero

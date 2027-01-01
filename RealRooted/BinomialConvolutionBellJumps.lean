@@ -79,12 +79,10 @@ theorem Interl.exponentialSubstitution_bellJump {s : ℝ} (hs : 0 ≤ s)
 theorem exponentialSubstitution_two_bellJumps {θ η : ℝ} (hθ : 0 < θ) (hη : 0 < η) (s : ℝ) :
     exponentialSubstitution (PowerSeries.C θ * bellJump s + PowerSeries.C η * bellJump (2 * s)) =
       (matchingDerivativeMap (θ + 2 * η) η).comp (exponentialSubstitution (bellJump s)) := by
-  have ha : θ + 2 * η ≠ 0 := (by positivity : 0 < θ + 2 * η).ne'
-  rw [matchingDerivativeMap_comp_exponentialSubstitution ha η (constantCoeff_bellJump s)]
+  rw [matchingDerivativeMap_comp_exponentialSubstitution (by positivity : θ + 2 * η ≠ 0) η
+    (constantCoeff_bellJump s)]
   congr 1
-  have h2 := bellJump_nat_mul s 2
-  norm_num only [Nat.cast_ofNat] at h2
-  rw [h2, map_add, map_mul, map_ofNat]
+  rw [show 2 * s = ((2 : ℕ) : ℝ) * s by norm_num, bellJump_nat_mul, map_add, map_mul, map_ofNat]
   ring
 
 /-- Two unequal-scale Bell jumps preserve nonpositive roots in every degree. -/

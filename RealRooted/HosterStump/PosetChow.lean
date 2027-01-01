@@ -37,17 +37,13 @@ omit [Fintype P] in
 /-- In a simplicial poset with a bottom element, the elements of rank `0` are exactly `⊥`. -/
 theorem IsSimplicialPoset.rk_eq_zero_iff [OrderBot P] (hP : IsSimplicialPoset P n rk) {x : P} :
     rk x = 0 ↔ x = ⊥ := by
-  constructor
-  · intro hx
-    have hcard : Nat.card (Set.Iic x) = 1 := by rw [hP.natCard_Iic, hx, pow_zero]
-    obtain ⟨a, ha⟩ := Nat.card_eq_one_iff_exists.mp hcard
-    have h1 := ha ⟨x, Set.mem_Iic.mpr le_rfl⟩
-    have h2 := ha ⟨⊥, Set.mem_Iic.mpr bot_le⟩
-    exact congrArg Subtype.val (h1.trans h2.symm)
+  refine ⟨fun hx => ?_, ?_⟩
+  · have := (Nat.card_eq_one_iff_unique.mp (by rw [hP.natCard_Iic, hx, pow_zero])).1
+    exact congrArg Subtype.val (Subsingleton.elim (⟨x, le_rfl⟩ : Set.Iic x) ⟨⊥, bot_le⟩)
   · rintro rfl
-    have hcard : Nat.card (Set.Iic (⊥ : P)) = 1 := by rw [Set.Iic_bot, Nat.card_unique]
-    rw [hP.natCard_Iic] at hcard
-    exact (Nat.pow_eq_one.mp hcard).resolve_left (by norm_num)
+    have hcard := hP.natCard_Iic (⊥ : P)
+    rw [Set.Iic_bot, Nat.card_unique] at hcard
+    exact (Nat.pow_eq_one.mp hcard.symm).resolve_left (by norm_num)
 
 /-- A simplicial poset with a bottom element has exactly one element of rank `0`. -/
 theorem fVec_zero [OrderBot P] (hP : IsSimplicialPoset P n rk) : fVec rk 0 = 1 := by

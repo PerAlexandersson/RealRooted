@@ -547,11 +547,7 @@ private lemma Graded.ratio {L : ℕ → ℝ⟦X⟧} {K : ℕ} {M : ℝ⟦X⟧} (
   have h2 : Graded (fun n => L n * L n - L n - euler (L n)) 2 (M * M - 0 - 0) K :=
     ((hL.mul hL).sub hL.lift).sub hL.map_euler.lift
   refine (((Graded.C 1 (K + 1)).add h1.X_mul).add (h2.X_mul.X_mul.mono (by lia))).congr
-    (fun n => ?_) ?_
-  · simp only [ratioSeries, map_one]
-    ring
-  · simp only [leadRatio, map_one]
-    ring
+    (fun n => ?_) ?_ <;> simp only [ratioSeries, leadRatio, map_one] <;> ring
 
 variable (hP : IsQuadraticDifferentialOrbit P ρ γ)
 include hP

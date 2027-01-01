@@ -66,15 +66,12 @@ theorem IsRealRootedIn.of_rootDistance_le {f h : ℝ[X]} {a b δ : ℝ}
     (hf : f ≠ 0) (hfs : f.Splits) (hh : IsRealRootedIn (Icc a b) h)
     (hd : f.natDegree = h.natDegree) (hδ : rootDistance f h ≤ δ) :
     IsRealRootedIn (Icc (a - δ) (b + δ)) f := by
-  refine ⟨hf, hfs, fun r hr => ?_⟩
-  have hlen : (f.roots.sort (· ≤ ·)).length = (h.roots.sort (· ≤ ·)).length := by
-    rw [Multiset.length_sort, Multiset.length_sort, ← hfs.natDegree_eq_card_roots,
-      ← hh.splits.natDegree_eq_card_roots, hd]
-  have hb := mem_Icc_of_sum_abs_sub hlen
-    (fun y hy => hh.mem_of_mem_roots (by simpa only [Multiset.mem_sort] using hy))
-    r (by simpa only [Multiset.mem_sort] using hr)
-  change a - rootDistance f h ≤ r ∧ r ≤ b + rootDistance f h at hb
-  exact ⟨by linarith [hb.1], by linarith [hb.2]⟩
+  refine ⟨hf, hfs, fun r hr => Icc_subset_Icc (by linarith) (by linarith)
+    (show r ∈ Icc (a - rootDistance f h) (b + rootDistance f h) from
+      mem_Icc_of_sum_abs_sub
+        (by simp [← hfs.natDegree_eq_card_roots, ← hh.splits.natDegree_eq_card_roots, hd])
+        (fun y hy => hh.mem_of_mem_roots ((Multiset.mem_sort _).1 hy)) r
+        ((Multiset.mem_sort _).2 hr))⟩
 
 /-- Every residual admits a same-degree admissible reference, with the exact residual
 contraction constant. No root-location condition is imposed on the residual. -/

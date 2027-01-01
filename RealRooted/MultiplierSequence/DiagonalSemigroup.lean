@@ -46,15 +46,8 @@ theorem IsFinitePFMultiplierSequence.shift {gamma : ℕ → ℝ} (r : ℕ) {n : 
     (hgamma : IsFinitePFMultiplierSequence (n + r) gamma) :
     IsFinitePFMultiplierSequence n (fun k => gamma (k + r)) := by
   induction r generalizing gamma with
-  | zero =>
-      intro p hp hdeg
-      simpa using hgamma hp hdeg
-  | succ r ih =>
-      have h1 : IsFinitePFMultiplierSequence (n + r) (fun k => gamma (k + 1)) :=
-        IsFinitePFMultiplierSequence.shift_one hgamma
-      have h2 : IsFinitePFMultiplierSequence n (fun k => gamma (k + r + 1)) := ih h1
-      intro p hp hdeg
-      simpa only [Nat.add_assoc] using h2 hp hdeg
+  | zero => exact hgamma
+  | succ r ih => exact ih hgamma.shift_one
 
 /-- Vanishing third forward differences determine a quadratic on a finite interval. -/
 private lemma eq_quadratic_of_third_difference {d : ℕ} (g : ℕ → ℝ)

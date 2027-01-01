@@ -40,16 +40,12 @@ private theorem additiveConvolution_X_pow {n : ℕ} {p : ℝ[X]} (hp : p.natDegr
 theorem IsAppellUpTo.derivativeNormalization {N : ℕ} {P : ℕ → ℝ[X]}
     (hP : IsAppellUpTo N P) {n : ℕ} (hn : n ≤ N) :
     finiteFreeAdditiveDerivativeNormalization N n (P N) = P n := by
+  have hfac := Nat.factorial_mul_descFactorial (Nat.sub_le N n)
+  rw [Nat.sub_sub_self hn] at hfac
   rw [finiteFreeAdditiveDerivativeNormalization,
     hP.iterate_derivative le_rfl (Nat.sub_le N n), Nat.sub_sub_self hn,
-    ← mul_assoc, ← C_mul]
-  have hfac : (n.factorial : ℝ) * N.descFactorial (N - n) = N.factorial := by
-    have h := Nat.factorial_mul_descFactorial (Nat.sub_le N n)
-    rw [Nat.sub_sub_self hn] at h
-    exact_mod_cast h
-  have hratio : (n.factorial : ℝ) / N.factorial * N.descFactorial (N - n) = 1 := by
-    rw [div_mul_eq_mul_div, hfac, div_self (by positivity)]
-  rw [hratio, C_1, one_mul]
+    ← mul_assoc, ← C_mul, div_mul_eq_mul_div, ← Nat.cast_mul, hfac,
+    div_self (by positivity), C_1, one_mul]
 
 /-- Every row of a finite Appell family stays in the root interval of its top row. -/
 theorem IsAppellUpTo.isRealRootedIn_Icc {N : ℕ} {P : ℕ → ℝ[X]}

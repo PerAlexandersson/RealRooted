@@ -58,18 +58,13 @@ lemma one_add_pos_of_pos {A : Matrix n n ℝ} (hA_nonneg : ∀ i j, 0 ≤ A i j)
 
 /-- If `A` is irreducible then so is `1 + A`. -/
 theorem Irreducible.add_one (h_irred : A.IsIrreducible) : (1 + A).IsIrreducible := by
-  let B := (1 : Matrix n n ℝ) + A
-  constructor
-  · exact fun i j => Matrix.one_add_apply_nonneg h_irred.nonneg i j
-  · intro i j
-    let : Quiver n := toQuiver A
-    obtain ⟨pA, hpA_pos⟩ := h_irred.connected i j
-    let pA' : @Quiver.Path n (toQuiver A) i j := pA
-    obtain ⟨pB, hp_len⟩ := pathToQuiverOfForallPosImpPos
-      (A := A) (B := B) (fun {u v} huv => by
-        simpa [B] using one_add_pos_of_pos h_irred.nonneg huv) pA'
-    let : Quiver n := toQuiver B
-    exact ⟨pB, by simpa [hp_len.down] using hpA_pos⟩
+  refine ⟨fun i j => Matrix.one_add_apply_nonneg h_irred.nonneg i j, fun i j => ?_⟩
+  let : Quiver n := toQuiver A
+  obtain ⟨pA, hpA_pos⟩ := h_irred.connected i j
+  obtain ⟨pB, hp_len⟩ := pathToQuiverOfForallPosImpPos (A := A) (B := 1 + A)
+    (fun {u v} huv => one_add_pos_of_pos h_irred.nonneg huv) pA
+  let : Quiver n := toQuiver (1 + A)
+  exact ⟨pB, by simpa [hp_len.down] using hpA_pos⟩
 
 /-
 A non-zero, non-negative eigenvector of an irreducible matrix is

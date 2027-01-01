@@ -711,15 +711,12 @@ theorem HasCauchyPVAt.const_mul_curve {γ : ℝ → ℂ} {a b : ℝ} {f : ℂ �
     (h : HasCauchyPVAt γ a b f z₀ L) {c : ℂ} (hc : c ≠ 0) :
     HasCauchyPVAt (fun t => c * γ t) a b (fun z => c⁻¹ * f (c⁻¹ * z)) (c * z₀) L := by
   have hscale : Tendsto (fun ε : ℝ => ε / ‖c‖) (𝓝[>] (0 : ℝ)) (𝓝[>] (0 : ℝ)) := by
-    simpa [div_eq_mul_inv] using
-      Filter.TendstoNhdsWithinIoi.mul_const (b := ‖c‖⁻¹) (c := 0)
-        (inv_pos.mpr (norm_pos_iff.mpr hc)) (tendsto_id (x := 𝓝[>] (0 : ℝ)))
-  refine HasCauchyPVAt.intro ?_ ?_
-  · filter_upwards [hscale.eventually h.eventually_intervalIntegrable] with ε hε
-    exact (intervalIntegrable_congr fun t _ => truncated_const_mul_curve_eq hc ε t).mpr hε
-  · refine h.tendsto.comp hscale |>.congr' ?_
-    filter_upwards with ε
-    exact intervalIntegral.integral_congr fun t _ => (truncated_const_mul_curve_eq hc ε t).symm
+    simpa [div_eq_mul_inv] using Filter.TendstoNhdsWithinIoi.mul_const (b := ‖c‖⁻¹) (c := 0)
+      (inv_pos.mpr (norm_pos_iff.mpr hc)) (tendsto_id (x := 𝓝[>] (0 : ℝ)))
+  exact HasCauchyPVAt.intro ((hscale.eventually h.eventually_intervalIntegrable).mono fun ε hε =>
+      (intervalIntegrable_congr fun t _ => truncated_const_mul_curve_eq hc ε t).mpr hε)
+    ((h.tendsto.comp hscale).congr fun ε => intervalIntegral.integral_congr fun t _ =>
+      (truncated_const_mul_curve_eq hc ε t).symm)
 
 /-- Existence form of `HasCauchyPVAt.const_mul_curve`: nonzero scaling of the curve and excision
 point preserves existence of a single-point Cauchy principal value. -/

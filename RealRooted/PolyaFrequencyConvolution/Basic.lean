@@ -48,14 +48,9 @@ theorem toeplitzFin_mul (a b : ℕ → ℝ) (N : ℕ) :
 protected theorem IsPolyaFreqSeq.natCauchyConvolution
     {a b : ℕ → ℝ} (ha : IsPolyaFreqSeq a) (hb : IsPolyaFreqSeq b) :
     IsPolyaFreqSeq (natCauchyConvolution a b) := by
-  rw [IsPolyaFreqSeq]
-  apply Matrix.IsTotallyNonneg.of_fin_truncations
-    (Mfin := fun N => toeplitzFin a N * toeplitzFin b N)
-  · intro N i j
-    rw [toeplitzFin_mul]
-    rfl
-  · intro N
-    exact Matrix.IsTotallyNonneg.mul
+  exact Matrix.IsTotallyNonneg.of_fin_truncations _ (fun N => toeplitzFin a N * toeplitzFin b N)
+    (fun N i j => congr_fun₂ (toeplitzFin_mul a b N) i j) fun N =>
+    Matrix.IsTotallyNonneg.mul
       (ha.submatrix Fin.val_strictMono Fin.val_strictMono)
       (hb.submatrix Fin.val_strictMono Fin.val_strictMono)
 
