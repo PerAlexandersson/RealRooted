@@ -340,12 +340,9 @@ private theorem finEquiv_symm_lt {N q : ℕ}
       (morrisDownsetFinEquiv lambda hlambda).symm nu := by
   let oldOrder : PartialOrder (MorrisDownsetIndex q lambda) := inferInstance
   let e := morrisDownsetFinOrderIso lambda hlambda
-  change e.symm (@toLinearExtension (MorrisDownsetIndex q lambda) oldOrder mu) <
-    e.symm (@toLinearExtension (MorrisDownsetIndex q lambda) oldOrder nu)
-  apply e.symm.lt_iff_lt.mpr
-  apply lt_of_le_of_ne
-    ((@toLinearExtension (MorrisDownsetIndex q lambda) oldOrder).monotone h.le)
-  exact h.ne
+  let t := @toLinearExtension (MorrisDownsetIndex q lambda) oldOrder
+  change e.symm (t mu) < e.symm (t nu)
+  exact e.symm.lt_iff_lt.mpr (lt_of_le_of_ne (t.monotone h.le) h.ne)
 
 private theorem morrisDOnDownset_isTriangular_fin {N q : ℕ}
     (lambda : N.Partition) (hlambda : lambda.parts.card ≤ q) :

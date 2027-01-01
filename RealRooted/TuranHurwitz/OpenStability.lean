@@ -58,15 +58,12 @@ theorem family_turan_stable_of_nondegenerate {c : Parameters} (hc : c.Admissible
 theorem exponential_boundary_of_not_nondegenerate {c : Parameters} (hc : c.Admissible)
     (hcase : ¬(c.a₁ = 0 ∨ 0 < c.b₁ + c.tau * c.a₁)) :
     0 < c.a₁ ∧ c.b₁ = 0 ∧ c.tau = 0 ∧ 0 < c.b₂ := by
-  have ha : 0 < c.a₁ := lt_of_le_of_ne hc.a₁_nonneg
-    (Ne.symm (fun hzero => hcase (Or.inl hzero)))
-  have hsum : c.b₁ + c.tau * c.a₁ = 0 := by
-    have hnonpos : c.b₁ + c.tau * c.a₁ ≤ 0 :=
-      le_of_not_gt (fun hpos => hcase (Or.inr hpos))
-    exact le_antisymm hnonpos (add_nonneg hc.b₁_nonneg (mul_nonneg hc.tau_nonneg ha.le))
+  have ha : 0 < c.a₁ := lt_of_le_of_ne hc.a₁_nonneg fun h => hcase (Or.inl h.symm)
+  have hsum : c.b₁ + c.tau * c.a₁ = 0 :=
+    le_antisymm (not_lt.mp fun hpos => hcase (Or.inr hpos))
+      (add_nonneg hc.b₁_nonneg (mul_nonneg hc.tau_nonneg ha.le))
   have hb : c.b₁ = 0 := by nlinarith [hc.b₁_nonneg, hc.tau_nonneg]
   have ht : c.tau = 0 := by nlinarith [hc.tau_nonneg]
-  exact ⟨ha, hb, ht, by simpa only [hb, ht, zero_mul, zero_add, add_zero]
-    using hc.numerator_pos⟩
+  exact ⟨ha, hb, ht, by simpa only [hb, ht, zero_mul, zero_add, add_zero] using hc.numerator_pos⟩
 
 end RealRooted.TuranHurwitz

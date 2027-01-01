@@ -358,16 +358,8 @@ private theorem shiftedFalling_natDegree (n : ℕ) (t : ℝ) :
 private theorem eval_zero_shiftedFalling_ne_zero {t : ℝ} (ht : 0 < t) (n : ℕ) :
     (shiftedFalling n t).eval 0 ≠ 0 := by
   have h : (shiftedFalling n t).eval 0 = (descPochhammer ℝ n).eval (-t) := by simp [shiftedFalling]
-  rw [h]
-  clear h
-  induction n with
-  | zero => simp
-  | succ m ih =>
-    rw [descPochhammer_succ_eval]
-    refine mul_ne_zero ih ?_
-    have : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-    intro h0
-    linarith
+  rw [h, descPochhammer_eval_eq_prod_range, Finset.prod_ne_zero_iff]
+  exact fun j _ => (by linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j)] : -t - j < 0).ne
 
 private theorem forwardDifference_shiftedFalling (n : ℕ) (t : ℝ) :
     forwardDifference (shiftedFalling (n + 1) t) = ((n : ℝ) + 1) • shiftedFalling n t := by

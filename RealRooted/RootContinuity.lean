@@ -137,14 +137,10 @@ theorem exists_t_pos_with_normalized_left_family_bound
     ∃ t : ℝ, 0 < t ∧ (t + 1)⁻¹ * (coeffSumRange f + coeffSumRange g) < ε := by
   let c : ℝ := coeffSumRange f + coeffSumRange g
   have hc : 0 ≤ c := add_nonneg (coeffSumRange_nonneg f) (coeffSumRange_nonneg g)
-  have hε0 : ε ≠ 0 := ne_of_gt hε
   refine ⟨c / ε + 1, by positivity, ?_⟩
-  have hden_pos : 0 < c / ε + 2 := by positivity
-  have hbound_div : c / (c / ε + 2) < ε := by
-    rw [div_lt_iff₀ hden_pos]
-    have hceq : ε * (c / ε) = c := by grind
-    grind
-  grind
+  rw [inv_mul_lt_iff₀ (by positivity)]
+  field_simp
+  linarith
 
 private lemma normalized_left_family_monic_natDegree
     {f g : ℝ[X]} (hf_monic : f.Monic) (hg_monic : g.Monic)

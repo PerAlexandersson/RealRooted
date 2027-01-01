@@ -37,15 +37,9 @@ bound without using natural-number division. -/
 theorem factorial_mul_choose_mul_factorial_sub_lt_factorial
     {n m l : ℕ} (hnm : n < m) (hl : 0 < l) (hln : l ≤ n) :
     l.factorial * n.choose l * (m - l).factorial < m.factorial := by
-  have hlm : l ≤ m := hln.trans hnm.le
-  have hdesc := descFactorial_lt_descFactorial_of_lt_of_pos hnm hl hln
-  calc
-    l.factorial * n.choose l * (m - l).factorial =
-        (m - l).factorial * n.descFactorial l := by
-      rw [descFactorial_eq_factorial_mul_choose]
-      ring
-    _ < (m - l).factorial * m.descFactorial l :=
-      Nat.mul_lt_mul_of_pos_left hdesc (factorial_pos _)
-    _ = m.factorial := factorial_mul_descFactorial hlm
+  have h := Nat.mul_lt_mul_of_pos_left
+    (descFactorial_lt_descFactorial_of_lt_of_pos hnm hl hln) (factorial_pos (m - l))
+  rw [factorial_mul_descFactorial (hln.trans hnm.le), descFactorial_eq_factorial_mul_choose] at h
+  rwa [mul_comm] at h
 
 end Nat

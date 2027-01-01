@@ -60,12 +60,9 @@ private theorem exists_quartic_dvd_expand (r : ℝ[X]) (hr : 2 ≤ r.natDegree) 
   let p := q.coeff 0
   have hshape : q = X ^ 2 + C k * X + C p := hmonic.eq_X_sq_add_C_mul_X_add_C hdeg
   have hexpand : expand ℝ 2 q = X ^ 4 + C k * X ^ 2 + C p := by
-    rw [hshape]
-    simp only [map_add, map_mul, map_pow, expand_X, expand_C]
+    simp only [hshape, map_add, map_mul, map_pow, expand_X, expand_C]
     ring
-  obtain ⟨s, hs⟩ := hdiv
-  refine ⟨k, p, expand ℝ 2 s, ?_⟩
-  rw [← hexpand, hs, map_mul]
+  exact ⟨k, p, hexpand ▸ map_dvd (expand ℝ 2) hdiv⟩
 
 /-- Every real even or odd polynomial of degree at least four has a monic even
 quartic divisor of the seed form `X⁴ + kX² + p`. -/

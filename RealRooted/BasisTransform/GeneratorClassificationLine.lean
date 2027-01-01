@@ -113,11 +113,8 @@ private theorem finiteEndomorphismExp_congr {N : ℕ} {L L' : Module.End ℝ ℝ
   have hpow (j : ℕ) : (L ^ j) p = (L' ^ j) p ∧ (L' ^ j) p ∈ degreeLT ℝ (N + 1) := by
     induction j with
     | zero => exact ⟨rfl, hp⟩
-    | succ j ih =>
-        rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih.1]
-        exact ⟨h _ ih.2, hmaps _ ih.2⟩
-  rw [finiteEndomorphismExp_apply, finiteEndomorphismExp_apply]
-  exact sum_congr rfl fun j _ => by rw [(hpow j).1]
+    | succ j ih => simp [pow_succ', mul_apply_eq_comp, ih.1, h _ ih.2, hmaps _ ih.2]
+  simp only [finiteEndomorphismExp_apply, fun j => (hpow j).1]
 
 /-! ## The translation and heat factors -/
 
@@ -163,11 +160,8 @@ private theorem finiteEndomorphismExp_smul_derivative_sq (N : ℕ) (t c : ℝ) {
   have hterm (j : ℕ) : C (t ^ j / (j.factorial : ℝ)) * (((-c) • derivative ^ 2) ^ j) p =
       C ((-(t * c)) ^ j / (j.factorial : ℝ)) * derivative^[2 * j] p := by
     rw [_root_.smul_pow, ← pow_mul, LinearMap.smul_apply, pow_apply_eq_iterate, smul_eq_C_mul,
-      ← mul_assoc, ← C_mul]
-    congr 2
-    ring
-  rw [gaussianHeat_eq_sum_even, finiteEndomorphismExp_apply]
-  simp_rw [hterm]
+      ← mul_assoc, ← C_mul, div_mul_eq_mul_div, ← mul_pow, mul_neg]
+  simp only [gaussianHeat_eq_sum_even, finiteEndomorphismExp_apply, hterm]
   refine (sum_subset (range_mono (by lia)) fun j _ hj => ?_).symm
   rw [iterate_derivative_eq_zero (by simp only [Finset.mem_range] at hj; lia), mul_zero]
 
