@@ -86,10 +86,7 @@ theorem eval_A_succ_mul_A_sub_sq_neg (h : CoupledQuadraticRecurrence a b u v A B
   | succ n ih =>
     have := congrArg (eval t) (h.A_succ_mul_A_sub_sq n)
     simp only [eval_sub, eval_mul, eval_pow, eval_C] at this
-    have hv := h.v_pos n
-    have hu := h.u_nonneg (n + 1)
-    nlinarith [sq_nonneg ((A (n + 1)).eval t), mul_nonneg hu (sq_nonneg ((A (n + 1)).eval t)),
-      mul_pos (pow_pos hv 2) (neg_pos.mpr ih)]
+    nlinarith [h.u_nonneg (n + 1), sq_nonneg ((A (n + 1)).eval t), pow_pos (h.v_pos n) 2, ih]
 
 /-! ### Degrees and leading coefficients -/
 

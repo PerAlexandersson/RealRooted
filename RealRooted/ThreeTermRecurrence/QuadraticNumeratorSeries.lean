@@ -62,17 +62,12 @@ theorem denominator_ne_zero (s : ℝ) : denominator s ≠ 0 := by
 theorem eq_polynomial_of_identity {P : ℕ → ℝ[X]} {s u v : ℝ}
     (h : denominator s * PowerSeries.mk P = numerator u v) :
     ∀ n, P n = polynomial s u v n := by
-  have hm (f : PowerSeries ℝ[X]) : PowerSeries.mk (fun n => PowerSeries.coeff n f) = f := by
-    ext n
-    simp
-  have he : P = polynomial s u v :=
-    BrandenLeite.eq_of_mk_mul_mk_eq_mk
-      (D := fun n => PowerSeries.coeff n (denominator s))
-      (E := fun n => PowerSeries.coeff n (numerator u v))
-      (by simp [denominator])
-      (by simpa only [hm] using h)
-      (by simpa only [hm] using denominator_mul_mk s u v)
-  exact fun n => congrFun he n
+  have hm (f : PowerSeries ℝ[X]) : PowerSeries.mk (fun n => PowerSeries.coeff n f) = f :=
+    PowerSeries.ext fun n => by simp
+  exact congrFun (BrandenLeite.eq_of_mk_mul_mk_eq_mk
+    (D := fun n => PowerSeries.coeff n (denominator s))
+    (E := fun n => PowerSeries.coeff n (numerator u v)) (by simp [denominator])
+    (by simpa only [hm] using h) (by simpa only [hm] using denominator_mul_mk s u v))
 
 /-- The rational identity gate is equivalent to exact identification of all rows. -/
 theorem identity_iff {P : ℕ → ℝ[X]} {s u v : ℝ} :

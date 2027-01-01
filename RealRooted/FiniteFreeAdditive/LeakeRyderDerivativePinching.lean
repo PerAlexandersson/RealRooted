@@ -356,16 +356,13 @@ private theorem derivative_pinching_right_roots_le {h : ℝ[X]} (hh : HasPosLead
     (hhs : h.Splits) {a b : ℝ} (hab : a < b) :
     ∀ z ∈ (derivative ((X - C a) * (X - C b) * h - (X - C b) ^ 2 * h)).roots,
       z ≤ largestRoot (derivative ((X - C a) * (X - C b) * h)) := by
-  have heq : (X - C a) * (X - C b) * h - (X - C b) ^ 2 * h =
-      C (b - a) * ((X - C b) * h) := by
+  have heq : (X - C a) * (X - C b) * h - (X - C b) ^ 2 * h = C (b - a) * ((X - C b) * h) := by
     rw [map_sub]
     ring
-  rw [heq, derivative_C_mul, roots_C_mul _ (sub_ne_zero.mpr hab.ne')]
-  have hinter := strictInterl_mul_X_sub_C (mul_ne_zero (X_sub_C_ne_zero b) hh.ne_zero)
-    ((Splits.X_sub_C b).mul hhs) a
-  rw [← mul_assoc] at hinter
-  exact roots_derivative_le_of_strictInterl hinter
-    (by rw [natDegree_X_sub_C_mul hh.ne_zero]; lia)
+  rw [heq, derivative_C_mul, roots_C_mul _ (sub_ne_zero.mpr hab.ne'), mul_assoc]
+  exact roots_derivative_le_of_strictInterl
+    (strictInterl_mul_X_sub_C (mul_ne_zero (X_sub_C_ne_zero b) hh.ne_zero)
+      ((Splits.X_sub_C b).mul hhs) a) (by rw [natDegree_X_sub_C_mul hh.ne_zero]; lia)
 
 /-- The derivative of a pinching polynomial vanishes at its largest root. -/
 private theorem eval_largestRoot_derivative_pinching {h : ℝ[X]} (hh : h ≠ 0) (hhs : h.Splits)

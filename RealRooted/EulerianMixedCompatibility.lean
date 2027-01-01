@@ -38,17 +38,12 @@ namespace RealRooted
 private theorem eval_divByMonic_X_sub_C_div_eval
     {p : ℝ[X]} {s x : ℝ} (hs : p.IsRoot s) (hx : ¬p.IsRoot x) :
     (p /ₘ (X - C s)).eval x / p.eval x = 1 / (x - s) := by
-  have hfactor : (X - C s) * (p /ₘ (X - C s)) = p :=
-    mul_divByMonic_eq_iff_isRoot.mpr hs
   have hpx : p.eval x ≠ 0 := by simpa [Polynomial.IsRoot.def] using hx
   have hxs : x - s ≠ 0 := sub_ne_zero.mpr fun h => hx (h ▸ hs)
-  have heval := congrArg (Polynomial.eval x) hfactor
+  have heval := congrArg (Polynomial.eval x) (mul_divByMonic_eq_iff_isRoot.mpr hs)
   simp only [eval_mul, eval_sub, eval_X, eval_C] at heval
-  have hcofactor : (p /ₘ (X - C s)).eval x ≠ 0 := fun hzero => by
-    rw [hzero, mul_zero] at heval
-    exact hpx heval.symm
-  rw [← heval]
-  field_simp [hcofactor, hxs]
+  rw [← heval] at hpx ⊢
+  field_simp [right_ne_zero_of_mul hpx, hxs]
 
 /-- Real evaluation of the Lagrange partial-fraction expansion. -/
 private theorem eval_ratio_eq_sum_residues

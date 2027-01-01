@@ -742,13 +742,7 @@ private theorem errSeries_shift (a b x : ℝ) (hb : b ≠ 0) {i j : ℕ} (hij : 
   have h1 := plSeries_shift a b x i j
   have h2 := plNum_shift (C a) (C b) (C x) X hij hj
   have h3 := plSeq_zero a b x hb (i := i) (j := j) (by lia) (by lia)
-  have hA : plNumA (C a) (C b) (C x) X i j = plNum (C a) (C b) (C x) X i j := by
-    simp [plNumA, hij]
-  have hA' : plNumA (C a) (C b) (C x) X (i + 1) (j + 1) =
-      plNum (C a) (C b) (C x) X (i + 1) (j + 1) := by
-    simp [plNumA, hij]
-  simp only [errSeries]
-  rw [hA, hA']
+  simp only [errSeries, plNumA, hij, Nat.add_lt_add_iff_right, ↓reduceIte]
   linear_combination denGen (C a) (C b) (C x) (C b * X) * h1 - h2 +
     denGen (C a) (C b) (C x) (C b * X) * h3
 

@@ -136,14 +136,7 @@ theorem eval_fullSymmetrization_const
     eval (fun _ : σ => w) (fullSymmetrization p) =
       eval (fun _ : σ => w) p := by
   classical
-  have hcard : (Fintype.card (Equiv.Perm σ) : R) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
-  have hconst (e : Equiv.Perm σ) :
-      (fun _ : σ => w) ∘ e = fun _ : σ => w := by
-    rfl
-  simp only [fullSymmetrization, map_mul, eval_C,
-    symmetrizationSum, map_sum, eval_rename, hconst]
-  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
-    ← mul_assoc, inv_mul_cancel₀ hcard, one_mul]
+  simp [fullSymmetrization, symmetrizationSum, eval_rename, Function.comp_def]
 
 end MvPolynomial
 

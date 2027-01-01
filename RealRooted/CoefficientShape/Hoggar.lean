@@ -74,15 +74,12 @@ private theorem det_nonneg (S : Finset ℕ) {f g u v : ℕ → ℝ}
     (hu : ∀ k l, k ≤ l → v k * u l ≤ u k * v l) :
     (∑ k ∈ S, f k * v k) * (∑ l ∈ S, g l * u l) ≤
       (∑ k ∈ S, f k * u k) * (∑ l ∈ S, g l * v l) := by
-  have key := two_mul_det_eq S f g u v
   have hnn : 0 ≤ ∑ k ∈ S, ∑ l ∈ S, (f k * g l - f l * g k) * (u k * v l - v k * u l) := by
     refine Finset.sum_nonneg fun k _ => Finset.sum_nonneg fun l _ => ?_
     rcases le_total k l with h | h
     · exact mul_nonneg (sub_nonneg.2 (hf k l h)) (sub_nonneg.2 (hu k l h))
-    · have h1 := hf l k h
-      have h2 := hu l k h
-      exact mul_nonneg_of_nonpos_of_nonpos (by linarith) (by linarith)
-  linarith
+    · exact mul_nonneg_of_nonpos_of_nonpos (by linarith [hf l k h]) (by linarith [hu l k h])
+  linarith [two_mul_det_eq S f g u v]
 
 private theorem sum_range_ite_mul {x y : ℕ → ℝ} {M r : ℕ} (h : r < M) :
     ∑ k ∈ range M, (if k ≤ r then x (r - k) else 0) * y k = conv y x r := by
