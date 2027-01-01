@@ -7,9 +7,7 @@ import RealRooted.Bezoutian.WronskianConverse
 import RealRooted.Mathlib.Analysis.SpecialFunctions.Integrals.RpowLog
 import Mathlib.Analysis.Calculus.ContDiff.Polynomial
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.ImplicitContDiff
 import Mathlib.Data.List.GetD
-import RealRooted.Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import RealRooted.Bezoutian.RootEvaluation
 import RealRooted.Mathlib.Algebra.Polynomial.Degree.Operations
 
@@ -756,38 +754,11 @@ theorem exists_hasDerivAt_shiftedJacobiMonic_root_alpha
         (-((shiftedJacobiMonicAlphaDeriv n α 1).eval r) /
           (shiftedJacobiMonic n α 1).derivative.eval r) α ∧
       ρ α = r ∧
-      ∀ᶠ a in 𝓝 α, (shiftedJacobiMonic n a 1).IsRoot (ρ a) := by
-  let F : ℝ × ℝ → ℝ := fun z =>
-    (shiftedJacobiMonic n z.1 1).eval z.2
-  have hcont : ContDiffAt ℝ ∞ F (α, r) :=
-    contDiffAt_shiftedJacobiMonic_eval_alpha_prod n hα (by norm_num)
-  let A : ℝ →L[ℝ] ℝ :=
-    fderiv ℝ F (α, r) ∘L ContinuousLinearMap.inr ℝ ℝ ℝ
-  let B : ℝ →L[ℝ] ℝ :=
-    fderiv ℝ F (α, r) ∘L ContinuousLinearMap.inl ℝ ℝ ℝ
-  have hfull : HasFDerivAt F (fderiv ℝ F (α, r)) (α, r) :=
-    (hcont.differentiableAt (by simp)).hasFDerivAt
-  have hA : A = ContinuousLinearMap.toSpanSingleton ℝ
-      ((shiftedJacobiMonic n α 1).derivative.eval r) :=
-    (hfull.comp r (hasFDerivAt_prodMk_right α r)).unique
-      ((shiftedJacobiMonic n α 1).hasFDerivAt r)
-  have hB : B = ContinuousLinearMap.toSpanSingleton ℝ
-      ((shiftedJacobiMonicAlphaDeriv n α 1).eval r) :=
-    (hfull.comp α (hasFDerivAt_prodMk_left α r)).unique
-      (by exact (hasDerivAt_shiftedJacobiMonic_eval_alpha n hα (by norm_num)).hasFDerivAt)
-  have hspatial : (shiftedJacobiMonic n α 1).derivative.eval r ≠ 0 :=
-    shiftedJacobiMonic_derivative_eval_ne_zero n hα (by norm_num) hr
-  have hAinv : A.IsInvertible := hA ▸ ContinuousLinearMap.toSpanSingleton_isInvertible hspatial
-  refine ⟨hcont.implicitFunction (by simp) hAinv, ?_,
-    hcont.implicitFunction_apply_self (by simp) hAinv, ?_⟩
-  · convert (hcont.hasStrictFDerivAt_implicitFunction (by simp) hAinv).hasFDerivAt.hasDerivAt
-      using 1
-    change _ = -(A.inverse (B 1))
-    rw [hB, ContinuousLinearMap.toSpanSingleton_apply, one_smul, hA,
-      ContinuousLinearMap.inverse_toSpanSingleton_apply hspatial]
-    ring
-  · filter_upwards [hcont.eventually_apply_implicitFunction (by simp) hAinv] with a ha
-    exact ha.trans hr
+      ∀ᶠ a in 𝓝 α, (shiftedJacobiMonic n a 1).IsRoot (ρ a) :=
+  exists_hasDerivAt_isRoot_of_contDiffAt (p := fun a => shiftedJacobiMonic n a 1)
+    ((contDiffAt_shiftedJacobiMonic_eval_alpha_prod n hα (by norm_num)).of_le (by norm_num))
+    (hasDerivAt_shiftedJacobiMonic_eval_alpha n hα (by norm_num)) hr
+    (shiftedJacobiMonic_derivative_eval_ne_zero n hα (by norm_num) hr)
 
 /-- The ordered beta-one shifted Jacobi roots are differentiable in the first
 parameter throughout the orthogonality range. -/

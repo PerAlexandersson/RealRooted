@@ -10,8 +10,9 @@ import RealRooted.SimpleRoots
 
 Algebra of `insertPoly q N h P`: unfolding lemmas, the difference in `h`, values at the
 points where one of the two terms vanishes, degree bound, and exact degree and positivity
-of the leading coefficient for negative simple `P` and `1 ≤ q`.  We also record that
-`IsNegativeSimple` is preserved by `P ↦ P(a t)` and `P ↦ c P` for `a, c > 0`.
+of the leading coefficient for negative simple `P` and `1 ≤ q`.  We also record that a negative
+simple polynomial has positive coefficients, and that `IsNegativeSimple` is preserved by
+`P ↦ P(a t)` and `P ↦ c P` for `a, c > 0`.
 -/
 
 public section
@@ -141,7 +142,8 @@ lemma coeff_insertPoly_one_zero (N h : ℕ) (P : ℝ[X]) :
   rw [insertPoly_one]
   simp [add_mul, sub_mul, mul_assoc]
 
-private lemma coeff_pos_of_isNegativeSimple (hP : IsNegativeSimple P) {k : ℕ}
+/-- A negative simple polynomial has positive coefficients up to its degree. -/
+lemma IsNegativeSimple.coeff_pos (hP : IsNegativeSimple P) {k : ℕ}
     (hk : k ≤ P.natDegree) : 0 < P.coeff k := by
   obtain ⟨h0, hs, -, hlc, hneg⟩ := hP
   have := leadingCoeff_mul_coeff_pos_of_roots_neg hs h0 hneg hk
@@ -184,7 +186,7 @@ private lemma coeff_succ_degree_eq_zero {M : ℕ}
 private theorem coeff_degree_pos (hq : 1 ≤ q) (hP : IsNegativeSimple P) {M : ℕ}
     (hN : N = P.natDegree + 1 + M) (hh : h = M + 1) :
     0 < (insertPoly q N h P).coeff P.natDegree := by
-  have hpd := coeff_pos_of_isNegativeSimple hP le_rfl
+  have hpd := IsNegativeSimple.coeff_pos hP le_rfl
   have hh0 : (0 : ℝ) < h := by exact_mod_cast (by lia : 0 < h)
   rcases hd : P.natDegree with _ | k
   · rw [hd] at hpd hN
@@ -195,7 +197,7 @@ private theorem coeff_degree_pos (hq : 1 ≤ q) (hP : IsNegativeSimple P) {M : �
       exact mul_pos (inv_pos.2 (sub_pos.2 hq1))
         (mul_pos (sub_pos.2 (one_lt_pow₀ hq1 (by lia))) hpd)
   · rw [hd] at hpd hN
-    have hpk : 0 < P.coeff k := coeff_pos_of_isNegativeSimple hP (by lia)
+    have hpk : 0 < P.coeff k := IsNegativeSimple.coeff_pos hP (by lia)
     rcases hq.eq_or_lt with rfl | hq1
     · rw [coeff_insertPoly_one_succ]
       have : (N : ℝ) - h - k = 1 := by
@@ -252,15 +254,8 @@ lemma IsNegativeSimple.comp_C_mul_X {a : ℝ} (ha : 0 < a) (hP : IsNegativeSimpl
 /-- Multiplying by a positive constant preserves `IsNegativeSimple`. -/
 lemma IsNegativeSimple.C_mul {c : ℝ} (hc : 0 < c) (hP : IsNegativeSimple P) :
     IsNegativeSimple (C c * P) := by
-  obtain ⟨h0, hs, hsimple, hlc, hneg⟩ := hP
-  have hne : C c * P ≠ 0 := mul_ne_zero (C_ne_zero.2 hc.ne') h0
-  refine ⟨hne, ?_, hsimple.C_mul hc.ne', ?_, ?_⟩
-  · exact (Splits.C c).mul hs
-  · unfold HasPosLeadingCoeff at hlc ⊢
-    rw [leadingCoeff_mul, leadingCoeff_C]
-    exact mul_pos hc hlc
-  · intro r hr
-    rw [roots_C_mul _ hc.ne'] at hr
-    exact hneg r hr
+  obtain ⟨hr, hs, hlc⟩ := isNegativeSimple_iff_isRealRootedIn.1 hP
+  exact isNegativeSimple_iff_isRealRootedIn.2
+    ⟨hr.C_mul hc.ne', hs.C_mul hc.ne', hasPosLeadingCoeff_C_mul hc hlc⟩
 
 end RealRooted.DescentHit

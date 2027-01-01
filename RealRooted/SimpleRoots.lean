@@ -2,14 +2,21 @@ module
 
 public import RealRooted.Basic
 public import RealRooted.Basic.ProperPosition
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 import RealRooted.Basic.PolynomialFacts
 import RealRooted.Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Analysis.Calculus.ContDiff.Polynomial
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Calculus.ImplicitContDiff
 
 /-!
 # Simple real roots
 
 The elementary root-multiplicity interface for a real polynomial with no
-repeated real roots.
+repeated real roots, and the implicit-function branch through a simple root of a
+one-parameter polynomial family (`exists_hasDerivAt_isRoot_of_contDiffAt`, with the affine
+pencil case `exists_hasDerivAt_isRoot_add_C_mul`).
 -/
 
 @[expose] public section
@@ -180,5 +187,61 @@ lemma HasSimpleRoots.roots_sort_sortedLT (hsimple : HasSimpleRoots p) :
     apply Multiset.coe_nodup.mp
     simpa using hsimple.roots_nodup
   exact hsorted.sortedLT_of_nodup hnodup
+
+section ImplicitRoot
+
+open scoped ContDiff Topology
+
+/-- **Implicit root branch.**  Let `p : ℝ → ℝ[X]` be a family whose joint evaluation
+`(b, x) ↦ (p b).eval x` is `C¹` at `(a, r)`, and let `τ` be the parameter derivative of
+`b ↦ (p b).eval r` at `a`.  A simple root `r` of `p a` continues to a differentiable root
+branch `ρ` of `p b` near `a`, with `ρ a = r` and velocity `-τ / (p a)'(r)`. -/
+theorem exists_hasDerivAt_isRoot_of_contDiffAt {p : ℝ → ℝ[X]} {a r τ : ℝ}
+    (hF : ContDiffAt ℝ 1 (fun z : ℝ × ℝ => (p z.1).eval z.2) (a, r))
+    (hτ : HasDerivAt (fun b => (p b).eval r) τ a) (hr : (p a).IsRoot r)
+    (hregular : (p a).derivative.eval r ≠ 0) :
+    ∃ ρ : ℝ → ℝ, HasDerivAt ρ (-τ / (p a).derivative.eval r) a ∧ ρ a = r ∧
+      ∀ᶠ b in 𝓝 a, (p b).IsRoot (ρ b) := by
+  have hfull := (hF.differentiableAt one_ne_zero).hasFDerivAt
+  have hA : fderiv ℝ (fun z : ℝ × ℝ => (p z.1).eval z.2) (a, r) ∘L
+      ContinuousLinearMap.inr ℝ ℝ ℝ =
+        ContinuousLinearMap.toSpanSingleton ℝ ((p a).derivative.eval r) :=
+    (hfull.comp r (hasFDerivAt_prodMk_right a r)).unique ((p a).hasFDerivAt r)
+  have hB : fderiv ℝ (fun z : ℝ × ℝ => (p z.1).eval z.2) (a, r) ∘L
+      ContinuousLinearMap.inl ℝ ℝ ℝ = ContinuousLinearMap.toSpanSingleton ℝ τ :=
+    (hfull.comp a (hasFDerivAt_prodMk_left a r)).unique (by exact hτ.hasFDerivAt)
+  have hAinv : (fderiv ℝ (fun z : ℝ × ℝ => (p z.1).eval z.2) (a, r) ∘L
+      ContinuousLinearMap.inr ℝ ℝ ℝ).IsInvertible := by
+    rw [hA]
+    refine ⟨ContinuousLinearEquiv.smulLeft (Units.mk0 _ hregular), ?_⟩
+    ext
+    simp [mul_comm]
+  refine ⟨hF.implicitFunction one_ne_zero hAinv, ?_,
+    hF.implicitFunction_apply_self one_ne_zero hAinv, ?_⟩
+  · convert (hF.hasStrictFDerivAt_implicitFunction one_ne_zero hAinv).hasFDerivAt.hasDerivAt
+      using 1
+    rw [neg_apply, ContinuousLinearMap.comp_apply, hB, ContinuousLinearMap.toSpanSingleton_apply,
+      one_smul, neg_div, neg_inj, eq_comm, hAinv.inverse_apply_eq, hA]
+    simp [hregular]
+  · filter_upwards [hF.eventually_apply_implicitFunction one_ne_zero hAinv] with b hb
+    exact hb.trans hr
+
+/-- **Implicit root of an affine pencil.**  A simple root `r` of `P` continues to a
+differentiable root branch `ρ` of `P + C s * Q` near `s = 0`, with `ρ 0 = r` and velocity
+`-Q(r) / P'(r)`. -/
+theorem exists_hasDerivAt_isRoot_add_C_mul {P Q : ℝ[X]} {r : ℝ}
+    (hroot : P.IsRoot r) (hregular : P.derivative.eval r ≠ 0) :
+    ∃ ρ : ℝ → ℝ, HasDerivAt ρ (-Q.eval r / P.derivative.eval r) 0 ∧ ρ 0 = r ∧
+      ∀ᶠ s in 𝓝 0, (P + C s * Q).IsRoot (ρ s) := by
+  have hF : ContDiffAt ℝ 1 (fun z : ℝ × ℝ => (P + C z.1 * Q).eval z.2) (0, r) := by
+    simp only [eval_add, eval_mul, eval_C]
+    exact (((Polynomial.contDiff_aeval P 1).comp contDiff_snd).add
+      (contDiff_fst.mul ((Polynomial.contDiff_aeval Q 1).comp contDiff_snd))).contDiffAt
+  have hτ : HasDerivAt (fun s => (P + C s * Q).eval r) (Q.eval r) 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (Q.eval r)).const_add (P.eval r)
+  simpa using exists_hasDerivAt_isRoot_of_contDiffAt (p := fun s => P + C s * Q) hF hτ
+    (by simpa using hroot) (by simpa using hregular)
+
+end ImplicitRoot
 
 end RealRooted

@@ -535,16 +535,13 @@ theorem b132_base_0_1_2 :
     HasSimpleNegativeRoots (b132 2) ∧ StrictInterlaces (b132 2) (b132 3) := by
   have hdeg2 : (b132 2).natDegree = 0 := by simp [b132_two]
   have hdeg3 : (b132 3).natDegree = 1 := (b132_natDegree 3).trans rfl
-  have hz (p : ℝ[X]) (hd : p.natDegree = 0) (hl : 0 < p.leadingCoeff) :
-      HasSimpleNegativeRoots p := by
-    have : IsEmpty (Fin p.natDegree) := ⟨fun i => absurd i.2 (by lia)⟩
-    exact ⟨hl, isEmptyElim, fun a => isEmptyElim a, isEmptyElim⟩
   have h3root : (b132 3).eval (-(3 / 2 : ℝ)) = 0 := by norm_num [b132_three]
   have : IsEmpty (Fin (b132 2).natDegree) := ⟨fun i => absurd i.2 (by lia)⟩
   have : Subsingleton (Fin (b132 3).natDegree) := ⟨fun a b => Fin.ext (by lia)⟩
-  refine ⟨hz _ (by rw [b132_zero, Polynomial.natDegree_one]) (b132_leadingCoeff_pos 0),
-    hz _ (by rw [b132_one, Polynomial.natDegree_one]) (b132_leadingCoeff_pos 1),
-    hz _ hdeg2 (b132_leadingCoeff_pos 2), b132_leadingCoeff_pos 2, b132_leadingCoeff_pos 3,
+  refine ⟨.of_natDegree_eq_zero (b132_leadingCoeff_pos 0) (by rw [b132_zero, natDegree_one]),
+    .of_natDegree_eq_zero (b132_leadingCoeff_pos 1) (by rw [b132_one, natDegree_one]),
+    .of_natDegree_eq_zero (b132_leadingCoeff_pos 2) hdeg2, b132_leadingCoeff_pos 2,
+    b132_leadingCoeff_pos 3,
     isEmptyElim, fun _ => -(3 / 2 : ℝ), isEmptyElim, Subsingleton.strictMono _, isEmptyElim,
     fun _ => h3root, Or.inl ⟨by lia, isEmptyElim, isEmptyElim⟩⟩
 

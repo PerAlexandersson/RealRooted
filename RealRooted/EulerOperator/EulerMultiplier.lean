@@ -3,8 +3,6 @@ module
 public import RealRooted.EulerOperator.Darboux.NegativeRoots
 
 import RealRooted.MultiplierSequence.ProperPosition
-import RealRooted.Mathlib.Algebra.Polynomial.Derivative
-import RealRooted.MaWang.DerivativeStep
 import RealRooted.Interlacing.OuterDifference
 import RealRooted.MaWang.CriticalSign
 import RealRooted.MaWang.Weak.DerivativeSign
@@ -131,46 +129,6 @@ theorem scaledEulerInsertion_simpleNegRooted
         _ _ _ _ hgamma_pos.ne']
       exact ((ih.darbouxOperator hsigma hslope).1).C_mul hgamma_pos
 
-/-- A positive shifted Euler operator preserves the simple-negative-rooted
-invariant and strictly interlaces its input. -/
-private theorem simpleNegRooted_eulerShift
-    {f : ℝ[X]} {d : ℕ} (hf : SimpleNegRooted f d) {sigma : ℝ}
-    (hsigma : 0 < sigma) :
-    SimpleNegRooted (eulerShift sigma f) d ∧
-      StrictInterl f (eulerShift sigma f) ∧
-      (∀ r, f.IsRoot r → ¬(eulerShift sigma f).IsRoot r) := by
-  have hfactor : 0 < sigma + (f.natDegree : ℝ) := by positivity
-  have hdata := Polynomial.natDegree_and_leadingCoeff_C_mul_add_affine_mul_derivative
-    f sigma 0 1 (by simpa only [one_mul] using mul_ne_zero hfactor.ne' hf.pos.ne')
-  have heq : C sigma * f + (C 0 + C 1 * X) * f.derivative = eulerShift sigma f := by
-    simp only [map_zero, map_one, one_mul, zero_add, eulerShift, add_comm]
-  rw [heq] at hdata
-  have hdegree : (eulerShift sigma f).natDegree = d := hdata.1.trans hf.natDegree_eq
-  have hpos : HasPosLeadingCoeff (eulerShift sigma f) := by
-    change 0 < (eulerShift sigma f).leadingCoeff
-    rw [hdata.2]
-    exact mul_pos (by simpa only [one_mul] using hfactor) hf.pos
-  have hinterl : StrictInterl f (eulerShift sigma f) := by
-    rw [← heq]
-    exact MaWang.strictInterl_derivative_of_nonpos_of_splits hf.splits
-      (by rw [heq, hdata.1]) (by rw [heq, hdata.1]; lia) (heq ▸ hpos) hf.pos
-      (fun r hr => by simpa only [map_zero, map_one, one_mul, zero_add, eval_X]
-        using (hf.isRoot_neg hr).le)
-  have hno : ∀ r, f.IsRoot r → ¬ (eulerShift sigma f).IsRoot r := by
-    intro r hr hroot
-    have hzero : r * f.derivative.eval r = 0 := by
-      simpa only [eulerShift, eval_add, eval_mul, eval_X, eval_C, hr.eq_zero,
-        mul_zero, add_zero] using hroot.eq_zero
-    exact mul_ne_zero (hf.isRoot_neg hr).ne (hf.simple.eval_derivative_ne_zero hr) hzero
-  refine ⟨⟨hdegree, hpos, ?_, ?_, hinterl.2.1.2,
-    (hinterl.hasSimpleRoots_of_no_common_root fun r hr => hno r hr.1 hr.2).2⟩,
-      hinterl, hno⟩
-  · intro k
-    rw [coeff_eulerShift]
-    exact mul_nonneg (add_nonneg (Nat.cast_nonneg k) hsigma.le) (hf.nonneg k)
-  · rw [coeff_eulerShift]
-    simpa only [Nat.cast_zero, zero_add] using mul_pos hsigma hf.coeff_zero_pos
-
 /-- Shifted Euler images of a positive scaled insertion sequence have simple
 negative roots and strictly interlace in consecutive degrees. -/
 theorem eulerMultiplier_simpleNegRooted_and_strictInterl
@@ -186,7 +144,7 @@ theorem eulerMultiplier_simpleNegRooted_and_strictInterl
       (∀ n, StrictInterl (eulerShift sigma (F n))
         (eulerShift sigma (F (n + 1)))) := by
   have hFdata := scaledEulerInsertion_simpleNegRooted hsigma hgamma hbeta hFzero hFsucc
-  refine ⟨hFdata, fun n => (simpleNegRooted_eulerShift (hFdata n) hsigma).1, ?_⟩
+  refine ⟨hFdata, fun n => ((hFdata n).eulerShift hsigma).1, ?_⟩
   intro n
   apply eulerShift_strictInterl_of_pos hsigma
   have hgamma_pos := hgamma n

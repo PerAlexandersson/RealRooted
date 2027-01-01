@@ -26,6 +26,7 @@ module
 public import Mathlib.FieldTheory.Separable
 public import RealRooted.Basic.Coefficients
 public import RealRooted.Basic.ProperPosition
+public import RealRooted.RootLocation.Basic
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.List.GetD
 import Mathlib.Order.Fin.Basic
@@ -47,6 +48,8 @@ coefficient has `P.natDegree` distinct negative roots, and `StrictInterlaces f g
 records strict interlacing of such root lists. The main criterion,
 `strictInterlaces_and_simpleNeg_of_root_signs`, proves `HasSimpleNegativeRoots g`
 and `StrictInterlaces f g` from alternating signs of `g` at the roots of `f`.
+`hasSimpleNegativeRoots_iff_isRealRootedIn` restates `HasSimpleNegativeRoots` through
+`IsRealRootedIn (Set.Iio 0)`, simple roots and a positive leading coefficient.
 The module began in the big-descent examples and is used by several families,
 including the weighted triangles in `RealRooted.Interlacing.WeightedTriangle`.
 
@@ -138,6 +141,17 @@ theorem hasSimpleNegativeRoots_iff {P : Polynomial ℝ} :
     have hP := Polynomial.leadingCoeff_ne_zero.mp hlc.ne'
     obtain ⟨r, hr, hroot⟩ := Polynomial.exists_strictMono_roots hs rfl (Polynomial.nodup_roots hsep)
     exact ⟨hlc, r, hr, fun i => ⟨hneg _ ((Polynomial.mem_roots hP).mpr (hroot i)), hroot i⟩⟩
+
+/-- Simple negative roots in terms of root location: rooted in `(-∞, 0)`, with simple roots and a
+positive leading coefficient. -/
+theorem hasSimpleNegativeRoots_iff_isRealRootedIn {P : Polynomial ℝ} :
+    HasSimpleNegativeRoots P ↔
+      IsRealRootedIn (Set.Iio 0) P ∧ HasSimpleRoots P ∧ HasPosLeadingCoeff P := by
+  rw [hasSimpleNegativeRoots_iff]
+  refine ⟨fun ⟨hlc, hs, hsep, hneg⟩ => ⟨⟨hlc.ne_zero, hs, hneg⟩,
+    HasSimpleRoots.of_roots_nodup hlc.ne_zero (Polynomial.nodup_roots hsep), hlc⟩,
+    fun ⟨hr, hsimple, hlc⟩ => ⟨hlc, hr.splits, ?_, fun _ hx => hr.mem_of_mem_roots hx⟩⟩
+  exact (Polynomial.nodup_roots_iff_of_splits hr.ne_zero hr.splits).1 hsimple.roots_nodup
 
 /-- Strict root inequalities imply the library's weak proper-position relation.
 The converse requires additional hypotheses because `StrictInterl` allows shared roots. -/

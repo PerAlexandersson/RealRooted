@@ -1,7 +1,7 @@
 module
 
 public import RealRooted.Applications.BipartiteClusteringMoments
-public import RealRooted.Applications.BipartiteClusteringHermite
+import RealRooted.Applications.BipartiteClusteringHermite
 public import RealRooted.SimpleRoots.NegativeRootSigns
 import RealRooted.Applications.BipartiteClusteringGaussian
 import Mathlib.RingTheory.Nilpotent.Exp

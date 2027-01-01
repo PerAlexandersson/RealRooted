@@ -4,7 +4,7 @@ import RealRooted.DerivativeRecurrence.Interlacing
 import RealRooted.Interlacing.Residue
 import RealRooted.MaWang.Strong
 import RealRooted.MaWang.Weak.Endpoint
-import RealRooted.EulerOperator.Darboux.NegativeRoots
+public import RealRooted.EulerOperator.Darboux.NegativeRoots
 import RealRooted.Wronskian.Algebra
 import RealRooted.WagnerX.NonnegativeRoots
 import RealRooted.Wronskian.Forward
@@ -55,11 +55,6 @@ def step (a b : ℝ) (p : ℝ[X]) : ℝ[X] :=
 /-- The half-Euler comparison polynomial `u = (theta + c / 2) p`. -/
 def comparison (c : ℝ) (p : ℝ[X]) : ℝ[X] :=
   X * p.derivative + C (c / 2) * p
-
-private theorem coeff_comparison (c : ℝ) (p : ℝ[X]) (k : ℕ) :
-    (comparison c p).coeff k = ((k : ℝ) + c / 2) * p.coeff k := by
-  simp only [comparison, coeff_add, coeff_X_mul_derivative, coeff_C_mul]
-  ring
 
 /-- The Euler bidiagonal step as an `ℝ`-linear map. -/
 def stepLinearMap (a b : ℝ) : ℝ[X] →ₗ[ℝ] ℝ[X] :=
@@ -115,16 +110,6 @@ theorem step_shift_sub (a b : ℝ) (p : ℝ[X]) :
   simp only [step, coeff_sub, coeff_add, coeff_C_mul, coeff_theta]
   ring
 
-private theorem u_natDegree_and_leadingCoeff
-    (c : ℝ) (p : ℝ[X]) (d : ℕ) (hd : p.natDegree = d)
-    (htop : (c / 2 + (d : ℝ)) * p.leadingCoeff ≠ 0) :
-    (comparison c p).natDegree = d ∧
-      (comparison c p).leadingCoeff = (c / 2 + (d : ℝ)) * p.leadingCoeff := by
-  subst d
-  simpa [comparison, add_comm] using
-    Polynomial.natDegree_and_leadingCoeff_C_mul_add_affine_mul_derivative
-      p (c / 2) 0 1 (by simpa [add_comm] using htop)
-
 private theorem step_natDegree_and_leadingCoeff
     (a b : ℝ) (p : ℝ[X]) (d : ℕ) (hd : p.natDegree = d)
     (hpos : HasPosLeadingCoeff p) :
@@ -159,34 +144,22 @@ theorem eval_mul_step_of_two_mul_eval_X_mul_derivative_add_eq_zero
 private theorem param_gap_neg {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     a * b - (a + b + 1) ^ 2 / 4 < 0 := by nlinarith [sq_nonneg (a - b)]
 
-private theorem no_common_comparison {c : ℝ} {d : ℕ} (q : ℝ[X])
+/-- The comparison polynomial is the shifted Euler step `c / 2 + θ`: for `c > 0` it keeps simple
+negative roots and its input strictly interlaces it, with no common root. -/
+private theorem comparison_data {c : ℝ} {d : ℕ} (q : ℝ[X]) (hc : 0 < c)
     (hq : SimpleNegRooted q d) :
-    ∀ r : ℝ, ¬ (q.IsRoot r ∧ (comparison c q).IsRoot r) := by
-  intro r hr
-  have hu_eval : (comparison c q).eval r = r * q.derivative.eval r := by
-    simp only [comparison, eval_add, eval_mul, eval_X, eval_C, hr.1.eq_zero, mul_zero,
-      add_zero]
-  rw [hr.2.eq_zero] at hu_eval
-  exact mul_ne_zero (ne_of_lt (hq.isRoot_neg hr.1))
-    (hq.simple.eval_derivative_ne_zero hr.1) hu_eval.symm
+    SimpleNegRooted (comparison c q) d ∧ StrictInterl q (comparison c q) ∧
+      ∀ r, q.IsRoot r → ¬ (comparison c q).IsRoot r :=
+  hq.eulerShift (half_pos hc)
 
 private theorem eval_mul_step_neg_of_comparison_isRoot
     {a b c : ℝ} {d : ℕ} (q : ℝ[X]) (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hc : c = a + b + 1) (hq : SimpleNegRooted q d) {s : ℝ}
     (hs : (comparison c q).IsRoot s) :
     q.eval s * (step a b q).eval s < 0 := by
-  have hcpos : 0 < c := by rw [hc]; nlinarith
-  have hU_nonneg : HasNonnegCoeffs (comparison c q) := by
-    intro k
-    rw [coeff_comparison]
-    exact mul_nonneg (by positivity) (hq.nonneg k)
-  have hU_zero : 0 < (comparison c q).coeff 0 := by
-    rw [coeff_comparison]
-    simpa only [Nat.cast_zero, zero_add] using mul_pos (half_pos hcpos) hq.coeff_zero_pos
-  have hU_ne : comparison c q ≠ 0 := fun hz => by simp [hz] at hU_zero
-  have hs_neg := roots_nonpos_of_hasNonnegCoeffs hU_nonneg s ((mem_roots hU_ne).mpr hs)
-  have hq_ne : q.eval s ≠ 0 := fun hzero =>
-    no_common_comparison q hq s ⟨by simpa [Polynomial.IsRoot.def] using hzero, hs⟩
+  obtain ⟨hU, -, hno⟩ := comparison_data (c := c) q (by rw [hc]; linarith) hq
+  have hs_neg := (hU.isRoot_neg hs).le
+  have hq_ne : q.eval s ≠ 0 := fun hzero => hno s hzero hs
   have hrel : 2 * s * q.derivative.eval s + c * q.eval s = 0 := by
     have hzero := hs.eq_zero
     simp only [comparison, eval_add, eval_mul, eval_X, eval_C] at hzero
@@ -206,36 +179,22 @@ private theorem step_simpleNegRooted_and_strictInterl {a b c : ℝ} {d : ℕ} (q
     (hq : SimpleNegRooted q d) (hd : 1 ≤ d) :
     SimpleNegRooted (step a b q) (d + 1) ∧
       StrictInterl (comparison c q) (step a b q) := by
-  have hfac : 0 < c / 2 + (d : ℝ) := by
-    have : (1 : ℝ) ≤ d := by exact_mod_cast hd
-    rw [hc]; linarith
-  have hu := u_natDegree_and_leadingCoeff c q d hq.natDegree_eq (mul_pos hfac hq.pos).ne'
-  have hu_pos : HasPosLeadingCoeff (comparison c q) := by
-    rw [HasPosLeadingCoeff, hu.2]; exact mul_pos hfac hq.pos
-  have hqu : StrictInterl q (comparison c q) := by
-    have e : comparison c q = C (c / 2) * q + X * q.derivative := add_comm _ _
-    rw [e] at hu hu_pos ⊢
-    exact strictInterl_of_interlaces_evalCoeff_nonpos
-      (derivative_interlaces_of_pos hq.splits hq.pos (by rwa [hq.natDegree_eq]))
-      (hq.pos.derivative (by rw [hq.natDegree_eq]; lia)) hu_pos
-      (by rw [hu.1, hq.natDegree_eq]) (by rw [hu.1, hq.natDegree_eq]; lia)
-      fun r hr => by simpa using (hq.isRoot_neg hr).le
-  have hno := no_common_comparison (c := c) q hq
-  have hu_simple := (hqu.hasSimpleRoots_of_no_common_root hno).2
+  obtain ⟨hU, hqu, hno⟩ := comparison_data (c := c) q (by rw [hc]; linarith) hq
   have hsign : ∀ s : ℝ, (comparison c q).IsRoot s →
       (step a b q).eval s * (comparison c q).derivative.eval s < 0 := fun s hs => by
     have hqF := eval_mul_step_neg_of_comparison_isRoot q ha hb hc hq hs
-    have hres := residue_sign_pos hqu hu_pos hq.pos hu_simple.roots_nodup
-      hq.simple.roots_nodup s ((mem_roots hu_simple.ne_zero).mpr hs)
-      fun h => hno s ⟨(mem_roots hq.pos.ne_zero).mp h, hs⟩
+    have hres := residue_sign_pos hqu hU.pos hq.pos hU.simple.roots_nodup
+      hq.simple.roots_nodup s ((mem_roots hU.pos.ne_zero).mpr hs)
+      fun h => hno s ((mem_roots hq.pos.ne_zero).mp h) hs
     nlinarith [mul_neg_of_neg_of_pos hqF hres, sq_nonneg (q.eval s)]
   have hF := step_natDegree_and_leadingCoeff a b q d hq.natDegree_eq hq.pos
   have hF_pos : HasPosLeadingCoeff (step a b q) := by
     rw [HasPosLeadingCoeff, hF.2]; exact hq.pos
   have hUF : StrictInterl (comparison c q) (step a b q) :=
     strictInterl_of_interlaces_eval_mul_neg_succ
-      (derivative_interlaces_of_pos hqu.2.1.2 hu_pos (by rw [hu.1]; lia))
-      (hu_pos.derivative (by rw [hu.1]; lia)) hF_pos (by rw [hF.1, hu.1]) hsign
+      (derivative_interlaces_of_pos hqu.2.1.2 hU.pos (by rw [hU.natDegree_eq]; lia))
+      (hU.pos.derivative (by rw [hU.natDegree_eq]; lia)) hF_pos (by rw [hF.1, hU.natDegree_eq])
+      hsign
   refine ⟨⟨hF.1, hF_pos, fun k => ?_, by simpa using mul_pos hab hq.coeff_zero_pos,
     hUF.2.1.2, (hUF.hasSimpleRoots_of_no_common_root fun r hr =>
       (hsign r hr.1).ne (by rw [hr.2.eq_zero, zero_mul])).2⟩, hUF⟩
@@ -263,10 +222,7 @@ private theorem step_X_mul_eq_weightedSum_and_strictInterl
       StrictInterl (step a b q) (step a b (X * q)) := by
   have hF_nonneg : HasNonnegCoeffs (step a b q) := hA.1.nonneg
   have hcpos : 0 < c := by linarith
-  have hU_nonneg : HasNonnegCoeffs (comparison c q) := by
-    intro k
-    rw [coeff_comparison]
-    exact mul_nonneg (by positivity) (hq.nonneg k)
+  have hU_nonneg : HasNonnegCoeffs (comparison c q) := (comparison_data q hcpos hq).1.nonneg
   have hXF : StrictInterl (step a b q) (X * step a b q) :=
     strictInterl_mul_X_of_strictInterl_of_nonneg
       (StrictInterl.refl hA.1.pos.ne_zero hA.1.splits) hF_nonneg hF_nonneg
@@ -367,23 +323,11 @@ end RealRooted.EulerBidiagonal
 
 namespace RealRooted
 
-private theorem IsNegativeSimple.toSimpleNegRooted {p : ℝ[X]}
-    (hp : IsNegativeSimple p) (d : ℕ) (hd : p.natDegree = d) :
-    SimpleNegRooted p d := by
-  have hnonneg : HasNonnegCoeffs p :=
-    ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hp.2.1).2
-      ⟨hp.2.2.2.1, fun r hr => (hp.2.2.2.2 r hr).le⟩).1
-  have hzero : 0 < p.coeff 0 := by
-    refine lt_of_le_of_ne (hnonneg 0) fun hz => ?_
-    exact lt_irrefl 0 (hp.2.2.2.2 0 ((mem_roots hp.1).mpr (by
-      rw [Polynomial.IsRoot.def]
-      simpa [coeff_zero_eq_eval_zero] using hz.symm)))
-  exact ⟨hd, hp.2.2.2.1, hnonneg, hzero, hp.2.1, hp.2.2.1⟩
-
-private theorem isNegativeSimple_of_simpleNegRooted {p : ℝ[X]} {d : ℕ}
-    (hp : SimpleNegRooted p d) : IsNegativeSimple p := by
-  exact ⟨hp.pos.ne_zero, hp.splits, hp.simple, hp.pos,
-    fun r hr => hp.isRoot_neg ((mem_roots hp.pos.ne_zero).mp hr)⟩
+/-- The Darboux invariant is negative-simplicity in a prescribed degree. -/
+theorem simpleNegRooted_iff_isNegativeSimple {p : ℝ[X]} {d : ℕ} :
+    SimpleNegRooted p d ↔ IsNegativeSimple p ∧ p.natDegree = d := by
+  rw [simpleNegRooted_iff_isRealRootedIn, isNegativeSimple_iff_isRealRootedIn, and_assoc,
+    and_assoc]
 
 namespace EulerBidiagonal
 
@@ -393,15 +337,16 @@ theorem isNegativeSimple_step {a b : ℝ} {d : ℕ} (q : ℝ[X])
     (hq : IsNegativeSimple q) (hd : 1 ≤ d) (hqd : q.natDegree = d) :
     IsNegativeSimple (step a b q) ∧ (step a b q).natDegree = d + 1 := by
   have h := step_simpleNegRooted_and_strictInterl q ha hb hab rfl
-    (hq.toSimpleNegRooted d hqd) hd
-  exact ⟨isNegativeSimple_of_simpleNegRooted h.1, h.1.natDegree_eq⟩
+    (simpleNegRooted_iff_isNegativeSimple.2 ⟨hq, hqd⟩) hd
+  exact simpleNegRooted_iff_isNegativeSimple.1 h.1
 
 /-- The comparison polynomial strictly interlaces the Euler step. -/
 theorem strictInterl_comparison_step {a b : ℝ} {d : ℕ} (q : ℝ[X])
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : 0 < a * b)
     (hq : IsNegativeSimple q) (hd : 1 ≤ d) (hqd : q.natDegree = d) :
     StrictInterl (comparison (a + b + 1) q) (step a b q) :=
-  (step_simpleNegRooted_and_strictInterl q ha hb hab rfl (hq.toSimpleNegRooted d hqd) hd).2
+  (step_simpleNegRooted_and_strictInterl q ha hb hab rfl
+    (simpleNegRooted_iff_isNegativeSimple.2 ⟨hq, hqd⟩) hd).2
 
 /-- Affine shifts of a positive-degree negative-simple input have simple real roots. -/
 theorem isSimpleRealRooted_step_X_sub_C_mul {a b : ℝ} {d : ℕ} (q : ℝ[X])
@@ -410,25 +355,20 @@ theorem isSimpleRealRooted_step_X_sub_C_mul {a b : ℝ} {d : ℕ} (q : ℝ[X])
     ∀ ρ : ℝ, IsSimpleRealRooted (step a b ((X - C ρ) * q)) :=
   fun ρ => isSimpleRealRooted_iff_splits_and_hasSimpleRoots.mpr
     (splits_step_X_sub_C_mul_of_simpleNegRooted q ha hb hab rfl
-      (hq.toSimpleNegRooted d hqd) hd ρ)
+      (simpleNegRooted_iff_isNegativeSimple.2 ⟨hq, hqd⟩) hd ρ)
 
 private theorem isNegativeSimple_step_of_natDegree_zero {a b : ℝ}
     (hab : 0 < a * b) {q : ℝ[X]}
     (hq : IsNegativeSimple q) (hqd : q.natDegree = 0) :
     IsNegativeSimple (step a b q) ∧ (step a b q).natDegree = 1 := by
-  have hq' := hq.toSimpleNegRooted 0 hqd
+  have hq' := simpleNegRooted_iff_isNegativeSimple.2 ⟨hq, hqd⟩
   obtain ⟨c, rfl⟩ : ∃ c, q = C c := ⟨_, eq_C_of_natDegree_eq_zero hqd⟩
-  have hscaled := SimpleNegRooted.C_mul (d := 1)
-    ⟨natDegree_X_add_C _, hasPosLeadingCoeff_X_add_C _, hasNonnegCoeffs_X_add_C hab.le,
-      by simpa using hab, Splits.X_add_C _,
-      hasSimpleRoots_of_natDegree_le_one (X_add_C_ne_zero _) (natDegree_X_add_C _).le⟩
-    (by simpa using hq'.coeff_zero_pos : 0 < c)
+  have hscaled := (SimpleNegRooted.X_add_C hab).C_mul (by simpa using hq'.coeff_zero_pos : 0 < c)
   have hstep : step a b (C c) = C c * (X + C (a * b)) := by
     simp [step, theta]
     ring
   rw [hstep]
-  exact ⟨isNegativeSimple_of_simpleNegRooted hscaled, by
-    simpa using hscaled.natDegree_eq⟩
+  exact simpleNegRooted_iff_isNegativeSimple.1 hscaled
 
 /-- The Euler step satisfies H1, including positive constants. -/
 theorem mapsNegativeSimpleBySucc_step {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
@@ -450,7 +390,7 @@ theorem mapsAffineNegativeSimple_step {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
   rcases Nat.eq_zero_or_pos q.natDegree with hqd | hqd
   swap
   · exact isSimpleRealRooted_step_X_sub_C_mul q ha hb hab hq hqd rfl ρ
-  have hc0 := (hq.toSimpleNegRooted 0 hqd).coeff_zero_pos
+  have hc0 := (simpleNegRooted_iff_isNegativeSimple.2 ⟨hq, hqd⟩).coeff_zero_pos
   let B : ℝ := (1 + a) * (1 + b) - ρ
   let Q : ℝ[X] := X ^ 2 + C B * X + C (-a * b * ρ)
   have hQ : step a b (X - C ρ) = Q := by
@@ -496,10 +436,8 @@ theorem strictInterl_step_of_strictInterl {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤
     (mapsAffineNegativeSimple_step ha hb hab)
 
 /-- The constant polynomial `1` is negative-simple. -/
-theorem isNegativeSimple_one : IsNegativeSimple (1 : ℝ[X]) := by
-  refine ⟨by norm_num, Splits.one, ?_, hasPosLeadingCoeff_one, ?_⟩
-  · exact fun r hr => absurd hr (by simp)
-  · simp
+theorem isNegativeSimple_one : IsNegativeSimple (1 : ℝ[X]) :=
+  (simpleNegRooted_iff_isNegativeSimple.1 SimpleNegRooted.one).1
 
 end EulerBidiagonal
 end RealRooted

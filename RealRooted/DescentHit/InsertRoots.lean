@@ -35,22 +35,15 @@ open BalancedArrays
 variable {q : ℝ} {N h M : ℕ} {P : ℝ[X]}
 
 /-- The constant polynomial `1` is negative simple (it has no roots). -/
-theorem isNegativeSimple_one : IsNegativeSimple (1 : ℝ[X]) := by
-  refine ⟨one_ne_zero, Splits.one, fun r hr => ?_, ?_, by simp⟩
-  · simp at hr
-  · simp [HasPosLeadingCoeff]
+theorem isNegativeSimple_one : IsNegativeSimple (1 : ℝ[X]) :=
+  isNegativeSimple_iff_isRealRootedIn.2 ⟨IsRealRootedIn.one,
+    hasSimpleRoots_of_natDegree_le_one one_ne_zero (by simp), by simp [HasPosLeadingCoeff]⟩
 
 /-- **J0.**  The polynomial of the empty list satisfies the invariant. -/
 theorem rootInv_one (q : ℝ) : RootInv q 1 := by
   refine ⟨isNegativeSimple_one, fun _ => ⟨?_, by simp⟩⟩
   simp only [one_comp]
   exact StrictInterl.of_natDegree_eq_zero_left one_ne_zero natDegree_one one_ne_zero (by simp)
-
-private lemma eval_zero_pos (hP : IsNegativeSimple P) : 0 < P.eval 0 := by
-  obtain ⟨h0, hs, -, hlc, hneg⟩ := hP
-  have := leadingCoeff_mul_coeff_pos_of_roots_neg hs h0 hneg (Nat.zero_le _)
-  rw [← coeff_zero_eq_eval_zero]
-  exact (mul_pos_iff_of_pos_left hlc).1 this
 
 private lemma natDegree_bounds (hq : 1 ≤ q) (hP : IsNegativeSimple P)
     (hN : N = P.natDegree + 1 + M) (hh : h ≤ M + 1) :
@@ -176,7 +169,8 @@ theorem rootInv_insertPoly (hq : 1 ≤ q) (hP : RootInv q P)
   obtain ⟨-, -, hlc⟩ := natDegree_bounds hq hP.1 hN hh
   have hT0 : 0 < (insertPoly q N h P).eval 0 := by
     rw [eval_insertPoly_zero]
-    refine mul_pos ?_ (eval_zero_pos hP.1)
+    refine mul_pos ?_
+      (coeff_zero_eq_eval_zero P ▸ IsNegativeSimple.coeff_pos hP.1 (Nat.zero_le _))
     exact Finset.sum_pos (fun i _ => pow_pos (by linarith) i)
       (Finset.nonempty_range_iff.2 (by lia))
   have hTn : IsNegativeSimple (insertPoly q N h P) :=

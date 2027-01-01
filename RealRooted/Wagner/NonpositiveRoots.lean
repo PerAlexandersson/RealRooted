@@ -7,14 +7,16 @@ import RealRooted.WagnerRightSum
 import RealRooted.WagnerX.NonnegativeRoots
 public import RealRooted.Basic.Coefficients
 public import RealRooted.Basic.ProperPosition
+public import RealRooted.RootLocation.Basic
 
 /-!
 # Nonpositive-root forms of Wagner's lemma
 
 Reusable theorem-facing forms of Wagner's three interlacing transports under
 the standard hypothesis of nonpositive real roots and positive leading
-coefficient. Challenge and tactic frontends depend on this module rather than
-on one another.
+coefficient (equivalently `IsRealRootedIn (Set.Iic 0)` with positive leading coefficient,
+`hasNonposRootsPosLeading_iff_isRealRootedIn`). Challenge and tactic frontends depend on this
+module rather than on one another.
 -/
 
 @[expose] public section
@@ -28,6 +30,12 @@ namespace Wagner
 positive leading coefficient. -/
 def HasNonposRootsPosLeading (p : ℝ[X]) : Prop :=
   p.Splits ∧ (∀ r ∈ p.roots, r ≤ 0) ∧ HasPosLeadingCoeff p
+
+/-- The Wagner hypothesis in terms of root location: rooted in `(-∞, 0]` with positive leading
+coefficient. -/
+theorem hasNonposRootsPosLeading_iff_isRealRootedIn {p : ℝ[X]} :
+    HasNonposRootsPosLeading p ↔ IsRealRootedIn (Set.Iic 0) p ∧ HasPosLeadingCoeff p :=
+  ⟨fun ⟨hs, hr, hpos⟩ => ⟨⟨hpos.ne_zero, hs, hr⟩, hpos⟩, fun ⟨⟨_, hs, hr⟩, hpos⟩ => ⟨hs, hr, hpos⟩⟩
 
 /-- If `f` and `g` both interlace `h`, then `f + g` interlaces `h`. -/
 theorem commonRight_add {f g h : ℝ[X]}
