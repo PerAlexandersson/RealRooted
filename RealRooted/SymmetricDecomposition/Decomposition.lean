@@ -479,13 +479,10 @@ theorem idTransform_eq_add_of_isIdDecomposition {d : ℕ} {p a b : ℝ[X]}
   rcases h with ⟨hab, had, hbd, hfixA, hfixB⟩
   cases d with
   | zero =>
-      have hb0 : b = 0 := eq_zero_of_natDegree_le_zero_of_eq_add_X_mul hd had hbd hab
-      simp_all
+      simp_all [eq_zero_of_natDegree_le_zero_of_eq_add_X_mul hd had hbd hab]
   | succ n =>
-      have hfixB' : idTransform n b = b := by lia
-      have hXb : idTransform (n + 1) (X * b) = b := by
-        simpa [Nat.succ_sub_one] using (idTransform_X_mul_succ (d := n) (p := b) hbd).trans hfixB'
-      simp_all
+      rw [hab, idTransform_add, hfixA, idTransform_X_mul_succ (d := n) hbd]
+      simpa using hfixB
 
 theorem idDecomposition_eq_formula_of_isIdDecomposition {d : ℕ} {p a b : ℝ[X]}
     (hd : p.natDegree ≤ d) (h : IsIdDecomposition d p a b) :

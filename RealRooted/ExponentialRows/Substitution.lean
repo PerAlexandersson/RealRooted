@@ -138,7 +138,7 @@ theorem insertionRow_splits_degree_raising {A q : PowerSeries ℝ} {a b : ℝ}
     rw [PowerSeries.coeff_X_pow_mul']
     exact ite_nonneg (hq _) le_rfl
   have H := insertionRow_splits_quadratic_subst hA (by simp) ha hb hAnn hBnn n hrow
-  convert H using 2; ring
+  convert H using 2; ring_nf
 
 /-- Polynomial marked-block form of the degree-raising closure. In particular,
 the already formalized nonnegative quadratic seeds can be used directly. -/

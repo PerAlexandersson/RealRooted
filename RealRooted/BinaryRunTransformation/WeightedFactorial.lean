@@ -157,14 +157,11 @@ theorem input_zero_left (w : ℝ) (n : ℕ) :
   ext k
   rw [coeff_input]
   by_cases hk : k = n / 2
-  · subst k
-    simp
-  · have hc : coefficient 0 w n k = 0 := by
-      by_cases hkn : 2 * k ≤ n
-      · have hpow : n - 2 * k ≠ 0 := by lia
-        simp [coefficient, hkn, zero_pow hpow]
-      · exact coefficient_eq_zero_of_lt 0 w (by lia)
-    simp [hc, coeff_monomial, hk]
+  · rw [hk, coeff_monomial_same]
+  · rw [coeff_monomial_of_ne _ hk]
+    by_cases hkn : 2 * k ≤ n
+    · simp [coefficient, hkn, zero_pow (show n - 2 * k ≠ 0 by lia)]
+    · exact coefficient_eq_zero_of_lt 0 w (by lia)
 
 /-- At `b = w = 1` the weighted input is the inverse-factorial Motzkin input of A114580. -/
 theorem input_one_one_eq_motzkin (n : ℕ) :
@@ -174,11 +171,8 @@ theorem input_one_one_eq_motzkin (n : ℕ) :
   by_cases hk : 2 * k ≤ n
   · rw [coefficient, ite_eq_left hk, completeMatchingCount_of_le hk]
     simp only [one_pow, mul_one]
-    have hfac (j : ℕ) : (j.factorial : ℝ) ≠ 0 := by positivity
-    have htwo : (2 : ℝ) ^ k ≠ 0 := by positivity
-    field_simp [hfac, htwo]
-  · rw [coefficient_eq_zero_of_lt 1 1 (by lia),
-      completeMatchingCount_eq_zero (by lia)]
+    field_simp
+  · rw [coefficient_eq_zero_of_lt 1 1 (by lia), completeMatchingCount_eq_zero (by lia)]
     ring
 
 private theorem input_one_one_isPFPolynomial (n : ℕ) :

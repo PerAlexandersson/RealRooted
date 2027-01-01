@@ -96,12 +96,8 @@ theorem hitSeries_eq_X_mul (q : ℝ) {D : List ℕ} (h0 : 0 ∈ D) :
   · rw [PowerSeries.coeff_zero_X_mul, hitSeries, PowerSeries.coeff_mk]
     exact List.prod_eq_zero (List.mem_map.2 ⟨0, h0, by simp⟩)
   · rw [PowerSeries.coeff_succ_X_mul]
-    simp only [hitSeries, PowerSeries.coeff_mk, List.map_map]
-    congr 1
-    refine List.map_congr_left fun a _ => ?_
-    simp only [Function.comp_apply]
-    congr 2
-    lia
+    simp only [hitSeries, PowerSeries.coeff_mk, List.map_map, Function.comp_def, add_assoc,
+      add_comm 1]
 
 /-! ### The insertion step -/
 

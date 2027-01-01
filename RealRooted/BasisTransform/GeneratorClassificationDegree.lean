@@ -64,14 +64,11 @@ theorem finiteEndomorphismPower_sub_mem_degreeLT
     (hT : ∀ n ≤ N, (T (X ^ n)).Monic ∧ (T (X ^ n)).natDegree = n)
     (t : ℝ) {n : ℕ} (hn : n ≤ N) {p : ℝ[X]} (hp : p ∈ degreeLT ℝ (n + 1)) :
     finiteEndomorphismPower N t T p - p ∈ degreeLT ℝ n := by
-  rw [finiteEndomorphismPower_apply, sum_range_succ']
-  simp only [pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, one_apply_eq_self,
-    map_one, one_mul, add_sub_cancel_right]
-  apply Submodule.sum_mem
-  intro j _
+  simp only [finiteEndomorphismPower_apply, sum_range_succ', pow_zero, Nat.factorial_zero,
+    Nat.cast_one, div_one, one_apply_eq_self, map_one, one_mul, add_sub_cancel_right]
+  refine Submodule.sum_mem _ fun j _ => ?_
   rw [← smul_eq_C_mul]
-  exact Submodule.smul_mem _ _
-    (finiteEndomorphismLog_pow_succ_mem_degreeLT T N hT hn hp j)
+  exact Submodule.smul_mem _ _ (finiteEndomorphismLog_pow_succ_mem_degreeLT T N hT hn hp j)
 
 /-- Every finite real power of a monic triangular map sends monic inputs to monic outputs. -/
 theorem finiteEndomorphismPower_monic

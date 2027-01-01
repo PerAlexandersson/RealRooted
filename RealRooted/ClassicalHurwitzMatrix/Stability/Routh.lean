@@ -82,15 +82,10 @@ theorem IsStrictlyHurwitzStable.noCommonRoot_parts_of_hasNonnegCoeffs
 /-- A simple product `-X * p` can only have simple roots coming from `p`. -/
 theorem hasSimpleRoots_of_neg_X_mul {p : ℝ[X]}
     (h : HasSimpleRoots (-X * p)) : HasSimpleRoots p := by
-  have hp0 : p ≠ 0 := by exact fun hp => h.ne_zero (by simp [hp])
+  have hp0 : p ≠ 0 := fun hp => h.ne_zero (by simp [hp])
   intro r hroot
-  have hmul0 : -X * p ≠ 0 := h.ne_zero
-  have hmulRoot : (-X * p).IsRoot r := by
-    rw [Polynomial.IsRoot.def, Polynomial.eval_mul]
-    change p.eval r = 0 at hroot
-    rw [hroot, mul_zero]
-  have hmult := h r hmulRoot
-  rw [Polynomial.rootMultiplicity_mul hmul0] at hmult
+  have hmult := h r (by simp [Polynomial.IsRoot.def, hroot.eq_zero])
+  rw [Polynomial.rootMultiplicity_mul h.ne_zero] at hmult
   have hpos := (Polynomial.rootMultiplicity_pos hp0).mpr hroot
   lia
 

@@ -58,12 +58,9 @@ private lemma hermiteBiehler_natDegree_of_coeff_ne_zero {f g : ℝ[X]} {d : ℕ}
       (hermiteBiehlerPolynomial f g).coeff d =
         (f.coeff d : ℂ) + Complex.I * (g.coeff d : ℂ) := by
   have hcoeff := hermiteBiehler_coeff f g d
-  refine ⟨le_antisymm ?_ (le_natDegree_of_ne_zero (hcoeff.symm ▸ hne)), hcoeff⟩
-  apply natDegree_le_iff_coeff_eq_zero.mpr
-  intro n hn
-  rw [hermiteBiehler_coeff, coeff_eq_zero_of_natDegree_lt (hfd.symm ▸ hn),
-    coeff_eq_zero_of_natDegree_lt (hgd.symm ▸ hn)]
-  simp
+  refine ⟨natDegree_eq_of_le_of_coeff_ne_zero ?_ (hcoeff ▸ hne), hcoeff⟩
+  refine natDegree_le_iff_coeff_eq_zero.mpr fun n hn => ?_
+  simp [hermiteBiehler_coeff, coeff_eq_zero_of_natDegree_lt, hfd, hgd, hn]
 
 lemma hermiteBiehler_natDegree_of_posLead {f g : ℝ[X]} {d : ℕ}
     (hf : 0 < f.coeff d) (hfd : f.natDegree = d) (hgd : g.natDegree = d) :

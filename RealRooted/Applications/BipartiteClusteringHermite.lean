@@ -28,16 +28,12 @@ namespace RealRooted.BipartiteClustering
 theorem hermiteHomogeneous_satisfiesFavardRecurrence (v : ℝ) :
     SatisfiesFavardRecurrence (hermiteHomogeneous X (C (-v / 2)))
       (fun _ => 0) (fun n => v * n) := by
-  refine ⟨rfl, ?_, ?_⟩
-  · simp
-  · intro n
-    rw [hermiteHomogeneous_add_two]
-    have he : (2 : ℝ) * (n + 1) * (-v / 2) = -(v * (n + 1)) := by ring
-    have hc : (2 : ℝ[X]) * (n + 1) * C (-v / 2) = -C (v * (n + 1)) := by
-      simpa only [map_mul, map_neg, map_add, map_one, map_ofNat, map_natCast] using
-        congrArg (C : ℝ →+* ℝ[X]) he
-    simp only [map_zero, sub_zero, Nat.cast_add, Nat.cast_one]
-    rw [hc, neg_mul, sub_eq_add_neg]
+  refine ⟨rfl, by simp, fun n ↦ ?_⟩
+  have h2 := congrArg (C : ℝ →+* ℝ[X]) (show (2 : ℝ) * (-v / 2) = -v by ring)
+  simp only [map_mul, map_neg, map_ofNat] at h2
+  simp only [hermiteHomogeneous_add_two, map_zero, sub_zero, Nat.cast_add, Nat.cast_one, map_mul,
+    map_add, map_one, map_natCast]
+  linear_combination ((n : ℝ[X]) + 1) * hermiteHomogeneous X (C (-v / 2)) n * h2
 
 /-- The Hermite polynomial with variance `v` is monic of degree `n`. -/
 theorem hermiteHomogeneous_isMonicOfDegree (v : ℝ) (n : ℕ) :

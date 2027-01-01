@@ -216,13 +216,9 @@ theorem integral_eq_of_windingNumber_eq {f : ℂ → ℂ} {C D : Cycle} {U : Set
     (hU : IsOpen U) (hCU : IsIn C U) (hDU : IsIn D U) (hf : DifferentiableOn ℂ f U)
     (hwind : ∀ z ∉ U, windingNumber z C = windingNumber z D) :
     integral f C = integral f D := by
-  have hsub_in : IsIn (C - D) U := by
-    rw [sub_eq_add_neg]
-    exact hCU.add (isIn_neg_iff.mpr hDU)
-  have hsub_null : IsNullHomologous (C - D) U := by
-    rw [isNullHomologous_iff]
-    intro z hz
-    rw [map_sub, hwind z hz, sub_self]
+  have hsub_in : IsIn (C - D) U := sub_eq_add_neg C D ▸ hCU.add (isIn_neg_iff.mpr hDU)
+  have hsub_null : IsNullHomologous (C - D) U :=
+    isNullHomologous_iff.mpr fun z hz => by rw [map_sub, hwind z hz, sub_self]
   have hzero := integral_eq_zero_of_isNullHomologous hU hsub_in hf hsub_null
   rwa [map_sub, sub_eq_zero] at hzero
 

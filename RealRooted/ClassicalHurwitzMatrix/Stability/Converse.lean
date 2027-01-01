@@ -130,13 +130,10 @@ theorem hurwitzLeadingPrincipal_det_pos_of_strictlyStable {p : ℝ[X]}
       0 < (hurwitzLeadingPrincipal p.coeff n).det := by
   by_cases hdegree : p.natDegree = 0
   · intro n hn
-    have hnZero : n = 0 := by lia
-    subst n
-    simp
+    simp [show n = 0 by lia]
   · obtain ⟨hodd, heven, hshape⟩ := h.canonicalParityData hlead hdegree
     rw [← oddEvenPolynomial_contract_divX_contract p] at h ⊢
-    exact hurwitzLeadingPrincipal_oddEvenPolynomial_det_pos_of_strictlyStable
-      h hodd heven hshape
+    exact hurwitzLeadingPrincipal_oddEvenPolynomial_det_pos_of_strictlyStable h hodd heven hshape
 
 /-- The strict Routh--Hurwitz criterion in the constant-term-first matrix
 convention. -/

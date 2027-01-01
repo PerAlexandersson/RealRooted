@@ -67,15 +67,12 @@ private theorem hasSimpleRoots_fallingSchur_of_natDegree_le {p : ℝ[X]} {n : �
     (hp : p.Splits) (hp0 : p.coeff 0 ≠ 0) (hn : p.natDegree ≤ n) :
     HasSimpleRoots (fallingSchur n p) := by
   have hne : p ≠ 0 := fun h => hp0 (by simp [h])
-  have hrev0 : p.reverse.eval 0 ≠ 0 := by
-    rw [← coeff_zero_eq_eval_zero, coeff_zero_reverse]
-    exact leadingCoeff_ne_zero.mpr hne
+  have hrev0 : p.reverse.eval 0 ≠ 0 := by simpa [← coeff_zero_eq_eval_zero] using hne
   have hα : 0 < ((n - p.natDegree + 1 : ℕ) : ℝ) := by positivity
   have hsimple := hasSimpleRoots_diagonalOperator_inv_ascPochhammer hα hp.reverse hrev0
   have hsplit := splits_diagonalOperator_inv_ascPochhammer hα hp.reverse hrev0
   rw [fallingSchur_eq_C_mul_reverse_inv_ascPochhammer hp0 hn]
-  exact (hsimple.reverse hsplit).C_mul
-    (by exact_mod_cast (Nat.descFactorial_pos.mpr hn).ne')
+  exact (hsimple.reverse hsplit).C_mul (by exact_mod_cast (Nat.descFactorial_pos.mpr hn).ne')
 
 /-- Falling-factorial multiplication cancels the binomial normalization of
 finite Schur--Szegő composition.  Only the left degree bound is needed. -/
