@@ -106,12 +106,9 @@ private lemma cofactor_repeated_signs
       (b i).eval t ≤ 0) :
     ∀ i ∈ s, ∀ t, qf.IsRoot t → 1 < qf.rootMultiplicity t →
       (b i).eval t ≤ 0 := by
-  intro i hi t ht htmult
-  apply hrepeated i hi t
-  · rw [← hdf, Polynomial.IsRoot.def, eval_mul, ht.eq_zero, mul_zero]
-  · have hprod_ne : d * qf ≠ 0 := mul_ne_zero hd_ne hqf_ne
-    rw [← hdf, rootMultiplicity_mul hprod_ne]
-    lia
+  refine fun i hi t ht hm => hrepeated i hi t (by simp [← hdf, ht.eq_zero]) ?_
+  rw [← hdf, rootMultiplicity_mul (mul_ne_zero hd_ne hqf_ne)]
+  lia
 
 /-- A finite-family interlacing step from combined root flux at simple roots,
 with coefficientwise signs only at repeated roots. -/

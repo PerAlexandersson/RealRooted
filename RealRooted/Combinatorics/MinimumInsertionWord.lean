@@ -315,12 +315,7 @@ theorem comparisonWord_raise (w : List Nat) :
   | cons a w ih =>
       cases w with
       | nil => rfl
-      | cons b w =>
-          simp only [raise, List.map_cons, comparisonWord,
-            Nat.succ_lt_succ_iff]
-          change decide (a < b) :: comparisonWord (raise (b :: w)) =
-            decide (a < b) :: comparisonWord (b :: w)
-          rw [ih]
+      | cons b w => simpa [raise, comparisonWord] using ih
 
 /-- The comparison word after insertion at the front. -/
 theorem comparisonWord_step_zero {w : List Nat} (hw : IsPositive w) :

@@ -121,12 +121,8 @@ lemma coeff_quadratic_derivative_add_linear_mul_succ
       (C c + C d * X) * p).coeff (k + 1)) =
       (a * ((k : R) + 1) + c) * p.coeff (k + 1) +
         (b * (k : R) + d) * p.coeff k := by
-  rw [show (C a * X + C b * X ^ 2) * p.derivative =
-      C a * (X * p.derivative) + C b * (X * (X * p.derivative)) by ring]
-  rw [show (C c + C d * X) * p = C c * p + C d * (X * p) by ring]
-  simp only [coeff_add, coeff_C_mul]
-  rw [coeff_X_mul_derivative, coeff_X_mul, coeff_X_mul_derivative, coeff_X_mul]
-  push_cast
+  simp only [add_mul, mul_assoc, pow_two, coeff_add, coeff_C_mul, coeff_X_mul, coeff_derivative,
+    coeff_X_mul_derivative]
   ring
 
 /-- A quadratic-derivative plus linear-multiple step, with a bounded remainder,

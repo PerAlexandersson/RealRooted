@@ -145,14 +145,11 @@ theorem coefficientNorm_add_sub_constant_lt {r : K} (hr : 0 ≤ r) (p q : K[X])
     coefficientNorm r (p + q - C ((p + q).coeff 0)) < (p + q).coeff 0 := by
   have he : p + q - C ((p + q).coeff 0) =
       (p - C (p.coeff 0)) + (q - C (q.coeff 0)) := by
-    simp only [coeff_add, map_add]
+    rw [coeff_add, C_add]
     ring
-  rw [he]
-  apply (coefficientNorm_add_le hr _ _).trans_lt
-  have hn := coefficientNorm_eq_abs_constant_add r q
-  have hz := neg_abs_le (q.coeff 0)
-  rw [coeff_add]
-  linarith
+  rw [he, coeff_add]
+  refine (coefficientNorm_add_le hr _ _).trans_lt ?_
+  linarith [coefficientNorm_eq_abs_constant_add r q, neg_abs_le (q.coeff 0)]
 
 end Polynomial
 

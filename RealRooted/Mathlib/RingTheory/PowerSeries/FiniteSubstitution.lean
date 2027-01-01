@@ -31,13 +31,8 @@ theorem coeff_subst_eq_sum_range_mul {R : Type*} [CommRing R]
     coeff n (subst G F) =
       ∑ j ∈ Finset.range (n + 1), coeff j F * coeff n (G ^ j) := by
   rw [coeff_subst' (HasSubst.of_constantCoeff_zero' hG)]
-  simp only [smul_eq_mul]
-  apply finsum_eq_sum_of_support_subset
-  intro j hj
-  apply Finset.mem_range.mpr
+  refine finsum_eq_sum_of_support_subset _ fun j hj => Finset.mem_range.mpr ?_
   by_contra h
-  have hnj : n < j := by lia
-  change coeff j F * coeff n (G ^ j) ≠ 0 at hj
-  exact hj (by rw [coeff_pow_eq_zero_of_lt G hG hnj, mul_zero])
+  exact hj (by simp [coeff_pow_eq_zero_of_lt G hG (show n < j by lia)])
 
 end PowerSeries

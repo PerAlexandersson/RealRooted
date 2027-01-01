@@ -204,10 +204,7 @@ theorem collocationMatrix_mulVec_shiftedJacobiMonic {q n : ℕ}
         (fun j => (shiftedJacobiMonic n α β).eval (x j)) =
       eigenvalue (α + β + 2) n •
         (fun j => (shiftedJacobiMonic n α β).eval (x j)) := by
-  rw [Lagrange.collocationMatrix_mulVec_eval _ x hx]
-  · funext i
-    rw [positiveJacobiOperator_shiftedJacobiMonic, eval_mul, eval_C]
-    rfl
-  · rwa [natDegree_shiftedJacobiMonic n hα hβ]
+  simp [Lagrange.collocationMatrix_mulVec_eval _ x hx, natDegree_shiftedJacobiMonic n hα hβ, hn,
+    positiveJacobiOperator_shiftedJacobiMonic, funext_iff]
 
 end RealRooted.JacobiDeformation

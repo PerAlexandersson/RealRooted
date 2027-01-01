@@ -63,15 +63,9 @@ private theorem coefficient_eq_of_factorial_mul_eq
     {c : ℝ} {F A : ℝ[X]} {j : ℕ}
     (h : C (j.factorial : ℝ) * A = C (c ^ j) * X ^ j * (derivative^[j]) F) :
     A = C (c ^ j / (j.factorial : ℝ)) * X ^ j * (derivative^[j]) F := by
-  have hscalar :
-      (C (j.factorial : ℝ) : ℝ[X]) * C (c ^ j / (j.factorial : ℝ)) = C (c ^ j) := by
-    rw [← C_mul]
-    congr 1
-    field_simp
-  apply mul_left_cancel₀
-    (show (C (j.factorial : ℝ) : ℝ[X]) ≠ 0 by simp [Nat.factorial_ne_zero])
-  rw [h]
-  simp only [← mul_assoc, hscalar]
+  have hf : (j.factorial : ℝ) ≠ 0 := by positivity
+  refine mul_left_cancel₀ (C_ne_zero.mpr hf) ?_
+  rw [h, ← mul_assoc, ← mul_assoc, ← C_mul, mul_div_cancel₀ _ hf]
 
 /-- A finite differential update is Poisson multiplication when the
 factorial identities hold through its order and the proposed factor has

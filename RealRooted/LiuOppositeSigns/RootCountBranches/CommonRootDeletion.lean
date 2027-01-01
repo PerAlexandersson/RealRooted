@@ -48,15 +48,8 @@ theorem compatible {f g : ℝ[X]}
     (h : CommonRootDeletionCompatibleBranch f g) :
     Compatible f g := by
   rcases h with ⟨r, hfr, hgr, hcompat⟩
-  have hmul :=
-    hcompat.mul_common_factor
-      (d := X - C r)
-      (Polynomial.Splits.X_sub_C r)
-  have hf_def : (X - C r) * deleteRootFactor f r = f :=
-    factor_deleteRootFactor_of_isRoot hfr
-  have hg_def : (X - C r) * deleteRootFactor g r = g :=
-    factor_deleteRootFactor_of_isRoot hgr
-  simpa [hf_def, hg_def] using hmul
+  simpa [factor_deleteRootFactor_of_isRoot hfr, factor_deleteRootFactor_of_isRoot hgr] using
+    hcompat.mul_common_factor (d := X - C r) (Polynomial.Splits.X_sub_C r)
 
 /-- Compatible polynomials with a common root satisfy the common-root deletion
 branch. -/

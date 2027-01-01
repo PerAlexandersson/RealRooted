@@ -94,12 +94,8 @@ theorem comparisonBottomSupport_step_zero {w : List Nat}
   cases w with
   | nil => simp [step, raise, comparisonBottomSupport]
   | cons a w =>
-      have ha := hpos a (by simp)
-      rw [step_zero]
-      simp only [raise, List.map_cons, comparisonBottomSupport]
-      rw [ite_eq_left (by lia)]
-      change comparisonBottomSupport (raise (a :: w)) = _
-      rw [comparisonBottomSupport_raise]
+      simpa [raise, comparisonBottomSupport, hpos a (by simp)] using
+        comparisonBottomSupport_raise (a :: w)
 
 /-- The comparison-bottom monomial of a front insertion is the shifted old
 monomial. -/

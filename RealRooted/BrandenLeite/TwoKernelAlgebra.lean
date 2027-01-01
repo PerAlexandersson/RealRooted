@@ -103,12 +103,7 @@ theorem coeff_twoKernelTerm_eq_zero_of_lt
     {n k : ℕ} (hnk : n < k) :
     PowerSeries.coeff n (g ^ (k + 1) * h ^ k) = 0 := by
   obtain ⟨u, hu⟩ := PowerSeries.X_dvd_iff.mpr hzero
-  rw [hu, mul_pow]
-  have hreorder :
-      g ^ (k + 1) * (PowerSeries.X ^ k * u ^ k) =
-        PowerSeries.X ^ k * (g ^ (k + 1) * u ^ k) := by
-    ac_rfl
-  rw [hreorder, PowerSeries.coeff_X_pow_mul']
+  rw [hu, mul_pow, mul_left_comm, PowerSeries.coeff_X_pow_mul']
   simp [Nat.not_le_of_lt hnk]
 
 /-- The finite row definition has the literal coefficient at every polynomial
