@@ -613,19 +613,13 @@ theorem MvRealStable.morrisConstantTermPolynomial {m q : ℕ} (hq : 2 * (m - 1) 
     ⟨_, map_morrisConstantTermPolynomial_mem_downset hq⟩
     ⟨morrisD_map_morrisConstantTermPolynomial hq, morrisDownsetTopCoeff_morrisConstantTerm hq⟩
 
-private theorem mvRealStable_pow {σ : Type*} {P : MvPolynomial σ ℝ} (hP : MvRealStable P)
-    (n : ℕ) : MvRealStable (P ^ n) := by
-  induction n with
-  | zero => simpa using (MvRealStable.one (sigma := σ))
-  | succ n ih => simpa only [pow_succ] using MvRealStable.mul ih hP
-
 /-- Liu--Zhang, Proposition 5.7, stability: the two-variable constant term `H_m(y, w)`
 is real stable. -/
 theorem MvRealStable.morrisBivariateConstantTermPolynomial (m : ℕ) :
     MvRealStable (MvPolynomial.map (algebraMap ℚ ℝ) (morrisBivariateConstantTermPolynomial m)) := by
   rw [morrisBivariateConstantTermPolynomial_eq, map_mul, map_pow, map_mul, MvPolynomial.map_X,
     MvPolynomial.map_X, MvPolynomial.map_rename]
-  exact MvRealStable.mul (mvRealStable_pow (MvRealStable.mul (MvRealStable.X 0)
+  exact MvRealStable.mul (MvRealStable.pow (MvRealStable.mul (MvRealStable.X 0)
     (MvRealStable.X 1)) m) (MvRealStable.rename
       (MvRealStable.morrisConstantTermPolynomial (m := m) (q := m + m) (by lia)) _)
 

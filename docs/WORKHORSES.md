@@ -165,12 +165,13 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 
 | uses | theorem | module | doc |
 |---:|---|---|---|
-| 7 | `RealRooted.MvRealStable.one` | `RealRooted.MultivariateStability` | The real constant polynomial one is multivariate real stable. |
 | 4 | `RealRooted.LiuZhang.MvRealStable.morrisConstantTermPolynomial` | `RealRooted.MultivariateStability.MorrisEigenEquation` | Liu--Zhang, Theorem 5.6: for `q ≥ 2m - 2`, the fixed-order Morris constant term `F_{m,q}` is real stable. |
 | 4 | `RealRooted.MvRealStable.X` | `RealRooted.MultivariateStability` | Each real coordinate variable is multivariate real stable. |
 | 4 | `RealRooted.MvRealStable.X_add_X` | `RealRooted.MultivariateStability` | The sum of two real coordinate variables is multivariate real stable. |
 | 4 | `RealRooted.MvRealStable.finset_prod` | `RealRooted.MultivariateStability` | A finite product of multivariate real-stable polynomials is real stable. |
+| 4 | `RealRooted.MvRealStable.one` | `RealRooted.MultivariateStability` | The real constant polynomial one is multivariate real stable. |
 | 4 | `RealRooted.MvRealStable.specializeAtList_zero_or_general` | `RealRooted.MultivariateStability.Specialization` | Real stability is preserved, up to the zero polynomial, by specializing an ordered list of coordinates at real values. |
+| 3 | `RealRooted.MvRealStable.pow` | `RealRooted.MultivariateStability` | Powers preserve multivariate real stability. |
 | 3 | `RealRooted.MvRealStable.specializeAt_zero_or_general` | `RealRooted.MultivariateStability.Specialization` | Real stability is preserved, up to the zero polynomial, by specializing one coordinate at a real value. |
 | 2 | `RealRooted.LiuZhang.MvRealStable.morrisBivariateConstantTermPolynomial` | `RealRooted.MultivariateStability.MorrisEigenEquation` | Liu--Zhang, Proposition 5.7, stability: the two-variable constant term `H_m(y, w)` is real stable. |
 | 2 | `RealRooted.LiuZhang.MvRealStable.morrisElementary` | `RealRooted.MultivariateStability.MorrisEigenfunction` | The elementary product `E_lambda` in Liu--Zhang (4.3) is real stable. |
@@ -189,7 +190,6 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 1 | `RealRooted.BorceaBranden.realStabilityOnDegreeBox_iff_rankTwo_or_stable_symbol` | `RealRooted.BorceaBranden.RealFiniteClassificationIff` | Borcea--Brändén, arXiv:0809.0401, Theorem 1.2: the unconditional real finite classification on a coordinate-wise degree box. |
 | 1 | `RealRooted.DistinctValues.reciprocal_mvRealStable` | `RealRooted.DistinctValues.Reciprocal` | Positive reciprocation preserves real stability on multiaffine polynomials. |
 | 1 | `RealRooted.HasOnlyNonnegRoots.mvRealStable_xyLift` | `RealRooted.NarayanaTransformation.RootGeometry` | The easy direction of Gribinski--Marcus, Lemma 2.5: a nonzero polynomial with only nonnegative roots has a real-stable bivariate lift `p(x * y)`. |
-| 1 | `RealRooted.JumpSystem.Stable.weightedHomogeneousComponent` | `RealRooted.MultivariateStability.JumpSystem` | The lowest weighted-homogeneous part (initial form) of a stable polynomial with respect to an integer weight vector is stable. |
 
 ## IsNegativeSimple
 
