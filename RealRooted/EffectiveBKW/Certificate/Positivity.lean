@@ -149,13 +149,10 @@ private theorem bernsteinEval_mul (p : IntPoly) (x z : ℝ) (hz : z ≠ 0) :
   induction p with
   | nil => simp [bernsteinEval, eval, polynomial]
   | cons a p ih =>
-    simp only [List.map_cons, bernsteinEval, List.length_map, List.length_cons,
-      eval, polynomial, ofList_cons, Polynomial.eval_add, Polynomial.eval_C,
-      Polynomial.eval_mul, Polynomial.eval_X, pow_succ] at *
-    calc
-      _ = (a : ℝ) * z ^ p.length * z + x *
-          (z ^ p.length * Polynomial.eval (x / z) (ofList p)) := by rw [← ih]; ring
-      _ = _ := by field_simp
+    rw [List.map_cons, bernsteinEval, mul_add, mul_left_comm z x, ih]
+    simp only [List.length_map, eval, polynomial, List.length_cons, pow_succ, ofList_cons,
+      map_intCast, eval_add, eval_intCast, eval_mul, eval_X]
+    field_simp
 
 private theorem eval_pos_of_all {p : IntPoly} (hne : p ≠ [])
     (hp : p.all (fun a => decide (0 < a)) = true) {x : ℝ} (hx : 0 ≤ x) :

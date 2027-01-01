@@ -90,11 +90,8 @@ private theorem blockEmbedding_notMem_vars_rename
       (MvPolynomial.rename
         (fun y : Fin (kappa j) ↦
           (⟨j, y⟩ : BorceaBranden.PolarizedSource kappa)) P).vars := by
-  intro hx
-  obtain ⟨y, _hy, hyx⟩ := MvPolynomial.mem_vars_rename
-    (fun y : Fin (kappa j) ↦
-      (⟨j, y⟩ : BorceaBranden.PolarizedSource kappa)) P hx
-  exact hij (congrArg Sigma.fst hyx).symm
+  classical
+  exact fun hx => by simpa [hij.symm] using MvPolynomial.vars_rename _ _ hx
 
 private theorem blockEmbedding_notMem_vars_prod
     {sigma : Type*} (kappa : sigma → ℕ)

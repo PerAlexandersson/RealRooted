@@ -388,29 +388,18 @@ private lemma borderedMatrix_diagonal_insertZero_row {n : ℕ} (lam : Fin (n + 1
     (i : Fin (n + 1)) (j : Fin (n + 2)) (q : EuclideanSpace ℝ (Fin n)) (c : ℝ) :
     borderedMatrix (Matrix.diagonal lam) (insertZero i q) c (Fin.castSucc i) j =
       if j = Fin.castSucc i then lam i else 0 := by
-  refine Fin.lastCases ?_ ?_ j
-  · simp [borderedMatrix_apply_castSucc_last, insertZero_apply_same,
-      (Fin.castSucc_lt_last i).ne']
-  · intro r
-    by_cases hri : r = i
-    · subst hri
-      simp [borderedMatrix_apply_castSucc_castSucc]
-    · have hne : Fin.castSucc r ≠ Fin.castSucc i := Fin.castSucc_inj.ne.mpr hri
-      simp [borderedMatrix_apply_castSucc_castSucc, hne, Ne.symm hri]
+  refine Fin.lastCases ?_ (fun r => ?_) j
+  · simp [borderedMatrix_apply_castSucc_last, insertZero_apply_same, (Fin.castSucc_lt_last i).ne']
+  · simp [borderedMatrix_apply_castSucc_castSucc, Matrix.diagonal_apply, eq_comm]
 
 private lemma borderedMatrix_diagonal_insertZero_col {n : ℕ} (lam : Fin (n + 1) → ℝ)
     (i : Fin (n + 1)) (j : Fin (n + 2)) (q : EuclideanSpace ℝ (Fin n)) (c : ℝ) :
     borderedMatrix (Matrix.diagonal lam) (insertZero i q) c j (Fin.castSucc i) =
       if j = Fin.castSucc i then lam i else 0 := by
-  refine Fin.lastCases ?_ ?_ j
-  · simp [borderedMatrix_apply_last_castSucc, insertZero_apply_same,
-      (Fin.castSucc_lt_last i).ne']
-  · intro r
-    by_cases hri : r = i
-    · subst hri
-      simp [borderedMatrix_apply_castSucc_castSucc]
-    · have hne : Fin.castSucc r ≠ Fin.castSucc i := Fin.castSucc_inj.ne.mpr hri
-      simp [borderedMatrix_apply_castSucc_castSucc, hri, hne]
+  refine Fin.lastCases ?_ (fun r => ?_) j
+  · simp [borderedMatrix_apply_last_castSucc, insertZero_apply_same, (Fin.castSucc_lt_last i).ne']
+  · by_cases hri : r = i <;>
+      simp [borderedMatrix_apply_castSucc_castSucc, hri]
 
 private theorem borderedMatrix_diagonal_insertZero_submatrix {n : ℕ} (lam : Fin (n + 1) → ℝ)
     (i : Fin (n + 1)) (q : EuclideanSpace ℝ (Fin n)) (c : ℝ) :

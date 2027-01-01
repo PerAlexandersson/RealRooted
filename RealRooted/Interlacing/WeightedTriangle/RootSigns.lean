@@ -357,14 +357,10 @@ theorem below_above_of_between {n : ℕ} {r U : ℕ → ℝ}
     (∀ i < t, r i < U t) ∧ ∀ i, t ≤ i → i ≤ n → U t < r i := by
   have hmono : ∀ ⦃i j⦄, i < j → j < n + 2 → U i < U j :=
     ordered_of_succ fun i hi => (hUR i (by lia)).1.trans (hUR i (by lia)).2
-  refine ⟨fun i hi => ?_, fun i hi1 hi2 => ?_⟩
-  · rcases eq_or_lt_of_le (show i + 1 ≤ t by lia) with h | h
-    · rw [← h]
-      exact (hUR i (by lia)).2
-    · exact (hUR i (by lia)).2.trans (hmono h (by lia))
-  · rcases eq_or_lt_of_le hi1 with rfl | h
-    · exact (hUR t hi2).1
-    · exact (hmono h (by lia)).trans (hUR i hi2).1
+  have hle {i j : ℕ} (hij : i ≤ j) (hj : j ≤ n + 1) : U i ≤ U j :=
+    hij.eq_or_lt.elim (fun h => h ▸ le_rfl) fun h => (hmono h (by lia)).le
+  exact ⟨fun i hi => (hUR i (by lia)).2.trans_le (hle hi (by lia)),
+    fun i hi1 hi2 => (hle hi1 (by lia)).trans_lt (hUR i hi2).1⟩
 
 /-- Root lists `R k 0 < ⋯ < R k n` of the columns `k ≤ n + 1` of a weighted-triangle row:
 column `0` has negative roots, the other columns have last root `0`, and the columns increase

@@ -34,11 +34,8 @@ theorem bezoutMatrix.homogeneous_eq_quadratic
   ext i j
   simp only [bezoutMatrix, Polynomial.bezoutMatrix, Polynomial.bezoutEntry,
     bezoutSeqEntry, coeff_add, coeff_C_mul, Matrix.add_apply, Matrix.smul_apply,
-    smul_eq_mul]
-  simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro k _
-  ring
+    smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun k _ ↦ by ring
 
 /-- The Bezout matrix of two affine polynomial rays is a quadratic matrix pencil.
 The matrix size is arbitrary, allowing padding, constants, zero polynomials and degree drops. -/

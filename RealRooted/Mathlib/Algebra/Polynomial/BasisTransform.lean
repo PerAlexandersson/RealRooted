@@ -127,14 +127,10 @@ theorem basisTransform_X_mul_of_succ
     (hsucc : ∀ n, B (n + 1) = L (B n)) (p : R[X]) :
     basisTransform B (X * p) = L (basisTransform B p) := by
   induction p using Polynomial.induction_on' with
-  | add p q hp hq =>
-      simp only [mul_add, basisTransform_add, hp, hq, LinearMap.map_add]
+  | add p q hp hq => simp only [mul_add, basisTransform_add, hp, hq, LinearMap.map_add]
   | monomial n a =>
-      rw [Polynomial.X_mul_monomial, basisTransform_monomial, hsucc,
-        basisTransform_monomial]
-      rw [show C a * B n = a • B n by rw [Polynomial.smul_eq_C_mul],
-        L.map_smul]
-      rw [Polynomial.smul_eq_C_mul]
+      rw [Polynomial.X_mul_monomial, basisTransform_monomial, hsucc, basisTransform_monomial,
+        linearMap_C_mul]
 
 /-- A supportwise degree bound on the basis elements bounds the entire basis
 transform. -/

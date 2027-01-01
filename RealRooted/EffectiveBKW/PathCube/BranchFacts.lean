@@ -142,18 +142,12 @@ theorem conditionWIND_checks :
 
 /-- All hypotheses of the branch soundness theorem are checked. -/
 theorem branch_check : branch.check = true := by
-  have hcells : branch.cells.all (fun c ↦
-      c.check branch.curve branch.neg && branch.lo.le c.tlo &&
-        c.thi.le branch.hi) = true := by
-    apply List.all_eq_true.mpr
-    intro c hc
-    have hcheck := List.all_eq_true.mp cells_check c hc
-    have hbounds := List.all_eq_true.mp cells_bounds c hc
-    simp only [Bool.and_eq_true] at hbounds ⊢
-    exact ⟨⟨hcheck, hbounds.1⟩, hbounds.2⟩
-  simp only [Branch.check, Bool.and_eq_true]
-  exact ⟨⟨⟨⟨⟨by decide +kernel, by decide +kernel⟩, by decide +kernel⟩,
-    cells_cover⟩, hcells⟩, cells_compatible⟩
+  have hc := List.all_eq_true.mp cells_check
+  have hb := List.all_eq_true.mp cells_bounds
+  have hq := cells_compatible
+  simp only [Branch.check, Bool.and_eq_true, List.all_eq_true] at hb hq ⊢
+  exact ⟨⟨⟨⟨⟨by decide +kernel, by decide +kernel⟩, by decide +kernel⟩, cells_cover⟩,
+    fun c h => ⟨⟨hc c h, (hb c h).1⟩, (hb c h).2⟩⟩, hq⟩
 
 /-- The certified resolvent branch is continuous on the entire rational hull. -/
 theorem continuousOn_branch :

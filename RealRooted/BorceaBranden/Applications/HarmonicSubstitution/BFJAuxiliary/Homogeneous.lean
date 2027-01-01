@@ -92,15 +92,9 @@ theorem bfjCoefficient {R : Type*} [CommSemiring R]
     {P Q : MvPolynomial (Fin 2) R} {a b : ℕ}
     (hP : P.IsHomogeneous a) (hQ : Q.IsHomogeneous b) :
     (MvPolynomial.bfjCoefficient P Q b).IsHomogeneous (a + b) := by
-  have haux : (MvPolynomial.bfjAuxiliary P Q).IsHomogeneous (a + 3 * b) :=
-    hP.bfjAuxiliary hQ
-  have hback :
-      ((optionEquivLeft R (Fin 2)).symm
-        (optionEquivLeft R (Fin 2) (MvPolynomial.bfjAuxiliary P Q))).IsHomogeneous
-          (a + 3 * b) := by
-    simpa using haux
-  exact hback.coeff_isHomogeneous_of_optionEquivLeft_symm
-    (2 * b) (a + b) (by lia)
+  have haux := hP.bfjAuxiliary hQ
+  rw [← (optionEquivLeft R (Fin 2)).symm_apply_apply (MvPolynomial.bfjAuxiliary P Q)] at haux
+  exact haux.coeff_isHomogeneous_of_optionEquivLeft_symm (2 * b) (a + b) (by lia)
 
 end IsHomogeneous
 

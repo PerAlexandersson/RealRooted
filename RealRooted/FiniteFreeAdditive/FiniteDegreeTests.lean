@@ -80,13 +80,9 @@ theorem applyAsDifferentialOperator_hasNonnegCoeffs_of_test
     (hp : HasNonnegCoeffs p) (hpdeg : p.natDegree ≤ N) :
     HasNonnegCoeffs (applyAsDifferentialOperator h p) := by
   rw [applyAsDifferentialOperator_eq_sum_range_right]
-  apply hasNonnegCoeffs_finsetSum
-  intro j hj
-  have hjle : j ≤ N := by
-    have := Finset.mem_range.mp hj
-    lia
-  exact (hasNonnegCoeffs_C (finiteDifferentialTest_coeff_nonneg hF hjle)).mul
-    (hp.iterate_derivative j)
+  refine hasNonnegCoeffs_finsetSum _ _ fun j hj ↦ ?_
+  exact (hasNonnegCoeffs_C (finiteDifferentialTest_coeff_nonneg hF
+    (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj) |>.trans hpdeg))).mul (hp.iterate_derivative j)
 
 /-- The cap image realizes the differential action as finite-free additive
 convolution in the common ambient degree. -/
