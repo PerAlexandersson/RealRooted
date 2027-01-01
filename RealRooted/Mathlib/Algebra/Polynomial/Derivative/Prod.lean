@@ -98,15 +98,11 @@ theorem eval_iterate_derivative_prod_X_add_C (s : Finset ι) (a : ι → R) {m :
     (hm : m ≤ #s) (x : R) :
     (derivative^[m] (∏ i ∈ s, (X + C (a i)))).eval x =
       (m.factorial : R) * ∑ t ∈ s.powersetCard (#s - m), ∏ i ∈ t, (x + a i) := by
-  have h1 : derivative^[m] (∏ i ∈ s, (X + C (a i))) =
-      m.factorial • hasseDeriv m (∏ i ∈ s, (X + C (a i))) := by
-    rw [← factorial_smul_hasseDeriv]; rfl
-  have h2 : taylor x (∏ i ∈ s, (X + C (a i))) = ∏ i ∈ s, (X + C (x + a i)) := by
+  have h : taylor x (∏ i ∈ s, (X + C (a i))) = ∏ i ∈ s, (X + C (x + a i)) := by
     rw [taylor_apply, Polynomial.prod_comp]
-    refine Finset.prod_congr rfl fun i _ => ?_
-    simp only [add_comp, X_comp, C_comp, C_add]
-    ring
-  rw [h1, eval_smul, nsmul_eq_mul, ← taylor_coeff, h2, Finset.prod_X_add_C_coeff s _ hm]
+    simp [C_add, add_assoc]
+  rw [← factorial_smul_hasseDeriv, LinearMap.smul_apply, eval_smul, nsmul_eq_mul,
+    ← taylor_coeff, h, Finset.prod_X_add_C_coeff s _ hm]
 
 section Field
 

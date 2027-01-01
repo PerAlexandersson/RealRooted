@@ -47,15 +47,12 @@ theorem eval_neg_cos_mul_sin (ε θ : ℝ) (n : ℕ) :
 theorem eval_neg_two (ε : ℝ) (n : ℕ) :
     (polynomial 1 2 (1 + ε) (n + 2)).eval (-2) = (-1 : ℝ) ^ (n + 2) * ε * (n + 1) := by
   induction n using Nat.twoStepInduction with
-  | zero => simp [polynomial_two]; ring
-  | one =>
-    rw [polynomial_add_three]
-    simp [polynomial_two]
+  | zero | one =>
+    simp [polynomial_add_three, polynomial_two]
     ring
   | more n hprev hnext =>
     rw [polynomial_add_three]
-    simp only [eval_sub, eval_mul, eval_X, eval_C, hprev, hnext, pow_succ]
-    push_cast
+    simp only [eval_sub, eval_mul, eval_X, eval_C, hprev, hnext, pow_succ, Nat.cast_succ]
     ring
 
 /-- The extra prefix grid point lies beyond the perturbation scale `1 / m²`. -/

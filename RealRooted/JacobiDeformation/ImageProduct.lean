@@ -315,16 +315,8 @@ other nodes. -/
 private theorem eval_derivative_prod_X_sub_C {m : ℕ} (t : Fin m → ℝ) (a : Fin m) :
     (derivative (∏ i : Fin m, (X - C (t i)))).eval (t a) =
       ∏ i ∈ (univ : Finset (Fin m)).erase a, (t a - t i) := by
-  classical
-  rw [derivative_prod_finset, eval_finsetSum, Finset.sum_eq_single a]
-  · simp [eval_prod]
-  · intro i _ hia
-    simp only [eval_prod, eval_sub, eval_X, eval_C, derivative_sub, derivative_X,
-      derivative_C, sub_zero, mul_one]
-    refine Finset.prod_eq_zero (i := a) ?_ ?_
-    · exact Finset.mem_erase.mpr ⟨fun h => hia (h ▸ rfl), Finset.mem_univ a⟩
-    · ring
-  · exact fun h => absurd (Finset.mem_univ a) h
+  simp [Finset.prod_eq_mul_prod_sdiff_singleton_of_mem (Finset.mem_univ a), eval_prod,
+    Finset.sdiff_singleton_eq_erase]
 
 /-- The cleared scalar identity for an image coordinate at an interior node. -/
 private theorem image_coordinate_identity {r z s U V xi : ℝ}

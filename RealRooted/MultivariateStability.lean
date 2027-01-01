@@ -696,14 +696,10 @@ theorem eval_specializeRight {sigma tau : Type*} (x : sigma → ℂ)
     MvPolynomial.eval x (specializeRight y P) =
       MvPolynomial.eval (Sum.elim x y) P := by
   unfold specializeRight
-  change (MvPolynomial.aeval x)
-      ((MvPolynomial.aeval
-        (Sum.elim MvPolynomial.X (MvPolynomial.C ∘ y))) P) =
-    (MvPolynomial.aeval (Sum.elim x y)) P
-  rw [← AlgHom.comp_apply, MvPolynomial.comp_aeval]
+  rw [MvPolynomial.aeval_def, MvPolynomial.eval_eval₂, ← MvPolynomial.eval₂_id P]
   congr 1
-  ext i
-  cases i <;> simp
+  · ext; simp
+  · ext (i | i) <;> simp
 
 /-- Specializing the right block inside its regions preserves stability in the
 left coordinate regions. -/
@@ -761,14 +757,10 @@ theorem eval_specializeLeft {sigma tau : Type*} (x : sigma → ℂ)
     MvPolynomial.eval y (specializeLeft x P) =
       MvPolynomial.eval (Sum.elim x y) P := by
   unfold specializeLeft
-  change (MvPolynomial.aeval y)
-      ((MvPolynomial.aeval
-        (Sum.elim (MvPolynomial.C ∘ x) MvPolynomial.X)) P) =
-    (MvPolynomial.aeval (Sum.elim x y)) P
-  rw [← AlgHom.comp_apply, MvPolynomial.comp_aeval]
+  rw [MvPolynomial.aeval_def, MvPolynomial.eval_eval₂, ← MvPolynomial.eval₂_id P]
   congr 1
-  ext i
-  cases i <;> simp
+  · ext; simp
+  · ext (i | i) <;> simp
 
 /-- Specializing one variable block cannot increase the degree in the
 remaining singleton block. -/

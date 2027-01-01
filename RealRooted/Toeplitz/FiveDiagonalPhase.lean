@@ -218,17 +218,11 @@ private theorem eq_of_conjFactor {P : ℂ[X]} (hP : P.leadingCoeff ≠ 0) {t a c
 /-- In a `ConjFactor` configuration, `u` is the only root in the upper half plane. -/
 private theorem eq_of_conjFactor_of_im_pos {P : ℂ[X]} (hP : P.leadingCoeff ≠ 0) {t a c u z : ℂ}
     (h : ConjFactor P t a c u) (hz : P.eval z = t * z ^ 2) (hzi : 0 < z.im) : z = u := by
-  have ha := h.2.1
-  have hc := h.2.2.1
-  have hu := h.2.2.2.1
-  rcases eq_of_conjFactor hP h hz with e | e | e | e
-  · rw [e] at hzi
-    linarith
-  · rw [e] at hzi
-    linarith
-  · exact e
-  · rw [e, Complex.conj_im] at hzi
-    linarith
+  rcases eq_of_conjFactor hP h hz with rfl | rfl | rfl | rfl
+  · linarith [h.2.1]
+  · linarith [h.2.2.1]
+  · rfl
+  · linarith [h.2.2.2.1, Complex.conj_im u]
 
 /-- The sorted root vector of a `ConjFactor` configuration. -/
 private theorem sorted_of_conjFactor {P : ℂ[X]} {t a c u : ℂ} (h : ConjFactor P t a c u) :

@@ -610,13 +610,8 @@ theorem exceptionalBaseCoeff_ne_zero_of_le
     exceptionalBaseCoeff m ε k ≠ 0 := by
   rw [exceptionalBaseCoeff,
     exceptional_realRisingFactorial_neg_nat_eq_factorial_div m k hk]
-  have hc : 0 < (ε : ℝ) + 1 / 2 := by positivity
-  have hcm : 0 < (ε : ℝ) + 1 / 2 + m := by positivity
-  have hnum :
-      realRisingFactorial ((ε : ℝ) + 1 / 2 + m) k ≠ 0 :=
-    ne_of_gt (realRisingFactorial_pos k hcm)
-  have hden : realRisingFactorial ((ε : ℝ) + 1 / 2) k ≠ 0 :=
-    ne_of_gt (realRisingFactorial_pos k hc)
+  have hnum := realRisingFactorial_pos k (show 0 < (ε : ℝ) + 1 / 2 + m by positivity)
+  have hden := realRisingFactorial_pos k (show 0 < (ε : ℝ) + 1 / 2 by positivity)
   positivity
 
 private theorem coeff_exceptionalEulerInverse_ne_zero_of_le

@@ -52,16 +52,8 @@ lemma eval_C_mul_X_mul_one_sub_X_nonpos_of_nonneg_of_nonpos {c r : ℝ}
 lemma eval_C_mul_X_add_C_neg_mul_X_sq_nonpos_of_nonneg_of_nonneg_of_nonpos
     {a b r : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hr : r ≤ 0) :
     (C a * X + C (-b) * X ^ 2 : ℝ[X]).eval r ≤ 0 := by
-  have hleft : a * r ≤ 0 := mul_nonpos_of_nonneg_of_nonpos ha hr
-  have hright : -b * r ^ 2 ≤ 0 :=
-    mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hb) (sq_nonneg r)
-  have hsum : a * r + -b * r ^ 2 ≤ 0 := by linarith
-  simpa [
-    Polynomial.eval_add,
-    Polynomial.eval_mul,
-    Polynomial.eval_pow,
-    Polynomial.eval_C,
-    Polynomial.eval_X] using hsum
+  simp only [eval_add, eval_mul, eval_pow, eval_C, eval_X]
+  nlinarith [mul_nonneg ha (neg_nonneg.mpr hr), mul_nonneg hb (sq_nonneg r)]
 
 lemma eval_C_mul_two_X_sub_two_X_sq_nonpos_of_nonneg_of_nonpos {c r : ℝ}
     (hc : 0 ≤ c) (hr : r ≤ 0) :

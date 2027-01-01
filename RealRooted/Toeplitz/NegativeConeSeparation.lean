@@ -265,15 +265,11 @@ private theorem eq_of_isRoot_of_lt_one {A B δ x z₁ z₂ : ℝ} (hA : 0 < A) (
     (hδ : 0 ≤ δ) (hxL : x < 8 * (A + B) + 2 * δ) (h₁ : z₁ ∈ Set.Ioo 0 1)
     (h₂ : z₂ ∈ Set.Ioo 0 1) (hr₁ : eval z₁ (negativeConeSexticReal A B δ - C x * X ^ 3) = 0)
     (hr₂ : eval z₂ (negativeConeSexticReal A B δ - C x * X ^ 3) = 0) : z₁ = z₂ := by
-  have hd : ∀ z ∈ Set.Ioo (0 : ℝ) 1, (negativeConeSexticReal A B δ - C x * X ^ 3).IsRoot z →
-      0 < eval z (derivative (negativeConeSexticReal A B δ - C x * X ^ 3)) := fun z hz hr =>
-    pos_of_mul_pos_right (derivative_pos_of_isRoot hA hB hδ hxL hz.1 hr) (by linarith [hz.2])
-  rcases lt_trichotomy z₁ z₂ with h | h | h
-  · exact absurd h (not_lt_of_isRoot hr₁ hr₂ fun z hz =>
-      hd z ⟨by linarith [h₁.1, hz.1], by linarith [h₂.2, hz.2]⟩)
-  · exact h
-  · exact absurd h (not_lt_of_isRoot hr₂ hr₁ fun z hz =>
-      hd z ⟨by linarith [h₂.1, hz.1], by linarith [h₁.2, hz.2]⟩)
+  wlog hle : z₁ ≤ z₂ generalizing z₁ z₂
+  · exact (this h₂ h₁ hr₂ hr₁ (not_le.1 hle).le).symm
+  refine hle.eq_or_lt.elim id fun h => absurd h (not_lt_of_isRoot hr₁ hr₂ fun z hz hr => ?_)
+  exact pos_of_mul_pos_right (derivative_pos_of_isRoot hA hB hδ hxL (by linarith [h₁.1, hz.1]) hr)
+    (by linarith [h₂.2, hz.2])
 
 /-- Roots of `z³ (b(z) - x)` in `(1, ∞)` are unique. -/
 private theorem eq_of_isRoot_of_one_lt {A B δ x z₁ z₂ : ℝ} (hA : 0 < A) (hB : 0 < B)

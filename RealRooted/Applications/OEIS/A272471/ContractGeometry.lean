@@ -105,14 +105,9 @@ private theorem exists_branchPolynomial_root {c : ℝ} (hc0 : 0 < c) (hc1 : c �
   have h6 : (1 : ℝ) < 6 / c := by rw [lt_div_iff₀ hc0]; nlinarith
   have hcont : ContinuousOn (fun t => branchPolynomial c t) (Set.Icc 1 (6 / c)) := by
     unfold branchPolynomial; fun_prop
-  have hneg : branchPolynomial c 1 < 0 := branchPolynomial_one_neg hc0.le hc1
-  have hpos : 0 < branchPolynomial c (6 / c) := branchPolynomial_six_div_pos hc0 hc1
-  obtain ⟨u, hmem, hu0⟩ :=
-    intermediate_value_Icc h6.le hcont (Set.mem_Icc.mpr ⟨hneg.le, hpos.le⟩)
-  refine ⟨u, ?_, hu0⟩
-  rcases lt_or_eq_of_le hmem.1 with h | h
-  · exact h
-  · exact absurd (h ▸ hu0) (ne_of_lt hneg)
+  obtain ⟨u, hu, hu0⟩ := intermediate_value_Ioo h6.le hcont (Set.mem_Ioo.mpr
+    ⟨branchPolynomial_one_neg hc0.le hc1, branchPolynomial_six_div_pos hc0 hc1⟩)
+  exact ⟨u, hu.1, hu0⟩
 
 private theorem mul_sub_one_sq {w p : ℝ} (hroot : coefficientPolynomial w p = 0) :
     w * (p - 1) ^ 2 = 3 * w ^ 2 - w + 1 - p * (w ^ 2 - 1) := by

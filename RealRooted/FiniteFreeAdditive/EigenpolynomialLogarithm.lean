@@ -279,13 +279,9 @@ private theorem eq_prod_mul_rescale {H Ψ : PowerSeries ℝ} (hc : c ≠ 0)
   induction J with
   | zero => rw [Finset.prod_range_zero, one_mul, pow_zero, inv_one, rescale_one, RingHom.id_apply]
   | succ J ih =>
-    have h1 : Ψ = rescale c⁻¹ (H * Ψ) := by
-      rw [← hΨ, rescale_rescale, mul_inv_cancel₀ hc, rescale_one, RingHom.id_apply]
-    have h2 : rescale (c ^ J)⁻¹ Ψ =
-        rescale (c ^ (J + 1))⁻¹ H * rescale (c ^ (J + 1))⁻¹ Ψ := by
-      conv_lhs => rw [h1]
-      rw [rescale_rescale, ← map_mul, pow_succ, mul_inv, mul_comm]
-    rw [Finset.prod_range_succ, mul_assoc, ← h2, ← ih]
+    have hJ : c * (c ^ (J + 1))⁻¹ = (c ^ J)⁻¹ := by
+      rw [pow_succ', mul_inv, mul_inv_cancel_left₀ hc]
+    rw [Finset.prod_range_succ, mul_assoc, ← map_mul, ← hΨ, rescale_rescale, hJ, ← ih]
 
 /-- If `Ψ (c t) = H (t) Ψ (t)`, `Ψ (0) = 1` and `c > 1`, then the partial products
 `∏_{j ≤ J} H (t / c ^ j)` converge coefficientwise to `Ψ`. -/

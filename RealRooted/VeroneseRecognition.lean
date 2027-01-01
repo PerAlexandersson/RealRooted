@@ -319,13 +319,10 @@ theorem eq_reconstructedVeroneseParent_zero_of_productRow_eq
     {P : ℕ → ℝ[X]} {H : ℝ[X]}
     (hrow : ∀ n, veroneseProductRow r (r - 1) a b H n = P n) :
     H = reconstructedVeroneseParent r a b P 0 := by
-  have hfun : veroneseProductRow r (r - 1) a b H = P := funext hrow
-  subst P
-  apply eq_of_veroneseSectionPolynomial_eq hr
-  intro i hi
+  obtain rfl := funext hrow
+  refine eq_of_veroneseSectionPolynomial_eq hr fun i hi => ?_
   rw [veroneseSectionPolynomial_reconstructedVeroneseParent hr hi,
-    iterate_sequenceDelta_veroneseProductRow_last hr (by lia) hb]
-  rw [show r - 1 - (r - 1 - i) = i by lia]
+    iterate_sequenceDelta_veroneseProductRow_last hr (by lia) hb, Nat.sub_sub_self (by lia)]
   simp [veroneseProductRow, veroneseProductParent]
 
 /-- A product-parent representation implies the recognition equation. -/

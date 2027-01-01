@@ -52,15 +52,10 @@ theorem eq_sq_rootRadius_of_boundary_root
     {p : ℂ[X]} (hp : p ≠ 0) {R : ℝ}
     (hdisk : ∀ z : ℂ, p.IsRoot z → ‖z‖ ^ 2 ≤ R)
     {z : ℂ} (hz : p.IsRoot z) (hzR : ‖z‖ ^ 2 = R) : R = p.rootRadius ^ 2 := by
-  have hdegree := natDegree_le_of_dvd (dvd_iff_isRoot.mpr hz) hp
-  rw [natDegree_X_sub_C] at hdegree
-  have hd : p.natDegree ≠ 0 := by lia
-  obtain ⟨w, hw, hwr⟩ := exists_norm_eq_rootRadius hd
-  have hwle := hdisk w (isRoot_of_mem_roots hw)
-  rw [hwr] at hwle
-  have hzle := norm_le_rootRadius ((mem_roots hp).mpr hz)
-  have hsq := pow_le_pow_left₀ (norm_nonneg z) hzle 2
-  exact le_antisymm (hzR ▸ hsq) hwle
+  obtain ⟨w, hw, hwr⟩ := exists_norm_eq_rootRadius
+    (natDegree_pos_iff_degree_pos.mpr (degree_pos_of_root hp hz)).ne'
+  have hsq := pow_le_pow_left₀ (norm_nonneg z) (norm_le_rootRadius ((mem_roots hp).mpr hz)) 2
+  exact le_antisymm (hzR ▸ hsq) (hwr ▸ hdisk w (isRoot_of_mem_roots hw))
 
 /-- If the Schur determinant order is no greater than total boundary
 multiplicity, all boundary roots of a contained polynomial are simple. -/

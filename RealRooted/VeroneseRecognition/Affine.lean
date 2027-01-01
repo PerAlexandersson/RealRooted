@@ -150,12 +150,9 @@ theorem eq_reconstructedAffineVeroneseSeed_of_affineProductRow_eq
     (hrow : ∀ n,
       affineVeroneseProductRow r (r - 1) α β a b H n = P n) :
     H = reconstructedAffineVeroneseSeed r α β a b P := by
-  apply eq_reconstructedVeroneseParent_zero_of_productRow_eq hr hb
-  intro n
-  have hn := congrArg
-    (fun p : ℝ[X] ↦ p.comp (C β⁻¹ * (X - C α))) (hrow n)
-  simpa [affineVeroneseProductRow, affineNormalizeSequence,
-    reconstructedAffineVeroneseSeed,
+  refine eq_reconstructedVeroneseParent_zero_of_productRow_eq hr hb fun n => ?_
+  have hn := congr(($(hrow n)).comp (C β⁻¹ * (X - C α)))
+  simpa [affineVeroneseProductRow, affineNormalizeSequence, reconstructedAffineVeroneseSeed,
     comp_affine_comp_affineNormalize hβ] using hn
 
 /-- A nonnegative splitting affine seed and nonnegative product factors
@@ -249,7 +246,7 @@ theorem _root_.RealRooted.VeroneseRecognition.section_X_add_half_pow_comp_eq_of_
     1 1 0 one_ne_zero P (by simpa using hrec) n
   have hseed : (1 : ℝ[X]) + (X - C (1 / 2 : ℝ)) = X + C (1 / 2 : ℝ) := by
     rw [show (1 : ℝ[X]) = C 1 by simp, show (1 : ℝ) = 1 / 2 + 1 / 2 by norm_num, map_add]
-    ring
+    ring_nf
   simp only [hzero, hone, one_comp, mul_one, hseed, affineVeroneseProductRow, veroneseProductRow,
     veroneseProductParent, Finset.prod_const, Finset.card_range, map_one, one_mul, one_pow,
     zero_add, add_comm (C (1 / 2 : ℝ)) X] at h

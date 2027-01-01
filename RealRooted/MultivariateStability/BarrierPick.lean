@@ -26,12 +26,9 @@ private lemma eval_complexify_coordinateRestriction {m : ℕ} (z : Fin m → ℝ
         (complexifyMv Q) := by
   dsimp [coordinateRestriction]
   rw [eval_complexify_realAffineLineRestriction]
-  apply congrArg (fun f : Fin m → ℂ => MvPolynomial.eval f (complexifyMv Q))
+  congr 2
   funext k
-  by_cases hkj : k = j
-  · subst k
-    simp
-  · simp [hkj]
+  by_cases hkj : k = j <;> simp [hkj]
 
 /-- Imaginary parts of multivariate evaluation quotients converge away from a zero denominator. -/
 private lemma tendsto_im_eval_div_eval {m : ℕ} (P Q : MvPolynomial (Fin m) ℂ)

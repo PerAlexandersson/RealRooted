@@ -118,12 +118,9 @@ theorem eq_of_linearMap_eq_zero_of_coeff_eq
     (hq : L q = 0) (hc : p.coeff N = q.coeff N) : p = q := by
   have hinj := solutionCoefficientMap_injective L {N}
     (fun p hp hode => by simp [hdeg p hp hode])
-  have heq : solutionCoefficientMap L {N} ⟨p, hp⟩ =
-      solutionCoefficientMap L {N} ⟨q, hq⟩ := by
-    ext m
-    have hm : (m : ℕ) = N := Finset.mem_singleton.mp m.property
-    simpa [solutionCoefficientMap, hm] using hc
-  exact congrArg Subtype.val (hinj heq)
+  refine congrArg Subtype.val (hinj (a₁ := ⟨p, hp⟩) (a₂ := ⟨q, hq⟩) ?_)
+  ext m
+  simpa [solutionCoefficientMap, Finset.mem_singleton.mp m.property] using hc
 
 omit [CharZero K] in
 /-- Coefficients of a differential operator on a monomial, with negative indices

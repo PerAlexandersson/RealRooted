@@ -237,12 +237,9 @@ theorem eq_of_mem_roots_of_neg_lt {p : ℝ[X]} (hp : IsPFPolynomial p)
   have hcard := card_filter_roots_lt_of_mul_coeff_one_le hp h0 hR (j := 2) two_ne_zero
     (by exact_mod_cast h)
   by_contra hne
-  obtain ⟨t, ht⟩ := Multiset.exists_cons_of_mem (Multiset.mem_filter.2 ⟨hr, hrR⟩)
-  have hst : s ∈ t := by
-    have : s ∈ r ::ₘ t := ht ▸ Multiset.mem_filter.2 ⟨hs, hsR⟩
-    exact (Multiset.mem_cons.1 this).resolve_left fun h' => hne h'.symm
-  have := Multiset.card_pos_iff_exists_mem.2 ⟨s, hst⟩
-  rw [ht, Multiset.card_cons] at hcard
+  have := Multiset.card_pos_iff_exists_mem.2 ⟨s, (Multiset.mem_erase_of_ne (Ne.symm hne)).2
+    (Multiset.mem_filter.2 ⟨hs, hsR⟩)⟩
+  have := Multiset.card_erase_add_one (Multiset.mem_filter.2 ⟨hr, hrR⟩)
   lia
 
 /-- A root of a PF polynomial lying in `(-R, 0)` with `R c₁ ≤ 2 c₀` is simple. -/
