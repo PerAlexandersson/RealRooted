@@ -114,14 +114,11 @@ theorem isStrictChainSorted_descentChains_of_hasDescentsAt {n : ℕ}
     (hdesc : HasDescentsAt S w) :
     IsStrictChainSorted (descentChains S) w := by
   intro l hl
-  apply List.IsChain.sortedLT
-  rw [List.isChain_map]
-  apply (isChain_of_mem_descentChains S hl).imp
+  refine List.IsChain.sortedLT ((List.isChain_map _).2
+    ((isChain_of_mem_descentChains S hl).imp ?_))
   intro i j hij
   simp only [isDescentStep, decide_eq_true_eq] at hij
-  obtain ⟨k, hk, hj, hi⟩ := hij
-  subst i
-  subst j
+  obtain ⟨k, hk, rfl, rfl⟩ := hij
   exact (hasDescentsAt_iff S w).mp hdesc k hk
 
 /-- The selected descent inequalities are exactly strict sorting along the

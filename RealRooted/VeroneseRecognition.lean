@@ -297,12 +297,8 @@ private theorem iterate_sequenceDelta_veroneseProductRow_last
   induction m with
   | zero => simp
   | succ m ih =>
-      rw [Function.iterate_succ_apply', ih (by lia)]
-      let k := r - 1 - m - 1
-      have hk : k + 1 < r := by dsimp [k]; lia
-      rw [show r - 1 - m = k + 1 by dsimp [k]; lia,
-        sequenceDelta_veroneseProductRow_succ hk hb]
-      congr 2
+      rw [Function.iterate_succ_apply', ih (by lia), show r - 1 - m = (r - 1 - (m + 1)) + 1 by lia,
+        sequenceDelta_veroneseProductRow_succ (k := r - 1 - (m + 1)) (by lia) hb]
 
 /-- Every scalar product parent satisfies the recognition equation
 `Δ^r P = X P` on its last residue row. -/
