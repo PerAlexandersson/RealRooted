@@ -3,11 +3,8 @@ module
 public import RealRooted.Applications.OEIS.A272471.Recurrence
 public import Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.Algebra.Polynomial.Roots
-import RealRooted.Applications.OEIS.A272471.ContractGeometry
-import RealRooted.Applications.OEIS.A272471.ContractEvaluation
+import RealRooted.Applications.OEIS.A272471.NumeratorRoots
 import RealRooted.Recurrence.Uniqueness
-import RealRooted.RootCounting.CubicSignGrid
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic
 
 /-!
@@ -15,7 +12,8 @@ import Mathlib.Tactic
 
 We apply the uniform contraction theorem from the unpublished manuscript
 «A272471 — a short proof for every row» (refereed version, December 2026).
-The first native row is included. The finite sign-grid theorem gives both
+The first native row is included. The root count is the case `g = 1` of
+`A272471.Numerator.polynomial_roots`, where the finite sign-grid theorem gives both
 simplicity and the root interval, without a separate coefficient-positivity proof.
 -/
 
@@ -25,138 +23,13 @@ namespace RealRooted.Applications.OEIS
 
 open Polynomial
 
-private theorem a272471Polynomial_natDegree_le (n : ℕ) :
-    (a272471Polynomial n).natDegree ≤ n / 2 + 1 := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    match n with
-    | 0 | 1 | 2 | 3 =>
-      simp only [a272471Polynomial]
-      compute_degree
-    | k + 4 =>
-      rw [a272471Polynomial]
-      refine (natDegree_sub_le _ _).trans (max_le (natDegree_add_le_of_degree_le
-        (natDegree_add_le_of_degree_le ?_ ?_) ?_) ((ih k (by lia)).trans (by lia)))
-      · exact (natDegree_mul_le_of_le (m := 0) (by compute_degree)
-          (ih (k + 3) (by lia))).trans (by lia)
-      · exact (natDegree_mul_le_of_le (m := 1) (by compute_degree)
-          (ih (k + 2) (by lia))).trans (by lia)
-      · exact (natDegree_mul_le_of_le (m := 1) (by compute_degree)
-          (ih (k + 1) (by lia))).trans (by lia)
-
-namespace A272471
-
-private theorem eval_zero_add_three (n : ℕ) :
-    (a272471Polynomial (n + 3)).eval 0 =
-      (a272471Polynomial (n + 2)).eval 0 + (a272471Polynomial n).eval 0 := by
-  induction n with
-  | zero => norm_num [a272471Polynomial]
-  | succ n ih =>
-    change (a272471Polynomial (n + 4)).eval 0 =
-      (a272471Polynomial (n + 3)).eval 0 + (a272471Polynomial (n + 1)).eval 0
-    rw [a272471Polynomial]
-    simp only [eval_add, eval_sub, eval_mul, eval_neg, eval_one, eval_ofNat, eval_X,
-      add_zero, neg_mul, one_mul]
-    linarith
-
-private theorem eval_zero_pos (n : ℕ) : 0 < (a272471Polynomial n).eval 0 := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    match n with
-    | 0 => norm_num [a272471Polynomial]
-    | 1 => norm_num [a272471Polynomial]
-    | 2 => norm_num [a272471Polynomial]
-    | k + 3 =>
-      rw [eval_zero_add_three]
-      exact add_pos (ih (k + 2) (by lia)) (ih k (by lia))
-
-private theorem angle_bounds {N j : ℕ} (hj1 : 1 ≤ j) (hj2 : 2 * j < N) :
-    0 < (j : ℝ) * Real.pi / N ∧ (j : ℝ) * Real.pi / N < Real.pi / 2 := by
-  have hN : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by lia)
-  have hj : (0 : ℝ) < j := by exact_mod_cast (show 0 < j by lia)
-  have h2j : (2 : ℝ) * j < N := by exact_mod_cast hj2
-  refine ⟨by positivity, ?_⟩
-  rw [div_lt_div_iff₀ hN (by norm_num)]
-  nlinarith [Real.pi_pos]
-
-private theorem cosine_bounds {N j : ℕ} (hj1 : 1 ≤ j) (hj2 : 2 * j < N) :
-    0 < Real.cos ((j : ℝ) * Real.pi / N) ∧
-      Real.cos ((j : ℝ) * Real.pi / N) < 1 := by
-  have hθ := angle_bounds hj1 hj2
-  refine ⟨Real.cos_pos_of_mem_Ioo ⟨by linarith, hθ.2⟩, ?_⟩
-  simpa only [Real.cos_zero] using
-    Real.cos_lt_cos_of_nonneg_of_le_pi (le_refl (0 : ℝ))
-      (show (j : ℝ) * Real.pi / N ≤ Real.pi by linarith [Real.pi_pos]) hθ.1
-
-private theorem exists_signed_node (n j : ℕ) (hj1 : 1 ≤ j) (hj2 : 2 * j < n + 3) :
-    ∃ x u : ℝ, x < 0 ∧ 1 < u ∧
-      1 ≤ Real.cos ((j : ℝ) * Real.pi / (n + 3 : ℕ)) * u ∧
-      branchPolynomial (Real.cos ((j : ℝ) * Real.pi / (n + 3 : ℕ))) u = 0 ∧
-      2 < u ^ 2 + 1 / u ^ 2 ∧ resolventPolynomial x (u ^ 2 + 1 / u ^ 2) = 0 ∧
-      0 < (-1 : ℝ) ^ j * (a272471Polynomial n).eval x := by
-  obtain ⟨hc0, hc1⟩ := cosine_bounds hj1 hj2
-  obtain ⟨w, p, x, hw, hp2, hp3, hx0, hroot, hx, hres, hp, hbranch, hr⟩ :=
-    exists_node_data hc0 hc1
-  have hw0 : 0 < w := by linarith
-  have hr1 : 1 < Real.sqrt w := by linarith
-  have hz : 2 < w + 1 / w := by
-    nlinarith [mul_one_div_cancel hw0.ne', sq_pos_of_pos (show 0 < w - 1 by linarith)]
-  rw [← Real.sq_sqrt hw0.le] at hz hres hroot hx
-  exact ⟨x, Real.sqrt w, hx0, hr1, by linarith, hbranch, hz, hres,
-    eval_sign_pos_of_node hr1 hp2 hp3 hroot hx hp hc0 hc1 (angle_bounds hj1 hj2).1
-      (by linarith [Real.pi_pos, (angle_bounds hj1 hj2).2]) n j (by field_simp)⟩
-
-private noncomputable def nodePoint (n j : ℕ) : ℝ :=
-  if h : 1 ≤ j ∧ 2 * j < n + 3 then (exists_signed_node n j h.1 h.2).choose else 0
-
-private theorem nodePoint_zero (n : ℕ) : nodePoint n 0 = 0 := by simp [nodePoint]
-
-private theorem nodePoint_spec {n j : ℕ} (hj1 : 1 ≤ j) (hj2 : 2 * j < n + 3) :
-    ∃ u : ℝ, nodePoint n j < 0 ∧ 1 < u ∧
-      1 ≤ Real.cos ((j : ℝ) * Real.pi / (n + 3 : ℕ)) * u ∧
-      branchPolynomial (Real.cos ((j : ℝ) * Real.pi / (n + 3 : ℕ))) u = 0 ∧
-      2 < u ^ 2 + 1 / u ^ 2 ∧
-      resolventPolynomial (nodePoint n j) (u ^ 2 + 1 / u ^ 2) = 0 ∧
-      0 < (-1 : ℝ) ^ j * (a272471Polynomial n).eval (nodePoint n j) := by
-  rw [nodePoint, dite_eq_left ⟨hj1, hj2⟩]
-  exact (exists_signed_node n j hj1 hj2).choose_spec
-
-private theorem nodePoint_lt {n i j : ℕ} (hij : i < j) (hj : 2 * j < n + 3) :
-    nodePoint n j < nodePoint n i := by
-  obtain ⟨u₂, hx₂, _, hcu₂, hbranch₂, _, hres₂, _⟩ := nodePoint_spec (by lia) hj
-  rcases Nat.eq_zero_or_pos i with rfl | hi1
-  · rwa [nodePoint_zero]
-  · obtain ⟨u₁, hx₁, hu₁, _, hbranch₁, hz₁, hres₁, _⟩ :=
-      nodePoint_spec hi1 (by lia : 2 * i < n + 3)
-    have hult := lt_of_branchPolynomial_eq_zero (cosine_bounds (by lia) hj).1
-      hcu₂ hbranch₁ hbranch₂ (Real.cos_lt_cos_of_nonneg_of_le_pi (by positivity)
-        (by linarith [Real.pi_pos, (angle_bounds (by lia : 1 ≤ j) hj).2]) (by gcongr))
-    exact coordinate_lt_of_resolventPolynomial_eq_zero hx₁ hx₂ hz₁
-      (sq_add_inv_sq_lt hu₁ hult) hres₁ hres₂
-
-private theorem signed_eval_nodePoint_pos (n j : ℕ) (hj : 2 * j < n + 3) :
-    0 < (-1 : ℝ) ^ j * (a272471Polynomial n).eval (nodePoint n j) := by
-  by_cases hj0 : j = 0
-  · subst j
-    simpa only [nodePoint_zero, pow_zero, one_mul] using eval_zero_pos n
-  · obtain ⟨_, _, _, _, _, _, _, hs⟩ := nodePoint_spec (by lia) hj
-    exact hs
-
-end A272471
-
 /-- Every A272471 row has exactly `n / 2 + 1` distinct, strictly negative roots. -/
 theorem a272471Polynomial_roots (n : ℕ) :
     (a272471Polynomial n).Splits ∧ (a272471Polynomial n).roots.Nodup ∧
       (a272471Polynomial n).roots.card = n / 2 + 1 ∧
       ∀ x ∈ (a272471Polynomial n).roots, x < 0 := by
-  have hindex (i : Fin (n / 2 + 1 + 1)) : 2 * (i : ℕ) < n + 3 := by lia
-  have h := splits_nodup_unique_roots_of_strictAnti_alternating
-    (a272471Polynomial_natDegree_le n)
-    (fun i : Fin (n / 2 + 1 + 1) => A272471.nodePoint n i)
-    (fun _ j hij => A272471.nodePoint_lt hij (hindex j))
-    (fun i => A272471.signed_eval_nodePoint_pos n i (hindex i))
-  refine ⟨h.2.1, h.2.2.1, h.2.1.natDegree_eq_card_roots.symm.trans h.1, fun z hz => ?_⟩
-  simpa only [Fin.val_zero, A272471.nodePoint_zero] using (h.2.2.2.1 z hz).2
+  rw [← A272471.Numerator.polynomial_one]
+  exact A272471.Numerator.polynomial_roots 1 (by norm_num) le_rfl n
 
 /-- The native A272471 row has degree `n / 2 + 1`. -/
 theorem a272471Polynomial_natDegree (n : ℕ) :

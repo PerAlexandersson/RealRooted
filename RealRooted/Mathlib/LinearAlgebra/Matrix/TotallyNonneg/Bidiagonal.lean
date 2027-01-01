@@ -5,16 +5,17 @@ Authors: Per Alexandersson
 -/
 module
 
-import RealRooted.Mathlib.LinearAlgebra.Matrix.TotallyNonneg
+public import RealRooted.Mathlib.LinearAlgebra.Matrix.TotallyNonneg
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.Determinant.TotallyNonneg
 
 /-!
-# Variable lower-bidiagonal totally nonnegative matrices
+# Variable bidiagonal totally nonnegative matrices
 
-This file provides the reusable lower-bidiagonal constructor whose diagonal and
-subdiagonal entries may vary independently. The proof is by induction on the
-minor size and does not require strict positivity of either sequence.
+The variable lower-bidiagonal matrix `Matrix.lowerBidiagonal d s`, the product formula for its
+minors and its total nonnegativity are in `RealRooted.Mathlib.LinearAlgebra.Matrix.TotallyNonneg`.
+This file adds the upper-bidiagonal transpose and the leading finite truncations of both, and
+shows that they are totally nonnegative for nonnegative entries.
 -/
 
 @[expose] public section
@@ -22,49 +23,6 @@ minor size and does not require strict positivity of either sequence.
 namespace Matrix
 
 variable {R : Type*} [CommRing R] [PartialOrder R] [IsStrictOrderedRing R]
-
-/-- A lower-bidiagonal matrix with diagonal `d` and subdiagonal `s`. -/
-def lowerBidiagonal (d s : ℕ → R) : Matrix ℕ ℕ R :=
-  Matrix.of fun i j => if i = j then d i else if i = j + 1 then s j else 0
-
-omit [PartialOrder R] [IsStrictOrderedRing R] in
-@[simp] lemma lowerBidiagonal_apply (d s : ℕ → R) (i j : ℕ) :
-    lowerBidiagonal d s i j =
-      if i = j then d i else if i = j + 1 then s j else 0 :=
-  rfl
-
-/-- Every variable lower-bidiagonal matrix with nonnegative entries is totally
-nonnegative. Zero diagonal and subdiagonal entries are allowed. -/
-theorem isTotallyNonneg_lowerBidiagonal (d s : ℕ → R)
-    (hd : ∀ i, 0 ≤ d i) (hs : ∀ i, 0 ≤ s i) :
-    (lowerBidiagonal d s).IsTotallyNonneg := by
-  intro n
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    intro rows cols hrows hcols
-    let S := (lowerBidiagonal d s).submatrix rows cols
-    have h00 : 0 ≤ S 0 0 := by
-      simp only [S, submatrix_apply, lowerBidiagonal_apply]
-      split_ifs
-      · exact hd _
-      · exact hs _
-      · exact le_rfl
-    rcases lt_or_ge (cols 0) (rows 0) with h | h
-    · have hcol (i : Fin n) : S i.succ 0 = 0 := by
-        have hi := hrows (Fin.succ_pos i)
-        simp [S, show rows i.succ ≠ cols 0 by lia, show rows i.succ ≠ cols 0 + 1 by lia]
-      rw [det_succ_column_zero S, Fin.sum_univ_succ]
-      simp only [hcol, mul_zero, zero_mul, Finset.sum_const_zero, add_zero,
-        Fin.val_zero, pow_zero, one_mul, Fin.succAbove_zero]
-      exact mul_nonneg h00 (ih (hrows.comp Fin.strictMono_succ) (hcols.comp Fin.strictMono_succ))
-    · have hrow (j : Fin n) : S 0 j.succ = 0 := by
-        have hj := hcols (Fin.succ_pos j)
-        simp [S, show rows 0 ≠ cols j.succ by lia, show rows 0 ≠ cols j.succ + 1 by lia]
-      rw [det_succ_row_zero S, Fin.sum_univ_succ]
-      simp only [hrow, mul_zero, zero_mul, Finset.sum_const_zero, add_zero,
-        Fin.val_zero, pow_zero, one_mul, Fin.succAbove_zero]
-      exact mul_nonneg h00 (ih (hrows.comp Fin.strictMono_succ) (hcols.comp Fin.strictMono_succ))
 
 /-- An upper-bidiagonal matrix with diagonal `d` and superdiagonal `s`. -/
 def upperBidiagonal (d s : ℕ → R) : Matrix ℕ ℕ R :=

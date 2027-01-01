@@ -1,9 +1,11 @@
 module
 
 public import RealRooted.Applications.OEIS.A339000Measure
-public import RealRooted.Chebyshev.CubicIntegral
+public import RealRooted.Chebyshev.CubicBase
 public import RealRooted.Chebyshev.CubicMeasure
 public import RealRooted.Chebyshev.CubicTransform
+import RealRooted.Chebyshev.CubicFamily
+import RealRooted.Chebyshev.CubicIntegral
 import RealRooted.RootCounting.CubicSignGrid
 import Mathlib.Tactic
 
@@ -12,7 +14,8 @@ import Mathlib.Tactic
 
 The endpoint atom and uniform-density certificate are checked in `A339000Measure`.
 Here we transport its signs through the fractional change of variables, preserving
-the exact native square-root and denominator recurrences. The theorem
+the exact native square-root and denominator recurrences. The grid and root-location results
+are the case `c = 1` of `RealRooted.CubicFamily`. The theorem
 `splits_of_recurrence` applies directly to the existing downstream identities
 `A339000_sqrt_rec` and `A339000_three_term`.
 
@@ -29,15 +32,13 @@ namespace RealRooted.A339000
 /-- The transported Chebyshev grid for the native rows. -/
 noncomputable def rootGrid (n j : ℕ) : ℝ := point (ChebyshevTransform.gridAngle n j)
 
+private theorem rootGrid_eq (n j : ℕ) : CubicFamily.rootGrid 1 n j = rootGrid n j := by
+  rw [CubicFamily.rootGrid, CubicFamily.point_one_eq, rootGrid]
+
 /-- The fractional substitution has a positive denominator-clearing factor. -/
 theorem one_sub_point_pos (w : ℝ) : 0 < 1 - point w := by
-  have hd : 0 < 5 - 4 * Real.sin w ^ 2 := by nlinarith [Real.sin_sq_le_one w]
-  have he : 1 - point w = 5 / (5 - 4 * Real.sin w ^ 2) := by
-    rw [point]
-    field_simp
-    ring
-  rw [he]
-  positivity
+  rw [← CubicFamily.point_one_eq]
+  exact CubicFamily.one_sub_point_pos one_pos w
 
 /-- The normalized native rows are exactly the Chebyshev moment transform. -/
 theorem polynomial_eval_point (n : ℕ) {w : ℝ} (hw : Real.cos w ≠ 0) :
@@ -54,30 +55,11 @@ theorem polynomial_eval_point (n : ℕ) {w : ℝ} (hw : Real.cos w ≠ 0) :
 /-- Fractional transport preserves the order of the decreasing grid. -/
 theorem rootGrid_strictAnti (n : ℕ) :
     StrictAnti (fun j : Fin (n + 1) => rootGrid n j) := by
-  intro i j hij
-  have hg := ChebyshevTransform.grid_strictAnti n hij
-  have hd (k : ℕ) : 0 < 5 + ChebyshevTransform.grid n k := by
-    unfold ChebyshevTransform.grid
-    nlinarith [Real.sin_sq_le_one (ChebyshevTransform.gridAngle n k)]
-  have he (k : ℕ) : rootGrid n k =
-      ChebyshevTransform.grid n k / (5 + ChebyshevTransform.grid n k) := by
-    dsimp [rootGrid, point, ChebyshevTransform.grid]
-    ring
-  change rootGrid n j < rootGrid n i
-  change ChebyshevTransform.grid n j < ChebyshevTransform.grid n i at hg
-  rw [he, he, div_lt_div_iff₀ (hd _) (hd _)]
-  nlinarith
+  simpa only [rootGrid_eq] using CubicFamily.rootGrid_strictAnti one_pos n
 
 /-- All transported grid points lie in `(-4,0]`. -/
 theorem rootGrid_mem (n j : ℕ) (hj : j ≤ n) : rootGrid n j ∈ Ioc (-4 : ℝ) 0 := by
-  have hg := ChebyshevTransform.grid_mem n j hj
-  have he : rootGrid n j =
-      ChebyshevTransform.grid n j / (5 + ChebyshevTransform.grid n j) := by
-    dsimp [rootGrid, point, ChebyshevTransform.grid]
-    ring
-  have hd : 0 < 5 + ChebyshevTransform.grid n j := by linarith [hg.1]
-  rw [he]
-  exact ⟨(lt_div_iff₀ hd).mpr (by linarith [hg.1]), div_nonpos_of_nonpos_of_nonneg hg.2 hd.le⟩
+  simpa only [rootGrid_eq, div_one] using CubicFamily.rootGrid_mem one_pos n j hj
 
 /-- Signs of the native rows at the transported grid. -/
 theorem polynomial_rootGrid_sign (n j : ℕ) (hj : j ≤ n) :
@@ -99,17 +81,8 @@ theorem polynomial_roots (n : ℕ) :
       (∀ z ∈ (polynomial n).roots, z ∈ Ioo (-4 : ℝ) 0) ∧
       ∀ j : Fin n, ∃! z, z ∈ Ioo (rootGrid n (j + 1)) (rootGrid n j) ∧
         (polynomial n).IsRoot z := by
-  have h := Polynomial.splits_nodup_unique_roots_of_strictAnti_alternating
-    (polynomial_natDegree_le n) (fun i : Fin (n + 1) => rootGrid n i)
-    (rootGrid_strictAnti n) (fun i => polynomial_rootGrid_sign n i (by lia))
-  refine ⟨h.1, h.2.1, h.2.2.1, ?_, h.2.2.2.2⟩
-  intro z hz
-  have hz' := h.2.2.2.1 z hz
-  change rootGrid n n < z ∧ z < rootGrid n 0 at hz'
-  have hleft := rootGrid_mem n n le_rfl
-  have hzero : rootGrid n 0 = 0 := by simp [rootGrid, point, ChebyshevTransform.gridAngle]
-  rw [hzero] at hz'
-  exact ⟨hleft.1.trans hz'.1, hz'.2⟩
+  simpa only [CubicFamily.polynomial_one_eq, rootGrid_eq, div_one] using
+    CubicFamily.polynomial_roots_of_one_le le_rfl n
 
 /-- Splitting of the canonical A339000 row. -/
 theorem polynomial_splits (n : ℕ) : (polynomial n).Splits := (polynomial_roots n).2.1
