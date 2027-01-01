@@ -4,7 +4,7 @@ public import Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Basic.Real.Basic
 import RealRooted.IteratedDerivativeShift
-import RealRooted.RootContinuity
+import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real
 import Mathlib.Algebra.Polynomial.Eval.Degree
 import Mathlib.Tactic
 
@@ -79,12 +79,8 @@ theorem splits_X_pow_add_C_of_scaled_coeff_tendsto
     rw [hQcoeff, ← hdegree n, (hmonic n).coeff_natDegree, hdegree]
     exact div_mul_cancel₀ _ (pow_ne_zero _ (hε n))
   have hfdeg : (X ^ m + C (v 0) : ℝ[X]).natDegree = m := natDegree_X_pow_add_C
-  apply splits_of_monic_of_coeff_tendsto (monic_X_pow_add_C (v 0) hm)
-    (fun n => monic_of_natDegree_le_of_coeff_eq_one m (hQdeg n) (hQtop n))
-    (fun n => (natDegree_eq_of_le_of_coeff_ne_zero (hQdeg n) (by rw [hQtop]; norm_num)).trans
-      hfdeg.symm)
-    (fun n => (Splits.C _).mul ((hsplits n).comp_of_natDegree_le_one (hlin n)))
-  intro k
+  refine splits_of_tendsto_coeff (l := atTop) hQdeg (fun k => ?_)
+    (.of_forall fun n => (Splits.C _).mul ((hsplits n).comp_of_natDegree_le_one (hlin n)))
   rcases lt_trichotomy k m with hkm | rfl | hmk
   · simp only [coeff_add, coeff_X_pow, coeff_C, ite_eq_right (ne_of_lt hkm), zero_add]
     simp_rw [hQcoeff]

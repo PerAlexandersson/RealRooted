@@ -82,7 +82,6 @@ private theorem not_degree_gap_ge_two_of_add_left_family_nonneg
   have hgN_rr : (derivative^[n]) g ≠ 0 ∧ ((derivative^[n]) g).Splits :=
     AffineFamily.isRealRooted_of_add_C_mul_right_family_of_natDegree_lt
       (fun hμ => by simpa [add_comm] using hfamilyN hμ)
-      (hfN_nonneg.pos_leadingCoeff hfN_ne)
       (hgN_nonneg.pos_leadingCoeff (iterate_derivative_ne_zero_of_le_natDegree hg0 (by lia)))
       (by lia)
   have hfN_C : (derivative^[n]) f = C (((derivative^[n]) f).coeff 0) :=

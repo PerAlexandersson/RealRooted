@@ -24,8 +24,8 @@ namespace RealRooted.LiuWang
 This is the reusable full proof shell for strict degree-increasing recurrences
 of the form
 `P_{n+2} = A_n P_{n+1} + c_n X P_n`.
-The sequence-specific file supplies the base interlacing, recurrence identity,
-coefficient/degree certificates, and no-common-root hypothesis. -/
+The sequence-specific file supplies the base interlacing, recurrence identity and
+coefficient/degree certificates. -/
 theorem strictInterl_positive_t_lag_sequence {P : Nat → ℝ[X]}
     {A : Nat → ℝ[X]} {c : Nat → ℝ}
     (hbase : StrictInterl (P 0) (P 1))
@@ -33,8 +33,7 @@ theorem strictInterl_positive_t_lag_sequence {P : Nat → ℝ[X]}
     (hnonneg : ∀ n : Nat, HasNonnegCoeffs (P n))
     (hc : ∀ n : Nat, 0 ≤ c n)
     (hrec : ∀ n : Nat, P (n + 2) = A n * P (n + 1) + (C (c n) * X) * P n)
-    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree)
-    (hno : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) :
+    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree) :
     ∀ n : Nat, StrictInterl (P n) (P (n + 1)) :=
   strictInterl_nonpos_lag_sequence_of_inductive_nonpos
     (B := fun n => C (c n) * X) hbase hpos
@@ -42,6 +41,6 @@ theorem strictInterl_positive_t_lag_sequence {P : Nat → ℝ[X]}
       eval_C_mul_X_nonpos_of_nonneg_of_nonpos (hc n)
         (roots_nonpos_of_realrooted_of_nonneg_coeffs
           hsource (hnonneg (n + 1)) r hr))
-    hrec hdeg_succ hno
+    hrec hdeg_succ
 
 end RealRooted.LiuWang
