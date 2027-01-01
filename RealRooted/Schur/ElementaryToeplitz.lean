@@ -68,15 +68,12 @@ theorem elementaryMatrix_isTotallyNonneg {ι : Type*} {n : ℕ}
     (s : Finset ι) (α : ι → ℝ) (hα : ∀ i ∈ s, 0 ≤ α i)
     {h k : Fin n → ℕ} (hh : Antitone h) (hk : Antitone k) :
     (elementaryMatrix s α h k).IsTotallyNonneg := by
-  have ha := columnIndex_strictAnti hh
-  have hb := columnIndex_strictAnti hk
   have hpf := (elementaryPolynomial_isPFPolynomial s α hα).to_sequence
   have ht := hpf.submatrix
-    (fun i j hij => ha (Fin.rev_lt_rev.mpr hij))
-    (fun i j hij => hb (Fin.rev_lt_rev.mpr hij))
-  have hr := ht.finRev
+    (fun i j hij => columnIndex_strictAnti hh (Fin.rev_lt_rev.mpr hij))
+    (fun i j hij => columnIndex_strictAnti hk (Fin.rev_lt_rev.mpr hij))
   simpa [elementaryMatrix, Matrix.reindex, Matrix.submatrix, Function.comp_def,
-    Fin.revPerm] using hr
+    Fin.revPerm] using ht.finRev
 
 /-- The dual Jacobi–Trudi determinant after changing one elementary coordinate.
 The active coordinate is retained even when it exceeds the alphabet size. -/

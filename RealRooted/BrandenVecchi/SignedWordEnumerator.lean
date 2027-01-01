@@ -2,7 +2,6 @@ module
 
 public import RealRooted.BrandenVecchi.SignedWords
 import Mathlib.Algebra.BigOperators.Fin
-import RealRooted.ParkingFunctions.Descents.Basic
 public import RealRooted.Mathlib.Combinatorics.Enumerative.Descent
 
 /-!
@@ -167,14 +166,9 @@ theorem descentCount_mapSignedWord {q p q' p' n : ℕ}
     (w : Fin n → SignedLetter q p) :
     (List.ofFn (mapSignedWord e.toEmbedding w)).descentCount =
       (List.ofFn w).descentCount := by
-  cases n with
-  | zero => simp
-  | succ n =>
-      rw [← RealRooted.ParkingFunctions.card_descentSet,
-        ← RealRooted.ParkingFunctions.card_descentSet]
-      apply congrArg Finset.card
-      ext i
-      simp [RealRooted.ParkingFunctions.mem_descentSet_iff, mapSignedWord]
+  have h : List.ofFn (mapSignedWord e.toEmbedding w) = (List.ofFn w).map e :=
+    (List.map_ofFn (f := w) (g := e)).symm
+  rw [h, List.descentCount, List.descentCount, List.descentSet_map_strictMono _ _ e.strictMono]
 
 /-- Embeddings preserve the collision statistic of a word. -/
 theorem signedCollisionNumber_map {q p q' p' n : ℕ}

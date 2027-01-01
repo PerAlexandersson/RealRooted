@@ -165,17 +165,9 @@ theorem IsTotallyNonneg.rank_nonsingularTNApprox {n k : ℕ}
 /-- A square real matrix with full rank has nonzero determinant. -/
 theorem det_ne_zero_of_rank_eq_card {n : ℕ}
     {A : Matrix (Fin n) (Fin n) ℝ} (hrank : A.rank = n) : A.det ≠ 0 := by
-  have hrange : LinearMap.range A.mulVecLin = ⊤ := by
-    apply Submodule.eq_top_of_finrank_eq
-    simpa [Matrix.rank] using hrank
-  have hsurj : Function.Surjective A.mulVecLin :=
-    LinearMap.range_eq_top.mp hrange
-  have hinj : Function.Injective A.mulVecLin :=
-    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
-      (f := A.mulVecLin) rfl).mpr hsurj
-  have hinj' : Function.Injective A.mulVec := by rwa [← Matrix.coe_mulVecLin]
-  have hunit : IsUnit A := Matrix.mulVec_injective_iff_isUnit.mp hinj'
-  rwa [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero] at hunit
+  rw [← isUnit_iff_ne_zero, ← Matrix.isUnit_iff_isUnit_det, ← Matrix.mulVec_surjective_iff_isUnit,
+    Matrix.mulVec_surjective_iff_rank_eq_card]
+  simpa using hrank
 
 /-- Every canonical totally nonnegative approximant is nonsingular. -/
 theorem IsTotallyNonneg.det_nonsingularTNApprox_ne_zero {n k : ℕ}

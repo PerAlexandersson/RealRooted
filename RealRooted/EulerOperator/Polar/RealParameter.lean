@@ -88,13 +88,10 @@ theorem diagonalOperator_positivePolarMultiplier_eq {n : ℕ} {a : ℝ}
     diagonalOperator (positivePolarMultiplier a) p = C a * p - theta p := by
   ext k
   rw [coeff_diagonalOperator, coeff_sub, coeff_C_mul, coeff_theta]
-  by_cases hk : k ≤ n
-  · have hk' : (k : ℝ) ≤ n := by exact_mod_cast hk
-    rw [positivePolarMultiplier, max_eq_left (by linarith)]
+  rcases le_or_gt k n with hk | hk
+  · rw [positivePolarMultiplier, max_eq_left (sub_nonneg.2 ((Nat.cast_le.2 hk).trans ha.le))]
     ring
-  · have hpcoeff : p.coeff k = 0 :=
-      coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hpdeg (lt_of_not_ge hk))
-    rw [hpcoeff]
+  · rw [coeff_eq_zero_of_natDegree_lt (hpdeg.trans_lt hk)]
     ring
 
 /-- A real polar derivative preserves the PF cone when its scalar parameter

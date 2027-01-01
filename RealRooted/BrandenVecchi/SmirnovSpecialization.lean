@@ -3,7 +3,6 @@ module
 import RealRooted.BrandenVecchi.ChowSignedWords
 public import RealRooted.BrandenVecchi.SmirnovChow
 public import RealRooted.BrandenVecchi.SignedWordEnumerator
-import RealRooted.ParkingFunctions.Descents.Basic
 public import RealRooted.BrandenVecchi.ChowSupersymmetric
 
 /-!
@@ -155,15 +154,11 @@ theorem descentCount_positiveWordEquiv
     {m n : ℕ} (w : Fin n → SignedLetter 0 m) :
     (List.ofFn w).descentCount =
       (List.ofFn (positiveWordEquiv m n w)).descentCount := by
-  cases n with
-  | zero => rfl
-  | succ n =>
-      rw [← RealRooted.ParkingFunctions.card_descentSet,
-        ← RealRooted.ParkingFunctions.card_descentSet]
-      apply congrArg Finset.card
-      ext i
-      simp [RealRooted.ParkingFunctions.mem_descentSet_iff,
-        positiveWordEquiv]
+  have h : List.ofFn (positiveWordEquiv m n w) =
+      (List.ofFn w).map (positiveLetterOrderIso m) :=
+    (List.map_ofFn (f := w) (g := positiveLetterOrderIso m)).symm
+  rw [h, List.descentCount, List.descentCount,
+    List.descentSet_map_strictMono _ _ (positiveLetterOrderIso m).strictMono]
 
 /-- The all-one word weight is one on every purely positive word. -/
 theorem signedWordWeight_one

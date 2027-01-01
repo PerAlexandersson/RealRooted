@@ -67,15 +67,11 @@ private theorem diagonal_kernel_pos {s r w : ℝ}
     (hs : -1 < s ∧ s < 1) (hr : -1 < r ∧ r < 1) (hw : |w - s| ≤ 1) :
     0 < 1 - s ^ 2 + w * (s - r) := by
   obtain ⟨hlo, hhi⟩ := abs_le.mp hw
-  by_cases hsr : r ≤ s
-  · have hprod := mul_nonneg (show 0 ≤ w - (s - 1) by linarith)
-      (sub_nonneg.mpr hsr)
-    have hpos := mul_pos (show 0 < 1 - s by linarith) (show 0 < 1 + r by linarith)
-    nlinarith
-  · have hprod := mul_nonneg (show 0 ≤ s + 1 - w by linarith)
-      (show 0 ≤ r - s by linarith)
-    have hpos := mul_pos (show 0 < 1 + s by linarith) (show 0 < 1 - r by linarith)
-    nlinarith
+  rcases le_total r s with hsr | hsr
+  · nlinarith [mul_nonneg (show 0 ≤ w - (s - 1) by linarith) (sub_nonneg.2 hsr),
+      mul_pos (show 0 < 1 - s by linarith) (show 0 < 1 + r by linarith)]
+  · nlinarith [mul_nonneg (show 0 ≤ s + 1 - w by linarith) (sub_nonneg.2 hsr),
+      mul_pos (show 0 < 1 + s by linarith) (show 0 < 1 - r by linarith)]
 
 /-- Evaluation of a root-deleted input gives the first-order diagonal kernel. -/
 private theorem cofactor_diagonal_identity (c a d b s r : ℝ) {E : ℝ[X]}

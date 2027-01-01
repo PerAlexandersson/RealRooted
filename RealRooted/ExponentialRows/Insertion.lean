@@ -49,13 +49,10 @@ theorem eq_insertionRow {w : ℕ → ℝ[X]} {f : ℕ → ℝ[X]} (hzero : f 0 =
     f n = insertionRow w n := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-    cases n with
-    | zero => simpa using hzero
-    | succ n =>
-      rw [hsucc, insertionRow_succ]
-      apply sum_congr rfl
-      intro k hk
-      rw [ih (n - k) (by lia)]
+    rcases n with _ | n
+    · simpa using hzero
+    · rw [hsucc, insertionRow_succ]
+      exact sum_congr rfl fun k hk => by rw [ih (n - k) (by lia)]
 
 /-- A coefficient of an exponential generating function, multiplied by its index factorial. -/
 noncomputable def factorialCoeff (f : PowerSeries ℝ[X]) (n : ℕ) : ℝ[X] :=

@@ -79,17 +79,14 @@ for the gamma-polynomials (`gammaPolynomial_cubic`, proved via Lagrange inversio
 determines a sequence from its first term (`cubic_recursion_unique`). -/
 theorem descentEnumerator_eq_descentPolynomial (n : ℕ) :
     descentEnumerator n = descentPolynomial (n + 1) := by
-  have hshift : ∀ n, Equiv.Perm.shiftedSeparableEnumerator ℝ n =
-      descentPolynomial n := by
-    exact cubic_recursion_unique
-      (Equiv.Perm.shiftedSeparableEnumerator ℝ) descentPolynomial
-      shiftedSeparableEnumerator_zero descentPolynomial_zero
-      (by rw [shiftedSeparableEnumerator_one, descentPolynomial_one])
-      (fun hn => Equiv.Perm.shiftedSeparableEnumerator_cubic_recurrence ℝ hn)
-      (fun hn => descentPolynomial_cubic_of_gammaPolynomial_cubic
-        (fun hm => gammaPolynomial_cubic hm) hn)
   rw [descentEnumerator_eq_shiftedSeparableEnumerator]
-  exact hshift (n + 1)
+  exact cubic_recursion_unique
+    (Equiv.Perm.shiftedSeparableEnumerator ℝ) descentPolynomial
+    shiftedSeparableEnumerator_zero descentPolynomial_zero
+    (by rw [shiftedSeparableEnumerator_one, descentPolynomial_one])
+    (fun hn => Equiv.Perm.shiftedSeparableEnumerator_cubic_recurrence ℝ hn)
+    (fun hn => descentPolynomial_cubic_of_gammaPolynomial_cubic
+      (fun hm => gammaPolynomial_cubic hm) hn) (n + 1)
 
 /-- **Zhang's theorem, unconditional.**  The descent polynomials of separable permutations of
 `n` and `n + 1` letters strictly interlace and have no common zero. -/

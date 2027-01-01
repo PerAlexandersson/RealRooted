@@ -82,14 +82,11 @@ lemma derivative_sinS : D sinS = cosS := by
 lemma derivative_cosS : D cosS = -sinS := by
   ext n
   rw [coeff_derivative, coeff_cosS, map_neg, coeff_sinS]
-  by_cases hn : Even n
-  · have : ¬ Even (n + 1) := by simpa [Nat.even_add_one] using hn
-    rw [ite_eq_right this, ite_eq_left hn]; ring
-  · have : Even (n + 1) := by simpa [Nat.even_add_one] using hn
-    rw [ite_eq_left this, ite_eq_right hn]
-    have hd : (n + 1) / 2 = n / 2 + 1 := by
-      rw [Nat.not_even_iff_odd] at hn; obtain ⟨r, rfl⟩ := hn; lia
-    rw [hd, Nat.factorial_succ, pow_succ]
+  rcases Nat.even_or_odd' n with ⟨r, rfl | rfl⟩
+  · simp
+  · rw [ite_eq_left (show Even (2 * r + 1 + 1) from ⟨r + 1, by lia⟩),
+      ite_eq_right (Nat.not_even_two_mul_add_one r), show (2 * r + 1 + 1) / 2 = r + 1 by lia,
+      show (2 * r + 1) / 2 = r by lia, Nat.factorial_succ (2 * r + 1), pow_succ]
     push_cast
     field_simp
 

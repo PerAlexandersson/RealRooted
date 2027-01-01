@@ -192,12 +192,9 @@ theorem diagonalOperator_thetaPlusOnePolarThetaMultiplier_eq
       thetaPlusOne (polarTheta N p) := by
   ext k
   rw [coeff_diagonalOperator, coeff_thetaPlusOne, coeff_polarTheta]
-  by_cases hk : k ≤ N
+  rcases le_or_gt k N with hk | hk
   · simp only [thetaPlusOnePolarThetaMultiplier, Nat.cast_sub hk]
     ring
-  · have hpcoeff : p.coeff k = 0 :=
-      coeff_eq_zero_of_natDegree_lt
-        (lt_of_le_of_lt hpdeg (lt_of_not_ge hk))
-    simp [hpcoeff]
+  · simp [coeff_eq_zero_of_natDegree_lt (hpdeg.trans_lt hk)]
 
 end RealRooted

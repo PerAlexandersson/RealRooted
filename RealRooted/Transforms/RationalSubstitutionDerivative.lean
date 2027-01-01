@@ -348,12 +348,7 @@ theorem dicksonSubstitution_splits_iff {a : ℝ} (ha : a ≠ 0)
   rw [dicksonSubstitution,
     rationalSubstitution_splits_iff hp Polynomial.X_ne_zero
       (dickson_isCoprime a ha) (dickson_hasNonconstantRatio a)]
-  apply and_congr_right
-  intro hpSplits
-  apply forall_congr'
-  intro r
-  apply forall_congr'
-  exact fun hr => dickson_fiber_splits_iff a r
+  exact and_congr_right fun _ => forall₂_congr fun r _ => dickson_fiber_splits_iff a r
 
 /-- The Dickson root criterion remains valid at every larger ambient degree;
 the extra factor is a power of `X`. -/

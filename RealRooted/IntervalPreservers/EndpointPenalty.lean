@@ -108,14 +108,10 @@ theorem endpointPenalty_test (i j m : ℕ) (t : ℝ) :
     endpointPenalty (i + j + m) j m
       (X ^ i * (X - 1) ^ j * (X - C t) ^ m) = 0 := by
   rw [map_test_expansion]
-  apply sum_eq_zero
-  intro h hh
-  have hhm : h ≤ m := by have := mem_range.mp hh; lia
-  let k : Fin (i + j + m + 1) := ⟨j + h, by lia⟩
-  have heq : endpointPenalty (i + j + m) j m (endpoint (i + j + m) (j + h)) = 0 := by
-    change endpointPenalty (i + j + m) j m (endpoint (i + j + m) k) = 0
-    rw [endpointPenalty_endpoint]
-    simp only [k, show ¬ (j + h < j ∨ j + m < j + h) by lia, ite_false]
+  refine sum_eq_zero fun h hh => ?_
+  have hhm := mem_range.mp hh
+  have heq := endpointPenalty_endpoint (i + j + m) j m ⟨j + h, by lia⟩
+  simp only [show ¬ (j + h < j ∨ j + m < j + h) by lia, ite_false] at heq
   simp only [heq, smul_zero]
 
 end

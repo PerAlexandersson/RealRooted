@@ -210,12 +210,8 @@ private theorem det_borderAt_pred_insert {q : ℕ}
     (b x : Fin q → R) (a : R) :
     (borderAt A p cp b x a).det =
       -(borderAt A (p.pred hp).castSucc cp b x a).det := by
-  rw [det_borderAt, det_borderAt]
-  have hpval : (p : ℕ) = (p.pred hp : ℕ) + 1 := by rw [← Fin.val_succ, Fin.succ_pred p hp]
-  rw [hpval]
-  simp only [Fin.val_castSucc]
-  rw [show (p.pred hp : ℕ) + 1 + (cp : ℕ) =
-      ((p.pred hp : ℕ) + (cp : ℕ)) + 1 by lia, pow_succ']
+  obtain ⟨k, rfl⟩ := Fin.exists_succ_eq.mpr hp
+  rw [det_borderAt, det_borderAt, Fin.pred_succ, Fin.val_succ, Fin.val_castSucc]
   ring
 
 end WhitneyDeterminants
