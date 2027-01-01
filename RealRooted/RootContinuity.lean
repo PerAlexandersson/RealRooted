@@ -6,6 +6,9 @@ import RealRooted.Mathlib.Algebra.Polynomial.Eval.Defs
 import RealRooted.RootCountFinite
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.Normed.Field.Approximation
+import Mathlib.Topology.LocallyConstant.Basic
+import Mathlib.Topology.Order.Compact
+import TauCeti.Analysis.Complex.ContinuousLog.Rouche
 public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Topology.Algebra.Polynomial
 
@@ -14,6 +17,27 @@ public import Mathlib.Topology.Algebra.Polynomial
 
 This file collects coefficient and evaluation estimates used to control roots
 under small perturbations of a real polynomial.
+
+## Rouché disc counts
+
+**Rouché's theorem for polynomials**: if `‖q z - p z‖ < ‖p z‖` on the circle of radius `r` about
+`c`, then `p` and `q` have equally many roots in the open disc, counted with multiplicity
+(`Polynomial.countP_roots_dist_lt_eq_of_norm_sub_lt`, from Tau Ceti's Rouché theorem for
+functions with local power factorizations).  Hence root counts in a disc are eventually constant
+along any coefficientwise convergent family of bounded degree whose limit has no root on the
+circle (`Polynomial.eventually_countP_roots_dist_lt_eq_of_tendsto_coeff`); no degree condition is
+imposed on the family, since roots escaping to infinity are not counted.  For split real
+polynomials this gives:
+
+* `Polynomial.eventually_card_roots_filter_abs_sub_lt_eq_of_tendsto_coeff` and
+  `Polynomial.eventually_card_roots_filter_Ioo_eq_of_tendsto_coeff`: root counts in a real
+  interval whose endpoints are not roots of the split limit are eventually constant;
+* `Polynomial.eventually_forall_count_roots_le_card_filter_abs_sub_lt_of_tendsto_coeff`: every
+  root of the limit, counted with multiplicity, is eventually matched by at least as many nearby
+  roots of the split members of the family;
+* `Polynomial.card_roots_filter_Ioo_eq_of_preconnectedSpace`: along a connected family of split
+  polynomials with continuous coefficients, none vanishing at `a` or `b`, the number of roots in
+  `Ioo a b` is constant.
 -/
 
 @[expose] public section
@@ -627,3 +651,165 @@ theorem odd_card_roots_filter_gt_sub_iff_of_no_isRoot_Ioo
   rw [card_roots_filter_gt_sub_eq_of_no_isRoot_Ioo hf hg hax hxb hay hyb]
 
 end RealRooted
+
+/-! ## Rouché disc counts -/
+
+namespace Polynomial
+
+open Filter Metric Topology
+
+variable {ι : Type*} {l : Filter ι}
+
+/-- The zero multiplicities of a nonzero complex polynomial are the counts of its roots. -/
+private theorem isZeroMultiplicity_eval_count_roots {p : ℂ[X]} (hp : p ≠ 0) :
+    TauCeti.IsZeroMultiplicity (fun z => p.eval z) fun z => p.roots.count z := by
+  simpa only [count_roots] using TauCeti.isZeroMultiplicity_eval_rootMultiplicity hp
+
+/-- **Rouché's theorem for complex polynomials.** If `‖q z - p z‖ < ‖p z‖` on the circle of
+radius `r ≥ 0` about `c`, then `p` and `q` have the same number of roots in the open disc bounded
+by that circle, counted with multiplicity. -/
+theorem countP_roots_dist_lt_eq_of_norm_sub_lt {p q : ℂ[X]} {c : ℂ} {r : ℝ} (hr : 0 ≤ r)
+    (h : ∀ z ∈ sphere c r, ‖q.eval z - p.eval z‖ < ‖p.eval z‖) :
+    (q.roots.countP fun z => dist z c < r) = p.roots.countP fun z => dist z c < r := by
+  obtain ⟨w, hw⟩ := (NormedSpace.sphere_nonempty (x := c)).2 hr
+  have hw := h w hw
+  refine (isZeroMultiplicity_eval_count_roots ?_).countP_dist_lt_eq_of_norm_sub_lt
+    (isZeroMultiplicity_eval_count_roots ?_) h <;> rintro rfl
+  · simp only [eval_zero, sub_zero, norm_zero] at hw
+    exact (norm_nonneg _).not_gt hw
+  · simp at hw
+
+/-- Root counts in a disc are eventually constant along a coefficientwise convergent family of
+polynomials of bounded degree, provided the limit has no root on the boundary circle. -/
+theorem eventually_countP_roots_dist_lt_eq_of_tendsto_coeff {p : ι → ℂ[X]} {f : ℂ[X]} {N : ℕ}
+    (hpdeg : ∀ i, (p i).natDegree ≤ N) (hfdeg : f.natDegree ≤ N)
+    (hp : ∀ k, Tendsto (fun i => (p i).coeff k) l (𝓝 (f.coeff k)))
+    {c : ℂ} {r : ℝ} (hr : 0 ≤ r) (hf : ∀ z ∈ sphere c r, f.eval z ≠ 0) :
+    ∀ᶠ i in l,
+      ((p i).roots.countP fun z => dist z c < r) = f.roots.countP fun z => dist z c < r := by
+  obtain ⟨m, hm, hmin⟩ := (isCompact_sphere c r).exists_forall_le'
+    f.continuous.norm.continuousOn fun z hz => norm_pos_iff.2 (hf z hz)
+  have hS : Tendsto (fun i => ∑ k ∈ Finset.range (N + 1),
+      ‖(p i).coeff k - f.coeff k‖ * (‖c‖ + r) ^ k) l (𝓝 0) := by
+    simpa only [zero_mul, Finset.sum_const_zero] using tendsto_finsetSum _ fun k _ =>
+      (tendsto_iff_norm_sub_tendsto_zero.1 (hp k)).mul_const ((‖c‖ + r) ^ k)
+  filter_upwards [(tendsto_order.1 hS).2 m hm] with i hi
+  refine countP_roots_dist_lt_eq_of_norm_sub_lt hr fun z hz =>
+    lt_of_le_of_lt ?_ (hi.trans_le (hmin z hz))
+  have hz : ‖z‖ ≤ ‖c‖ + r := by
+    linarith [norm_sub_norm_le z c, mem_sphere_iff_norm.1 hz]
+  rw [← eval_sub, eval_eq_sum_range'
+    ((natDegree_sub_le _ _).trans_lt (Nat.lt_succ_of_le (max_le (hpdeg i) hfdeg)))]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => ?_)
+  rw [norm_mul, norm_pow, coeff_sub]
+  gcongr
+
+/-- For split real polynomials, root counts in a real interval `|x - c| < r` are eventually
+constant along a coefficientwise convergent family of bounded degree, provided the nonzero split
+limit has no root at the endpoints `c ± r`. -/
+theorem eventually_card_roots_filter_abs_sub_lt_eq_of_tendsto_coeff {p : ι → ℝ[X]} {f : ℝ[X]}
+    {N : ℕ} (hpdeg : ∀ i, (p i).natDegree ≤ N) (hfdeg : f.natDegree ≤ N)
+    (hp : ∀ k, Tendsto (fun i => (p i).coeff k) l (𝓝 (f.coeff k))) (hf0 : f ≠ 0)
+    (hf : f.Splits) {c r : ℝ} (hr : 0 ≤ r) (hc : ∀ x ∈ f.roots, |x - c| ≠ r) :
+    ∀ᶠ i in l, (p i).Splits →
+      ((p i).roots.filter fun x => |x - c| < r).card =
+        (f.roots.filter fun x => |x - c| < r).card := by
+  have hdist (x : ℝ) : dist (Complex.ofRealHom x) (c : ℂ) = |x - c| := by
+    rw [Complex.dist_of_im_eq (by simp)]
+    simp [Real.dist_eq]
+  have hcount {q : ℝ[X]} (hq : q.Splits) : ((q.map Complex.ofRealHom).roots.countP
+      fun z => dist z (c : ℂ) < r) = (q.roots.filter fun x => |x - c| < r).card := by
+    rw [hq.roots_map, Multiset.countP_map]
+    simp only [hdist]
+  have hsphere : ∀ z ∈ sphere (c : ℂ) r, (f.map Complex.ofRealHom).eval z ≠ 0 :=
+    fun z hz h0 => by
+      obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.1
+        (hf.roots_map Complex.ofRealHom ▸ (mem_roots (map_ne_zero hf0)).2 h0)
+      exact hc x hx ((hdist x).symm.trans (mem_sphere.1 hz))
+  filter_upwards [eventually_countP_roots_dist_lt_eq_of_tendsto_coeff
+    (p := fun i => (p i).map Complex.ofRealHom) (fun i => natDegree_map_le.trans (hpdeg i))
+    (natDegree_map_le.trans hfdeg)
+    (fun k => by
+      simpa [coeff_map, Function.comp_def] using
+        (Complex.continuous_ofReal.tendsto _).comp (hp k))
+    hr hsphere] with i hi hsplit
+  rwa [hcount hsplit, hcount hf] at hi
+
+/-- For split real polynomials, root counts in `Ioo a b` are eventually constant along a
+coefficientwise convergent family of bounded degree whose split limit has no root at `a` or
+`b`. -/
+theorem eventually_card_roots_filter_Ioo_eq_of_tendsto_coeff {p : ι → ℝ[X]} {f : ℝ[X]} {N : ℕ}
+    (hpdeg : ∀ i, (p i).natDegree ≤ N) (hfdeg : f.natDegree ≤ N)
+    (hp : ∀ k, Tendsto (fun i => (p i).coeff k) l (𝓝 (f.coeff k))) (hf : f.Splits) {a b : ℝ}
+    (hab : a ≤ b) (ha : ¬ f.IsRoot a) (hb : ¬ f.IsRoot b) :
+    ∀ᶠ i in l, (p i).Splits →
+      ((p i).roots.filter fun x => a < x ∧ x < b).card =
+        (f.roots.filter fun x => a < x ∧ x < b).card := by
+  have hiff (x : ℝ) : |x - (a + b) / 2| < (b - a) / 2 ↔ a < x ∧ x < b := by
+    rw [abs_sub_lt_iff]
+    constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
+  have hf0 : f ≠ 0 := by
+    rintro rfl
+    exact ha (by simp)
+  have hc : ∀ x ∈ f.roots, |x - (a + b) / 2| ≠ (b - a) / 2 := fun x hx h => by
+    have hx := isRoot_of_mem_roots hx
+    rcases (abs_eq (by linarith)).1 h with h | h
+    · exact hb (by rwa [show b = x by linarith])
+    · exact ha (by rwa [show a = x by linarith])
+  simpa only [hiff] using eventually_card_roots_filter_abs_sub_lt_eq_of_tendsto_coeff hpdeg hfdeg
+    hp hf0 hf (by linarith) hc
+
+/-- Every root `a` of a split real polynomial `f`, counted with multiplicity, is eventually
+matched by at least as many roots within `ρ` of `a`, for the split members of a coefficientwise
+convergent family of bounded degree. -/
+theorem eventually_forall_count_roots_le_card_filter_abs_sub_lt_of_tendsto_coeff {p : ι → ℝ[X]}
+    {f : ℝ[X]} {N : ℕ} (hpdeg : ∀ i, (p i).natDegree ≤ N) (hfdeg : f.natDegree ≤ N)
+    (hp : ∀ k, Tendsto (fun i => (p i).coeff k) l (𝓝 (f.coeff k))) (hf : f.Splits)
+    {ρ : ℝ} (hρ : 0 < ρ) :
+    ∀ᶠ i in l, (p i).Splits → ∀ a ∈ f.roots.toFinset,
+      f.roots.count a ≤ ((p i).roots.filter fun q => |q - a| < ρ).card := by
+  classical
+  rcases eq_or_ne f 0 with rfl | hf0
+  · simp
+  have key (a : ℝ) : ∀ᶠ i in l, (p i).Splits →
+      f.roots.count a ≤ ((p i).roots.filter fun q => |q - a| < ρ).card := by
+    obtain ⟨ε, hε, hball⟩ :=
+      Metric.isOpen_iff.1 (f.roots.toFinset.erase a).isClosed.isOpen_compl a (by simp)
+    have hr : 0 < min ρ ε / 2 := by positivity
+    have hsep : ∀ x ∈ f.roots, x ≠ a → min ρ ε / 2 < |x - a| := fun x hx hxa => by
+      have : ¬ dist x a < ε := fun h => hball h (by simp [hx, hxa])
+      rw [Real.dist_eq] at this
+      linarith [min_le_right ρ ε]
+    have hcount : (f.roots.filter fun x => |x - a| < min ρ ε / 2).card = f.roots.count a := by
+      rw [Multiset.count_eq_card_filter_eq]
+      refine congrArg _ (Multiset.filter_congr fun x hx => ⟨fun h => ?_, fun h => ?_⟩)
+      · by_contra hxa
+        exact (hsep x hx (Ne.symm hxa)).not_gt h
+      · simpa [← h] using hr
+    filter_upwards [eventually_card_roots_filter_abs_sub_lt_eq_of_tendsto_coeff hpdeg hfdeg hp
+      hf0 hf (c := a) hr.le fun x hx h => by
+        rcases eq_or_ne x a with rfl | hxa
+        · simp [hr.ne] at h
+        · exact (hsep x hx hxa).ne' h] with i hi hsplit
+    rw [← hcount, ← hi hsplit]
+    exact Multiset.card_le_card (Multiset.monotone_filter_right _ fun q hq =>
+      hq.trans_le ((half_le_self (lt_min hρ hε).le).trans (min_le_left ρ ε)))
+  filter_upwards [(eventually_all_finset f.roots.toFinset).2 fun a _ => key a]
+    with i hi hsplit a ha
+  exact hi a ha hsplit
+
+/-- Along a preconnected family of split real polynomials of bounded degree with continuous
+coefficients, none of which vanishes at `a` or `b`, the number of roots in `Ioo a b` is
+constant. -/
+theorem card_roots_filter_Ioo_eq_of_preconnectedSpace {T : Type*} [TopologicalSpace T]
+    [PreconnectedSpace T] {p : T → ℝ[X]} {N : ℕ} (hdeg : ∀ t, (p t).natDegree ≤ N)
+    (hcoeff : ∀ k, Continuous fun t => (p t).coeff k) (hsplit : ∀ t, (p t).Splits) {a b : ℝ}
+    (hab : a ≤ b) (ha : ∀ t, ¬ (p t).IsRoot a) (hb : ∀ t, ¬ (p t).IsRoot b) (s t : T) :
+    ((p s).roots.filter fun x => a < x ∧ x < b).card =
+      ((p t).roots.filter fun x => a < x ∧ x < b).card :=
+  ((IsLocallyConstant.iff_eventually_eq _).2 fun t =>
+    (eventually_card_roots_filter_Ioo_eq_of_tendsto_coeff hdeg (hdeg t)
+      (fun k => (hcoeff k).tendsto t) (hsplit t) hab (ha t) (hb t)).mono
+      fun u hu => hu (hsplit u)).apply_eq_of_preconnectedSpace s t
+
+end Polynomial

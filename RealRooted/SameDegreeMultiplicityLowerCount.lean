@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.Polynomial.Taylor
 public import Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Analysis.Polynomial.CauchyBound
+import RealRooted.RootContinuity
 public import Mathlib.Topology.Algebra.Polynomial
 public import Mathlib.Algebra.Ring.GeomSum
 public import Mathlib.Tactic
@@ -12,16 +12,20 @@ public import Mathlib.Tactic
 # Same-degree per-root multiplicity lower counts
 
 This file proves a *multiplicity-aware* root-continuity input for the issue #42
-route.  For a same-`natDegree` real polynomial family member
-`p0 = f + C μ0 * g` (with `μ0 > 0`) and nearby members `pnu = f + C ν * g` that
-split and keep the same `natDegree` as `p0`, every root `a` of `p0`, counted with
-multiplicity, is eventually accounted for by at least that many roots of `pnu`
-in a small ball around `a`.
+route.  For a real polynomial family member `p0 = f + C μ0 * g` that splits and
+nearby members `pnu = f + C ν * g` that split, every root `a` of `p0`, counted
+with multiplicity, is eventually accounted for by at least that many roots of
+`pnu` in a small ball around `a`.
 
-The main theorem is
-`RealRooted.exists_eps_forall_root_count_le_card_filter_near`, whose conclusion
-is exactly the per-root lower-count hypothesis consumed by
-`Multiset.card_filter_gt_eq_of_forall_le_count_and_card_eq`.
+The main theorems are
+`RealRooted.eventually_forall_root_count_le_card_filter_near_of_continuous_coeff`
+and `RealRooted.exists_eps_forall_root_count_le_card_filter_near`, whose
+conclusion is exactly the per-root lower-count hypothesis consumed by
+`Multiset.card_filter_gt_eq_of_forall_le_count_and_card_eq`.  Both are
+instances of the Rouché disc count
+`Polynomial.eventually_forall_count_roots_le_card_filter_abs_sub_lt_of_tendsto_coeff`,
+which needs no same-degree hypothesis: a disc count ignores roots escaping to
+infinity.
 
 ## Harvesting into the matching bridge
 
@@ -31,21 +35,16 @@ To feed the finite matching step, instantiate
 `hcount` hypothesis is then supplied verbatim by the conclusion of
 `exists_eps_forall_root_count_le_card_filter_near` (after shrinking `ρ` to the
 separation radius from `Multiset.exists_pos_lt_and_two_mul_le_abs_sub_toFinset`).
-The remaining `hcard` and separation hypotheses are purely finite and are
-independent of the analytic content proved here.
+The remaining `hcard` and separation hypotheses are purely finite.
 
-Unlike the pointwise single-root continuity results in
-`RealRooted.RootContinuity`, this genuinely tracks multiplicity: the proof
-factors the nearby polynomial into its near/far clusters and bounds the
-coefficients of the near cluster from those of a shifted polynomial whose low
-coefficients are small, via a "polynomial division" coefficient recursion.
+The file also keeps Taylor-shift and coefficient-division bookkeeping lemmas
+from an earlier coefficient-bound proof of these results.
 -/
 
 public section
 
 open Filter Polynomial Topology
 open scoped BigOperators
-open scoped NNReal
 
 namespace RealRooted
 
@@ -132,60 +131,6 @@ lemma pow_card_le_prod_abs (s : Multiset ℝ) (b : ℝ) (hb : 0 ≤ b)
         (ih fun w hw => hs w (Multiset.mem_cons_of_mem hw)) (pow_nonneg hb _)
         (abs_nonneg a)
 
-/-! ### Core: many roots near zero from small low coefficients -/
-
-/-
-**Core multiplicity lemma.**  There is a positive threshold `δ` (depending
-only on the degree bound `n`, the target multiplicity `m`, the radius `ρ`, and
-the root bound `B`) such that any monic split real polynomial of degree `n` with
-roots bounded by `B` whose lowest `m` coefficients are all smaller than `δ` has
-at least `m` roots within `ρ` of `0`.
--/
-private theorem exists_delta_le_card_filter_roots_near_zero
-    (n : ℕ) (ρ B : ℝ) (hρ : 0 < ρ) (hB : 0 < B) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ (m : ℕ), m ≤ n → ∀ R : ℝ[X],
-      R.Monic → R.Splits → R.natDegree = n →
-        (∀ r ∈ R.roots, |r| ≤ B) → (∀ j, j < m → |R.coeff j| < δ) →
-          m ≤ (R.roots.filter (fun r => |r| < ρ)).card := by
-  set μ := min ρ 1
-  set A := 1 + (max B 1) ^ n * Nat.choose n (n / 2) / μ ^ n
-  have hμ : 0 < μ := lt_min hρ one_pos
-  have hA : 1 ≤ A := le_add_of_nonneg_right (by positivity)
-  refine ⟨μ ^ n / (2 * A ^ n), by positivity, fun m hmn R hR₁ hR₂ hR₃ hR₄ hR₅ => ?_⟩
-  by_contra h_contra
-  set near := R.roots.filter (fun r => |r| < ρ)
-  set far := R.roots.filter (fun r => ¬ (|r| < ρ))
-  set N := (near.map fun r => X - C r).prod
-  set F := (far.map fun r => X - C r).prod
-  have hR : R = N * F := by
-    rw [← Multiset.prod_add, ← Multiset.map_add, Multiset.filter_add_not]
-    exact hR₂.eq_prod_roots_of_monic hR₁
-  have hF_monic : F.Monic := monic_multiset_prod_of_monic _ _ fun _ _ => monic_X_sub_C _
-  have hFroots : F.roots = far := roots_multiset_prod_X_sub_C far
-  have hF_deg : F.natDegree = far.card := natDegree_multiset_prod_X_sub_C_eq_card far
-  have hfar : far.card ≤ n :=
-    (Multiset.card_le_card (Multiset.filter_le _ _)).trans (hR₃ ▸ card_roots' R)
-  have hF0 : μ ^ n ≤ |F.coeff 0| :=
-    ((pow_le_pow_of_le_one hμ.le (min_le_right _ _) hfar).trans
-      (pow_card_le_prod_abs far μ hμ.le fun r hr => (min_le_left _ _).trans
-        (not_lt.mp (Multiset.mem_filter.mp hr).2))).trans_eq
-      (abs_coeff_zero_prod_X_sub_C far).symm
-  have hCF : ∀ j, |F.coeff j| ≤ (max B 1) ^ n * Nat.choose n (n / 2) := fun j => by
-    simpa using coeff_bdd_of_roots_le (RingHom.id ℝ) hF_monic
-      (by simpa using splits_iff_card_roots.mpr (by rw [hFroots, hF_deg])) (hF_deg ▸ hfar)
-      (fun z hz => by
-        rw [Polynomial.map_id, hFroots] at hz
-        simpa using hR₄ z (Multiset.mem_filter.mp hz).1) j
-  have hNm : N.Monic := monic_multiset_prod_of_monic _ _ fun _ _ => monic_X_sub_C _
-  have hNd : N.natDegree = near.card := natDegree_multiset_prod_X_sub_C_eq_card near
-  have hN := abs_coeff_le_of_mul (pow_pos hμ n) hF0 hCF
-    (fun j hj => by rw [← hR]; exact (hR₅ j (by lia)).le) _ le_rfl
-  rw [hNm.coeff_natDegree, abs_one, hNd] at hN
-  have hAn := pow_pos (zero_lt_one.trans_le hA) n
-  rw [div_right_comm, div_self (pow_pos hμ n).ne', one_div_mul_eq_div,
-    le_div_iff₀ (by positivity)] at hN
-  linarith [pow_le_pow_right₀ hA (show near.card ≤ n by lia)]
-
 /-
 Coefficients of the Taylor shift of `f + C ν * g` are affine in `ν`.
 -/
@@ -235,132 +180,7 @@ lemma coeff_taylor_eq_zero_of_lt_count {p : ℝ[X]} {a : ℝ} {j : ℕ}
     rw [taylor_apply, taylor_apply, mul_comp, pow_comp, hXa]
   rw [htay, coeff_X_pow_mul', ite_eq_right (not_le.mpr hj)]
 
-/-
-A uniform root bound: if every coefficient of `p` has absolute value at most
-`M` and the leading coefficient has absolute value at least `C0 > 0`, then every
-root of `p` has absolute value below `M / C0 + 1`.  (A convenient real-valued
-repackaging of Cauchy's bound.)
--/
-private theorem abs_root_lt_of_coeff_le {p : ℝ[X]} {C0 M : ℝ} (hC0 : 0 < C0)
-    (hlc : C0 ≤ |p.leadingCoeff|) (hM : ∀ i, |p.coeff i| ≤ M)
-    {r : ℝ} (hr : r ∈ p.roots) : |r| < M / C0 + 1 := by
-  have hM0 : (0 : ℝ) ≤ M := le_trans (abs_nonneg _) (hM 0)
-  have hp0 : p ≠ 0 := by rintro rfl; simp at hr
-  have hlt := (mem_roots'.mp hr).2.norm_lt_cauchyBound hp0
-  have hsM : ((Finset.sup (Finset.range p.natDegree) fun i => ‖p.coeff i‖₊ : ℝ≥0) : ℝ) ≤ M := by
-    rw [← Real.coe_toNNReal M hM0, NNReal.coe_le_coe]
-    refine Finset.sup_le fun i _ => ?_
-    rw [← NNReal.coe_le_coe, Real.coe_toNNReal M hM0]
-    simpa using hM i
-  have hbound : (p.cauchyBound : ℝ) ≤ M / C0 + 1 := by
-    rw [Polynomial.cauchyBound]
-    push_cast
-    gcongr
-    rwa [Real.norm_eq_abs]
-  have h2 : ((‖r‖₊ : ℝ≥0) : ℝ) < (p.cauchyBound : ℝ) := by exact_mod_cast hlt
-  simpa using h2.trans_le hbound
-
-/-- Coefficientwise closeness to a bounded-degree polynomial gives a uniform bound. -/
-private lemma abs_coeff_le_sum_add_one_of_natDegree_le
-    {p p0 : ℝ[X]} {n : ℕ} (hp : p.natDegree ≤ n)
-    (hclose : ∀ k ∈ Finset.range (n + 1), |p.coeff k - p0.coeff k| < 1) :
-    ∀ i, |p.coeff i| ≤ ∑ k ∈ Finset.range (n + 1), (|p0.coeff k| + 1) := by
-  intro i
-  by_cases hi : i ≤ n
-  · have hterm : |p0.coeff i| + 1 ≤ ∑ k ∈ Finset.range (n + 1), (|p0.coeff k| + 1) :=
-      Finset.single_le_sum (f := fun k => |p0.coeff k| + 1)
-        (fun k _ => by positivity) (Finset.mem_range.mpr (by lia))
-    linarith [hclose i (Finset.mem_range.mpr (by lia)),
-      abs_sub_abs_le_abs_sub (p.coeff i) (p0.coeff i)]
-  · rw [coeff_eq_zero_of_natDegree_lt (by lia), abs_zero]
-    exact Finset.sum_nonneg fun k _ => by positivity
-
-/-- Separate root bounds for two polynomials bound the distance between their roots. -/
-private lemma abs_sub_lt_add_root_bounds
-    {p p0 : ℝ[X]} {C M C0 M0 : ℝ} (hC : 0 < C) (hC0 : 0 < C0)
-    (hlc : C ≤ |p.leadingCoeff|) (hlc0 : C0 ≤ |p0.leadingCoeff|)
-    (hp : ∀ i, |p.coeff i| ≤ M) (hp0 : ∀ i, |p0.coeff i| ≤ M0)
-    {q a : ℝ} (hq : q ∈ p.roots) (ha : a ∈ p0.roots) :
-    |q - a| < (M / C + 1) + (M0 / C0 + 1) := by
-  have hqbound := abs_root_lt_of_coeff_le hC hlc hp hq
-  have habound := abs_root_lt_of_coeff_le hC0 hlc0 hp0 ha
-  have htri : |q - a| ≤ |q| + |a| := by simpa [sub_eq_add_neg, abs_neg] using abs_add_le q (-a)
-  linarith
-
-/-- Scaling by a controlled leading coefficient preserves a strict Taylor bound. -/
-private lemma abs_inv_mul_lt_of_abs_lt_mul {c c0 x δ : ℝ}
-    (hc0 : 0 < c0) (hc : c0 ≤ |c|) (hx : |x| < δ * c0) :
-    |c⁻¹ * x| < δ := by
-  have hδ : 0 < δ := (pos_iff_pos_of_mul_pos ((abs_nonneg x).trans_lt hx)).2 hc0
-  rw [abs_mul, abs_inv, inv_mul_lt_iff₀' (hc0.trans_le hc)]
-  exact hx.trans_le (mul_le_mul_of_nonneg_left hc hδ.le)
-
-/-- A scaled Taylor bound transfers the core near-zero count back to the original roots. -/
-private theorem root_count_le_card_filter_near_of_scaled_taylor_coeff_lt
-    {p p0 : ℝ[X]} {n : ℕ} {a ρ δ B c : ℝ}
-    (hp_split : p.Splits) (hp_degree : p.natDegree = n)
-    (hp0_split : p0.Splits) (hp0_degree : p0.natDegree = n)
-    (hc : c = p.coeff n) (hcne : c ≠ 0)
-    (hroot : ∀ q ∈ p.roots, |q - a| ≤ B)
-    (hlow : ∀ j, j < p0.roots.count a → |c⁻¹ * (taylor a p).coeff j| < δ)
-    (hδ : ∀ m, m ≤ n → ∀ R : ℝ[X], R.Monic → R.Splits → R.natDegree = n →
-      (∀ r ∈ R.roots, |r| ≤ B) → (∀ j, j < m → |R.coeff j| < δ) →
-        m ≤ (R.roots.filter (fun r => |r| < ρ)).card) :
-    p0.roots.count a ≤ (p.roots.filter (fun q => |q - a| < ρ)).card := by
-  have hci := inv_ne_zero hcne
-  have hmon : (C c⁻¹ * p).Monic := monic_C_mul_of_mul_leadingCoeff_eq_one (by
-    rw [hc, leadingCoeff, hp_degree]
-    exact inv_mul_cancel₀ (hc ▸ hcne))
-  have hroots : (C c⁻¹ * p).roots = p.roots := roots_C_mul p hci
-  have hdeg : (C c⁻¹ * p).natDegree = n := by rw [natDegree_C_mul hci, hp_degree]
-  have hm : p0.roots.count a ≤ n := by
-    rw [← hp0_degree, hp0_split.natDegree_eq_card_roots]
-    exact Multiset.count_le_card a p0.roots
-  have hcount := hδ _ hm (taylor a (C c⁻¹ * p))
-    (by rw [taylor_apply]; exact hmon.comp (monic_X_add_C a) (by simp))
-    ((hp_split.C_mul c⁻¹).taylor a)
-    (by rw [natDegree_taylor, hdeg])
-    (fun r hr => by
-      rw [roots_taylor, hroots, Multiset.mem_map] at hr
-      obtain ⟨q, hq, rfl⟩ := hr
-      exact hroot q hq)
-    (fun j hj => by
-      rw [← smul_eq_C_mul, map_smul, smul_eq_C_mul, coeff_C_mul]
-      exact hlow j hj)
-  rwa [card_filter_roots_near_eq_taylor, hroots] at hcount
-
-/-- Nearby leading and Taylor coefficients preserve each base-root multiplicity locally. -/
-private theorem root_count_le_card_filter_near_of_coeff_and_taylor_near
-    {p p0 : ℝ[X]} {n : ℕ} {a ρ δ B c0 M M0 : ℝ}
-    (hp_degree : p.natDegree ≤ n) (hp_split : p.Splits)
-    (hp0_degree : p0.natDegree = n) (hp0_split : p0.Splits)
-    (hc0 : 0 < c0) (hc0_eq : c0 = |p0.leadingCoeff| / 2)
-    (hp_coeff : ∀ i, |p.coeff i| ≤ M) (hp0_coeff : ∀ i, |p0.coeff i| ≤ M0)
-    (hlead : |p.coeff n - p0.coeff n| < c0)
-    (htaylor : ∀ j, j < p0.roots.count a →
-      |(taylor a p).coeff j - (taylor a p0).coeff j| < δ * c0)
-    (ha : a ∈ p0.roots)
-    (hB : B = (M / c0 + 1) + (M0 / |p0.leadingCoeff| + 1))
-    (hδ : ∀ m, m ≤ n → ∀ R : ℝ[X], R.Monic → R.Splits → R.natDegree = n →
-      (∀ r ∈ R.roots, |r| ≤ B) → (∀ j, j < m → |R.coeff j| < δ) →
-        m ≤ (R.roots.filter (fun r => |r| < ρ)).card) :
-    p0.roots.count a ≤ (p.roots.filter (fun q => |q - a| < ρ)).card := by
-  have hp0_lcpos : 0 < |p0.leadingCoeff| := by nlinarith
-  rw [show p0.coeff n = p0.leadingCoeff by rw [leadingCoeff, hp0_degree]] at hlead
-  have hclower : c0 ≤ |p.coeff n| := by
-    linarith [abs_sub_abs_le_abs_sub p0.leadingCoeff (p.coeff n),
-      abs_sub_comm p0.leadingCoeff (p.coeff n)]
-  have hcne : p.coeff n ≠ 0 := fun h => by rw [h, abs_zero] at hclower; linarith
-  have hp_degree_eq : p.natDegree = n :=
-    le_antisymm hp_degree (le_natDegree_of_ne_zero hcne)
-  refine root_count_le_card_filter_near_of_scaled_taylor_coeff_lt hp_split hp_degree_eq
-    hp0_split hp0_degree rfl hcne (fun q hq => ?_) (fun j hj => ?_) hδ
-  · exact (abs_sub_lt_add_root_bounds hc0 hp0_lcpos
-      (by rwa [leadingCoeff, hp_degree_eq]) le_rfl hp_coeff hp0_coeff hq ha).le.trans_eq hB.symm
-  · exact abs_inv_mul_lt_of_abs_lt_mul hc0 hclower
-      (by simpa [coeff_taylor_eq_zero_of_lt_count hj] using htaylor j hj)
-
-/-! ### Family reduction -/
+/-! ### Per-root lower counts -/
 
 /-- **Per-root multiplicity lower counts for a continuous fixed-degree family.**
 
@@ -381,42 +201,9 @@ theorem eventually_forall_root_count_le_card_filter_near_of_continuous_coeff
     ∀ᶠ u in 𝓝 t, (p u).Splits →
       ∀ a ∈ (p t).roots.toFinset,
         (p t).roots.count a ≤
-          ((p u).roots.filter (fun q => |q - a| < ρ)).card := by
-  classical
-  by_cases hp : p t = 0
-  · simp [hp]
-  let c := |(p t).leadingCoeff| / 2
-  have hl := abs_pos.mpr (leadingCoeff_ne_zero.mpr hp)
-  have hc : 0 < c := by unfold c; positivity
-  let M := ∑ k ∈ Finset.range (n + 1), (|(p t).coeff k| + 1)
-  have hM : 0 ≤ M := Finset.sum_nonneg fun _ _ => by positivity
-  let B := M / c + 1 + (M / |(p t).leadingCoeff| + 1)
-  obtain ⟨δ, hδ0, hδ⟩ :=
-    exists_delta_le_card_filter_roots_near_zero n ρ B hρ (by unfold B; positivity)
-  have near {g : T → ℝ} (hg : ContinuousAt g t) {ε : ℝ} (hε : 0 < ε) :
-      ∀ᶠ u in 𝓝 t, |g u - g t| < ε := by
-    simpa only [Real.dist_eq] using Metric.tendsto_nhds.mp hg ε hε
-  have hcont : ∀ i, ContinuousAt (fun u => (p u).coeff i) t :=
-    fun i => (hcoeff i).continuousAt
-  have hclose : ∀ᶠ u in 𝓝 t, ∀ k ∈ Finset.range (n + 1),
-      |(p u).coeff k - (p t).coeff k| < 1 :=
-    by rw [Finset.eventually_all]; exact fun k _ => near (hcont k) one_pos
-  have htaylor : ∀ᶠ u in 𝓝 t, ∀ a ∈ (p t).roots.toFinset,
-      ∀ j ∈ Finset.range ((p t).roots.count a),
-        |(taylor a (p u)).coeff j - (taylor a (p t)).coeff j| < δ * c :=
-    by
-      rw [Finset.eventually_all]
-      intro a _
-      rw [Finset.eventually_all]
-      intro j _
-      exact near (continuousAt_coeff_taylor_of_continuousAt_coeff p hdegree hcont a j)
-        (mul_pos hδ0 hc)
-  filter_upwards [hclose, near (hcont n) hc, htaylor] with u hu hlc ht
-  intro husplit a ha
-  exact root_count_le_card_filter_near_of_coeff_and_taylor_near (hdegree u) husplit
-    hp0degree hp0_split hc rfl (abs_coeff_le_sum_add_one_of_natDegree_le (hdegree u) hu)
-    (abs_coeff_le_sum_add_one_of_natDegree_le (p0 := p t) (hdegree t) (by simp))
-    hlc (fun j hj => ht a ha j (Finset.mem_range.mpr hj)) (Multiset.mem_toFinset.mp ha) rfl hδ
+          ((p u).roots.filter (fun q => |q - a| < ρ)).card :=
+  eventually_forall_count_roots_le_card_filter_abs_sub_lt_of_tendsto_coeff hdegree hp0degree.le
+    (fun i => (hcoeff i).tendsto t) hp0_split hρ
 
 /-- **Per-root multiplicity lower counts for a same-degree family.**
 
@@ -424,7 +211,7 @@ Let `p0 = f + C μ0 * g` with `p0` splitting.  For every `ρ > 0` there
 is an `ε > 0` such that for every `ν` with `|ν - μ0| < ε` for which
 `pnu = f + C ν * g` splits and has the same `natDegree` as `p0`, every root `a`
 of `p0`, counted with multiplicity, has at least that many roots of `pnu` within
-`ρ` of `a`.
+`ρ` of `a`.  (The degree condition is not needed by the proof.)
 
 The base parameter `μ0` is completely unconstrained.  The live #42 route uses
 this same-degree theorem on positive parameter intervals via
@@ -440,18 +227,15 @@ theorem exists_eps_forall_root_count_le_card_filter_near
       ∀ a ∈ (f + C μ0 * g).roots.toFinset,
         (f + C μ0 * g).roots.count a ≤
           ((f + C ν * g).roots.filter (fun q => |q - a| < ρ)).card := by
-  let S := {ν : ℝ // (f + C ν * g).natDegree = (f + C μ0 * g).natDegree}
-  let p : S → ℝ[X] := fun ν => f + C (ν : ℝ) * g
-  have hc (i : ℕ) : Continuous fun ν => (p ν).coeff i := by
-    simp only [p, coeff_add, coeff_C_mul]
-    exact continuous_const.add (continuous_subtype_val.mul continuous_const)
-  have he := eventually_forall_root_count_le_card_filter_near_of_continuous_coeff
-    p (t := ⟨μ0, rfl⟩) (fun ν => ν.property.le) rfl hc hp0_split ρ hρ
-  obtain ⟨ε, hε, hnear⟩ := Metric.eventually_nhds_iff.mp he
-  refine ⟨ε, hε, fun ν hν hsplit hdeg => ?_⟩
-  refine hnear (y := ⟨ν, hdeg⟩) ?_ hsplit
-  change dist ν μ0 < ε
-  rwa [Real.dist_eq]
+  have hdeg (ν : ℝ) : (f + C ν * g).natDegree ≤ max f.natDegree g.natDegree :=
+    natDegree_add_le_of_degree_le (le_max_left _ _)
+      ((natDegree_C_mul_le _ _).trans (le_max_right _ _))
+  obtain ⟨ε, hε, h⟩ := Metric.eventually_nhds_iff.1
+    (eventually_forall_count_roots_le_card_filter_abs_sub_lt_of_tendsto_coeff hdeg (hdeg μ0)
+      (fun k => by simpa using
+        (by fun_prop : Continuous fun ν : ℝ => f.coeff k + ν * g.coeff k).tendsto μ0)
+      hp0_split hρ)
+  exact ⟨ε, hε, fun ν hν hsplit _ => h (by rwa [Real.dist_eq]) hsplit⟩
 
 end
 
