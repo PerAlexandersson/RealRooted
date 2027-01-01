@@ -257,11 +257,8 @@ theorem coeff_binomialSquareTransform_self (n : ℕ) (B : ℝ[X]) :
       Nat.choose_self, Nat.cast_one, div_one, mul_one]
   · intro j hj hj0
     have hjn : 2 * j ≤ n := by simp only [mem_range] at hj; lia
-    exact coeff_eq_zero_of_natDegree_lt
-      (lt_of_le_of_lt (degree_mixture_term hjn _)
-        (by lia))
-  · simp only [mem_range, not_lt] at *
-    lia
+    exact coeff_eq_zero_of_natDegree_lt ((degree_mixture_term hjn _).trans_lt (by lia))
+  · exact fun h => absurd (mem_range.2 (Nat.succ_pos _)) h
 
 /-- The mixture has degree at most its ambient degree. -/
 theorem natDegree_binomialSquareTransform_le (n : ℕ) (B : ℝ[X]) :

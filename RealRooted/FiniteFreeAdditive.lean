@@ -289,12 +289,9 @@ theorem coeff_finiteFreeAdditiveConvolution_oddLift_odd (m n : ℕ) (p q : ℝ[X
       (2 * n) = 0 := by
   by_cases hle : 2 * n ≤ 2 * m + 1
   · rw [coeff_finiteFreeAdditiveConvolution_of_le _ _ _ hle]
-    apply finiteFreeAdditiveConvolutionCoeff_eq_zero_of_odd
-    · exact Nat.sub_le _ _
-    · exact fun r hr hodd => coeff_finiteFreeAdditiveOddLift_descending_odd m p hr hodd
-    · exact fun r hr hodd => coeff_finiteFreeAdditiveOddLift_descending_odd m q hr hodd
-    · apply (Nat.odd_sub hle).mpr
-      exact iff_of_true (odd_two_mul_add_one m) (even_two_mul n)
+    exact finiteFreeAdditiveConvolutionCoeff_eq_zero_of_odd _ _ _ _ (Nat.sub_le _ _)
+      (fun _ => coeff_finiteFreeAdditiveOddLift_descending_odd m p)
+      (fun _ => coeff_finiteFreeAdditiveOddLift_descending_odd m q) ⟨m - n, by lia⟩
   · exact coeff_finiteFreeAdditiveConvolution_of_gt _ _ _ (Nat.lt_of_not_ge hle)
 
 end

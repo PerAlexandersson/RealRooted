@@ -23,15 +23,11 @@ theorem coeff_iterate_derivative_of_factorial_coeff {P : ℕ → ℝ[X]} {f : �
     (hP : ∀ j, Polynomial.aeval z (P j) = (j.factorial : ℂ) * f.coeff j)
     (m r : ℕ) :
     (derivative^[m] f).coeff r = Polynomial.aeval z (P (m + r)) / (r.factorial : ℂ) := by
-  have hfac : (r.factorial : ℂ) * ((r + m).descFactorial m : ℂ) =
-      ((m + r).factorial : ℂ) := by
-    have h := Nat.factorial_mul_descFactorial (Nat.le_add_left m r)
-    rw [Nat.add_sub_cancel_right, Nat.add_comm r m] at h
-    exact_mod_cast (by simpa only [Nat.add_comm] using h :
-      r.factorial * (r + m).descFactorial m = (m + r).factorial)
-  apply (eq_div_iff (by exact_mod_cast Nat.factorial_ne_zero r)).mpr
-  rw [coeff_iterate_derivative, nsmul_eq_mul, hP, ← hfac, Nat.add_comm r m]
-  ring
+  have h := congrArg (Nat.cast (R := ℂ)) (Nat.factorial_mul_descFactorial (Nat.le_add_right m r))
+  rw [Nat.add_sub_cancel_left, Nat.cast_mul] at h
+  rw [eq_div_iff (by exact_mod_cast r.factorial_ne_zero), coeff_iterate_derivative, nsmul_eq_mul,
+    Nat.add_comm r m, hP]
+  linear_combination f.coeff (m + r) * h
 
 /-- Pairing the derivative with its reflection gives the signed Turán evaluation. -/
 theorem coeff_paired_iterate_derivative {P : ℕ → ℝ[X]} {f : ℂ[X]} {z : ℂ}

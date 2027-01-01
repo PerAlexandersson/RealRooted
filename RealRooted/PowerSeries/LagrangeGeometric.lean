@@ -86,13 +86,10 @@ theorem coeff_lagrange_geometric (φ T B : PowerSeries A)
     (hT : T = X * subst T φ) (hB : (φ + 1) * B = 1) (n : ℕ) :
     coeff n (derivative T * subst T B + rescale (-1) B) =
       coeff n (∑ j ∈ Finset.range (n + 1), (-1 : PowerSeries A) ^ (n - j) * φ ^ j) := by
-  rw [map_add, coeff_derivative_mul_subst_of_lagrange φ T B hφ hT0 hT,
-    coeff_rescale]
-  have he : B * φ ^ (n + 1) + C ((-1 : A) ^ n) * B =
-      ∑ j ∈ Finset.range (n + 1), (-1 : PowerSeries A) ^ (n - j) * φ ^ j := by
-    have h := congrArg (B * ·) (mul_alternating_geometric φ n)
-    rw [← mul_assoc, mul_comm B (φ + 1), hB, one_mul] at h
-    simpa only [map_pow, map_neg, map_one, mul_add, mul_comm] using h.symm
-  simpa only [map_add, coeff_C_mul] using congrArg (coeff n) he
+  rw [map_add, coeff_derivative_mul_subst_of_lagrange φ T B hφ hT0 hT, coeff_rescale,
+    ← coeff_C_mul, ← map_add]
+  refine congrArg (coeff n) ((IsUnit.of_mul_eq_one _ hB).mul_right_inj.mp ?_)
+  simp only [mul_alternating_geometric, map_pow, map_neg, map_one]
+  linear_combination (φ ^ (n + 1) + (-1) ^ n) * hB
 
 end PowerSeries

@@ -702,15 +702,11 @@ private theorem natDegree_Tr_le {n : ℕ} (r : ℝ) {Q : ℝ[X]} (hQ : Q.natDegr
 
 private theorem coeff_Tr {n : ℕ} (r : ℝ) {Q : ℝ[X]} (hQ : Q.natDegree ≤ n) (j : ℕ) :
     (Tr n r Q).coeff j = if j ≤ n then (-r) ^ (n - j) * Q.coeff (n - j) else 0 := by
-  unfold Tr
-  rw [coeff_reflect]
+  rw [Tr, coeff_reflect]
   split_ifs with h
   · rw [revAt_le h, Polynomial.comp_C_mul_X_coeff]
     ring
-  · change (Q.comp (C (-r) * X)).coeff (revAtFun n j) = 0
-    rw [show revAtFun n j = j by
-      unfold revAtFun
-      rw [ite_eq_right h]]
+  · rw [revAt_eq_self_of_lt (by lia)]
     exact coeff_eq_zero_of_natDegree_lt
       (lt_of_le_of_lt ((natDegree_comp_C_mul_X_le Q _).trans hQ) (by lia))
 

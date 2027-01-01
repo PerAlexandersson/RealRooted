@@ -72,12 +72,9 @@ theorem coeff_generatingFunction_eq_a273717Coeff_int (n : ℕ) (k : ℤ) :
   by_cases hk : 0 ≤ k
   · rw [ite_eq_left hk, coeff_generatingFunction_eq_a273717Coeff, Int.toNat_of_nonneg hk]
   · rw [ite_eq_right hk, a273717Coeff]
-    symm
-    apply Finset.sum_eq_zero
-    intro j _
-    simp only [a273717Term, a273717ReciprocalFactorial]
-    rw [reciprocalFactorial_of_neg (by lia : k - (j : ℤ) < 0), Rat.cast_zero]
-    ring
+    refine (Finset.sum_eq_zero fun j _ => ?_).symm
+    simp [a273717Term, a273717ReciprocalFactorial,
+      reciprocalFactorial_of_neg (by lia : k - (j : ℤ) < 0)]
 
 /-- The native recurrence rows are the coefficients of the Catalan generating function. -/
 theorem native_eq_coeff_generatingFunction (n : ℕ) :

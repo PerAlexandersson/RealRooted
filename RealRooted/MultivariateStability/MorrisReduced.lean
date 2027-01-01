@@ -937,13 +937,10 @@ theorem coeff_morrisReducedPolynomial_symm (m : ℕ) {k : ℕ} (hk : k ≤ 2 * m
   rw [coeff_morrisReducedPolynomial, coeff_morrisReducedPolynomial]
   refine sum_congr rfl fun j hj => ?_
   have hje := mem_range.mp hj
-  congr 1
-  by_cases h1 : j ≤ k <;> by_cases h2 : j ≤ 2 * morrisReducedHalfDeg m - k
-  · rw [ite_eq_left h1, ite_eq_left h2,
-      Nat.choose_symm_of_eq_add (b := 2 * morrisReducedHalfDeg m - k - j) (by lia)]
-  · rw [ite_eq_left h1, ite_eq_right h2, Nat.choose_eq_zero_of_lt (by lia), Nat.cast_zero]
-  · rw [ite_eq_right h1, ite_eq_left h2, Nat.choose_eq_zero_of_lt (by lia), Nat.cast_zero]
-  · rw [ite_eq_right h1, ite_eq_right h2]
+  split_ifs <;> first
+    | rfl
+    | rw [Nat.choose_symm_of_eq_add (b := 2 * morrisReducedHalfDeg m - k - j) (by lia)]
+    | rw [Nat.choose_eq_zero_of_lt (by lia), Nat.cast_zero]
 
 private theorem choose_lt_choose_succ {n k : ℕ} (hk : 2 * k + 2 ≤ n) :
     n.choose k < n.choose (k + 1) := by

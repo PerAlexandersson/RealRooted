@@ -278,16 +278,13 @@ private theorem mul_two_pow_le_three_pow (n : ℕ) :
 theorem coeff_generalizedEulerian_two_le (n : ℕ) :
     (generalizedEulerian 1 n).coeff 2 ≤ (n : ℝ) * 3 ^ n := by
   induction n with
-  | zero =>
-      norm_num [generalizedEulerian, Polynomial.coeff_one]
+  | zero => norm_num [generalizedEulerian, Polynomial.coeff_one]
   | succ n ih =>
       rw [coeff_generalizedEulerian_two_succ, coeff_generalizedEulerian_one]
       have hmul := mul_two_pow_le_three_pow n
-      have hthree : (3 : ℝ) ^ (n + 1) = 3 * 3 ^ n := by ring
-      have hnonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
       push_cast
-      rw [hthree]
-      nlinarith [ih, hmul, sq_nonneg (n : ℝ)]
+      rw [pow_succ (3 : ℝ) n] at hmul ⊢
+      nlinarith [ih, hmul, sq_nonneg (n : ℝ), Nat.cast_nonneg (α := ℝ) n]
 
 /-- The quadratic coefficient of an ordinary Eulerian polynomial is positive
 from `n = 3` on. -/

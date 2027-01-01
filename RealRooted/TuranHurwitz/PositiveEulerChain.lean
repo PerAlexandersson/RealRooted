@@ -33,12 +33,9 @@ theorem coeff_positiveEuler {b : ℝ} (hb : 0 < b) (N j : ℕ) (p : ℂ[X]) :
   induction N with
   | zero => simp [positiveEuler]
   | succ N ih =>
-      rw [positiveEuler, coeff_C_mul, RealRooted.coeff_eulerShift, ih,
-        rising_succ, rising_succ]
-      have hN := (add_pos_of_pos_of_nonneg hb (Nat.cast_nonneg N)).ne'
-      have hr := (rising_pos hb N).ne'
+      rw [positiveEuler, coeff_C_mul, RealRooted.coeff_eulerShift, ih, rising_succ, rising_succ]
       push_cast
-      field_simp
+      field_simp [(rising_pos hb N).ne']
       ring
 
 /-- A normalized Euler chain fixes evaluation at zero. -/
