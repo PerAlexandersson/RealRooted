@@ -14,8 +14,13 @@ public import Mathlib.Algebra.Polynomial.Roots
 /-!
 # Closed conditions on roots of polynomial limits
 
-Pointwise limits of fixed-degree monic complex polynomials preserve any closed
-condition satisfied by all roots of the approximating polynomials.
+Pointwise limits of complex polynomials of bounded degree preserve any closed
+condition satisfied by all roots of the approximating polynomials
+(`Polynomial.roots_mem_of_eventually_of_tendsto_eval`, along any nontrivial filter).
+Coefficientwise convergence in bounded degree gives such pointwise convergence
+(`Polynomial.tendsto_eval_of_tendsto_coeff`) and bounds the degree of the limit
+(`Polynomial.natDegree_le_of_tendsto_coeff`).  The real-rooted corollaries are in
+`RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real`.
 -/
 
 public section
@@ -23,6 +28,33 @@ public section
 open Filter Topology
 
 namespace Polynomial
+
+variable {ι : Type*} {l : Filter ι}
+
+/-! ### Coefficientwise convergence in bounded degree -/
+
+/-- Coefficientwise limits of polynomials of degree at most `N` have degree at most `N`. -/
+theorem natDegree_le_of_tendsto_coeff {R : Type*} [Semiring R] [TopologicalSpace R] [T2Space R]
+    [l.NeBot] {p : ι → R[X]} {f : R[X]} {N : ℕ} (hpdeg : ∀ i, (p i).natDegree ≤ N)
+    (hp : ∀ k, Tendsto (fun i => (p i).coeff k) l (𝓝 (f.coeff k))) :
+    f.natDegree ≤ N := by
+  refine natDegree_le_iff_coeff_eq_zero.mpr fun k hk => tendsto_nhds_unique (hp k) ?_
+  exact tendsto_const_nhds.congr fun i =>
+    (coeff_eq_zero_of_natDegree_lt ((hpdeg i).trans_lt hk)).symm
+
+/-- In bounded degree, coefficientwise convergence gives convergence of evaluations. -/
+theorem tendsto_eval_of_tendsto_coeff {R : Type*} [CommSemiring R] [TopologicalSpace R]
+    [IsTopologicalSemiring R] {p : ι → R[X]} {f : R[X]} {N : ℕ}
+    (hpdeg : ∀ i, (p i).natDegree ≤ N) (hfdeg : f.natDegree ≤ N)
+    (hp : ∀ k, Tendsto (fun i => (p i).coeff k) l (𝓝 (f.coeff k))) (x : R) :
+    Tendsto (fun i => (p i).eval x) l (𝓝 (f.eval x)) := by
+  have hsum : (fun i => (p i).eval x) =
+      fun i => ∑ k ∈ Finset.range (N + 1), (p i).coeff k * x ^ k :=
+    _root_.funext fun i => eval_eq_sum_range' (Nat.lt_succ_of_le (hpdeg i)) x
+  rw [hsum, eval_eq_sum_range' (Nat.lt_succ_of_le hfdeg) x]
+  exact tendsto_finsetSum _ fun k _ => (hp k).mul_const _
+
+/-! ### Closed root conditions -/
 
 /-- Linear factors avoiding a ball around `μ` keep the evaluation there large. -/
 private lemma le_norm_eval_multiset (μ : ℂ) {ε : ℝ} (hε : 0 ≤ ε) :
@@ -80,6 +112,25 @@ theorem norm_eval_le_pow_mul_norm_eval_of_forall_le_norm_sub
   calc _ ≤ ‖p.leadingCoeff‖ * (C ^ N * _) := mul_le_mul_of_nonneg_left hprod (norm_nonneg _)
     _ = _ := by ring
 
+/-- Roots of a pointwise limit of complex polynomials of bounded degree stay in a closed set that
+eventually contains all roots, along any nontrivial filter (Hurwitz). -/
+theorem roots_mem_of_eventually_of_tendsto_eval [l.NeBot] {S : Set ℂ} (hS : IsClosed S)
+    {p : ι → ℂ[X]} {p₀ : ℂ[X]} {N : ℕ} (hdeg : ∀ i, (p i).natDegree ≤ N)
+    (hroots : ∀ᶠ i in l, ∀ r ∈ (p i).roots, r ∈ S)
+    (heval : ∀ μ : ℂ, Tendsto (fun i => (p i).eval μ) l (𝓝 (p₀.eval μ))) :
+    ∀ μ ∈ p₀.roots, μ ∈ S := by
+  refine fun μ hμ => by_contra fun hμS => ?_
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hS.isOpen_compl μ hμS
+  have hfar : ∀ᶠ i in l, ∀ r ∈ (p i).roots, ε ≤ ‖μ - r‖ :=
+    hroots.mono fun i hi r hr => le_of_not_gt fun hlt =>
+      hball (Metric.mem_ball'.2 (by rwa [dist_eq_norm])) (hi r hr)
+  obtain ⟨hp₀ne, h0⟩ := mem_roots'.mp hμ
+  refine hp₀ne (Polynomial.funext fun t => (norm_eq_zero.mp (tendsto_nhds_unique
+    (heval t).norm (squeeze_zero' (.of_forall fun _ => norm_nonneg _)
+    (hfar.mono fun i hi => norm_eval_le_pow_mul_norm_eval_of_forall_le_norm_sub hε (hdeg i) hi)
+    (by simpa [h0.eq_zero] using (heval μ).norm.const_mul ((1 + ‖t - μ‖ / ε) ^ N))))).trans
+      eval_zero.symm)
+
 /-- Roots of a limit polynomial stay in any closed set that contains the roots
 along a sequence of uniformly bounded degree, provided evaluations converge
 pointwise. -/
@@ -89,24 +140,8 @@ theorem roots_mem_of_tendsto_eval_of_natDegree_le
     (hdeg : ∀ k, (p k).natDegree ≤ N)
     (hroots : ∀ k, ∀ r ∈ (p k).roots, r ∈ S)
     (heval : ∀ μ : ℂ, Tendsto (fun k => (p k).eval μ) atTop (𝓝 (p₀.eval μ))) :
-    ∀ μ ∈ p₀.roots, μ ∈ S := by
-  intro μ hμ
-  by_contra hμS
-  obtain ⟨ε, hε, hball⟩ : ∃ ε > 0, Metric.ball μ ε ⊆ Sᶜ :=
-    Metric.isOpen_iff.mp hS.isOpen_compl μ hμS
-  have hfar : ∀ k, ∀ r ∈ (p k).roots, ε ≤ ‖μ - r‖ := fun k r hr => by
-    by_contra hlt
-    exact hball (by rw [Metric.mem_ball, dist_comm, dist_eq_norm]; exact lt_of_not_ge hlt)
-      (hroots k r hr)
-  obtain ⟨hp₀ne, h0⟩ := mem_roots'.mp hμ
-  obtain ⟨t, ht⟩ := not_forall.mp fun h : ∀ t, p₀.eval t = 0 =>
-    hp₀ne (Polynomial.funext fun x => by simpa using h x)
-  have hlimμ : Tendsto (fun k => ‖(p k).eval μ‖) atTop (𝓝 0) := by
-    simpa [h0.eq_zero] using (heval μ).norm
-  exact ht (norm_eq_zero.mp (tendsto_nhds_unique (heval t).norm (squeeze_zero
-    (fun _ => norm_nonneg _)
-    (fun k => norm_eval_le_pow_mul_norm_eval_of_forall_le_norm_sub hε (hdeg k) (hfar k))
-    (by simpa using hlimμ.const_mul ((1 + ‖t - μ‖ / ε) ^ N)))))
+    ∀ μ ∈ p₀.roots, μ ∈ S :=
+  roots_mem_of_eventually_of_tendsto_eval hS hdeg (.of_forall hroots) heval
 
 /-- Compatibility form for fixed-degree monic sequences. -/
 theorem roots_mem_of_tendsto_eval {S : Set ℂ} (hS : IsClosed S)

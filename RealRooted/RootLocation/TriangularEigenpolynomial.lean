@@ -410,19 +410,6 @@ theorem tendsto_coeff_pow_apply_eigenpoly (hT : IsTriangularOperator T) {n : ℕ
     (hT.monic_triangularEigenpoly hne) (hT.natDegree_triangularEigenpoly hne)
     (hT.apply_triangularEigenpoly hne) hf' j
 
-private theorem tendsto_eval_map_of_tendsto_coeff {p : ℕ → ℝ[X]} {p₀ : ℝ[X]} {N : ℕ}
-    (hdeg : ∀ k, (p k).natDegree ≤ N) (hdeg₀ : p₀.natDegree ≤ N)
-    (hp : ∀ i, Tendsto (fun k => (p k).coeff i) atTop (𝓝 (p₀.coeff i))) (z : ℂ) :
-    Tendsto (fun k => ((p k).map Complex.ofRealHom).eval z) atTop
-      (𝓝 ((p₀.map Complex.ofRealHom).eval z)) := by
-  have h : ∀ q : ℝ[X], q.natDegree ≤ N → (q.map Complex.ofRealHom).eval z =
-      ∑ i ∈ Finset.range (N + 1), (q.coeff i : ℂ) * z ^ i := fun q hq => by
-    rw [eval_map, eval₂_eq_sum_range' _ (Nat.lt_succ_of_le hq)]
-    rfl
-  simp only [h _ (hdeg _), h _ hdeg₀]
-  exact tendsto_finsetSum _ fun i _ =>
-    ((Complex.continuous_ofReal.tendsto _).comp (hp i)).mul_const _
-
 /-- **Closed root domains pass to the eigenpolynomial.** Let `T` be triangular with
 `λ_n ≠ 0` strictly dominating `|λ_j|` for `j < n`, and suppose `T` sends polynomials of degree
 at most `n` rooted in the closed set `I` to `0` or to polynomials rooted in `I`.  If `I` is
@@ -454,13 +441,11 @@ theorem isRealRootedIn_triangularEigenpoly (hT : IsTriangularOperator T) {n : �
       rw [pow_succ', mul_apply_eq_comp] at hne0 ⊢
       exact hk.resolve_left hne0
   have hEm := hT.monic_triangularEigenpoly hne
-  refine IsRealRootedIn.of_tendsto_eval hI hEm.ne_zero
+  refine IsRealRootedIn.of_tendsto_coeff (l := atTop) hI hEm.ne_zero
     (p := fun k => C (diagEntry T n ^ k)⁻¹ * (T ^ k) f) (N := n)
     (fun k => natDegree_C_mul_le _ _ |>.trans (hdegk k))
-    (fun k => (IsRealRootedIn.C_mul_iff (inv_ne_zero (pow_ne_zero _ hlam))).2 (hroot k)) ?_
-  refine tendsto_eval_map_of_tendsto_coeff
-    (fun k => natDegree_C_mul_le _ _ |>.trans (hdegk k))
-    (hT.natDegree_triangularEigenpoly hne).le (fun i => ?_)
+    (.of_forall fun k => (IsRealRootedIn.C_mul_iff (inv_ne_zero (pow_ne_zero _ hlam))).2 (hroot k))
+    fun i => ?_
   simpa only [coeff_C_mul] using hT.tendsto_coeff_pow_apply_eigenpoly hlam hdom hfm hfn i
 
 end IsTriangularOperator

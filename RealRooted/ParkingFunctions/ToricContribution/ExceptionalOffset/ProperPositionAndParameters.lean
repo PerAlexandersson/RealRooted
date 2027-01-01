@@ -4,13 +4,13 @@ public import RealRooted.DegreeDropReversal
 import RealRooted.Mathlib.Algebra.Ring.Parity
 public import RealRooted.ObreschkoffConverse
 import RealRooted.ParkingFunctions.ToricContribution.ExceptionalOffset.PencilSplitting
-public import RealRooted.RootContinuity
 public import RealRooted.ParkingFunctions.ToricContribution.ExceptionalOffset.BaseAndMoments
 import RealRooted.ParkingFunctions.ToricContribution.FiniteOffsets
 public import RealRooted.ParkingFunctions.ToricContribution.DiagonalCollapse
 import RealRooted.ObreschkoffConverse.Converse
 public import RealRooted.AllCombo
 import RealRooted.Mathlib.Algebra.Polynomial.Reverse
+import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real
 
 /-!
 # Exceptional-offset orientation and distinguished parameters
@@ -257,114 +257,9 @@ private theorem tendsto_exceptionalEulerInverse_coeff (m ε : ℕ) {A : ℝ}
   · exact (tendsto_const_nhds.mul hγn).div (hγn.add tendsto_const_nhds) (by positivity)
   · exact tendsto_const_nhds
 
-/-- Matching the top two coefficients preserves a degree known to be `m` or `m - 1`. -/
-private theorem natDegree_eq_of_le_of_top_two_coeff_eq {P Q : ℝ[X]} {m : ℕ}
-    (hm : 0 < m) (hQ : Q ≠ 0) (hQlower : m - 1 ≤ Q.natDegree)
-    (hQupper : Q.natDegree ≤ m) (hPupper : P.natDegree ≤ m)
-    (htop : P.coeff m = Q.coeff m)
-    (hprev : P.coeff (m - 1) = Q.coeff (m - 1)) :
-    P.natDegree = Q.natDegree := by
-  have heq : ∀ k, m - 1 ≤ k → P.coeff k = Q.coeff k := by
-    intro k hk
-    rcases (by lia : k = m - 1 ∨ k = m ∨ m < k) with rfl | rfl | h
-    · exact hprev
-    · exact htop
-    · rw [coeff_eq_zero_of_natDegree_lt (by lia), coeff_eq_zero_of_natDegree_lt (by lia)]
-  refine natDegree_eq_of_le_of_coeff_ne_zero
-    (natDegree_le_iff_coeff_eq_zero.2 fun k hk => ?_) ?_
-  · rw [heq k (by lia)]
-    exact coeff_eq_zero_of_natDegree_lt hk
-  · rw [heq _ hQlower]
-    exact leadingCoeff_ne_zero.2 hQ
-
-/-- Cramer's rule gives coefficientwise-convergent pencil approximants with fixed top terms. -/
-private theorem exists_cramer_approximants {L U Q : ℝ[X]} {R : ℕ → ℝ[X]}
-    {m : ℕ} {a b : ℝ}
-    (hdet : L.coeff m * U.coeff (m - 1) -
-      U.coeff m * L.coeff (m - 1) ≠ 0)
-    (hdetn : ∀ n, (R n).coeff m * U.coeff (m - 1) -
-      U.coeff m * (R n).coeff (m - 1) ≠ 0)
-    (hQ : Q = C a * L + C b * U)
-    (hR : ∀ k, Filter.Tendsto (fun n => (R n).coeff k) Filter.atTop
-      (nhds (L.coeff k))) :
-    ∃ an bn : ℕ → ℝ,
-      (∀ n, (C (an n) * R n + C (bn n) * U).coeff m = Q.coeff m) ∧
-      (∀ n, (C (an n) * R n + C (bn n) * U).coeff (m - 1) =
-        Q.coeff (m - 1)) ∧
-      ∀ k, Filter.Tendsto
-        (fun n => (C (an n) * R n + C (bn n) * U).coeff k)
-        Filter.atTop (nhds (Q.coeff k)) := by
-  let D : ℕ → ℝ := fun n =>
-    (R n).coeff m * U.coeff (m - 1) - U.coeff m * (R n).coeff (m - 1)
-  let an : ℕ → ℝ := fun n =>
-    (Q.coeff m * U.coeff (m - 1) - U.coeff m * Q.coeff (m - 1)) / D n
-  let bn : ℕ → ℝ := fun n =>
-    ((R n).coeff m * Q.coeff (m - 1) - Q.coeff m * (R n).coeff (m - 1)) / D n
-  have hco : ∀ n, (C (an n) * R n + C (bn n) * U).coeff m = Q.coeff m ∧
-      (C (an n) * R n + C (bn n) * U).coeff (m - 1) = Q.coeff (m - 1) := fun n => by
-    have hD : D n ≠ 0 := hdetn n
-    simp only [an, bn, coeff_add, coeff_C_mul]
-    constructor <;> (field_simp; ring)
-  have hDTendsto : Filter.Tendsto D Filter.atTop (nhds
-      (L.coeff m * U.coeff (m - 1) - U.coeff m * L.coeff (m - 1))) :=
-    ((hR m).mul_const _).sub (tendsto_const_nhds.mul (hR (m - 1)))
-  have hlim : ∀ (N : ℕ → ℝ) (c l : ℝ), Filter.Tendsto N Filter.atTop (nhds l) →
-      l = c * (L.coeff m * U.coeff (m - 1) - U.coeff m * L.coeff (m - 1)) →
-        Filter.Tendsto (fun n => N n / D n) Filter.atTop (nhds c) := fun N c l hN h => by
-    subst h
-    have := hN.div hDTendsto hdet
-    rwa [mul_div_cancel_right₀ _ hdet] at this
-  have hq : ∀ k, Q.coeff k = a * L.coeff k + b * U.coeff k := fun k => by
-    rw [hQ]; simp only [coeff_add, coeff_C_mul]
-  have hq : ∀ k, Q.coeff k = a * L.coeff k + b * U.coeff k := fun k => by
-    rw [hQ]; simp only [coeff_add, coeff_C_mul]
-  have hanTendsto : Filter.Tendsto an Filter.atTop (nhds a) :=
-    hlim (fun _ => Q.coeff m * U.coeff (m - 1) - U.coeff m * Q.coeff (m - 1)) a _
-      tendsto_const_nhds (by rw [hq, hq]; ring)
-  have hbnTendsto : Filter.Tendsto bn Filter.atTop (nhds b) :=
-    hlim (fun n => (R n).coeff m * Q.coeff (m - 1) - Q.coeff m * (R n).coeff (m - 1)) b _
-      (((hR m).mul_const _).sub (tendsto_const_nhds.mul (hR (m - 1)))) (by rw [hq, hq]; ring)
-  refine ⟨an, bn, fun n => (hco n).1, fun n => (hco n).2, fun k => ?_⟩
-  rw [hq]
-  simpa only [coeff_add, coeff_C_mul, hq] using (hanTendsto.mul (hR k)).add (hbnTendsto.mul_const _)
-
-/-- Scaling by the limiting leading coefficient reduces split closure to the monic case. -/
-private theorem splits_of_coeff_tendsto_of_natDegree_eq {Q : ℝ[X]}
-    {Qn : ℕ → ℝ[X]} (hQ : Q ≠ 0)
-    (hdegree : ∀ n, (Qn n).natDegree = Q.natDegree)
-    (hlead : ∀ n, (Qn n).leadingCoeff = Q.leadingCoeff)
-    (hsplits : ∀ n, (Qn n).Splits)
-    (hcoeff : ∀ k, Filter.Tendsto (fun n => (Qn n).coeff k) Filter.atTop
-      (nhds (Q.coeff k))) : Q.Splits := by
-  have hc : Q.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hQ
-  have hmonic (R : ℝ[X]) (h : R.leadingCoeff = Q.leadingCoeff) :
-      (C Q.leadingCoeff⁻¹ * R).Monic :=
-    monic_C_mul_of_mul_leadingCoeff_eq_one (by rw [h, inv_mul_cancel₀ hc])
-  have := (splits_of_monic_of_coeff_tendsto (g := fun n => C Q.leadingCoeff⁻¹ * Qn n)
-    (hmonic Q rfl) (fun n => hmonic _ (hlead n))
-    (fun n => by simp only [natDegree_C_mul (inv_ne_zero hc), hdegree])
-    (fun n => (hsplits n).C_mul _)
-    (fun k => by
-      simpa only [coeff_C_mul] using tendsto_const_nhds.mul (hcoeff k))).C_mul Q.leadingCoeff
-  rwa [← mul_assoc, ← C_mul, mul_inv_cancel₀ hc, C_1, one_mul] at this
-
-/-- The lower endpoint and a larger parameter are positive with independent top coefficients. -/
-private theorem exceptionalEulerInverse_lower_endpoint_data
-    (m ε : ℕ) (hm : 0 < m) {γ : ℝ}
-    (hγ : (ε : ℝ) + 1 / 2 + m - 1 < γ) :
-    let A : ℝ := (ε : ℝ) + 1 / 2 + m - 1
-    let L := exceptionalEulerInverse m ε A
-    let U := exceptionalEulerInverse m ε γ
-    0 < A ∧ 0 < γ ∧
-      L.coeff m * U.coeff (m - 1) - U.coeff m * L.coeff (m - 1) ≠ 0 := by
-  have hA : 0 < (ε : ℝ) + 1 / 2 + m - 1 := by
-    linarith [(Nat.one_le_cast (α := ℝ)).2 hm, (ε.cast_nonneg : (0 : ℝ) ≤ ε)]
-  exact ⟨hA, hA.trans hγ, sub_ne_zero.2 <|
-    exceptionalEulerInverse_topCoeff_det_ne_zero m ε hm hA (hA.trans hγ) hγ.ne⟩
-
 /-- The pencil between the lower distinguished parameter and any larger
-parameter is real-rooted.  Approximants preserve the top two coefficients,
-so the possible degree drop from `m` to `m - 1` is retained in the limit. -/
+parameter is real-rooted: it is the coefficientwise limit of the pencils at
+parameters decreasing to the lower endpoint, all of degree at most `m`. -/
 private theorem exceptionalEulerInverse_lower_allComboRealRooted
     (m ε : ℕ) (hm : 0 < m) {γ : ℝ}
     (hγ : (ε : ℝ) + 1 / 2 + m - 1 < γ) :
@@ -372,45 +267,19 @@ private theorem exceptionalEulerInverse_lower_allComboRealRooted
       (exceptionalEulerInverse m ε
         ((ε : ℝ) + 1 / 2 + m - 1))
       (exceptionalEulerInverse m ε γ) := by
-  let A : ℝ := (ε : ℝ) + 1 / 2 + m - 1
-  let L := exceptionalEulerInverse m ε A
-  let U := exceptionalEulerInverse m ε γ
-  obtain ⟨hA, hγpos, hdetLimit⟩ :=
-    exceptionalEulerInverse_lower_endpoint_data m ε hm hγ
-  intro a b
-  let Q := C a * L + C b * U
-  change Q.Splits
-  by_cases hQ : Q = 0
-  · rw [hQ]; exact Polynomial.Splits.zero
-  have lower : m - 1 ≤ Q.natDegree :=
-    exceptionalEulerInverse_pencil_natDegree_ge_sub_one m ε hm hA hγpos hγ.ne hQ
-  have upper (x y t : ℝ) :
-      (C x * exceptionalEulerInverse m ε t + C y * U).natDegree ≤ m :=
-    (Polynomial.natDegree_add_le _ _).trans (max_le
-      ((Polynomial.natDegree_C_mul_le x _).trans (natDegree_exceptionalEulerInverse_le m ε t))
-      ((Polynomial.natDegree_C_mul_le y _).trans (natDegree_exceptionalEulerInverse_le m ε γ)))
-  have hQupper : Q.natDegree ≤ m := upper a b A
   obtain ⟨γn, hlo, hhi, ht⟩ := exists_strictly_between_tendsto_lower hγ
-  let R (n : ℕ) := exceptionalEulerInverse m ε (γn n)
-  have hdetn (n) : (R n).coeff m * U.coeff (m - 1) -
-      U.coeff m * (R n).coeff (m - 1) ≠ 0 :=
-    sub_ne_zero.mpr (exceptionalEulerInverse_topCoeff_det_ne_zero
-      m ε hm (hA.trans (hlo n)) hγpos (hhi n).ne)
-  obtain ⟨an, bn, htop, hprev, hlim⟩ :=
-    exists_cramer_approximants (Q := Q) (a := a) (b := b) (R := R)
-      hdetLimit hdetn rfl (tendsto_exceptionalEulerInverse_coeff m ε ht hA)
-  let Qn (n : ℕ) := C (an n) * R n + C (bn n) * U
-  have hdeg (n) : (Qn n).natDegree = Q.natDegree :=
-    natDegree_eq_of_le_of_top_two_coeff_eq hm hQ lower hQupper
-      (upper (an n) (bn n) (γn n)) (htop n) (hprev n)
-  refine splits_of_coeff_tendsto_of_natDegree_eq hQ hdeg ?_ ?_ hlim
-  · intro n
-    simp only [Polynomial.leadingCoeff, hdeg n]
-    rcases (show Q.natDegree = m - 1 ∨ Q.natDegree = m by lia) with hd | hd
-    · rw [hd]; exact hprev n
-    · rw [hd]; exact htop n
-  · intro n
-    exact exceptionalEulerInverse_pencil_splits m ε hm (hlo n) hγ (hhi n)
+  have hA : 0 < (ε : ℝ) + 1 / 2 + m - 1 := by
+    linarith [(Nat.one_le_cast (α := ℝ)).2 hm, (ε.cast_nonneg : (0 : ℝ) ≤ ε)]
+  intro a b
+  refine splits_of_tendsto_coeff (l := Filter.atTop) (N := m)
+    (p := fun n => C a * exceptionalEulerInverse m ε (γn n) + C b * exceptionalEulerInverse m ε γ)
+    (fun n => (natDegree_add_le _ _).trans (max_le
+      ((natDegree_C_mul_le a _).trans (natDegree_exceptionalEulerInverse_le m ε _))
+      ((natDegree_C_mul_le b _).trans (natDegree_exceptionalEulerInverse_le m ε γ))))
+    (fun k => ?_) (.of_forall fun n => exceptionalEulerInverse_pencil_splits m ε hm (hlo n) hγ
+      (hhi n))
+  simpa only [coeff_add, coeff_C_mul] using
+    ((tendsto_exceptionalEulerInverse_coeff m ε ht hA k).const_mul a).add_const _
 
 /-- The upper distinguished exceptional polynomial is in an interlacing relation
 before the lower endpoint polynomial. -/

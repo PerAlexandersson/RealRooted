@@ -10,7 +10,7 @@ import Mathlib.Algebra.Polynomial.Inductions
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import RealRooted.Mathlib.Algebra.Polynomial.Splits.Complex
 import RealRooted.MaWang.CriticalSign
-import RealRooted.BalancedArrays.Closure
+import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real
 
 /-!
 # The common interlacer of an affine order-two basis
@@ -657,7 +657,7 @@ theorem affineOrderTwoMap_splits_of_openDisk {β K η : ℝ} (s : ℝ) (hK : 0 <
   change (affineOrderTwoMap β K η s q).Splits
   rcases hη.lt_or_eq with hη | rfl
   · exact (affineOrderTwoMap_strictInterl s hK hη hqm hq hqroots).2.1
-  refine RealRooted.BalancedArrays.splits_of_tendsto_coeff (l := Filter.atTop)
+  refine splits_of_tendsto_coeff (l := Filter.atTop)
     (p := fun m : ℕ => affineOrderTwoMap β K (1 / ((m : ℝ) + 1)) s q) (N := q.natDegree)
     (fun m => affineOrderTwoMap_natDegree_le β K _ s q) (fun k => ?_)
     (Filter.Eventually.of_forall fun m =>
@@ -666,7 +666,9 @@ theorem affineOrderTwoMap_splits_of_openDisk {β K η : ℝ} (s : ℝ) (hK : 0 <
   have ht := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).sub_const 1
   exact ((ht.mul_const _).const_add _).add_const _
 
-private theorem tendsto_coeff_linear_pow {r b : ℕ → ℝ} {r₀ b₀ : ℝ}
+/-- Coefficients of powers of a linear polynomial depend continuously on its two
+coefficients. -/
+theorem tendsto_coeff_linear_pow {r b : ℕ → ℝ} {r₀ b₀ : ℝ}
     (hr : Filter.Tendsto r Filter.atTop (nhds r₀))
     (hb : Filter.Tendsto b Filter.atTop (nhds b₀)) (n k : ℕ) :
     Filter.Tendsto (fun m => ((C (r m) * X + C (b m)) ^ n).coeff k) Filter.atTop
@@ -680,7 +682,8 @@ private theorem tendsto_coeff_linear_pow {r b : ℕ → ℝ} {r₀ b₀ : ℝ}
     · simp only [coeff_X_mul]
       exact (hr.mul (ih k)).add (hb.mul (ih (k + 1)))
 
-private theorem tendsto_coeff_comp_linear {r b : ℕ → ℝ} {r₀ b₀ : ℝ}
+/-- Coefficients of `p ∘ (r X + b)` depend continuously on `r` and `b`. -/
+theorem tendsto_coeff_comp_linear {r b : ℕ → ℝ} {r₀ b₀ : ℝ}
     (hr : Filter.Tendsto r Filter.atTop (nhds r₀))
     (hb : Filter.Tendsto b Filter.atTop (nhds b₀)) (p : ℝ[X]) (k : ℕ) :
     Filter.Tendsto (fun m => (p.comp (C (r m) * X + C (b m))).coeff k) Filter.atTop
@@ -691,16 +694,16 @@ private theorem tendsto_coeff_comp_linear {r b : ℕ → ℝ} {r₀ b₀ : ℝ}
       simpa only [monomial_comp, coeff_C_mul] using
         (tendsto_coeff_linear_pow hr hb n k).const_mul a
 
-private theorem tendsto_coeff_affineOrderTwoMap (β K η s : ℝ) {q : ℕ → ℝ[X]} {p : ℝ[X]}
-    {N : ℕ} (hdeg : ∀ m, (q m).natDegree ≤ N) (hp : p.natDegree ≤ N)
+/-- Coefficientwise convergence in bounded degree passes through a basis transform. -/
+theorem tendsto_coeff_basisTransform (B : ℕ → ℝ[X]) {q : ℕ → ℝ[X]} {p : ℝ[X]} {N : ℕ}
+    (hdeg : ∀ m, (q m).natDegree ≤ N) (hp : p.natDegree ≤ N)
     (hq : ∀ k, Filter.Tendsto (fun m => (q m).coeff k) Filter.atTop (nhds (p.coeff k)))
     (j : ℕ) :
-    Filter.Tendsto (fun m => (affineOrderTwoMap β K η s (q m)).coeff j) Filter.atTop
-      (nhds ((affineOrderTwoMap β K η s p).coeff j)) := by
-  have hsum (f : ℝ[X]) (hf : f.natDegree ≤ N) : (affineOrderTwoMap β K η s f).coeff j =
-      ∑ n ∈ Finset.range (N + 1), f.coeff n * (affineOrderTwoBasis β K η s n).coeff j := by
-    rw [affineOrderTwoMap, coeff_basisTransform,
-      sum_over_range' _ (fun n => zero_mul _) (N + 1) (by lia)]
+    Filter.Tendsto (fun m => (basisTransform B (q m)).coeff j) Filter.atTop
+      (nhds ((basisTransform B p).coeff j)) := by
+  have hsum (f : ℝ[X]) (hf : f.natDegree ≤ N) : (basisTransform B f).coeff j =
+      ∑ n ∈ Finset.range (N + 1), f.coeff n * (B n).coeff j := by
+    rw [coeff_basisTransform, sum_over_range' _ (fun n => zero_mul _) (N + 1) (by lia)]
   simp only [hsum _ (hdeg _), hsum p hp]
   exact tendsto_finsetSum _ fun n _ => (hq n).mul_const _
 
@@ -743,10 +746,10 @@ theorem affineOrderTwoMap_splits_of_closedDisk {β K η : ℝ} (s : ℝ) (hK : 0
     by_contra hge
     push Not at hge
     nlinarith [Real.sqrt_pos.2 hK]
-  exact RealRooted.BalancedArrays.splits_of_tendsto_coeff (l := Filter.atTop)
+  exact splits_of_tendsto_coeff (l := Filter.atTop)
     (p := fun m => affineOrderTwoMap β K η s (q m)) (N := p.natDegree)
     (fun m => (affineOrderTwoMap_natDegree_le β K η s _).trans (hdeg m))
-    (tendsto_coeff_affineOrderTwoMap β K η s hdeg le_rfl hlim)
+    (tendsto_coeff_basisTransform _ hdeg le_rfl hlim)
     (Filter.Eventually.of_forall fun m => affineOrderTwoMap_splits_of_openDisk s hK hη (hqroots m))
 
 /-- A real-rooted polynomial with roots in `[-β - √K, -β + √K]` has its complex roots in the

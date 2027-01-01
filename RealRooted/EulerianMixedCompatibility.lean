@@ -6,13 +6,13 @@ import RealRooted.Interlacing.Multiplicity
 import RealRooted.Interlacing.Residue
 public import RealRooted.IteratedDerivativeShift
 import RealRooted.MaWang.Strong
-public import RealRooted.RootContinuity
 import RealRooted.GarloffWagner.KreinExpansion
 import RealRooted.ObreschkoffConverse.Forward
 import RealRooted.ObreschkoffConverse.Converse
 import RealRooted.PosCombo
 import RealRooted.Derivative.Interlacing
 import RealRooted.Derivative.Algebra
+import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real
 
 /-!
 # Mixed adjacent Euler compatibility
@@ -386,19 +386,6 @@ private theorem mixedEulerStep_strictInterl_of_no_common
 
 /-! ## The common-root-safe mixed step -/
 
-private theorem mixedEulerStep_splits_of_tendsto {P : ℝ[X]} {Q : ℕ → ℝ[X]}
-    (hP : HasPosLeadingCoeff P)
-    (hQ : ∀ M, (Q M).Splits ∧ (Q M).natDegree = P.natDegree ∧
-      (Q M).leadingCoeff = P.leadingCoeff)
-    (hc : ∀ i, Filter.Tendsto (fun M ↦ (Q M).coeff i) Filter.atTop (nhds (P.coeff i))) :
-    P.Splits := by
-  have hmon {R : ℝ[X]} (hR : R.leadingCoeff = P.leadingCoeff) : (C P.leadingCoeff⁻¹ * R).Monic := by
-    simp [Monic, hR, hP.ne']
-  simpa [← mul_assoc, ← C_mul, hP.ne'] using (splits_of_monic_of_coeff_tendsto (hmon rfl)
-    (g := fun M ↦ C P.leadingCoeff⁻¹ * Q M) (fun M ↦ hmon (hQ M).2.2)
-    (fun M ↦ by simp [natDegree_C_mul, hP.ne', (hQ M).2.1]) (fun M ↦ (hQ M).1.C_mul _)
-    fun i ↦ by simpa using (hc i).const_mul _).C_mul P.leadingCoeff
-
 /-- The mixed adjacent Euler output is real-rooted for every positive mixing
 parameter.  Multiple and common roots are handled by the coefficientwise
 closure of the nonnegative simple regularizations `p + eps * p'`; no
@@ -413,27 +400,26 @@ theorem mixedEulerStep_splits
     (hfdeg : f.natDegree ≤ n + 1) :
     (eulerInsertionStep 0 (n + 1) f +
       C lam * eulerInsertionStep 1 n g).Splits := by
-  obtain ⟨-, hP_deg, hP_lead, hP_pos⟩ :=
-    mixedEulerStep_nonneg_degree_leading hlam hf hg hf_pos hg_pos hdeg hfdeg
   have hδ (M : ℕ) : 0 < ((M : ℝ) + 1)⁻¹ := by positivity
   have hlim : Filter.Tendsto (fun M : ℕ ↦ -((M : ℝ) + 1)⁻¹) Filter.atTop (nhds 0) := by
     simpa [one_div] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).neg
-  refine mixedEulerStep_splits_of_tendsto (Q := fun M ↦
+  have h1 (M : ℕ) := hf.iterateTDeriv_neg (hδ M).le f.natDegree
+  have h2 (M : ℕ) := hg.iterateTDeriv_neg (hδ M).le f.natDegree
+  refine splits_of_tendsto_coeff (l := Filter.atTop) (N := f.natDegree + 1) (p := fun M : ℕ ↦
     eulerInsertionStep 0 (n + 1) (iterateTDeriv (-((M : ℝ) + 1)⁻¹) f.natDegree f) +
       C lam * eulerInsertionStep 1 n (iterateTDeriv (-((M : ℝ) + 1)⁻¹) f.natDegree g))
-    hP_pos (fun M ↦ ?_) fun i ↦ ?_
-  · obtain ⟨hI, hno⟩ := regularized_strictInterl_no_common hgf hf_pos hg_pos hdeg (hδ M)
-    have h1 := hf.iterateTDeriv_neg (hδ M).le f.natDegree
-    have h2 := hg.iterateTDeriv_neg (hδ M).le f.natDegree
-    obtain ⟨-, hd, hl, -⟩ := mixedEulerStep_nonneg_degree_leading (n := n) hlam h1 h2
+    (fun M ↦ ?_) (fun i ↦ ?_) (.of_forall fun M ↦ ?_)
+  · obtain ⟨-, hd, -, -⟩ := mixedEulerStep_nonneg_degree_leading (n := n) hlam (h1 M) (h2 M)
       (by simpa using hf_pos) (by simpa using hg_pos) (by simpa using hdeg) (by simpa using hfdeg)
-    exact ⟨(mixedEulerStep_strictInterl_of_no_common (n := n) hlam hI h1 h2
-      (by simpa using hf_pos) (by simpa using hg_pos) (by simpa using hdeg)
-      (by simpa using hfdeg) hno).2.1.2, by simp [hd, hP_deg], by simp [hl, hP_lead]⟩
+    simp [hd]
   · simpa only [coeff_add, coeff_C_mul] using
       (tendsto_coeff_eulerInsertionStep_iterateTDeriv 0 (n + 1) f.natDegree i f hlim).add
         (tendsto_const_nhds.mul
           (tendsto_coeff_eulerInsertionStep_iterateTDeriv 1 n f.natDegree i g hlim))
+  · obtain ⟨hI, hno⟩ := regularized_strictInterl_no_common hgf hf_pos hg_pos hdeg (hδ M)
+    exact (mixedEulerStep_strictInterl_of_no_common (n := n) hlam hI (h1 M) (h2 M)
+      (by simpa using hf_pos) (by simpa using hg_pos) (by simpa using hdeg)
+      (by simpa using hfdeg) hno).2.1.2
 
 /-- Mixed adjacent Euler compatibility.  This is the common-root-safe form of
 the paper's mixed `T/U` lemma in the exact succ-degree regime used by the
