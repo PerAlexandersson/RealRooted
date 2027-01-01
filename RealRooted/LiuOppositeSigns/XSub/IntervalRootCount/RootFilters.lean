@@ -32,13 +32,8 @@ theorem not_isRoot_Ioo_of_mem_roots_toFinset_sort_zip_tail
     (haz : a < z) (hzb : z < b) :
     ¬ p.IsRoot z := by
   intro hz
-  have hpair :
-      (p.roots.toFinset.sort (· ≤ ·)).Pairwise (· < ·) :=
-    (Finset.sortedLT_sort p.roots.toFinset).pairwise
-  have hz_mem : z ∈ p.roots.toFinset.sort (· ≤ ·) := by
-    rw [Finset.mem_sort, Multiset.mem_toFinset]
-    exact (Polynomial.mem_roots hp_ne).mpr hz
-  exact List.not_mem_of_mem_zip_tail_of_pairwise_lt hpair hab haz hzb hz_mem
+  exact List.not_mem_of_mem_zip_tail_of_pairwise_lt (Finset.sortedLT_sort _).pairwise hab haz hzb
+    (by simpa [hp_ne] using hz)
 
 end Polynomial
 

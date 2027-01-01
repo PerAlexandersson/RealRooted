@@ -45,14 +45,11 @@ private theorem not_posComboRealRooted_right_const_of_natDegree_ge_two
     (hp_ne : p ≠ 0) (hp_splits : p.Splits) (hpnn : HasNonnegCoeffs p)
     (hdeg : 2 ≤ p.natDegree) :
     ¬ PosComboRealRooted p (C c) := by
-  intro hpc
   obtain ⟨t, ht, hbad⟩ :=
     exists_pos_shift_not_isRealRooted_of_isRealRooted_of_natDegree_ge_two
       hp_splits (hpnn.pos_leadingCoeff hp_ne) hdeg
-  have hcombo_t : (p + C (t / c) * C c) ≠ 0 ∧ (p + C (t / c) * C c).Splits :=
-    PosComboRealRooted.isRealRooted_add_right hpc (by simp_all)
-  rw [← C_mul, div_mul_cancel₀ t hc.ne'] at hcombo_t
-  exact hbad (by simpa [add_comm] using hcombo_t)
+  exact fun hpc => hbad (by simpa [← C_mul, hc.ne', add_comm] using
+    PosComboRealRooted.isRealRooted_add_right hpc (by simp_all : 0 < t / c))
 
 /-- A degree gap of at least `2` is incompatible with a positive left family
 `C μ * f + g` once both summands have nonnegative coefficients. -/

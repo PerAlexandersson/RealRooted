@@ -430,18 +430,10 @@ theorem two_mul_coeff_one_appellCoefficient_two
 /-- An affine function that is nonnegative on the nonnegative ray has nonnegative slope. -/
 theorem nonneg_of_affine_nonneg_on_nonneg {A B : ℝ}
     (h : ∀ r : ℝ, 0 ≤ r → 0 ≤ A + B * r) : 0 ≤ B := by
-  by_contra hB
-  have hBneg : B < 0 := lt_of_not_ge hB
-  let r := (|A| + 1) / (-B)
-  have hr : 0 ≤ r := by
-    dsimp only [r]
-    exact div_nonneg (by positivity) (neg_nonneg.mpr hBneg.le)
-  have hvalue := h r hr
-  have hB0 : B ≠ 0 := ne_of_lt hBneg
-  dsimp only [r] at hvalue
-  field_simp [hB0] at hvalue
-  have hA := le_abs_self A
-  linarith
+  by_contra! hB
+  have hv := h ((|A| + 1) / -B) (div_nonneg (by positivity) (neg_nonneg.mpr hB.le))
+  have hr : B * ((|A| + 1) / -B) = -(|A| + 1) := by field_simp [hB.ne]
+  linarith [le_abs_self A]
 
 /-- A polynomial whose square on the negative ray is bounded by the `k`-th
 power of an affine function has degree at most `k / 2`. -/

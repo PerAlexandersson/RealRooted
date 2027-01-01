@@ -150,15 +150,12 @@ private theorem not_hasStableRankOneRepresentation_of_bad_polynomial
     (p : MvPolynomial σ ℂ) (hp : ¬MvUpperHalfPlaneStableOrZero (T p))
     (κ : σ → ℕ) (hpκ : ∀ i, p.degreeOf i ≤ κ i) :
     ¬HasStableRankOneRepresentation κ (degreeBoxRestriction κ T) := by
-  intro hrank
-  let q : MvPolynomial.degreeOfLE σ ℂ κ :=
-    ⟨p, (MvPolynomial.mem_degreeOfLE_iff_degreeOf p).2 hpκ⟩
-  obtain ⟨α, P, hP, hrepr⟩ := hrank
+  rintro ⟨α, P, hP, hrepr⟩
   apply hp
-  have hq := hrepr q
-  change T p = (α q) • P at hq
+  have hq := hrepr ⟨p, (MvPolynomial.mem_degreeOfLE_iff_degreeOf p).2 hpκ⟩
+  change T p = (α _) • P at hq
   rw [hq, MvPolynomial.smul_eq_C_mul]
-  exact hP.orZero.C_mul (α q)
+  exact hP.orZero.C_mul _
 
 /-- Necessity in complex Borcea--Brändén Theorem 1.3
 (arXiv:0809.0401): a global stability preserver has either the stable

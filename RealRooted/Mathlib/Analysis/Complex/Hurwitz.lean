@@ -603,14 +603,11 @@ private theorem not_locally_constant_on_analytic_ball {r : ℂ → ℂ} {z₀ : 
     (hnconst : ¬∀ᶠ z in 𝓝 z₀, r z = r z₀) :
     ∀ z ∈ ball z₀ ρ, ¬∀ᶠ w in 𝓝 z, r w = r z := by
   intro z hz hlocal
-  have hron : AnalyticOnNhd ℂ r (ball z₀ ρ) := hr
   have heq : Set.EqOn r (fun _ => r z) (ball z₀ ρ) :=
-    hron.eqOn_of_preconnected_of_eventuallyEq
+    AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq hr
       (fun _ _ => analyticAt_const) (convex_ball z₀ ρ).isPreconnected hz hlocal
-  have hz₀ : r z₀ = r z := heq (mem_ball_self hρ)
-  apply hnconst
-  filter_upwards [ball_mem_nhds z₀ hρ] with w hw
-  exact (heq hw).trans hz₀.symm
+  exact hnconst <| Filter.mem_of_superset (ball_mem_nhds z₀ hρ) fun w hw =>
+    (heq hw).trans (heq (mem_ball_self hρ)).symm
 
 private theorem exists_nearby_equimodular_nonzero {r a b : ℂ → ℂ} {z₀ : ℂ}
     (hr : AnalyticAt ℂ r z₀) (ha : AnalyticAt ℂ a z₀)

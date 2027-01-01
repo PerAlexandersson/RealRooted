@@ -328,11 +328,8 @@ theorem not_secondOrderRayPreserving_of_upper_branch
     (habove : (a * d + Real.sqrt
       (delta * (a ^ 2 + 4 * b * f * m))) / (2 * b) < c) :
     ¬SecondOrderRayPreserving a b c d f := by
-  obtain ⟨hconstant, hlinear, hupper⟩ :=
-    secondOrder_upper_obstruction_signs ha hb hd hf hdelta hdisc hm
-      hupperBranch habove
-  exact not_secondOrderRayPreserving_of_upper_obstruction
-    hb hc hd hf hm hconstant hlinear hupper
+  have h := secondOrder_upper_obstruction_signs ha hb hd hf hdelta hdisc hm hupperBranch habove
+  exact not_secondOrderRayPreserving_of_upper_obstruction hb hc hd hf hm h.1 h.2.1 h.2.2
 
 /-- In the upper branch at the minimizing index, universal preservation is
 equivalent to the explicit upper threshold. -/

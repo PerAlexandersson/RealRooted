@@ -22,15 +22,12 @@ private lemma nonneg_normalized_prod_sub_countP :
       0 ≤ (-1 : ℝ) ^ (ts.countP (s < ·)) * (ts.map (fun x => s - x)).prod
   | [], _ => by simp
   | x :: xs, s => by
+      have ih := nonneg_normalized_prod_sub_countP xs s
       by_cases hx : s < x
-      · rw [List.countP_cons_of_pos (by lia), List.map_cons, List.prod_cons]
-        convert mul_nonneg (sub_nonneg.mpr hx.le)
-          (nonneg_normalized_prod_sub_countP xs s) using 1
-        ring
+      · rw [List.countP_cons_of_pos (by lia), List.map_cons, List.prod_cons, pow_succ]
+        nlinarith [mul_nonneg (sub_nonneg.mpr hx.le) ih]
       · rw [List.countP_cons_of_neg (by lia), List.map_cons, List.prod_cons]
-        convert mul_nonneg (sub_nonneg.mpr (le_of_not_gt hx))
-          (nonneg_normalized_prod_sub_countP xs s) using 1
-        ring
+        nlinarith [mul_nonneg (sub_nonneg.mpr (le_of_not_gt hx)) ih]
 
 /-- For a real-rooted polynomial with positive leading coefficient, the sign of
 `F.eval s` is controlled by the parity of the number of roots strictly to the

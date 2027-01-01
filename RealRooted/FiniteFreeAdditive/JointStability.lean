@@ -363,17 +363,11 @@ private theorem complexify_eval_eq_aeval (p : ℝ[X]) (z : ℂ) :
 upper-half-plane stable. -/
 theorem mvRealStable_bivariateRealization_pencil_iff {h f : ℝ[X]} :
     MvRealStable (bivariateRealization (C h + C f * X)) ↔ IsUpperHalfPlaneStablePencil h f := by
-  constructor
-  · intro hs z w hz hw
-    have := hs ![z, w] (by
-      intro i
-      fin_cases i
-      · simpa using hz
-      · simpa using hw)
+  refine ⟨fun hs z w hz hw => ?_, fun hs z hz => ?_⟩
+  · have := hs ![z, w] (Fin.forall_fin_two.mpr ⟨by simpa using hz, by simpa using hw⟩)
     rw [eval_complexifyMv_bivariateRealization] at this
     simpa [complexify_eval_eq_aeval, mul_comm w] using this
-  · intro hs z hz
-    rw [eval_complexifyMv_bivariateRealization]
+  · rw [eval_complexifyMv_bivariateRealization]
     simpa [complexify_eval_eq_aeval, mul_comm (z 1)] using hs (z 0) (z 1) (hz 0) (hz 1)
 
 /-! ### The joint stable pencil -/

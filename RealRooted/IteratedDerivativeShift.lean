@@ -464,13 +464,9 @@ lemma not_isRoot_tDeriv_of_simple_root
     (hroot : p.IsRoot a)
     (hsimple : p.rootMultiplicity a = 1) :
     ¬ (tDeriv eps p).IsRoot a := by
-  have hp'ne : p.derivative.eval a ≠ 0 := by
-    intro hp'
-    have := (one_lt_rootMultiplicity_iff_isRoot hp_ne).2 ⟨hroot, hp'⟩
-    lia
-  rw [Polynomial.IsRoot.def, tDeriv, eval_sub, eval_mul, eval_C,
-    show p.eval a = 0 from hroot, zero_sub]
-  exact neg_ne_zero.mpr (mul_ne_zero heps hp'ne)
+  have hp'ne : p.derivative.eval a ≠ 0 := fun hp' => by
+    simpa [hsimple] using (one_lt_rootMultiplicity_iff_isRoot hp_ne).2 ⟨hroot, hp'⟩
+  simp [tDeriv, hroot.eq_zero, heps, hp'ne]
 
 /-- Iterating a derivative shift preserves nonzeroness. -/
 lemma iterateTDeriv_ne_zero {eps : ℝ} {p : ℝ[X]} {k : ℕ} (hp : p ≠ 0) :
