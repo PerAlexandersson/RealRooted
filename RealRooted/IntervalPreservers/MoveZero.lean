@@ -9,7 +9,10 @@ import Mathlib.Tactic.FieldSimp
 # Moving the extreme output zero
 
 We solve the real two by two system explicitly. No simplicity of the
-output zero is needed in this step of `t:main`, §3.
+output zero is needed in this step of `t:main`, §3. The argument is carried
+out for a real-linear operator with complex outputs and a real objective
+(`lem:moveZero`); the real operator case is the specialization to a complexified
+operator and one output coefficient.
 -/
 
 open Polynomial Set RealRooted Filter
@@ -65,20 +68,21 @@ theorem solve_real_system (a b c : ℂ) (hd : realDet a b ≠ 0) :
 
 /-- When the lower factor has degree two and evaluation is injective,
 every sufficiently nearby complex number is an output zero of a surviving
-monic interval-rooted input of the same degree (`t:main`, AlexanderssonFormalizations issue 284). -/
-theorem move_output_zero {n d : ℕ} (S : ℝ[X] →ₗ[ℝ] ℝ[X]) (p q g : ℝ[X]) (z : ℂ)
+monic interval-rooted input of the same degree (`lem:moveZero`). -/
+theorem move_complex_output_zero {n : ℕ} (U : ℝ[X] →ₗ[ℝ] ℂ[X])
+    (L : ℝ[X] →ₗ[ℝ] ℝ) (p q g : ℝ[X]) (z : ℂ)
     (hdeg : p.natDegree = n) (heq : p = q * g)
     (hqm : q.Monic) (hqr : IsRealRootedIn (Icc (0 : ℝ) 1) q)
     (hgm : g.Monic) (hgr : IsRealRootedIn (Ioo (0 : ℝ) 1) g)
     (hgs : HasSimpleRoots g) (hgdeg : g.natDegree = 2)
-    (hz : (complexify (S p)).IsRoot z) (hL : 0 < (S p).coeff d)
-    (hinj : Function.Injective (factorEvaluation S q z g.natDegree)) :
+    (hz : (U p).IsRoot z) (hL : 0 < L p)
+    (hinj : Function.Injective (complexFactorEvaluation U q z g.natDegree)) :
     ∀ᶠ ζ in 𝓝 z, ∃ a : ℝ[X], a.Monic ∧ a.natDegree = n ∧
-      IsRealRootedIn (Icc (0 : ℝ) 1) a ∧ 0 < (S a).coeff d ∧
-      (complexify (S a)).IsRoot ζ := by
-  let A : ℂ → ℂ := fun ζ => (complexify (S q)).eval ζ
-  let B : ℂ → ℂ := fun ζ => (complexify (S (q * X))).eval ζ
-  let C' : ℂ → ℂ := fun ζ => -(complexify (S p)).eval ζ
+      IsRealRootedIn (Icc (0 : ℝ) 1) a ∧ 0 < L a ∧
+      (U a).IsRoot ζ := by
+  let A : ℂ → ℂ := fun ζ => (U q).eval ζ
+  let B : ℂ → ℂ := fun ζ => (U (q * X)).eval ζ
+  let C' : ℂ → ℂ := fun ζ => -(U p).eval ζ
   have hA : Continuous A := Polynomial.continuous _
   have hB : Continuous B := Polynomial.continuous _
   have hC : Continuous C' := (Polynomial.continuous _).neg
@@ -94,13 +98,12 @@ theorem move_output_zero {n d : ℕ} (S : ℝ[X] →ₗ[ℝ] ℝ[X]) (p q g : �
           (C y * X : ℝ[X]).degree ≤ (C y).degree + X.degree := degree_mul_le _ _
           _ ≤ 0 + 1 := add_le_add degree_C_le (by simp)
           _ < 2 := by norm_num⟩
-    have heval : factorEvaluation S q z g.natDegree h = 0 := by
-      change (complexify (S (q * (C x + C y * X)))).eval z = 0
+    have heval : complexFactorEvaluation U q z g.natDegree h = 0 := by
+      change (U (q * (C x + C y * X))).eval z = 0
       have heq' : q * (C x + C y * X) = x • q + y • (q * X) := by
         simp only [smul_eq_C_mul]
         ring
-      rw [heq', map_add, map_smul, map_smul, complexify.map_add,
-        complexify.map_smul, complexify.map_smul, eval_add, eval_smul, eval_smul]
+      rw [heq', map_add, map_smul, map_smul, eval_add, eval_smul, eval_smul]
       exact hxy
     have hh : h = 0 := hinj (by simpa using heval)
     have hv : (h : ℝ[X]) = 0 := congrArg Subtype.val hh
@@ -120,7 +123,7 @@ theorem move_output_zero {n d : ℕ} (S : ℝ[X] →ₗ[ℝ] ℝ[X]) (p q g : �
     apply ContinuousAt.div _ hdetcont.continuousAt hdet
     exact (((Complex.continuous_re.comp hA).mul (Complex.continuous_im.comp hC)).sub
       ((Complex.continuous_im.comp hA).mul (Complex.continuous_re.comp hC))).continuousAt
-  have hCz : C' z = 0 := by change -(complexify (S p)).eval z = 0; rw [hz, neg_zero]
+  have hCz : C' z = 0 := by change -(U p).eval z = 0; rw [hz, neg_zero]
   have hαz : α z = 0 := by simp [α, solveFirst, hCz]
   have hβz : β z = 0 := by simp [β, solveSecond, hCz]
   let G : ℂ → ℝ[X] := fun ζ => g + (C (α ζ) + C (β ζ) * X)
@@ -150,9 +153,8 @@ theorem move_output_zero {n d : ℕ} (S : ℝ[X] →ₗ[ℝ] ℝ[X]) (p q g : �
     rw [heq]
     simp only [smul_eq_C_mul]
     ring
-  have hmasscont : ContinuousAt (fun ζ => (S (P ζ)).coeff d) z := by
-    simp only [hPform, map_add, map_smul, coeff_add,
-      AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
+  have hmasscont : ContinuousAt (fun ζ => L (P ζ)) z := by
+    simp only [hPform, map_add, map_smul, smul_eq_mul]
     fun_prop
   have hPz : P z = p := by simp [P, hGz, heq]
   have hmass := (tendsto_order.mp hmasscont).1 0 (by simpa only [hPz] using hL)
@@ -166,14 +168,30 @@ theorem move_output_zero {n d : ℕ} (S : ℝ[X] →ₗ[ℝ] ℝ[X]) (p q g : �
       ← natDegree_mul hqm.ne_zero hgm.ne_zero, ← heq, hdeg]
   · have hsol := solve_real_system (A ζ) (B ζ) (C' ζ) hdetζ
     change (α ζ : ℂ) * A ζ + (β ζ : ℂ) * B ζ = C' ζ at hsol
-    change (complexify (S (P ζ))).eval ζ = 0
+    change (U (P ζ)).eval ζ = 0
     simp only [hPform, map_add, map_smul, eval_add, eval_smul]
-    change (complexify (S p)).eval ζ + α ζ • A ζ + β ζ • B ζ = 0
+    change (U p).eval ζ + α ζ • A ζ + β ζ • B ζ = 0
     simp only [Algebra.smul_def]
-    change (complexify (S p)).eval ζ +
+    change (U p).eval ζ +
       (α ζ : ℂ) * A ζ + (β ζ : ℂ) * B ζ = 0
     rw [add_assoc, hsol]
     simp [C']
+
+/-- When the lower factor has degree two and evaluation is injective,
+every sufficiently nearby complex number is an output zero of a surviving
+monic interval-rooted input of the same degree (`t:main`, AlexanderssonFormalizations issue 284). -/
+theorem move_output_zero {n d : ℕ} (S : ℝ[X] →ₗ[ℝ] ℝ[X]) (p q g : ℝ[X]) (z : ℂ)
+    (hdeg : p.natDegree = n) (heq : p = q * g)
+    (hqm : q.Monic) (hqr : IsRealRootedIn (Icc (0 : ℝ) 1) q)
+    (hgm : g.Monic) (hgr : IsRealRootedIn (Ioo (0 : ℝ) 1) g)
+    (hgs : HasSimpleRoots g) (hgdeg : g.natDegree = 2)
+    (hz : (complexify (S p)).IsRoot z) (hL : 0 < (S p).coeff d)
+    (hinj : Function.Injective (factorEvaluation S q z g.natDegree)) :
+    ∀ᶠ ζ in 𝓝 z, ∃ a : ℝ[X], a.Monic ∧ a.natDegree = n ∧
+      IsRealRootedIn (Icc (0 : ℝ) 1) a ∧ 0 < (S a).coeff d ∧
+      (complexify (S a)).IsRoot ζ :=
+  move_complex_output_zero (complexify ∘ₗ S) (lcoeff ℝ d ∘ₗ S) p q g z hdeg heq hqm hqr hgm hgr
+    hgs hgdeg hz hL hinj
 
 end
 

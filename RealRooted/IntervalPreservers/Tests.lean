@@ -2,6 +2,7 @@ module
 
 public import RealRooted.IntervalPreservers.PairNormalization
 public import RealRooted.IntervalPreservers.Paths
+public import RealRooted.IntervalPreservers.SegmentProducts
 import Mathlib.Tactic.Ring
 
 /-!
@@ -54,20 +55,20 @@ def truncate (n : ℕ) : K[X] →ₗ[K] degreeLT K (n + 1) :=
     (p : degreeLT K (n + 1)) : extend n T (p : K[X]) = T p := by
   simp [extend]
 
-/-- The test inputs in `t:main` are monic. -/
+/-- The test inputs in `t:main` are monic; they are the segment tests on `[0,1]`. -/
 theorem test_monic (i j m : ℕ) (t : K) :
     (X ^ i * (X - 1) ^ j * (X - C t) ^ m : K[X]).Monic := by
-  have hbase : (X - 1 : K[X]).Monic := by simpa using monic_X_sub_C (1 : K)
-  exact ((monic_X_pow i).mul (hbase.pow j)).mul ((monic_X_sub_C t).pow m)
+  simpa using segmentTest_monic i j m (0 : K) 1 t
 
 /-- The test inputs have exact degree `i+j+m` (`t:main`). -/
 theorem test_natDegree (i j m : ℕ) (t : K) :
     (X ^ i * (X - 1) ^ j * (X - C t) ^ m : K[X]).natDegree = i + j + m := by
-  have hbase : (X - 1 : K[X]).Monic := by simpa using monic_X_sub_C (1 : K)
-  rw [((monic_X_pow i).mul (hbase.pow j)).natDegree_mul ((monic_X_sub_C t).pow m),
-    (monic_X_pow i).natDegree_mul (hbase.pow j)]
-  simp [natDegree_pow, show (X - 1 : K[X]).natDegree = 1 by
-    simpa using natDegree_X_sub_C (1 : K)]
+  simpa using segmentTest_natDegree i j m (0 : K) 1 t
+
+/-- The prescribed test input is real-rooted in the source interval (`t:main`, `t:sharp`). -/
+theorem real_test_rooted (i j m : ℕ) (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
+    IsRealRootedIn (Icc (0 : ℝ) 1) (X ^ i * (X - 1) ^ j * (X - C t) ^ m) := by
+  simpa using real_segmentTest_rooted i j m 0 1 t zero_le_one ht
 
 /-- The exact-degree test hypothesis in Theorem `t:main`. -/
 @[expose] def PassesTests (n : ℕ) (J : Set ℝ) (T : ℂ[X] →ₗ[ℂ] ℂ[X]) : Prop :=

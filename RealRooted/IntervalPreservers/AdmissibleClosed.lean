@@ -9,6 +9,8 @@ import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots
 We import the bounded-degree complex root-limit theorem from RealRooted
 and apply it to the sufficiency direction of `t:sharp`, §4 of
 the interval-preserver manuscript. Zero outputs are allowed throughout.
+The root-limit argument needs only a closed target (`thm:ray`, `cor:rayMinimal`);
+the compact-target statements of `t:sharp` are special cases.
 -/
 
 open Polynomial Set Filter
@@ -20,9 +22,9 @@ noncomputable section
 
 public section
 
-/-- Coefficientwise bounded-degree limits of admissible complex outputs are
-admissible (`t:sharp`). We use actual complex roots, including at degree loss. -/
-theorem Admissible.of_tendsto_coeff (J : Set ℝ) (hJ : IsCompact J)
+/-- Bounded-degree coefficient limits retain admissibility in any closed
+real target, allowing degree loss (`thm:ray`, `cor:rayMinimal`). -/
+theorem Admissible.of_tendsto_coeff_closed (J : Set ℝ) (hJ : IsClosed J)
     (P : ℕ → ℂ[X]) (p : ℂ[X]) (D : ℕ)
     (hdeg : ∀ k, (P k).natDegree ≤ D) (hpdeg : p.natDegree ≤ D)
     (hadm : ∀ k, Admissible J (P k))
@@ -37,13 +39,13 @@ theorem Admissible.of_tendsto_coeff (J : Set ℝ) (hJ : IsCompact J)
     simp_rw [hexpand hpdeg, fun k => hexpand (hdeg k)]
     exact tendsto_finsetSum _ (fun j _ => (hlim j).mul_const _)
   refine fun z hz => roots_mem_of_tendsto_eval_of_natDegree_le
-    (hJ.image Complex.continuous_ofReal).isClosed hdeg
+    (Complex.isUniformEmbedding_ofReal.isClosedEmbedding.isClosedMap J hJ) hdeg
     (fun k z hz => (hadm k |>.resolve_left (mem_roots'.mp hz).1) z (mem_roots'.mp hz).2)
     heval z ((mem_roots hp).mpr hz)
 
-/-- Admissibility remains true at any coefficient-space closure point of a
-family of inputs (`t:sharp`, sufficiency of the closure condition). -/
-theorem admissible_on_coefficient_closure (n : ℕ) (J : Set ℝ) (hJ : IsCompact J)
+/-- Admissibility on the coefficient closure for a closed target
+(`cor:rayMinimal`). -/
+theorem admissible_on_coefficient_closure_closed (n : ℕ) (J : Set ℝ) (hJ : IsClosed J)
     (T : degreeLT ℂ (n + 1) →ₗ[ℂ] ℂ[X]) (A : Set (degreeLT ℂ (n + 1)))
     (hA : ∀ p ∈ A, Admissible J (T p)) (p : degreeLT ℂ (n + 1))
     (hp : (degreeLTEquiv ℂ (n + 1)) p ∈ closure ((degreeLTEquiv ℂ (n + 1)) '' A)) :
@@ -65,8 +67,27 @@ theorem admissible_on_coefficient_closure (n : ℕ) (J : Set ℝ) (hJ : IsCompac
         ∑ j, x j • ψ fun i => if j = i then 1 else 0 from funext ψ.pi_apply_eq_sum_univ]
       fun_prop
     simpa [ψ, P, Function.comp_def] using (hψ.tendsto _).comp halim
-  exact Admissible.of_tendsto_coeff J hJ P (T p) D (fun k => hbound _) (hbound p)
+  exact Admissible.of_tendsto_coeff_closed J hJ P (T p) D (fun k => hbound _) (hbound p)
     (fun k => hA _ (haA k)) hcoeff
+
+/-- Coefficientwise bounded-degree limits of admissible complex outputs are
+admissible (`t:sharp`). We use actual complex roots, including at degree loss. -/
+theorem Admissible.of_tendsto_coeff (J : Set ℝ) (hJ : IsCompact J)
+    (P : ℕ → ℂ[X]) (p : ℂ[X]) (D : ℕ)
+    (hdeg : ∀ k, (P k).natDegree ≤ D) (hpdeg : p.natDegree ≤ D)
+    (hadm : ∀ k, Admissible J (P k))
+    (hlim : ∀ j, Tendsto (fun k => (P k).coeff j) atTop (𝓝 (p.coeff j))) :
+    Admissible J p :=
+  Admissible.of_tendsto_coeff_closed J hJ.isClosed P p D hdeg hpdeg hadm hlim
+
+/-- Admissibility remains true at any coefficient-space closure point of a
+family of inputs (`t:sharp`, sufficiency of the closure condition). -/
+theorem admissible_on_coefficient_closure (n : ℕ) (J : Set ℝ) (hJ : IsCompact J)
+    (T : degreeLT ℂ (n + 1) →ₗ[ℂ] ℂ[X]) (A : Set (degreeLT ℂ (n + 1)))
+    (hA : ∀ p ∈ A, Admissible J (T p)) (p : degreeLT ℂ (n + 1))
+    (hp : (degreeLTEquiv ℂ (n + 1)) p ∈ closure ((degreeLTEquiv ℂ (n + 1)) '' A)) :
+    Admissible J (T p) :=
+  admissible_on_coefficient_closure_closed n J hJ.isClosed T A hA p hp
 
 /-- The coefficient-space closure condition is sufficient for a test
 family to characterize all operators (`t:sharp`, forward construction). -/

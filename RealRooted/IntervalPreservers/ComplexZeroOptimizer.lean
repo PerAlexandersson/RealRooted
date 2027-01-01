@@ -1,6 +1,7 @@
 module
 
-public import RealRooted.IntervalPreservers.ComplexMoveZero
+public import RealRooted.IntervalPreservers.ComplexSlice
+import RealRooted.IntervalPreservers.MoveZero
 
 /-!
 # A nonzero output witness on a prescribed zero slice

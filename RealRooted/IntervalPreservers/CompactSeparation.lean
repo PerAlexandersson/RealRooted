@@ -30,16 +30,8 @@ theorem continuous_tupleCoefficients (n : ℕ) : Continuous (tupleCoefficients n
 /-- Every linear scalar functional is continuous on the compact input
 parameters (`t:sharp`). -/
 theorem continuous_functional_tupleInput (n : ℕ) (H : ℝ[X] →ₗ[ℝ] ℝ) :
-    Continuous (fun u : Fin n → ℝ => H (tupleInput u)) := by
-  have heq (u : Fin n → ℝ) : H (tupleInput u) =
-      ∑ j ∈ range (n + 1), (tupleInput u).coeff j * H (X ^ j) := by
-    conv_lhs => rw [(tupleInput u).as_sum_range_C_mul_X_pow'
-      (by simp : (tupleInput u).natDegree < n + 1)]
-    simp only [← smul_eq_C_mul, map_sum, map_smul, smul_eq_mul]
-  simp_rw [heq]
-  apply continuous_finsetSum
-  intro j _
-  exact (continuous_tupleInput_coeff n j).mul continuous_const
+    Continuous (fun u : Fin n → ℝ => H (tupleInput u)) :=
+  continuous_linearMap_tupleInput n H
 
 /-- The moment defect is continuous in all root parameters (`t:sharp`). -/
 theorem continuous_separationDefect (n j m : ℕ) (t : ℝ) :

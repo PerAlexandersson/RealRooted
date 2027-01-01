@@ -1,6 +1,6 @@
 module
 
-public import RealRooted.IntervalPreservers.ConstantDegreeRealOperator
+public import RealRooted.IntervalPreservers.NormalizedInputs
 public import RealRooted.IntervalPreservers.PrescribedZero
 import RealRooted.IntervalPreservers.NormalizedTheorem
 

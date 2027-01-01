@@ -31,38 +31,14 @@ public section
 /-- Every output coefficient is continuous in the real root tuple
 (`lem:moveZero`). -/
 theorem continuous_complex_map_tupleInput_coeff (n k : ℕ) (U : ℝ[X] →ₗ[ℝ] ℂ[X]) :
-    Continuous (fun u : Fin n → ℝ => (U (tupleInput u)).coeff k) := by
-  have heq (u : Fin n → ℝ) : U (tupleInput u) =
-      ∑ j ∈ range (n + 1), (tupleInput u).coeff j • U (X ^ j) := by
-    conv_lhs => rw [(tupleInput u).as_sum_range_C_mul_X_pow'
-      (by simp : (tupleInput u).natDegree < n + 1)]
-    simp only [← smul_eq_C_mul, map_sum, map_smul]
-  simp_rw [heq, finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply]
-  apply continuous_finsetSum
-  intro j _
-  exact (continuous_tupleInput_coeff n j).smul continuous_const
+    Continuous (fun u : Fin n → ℝ => (U (tupleInput u)).coeff k) :=
+  continuous_linearMap_tupleInput n ((lcoeff ℂ k).restrictScalars ℝ ∘ₗ U)
 
 /-- Output evaluation at a fixed point is continuous on the root cube
 (`lem:moveZero`). -/
 theorem continuous_complex_map_tupleInput_eval (n : ℕ) (U : ℝ[X] →ₗ[ℝ] ℂ[X]) (z : ℂ) :
-    Continuous (fun u : Fin n → ℝ => (U (tupleInput u)).eval z) := by
-  have heq (u : Fin n → ℝ) : U (tupleInput u) =
-      ∑ j ∈ range (n + 1), (tupleInput u).coeff j • U (X ^ j) := by
-    conv_lhs => rw [(tupleInput u).as_sum_range_C_mul_X_pow'
-      (by simp : (tupleInput u).natDegree < n + 1)]
-    simp only [← smul_eq_C_mul, map_sum, map_smul]
-  simp_rw [heq, eval_finsetSum, eval_smul]
-  apply continuous_finsetSum
-  intro j _
-  exact (continuous_tupleInput_coeff n j).smul continuous_const
-
-/-- The two maxima on a complex output-zero slice (`lem:moveZero`). -/
-@[expose] def ComplexOptimalInput (n : ℕ) (U : ℝ[X] →ₗ[ℝ] ℂ[X])
-    (L : ℝ[X] →ₗ[ℝ] ℝ) (p : ℝ[X]) (z : ℂ) : Prop :=
-  (∀ a : ℝ[X], a.Monic → a.natDegree = n → IsRealRootedIn (Icc (0 : ℝ) 1) a →
-    (U a).IsRoot z → L a ≤ L p) ∧
-  ∀ a : ℝ[X], a.Monic → a.natDegree = n → IsRealRootedIn (Icc (0 : ℝ) 1) a →
-    (U a).IsRoot z → L a = L p → coefficientSquares n a ≤ coefficientSquares n p
+    Continuous (fun u : Fin n → ℝ => (U (tupleInput u)).eval z) :=
+  continuous_linearMap_tupleInput n ((leval z).restrictScalars ℝ ∘ₗ U)
 
 /-- A positive output witness survives both compact maximizations
 (`lem:moveZero`). -/
@@ -80,18 +56,13 @@ theorem exists_complex_optimal_input (n : ℕ) (U : ℝ[X] →ₗ[ℝ] ℂ[X])
   have hF : IsCompact F := (isCompact_rootCube n).inter_right
     (isClosed_eq (continuous_complex_map_tupleInput_eval n U z) continuous_const)
   have huF : u ∈ F := ⟨huI, hu.symm ▸ hz⟩
-  obtain ⟨v, hv, hmaxL⟩ := hF.exists_isMaxOn ⟨u, huF⟩ hL.continuousOn
-  obtain ⟨w, hw, hmaxQ⟩ := (hF.inter_right (isClosed_eq hL continuous_const)).exists_isMaxOn
-    ⟨v, hv, rfl⟩
-    (continuous_tupleInput_coefficientSquares n).continuousOn
+  obtain ⟨w, hw, hmaxL, hmaxQ⟩ := exists_max_then_coefficientSquares_max hF ⟨u, huF⟩ hL
   refine ⟨tupleInput w, tupleInput_monic w, tupleInput_natDegree w,
-    input_rooted _ (List.ofFn w) (by simpa using hw.1.1), hw.1.2,
-    hpos.trans_le (hu ▸ (hmaxL huF).trans_eq hw.2.symm), And.intro
-      (fun a ha had har haz => ?_) fun a ha had har haz heq => ?_⟩
-  · obtain ⟨t, rfl, htI⟩ := exists_tupleInput n a har ha had
-    exact (hmaxL ⟨htI, haz⟩).trans_eq hw.2.symm
-  · obtain ⟨t, rfl, htI⟩ := exists_tupleInput n a har ha had
-    exact hmaxQ ⟨⟨htI, haz⟩, heq.trans hw.2⟩
+    input_rooted _ (List.ofFn w) (by simpa using hw.1), hw.2,
+    hpos.trans_le (hu ▸ hmaxL u huF), And.intro
+      (fun a ha had har haz => ?_) fun a ha had har haz heq => ?_⟩ <;>
+    obtain ⟨t, rfl, htI⟩ := exists_tupleInput n a har ha had
+  exacts [hmaxL t ⟨htI, haz⟩, hmaxQ t ⟨htI, haz⟩ heq]
 
 end
 

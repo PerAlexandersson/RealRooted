@@ -76,6 +76,35 @@ theorem admissible_complexify_iff (J : Set ℝ) (p : ℝ[X]) :
         ((hp.splits.roots_map Complex.ofRealHom).symm ▸ (mem_roots hp0).mpr hz)
       exact ⟨r, hp.mem_of_mem_roots hr, rfl⟩
 
+/-- Real columns whose complexifications are `s` times the endpoint columns of `T` assemble
+to a real-linear operator intertwined with `s • T` by complexification. Its nonzero endpoint
+columns keep the common degree `d` and positive leading coefficients (`l:sign`, `t:main`). -/
+theorem exists_real_operator_of_columns (n d : ℕ) (T : degreeLT ℂ (n + 1) →ₗ[ℂ] ℂ[X]) (s : ℂ)
+    (hcols : ∀ j : Fin (n + 1), ∃ q : ℝ[X],
+      q.map Complex.ofRealHom = s • T (endpointBasis n j) ∧
+      (T (endpointBasis n j) ≠ 0 → q.natDegree = d ∧ 0 < q.leadingCoeff)) :
+    ∃ S : ℝ[X] →ₗ[ℝ] ℝ[X],
+      (∀ p : ℝ[X], complexify (S p) = s • extend n T (complexify p)) ∧
+      (∀ j ≤ n, S (endpoint n j) ≠ 0 →
+        (S (endpoint n j)).natDegree = d ∧ 0 < (S (endpoint n j)).leadingCoeff) := by
+  classical
+  choose A hA using hcols
+  let R : degreeLT ℝ (n + 1) →ₗ[ℝ] ℝ[X] := (endpointBasis n).constr ℝ A
+  have hR (j : Fin (n + 1)) : R (endpointBasis n j) = A j := Module.Basis.constr_basis _ _ _ _
+  have hmaps : complexify.comp R =
+      ((s • T).restrictScalars ℝ).comp (complexifyBounded n) := by
+    refine (endpointBasis (K := ℝ) n).ext fun j => ?_
+    simpa [hR, complexify] using (hA j).1
+  refine ⟨extend n R, fun p => ?_, fun j hj hj0 => ?_⟩
+  · simpa [extend, complexifyBounded_truncate] using
+      LinearMap.congr_fun hmaps (truncate n p)
+  · let jj : Fin (n + 1) := ⟨j, by lia⟩
+    have hval : extend n R (endpoint n j) = A jj := by
+      rw [← endpointBasis_val n jj, extend_coe, hR]
+    rw [hval]
+    refine (hA jj).2 fun hzero => hj0 (hval.trans ?_)
+    simpa [hzero] using (hA jj).1
+
 /-- The higher-rank complex operator has one real normalized operator, with
 positive common-degree endpoint columns (`l:sign`, `t:main`). -/
 theorem exists_normalized_real_operator (n : ℕ) (J : Set ℝ) (hJ : IsCompact J)
@@ -86,24 +115,8 @@ theorem exists_normalized_real_operator (n : ℕ) (J : Set ℝ) (hJ : IsCompact 
       (∀ p : ℝ[X], complexify (S p) = s • extend n T (complexify p)) ∧
       (∀ j ≤ n, S (endpoint n j) ≠ 0 →
         (S (endpoint n j)).natDegree = d ∧ 0 < (S (endpoint n j)).leadingCoeff) := by
-  classical
   obtain ⟨s, hs, d, hA⟩ := normalize_endpoint_columns n J hJ T hrank htest
-  choose A hA using hA
-  let R : degreeLT ℝ (n + 1) →ₗ[ℝ] ℝ[X] := (endpointBasis n).constr ℝ A
-  have hR (j : Fin (n + 1)) : R (endpointBasis n j) = A j := Module.Basis.constr_basis _ _ _ _
-  have hmaps : complexify.comp R =
-      ((s • T).restrictScalars ℝ).comp (complexifyBounded n) := by
-    refine (endpointBasis (K := ℝ) n).ext fun j => ?_
-    simpa [hR, complexify] using (hA j).1
-  refine ⟨s, hs, d, extend n R, fun p => ?_, fun j hj hj0 => ?_⟩
-  · simpa [extend, complexifyBounded_truncate] using
-      LinearMap.congr_fun hmaps (truncate n p)
-  · let jj : Fin (n + 1) := ⟨j, by lia⟩
-    have hval : extend n R (endpoint n j) = A jj := by
-      rw [← endpointBasis_val n jj, extend_coe, hR]
-    rw [hval]
-    refine (hA jj).2 fun hzero => hj0 (hval.trans ?_)
-    simpa [hzero] using (hA jj).1
+  exact ⟨s, hs, d, exists_real_operator_of_columns n d T s hA⟩
 
 end
 

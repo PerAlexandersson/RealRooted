@@ -30,6 +30,20 @@ theorem continuous_tupleInput_coefficientSquares (n : ℕ) :
   intro k _
   exact (continuous_tupleInput_coeff n k).pow 2
 
+/-- On a nonempty compact set of root tuples, a continuous objective has a maximizer
+which also maximizes the sum of squared input coefficients among all maximizers
+(`t:main`, `lem:moveZero`). -/
+theorem exists_max_then_coefficientSquares_max {n : ℕ} {F : Set (Fin n → ℝ)}
+    (hF : IsCompact F) (hne : F.Nonempty) {L : (Fin n → ℝ) → ℝ} (hL : Continuous L) :
+    ∃ w ∈ F, (∀ a ∈ F, L a ≤ L w) ∧
+      ∀ a ∈ F, L a = L w → coefficientSquares n (tupleInput a) ≤
+        coefficientSquares n (tupleInput w) := by
+  obtain ⟨v, hv, hmaxL⟩ := hF.exists_isMaxOn hne hL.continuousOn
+  obtain ⟨w, hw, hmaxQ⟩ := (hF.inter_right (isClosed_eq hL continuous_const)).exists_isMaxOn
+    ⟨v, hv, rfl⟩ (continuous_tupleInput_coefficientSquares n).continuousOn
+  exact ⟨w, hw.1, fun a ha => (hmaxL ha).trans_eq hw.2.symm,
+    fun a ha h => hmaxQ ⟨ha, h.trans hw.2⟩⟩
+
 /-- The compact slice over a surviving output zero has an input maximizing
 the leading coefficient and, among those maximizers, the sum of squared
 real coefficients (`t:main`). -/
@@ -51,15 +65,10 @@ theorem NormalizedColumns.exists_extreme_input {n d : ℕ} {S : ℝ[X] →ₗ[�
   have hF : IsCompact F := (isCompact_rootCube n).inter_right (isClosed_eq
     ((continuous_map_tupleInput_eval hS).comp (continuous_id.prodMk continuous_const))
     continuous_const)
-  have hLcont := continuous_map_tupleInput_coeff n d S
-  obtain ⟨v, hv, hmaxL⟩ := hF.exists_isMaxOn ⟨u, hu, hz⟩ hLcont.continuousOn
-  obtain ⟨w, hw, hmaxSquares⟩ :=
-    (hF.inter_right (isClosed_eq hLcont continuous_const)).exists_isMaxOn
-      ⟨v, hv, rfl⟩
-      (continuous_tupleInput_coefficientSquares n).continuousOn
-  refine ⟨w, hw.1.1, hw.1.2, ?_, fun a ha haz => (hmaxL ⟨ha, haz⟩).trans_eq hw.2.symm,
-    fun a ha haz hmass => hmaxSquares ⟨⟨ha, haz⟩, hmass.trans hw.2⟩⟩
-  exact (hS.outputWeight_data u hu hne).1.trans_le ((hmaxL ⟨hu, hz⟩).trans_eq hw.2.symm)
+  obtain ⟨w, hw, hmaxL, hmaxQ⟩ := exists_max_then_coefficientSquares_max hF ⟨u, hu, hz⟩
+    (continuous_map_tupleInput_coeff n d S)
+  exact ⟨w, hw.1, hw.2, (hS.outputWeight_data u hu hne).1.trans_le (hmaxL u ⟨hu, hz⟩),
+    fun a ha haz => hmaxL a ⟨ha, haz⟩, fun a ha haz => hmaxQ a ⟨ha, haz⟩⟩
 
 /-- Two opposite nonzero coefficient perturbations cannot both fail to
 increase the coefficient-square objective (`t:main`). -/

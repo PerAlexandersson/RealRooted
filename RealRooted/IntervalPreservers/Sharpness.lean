@@ -28,13 +28,6 @@ public section
       (truncate n (X ^ i * (X - 1) ^ j * (X - C (t : ℂ)) ^ m)) ∈
         closure ((degreeLTEquiv ℂ (n + 1)) '' A)
 
-/-- The prescribed test input is real-rooted in the source interval (`t:sharp`). -/
-theorem real_test_rooted (i j m : ℕ) (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
-    IsRealRootedIn (Icc (0 : ℝ) 1) (X ^ i * (X - 1) ^ j * (X - C t) ^ m) := by
-  have h0 := (IsRealRootedIn.X_sub_C (S := Icc (0 : ℝ) 1) (r := 0) (by simp)).pow i
-  have h1 := (IsRealRootedIn.X_sub_C (S := Icc (0 : ℝ) 1) (r := 1) (by simp)).pow j
-  simpa using (h0.mul h1).mul ((IsRealRootedIn.X_sub_C ht).pow m)
-
 /-- Bounded complex coefficient coordinates commute with complexification
 (`t:sharp`, comparison of real and complex coefficient closures). -/
 theorem coefficients_complexify (n : ℕ) (p : ℝ[X]) :

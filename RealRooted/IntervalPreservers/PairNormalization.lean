@@ -95,12 +95,11 @@ theorem leadingCoeff_ratio_im_eq_zero {J : Set ℝ} {p q r : ℂ[X]}
   rw [hratio, div_eq_mul_inv, Complex.mul_im, Complex.inv_im, hβ]
   simp
 
-/-- A nonvanishing admissible two-column path compares the endpoint phases by
-a positive real scalar (`l:sign`). Intermediate columns may be complex multiples
-of the first column. -/
-theorem positive_leadingCoeff_ratio_on_path (J : Set ℝ) (hJ : IsCompact J)
+/-- The nonvanishing comparison path needs only its fixed degree and
+reality of its monic parts (`lem:normalize`), with no compact target. -/
+theorem positive_leadingCoeff_ratio_of_constant_degree (J : Set ℝ)
     (P : ℝ → ℂ[X]) (D : ℕ) (p q : ℂ[X]) (h0 : P 0 = p) (h1 : P 1 = q)
-    (hdeg : ∀ t ∈ Icc (0 : ℝ) 1, (P t).natDegree ≤ D)
+    (hexact : ∀ t ∈ Icc (0 : ℝ) 1, (P t).natDegree = D)
     (hadm : ∀ t ∈ Icc (0 : ℝ) 1, Admissible J (P t))
     (hne : ∀ t ∈ Icc (0 : ℝ) 1, P t ≠ 0)
     (hcoeff : ∀ k, ContinuousOn (fun t => (P t).coeff k) (Icc (0 : ℝ) 1))
@@ -111,10 +110,8 @@ theorem positive_leadingCoeff_ratio_on_path (J : Set ℝ) (hJ : IsCompact J)
       ∃ c : ℝ, 0 < c ∧ p.leadingCoeff = (c : ℂ) * q.leadingCoeff := by
   have hzero : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
   have hone : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
-  have hdegrees (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
-      (P t).natDegree = q.natDegree := by
-    simpa only [h1] using natDegree_eq_on_path (Icc (0 : ℝ) 1) isPreconnected_Icc
-      P D J hJ hdeg hadm hne hcoeff ht hone
+  have hdegrees (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : (P t).natDegree = q.natDegree :=
+    (hexact t ht).trans (by simpa only [h1] using (hexact 1 hone).symm)
   have hp0 : p ≠ 0 := by simpa only [h0] using hne 0 hzero
   have hq0 : q ≠ 0 := by simpa only [h1] using hne 1 hone
   have hpq : p.natDegree = q.natDegree := by simpa only [h0] using hdegrees 0 hzero
@@ -156,6 +153,26 @@ theorem positive_leadingCoeff_ratio_on_path (J : Set ℝ) (hJ : IsCompact J)
   have h : p.leadingCoeff / q.leadingCoeff = ((f 0).re : ℂ) := by
     simpa only [f, h0, ← hpq, coeff_natDegree] using hf0
   exact (div_eq_iff (leadingCoeff_ne_zero.mpr hq0)).mp h
+
+/-- A nonvanishing admissible two-column path compares the endpoint phases by
+a positive real scalar (`l:sign`). Intermediate columns may be complex multiples
+of the first column. The compact target makes the degree constant along the path. -/
+theorem positive_leadingCoeff_ratio_on_path (J : Set ℝ) (hJ : IsCompact J)
+    (P : ℝ → ℂ[X]) (D : ℕ) (p q : ℂ[X]) (h0 : P 0 = p) (h1 : P 1 = q)
+    (hdeg : ∀ t ∈ Icc (0 : ℝ) 1, (P t).natDegree ≤ D)
+    (hadm : ∀ t ∈ Icc (0 : ℝ) 1, Admissible J (P t))
+    (hne : ∀ t ∈ Icc (0 : ℝ) 1, P t ≠ 0)
+    (hcoeff : ∀ k, ContinuousOn (fun t => (P t).coeff k) (Icc (0 : ℝ) 1))
+    (hind : ¬ ∃ c : ℂ, p = c • q)
+    (hspan : ∀ t ∈ Ioo (0 : ℝ) 1, ∃ a : ℂ, ∃ b : ℝ,
+      0 < b ∧ P t = a • p + (b : ℂ) • q) :
+    p.natDegree = q.natDegree ∧
+      ∃ c : ℝ, 0 < c ∧ p.leadingCoeff = (c : ℂ) * q.leadingCoeff :=
+  positive_leadingCoeff_ratio_of_constant_degree J P q.natDegree p q h0 h1
+    (fun t ht => by
+      simpa only [h1] using natDegree_eq_on_path (Icc (0 : ℝ) 1) isPreconnected_Icc P D J hJ
+        hdeg hadm hne hcoeff ht ⟨zero_le_one, le_rfl⟩)
+    hadm hne hcoeff hind hspan
 
 end
 

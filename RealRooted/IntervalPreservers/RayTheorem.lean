@@ -23,18 +23,22 @@ public section
   ∀ k m : ℕ, k + m ≤ N → ∀ t : ℝ, 0 ≤ t →
     Admissible J (T (X ^ k * (X + C (t : ℂ)) ^ m))
 
+/-- The real ray tests are rooted in the source (`thm:ray`). -/
+theorem real_rayTest_rooted (k m : ℕ) (t : ℝ) (ht : 0 ≤ t) :
+    IsRealRootedIn (Iic (0 : ℝ)) (X ^ k * (X + C t) ^ m) := by
+  have h0 := (IsRealRootedIn.X_sub_C (S := Iic (0 : ℝ)) (r := 0) (by simp)).pow k
+  have ht' := (IsRealRootedIn.X_sub_C (S := Iic (0 : ℝ)) (r := -t) (by simpa)).pow m
+  simpa only [C_0, sub_zero, C_neg, sub_neg_eq_add] using h0.mul ht'
+
 /-- Ray test inputs have the stated degree and root location (`thm:ray`). -/
 theorem rayTest_data (k m : ℕ) (t : ℝ) (ht : 0 ≤ t) :
     (X ^ k * (X + C (t : ℂ)) ^ m).natDegree = k + m ∧
       Admissible (Iic (0 : ℝ)) (X ^ k * (X + C (t : ℂ)) ^ m) := by
-  have hr0 := (IsRealRootedIn.X_sub_C (S := Iic (0 : ℝ)) (r := 0) (by simp)).pow k
-  have hrt := (IsRealRootedIn.X_sub_C (S := Iic (0 : ℝ)) (r := -t) (by simpa)).pow m
-  have hr : IsRealRootedIn (Iic (0 : ℝ)) (X ^ k * (X + C t) ^ m) := by
-    simpa only [C_0, sub_zero, C_neg, sub_neg_eq_add] using hr0.mul hrt
   refine ⟨?_, ?_⟩
   · rw [(monic_X.pow k).natDegree_mul ((monic_X_add_C (t : ℂ)).pow m)]
     simp
-  · simpa [complexify] using (admissible_complexify_iff (Iic (0 : ℝ)) _).mpr (Or.inr hr)
+  · simpa [complexify] using (admissible_complexify_iff (Iic (0 : ℝ)) _).mpr
+      (Or.inr (real_rayTest_rooted k m t ht))
 
 /-- One compact test has a ray-test image, including `u=1`
 (`eq:compactify`, `thm:ray`). -/

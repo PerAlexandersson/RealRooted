@@ -43,6 +43,22 @@ theorem exists_normalized_real_operator_with_tests (n : ℕ) (J : Set ℝ) (hJ :
   rw [hcompat]
   simpa [complexify] using (htest i j m hn t ht).smul s
 
+/-- Fixed-degree tests supply one real operator with positive endpoint
+columns at the prescribed degree (`lem:normalize`). This version consumes the exact
+degree supplied by `eq:pole` and needs no compact target. -/
+theorem exists_fixed_degree_real_operator (n D : ℕ) (J : Set ℝ)
+    (T : degreeLT ℂ (n + 1) →ₗ[ℂ] ℂ[X])
+    (hrank : ¬ Module.rank ℂ (LinearMap.range T) ≤ 1)
+    (htest : PassesTests n J (extend n T))
+    (hexact : ∀ i j m : ℕ, i + j + m = n → ∀ t ∈ Icc (0 : ℝ) 1,
+      extend n T (X ^ i * (X - 1) ^ j * (X - C (t : ℂ)) ^ m) ≠ 0 →
+        (extend n T (X ^ i * (X - 1) ^ j * (X - C (t : ℂ)) ^ m)).natDegree = D) :
+    ∃ s : ℂ, s ≠ 0 ∧ ∃ S : ℝ[X] →ₗ[ℝ] ℝ[X],
+      (∀ p : ℝ[X], complexify (S p) = s • extend n T (complexify p)) ∧
+      NormalizedColumns n D S := by
+  obtain ⟨s, hs, hA⟩ := normalize_endpoint_columns_fixed_degree n D J T hrank htest hexact
+  exact ⟨s, hs, exists_real_operator_of_columns n D T s hA⟩
+
 /-- The image of `e:bern` under a real-linear operator. -/
 theorem map_input_eq_sum (S : ℝ[X] →ₗ[ℝ] ℝ[X]) (u : List ℝ) :
     S (input u) = ∑ j : Fin (u.length + 1),

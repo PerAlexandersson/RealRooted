@@ -56,10 +56,8 @@ theorem complex_preserves_iff_tests_proper (T : ℂ[X] →ₗ[ℂ] ℂ[X]) (n : 
   constructor
   · intro h i j m hsum t ht
     refine h _ (by rw [test_natDegree]; exact hsum) ?_
-    have hr := (((RealRooted.IsRealRootedIn.X_sub_C (S := Icc (0 : ℝ) 1) (r := 0)
-      (by simp)).pow i).mul ((RealRooted.IsRealRootedIn.X_sub_C (S := Icc (0 : ℝ) 1) (r := 1)
-      (by simp)).pow j)).mul ((RealRooted.IsRealRootedIn.X_sub_C ht).pow m)
-    simpa [complexify] using (admissible_complexify_iff _ _).mpr (Or.inr hr)
+    simpa [complexify] using (admissible_complexify_iff _ _).mpr
+      (Or.inr (real_test_rooted i j m t ht))
   · intro h p hp hadm
     by_cases hp0 : p = 0
     · simpa only [hp0, map_zero] using admissible_zero J

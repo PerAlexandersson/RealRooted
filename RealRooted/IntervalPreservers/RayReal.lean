@@ -33,13 +33,6 @@ noncomputable section
 
 public section
 
-/-- The real ray tests are rooted in the source (`thm:ray`). -/
-theorem real_rayTest_rooted (k m : ℕ) (t : ℝ) (ht : 0 ≤ t) :
-    IsRealRootedIn (Iic (0 : ℝ)) (X ^ k * (X + C t) ^ m) := by
-  have h0 := (IsRealRootedIn.X_sub_C (S := Iic (0 : ℝ)) (r := 0) (by simp)).pow k
-  have ht' := (IsRealRootedIn.X_sub_C (S := Iic (0 : ℝ)) (r := -t) (by simpa)).pow m
-  simpa only [C_0, sub_zero, C_neg, sub_neg_eq_add] using h0.mul ht'
-
 /-- The degree of each real ray test (`thm:ray`). -/
 theorem real_rayTest_degree (k m : ℕ) (t : ℝ) :
     (X ^ k * (X + C t) ^ m).natDegree = k + m := by
@@ -54,16 +47,11 @@ theorem mapsRealRootedIn_ray_iff_tests_proper (T : ℝ[X] →ₗ[ℝ] ℝ[X]) (N
       ∀ k m : ℕ, k + m ≤ N → ∀ t : ℝ, 0 ≤ t →
         T (X ^ k * (X + C t) ^ m) = 0 ∨ IsRealRootedIn J (T (X ^ k * (X + C t) ^ m)) := by
   refine ⟨fun h k m hkm t ht => h _ (by rw [real_rayTest_degree]; exact hkm)
-    (real_rayTest_rooted k m t ht), fun h p hpd hp => ?_⟩
-  have htests : RayTests N J (extend N (complexOperator N T)) := by
-    intro k m hkm t ht
-    rw [← show complexify (X ^ k * (X + C t) ^ m) = X ^ k * (X + C (t : ℂ)) ^ m by
-        simp [complexify],
-      extend_complexOperator N T _ (by rw [real_rayTest_degree]; exact hkm)]
-    exact (admissible_complexify_iff J _).mpr (h k m hkm t ht)
-  have hout := (complex_ray_iff_tests_proper N J hJ _).mpr htests (complexify p)
-    (natDegree_map_le.trans hpd) ((admissible_complexify_iff (Iic (0 : ℝ)) p).mpr (Or.inr hp))
-  rwa [extend_complexOperator N T p hpd, admissible_complexify_iff] at hout
+    (real_rayTest_rooted k m t ht), fun h => mapsRealRootedIn_of_complexOperator T N _ J
+      ((complex_ray_iff_tests_proper N J hJ _).mpr fun k m hkm t ht => ?_)⟩
+  convert (admissible_extend_complexOperator_iff N T J _
+    (by rw [real_rayTest_degree]; exact hkm)).mpr (h k m hkm t ht)
+  simp [complexify]
 
 /-- The real whole-ring half-line criterion (`thm:ray`). -/
 theorem real_ray_all_iff_tests_proper (T : ℝ[X] →ₗ[ℝ] ℝ[X]) (J : Set ℝ)
