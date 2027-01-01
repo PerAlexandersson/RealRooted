@@ -570,13 +570,10 @@ private theorem msymm_sub_morrisElementary_mem_lowerSpan
       LinearMap.lowerSpan (R := R)
         (fun mu : {mu : N.Partition // mu.parts.card ≤ q} =>
           morrisElementary (R := R) q mu.1) lambda := by
-  apply Submodule.span_mono _
-    (msymm_sub_esymmPart_conjugate_mem_span_lower
-      (K := R) lambda.1 lambda.2)
+  refine Submodule.span_mono ?_
+    (msymm_sub_esymmPart_conjugate_mem_span_lower (K := R) lambda.1 lambda.2)
   rintro _ ⟨mu, hmu, rfl⟩
-  change mu ∈ strictDominanceDownset q lambda.1 at hmu
-  rw [mem_strictDominanceDownset] at hmu
-  exact ⟨⟨mu, hmu.2⟩, hmu.1, rfl⟩
+  exact (mem_strictDominanceDownset.mp hmu).elim fun h1 h2 => ⟨⟨mu, h2⟩, h1, rfl⟩
 
 /-- The action of `B_q` on monomial symmetric polynomials is triangular in
 dominance order, with the elementary-product eigenvalue on the diagonal. This

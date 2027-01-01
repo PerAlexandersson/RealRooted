@@ -350,13 +350,10 @@ private lemma minorK_nonneg {a : ℕ → ℝ} (hpf : IsPolyaFreqSeq a) (m n : �
     (cols := fun l : Fin n => j.succAbove l)
     (fun i i' h => by simp only; lia) (fun l l' h => Fin.strictMono_succAbove j h)
   convert this using 1
-  rw [minorK]
-  congr 1; refine Matrix.ext fun i l => ?_
-  simp only [Matrix.of_apply, Matrix.submatrix_apply]
-  rw [toeplitz_eq_tc]
-  congr 1
+  refine congrArg Matrix.det (Matrix.ext fun i l => ?_)
+  simp only [Matrix.of_apply, Matrix.submatrix_apply, toeplitz_eq_tc]
   push_cast
-  ring
+  ring_nf
 
 /-- Assertion (i): for a Pólya frequency sequence with property (P), the coefficients of
 `S^{(m,n)}` are nonnegative. -/

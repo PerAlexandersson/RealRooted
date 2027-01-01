@@ -63,17 +63,8 @@ theorem get_veroneseSectionPolynomialListDesc
 theorem mem_veroneseSectionPolynomialListDesc
     {r k : ℕ} (p : ℝ[X]) (hk : k < r) :
     veroneseSectionPolynomial r k p ∈ veroneseSectionPolynomialListDesc r p := by
-  let i : Fin r := ⟨r - 1 - k, by lia⟩
-  have hget :
-      (veroneseSectionPolynomialListDesc r p).get
-          ⟨i.1, by simp [length_veroneseSectionPolynomialListDesc]⟩ =
-        veroneseSectionPolynomial r k p := by
-    have hidx : r - 1 - i.1 = k := by
-      simp [i]
-      lia
-    simpa [hidx] using get_veroneseSectionPolynomialListDesc (r := r) (p := p) i
-  rw [← hget]
-  simp
+  rw [veroneseSectionPolynomialListDesc, List.mem_ofFn]
+  exact ⟨⟨r - 1 - k, by lia⟩, congrArg (veroneseSectionPolynomial r · p) (by lia)⟩
 
 /-- The row of the descending-order cyclic matrix for multiplication by
 `X + a`.

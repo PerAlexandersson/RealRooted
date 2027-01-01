@@ -105,16 +105,11 @@ theorem meshGE_one_aeval_discreteEuler {φ : ℝ[X]} (hφ : φ ≠ 0) (hs : φ.S
     (hroots : ∀ r ∈ φ.roots, r ≤ 0) {p : ℝ[X]} (hp : p.MeshGE 1)
     (hpnn : HasOnlyNonnegRoots p) :
     (aeval discreteEuler φ p).MeshGE 1 ∧ HasOnlyNonnegRoots (aeval discreteEuler φ p) := by
-  have hφeq : φ = C φ.leadingCoeff * (φ.roots.map fun r => X - C r).prod :=
-    (C_leadingCoeff_mul_prod_multiset_X_sub_C (splits_iff_card_roots.mp hs)).symm
   have hc : φ.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hφ
   obtain ⟨h1, h2⟩ := MeshClass.aeval_prod hroots (show MeshClass p from ⟨hp, hpnn⟩)
-  have e : aeval discreteEuler φ p =
-      C φ.leadingCoeff * aeval discreteEuler (φ.roots.map fun r => X - C r).prod p := by
-    conv_lhs => rw [hφeq]
-    simp [smul_eq_C_mul]
-  rw [e]
-  exact ⟨(Polynomial.MeshGE.C_mul_iff _ 1 hc).2 h1, (HasOnlyNonnegRoots.C_mul_iff hc _).2 h2⟩
+  rw [← C_leadingCoeff_mul_prod_multiset_X_sub_C (splits_iff_card_roots.mp hs)]
+  simpa [smul_eq_C_mul, Polynomial.MeshGE.C_mul_iff _ 1 hc, HasOnlyNonnegRoots.C_mul_iff hc]
+    using ⟨h1, h2⟩
 
 /-! ### Discrete multiplier sequences -/
 

@@ -95,18 +95,9 @@ private lemma mem_descentSet_iff_isDes (l : List ℕ) (i : ℕ) :
 
 private lemma mem_peakSet_iff_isPk (l : List ℕ) (i : ℕ) :
     i ∈ l.peakSet ↔ IsPk l i := by
-  simp only [List.mem_peakSet]
-  constructor
-  · rintro ⟨h0, h, hlt⟩
-    refine ⟨h0, h, ?_, ?_⟩
-    · rw [List.getD_eq_getElem _ _ (by lia), List.getD_eq_getElem _ _ (by lia)]
-      exact hlt.1
-    · rw [List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ (by lia)]
-      exact hlt.2
-  · rintro ⟨h0, h, h1, h2⟩
-    refine ⟨h0, h, ?_, ?_⟩
-    · rwa [List.getD_eq_getElem _ _ (by lia), List.getD_eq_getElem _ _ (by lia)] at h1
-    · rwa [List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ (by lia)] at h2
+  simp only [List.mem_peakSet, IsPk]
+  refine ⟨fun ⟨h0, h, hlt⟩ ↦ ⟨h0, h, ?_⟩, fun ⟨h0, h, hlt⟩ ↦ ⟨h0, h, ?_⟩⟩ <;>
+    simpa (disch := lia) only [List.getD_eq_getElem] using hlt
 
 private lemma natWord_descentSet {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     σ.descentSet = (natWord σ).descentSet := by

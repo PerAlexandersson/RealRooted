@@ -161,11 +161,8 @@ theorem mvRealStable_specialized_mixedCharacteristicQuadratic :
       |>.oneSubPderivList_specializeAtList_zero_or_general
         [1, 2] (fun _ => 0) [1, 2]
   rw [specialize_mixedCharacteristicQuadratic] at hzero_or
-  exact hzero_or.resolve_left (by
-    intro hzero
-    have heval := congrArg
-      (MvPolynomial.eval (fun _ : Fin 3 => 0)) hzero
-    norm_num at heval)
+  exact hzero_or.resolve_left fun hzero => by
+    simpa using congrArg (MvPolynomial.eval fun _ : Fin 3 => 0) hzero
 
 end MixedCharacteristicExample
 

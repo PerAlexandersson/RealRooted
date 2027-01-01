@@ -32,15 +32,10 @@ theorem mul_subst_binomialSeries_neg_one
     {R : Type*} [CommRing R] [BinomialRing R]
     (H : PowerSeries R) (hH : constantCoeff H = 1) :
     H * subst (H - 1) (binomialSeries R (-1 : R)) = 1 := by
-  let g : PowerSeries R := H - 1
-  have hg : HasSubst g := HasSubst.of_constantCoeff_zero' (by simp [g, hH])
-  have hmapH : substAlgHom (R := R) hg (1 + X) = H := by
-    rw [map_add, map_one, substAlgHom_X]
-    dsimp [g]
-    ring
+  have hg : HasSubst (H - 1) := HasSubst.of_constantCoeff_zero' (by simp [hH])
   have hid := congrArg (substAlgHom (R := R) hg)
     (one_add_X_mul_binomialSeries_neg_one (R := R))
-  rw [map_mul, map_one, hmapH] at hid
+  rw [map_mul, map_one, map_add, map_one, substAlgHom_X, add_sub_cancel] at hid
   simpa only [coe_substAlgHom] using hid
 
 end PowerSeries
