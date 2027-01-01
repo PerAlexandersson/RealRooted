@@ -41,13 +41,10 @@ lemma hasPosLeadingCoeff_pos_combo_of_natDegree_le_right {f g : ℝ[X]}
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     HasPosLeadingCoeff (C a * f + C b * g) := by
-  rcases lt_or_eq_of_le hdeg with hlt | heq
-  · exact hasPosLeadingCoeff_add_of_natDegree_lt_right
-      (by simpa [natDegree_C_mul ha.ne', natDegree_C_mul hb.ne'] using hlt)
-      (hasPosLeadingCoeff_C_mul hb hg_pos)
-  · exact hasPosLeadingCoeff_add_of_same_natDegree
-      (by simpa [natDegree_C_mul ha.ne', natDegree_C_mul hb.ne'] using heq)
-      (hasPosLeadingCoeff_C_mul ha hf_pos)
+  rw [← natDegree_C_mul ha.ne' (p := f), ← natDegree_C_mul hb.ne' (p := g)] at hdeg
+  rcases hdeg.lt_or_eq with hlt | heq
+  · exact hasPosLeadingCoeff_add_of_natDegree_lt_right hlt (hasPosLeadingCoeff_C_mul hb hg_pos)
+  · exact hasPosLeadingCoeff_add_of_same_natDegree heq (hasPosLeadingCoeff_C_mul ha hf_pos)
       (hasPosLeadingCoeff_C_mul hb hg_pos)
 
 /-- Symmetric form of `hasPosLeadingCoeff_pos_combo_of_natDegree_le_right`. -/
@@ -56,14 +53,8 @@ lemma hasPosLeadingCoeff_pos_combo_of_natDegree_le_left {f g : ℝ[X]}
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     HasPosLeadingCoeff (C a * f + C b * g) := by
-  rcases lt_or_eq_of_le hdeg with hlt | heq
-  · exact hasPosLeadingCoeff_add_of_natDegree_lt_left
-      (by simpa [natDegree_C_mul ha.ne', natDegree_C_mul hb.ne'] using hlt)
-      (hasPosLeadingCoeff_C_mul ha hf_pos)
-  · exact hasPosLeadingCoeff_add_of_same_natDegree
-      (by simpa [natDegree_C_mul ha.ne', natDegree_C_mul hb.ne'] using heq.symm)
-      (hasPosLeadingCoeff_C_mul ha hf_pos)
-      (hasPosLeadingCoeff_C_mul hb hg_pos)
+  rw [add_comm]
+  exact hasPosLeadingCoeff_pos_combo_of_natDegree_le_right hdeg hg_pos hf_pos hb ha
 
 namespace PosComboRealRooted
 

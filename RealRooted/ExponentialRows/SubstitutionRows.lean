@@ -76,16 +76,13 @@ theorem insertionSeries_affineBlockWeights {A B : PowerSeries ℝ}
 theorem hasNonnegCoeffs_insertionRow {w : ℕ → ℝ[X]}
     (hw : ∀ r, HasNonnegCoeffs (w r)) (n : ℕ) :
     HasNonnegCoeffs (insertionRow w n) := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    cases n with
-    | zero => simpa using hasNonnegCoeffs_one
-    | succ n =>
-      rw [insertionRow_succ]
-      apply hasNonnegCoeffs_finsetSum
-      intro k hk
-      exact (hasNonnegCoeffs_C_mul (by positivity) (hw _)).mul
-        (ih (n - k) (by have := mem_range.mp hk; lia))
+  refine Nat.strong_induction_on n fun n ih => ?_
+  rcases n with _ | n
+  · simpa using hasNonnegCoeffs_one
+  · rw [insertionRow_succ]
+    refine hasNonnegCoeffs_finsetSum _ _ fun k _ => ?_
+    exact (hasNonnegCoeffs_C_mul (by positivity) (hw _)).mul
+      (ih (n - k) (Nat.lt_succ_of_le (Nat.sub_le n k)))
 
 /-- Nonnegative unmarked and marked series give nonnegative insertion rows. -/
 theorem hasNonnegCoeffs_insertionRow_affineBlockWeights {A B : PowerSeries ℝ}

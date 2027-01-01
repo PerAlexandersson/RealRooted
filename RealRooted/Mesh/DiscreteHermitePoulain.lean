@@ -332,15 +332,11 @@ maps polynomials of mesh at least one to polynomials of mesh at least one, then 
 theorem hasOnlyNonnegRoots_of_forall_finiteDifferenceOp_meshGE {Q : ℝ[X]}
     (hT : ∀ p : ℝ[X], p.MeshGE 1 → (finiteDifferenceOp 1 Q p).MeshGE 1) :
     HasOnlyNonnegRoots Q := by
-  by_cases hQ : Q = 0
-  · exact Or.inl hQ
-  refine Or.inr ⟨splits_iff_card_roots.2 (card_roots_of_complex_real Q fun t ht =>
-    (complex_root_good Q hQ hT t ht).1), fun t ht => ?_⟩
+  refine (eq_or_ne Q 0).imp_right fun hQ => ⟨splits_iff_card_roots.2
+    (card_roots_of_complex_real Q fun t ht => (complex_root_good Q hQ hT t ht).1), fun t ht => ?_⟩
   have h0 : aeval (t : ℂ) Q = 0 := by
-    have h1 := ((mem_roots hQ).1 ht).eq_zero
-    have h2 := aeval_algebraMap_apply ℂ t Q
-    rw [coe_aeval_eq_eval, h1, map_zero] at h2
-    simpa using h2
+    simpa [← Complex.coe_algebraMap, aeval_algebraMap_apply_eq_algebraMap_eval] using
+      ((mem_roots hQ).1 ht).eq_zero
   simpa using (complex_root_good Q hQ hT t h0).2
 
 /-- **The discrete Hermite--Poulain theorem** (BKS 2016, Theorem 3).  The operator

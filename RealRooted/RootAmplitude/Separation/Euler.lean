@@ -42,17 +42,10 @@ private theorem hasSum_inv_sq :
 
 private theorem geom_partial_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (N : ℕ) :
     ∑ j ∈ range N, r ^ (j + 1) ≤ r / (1 - r) := by
-  have hden : (0 : ℝ) < 1 - r := by linarith
-  have hgeom : (∑ j ∈ range N, r ^ j) * (1 - r) = 1 - r ^ N := by
-    linear_combination -geom_sum_mul r N
-  have hsum : ∑ j ∈ range N, r ^ j ≤ 1 / (1 - r) := by
-    rw [le_div_iff₀ hden, hgeom]
-    exact sub_le_self 1 (pow_nonneg hr0 N)
-  have hfactor : ∑ j ∈ range N, r ^ (j + 1) = r * ∑ j ∈ range N, r ^ j := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl (fun j _ => by ring)
-  rw [hfactor, div_eq_mul_one_div]
-  exact mul_le_mul_of_nonneg_left hsum hr0
+  rw [le_div_iff₀ (sub_pos.2 hr1)]
+  have hgeom := geom_sum_mul_neg r N
+  simp only [pow_succ', ← Finset.mul_sum]
+  nlinarith [mul_nonneg hr0 (pow_nonneg hr0 N)]
 
 private theorem exp_neg_div_le {T : ℝ} (hT : 0 < T) :
     Real.exp (-T) / (1 - Real.exp (-T)) ≤ 1 / T := by

@@ -119,16 +119,12 @@ end Semiring
 /-- Ordered Bell polynomials have nonnegative real coefficients. -/
 theorem hasNonnegCoeffs_orderedBellPolynomial :
     ∀ n : ℕ, HasNonnegCoeffs (orderedBellPolynomial (R := ℝ) n)
-  | 0 => by
-      simpa [orderedBellPolynomial] using hasNonnegCoeffs_one
+  | 0 => by simpa [orderedBellPolynomial] using hasNonnegCoeffs_one
   | n + 1 => by
-      intro k
-      cases k with
-      | zero => simp [orderedBellPolynomial_succ]
-      | succ k =>
-          rw [coeff_orderedBellPolynomial_succ]
-          exact add_nonneg
-            (mul_nonneg (hasNonnegCoeffs_orderedBellPolynomial n (k + 1)) (by positivity))
-            (mul_nonneg (hasNonnegCoeffs_orderedBellPolynomial n k) (by positivity))
+      have h := hasNonnegCoeffs_orderedBellPolynomial n
+      rintro (_ | k)
+      · simp [orderedBellPolynomial_succ]
+      · rw [coeff_orderedBellPolynomial_succ]
+        exact add_nonneg (mul_nonneg (h _) (by positivity)) (mul_nonneg (h _) (by positivity))
 
 end RealRooted

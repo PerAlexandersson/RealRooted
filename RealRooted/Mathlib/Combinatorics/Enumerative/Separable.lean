@@ -545,29 +545,19 @@ private theorem genPoly_directFirst_add {R : Type*} [CommSemiring R] {m k : ℕ}
     (hk : 0 < k) :
     Finset.genPoly (R := R) (directFirst (m + k) m) descentCount =
       separableSumIndecomposableEnumerator R m * separableDescentEnumerator R k := by
-  have : directFirst (m + k) m =
-      (separableSumIndecomposables m ×ˢ separablePermutations k).image
-        fun p => directSum p.1 p.2 := by
-    ext σ
-    rw [mem_directFirst, isSeparable_and_isFirstSumCut_iff hm hk, Finset.mem_image]
-    simp only [Finset.mem_product, mem_separableSumIndecomposables, mem_separablePermutations,
-      Prod.exists]
-  rw [this, genPoly_image_directSum hk]
-  rfl
+  refine Eq.trans (congrArg (Finset.genPoly · descentCount) ?_)
+    (genPoly_image_directSum hk (separableSumIndecomposables m) (separablePermutations k))
+  ext σ
+  simp [mem_directFirst, isSeparable_and_isFirstSumCut_iff hm hk]
 
 private theorem genPoly_skewFirst_add {R : Type*} [CommSemiring R] {m k : ℕ} (hm : 0 < m)
     (hk : 0 < k) :
     Finset.genPoly (R := R) (skewFirst (m + k) m) descentCount =
       X * (separableSkewIndecomposableEnumerator R m * separableDescentEnumerator R k) := by
-  have : skewFirst (m + k) m =
-      (separableSkewIndecomposables m ×ˢ separablePermutations k).image
-        fun p => skewSum p.1 p.2 := by
-    ext σ
-    rw [mem_skewFirst, isSeparable_and_isFirstSkewCut_iff hm hk, Finset.mem_image]
-    simp only [Finset.mem_product, mem_separableSkewIndecomposables, mem_separablePermutations,
-      Prod.exists]
-  rw [this, genPoly_image_skewSum hm hk]
-  rfl
+  refine Eq.trans (congrArg (Finset.genPoly · descentCount) ?_)
+    (genPoly_image_skewSum hm hk (separableSkewIndecomposables m) (separablePermutations k))
+  ext σ
+  simp [mem_skewFirst, isSeparable_and_isFirstSkewCut_iff hm hk]
 
 private theorem genPoly_directFirst {R : Type*} [CommSemiring R] {n m : ℕ} (hm : 0 < m)
     (hmn : m < n) :

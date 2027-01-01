@@ -122,13 +122,10 @@ private lemma gpdf_lip (s t : ℝ) : |φ s - φ t| ≤ |s - t| := by
   have key := (convex_univ : Convex ℝ (Set.univ : Set ℝ)).norm_image_sub_le_of_norm_deriv_le
     (f := fun t => φ t) (C := 1) (fun x _ => (gpdf_hasDerivAt x).differentiableAt)
     (fun x _ => by
-      rw [(gpdf_hasDerivAt x).deriv, Real.norm_eq_abs]
-      have h1 := abs_mul_exp_neg_sq_le x
-      have h2 : (√(2 * Real.pi))⁻¹ ≤ 1 / 2 := by
-        rw [inv_eq_one_div]; exact one_div_le_one_div_of_le (by norm_num) sqrt_two_pi_ge_two
-      have h3 : 0 ≤ (√(2 * Real.pi))⁻¹ := by positivity
-      rw [abs_mul, abs_mul, abs_of_nonneg h3, abs_of_pos (Real.exp_pos _), abs_neg]
-      nlinarith [abs_nonneg x, Real.exp_pos (-x ^ 2 / 2)])
+      rw [(gpdf_hasDerivAt x).deriv, Real.norm_eq_abs, abs_mul, abs_mul, abs_neg,
+        abs_of_nonneg (by positivity), abs_of_pos (Real.exp_pos _)]
+      nlinarith [abs_mul_exp_neg_sq_le x, inv_anti₀ two_pos sqrt_two_pi_ge_two,
+        mul_nonneg (abs_nonneg x) (Real.exp_pos (-x ^ 2 / 2)).le])
     (Set.mem_univ t) (Set.mem_univ s)
   simpa [Real.norm_eq_abs] using key
 

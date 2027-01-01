@@ -80,14 +80,10 @@ private def stripC (v : ℝ) : ℝ := (1 + v ^ 2) / (2 * v) * Real.cos (stripF v
 private lemma hasDerivAt_stripC {v : ℝ} (hv : 0 < v) :
     HasDerivAt stripC
       ((v ^ 2 - 1) / (2 * v ^ 2) * (Real.cos (stripF v) - Real.sin (stripF v) / (2 * v))) v := by
-  have h1 : HasDerivAt (fun v : ℝ => (1 + v ^ 2) / (2 * v))
-      ((2 * v * (2 * v) - (1 + v ^ 2) * 2) / (2 * v) ^ 2) v := by
-    refine (((hasDerivAt_pow 2 v).const_add 1).div ((hasDerivAt_id' v).const_mul 2)
-      (by positivity)).congr_deriv ?_
-    push_cast
-    ring
   have hq : (1 + v ^ 2) ≠ 0 := by positivity
-  refine (h1.mul (hasDerivAt_stripF hv).cos).congr_deriv ?_
+  refine ((((hasDerivAt_pow 2 v).const_add 1).div ((hasDerivAt_id' v).const_mul 2)
+    (by positivity)).mul (hasDerivAt_stripF hv).cos).congr_deriv ?_
+  simp only [Pi.div_apply, Nat.cast_ofNat]
   field_simp
   ring
 

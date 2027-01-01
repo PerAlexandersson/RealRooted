@@ -43,18 +43,15 @@ theorem gridAngle_mem (n j : ℕ) (hj : j ≤ n) :
 
 /-- The grid decreases strictly up to its last point. -/
 theorem grid_strictAnti (n : ℕ) : StrictAnti (fun j : Fin (n + 1) => grid n j) := by
-  intro i j hij
+  rintro i j (hij : (i : ℕ) < j)
   have hi := gridAngle_mem n i (by lia)
   have hj := gridAngle_mem n j (by lia)
-  have hij' : (i : ℝ) < j := by exact_mod_cast hij
   have hab : gridAngle n i < gridAngle n j := by
     unfold gridAngle
-    exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_right hij' Real.pi_pos) (by positivity)
-  have hs := Real.sin_lt_sin_of_lt_of_le_pi_div_two
-    (show -(Real.pi / 2) ≤ gridAngle n i by linarith [Real.pi_pos, hi.1]) hj.2.le hab
-  have hs0 := Real.sin_nonneg_of_nonneg_of_le_pi hi.1 (by linarith [Real.pi_pos, hi.2])
+    gcongr
+  have hs := Real.sin_lt_sin_of_lt_of_le_pi_div_two (by linarith [Real.pi_pos, hi.1]) hj.2.le hab
   dsimp [grid]
-  nlinarith
+  nlinarith [Real.sin_nonneg_of_nonneg_of_le_pi hi.1 (by linarith [Real.pi_pos, hi.2])]
 
 /-- The zeroth grid point is zero. -/
 theorem grid_zero (n : ℕ) : grid n 0 = 0 := by simp [grid, gridAngle]
