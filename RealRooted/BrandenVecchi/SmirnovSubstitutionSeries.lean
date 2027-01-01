@@ -398,11 +398,8 @@ theorem smirnovSubstitutionSeries_product_identity {m : ℕ}
       (∏ i : Fin m, (1 + weight i)) *
         (1 - PowerSeries.C t +
           PowerSeries.C t * smirnovSubstitutionSeries t weight) := by
-  rw [smirnovSubstitutionSeries_eq_one_add_sum_ending
-    t weight hweight]
-  exact smirnovAbstract_product_identity
-    (PowerSeries.C t) weight
-    (smirnovSubstitutionEndingSeries t weight)
+  rw [smirnovSubstitutionSeries_eq_one_add_sum_ending t weight hweight]
+  exact smirnovAbstract_product_identity (PowerSeries.C t) weight _
     (smirnovSubstitutionEndingSeries_eq t weight hweight)
 
 /-- The finite-product equation uniquely determines the locally finite
@@ -537,17 +534,10 @@ theorem smirnovSubstitutionFixed_zeroWeights {m : ℕ}
 theorem smirnovSubstitutionSeries_zeroWeights {m : ℕ} (t : A) :
     smirnovSubstitutionSeries t
       (fun _ : Fin m => (0 : PowerSeries A)) = 1 := by
-  have hweight : ∀ i : Fin m,
-      PowerSeries.constantCoeff (0 : PowerSeries A) = 0 := by simp
-  rw [smirnovSubstitutionSeries_eq_one_add_sum_ending
-    t (fun _ : Fin m => (0 : PowerSeries A)) hweight]
-  have hending : ∀ i : Fin m,
-      smirnovSubstitutionEndingSeries t
-          (fun _ : Fin m => (0 : PowerSeries A)) i = 0 := by
-    intro i
-    rw [smirnovSubstitutionEndingSeries_eq t _ hweight i]
-    simp
-  simp [hending]
+  rw [smirnovSubstitutionSeries_eq_one_add_sum_ending t _ fun _ => map_zero _,
+    Finset.sum_eq_zero fun i _ => ?_, add_zero]
+  rw [smirnovSubstitutionEndingSeries_eq t _ (fun _ => map_zero _) i]
+  simp
 
 end
 

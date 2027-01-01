@@ -89,9 +89,6 @@ theorem source_eq_singleton_of_starC_self_tests {κ : ℝ} (hκ : 0 < κ)
     exact eval_derivative_ne_zero_of_self_test (by simp) (by simp) one_ne_zero
       hra (hloc r hr) (hd r hr) hzero
   obtain ⟨r, hr⟩ := hJ
-  have haJ : g.eval 0 ∈ J := hall r hr ▸ hr
-  ext r
-  simp only [mem_singleton_iff]
-  exact ⟨hall r, fun h ↦ h ▸ haJ⟩
+  exact Set.eq_singleton_iff_unique_mem.2 ⟨hall r hr ▸ hr, hall⟩
 
 end RealRooted.Poisson

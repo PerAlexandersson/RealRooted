@@ -91,13 +91,10 @@ theorem splits_nodup_of_sign_changes_with_rightEscape {p : Polynomial ℝ} {K : 
     (hlast : p.eval (x (Fin.last K)) < 0)
     (hchange : ∀ i : Fin K, p.eval (x i.castSucc) * p.eval (x i.succ) < 0) :
     p.Splits ∧ p.roots.Nodup := by
-  have hlead : ∀ᶠ t : ℝ in Filter.atTop, 0 < p.leadingCoeff * t ^ p.natDegree := by
-    filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with t ht
-    exact mul_pos hlc (pow_pos ht _)
   have hpos : ∀ᶠ t : ℝ in Filter.atTop, 0 < p.eval t :=
-    p.isEquivalent_atTop_lead.eventually_pos hlead
-  obtain ⟨b, hb, hsign⟩ :=
-    ((Filter.eventually_gt_atTop (x (Fin.last K))).and hpos).exists
+    p.isEquivalent_atTop_lead.eventually_pos <| (Filter.eventually_gt_atTop (0 : ℝ)).mono
+      fun t ht ↦ mul_pos hlc (pow_pos ht _)
+  obtain ⟨b, hb, hsign⟩ := ((Filter.eventually_gt_atTop (x (Fin.last K))).and hpos).exists
   exact splits_nodup_of_right_sign hdegree x hx hchange hb (mul_neg_of_neg_of_pos hlast hsign)
 
 end RealRooted.EffectiveBKW

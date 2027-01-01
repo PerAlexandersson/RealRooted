@@ -97,16 +97,11 @@ theorem splitWrtComposition_descentRunComposition {n : ℕ}
     (S : Finset (Fin n)) :
     (List.ofFn (id : Fin (n + 1) → Fin (n + 1))).splitWrtComposition
         (descentRunComposition S) = descentRuns S := by
-  rw [List.eq_iff_flatten_eq]
-  constructor
-  · simp only [List.splitWrtComposition]
-    rw [List.flatten_splitWrtCompositionAux]
-    · exact (flatten_descentRuns S).symm
-    · simpa using (descentRunComposition S).blocks_sum
-  · simp only [List.splitWrtComposition]
-    rw [List.map_length_splitWrtCompositionAux]
-    · rfl
-    · simpa using (descentRunComposition S).blocks_sum.le
+  simp only [List.eq_iff_flatten_eq, List.splitWrtComposition]
+  rw [List.flatten_splitWrtCompositionAux (by simpa using (descentRunComposition S).blocks_sum),
+    List.map_length_splitWrtCompositionAux
+      (by simpa using (descentRunComposition S).blocks_sum.le)]
+  exact ⟨(flatten_descentRuns S).symm, rfl⟩
 
 /-- Prescribing the descents in `S` is exactly strict decrease on every
 canonical block of the descent-run composition. -/

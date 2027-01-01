@@ -29,9 +29,6 @@ theorem specializeAtList_eq_aeval {σ R : Type*} [CommSemiring R]
       rw [specializeAtList_cons, ih, specializeAt, ← AlgHom.comp_apply, comp_aeval]
       congr 2
       funext u
-      by_cases hu : u = i
-      · subst hu
-        simp
-      · simp [hu]
+      by_cases hu : u = i <;> simp [hu]
 
 end MvPolynomial

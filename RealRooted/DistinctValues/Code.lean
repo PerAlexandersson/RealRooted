@@ -55,13 +55,9 @@ theorem specializeAt_prod_X (s : Finset ℕ) (i : ℕ) :
   induction s using Finset.induction_on with
   | empty => simp [MvPolynomial.specializeAt]
   | @insert j s hj ih =>
-      by_cases hji : j = i
-      · subst j
-        simp [Finset.prod_insert hj, MvPolynomial.specializeAt_mul, ih, hj,
-          MvPolynomial.specializeAt_X]
-      · have hjerase : j ∉ s.erase i := fun h => hj (Finset.erase_subset i s h)
-        simp [Finset.prod_insert hj, MvPolynomial.specializeAt_mul, ih, hji, hjerase,
-          Finset.erase_insert_of_ne hji, MvPolynomial.specializeAt_X]
+      obtain rfl | hji := eq_or_ne j i <;>
+        simp [Finset.prod_insert hj, MvPolynomial.specializeAt_mul, *,
+          Finset.erase_insert_of_ne, MvPolynomial.specializeAt_X]
 
 /-- Marking a value adjoins its index to the set of existing markers. -/
 theorem X_mul_specializeAt_prod_X (s : Finset ℕ) (i : ℕ) :

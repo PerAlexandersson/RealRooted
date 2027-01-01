@@ -71,11 +71,7 @@ theorem sub_one_pow_apply_eq_zero
     {n : ℕ} (hn : n ≤ N) {p : ℝ[X]} (hp : p ∈ degreeLT ℝ (n + 1)) :
     ((T - 1) ^ (n + 1)) p = 0 := by
   induction n generalizing p with
-  | zero =>
-      have hz := sub_one_mem_degreeLT T N hT hn hp
-      have hdeg := mem_degreeLT.mp hz
-      have heq : (T - 1) p = 0 := degree_eq_bot.mp (by simpa using hdeg)
-      exact heq
+  | zero => simpa [mem_degreeLT] using sub_one_mem_degreeLT T N hT hn hp
   | succ n ih =>
       rw [pow_succ, mul_apply_eq_comp]
       exact ih (by lia) (sub_one_mem_degreeLT T N hT hn hp)

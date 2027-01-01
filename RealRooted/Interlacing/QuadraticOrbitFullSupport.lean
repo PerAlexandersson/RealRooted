@@ -117,13 +117,8 @@ private lemma slit_of {ρ : ℝ} (hρ : 2 < ρ) {u : ℂ}
   have hr0 : 0 < r := hm.trans_le hr
   rw [mem_slitPlane_iff]
   rcases hu with hu | hu
-  · left
-    simp only [sub_re, one_re, div_ofReal_re]
-    rw [sub_pos, div_lt_one hr0]
-    linarith
-  · right
-    simp only [sub_im, one_im, div_ofReal_im, zero_sub, neg_ne_zero]
-    exact div_ne_zero hu hr0.ne'
+  · exact Or.inl (by simpa [div_lt_one hr0] using hu.trans_le hr)
+  · exact Or.inr (by simpa [hr0.ne'] using hu)
 
 /-- The algebra behind `H' = 1 / q`. -/
 private lemma deriv_algebra {u p m k : ℂ} (hp : p ≠ 0) (hm : m ≠ 0) (hk : k ≠ 0)

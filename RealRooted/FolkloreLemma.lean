@@ -208,12 +208,9 @@ theorem strictInterl_component_of_strictInterl_mul_X_of_roots_nonpos
     (hU_nonpos : ∀ r ∈ U.roots, r ≤ 0)
     (hV_nonpos : ∀ r ∈ V.roots, r ≤ 0)
     (hdeg_VU : V.natDegree + 1 = U.natDegree) :
-    StrictInterl V U := by
-  have hV_splits : V.Splits := (isRealRooted_of_X_mul hU_XV.2.1.1 hU_XV.2.1.2).2
-  exact
-    (strictInterl_iff_strictInterl_mul_X_of_roots_nonpos
-      (f := V) (g := U) hV_splits hU_XV.1.2 hV_pos hU_pos
-      hV_nonpos hU_nonpos hdeg_VU).mpr hU_XV
+    StrictInterl V U :=
+  (strictInterl_iff_strictInterl_mul_X_of_roots_nonpos (isRealRooted_of_X_mul hU_XV.2.1.1
+    hU_XV.2.1.2).2 hU_XV.1.2 hV_pos hU_pos hV_nonpos hU_nonpos hdeg_VU).mpr hU_XV
 
 /-- Shared conversion step for Braun--Jal Claim `(7)`: once the Obreschkoff alternative
 for `U` and `X * V` is oriented as `U ≪ X * V`, the component `V ≪ U` follows. -/

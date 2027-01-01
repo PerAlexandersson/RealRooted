@@ -198,17 +198,14 @@ deleted is `1` if the selected edges form a connected spanning graph and `0` oth
 theorem sq_det_orientedIncMatrix_submatrix (r : V) (f : {v // v ≠ r} → Sym2 V) :
     ((orientedIncMatrix ℤ V).submatrix Subtype.val f).det ^ 2 =
       if (SimpleGraph.fromEdgeSet (Set.range f)).Connected then 1 else 0 := by
-  have habs := abs_le.mp (abs_det_le_one_of_col ((orientedIncMatrix ℤ V).submatrix Subtype.val f)
+  have habs := abs_det_le_one_of_col ((orientedIncMatrix ℤ V).submatrix Subtype.val f)
     (fun _ _ => abs_orientedIncMatrix_le_one _ _)
     (fun _ _ _ h h' => Subtype.ext
       ((orientedIncMatrix_eq_one h).trans (orientedIncMatrix_eq_one h').symm))
     (fun _ _ _ h h' => Subtype.ext
-      ((orientedIncMatrix_eq_neg_one h).trans (orientedIncMatrix_eq_neg_one h').symm)))
-  split_ifs with hc
-  · have hne := (det_orientedIncMatrix_submatrix_ne_zero_iff r f).mpr hc
-    rcases (by lia : ((orientedIncMatrix ℤ V).submatrix Subtype.val f).det = 1 ∨
-      ((orientedIncMatrix ℤ V).submatrix Subtype.val f).det = -1) with h | h <;> simp [h]
-  · simp [not_ne_iff.mp (mt (det_orientedIncMatrix_submatrix_ne_zero_iff r f).mp hc)]
+      ((orientedIncMatrix_eq_neg_one h).trans (orientedIncMatrix_eq_neg_one h').symm))
+  have hiff := det_orientedIncMatrix_submatrix_ne_zero_iff r f
+  rcases Int.abs_le_one_iff.1 habs with h | h | h <;> simp_all
 
 end Sym2
 

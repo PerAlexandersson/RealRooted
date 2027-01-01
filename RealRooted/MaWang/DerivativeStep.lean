@@ -55,12 +55,9 @@ theorem strictInterl_derivative_of_nonpos_of_recurrence_of_splits {f F u v : ℝ
     (hdeg_hi : F.natDegree ≤ f.natDegree + 1)
     (hf_pos : HasPosLeadingCoeff f)
     (hv_nonpos : ∀ r, f.IsRoot r → v.eval r ≤ 0) :
-    StrictInterl f (u * f + v * f.derivative) :=
-  strictInterl_derivative_of_nonpos_of_splits hf
-    (by simpa only [hrec] using hdeg_lo)
-    (by simpa only [hrec] using hdeg_hi)
-    (by simpa only [hrec] using hF_pos)
-    hf_pos hv_nonpos
+    StrictInterl f (u * f + v * f.derivative) := by
+  subst hrec
+  exact strictInterl_derivative_of_nonpos_of_splits hf hdeg_lo hdeg_hi hF_pos hf_pos hv_nonpos
 
 /-- Weak Ma--Wang derivative step for the coefficient `c X Q` on nonpositive roots, with no
 degree hypothesis on `f`. -/

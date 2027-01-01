@@ -308,15 +308,9 @@ lemma sqrt_ratio_between {a : ℕ → ℝ} {n : ℕ} (hpos : ∀ i ≤ n, 0 < a 
     (k : ℕ) (hk₁ : 1 ≤ k) (hkn : k < n) :
     a (k - 1) / a k < Real.sqrt (a (k - 1) / a (k + 1)) ∧
     Real.sqrt (a (k - 1) / a (k + 1)) < a k / a (k + 1) := by
-  have hk : k ≤ n := hkn.le
-  have hk_pred : k - 1 ≤ n := (Nat.sub_le k 1).trans hk
-  have hr₁ : 0 < a (k - 1) / a k := div_pos (hpos _ hk_pred) (hpos _ hk)
-  have hr₂ : a (k - 1) / a k < a k / a (k + 1) :=
-    ratio_lt_of_log_concave hpos hlogconc k hk₁ hkn
-  have : (a (k - 1) / a k) * (a k / a (k + 1)) = a (k - 1) / a (k + 1) := by
-    rw [div_mul_div_cancel₀ (hpos k hk).ne']
-  rw [← this]
-  exact lt_sqrt_mul_and_lt_of_lt hr₁ hr₂
+  have hr₁ : 0 < a (k - 1) / a k := div_pos (hpos _ (by lia)) (hpos _ hkn.le)
+  simpa only [div_mul_div_cancel₀ (hpos k hkn.le).ne'] using lt_sqrt_mul_and_lt_of_lt hr₁
+    (ratio_lt_of_log_concave hpos hlogconc k hk₁ hkn)
 
 theorem coefficient_criterion_card_roots {p : ℝ[X]}
     (hdeg : 2 ≤ p.natDegree)

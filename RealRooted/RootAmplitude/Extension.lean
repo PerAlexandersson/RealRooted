@@ -88,18 +88,13 @@ theorem lastGap_pos (hn : 2 ≤ n) (hsm : ∀ i j, i < j → j < n → g i < g j
 /-- Strict monotonicity is preserved by the finite extension. -/
 theorem strictMono_extend (hn : 2 ≤ n)
     (hsm : ∀ i j, i < j → j < n → g i < g j) : StrictMono (extend g n) := by
-  refine strictMono_nat_of_lt_succ ?_
-  intro j
-  have hgap : 0 < gap (extend g n) j := by
-    rcases Nat.lt_or_ge (j + 1) n with h | h
-    · rw [gap_extend_of_lt g n h]
-      unfold gap
-      have h' := hsm j (j + 1) (by lia) h
-      linarith
-    · rw [gap_extend_of_ge g n hn (by lia)]
-      exact lastGap_pos g n hn hsm
-  unfold gap at hgap
-  linarith
+  refine strictMono_nat_of_lt_succ fun j => ?_
+  suffices 0 < gap (extend g n) j from sub_pos.1 this
+  rcases Nat.lt_or_ge (j + 1) n with h | h
+  · rw [gap_extend_of_lt g n h]
+    exact sub_pos.2 (hsm j (j + 1) (by lia) h)
+  · rw [gap_extend_of_ge g n hn (by lia)]
+    exact lastGap_pos g n hn hsm
 
 /-- Positivity is preserved by the finite extension. -/
 theorem extend_pos (hn : 2 ≤ n) (hpos : ∀ i, i < n → 0 < g i)

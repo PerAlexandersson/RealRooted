@@ -145,19 +145,12 @@ theorem strictInterl_last_succ (n : ℕ) : StrictInterl (last n) (last (n + 1)) 
 
 /-- Consecutive total-state model polynomials strictly interlace. -/
 theorem strictInterl_total_succ (n : ℕ) : StrictInterl (total n) (total (n + 1)) := by
-  have hinter : Interl (total n) (total (n + 1)) := by
-    have hprojection :=
-      RealRooted.interl_sum_digit_step_of_triple
-        (state n).1 (state n).2.1 (state n).2.2
-        (state_interlacing_real n).1 (state_interlacing_real n).2
-    have hnext : total (n + 1) =
-        (1 + 3 * X) * (state n).1 +
-          (2 + 2 * X) * (state n).2.1 + (3 + X) * (state n).2.2 := by
-      simp [total, state, step]
-      ring
-    rw [hnext]
-    simpa [total, add_assoc] using hprojection
-  exact hinter.toStrictInterl_of_ne (total_ne_zero n) (total_ne_zero (n + 1))
+  refine Interl.toStrictInterl_of_ne ?_ (total_ne_zero n) (total_ne_zero (n + 1))
+  convert RealRooted.interl_sum_digit_step_of_triple (state n).1 (state n).2.1 (state n).2.2
+    (state_interlacing_real n).1 (state_interlacing_real n).2 using 2
+  · simp [total, add_assoc]
+  · simp only [total, state, step]
+    ring
 
 private lemma cayley_hamilton_last (v : State) :
     (step (step (step v))).2.2 =
