@@ -94,17 +94,11 @@ private lemma isIsolated_image_succ (D : Finset ℕ) :
 private lemma subset_zero_union_image_iff (S D : Finset ℕ) :
     S ⊆ {0} ∪ D.image Nat.succ ↔ shiftDown S ⊆ D := by
   constructor
-  · intro h x hx
-    have := h (mem_shiftDown.mp hx)
-    simp only [Finset.mem_union, Finset.mem_singleton, Finset.mem_image] at this
-    grind
+  · exact fun h x hx => by simpa using h (mem_shiftDown.mp hx)
   · intro h x hx
     cases x with
     | zero => simp
-    | succ x =>
-      have := h (mem_shiftDown.mpr hx)
-      simp only [Finset.mem_union, Finset.mem_singleton, Finset.mem_image]
-      exact Or.inr ⟨x, this, rfl⟩
+    | succ x => simpa using h (mem_shiftDown.mpr hx)
 
 private lemma subset_image_succ_iff (S D : Finset ℕ) :
     S ⊆ D.image Nat.succ ↔ 0 ∉ S ∧ shiftDown S ⊆ D := by

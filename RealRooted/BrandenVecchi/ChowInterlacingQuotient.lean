@@ -90,17 +90,10 @@ two-member sequence. -/
 theorem strictSelfReflect {n : ℕ} {f g : ℝ[X]}
     (h : IsReflectionInterlacingSeq n [f, g]) (hf_ne : f ≠ 0) :
     StrictInterl f (f.reflect n) := by
-  have href_ne : f.reflect n ≠ 0 := by
-    exact fun href_zero => hf_ne (Polynomial.reflect_eq_zero_iff.mp href_zero)
-  have hclosed := h.closedSequence
-  have hfref0 : Interl f (f.reflect n) := by
-    simpa [reflectionClosure] using
-      hclosed.interlacingSeq0.interl
-        (i := (⟨0, by simp [reflectionClosure]⟩ :
-          Fin (reflectionClosure n [f, g]).length))
-        (j := (⟨3, by simp [reflectionClosure]⟩ :
-          Fin (reflectionClosure n [f, g]).length)) (by simp)
-  exact hfref0.toStrictInterl_of_ne hf_ne href_ne
+  refine Interl.toStrictInterl_of_ne ?_ hf_ne (mt Polynomial.reflect_eq_zero_iff.mp hf_ne)
+  simpa [reflectionClosure] using
+    h.closedSequence.interlacingSeq0.interl (i := ⟨0, by simp [reflectionClosure]⟩)
+      (j := ⟨3, by simp [reflectionClosure]⟩) (by simp)
 
 /-- The three strict interlacing relations carried by the two-member
 reflection closure, once its original members are known to be nonzero. -/

@@ -160,12 +160,8 @@ theorem strictlyHurwitzStable_iff_hurwitz_isTotallyNonneg_and_det_pos
         ∀ n, n ≤ p.natDegree →
           0 < (hurwitzLeadingPrincipal p.coeff n).det := by
   constructor
-  · intro h
-    exact
-      ⟨hurwitz_isTotallyNonneg_of_strictlyStable h hlead,
-        hurwitzLeadingPrincipal_det_pos_of_strictlyStable h hlead⟩
-  · intro h
-    exact (strictlyHurwitzStable_iff_hurwitzLeadingPrincipal_det_pos hlead).2
-      h.2
+  · exact fun h => ⟨hurwitz_isTotallyNonneg_of_strictlyStable h hlead,
+      hurwitzLeadingPrincipal_det_pos_of_strictlyStable h hlead⟩
+  · exact fun h => (strictlyHurwitzStable_iff_hurwitzLeadingPrincipal_det_pos hlead).2 h.2
 
 end Matrix

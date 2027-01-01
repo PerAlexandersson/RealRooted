@@ -64,17 +64,11 @@ on the interval `(-1, 0)`. -/
 theorem strictMonoOn_gammaRootMap :
     StrictMonoOn gammaRootMap (Set.Ioo (-1) 0) := by
   intro a ha b hb hab
-  have ha1 : 0 < 1 + a := by linarith [ha.1]
-  have hb1 : 0 < 1 + b := by linarith [hb.1]
-  have hab_pos : 0 < b - a := sub_pos.mpr hab
-  have hone : 0 < 1 - a * b := by
-    have hproduct : 0 < (1 + a) * (1 - b) :=
-      mul_pos ha1 (by linarith [hb.2])
-    linarith
-  have hfactor := mul_pos hab_pos hone
+  have hfactor := mul_pos (sub_pos.2 hab)
+    (show 0 < 1 - a * b by nlinarith [ha.1, ha.2, hb.1, hb.2])
   simp only [gammaRootMap]
-  rw [div_lt_div_iff₀ (sq_pos_of_pos ha1) (sq_pos_of_pos hb1)]
-  linarith
+  rw [div_lt_div_iff₀ (by nlinarith [ha.1]) (by nlinarith [hb.1])]
+  nlinarith
 
 /-- The monotone root-map step in Hoster--Stump, Proposition 2.5:
 mapping roots in `(-1, 0)` by equation (2.1) preserves and reflects their
