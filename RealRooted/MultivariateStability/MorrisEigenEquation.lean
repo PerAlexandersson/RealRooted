@@ -515,13 +515,9 @@ private theorem partitionRow_eq_part {N : ℕ} (mu : N.Partition) (i : ℕ) :
   · rw [List.getD_eq_getElem _ _ hi, YoungDiagram.get_rowLens]
     rfl
   · rw [List.getD_eq_default _ _ (Nat.le_of_not_gt hi)]
-    symm
-    apply Nat.eq_zero_of_not_pos
-    intro hpos
-    exact hi (by
-      rw [YoungDiagram.length_rowLens]
-      exact YoungDiagram.mem_iff_lt_colLen.mp
-        (YoungDiagram.mem_iff_lt_rowLen.mpr hpos))
+    refine (Nat.eq_zero_of_not_pos fun hpos => hi ?_).symm
+    rw [YoungDiagram.length_rowLens]
+    exact YoungDiagram.mem_iff_lt_colLen.mp (YoungDiagram.mem_iff_lt_rowLen.mpr hpos)
 
 private theorem morrisLambda_part_eq (m i : ℕ) : (morrisLambda m).part i = m - 1 - i / 2 := by
   rw [morrisLambda_part]

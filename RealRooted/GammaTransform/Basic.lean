@@ -303,16 +303,10 @@ theorem rootMultiplicity_neg_one_gammaTransform
     {d : ℕ} {γ : ℝ[X]} (hγdeg : γ.natDegree ≤ d / 2) (hγ : γ ≠ 0) :
     (gammaTransform d γ).rootMultiplicity (-1) = d - 2 * γ.natDegree := by
   have hcore_eval := gammaTransform_minimal_eval_neg_one_ne_zero hγ
-  have hcore_ne : gammaTransform (2 * γ.natDegree) γ ≠ 0 := by
-    intro hzero
-    simp [hzero] at hcore_eval
-  have hcore_not_root :
-      ¬(gammaTransform (2 * γ.natDegree) γ).IsRoot (-1) := by
-    rwa [Polynomial.IsRoot.def]
-  have hlinear : (X + 1 : ℝ[X]) = X - C (-1) := by norm_num
-  rw [gammaTransform_eq_X_add_one_pow_mul_minimal hγdeg, mul_comm, hlinear,
-    rootMultiplicity_mul_X_sub_C_pow hcore_ne,
-    rootMultiplicity_eq_zero hcore_not_root, zero_add]
+  rw [gammaTransform_eq_X_add_one_pow_mul_minimal hγdeg, mul_comm,
+    show (X + 1 : ℝ[X]) = X - C (-1) by norm_num,
+    rootMultiplicity_mul_X_sub_C_pow fun hzero => hcore_eval (by rw [hzero, eval_zero]),
+    rootMultiplicity_eq_zero hcore_eval, zero_add]
 
 lemma gammaTransform_even_isRoot_neg_one_iff (m : ℕ) (γ : ℝ[X]) :
     (gammaTransform (2 * m) γ).IsRoot (-1) ↔ γ.coeff m = 0 := by

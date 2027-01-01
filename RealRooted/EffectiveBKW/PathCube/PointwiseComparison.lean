@@ -50,10 +50,7 @@ private theorem residueDifferenceNumerator_eq {t b : ℝ} (hb : 0 < b) :
         (-t ^ 2 * (1 - t)) (cofactorLinear t b) (cofactorConstant t b) =
       cofactorDifferenceNumerator t b / (2 * b ^ 2 * scalarD t b ^ 3) := by
   have hd := (scalarD_pos (t := t) hb).ne'
-  have hk : b ^ 2 - scalarPi t ≠ 0 := by
-    intro he
-    apply hd
-    simp only [scalarD, he, mul_zero]
+  have hk : b ^ 2 - scalarPi t ≠ 0 := fun he => hd (by simp only [scalarD, he, mul_zero])
   unfold residueDifferenceNumerator cofactorDifferenceNumerator cofactorSumNumerator
     cofactorLinearNumerator cofactorConstantNumerator pairReal cofactorLinear
     cofactorConstant scalarH scalarJ scalarD

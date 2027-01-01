@@ -163,13 +163,8 @@ theorem one_le_card_xSub_roots_filter_le_of_left_root_right_eval_nonpos
     (hP_ne : X * p - C μ * q ≠ 0)
     (hbot : Tendsto (fun x => (X * p - C μ * q).eval x) atBot atBot) :
     1 ≤ ((X * p - C μ * q).roots.filter (fun x => x ≤ a)).card := by
-  have hP_a : 0 ≤ (X * p - C μ * q).eval a := by
-    have hmul : μ * q.eval a ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos hμ.le hq_a
-    have hneg : 0 ≤ -(μ * q.eval a) := neg_nonneg.mpr hmul
-    simpa [eval_X_mul_sub_C_mul_of_left_isRoot ha, neg_mul] using hneg
-  obtain ⟨u, hu_le, hu_root⟩ :=
-    exists_isRoot_le_of_eval_nonneg_of_tendsto_atBot_atBot hP_a hbot
+  obtain ⟨u, hu_le, hu_root⟩ := exists_isRoot_le_of_eval_nonneg_of_tendsto_atBot_atBot
+    (by rw [eval_X_mul_sub_C_mul_of_left_isRoot ha]; nlinarith) hbot
   exact one_le_card_roots_filter_le_of_isRoot hP_ne hu_le hu_root
 
 /-- If `-P` has positive leading coefficient and `P` has even degree, then

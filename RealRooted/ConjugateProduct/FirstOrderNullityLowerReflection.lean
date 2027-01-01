@@ -35,31 +35,23 @@ theorem rootMultiplicity_reciprocalConjugate
     (p : ℂ[X]) {r z : ℂ} (hr : r ≠ 0) (hz : z ≠ 0) :
     (p.reciprocalConjugate r).rootMultiplicity z =
       p.rootMultiplicity (conj (r / z)) := by
-  classical
   have hc := natDegree_conj_comp_le p r
-  rw [reciprocalConjugate, rootMultiplicity_reflect_eq_inv _ hc hz]
   have he := rootMultiplicity_comp_C_mul_X_add_C (p.map (starRingEnd ℂ)) r 0 z⁻¹
     (isUnit_iff_ne_zero.mpr hr)
   simp only [C_0, add_zero] at he
-  rw [he]
-  have hm := eq_rootMultiplicity_map (p := p) (f := starRingEnd ℂ)
-    (starRingEnd ℂ).injective (conj (r * z⁻¹))
-  simpa only [Complex.conj_conj, div_eq_mul_inv] using hm.symm
+  rw [reciprocalConjugate, rootMultiplicity_reflect_eq_inv _ hc hz, he, div_eq_mul_inv,
+    eq_rootMultiplicity_map (p := p) (starRingEnd ℂ).injective, Complex.conj_conj]
 
 /-- Boundary points are fixed by reflected conjugation, so their full
 multiplicity survives in the original-degree reciprocal conjugate. -/
 theorem rootMultiplicity_reciprocalConjugate_of_norm_sq_eq
     (p : ℂ[X]) {R : ℝ} (hR : 0 < R) {z : ℂ} (hzR : ‖z‖ ^ 2 = R) :
     (p.reciprocalConjugate (R : ℂ)).rootMultiplicity z = p.rootMultiplicity z := by
-  have hz : z ≠ 0 := by
-    intro h
-    rw [h, norm_zero, zero_pow two_ne_zero] at hzR
-    linarith
-  have hmul : z * conj z = (R : ℂ) := by
-    simpa only [← Complex.ofReal_pow, hzR] using Complex.mul_conj' z
+  have hz : z ≠ 0 := fun h => hR.ne (by simpa [h] using hzR)
   have hdiv : (R : ℂ) / z = conj z := by
-    apply (div_eq_iff hz).mpr
-    exact hmul.symm.trans (mul_comm z (conj z))
+    rw [div_eq_iff hz, mul_comm, Complex.mul_conj', ← hzR]
+    push_cast
+    rfl
   rw [rootMultiplicity_reciprocalConjugate p (Complex.ofReal_ne_zero.mpr hR.ne') hz,
     hdiv, Complex.conj_conj]
 

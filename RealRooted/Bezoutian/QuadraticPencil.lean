@@ -138,15 +138,8 @@ theorem repeated_cubic_wronskian_nonneg (t x : ℝ) (ht : 0 ≤ t) :
         (((X + C 2) ^ 3 : ℝ[X]).eval x) -
       ((C t * (X + C 1) ^ 3 : ℝ[X]).eval x) *
         (((X + C 2) ^ 3 : ℝ[X]).derivative.eval x) := by
-  have heq : ((C t * (X + C 1) ^ 3 : ℝ[X]).derivative.eval x) *
-        (((X + C 2) ^ 3 : ℝ[X]).eval x) -
-      ((C t * (X + C 1) ^ 3 : ℝ[X]).eval x) *
-        (((X + C 2) ^ 3 : ℝ[X]).derivative.eval x) =
-      3 * t * (x + 2) ^ 2 * (x + 1) ^ 2 := by
-    norm_num [derivative_mul, derivative_pow, eval_mul, eval_pow]
-    ring
-  rw [heq]
-  positivity
+  norm_num [derivative_mul, derivative_pow, eval_mul, eval_pow]
+  nlinarith [mul_nonneg ht (mul_nonneg (sq_nonneg (x + 2)) (sq_nonneg (x + 1)))]
 
 /-- The repeated-cubic ray has a negative Bezout quadratic form at `(3,-2,0)` for every
 positive scale, although its diagonal Wronskian is nonnegative everywhere. -/
