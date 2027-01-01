@@ -404,7 +404,7 @@ theorem intervalLinearFactor_interl_of_matched_shift (d b k : ℝ) {F E : ℝ[X]
     (N := E.natDegree + 1) (fun i => ?_) (fun i => ?_) hp hq (Eventually.of_forall hstrict)
     (Eventually.of_forall fun i => ?_) (Eventually.of_forall fun i => ?_)
     (intervalLinearFactor_hasPosLeadingCoeff_of_pos _ _ hFpos htop)
-    (intervalLinearFactor_hasPosLeadingCoeff_of_pos _ _ hEpos hEtop) ?_))
+    (intervalLinearFactor_hasPosLeadingCoeff_of_pos _ _ hEpos hEtop)))
   · have hδi := (hδ i).1
     rw [intervalLinearFactor_natDegree _ _ _ (by linarith)
       (hgood _ (hδ i).1 (hδ i).2).2.2.1.ne_zero]
@@ -419,11 +419,6 @@ theorem intervalLinearFactor_interl_of_matched_shift (d b k : ℝ) {F E : ℝ[X]
   · have hδi := (hδ i).1
     exact intervalLinearFactor_hasPosLeadingCoeff _ _ (by linarith)
       (hgood _ (hδ i).1 (hδ i).2).2.2.2.1
-  · rw [(intervalLinearFactor_natDegree_leadingCoeff_of_pos _ _ hFpos.ne_zero htop).1,
-      (intervalLinearFactor_natDegree_leadingCoeff_of_pos _ _ hEpos.ne_zero hEtop).1]
-    rcases hdegs with h | h
-    · exact Or.inl (by lia)
-    · exact Or.inr (by lia)
 
 /-- **The weak interval cone (RealRooted issue #2669).** For `c ≥ |a|` and `d ≥ |b|`, the
 diagonal pair `T = (X² - 1) ∂ + c X - a`, `R = (X² - 1) ∂ + d X - b` maps every

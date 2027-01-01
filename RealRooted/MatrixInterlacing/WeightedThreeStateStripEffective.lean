@@ -249,13 +249,14 @@ theorem weightedThreeStateAmplitudeB_re_pos {r v e k : ℝ} (he : e ≤ 1) (hk :
 /-- Identity (2) of issue #2094: the `k`-weighted amplitude gap equals
 `4 k (1 - e) ((1 - e) k ^ 2 + 3 k + 3) / ((k + 3) (4 k + 3))`. -/
 theorem weightedThreeStateAmplitude_weighted_gap_eq {r v e k : ℝ}
-    (hr : 0 < r) (hv : 0 < v) (hk : 0 < k) (hvk : v ^ 2 = r ^ 2 * (k + 3 / 4)) :
+    (hv : 0 < v) (hk : 0 < k) (hvk : v ^ 2 = r ^ 2 * (k + 3 / 4)) :
     (k + 1) * (4 * Complex.normSq
         (weightedThreeStateAmplitudeB r v (weightedThreeStateAmplitudeA e k))) -
       weightedThreeStateAmplitudeA e k ^ 2 * (1 + 9 * r ^ 2 / (4 * v ^ 2)) =
       4 * k * (1 - e) * ((1 - e) * k ^ 2 + 3 * k + 3) / ((k + 3) * (4 * k + 3)) := by
-  have hgap := (weightedThreeStateAmplitude_gap_eq (A := weightedThreeStateAmplitudeA e k) hr hv
+  have hgap := (weightedThreeStateAmplitude_gap_eq (A := weightedThreeStateAmplitudeA e k) hv
     hk hvk).trans (weightedThreeStateAmplitude_gap_closedForm hk)
+  have hr0 : r ≠ 0 := by rintro rfl; exact hv.ne' (by simpa using hvk)
   have hfrac : 9 * r ^ 2 / (4 * v ^ 2) = 9 / (4 * k + 3) := by
     rw [hvk]
     field_simp
@@ -268,13 +269,13 @@ theorem weightedThreeStateAmplitude_weighted_gap_eq {r v e k : ℝ}
 with `kappaSq = κ ^ 2`, then the strengthened amplitude estimate
 `A ^ 2 κ ^ (2 n) (1 + 9 r ^ 2 / (4 v ^ 2)) < 4 |B| ^ 2` holds for every `e ≤ 1`. -/
 theorem weightedThreeStateAmplitude_gap_of_kappaSq {r v e k kappaSq : ℝ} {n : ℕ}
-    (hr : 0 < r) (hv : 0 < v) (hk : 0 < k) (he : e ≤ 1)
+    (hv : 0 < v) (hk : 0 < k) (he : e ≤ 1)
     (hvk : v ^ 2 = r ^ 2 * (k + 3 / 4)) (hkappa : 0 ≤ kappaSq)
     (hcut : (k + 1) * kappaSq ^ n < 1) :
     weightedThreeStateAmplitudeA e k ^ 2 * kappaSq ^ n * (1 + 9 * r ^ 2 / (4 * v ^ 2)) <
       4 * Complex.normSq
         (weightedThreeStateAmplitudeB r v (weightedThreeStateAmplitudeA e k)) := by
-  have hid := weightedThreeStateAmplitude_weighted_gap_eq (e := e) hr hv hk hvk
+  have hid := weightedThreeStateAmplitude_weighted_gap_eq (e := e) hv hk hvk
   have hrhs : 0 ≤ 4 * k * (1 - e) * ((1 - e) * k ^ 2 + 3 * k + 3) /
       ((k + 3) * (4 * k + 3)) := by
     have : 0 ≤ 1 - e := sub_nonneg.mpr he

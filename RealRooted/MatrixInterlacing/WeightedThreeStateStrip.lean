@@ -360,12 +360,12 @@ theorem one_sub_le_two_norm_weightedThreeStateAmplitudeB {r v A : ℝ}
 /-- The unspecialized squared-amplitude identity underlying equation (5) in
 RealRooted issue #2089. -/
 theorem weightedThreeStateAmplitude_gap_eq {r v A k : ℝ}
-    (hr : 0 < r) (hv : 0 < v) (hk : 0 < k)
+    (hv : 0 < v) (hk : 0 < k)
     (hvk : v ^ 2 = r ^ 2 * (k + 3 / 4)) :
     4 * Complex.normSq (weightedThreeStateAmplitudeB r v A) -
         A ^ 2 * (1 + 9 * r ^ 2 / (4 * v ^ 2)) =
       1 - 2 * A + (1 - 6 * A) / (4 * k + 3) := by
-  have hr0 : r ≠ 0 := hr.ne'
+  have hr0 : r ≠ 0 := by rintro rfl; exact hv.ne' (by simpa using hvk)
   have hv0 : v ≠ 0 := hv.ne'
   have hkden : 4 * k + 3 ≠ 0 := by positivity
   simp [weightedThreeStateAmplitudeB, Complex.normSq_apply]
@@ -390,14 +390,14 @@ theorem weightedThreeStateAmplitude_gap_closedForm {e k : ℝ} (hk : 0 < k) :
 /-- The strengthened amplitude gap is strictly positive throughout the
 half-height strip.  This is equation (5) of RealRooted issue #2089. -/
 theorem weightedThreeStateAmplitude_gap_pos {r v e k : ℝ}
-    (hr : 0 < r) (hv : 0 < v) (hk : 0 < k)
+    (hv : 0 < v) (hk : 0 < k)
     (hehalf : e ≤ 1 / 2)
     (hvk : v ^ 2 = r ^ 2 * (k + 3 / 4)) :
     0 < 4 * Complex.normSq
         (weightedThreeStateAmplitudeB r v (weightedThreeStateAmplitudeA e k)) -
       weightedThreeStateAmplitudeA e k ^ 2 *
         (1 + 9 * r ^ 2 / (4 * v ^ 2)) := by
-  rw [weightedThreeStateAmplitude_gap_eq hr hv hk hvk,
+  rw [weightedThreeStateAmplitude_gap_eq hv hk hvk,
     weightedThreeStateAmplitude_gap_closedForm hk]
   exact div_pos (by nlinarith [mul_pos hk hk]) (by positivity)
 

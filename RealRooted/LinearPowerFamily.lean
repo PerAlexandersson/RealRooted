@@ -35,19 +35,14 @@ theorem strictInterl_X_pow_succ (n : ℕ) : StrictInterl ((X : ℝ[X]) ^ n) (X ^
   have hstrictInterl := strictInterl_self_X_mul_of_nonneg hne hsplits hnn
   rwa [show (X : ℝ[X]) * X ^ n = X ^ (n + 1) by ring] at hstrictInterl
 
-/-- Multiplying both members of a nonnegative strictly interlacing pair by the same
-power of `X` preserves interlacing. -/
+/-- Multiplying both members of a strictly interlacing pair by the same power of `X`
+preserves interlacing. -/
 theorem strictInterl_X_pow_mul_both_of_strictInterl_nonneg {f g : ℝ[X]}
-    (h : StrictInterl f g) (hfnn : HasNonnegCoeffs f) (hgnn : HasNonnegCoeffs g)
-    (n : ℕ) :
+    (h : StrictInterl f g) (n : ℕ) :
     StrictInterl (X ^ n * f) (X ^ n * g) := by
   induction n with
   | zero => simpa using h
   | succ n ih =>
-      have hleft_nonneg : HasNonnegCoeffs (X ^ n * f) :=
-        (hasNonnegCoeffs_X.pow n).mul hfnn
-      have hright_nonneg : HasNonnegCoeffs (X ^ n * g) :=
-        (hasNonnegCoeffs_X.pow n).mul hgnn
       have hnext : StrictInterl (X * (X ^ n * f)) (X * (X ^ n * g)) := by
         simpa using ih.mul_X_sub_C_both 0
       simpa [pow_succ', mul_assoc] using hnext
@@ -60,9 +55,7 @@ theorem strictInterl_X_pow_mul_X_pow_succ_of_reverse_strictInterl_nonneg {f g : 
     StrictInterl (X ^ n * f) (X ^ (n + 1) * g) := by
   have hbase : StrictInterl f (X * g) :=
     strictInterl_mul_X_of_strictInterl_of_nonneg hgf hgnn hfnn
-  have hbase_nonneg : HasNonnegCoeffs (X * g) := hasNonnegCoeffs_X.mul hgnn
-  simpa [pow_succ, mul_assoc] using
-    strictInterl_X_pow_mul_both_of_strictInterl_nonneg hbase hfnn hbase_nonneg n
+  simpa [pow_succ, mul_assoc] using strictInterl_X_pow_mul_both_of_strictInterl_nonneg hbase n
 
 /-- `StrictInterl ((X + C r)^n) ((X + C r)^(n+1))` by translating the repeated root. -/
 theorem strictInterl_X_add_C_pow_succ (r : ℝ) (n : ℕ) :

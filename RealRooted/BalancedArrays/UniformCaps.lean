@@ -580,7 +580,7 @@ theorem strictInterl_balancedArrayPoly_succ (hd : 0 < d) (n r : ℕ) :
     (eventually_pos_le_one.mono fun _ hε => strictInterl_powBoard hd hε.1 hε.2)
     (eventually_pos_le_one.mono fun _ hε => hasNonnegCoeffs_powBoard hd hε.1 _)
     (eventually_pos_le_one.mono fun _ hε => hasNonnegCoeffs_powBoard hd hε.1 _)
-    balancedArrayPoly_ne_zero balancedArrayPoly_ne_zero (natDegree_balancedArrayPoly_succ hd)
+    balancedArrayPoly_ne_zero balancedArrayPoly_ne_zero
 
 end Main
 

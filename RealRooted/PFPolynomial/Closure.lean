@@ -13,9 +13,11 @@ public import RealRooted.HermiteBiehler.Basic
 # Closure of Pólya-frequency polynomials and interlacing
 
 This file proves coefficientwise sequential closure for Pólya-frequency
-sequences and polynomials.  Its final theorem combines bounded-degree root
-closedness with the sign-normalized Hermite--Biehler correspondence to retain
-the orientation of the zero-aware interlacing relation `Interl`.
+sequences and polynomials.  It then combines bounded-degree root closedness with
+the sign-normalized Hermite--Biehler correspondence: strict interlacing with positive
+leading coefficients passes to coefficientwise limits along any filter
+(`strictInterl_of_tendsto_coeff_of_hermiteBiehler`), and so does the zero-aware
+interlacing relation `Interl` for Pólya-frequency pairs.
 -/
 
 public section
@@ -72,6 +74,21 @@ theorem Polynomial.tendsto_eval_of_coeff_tendsto_of_natDegree_le
     Tendsto (fun k => (p k).eval z) atTop (𝓝 (p₀.eval z)) :=
   tendsto_eval_of_tendsto_coeff hdeg hdeg₀ hcoeff z
 
+/-- A nonzero bounded-degree evaluation limit, along a nontrivial filter, of polynomials that are
+eventually upper-half-plane stable or zero is upper-half-plane stable. -/
+theorem isUpperHalfPlaneStable_of_eventually_of_tendsto_eval
+    {ι : Type*} {l : Filter ι} [l.NeBot] {p : ι → ℂ[X]} {p₀ : ℂ[X]} {N : ℕ}
+    (hp₀ : p₀ ≠ 0) (hdeg : ∀ i, (p i).natDegree ≤ N)
+    (hstable : ∀ᶠ i in l, p i = 0 ∨ IsUpperHalfPlaneStable (p i))
+    (heval : ∀ z, Tendsto (fun i => (p i).eval z) l (𝓝 (p₀.eval z))) :
+    IsUpperHalfPlaneStable p₀ := by
+  intro z hz hzero
+  refine not_le_of_gt hz (roots_mem_of_eventually_of_tendsto_eval
+    (S := {w : ℂ | w.im ≤ 0}) (isClosed_le Complex.continuous_im continuous_const) hdeg
+    (hstable.mono fun i hi w hw => hi.elim (fun hi => by simp [hi] at hw) fun hi =>
+      le_of_not_gt fun hwim => hi w hwim (mem_roots'.mp hw).2)
+    heval z (mem_roots'.mpr ⟨hp₀, hzero⟩))
+
 /-- A nonzero bounded-degree evaluation limit of upper-half-plane-stable-or-zero
 polynomials is upper-half-plane stable. -/
 theorem isUpperHalfPlaneStable_of_tendsto_eval_of_natDegree_le
@@ -79,13 +96,37 @@ theorem isUpperHalfPlaneStable_of_tendsto_eval_of_natDegree_le
     (hp₀ : p₀ ≠ 0) (hdeg : ∀ k, (p k).natDegree ≤ N)
     (hstable : ∀ k, p k = 0 ∨ IsUpperHalfPlaneStable (p k))
     (heval : ∀ z, Tendsto (fun k => (p k).eval z) atTop (𝓝 (p₀.eval z))) :
-    IsUpperHalfPlaneStable p₀ := by
-  intro z hz hzero
-  refine not_le_of_gt hz (Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le
-    (S := {w : ℂ | w.im ≤ 0}) (isClosed_le Complex.continuous_im continuous_const) hdeg
-    (fun k w hw => (hstable k).elim (fun hk => by simp [hk] at hw) fun hk =>
-      le_of_not_gt fun hwim => hk w hwim (mem_roots'.mp hw).2)
-    heval z (mem_roots'.mpr ⟨hp₀, hzero⟩))
+    IsUpperHalfPlaneStable p₀ :=
+  isUpperHalfPlaneStable_of_eventually_of_tendsto_eval hp₀ hdeg (.of_forall hstable) heval
+
+/-- **Hermite--Biehler closure of interlacing.** Let `p q : ι → ℝ[X]` have uniformly bounded
+degree and converge coefficientwise along a nontrivial filter to `f` and `g` with positive
+leading coefficients.  If eventually the Hermite--Biehler polynomial `q i + I p i` is
+upper-half-plane stable or zero, then `f ≪ g`.  No degree relation between `f` and `g` is
+assumed: it follows from the stability of the limit `g + I f`. -/
+theorem strictInterl_of_tendsto_coeff_of_hermiteBiehler
+    {ι : Type*} {l : Filter ι} [l.NeBot] {p q : ι → ℝ[X]} {f g : ℝ[X]} {N : ℕ}
+    (hpdeg : ∀ i, (p i).natDegree ≤ N) (hqdeg : ∀ i, (q i).natDegree ≤ N)
+    (hp : ∀ k, Tendsto (fun i => (p i).coeff k) l (𝓝 (f.coeff k)))
+    (hq : ∀ k, Tendsto (fun i => (q i).coeff k) l (𝓝 (g.coeff k)))
+    (hstable : ∀ᶠ i in l, hermiteBiehlerPolynomial (q i) (p i) = 0 ∨
+      IsUpperHalfPlaneStable (hermiteBiehlerPolynomial (q i) (p i)))
+    (hf : HasPosLeadingCoeff f) (hg : HasPosLeadingCoeff g) :
+    StrictInterl f g := by
+  refine strictInterl_of_upperHalfPlaneStable_hermiteBiehler hg hf ?_
+  have hHdeg : ∀ i, (hermiteBiehlerPolynomial (q i) (p i)).natDegree ≤ N := fun i =>
+    (natDegree_add_le _ _).trans (max_le (by simpa [complexify] using hqdeg i)
+      ((natDegree_C_mul_le _ _).trans (by simpa [complexify] using hpdeg i)))
+  have hHcoeff : ∀ k, Tendsto (fun i => (hermiteBiehlerPolynomial (q i) (p i)).coeff k) l
+      (𝓝 ((hermiteBiehlerPolynomial g f).coeff k)) := fun k => by
+    simp only [hermiteBiehler_coeff]
+    exact ((Complex.continuous_ofReal.tendsto _).comp (hq k)).add
+      (tendsto_const_nhds.mul ((Complex.continuous_ofReal.tendsto _).comp (hp k)))
+  refine isUpperHalfPlaneStable_of_eventually_of_tendsto_eval (fun h => hf.ne_zero ?_) hHdeg
+    hstable (tendsto_eval_of_tendsto_coeff hHdeg (natDegree_le_of_tendsto_coeff hHdeg hHcoeff)
+      hHcoeff)
+  ext n
+  simpa [hermiteBiehler_coeff] using congrArg (fun r => (r.coeff n).im) h
 
 private theorem interl_of_pf_coeff_tendsto_of_natDegree_le_stable {f : ℝ[X]}
     (hf : IsPFPolynomial f) {c : ℂ} (hc : c ≠ 0) :
@@ -113,22 +154,10 @@ theorem interl_of_pf_coeff_tendsto_of_natDegree_le
   · exact Or.inl hp₀zero
   by_cases hq₀zero : q₀ = 0
   · exact Or.inr (Or.inl hq₀zero)
-  refine .inr (.inr (strictInterl_of_upperHalfPlaneStable_hermiteBiehler
-    ((IsPFPolynomial.of_coeff_tendsto hq hqcoeff).hasNonnegCoeffs.pos_leadingCoeff hq₀zero)
-    ((IsPFPolynomial.of_coeff_tendsto hp hpcoeff).hasNonnegCoeffs.pos_leadingCoeff hp₀zero) ?_))
-  have hHdeg : ∀ k, (hermiteBiehlerPolynomial (q k) (p k)).natDegree ≤ N := fun k =>
-    (natDegree_add_le _ _).trans (max_le (by simpa [complexify] using hqdeg k)
-      ((natDegree_C_mul_le _ _).trans (by simpa [complexify] using hpdeg k)))
-  have hHcoeff : ∀ i, Tendsto (fun k => (hermiteBiehlerPolynomial (q k) (p k)).coeff i) atTop
-      (𝓝 ((hermiteBiehlerPolynomial q₀ p₀).coeff i)) := fun i => by
-    simp only [hermiteBiehler_coeff]
-    exact ((Complex.continuous_ofReal.tendsto _).comp (hqcoeff i)).add
-      (tendsto_const_nhds.mul ((Complex.continuous_ofReal.tendsto _).comp (hpcoeff i)))
-  refine isUpperHalfPlaneStable_of_tendsto_eval_of_natDegree_le (fun h => hp₀zero ?_) hHdeg
-    (fun k => ?_) (tendsto_eval_of_tendsto_coeff hHdeg (natDegree_le_of_tendsto_coeff hHdeg hHcoeff)
-      hHcoeff)
-  · ext n
-    simpa [hermiteBiehler_coeff] using congrArg (fun r => (r.coeff n).im) h
+  refine .inr (.inr (strictInterl_of_tendsto_coeff_of_hermiteBiehler hpdeg hqdeg hpcoeff hqcoeff
+    (.of_forall fun k => ?_)
+    ((IsPFPolynomial.of_coeff_tendsto hp hpcoeff).hasNonnegCoeffs.pos_leadingCoeff hp₀zero)
+    ((IsPFPolynomial.of_coeff_tendsto hq hqcoeff).hasNonnegCoeffs.pos_leadingCoeff hq₀zero)))
   rcases hinterl k with h | h | h
   · simpa [hermiteBiehlerPolynomial, h] using
       interl_of_pf_coeff_tendsto_of_natDegree_le_stable (hq k) one_ne_zero

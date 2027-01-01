@@ -360,15 +360,13 @@ theorem affineOrderTwoMap_strictInterl_of_closedDisk {β K η : ℝ} (s : ℝ) (
       hasPosLeadingCoeff_of_monic (affineOrderTwoV_monic β K (hq m).1 (hqp m)).1)
     (Filter.Eventually.of_forall fun m => (affineOrderTwoMap_posLeading hη (hq m).1 (hqp m)).1)
     (hasPosLeadingCoeff_of_monic (affineOrderTwoV_monic β K hpm hp).1)
-    (affineOrderTwoMap_posLeading hη hpm hp).1 (Or.inr ?_)
+    (affineOrderTwoMap_posLeading hη hpm hp).1
   · rw [(affineOrderTwoV_monic β K (hq m).1 (hqp m)).2, (hq m).2.1]
     lia
   · exact (affineOrderTwoMap_natDegree_le β K η s _).trans (hq m).2.1.le
   · exact tendsto_coeff_basisTransform _ (fun m => natDegree_divX_le.trans (hq m).2.1.le)
       natDegree_divX_le (fun k => by simpa only [coeff_divX] using hlim (k + 1)) k
   · exact tendsto_coeff_basisTransform _ (fun m => (hq m).2.1.le) le_rfl hlim k
-  · rw [(affineOrderTwoMap_posLeading hη hpm hp).2, (affineOrderTwoV_monic β K hpm hp).2]
-    lia
 
 /-- Counting step: in a differ-by-one interlacing whose left list lies in `[a, b]`, every right
 root except possibly the last one, from the first right root `≥ a` on, lies in `[a, b]`. -/

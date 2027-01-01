@@ -111,7 +111,7 @@ private theorem gap_of_tailBound {rho e r v : ℝ} {n : ℕ} (hr : 0 < r) (hrrho
   have hAk : weightedStripAmplitude rho e r =
       weightedThreeStateAmplitudeA e (characteristicScale rho r / r ^ 2) :=
     (weightedThreeStateAmplitudeA_eq_characteristic hr hrrho).symm
-  have hcrit := weightedThreeStateAmplitude_gap_of_kappaSq (e := e) (n := n) hr hv hk he hvk
+  have hcrit := weightedThreeStateAmplitude_gap_of_kappaSq (e := e) (n := n) hv hk he hvk
     (weightedStripKappaSq_nonneg (hr.trans hrrho).le hk.le) (hcut _ hk)
   rw [← hAk] at hcrit
   have hZ := normSq_weightedThreeStateCharacteristicRoot hv2

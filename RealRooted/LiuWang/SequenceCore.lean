@@ -14,7 +14,7 @@ Sequence induction for globally nonpositive, square, and quadratic lag coefficie
 
 The general form is `strictInterl_succ_of_recurrence_of_eval_nonpos`: it allows each step to
 keep or raise the degree by one, and it allows consecutive rows to share roots.  The older
-`*_lag_sequence` theorems require an exact degree increase and no common roots.
+`*_lag_sequence` theorems require an exact degree increase.
 -/
 
 public section
@@ -64,14 +64,10 @@ theorem strictInterl_nonpos_lag_sequence {P : Nat → ℝ[X]}
     (hpos : ∀ n : Nat, HasPosLeadingCoeff (P n))
     (hB_nonpos : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → (B n).eval r ≤ 0)
     (hrec : ∀ n : Nat, P (n + 2) = A n * P (n + 1) + B n * P n)
-    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree)
-    (hno : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) :
-    ∀ n : Nat, StrictInterl (P n) (P (n + 1)) := by
-  exact (fun _ : (∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) ↦
-    strictInterl_succ_of_recurrence_of_eval_nonpos
-      hbase hpos hrec
-      (fun n ↦ by rw [← hdeg_succ (n + 1)]; lia)
-      (fun n ↦ by rw [← hdeg_succ (n + 1)]) hB_nonpos) hno
+    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree) :
+    ∀ n : Nat, StrictInterl (P n) (P (n + 1)) :=
+  strictInterl_succ_of_recurrence_of_eval_nonpos hbase hpos hrec
+    (fun n ↦ by rw [← hdeg_succ (n + 1)]; lia) (fun n ↦ by rw [← hdeg_succ (n + 1)]) hB_nonpos
 
 /-- Sequence-level Liu--Wang induction where lag nonpositivity may use the
 current row's real-rootedness certificate from the induction state. -/
@@ -107,11 +103,10 @@ theorem strictInterl_nonpos_lag_sequence_den {P : Nat → ℝ[X]}
     (hraw : ∀ n : Nat,
       C (d n) * P (n + 2) =
         C (d n) * (A n * P (n + 1) + B n * P n))
-    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree)
-    (hno : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) :
+    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree) :
     ∀ n : Nat, StrictInterl (P n) (P (n + 1)) :=
   strictInterl_nonpos_lag_sequence (A := A) hbase hpos hB_nonpos
-    (fun n => eq_of_C_mul_eq_C_mul (hden n) (hraw n)) hdeg_succ hno
+    (fun n => eq_of_C_mul_eq_C_mul (hden n) (hraw n)) hdeg_succ
 
 /-- Sequence-level Liu--Wang induction for globally nonpositive negative
 constant lag. -/
@@ -121,13 +116,12 @@ theorem strictInterl_negative_const_lag_sequence {P : Nat → ℝ[X]}
     (hpos : ∀ n : Nat, HasPosLeadingCoeff (P n))
     (hc : ∀ n : Nat, 0 ≤ c n)
     (hrec : ∀ n : Nat, P (n + 2) = A n * P (n + 1) + (-(C (c n))) * P n)
-    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree)
-    (hno : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) :
+    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree) :
     ∀ n : Nat, StrictInterl (P n) (P (n + 1)) :=
   strictInterl_nonpos_lag_sequence
     (B := fun n => -(C (c n))) hbase hpos
     (fun n _ _ => eval_neg_C_nonpos_of_nonneg (hc n))
-    hrec hdeg_succ hno
+    hrec hdeg_succ
 
 /-- Sequence-level Liu--Wang induction for globally nonpositive negative-square
 lag. -/
@@ -138,13 +132,12 @@ theorem strictInterl_negative_square_lag_sequence {P : Nat → ℝ[X]}
     (hc : ∀ n : Nat, 0 ≤ c n)
     (hrec : ∀ n : Nat,
       P (n + 2) = A n * P (n + 1) + (-(C (c n)) * (q n) ^ 2) * P n)
-    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree)
-    (hno : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) :
+    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree) :
     ∀ n : Nat, StrictInterl (P n) (P (n + 1)) :=
   strictInterl_nonpos_lag_sequence
     (B := fun n => -(C (c n)) * (q n) ^ 2) hbase hpos
     (fun n _ _ => eval_neg_C_mul_sq_nonpos_of_nonneg (hc n))
-    hrec hdeg_succ hno
+    hrec hdeg_succ
 
 /-- Sequence-level negative-square lag with unit scalar coefficient.
 
@@ -156,12 +149,11 @@ theorem strictInterl_negative_square_lag_sequence_unit {P : Nat → ℝ[X]}
     (hpos : ∀ n : Nat, HasPosLeadingCoeff (P n))
     (hrec : ∀ n : Nat,
       P (n + 2) = A n * P (n + 1) + (-((q n) ^ 2)) * P n)
-    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree)
-    (hno : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) :
+    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree) :
     ∀ n : Nat, StrictInterl (P n) (P (n + 1)) :=
   strictInterl_negative_square_lag_sequence
     (A := A) (q := q) (c := fun _ => 1) hbase hpos (fun _ => by norm_num)
-    (fun n => by simpa using hrec n) hdeg_succ hno
+    (fun n => by simpa using hrec n) hdeg_succ
 
 /-- Denominator-fused negative-square Liu--Wang induction for split raw
 coefficients.
@@ -181,11 +173,10 @@ theorem strictInterl_negative_square_lag_sequence_den_coeff {P : Nat → ℝ[X]}
     (hraw : ∀ n : Nat,
       C (d n) * P (n + 2) =
         C (d n) * (A n * P (n + 1)) + C (b n) * (-(q n) ^ 2 * P n))
-    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree)
-    (hno : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) :
+    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree) :
     ∀ n : Nat, StrictInterl (P n) (P (n + 1)) := by
   refine strictInterl_negative_square_lag_sequence (A := A) (q := q) (c := c) hbase hpos hc
-    (fun n => ?_) hdeg_succ hno
+    (fun n => ?_) hdeg_succ
   rw [eq_add_C_mul_of_C_mul_eq_C_mul_add_C_mul (hden n) (hcoeff n) (hraw n)]
   ring
 

@@ -3,14 +3,16 @@ module
 public import RealRooted.AffineLineRestriction
 public import RealRooted.Mathlib.Algebra.MvPolynomial.Homogenize
 public import RealRooted.Mathlib.Algebra.MvPolynomial.Nonnegative
+import Mathlib.Analysis.SpecificLimits.Basic
 import TauCeti.RingTheory.MvPolynomial.Homogeneous
-import RealRooted.RootContinuity
+import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real
 
 /-!
 # Stability of the top homogeneous component
 
 This file constructs a stable damping homotopy from a multivariate polynomial
-toward its top homogeneous component. Root continuity will supply the endpoint.
+toward its top homogeneous component. Closure of real-rootedness under coefficientwise limits
+(`Polynomial.splits_of_tendsto_coeff`) supplies the endpoint.
 -/
 
 @[expose] public section
@@ -148,24 +150,6 @@ theorem tendsto_coeff_realAffineLineRestriction_homogeneousTopApproximation
       hkd)]
   · simp
 
-/-- Splitting passes to limits of degree-`≤ d` polynomials with a fixed nonzero `d`-th coeff. -/
-private theorem splits_of_coeff_tendsto_of_coeff_eq {f : ℝ[X]} {q : ℕ → ℝ[X]} {d : ℕ}
-    {L : ℝ} (hL : L ≠ 0) (hf : f.natDegree ≤ d) (hfd : f.coeff d = L)
-    (hq : ∀ M, (q M).natDegree ≤ d) (hqd : ∀ M, (q M).coeff d = L)
-    (hs : ∀ M, (q M).Splits)
-    (hc : ∀ i, Filter.Tendsto (fun M => (q M).coeff i) Filter.atTop (nhds (f.coeff i))) :
-    f.Splits := by
-  have hn (p : ℝ[X]) (hp : p.natDegree ≤ d) (hpd : p.coeff d = L) :
-      (C L⁻¹ * p).natDegree = d ∧ (C L⁻¹ * p).Monic := by
-    have h := natDegree_eq_of_le_of_coeff_ne_zero hp (hpd.trans_ne hL)
-    refine ⟨by rw [natDegree_C_mul (inv_ne_zero hL), h], ?_⟩
-    exact monic_C_mul_of_mul_leadingCoeff_eq_one (by rw [leadingCoeff, h, hpd, inv_mul_cancel₀ hL])
-  have := (splits_of_monic_of_coeff_tendsto (g := fun M => C L⁻¹ * q M) (hn f hf hfd).2
-    (fun M => (hn _ (hq M) (hqd M)).2) (fun M => (hn _ (hq M) (hqd M)).1.trans (hn f hf hfd).1.symm)
-    (fun M => (hs M).C_mul L⁻¹)
-    (fun i => by simpa only [coeff_C_mul] using tendsto_const_nhds.mul (hc i))).C_mul L
-  rwa [← mul_assoc, ← C_mul, mul_inv_cancel₀ hL, C_1, one_mul] at this
-
 /-- The top homogeneous component of a nonzero real stable polynomial with
 nonnegative coefficients is real stable. -/
 theorem MvRealStable.homogeneousComponent_totalDegree_of_hasNonnegCoeffs
@@ -179,14 +163,12 @@ theorem MvRealStable.homogeneousComponent_totalDegree_of_hasNonnegCoeffs
     (MvPolynomial.homogeneousComponent_totalDegree_ne_zero _ hP) hb
   have hfd := MvPolynomial.IsHomogeneous.coeff_realAffineLineRestriction hH a b
   have hδ (M : ℕ) : (0 : ℝ) < 1 / ((M : ℝ) + 1) := by positivity
-  refine ⟨splits_of_coeff_tendsto_of_coeff_eq hL.ne'
-    (MvPolynomial.IsHomogeneous.natDegree_realAffineLineRestriction_le hH a b) hfd
+  refine ⟨splits_of_tendsto_coeff
     (fun M => natDegree_realAffineLineRestriction_homogeneousTopApproximation_le P _ a b)
-    (fun M => coeff_realAffineLineRestriction_homogeneousTopApproximation P _ a b)
-    (fun M => (MvRealStable.realAffineLineRestriction_splits_ne_zero
-      (MvRealStable.homogeneousTopApproximation hst (hδ M)) a b hb).1)
     (tendsto_coeff_realAffineLineRestriction_homogeneousTopApproximation P _
-      tendsto_one_div_add_atTop_nhds_zero_nat a b), fun h0 => ?_⟩
+      tendsto_one_div_add_atTop_nhds_zero_nat a b)
+    (.of_forall fun M => (MvRealStable.realAffineLineRestriction_splits_ne_zero
+      (MvRealStable.homogeneousTopApproximation hst (hδ M)) a b hb).1), fun h0 => ?_⟩
   rw [h0, coeff_zero] at hfd
   exact hL.ne hfd
 

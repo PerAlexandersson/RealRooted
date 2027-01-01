@@ -10,13 +10,10 @@ public import Mathlib.RingTheory.Polynomial.Wronskian
 public import RealRooted.AllCombo
 public import RealRooted.Basic.Coefficients
 public import RealRooted.Basic.ProperPosition
-import RealRooted.Interlacing.Multiplicity
 import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots
 import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real
-import RealRooted.ObreschkoffConverse.Converse
-import RealRooted.ObreschkoffConverse.Forward
-import RealRooted.Wronskian.Converse
-import RealRooted.Wronskian.WeakForward
+import RealRooted.HermiteBiehler.Forward
+import RealRooted.PFPolynomial.Closure
 
 /-!
 # Interlacing is closed under coefficientwise limits
@@ -27,16 +24,16 @@ nontrivial filter `l` to `f` and `g`.
 * `splits_of_tendsto_coeff`: if `p i` eventually splits, then `f` splits.
 * `allComboRealRooted_of_tendsto_coeff`: `AllComboRealRooted` passes to the limit.
 * `strictInterl_of_tendsto_coeff_of_hasPosLeadingCoeff`: if eventually `p i ≪ q i` with
-  positive leading coefficients, `f` and `g` have positive leading coefficients and
-  `deg g - deg f ∈ {0, 1}`, then `f ≪ g`.
+  positive leading coefficients and `f` and `g` have positive leading coefficients, then
+  `f ≪ g`.
 * `strictInterl_of_tendsto_coeff`: the same with eventually nonnegative coefficients of `p i`
   and `q i` and nonzero limits instead of the leading-coefficient hypotheses.
 
 The splitting half is `Polynomial.splits_of_tendsto_coeff` from
-`RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real`.  For the interlacing half,
-`AllComboRealRooted f g` and the converse of Hermite–Kakeya–Obreschkoff give one of the two orders,
-hence the multiplicity bound; the Wronskian `W(f, g)` is a limit of nonnegative Wronskians, so the
-Wronskian converse fixes the order `f ≪ g`.
+`RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real`.  The interlacing half is the
+Hermite–Biehler closure theorem `strictInterl_of_tendsto_coeff_of_hermiteBiehler` from
+`RealRooted.PFPolynomial.Closure`: each `q i + I p i` is upper-half-plane stable, and so is the
+limit `g + I f`.
 -/
 
 public section
@@ -108,8 +105,7 @@ theorem allComboRealRooted_of_tendsto_coeff [l.NeBot] {p q : ι → ℝ[X]} {f g
 
 /-- **Interlacing is closed under coefficientwise limits.** If eventually `p i ≪ q i` with
 positive leading coefficients, the families have uniformly bounded degree and converge
-coefficientwise to `f` and `g` with positive leading coefficients and
-`deg g - deg f ∈ {0, 1}`, then `f ≪ g`. -/
+coefficientwise to `f` and `g` with positive leading coefficients, then `f ≪ g`. -/
 theorem strictInterl_of_tendsto_coeff_of_hasPosLeadingCoeff [l.NeBot] {p q : ι → ℝ[X]}
     {f g : ℝ[X]} {N : ℕ}
     (hpdeg : ∀ i, (p i).natDegree ≤ N) (hqdeg : ∀ i, (q i).natDegree ≤ N)
@@ -118,22 +114,11 @@ theorem strictInterl_of_tendsto_coeff_of_hasPosLeadingCoeff [l.NeBot] {p q : ι 
     (hpq : ∀ᶠ i in l, StrictInterl (p i) (q i))
     (hppos : ∀ᶠ i in l, HasPosLeadingCoeff (p i))
     (hqpos : ∀ᶠ i in l, HasPosLeadingCoeff (q i))
-    (hf : HasPosLeadingCoeff f) (hg : HasPosLeadingCoeff g)
-    (hdeg : g.natDegree = f.natDegree ∨ g.natDegree = f.natDegree + 1) :
-    StrictInterl f g := by
-  have hall := allComboRealRooted_of_tendsto_coeff hpdeg hqdeg hp hq
-    (hpq.mono fun _ h => allComboRealRooted_of_strictInterl h)
-  have hfs := hall.left_splits
-  have hgs := hall.right_splits
-  have hmult : ∀ r, g.rootMultiplicity r ≤ f.rootMultiplicity r + 1 := fun r =>
-    (strictInterl_of_allComboRealRooted hf.ne_zero hfs hg.ne_zero hgs hall (by lia)).elim
-      (fun h => (h.rootMultiplicity_le_add_one r).1)
-      (fun h => (h.rootMultiplicity_le_add_one r).2)
-  have hW : ∀ t, 0 ≤ (wronskian f g).eval t := fun t =>
-    ge_of_tendsto (tendsto_eval_wronskian_of_tendsto_coeff hpdeg hqdeg hp hq t)
-      ((hpq.and (hppos.and hqpos)).mono fun _ h =>
-        wronskian_eval_nonneg_of_strictInterl h.2.2 h.2.1 h.1 t)
-  exact strictInterl_of_wronskian_eval_nonneg hg hf hgs hfs (by lia) (by lia) hmult hW
+    (hf : HasPosLeadingCoeff f) (hg : HasPosLeadingCoeff g) :
+    StrictInterl f g :=
+  strictInterl_of_tendsto_coeff_of_hermiteBiehler hpdeg hqdeg hp hq
+    ((hpq.and (hppos.and hqpos)).mono fun _ h => .inr (hermiteBiehlerForwardPos h.2.2 h.2.1 h.1))
+    hf hg
 
 /-- Nonnegative coefficients pass to coefficientwise limits. -/
 theorem hasNonnegCoeffs_of_tendsto_coeff [l.NeBot] {p : ι → ℝ[X]} {f : ℝ[X]}
@@ -144,21 +129,19 @@ theorem hasNonnegCoeffs_of_tendsto_coeff [l.NeBot] {p : ι → ℝ[X]} {f : ℝ[
 
 /-- **Interlacing is closed under coefficientwise limits** (nonnegative coefficients).  If
 eventually `p i ≪ q i` with nonnegative coefficients, the families have uniformly bounded
-degree and converge coefficientwise to nonzero `f` and `g` with `deg g - deg f ∈ {0, 1}`, then
-`f ≪ g`. -/
+degree and converge coefficientwise to nonzero `f` and `g`, then `f ≪ g`. -/
 theorem strictInterl_of_tendsto_coeff [l.NeBot] {p q : ι → ℝ[X]} {f g : ℝ[X]} {N : ℕ}
     (hpdeg : ∀ i, (p i).natDegree ≤ N) (hqdeg : ∀ i, (q i).natDegree ≤ N)
     (hp : ∀ k, Tendsto (fun i => (p i).coeff k) l (𝓝 (f.coeff k)))
     (hq : ∀ k, Tendsto (fun i => (q i).coeff k) l (𝓝 (g.coeff k)))
     (hpq : ∀ᶠ i in l, StrictInterl (p i) (q i))
     (hpnn : ∀ᶠ i in l, HasNonnegCoeffs (p i)) (hqnn : ∀ᶠ i in l, HasNonnegCoeffs (q i))
-    (hf : f ≠ 0) (hg : g ≠ 0)
-    (hdeg : g.natDegree = f.natDegree ∨ g.natDegree = f.natDegree + 1) :
+    (hf : f ≠ 0) (hg : g ≠ 0) :
     StrictInterl f g :=
   strictInterl_of_tendsto_coeff_of_hasPosLeadingCoeff hpdeg hqdeg hp hq hpq
     ((hpq.and hpnn).mono fun _ h => h.2.pos_leadingCoeff h.1.1.1)
     ((hpq.and hqnn).mono fun _ h => h.2.pos_leadingCoeff h.1.2.1.1)
     ((hasNonnegCoeffs_of_tendsto_coeff hp hpnn).pos_leadingCoeff hf)
-    ((hasNonnegCoeffs_of_tendsto_coeff hq hqnn).pos_leadingCoeff hg) hdeg
+    ((hasNonnegCoeffs_of_tendsto_coeff hq hqnn).pos_leadingCoeff hg)
 
 end RealRooted.BalancedArrays
