@@ -221,17 +221,12 @@ with affine coefficients in the row index. -/
 multiplicity. -/
 private lemma effectiveConstant_nonneg (A R n : ℕ) (hR : 0 < R) :
     0 ≤ (A : ℝ) - n + R * (MaWang.affineEndpointMultiplicity R A n : ℝ) := by
-  by_cases hAn : A ≤ n
-  · have hceil : n - A ≤ R * MaWang.affineEndpointMultiplicity R A n := by
-      exact (ceilDiv_le_iff_le_mul hR).mp le_rfl
-    have hcast : ((n - A : ℕ) : ℝ) = (n : ℝ) - A := Nat.cast_sub hAn
-    have hceil' : (n : ℝ) - A ≤
-        R * (MaWang.affineEndpointMultiplicity R A n : ℝ) := by
-      rw [← hcast]
-      exact_mod_cast hceil
-    linarith
-  · have hnA : (n : ℝ) < A := by exact_mod_cast Nat.lt_of_not_ge hAn
-    positivity
+  have hceil : n - A ≤ R * MaWang.affineEndpointMultiplicity R A n :=
+    (ceilDiv_le_iff_le_mul hR).mp le_rfl
+  have hle : n ≤ R * MaWang.affineEndpointMultiplicity R A n + A := by lia
+  have hle' : (n : ℝ) ≤ R * (MaWang.affineEndpointMultiplicity R A n : ℝ) + A := by
+    exact_mod_cast hle
+  linarith
 
 /-- Vanishing of the effective constant coefficient is the divisibility
 threshold at which the zero multiplicity grows. -/

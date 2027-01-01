@@ -361,17 +361,14 @@ lemma eigen_unique (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) (G₁ G₂ : ℝ[X
 `1 - X`. -/
 lemma eigen_one_form (n : ℕ) (hn : n ≠ 0) (G : ℝ[X]) (hd : G.natDegree ≤ n)
     (hG : bernOp n G = (1 : ℝ) • G) (h1 : G.eval 1 = 0) : G = C (G.coeff 0) * (1 - X) := by
-  have hle : G.natDegree ≤ 1 := by
-    by_cases hG0 : G = 0
-    · simp [hG0]
-    · exact mu_eq_one_iff n _ hd (mu_natDegree_of_eigen n hn G 1 hG0 hG)
-  have hform := eq_X_add_C_of_natDegree_le_one hle
-  have : G.coeff 1 = -G.coeff 0 := by
-    rw [hform] at h1
-    simp at h1
-    linarith
-  calc G = C (G.coeff 1) * X + C (G.coeff 0) := hform
-    _ = C (G.coeff 0) * (1 - X) := by rw [this, map_neg]; ring
+  rcases eq_or_ne G 0 with rfl | hG0
+  · simp
+  have hform := eq_X_add_C_of_natDegree_le_one
+    (mu_eq_one_iff n _ hd (mu_natDegree_of_eigen n hn G 1 hG0 hG))
+  have h2 : G.coeff 1 + G.coeff 0 = 0 := by simpa using (congrArg (eval 1) hform).symm.trans h1
+  conv_lhs => rw [hform]
+  rw [eq_neg_of_add_eq_zero_left h2, map_neg]
+  ring
 
 
 end Kostov

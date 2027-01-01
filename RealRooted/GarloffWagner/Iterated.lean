@@ -297,16 +297,13 @@ theorem divFactorialShift_splits_of_splits {f : ℝ[X]} (hf0 : f ≠ 0) (hfs : f
 theorem divFactorialShift_factor_strictInterl_of_splits {k : ℕ} {u : ℝ} {f : ℝ[X]}
     (hf0 : f ≠ 0) (hfs : f.Splits) :
     StrictInterl (divFactorialShift k f) (divFactorialShift k ((X - C u) * f)) := by
-  have hF0 : divFactorialShift (k + 1) f ≠ 0 := (divFactorialShift_ne_zero_iff (k + 1) f).2 hf0
-  have hFs : (divFactorialShift (k + 1) f).Splits :=
-    divFactorialShift_splits_of_splits hf0 hfs (k + 1)
   have hdeg : 1 ≤ (divFactorialShift (k + 1) f).natDegree := by
     rw [natDegree_divFactorialShift (k + 1) hf0]
     lia
-  simpa only [derivative_divFactorialShift_succ,
-    divFactorialShift_X_sub_C_mul_eq_tDeriv] using
-    derivative_strictInterl_tDeriv_of_splits
-      (eps := u) (p := divFactorialShift (k + 1) f) hF0 hFs hdeg
+  simpa only [derivative_divFactorialShift_succ, divFactorialShift_X_sub_C_mul_eq_tDeriv] using
+    derivative_strictInterl_tDeriv_of_splits (eps := u)
+      ((divFactorialShift_ne_zero_iff (k + 1) f).2 hf0)
+      (divFactorialShift_splits_of_splits hf0 hfs (k + 1)) hdeg
 
 /-- Garloff--Wagner, Theorem 11(b), zero-aware PF-cone form: `J^k L` preserves
 PF polynomials. -/

@@ -255,15 +255,10 @@ theorem disjoint_nonNestingPlacementsWithoutBottomRow_withBottomRow
     (n i : ℕ) :
     Disjoint (nonNestingPlacementsWithoutBottomRow n i)
       (nonNestingPlacementsWithBottomRow n i) := by
-  classical
-  rw [Finset.disjoint_left]
-  intro P hP hbottom
-  rw [mem_nonNestingPlacementsWithoutBottomRow] at hP
-  rw [mem_nonNestingPlacementsWithBottomRow] at hbottom
-  rcases hbottom.2 with ⟨a, ha, haP⟩
-  have hrow : a.1 = i := (mem_bottomRowCells.mp ha).1
-  have hcell : (i, a.2) = a := by ext <;> simp [hrow]
-  exact hP.2 a.2 (by simpa [hcell] using haP)
+  refine Finset.disjoint_left.2 fun P hP hbottom => ?_
+  obtain ⟨-, ⟨r, c⟩, ha, haP⟩ := mem_nonNestingPlacementsWithBottomRow.1 hbottom
+  obtain rfl : r = i := (mem_bottomRowCells.mp ha).1
+  exact (mem_nonNestingPlacementsWithoutBottomRow.1 hP).2 c haP
 
 /-- Valid placements in `mu_{n,i+1}` split into no-bottom-row placements and
 placements with a bottom-row rook. -/

@@ -51,13 +51,11 @@ theorem eq_comp_affine_of_identity {P : ℕ → ℝ[X]} {s u v a b : ℝ}
   have hm (f : PowerSeries ℝ[X]) : PowerSeries.mk (fun n => PowerSeries.coeff n f) = f := by
     ext n
     simp
-  have he : P = fun n => (polynomial s u v n).comp (C a * X + C b) :=
-    BrandenLeite.eq_of_mk_mul_mk_eq_mk
-      (D := fun n => PowerSeries.coeff n (affineDenominator s a b))
-      (E := fun n => PowerSeries.coeff n (numerator u v))
-      (by simp [affineDenominator]) (by simpa only [hm] using h)
-      (by simpa only [hm] using affineDenominator_mul_mk s u v a b)
-  exact fun n => congrFun he n
+  exact congrFun (BrandenLeite.eq_of_mk_mul_mk_eq_mk
+    (D := fun n => PowerSeries.coeff n (affineDenominator s a b))
+    (E := fun n => PowerSeries.coeff n (numerator u v))
+    (by simp [affineDenominator]) (by simpa only [hm] using h)
+    (by simpa only [hm] using affineDenominator_mul_mk s u v a b))
 
 /-- The affine identity gate gives the sharp splitting criterion for the input family. -/
 theorem forall_splits_iff_of_affine_identity {P : ℕ → ℝ[X]} {s u v a b : ℝ}

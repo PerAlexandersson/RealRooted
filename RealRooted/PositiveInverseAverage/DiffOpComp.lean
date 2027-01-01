@@ -45,16 +45,13 @@ private theorem sum_range_iterate_derivative {p : ℝ[X]} {N M : ℕ} (hN : p.na
 theorem diffOp_apply_of_natDegree_lt (F : PowerSeries ℝ) {p : ℝ[X]} {N : ℕ}
     (hN : p.natDegree < N) :
     diffOp F p = ∑ k ∈ range N, C (PowerSeries.coeff k F) * derivative^[k] p := by
-  conv_lhs => rw [p.as_sum_range_C_mul_X_pow' hN]
-  conv_rhs => rw [p.as_sum_range_C_mul_X_pow' hN]
+  rw [p.as_sum_range_C_mul_X_pow' hN]
   simp only [map_sum, linearMap_C_mul, diffOp_X_pow, iterate_derivative_sum,
     iterate_derivative_C_mul, mul_sum]
-  rw [sum_comm]
-  refine sum_congr rfl fun i hi => ?_
+  refine (sum_congr rfl fun i hi => ?_).trans sum_comm
   rw [diffOpRow, ← sum_range_iterate_derivative (p := X ^ i) (N := i + 1) (by simp)
     (by simpa using hi), mul_sum]
-  refine sum_congr rfl fun k _ => ?_
-  ring
+  exact sum_congr rfl fun k _ => mul_left_comm _ _ _
 
 /-- `F(D)` never increases the degree. -/
 theorem natDegree_diffOp_le (F : PowerSeries ℝ) (p : ℝ[X]) :

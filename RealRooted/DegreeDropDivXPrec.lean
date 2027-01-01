@@ -69,13 +69,10 @@ lemma divX_roots_eq_dropLast_of_coeff_zero {g : ℝ[X]} {rs : List ℝ}
     (hrs_ne : rs ≠ [])
     (hlast : rs.getLast hrs_ne = 0) :
     (↑(rs.dropLast) : Multiset ℝ) = g.divX.roots := by
-  apply (Multiset.cons_inj_right (0 : ℝ)).mp
+  refine (Multiset.cons_inj_right (0 : ℝ)).mp ?_
   rw [← roots_eq_zero_cons_divX_of_coeff_zero hg hg0, ← hrs_eq]
-  conv_rhs => rw [← List.dropLast_append_getLast hrs_ne]
-  rw [hlast]
-  apply Multiset.coe_eq_coe.mpr
-  exact (List.perm_append_comm : ([(0 : ℝ)] ++ rs.dropLast).Perm
-    (rs.dropLast ++ [(0 : ℝ)]))
+  conv_rhs => rw [← List.dropLast_append_getLast hrs_ne, hlast]
+  exact Multiset.coe_eq_coe.mpr (List.perm_append_singleton _ _).symm
 
 /-- Root-count form of `divX_roots_eq_dropLast_of_coeff_zero`. -/
 lemma divX_rootCount_eq_length_pred_of_coeff_zero {g : ℝ[X]} {rs : List ℝ}

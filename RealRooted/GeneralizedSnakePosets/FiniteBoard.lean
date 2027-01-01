@@ -227,15 +227,10 @@ theorem disjoint_nonNestingPlacementsWithoutRow_withRow
     (B : FiniteSkewBoard) (row : ℕ) :
     Disjoint (B.nonNestingPlacementsWithoutRow row)
       (B.nonNestingPlacementsWithRow row) := by
-  classical
-  rw [Finset.disjoint_left]
-  intro P hfree hrow
-  rw [mem_nonNestingPlacementsWithoutRow] at hfree
-  rw [mem_nonNestingPlacementsWithRow] at hrow
-  rcases hrow.2 with ⟨a, ha, haP⟩
-  have hrow_eq : a.1 = row := (mem_rowCells.mp ha).2
-  have hcell : (row, a.2) = a := by ext <;> simp [hrow_eq]
-  exact hfree.2 a.2 (by simpa [hcell] using haP)
+  refine Finset.disjoint_left.2 fun P hfree hrow => ?_
+  obtain ⟨-, ⟨r, c⟩, ha, haP⟩ := mem_nonNestingPlacementsWithRow.1 hrow
+  obtain rfl : r = row := (mem_rowCells.mp ha).2
+  exact (mem_nonNestingPlacementsWithoutRow.1 hfree).2 c haP
 
 /-- Every placement either avoids a fixed row or uses a cell in that row. -/
 theorem union_nonNestingPlacementsWithoutRow_withRow
@@ -297,15 +292,10 @@ theorem disjoint_nonNestingPlacementsWithoutCol_withCol
     (B : FiniteSkewBoard) (col : ℕ) :
     Disjoint (B.nonNestingPlacementsWithoutCol col)
       (B.nonNestingPlacementsWithCol col) := by
-  classical
-  rw [Finset.disjoint_left]
-  intro P hfree hcol
-  rw [mem_nonNestingPlacementsWithoutCol] at hfree
-  rw [mem_nonNestingPlacementsWithCol] at hcol
-  rcases hcol.2 with ⟨a, ha, haP⟩
-  have hcol_eq : a.2 = col := (mem_colCells.mp ha).2
-  have hcell : (a.1, col) = a := by ext <;> simp [hcol_eq]
-  exact hfree.2 a.1 (by simpa [hcell] using haP)
+  refine Finset.disjoint_left.2 fun P hfree hcol => ?_
+  obtain ⟨-, ⟨r, c⟩, ha, haP⟩ := mem_nonNestingPlacementsWithCol.1 hcol
+  obtain rfl : c = col := (mem_colCells.mp ha).2
+  exact (mem_nonNestingPlacementsWithoutCol.1 hfree).2 r haP
 
 /-- Every placement either avoids a fixed column or uses a cell in that
 column. -/

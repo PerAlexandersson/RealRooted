@@ -169,11 +169,8 @@ lemma eigenvalue_eq_of_positive_right_left_eigenvectors
   have h_dot_pos : 0 < u ⬝ᵥ v :=
     dotProduct_pos_of_pos_of_nonneg_ne_zero hu_pos (fun i => (hv_pos i).le)
       (Pi.ne_zero_of_pos hv_pos)
-  apply (mul_left_inj' h_dot_pos.ne').mp
-  calc
-    r * (u ⬝ᵥ v) = u ⬝ᵥ (A *ᵥ v) := by simp [hv_eig, dotProduct_smul, smul_eq_mul]
-    _ = (u ᵥ* A) ⬝ᵥ v := by simpa using dotProduct_mulVec u A v
-    _ = s * (u ⬝ᵥ v) := by simp [hu_left_eig, smul_dotProduct, smul_eq_mul]
+  refine smul_left_injective ℝ h_dot_pos.ne' ?_
+  simpa only [hv_eig, hu_left_eig, dotProduct_smul, smul_dotProduct] using dotProduct_mulVec u A v
 
 omit [DecidableEq n] in
 open scoped Classical in
@@ -357,12 +354,9 @@ lemma eigenvector_norm_pos_of_primitive_and_norm_eq_perron_root
     {x : n → ℂ} (hx_ne_zero : x ≠ 0) (_ : (A.map (algebraMap ℝ ℂ)) *ᵥ x = μ • x)
     (h_x_abs_eig : A *ᵥ (fun i => ‖x i‖) = (perronRoot A) • (fun i => ‖x i‖)) :
     ∀ i, 0 < ‖x i‖ := by
-  have h_x_abs_ne_zero : (fun j => ‖x j‖) ≠ 0 := normFun_complex_ne_zero_of_ne_zero hx_ne_zero
-  have h_x_abs_nonneg : ∀ j, 0 ≤ ‖x j‖ := fun j => norm_nonneg _
-  have h_r_pos : 0 < perronRoot A :=
-    perronRoot_pos_of_irreducible (Matrix.IsPrimitive.isIrreducible hA_prim) hA_nonneg
-  exact eigenvector_of_primitive_is_positive hA_prim h_r_pos h_x_abs_eig h_x_abs_nonneg
-    h_x_abs_ne_zero
+  exact eigenvector_of_primitive_is_positive hA_prim
+    (perronRoot_pos_of_irreducible (Matrix.IsPrimitive.isIrreducible hA_prim) hA_nonneg)
+    h_x_abs_eig (fun j => norm_nonneg _) (normFun_complex_ne_zero_of_ne_zero hx_ne_zero)
 
 omit [Nonempty n] in
 /-- The norm of a matrix-vector product equals the perron root to the kth power times the norm of
