@@ -151,15 +151,11 @@ or split over the reals. No leading-sign hypothesis is needed. -/
 theorem IsUpperHalfPlaneStable.left_eq_zero_or_splits {f g : ℝ[X]}
     (hstab : IsUpperHalfPlaneStable (hermiteBiehlerPolynomial f g)) :
     f = 0 ∨ f.Splits := by
-  by_cases hf : f = 0
-  · exact Or.inl hf
-  · right
-    apply Polynomial.splits_of_all_roots_real
-    intro z hz
-    by_contra him
-    rcases lt_or_gt_of_ne him with hlt | hgt
-    · exact no_upper_root_left_of_stable_of_ne_zero hstab hf
-        (by simpa using hlt) (complexify_conj_root hz)
-    · exact no_upper_root_left_of_stable_of_ne_zero hstab hf hgt hz
+  refine (eq_or_ne f 0).imp_right fun hf => Polynomial.splits_of_all_roots_real fun z hz => ?_
+  by_contra him
+  exact (lt_or_gt_of_ne him).elim
+    (fun hlt => no_upper_root_left_of_stable_of_ne_zero hstab hf (by simpa using hlt)
+      (complexify_conj_root hz))
+    fun hgt => no_upper_root_left_of_stable_of_ne_zero hstab hf hgt hz
 
 end RealRooted

@@ -348,15 +348,12 @@ theorem IsNonNestingPlacement.mem_orderedKSubsetPairs_fullStaircasePlacementOrde
     {n k : ℕ} {P : Finset (ℕ × ℕ)}
     (hP : (truncatedStaircase n n).IsNonNestingPlacement P) (hcard : P.card = k) :
     fullStaircasePlacementOrderedPair n P ∈ Finset.orderedKSubsetPairs n k := by
-  classical
-  rw [fullStaircasePlacementOrderedPair, Finset.mem_orderedKSubsetPairs]
-  refine ⟨hP.fullStaircaseReflectedPairRows_subset_range, ?_,
-    hP.fullStaircaseReflectedPairColumns_subset_range, ?_, ?_⟩
-  · rw [hP.fullStaircaseReflectedPairRows_card, hcard]
-  · rw [hP.fullStaircaseReflectedPairColumns_card, hcard]
-  · rw [hP.fullStaircaseReflectedPairRows_sort,
-      hP.fullStaircaseReflectedPairColumns_sort]
-    exact hP.fullStaircaseReflectedLists_forall₂_le
+  rw [fullStaircasePlacementOrderedPair, Finset.mem_orderedKSubsetPairs,
+    hP.fullStaircaseReflectedPairRows_sort, hP.fullStaircaseReflectedPairColumns_sort,
+    hP.fullStaircaseReflectedPairRows_card, hP.fullStaircaseReflectedPairColumns_card, hcard]
+  exact ⟨hP.fullStaircaseReflectedPairRows_subset_range, rfl,
+    hP.fullStaircaseReflectedPairColumns_subset_range, rfl,
+    hP.fullStaircaseReflectedLists_forall₂_le⟩
 
 private theorem orderedSubsetPairFullStaircasePlacement_list_nodup
     (n : ℕ) {A B : Finset ℕ} (hcard : A.card = B.card) :

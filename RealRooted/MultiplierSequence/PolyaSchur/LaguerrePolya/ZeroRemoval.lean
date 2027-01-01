@@ -128,11 +128,8 @@ theorem IsLaguerrePolya.exists_eq_sub_pow_mul {f : ℂ → ℂ}
   obtain ⟨x, _, hx⟩ := hf.exists_pos_ne_zero_ofReal hne
   obtain ⟨g, hg, hgr, _, hfg⟩ := hf.orderLE.exists_eq_sub_pow_mul
     hf.differentiable ⟨(x : ℂ), hx⟩ (r : ℂ)
-  have hprod : IsLaguerrePolya
-      (fun z => aeval z ((X - C r) ^ analyticOrderNatAt f (r : ℂ)) * g z) := by
-    simpa only [map_pow, map_sub, aeval_X, aeval_C, coe_algebraMap] using
-      (funext hfg ▸ hf)
-  exact ⟨g, hprod.of_aeval_mul ((Splits.X_sub_C r).pow _)
+  refine ⟨g, .of_aeval_mul ?_ ((Splits.X_sub_C r).pow (analyticOrderNatAt f r))
     (pow_ne_zero _ (X_sub_C_ne_zero r)) hg, hgr, hfg⟩
+  simpa only [map_pow, map_sub, aeval_X, aeval_C, coe_algebraMap] using (funext hfg ▸ hf)
 
 end RealRooted

@@ -128,13 +128,9 @@ end IsTP2
 lemma IsTotallyNonnegRect.isTP2 {ι κ : Type*} [PartialOrder ι] [PartialOrder κ]
     {M : Matrix ι κ ℝ} (hM : M.IsTotallyNonnegRect) : M.IsTP2 := by
   refine ⟨hM.nonneg, fun i₁ i₂ j₁ j₂ hi hj => ?_⟩
-  have hrows : StrictMono ![i₁, i₂] := by
-    intro a b hab
-    fin_cases a <;> fin_cases b <;> simp_all
-  have hcols : StrictMono ![j₁, j₂] := by
-    intro a b hab
-    fin_cases a <;> fin_cases b <;> simp_all
-  have hminor := hM hrows hcols
+  have hminor := hM (rows := ![i₁, i₂]) (cols := ![j₁, j₂])
+    (Fin.strictMono_iff_lt_succ.2 (by simpa [Fin.forall_fin_one]))
+    (Fin.strictMono_iff_lt_succ.2 (by simpa [Fin.forall_fin_one]))
   simp only [Matrix.det_fin_two, Matrix.submatrix_apply, Matrix.cons_val_zero,
     Matrix.cons_val_one] at hminor
   linarith
@@ -233,15 +229,10 @@ theorem IsTP2.map_interlacingSeq
     {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
     (hA : A.IsTP2) (fs : List ℝ[X])
     (hfs_len : fs.length = n) (hfs : IsInterlacingSeqNonneg fs) :
-    IsInterlacingSeqNonneg ((tnnMatrixAction A fs).filter (· ≠ 0)) := by
-  change IsInterlacingSeqNonneg
-    ((matPolyAction (constantPolynomialMatrix A) fs).filter (· ≠ 0))
-  exact matrix_preserves_interlacing_seq0_filter_ne_zero_of_2x2
-    (n := n) (G := constantPolynomialMatrix A)
-    (hG_rect := constantPolynomialMatrix_rect A)
-    (hG_nonneg := constantPolynomialMatrix_nonneg_of_nonneg hA.nonneg)
-    (hG_affine := hA.constantPolynomialMatrix_has2x2)
-    fs hfs_len hfs
+    IsInterlacingSeqNonneg ((tnnMatrixAction A fs).filter (· ≠ 0)) :=
+  matrix_preserves_interlacing_seq0_filter_ne_zero_of_2x2 (constantPolynomialMatrix A)
+    (constantPolynomialMatrix_rect A) (constantPolynomialMatrix_nonneg_of_nonneg hA.nonneg)
+    hA.constantPolynomialMatrix_has2x2 fs hfs_len hfs
 
 /-- A rectangular totally nonnegative constant matrix sends a strict
 nonnegative interlacing sequence to a weak zero-aware one, in row order. -/

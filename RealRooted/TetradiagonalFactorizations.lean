@@ -115,11 +115,8 @@ theorem IsPositivePivotReconstruction.exists_factorization_iff
         Matrix.threeBidiagonalProduction (fun _ => 1) a (fun _ => 1) b u (fun _ => 1) N) ↔
       CanonicalLowerSplitSucceeds ell m := by
   rw [canonicalLowerSplitSucceeds_iff hm]
-  constructor
-  · rintro ⟨a, b, ha, hb, he⟩
-    exact ⟨a, b, (h.matrix_eq_iff_split ha hb).mp he⟩
-  · rintro ⟨a, b, hab⟩
-    exact ⟨a, b, hab.1, hab.2.1, (h.matrix_eq_iff_split hab.1 hab.2.1).mpr hab⟩
+  exact ⟨fun ⟨a, b, ha, hb, he⟩ => ⟨a, b, (h.matrix_eq_iff_split ha hb).mp he⟩,
+    fun ⟨a, b, hab⟩ => ⟨a, b, hab.1, hab.2.1, (h.matrix_eq_iff_split hab.1 hab.2.1).mpr hab⟩⟩
 
 /-- A compatible unit-lower-lower-upper factorization recovers the unique
 positive-pivot elimination. The recovered second lower band is zero at index zero. -/

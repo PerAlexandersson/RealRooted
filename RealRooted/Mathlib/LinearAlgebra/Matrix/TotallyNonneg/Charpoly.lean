@@ -41,15 +41,8 @@ lemma IsTotallyNonneg.principalMinor_nonneg {A : Matrix m m ℝ}
     (hA : A.IsTotallyNonneg) (s : Finset m) :
     0 ≤ (A.submatrix (Subtype.val : s → m) (Subtype.val : s → m)).det := by
   classical
-  calc (0 : ℝ)
-      ≤ (A.submatrix (⇑(s.orderEmbOfFin rfl)) (⇑(s.orderEmbOfFin rfl))).det :=
-        hA (s.orderEmbOfFin rfl).strictMono (s.orderEmbOfFin rfl).strictMono
-    _ = ((A.submatrix (Subtype.val : s → m) Subtype.val).submatrix
-          (⇑(s.orderIsoOfFin rfl).toEquiv) (⇑(s.orderIsoOfFin rfl).toEquiv)).det := by
-        rw [submatrix_submatrix]
-        congr 1
-    _ = (A.submatrix (Subtype.val : s → m) Subtype.val).det :=
-        det_submatrix_equiv_self _ _
+  rw [← det_submatrix_equiv_self (s.orderIsoOfFin rfl).toEquiv, submatrix_submatrix]
+  exact hA (s.orderEmbOfFin rfl).strictMono (s.orderEmbOfFin rfl).strictMono
 
 /-- The characteristic polynomial of a totally nonnegative matrix does not
 vanish at negative arguments. -/
@@ -89,15 +82,9 @@ strictly positive. -/
 theorem IsTotallyNonneg.pos_of_isRoot_charpoly_of_det_ne_zero
     {A : Matrix m m ℝ} (hA : A.IsTotallyNonneg) (hdet : A.det ≠ 0)
     {t : ℝ} (h : A.charpoly.IsRoot t) : 0 < t := by
-  have htNonneg : 0 ≤ t := hA.nonneg_of_isRoot_charpoly h
-  have htNe : t ≠ 0 := by
-    intro htZero
-    subst t
-    have hcoeff : A.charpoly.coeff 0 = 0 := by
-      rw [Polynomial.coeff_zero_eq_eval_zero]
-      exact h.eq_zero
-    apply hdet
-    rw [Matrix.det_eq_sign_charpoly_coeff, hcoeff, mul_zero]
-  exact lt_of_le_of_ne htNonneg htNe.symm
+  refine (hA.nonneg_of_isRoot_charpoly h).lt_of_ne' ?_
+  rintro rfl
+  apply hdet
+  rw [Matrix.det_eq_sign_charpoly_coeff, Polynomial.coeff_zero_eq_eval_zero, h.eq_zero, mul_zero]
 
 end Matrix

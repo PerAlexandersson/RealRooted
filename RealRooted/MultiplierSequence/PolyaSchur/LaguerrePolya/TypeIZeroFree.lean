@@ -51,15 +51,10 @@ theorem IsLaguerrePolyaTypeI.deriv {f : ℂ → ℂ} (hf : IsLaguerrePolyaTypeI 
 theorem IsLaguerrePolyaTypeI.re_nonneg {f : ℂ → ℂ} (hf : IsLaguerrePolyaTypeI f)
     {x : ℝ} (hx : 0 ≤ x) : 0 ≤ (f (x : ℂ)).re := by
   obtain ⟨p, hp, hlim⟩ := hf
-  have ht := (Complex.continuous_re.tendsto _).comp
-    (hlim.tendstoLocallyUniformlyOn.tendsto_at (Set.mem_univ (x : ℂ)))
-  apply ge_of_tendsto ht
-  filter_upwards [] with n
-  have hre : ((p n).map Complex.ofRealHom |>.eval (x : ℂ)).re = (p n).eval x := by
-    rw [Polynomial.eval_map, show (x : ℂ) = Complex.ofRealHom x from rfl,
-      Polynomial.eval₂_at_apply]
-    rfl
-  simp only [Function.comp_apply, hre]
+  refine ge_of_tendsto ((Complex.continuous_re.tendsto _).comp
+    (hlim.tendstoLocallyUniformlyOn.tendsto_at (Set.mem_univ (x : ℂ)))) (.of_forall fun n => ?_)
+  simp only [Function.comp_apply, Polynomial.eval_map, ← Complex.ofRealHom_eq_coe,
+    Polynomial.eval₂_at_apply]
   exact (hp n).hasNonnegCoeffs.eval_nonneg hx
 
 /-- A zero-free Type-I Laguerre–Pólya function is a positive real multiple of

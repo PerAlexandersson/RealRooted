@@ -105,12 +105,9 @@ theorem IsLowerTriangular.det_submatrix_eq_mul_of_lt_succ {ι R : Type*} [Linear
     (M.submatrix rows cols).det =
       (M.submatrix (rows ∘ Fin.castAdd (m + 1)) (cols ∘ Fin.castAdd (m + 1))).det *
         (M.submatrix (rows ∘ Fin.natAdd (l + 1)) (cols ∘ Fin.natAdd (l + 1))).det := by
-  refine hM.det_submatrix_eq_mul_of_cut fun i j ↦ ?_
-  have hi : Fin.castAdd (m + 1) i ≤ (⟨l, by lia⟩ : Fin ((l + 1) + (m + 1))) := by
-    change i.1 ≤ l; lia
-  have hj : (⟨l + 1, by lia⟩ : Fin ((l + 1) + (m + 1))) ≤ Fin.natAdd (l + 1) j := by
-    change l + 1 ≤ l + 1 + j.1; lia
-  exact lt_of_le_of_lt (hrows.monotone hi) (lt_of_lt_of_le hcut (hcols.monotone hj))
+  exact hM.det_submatrix_eq_mul_of_cut fun i j ↦
+    (hrows.monotone (Fin.le_def.2 (Nat.le_of_lt_succ i.2))).trans_lt
+      (hcut.trans_le (hcols.monotone (Fin.le_def.2 (Nat.le_add_right _ _))))
 
 end ZeroCutFactorization
 

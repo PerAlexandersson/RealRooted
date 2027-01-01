@@ -462,12 +462,9 @@ theorem IsRayleigh.eval_coordinateWronskian_sum_pderiv_nonneg
     0 ≤ eval x
       (coordinateWronskian
         (∑ j : ι, C (b j) * pderiv (f j) P) P i) := by
-  classical
   rw [coordinateWronskian_sum_pderiv_left, map_sum]
-  apply Finset.sum_nonneg
-  intro j hj
-  rw [eval_mul, eval_C]
-  exact mul_nonneg (hb j) (hP i (f j) x)
+  exact Finset.sum_nonneg fun j _ => by
+    simpa using mul_nonneg (hb j) (hP i (f j) x)
 
 end
 
