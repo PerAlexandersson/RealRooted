@@ -58,15 +58,11 @@ theorem exists_roots_of_strictAnti_alternating {p : Polynomial ℝ} {J : Set ℝ
     (s : Fin (K + 1) → ℝ) (hs : StrictAnti s) (hmem : ∀ j, s j ∈ J)
     (hsign : ∀ j, 0 < (-1 : ℝ) ^ (L + (j.val : ℤ)) * p.eval (s j)) :
     ∃ r : Finset ℝ, r.card = K ∧ ∀ z ∈ r, z ∈ J ∧ p.IsRoot z := by
-  classical
-  let x : Fin (K + 1) → ℝ := fun i ↦ s i.rev
   obtain ⟨r, hrmono, hr⟩ := Polynomial.exists_ordered_roots_of_strict_sign_changes
-    x (fun _ _ hij ↦ hs (Fin.rev_strictAnti hij)) (eval_mul_eval_rev_neg s hsign)
-  refine ⟨Finset.univ.image r, ?_, ?_⟩
-  · simpa using Finset.card_image_of_injective (s := Finset.univ) hrmono.injective
-  · intro z hz
-    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hz
-    exact ⟨hJ.out (hmem _) (hmem _) ⟨(hr i).1.le, (hr i).2.1.le⟩, (hr i).2.2⟩
+    (fun i ↦ s i.rev) (fun _ _ hij ↦ hs (Fin.rev_strictAnti hij)) (eval_mul_eval_rev_neg s hsign)
+  refine ⟨.image r .univ, by simp [Finset.card_image_of_injective _ hrmono.injective],
+    Finset.forall_mem_image.2 fun i _ ↦ ?_⟩
+  exact ⟨hJ.out (hmem _) (hmem _) ⟨(hr i).1.le, (hr i).2.1.le⟩, (hr i).2.2⟩
 
 /-- An increasing alternating grid closes the degree bound and localizes every root
 to any order-connected region containing the grid. -/

@@ -191,14 +191,11 @@ theorem factor_isLowerTriangular
   intro i j hij
   by_cases hi : i < s
   · simp [factor_apply_prefix q n s i j hi, hij.ne]
-  by_cases hj : j < s
-  · exact prefixIdentity_apply_cross _ (not_lt.mp hi) hj
+  by_cases hjn : j ≤ s + n
+  · exact (factor_apply_active q n s i j (by lia) (by lia) (by lia) hjn).trans (hq (by lia))
   by_cases hin : i ≤ s + n
-  · by_cases hjn : j ≤ s + n
-    · rw [factor_apply_active q n s i j (not_lt.mp hi) hin (not_lt.mp hj) hjn]
-      exact hq (by lia)
-    · exact factor_apply_active_tail q n s i j (not_lt.mp hi) hin (not_le.mp hjn)
-  · simp [factor_apply_tail q n s i j (not_le.mp hin), hij.ne]
+  · exact factor_apply_active_tail q n s i j (by lia) hin (by lia)
+  · simp [factor_apply_tail q n s i j (by lia), hij.ne]
 
 /-- The right-associated product of `len` consecutive shifted copies of `Q_n`,
 starting at position `s`. -/

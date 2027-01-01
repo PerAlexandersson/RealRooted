@@ -261,12 +261,8 @@ theorem exists_toFinset_eq_Icc_of_zero_notMem {a : List ℕ}
     ∃ M, (a.take k ++ (a.drop (k + 1)).map (· - 1)).toFinset = Finset.Icc 1 M ∧
       a[k] ≤ M + 1 := by
   obtain ⟨hc, ⟨p, hP, hcp⟩, ⟨q, l, hQ, hq, hql⟩⟩ := chain_split_getElem h h1 hk
-  have key := mem_E (P := a.take k) hc hQ hq
-  have h0' := fun hh => h0 ((key 0).2 hh)
-  simp only [hP] at h0'
-  refine ⟨max p (l - 1), ?_, by lia⟩
-  ext v
-  rw [List.mem_toFinset, Finset.mem_Icc, key, hP]
+  refine ⟨max p (l - 1), Finset.ext fun v ↦ ?_, by lia⟩
+  simp only [List.mem_toFinset, Finset.mem_Icc, mem_E (P := a.take k) hc hQ hq, hP] at h0 ⊢
   lia
 
 /-- C7(iii). -/

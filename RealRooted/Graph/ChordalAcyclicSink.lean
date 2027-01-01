@@ -828,13 +828,9 @@ theorem extendOrientation_sinks_of_fullCut {m : ℕ}
     (P.extendOrientation O cut).sinks =
       (O.sinks.filter fun x ↦ x ∉ P.lastEarlierNeighbors).map
         Fin.castSuccEmb ∪ {Fin.last m} := by
-  classical
   ext v
-  refine Fin.lastCases ?_ (fun x ↦ ?_) v
-  · simp [Orientation.mem_sinks,
-      P.extendOrientation_isSink_last O cut, hfull]
-  · rw [Orientation.mem_sinks, P.extendOrientation_isSink_prefix]
-    simp [hfull]
+  refine Fin.lastCases ?_ (fun x ↦ ?_) v <;> simp [Orientation.mem_sinks, hfull,
+    P.extendOrientation_isSink_last O cut, P.extendOrientation_isSink_prefix]
 
 /-! ## Marked sink polynomials -/
 

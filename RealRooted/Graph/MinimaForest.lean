@@ -125,15 +125,11 @@ lemma exists_rank_of_not_transGen {α : Type*} [Finite α] (R : α → α → Pr
     ∃ rank : α → ℕ, ∀ ⦃u v⦄, R u v → rank u < rank v := by
   classical
   have := Fintype.ofFinite α
-  refine ⟨fun v ↦ (univ.filter fun w ↦ Relation.TransGen R w v).card, ?_⟩
-  intro u v huv
-  apply Finset.card_lt_card
-  rw [Finset.ssubset_iff_of_subset]
-  · exact ⟨u, by simp [Relation.TransGen.single huv], by simp [h u]⟩
-  · intro w
-    simp only [mem_filter, mem_univ, true_and]
-    intro hw
-    exact hw.tail huv
+  refine ⟨fun v ↦ (univ.filter fun w ↦ Relation.TransGen R w v).card, fun u v huv ↦ ?_⟩
+  refine Finset.card_lt_card ((Finset.ssubset_iff_of_subset fun w hw ↦ ?_).2 ⟨u, ?_, ?_⟩)
+  · simpa using (Finset.mem_filter.1 hw).2.tail huv
+  · simp [Relation.TransGen.single huv]
+  · simp [h u]
 
 omit [Fintype V] [DecidableEq V] in
 /-- The invariant of directed walks in the line graph of a forest: a walk leaves its

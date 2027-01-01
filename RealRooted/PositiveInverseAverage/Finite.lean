@@ -189,11 +189,8 @@ theorem exists_zero_of_sum_eq_zero_Ico {ι : Type*} [Fintype ι]
   rcases lt_trichotomy 0 (f (t k)) with hfpos | hfzero | hfneg
   · exact exists_zero_Ico_of_pos hw ht hf hzero k hkw hkt hfpos
   · exact ⟨t k, ⟨(ht k).1, hkt⟩, hfzero.symm⟩
-  · obtain ⟨x, hx, hfx⟩ := exists_zero_Ico_of_pos hw ht hf.neg
-      (by simpa only [Pi.neg_apply, mul_neg, sum_neg_distrib, neg_zero]
-        using congrArg Neg.neg hzero)
-      k hkw hkt (neg_pos.mpr hfneg)
-    exact ⟨x, hx, neg_eq_zero.mp hfx⟩
+  · exact (exists_zero_Ico_of_pos hw ht hf.neg (by simpa using hzero) k hkw hkt
+      (neg_pos.mpr hfneg)).imp fun x ⟨hx, h⟩ => ⟨hx, neg_eq_zero.mp h⟩
 
 /-- Every zero of a normalized positive average is explained by a zero of the averaged
 polynomial in the reflected support interval. -/

@@ -85,16 +85,11 @@ off the curve that Dixon's proof of the homology Cauchy theorem requires. -/
 theorem exists_mem_off_curve {γ : ℝ → ℂ} {Ω : Set ℂ} {a b : ℝ} (hΩ : IsOpen Ω)
     (hγ : ContinuousOn γ (uIcc a b)) (hγΩ : ∀ t ∈ uIcc a b, γ t ∈ Ω) :
     ∃ w₀ ∈ Ω, ∀ t ∈ uIcc a b, γ t ≠ w₀ := by
-  by_contra hcon
-  push Not at hcon
-  have himg : γ '' uIcc a b = Ω :=
-    (image_subset_iff.mpr hγΩ).antisymm fun w hw => by
-      obtain ⟨t, ht, hts⟩ := hcon w hw
-      exact ⟨t, ht, hts⟩
+  by_contra! hcon
+  have himg : γ '' uIcc a b = Ω := (image_subset_iff.mpr hγΩ).antisymm fun w hw => hcon w hw
   have hcompact : IsCompact Ω := himg ▸ isCompact_uIcc.image_of_continuousOn hγ
   have : PreconnectedSpace ℂ := ⟨(convex_univ : Convex ℝ (univ : Set ℂ)).isPreconnected⟩
-  have huniv : Ω = univ :=
-    IsClopen.eq_univ ⟨hcompact.isClosed, hΩ⟩ ⟨γ a, hγΩ a left_mem_uIcc⟩
+  have huniv : Ω = univ := IsClopen.eq_univ ⟨hcompact.isClosed, hΩ⟩ ⟨γ a, hγΩ a left_mem_uIcc⟩
   exact noncompact_univ ℂ (huniv ▸ hcompact)
 
 /-- **The set where a curve stays near a point is closed.** For a curve continuous on `[[a, b]]`

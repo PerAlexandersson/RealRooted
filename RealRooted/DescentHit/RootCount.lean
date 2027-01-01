@@ -90,17 +90,9 @@ threshold are exactly the roots at or above `x`. -/
 theorem exists_lt_rootCount_eq_rootCountGe (f : ℝ[X]) (x : ℝ) :
     ∃ y, y < x ∧ ∀ z, y ≤ z → z < x → rootCount f z = rootCountGe f x := by
   obtain ⟨y, hyx, hy⟩ := exists_lt_forall_roots (f := f) x
-  refine ⟨y, hyx, fun z hyz hzx => ?_⟩
-  unfold rootCount rootCountGe
-  congr 1
-  refine Multiset.filter_congr fun r hr => ?_
-  constructor
-  · intro hzr
-    by_contra hxr
-    have := hy r hr (not_le.mp hxr)
-    linarith
-  · intro hxr
-    linarith
+  refine ⟨y, hyx, fun z hyz hzx => congrArg Multiset.card (Multiset.filter_congr fun r hr => ?_)⟩
+  exact ⟨fun hzr => le_of_not_gt fun h => (hy r hr h).not_gt (hyz.trans_lt hzr),
+    fun hxr => hzx.trans_le hxr⟩
 
 /-! ## R3, R5: counts under interlacing -/
 

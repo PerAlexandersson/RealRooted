@@ -97,13 +97,8 @@ theorem exists_pos_combo_not_splits_of_quadratic_roots_separated
           ℝ[X]).Splits := by
   obtain ⟨t, ht, hdisc⟩ := discrim_neg_of_quadratic_roots_separated hab hcd hsep
   refine ⟨t, ht, ?_⟩
-  have h1t : (0 : ℝ) < 1 + t := by linarith
-  have hpexp :
-      ((X - C a) * (X - C b) + C t * ((X - C c) * (X - C d)) : ℝ[X]) =
-        C (1 + t) * X ^ 2 + C (-((a + b) + t * (c + d))) * X +
-          C (a * b + t * (c * d)) := by grind
-  rw [hpexp]
-  exact quadraticPoly_not_splits_of_discrim_neg h1t.ne' hdisc
+  convert quadraticPoly_not_splits_of_discrim_neg (by positivity) hdisc using 2
+  grind
 
 /-- Separated monic quadratic root pairs cannot satisfy the
 `PosComboRealRooted` hypothesis. -/

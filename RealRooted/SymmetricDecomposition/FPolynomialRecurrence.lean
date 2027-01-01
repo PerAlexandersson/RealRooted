@@ -57,16 +57,13 @@ private theorem fPolynomial_mul_deg2 {d : ℕ} {a r : ℝ[X]} (ha : a.natDegree 
 private lemma fPolynomial_mul_deg1 {d : ℕ} {b r : ℝ[X]} (hb : b.natDegree ≤ 1)
     (hr : r.natDegree ≤ d) :
     fPolynomial (d + 1) (b * r) = fPolynomial 1 b * fPolynomial d r := by
-  have hb' : b = C (b.coeff 0) + C (b.coeff 1) * X := by
-    conv_lhs => rw [as_sum_range' b 2 (by lia)]
-    simp [Finset.sum_range_succ, ← C_mul_X_pow_eq_monomial]
-  have hfb : fPolynomial 1 b = C (b.coeff 0) * (X + 1) + C (b.coeff 1) * X := by
+  obtain ⟨b0, b1, rfl⟩ : ∃ b0 b1, b = C b1 * X + C b0 :=
+    ⟨_, _, eq_X_add_C_of_natDegree_le_one hb⟩
+  have hfb : fPolynomial 1 (C b1 * X + C b0) = C b0 * (X + 1) + C b1 * X := by
     simp [fPolynomial, Finset.sum_range_succ]
-  have hbr : b * r = C (b.coeff 0) * r + C (b.coeff 1) * (X * r) := by
-    conv_lhs => rw [hb']
-    ring
-  rw [hbr, fPolynomial_add, fPolynomial_C_mul, fPolynomial_C_mul,
-    fPolynomial_succ_of_natDegree_le hr, fPolynomial_X_mul_succ, hfb]
+  rw [show (C b1 * X + C b0) * r = C b0 * r + C b1 * (X * r) by ring, fPolynomial_add,
+    fPolynomial_C_mul, fPolynomial_C_mul, fPolynomial_succ_of_natDegree_le hr,
+    fPolynomial_X_mul_succ, hfb]
   ring
 
 /-- The transform of a first-order derivative step for a quadratic coefficient. -/

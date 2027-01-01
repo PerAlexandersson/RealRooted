@@ -155,14 +155,11 @@ private lemma fPolynomial_roots_ge_neg_one
     (hpnn : HasNonnegCoeffs p) :
     ∀ s ∈ (fPolynomial d p).roots, (-1 : ℝ) ≤ s := by
   intro s hs
-  rw [roots_fPolynomial_eq_padding_map_of_isRealRooted_of_hasNonnegCoeffs
-    hpdeg hp0 hps hpnn] at hs
-  rcases Multiset.mem_add.mp hs with hs | hs
-  · have hs' : s = (-1 : ℝ) := (Multiset.mem_replicate.mp hs).2
-    simp [hs']
-  · rcases Multiset.mem_map.mp hs with ⟨r, hr, rfl⟩
-    exact le_of_lt (neg_one_lt_transformedRoot
-      (roots_nonpos_of_hasNonnegCoeffs hpnn r hr))
+  rw [roots_fPolynomial_eq_padding_map_of_isRealRooted_of_hasNonnegCoeffs hpdeg hp0 hps hpnn,
+    Multiset.mem_add, Multiset.mem_replicate, Multiset.mem_map] at hs
+  rcases hs with ⟨-, rfl⟩ | ⟨r, hr, rfl⟩
+  · exact le_rfl
+  · exact (neg_one_lt_transformedRoot (roots_nonpos_of_hasNonnegCoeffs hpnn r hr)).le
 
 private theorem StrictInterl.fPolynomial_sequence_of_box
     (q : ℕ → ℝ[X])

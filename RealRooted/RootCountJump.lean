@@ -611,14 +611,9 @@ theorem eval_mul_eval_neg_of_odd_card_roots_filter_Ioo
     (hodd : Odd (p.roots.filter (fun r => a < r ∧ r < b)).card)
     (ha : ¬ p.IsRoot a) (hb : ¬ p.IsRoot b) :
     p.eval a * p.eval b < 0 := by
-  have hpa : p.eval a ≠ 0 := by exact fun h => ha (by simpa [Polynomial.IsRoot.def] using h)
-  have hpb : p.eval b ≠ 0 := by exact fun h => hb (by simpa [Polynomial.IsRoot.def] using h)
-  have hprod_ne : p.eval a * p.eval b ≠ 0 := mul_ne_zero hpa hpb
-  have hnot_pos : ¬ 0 < p.eval a * p.eval b := by
-    intro hpos
-    exact (Nat.not_even_iff_odd.mpr hodd)
-      (even_card_roots_filter_Ioo_of_eval_mul_pos hp_ne hp hab hpos)
-  exact lt_of_le_of_ne (le_of_not_gt hnot_pos) hprod_ne
+  refine lt_of_le_of_ne (le_of_not_gt fun hpos => ?_) (mul_ne_zero ha hb)
+  exact (Nat.not_even_iff_odd.mpr hodd)
+    (even_card_roots_filter_Ioo_of_eval_mul_pos hp_ne hp hab hpos)
 
 /-- If an even root count over an open interval contains an interior root, then
 the interval contains at least two roots, counted with multiplicity. -/
