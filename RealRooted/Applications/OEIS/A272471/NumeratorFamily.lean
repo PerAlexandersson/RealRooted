@@ -1,9 +1,9 @@
 module
 
-public import RealRooted.Applications.OEIS.A272471.ContractGeometry
-public import RealRooted.Applications.OEIS.A272471.ContractSeries
+public import RealRooted.Applications.OEIS.A272471.ContractDenominator
+public import RealRooted.Applications.OEIS.A272471.Recurrence
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import RealRooted.Applications.OEIS.A272471.ContractEvaluation
+public import Mathlib.RingTheory.PowerSeries.Inverse
 import RealRooted.Recurrence.ContractCoefficients
 import RealRooted.Recurrence.Uniqueness
 import Mathlib.Tactic
@@ -19,8 +19,12 @@ the denominator, hence the four-term recurrence, does not depend on `g`.
 * `eval_eq_coeff_generatingSeries`: the rows are the coefficients of the rational series.
 * `numerator_bounds`: for `3/4 ≤ g ≤ 1` the cofactor numerator satisfies the hypotheses
   of `RealRooted.coeff_sign_pos_of_quadratic_contract`.
-* `eval_sign_pos_of_node`: at every algebraic node of `A272471.ContractGeometry` the row
-  has the sign `(-1)^j`, uniformly for `3/4 ≤ g ≤ 1`.
+* `eval_sign_pos_of_node_of_bounds`: at every algebraic node of `A272471.ContractGeometry`
+  the row has the sign `(-1)^j` whenever `g / r` satisfies the contraction bounds.
+* `eval_sign_pos_of_node`: this holds uniformly for `3/4 ≤ g ≤ 1`.
+
+The native A272471 results of `A272471.ContractSeries`, `A272471.ContractEvaluation` and
+`A272471.ContractRoots` are the case `g = 1`.
 
 Ported from real-rooted-oeis-proofs (`ProofsOeis/Tactic/RowQuarticContractFamily.lean`,
 `ProofsOeis/Tactic/RowQuarticContractSeries.lean`,
@@ -162,10 +166,11 @@ theorem numerator_bounds {g r : ℝ} (hg0 : 3 / 4 ≤ g) (hg1 : g ≤ 1)
     _ = g / r := by field_simp
 
 /-- Every admissible algebraic node has the expected strict evaluation sign, for all row
-indices including zero and uniformly over the numerator interval. -/
-theorem eval_sign_pos_of_node {g θ r p x : ℝ}
-    (hg0 : 3 / 4 ≤ g) (hg1 : g ≤ 1) (hradius : 49 / 40 < r)
-    (hp2 : 2 < p) (hp3 : p < 3)
+indices including zero, provided the cofactor numerator `g / r` satisfies the contraction
+bounds of `RealRooted.coeff_sign_pos_of_quadratic_contract`. -/
+theorem eval_sign_pos_of_node_of_bounds {g θ r p x : ℝ}
+    (hr : 1 < r) (hp2 : 2 < p) (hp3 : p < 3)
+    (hbq : 1 / r ^ 4 ≤ g / r) (hq1 : g / r ≤ 1) (hq0 : 0 < g / r)
     (hroot : coefficientPolynomial (r ^ 2) p = 0)
     (hx : x = (p - 1) ^ 2 - (r ^ 2 + 1 / r ^ 2))
     (hp : p = 2 * Real.cos θ * r)
@@ -173,10 +178,8 @@ theorem eval_sign_pos_of_node {g θ r p x : ℝ}
     (hθ0 : 0 < θ) (hθπ : θ < Real.pi)
     (n j : ℕ) (hnode : ((n + 3 : ℕ) : ℝ) * θ = j * Real.pi) :
     0 < (-1 : ℝ) ^ j * (polynomial g n).eval x := by
-  have hr : 1 < r := by linarith
   have hr0 : 0 < r := by linarith
   obtain ⟨ha, hb, hab, _, _, _⟩ := contraction_parameters hr hp2 hp3 (by nlinarith)
-  obtain ⟨hbq, hq1, hq0⟩ := numerator_bounds hg0 hg1 hradius
   let F := C r * rescale (1 / r) (generatingSeries g x)
   have hfact := denominator_rescale_eq hr0.ne' hroot hx
   rw [show p / r = 2 * Real.cos θ by rw [hp]; field_simp] at hfact
@@ -203,5 +206,21 @@ theorem eval_sign_pos_of_node {g θ r p x : ℝ}
   refine (mul_pos_iff_of_pos_left (by positivity : 0 < r * (1 / r) ^ (n + 3))).mp ?_
   convert hpos using 1
   ring
+
+/-- Every admissible algebraic node has the expected strict evaluation sign, for all row
+indices including zero and uniformly over the numerator interval. -/
+theorem eval_sign_pos_of_node {g θ r p x : ℝ}
+    (hg0 : 3 / 4 ≤ g) (hg1 : g ≤ 1) (hradius : 49 / 40 < r)
+    (hp2 : 2 < p) (hp3 : p < 3)
+    (hroot : coefficientPolynomial (r ^ 2) p = 0)
+    (hx : x = (p - 1) ^ 2 - (r ^ 2 + 1 / r ^ 2))
+    (hp : p = 2 * Real.cos θ * r)
+    (hc0 : 0 < Real.cos θ) (hc1 : Real.cos θ < 1)
+    (hθ0 : 0 < θ) (hθπ : θ < Real.pi)
+    (n j : ℕ) (hnode : ((n + 3 : ℕ) : ℝ) * θ = j * Real.pi) :
+    0 < (-1 : ℝ) ^ j * (polynomial g n).eval x := by
+  obtain ⟨hbq, hq1, hq0⟩ := numerator_bounds hg0 hg1 hradius
+  exact eval_sign_pos_of_node_of_bounds (by linarith) hp2 hp3 hbq hq1 hq0 hroot hx hp hc0 hc1
+    hθ0 hθπ n j hnode
 
 end RealRooted.Applications.OEIS.A272471.Numerator

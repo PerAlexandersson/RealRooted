@@ -1,6 +1,6 @@
 module
 
-public import RealRooted.Chebyshev.CubicIntegral
+public import RealRooted.Chebyshev.CubicBase
 public import RealRooted.Chebyshev.CubicMeasure
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import RealRooted.Mathlib.RingTheory.PowerSeries.Sqrt
@@ -36,7 +36,9 @@ Main results (issue #2297):
   `Polynomial.splits_nodup_unique_roots_of_strictAnti_alternating`.
 * `polynomial_one_eq`: at `c = 1` the family is the A339000 row family.
 
-The integral recurrences generalize those of `RealRooted.Chebyshev.CubicIntegral`.
+The parameter-free rows `A339000.sqrtRow` and `A339000.polynomial` live in
+`RealRooted.Chebyshev.CubicBase`; `RealRooted.Chebyshev.CubicIntegral` derives the A339000
+integral representation from the results here at `c = 1`.
 
 See https://github.com/PerAlexandersson/RealRooted/issues/2297.
 -/
@@ -62,16 +64,6 @@ theorem polynomial_add_two (c : ℝ) (n : ℕ) :
     polynomial c (n + 2) = (2 + C (c + 2) * X) * polynomial c (n + 1) -
       (1 - X) ^ 2 * polynomial c n + A339000.sqrtRow (n + 2) := rfl
 
-private theorem sqrtRow_rec (m : ℕ) :
-    C ((m : ℝ) + 2) * A339000.sqrtRow (m + 2) =
-      (1 + X) * C (2 * (m : ℝ) + 1) * A339000.sqrtRow (m + 1) -
-        (1 - X) ^ 2 * C ((m : ℝ) - 1) * A339000.sqrtRow m := by
-  rw [A339000.sqrtRow, ← mul_assoc, ← C_mul]
-  have hm : ((m : ℝ) + 2) * (1 / ((m : ℝ) + 2)) = 1 := by
-    have : ((m : ℝ) + 2) ≠ 0 := by positivity
-    field_simp
-  rw [hm, C_1, one_mul]
-
 /-- The rows have degree at most their index. -/
 theorem polynomial_natDegree_le (c : ℝ) (n : ℕ) : (polynomial c n).natDegree ≤ n := by
   induction n using Nat.twoStepInduction with
@@ -86,7 +78,7 @@ theorem polynomial_natDegree_le (c : ℝ) (n : ℕ) : (polynomial c n).natDegree
     · exact (natDegree_mul_le_of_le (by compute_degree) ih).trans_eq (by lia)
 
 private theorem sqrtRow_eval_zero_add_two (m : ℕ) : (A339000.sqrtRow (m + 2)).eval 0 = 0 := by
-  have hrec (m : ℕ) := congrArg (eval 0) (sqrtRow_rec m)
+  have hrec (m : ℕ) := congrArg (eval 0) (A339000.sqrtRow_rec m)
   simp only [eval_mul, eval_C, eval_sub, eval_add, eval_one, eval_X, eval_pow] at hrec
   have h2 : (A339000.sqrtRow 2).eval 0 = 0 := by norm_num [A339000.sqrtRow]
   induction m using Nat.twoStepInduction with
@@ -209,7 +201,7 @@ theorem mk_sqrtRow_eq_sqrt : PowerSeries.mk A339000.sqrtRow = PowerSeries.sqrt r
     | zero => rw [h0]; rfl
     | one => rw [h1]; rfl
     | more n ih ih1 =>
-      have hs := sqrtRow_rec n
+      have hs := A339000.sqrtRow_rec n
       simp only [map_add, map_mul, map_sub, map_natCast, map_ofNat, map_one] at hs
       apply mul_left_cancel₀ (by exact_mod_cast (show n + 2 ≠ 0 by lia) : ((n : ℝ[X]) + 2) ≠ 0)
       rw [coeff_sqrt_radicand_rec, ih, ih1, hs]
@@ -547,6 +539,12 @@ theorem one_sub_point_pos {c : ℝ} (hc : 0 < c) (w : ℝ) : 0 < 1 - point c w :
   rw [one_sub_point hc]
   exact div_pos (by linarith) (den_point_pos hc w)
 
+/-- At `c = 1` the substitution is the A339000 substitution. -/
+theorem point_one_eq : point 1 = A339000.point := by
+  funext w
+  rw [point, A339000.point]
+  norm_num
+
 private theorem amplitude_sq {c : ℝ} (hc : 0 < c) (w : ℝ) :
     amplitude c w ^ 2 = 4 * Real.sin w ^ 2 / (c + 4) := by
   rw [amplitude, div_pow, mul_pow, Real.sq_sqrt (by linarith)]
@@ -596,7 +594,7 @@ private theorem gg_rec {c : ℝ} (hc : 0 < c) (m : ℕ) (w : ℝ) :
         ((m : ℝ) - 1) * gg c m w := by
   have hD := (one_sub_point_pos hc w).ne'
   have hDm : (1 - point c w) ^ m ≠ 0 := pow_ne_zero m hD
-  have h := congrArg (Polynomial.eval (point c w)) (sqrtRow_rec m)
+  have h := congrArg (Polynomial.eval (point c w)) (A339000.sqrtRow_rec m)
   simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_X, eval_one, eval_C] at h
   rw [← pt_cosphi hc w]
   simp only [gg, pow_succ]
@@ -616,28 +614,10 @@ private theorem phat_rec {c : ℝ} (hc : 0 < c) (m : ℕ) (w : ℝ) :
   field_simp
   linear_combination h
 
-private theorem sqrtRow_two : A339000.sqrtRow 2 = -(2 * X) := by
-  rw [show (2 : ℕ) = 0 + 2 from rfl, A339000.sqrtRow, A339000.sqrtRow, A339000.sqrtRow]
-  apply Polynomial.funext
-  intro s
-  simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_pow, eval_one, eval_neg,
-    eval_ofNat, Nat.cast_zero]
-  norm_num
-  ring
-
-private theorem sqrtRow_three : A339000.sqrtRow 3 = -(2 * X) - 2 * X ^ 2 := by
-  rw [show (3 : ℕ) = 1 + 2 from rfl, A339000.sqrtRow, sqrtRow_two, A339000.sqrtRow]
-  apply Polynomial.funext
-  intro s
-  simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_pow, eval_one, eval_neg,
-    eval_ofNat, Nat.cast_one]
-  norm_num
-  ring
-
 private theorem gg_two {c : ℝ} (hc : 0 < c) (w : ℝ) :
     gg c 2 w = 2 * amplitude c w ^ 2 * (1 - amplitude c w ^ 2) := by
   have hD := (one_sub_point_pos hc w).ne'
-  rw [gg, sqrtRow_two, pt_par_sq hc]
+  rw [gg, A339000.sqrtRow_two, pt_par_sq hc]
   simp only [eval_neg, eval_mul, eval_ofNat, eval_X]
   field_simp
   ring
@@ -646,7 +626,7 @@ private theorem gg_three {c : ℝ} (hc : 0 < c) (w : ℝ) :
     gg c 3 w = 2 * amplitude c w ^ 2 * (1 - amplitude c w ^ 2) *
       (1 - 2 * amplitude c w ^ 2) := by
   have hD := (one_sub_point_pos hc w).ne'
-  rw [gg, sqrtRow_three, pt_par_sq hc]
+  rw [gg, A339000.sqrtRow_three, pt_par_sq hc]
   simp only [eval_neg, eval_sub, eval_mul, eval_ofNat, eval_X, eval_pow]
   field_simp
   ring
@@ -771,6 +751,23 @@ private theorem atom_eq {c : ℝ} (hc : 0 < c) : atom c = Real.sqrt (c / (c + 4)
   field_simp
   linear_combination -hl2
 
+/-- The endpoint weight `(2c/π) ∫ db / (c + 4 cos² b)` of the representation is
+`√(c/(c+4))`. -/
+theorem endpointWeight_eq {c : ℝ} (hc : 0 < c) :
+    2 * c * (∫ b in (0 : ℝ)..(Real.pi / 2), 1 / (c + 4 * Real.cos b ^ 2)) / Real.pi =
+      Real.sqrt (c / (c + 4)) :=
+  atom_eq hc
+
+/-- The density in angle coordinates has precisely the mass complementary to the endpoint
+weight. -/
+theorem integral_weight {c : ℝ} (hc : 0 < c) :
+    (∫ b in (0 : ℝ)..(Real.pi / 2),
+      8 / Real.pi * (Real.cos b ^ 2 / (c + 4 * Real.cos b ^ 2))) =
+        1 - Real.sqrt (c / (c + 4)) := by
+  rw [intervalIntegral.integral_const_mul, int_cos_sq_div hc, ← atom_eq hc, atom]
+  field_simp
+  ring_nf
+
 /-- Lemma 2 of issue #2297: after the substitution `x = ξ_c(w)`, the normalized row is
 the Chebyshev main term with weight `√(c/(c+4))` plus `8/π` times `Z_c(w, 2n+1)`. -/
 theorem polynomial_eval_point {c : ℝ} (hc : 0 < c) (n : ℕ) {w : ℝ} (hw : Real.cos w ≠ 0) :
@@ -779,6 +776,28 @@ theorem polynomial_eval_point {c : ℝ} (hc : 0 < c) (n : ℕ) {w : ℝ} (hw : R
         8 / Real.pi * oscIntegral c w (2 * n + 1) := by
   rw [← atom_eq hc]
   exact phat_eq hc n w hw
+
+/-- Lemma 2 as a Chebyshev moment integral: the normalized row is the endpoint weight times
+the Chebyshev row at `-4 sin² w` plus the density average of the scaled Chebyshev rows. -/
+theorem integral_representation {c : ℝ} (hc : 0 < c) (n : ℕ) {w : ℝ} (hw : Real.cos w ≠ 0) :
+    (polynomial c n).eval (point c w) / (1 - point c w) ^ n =
+      Real.sqrt (c / (c + 4)) * (ChebyshevTransform.row n).eval (-4 * Real.sin w ^ 2) +
+      ∫ b in (0 : ℝ)..(Real.pi / 2),
+        8 / Real.pi * (Real.cos b ^ 2 / (c + 4 * Real.cos b ^ 2)) *
+          (ChebyshevTransform.row n).eval
+            (-4 * ((2 / Real.sqrt (c + 4) * Real.sin b) * Real.sin w) ^ 2) := by
+  have ha := abs_amplitude_lt_one hc w
+  rw [polynomial_eval_point hc n hw, ChebyshevTransform.row_eval n hw, oscIntegral,
+    ← intervalIntegral.integral_const_mul]
+  congr 1
+  refine intervalIntegral.integral_congr fun b _ => ?_
+  have harg : 2 / Real.sqrt (c + 4) * Real.sin b * Real.sin w =
+      Real.sin (ang (amplitude c w) b) := by
+    rw [sin_ang ha, amplitude]
+    ring
+  rw [harg, ChebyshevTransform.row_eval n (cos_ang_ne ha b)]
+  simp only [phase, ang]
+  rw [mul_assoc (8 / Real.pi), div_mul_div_comm (Real.cos b ^ 2), mul_comm (Real.cos b ^ 2)]
 
 /-! ### Integration by parts and the variation of the weight -/
 

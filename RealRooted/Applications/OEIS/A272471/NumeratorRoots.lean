@@ -10,11 +10,11 @@ import Mathlib.Tactic
 # Distinct negative roots throughout the A272471 numerator interval
 
 For every `3/4 ≤ g ≤ 1`, the row `A272471.Numerator.polynomial g n` has exactly
-`n / 2 + 1` distinct, strictly negative roots (`polynomial_roots`). The proof is the
-A272471 argument of `A272471.ContractRoots`: the sign `(-1)^j` at the algebraic nodes,
-from `eval_sign_pos_of_node`, and a positive value at zero, fed into the finite sign-grid
-theorem. At `g = 1` this recovers `RealRooted.Applications.OEIS.a272471Polynomial_roots`
-through `polynomial_one`.
+`n / 2 + 1` distinct, strictly negative roots (`polynomial_roots`). The proof feeds the
+sign `(-1)^j` at the algebraic nodes, from `eval_sign_pos_of_node`, and a positive value
+at zero into the finite sign-grid theorem. At `g = 1` this gives
+`RealRooted.Applications.OEIS.a272471Polynomial_roots` in `A272471.ContractRoots`, through
+`polynomial_one`.
 
 Ported from real-rooted-oeis-proofs (`ProofsOeis/Tactic/RowQuarticContractRoots.lean`).
 -/

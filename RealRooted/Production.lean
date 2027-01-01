@@ -2715,6 +2715,7 @@ public import RealRooted.Applications.OEIS.A176331
 public import RealRooted.Applications.OEIS.A176331.Differential
 public import RealRooted.Applications.OEIS.A176331.GeneratingFunction
 public import RealRooted.Applications.OEIS.A176331.Recurrence
+public import RealRooted.Applications.OEIS.A272471.ContractDenominator
 public import RealRooted.Applications.OEIS.A272471.ContractEvaluation
 public import RealRooted.Applications.OEIS.A272471.ContractGeometry
 public import RealRooted.Applications.OEIS.A272471.ContractRoots
@@ -2786,6 +2787,7 @@ public import RealRooted.Challenges.Preservers.AssociativeSourceCommuters
 public import RealRooted.Challenges.Preservers.AssociativeSourceProducts
 public import RealRooted.Challenges.Preservers.DiamondProducts
 public import RealRooted.Challenges.Preservers.PoissonPowerMaps
+public import RealRooted.Chebyshev.CubicBase
 public import RealRooted.Chebyshev.CubicIntegral
 public import RealRooted.Chebyshev.CubicMeasure
 public import RealRooted.Chebyshev.CubicTransform
