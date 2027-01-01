@@ -350,14 +350,10 @@ private theorem iteratedPDerivAt_eq_zero_of_degreeOf_lt {σ : Type*}
   cases j with
   | zero => simp at hdegree
   | succ j =>
-      rw [iteratedPDerivAt]
-      apply MvPolynomial.pderiv_eq_zero_of_notMem_vars
-      rw [MvPolynomial.mem_vars_iff_degreeOf_ne_zero]
-      have hPdegree : P.degreeOf q ≤ j := Nat.lt_succ_iff.mp hdegree
-      apply not_ne_iff.mpr
-      apply Nat.eq_zero_of_le_zero
-      exact (degreeOf_iteratedPDerivAt_le q j P).trans (by
-        rw [Nat.sub_eq_zero_of_le hPdegree])
+      refine MvPolynomial.pderiv_eq_zero_of_notMem_vars ?_
+      rw [MvPolynomial.mem_vars_iff_degreeOf_ne_zero, not_not]
+      have := degreeOf_iteratedPDerivAt_le q j P
+      lia
 
 /-- The descending-factorial multiplier kills every coordinate exponent above
 the chosen degree.  This is the `n < m` regression used by the finite proof. -/

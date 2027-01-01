@@ -66,12 +66,9 @@ private theorem jointWeight_eq_prod [∀ i, DecidableEq (A i)] (w : ∀ i, A i �
   rw [indicatorJointWeight, Fintype.prod_sum]
   refine sum_congr rfl fun f _ => ?_
   rw [Fintype.prod_ite_zero]
-  simp only [choiceMass]
-  congr 1
-  simp only [requestEvents, subset_iff, mem_filter, mem_univ, true_and]
-  apply propext
-  exact ⟨fun h i v hv b hb => h hv i b hb,
-    fun h v hv i b hb => h i v hv b hb⟩
+  simp only [choiceMass, requestEvents, subset_iff, mem_filter, mem_univ, true_and]
+  exact if_congr ⟨fun h i v hv b hb => h hv i b hb, fun h v hv i b hb => h i v hv b hb⟩
+    rfl rfl
 
 private theorem jointWeight_of_disjoint (w : ∀ i, A i → ℝ)
     (hw : ∀ i, ∑ a, w i a = 1) (request : V → ∀ i, Option (A i)) (S : Finset V)

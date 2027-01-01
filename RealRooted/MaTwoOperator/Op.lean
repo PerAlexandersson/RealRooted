@@ -220,13 +220,10 @@ theorem admissible_op_self {a b : ℝ} {G : ℝ[X]} (ha : 0 < a) (hb : 0 < b)
 theorem isRoot_op_of_natDegree_eq_zero {a b : ℝ} {G : ℝ[X]} (ha : 0 < a) (hb : 0 < b)
     (hG : HasPosLeadingCoeff G) (h0 : G.natDegree = 0) :
     (op a b G).natDegree = 1 ∧ (op a b G).IsRoot ((b - a) / (a + b)) := by
-  have hn : (G.natDegree : ℝ) + a + b ≠ 0 := by
-    rw [h0]
-    positivity
-  refine ⟨by simpa [h0] using natDegree_op hG.ne_zero hn, ?_⟩
-  rw [IsRoot.def, eval_op]
   obtain ⟨c, rfl⟩ := natDegree_eq_zero.mp h0
   have hab : a + b ≠ 0 := by positivity
+  refine ⟨by simpa using natDegree_op hG.ne_zero (by simpa using hab), ?_⟩
+  rw [IsRoot.def, eval_op]
   simp
   field_simp
   left

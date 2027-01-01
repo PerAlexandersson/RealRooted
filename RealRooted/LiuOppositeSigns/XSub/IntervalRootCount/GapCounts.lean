@@ -166,16 +166,11 @@ lemma isRoot_head_and_roots_ge_of_roots_toFinset_sort_eq_cons
     {p : ℝ[X]} (hp_ne : p ≠ 0) {a : ℝ} {xs : List ℝ}
     (hrs : p.roots.toFinset.sort (· ≤ ·) = a :: xs) :
     p.IsRoot a ∧ ∀ r ∈ p.roots, a ≤ r := by
-  have ha_mem : a ∈ p.roots.toFinset.sort (· ≤ ·) := by simp [hrs]
-  have ha : p.IsRoot a := by
-    rw [Finset.mem_sort, Multiset.mem_toFinset] at ha_mem
-    exact (Polynomial.mem_roots hp_ne).mp ha_mem
-  refine ⟨ha, ?_⟩
-  intro r hr
-  have hr_mem : r ∈ p.roots.toFinset.sort (· ≤ ·) := by rwa [Finset.mem_sort, Multiset.mem_toFinset]
+  have hmem : ∀ r, r ∈ p.roots ↔ r ∈ p.roots.toFinset.sort (· ≤ ·) := by simp
+  refine ⟨(Polynomial.mem_roots hp_ne).mp ((hmem a).2 (by simp [hrs])), fun r hr => ?_⟩
   have hsorted_le : (p.roots.toFinset.sort (· ≤ ·)).SortedLE :=
     (Finset.sortedLT_sort p.roots.toFinset).sortedLE
-  simpa [hrs] using hsorted_le.pairwise.head!_le hr_mem
+  simpa [hrs] using hsorted_le.pairwise.head!_le ((hmem r).1 hr)
 
 /-- A polynomial whose sorted distinct root list is empty has natural degree zero, provided it
 splits. -/

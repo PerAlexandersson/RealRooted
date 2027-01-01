@@ -25,14 +25,9 @@ theorem le_card_parts_of_mem_conjugate_parts {N : ℕ} (mu : N.Partition)
   let Y := YoungDiagram.ofPartition mu
   have hk' : k ∈ (Y.transpose.rowLens : Multiset ℕ) := by
     simpa only [conjugate, YoungDiagram.toPartition, Y] using hk
-  rw [Multiset.mem_coe, YoungDiagram.rowLens] at hk'
-  obtain ⟨i, _, rfl⟩ := List.mem_map.mp hk'
+  obtain ⟨i, -, rfl⟩ := List.mem_map.mp (Multiset.mem_coe.mp hk')
   rw [YoungDiagram.rowLen_transpose]
-  calc
-    Y.colLen i ≤ Y.colLen 0 := Y.colLen_anti 0 i (Nat.zero_le i)
-    _ = Y.rowLens.length := YoungDiagram.length_rowLens.symm
-    _ = (mu.parts.sort (· ≥ ·)).length := by
-      rw [YoungDiagram.rowLens_ofPartition_eq_sort_parts]
-    _ = mu.parts.card := by simp
+  refine (Y.colLen_anti 0 i (Nat.zero_le i)).trans_eq ?_
+  simp [← YoungDiagram.length_rowLens, Y, YoungDiagram.rowLens_ofPartition_eq_sort_parts]
 
 end Nat.Partition

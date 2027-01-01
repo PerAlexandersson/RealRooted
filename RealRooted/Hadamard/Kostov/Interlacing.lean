@@ -63,16 +63,10 @@ lemma le_natDegree_of_alt (R : ℝ[X]) (hR : R ≠ 0) (p : ℕ → ℝ) (k : ℕ
     (hinc : ∀ i < k, p i < p (i + 1)) (halt : ∀ i < k, R.eval (p i) * R.eval (p (i + 1)) < 0) :
     k ≤ R.natDegree := by
   obtain ⟨r, hr, hinj⟩ := root_witnesses_of_alt R p k hinc halt
-  have hsub : (Finset.range k).image r ⊆ R.roots.toFinset := by
-    intro x hx
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
-    rw [Finset.mem_range] at hi
-    exact Multiset.mem_toFinset.mpr ((mem_roots hR).mpr (hr i hi).2.2)
-  calc k = ((Finset.range k).image r).card := by
-        rw [Finset.card_image_of_injOn hinj, Finset.card_range]
-    _ ≤ R.roots.toFinset.card := Finset.card_le_card hsub
-    _ ≤ R.roots.card := Multiset.toFinset_card_le _
-    _ ≤ R.natDegree := card_roots' R
+  have hmaps : Set.MapsTo r (Finset.range k) R.roots.toFinset := fun i hi =>
+    Multiset.mem_toFinset.mpr ((mem_roots hR).mpr (hr i (Finset.mem_range.mp hi)).2.2)
+  simpa using (Finset.card_le_card_of_injOn r hmaps hinj).trans
+    ((Multiset.toFinset_card_le _).trans (card_roots' R))
 
 lemma mul_neg_of_sign_eq_neg {a b : ℝ} (ha : a ≠ 0)
     (h : SignType.sign a = -SignType.sign b) : a * b < 0 := by

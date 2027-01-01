@@ -70,15 +70,11 @@ theorem lateBlock_apply_self (m : ℕ) (p : ℝ[X]) :
     OperatorMatrix.apply (lateBlock m) ![p, p] =
       fun _ => C 3 * diagonalOperator (fun k => (lateWeight m k : ℝ)) p := by
   funext i
-  simp only [OperatorMatrix.apply, Fin.sum_univ_two]
-  fin_cases i
-  · change (2 : ℝ) • diagonalOperator (fun k => (lateWeight m k : ℝ)) p +
-      diagonalOperator (fun k => (lateWeight m k : ℝ)) p = _
-    simp only [Polynomial.smul_eq_C_mul, map_ofNat]
-    ring
-  · change diagonalOperator (fun k => (lateWeight m k : ℝ)) p +
-      (2 : ℝ) • diagonalOperator (fun k => (lateWeight m k : ℝ)) p = _
-    simp only [Polynomial.smul_eq_C_mul, map_ofNat]
+  fin_cases i <;>
+    simp only [OperatorMatrix.apply, lateBlock, Fin.zero_eta, Fin.mk_one, Fin.isValue,
+      Matrix.cons_val', Matrix.cons_val_fin_one, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Fin.sum_univ_two, LinearMap.smul_apply, diagonalLinearMap_apply,
+      Polynomial.smul_eq_C_mul, map_ofNat] <;>
     ring
 
 /-- The equal ordered input at the next cap has two non-PF block outputs. -/

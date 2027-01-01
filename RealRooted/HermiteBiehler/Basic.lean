@@ -72,9 +72,6 @@ theorem isUpperHalfPlaneStable_iff_mvUpperHalfPlaneStable (p : ℂ[X]) :
     IsUpperHalfPlaneStable p ↔
       MvUpperHalfPlaneStable
         ((MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm p) := by
-  change (∀ z : ℂ, 0 < z.im → p.eval z ≠ 0) ↔
-    ∀ z : Fin 1 → ℂ, (∀ i, 0 < (z i).im) →
-      MvPolynomial.eval z ((MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm p) ≠ 0
   constructor
   · intro hp z hz
     rw [eval_uniqueAlgEquiv_symm_finOne]

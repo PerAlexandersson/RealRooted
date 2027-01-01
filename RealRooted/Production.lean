@@ -2490,6 +2490,7 @@ public import RealRooted.Mathlib.RingTheory.PowerSeries.NegativePowerOne
 public import RealRooted.BrandenLeite.AffineLogarithmZero
 public import RealRooted.BrandenLeite.LogarithmDegree
 public import RealRooted.Mathlib.RingTheory.PowerSeries.LogarithmMul
+public import RealRooted.Mathlib.RingTheory.PowerSeries.CoeffDerivative
 public import RealRooted.Mathlib.RingTheory.PowerSeries.LogarithmPositive
 public import RealRooted.BrandenLeite.LogarithmicCoefficients
 public import RealRooted.TotallyNonnegPencil.Checkerboard

@@ -211,14 +211,11 @@ lemma isSink_iff_mem_mutualMinima (L : LocalOrder F) (e : F.edgeSet) :
   rw [← Finset.singleton_subset_iff, LocalOrder.subset_mutualMinima_iff]
   simp only [Finset.mem_singleton]
   constructor
-  · intro h v a he
-    subst e
+  · rintro h v a rfl
     exact val_eq_zero_of_isSink L h
   · intro h w hw
     obtain ⟨v, a, b, rfl, rfl, hlt⟩ := (lineOrientation_directed L _ _).mp hw
-    have ha := h v a rfl
-    have hlt' : (L v b).val < (L v a).val := hlt
-    lia
+    exact absurd (show (L v b).val < (L v a).val from hlt) (by simp [h v a rfl])
 
 lemma sinkCount_lineOrientation [Fintype F.edgeSet]
     (L : LocalOrder F) : L.lineOrientation.sinkCount = L.mutualMinima.card := by

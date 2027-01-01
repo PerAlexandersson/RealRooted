@@ -120,12 +120,9 @@ private lemma iterateTDeriv_bounded_right_family
       ((iterateTDeriv η k p + C β * iterateTDeriv η k q) ≠ 0 ∧
         (iterateTDeriv η k p + C β * iterateTDeriv η k q).Splits) := by
   intro β hβ hβ_le
-  have hrr := hfamily hβ hβ_le
-  have hiter :
-      ((iterateTDeriv η k (p + C β * q)) ≠ 0 ∧
-        (iterateTDeriv η k (p + C β * q)).Splits) :=
-    ⟨iterateTDeriv_ne_zero hrr.1, splits_iterateTDeriv hη hrr.2⟩
-  simpa only [iterateTDeriv_add, iterateTDeriv_C_mul] using hiter
+  obtain ⟨hne, hsp⟩ := hfamily hβ hβ_le
+  rw [← iterateTDeriv_C_mul, ← iterateTDeriv_add]
+  exact ⟨iterateTDeriv_ne_zero hne, splits_iterateTDeriv hη hsp⟩
 
 /-- Sign preservation for two opposite companions keeps their shifted values opposite. -/
 private lemma mul_neg_of_companion_signs {u v w r : ℝ} (hr : r < 0) (hw : w ≠ 0)
@@ -272,17 +269,8 @@ theorem PosComboRealRooted.hasSimpleRoots_add_right
 theorem isRoot_add_right_iff_parameter_eq
     {f g : ℝ[X]} {mu x : ℝ} (hgx : g.eval x ≠ 0) :
     (f + C mu * g).IsRoot x ↔ mu = -f.eval x / g.eval x := by
-  rw [Polynomial.IsRoot.def, eval_add, eval_mul, eval_C]
-  constructor
-  · intro hroot
-    have hmul : mu * g.eval x = -f.eval x := by linarith
-    calc
-      mu = (mu * g.eval x) / g.eval x := by field_simp [hgx]
-      _ = -f.eval x / g.eval x := by rw [hmul]
-  · intro hmu
-    rw [hmu]
-    field_simp [hgx]
-    ring
+  rw [Polynomial.IsRoot.def, eval_add, eval_mul, eval_C, eq_div_iff hgx]
+  constructor <;> intro h <;> linarith
 
 /-- A fixed point `x` is hit by the right pencil `f + C μ * g` for some
 positive parameter exactly when the endpoint evaluations have opposite signs. -/

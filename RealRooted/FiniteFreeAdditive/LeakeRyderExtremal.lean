@@ -65,14 +65,10 @@ theorem largestRoot_comp_X_sub_C {p : ℝ[X]} (hp : p.roots ≠ 0) (c : ℝ) :
     rw [show X - C c = X + C (-c) by simp [sub_eq_add_neg], roots_comp_X_add_C]
     simp
   have hne : (p.comp (X - C c)).roots ≠ 0 := by simpa [hroots] using hp
-  have hg := isGreatest_largestRoot hp
-  refine (isGreatest_largestRoot hne).unique ⟨?_, ?_⟩
-  · rw [Set.mem_ofPred_eq, hroots]
-    exact Multiset.mem_map_of_mem _ hg.1
-  · intro t ht
-    rw [Set.mem_ofPred_eq, hroots, Multiset.mem_map] at ht
-    obtain ⟨s, hs, rfl⟩ := ht
-    linarith [hg.2 hs]
+  refine (isGreatest_largestRoot hne).unique ?_
+  convert (add_left_mono (a := c)).map_isGreatest (isGreatest_largestRoot hp) using 1
+  ext x
+  simp only [hroots, Set.mem_ofPred_eq, Multiset.mem_map, Set.mem_image]
 
 /-! ### Derivatives and the ambient degree -/
 

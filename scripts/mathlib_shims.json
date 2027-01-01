@@ -3407,6 +3407,16 @@
     },
     {
       "sources": [
+        "RealRooted/Mathlib/RingTheory/PowerSeries/CoeffDerivative.lean"
+      ],
+      "modules": [
+        "Mathlib.RingTheory.PowerSeries.CoeffDerivative"
+      ],
+      "note": "Coefficientwise x-derivative of power series over R[X], shared by the Newton-sum recurrences.",
+      "speculative": true
+    },
+    {
+      "sources": [
         "RealRooted/Mathlib/RingTheory/PowerSeries/BinomialAffineExpansion.lean"
       ],
       "modules": [

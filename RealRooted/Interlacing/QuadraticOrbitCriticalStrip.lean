@@ -350,12 +350,9 @@ theorem iteratedDeriv_two_quadraticOrbitInverse_stripCritical {ρ : ℝ}
       2 * (1 - quadraticOrbitStripParam ρ ^ 2) /
         (√(4 - ρ ^ 2) * quadraticOrbitStripParam ρ * (1 + quadraticOrbitStripParam ρ ^ 2)) := by
   obtain ⟨hρ0, hδ, -, -, -, -⟩ := strip_facts hρ hρ2
-  obtain ⟨hv1, -⟩ := quadraticOrbitStripParam_spec hρ hρ2
   obtain ⟨h2a, hHa, hqa⟩ := strip_critical hρ hρ2
-  have hv0 : quadraticOrbitStripParam ρ ≠ 0 := by linarith
-  rw [iteratedDeriv_two_eq hρ0.le hρ2]
-  simp only
-  rw [hHa, h2a, hqa]
+  have hv0 := (zero_lt_one.trans_le (quadraticOrbitStripParam_spec hρ hρ2).1).ne'
+  simp only [iteratedDeriv_two_eq hρ0.le hρ2, hHa, h2a, hqa]
   field_simp
   ring
 

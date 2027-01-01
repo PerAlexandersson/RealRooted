@@ -9,6 +9,7 @@ import RealRooted.CriticalValueContinuation
 import RealRooted.ObreschkoffConverse.DegreeGap
 import RealRooted.RootLocation.Derivative
 import RealRooted.Derivative.Algebra
+import RealRooted.Mathlib.RingTheory.PowerSeries.CoeffDerivative
 import Mathlib.Tactic
 
 /-!
@@ -34,6 +35,9 @@ simple negative real roots whenever `a > 0`, `b ≥ 0`, `c, d > 0` and
 noncomputable section
 
 open Polynomial Set
+open PowerSeries (coeffDerivative coeff_iterate_coeffDerivative coeffDerivative_add
+  coeffDerivative_sub coeffDerivative_mul coeffDerivative_C coeffDerivative_X_pow
+  coeffDerivative_X coeffDerivative_pow)
 open scoped Nat
 
 namespace RealRooted
@@ -80,90 +84,35 @@ theorem cubicNewtonDenom_mul_quotient (a b c d : ℝ) :
 
 /-! ### Coefficientwise differentiation in `x` -/
 
-/-- Coefficientwise derivative in `x` of a power series in `t` over `ℝ[x]`. -/
-private def coeffDeriv (f : PowerSeries ℝ[X]) : PowerSeries ℝ[X] :=
-  PowerSeries.mk fun n => derivative (PowerSeries.coeff n f)
-
-private lemma coeff_coeffDeriv (f : PowerSeries ℝ[X]) (n : ℕ) :
-    PowerSeries.coeff n (coeffDeriv f) = derivative (PowerSeries.coeff n f) :=
-  PowerSeries.coeff_mk _ _
-
-private lemma coeffDeriv_add (f g : PowerSeries ℝ[X]) :
-    coeffDeriv (f + g) = coeffDeriv f + coeffDeriv g := by
-  refine PowerSeries.ext fun n => ?_
-  simp [coeff_coeffDeriv]
-
-private lemma coeffDeriv_sub (f g : PowerSeries ℝ[X]) :
-    coeffDeriv (f - g) = coeffDeriv f - coeffDeriv g := by
-  refine PowerSeries.ext fun n => ?_
-  simp [coeff_coeffDeriv]
-
-private lemma coeffDeriv_mul (f g : PowerSeries ℝ[X]) :
-    coeffDeriv (f * g) = coeffDeriv f * g + f * coeffDeriv g := by
-  refine PowerSeries.ext fun n => ?_
-  simp only [coeff_coeffDeriv, map_add, PowerSeries.coeff_mul, derivative_sum, derivative_mul,
-    Finset.sum_add_distrib]
-
-private lemma coeffDeriv_C (p : ℝ[X]) :
-    coeffDeriv (PowerSeries.C p) = PowerSeries.C (derivative p) := by
-  refine PowerSeries.ext fun n => ?_
-  simp only [coeff_coeffDeriv, PowerSeries.coeff_C]
-  split_ifs <;> simp
-
-private lemma coeffDeriv_X_pow (k : ℕ) : coeffDeriv (PowerSeries.X ^ k) = 0 := by
-  refine PowerSeries.ext fun n => ?_
-  simp only [coeff_coeffDeriv, PowerSeries.coeff_X_pow, map_zero]
-  split_ifs <;> simp
-
-private lemma coeffDeriv_X : coeffDeriv PowerSeries.X = 0 := by
-  simpa using coeffDeriv_X_pow 1
-
-private lemma coeffDeriv_pow (f : PowerSeries ℝ[X]) (k : ℕ) :
-    coeffDeriv (f ^ (k + 1)) = PowerSeries.C (C ((k : ℝ) + 1)) * f ^ k * coeffDeriv f := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, coeffDeriv_mul, ih]
-    push_cast
-    simp only [map_add, map_one]
-    ring
-
-private lemma coeff_iterate_coeffDeriv (f : PowerSeries ℝ[X]) (k n : ℕ) :
-    PowerSeries.coeff n (coeffDeriv^[k] f) = derivative^[k] (PowerSeries.coeff n f) := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', coeff_coeffDeriv, ih]
-
 private lemma isUnit_cubicNewtonDenom (a b c d : ℝ) : IsUnit (cubicNewtonDenom a b c d) := by
   rw [PowerSeries.isUnit_iff_constantCoeff]
   simp [cubicNewtonDenom]
 
 /-- The `x`-derivative of `(c + d t) / D` is `t ^ 2 ((c + d t) / D) ^ 2`. -/
 private lemma coeffDeriv_quotient (a b c d : ℝ) :
-    coeffDeriv (cubicNewtonQuotient a b c d) =
+    coeffDerivative (cubicNewtonQuotient a b c d) =
       PowerSeries.X ^ 2 * cubicNewtonQuotient a b c d ^ 2 := by
   have hDG := cubicNewtonDenom_mul_quotient a b c d
-  have h := congrArg coeffDeriv hDG
-  simp only [cubicNewtonDenom, ← map_one PowerSeries.C, coeffDeriv_sub, coeffDeriv_mul,
-    coeffDeriv_add, coeffDeriv_C, coeffDeriv_X_pow, coeffDeriv_X, derivative_C, derivative_add,
-    derivative_mul, derivative_X, derivative_one, map_zero, mul_zero, zero_mul, zero_add,
-    mul_one] at h
+  have h := congrArg coeffDerivative hDG
+  simp only [cubicNewtonDenom, ← map_one PowerSeries.C, coeffDerivative_sub, coeffDerivative_mul,
+    coeffDerivative_add, coeffDerivative_C, coeffDerivative_X_pow, coeffDerivative_X, derivative_C,
+    derivative_add, derivative_mul, derivative_X, derivative_one, map_zero, mul_zero, zero_mul,
+    zero_add, mul_one] at h
   apply (isUnit_cubicNewtonDenom a b c d).mul_left_cancel
   simp only [cubicNewtonDenom, ← map_one PowerSeries.C] at hDG ⊢
   linear_combination h - PowerSeries.X ^ 2 * cubicNewtonQuotient a b c d * hDG
 
 /-- Iterated `x`-derivatives of `(c + d t) / D`. -/
 private lemma iterate_coeffDeriv_quotient (a b c d : ℝ) (k : ℕ) :
-    coeffDeriv^[k] (cubicNewtonQuotient a b c d) =
+    coeffDerivative^[k] (cubicNewtonQuotient a b c d) =
       PowerSeries.C (C (k ! : ℝ)) *
         (PowerSeries.X ^ (2 * k) * cubicNewtonQuotient a b c d ^ (k + 1)) := by
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [Function.iterate_succ_apply', ih, coeffDeriv_mul, coeffDeriv_C, derivative_C,
-      map_zero, zero_mul, zero_add, coeffDeriv_mul, coeffDeriv_X_pow, zero_mul, zero_add,
-      coeffDeriv_pow, coeffDeriv_quotient]
+    rw [Function.iterate_succ_apply', ih, coeffDerivative_mul, coeffDerivative_C, derivative_C,
+      map_zero, zero_mul, zero_add, coeffDerivative_mul, coeffDerivative_X_pow, zero_mul, zero_add,
+      coeffDerivative_pow, coeffDeriv_quotient]
     push_cast [Nat.factorial_succ]
     simp only [map_mul, map_add, map_one, map_natCast]
     ring
@@ -224,7 +173,7 @@ theorem iterate_derivative_cubicNewtonSum (a b c d : ℝ) {r : ℕ} (hr : 1 ≤ 
   obtain ⟨k, rfl⟩ : ∃ k, r = k + 1 := ⟨r - 1, by lia⟩
   rw [show m + 2 * (k + 1) = (m + 2 * k) + 2 by ring, Function.iterate_succ_apply,
     derivative_cubicNewtonSum, iterate_derivative_C_mul]
-  have h := coeff_iterate_coeffDeriv (cubicNewtonQuotient a b c d) k (m + 2 * k)
+  have h := coeff_iterate_coeffDerivative (cubicNewtonQuotient a b c d) k (m + 2 * k)
   rw [iterate_coeffDeriv_quotient, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul'] at h
   simp only [le_add_iff_nonneg_left, zero_le, ↓reduceIte, Nat.add_sub_cancel,
     cubicNewtonQuotient, PowerSeries.coeff_mk] at h ⊢

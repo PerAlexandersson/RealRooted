@@ -273,18 +273,8 @@ theorem ordinaryWordSeries_product_identity {R : Type*} [CommRing R]
 
 private theorem isRegular_one_sub_X {R : Type*} [CommRing R] :
     IsRegular (1 - X : R[X]) := by
-  have hleft : IsLeftRegular (1 - X : R[X]) := by
-    intro p q hpq
-    apply (monic_X_sub_C (1 : R)).isRegular.left
-    calc
-      (X - C 1) * p = -((1 - X) * p) := by
-        simp only [C_1]
-        ring
-      _ = -((1 - X) * q) := congrArg Neg.neg hpq
-      _ = (X - C 1) * q := by
-        simp only [C_1]
-        ring
-  exact ⟨hleft, fun p q hpq => hleft (by simpa [mul_comm] using hpq)⟩
+  rw [show (1 - X : R[X]) = -1 * (X - C 1) by simp]
+  exact isUnit_one.neg.isRegular.mul (monic_X_sub_C 1).isRegular
 
 /-- Literal ordinary words are exactly geometric-run substitution into
 Smirnov skeletons. -/

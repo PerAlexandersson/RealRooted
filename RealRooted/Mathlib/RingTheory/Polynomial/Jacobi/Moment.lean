@@ -55,13 +55,8 @@ theorem jacobiDifferentialOperator_momentPairing_symm
     (p q : R[X]) :
     momentPairing μ (jacobiDifferentialOperator b c p) q =
       momentPairing μ p (jacobiDifferentialOperator b c q) := by
-  induction p using Polynomial.induction_on' with
-  | add p s hp hs => simp [hp, hs]
-  | monomial i a =>
-      induction q using Polynomial.induction_on' with
-      | add q s hq hs => simp [hq, hs]
-      | monomial j d =>
-          exact jacobiDifferentialOperator_momentPairing_monomial_symm
-            hμ a d i j
+  refine p.induction_on' (fun p s hp hs => by simp [hp, hs]) fun i a => ?_
+  refine q.induction_on' (fun q s hq hs => by simp [hq, hs]) fun j d => ?_
+  exact jacobiDifferentialOperator_momentPairing_monomial_symm hμ a d i j
 
 end Polynomial

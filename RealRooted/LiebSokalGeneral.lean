@@ -33,13 +33,9 @@ private theorem iteratedPDerivAt_rename_mul_of_notMem
     (K : MvPolynomial tau R) (hK : f i ∉ K.vars) :
     iteratedPDerivAt (f i) n (MvPolynomial.rename f G * K) =
       MvPolynomial.rename f (iteratedPDerivAt i n G) * K := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      simp only [iteratedPDerivAt, ih, MvPolynomial.pderiv_mul,
-        MvPolynomial.pderiv_rename hf,
-        MvPolynomial.pderiv_eq_zero_of_notMem_vars hK]
-      simp
+  induction n <;>
+    simp_all [iteratedPDerivAt, MvPolynomial.pderiv_rename hf,
+      MvPolynomial.pderiv_eq_zero_of_notMem_vars hK, mul_comm]
 
 private theorem applyMonomialDifferential_mapDomain_rename_mul
     {R sigma tau : Type*} [CommRing R] [Fintype sigma] [Fintype tau]
