@@ -97,17 +97,13 @@ This form combines arbitrary interior and exterior root certificates. -/
 theorem splits_nodup_of_card_roots_ge {p : Polynomial ℝ} (hp : p ≠ 0)
     (s : Finset ℝ) (hs : ∀ x ∈ s, p.IsRoot x) (hdegree : p.natDegree ≤ s.card) :
     p.Splits ∧ p.roots.Nodup ∧ p.roots.toFinset = s := by
-  classical
-  have hsub : s ⊆ p.roots.toFinset := by
-    exact fun x hx => Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hp).mpr (hs x hx))
+  have hsub : s ⊆ p.roots.toFinset := fun x hx ↦ by simpa [hp] using hs x hx
   have h₁ := Finset.card_le_card hsub
   have h₂ := Multiset.toFinset_card_le p.roots
   have h₃ := Polynomial.card_roots' p
-  have hcard : p.roots.card = p.natDegree := by lia
-  have hset : p.roots.toFinset.card = p.roots.card := by lia
-  refine ⟨Polynomial.splits_iff_card_roots.mpr hcard,
-    Multiset.toFinset_card_eq_card_iff_nodup.mp hset, ?_⟩
-  exact (Finset.eq_of_subset_of_card_le hsub (by lia)).symm
+  refine ⟨Polynomial.splits_iff_card_roots.mpr (by lia),
+    Multiset.toFinset_card_eq_card_iff_nodup.mp (by lia),
+    (Finset.eq_of_subset_of_card_le hsub (by lia)).symm⟩
 
 /-- Disjoint root regions close a degree budget by adding their cardinalities. -/
 theorem splits_nodup_of_disjoint_roots {p : Polynomial ℝ} (hp : p ≠ 0)

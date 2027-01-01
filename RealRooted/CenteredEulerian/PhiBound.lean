@@ -45,15 +45,11 @@ lemma six_pow_le_factorial (r : ℕ) : (6 : ℝ) ^ r ≤ ((2 * r + 1).factorial 
   | zero => simp
   | succ r ih =>
     rw [show 2 * (r + 1) + 1 = (2 * r + 1) + 1 + 1 by ring, Nat.factorial_succ,
-      Nat.factorial_succ]
+      Nat.factorial_succ, pow_succ]
     push_cast
-    rw [pow_succ]
-    have h0 : (0 : ℝ) ≤ 6 ^ r := by positivity
-    have h1 : (6 : ℝ) ≤ ((2 * r + 1 : ℕ) + 1 + 1 : ℝ) * ((2 * r + 1 : ℕ) + 1) := by
-      push_cast; nlinarith [(Nat.cast_nonneg r : (0 : ℝ) ≤ r)]
-    calc (6 : ℝ) ^ r * 6 ≤ ((2 * r + 1).factorial : ℝ) * (((2 * r + 1 : ℕ) + 1 + 1 : ℝ) *
-          ((2 * r + 1 : ℕ) + 1)) := mul_le_mul ih h1 (by norm_num) (by positivity)
-      _ = _ := by push_cast; ring
+    have hF : (0 : ℝ) ≤ ((2 * r + 1).factorial : ℝ) := by positivity
+    nlinarith [mul_nonneg hF (Nat.cast_nonneg r : (0 : ℝ) ≤ r),
+      mul_nonneg hF (sq_nonneg (r : ℝ))]
 
 lemma domPS_sinS_uM : DomPS sinS uM := fun k => by
   rw [coeff_sinS, uM, coeff_mk]

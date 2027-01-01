@@ -217,13 +217,10 @@ theorem smallParameterPreserving_iff_of_sq_lt {c : ℝ} {J : Set ℝ}
   refine ⟨fun h => ⟨h.isBounded, h.subset_nonneg, fun hd =>
     (smallParameterPreserving_iff_singleton_zero hd hJ).mp h⟩, ?_⟩
   rintro ⟨hb, hp, hd⟩
-  by_cases h0 : c = 0
-  · rw [hd (Or.inl h0)]
-    exact smallParameterPreserving_singleton_zero (Or.inl h0)
-  · by_cases h1 : c = 1
-    · rw [hd (Or.inr h1)]
-      exact smallParameterPreserving_singleton_zero (Or.inr h1)
-    · exact smallParameterPreserving_of_sq_lt hc h0 h1 hb hp
+  by_cases hc01 : c = 0 ∨ c = 1
+  · exact hd hc01 ▸ smallParameterPreserving_singleton_zero hc01
+  · rw [not_or] at hc01
+    exact smallParameterPreserving_of_sq_lt hc hc01.1 hc01.2 hb hp
 
 /-- The strict-interior rows of the source-set classification, in the endpoint notation of
 the manuscript's table. No interval or closedness assumption on `J` is required. -/

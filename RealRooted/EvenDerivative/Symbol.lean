@@ -67,17 +67,13 @@ symbol `∑ₖ (-1)ᵏ cₖ w^{2k}` is real-rooted, then every test polynomial `
 (Hermite--Poulain). -/
 theorem splits_evenDerivativeTest_of_splits_symbol (hc0 : c 0 = 1) (hM : ∀ k, M < k → c k = 0)
     (hs : (evenDerivativeSymbol c M).Splits) (N : ℕ) : (evenDerivativeTest c N).Splits := by
-  have hsymm : evenDerivativeSymbol c M ≠ 0 := by
-    intro h
-    have := congrArg (fun p => p.coeff 0) h
-    simp only [evenDerivativeSymbol, finsetSum_coeff, coeff_C_mul, coeff_X_pow, coeff_zero] at this
-    rw [Finset.sum_eq_single 0 (fun k _ hk => by simp [hk]) (by simp)] at this
-    simp [hc0] at this
-  rcases HermitePoulain.applyAsDifferentialOperator_eq_zero_or_splits (f := evenDerivativeSymbol c
-    M)
-    (g := X ^ N) ⟨hsymm, hs⟩ ⟨pow_ne_zero N X_ne_zero, by simp⟩ with h | h
-  · exact absurd ((evenDerivativeTest_eq_applyAsDifferentialOperator hM N).trans h)
-      (evenDerivativeTest_ne_zero hc0 N)
-  · rwa [← evenDerivativeTest_eq_applyAsDifferentialOperator hM N] at h
+  have hsymm : evenDerivativeSymbol c M ≠ 0 := fun h ↦ evenDerivativeTest_ne_zero hc0 0 <| by
+    rw [evenDerivativeTest_eq_applyAsDifferentialOperator hM, h, ← C_0,
+      HermitePoulain.applyAsDifferentialOperator_C, C_0, zero_mul]
+  rw [evenDerivativeTest_eq_applyAsDifferentialOperator hM N]
+  exact (HermitePoulain.applyAsDifferentialOperator_eq_zero_or_splits ⟨hsymm, hs⟩
+    ⟨pow_ne_zero N X_ne_zero, by simp⟩).resolve_left
+    ((evenDerivativeTest_eq_applyAsDifferentialOperator hM N).symm.trans_ne
+      (evenDerivativeTest_ne_zero hc0 N))
 
 end RealRooted

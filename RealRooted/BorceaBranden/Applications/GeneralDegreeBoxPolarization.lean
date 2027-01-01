@@ -414,12 +414,9 @@ private theorem sourceCoefficientGeneral_rename_mul_monomial
           MvPolynomial.rename Sum.inr (MvPolynomial.monomial a 1)) r =
       if r = a then q else 0 := by
   induction q using MvPolynomial.induction_on' with
-  | add p q hp hq =>
-      simp only [map_add, add_mul, sourceCoefficientGeneral_add, hp, hq]
-      split <;> simp_all
+  | add p q hp hq => by_cases h : r = a <;> simp_all [add_mul]
   | monomial u c =>
-      rw [rename_inl_monomial_mul_rename_inr_monomial,
-        sourceCoefficientGeneral_monomial_sumElim]
+      rw [rename_inl_monomial_mul_rename_inr_monomial, sourceCoefficientGeneral_monomial_sumElim]
 
 private theorem sourceCoefficientGeneral_symbolTerm
     {σ τ : Type*} [Fintype σ]
@@ -1266,12 +1263,9 @@ private theorem sourceBlockwisePolarizationGeneral_eq_basis_sum
       ∑ r : {r : σ →₀ ℕ // ∀ i, r i ≤ κ i},
         MvPolynomial.rename Sum.inl (sourceCoefficientGeneral P r.1) *
           MvPolynomial.rename Sum.inr (blockwisePolarizationBasis κ r) := by
-  classical
   unfold sourceBlockwisePolarizationGeneral
-  apply Fintype.sum_congr
-  intro r
-  rw [blockwisePolarizationBasis_eq_normalized]
-  simp only [map_mul, MvPolynomial.rename_C]
+  refine Fintype.sum_congr _ _ fun r => ?_
+  rw [blockwisePolarizationBasis_eq_normalized, map_mul, MvPolynomial.rename_C]
   ring
 
 /-- Source-block polarization is affine in each new polarized coordinate;

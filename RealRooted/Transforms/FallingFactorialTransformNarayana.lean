@@ -28,25 +28,12 @@ private def step (α : ℝ) (n : ℕ) (p q : ℝ[X]) : ℝ[X] :=
     (C (2 * n + 2 * α + 1) * ((1 + X) * p) -
       C ((n : ℝ) + 1) * ((1 - X) * ((1 - X) * q)))
 
-private theorem factor_degree (p : ℝ[X]) (ε : ℝ) :
-    ((1 + C ε * X) * p).natDegree ≤ p.natDegree + 1 := by
-  have hlin : (1 + C ε * X : ℝ[X]).natDegree ≤ 1 := by compute_degree
-  exact natDegree_mul_le.trans (by lia)
-
 private theorem step_degree (α : ℝ) (n : ℕ) {p q : ℝ[X]}
     (hp : p.natDegree ≤ n + 1) (hq : q.natDegree ≤ n) :
     (step α n p q).natDegree ≤ n + 2 := by
-  have hplus (r : ℝ[X]) : ((1 + X) * r).natDegree ≤ r.natDegree + 1 := by
-    simpa only [C_1, one_mul] using factor_degree r 1
-  have hminus (r : ℝ[X]) : ((1 - X) * r).natDegree ≤ r.natDegree + 1 := by
-    simpa only [map_neg, map_one, neg_one_mul, sub_eq_add_neg] using factor_degree r (-1)
   unfold step
-  apply (natDegree_C_mul_le _ _).trans
-  apply (natDegree_sub_le _ _).trans
-  apply max_le
-  · exact (natDegree_C_mul_le _ _).trans ((hplus p).trans (by lia))
-  · exact (natDegree_C_mul_le _ _).trans
-      ((hminus _).trans (by have := hminus q; lia))
+  compute_degree
+  lia
 
 private theorem transform_step (α : ℝ) (n : ℕ) {p q : ℝ[X]}
     (hp : p.natDegree ≤ n + 1) (hq : q.natDegree ≤ n) :

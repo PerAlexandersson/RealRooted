@@ -81,17 +81,12 @@ theorem eval_iterate_derivative_starCPowMap_of_vanishing {κ : ℝ} (hκ : 0 < �
 private theorem starC_self_derivative_nonneg {κ : ℝ} (hκ : 0 < κ)
     {u : ℝ[X]} (hu : u ≠ 0) (hs : (starC κ u u).Splits) (m : ℕ) :
     0 ≤ ((derivative^[m]) (starC κ u u)).eval 0 := by
-  have hw : (X : ℝ[X]).natDegree ≤ 2 := by simp
-  have hloc := isRealRootedIn_of_splits_assocProduct_self hκ hw
+  have hloc := isRealRootedIn_of_splits_assocProduct_self hκ (w := X) (by simp)
     (by norm_num [coeff_X]) hu (by rw [← starC_eq_assocProduct]; exact hs)
   rw [← starC_eq_assocProduct] at hloc
-  have hloc' : IsRealRootedIn (Iic 0) (starC κ u u) :=
-    hloc.mono (by intro r hr; simpa using hr)
-  have hLC : 0 < (starC κ u u).leadingCoeff := by
-    rw [leadingCoeff_starC hu hu]
-    exact mul_self_pos.mpr (leadingCoeff_ne_zero.mpr hu)
   exact nonneg_of_mul_nonneg_right
-    (hloc'.leadingCoeff_mul_eval_iterate_derivative_nonneg m) hLC
+    ((hloc.mono fun r hr ↦ by simpa using hr).leadingCoeff_mul_eval_iterate_derivative_nonneg m)
+    (by rw [leadingCoeff_starC hu hu]; exact mul_self_pos.mpr (leadingCoeff_ne_zero.mpr hu))
 
 /-- Square tests force the first new Poisson character level to be at least as far from
 every source value as the endpoint level. -/

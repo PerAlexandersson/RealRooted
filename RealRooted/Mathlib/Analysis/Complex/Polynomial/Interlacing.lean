@@ -183,14 +183,11 @@ theorem sortedLineCoords_eq_map_of_strictMono {β γ : ℂ} {f : ℂ[X]} {d : �
     f.sortedLineCoords β γ = (List.finRange d).map u ∧
       ∀ z ∈ f.roots, z ∈ complexLine β γ := by
   have hroots := roots_eq_map_of_strictMono_isRoot hγ hf hd hu hroot
-  refine ⟨?_, fun z hz ↦ ?_⟩
-  · apply eq_of_perm_of_pairwise_le
-    · rw [← Multiset.coe_eq_coe, coe_sortedLineCoords, hroots, Multiset.map_coe, List.map_map]
-      congr 1; apply List.map_congr_left; intro i _; exact lineCoord_add_real_mul hγ (u i)
-    · exact pairwise_le_sortedLineCoords β γ f
-    · exact ((List.pairwise_lt_finRange d).map u fun _ _ h ↦ hu h).imp le_of_lt
-  · rw [hroots, Multiset.mem_coe, List.mem_map] at hz
-    rcases hz with ⟨i, _, rfl⟩; exact add_real_mul_mem_complexLine β γ (u i)
+  refine ⟨eq_of_perm_of_pairwise_le (Multiset.coe_eq_coe.1 ?_) (pairwise_le_sortedLineCoords β γ f)
+    (((List.pairwise_lt_finRange d).map u fun _ _ h ↦ hu h).imp le_of_lt), fun z hz ↦ ?_⟩
+  · simp [coe_sortedLineCoords, hroots, Function.comp_def, lineCoord_add_real_mul hγ]
+  · obtain ⟨i, rfl⟩ : ∃ i, β + u i * γ = z := by simpa [hroots] using hz
+    exact add_real_mul_mem_complexLine β γ (u i)
 
 end ComplexLineAndCoords
 

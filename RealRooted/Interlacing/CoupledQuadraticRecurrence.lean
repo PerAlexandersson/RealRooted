@@ -226,15 +226,12 @@ private lemma strictInterl_A_succ_B_succ_of_interlaces
     StrictInterl (A (n + 1)) (B (n + 2)) := by
   refine strictInterl_of_interlaces_eval_mul_neg_succ hI (h.hasPosLeadingCoeff_B_succ n)
     (h.hasPosLeadingCoeff_B_succ (n + 1)) (by rw [h.natDegree_A_succ, h.natDegree_B_succ]; lia) ?_
-  intro r hr
-  have hA : (A (n + 1)).eval r = 0 := hr
+  rintro r (hA : (A (n + 1)).eval r = 0)
   have hΔ := h.eval_A_succ_mul_A_sub_sq_neg n r
   rw [hA, zero_mul, zero_sub, neg_lt_zero] at hΔ
-  have hv := h.v_pos n
-  have hB := congrArg (eval r) (h.B_succ n)
-  simp only [eval_sub, eval_mul, eval_C, hA, mul_zero, zero_sub] at hB
-  rw [hB]
-  nlinarith [mul_pos hv hΔ]
+  rw [h.B_succ n]
+  simp only [eval_sub, eval_mul, eval_C, hA, mul_zero, zero_sub]
+  nlinarith [mul_pos (h.v_pos n) hΔ]
 
 /-- The strict interlacing `Bₙ ≺ Aₙ` for `n ≥ 1`. -/
 theorem strictInterl_B_succ_A_succ (h : CoupledQuadraticRecurrence a b u v A B) (n : ℕ) :

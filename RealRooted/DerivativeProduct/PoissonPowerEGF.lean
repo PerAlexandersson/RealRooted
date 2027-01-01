@@ -56,14 +56,11 @@ private theorem starCPow_affine_eq_exponentialSubstitution (a b : ℝ) (n : ℕ)
         ((PowerSeries.exp ℝ).subst (PowerSeries.C b * PowerSeries.X) - 1)
         ((X + C a) ^ n) := by
   induction n with
-  | zero =>
-    rw [derivProductPow_zero, pow_zero,
-      exponentialSubstitution_one (constantCoeff_exp_linear_sub_one b)]
+  | zero => simp [exponentialSubstitution_one (constantCoeff_exp_linear_sub_one b)]
   | succ n ih =>
-    rw [starCPow_affine_succ, ih, pow_succ',
-      exponentialSubstitution_linear_mul (constantCoeff_exp_linear_sub_one b)
-        (derivative_exp_linear_sub_one b)]
-    simp only [map_zero, zero_mul, add_zero]
+    simp only [starCPow_affine_succ, ih, pow_succ', exponentialSubstitution_linear_mul
+      (constantCoeff_exp_linear_sub_one b) (derivative_exp_linear_sub_one b), map_zero, zero_mul,
+      add_zero]
 
 private theorem insertionRow_affine_linear (a : ℝ) (n : ℕ) :
     insertionRow (affineBlockWeights (PowerSeries.C a * PowerSeries.X) PowerSeries.X) n =

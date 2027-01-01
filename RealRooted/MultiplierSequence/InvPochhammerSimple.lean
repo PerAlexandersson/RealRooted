@@ -52,16 +52,10 @@ theorem splits_diagonalOperator_inv_ascPochhammer
     {α : ℝ} (hα : 0 < α) {p : ℝ[X]} (hp : p.Splits)
     (h0 : p.eval 0 ≠ 0) :
     (diagonalOperator (fun k => ((ascPochhammer ℝ k).eval α)⁻¹) p).Splits := by
-  have hp0 : p ≠ 0 := by
-    intro hpzero
-    simp [hpzero] at h0
-  have hmult : IsMultiplierSequence
-      (fun k => ((ascPochhammer ℝ k).eval α)⁻¹) :=
-    (isPFMultiplierSequence_iff_multiplierSequence_and_nonneg.mp
-      (isPFMultiplierSequence_inv_ascPochhammer hα)).1
-  rcases hmult.diagonalOperator_eq_zero_or_splits hp with hzero | hsplits
-  · exact (diagonalOperator_inv_ascPochhammer_ne_zero hα hp0 hzero).elim
-  · exact hsplits
+  have hp0 : p ≠ 0 := by rintro rfl; simp at h0
+  exact ((isPFMultiplierSequence_iff_multiplierSequence_and_nonneg.mp
+    (isPFMultiplierSequence_inv_ascPochhammer hα)).1.diagonalOperator_eq_zero_or_splits
+      hp).resolve_left (diagonalOperator_inv_ascPochhammer_ne_zero hα hp0)
 
 /-- For `α > 0`, the reciprocal-Pochhammer diagonal operator separates every
 nonzero root of a split polynomial.  Thus, when the input has nonzero constant
