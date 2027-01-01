@@ -48,11 +48,8 @@ private theorem natDegree_eq_zero_of_sq_eval_neg_le_const
   have hbounded : IsBoundedUnder (· ≤ ·) atBot (|q.eval ·|) := by
     refine ⟨|C| + 1, eventually_map.mpr ?_⟩
     filter_upwards [eventually_le_atBot (0 : ℝ)] with x hx
-    have hsq := hbound (-x) (by linarith)
-    have hsq' : (q.eval x) ^ 2 ≤ C := by simpa using hsq
-    have habs : |q.eval x| ≤ (q.eval x) ^ 2 + 1 := by
-      nlinarith [sq_nonneg (|q.eval x| - 1), sq_abs (q.eval x)]
-    nlinarith [hsq'.trans (le_abs_self C)]
+    have hsq : (q.eval x) ^ 2 ≤ C := by simpa using hbound (-x) (by linarith)
+    nlinarith [sq_nonneg (|q.eval x| - 1), sq_abs (q.eval x), le_abs_self C]
   exact natDegree_eq_zero_iff_degree_le_zero.mpr
     (Polynomial.isBoundedUnder_abs_atBot_iff.mp hbounded)
 

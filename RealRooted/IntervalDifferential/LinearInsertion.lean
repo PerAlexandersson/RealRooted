@@ -169,15 +169,11 @@ private theorem no_root_between_adjacent {F : ℝ[X]} {n : ℕ}
     (i : Fin n) (z : ℝ) (hz : z ∈ F.roots)
     (hleft : s.orderEmbOfFin hcard i.castSucc < z)
     (hright : z < s.orderEmbOfFin hcard i.succ) : False := by
-  let r := s.orderEmbOfFin hcard
-  have hzmem : z ∈ s := hs ▸ Multiset.mem_toFinset.mpr hz
-  have hzrange : z ∈ Set.range r := by rwa [Finset.range_orderEmbOfFin s hcard]
-  obtain ⟨k, rfl⟩ := hzrange
-  have hik : i.castSucc < k := r.lt_iff_lt.mp hleft
-  have hki : k < i.succ := r.lt_iff_lt.mp hright
-  have hik' : i.val < k.val := hik
-  have hki' : k.val < i.val + 1 := hki
-  lia
+  obtain ⟨k, rfl⟩ : z ∈ Set.range (s.orderEmbOfFin hcard) := by
+    rw [Finset.range_orderEmbOfFin s hcard]
+    exact hs ▸ Multiset.mem_toFinset.mpr hz
+  exact (Fin.castSucc_lt_iff_succ_le.mp ((s.orderEmbOfFin hcard).lt_iff_lt.mp hleft)).not_gt
+    ((s.orderEmbOfFin hcard).lt_iff_lt.mp hright)
 
 private theorem sign_change_of_left_opposite_right_same
     {a b c d : ℝ} (hac : a * c < 0) (hbd : 0 < b * d)

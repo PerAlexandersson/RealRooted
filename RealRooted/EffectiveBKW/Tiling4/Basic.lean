@@ -63,19 +63,15 @@ private theorem coeff_step (a b c : ℝ[X]) (n : ℕ) :
 
 /-- The recurrence gives the degree bound before accounting for parity cancellation. -/
 theorem natDegree_polynomial_le (n : ℕ) : (polynomial n).natDegree ≤ n := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    match n with
-    | 0 => simp
-    | 1 => simp
-    | 2 => dsimp only [polynomial]; compute_degree
-    | n + 3 =>
-      have h0 := ih n (by lia)
-      have h1 := ih (n + 1) (by lia)
-      have h2 := ih (n + 2) (by lia)
-      rw [polynomial_add_three]
-      compute_degree
-      lia
+  match n with
+  | 0 | 1 | 2 =>
+    dsimp only [polynomial]
+    compute_degree!
+  | n + 3 =>
+    rw [polynomial_add_three]
+    compute_degree
+    lia [natDegree_polynomial_le n, natDegree_polynomial_le (n + 1),
+      natDegree_polynomial_le (n + 2)]
 
 /-- The constant coefficient of every row is one. -/
 @[simp] theorem coeff_polynomial_zero (n : ℕ) : (polynomial n).coeff 0 = 1 := by

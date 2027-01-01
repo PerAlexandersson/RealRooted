@@ -482,17 +482,11 @@ theorem networkPathSumFrom_self {R : Type*} [CommSemiring R]
 theorem networkPathSumFrom_top {R : Type*} [CommSemiring R]
     (weights : ℕ → ℕ → R) {n k : ℕ} (hkn : k ≤ n) :
     networkPathSumFrom weights n k n = 1 := by
+  have hall := Finset.powersetCard_self (Finset.univ : Finset (Fin (n - k)))
+  rw [Finset.card_univ, Fintype.card_fin] at hall
   unfold networkPathSumFrom networkPathsFrom
-  rw [ite_eq_left ⟨hkn, le_rfl⟩, ← Finset.powersetCard_eq_filter]
-  rw [Finset.sum_eq_single (Finset.univ : Finset (Fin (n - k)))]
-  · unfold networkPathWeightFrom
-    simp
-  · intro horizontalSteps hsteps hne
-    exact (hne ((Finset.card_eq_iff_eq_univ _).mp
-      (by simpa using (Finset.mem_powersetCard.mp hsteps).2))).elim
-  · intro hnot
-    exact (hnot (Finset.mem_powersetCard.mpr
-      ⟨Finset.subset_univ _, Finset.card_fin _⟩)).elim
+  rw [ite_eq_left ⟨hkn, le_rfl⟩, ← Finset.powersetCard_eq_filter, hall, Finset.sum_singleton]
+  simp [networkPathWeightFrom]
 
 /-- Every weighted triangular-network path matrix is lower unitriangular. -/
 theorem isLowerUnitriangular_networkMatrix {R : Type*} [CommSemiring R]
@@ -625,16 +619,9 @@ theorem networkPathSum_nonneg {R : Type*} [CommSemiring R] [PartialOrder R]
     [IsOrderedRing R]
     (weights : ℕ → ℕ → R) (hweights : ∀ n k, 0 ≤ weights n k) (n k : ℕ) :
     0 ≤ networkPathSum weights n k := by
-  classical
-  unfold networkPathSum
-  apply Finset.sum_nonneg
-  intro horizontalSteps _
-  unfold networkPathWeight
-  apply Finset.prod_nonneg
-  intro t _
-  split_ifs
-  · exact zero_le_one
-  · exact hweights _ _
+  unfold networkPathSum networkPathWeight
+  exact Finset.sum_nonneg fun _ _ ↦
+    Finset.prod_nonneg fun _ _ ↦ ite_nonneg zero_le_one (hweights _ _)
 
 end
 

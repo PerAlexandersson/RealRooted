@@ -39,16 +39,13 @@ private theorem natDegree_sum_monic {ι : Type*} {s : Finset ι} (hs : s.Nonempt
     {f : ι → ℝ[X]} (hf : ∀ i ∈ s, (f i).Monic) (hd : ∀ i ∈ s, (f i).natDegree = d) :
     (∑ i ∈ s, f i).natDegree = d ∧ HasPosLeadingCoeff (∑ i ∈ s, f i) := by
   have hcoeff : (∑ i ∈ s, f i).coeff d = s.card := by
-    rw [finsetSum_coeff, Finset.sum_congr rfl fun i hi =>
-      (show (f i).coeff d = 1 by rw [← hd i hi]; exact (hf i hi).coeff_natDegree)]
+    rw [finsetSum_coeff, Finset.sum_congr rfl fun i hi => (hd i hi ▸ (hf i hi).coeff_natDegree :
+      (f i).coeff d = 1)]
     simp
-  have hle : (∑ i ∈ s, f i).natDegree ≤ d :=
-    natDegree_sum_le_of_forall_le s f fun i hi => (hd i hi).le
   have hpos : (0 : ℝ) < s.card := by exact_mod_cast hs.card_pos
-  have hdeg : (∑ i ∈ s, f i).natDegree = d :=
-    le_antisymm hle (le_natDegree_of_ne_zero (by rw [hcoeff]; exact hpos.ne'))
-  refine ⟨hdeg, ?_⟩
-  rwa [HasPosLeadingCoeff, leadingCoeff, hdeg, hcoeff]
+  have hdeg : (∑ i ∈ s, f i).natDegree = d := natDegree_eq_of_le_of_coeff_ne_zero
+    (natDegree_sum_le_of_forall_le s f fun i hi => (hd i hi).le) (by rw [hcoeff]; exact hpos.ne')
+  exact ⟨hdeg, by rwa [HasPosLeadingCoeff, leadingCoeff, hdeg, hcoeff]⟩
 
 /-- **Vertex-deletion interlacing** (Heilmann–Lieb, Godsil): for `v ∈ S`, the matching
 polynomial of `G[S - v]` interlaces the matching polynomial of `G[S]`. -/

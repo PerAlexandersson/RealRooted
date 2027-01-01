@@ -327,15 +327,9 @@ theorem natDegree_kernelRow_le_div
     (hKdrop : ∀ i j, i.val < j.val + r → wordMatrix K i j = 0) :
     (BrandenLeite.kernelRow (wordMatrix G) (wordMatrix K) (Fin.last N)).natDegree ≤
       N / r := by
-  rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro q hq
-  have hKstrict : ∀ i j, i.val ≤ j.val → wordMatrix K i j = 0 := by
-    intro i j hij
-    apply hKdrop
-    lia
-  rw [coeff_kernelRow_eq_kernelSequence G K hKstrict]
-  apply kernelSequence_eq_zero_of_mul_drop G K hKdrop
-  exact (Nat.div_lt_iff_lt_mul hr).mp hq
+  refine Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun q hq => ?_
+  rw [coeff_kernelRow_eq_kernelSequence G K fun i j hij => hKdrop i j (by lia)]
+  exact kernelSequence_eq_zero_of_mul_drop G K hKdrop ((Nat.div_lt_iff_lt_mul hr).mp hq)
 
 section RodTilingRegression
 

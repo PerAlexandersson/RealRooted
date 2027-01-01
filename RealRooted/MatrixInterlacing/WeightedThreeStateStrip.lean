@@ -305,16 +305,11 @@ theorem nat_threeStepInduction {motive : ℕ → Prop}
     (zero : motive 0) (one : motive 1) (two : motive 2)
     (more : ∀ n, motive n → motive (n + 1) → motive (n + 2) → motive (n + 3)) :
     ∀ n, motive n := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      rcases n with _ | n
-      · exact zero
-      rcases n with _ | n
-      · exact one
-      rcases n with _ | n
-      · exact two
-      exact more n (ih n (by lia)) (ih (n + 1) (by lia)) (ih (n + 2) (by lia))
+  have h : ∀ n, motive n ∧ motive (n + 1) ∧ motive (n + 2) := fun n ↦ by
+    induction n with
+    | zero => exact ⟨zero, one, two⟩
+    | succ n ih => exact ⟨ih.2.1, ih.2.2, more n ih.1 ih.2.1 ih.2.2⟩
+  exact fun n ↦ (h n).1
 
 /-- Exact characteristic-root expansion of every normalized row at `-s`.
 

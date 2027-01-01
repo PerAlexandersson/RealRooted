@@ -149,13 +149,7 @@ theorem natDegree_finiteFreeAdditiveConvolution_eq (d : ℕ) {p q : ℝ[X]}
   apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
     (natDegree_finiteFreeAdditiveConvolution_le d p q)
   rw [coeff_finiteFreeAdditiveConvolution_top]
-  have hpcoeff : p.coeff d ≠ 0 := by
-    rw [← hpdeg, Polynomial.coeff_natDegree]
-    exact Polynomial.leadingCoeff_ne_zero.mpr hp0
-  have hqcoeff : q.coeff d ≠ 0 := by
-    rw [← hqdeg, Polynomial.coeff_natDegree]
-    exact Polynomial.leadingCoeff_ne_zero.mpr hq0
-  exact mul_ne_zero hpcoeff hqcoeff
+  exact mul_ne_zero (by simpa [← hpdeg] using hp0) (by simpa [← hqdeg] using hq0)
 
 /-- The coefficient kernel of finite-free additive convolution is
 commutative. -/

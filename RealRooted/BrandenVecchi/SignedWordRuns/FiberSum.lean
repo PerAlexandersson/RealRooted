@@ -67,15 +67,10 @@ theorem negativeRunSeries_mul_one_sub {R : Type*} [CommRing R]
     negativeRunSeries weight *
         (1 - PowerSeries.C (C weight * (1 + X)) * PowerSeries.X) =
       PowerSeries.C (C weight) * PowerSeries.X := by
-  have h := congrArg
-    (PowerSeries.rescale (C weight * (1 + X)))
+  have h := congrArg (PowerSeries.rescale (C weight * (1 + X)))
     (PowerSeries.mk_one_mul_one_sub_eq_one R[X])
-  rw [negativeRunSeries, mul_assoc, mul_assoc]
-  rw [show PowerSeries.rescale (C weight * (1 + X))
-          (PowerSeries.mk 1) *
-          (1 - PowerSeries.C (C weight * (1 + X)) * PowerSeries.X) = 1 by
-    simpa [map_sub, PowerSeries.rescale_X] using h]
-  simp
+  rw [map_mul, map_sub, map_one, PowerSeries.rescale_X] at h
+  rw [negativeRunSeries, mul_assoc, h, mul_one]
 
 /-- The one-run factor selected by the sign of a skeleton letter. -/
 def signedRunSeries {R : Type*} [CommSemiring R] {q p : ℕ}

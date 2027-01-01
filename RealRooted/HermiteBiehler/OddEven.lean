@@ -179,17 +179,12 @@ cannot cancel. -/
 theorem natDegree_oddEvenPolynomial {p q : ℝ[X]} (hp : p ≠ 0) :
     (oddEvenPolynomial p q).natDegree =
       max (2 * q.natDegree) (2 * p.natDegree + 1) := by
-  have ha : (q.comp (X ^ 2 : ℝ[X])).natDegree = 2 * q.natDegree :=
-    natDegree_comp_X_sq q
-  have hb : (X * p.comp (X ^ 2 : ℝ[X])).natDegree = 2 * p.natDegree + 1 :=
-    natDegree_X_mul_comp_X_sq hp
+  have ha := natDegree_comp_X_sq q
+  have hb := natDegree_X_mul_comp_X_sq hp
   unfold oddEvenPolynomial
-  rcases lt_or_gt_of_ne (show (q.comp (X ^ 2 : ℝ[X])).natDegree ≠
-      (X * p.comp (X ^ 2 : ℝ[X])).natDegree by lia) with h | h
-  · rw [Polynomial.natDegree_add_eq_right_of_natDegree_lt h, hb]
-    lia
-  · rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt h, ha]
-    lia
+  rcases Nat.lt_or_ge (2 * q.natDegree) (2 * p.natDegree + 1) with h | h
+  · rw [Polynomial.natDegree_add_eq_right_of_natDegree_lt, hb] <;> lia
+  · rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt, ha] <;> lia
 
 /-- For `p ≠ 0`, the odd/even polynomial has even degree exactly when the even
 part has strictly larger degree than the odd input. -/

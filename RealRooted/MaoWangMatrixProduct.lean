@@ -157,18 +157,8 @@ theorem affineSubstitutionMatrix_rightPreservesRowGeneratingFunctionsPF
 /-- The falling-factorial basis has degree at most its index. -/
 theorem natDegree_fallingFactorialPolynomial_le (n : ℕ) :
     (fallingFactorialPolynomial n).natDegree ≤ n := by
-  rw [fallingFactorialPolynomial]
-  calc
-    (∏ i ∈ Finset.range n, (X - C (i : ℝ))).natDegree
-        ≤ ∑ i ∈ Finset.range n, (X - C (i : ℝ)).natDegree :=
-      Polynomial.natDegree_prod_le _ _
-    _ ≤ ∑ _i ∈ Finset.range n, 1 := by
-      apply Finset.sum_le_sum
-      intro i _hi
-      have hsub : (X - C (i : ℝ) : ℝ[X]) = X + C (-(i : ℝ)) := by simp [sub_eq_add_neg]
-      rw [hsub]
-      exact le_of_eq (Polynomial.natDegree_X_add_C (-(i : ℝ)))
-    _ = n := by simp
+  rw [fallingFactorialPolynomial, Polynomial.natDegree_prod_of_monic _ _ fun i _ => monic_X_sub_C _]
+  simp only [natDegree_X_sub_C, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one, le_refl]
 
 /-- The generalized rising-factorial basis has degree at most its index. -/
 theorem natDegree_risingFactorialPolynomial_le (μ : ℝ) (n : ℕ) :

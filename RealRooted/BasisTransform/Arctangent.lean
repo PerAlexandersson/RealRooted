@@ -123,16 +123,12 @@ theorem row_strictInterl (n : ℕ) :
 theorem neg_index_sub_one_lt_root {n : ℕ} {r : ℝ} (hr : (row n).IsRoot r) :
     -((n : ℝ) + 1) < r := by
   cases n with
-  | zero => simp only [row, monicRow, pow_zero, C_1, mul_one, IsRoot.def,
-      eval_one, one_ne_zero] at hr
+  | zero => simp [row, monicRow] at hr
   | succ n =>
-      have hr' : (perturbation 2 2 1 1 (n + 1)).IsRoot r := by
-        rw [← monicRow_eq_perturbation]
-        exact (row_isRoot_iff (n + 1) r).mp hr
-      have h := lowerBound_lt_root (by norm_num) (by norm_num) (by norm_num)
-        (by norm_num) (by norm_num) (by lia) hr'
-      norm_num [lowerBound] at h
-      push_cast
+      rw [row_isRoot_iff, monicRow_eq_perturbation] at hr
+      have h := lowerBound_lt_root (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+        (by norm_num) (by lia) hr
+      norm_num [lowerBound] at h ⊢
       linarith
 
 /-- The normalized arctangent row is monic of degree equal to its index. -/

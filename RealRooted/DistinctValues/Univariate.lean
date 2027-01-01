@@ -184,15 +184,10 @@ private theorem natDegree_diagonal_le_totalDegree {σ : Type*} (P : MvPolynomial
   classical
   conv_lhs => rw [MvPolynomial.as_sum P]
   simp only [MvPolynomial.diagonal, map_sum]
-  apply natDegree_sum_le_of_forall_le
-  intro d hd
+  refine natDegree_sum_le_of_forall_le _ _ fun d hd => ?_
   rw [MvPolynomial.eval₂Hom_monomial]
-  apply (natDegree_C_mul_le _ _).trans
-  calc
-    (d.prod fun _ n => (X : ℝ[X]) ^ n).natDegree ≤
-        ∑ i ∈ d.support, ((X : ℝ[X]) ^ d i).natDegree := natDegree_prod_le _ _
-    _ = d.sum (fun _ n => n) := by simp [Finsupp.sum]
-    _ ≤ P.totalDegree := MvPolynomial.le_totalDegree hd
+  refine (natDegree_C_mul_le _ _).trans ((natDegree_prod_le _ _).trans ?_)
+  simpa [Finsupp.sum] using MvPolynomial.le_totalDegree hd
 
 /-- A common height bound is a degree bound for the diagonal polynomial. -/
 theorem polynomial_natDegree_le (columns : List (ℕ × ℝ))

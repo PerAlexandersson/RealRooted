@@ -107,15 +107,10 @@ theorem newtonDerivativeCoeff_le_mul_succ {r : ℕ → ℝ} (hr : Monotone r)
     newtonDerivativeCoeff r n j ≤ r (j + 1) * newtonDerivativeCoeff r n (j + 1) := by
   unfold newtonDerivativeCoeff
   rw [mul_sum]
-  apply sum_le_sum
-  intro i hi
-  have htail : newtonOmitCoeff r n j i =
-      (r (j + 1) - r i) * newtonOmitCoeff r n (j + 1) i := by
-    exact Finset.prod_eq_prod_Ico_succ_bot (by lia : j + 1 < n)
-      (fun k => r k - r i)
-  rw [htail]
-  exact mul_le_mul_of_nonneg_right (sub_le_self _ (hpos i))
-    (newtonOmitCoeff_nonneg hr (mem_range.mp hi))
+  refine sum_le_sum fun i hi ↦ ?_
+  exact (prod_eq_prod_Ico_succ_bot (by lia : j + 1 < n) fun k ↦ r k - r i).trans_le
+    (mul_le_mul_of_nonneg_right (sub_le_self _ (hpos i))
+      (newtonOmitCoeff_nonneg hr (mem_range.mp hi)))
 
 /-- The top derivative Newton coefficient is the number of factors. -/
 theorem newtonDerivativeCoeff_top (r : ℕ → ℝ) (n : ℕ) :

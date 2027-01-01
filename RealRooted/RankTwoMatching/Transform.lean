@@ -35,18 +35,13 @@ theorem coeff_rankTwoBinomialTransform (p : ℝ[X]) (M k : ℕ) :
 
 theorem natDegree_rankTwoBinomialTransform_le (p : ℝ[X]) (M : ℕ) :
     (rankTwoBinomialTransform p M).natDegree ≤ p.natDegree := by
-  rw [natDegree_le_iff_coeff_eq_zero]
-  intro k hk
+  refine natDegree_le_iff_coeff_eq_zero.mpr fun k hk => ?_
   rw [coeff_rankTwoBinomialTransform]
-  by_cases hkM : k ≤ M
-  · rw [ite_eq_left hkM]
-    apply mul_eq_zero_of_right
-    apply Finset.sum_eq_zero
-    intro j hj
-    have hjle : j ≤ p.natDegree := by simpa using Finset.mem_range.mp hj
-    rw [Nat.choose_eq_zero_of_lt (by lia)]
-    simp
-  · rw [ite_eq_right hkM]
+  split_ifs
+  · refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun j hj => ?_)
+    have := Finset.mem_range.mp hj
+    simp [Nat.choose_eq_zero_of_lt (show j < k by lia)]
+  · rfl
 
 /-- The rank-two binomial transform preserves PF polynomials with constant
 coefficient one when the ambient size bounds the degree. -/
