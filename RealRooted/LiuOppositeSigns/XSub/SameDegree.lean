@@ -92,12 +92,9 @@ theorem positiveSplitSameDegreeTranslatedXSubRightFamily_of_right_natDegree_one
     (hgdeg : g.natDegree = 1) :
     ∀ μ : ℝ, 0 < μ →
       (X * f.comp (X + C r) - C μ * g.comp (X + C r)).Splits := by
-  intro μ hμ
-  have hfdeg : f.natDegree = 1 := by lia
-  have hFdeg : (f.comp (X + C r)).natDegree = 1 := by simpa [Polynomial.natDegree_comp] using hfdeg
-  have hGdeg : (g.comp (X + C r)).natDegree = 1 := by simpa [Polynomial.natDegree_comp] using hgdeg
-  exact splits_X_mul_sub_C_mul_of_natDegree_one_one_right_nonneg
-    (hpair.left_pos.comp_X_add_C r) hFdeg hGdeg hgnn hμ
+  exact fun μ hμ => splits_X_mul_sub_C_mul_of_natDegree_one_one_right_nonneg
+    (hpair.left_pos.comp_X_add_C r) (by rw [natDegree_comp, natDegree_X_add_C]; lia)
+    (by rw [natDegree_comp, natDegree_X_add_C]; lia) hgnn hμ
 
 /-- Low-degree right endpoint cases for the same-degree sign-normalized
 x-subtraction leaf. -/
@@ -109,12 +106,9 @@ theorem positiveSplitSameDegreeTranslatedXSubRightFamily_of_right_natDegree_le_o
     (hgdeg : g.natDegree ≤ 1) :
     ∀ μ : ℝ, 0 < μ →
       (X * f.comp (X + C r) - C μ * g.comp (X + C r)).Splits := by
-  by_cases hzero : g.natDegree = 0
-  · exact positiveSplitSameDegreeTranslatedXSubRightFamily_of_right_natDegree_zero
-      hdeg hzero
-  · have hone : g.natDegree = 1 := by lia
-    exact positiveSplitSameDegreeTranslatedXSubRightFamily_of_right_natDegree_one
-      hpair hgnn hdeg hone
+  obtain h | h := Nat.le_one_iff_eq_zero_or_eq_one.mp hgdeg
+  exacts [positiveSplitSameDegreeTranslatedXSubRightFamily_of_right_natDegree_zero hdeg h,
+    positiveSplitSameDegreeTranslatedXSubRightFamily_of_right_natDegree_one hpair hgnn hdeg h]
 
 /-- Degree-one right endpoint base case for the right-successor
 sign-normalized x-subtraction leaf. -/

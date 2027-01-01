@@ -217,15 +217,11 @@ theorem projectiveRegularizedChow_isPFPolynomial
     {epsilon : ℝ} (hepsilon : 0 ≤ epsilon) (N n : ℕ) :
     IsPFPolynomial (projectiveRegularizedChow N a epsilon n) := by
   rw [projectiveRegularizedChow]
-  apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
-  · exact chowPolynomial_nonnegCoeffs_of_isTotallyNonneg
-      (toeplitz_projectiveRegularizedSequence_isLowerUnitriangular
-        ha0 N epsilon)
-      (projectiveRegularizedSequence_isPolyaFreqSeq ha hepsilon N) n
-  · exact chowPolynomial_eq_zero_or_splits_of_isTotallyNonneg
-      (toeplitz_projectiveRegularizedSequence_isLowerUnitriangular
-        ha0 N epsilon)
-      (projectiveRegularizedSequence_isPolyaFreqSeq ha hepsilon N) n
+  have hL := toeplitz_projectiveRegularizedSequence_isLowerUnitriangular ha0 N epsilon
+  have hP := projectiveRegularizedSequence_isPolyaFreqSeq ha hepsilon N
+  exact IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
+    (chowPolynomial_nonnegCoeffs_of_isTotallyNonneg hL hP n)
+    (chowPolynomial_eq_zero_or_splits_of_isTotallyNonneg hL hP n)
 
 /-- Consecutive projectively regularized Chow rows are in zero-aware proper
 position. -/

@@ -86,14 +86,9 @@ theorem productSequence_natDegree (hL : ∀ n, (L n).natDegree = 1)
     ∀ n, (P n).natDegree = (P 0).natDegree + n
   | 0 => by simp
   | n + 1 => by
-      have hne := (productSequence_ne_zero_and_splits hL h0 hs0 hstep n).1
-      have hL0 : L n ≠ 0 := by
-        intro h
-        have := hL n
-        rw [h] at this
-        simp at this
-      rw [hstep n, natDegree_mul hL0 hne, hL n,
-        productSequence_natDegree hL h0 hs0 hstep n]
+      have hL0 : L n ≠ 0 := fun h ↦ by simpa [h] using hL n
+      rw [hstep n, natDegree_mul hL0 (productSequence_ne_zero_and_splits hL h0 hs0 hstep n).1,
+        hL n, productSequence_natDegree hL h0 hs0 hstep n]
       ring
 
 /-- **Degrees in a product sequence with factors of fixed degree.** -/

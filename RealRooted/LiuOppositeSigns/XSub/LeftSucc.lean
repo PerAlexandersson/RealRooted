@@ -52,13 +52,10 @@ theorem positiveSplitLeftSuccDegreeTranslatedXSubRightFamily_of_right_natDegree_
     (hgdeg : g.natDegree = 0) :
     ∀ μ : ℝ, 0 < μ →
       (X * f.comp (X + C r) - C μ * g.comp (X + C r)).Splits := by
-  intro μ hμ
-  have hfdeg : f.natDegree = 1 := by lia
-  have hFdeg : (f.comp (X + C r)).natDegree = 1 := by simpa [Polynomial.natDegree_comp] using hfdeg
-  have hGdeg : (g.comp (X + C r)).natDegree = 0 := by simpa [Polynomial.natDegree_comp] using hgdeg
-  exact splits_X_mul_sub_C_mul_of_natDegree_one_zero
+  exact fun μ hμ => splits_X_mul_sub_C_mul_of_natDegree_one_zero
     (hpair.left_pos.comp_X_add_C r) (hpair.right_pos.comp_X_add_C r)
-    hFdeg hGdeg hμ
+    (by rw [natDegree_comp, natDegree_X_add_C]; lia)
+    (by rw [natDegree_comp, natDegree_X_add_C]; lia) hμ
 
 /-- A normalized quadratic/linear pair is covered by the general left-successor theorem. -/
 private theorem normalized_left_successor {a b c μ : ℝ} (hab : a ≤ b) (hac : a ≤ c)

@@ -56,18 +56,14 @@ theorem coeff_polynomial_eq_zero (n k : ℕ) (hk : n < k) :
 constant-one specialization of the weighted binomial sections. -/
 theorem polynomial_eq_weighted (n : ℕ) :
     polynomial n = LegendrePerturbation.polynomial n (fun _ => 1) := by
-  ext k
-  by_cases hk : k ≤ n
-  · rw [coeff_polynomial n k hk, LegendrePerturbation.coeff_polynomial n k _ hk]
-    rw [coefficient, ← sum_range_reflect]
-    apply sum_congr rfl
-    intro j hj
-    have hjn : j ≤ n := by have := mem_range.mp hj; lia
-    simp only [Nat.add_sub_cancel, Nat.sub_sub_self hjn, mul_one]
-    ring
-  · rw [coeff_polynomial_eq_zero n k (by lia)]
-    exact (coeff_eq_zero_of_natDegree_lt
-      ((LegendrePerturbation.natDegree_polynomial_le n _).trans_lt (by lia))).symm
+  refine (ext_iff_natDegree_le (n := n)
+    (natDegree_le_iff_coeff_eq_zero.mpr (coeff_polynomial_eq_zero n))
+    (LegendrePerturbation.natDegree_polynomial_le n _)).mpr fun k hk => ?_
+  rw [coeff_polynomial n k hk, LegendrePerturbation.coeff_polynomial n k _ hk, coefficient,
+    ← sum_range_reflect]
+  refine sum_congr rfl fun j hj => ?_
+  simp only [Nat.add_sub_cancel, Nat.sub_sub_self (mem_range_succ_iff.mp hj), mul_one]
+  ring
 
 /-- Every literal A176331 row has the expected degree. -/
 theorem natDegree_polynomial (n : ℕ) : (polynomial n).natDegree = n := by

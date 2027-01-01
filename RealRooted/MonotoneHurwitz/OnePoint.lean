@@ -434,13 +434,10 @@ theorem onePointHurwitzReduced_hasPosLeadingCoeff {g n : ℕ}
   have h0 : 0 < (onePointHurwitzReduced g (n + 2)).eval 0 := by
     rw [onePointHurwitzReduced_add_two, eval_mul, eval_C,
       eval_mobiusTransform _ _ _ _ _ (natDegree_onePointTransformed g n).le (by norm_num)]
-    simp only [mul_zero, zero_add, div_one, one_pow, one_mul]
-    exact mul_pos (by positivity) (onePointTransformed_eval_one_pos g n)
+    simpa using mul_pos (by positivity) (onePointTransformed_eval_one_pos g n)
   rw [hK.splits.eval_eq_prod_roots] at h0
-  refine (pos_iff_pos_of_mul_pos h0).2 (Multiset.prod_pos fun y hy => ?_)
-  obtain ⟨t, ht, rfl⟩ := Multiset.mem_map.1 hy
-  have : t < 0 := hK.mem_of_mem_roots ht
-  linarith
+  exact (pos_iff_pos_of_mul_pos h0).2 <| Multiset.prod_pos <|
+    Multiset.forall_mem_map_iff.2 fun t ht => sub_pos.2 (hK.mem_of_mem_roots ht)
 
 /-- **Möbius transfer of interlacing.**  If `J_{g,n} ≪ J_{g',n+1}` with both rooted in
 `(-1, 1)`, then `H^t_{g,1}(n + 2) / t ≪ H^t_{g',1}(n + 3) / t`. -/

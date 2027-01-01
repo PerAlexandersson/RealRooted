@@ -82,12 +82,9 @@ private lemma prod_factor_eq (s : Multiset ℂ) (hs : ∀ z ∈ s, z.re ≠ 0) (
   induction s using Multiset.induction_on with
   | empty => simp
   | cons a s ih =>
-    rw [Multiset.map_cons, Multiset.prod_cons, Multiset.map_cons, Multiset.prod_cons,
-      Multiset.map_cons, Multiset.sum_cons,
-      ih fun z hz ↦ hs z (Multiset.mem_cons_of_mem hz)]
-    conv_lhs => rw [factor_eq_norm_mul_exp (hs a (Multiset.mem_cons_self a s)) r]
-    push_cast
-    rw [add_mul, Complex.exp_add]
+    simp only [Multiset.map_cons, Multiset.prod_cons, Multiset.sum_cons, Complex.ofReal_mul,
+      Complex.ofReal_add, add_mul, Complex.exp_add, ih fun z hz ↦ hs z (by simp [hz])]
+    nth_rw 1 [factor_eq_norm_mul_exp (hs a (by simp)) r]
     ring
 
 private lemma prod_norm_pos (s : Multiset ℂ) (hs : ∀ z ∈ s, z.re ≠ 0) (r : ℝ) :

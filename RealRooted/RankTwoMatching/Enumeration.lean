@@ -328,13 +328,9 @@ theorem orientedMatchingWeightSum_eq_piOrientedKMatching_sum
         piOrientedKMatchingWeight a b x := by
   classical
   unfold orientedMatchingWeightSum
-  rw [Finset.sum_subtype (sizeKMatchings k) (fun _ ↦ Iff.rfl)]
-  · rw [Fintype.sum_sigma]
-    apply Fintype.sum_congr
-    intro M
-    rw [Finset.sum_subtype
-      (M.1.pi (fun e ↦ e.1.toFinset)) (fun _ ↦ Iff.rfl)]
-    rfl
+  rw [Finset.sum_subtype (sizeKMatchings k) (fun _ ↦ Iff.rfl), Fintype.sum_sigma]
+  exact Fintype.sum_congr _ _ fun M ↦
+    (Finset.sum_subtype (M.1.pi (fun e ↦ e.1.toFinset)) (fun _ ↦ Iff.rfl) _).trans rfl
 
 theorem disjointEquivWeightSum_eq_disjointEquivIndex_sum
     (a b : V → ℝ) (k : ℕ) :

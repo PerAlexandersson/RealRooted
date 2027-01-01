@@ -307,16 +307,9 @@ theorem polarTheta_preserves_pf {N : ℕ} {p : ℝ[X]}
     (hp : IsPFPolynomial p) (hdeg : p.natDegree ≤ N) :
     IsPFPolynomial (polarTheta N p) := by
   rw [polarTheta_eq_reciprocalShift_derivative_reciprocalShift N p hdeg]
-  have hshift : IsPFPolynomial (reciprocalShift N p) :=
-    IsPFPolynomial.reciprocalShift hp hdeg
-  have hdeg_shift : (reciprocalShift N p).natDegree ≤ N := by
-    unfold reciprocalShift
-    exact (Polynomial.natDegree_reflect_le (N := N) (p := p)).trans
-      (max_le le_rfl hdeg)
-  have hder_deg : (reciprocalShift N p).derivative.natDegree ≤ N - 1 := by
-    rw [(reciprocalShift N p).natDegree_derivative]
-    exact Nat.sub_le_sub_right hdeg_shift 1
-  exact IsPFPolynomial.reciprocalShift hshift.derivative hder_deg
+  refine IsPFPolynomial.reciprocalShift (IsPFPolynomial.reciprocalShift hp hdeg).derivative ?_
+  rw [natDegree_derivative]
+  exact Nat.sub_le_sub_right (natDegree_reflect_le.trans (max_le le_rfl hdeg)) 1
 
 /-- The composite `(N - theta) (theta + 1)` preserves the polynomial PF cone
 under the original polynomial's degree bound. -/

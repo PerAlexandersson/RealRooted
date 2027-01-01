@@ -126,12 +126,9 @@ theorem polynomial_eq_pencil (s a b : ℝ) (n : ℕ) :
   | zero => simp [C_add]; ring
   | one => simp [polynomial_two, C_add, C_sub, C_mul]; ring
   | more n hprev hnext =>
-    have hrec : polynomial s a 0 (n + 2) =
-        X * polynomial s a 0 (n + 1) - C s * polynomial s a 0 n := by
-      cases n with
-      | zero => simp [polynomial_two]; ring
-      | succ n => exact polynomial_add_three s a 0 n
-    rw [polynomial_add_three, hprev, hnext, polynomial_add_three, hrec]
+    rw [polynomial_add_three, hprev, hnext, polynomial_add_three,
+      show polynomial s a 0 (n + 2) =
+        X * polynomial s a 0 (n + 1) - C s * polynomial s a 0 n by simp [polynomial]]
     ring
 
 /-- Every row splits when the quadratic numerator has two real factors. -/

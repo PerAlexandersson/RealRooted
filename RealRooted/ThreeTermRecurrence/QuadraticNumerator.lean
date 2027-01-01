@@ -95,12 +95,8 @@ theorem polynomial_boundary (s u : ℝ) (n : ℕ) :
   | one => simp [polynomial_two]; ring
   | more n hprev hnext =>
     rw [polynomial_add_three, hprev, hnext]
-    have hrec : polynomial s 0 0 (n + 2) =
-        X * polynomial s 0 0 (n + 1) - C s * polynomial s 0 0 n := by
-      cases n with
-      | zero => simp [polynomial_two]; ring
-      | succ n => exact polynomial_add_three s 0 0 n
-    rw [hrec]
+    rw [show polynomial s 0 0 (n + 2) =
+        X * polynomial s 0 0 (n + 1) - C s * polynomial s 0 0 n by simp [polynomial]]
     ring
 
 /-- At zero lag, later rows are powers of the variable times the numerator quadratic. -/

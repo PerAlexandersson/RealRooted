@@ -262,17 +262,12 @@ preserves PF polynomials. -/
 theorem preservesOrderedPF_one_one_iff
     (M : Fin 1 → Fin 1 → ℝ[X] →ₗ[ℝ] ℝ[X]) :
     PreservesOrderedPF M ↔ ∀ p, IsPFPolynomial p → IsPFPolynomial (M 0 0 p) := by
-  constructor
-  · intro hpres p hp
-    have hout := hpres (singleInput 0 p) (singleInput_isOrderedPF 0 hp)
-    simpa [apply_singleInput M 0 p 0] using hout.1 0
-  · intro hentry f hf
-    constructor
-    · intro i
-      have hi : i = 0 := Subsingleton.elim _ _
-      subst i
-      simpa [apply] using hentry (f 0) (hf.1 0)
-    · exact fun i k hik => False.elim ((ne_of_lt hik) (Subsingleton.elim i k))
+  refine ⟨fun hpres p hp => ?_, fun hentry f hf => ⟨fun i => ?_, fun i k hik => ?_⟩⟩
+  · simpa [apply_singleInput M 0 p 0] using
+      (hpres (singleInput 0 p) (singleInput_isOrderedPF 0 hp)).1 0
+  · obtain rfl : i = 0 := Subsingleton.elim _ _
+    simpa [apply] using hentry (f 0) (hf.1 0)
+  · exact (hik.ne (Subsingleton.elim i k)).elim
 
 /-- For one output row, preservation is equivalent to scalar
 preservation by every entry together with PF preservation of every ordered two-input row sum. -/

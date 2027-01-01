@@ -129,14 +129,11 @@ theorem orderedBellMoment_eq_of_mul_eq_one {c : ℕ → ℝ}
 private theorem one_sub_X_mul_kernel_add :
     (1 - PowerSeries.X) * (orderedBellLogKernel +
       PowerSeries.X * d⁄dX orderedBellLogKernel) = 1 := by
-  have h : orderedBellLogKernel + PowerSeries.X * d⁄dX orderedBellLogKernel =
-      PowerSeries.mk 1 := by
-    ext n
-    rcases n with _ | n
+  have h : orderedBellLogKernel + PowerSeries.X * d⁄dX orderedBellLogKernel = .mk 1 := by
+    ext (_ | n)
     · simp [orderedBellLogKernel]
-    · rw [map_add, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_derivative]
-      simp only [orderedBellLogKernel, PowerSeries.coeff_mk, Pi.one_apply]
-      push_cast
+    · simp only [map_add, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_derivative,
+        orderedBellLogKernel, PowerSeries.coeff_mk, Pi.one_apply, Nat.cast_add, Nat.cast_one]
       field_simp
       ring
   rw [h, mul_comm, PowerSeries.mk_one_mul_one_sub_eq_one]

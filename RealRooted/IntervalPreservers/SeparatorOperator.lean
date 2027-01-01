@@ -117,12 +117,8 @@ theorem quadraticSeparator_filtration (n j m : ℕ) (hn : 2 ≤ n) (t w ε : ℝ
   · exact (quadraticSeparator_degree_le_two n j m t w ε H p).trans hp
   have hpn : p.coeff n = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
   by_cases hp0 : p.natDegree = 0
-  · have hpn1 : p.coeff (n - 1) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
-    change (C (p.coeff n) * X ^ 2 + C (p.coeff (n - 1) + t * p.coeff n) * X +
-      C ((2 * secondInputCoeff n p +
-        ((j : ℝ) - 2 * t * j + (1 - m) * t ^ 2 + ε) * p.coeff n - w * H p) / 4)).natDegree ≤ _
-    rw [hpn, hpn1, mul_zero, add_zero, C_0, zero_mul, zero_add, zero_mul, zero_add, hp0]
-    simp
+  · exact (quadraticSeparator_degree_eq_zero n j m t w ε H p hpn
+      (coeff_eq_zero_of_natDegree_lt (by lia))).trans_le (Nat.zero_le _)
   · exact (quadraticSeparator_degree_le_one n j m t w ε H p hpn).trans (by lia)
 
 /-- Every monic input in degree `n-1` gives a monic linear output
@@ -146,14 +142,9 @@ theorem quadraticSeparator_monic_degree (n j m : ℕ) (t w ε : ℝ)
       (quadraticSeparator n j m t w ε H p).natDegree = 2 := by
   have h2 : (quadraticSeparator n j m t w ε H p).coeff 2 = 1 := by
     rw [quadraticSeparator_coeff_two, ← hdeg, coeff_natDegree, hp.leadingCoeff]
-  have hd : (quadraticSeparator n j m t w ε H p).natDegree = 2 := by
-    apply le_antisymm (quadraticSeparator_degree_le_two n j m t w ε H p)
-    apply le_natDegree_of_ne_zero
-    rw [h2]
-    norm_num
-  refine ⟨?_, hd⟩
-  change (quadraticSeparator n j m t w ε H p).leadingCoeff = 1
-  rw [← coeff_natDegree, hd, h2]
+  have hle := quadraticSeparator_degree_le_two n j m t w ε H p
+  exact ⟨monic_of_natDegree_le_of_coeff_eq_one 2 hle h2,
+    le_antisymm hle (le_natDegree_of_ne_zero (by simp [h2]))⟩
 
 /-- The coefficients of the output give the desired discriminant exactly
 for every monic interval input of positive degree (`e:separator`). -/

@@ -43,12 +43,8 @@ theorem parityProduct_casoratian
   induction m with
   | zero => simpa using hc
   | succ m ih =>
-    change s (m + 2) * t (m + 2) - s (m + 3) * t (m + 1) =
-      μ * (s (m + 2) * t (m + 1) - s (m + 1) * t (m + 2))
-    have e1 : s (m + 3) = β * s (m + 2) - μ ^ 2 * s (m + 1) := hs (m + 1)
-    rw [e1, ht m]
-    rw [hs m] at ih ⊢
-    linear_combination μ ^ 2 * ih
+    linear_combination (s (m + 2) + μ * s (m + 1)) * ht m - t (m + 1) * hs (m + 1) +
+      μ ^ 2 * ih - μ * t (m + 1) * hs m
 
 /-- Rows given by an order-three recurrence with characteristic polynomial
 `(z - μ) (z ^ 2 - β z + μ ^ 2)` are the parity products of two solutions `s`, `t` of

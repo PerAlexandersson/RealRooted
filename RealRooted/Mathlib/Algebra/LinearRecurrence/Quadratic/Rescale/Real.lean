@@ -26,15 +26,8 @@ theorem quadraticRescale_sqrt_isSolution {p w : ℝ} {D : ℕ → ℝ} (hw : 0 <
     (hD : (quadratic p (-w)).IsSolution D) :
     (quadratic (p / Real.sqrt w) (-1)).IsSolution
       (quadraticRescale (Real.sqrt w) D) := by
-  have hs : Real.sqrt w ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hw)
-  have hsq : Real.sqrt w ^ 2 = w := by
-    rw [pow_two]
-    exact Real.mul_self_sqrt hw.le
-  have h := quadraticRescale_isSolution (p := p) (q := -w)
-    (s := Real.sqrt w) hs hD
-  rw [hsq] at h
-  have hw0 : w ≠ 0 := ne_of_gt hw
-  have hq : -w / w = (-1 : ℝ) := by rw [neg_div, div_self hw0]
-  rwa [hq] at h
+  have h := quadraticRescale_isSolution (p := p) (q := -w) (s := Real.sqrt w)
+    (Real.sqrt_pos.mpr hw).ne' hD
+  rwa [pow_two, Real.mul_self_sqrt hw.le, neg_div, div_self hw.ne'] at h
 
 end LinearRecurrence

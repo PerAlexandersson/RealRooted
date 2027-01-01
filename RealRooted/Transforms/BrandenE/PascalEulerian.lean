@@ -268,16 +268,13 @@ theorem pascalPerturbedEulerian_isPF_le_iff_of_le_two {c : ℝ} (t : ℝ) {N : �
     (hc1 : 1 ≤ c) (hc2 : c ≤ 2) (hN : 1 ≤ N) :
     (∀ n ≤ N, IsPFPolynomial (pascalPerturbedEulerian c n t)) ↔
       -(c - 1) ^ (2 * (N / 2)) ≤ t ∧ t ≤ (c - 1) ^ (2 * ((N - 1) / 2) + 1) := by
-  have hs0 : 0 ≤ c - 1 := by linarith
-  have hs1 : c - 1 ≤ 1 := by linarith
   rw [pascalPerturbedEulerian_isPF_le_iff_even_odd]
-  refine ⟨fun h => ⟨h.1 _ (by lia) (by simp), h.2 _ (by lia) (by simp)⟩,
-    fun h => ⟨fun k hk he => ?_, fun k hk ho => ?_⟩⟩
-  · obtain ⟨j, rfl⟩ := he
-    linarith [h.1, pow_le_pow_of_le_one hs0 hs1 (show j + j ≤ 2 * (N / 2) by lia)]
-  · obtain ⟨j, rfl⟩ := ho
-    linarith [h.2, pow_le_pow_of_le_one hs0 hs1
-      (show 2 * j + 1 ≤ 2 * ((N - 1) / 2) + 1 by lia)]
+  refine ⟨fun h => ⟨h.1 _ (by lia) (by simp), h.2 _ (by lia) (by simp)⟩, fun h => ⟨?_, ?_⟩⟩
+  · rintro k hk ⟨j, rfl⟩
+    exact (neg_le_neg
+      (pow_le_pow_of_le_one (sub_nonneg.2 hc1) (by linarith) (by lia))).trans h.1
+  · rintro k hk ⟨j, rfl⟩
+    exact h.2.trans (pow_le_pow_of_le_one (sub_nonneg.2 hc1) (by linarith) (by lia))
 
 /-- Explicit finite-rank region for `2 ≤ c` and `1 ≤ N`. -/
 theorem pascalPerturbedEulerian_isPF_le_iff_of_two_le {c : ℝ} (t : ℝ) {N : ℕ}
