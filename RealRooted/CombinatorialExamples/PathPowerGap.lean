@@ -266,7 +266,7 @@ theorem state_succ_eq_companion_mulVec {k : ℕ} (hk : 2 ≤ k) {y : R} {u : ℕ
     simp only [hi, ite_false, add_mul, Finset.sum_add_distrib, hj0, hj1, ite_mul, zero_mul,
       Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     rw [show n + 1 + i.val = n + k by lia, hu n, show n + k - 1 = n + (k - 1) by lia]
-    ring
+    ring_nf
 
 /-- Every arithmetic subsequence of a general path-power lag recurrence
 satisfies the characteristic recurrence of the powered companion matrix. -/

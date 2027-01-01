@@ -35,6 +35,6 @@ theorem a046739_natDegree {P : ℕ → ℝ[X]}
   intro n
   rw [hrec n]
   push_cast
-  ring
+  ring_nf
 
 end RealRooted.Applications.OEIS

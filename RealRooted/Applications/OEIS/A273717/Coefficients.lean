@@ -104,7 +104,7 @@ private theorem coeff_logarithmTerm (N m k : ℕ) :
   congr 1
   simp only [Polynomial.algebraMap_apply, LaurentPolynomial.algebraMap_apply,
     map_div₀, map_one, map_natCast, map_mul, map_pow, mul_pow]
-  ring
+  ring_nf
 
 /-- The coefficient of the parameter selects exactly one term of the time expansion. -/
 private theorem coeff_logarithmKernel (N k : ℕ) (hk : k ≤ N) :
