@@ -91,13 +91,10 @@ lemma linear_recombination
     (hp : p = C a * f + C b * g)
     (hq : q = C c * f + C d * g) :
     AllComboRealRooted p q := by
+  subst hp hq
   intro α β
-  have hrewrite :
-      C α * p + C β * q =
-        C (α * a + β * c) * f + C (α * b + β * d) * g := by
-    grind
-  rw [hrewrite]
-  exact hall (α * a + β * c) (α * b + β * d)
+  convert hall (α * a + β * c) (α * b + β * d) using 1
+  grind
 
 /-- A polynomial equal to a real linear combination of an all-combination real-rooted pair
 splits. -/

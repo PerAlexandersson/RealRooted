@@ -234,11 +234,7 @@ theorem length_decodeFrom {w code : List Nat}
   | nil => simp
   | cons r code ih =>
       have hlength := length_step hcode.1
-      have htail : ValidFrom (step r w).length code := by
-        rw [hlength]
-        exact hcode.2
-      rw [decodeFrom_cons, ih htail, hlength]
-      simp only [List.length_cons]
+      rw [decodeFrom_cons, ih (hlength ▸ hcode.2), hlength, List.length_cons]
       lia
 
 /-- A valid complete code decodes to a word of the same length. -/

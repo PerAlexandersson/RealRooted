@@ -552,14 +552,10 @@ theorem listExponentSum_differentialVariableOrder
     listExponentSum (differentialVariableOrder sigma) d =
       d.sum fun _ n => n := by
   classical
-  rw [show listExponentSum (differentialVariableOrder sigma) d =
-      ((differentialVariableOrder sigma).map fun i => d i).sum by rfl]
-  rw [← List.sum_toFinset (fun i => d i)
-    (nodup_differentialVariableOrder sigma)]
-  rw [show (differentialVariableOrder sigma).toFinset = Finset.univ by
-    ext i
-    simp,
+  change ((differentialVariableOrder sigma).map fun i => d i).sum = _
+  rw [← List.sum_toFinset (fun i => d i) (nodup_differentialVariableOrder sigma),
     Finsupp.sum_fintype d (fun _ n => n) (by simp)]
+  exact Finset.sum_congr (by ext; simp) fun _ _ => rfl
 
 theorem applyMonomialDifferentialAlong_differentialVariableOrder
     {R sigma : Type*} [CommSemiring R] [Fintype sigma]

@@ -1074,14 +1074,11 @@ private theorem lift_root {P : ℝ[X]} {N : ℕ} (hP : P.natDegree = N + 1)
     (hPs : P.Splits) {a : ℝ}
     (h2 : 2 ≤ P.derivative.rootMultiplicity a) :
     P.IsRoot a ∧ P.rootMultiplicity a = P.derivative.rootMultiplicity a + 1 := by
-  have hP0 : P ≠ 0 := by rintro rfl; simp at hP
-  have hd0 := derivative_ne_zero' hP
-  have h1 : P.derivative.IsRoot a := (rootMultiplicity_pos hd0).mp (by lia)
+  have h1 : P.derivative.IsRoot a := (rootMultiplicity_pos (derivative_ne_zero' hP)).mp (by lia)
   have hdd := derivative_rootMultiplicity_of_root h1
-  have h2' : P.derivative.derivative.IsRoot a := (rootMultiplicity_pos'.mp (by lia)).2
-  have hPa : P.IsRoot a := eval_eq_zero_of_derivs hPs (by lia) h1 h2'
+  have hPa : P.IsRoot a :=
+    eval_eq_zero_of_derivs hPs (by lia) h1 (rootMultiplicity_pos'.mp (by lia)).2
   have := derivative_rootMultiplicity_of_root hPa
-  have := (rootMultiplicity_pos hP0).mpr hPa
   exact ⟨hPa, by lia⟩
 
 private theorem main_ssc : ∀ (n : ℕ) (P Q : ℝ[X]),

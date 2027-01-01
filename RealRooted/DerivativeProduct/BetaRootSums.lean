@@ -87,17 +87,13 @@ theorem natDegree_betaTransform {β : ℝ} (hβ : 0 < β) {p : ℝ[X]} (hp : p �
 /-- The leading coefficient of the generalized geometric transform is scaled by `(β)_n`. -/
 theorem leadingCoeff_betaTransform {β : ℝ} (hβ : 0 < β) {p : ℝ[X]} (hp : p ≠ 0) :
     (betaTransform β p).leadingCoeff = p.leadingCoeff * (ascPochhammer ℝ p.natDegree).eval β := by
+  obtain ⟨h1, h2⟩ := geometric_degree_leadingCoeff hβ p.natDegree
+  simp only [leadingCoeff, h1] at h2
   rw [leadingCoeff, natDegree_betaTransform hβ hp, betaTransform, coeff_basisTransform,
-    Polynomial.sum_def, Finset.sum_eq_single p.natDegree]
-  · rw [coeff_natDegree]
-    congr 1
-    simpa only [leadingCoeff, (geometric_degree_leadingCoeff hβ p.natDegree).1] using
-      (geometric_degree_leadingCoeff hβ p.natDegree).2
-  · intro k hk hkn
-    rw [coeff_eq_zero_of_natDegree_lt (p := generalizedGeometricPolynomial β k) (by
-      rw [(geometric_degree_leadingCoeff hβ k).1]
-      exact lt_of_le_of_ne (le_natDegree_of_mem_supp k hk) hkn), mul_zero]
-  · exact fun hn => False.elim (hn (mem_support_iff.mpr (leadingCoeff_ne_zero.mpr hp)))
+    Polynomial.sum_def, Finset.sum_eq_single p.natDegree, coeff_natDegree, h2]
+  · refine fun k hk hkn => mul_eq_zero_of_right _ (coeff_eq_zero_of_natDegree_lt ?_)
+    simp [(geometric_degree_leadingCoeff hβ k).1, (le_natDegree_of_mem_supp k hk).lt_of_ne hkn]
+  · exact fun hn => (hn (mem_support_iff.mpr (leadingCoeff_ne_zero.mpr hp))).elim
 
 private theorem coeff_betaTransform_pred {β : ℝ} (hβ : 0 < β) {p : ℝ[X]} {n : ℕ}
     (hp : p.natDegree ≤ n + 1) :

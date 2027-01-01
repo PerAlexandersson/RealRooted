@@ -52,11 +52,8 @@ theorem laurentCoeff_neg_logOf_eq (x : R) :
   apply laurentCoeff_neg_logOf_eq_of_quadratic
     (quadraticLinear x) (C x * X ^ 2) X (X * generatingFunction x)
     (by simp [quadraticLinear]) (by simp) (by simp)
-  calc
-    _ = X * (quadraticLeading x * generatingFunction x ^ 2 -
-        quadraticLinear x * generatingFunction x + 1) := by
-      simp only [quadraticLeading]
-      ring
-    _ = 0 := by rw [generatingFunction_quadratic, mul_zero]
+  have h := generatingFunction_quadratic x
+  simp only [quadraticLeading] at h
+  linear_combination X * h
 
 end RealRooted.A273717

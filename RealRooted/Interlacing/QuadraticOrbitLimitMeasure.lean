@@ -103,13 +103,10 @@ private lemma limitMoment_shift (ρ : ℝ) :
         PowerSeries.X * d⁄dX (PowerSeries.mk (quadraticOrbitLimitMoment ρ)) - 1 =
       PowerSeries.X *
         PowerSeries.mk fun i => ((i : ℝ) + 2) * quadraticOrbitLimitMoment ρ (i + 1) := by
-  ext n
-  rcases n with _ | n
+  ext (_ | n)
   · simp [quadraticOrbitLimitMoment_zero]
   · simp only [map_sub, map_add, PowerSeries.coeff_mk, PowerSeries.coeff_succ_X_mul,
-      PowerSeries.coeff_derivative, PowerSeries.coeff_one]
-    push_cast
-    simp
+      PowerSeries.coeff_derivative, PowerSeries.coeff_one, Nat.add_one_ne_zero, ite_false]
     ring
 
 /-- The series identity in the moment variables `N = ∑ m_k t ^ k`. -/
@@ -158,11 +155,8 @@ private lemma limitMoment_recursion (ρ : ℝ) (k : ℕ) :
         ((k : ℝ) + 2) * PowerSeries.coeff (k + 1)
           (PowerSeries.C ρ * PowerSeries.mk (quadraticOrbitLimitMoment ρ) -
             PowerSeries.X * PowerSeries.mk (quadraticOrbitLimitMoment ρ) ^ 2) := by
-  have h := coeff_succ_of_X_mul_eq_zero _ _ (limitMoment_series_identity ρ) k
-  simp only [PowerSeries.coeff_mk] at h
-  push_cast at h
-  rw [show (k : ℝ) + 1 + 2 = k + 3 by ring] at h
-  exact h
+  simpa [PowerSeries.coeff_mk, add_assoc, show (1 : ℝ) + 2 = 3 by norm_num] using
+    coeff_succ_of_X_mul_eq_zero _ _ (limitMoment_series_identity ρ) k
 
 private lemma coeff_kernel_le (ρ : ℝ) (hm : ∀ k, 0 ≤ quadraticOrbitLimitMoment ρ k) (j : ℕ) :
     PowerSeries.coeff j (PowerSeries.C ρ * PowerSeries.mk (quadraticOrbitLimitMoment ρ) -

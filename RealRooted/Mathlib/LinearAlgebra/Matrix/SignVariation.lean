@@ -116,14 +116,9 @@ lemma length_destutter'_one_replicate_one_append_neg_one_le_two (m n : ℕ) :
     (destutter' (fun x y : SignType => x ≠ y) (1 : SignType)
       (replicate m (1 : SignType) ++ replicate (n + 1) (-1 : SignType))).length ≤ 2 := by
   induction m with
-  | zero =>
-      rw [show replicate 0 (1 : SignType) ++ replicate (n + 1) (-1) =
-        (-1 : SignType) :: replicate n (-1) by rfl, List.destutter'_cons]
-      simp [length_destutter'_replicate_signType]
+  | zero => simp [List.replicate_succ, length_destutter'_replicate_signType]
   | succ m ih =>
-      rw [show replicate (m + 1) (1 : SignType) ++ replicate (n + 1) (-1) =
-        (1 : SignType) :: (replicate m 1 ++ replicate (n + 1) (-1)) by rfl,
-        List.destutter'_cons]
+      rw [List.replicate_succ, List.cons_append, List.destutter'_cons]
       simp [ih]
 
 lemma length_destutter_replicate_one_append_neg_one_le_two (m n : ℕ) :

@@ -102,13 +102,9 @@ theorem leading_eq_zero_or_constant_nonneg_of_leading_nonneg_of_discrim_nonpos
     a = 0 ∨ 0 ≤ c := by
   rcases ha.eq_or_lt with ha | ha
   · exact Or.inl ha.symm
-  · right
-    by_contra hc
-    have hc' : c < 0 := lt_of_not_ge hc
+  · refine Or.inr (le_of_not_gt fun hc => ?_)
     rw [discrim] at hdisc
-    have hproduct : 4 * a * c < 0 :=
-      mul_neg_of_pos_of_neg (mul_pos (by norm_num) ha) hc'
-    linarith [sq_nonneg b]
+    nlinarith [sq_nonneg b]
 
 /-- A quadratic with positive leading coefficient and negative discriminant
 is positive on the whole ordered field. -/

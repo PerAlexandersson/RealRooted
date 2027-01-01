@@ -126,15 +126,12 @@ private lemma listAlternates_map_cayleyRoot :
     ∀ {ss rs : List ℝ}, ListAlternates ss rs →
       (∀ x ∈ ss, -1 < x) → (∀ x ∈ rs, -1 < x) →
       ListAlternates (ss.map cayleyRoot) (rs.map cayleyRoot)
-  | [], [], _, _, _ => by simp [ListAlternates]
-  | s :: ss, r :: rs, h, hs, hr => by
-      simp only [ListAlternates] at h ⊢
-      exact ⟨cayleyRoot_mono (hs s (by simp)) h.1,
-        listInterlaces_map_cayleyRoot h.2
-          (fun x hx => hs x (by simp [hx]))
+  | s :: ss, r :: rs, ⟨h₁, h₂⟩, hs, hr =>
+      ⟨cayleyRoot_mono (hs s (by simp)) h₁,
+        listInterlaces_map_cayleyRoot h₂ (fun x hx => hs x (by simp [hx]))
           (fun x hx => hr x (by simp [hx]))⟩
-  | [], _ :: _, h, _, _ => by simp [ListAlternates] at h
-  | _ :: _, [], h, _, _ => by simp [ListAlternates] at h
+  | [], [], _, _, _ => by simp [ListAlternates]
+  | [], _ :: _, h, _, _ | _ :: _, [], h, _, _ => by simp [ListAlternates] at h
 
 private lemma all_ge_head_of_pairwise {r : ℝ} {rs : List ℝ}
     (h : (r :: rs).Pairwise (· ≤ ·)) :
