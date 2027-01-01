@@ -124,15 +124,8 @@ theorem MvStablePencil.mvProperPosition
     {σ : Type*} {F G : MvPolynomial σ ℝ}
     (h : MvStablePencil F G) : MvProperPosition F G := by
   intro z hz
-  let u : Option σ → ℂ := fun o => o.elim Complex.I z
-  have hu : ∀ o, 0 < (u o).im := by
-    intro o
-    cases o with
-    | none => simp [u]
-    | some i => simpa [u] using hz i
-  have heval := h u hu
-  simpa [MvStablePencil, MvProperPosition, complexifyMv,
-    MvPolynomial.eval₂_rename, u, Function.comp_def] using heval
+  simpa [MvStablePencil, MvProperPosition, complexifyMv, MvPolynomial.eval₂_rename,
+    Function.comp_def] using h (fun o => o.elim Complex.I z) fun o => by cases o <;> simp [hz]
 
 /-- Multivariate proper position is equivalent to stability of the associated
 fresh-variable affine pencil. -/

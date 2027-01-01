@@ -418,14 +418,11 @@ theorem MvUpperHalfPlaneStable.X_sub_nonpos_C_mul_X {sigma : Type*}
     (i j : sigma) {r : ℝ} (hr : r ≤ 0) :
     MvUpperHalfPlaneStable
       (MvPolynomial.X i - MvPolynomial.C (r : ℂ) * MvPolynomial.X j) := by
-  intro z hz
-  simp only [MvPolynomial.eval_sub, MvPolynomial.eval_X,
-    MvPolynomial.eval_mul, MvPolynomial.eval_C]
-  intro hzero
-  have him := congrArg Complex.im hzero
-  simp only [Complex.sub_im, Complex.mul_im, Complex.ofReal_re,
-    Complex.ofReal_im, zero_mul, add_zero, Complex.zero_im] at him
+  intro z hz hzero
   change ∀ k, 0 < (z k).im at hz
+  have him := congrArg Complex.im (by simpa using hzero : z i - r * z j = 0)
+  simp only [Complex.sub_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
+    add_zero, Complex.zero_im] at him
   nlinarith [hz i, hz j]
 
 /-- A product of homogeneous linear factors with nonpositive real roots is stable. -/
@@ -599,12 +596,9 @@ theorem MvUpperHalfPlaneStable.translate_add_real {sigma : Type*}
       (MvPolynomial.aeval
         (fun i => MvPolynomial.C (a i : ℂ) + MvPolynomial.X i) P) := by
   intro z hz
-  change MvPolynomial.aeval z
-      (MvPolynomial.aeval
-        (fun i => MvPolynomial.C (a i : ℂ) + MvPolynomial.X i) P) ≠ 0
+  change MvPolynomial.aeval z (MvPolynomial.aeval _ P) ≠ 0
   rw [MvPolynomial.comp_aeval_apply, aeval_real_C_add_X]
-  exact hP (fun i => (a i : ℂ) + z i) fun i => by
-    simpa using hz i
+  exact hP (fun i => (a i : ℂ) + z i) fun i => by simpa using hz i
 
 /-- Stability of a real translate implies stability of the original
 polynomial. -/

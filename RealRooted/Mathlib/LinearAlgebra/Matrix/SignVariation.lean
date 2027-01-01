@@ -332,11 +332,8 @@ protected theorem NodalInsertion.eraseIdx_append_middle
     NodalInsertion
       ((pre ++ middle ++ post).eraseIdx (pre.length + (i + 1)))
       (pre ++ middle ++ post) := by
-  have hi' : i + 1 < middle.length := by lia
-  rw [List.eraseIdx_append_middle pre middle post (i + 1) hi']
-  exact
-    (NodalInsertion.eraseIdx_succ middle i hi ha hb hab).append_context
-      pre post
+  rw [List.eraseIdx_append_middle pre middle post (i + 1) (by lia)]
+  exact (NodalInsertion.eraseIdx_succ middle i hi ha hb hab).append_context pre post
 
 /-- Deleting the first element of a middle block is a nodal insertion when
 its left neighbor is a retained singleton and its right neighbor is the

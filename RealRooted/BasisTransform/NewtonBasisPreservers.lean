@@ -259,17 +259,12 @@ theorem NewtonParametersAffine.repeatedRootTests {c : ℕ → ℝ}
 arithmetic progression. -/
 theorem NewtonRepeatedRootTests.parametersAffine {c : ℕ → ℝ}
     (hc : NewtonRepeatedRootTests c) : NewtonParametersAffine c := by
-  have htestN (N : ℕ) : NewtonRepeatedRootTestsUpTo N c := by exact fun n _ r hr => hc n r hr
+  have htestN (N : ℕ) : NewtonRepeatedRootTestsUpTo N c := fun n _ r hr => hc n r hr
   refine ⟨2 * (appellCoefficient (newtonBasisPolynomial c) 2).coeff 1,
     (newton_parameters_affine_data_of_repeatedRootTestsUpTo
-      (N := 2) (by norm_num) (htestN 2)).1, ?_⟩
-  intro j
-  let N := max 2 (j + 1)
-  have hN : 2 ≤ N := le_max_left _ _
-  have hjN : j < N :=
-    (Nat.lt_succ_self j).trans_le (le_max_right 2 (j + 1))
+      (N := 2) (by norm_num) (htestN 2)).1, fun j => ?_⟩
   exact (newton_parameters_affine_data_of_repeatedRootTestsUpTo
-    hN (htestN N)).2 j hjN
+    (le_max_left 2 (j + 1)) (htestN _)).2 j (j.lt_succ_self.trans_le (le_max_right 2 (j + 1)))
 
 /-- Repeated-root tests are equivalent to arithmetic-progression Newton
 parameters. -/

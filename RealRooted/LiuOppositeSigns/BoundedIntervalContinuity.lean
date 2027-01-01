@@ -84,11 +84,8 @@ theorem LiuOppositeSigns.RootCountBranches.of_compatible_of_noCommonRoots_of_has
     (hsimple_f : HasSimpleRoots f) (hsimple_g : HasSimpleRoots g)
     (hcompat : Compatible f g) :
     RootCountBranches f g := by
-  have hfg : PosComboRealRooted f g :=
-    posComboRealRooted_of_compatible_noCommon_nonconstant
-      hcompat hno hg hg_deg
-  exact RootCountBranches.of_crossOwned hsgn hf hg
-    hf_deg hg_deg hsimple_f hsimple_g hno
-    (hsgn.crossOwnedNotOddGaps_of_boundedIntervalContinuity hfg hno hf hg)
+  exact RootCountBranches.of_crossOwned hsgn hf hg hf_deg hg_deg hsimple_f hsimple_g hno <|
+    hsgn.crossOwnedNotOddGaps_of_boundedIntervalContinuity
+      (posComboRealRooted_of_compatible_noCommon_nonconstant hcompat hno hg hg_deg) hno hf hg
 
 end RealRooted

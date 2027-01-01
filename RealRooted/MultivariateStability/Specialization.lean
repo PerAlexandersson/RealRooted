@@ -44,11 +44,8 @@ theorem MvRealStable.specializeAtList_zero_or_general
   unfold MvRealStable at hP ⊢
   have hcomplex := hP.orZero.specializeAtList_real_general c l
   rw [← complexifyMv_specializeAtList] at hcomplex
-  rcases hcomplex with hzero | hstable
-  · left
-    exact MvPolynomial.map_injective Complex.ofRealHom
-      Complex.ofRealHom.injective (by rw [map_zero]; exact hzero)
-  · exact Or.inr hstable
+  exact hcomplex.imp_left fun hzero => MvPolynomial.map_injective Complex.ofRealHom
+    Complex.ofRealHom.injective (by rw [map_zero]; exact hzero)
 
 /-- Real stability is preserved, up to the zero polynomial, by specializing
 one coordinate at a real value. -/

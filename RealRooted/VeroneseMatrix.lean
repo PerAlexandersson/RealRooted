@@ -199,13 +199,9 @@ theorem zipWith_mul_veroneseLinearFactorRowDesc_sum_eq_of_succ
       C a * fs.get ⟨i.1, by lia⟩ +
         fs.get ⟨i.1 + 1, by lia⟩ := by
   subst r
-  rw [veroneseLinearFactorRowDesc, dite_eq_left hi,
-    zipWith_mul_sum_zipWith_add_left]
-  · simpa using congrArg₂ (fun x y => x + y)
-      (zipWith_mul_scaled_oneSupportSeq_sum_eq_get fs i (C a))
-      (zipWith_mul_oneSupportSeq_left_sum_eq_get fs ⟨i.1 + 1, hi⟩)
-  · simp
-  · simp
+  rw [veroneseLinearFactorRowDesc, dite_eq_left hi, zipWith_mul_sum_zipWith_add_left,
+    zipWith_mul_scaled_oneSupportSeq_sum_eq_get fs i (C a),
+    zipWith_mul_oneSupportSeq_left_sum_eq_get fs ⟨i.1 + 1, hi⟩] <;> simp
 
 theorem zipWith_mul_veroneseLinearFactorRowDesc_sum_eq_of_last
     {r : ℕ} (a : ℝ) (i : Fin r) (hi : ¬ i.1 + 1 < r)
@@ -214,13 +210,9 @@ theorem zipWith_mul_veroneseLinearFactorRowDesc_sum_eq_of_last
       C a * fs.get ⟨i.1, by lia⟩ +
         X * fs.get ⟨0, by lia⟩ := by
   subst r
-  rw [veroneseLinearFactorRowDesc, dite_eq_right hi,
-    zipWith_mul_sum_zipWith_add_left]
-  · simpa using congrArg₂ (fun x y => x + y)
-      (zipWith_mul_scaled_oneSupportSeq_sum_eq_get fs i (C a))
-      (zipWith_mul_scaled_oneSupportSeq_sum_eq_get fs ⟨0, by lia⟩ X)
-  · simp
-  · simp
+  rw [veroneseLinearFactorRowDesc, dite_eq_right hi, zipWith_mul_sum_zipWith_add_left,
+    zipWith_mul_scaled_oneSupportSeq_sum_eq_get fs i (C a),
+    zipWith_mul_scaled_oneSupportSeq_sum_eq_get fs ⟨0, by lia⟩ X] <;> simp
 
 /-- Matrix-vector multiplication by the cyclic matrix is exactly the
 Veronese-section recursion for multiplication by `X + a`, in descending
