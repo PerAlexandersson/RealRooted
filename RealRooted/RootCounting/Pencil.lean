@@ -22,19 +22,6 @@ open Polynomial Finset
 
 namespace RealRooted.RootCounting
 
-private theorem root_data_of_grid {p : ℝ[X]} {n : ℕ}
-    (x : Fin (n + 1) → ℝ) (hx : StrictMono x)
-    (hleft : x 0 = -1) (hright : x (Fin.last n) = 0)
-    (hsign : ∀ i : Fin n, p.eval (x i.castSucc) * p.eval (x i.succ) < 0) :
-    ∃ r : Fin n → ℝ, Function.Injective r ∧
-      ∀ i, -1 < r i ∧ r i < 0 ∧ p.IsRoot (r i) := by
-  obtain ⟨r, hr, hroot⟩ := Polynomial.exists_ordered_roots_of_strict_sign_changes x hx hsign
-  refine ⟨r, hr.injective, fun i => ⟨?_, ?_, (hroot i).2.2⟩⟩
-  · rw [← hleft]
-    exact (hx.monotone (Fin.zero_le i.castSucc)).trans_lt (hroot i).1
-  · rw [← hright]
-    exact (hroot i).2.1.trans_le (hx.monotone (Fin.le_last i.succ))
-
 /-- Strict sign changes for a polynomial and its degree-`2n` reflection on
 `[-1, 0]` force exactly `2n` distinct negative roots. -/
 theorem splits_nodup_neg_of_reflect_sign_changes {p : ℝ[X]} {n : ℕ}
@@ -47,37 +34,28 @@ theorem splits_nodup_neg_of_reflect_sign_changes {p : ℝ[X]} {n : ℕ}
         (p.reflect (2 * n)).eval (x i.succ) < 0) :
     p.natDegree = 2 * n ∧ p.Splits ∧ p.roots.Nodup ∧ ∀ z ∈ p.roots, z < 0 := by
   classical
-  obtain ⟨r, hr, hroots⟩ := root_data_of_grid x hx hleft hright hsign
-  obtain ⟨s, hs, hsroots⟩ := root_data_of_grid x hx hleft hright hreflect
-  have hinv (i : Fin n) : (s i)⁻¹ < -1 := by
-    simpa using (inv_lt_inv_of_neg (hsroots i).2.1 (by norm_num : (-1 : ℝ) < 0)).mpr
-      (hsroots i).1
-  have hf : Function.Injective (Sum.elim r fun i => (s i)⁻¹) :=
-    hr.sumElim (fun i j h => hs (inv_injective h)) fun i j h => by
-      have := (hroots i).1
-      have := hinv j
-      linarith
-  have hfroot (i : Fin n ⊕ Fin n) : p.IsRoot (Sum.elim r (fun i => (s i)⁻¹) i) ∧
-      Sum.elim r (fun i => (s i)⁻¹) i < 0 := by
-    rcases i with i | i
-    · exact ⟨(hroots i).2.2, (hroots i).2.1⟩
-    · refine ⟨?_, (hinv i).trans (by norm_num)⟩
-      apply (DegreeDropReversal.isRoot_reflect_inv_iff
-        (inv_ne_zero (ne_of_lt (hsroots i).2.1)) hdegree).mp
-      simpa using (hsroots i).2.2
-  have hcard := Finset.card_image_of_injective Finset.univ hf
-  have hsub : Finset.univ.image (Sum.elim r fun i => (s i)⁻¹) ⊆ p.roots.toFinset :=
-    Finset.image_subset_iff.2 fun i _ =>
-      Multiset.mem_toFinset.2 ((Polynomial.mem_roots hp).2 (hfroot i).1)
-  have hcount := Finset.card_le_card hsub
-  have hset := Multiset.toFinset_card_le p.roots
-  have hdeg := Polynomial.card_roots' p
-  simp only [Finset.card_univ, Fintype.card_sum, Fintype.card_fin] at hcard
-  have heq := Finset.eq_of_subset_of_card_le hsub (by lia)
-  refine ⟨by lia, Polynomial.splits_iff_card_roots.mpr (by lia),
-    Multiset.toFinset_card_eq_card_iff_nodup.mp (by lia), fun z hz => ?_⟩
-  obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp (heq.ge (Multiset.mem_toFinset.mpr hz))
-  exact (hfroot i).2
+  obtain ⟨s, hs, hsr⟩ := exists_finset_roots_of_strict_sign_changes x hx hsign
+  obtain ⟨t, ht, htr⟩ := exists_finset_roots_of_strict_sign_changes x hx hreflect
+  rw [hleft, hright] at hsr htr
+  have hinv (z : ℝ) (hz : z ∈ t) : z⁻¹ < -1 := by
+    simpa using (inv_lt_inv_of_neg (htr z hz).2.2 (by norm_num : (-1 : ℝ) < 0)).mpr
+      (htr z hz).2.1
+  have hroot (z : ℝ) (hz : z ∈ s ∪ t.image (·⁻¹)) : p.IsRoot z ∧ z < 0 := by
+    rcases Finset.mem_union.1 hz with hz | hz
+    · exact ⟨(hsr z hz).1, (hsr z hz).2.2⟩
+    · obtain ⟨w, hw, rfl⟩ := Finset.mem_image.1 hz
+      exact ⟨(DegreeDropReversal.isRoot_reflect_inv_iff (inv_ne_zero (htr w hw).2.2.ne)
+        hdegree).mp (by simpa using (htr w hw).1), (hinv w hw).trans (by norm_num)⟩
+  have hdisj : Disjoint s (t.image (·⁻¹)) := Finset.disjoint_left.2 fun z hzs hzt => by
+    obtain ⟨w, hw, rfl⟩ := Finset.mem_image.1 hzt
+    exact (hinv w hw).not_gt (hsr _ hzs).2.1
+  have hcard : (s ∪ t.image (·⁻¹)).card = 2 * n := by
+    rw [Finset.card_union_of_disjoint hdisj, Finset.card_image_of_injective _ inv_injective, hs,
+      ht, two_mul]
+  obtain ⟨h₁, h₂, h₃⟩ := splits_nodup_of_natDegree_le_card hp _ (fun z hz => (hroot z hz).1)
+    (by rw [hcard]; exact hdegree)
+  refine ⟨?_, h₁, h₂, fun z hz => (hroot z (h₃ ▸ Multiset.mem_toFinset.2 hz)).2⟩
+  rw [← splits_iff_card_roots.mp h₁, ← Multiset.toFinset_card_of_nodup h₂, h₃, hcard]
 
 private theorem signed_sub_pos {a b lam : ℝ} {k : ℕ}
     (hlam : 0 ≤ lam) (hlam₁ : lam ≤ 1) (h : |b| < (-1 : ℝ) ^ k * a) :
@@ -93,11 +71,10 @@ private theorem sign_changes_of_signed_pos {p : ℝ[X]} {n : ℕ}
     {x : Fin (n + 1) → ℝ}
     (hs : ∀ i, 0 < (-1 : ℝ) ^ (n - i.val) * p.eval (x i))
     (i : Fin n) : p.eval (x i.castSucc) * p.eval (x i.succ) < 0 := by
-  have ha := hs i.castSucc
-  have hb := hs i.succ
   have hidx : n - i.val = (n - (i.val + 1)) + 1 := by have := i.isLt; lia
-  simp only [Fin.val_castSucc, Fin.val_succ, hidx, pow_succ] at ha hb
-  rcases neg_one_pow_eq_or ℝ (n - (i.val + 1)) with h | h <;> rw [h] at ha hb <;> nlinarith
+  have ha := hs i.castSucc
+  rw [Fin.val_castSucc, hidx] at ha
+  exact (mul_comm _ _).trans_lt (mul_neg_of_neg_one_pow_mul_pos (hs i.succ) ha)
 
 /-- A reciprocal polynomial that strictly dominates a correction on a half grid
 gives simple negative roots throughout the pencil, provided its reflected

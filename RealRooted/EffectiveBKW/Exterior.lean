@@ -6,10 +6,6 @@ public import Mathlib.Basic.Real.Basic
 import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
 import RealRooted.EffectiveBKW.ZeroCount
 import RealRooted.RootCounting.SignChanges
-import Mathlib.Order.Fin.Tuple
-import Mathlib.Analysis.Polynomial.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Exterior sign changes
@@ -27,14 +23,9 @@ theorem splits_nodup_of_left_sign {p : Polynomial ℝ} {K : ℕ}
     (hdegree : p.natDegree ≤ K + 1) (x : Fin (K + 1) → ℝ) (hx : StrictMono x)
     (hchange : ∀ i : Fin K, p.eval (x i.castSucc) * p.eval (x i.succ) < 0)
     {a : ℝ} (ha : a < x 0) (hsign : p.eval a * p.eval (x 0) < 0) :
-    p.Splits ∧ p.roots.Nodup := by
-  have hp : p ≠ 0 := fun hp => by simp [hp] at hsign
-  let q : Fin (K + 1 + 1) → ℝ := Fin.cons a x
-  have hq : StrictMono q := Fin.strictMono_cons.mpr
-    ⟨fun j ↦ ha.trans_le (hx.monotone (Fin.zero_le j)), hx⟩
-  obtain ⟨-, h1, h2, -⟩ := Polynomial.splits_nodup_roots_of_strict_sign_changes hp hdegree q hq
-    fun i ↦ Fin.cases (by simpa [q] using hsign) (fun j ↦ by simpa [q] using hchange j) i
-  exact ⟨h1, h2⟩
+    p.Splits ∧ p.roots.Nodup :=
+  (Polynomial.splits_nodup_roots_of_strict_sign_changes_cons hdegree x hx hchange ha
+    hsign).2.imp_right And.left
 
 /-- An exterior point to the right closes one missing sign change. -/
 theorem splits_nodup_of_right_sign {p : Polynomial ℝ} {K : ℕ}
@@ -42,20 +33,9 @@ theorem splits_nodup_of_right_sign {p : Polynomial ℝ} {K : ℕ}
     (hchange : ∀ i : Fin K, p.eval (x i.castSucc) * p.eval (x i.succ) < 0)
     {b : ℝ} (hb : x (Fin.last K) < b)
     (hsign : p.eval (x (Fin.last K)) * p.eval b < 0) :
-    p.Splits ∧ p.roots.Nodup := by
-  have hp : p ≠ 0 := fun hp => by simp [hp] at hsign
-  let q : Fin (K + 1 + 1) → ℝ := Fin.snoc x b
-  have hq : StrictMono q := by
-    refine Fin.strictMono_iff_lt_succ.mpr (Fin.lastCases ?_ fun j ↦ ?_)
-    · simpa [q] using hb
-    · simpa only [q, Fin.succ_castSucc, Fin.snoc_castSucc] using hx j.castSucc_lt_succ
-  have hqchange (i : Fin (K + 1)) :
-      p.eval (q i.castSucc) * p.eval (q i.succ) < 0 := by
-    refine Fin.lastCases ?_ (fun j ↦ ?_) i
-    · simpa [q] using hsign
-    · simpa only [q, Fin.succ_castSucc, Fin.snoc_castSucc] using hchange j
-  have h := Polynomial.splits_nodup_roots_of_strict_sign_changes hp hdegree q hq hqchange
-  exact ⟨h.2.1, h.2.2.1⟩
+    p.Splits ∧ p.roots.Nodup :=
+  (Polynomial.splits_nodup_roots_of_strict_sign_changes_snoc hdegree x hx hchange hb
+    hsign).2.imp_right And.left
 
 /-- Positive leading coefficient and the degree law supply a missing leftmost
 sign change at a finite point, yielding both splitting and simple roots. -/
@@ -64,11 +44,9 @@ theorem splits_nodup_of_sign_changes_with_leftEscape {p : Polynomial ℝ} {K : �
     (x : Fin (K + 1) → ℝ) (hx : StrictMono x)
     (hfirst : (-1 : ℝ) ^ (K + 1) * p.eval (x 0) < 0)
     (hchange : ∀ i : Fin K, p.eval (x i.castSucc) * p.eval (x i.succ) < 0) :
-    p.Splits ∧ p.roots.Nodup := by
-  obtain ⟨a, ha, hsign⟩ := RealRooted.exists_left_endpoint_sign hdegree hlc (x 0)
-  refine splits_nodup_of_left_sign hdegree.le x hx hchange ha ?_
-  have hprod := mul_neg_of_pos_of_neg hsign hfirst
-  rcases neg_one_pow_eq_or ℝ (K + 1) with h | h <;> rw [h] at hprod <;> linarith
+    p.Splits ∧ p.roots.Nodup :=
+  (splits_nodup_roots_of_sign_changes_of_left_escape hdegree hlc x hx hfirst
+    hchange).imp_right And.left
 
 /-- Decreasing alternating phase samples, positive leading coefficient, and the
 opposite sign at the leftmost sample close one additional escaping root. -/
@@ -90,11 +68,8 @@ theorem splits_nodup_of_sign_changes_with_rightEscape {p : Polynomial ℝ} {K : 
     (x : Fin (K + 1) → ℝ) (hx : StrictMono x)
     (hlast : p.eval (x (Fin.last K)) < 0)
     (hchange : ∀ i : Fin K, p.eval (x i.castSucc) * p.eval (x i.succ) < 0) :
-    p.Splits ∧ p.roots.Nodup := by
-  have hpos : ∀ᶠ t : ℝ in Filter.atTop, 0 < p.eval t :=
-    p.isEquivalent_atTop_lead.eventually_pos <| (Filter.eventually_gt_atTop (0 : ℝ)).mono
-      fun t ht ↦ mul_pos hlc (pow_pos ht _)
-  obtain ⟨b, hb, hsign⟩ := ((Filter.eventually_gt_atTop (x (Fin.last K))).and hpos).exists
-  exact splits_nodup_of_right_sign hdegree x hx hchange hb (mul_neg_of_neg_of_pos hlast hsign)
+    p.Splits ∧ p.roots.Nodup :=
+  (splits_nodup_roots_of_sign_changes_of_right_escape hdegree hlc x hx hlast
+    hchange).imp_right And.left
 
 end RealRooted.EffectiveBKW

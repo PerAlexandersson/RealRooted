@@ -58,11 +58,10 @@ theorem exists_roots_of_strictAnti_alternating {p : Polynomial ℝ} {J : Set ℝ
     (s : Fin (K + 1) → ℝ) (hs : StrictAnti s) (hmem : ∀ j, s j ∈ J)
     (hsign : ∀ j, 0 < (-1 : ℝ) ^ (L + (j.val : ℤ)) * p.eval (s j)) :
     ∃ r : Finset ℝ, r.card = K ∧ ∀ z ∈ r, z ∈ J ∧ p.IsRoot z := by
-  obtain ⟨r, hrmono, hr⟩ := Polynomial.exists_ordered_roots_of_strict_sign_changes
+  obtain ⟨r, hr, hroot⟩ := Polynomial.exists_finset_roots_of_strict_sign_changes
     (fun i ↦ s i.rev) (fun _ _ hij ↦ hs (Fin.rev_strictAnti hij)) (eval_mul_eval_rev_neg s hsign)
-  refine ⟨.image r .univ, by simp [Finset.card_image_of_injective _ hrmono.injective],
-    Finset.forall_mem_image.2 fun i _ ↦ ?_⟩
-  exact ⟨hJ.out (hmem _) (hmem _) ⟨(hr i).1.le, (hr i).2.1.le⟩, (hr i).2.2⟩
+  exact ⟨r, hr, fun z hz ↦ ⟨hJ.out (hmem _) (hmem _) ⟨(hroot z hz).2.1.le, (hroot z hz).2.2.le⟩,
+    (hroot z hz).1⟩⟩
 
 /-- An increasing alternating grid closes the degree bound and localizes every root
 to any order-connected region containing the grid. -/
@@ -96,14 +95,8 @@ theorem splits_nodup_of_strictAnti_alternating {p : Polynomial ℝ} {J : Set ℝ
 This form combines arbitrary interior and exterior root certificates. -/
 theorem splits_nodup_of_card_roots_ge {p : Polynomial ℝ} (hp : p ≠ 0)
     (s : Finset ℝ) (hs : ∀ x ∈ s, p.IsRoot x) (hdegree : p.natDegree ≤ s.card) :
-    p.Splits ∧ p.roots.Nodup ∧ p.roots.toFinset = s := by
-  have hsub : s ⊆ p.roots.toFinset := fun x hx ↦ by simpa [hp] using hs x hx
-  have h₁ := Finset.card_le_card hsub
-  have h₂ := Multiset.toFinset_card_le p.roots
-  have h₃ := Polynomial.card_roots' p
-  refine ⟨Polynomial.splits_iff_card_roots.mpr (by lia),
-    Multiset.toFinset_card_eq_card_iff_nodup.mp (by lia),
-    (Finset.eq_of_subset_of_card_le hsub (by lia)).symm⟩
+    p.Splits ∧ p.roots.Nodup ∧ p.roots.toFinset = s :=
+  Polynomial.splits_nodup_of_natDegree_le_card hp s hs hdegree
 
 /-- Disjoint root regions close a degree budget by adding their cardinalities. -/
 theorem splits_nodup_of_disjoint_roots {p : Polynomial ℝ} (hp : p ≠ 0)

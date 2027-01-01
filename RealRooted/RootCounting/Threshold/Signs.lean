@@ -3,7 +3,7 @@ module
 import RealRooted.Mathlib.Algebra.Polynomial.Eval.Degree
 import RealRooted.RootCounting.SignChanges
 import RealRooted.RootCounting.Threshold.Basic
-import RealRooted.MaWang.StrictSigns.RootSigns
+import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Tactic
 public import Mathlib.Basic.Real.Basic
@@ -88,12 +88,9 @@ theorem exists_isRoot_neg_between_of_signed_evals {p : ℝ[X]} {s₁ s₂ : ℝ}
     (h₁ : 0 < (-1 : ℝ) ^ j * p.eval (-s₁))
     (h₂ : 0 < (-1 : ℝ) ^ (j + 1) * p.eval (-s₂)) :
     ∃ x, s₁ < x ∧ x < s₂ ∧ p.IsRoot (-x) := by
-  have hmul : p.eval (-s₂) * p.eval (-s₁) < 0 := by
-    rcases neg_one_pow_eq_or ℝ j with hneg | hneg <;>
-      simp only [pow_succ, hneg] at h₁ h₂ <;> nlinarith
-  obtain ⟨c, hc1, hc2, hc0⟩ : ∃ c, -s₂ < c ∧ c < -s₁ ∧ p.IsRoot c :=
-    exists_isRoot_between_of_eval_mul_neg (by linarith) hmul
-  exact ⟨-c, by linarith, by linarith, by simpa using hc0⟩
+  obtain ⟨c, hc, hc0⟩ := Polynomial.exists_isRoot_Ioo_of_eval_mul_neg (neg_lt_neg h12)
+    ((mul_comm _ _).trans_lt (mul_neg_of_neg_one_pow_mul_pos h₁ h₂))
+  exact ⟨-c, by linarith [hc.2], by linarith [hc.1], by simpa using hc0⟩
 
 /-- Alternating signed evaluations on a family of intervals yield one root in
 each interval. Values outside the index range `i < J` are intentionally left

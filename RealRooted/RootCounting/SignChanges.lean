@@ -1,14 +1,18 @@
 module
 
-public import RealRooted.MaWang
+public import Mathlib.Algebra.Polynomial.Splits
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Analysis.Polynomial.Basic
 import RealRooted.MaWang.StrictSigns.Assembly
+import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
 
 /-!
 # Splitness from sign changes
 
 Criteria proving that a real polynomial splits from alternating signs at an
-ordered family of test points.
+ordered family of test points. The finite-grid kernel is
+`RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges`; here a positive leading
+coefficient supplies one more sign change beyond the left or right end of the grid.
 -/
 
 public section
@@ -32,12 +36,7 @@ theorem splits_of_strict_sign_changes {p : ℝ[X]} {rs : List ℝ}
   obtain ⟨us, hus_len, _, hus_roots, hus_strict⟩ :=
     RealRooted.exists_roots_strictly_interlacing_of_consecutive_signs
       (F := p) (hrs.imp le_of_lt) hsign
-  have hus_nodup : us.Nodup := List.nodup_iff_pairwise_ne.2 (hus_strict.imp ne_of_lt)
-  have hus_sub : (↑us : Multiset ℝ) ≤ p.roots :=
-    (Multiset.le_iff_subset (Multiset.coe_nodup.mpr hus_nodup)).2 fun r hr => by simp_all
-  have := Multiset.card_le_card hus_sub
-  rw [Multiset.coe_card] at this
-  exact Polynomial.splits_iff_card_roots.mpr (le_antisymm (card_roots' p) (by lia))
+  exact (coe_eq_roots_of_pairwise_lt hp hus_strict hus_roots (by lia)).2.1
 
 /-- Finite-index form of `splits_of_strict_sign_changes`. -/
 theorem splits_of_strict_sign_changes_fin {p : ℝ[X]} {d : ℕ}
@@ -48,19 +47,9 @@ theorem splits_of_strict_sign_changes_fin {p : ℝ[X]} {d : ℕ}
     (hsign :
       ∀ i : Fin d,
         p.eval (r i.castSucc) * p.eval (r i.succ) < 0) :
-    p.Splits := by
-  apply splits_of_strict_sign_changes (p := p) (rs := List.ofFn r) hp
-  · simp_all
-  · simp [hdegree]
-  · intro pre r₁ r₂ rest heq
-    have hlength := congrArg List.length heq
-    simp only [List.length_ofFn, List.length_append, List.length_cons] at hlength
-    have hi : pre.length < d := by lia
-    have hget₁ := congrArg (fun l : List ℝ => l[pre.length]?) heq
-    have hget₂ := congrArg (fun l : List ℝ => l[pre.length + 1]?) heq
-    simp only [List.getElem?_ofFn, Nat.lt_succ_of_lt hi, Nat.succ_lt_succ hi] at hget₁ hget₂
-    simp at hget₁ hget₂
-    simpa [← hget₁, ← hget₂] using hsign ⟨pre.length, hi⟩
+    p.Splits :=
+  (Polynomial.splits_nodup_roots_of_strict_sign_changes hp hdegree.le r (fun _ _ h => hr _ _ h)
+    hsign).2.1
 
 /-- A positive-leading degree-`d` polynomial has the sign `(-1)^d`
 sufficiently far to the left. -/
@@ -76,6 +65,38 @@ theorem exists_left_endpoint_sign {p : ℝ[X]} {d : ℕ}
       simpa using mul_pos hlc (pow_pos (neg_pos.2 hx) d))
   obtain ⟨R, hRa, hR⟩ := ((eventually_lt_atBot a).and hev).exists
   exact ⟨R, hRa, hR⟩
+
+/-- A positive-leading polynomial of degree `n + 1` has simple real roots, all left of the
+grid's last point, if it strictly alternates on an increasing grid of `n + 1` points and its
+first grid value has the sign opposite to its far-left sign `(-1) ^ (n + 1)`. -/
+theorem splits_nodup_roots_of_sign_changes_of_left_escape {p : ℝ[X]} {n : ℕ}
+    (hdegree : p.natDegree = n + 1) (hlc : 0 < p.leadingCoeff)
+    (x : Fin (n + 1) → ℝ) (hx : StrictMono x)
+    (hfirst : (-1 : ℝ) ^ (n + 1) * p.eval (x 0) < 0)
+    (hchange : ∀ i : Fin n, p.eval (x i.castSucc) * p.eval (x i.succ) < 0) :
+    p.Splits ∧ p.roots.Nodup ∧ ∀ z ∈ p.roots, z < x (Fin.last n) := by
+  obtain ⟨a, ha, hsign⟩ := exists_left_endpoint_sign hdegree hlc (x 0)
+  have hprod := mul_neg_of_pos_of_neg hsign hfirst
+  obtain ⟨-, h⟩ := Polynomial.splits_nodup_roots_of_strict_sign_changes_cons hdegree.le x hx
+    hchange ha (by rcases neg_one_pow_eq_or ℝ (n + 1) with h | h <;> rw [h] at hprod <;> linarith)
+  exact ⟨h.1, h.2.1, fun z hz => (h.2.2 z hz).2⟩
+
+/-- A positive-leading polynomial of degree at most `n + 1` has simple real roots, all right
+of the grid's first point, if it strictly alternates on an increasing grid of `n + 1` points
+and is negative at the last grid point. -/
+theorem splits_nodup_roots_of_sign_changes_of_right_escape {p : ℝ[X]} {n : ℕ}
+    (hdegree : p.natDegree ≤ n + 1) (hlc : 0 < p.leadingCoeff)
+    (x : Fin (n + 1) → ℝ) (hx : StrictMono x)
+    (hlast : p.eval (x (Fin.last n)) < 0)
+    (hchange : ∀ i : Fin n, p.eval (x i.castSucc) * p.eval (x i.succ) < 0) :
+    p.Splits ∧ p.roots.Nodup ∧ ∀ z ∈ p.roots, x 0 < z := by
+  have hpos : ∀ᶠ t : ℝ in atTop, 0 < p.eval t :=
+    p.isEquivalent_atTop_lead.eventually_pos <| (eventually_gt_atTop (0 : ℝ)).mono
+      fun t ht => mul_pos hlc (pow_pos ht _)
+  obtain ⟨b, hb, hsign⟩ := ((eventually_gt_atTop (x (Fin.last n))).and hpos).exists
+  obtain ⟨-, h⟩ := Polynomial.splits_nodup_roots_of_strict_sign_changes_snoc hdegree x hx
+    hchange hb (mul_neg_of_neg_of_pos hlast hsign)
+  exact ⟨h.1, h.2.1, fun z hz => (h.2.2 z hz).1⟩
 
 /-- A degree-`d` positive-leading polynomial splits if it strictly alternates
 at `d` increasing finite points and the first finite value has the sign
@@ -119,14 +140,6 @@ private theorem positive_signed_eval_of_approx {p : ℝ[X]} {d : ℕ}
   · exact h.1
   · exact (lt_asymm h.2 (hA i)).elim
 
-private theorem mul_neg_of_consecutive_signed_pos {a b : ℝ} {n : ℕ}
-    (ha : 0 < (-1 : ℝ) ^ n * a)
-    (hb : 0 < (-1 : ℝ) ^ (n + 1) * b) :
-    a * b < 0 := by
-  rcases neg_one_pow_eq_or ℝ n with hn | hn <;>
-    simp only [hn, pow_succ, one_mul, neg_mul] at ha hb <;>
-    nlinarith
-
 /-- A positive-leading degree-`d` polynomial splits if it approximates, to relative error
 less than one, a normalized alternating sign pattern at `d` strictly decreasing points. -/
 theorem splits_of_normalized_alternating_approx
@@ -136,44 +149,25 @@ theorem splits_of_normalized_alternating_approx
     (happrox : ∀ i : Fin d,
       |(-1 : ℝ) ^ (d + 1 + (i : ℕ)) * p.eval (x i) / A i - 1| < 1) :
     p.Splits := by
-  have hp : p ≠ 0 := Polynomial.leadingCoeff_ne_zero.mp hlc.ne'
-  have hpos := positive_signed_eval_of_approx hA happrox
-  rcases Nat.even_or_odd d with heven | hodd
-  · let q := p.comp (-X)
-    let r : Fin d → ℝ := fun i => -x i
-    have hq0 : q ≠ 0 := mt Polynomial.comp_neg_X_eq_zero_iff.mp hp
-    have hqdeg : q.natDegree = d := by simp [q, Polynomial.natDegree_comp, hdeg]
-    have hqlc : 0 < q.leadingCoeff := by
-      simpa [q, Polynomial.comp_neg_X_leadingCoeff_eq, hdeg, heven.neg_one_pow] using hlc
-    have hqsplit : q.Splits := by
-      apply splits_of_sign_changes_with_left_endpoint hd hq0 hqdeg hqlc r
-        (fun i j hij => neg_lt_neg (hx hij))
-      · have hzero := hpos (⟨0, hd⟩ : Fin d)
-        simp only [add_zero, pow_succ, heven.neg_one_pow, one_mul, neg_one_mul, q, r,
-          Polynomial.eval_comp, eval_neg, eval_X, neg_neg] at hzero ⊢
-        linarith
-      · intro k hk
-        simpa only [q, r, Polynomial.eval_comp, eval_neg, eval_X, neg_neg] using
-          mul_neg_of_consecutive_signed_pos (hpos (⟨k, by lia⟩ : Fin d))
-            (by simpa only [Fin.val_mk, Nat.add_assoc] using hpos (⟨k + 1, hk⟩ : Fin d))
-    simpa only [q, Polynomial.comp_neg_X_comp_neg_X] using hqsplit.comp_neg_X
-  · let r : Fin d → ℝ := fun i => x i.rev
-    have hr : StrictMono r := hx.comp Fin.rev_strictAnti
-    apply splits_of_sign_changes_with_left_endpoint hd hp hdeg hlc r hr
-    · have hlast := hpos (Fin.rev (⟨0, hd⟩ : Fin d))
-      have he : Even (d + 1 + (Fin.rev (⟨0, hd⟩ : Fin d) : ℕ)) := ⟨d, by
-        simp only [Fin.val_rev]
-        lia⟩
-      rw [he.neg_one_pow, one_mul] at hlast
-      simp only [r, hodd.neg_one_pow, neg_one_mul]
-      linarith
-    · intro k hk
-      have hexp : d + 1 + (Fin.rev (⟨k, by lia⟩ : Fin d) : ℕ) =
-          d + 1 + (Fin.rev (⟨k + 1, hk⟩ : Fin d) : ℕ) + 1 := by
-        simp only [Fin.val_rev]
-        lia
-      simpa only [r] using (mul_comm _ _).trans_lt (mul_neg_of_consecutive_signed_pos
-        (hpos (Fin.rev (⟨k + 1, hk⟩ : Fin d))) (hexp ▸ hpos (Fin.rev (⟨k, by lia⟩ : Fin d))))
+  obtain ⟨m, rfl⟩ : ∃ m, d = m + 1 := ⟨d - 1, by lia⟩
+  have hsign (i : Fin (m + 1)) : 0 < (-1 : ℝ) ^ (0 + i.val) * p.eval (x i.rev) := by
+    have h := positive_signed_eval_of_approx hA happrox i.rev
+    have hi := i.isLt
+    rw [show m + 1 + 1 + (i.rev : ℕ) = 2 * (m + 1 - i) + (0 + i) by simp only [Fin.val_rev]; lia,
+      pow_add, pow_mul, neg_one_sq, one_pow, one_mul] at h
+    exact h
+  have hy : StrictMono fun i : Fin (m + 1) => x i.rev := hx.comp Fin.rev_strictAnti
+  have hch := Polynomial.eval_mul_eval_neg_of_alternating hsign
+  rcases Nat.even_or_odd m with hm | hm
+  · refine (splits_nodup_roots_of_sign_changes_of_left_escape hdeg hlc _ hy ?_ hch).1
+    have h0 := hsign 0
+    simp only [Fin.val_zero, add_zero, pow_zero, one_mul] at h0
+    rw [pow_succ, hm.neg_one_pow]
+    linarith
+  · refine (splits_nodup_roots_of_sign_changes_of_right_escape hdeg.le hlc _ hy ?_ hch).1
+    have h0 := hsign (Fin.last m)
+    simp only [Fin.val_last, zero_add, hm.neg_one_pow] at h0
+    linarith
 
 example : (X : ℝ[X]).Splits := by
   apply splits_of_normalized_alternating_approx (d := 1)

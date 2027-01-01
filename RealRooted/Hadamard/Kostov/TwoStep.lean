@@ -15,64 +15,6 @@ namespace Kostov
 
 /-! ### Auxiliary lemmas: Wronskian of `G_m` and `G_{m+2}` on `(0, 1/2)` -/
 
-/-- Generalisation of `alt_comb`: for `m < d ≤ n`, every combination `G_d - c G_m` has at least
-`m - 2` strict sign changes in `(0,1)`. -/
-lemma alt_comb_gen (n m d : ℕ) (hm : 2 ≤ m) (hmd : m < d) (hdn : d ≤ n) (c : ℝ) :
-    Alt (eigPoly n d - c • eigPoly n m) (m - 2) := by
-  by_cases hc : c = 0
-  · simpa [hc] using (eigPoly_alt n d (by lia) hdn).mono (by lia)
-  rcases Nat.eq_zero_or_pos (m - 2) with hk | hk
-  · simpa [hk] using alt_zero (eigPoly n d - c • eigPoly n m)
-  set k := m - 2 with hkdef
-  set f := eigPoly n m with hf
-  set g := eigPoly n d with hg
-  set H := g - c • f with hH
-  have hH0 : H.eval 0 = 0 := by
-    simp [hH, hf, hg, eigPoly_eval_zero n m hm (by lia), eigPoly_eval_zero n d (by lia) hdn]
-  have hH1 : H.eval 1 = 0 := by
-    simp [hH, hf, hg, eigPoly_eval_one n m hm (by lia), eigPoly_eval_one n d (by lia) hdn]
-  obtain ⟨q, hq0, hq1, hqinc, hqalt⟩ := eigPoly_alt n m hm (by lia)
-  have hfq : ∀ i ≤ k, f.eval (q i) ≠ 0 := fun i hi => by
-    rcases hi.lt_or_eq with h | h
-    · exact left_ne_zero_of_mul (hqalt i h).ne
-    · rw [h]
-      simpa [Nat.sub_add_cancel hk] using right_ne_zero_of_mul (hqalt (k - 1) (by lia)).ne
-  have hμ : 0 < mu n m := mu_pos n m (by lia)
-  set D : ℕ → ℝ := fun r => -(c * (mu n m) ^ r) with hD
-  have hD0 : ∀ r, D r ≠ 0 := fun r => neg_ne_zero.mpr (mul_ne_zero hc (pow_ne_zero _ hμ.ne'))
-  have hS : ∀ (r : ℕ) (y : ℝ), (((bernOp n) ^ r) H).eval y / D r =
-      f.eval y - (mu n d / mu n m) ^ r * (g.eval y / c) := fun r y => by
-    rw [hH, map_sub, map_smul, hg, hf, bernOp_pow_eigPoly n m hm (by lia),
-      bernOp_pow_eigPoly n d (by lia) hdn, smul_smul]
-    simp only [eval_sub, eval_smul, smul_eq_mul, hD, div_pow]
-    field_simp; ring
-  have hT : ∀ y : ℝ, Filter.Tendsto (fun r : ℕ => (((bernOp n) ^ r) H).eval y / D r)
-      Filter.atTop (nhds (f.eval y)) := fun y => by
-    simp_rw [hS]
-    simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg (mu_pos n d hdn).le hμ.le)
-      ((div_lt_one hμ).2 (mu_lt_of_lt n m d (by lia) hmd hdn))).mul_const
-      (g.eval y / c)).const_sub (f.eval y)
-  have hev : ∀ i ∈ Finset.range (k + 1), ∀ᶠ r in Filter.atTop,
-      0 < (((bernOp n) ^ r) H).eval (q i) / D r * f.eval (q i) := fun i hi =>
-    ((hT (q i)).mul_const _).eventually_const_lt
-      (mul_self_pos.2 (hfq i (by simpa [Nat.lt_succ_iff] using hi)))
-  obtain ⟨r, hr⟩ := ((Filter.eventually_all_finset _).mpr hev).exists
-  refine Alt.of_bernOp_pow (n := n) (by lia) r H hH0 hH1 k ⟨q, hq0, hq1, hqinc, fun i hi => ?_⟩
-  have h12 := mul_pos (hr i (Finset.mem_range.mpr (by lia)))
-    (hr (i + 1) (Finset.mem_range.mpr (by lia)))
-  refine neg_of_mul_pos_left ?_ (hqalt i hi).le
-  convert mul_pos h12 (sq_pos_of_ne_zero (hD0 r)) using 1
-  field_simp [hD0 r]
-  rfl
-
-/-- If `p(s) = p'(s) = 0` then `(X - s)^2 ∣ p`. -/
-lemma sq_dvd_of_eval_deriv (p : ℝ[X]) (s : ℝ) (h : p.eval s = 0)
-    (h' : (derivative p).eval s = 0) : (X - C s) ^ 2 ∣ p := by
-  by_cases hp : p = 0
-  · simp [hp]
-  rw [← le_rootMultiplicity_iff hp]
-  lia [(one_lt_rootMultiplicity_iff_isRoot hp).mpr ⟨h, h'⟩]
-
 /-- A polynomial vanishing at `0`, `1` and doubly at two distinct interior points, with `k`
 strict sign changes in `(0,1)`, has degree at least `k + 6`. -/
 lemma two_double_root_degree (F : ℝ[X]) (hF : F ≠ 0) (h0 : F.eval 0 = 0) (h1 : F.eval 1 = 0)
@@ -91,25 +33,12 @@ lemma two_double_root_degree (F : ℝ[X]) (hF : F ≠ 0) (h0 : F.eval 0 = 0) (h1
           (dvd_iff_isRoot.mpr h1))
         (sq_dvd_of_eval_deriv F t hFt hF't))
       (sq_dvd_of_eval_deriv F s hFs hF's)
-  have hF4ne : F4 ≠ 0 := by rintro rfl; simp_all
-  have hdeg : F.natDegree = 6 + F4.natDegree := by
-    rw [hFeq', natDegree_mul (left_ne_zero_of_mul (hFeq' ▸ hF)) hF4ne]
-    congr 1
+  have h := add_natDegree_le_of_alt_of_eq_mul hF hFeq' (fun y hy0 hy1 => by
+    simp only [eval_mul, eval_X, eval_sub, eval_C, eval_pow]
+    nlinarith [mul_nonneg (mul_nonneg hy0.le (sub_nonneg.2 hy1.le))
+      (mul_nonneg (sq_nonneg (y - t)) (sq_nonneg (y - s)))]) halt
+  have hP : ((X - C 0) * (X - C 1) * (X - C t) ^ 2 * (X - C s) ^ 2 : ℝ[X]).natDegree = 6 := by
     compute_degree!
-  obtain ⟨p, hp0, hp1, hinc, halt⟩ := halt
-  have hpin : ∀ i ≤ k, 0 < p i ∧ p i < 1 := fun i hi =>
-    ⟨lt_of_lt_of_le hp0 (chain_le hinc 0 i (Nat.zero_le _) hi),
-      lt_of_le_of_lt (chain_le hinc i k hi le_rfl) hp1⟩
-  have hw : ∀ i ≤ k, (p i - 0) * (p i - 1) * (p i - t) ^ 2 * (p i - s) ^ 2 ≤ 0 := fun i hi => by
-    obtain ⟨a1, a2⟩ := hpin i hi
-    nlinarith [mul_nonneg (mul_nonneg a1.le (sub_nonneg.2 a2.le))
-      (mul_nonneg (sq_nonneg (p i - t)) (sq_nonneg (p i - s)))]
-  have hk := le_natDegree_of_alt F4 hF4ne p k hinc (fun i hi => by
-    have := halt i hi
-    rw [hFeq'] at this
-    simp only [eval_mul, eval_X, eval_sub, eval_C, eval_pow] at this
-    by_contra hge; push Not at hge
-    nlinarith [mul_nonneg (mul_nonneg_of_nonpos_of_nonpos (hw i hi.le) (hw (i + 1) hi)) hge])
   lia
 
 /-- Reflection of double roots: if `P(1 - y) = e P(y)` and `P` has a double zero at `t`, it has a
@@ -147,11 +76,8 @@ lemma wronskian2_ne_zero (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 2 ≤ n) (t : ℝ
   have hf1 := eigPoly_eval_one n m hm (by lia)
   have hg0 := eigPoly_eval_zero n (m + 2) (by lia) hmn
   have hg1 := eigPoly_eval_one n (m + 2) (by lia) hmn
-  have hH : ∀ c : ℝ, g.eval t = c * f.eval t →
-      (derivative g).eval t = c * (derivative f).eval t → False := by
-    intro c h1 h2
-    have h : (g - c • f).eval t = 0 := by simp [h1]
-    have h' : (derivative (g - c • f)).eval t = 0 := by simp [h2]
+  have hH : ∀ c : ℝ, (g - c • f).eval t = 0 → (derivative (g - c • f)).eval t = 0 → False := by
+    intro c h h'
     have hd : (g - c • f).natDegree = m + 2 := by
       rw [natDegree_sub_eq_left_of_natDegree_lt ((natDegree_smul_le _ _).trans_lt (by lia)), hgdeg]
     obtain ⟨r1, r2⟩ := reflect_double_root _ _ (eigPoly_comb_reflect n m hm hmn c) t h h'
@@ -160,39 +86,17 @@ lemma wronskian2_ne_zero (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 2 ≤ n) (t : ℝ
       (by intro h; linarith) ht0 (by linarith) (by linarith) (by linarith) h h' r1 r2 (m - 2)
       (alt_comb_gen n m (m + 2) hm (by lia) hmn c)
     lia
-  intro hW
-  simp only [eval_sub, eval_mul] at hW
-  by_cases hft : f.eval t = 0
-  · have hf't : (derivative f).eval t ≠ 0 := fun h' => by
-      have := double_root_degree f hfmon.ne_zero hf0 hf1 t ht0 (by linarith) hft h' (m - 2)
-        (eigPoly_alt n m hm (by lia))
-      lia
-    rw [hft, zero_mul, zero_sub, neg_eq_zero] at hW
-    exact hH ((derivative g).eval t / (derivative f).eval t)
-      (by simp [(mul_eq_zero.mp hW).resolve_left hf't, hft]) (by field_simp)
-  · exact hH (g.eval t / f.eval t) (by field_simp) (by field_simp; linear_combination hW)
+  refine wronskian_eval_ne_zero (fun hft h' => ?_) hH
+  have := double_root_degree f hfmon.ne_zero hf0 hf1 t ht0 (by linarith) hft h' (m - 2)
+    (eigPoly_alt n m hm (by lia))
+  lia
 
 /-- Between two zeros of `G_{m+2}` in `(0,1/2)` there is a zero of `G_m`. -/
 lemma zero_between2 (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 2 ≤ n) (a b : ℝ) (ha0 : 0 < a)
     (hab : a < b) (hb1 : b < 1 / 2) (hga : (eigPoly n (m + 2)).eval a = 0)
     (hgb : (eigPoly n (m + 2)).eval b = 0) :
-    ∃ t, a < t ∧ t < b ∧ (eigPoly n m).eval t = 0 := by
-  set f := eigPoly n m with hf
-  set g := eigPoly n (m + 2) with hg
-  have hW := wronskian2_ne_zero n m hm hmn
-  by_contra! hno
-  have hfne : ∀ x ∈ Set.Icc a b, f.eval x ≠ 0 := by
-    intro x ⟨h1, h2⟩ h
-    rcases eq_or_lt_of_le h1 with rfl | h1
-    · exact hW _ ha0 (by linarith) (by simp [← hf, ← hg, h, hga])
-    rcases eq_or_lt_of_le h2 with rfl | h2
-    · exact hW _ (by linarith) hb1 (by simp [← hf, ← hg, h, hgb])
-    exact hno x h1 h2 h
-  obtain ⟨c, ⟨hc1, hc2⟩, hc⟩ := exists_deriv_eq_zero hab
-    (g.continuous.continuousOn.div f.continuous.continuousOn hfne) (by simp [hga, hgb])
-  have hfc := hfne c ⟨hc1.le, hc2.le⟩
-  rw [deriv_div g.differentiableAt f.differentiableAt hfc] at hc
-  exact hW c (by linarith) (by linarith) (by simpa [hfc, mul_comm] using hc)
+    ∃ t, a < t ∧ t < b ∧ (eigPoly n m).eval t = 0 :=
+  exists_zero_between_of_wronskian_ne_zero (wronskian2_ne_zero n m hm hmn) ha0 hab hb1 hga hgb
 
 /-- A zero in `(0,1)` of `X (X - 1) ∏ (X - z_i)` is one of the `z_i`. -/
 lemma root_index_of_prod {k : ℕ} (z : Fin k → ℝ) (y : ℝ) (hy0 : 0 < y) (hy1 : y < 1)
