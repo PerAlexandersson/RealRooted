@@ -159,7 +159,7 @@ private theorem ofReal_ne_exp (u θ : ℝ) (hθ : θ ∈ Set.Ioo 0 Real.pi) :
     simp only [Complex.ofReal_im, Complex.exp_ofReal_mul_I_im, Real.sin_neg] at hi <;> linarith
 
 private theorem eval_charpoly_eq_of_schurParam (Q : ℝ[X]) (b : ℝ) (n : ℕ) (x u v r θ : ℝ)
-    (hθ : θ ∈ Set.Ioo 0 Real.pi) (huv : u ≠ v)
+    (hθ : θ ∈ Set.Ioo 0 Real.pi) (hu : |u| < 1) (hv : 1 < |v|)
     (hroot : Q.map Complex.ofRealHom - C (x : ℂ) * X ^ 2 =
       C (b : ℂ) * ((X - C ((r : ℂ) * u)) * (X - C ((r : ℂ) * v)) *
         (X - C ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))) *
@@ -171,7 +171,7 @@ private theorem eval_charpoly_eq_of_schurParam (Q : ℝ[X]) (b : ℝ) (n : ℕ) 
   obtain ⟨hu1, hu2, hzw⟩ := ofReal_ne_exp u θ hθ
   obtain ⟨hv1, hv2, -⟩ := ofReal_ne_exp v θ hθ
   have h := eval_charpoly_bandedSymbol_two_eq_schurQuotient _ _ _ _ _ _ _ _
-    (by exact_mod_cast huv) hu1 hu2 hv1 hv2 hzw hroot n
+    (by exact_mod_cast (fun h => by rw [h] at hu; linarith : u ≠ v)) hu1 hu2 hv1 hv2 hzw hroot n
   simpa [laurentSection_bandedSymbol_map, Matrix.charpoly_map, eval_map, pow_mul,
     ← Complex.ofRealHom_eq_coe, eval₂_hom] using h
 
@@ -200,8 +200,7 @@ theorem splits_charpoly_bandedSymbol_of_schurParam (Q : ℝ[X]) (b₂ : ℝ) (hb
   splits_of_schurParametrization (Matrix.charpoly_monic _).ne_zero
     ((Matrix.charpoly_natDegree_eq_dim _).trans_le (by simp)) x a c r ((-b₂) ^ n)
     (pow_ne_zero _ (neg_ne_zero.2 hb₂)) hx hccont ha hc hr fun θ hθ =>
-      eval_charpoly_eq_of_schurParam Q b₂ n _ _ _ _ θ hθ
-        (fun h => by linarith [ha θ hθ, hc θ hθ, h ▸ (ha θ hθ)]) (hroot θ hθ)
+      eval_charpoly_eq_of_schurParam Q b₂ n _ _ _ _ θ hθ (ha θ hθ) (hc θ hθ) (hroot θ hθ)
 
 /-- The decreasing-phase version of `splits_charpoly_bandedSymbol_of_schurParam`. The
 bounding grid points occur in the opposite order. -/
@@ -225,8 +224,7 @@ theorem splits_charpoly_bandedSymbol_of_schurParam_anti (Q : ℝ[X]) (b₂ : ℝ
   splits_of_schurParametrization_antitone (Matrix.charpoly_monic _).ne_zero
     ((Matrix.charpoly_natDegree_eq_dim _).trans_le (by simp)) x a c r ((-b₂) ^ n)
     (pow_ne_zero _ (neg_ne_zero.2 hb₂)) hx hccont ha hc hr fun θ hθ =>
-      eval_charpoly_eq_of_schurParam Q b₂ n _ _ _ _ θ hθ
-        (fun h => by linarith [ha θ hθ, hc θ hθ, h ▸ (ha θ hθ)]) (hroot θ hθ)
+      eval_charpoly_eq_of_schurParam Q b₂ n _ _ _ _ θ hθ (ha θ hθ) (hc θ hθ) (hroot θ hθ)
 
 /-! ### Strict containment in the symmetrizable case -/
 

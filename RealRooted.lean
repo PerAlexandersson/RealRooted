@@ -2112,6 +2112,7 @@ public import RealRooted.Toeplitz.ParityBlock
 public import RealRooted.Toeplitz.ParityRows
 public import RealRooted.Toeplitz.ParityStrict
 public import RealRooted.Toeplitz.ParityVector
+public import RealRooted.Toeplitz.PartialFractions
 public import RealRooted.Toeplitz.RowDifferenceDeterminant
 public import RealRooted.Toeplitz.RunExamples
 public import RealRooted.Toeplitz.SiteWeightedRunRoots

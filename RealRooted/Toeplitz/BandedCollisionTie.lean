@@ -92,22 +92,18 @@ private theorem twoMaxSubsets_inv_iff {r s : ℕ} (hr : 0 < r) (hs : 0 < s)
       ⟨heq ▸ hle hK, hle hK⟩⟩
 
 /-- Two root labellings of the same polynomial differ by a permutation. -/
-private theorem exists_equiv_of_prod_eq {N : ℕ} {a : ℂ} (ha : a ≠ 0) (v w : Fin N → ℂ)
+theorem exists_equiv_of_prod_eq {N : ℕ} {a : ℂ} (ha : a ≠ 0) (v w : Fin N → ℂ)
     (h : C a * ∏ i, (X - C (v i)) = C a * ∏ i, (X - C (w i))) :
     ∃ e : Fin N ≃ Fin N, ∀ i, v (e i) = w i := by
   classical
   have hroots (u : Fin N → ℂ) : (C a * ∏ i, (X - C (u i))).roots = univ.val.map u := by
-    have hm := roots_multiset_prod_X_sub_C (univ.val.map u)
-    simp only [Multiset.map_map, Function.comp_def] at hm
-    rw [roots_C_mul _ ha, Finset.prod_eq_multiset_prod]
-    exact hm
+    simpa [roots_C_mul _ ha, Finset.prod_eq_multiset_prod, Function.comp_def] using
+      roots_multiset_prod_X_sub_C (univ.val.map u)
   have hm := congrArg roots h
   rw [hroots, hroots] at hm
   have hc (c : ℂ) : Fintype.card {i // w i = c} = Fintype.card {i // v i = c} := by
-    have hcount := congrArg (Multiset.count c) hm
-    rw [Multiset.count_map, Multiset.count_map] at hcount
-    rw [Fintype.card_subtype, Fintype.card_subtype]
-    simpa [Finset.card, Finset.filter_val, eq_comm] using hcount.symm
+    simpa [Multiset.count_map, Fintype.card_subtype, Finset.card, Finset.filter_val, eq_comm]
+      using (congrArg (Multiset.count c) hm).symm
   exact ⟨Equiv.ofFiberEquiv fun c => Fintype.equivOfCardEq (hc c), Equiv.ofFiberEquiv_map _⟩
 
 /-- A punctured complex disc is preconnected: it is the exponential image of a half-plane. -/

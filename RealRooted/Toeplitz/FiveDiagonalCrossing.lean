@@ -63,6 +63,8 @@ open Polynomial Filter Topology Metric ComplexConjugate
 
 namespace RealRooted.Toeplitz
 
+open Quartic
+
 /-- Sign change on the real axis gives a nonreal zero nearby. -/
 theorem exists_im_ne_zero_of_sign_change {Φ : ℂ → ℝ} {x : ℝ} {U : Set ℂ}
     (hU : U ∈ 𝓝 (x : ℂ)) (hΦ : ContinuousOn Φ U)
@@ -206,15 +208,6 @@ theorem exists_root_branch (Q : ℂ[X]) {x z : ℂ} (hz : z ≠ 0) (hroot : Q.ev
     exact this
 
 
-/-- A root of `Q - t X²` appears in any factorization. -/
-private theorem exists_eq_of_isRoot (Q : ℂ[X]) (t : ℂ) {a : ℂ} (ha : a ≠ 0) (w : Fin 4 → ℂ)
-    (hf : Q - C t * X ^ 2 = C a * ∏ i, (X - C (w i))) (z : ℂ) (hz : Q.eval z = t * z ^ 2) :
-    ∃ j, w j = z := by
-  have h := congrArg (eval z) hf
-  simp only [eval_sub, eval_mul, eval_C, eval_pow, eval_X, hz, sub_self, eval_prod] at h
-  obtain ⟨j, -, hj⟩ := Finset.prod_eq_zero_iff.1 ((mul_eq_zero.1 h.symm).resolve_left ha)
-  exact ⟨j, (sub_eq_zero.1 hj).symm⟩
-
 /-- Four distinct roots of `Q - t X²` are a relabelling of any root list. -/
 theorem exists_equiv_of_roots (Q : ℂ[X]) (hN : Q.natDegree = 4) (t : ℂ) (g : Fin 4 → ℂ)
     (hg : Function.Injective g) (hroot : ∀ i, Q.eval (g i) = t * g i ^ 2) (w : Fin 4 → ℂ)
@@ -345,11 +338,6 @@ private theorem med3_tie (g : Fin 4 → ℂ) (h : ‖g 2‖ = med3 ‖g 0‖ ‖
     simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at hi hj ⊢ <;>
     (exfalso; split_ifs at h <;> linarith)
 
-private theorem injective_vec4 {α : Type*} {a b c d : α} (h01 : a ≠ b) (h02 : a ≠ c) (h03 : a ≠ d)
-    (h12 : b ≠ c) (h13 : b ≠ d) (h23 : c ≠ d) : Function.Injective ![a, b, c, d] := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all
-
 /-- **Lemma 6: a nonreal conjugate pair cannot share its modulus with a real root.** Let `Q` be a
 real quartic with `Q(0) ≠ 0`, and suppose that at a real parameter `x` the roots of `Q - x X²`
 are `u, conj u, v, B` with `u` nonreal, `v, B` real, `‖u‖ = |v|` and `|B| ≠ |v|`. Then the
@@ -369,23 +357,13 @@ theorem exists_im_ne_zero_mem_bandedLimitSet_of_triple (Q : ℝ[X]) (hN : Q.natD
     (hu : u.im ≠ 0) (huv : ‖u‖ = |v|) (hB : |B| ≠ |v|) :
     ∃ t ∈ bandedLimitSet (Q.map Complex.ofRealHom) 2, t.im ≠ 0 := by
   set P := Q.map Complex.ofRealHom with hP
-  set a := P.leadingCoeff with ha_def
-  have hQne : Q ≠ 0 := by rintro rfl; simp at hN
+  set a := P.leadingCoeff
   have hPN : P.natDegree = 4 := by rw [hP, natDegree_map]; exact hN
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    have := leadingCoeff_ne_zero.2 hQne
-    rwa [leadingCoeff, hN] at this
-  have ha4 : a = (Q.coeff 4 : ℂ) := by
-    rw [ha_def, hP, leadingCoeff_map, leadingCoeff, hN]
-    rfl
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
+  have ha4 : a = (Q.coeff 4 : ℂ) := leadingCoeff_map_ofReal hN
   have ha : a ≠ 0 := by rw [ha4]; exact_mod_cast hq4
-  have hP0 : P.coeff 0 ≠ 0 := by
-    rw [hP, coeff_map, Complex.ofRealHom_eq_coe]
-    exact_mod_cast hQ0
-  have hPconj (z : ℂ) : P.eval (conj z) = conj (P.eval z) := by
-    change (Q.map (algebraMap ℝ ℂ)).eval (conj z) = conj ((Q.map (algebraMap ℝ ℂ)).eval z)
-    rw [eval_map_algebraMap, eval_map_algebraMap]
-    exact aeval_conj Q z
+  have hP0 : P.coeff 0 ≠ 0 := coeff_map_ofReal_ne_zero hQ0
+  have hPconj (z : ℂ) : P.eval (conj z) = conj (P.eval z) := eval_conj Q z
   -- the factorization, evaluated and differentiated
   have hev (z : ℂ) :
       P.eval z - x * z ^ 2 = a * ((z - u) * (z - conj u) * (z - v) * (z - B)) := by
@@ -587,42 +565,6 @@ theorem exists_im_ne_zero_mem_bandedLimitSet_of_triple (Q : ℝ[X]) (hN : Q.natD
 
 /-! ### Lemma 7: simple real central roots -/
 
-/-- Vieta's formulas (constant and cubic coefficients) for an explicit factorization of
-`Q - t X²`. -/
-private theorem coeff_of_factor4 (P : ℂ[X]) (t a w0 w1 w2 w3 : ℂ)
-    (hf : P - C t * X ^ 2 = C a * ((X - C w0) * (X - C w1) * (X - C w2) * (X - C w3))) :
-    P.coeff 0 = a * (w0 * w1 * w2 * w3) ∧
-      P.coeff 1 = -(a * (w0 * w1 * w2 + w0 * w1 * w3 + w0 * w2 * w3 + w1 * w2 * w3)) ∧
-      P.coeff 3 = -(a * (w0 + w1 + w2 + w3)) := by
-  have hexp : (X - C w0) * (X - C w1) * (X - C w2) * (X - C w3) =
-      X ^ 4 - C (w0 + w1 + w2 + w3) * X ^ 3 +
-        C (w0 * w1 + w0 * w2 + w0 * w3 + w1 * w2 + w1 * w3 + w2 * w3) * X ^ 2 -
-        C (w0 * w1 * w2 + w0 * w1 * w3 + w0 * w2 * w3 + w1 * w2 * w3) * X +
-        C (w0 * w1 * w2 * w3) := by
-    simp only [map_add, map_mul]
-    ring
-  rw [hexp] at hf
-  generalize w0 + w1 + w2 + w3 = e1 at hf ⊢
-  generalize w0 * w1 + w0 * w2 + w0 * w3 + w1 * w2 + w1 * w3 + w2 * w3 = e2 at hf
-  generalize w0 * w1 * w2 + w0 * w1 * w3 + w0 * w2 * w3 + w1 * w2 * w3 = e3 at hf ⊢
-  generalize w0 * w1 * w2 * w3 = e4 at hf ⊢
-  have h0 := congrArg (fun p => p.coeff 0) hf
-  have h1 := congrArg (fun p => p.coeff 1) hf
-  have h3 := congrArg (fun p => p.coeff 3) hf
-  exact ⟨by simpa [coeff_X, coeff_C, coeff_X_pow] using h0,
-    by simpa [coeff_X, coeff_C, coeff_X_pow] using h1,
-    by simpa [coeff_X, coeff_C, coeff_X_pow] using h3⟩
-
-/-- The derivative of an explicit factorization of `Q - t X²`. -/
-private theorem eval_derivative_of_factor4 (P : ℂ[X]) (t a w0 w1 w2 w3 z : ℂ)
-    (hf : P - C t * X ^ 2 = C a * ((X - C w0) * (X - C w1) * (X - C w2) * (X - C w3))) :
-    P.derivative.eval z - 2 * t * z =
-      a * ((z - w1) * (z - w2) * (z - w3) + (z - w0) * (z - w2) * (z - w3) +
-        (z - w0) * (z - w1) * (z - w3) + (z - w0) * (z - w1) * (z - w2)) := by
-  have := congrArg (fun p => (derivative p).eval z) hf
-  simp [derivative_mul] at this
-  linear_combination this
-
 /-- **Lemma 7, simple real central roots.** Let `Q` be a real quartic with `Q(0) ≠ 0` and
 `Q.coeff 3 ≠ 0`. If at a real parameter `x` the roots of `Q - x X²` are `r, -r, z, y` with
 `‖z‖ < |r| < ‖y‖`, then the limiting spectrum of `Q(z) / z²` contains a nonreal point.
@@ -637,19 +579,12 @@ theorem exists_im_ne_zero_mem_bandedLimitSet_of_opposite (Q : ℝ[X]) (hN : Q.na
     (hz : ‖z‖ < |r|) (hy : |r| < ‖y‖) (h3 : Q.coeff 3 ≠ 0) :
     ∃ t ∈ bandedLimitSet (Q.map Complex.ofRealHom) 2, t.im ≠ 0 := by
   set P := Q.map Complex.ofRealHom with hP
-  set a := P.leadingCoeff with ha_def
-  have hQne : Q ≠ 0 := by rintro rfl; simp at hN
+  set a := P.leadingCoeff
   have hPN : P.natDegree = 4 := by rw [hP, natDegree_map]; exact hN
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    have := leadingCoeff_ne_zero.2 hQne
-    rwa [leadingCoeff, hN] at this
-  have ha4 : a = (Q.coeff 4 : ℂ) := by
-    rw [ha_def, hP, leadingCoeff_map, leadingCoeff, hN]
-    rfl
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
+  have ha4 : a = (Q.coeff 4 : ℂ) := leadingCoeff_map_ofReal hN
   have ha : a ≠ 0 := by rw [ha4]; exact_mod_cast hq4
-  have hP0 : P.coeff 0 ≠ 0 := by
-    rw [hP, coeff_map, Complex.ofRealHom_eq_coe]
-    exact_mod_cast hQ0
+  have hP0 : P.coeff 0 ≠ 0 := coeff_map_ofReal_ne_zero hQ0
   obtain ⟨c0, -, c3⟩ := coeff_of_factor4 P x a _ _ _ _ hf
   rw [hP, coeff_map, Complex.ofRealHom_eq_coe] at c0 c3
   -- distinct nonzero roots
@@ -800,13 +735,8 @@ theorem symmetrizable_of_opposite (Q : ℝ[X]) (hN : Q.natDegree = 4) (hQ0 : Q.c
     obtain ⟨t, ht, him⟩ := exists_im_ne_zero_mem_bandedLimitSet_of_opposite Q hN hQ0 x r z y hf
       hz hy h
     exact him (hreal t ht)
-  have hQne : Q ≠ 0 := by rintro rfl; simp at hN
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    have := leadingCoeff_ne_zero.2 hQne
-    rwa [leadingCoeff, hN] at this
-  have ha4 : (Q.map Complex.ofRealHom).leadingCoeff = (Q.coeff 4 : ℂ) := by
-    rw [leadingCoeff_map, leadingCoeff, hN]
-    rfl
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
+  have ha4 : (Q.map Complex.ofRealHom).leadingCoeff = (Q.coeff 4 : ℂ) := leadingCoeff_map_ofReal hN
   obtain ⟨-, c1, c3⟩ := coeff_of_factor4 _ x _ _ _ _ _ hf
   rw [coeff_map, Complex.ofRealHom_eq_coe, ha4] at c1 c3
   have h1 : Q.coeff 1 = 0 := by
@@ -846,12 +776,6 @@ theorem not_mem_bandedLimitSet_of_roots (Q : ℂ[X]) (hN : Q.natDegree = 4)
     rw [← he, ← he, e.apply_symm_apply, e.apply_symm_apply]
     exact h12
   exact absurd (e.symm.injective (hmod h)) (by decide)
-
-/-- On the real axis, `Q.map ofReal` evaluates as `Q`. -/
-private theorem eval_ofReal (Q : ℝ[X]) (z : ℝ) :
-    (Q.map Complex.ofRealHom).eval (z : ℂ) = ((Q.eval z : ℝ) : ℂ) := by
-  rw [eval_map]
-  exact eval₂_hom Complex.ofRealHom z
 
 /-- Bounds on a continuous function near a point where it does not vanish. -/
 private theorem exists_near_bounds {W : ℝ → ℝ} (hW : Continuous W) {R : ℝ} (hWR : W R ≠ 0) :
@@ -1038,13 +962,8 @@ private theorem exists_real_cofactor (Q : ℝ[X]) (hN : Q.natDegree = 4) (x R : 
     (hR : R ≠ 0) (h₁ : s₁ ≠ R) (h₂ : s₂ ≠ R) :
     ∃ W : ℝ → ℝ, Continuous W ∧ W R ≠ 0 ∧
       ∀ z : ℝ, Q.eval z - x * z ^ 2 = Q.coeff 4 * (z - R) ^ 2 * W z := by
-  have hQne : Q ≠ 0 := by rintro rfl; simp at hN
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    have := leadingCoeff_ne_zero.2 hQne
-    rwa [leadingCoeff, hN] at this
-  have ha4 : (Q.map Complex.ofRealHom).leadingCoeff = (Q.coeff 4 : ℂ) := by
-    rw [leadingCoeff_map, leadingCoeff, hN]
-    rfl
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
+  have ha4 : (Q.map Complex.ofRealHom).leadingCoeff = (Q.coeff 4 : ℂ) := leadingCoeff_map_ofReal hN
   obtain ⟨c0, -, c3⟩ := coeff_of_factor4 _ x _ _ _ _ _ hf
   rw [coeff_map, Complex.ofRealHom_eq_coe, ha4] at c0 c3
   have hq4' : (Q.coeff 4 : ℂ) ≠ 0 := by exact_mod_cast hq4
@@ -1093,19 +1012,12 @@ theorem exists_not_mem_bandedLimitSet_of_double (Q : ℝ[X]) (hN : Q.natDegree =
       (t : ℂ) ∉ bandedLimitSet (Q.map Complex.ofRealHom) 2 := by
   intro ε hε
   set P := Q.map Complex.ofRealHom with hP
-  set a := P.leadingCoeff with ha_def
-  have hQne : Q ≠ 0 := by rintro rfl; simp at hN
+  set a := P.leadingCoeff
   have hPN : P.natDegree = 4 := by rw [hP, natDegree_map]; exact hN
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    have := leadingCoeff_ne_zero.2 hQne
-    rwa [leadingCoeff, hN] at this
-  have ha4 : a = (Q.coeff 4 : ℂ) := by
-    rw [ha_def, hP, leadingCoeff_map, leadingCoeff, hN]
-    rfl
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
+  have ha4 : a = (Q.coeff 4 : ℂ) := leadingCoeff_map_ofReal hN
   have ha : a ≠ 0 := by rw [ha4]; exact_mod_cast hq4
-  have hP0 : P.coeff 0 ≠ 0 := by
-    rw [hP, coeff_map, Complex.ofRealHom_eq_coe]
-    exact_mod_cast hQ0
+  have hP0 : P.coeff 0 ≠ 0 := coeff_map_ofReal_ne_zero hQ0
   obtain ⟨c0, -, -⟩ := coeff_of_factor4 P x a _ _ _ _ hf
   rw [hP, coeff_map, Complex.ofRealHom_eq_coe] at c0
   have hev (z : ℂ) :

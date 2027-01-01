@@ -57,9 +57,11 @@ integral representation of `v* T_n v`. We replace the integral by the finite qua
 case the symbol bounds follow from `Λ = b(unit circle)`; the real case is
 `splits_charpoly_of_im_eq_zero` and the anti-Hermitian case is impossible.
 
-The private helpers of `RealRooted.Toeplitz.FiveDiagonalUllman` (`geomSub`, the pairing
-lemmas, `subsingleton_of_antiHermitian`) are used through `import all`; root-of-unity
-orthogonality is `sum_pow_div_pow` from `RealRooted.Toeplitz.BandedNormBound`.
+The reduction to the real and Hermitian forms is `exists_real_or_hermitian_of_im_eq_zero`
+from `RealRooted.Toeplitz.FiveDiagonalTheorem`; the private
+`bandedLimitSet_eq_range_of_hermitian` of `RealRooted.Toeplitz.FiveDiagonalUllman` is used
+through `import all`. Root-of-unity orthogonality is `sum_pow_div_pow` from
+`RealRooted.Toeplitz.BandedNormBound`.
 -/
 
 public section
@@ -70,6 +72,8 @@ open Polynomial ComplexConjugate
 open scoped Matrix
 
 namespace RealRooted.Toeplitz
+
+open Quartic
 
 /-! ### Quadrature and the Rayleigh step -/
 
@@ -263,9 +267,7 @@ theorem roots_charpoly_mem_Ioo_of_symbol (P : ℂ[X]) (hN : P.natDegree = 4) {m 
     rw [← hTv]
     ext i
     simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
-  have h4 : P.coeff 4 ≠ 0 := by
-    rw [← hN]
-    exact leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
+  have h4 : P.coeff 4 ≠ 0 := coeff_four_ne_zero hN
   -- the form of an affine change of the symbol at the eigenvector
   have hform (α β : ℂ) : star v ⬝ᵥ (laurentSection (bandedSymbol (C α * P + C β * X ^ 2) 2) n *ᵥ v)
       = (α * x + β) * (star v ⬝ᵥ v) := by
@@ -338,95 +340,35 @@ theorem roots_charpoly_mem_Ioo_of_im_eq_zero (Q : ℂ[X]) (hN : Q.natDegree = 4)
       ∀ n, ∀ z ∈ (laurentSection (bandedSymbol Q 2) n).charpoly.roots,
         z.im = 0 ∧ m < z.re ∧ z.re < M := by
   obtain ⟨m, M, hmM, hΛ, -⟩ := im_roots_charpoly_of_im_eq_zero Q hN hQ0 hreal
-  refine ⟨m, M, hmM, hΛ, fun n => ?_⟩
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    rw [← hN]
-    exact leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
-  obtain ⟨hb0, hp, hq, hR⟩ := im_coeff_eq_zero_of_bandedLimitSet Q hN hQ0 hreal
-  rcases real_or_conj_of_im_eq_zero hQ0 hq4 hp hq hR with
-    ⟨η, hη, h0, h1, h3, h4⟩ | ⟨η, c, a, σ, hη, ha, hσ, h4, h0, h3, h1⟩
+  refine ⟨m, M, hmM, hΛ, fun n z hz => ?_⟩
+  obtain ⟨P, hPN, hΛP, hcp, ⟨Qr, rfl, hQrN, hQr0⟩ | ⟨h04, h13, h3, h2⟩⟩ :=
+    exists_real_or_hermitian_of_im_eq_zero Q hN hQ0 hreal
   · -- the substituted symbol is real
-    set P := geomSub Q η
-    have hPN : P.natDegree = 4 := natDegree_geomSub Q hN hη
-    have hcoeff (j : ℕ) : P.coeff j ∈ Set.range Complex.ofRealHom := by
-      refine ⟨(P.coeff j).re, Complex.ext rfl ?_⟩
-      rw [Complex.ofRealHom_eq_coe, Complex.ofReal_im, eq_comm]
-      rcases (by lia : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ 4 < j) with
-        rfl | rfl | rfl | rfl | rfl | hj
-      · rw [coeff_geomSub_zero]
-        exact h0
-      · rw [coeff_geomSub_one Q hη]
-        exact h1
-      · rw [coeff_geomSub_two Q hη]
-        exact hb0
-      · rw [coeff_geomSub_three Q hη]
-        exact h3
-      · rw [coeff_geomSub_four Q hη]
-        exact h4
-      · rw [coeff_eq_zero_of_natDegree_lt (by lia), Complex.zero_im]
-    obtain ⟨Qr, hQr⟩ := (mem_lifts P).1 ((lifts_iff_coeff_lifts P).2 hcoeff)
-    have hQrN : Qr.natDegree = 4 := by
-      rw [← hPN, ← hQr, natDegree_map_eq_of_injective Complex.ofRealHom.injective]
-    have hQr0 : Qr.coeff 0 ≠ 0 := by
-      intro h
-      have := congrArg (fun p => p.coeff 0) hQr
-      simp only [coeff_map, h, map_zero] at this
-      rw [coeff_geomSub_zero] at this
-      exact div_ne_zero hQ0 (pow_ne_zero 2 hη) this.symm
-    have hΛr : bandedLimitSet (Qr.map Complex.ofRealHom) 2 = bandedLimitSet Q 2 := by
-      rw [hQr]
-      exact bandedLimitSet_geomSub Q hN.le hη
-    obtain ⟨mr, Mr, hmMr, hΛr', hsplit⟩ := splits_charpoly_of_im_eq_zero Qr hQrN hQr0
-      (hΛr ▸ hreal)
+    obtain ⟨mr, Mr, hmMr, hΛr, hsplit⟩ := splits_charpoly_of_im_eq_zero Qr hQrN hQr0
+      (hΛP ▸ hreal)
     have hIcc : Set.Icc mr Mr = Set.Icc m M :=
-      Complex.ofReal_injective.image_injective (hΛr'.symm.trans (hΛr.trans hΛ))
+      Complex.ofReal_injective.image_injective (hΛr.symm.trans (hΛP.trans hΛ))
     obtain ⟨rfl, rfl⟩ := (Set.Icc_eq_Icc_iff hmMr.le).1 hIcc
-    have hcp : (laurentSection (bandedSymbol Q 2) n).charpoly =
-        (laurentSection (bandedSymbol Qr 2) n).charpoly.map Complex.ofRealHom := by
-      rw [← Matrix.charpoly_map, ← laurentSection_bandedSymbol_map, hQr,
-        charpoly_geomSub Q hN.le hη]
-    intro z hz
-    rw [hcp, (hsplit n).2.1.roots_map] at hz
+    rw [← hcp, laurentSection_bandedSymbol_map, Matrix.charpoly_map,
+      (hsplit n).2.1.roots_map] at hz
     obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.1 hz
     obtain ⟨hxm, hxM⟩ := (hsplit n).2.2.1 x hx
     exact ⟨Complex.ofReal_im x, hxm, hxM⟩
-  · set P := geomSub Q η
-    have hPN : P.natDegree = 4 := natDegree_geomSub Q hN hη
-    have hΛP : bandedLimitSet P 2 = bandedLimitSet Q 2 := bandedLimitSet_geomSub Q hN.le hη
-    have hrealP : ∀ t ∈ bandedLimitSet P 2, t.im = 0 := by rw [hΛP]; exact hreal
-    have hP0 : P.coeff 0 = conj (P.coeff 4) := by
-      rw [coeff_geomSub_zero, coeff_geomSub_four Q hη, h4, h0]
-    have hP2 : conj (P.coeff 2) = P.coeff 2 := by
-      rw [coeff_geomSub_two Q hη]
-      exact Complex.conj_eq_iff_im.2 hb0
-    have hP3 : P.coeff 3 = a := by rw [coeff_geomSub_three Q hη, h3]
-    have hP1 : P.coeff 1 = σ * a := by rw [coeff_geomSub_one Q hη, h1]
-    have hP3c : conj (P.coeff 3) = P.coeff 3 := by rw [hP3, Complex.conj_ofReal]
-    rcases hσ with rfl | rfl
-    · -- Hermitian form: the symbol on the unit circle takes values in `Λ = [m, M]`
-      have hrange := bandedLimitSet_eq_range_of_hermitian P hPN hP0
-        (by rw [hP1, hP3]; push_cast; ring) hP3c hP2 hrealP
-      have hf (z : ℂ) (hz : ‖z‖ = 1) : (P.eval z / z ^ 2).im = 0 ∧ m ≤ (P.eval z / z ^ 2).re ∧
-          (P.eval z / z ^ 2).re ≤ M := by
-        have hz' : Complex.exp ((Complex.arg z : ℂ) * Complex.I) = z := by
-          have := Complex.norm_mul_exp_arg_mul_I z
-          rwa [hz, Complex.ofReal_one, one_mul] at this
-        have hmem : P.eval z / z ^ 2 ∈ bandedLimitSet Q 2 := by
-          rw [← hΛP, hrange]
-          exact ⟨Complex.arg z, by simp only [hz']⟩
-        rw [hΛ] at hmem
-        obtain ⟨x, ⟨hxm, hxM⟩, hx⟩ := hmem
-        rw [← hx, Complex.ofReal_im, Complex.ofReal_re]
-        exact ⟨rfl, hxm, hxM⟩
-      intro z hz
-      rw [← charpoly_geomSub Q hN.le hη] at hz
-      exact roots_charpoly_mem_Ioo_of_symbol P hPN hf n z hz
-    · -- anti-Hermitian form: `Λ` would be at most a point
-      exfalso
-      have hsub := subsingleton_of_antiHermitian P hPN hP0 (by rw [hP1, hP3]; push_cast; ring)
-        hP3c (by rw [hP3]; exact Complex.ofReal_ne_zero.2 ha.ne') hP2 hrealP
-      rw [hΛP, hΛ] at hsub
-      exact hmM.ne (Complex.ofReal_injective
-        (hsub ⟨m, ⟨le_rfl, hmM.le⟩, rfl⟩ ⟨M, ⟨hmM.le, le_rfl⟩, rfl⟩))
+  · -- Hermitian form: the symbol on the unit circle takes values in `Λ = [m, M]`
+    have hrange := bandedLimitSet_eq_range_of_hermitian P hPN h04 h13 h3 h2 (hΛP ▸ hreal)
+    have hf (z : ℂ) (hz : ‖z‖ = 1) : (P.eval z / z ^ 2).im = 0 ∧ m ≤ (P.eval z / z ^ 2).re ∧
+        (P.eval z / z ^ 2).re ≤ M := by
+      have hz' : Complex.exp ((Complex.arg z : ℂ) * Complex.I) = z := by
+        have := Complex.norm_mul_exp_arg_mul_I z
+        rwa [hz, Complex.ofReal_one, one_mul] at this
+      have hmem : P.eval z / z ^ 2 ∈ bandedLimitSet Q 2 := by
+        rw [← hΛP, hrange]
+        exact ⟨Complex.arg z, by simp only [hz']⟩
+      rw [hΛ] at hmem
+      obtain ⟨x, ⟨hxm, hxM⟩, hx⟩ := hmem
+      rw [← hx, Complex.ofReal_im, Complex.ofReal_re]
+      exact ⟨rfl, hxm, hxM⟩
+    rw [← hcp] at hz
+    exact roots_charpoly_mem_Ioo_of_symbol P hPN hf n z hz
 
 end RealRooted.Toeplitz

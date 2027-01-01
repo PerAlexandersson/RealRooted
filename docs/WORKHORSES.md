@@ -347,7 +347,7 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 3 | `RealRooted.LinRec.natDegree_eq_and_leadingCoeff_pos_of_cancel` | `RealRooted.DerivativeRecurrence.RowDegree` | Cancellation analogue of `natDegree_eq_and_leadingCoeff_pos_of_degreeLaw`. |
 | 3 | `RealRooted.PositiveInverseAverage.leadingCoeff_inverse` | `RealRooted.PositiveInverseAverage.Finite` | The inverse average preserves the leading coefficient. |
 | 3 | `RealRooted.QuadraticProduct.row_natDegree_leadingCoeff` | `RealRooted.DerivativeProduct.QuadraticLimit` | The exact degree and factorial leading coefficient of every row. |
-| 3 | `RealRooted.Toeplitz.eq_prod_of_roots` | `RealRooted.Toeplitz.FiveDiagonalCrossing` | Four distinct roots of `Q - t X²` factor it. |
+| 3 | `RealRooted.Toeplitz.Quartic.leadingCoeff_map_ofReal` | `RealRooted.Toeplitz.FiveDiagonalLimit` | The leading coefficient of the complexification of a real quartic. |
 | 3 | `RealRooted.TuranHurwitz.normalized_natDegree_and_leadingCoeff_pos` | `RealRooted.TuranHurwitz.NormalizedRecurrence` | The degree is the row index and the leading coefficient is positive. |
 | 3 | `RealRooted.derivRec₂_natDegree_eq_and_leadingCoeff_pos` | `RealRooted.DerivativeRecurrence.Degree` | `derivRec₂_natDegree` and `derivRec₂_leadingCoeff_pos` from one set of hypotheses. |
 | 3 | `RealRooted.shiftedLegendreReal_leadingCoeff` | `RealRooted.Legendre.Basic` | The mapped shifted Legendre polynomial has alternating-sign central binomial leading coefficient. |

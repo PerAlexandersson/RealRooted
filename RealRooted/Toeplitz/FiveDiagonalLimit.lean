@@ -7,11 +7,13 @@ module
 
 public import RealRooted.Toeplitz.BandedSchmidtSpitzer
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import RealRooted.Toeplitz.BandedCollisionTie
 import RealRooted.Toeplitz.FiveDiagonalSchur
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Analysis.RCLike.Lemmas
 import Mathlib.Topology.Order.Compact
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -164,26 +166,51 @@ theorem central_tie_iff_of_norm_pairing (w : Fin 4 → ℂ) (hmono : Monotone fu
       linarith [k2 h]
     linarith
 
-/-! ### Elementary symmetric functions of four roots -/
+/-! ### Root bookkeeping for quartics
 
-private def E1 (v : Fin 4 → ℂ) : ℂ := v 0 + v 1 + v 2 + v 3
+Elementary symmetric functions of four roots, Vieta's formulas for factorizations of
+`Q - t X²`, and a few facts about their roots. These are shared by the five-diagonal files. -/
 
-private def E2 (v : Fin 4 → ℂ) : ℂ :=
+namespace Quartic
+
+/-- The first elementary symmetric function of four numbers. -/
+@[expose] def E1 (v : Fin 4 → ℂ) : ℂ := v 0 + v 1 + v 2 + v 3
+
+/-- The second elementary symmetric function of four numbers. -/
+@[expose] def E2 (v : Fin 4 → ℂ) : ℂ :=
   v 0 * v 1 + v 0 * v 2 + v 0 * v 3 + v 1 * v 2 + v 1 * v 3 + v 2 * v 3
 
-private def E3 (v : Fin 4 → ℂ) : ℂ :=
+/-- The third elementary symmetric function of four numbers. -/
+@[expose] def E3 (v : Fin 4 → ℂ) : ℂ :=
   v 0 * v 1 * v 2 + v 0 * v 1 * v 3 + v 0 * v 2 * v 3 + v 1 * v 2 * v 3
 
-private def E4 (v : Fin 4 → ℂ) : ℂ := v 0 * v 1 * v 2 * v 3
+/-- The fourth elementary symmetric function of four numbers. -/
+@[expose] def E4 (v : Fin 4 → ℂ) : ℂ := v 0 * v 1 * v 2 * v 3
 
-private theorem prod_four (v : Fin 4 → ℂ) :
+theorem prod_four (v : Fin 4 → ℂ) :
     ∏ i, (X - C (v i)) =
       X ^ 4 - C (E1 v) * X ^ 3 + C (E2 v) * X ^ 2 - C (E3 v) * X + C (E4 v) := by
   simp only [Fin.prod_univ_four, E1, E2, E3, E4, map_add, map_mul]
   ring
 
+/-- The quartic coefficient of a polynomial of degree four is nonzero. -/
+theorem coeff_four_ne_zero {R : Type*} [Semiring R] {Q : R[X]} (hN : Q.natDegree = 4) :
+    Q.coeff 4 ≠ 0 :=
+  hN ▸ leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
+
+/-- The leading coefficient of the complexification of a real quartic. -/
+theorem leadingCoeff_map_ofReal {Q : ℝ[X]} (hN : Q.natDegree = 4) :
+    (Q.map Complex.ofRealHom).leadingCoeff = (Q.coeff 4 : ℂ) := by
+  simp [leadingCoeff, hN]
+
+/-- A nonzero coefficient of a real polynomial stays nonzero in its complexification. -/
+theorem coeff_map_ofReal_ne_zero {Q : ℝ[X]} {n : ℕ} (h : Q.coeff n ≠ 0) :
+    (Q.map Complex.ofRealHom).coeff n ≠ 0 := by
+  rw [coeff_map, Complex.ofRealHom_eq_coe]
+  exact_mod_cast h
+
 /-- Vieta's formulas for a factorization of `Q - t X²` with four roots. -/
-private theorem coeff_of_factor (Q : ℂ[X]) (t a : ℂ) (w : Fin 4 → ℂ)
+theorem coeff_of_factor (Q : ℂ[X]) (t a : ℂ) (w : Fin 4 → ℂ)
     (hf : Q - C t * X ^ 2 = C a * ∏ i, (X - C (w i))) :
     Q.coeff 0 = a * E4 w ∧ Q.coeff 1 = -(a * E3 w) ∧ Q.coeff 2 - t = a * E2 w ∧
       Q.coeff 3 = -(a * E1 w) ∧ Q.coeff 4 = a := by
@@ -195,6 +222,44 @@ private theorem coeff_of_factor (Q : ℂ[X]) (t a : ℂ) (w : Fin 4 → ℂ)
   · simpa [coeff_X, coeff_C, coeff_X_pow] using h 2
   · simpa [coeff_X, coeff_C, coeff_X_pow] using h 3
   · simpa [coeff_X, coeff_C, coeff_X_pow] using h 4
+
+/-- Vieta's formulas (constant, linear and cubic coefficients) for an explicit factorization of
+`Q - t X²`. -/
+theorem coeff_of_factor4 (P : ℂ[X]) (t a w0 w1 w2 w3 : ℂ)
+    (hf : P - C t * X ^ 2 = C a * ((X - C w0) * (X - C w1) * (X - C w2) * (X - C w3))) :
+    P.coeff 0 = a * (w0 * w1 * w2 * w3) ∧
+      P.coeff 1 = -(a * (w0 * w1 * w2 + w0 * w1 * w3 + w0 * w2 * w3 + w1 * w2 * w3)) ∧
+      P.coeff 3 = -(a * (w0 + w1 + w2 + w3)) := by
+  obtain ⟨c0, c1, -, c3, -⟩ := coeff_of_factor P t a ![w0, w1, w2, w3] (by
+    rw [hf, Fin.prod_univ_four]
+    rfl)
+  exact ⟨c0, c1, c3⟩
+
+/-- The derivative of an explicit factorization of `Q - t X²`. -/
+theorem eval_derivative_of_factor4 (P : ℂ[X]) (t a w0 w1 w2 w3 z : ℂ)
+    (hf : P - C t * X ^ 2 = C a * ((X - C w0) * (X - C w1) * (X - C w2) * (X - C w3))) :
+    P.derivative.eval z - 2 * t * z =
+      a * ((z - w1) * (z - w2) * (z - w3) + (z - w0) * (z - w2) * (z - w3) +
+        (z - w0) * (z - w1) * (z - w3) + (z - w0) * (z - w1) * (z - w2)) := by
+  have := congrArg (fun p => (derivative p).eval z) hf
+  simp [derivative_mul] at this
+  linear_combination this
+
+/-- A root of `P - t X²` is one of the four factors of a factorization. -/
+theorem eq_of_factor4 {P : ℂ[X]} {t a w₀ w₁ w₂ w₃ z : ℂ} (ha : a ≠ 0)
+    (hf : P - C t * X ^ 2 = C a * ((X - C w₀) * (X - C w₁) * (X - C w₂) * (X - C w₃)))
+    (hz : P.eval z = t * z ^ 2) : z = w₀ ∨ z = w₁ ∨ z = w₂ ∨ z = w₃ := by
+  have h0 := congrArg (eval z) hf
+  simpa [hz, ha, sub_eq_zero, or_assoc] using h0.symm
+
+/-- The factors of a factorization of `P - t X²` are roots. -/
+theorem eval_of_factor4 {P : ℂ[X]} {t a w₀ w₁ w₂ w₃ z : ℂ}
+    (hf : P - C t * X ^ 2 = C a * ((X - C w₀) * (X - C w₁) * (X - C w₂) * (X - C w₃)))
+    (hz : z = w₀ ∨ z = w₁ ∨ z = w₂ ∨ z = w₃) : P.eval z = t * z ^ 2 := by
+  have h0 := congrArg (eval z) hf
+  simp only [eval_sub, eval_mul, eval_C, eval_pow, eval_X] at h0
+  rcases hz with rfl | rfl | rfl | rfl <;> simp only [sub_self, mul_zero, zero_mul] at h0 <;>
+    linear_combination h0
 
 private theorem prod_div_eq (c : ℂ) (ω w : Fin 4 → ℂ) (hω : ∀ i, ω i ≠ 0)
     (h1 : c * E3 ω = E4 ω * E1 w) (h2 : c ^ 2 * E2 ω = E4 ω * E2 w)
@@ -223,30 +288,59 @@ private theorem prod_div_eq (c : ℂ) (ω w : Fin 4 → ℂ) (hω : ∀ i, ω i 
     field_simp
   rw [prod_four, prod_four, e1, e2, e3, e4]
 
-/-- Two root labellings of the same polynomial differ by a permutation. Copied from
-`RealRooted.Toeplitz.BandedCollisionTie`, where it is private. -/
-private theorem exists_equiv_of_prod_eq {N : ℕ} {a : ℂ} (ha : a ≠ 0) (v w : Fin N → ℂ)
-    (h : C a * ∏ i, (X - C (v i)) = C a * ∏ i, (X - C (w i))) :
-    ∃ e : Fin N ≃ Fin N, ∀ i, v (e i) = w i := by
-  classical
-  have hroots (u : Fin N → ℂ) : (C a * ∏ i, (X - C (u i))).roots = Finset.univ.val.map u := by
-    simpa [roots_C_mul _ ha, Finset.prod_eq_multiset_prod, Function.comp_def] using
-      roots_multiset_prod_X_sub_C (Finset.univ.val.map u)
-  have hm := congrArg roots h
-  rw [hroots, hroots] at hm
-  have hc (c : ℂ) : Fintype.card {i // w i = c} = Fintype.card {i // v i = c} := by
-    simpa [Multiset.count_map, Fintype.card_subtype, Finset.card, Finset.filter_val, eq_comm]
-      using (congrArg (Multiset.count c) hm).symm
-  exact ⟨Equiv.ofFiberEquiv fun c => Fintype.equivOfCardEq (hc c), Equiv.ofFiberEquiv_map _⟩
+/-- **Root pairings from symmetric functions.** If the symmetric functions of `w` are those of
+`c / ω i` for a vector `ω` with `‖ω i‖ = ‖w i‖`, then the roots `w` are paired by a permutation
+`e` with `‖w (e i)‖ * ‖w i‖ = ‖c‖`. Typically `ω = w` or `ω = conj w`. -/
+theorem exists_norm_pairing (c : ℂ) (ω w : Fin 4 → ℂ) (hω : ∀ i, ω i ≠ 0)
+    (hn : ∀ i, ‖ω i‖ = ‖w i‖)
+    (h1 : c * E3 ω = E4 ω * E1 w) (h2 : c ^ 2 * E2 ω = E4 ω * E2 w)
+    (h3 : c ^ 3 * E1 ω = E4 ω * E3 w) (h4 : c ^ 4 = E4 ω * E4 w) :
+    ∃ e : Fin 4 ≃ Fin 4, ∀ i, ‖w (e i)‖ * ‖w i‖ = ‖c‖ := by
+  obtain ⟨e, he⟩ := exists_equiv_of_prod_eq one_ne_zero (fun i => c / ω i) w
+    (by rw [prod_div_eq c ω w hω h1 h2 h3 h4])
+  refine ⟨e, fun i => ?_⟩
+  rw [← he i, norm_div, hn]
+  field_simp [(hn (e i)).symm.trans_ne (norm_ne_zero_iff.2 (hω (e i)))]
 
 /-- A root of `Q - t X²` appears in any factorization. -/
-private theorem exists_eq_of_isRoot (Q : ℂ[X]) (t : ℂ) {a : ℂ} (ha : a ≠ 0) (w : Fin 4 → ℂ)
+theorem exists_eq_of_isRoot (Q : ℂ[X]) (t : ℂ) {a : ℂ} (ha : a ≠ 0) (w : Fin 4 → ℂ)
     (hf : Q - C t * X ^ 2 = C a * ∏ i, (X - C (w i))) (z : ℂ) (hz : Q.eval z = t * z ^ 2) :
     ∃ j, w j = z := by
   have h := congrArg (eval z) hf
   simp only [eval_sub, eval_mul, eval_C, eval_pow, eval_X, hz, sub_self, eval_prod] at h
   obtain ⟨j, -, hj⟩ := Finset.prod_eq_zero_iff.1 ((mul_eq_zero.1 h.symm).resolve_left ha)
   exact ⟨j, (sub_eq_zero.1 hj).symm⟩
+
+/-- Roots of `P - t X²` are nonzero when `P(0) ≠ 0`. -/
+theorem ne_zero_of_eval_eq {P : ℂ[X]} (hP0 : P.coeff 0 ≠ 0) {t z : ℂ}
+    (h : P.eval z = t * z ^ 2) : z ≠ 0 := by
+  rintro rfl
+  apply hP0
+  rw [coeff_zero_eq_eval_zero, h]
+  ring
+
+/-- Four pairwise distinct entries give an injective vector. -/
+theorem injective_vec4 {α : Type*} {a b c d : α} (h01 : a ≠ b) (h02 : a ≠ c) (h03 : a ≠ d)
+    (h12 : b ≠ c) (h13 : b ≠ d) (h23 : c ≠ d) : Function.Injective ![a, b, c, d] := by
+  intro i j h
+  fin_cases i <;> fin_cases j <;> simp_all
+
+/-- Real polynomials commute with complex conjugation. -/
+theorem eval_conj (Q : ℝ[X]) (z : ℂ) :
+    (Q.map Complex.ofRealHom).eval (conj z) = conj ((Q.map Complex.ofRealHom).eval z) := by
+  change (Q.map (algebraMap ℝ ℂ)).eval (conj z) = conj ((Q.map (algebraMap ℝ ℂ)).eval z)
+  rw [eval_map_algebraMap, eval_map_algebraMap]
+  exact aeval_conj Q z
+
+/-- On the real axis, `Q.map ofReal` evaluates as `Q`. -/
+theorem eval_ofReal (Q : ℝ[X]) (z : ℝ) :
+    (Q.map Complex.ofRealHom).eval (z : ℂ) = ((Q.eval z : ℝ) : ℂ) := by
+  rw [eval_map]
+  exact eval₂_hom Complex.ofRealHom z
+
+end Quartic
+
+open Quartic
 
 /-- A complex number whose product with a real-fixed nonzero scalar is real is real. -/
 private theorem conj_eq_of_ofReal {a e : ℂ} {x : ℝ} (ha : a ≠ 0) (haR : conj a = a)
@@ -268,11 +362,9 @@ private theorem pairing_of_reciprocal (Q : ℂ[X]) (hN : Q.natDegree = 4) {γ : 
   have hE3 : E3 w = γ ^ 2 * E1 w := mul_left_cancel₀ ha (by linear_combination c1 - h1 - γ ^ 2 * c3)
   have hw0 (i : Fin 4) : w i ≠ 0 := fun h => hγ (pow_eq_zero_iff four_ne_zero |>.1 <|
     hE4.symm.trans ((Fin.prod_univ_four w).symm.trans (Finset.prod_eq_zero (Finset.mem_univ i) h)))
-  have hp := prod_div_eq (γ ^ 2) w w hw0 (by rw [hE3, hE4]; ring) (by rw [hE4]; ring)
-    (by rw [hE3, hE4]; ring) (by rw [hE4]; ring)
-  obtain ⟨e, he⟩ := exists_equiv_of_prod_eq ha (fun i => γ ^ 2 / w i) w (by rw [hp])
-  refine ⟨e, fun i => ?_⟩
-  simp [← he i, norm_ne_zero_iff.2 (hw0 (e i)), mul_div_cancel₀]
+  obtain ⟨e, he⟩ := exists_norm_pairing (γ ^ 2) w w hw0 (fun _ => rfl)
+    (by rw [hE3, hE4]; ring) (by rw [hE4]; ring) (by rw [hE3, hE4]; ring) (by rw [hE4]; ring)
+  exact ⟨e, fun i => by rw [he, norm_pow]⟩
 
 /-- Anti-reciprocity of a real `Q` pairs the roots of `Q - t X²` by `z ↦ ρ² / conj z` when
 `Re t = Q.coeff 2`. -/
@@ -282,14 +374,9 @@ private theorem pairing_of_antiReciprocal (Q : ℝ[X]) (hN : Q.natDegree = 4) {�
     (hf : Q.map Complex.ofRealHom - C t * X ^ 2 =
       C (Q.map Complex.ofRealHom).leadingCoeff * ∏ i, (X - C (w i))) :
     ∃ e : Fin 4 ≃ Fin 4, ∀ i, ‖w (e i)‖ * ‖w i‖ = ρ ^ 2 := by
-  set a := (Q.map Complex.ofRealHom).leadingCoeff with ha_def
-  have hQ0 : Q ≠ 0 := by rintro rfl; simp at hN
-  have ha4 : a = (Q.coeff 4 : ℂ) := by
-    rw [ha_def, leadingCoeff_map, leadingCoeff, hN]
-    rfl
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    have := leadingCoeff_ne_zero.2 hQ0
-    rwa [leadingCoeff, hN] at this
+  set a := (Q.map Complex.ofRealHom).leadingCoeff
+  have ha4 : a = (Q.coeff 4 : ℂ) := leadingCoeff_map_ofReal hN
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
   have ha : a ≠ 0 := by rw [ha4]; exact_mod_cast hq4
   obtain ⟨c0, c1, c2, c3, -⟩ := coeff_of_factor _ t a w hf
   simp only [coeff_map, Complex.ofRealHom_eq_coe] at c0 c1 c2 c3
@@ -330,15 +417,10 @@ private theorem pairing_of_antiReciprocal (Q : ℝ[X]) (hN : Q.natDegree = 4) {�
       rw [Fin.prod_univ_four, show w 0 * w 1 * w 2 * w 3 = E4 w from rfl, hE4]
       exact neg_ne_zero.2 (pow_ne_zero 4 (Complex.ofReal_ne_zero.2 hρ.ne'))
     exact (_root_.map_ne_zero _).2 (Finset.prod_ne_zero_iff.1 hprod i (Finset.mem_univ i))
-  have hp := prod_div_eq ((ρ : ℂ) ^ 2) (fun i => conj (w i)) w hw0
-    (by rw [hω3, hω4, hE3, hE4]; ring) (by rw [hω2, hω4, hE4]; ring)
-    (by rw [hω1, hω4, hE3, hE4]; ring) (by rw [hω4, hE4]; ring)
-  obtain ⟨e, he⟩ := exists_equiv_of_prod_eq ha (fun i => (ρ : ℂ) ^ 2 / conj (w i)) w
-    (by rw [hp])
-  refine ⟨e, fun i => ?_⟩
-  rw [← he i, norm_div, norm_pow, Complex.norm_conj, Complex.norm_real,
-    Real.norm_of_nonneg hρ.le]
-  field_simp [norm_ne_zero_iff.2 ((_root_.map_ne_zero _).1 (hw0 (e i)))]
+  obtain ⟨e, he⟩ := exists_norm_pairing ((ρ : ℂ) ^ 2) (fun i => conj (w i)) w hw0
+    (fun i => Complex.norm_conj _) (by rw [hω3, hω4, hE3, hE4]; ring)
+    (by rw [hω2, hω4, hE4]; ring) (by rw [hω1, hω4, hE3, hE4]; ring) (by rw [hω4, hE4]; ring)
+  exact ⟨e, fun i => by rw [he, norm_pow, Complex.norm_real, Real.norm_of_nonneg hρ.le]⟩
 
 /-! ### Evaluation on circles -/
 
@@ -440,10 +522,7 @@ theorem bandedLimitSet_two_eq_Icc (Q : ℝ[X]) (hN : Q.natDegree = 4) {r : ℝ} 
     ∃ m M : ℝ, m < M ∧
       bandedLimitSet (Q.map Complex.ofRealHom) 2 = Complex.ofReal '' Set.Icc m M ∧
       ∀ n, ∀ x ∈ (laurentSection (bandedSymbol Q 2) n).charpoly.roots, m < x ∧ x < M := by
-  have hQ0 : Q ≠ 0 := by rintro rfl; simp at hN
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    have := leadingCoeff_ne_zero.2 hQ0
-    rwa [leadingCoeff, hN] at this
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
   set d := Q.coeff 2
   set a := r * Q.coeff 3
   set s := r ^ 2 * Q.coeff 4
@@ -521,10 +600,7 @@ theorem exists_im_ne_zero_mem_bandedLimitSet (Q : ℝ[X]) (hN : Q.natDegree = 4)
     (hρ : 0 < ρ) (h0 : Q.coeff 0 = -(ρ ^ 4 * Q.coeff 4))
     (h1 : Q.coeff 1 = -(ρ ^ 2 * Q.coeff 3)) :
     ∃ t ∈ bandedLimitSet (Q.map Complex.ofRealHom) 2, t.im ≠ 0 := by
-  have hQ0 : Q ≠ 0 := by rintro rfl; simp at hN
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    have := leadingCoeff_ne_zero.2 hQ0
-    rwa [leadingCoeff, hN] at this
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
   obtain ⟨θ, hθ⟩ : ∃ θ : ℝ,
       ρ * Q.coeff 3 * Real.sin θ + ρ ^ 2 * Q.coeff 4 * Real.sin (2 * θ) ≠ 0 := by
     by_cases h3 : Q.coeff 3 = 0
@@ -570,14 +646,9 @@ theorem coeff_eq_of_four_equal_moduli (Q : ℝ[X]) (hN : Q.natDegree = 4) (x : �
     (Q.coeff 0 = ρ ^ 4 * Q.coeff 4 ∧ Q.coeff 1 = ρ ^ 2 * Q.coeff 3) ∨
       (Q.coeff 0 = -(ρ ^ 4 * Q.coeff 4) ∧ Q.coeff 1 = -(ρ ^ 2 * Q.coeff 3) ∧
         Q.coeff 2 = x) := by
-  set a := (Q.map Complex.ofRealHom).leadingCoeff with ha_def
-  have hQ0 : Q ≠ 0 := by rintro rfl; simp at hN
-  have ha4 : a = (Q.coeff 4 : ℂ) := by
-    rw [ha_def, leadingCoeff_map, leadingCoeff, hN]
-    rfl
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    have := leadingCoeff_ne_zero.2 hQ0
-    rwa [leadingCoeff, hN] at this
+  set a := (Q.map Complex.ofRealHom).leadingCoeff
+  have ha4 : a = (Q.coeff 4 : ℂ) := leadingCoeff_map_ofReal hN
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
   have ha : a ≠ 0 := by rw [ha4]; exact_mod_cast hq4
   have haR : conj a = a := by rw [ha4]; exact Complex.conj_ofReal _
   obtain ⟨c0, c1, c2, c3, -⟩ := coeff_of_factor _ _ a w hf

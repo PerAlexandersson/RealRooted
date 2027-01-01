@@ -35,13 +35,13 @@ spectrum `Λ` of the symbol `Q(z) / z²` is the set of `t` at which the two midd
 * `exists_Icc_of_im_eq_zero`, `splits_charpoly_of_im_eq_zero`: Theorem 1 for real quartics,
   with `bandedLimitSet_eq_Icc_of_mem_interior` and `splits_charpoly_of_isPreconnected`.
 * `isPreconnected_bandedLimitSet_of_im_eq_zero`, `im_roots_charpoly_of_im_eq_zero`: Theorem 1
-  for complex quartics, via the moment reduction to the real, Hermitian and anti-Hermitian
-  forms.
+  for complex quartics, via the moment reduction to the real and Hermitian forms.
 
-Several private lemmas of `RealRooted.Toeplitz.FiveDiagonalPhase`,
-`RealRooted.Toeplitz.FiveDiagonalCrossing`, `RealRooted.Toeplitz.FiveDiagonalCentral` and
-`RealRooted.Toeplitz.FiveDiagonalTheorem` are copied here as private lemmas; each copied block
-is marked.
+The root bookkeeping (`Quartic.ConjFactor`, `Quartic.local_branches`, `Quartic.geomSub`,
+`Quartic.pairing_of_conj`) comes from the earlier five-diagonal files; the triple-root case
+uses `exists_factor_of_triple_root` of `RealRooted.Toeplitz.FiveDiagonalCentral`, and the
+reduction to the real and Hermitian forms is `exists_real_or_hermitian_of_im_eq_zero` of
+`RealRooted.Toeplitz.FiveDiagonalTheorem`.
 -/
 
 public section
@@ -52,201 +52,9 @@ open Polynomial Filter Topology Metric ComplexConjugate
 
 namespace RealRooted.Toeplitz
 
-
-/-! ### Root bookkeeping
-
-The lemmas up to `eval_ofReal` are copied from `RealRooted.Toeplitz.FiveDiagonalPhase` and
-`RealRooted.Toeplitz.FiveDiagonalCrossing`, where they are private. -/
-
-/-- Four distinct entries give an injective vector. Copied from
-`RealRooted.Toeplitz.FiveDiagonalCrossing`, where it is private. -/
-private theorem injective_vec4 {α : Type*} {a b c d : α} (h01 : a ≠ b) (h02 : a ≠ c) (h03 : a ≠ d)
-    (h12 : b ≠ c) (h13 : b ≠ d) (h23 : c ≠ d) : Function.Injective ![a, b, c, d] := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all
-
-/-- A root of `Q - t X²` appears in any factorization. Copied from
-`RealRooted.Toeplitz.FiveDiagonalCrossing`, where it is private. -/
-private theorem exists_eq_of_isRoot (Q : ℂ[X]) (t : ℂ) {a : ℂ} (ha : a ≠ 0) (w : Fin 4 → ℂ)
-    (hf : Q - C t * X ^ 2 = C a * ∏ i, (X - C (w i))) (z : ℂ) (hz : Q.eval z = t * z ^ 2) :
-    ∃ j, w j = z := by
-  have h := congrArg (eval z) hf
-  simp only [eval_sub, eval_mul, eval_C, eval_pow, eval_X, hz, sub_self, eval_prod] at h
-  obtain ⟨j, -, hj⟩ := Finset.prod_eq_zero_iff.1 ((mul_eq_zero.1 h.symm).resolve_left ha)
-  exact ⟨j, (sub_eq_zero.1 hj).symm⟩
-
-/-- Roots of `P - t X²` are nonzero when `P(0) ≠ 0`. Copied from
-`RealRooted.Toeplitz.FiveDiagonalCentral`, where it is private. -/
-private theorem ne_zero_of_eval_eq {P : ℂ[X]} (hP0 : P.coeff 0 ≠ 0) {t z : ℂ}
-    (h : P.eval z = t * z ^ 2) : z ≠ 0 := by
-  rintro rfl
-  apply hP0
-  rw [coeff_zero_eq_eval_zero, h]
-  ring
-
-/-- Real polynomials commute with complex conjugation. -/
-private theorem eval_conj (Q : ℝ[X]) (z : ℂ) :
-    (Q.map Complex.ofRealHom).eval (conj z) = conj ((Q.map Complex.ofRealHom).eval z) := by
-  change (Q.map (algebraMap ℝ ℂ)).eval (conj z) = conj ((Q.map (algebraMap ℝ ℂ)).eval z)
-  rw [eval_map_algebraMap, eval_map_algebraMap]
-  exact aeval_conj Q z
-
-
-
-/-- The configuration of Lemma 7 at a real parameter `t`: the roots of `P - t X²` are two
-real roots `a`, `c` and a conjugate pair `u`, `conj u` with `Im u > 0`, and
-`|a| < |u| < |c|`. -/
-private def ConjFactor (P : ℂ[X]) (t a c u : ℂ) : Prop :=
-  P - C t * X ^ 2 = C P.leadingCoeff * ((X - C a) * (X - C c) * (X - C u) * (X - C (conj u))) ∧
-    a.im = 0 ∧ c.im = 0 ∧ 0 < u.im ∧ ‖a‖ < ‖u‖ ∧ ‖u‖ < ‖c‖
-
-
-/-- The sorted root vector of a `ConjFactor` configuration. -/
-private theorem sorted_of_conjFactor {P : ℂ[X]} {t a c u : ℂ} (h : ConjFactor P t a c u) :
-    P - C t * X ^ 2 = C P.leadingCoeff * ∏ i, (X - C ((![a, u, conj u, c] : Fin 4 → ℂ) i)) ∧
-      Monotone fun i => ‖(![a, u, conj u, c] : Fin 4 → ℂ) i‖ := by
-  obtain ⟨hf, -, -, -, hau, huc⟩ := h
-  refine ⟨?_, Fin.monotone_iff_le_succ.2 fun i => ?_⟩
-  · rw [hf, Fin.prod_univ_four]
-    simp only [Matrix.cons_val]
-    ring
-  · fin_cases i <;> simp [hau.le, huc.le]
-
-/-- A `ConjFactor` configuration is a central tie, so the parameter lies in `Λ`. -/
-private theorem mem_of_conjFactor {P : ℂ[X]} (hPN : P.natDegree = 4) (hP0 : P.coeff 0 ≠ 0)
-    {t a c u : ℂ} (h : ConjFactor P t a c u) : t ∈ bandedLimitSet P 2 := by
-  obtain ⟨hf, hmono⟩ := sorted_of_conjFactor h
-  exact (mem_bandedLimitSet_two_iff P hPN hP0 t _ hf hmono).2 (by simp)
-
-
-
-/-- **Local branches at a `ConjFactor` configuration.** Near a real parameter `x` where the
-roots of `P - x X²` are `a, c, u, conj u` as in `ConjFactor`, there are continuous root branches
-`G 0`, `G 1`, `G 3` through `a`, `u`, `c`, the branch through `u` has the implicit derivative,
-and the configuration persists at all nearby real parameters. -/
-private theorem local_branches (P : ℂ[X]) (hPN : P.natDegree = 4) (hP0 : P.coeff 0 ≠ 0)
-    (hPc : ∀ z, P.eval (conj z) = conj (P.eval z)) (x : ℝ) {a c u : ℂ}
-    (h : ConjFactor P x a c u) :
-    ∃ G : Fin 4 → ℂ → ℂ, (∀ i, ContinuousAt (G i) x) ∧ G 0 x = a ∧ G 1 x = u ∧ G 3 x = c ∧
-      HasDerivAt (G 1) (u ^ 2 / (P.derivative.eval u - 2 * x * u)) x ∧
-      ∀ᶠ t : ℝ in 𝓝 x, ConjFactor P t (G 0 t) (G 3 t) (G 1 t) := by
-  obtain ⟨hf', hmono⟩ := sorted_of_conjFactor h
-  obtain ⟨-, ha, hc, hu, hau, huc⟩ := h
-  set w : Fin 4 → ℂ := ![a, u, conj u, c] with hw
-  have hne {z y : ℂ} (h : z.im ≠ y.im) : z ≠ y := fun e => h (by rw [e])
-  have hcu : (conj u).im < 0 := by rw [Complex.conj_im]; linarith
-  have hinj : Function.Injective w :=
-    injective_vec4 (hne (by rw [ha]; exact hu.ne)) (hne (by rw [ha]; exact hcu.ne'))
-      (fun e => by rw [e] at hau; linarith) (hne (by linarith)) (hne (by rw [hc]; exact hu.ne'))
-      (hne (by rw [hc]; exact hcu.ne))
-  have hroot (i : Fin 4) : P.eval (w i) = x * w i ^ 2 := by
-    have h := congrArg (eval (w i)) hf'
-    simp only [eval_sub, eval_mul, eval_C, eval_pow, eval_X, eval_prod] at h
-    rw [Finset.prod_eq_zero (Finset.mem_univ i) (sub_self _), mul_zero] at h
-    linear_combination h
-  obtain ⟨G, V, hV, hGc, hGx, hGinj, hGr, hGd⟩ :=
-    exists_root_branches P hPN x w hinj (fun i => ne_zero_of_eval_eq hP0 (hroot i)) hf'
-  have hGca (i : Fin 4) : ContinuousAt (G i) x := (hGc i).continuousAt hV
-  have hconjV : (starRingEnd ℂ) ⁻¹' V ∈ 𝓝 (x : ℂ) := by
-    have h := Complex.continuous_conj.continuousAt (x := (x : ℂ))
-    rw [ContinuousAt, Complex.conj_ofReal] at h
-    exact h hV
-  have hσ (j : Fin 4) :
-      ∀ᶠ z in 𝓝 (x : ℂ), conj (G ((![0, 2, 1, 3] : Fin 4 → Fin 4) j) (conj z)) = G j z := by
-    refine eventually_eq_root_branch P hPN hinj hV hGc hGx hGinj hGr
-      (h := fun z => conj (G ((![0, 2, 1, 3] : Fin 4 → Fin 4) j) (conj z))) ?_ ?_ ?_
-    · refine Complex.continuous_conj.continuousAt.comp (ContinuousAt.comp (g := G _) ?_
-        Complex.continuous_conj.continuousAt)
-      rw [Complex.conj_ofReal]
-      exact hGca _
-    · simp only [Complex.conj_ofReal, hGx]
-      fin_cases j
-      · simp [hw, Complex.conj_eq_iff_im.2 ha]
-      · simp [hw]
-      · simp [hw]
-      · simp [hw, Complex.conj_eq_iff_im.2 hc]
-    · filter_upwards [hconjV] with z hz
-      rw [hPc, hGr _ hz, map_mul, map_pow, Complex.conj_conj]
-  have hev : ∀ᶠ z in 𝓝 (x : ℂ), z ∈ V ∧
-      (∀ j, conj (G ((![0, 2, 1, 3] : Fin 4 → Fin 4) j) (conj z)) = G j z) ∧
-      ‖G 0 z‖ < ‖G 1 z‖ ∧ ‖G 1 z‖ < ‖G 3 z‖ ∧ 0 < (G 1 z).im := by
-    refine Filter.Eventually.and hV ((eventually_all.2 hσ).and (((hGca 0).norm.eventually_lt
-      (hGca 1).norm (by simpa [hGx, hw] using hau)).and (((hGca 1).norm.eventually_lt (hGca 3).norm
-      (by simpa [hGx, hw] using huc)).and (continuousAt_const.eventually_lt
-      (Complex.continuous_im.continuousAt.comp (hGca 1)) (by simpa [hGx, hw] using hu)))))
-  refine ⟨G, hGca, by simp [hGx, hw], by simp [hGx, hw], by simp [hGx, hw],
-    by simpa [hw] using hGd 1, ?_⟩
-  filter_upwards [(Complex.continuous_ofReal.tendsto x).eventually hev] with t
-    ⟨htV, hcj, h01, h13, him⟩
-  have hcj' (j : Fin 4) := hcj j
-  simp only [Complex.conj_ofReal] at hcj'
-  have h2 : G 2 t = conj (G 1 t) := by simpa using (hcj' 2).symm
-  have hfac := eq_prod_of_roots P hPN t _ (hGinj t htV) (hGr t htV)
-  rw [Fin.prod_univ_four, h2] at hfac
-  refine ⟨by rw [hfac]; ring, ?_, ?_, him, h01, h13⟩
-  · exact Complex.conj_eq_iff_im.1 (by simpa using hcj' 0)
-  · exact Complex.conj_eq_iff_im.1 (by simpa using hcj' 3)
-
-/-- Vieta's formulas (constant and cubic coefficients) for an explicit factorization of
-`Q - t X²`. -/
-private theorem coeff_of_factor4 (P : ℂ[X]) (t a w0 w1 w2 w3 : ℂ)
-    (hf : P - C t * X ^ 2 = C a * ((X - C w0) * (X - C w1) * (X - C w2) * (X - C w3))) :
-    P.coeff 0 = a * (w0 * w1 * w2 * w3) ∧
-      P.coeff 1 = -(a * (w0 * w1 * w2 + w0 * w1 * w3 + w0 * w2 * w3 + w1 * w2 * w3)) ∧
-      P.coeff 3 = -(a * (w0 + w1 + w2 + w3)) := by
-  have hexp : (X - C w0) * (X - C w1) * (X - C w2) * (X - C w3) =
-      X ^ 4 - C (w0 + w1 + w2 + w3) * X ^ 3 +
-        C (w0 * w1 + w0 * w2 + w0 * w3 + w1 * w2 + w1 * w3 + w2 * w3) * X ^ 2 -
-        C (w0 * w1 * w2 + w0 * w1 * w3 + w0 * w2 * w3 + w1 * w2 * w3) * X +
-        C (w0 * w1 * w2 * w3) := by
-    simp only [map_add, map_mul]
-    ring
-  rw [hexp] at hf
-  generalize w0 + w1 + w2 + w3 = e1 at hf ⊢
-  generalize w0 * w1 + w0 * w2 + w0 * w3 + w1 * w2 + w1 * w3 + w2 * w3 = e2 at hf
-  generalize w0 * w1 * w2 + w0 * w1 * w3 + w0 * w2 * w3 + w1 * w2 * w3 = e3 at hf ⊢
-  generalize w0 * w1 * w2 * w3 = e4 at hf ⊢
-  have h0 := congrArg (fun p => p.coeff 0) hf
-  have h1 := congrArg (fun p => p.coeff 1) hf
-  have h3 := congrArg (fun p => p.coeff 3) hf
-  exact ⟨by simpa [coeff_X, coeff_C, coeff_X_pow] using h0,
-    by simpa [coeff_X, coeff_C, coeff_X_pow] using h1,
-    by simpa [coeff_X, coeff_C, coeff_X_pow] using h3⟩
-
-/-- The derivative of an explicit factorization of `Q - t X²`. -/
-private theorem eval_derivative_of_factor4 (P : ℂ[X]) (t a w0 w1 w2 w3 z : ℂ)
-    (hf : P - C t * X ^ 2 = C a * ((X - C w0) * (X - C w1) * (X - C w2) * (X - C w3))) :
-    P.derivative.eval z - 2 * t * z =
-      a * ((z - w1) * (z - w2) * (z - w3) + (z - w0) * (z - w2) * (z - w3) +
-        (z - w0) * (z - w1) * (z - w3) + (z - w0) * (z - w1) * (z - w2)) := by
-  have := congrArg (fun p => (derivative p).eval z) hf
-  simp [derivative_mul] at this
-  linear_combination this
-
-/-- On the real axis, `Q.map ofReal` evaluates as `Q`. -/
-private theorem eval_ofReal (Q : ℝ[X]) (z : ℝ) :
-    (Q.map Complex.ofRealHom).eval (z : ℂ) = ((Q.eval z : ℝ) : ℂ) := by
-  rw [eval_map]
-  exact eval₂_hom Complex.ofRealHom z
-
+open Quartic
 
 /-! ### Factorizations with a conjugate pair -/
-
-/-- A root of `P - t X²` is one of the four factors of a factorization. -/
-private theorem eq_of_factor4 {P : ℂ[X]} {t a w₀ w₁ w₂ w₃ z : ℂ} (ha : a ≠ 0)
-    (hf : P - C t * X ^ 2 = C a * ((X - C w₀) * (X - C w₁) * (X - C w₂) * (X - C w₃)))
-    (hz : P.eval z = t * z ^ 2) : z = w₀ ∨ z = w₁ ∨ z = w₂ ∨ z = w₃ := by
-  have h0 := congrArg (eval z) hf
-  simpa [hz, ha, sub_eq_zero, or_assoc] using h0.symm
-
-/-- The factors of a factorization of `P - t X²` are roots. -/
-private theorem eval_of_factor4 {P : ℂ[X]} {t a w₀ w₁ w₂ w₃ z : ℂ}
-    (hf : P - C t * X ^ 2 = C a * ((X - C w₀) * (X - C w₁) * (X - C w₂) * (X - C w₃)))
-    (hz : z = w₀ ∨ z = w₁ ∨ z = w₂ ∨ z = w₃) : P.eval z = t * z ^ 2 := by
-  have h0 := congrArg (eval z) hf
-  simp only [eval_sub, eval_mul, eval_C, eval_pow, eval_X] at h0
-  rcases hz with rfl | rfl | rfl | rfl <;> simp only [sub_self, mul_zero, zero_mul] at h0 <;>
-    linear_combination h0
 
 /-- Two distinct roots of the quartic `P - t X²` split off a factorization. -/
 private theorem exists_factor_of_roots (P : ℂ[X]) (hN : P.natDegree = 4) {t z₁ z₂ : ℂ}
@@ -278,10 +86,8 @@ private theorem real_or_conj_of_factor (Q : ℝ[X]) (hN : Q.natDegree = 4) {t : 
       C (Q.map Complex.ofRealHom).leadingCoeff *
         ((X - C v₀) * (X - C v₁) * (X - C u) * (X - C (conj u)))) (hu : u ≠ 0) :
     (v₀.im = 0 ∧ v₁.im = 0) ∨ v₁ = conj v₀ := by
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    simpa [leadingCoeff, hN] using leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN : Q ≠ 0)
-  have ha4 : (Q.map Complex.ofRealHom).leadingCoeff = (Q.coeff 4 : ℂ) := by
-    simp [leadingCoeff, hN]
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
+  have ha4 : (Q.map Complex.ofRealHom).leadingCoeff = (Q.coeff 4 : ℂ) := leadingCoeff_map_ofReal hN
   obtain ⟨c0, -, c3⟩ := coeff_of_factor4 _ _ _ _ _ _ _ hf
   rw [coeff_map, Complex.ofRealHom_eq_coe, ha4] at c0 c3
   rw [mul_assoc (v₀ * v₁), Complex.mul_conj] at c0
@@ -312,9 +118,7 @@ theorem exists_ball_mem_bandedLimitSet_of_conj (Q : ℝ[X]) (hN : Q.natDegree = 
     ∃ ε > 0, ∀ t : ℝ, |t - x| < ε → (t : ℂ) ∈ bandedLimitSet (Q.map Complex.ofRealHom) 2 := by
   set P := Q.map Complex.ofRealHom with hP
   have hPN : P.natDegree = 4 := by rw [hP, natDegree_map]; exact hN
-  have hP0 : P.coeff 0 ≠ 0 := by
-    rw [hP, coeff_map, Complex.ofRealHom_eq_coe]
-    exact_mod_cast hQ0
+  have hP0 : P.coeff 0 ≠ 0 := coeff_map_ofReal_ne_zero hQ0
   have hu0 : u ≠ 0 := fun h => by rw [h, Complex.zero_im] at hu; exact lt_irrefl _ hu
   have hun : 0 < ‖u‖ := norm_pos_iff.2 hu0
   have hvec {a b c d : ℂ}
@@ -453,18 +257,11 @@ theorem eventually_conj_pair_of_double (Q : ℝ[X]) (hN : Q.natDegree = 4)
       0 < u.im ∧ ‖v₀‖ < ‖u‖ ∧ ‖u‖ < ‖v₁‖ := by
   set P := Q.map Complex.ofRealHom with hP
   set a := P.leadingCoeff with ha_def
-  have hQne : Q ≠ 0 := by rintro rfl; simp at hN
   have hPN : P.natDegree = 4 := by rw [hP, natDegree_map]; exact hN
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    have := leadingCoeff_ne_zero.2 hQne
-    rwa [leadingCoeff, hN] at this
-  have ha4 : a = (Q.coeff 4 : ℂ) := by
-    rw [ha_def, hP, leadingCoeff_map, leadingCoeff, hN]
-    rfl
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
+  have ha4 : a = (Q.coeff 4 : ℂ) := leadingCoeff_map_ofReal hN
   have ha : a ≠ 0 := by rw [ha4]; exact_mod_cast hq4
-  have hP0 : P.coeff 0 ≠ 0 := by
-    rw [hP, coeff_map, Complex.ofRealHom_eq_coe]
-    exact_mod_cast hQ0
+  have hP0 : P.coeff 0 ≠ 0 := coeff_map_ofReal_ne_zero hQ0
   obtain ⟨c0, -, c3⟩ := coeff_of_factor4 P x a _ _ _ _ hf
   have hev (z : ℂ) : P.eval z - x * z ^ 2 = a * ((z - R) * (z - R) * (z - s₁) * (z - s₂)) := by
     simpa using congrArg (eval z) hf
@@ -669,129 +466,17 @@ theorem eventually_mem_bandedLimitSet_of_double (Q : ℝ[X]) (hN : Q.natDegree =
   exact ⟨σ, hσ, hev.mono fun η ⟨v₀, v₁, u, hft, _, h0, h1⟩ =>
     mem_of_conj_factor ((natDegree_map _).trans hN) (by simpa using hQ0) hft h0.le h1.le⟩
 
-/-! ### Lemma 7, triple root: the complex side
-
-The next three lemmas are copied from `RealRooted.Toeplitz.FiveDiagonalCentral`, where they
-are private. -/
-
-/-- Near a zero of `d - d 0` with nonzero derivative `D`, the increment has the sign of `τ D`. -/
-private theorem eventually_mul_pos_of_hasDerivAt {d : ℝ → ℝ} {D : ℝ} (hd : HasDerivAt d D 0)
-    (hD : D ≠ 0) : ∀ᶠ τ in 𝓝[≠] (0 : ℝ), 0 < (d τ - d 0) * (τ * D) := by
-  have ht := hasDerivAt_iff_tendsto_slope_zero.1 hd
-  have hev := (ht.mul_const D).eventually (lt_mem_nhds (mul_self_pos.2 hD))
-  filter_upwards [hev, self_mem_nhdsWithin] with τ hτ hτ0
-  have hτ0' : τ ≠ 0 := hτ0
-  simp only [smul_eq_mul, zero_add] at hτ
-  have h2 : 0 < τ ^ 2 := lt_of_le_of_ne (sq_nonneg τ) (Ne.symm (pow_ne_zero 2 hτ0'))
-  have : (d τ - d 0) * (τ * D) = τ ^ 2 * (τ⁻¹ * (d τ - d 0) * D) := by
-    field_simp
-  rw [this]
-  exact mul_pos h2 hτ
-
-/-- The squared modulus of `g (τ ω)` along the real line. -/
-private theorem hasDerivAt_norm_sq_comp {g : ℂ → ℂ} {g' : ℂ} (hg : HasDerivAt g g' 0)
-    (ω : ℂ) : HasDerivAt (fun τ : ℝ => ‖g (τ * ω)‖ ^ 2) (2 * (g' * ω * conj (g 0)).re) 0 := by
-  have h1 : HasDerivAt (fun ζ : ℂ => g (ζ * ω)) (g' * (1 * ω)) 0 :=
-    HasDerivAt.comp_of_eq (0 : ℂ) hg ((hasDerivAt_id' (0 : ℂ)).mul_const ω) (by simp)
-  have h2 : HasDerivAt (fun τ : ℝ => g (τ * ω)) (g' * (1 * ω)) 0 :=
-    HasDerivAt.comp_ofReal (e := fun ζ : ℂ => g (ζ * ω)) (by simpa using h1)
-  convert h2.norm_sq using 1
-  rw [Complex.inner]
-  simp
-
-
-/-- **Puiseux branches at a triple root.** If `P - x X² = q (X - R)³ (X - s)` with `R ≠ 0` and
-`σ q (R - s) > 0`, then there is a local holomorphic `g` with `g 0 = R`, `g' 0 = c⁻¹` for some
-real `c > 0`, injective near `0`, such that `g ζ` is a root of `P - (x + σ ζ³) X²`. It is the
-inverse of `φ z = (z - R) (σ q (z - s) / z²)^(1/3)`. -/
-private theorem exists_cube_root_branch (P : ℂ[X]) {x R s q σ : ℝ}
-    (hev : ∀ z : ℂ, P.eval z - x * z ^ 2 = q * ((z - R) * (z - R) * (z - R) * (z - s)))
-    (hR : R ≠ 0) (hσ : σ ^ 2 = 1) (hpos : 0 < σ * (q * (R - s))) :
-    ∃ g : ℂ → ℂ, ∃ c : ℝ, 0 < c ∧ g 0 = R ∧ HasDerivAt g (c : ℂ)⁻¹ 0 ∧
-      ∃ V ∈ 𝓝 (0 : ℂ), (∀ ζ ∈ V, P.eval (g ζ) = (x + σ * ζ ^ 3) * g ζ ^ 2) ∧
-        Set.InjOn g V := by
-  set k : ℝ := σ * (q * (R - s)) / R ^ 2 with hk
-  have hk0 : 0 < k := div_pos hpos (by positivity)
-  have hR' : (R : ℂ) ≠ 0 := by exact_mod_cast hR
-  set H : ℂ → ℂ := fun z => (σ : ℂ) * q * (z - s) / z ^ 2 with hH
-  have hHR : H R = (k : ℂ) := by
-    simp only [hH, hk]
-    push_cast
-    field_simp
-  obtain ⟨H', hH'⟩ : ∃ H', HasStrictDerivAt H H' R :=
-    ⟨_, (((hasStrictDerivAt_id (x := (R : ℂ))).sub
-      (hasStrictDerivAt_const (R : ℂ) (s : ℂ))).const_mul ((σ : ℂ) * q)).div
-      (hasStrictDerivAt_pow 2 (R : ℂ)) (pow_ne_zero 2 hR')⟩
-  set c : ℝ := k ^ (3⁻¹ : ℝ) with hc
-  have hc0 : 0 < c := Real.rpow_pos_of_pos hk0 _
-  have hcR : H R ^ (3⁻¹ : ℂ) = (c : ℂ) := by
-    rw [hHR, hc, Complex.ofReal_cpow hk0.le]
-    push_cast
-    rfl
-  set φ : ℂ → ℂ := fun z => (z - R) * H z ^ (3⁻¹ : ℂ) with hφ
-  have hφd : HasStrictDerivAt φ (c : ℂ) R :=
-    (((hasStrictDerivAt_id (x := (R : ℂ))).sub (hasStrictDerivAt_const (R : ℂ) (R : ℂ))).mul
-      (hH'.cpow_const (c := (3⁻¹ : ℂ))
-        (by rw [hHR]; exact Complex.ofReal_mem_slitPlane.2 hk0))).congr_deriv
-      (by rw [hcR]; simp)
-  have hc' : (c : ℂ) ≠ 0 := by exact_mod_cast hc0.ne'
-  have hφR : φ R = 0 := by simp [hφ]
-  set g := hφd.localInverse φ (c : ℂ) R hc' with hg
-  have hgd : HasStrictDerivAt g (c : ℂ)⁻¹ 0 := by
-    have h := hφd.to_localInverse hc'
-    rwa [hφR] at h
-  have hg0 : g 0 = R := by
-    have h := (hφd.eventually_left_inverse hc').self_of_nhds
-    rwa [hφR] at h
-  have hright : ∀ᶠ ζ in 𝓝 (0 : ℂ), φ (g ζ) = ζ := by
-    have h := hφd.eventually_right_inverse hc'
-    rwa [hφR] at h
-  have hne : ∀ᶠ ζ in 𝓝 (0 : ℂ), g ζ ≠ 0 :=
-    hgd.hasDerivAt.continuousAt.eventually_ne (by rw [hg0]; exact hR')
-  refine ⟨g, c, hc0, hg0, hgd.hasDerivAt, {ζ | φ (g ζ) = ζ ∧ g ζ ≠ 0}, hright.and hne, ?_, ?_⟩
-  · rintro ζ ⟨hζ, hζ0⟩
-    have hcube : (H (g ζ) ^ (3⁻¹ : ℂ)) ^ 3 = H (g ζ) := by
-      have := Complex.cpow_nat_inv_pow (H (g ζ)) (n := 3) (by norm_num)
-      exact_mod_cast this
-    have h3 : (g ζ - R) ^ 3 * H (g ζ) = ζ ^ 3 := by
-      rw [← hcube, ← mul_pow]
-      exact congrArg (· ^ 3) hζ
-    have h3' : (σ : ℂ) * (q * ((g ζ - R) * (g ζ - R) * (g ζ - R) * (g ζ - s))) =
-        ζ ^ 3 * g ζ ^ 2 := by
-      rw [← h3]
-      simp only [hH]
-      field_simp
-    have hσ' : (σ : ℂ) ^ 2 = 1 := by exact_mod_cast hσ
-    linear_combination hev (g ζ) + (σ : ℂ) * h3' -
-      (q * ((g ζ - R) * (g ζ - R) * (g ζ - R) * (g ζ - s))) * hσ'
-  · rintro ζ₁ ⟨h₁, -⟩ ζ₂ ⟨h₂, -⟩ h
-    rw [← h₁, ← h₂]
-    exact congrArg φ h
-
-
-/-- A filter statement on `𝓝[≠] 0` holds at some `τ` on a prescribed side of `0`. -/
-private theorem exists_mul_neg_of_eventually {p : ℝ → Prop} (h : ∀ᶠ τ in 𝓝[≠] (0 : ℝ), p τ)
-    {k : ℝ} (hk : k ≠ 0) : ∃ τ, p τ ∧ τ * k < 0 := by
-  have hlt : 𝓝[<] (0 : ℝ) ≤ 𝓝[≠] 0 :=
-    nhdsWithin_mono _ fun y hy => ne_of_lt (show y < 0 from hy)
-  have hgt : 𝓝[>] (0 : ℝ) ≤ 𝓝[≠] 0 :=
-    nhdsWithin_mono _ fun y hy => ne_of_gt (show 0 < y from hy)
-  rcases lt_or_gt_of_ne hk with hneg | hpos
-  · obtain ⟨τ, h1, h2⟩ := ((h.filter_mono hgt).and self_mem_nhdsWithin).exists
-    exact ⟨τ, h1, mul_neg_of_pos_of_neg h2 hneg⟩
-  · obtain ⟨τ, h1, h2⟩ := ((h.filter_mono hlt).and self_mem_nhdsWithin).exists
-    exact ⟨τ, h1, mul_neg_of_neg_of_pos h2 hpos⟩
+/-! ### Lemma 7, triple root: the complex side -/
 
 /-- **Lemma 7, triple root, complex side.** Let `Q` be a real quartic with `Q(0) ≠ 0`, and
 suppose that at a real parameter `x` the roots of `Q - x X²` are `R, R, R, s` with `R, s` real
 and `|s| ≠ |R|`. Then there are real parameters `t` arbitrarily close to `x` at which the roots
 of `Q - t X²` are `v₀, v₁, u, conj u` with `Im u > 0` and `|v₀| < |u| < |v₁|`.
 
-This is the counterpart of `exists_not_mem_bandedLimitSet_of_triple_root`. With the same
-cube-root parametrization `g (τ ω)` of the three roots near `R` at `t = x + σ τ³`, we take the
-side on which the real root `g τ` moves away from `s` in modulus. Then the pair
-`g (τ ω), g (τ conj ω)` lies between `g τ` and the simple root near `s`, it is nonreal because
-`Im (g (τ ω))` has derivative `c⁻¹ Im ω ≠ 0`, and it is conjugate. -/
+This is the counterpart of `exists_not_mem_bandedLimitSet_of_triple_root`: we apply
+`exists_factor_of_triple_root` on the side on which the real root near `R` moves away from `s`
+in modulus. Then the pair `u, conj u` lies between that real root and the simple root near
+`s`. -/
 theorem exists_conj_pair_of_triple_root (Q : ℝ[X]) (hN : Q.natDegree = 4)
     (hQ0 : Q.coeff 0 ≠ 0) (x R s : ℝ)
     (hf : Q.map Complex.ofRealHom - C (x : ℂ) * X ^ 2 =
@@ -804,219 +489,18 @@ theorem exists_conj_pair_of_triple_root (Q : ℝ[X]) (hN : Q.natDegree = 4)
           ((X - C v₀) * (X - C v₁) * (X - C u) * (X - C (conj u))) ∧
       0 < u.im ∧ ‖v₀‖ < ‖u‖ ∧ ‖u‖ < ‖v₁‖ := by
   intro ε hε
-  set P := Q.map Complex.ofRealHom with hP
-  have hQne : Q ≠ 0 := by rintro rfl; simp at hN
-  have hPN : P.natDegree = 4 := by rw [hP, natDegree_map]; exact hN
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    have := leadingCoeff_ne_zero.2 hQne
-    rwa [leadingCoeff, hN] at this
-  have ha4 : P.leadingCoeff = (Q.coeff 4 : ℂ) := by
-    rw [hP, leadingCoeff_map, leadingCoeff, hN]
-    rfl
-  have hP0 : P.coeff 0 ≠ 0 := by
-    rw [hP, coeff_map, Complex.ofRealHom_eq_coe]
-    exact_mod_cast hQ0
-  obtain ⟨c0, -, -⟩ := coeff_of_factor4 P x _ _ _ _ _ hf
-  have hev (z : ℂ) : P.eval z - x * z ^ 2 =
-      (Q.coeff 4 : ℂ) * ((z - R) * (z - R) * (z - R) * (z - s)) := by
-    simpa only [eval_sub, eval_mul, eval_C, eval_pow, eval_X, ha4] using congrArg (eval z) hf
-  have hR0 : R ≠ 0 := fun h => hP0 (by rw [c0, h]; push_cast; ring)
-  have hs0 : s ≠ 0 := fun h => hP0 (by rw [c0, h]; push_cast; ring)
-  have hsR : s ≠ R := fun h => hs (by rw [h])
-  obtain ⟨σ, hσ1, hσpos⟩ : ∃ σ : ℝ, σ ^ 2 = 1 ∧ 0 < σ * (Q.coeff 4 * (R - s)) := by
-    rcases lt_or_gt_of_ne (mul_ne_zero hq4 (sub_ne_zero.2 hsR.symm)) with h | h
-    · exact ⟨-1, by norm_num, by linarith⟩
-    · exact ⟨1, by norm_num, by linarith⟩
-  obtain ⟨g, c, hc, hg0, hgd, V, hV, hgV, hinj⟩ :=
-    exists_cube_root_branch P hev hR0 hσ1 hσpos
-  -- the branch through the simple root `s`
-  have hDs : P.derivative.eval (s : ℂ) - 2 * x * s = (Q.coeff 4 : ℂ) * (s - R) ^ 3 := by
-    rw [eval_derivative_of_factor4 P x _ _ _ _ _ _ hf, ha4]
-    ring
-  obtain ⟨S, U, hU, hSx, hSc, hSr, -⟩ := exists_root_branch P (x := (x : ℂ)) (z := (s : ℂ))
-    (by exact_mod_cast hs0) (by linear_combination hev s) (by
-      rw [hDs]
-      exact mul_ne_zero (by exact_mod_cast hq4)
-        (pow_ne_zero 3 (sub_ne_zero.2 (by exact_mod_cast hsR))))
-  -- the cube roots of unity
-  set r : ℝ := Real.sqrt 3 with hr
-  have hr2 : (r : ℂ) ^ 2 = 3 := by
-    rw [← Complex.ofReal_pow, hr, Real.sq_sqrt (by norm_num)]
-    norm_num
-  have hr0 : r ≠ 0 := by rw [hr]; positivity
-  set ω : ℂ := ((-1 / 2 : ℝ) : ℂ) + ((r / 2 : ℝ) : ℂ) * Complex.I with hω
-  have hω3 : ω ^ 3 = 1 := by
-    rw [hω]
-    push_cast
-    linear_combination ((3 - r * Complex.I) / 8) * hr2 +
-      ((r ^ 3 * Complex.I - 3 * r ^ 2) / 8) * Complex.I_sq
-  have hω'3 : conj ω ^ 3 = 1 := by rw [← map_pow, hω3, map_one]
-  have hωre : ω.re = -1 / 2 := by simp [hω]
-  have hωim : ω.im = r / 2 := by simp [hω]
-  have hω're : (conj ω).re = -1 / 2 := by rw [Complex.conj_re, hωre]
-  have hω1 : ω ≠ 1 := fun h => by
-    have := congrArg Complex.re h
-    norm_num [hωre] at this
-  have hω'1 : conj ω ≠ 1 := fun h => hω1 (by rw [← Complex.conj_conj ω, h, map_one])
-  have hωω' : ω ≠ conj ω := fun h => hr0 (by
-    linarith [show r / 2 = -(r / 2) by simpa [hωim] using congrArg Complex.im h])
-  -- signs of the modulus increments
-  have hsign (ν : ℂ) (hν : ν.re ≠ 0) : ∀ᶠ τ : ℝ in 𝓝[≠] (0 : ℝ),
-      (0 : ℝ) < (‖g ((τ : ℂ) * ν)‖ ^ 2 - R ^ 2) * (τ * (2 * (R / c * ν.re))) := by
-    have hd := hasDerivAt_norm_sq_comp hgd ν
-    have hD : 2 * ((c : ℂ)⁻¹ * ν * conj (g 0)).re = 2 * (R / c * ν.re) := by
-      rw [hg0, Complex.conj_ofReal,
-        show (c : ℂ)⁻¹ * ν * R = ((R / c : ℝ) : ℂ) * ν by push_cast; ring,
-        Complex.re_ofReal_mul]
-    rw [hD] at hd
-    have h0 : ‖g (((0 : ℝ) : ℂ) * ν)‖ ^ 2 = R ^ 2 := by
-      rw [Complex.ofReal_zero, zero_mul, hg0, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-    filter_upwards [eventually_mul_pos_of_hasDerivAt hd
-      (mul_ne_zero two_ne_zero (mul_ne_zero (div_ne_zero hR0 hc.ne') hν))] with τ hτ
-    rw [← h0]
-    exact hτ
-  -- eventual conditions on the parameter `τ`
-  set gap := |(|s| - |R|)| with hgap
-  have hgap0 : 0 < gap := abs_pos.2 (sub_ne_zero.2 hs)
-  have hT : Tendsto (fun τ : ℝ => ((x + σ * τ ^ 3 : ℝ) : ℂ)) (𝓝 0) (𝓝 (x : ℂ)) := by
-    simpa using (by fun_prop : Continuous fun τ : ℝ => ((x + σ * τ ^ 3 : ℝ) : ℂ)).tendsto 0
-  have hlin (ν : ℂ) : Tendsto (fun τ : ℝ => (τ : ℂ) * ν) (𝓝 0) (𝓝 0) := by
-    simpa using (by fun_prop : Continuous fun τ : ℝ => (τ : ℂ) * ν).tendsto 0
-  have e1 (ν : ℂ) : ∀ᶠ τ : ℝ in 𝓝 0, (τ : ℂ) * ν ∈ V := (hlin ν).eventually hV
-  have e2 : ∀ᶠ τ : ℝ in 𝓝 0, ((x + σ * τ ^ 3 : ℝ) : ℂ) ∈ U := hT.eventually hU
-  have e3 : ∀ᶠ τ : ℝ in 𝓝 0, |σ * τ ^ 3| < ε := by
-    exact ((by fun_prop : Continuous fun τ : ℝ => |σ * τ ^ 3|).tendsto 0).eventually
-      (gt_mem_nhds (by simpa using hε))
-  have e4 : ∀ᶠ τ : ℝ in 𝓝 0, |‖S ((x + σ * τ ^ 3 : ℝ) : ℂ)‖ - (|s|)| < gap / 2 := by
-    have h := ((hSc.continuousAt hU).tendsto.comp hT).norm
-    rw [Function.comp_def, hSx, Complex.norm_real, Real.norm_eq_abs] at h
-    filter_upwards [h.eventually (Metric.ball_mem_nhds _ (half_pos hgap0))] with τ hτ
-    rwa [Real.dist_eq] at hτ
-  have e5 (ν : ℂ) : ∀ᶠ τ : ℝ in 𝓝 0, |(‖g ((τ : ℂ) * ν)‖ - |R|)| < gap / 2 := by
-    have h := (hgd.continuousAt.tendsto.comp (hlin ν)).norm
-    rw [Function.comp_def, hg0, Complex.norm_real, Real.norm_eq_abs] at h
-    filter_upwards [h.eventually (Metric.ball_mem_nhds _ (half_pos hgap0))] with τ hτ
-    rwa [Real.dist_eq] at hτ
-  -- the pair leaves the real axis
-  have hD0 : c⁻¹ * (r / 2) ≠ 0 := mul_ne_zero (inv_ne_zero hc.ne') (div_ne_zero hr0 two_ne_zero)
-  have hdIm : HasDerivAt (fun τ : ℝ => (g ((τ : ℂ) * ω)).im) (c⁻¹ * (r / 2)) 0 := by
-    have h1 : HasDerivAt (fun ζ : ℂ => g (ζ * ω)) ((c : ℂ)⁻¹ * (1 * ω)) 0 :=
-      HasDerivAt.comp_of_eq (0 : ℂ) hgd ((hasDerivAt_id' (0 : ℂ)).mul_const ω) (by simp)
-    have h2 : HasDerivAt (fun τ : ℝ => g (τ * ω)) ((c : ℂ)⁻¹ * (1 * ω)) 0 :=
-      HasDerivAt.comp_ofReal (e := fun ζ : ℂ => g (ζ * ω)) (by simpa using h1)
-    have h3 := Complex.imCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) h2
-    have h4 : HasDerivAt (fun τ : ℝ => (g ((τ : ℂ) * ω)).im) ((c : ℂ)⁻¹ * (1 * ω)).im 0 := h3
-    rwa [one_mul, ← Complex.ofReal_inv, Complex.im_ofReal_mul, hωim] at h4
-  have e7 := eventually_mul_pos_of_hasDerivAt hdIm hD0
-  have hall := ((((e1 1).and ((e1 ω).and (e1 (conj ω)))).and (e2.and (e3.and (e4.and
-    ((e5 1).and ((e5 ω).and (e5 (conj ω)))))))).filter_mono nhdsWithin_le_nhds).and
-      ((hsign 1 (by norm_num)).and ((hsign ω (by rw [hωre]; norm_num)).and
-        ((hsign (conj ω) (by rw [hω're]; norm_num)).and e7)))
-  -- the side on which the real root moves away from `s` in modulus
-  obtain ⟨τ, ⟨⟨⟨hV1, hVω, hVω'⟩, hTU, hTε, hSgap, hggap, hgωgap, hgω'gap⟩, hs1, hsω, hsω', him⟩,
-    hτ⟩ := exists_mul_neg_of_eventually hall (mul_ne_zero hR0 (sub_ne_zero.2 hs))
-  have hτ0 : τ ≠ 0 := by rintro rfl; simp at hτ
-  have hIm : (g ((τ : ℂ) * ω)).im ≠ 0 := fun h => by
-    rw [h, Complex.ofReal_zero, zero_mul, hg0, Complex.ofReal_im, sub_zero, zero_mul] at him
-    exact lt_irrefl _ him
-  set t : ℝ := x + σ * τ ^ 3 with ht
-  refine ⟨t, by rwa [ht, add_sub_cancel_left], ?_⟩
-  -- the four roots at the parameter `t`
-  have hroot (ν : ℂ) (hν : ν ^ 3 = 1) (hνV : (τ : ℂ) * ν ∈ V) :
-      P.eval (g (τ * ν)) = (t : ℂ) * g (τ * ν) ^ 2 := by
-    rw [hgV _ hνV, mul_pow, hν, ht]
-    push_cast
-    ring
-  have hτ' : (τ : ℂ) ≠ 0 := by exact_mod_cast hτ0
-  have hz01 : g (τ * 1) ≠ g (τ * ω) := fun h =>
-    hω1 (mul_left_cancel₀ hτ' (hinj hV1 hVω h)).symm
-  have hz02 : g (τ * 1) ≠ g (τ * conj ω) := fun h =>
-    hω'1 (mul_left_cancel₀ hτ' (hinj hV1 hVω' h)).symm
-  have hz12 : g (τ * ω) ≠ g (τ * conj ω) := fun h =>
-    hωω' (mul_left_cancel₀ hτ' (hinj hVω hVω' h))
-  have hsq {z : ℂ} : ‖z‖ < |R| ↔ ‖z‖ ^ 2 < R ^ 2 := by
-    rw [← sq_abs R, sq_lt_sq₀ (norm_nonneg _) (abs_nonneg _)]
-  have hsq' {z : ℂ} : |R| < ‖z‖ ↔ R ^ 2 < ‖z‖ ^ 2 := by
-    rw [← sq_abs R, sq_lt_sq₀ (abs_nonneg _) (norm_nonneg _)]
-  have hc2 : 0 < 2 / c := by positivity
-  -- the moduli on the chosen side
-  have key (z : ℂ) (k : ℝ) (h : 0 < (‖z‖ ^ 2 - R ^ 2) * (τ * (2 * (R / c * k)))) :
-      (0 < k * (τ * R) → |R| < ‖z‖) ∧ (k * (τ * R) < 0 → ‖z‖ < |R|) := by
-    rw [show τ * (2 * (R / c * k)) = 2 / c * (k * (τ * R)) by ring, mul_left_comm,
-      mul_pos_iff_of_pos_left hc2] at h
-    exact ⟨fun hk => hsq'.2 (by linarith [(pos_iff_pos_of_mul_pos h).2 hk]),
-      fun hk => hsq.2 (by linarith [(neg_iff_neg_of_mul_pos h).2 hk])⟩
-  obtain ⟨hgS, hside⟩ : |(‖g (τ * ω)‖ - ‖S t‖)| > 0 ∧
-      ((‖S t‖ < ‖g (τ * ω)‖ ∧ ‖g (τ * ω)‖ < |R| ∧ ‖g (τ * conj ω)‖ < |R| ∧ |R| < ‖g (τ * 1)‖) ∨
-       (|R| < ‖g (τ * ω)‖ ∧ ‖g (τ * ω)‖ < ‖S t‖ ∧ |R| < ‖g (τ * conj ω)‖ ∧
-        ‖g (τ * 1)‖ < |R|)) := by
-    rcases lt_or_gt_of_ne hs with hlt | hgt
-    · have hν : 0 < τ * R := by nlinarith
-      have h0 := (key _ _ hs1).1 (by simpa using hν)
-      have h1 := (key _ _ hsω).2 (by rw [hωre]; linarith)
-      have h2 := (key _ _ hsω').2 (by rw [hω're]; linarith)
-      have hgapv : gap = |R| - |s| := by rw [hgap, abs_of_neg (by linarith)]; ring
-      have hS : ‖S t‖ < ‖g (τ * ω)‖ := by
-        linarith [(abs_lt.1 hSgap).2, (abs_lt.1 hgωgap).1]
-      exact ⟨abs_pos.2 (by linarith), Or.inl ⟨hS, h1, h2, h0⟩⟩
-    · have hν : τ * R < 0 := by nlinarith
-      have h0 := (key _ _ hs1).2 (by simpa using hν)
-      have h1 := (key _ _ hsω).1 (by rw [hωre]; linarith)
-      have h2 := (key _ _ hsω').1 (by rw [hω're]; linarith)
-      have hgapv : gap = |s| - |R| := by rw [hgap, abs_of_pos (by linarith)]
-      have hS : ‖g (τ * ω)‖ < ‖S t‖ := by
-        linarith [(abs_lt.1 hSgap).1, (abs_lt.1 hgωgap).2]
-      exact ⟨abs_pos.2 (by linarith), Or.inr ⟨h1, hS, h2, h0⟩⟩
-  -- the factorization at `t`
-  have hne {z : ℂ} (hz : |(‖z‖ - |R|)| < gap / 2) : z ≠ S t := fun h => by
-    rw [h] at hz
-    have h1 := abs_sub_le (|s|) (‖S t‖) (|R|)
-    rw [← hgap, abs_sub_comm (|s|)] at h1
-    linarith
-  have hlc : P.leadingCoeff ≠ 0 := by rw [ha4]; exact_mod_cast hq4
-  have hfac := eq_prod_of_roots P hPN t ![g (τ * ω), g (τ * conj ω), g (τ * 1), S t]
-    (injective_vec4 hz12 hz01.symm (hne hgωgap) hz02.symm (hne hgω'gap) (hne hggap)) (by
-      intro i
-      fin_cases i
-      · exact hroot ω hω3 hVω
-      · exact hroot (conj ω) hω'3 hVω'
-      · exact hroot 1 (one_pow 3) hV1
-      · exact hSr t hTU)
-  rw [Fin.prod_univ_four] at hfac
-  simp only [Matrix.cons_val] at hfac
-  have hconj : P.eval (conj (g (τ * ω))) = (t : ℂ) * conj (g (τ * ω)) ^ 2 := by
-    rw [hP, eval_conj, ← hP, hroot ω hω3 hVω, map_mul, map_pow, Complex.conj_ofReal]
-  have hcj : conj (g (τ * ω)) = g (τ * conj ω) := by
-    rcases eq_of_factor4 hlc hfac hconj with h | h | h | h
-    · exact absurd (Complex.conj_eq_iff_im.1 h) hIm
-    · exact h
-    · have := congrArg norm h
-      rw [Complex.norm_conj] at this
-      rcases hside with ⟨-, h1, -, h0⟩ | ⟨h1, -, -, h0⟩ <;> linarith
-    · have := congrArg norm h
-      rw [Complex.norm_conj, ← sub_eq_zero] at this
-      rw [this, abs_zero] at hgS
-      exact absurd hgS (lt_irrefl 0)
-  have hfac2 : P - C (t : ℂ) * X ^ 2 = C P.leadingCoeff * ((X - C (S t)) * (X - C (g (τ * 1))) *
-      (X - C (g (τ * ω))) * (X - C (conj (g (τ * ω))))) := by
-    rw [hfac, hcj]
-    ring
-  have hfin (v₀ v₁ : ℂ)
-      (hv : P - C (t : ℂ) * X ^ 2 = C P.leadingCoeff * ((X - C v₀) * (X - C v₁) *
-        (X - C (g (τ * ω))) * (X - C (conj (g (τ * ω))))))
-      (h0 : ‖v₀‖ < ‖g (τ * ω)‖) (h1 : ‖g (τ * ω)‖ < ‖v₁‖) :
-      ∃ v₀ v₁ u : ℂ, P - C (t : ℂ) * X ^ 2 = C P.leadingCoeff *
-        ((X - C v₀) * (X - C v₁) * (X - C u) * (X - C (conj u))) ∧
-        0 < u.im ∧ ‖v₀‖ < ‖u‖ ∧ ‖u‖ < ‖v₁‖ := by
-    rcases lt_or_gt_of_ne hIm with hneg | hpos
-    · refine ⟨v₀, v₁, conj (g (τ * ω)), ?_, by rw [Complex.conj_im]; linarith,
-        by rwa [Complex.norm_conj], by rwa [Complex.norm_conj]⟩
-      rw [hv, Complex.conj_conj]
-      ring
-    · exact ⟨v₀, v₁, g (τ * ω), hv, hpos, h0, h1⟩
-  rcases hside with ⟨hS, h1, -, h0⟩ | ⟨h1, hS, -, h0⟩
-  · exact hfin (S t) (g (τ * 1)) hfac2 hS (h1.trans h0)
-  · exact hfin (g (τ * 1)) (S t) (by rw [hfac2]; ring) (h0.trans h1) hS
+  obtain ⟨t, ht, v, S, u, hfac, hu0, hv, hu, -, huR, hSs⟩ :=
+    exists_factor_of_triple_root Q hN hQ0 x R s hf hs hε (sub_ne_zero.2 hs.symm)
+  refine ⟨t, ht, ?_⟩
+  rcases lt_or_gt_of_ne hs with hlt | hgt
+  · -- `‖S‖ < ‖u‖ < |R| < ‖v‖`
+    rw [abs_of_neg (sub_neg.2 hlt)] at huR hSs
+    refine ⟨S, v, u, by rw [hfac]; ring, hu0, ?_, by nlinarith⟩
+    linarith [le_abs_self (‖S‖ - |s|), neg_abs_le (‖u‖ - |R|)]
+  · -- `‖v‖ < |R| < ‖u‖ < ‖S‖`
+    rw [abs_of_pos (sub_pos.2 hgt)] at huR hSs
+    refine ⟨v, S, u, hfac, hu0, by nlinarith, ?_⟩
+    linarith [neg_abs_le (‖S‖ - |s|), le_abs_self (‖u‖ - |R|)]
 
 /-! ### Ullman connectedness -/
 
@@ -1025,9 +509,7 @@ private theorem false_of_even (Q : ℝ[X]) (hN : Q.natDegree = 4) (hQ0 : Q.coeff
     (hreal : ∀ t ∈ bandedLimitSet (Q.map Complex.ofRealHom) 2, t.im = 0)
     (hsym : ¬∃ ρ : ℝ, 0 < ρ ∧ Q.coeff 0 = ρ ^ 4 * Q.coeff 4 ∧ Q.coeff 1 = ρ ^ 2 * Q.coeff 3)
     (h1 : Q.coeff 1 = 0) (h3 : Q.coeff 3 = 0) : False := by
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    rw [← hN]
-    exact leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
   set ρ := Real.sqrt (Real.sqrt |Q.coeff 0 / Q.coeff 4|) with hρ
   have hρ0 : 0 < ρ := Real.sqrt_pos.2 (Real.sqrt_pos.2 (abs_pos.2 (div_ne_zero hQ0 hq4)))
   have hρ4 : ρ ^ 4 = |Q.coeff 0 / Q.coeff 4| := by
@@ -1083,9 +565,7 @@ theorem exists_ball_mem_bandedLimitSet (Q : ℝ[X]) (hN : Q.natDegree = 4)
       ∀ t : ℝ, |t - x| < ε → (t : ℂ) ∈ bandedLimitSet (Q.map Complex.ofRealHom) 2 := by
   set P := Q.map Complex.ofRealHom with hP
   have hPN : P.natDegree = 4 := by rw [hP, natDegree_map]; exact hN
-  have hP0 : P.coeff 0 ≠ 0 := by
-    rw [hP, coeff_map, Complex.ofRealHom_eq_coe]
-    exact_mod_cast hQ0
+  have hP0 : P.coeff 0 ≠ 0 := coeff_map_ofReal_ne_zero hQ0
   have hodd : ¬(Q.coeff 1 = 0 ∧ Q.coeff 3 = 0) := fun h =>
     false_of_even Q hN hQ0 hreal hsym h.1 h.2
   have hreal' {z : ℝ} {t : ℝ} (h : P.eval (z : ℂ) = (t : ℂ) * (z : ℂ) ^ 2) :
@@ -1249,237 +729,7 @@ theorem splits_charpoly_of_im_eq_zero (Q : ℝ[X]) (hN : Q.natDegree = 4)
           (laurentSection (bandedSymbol Q 2) n).charpoly.roots.Nodup) :=
   splits_charpoly_of_isPreconnected Q hN hQ0 hreal (isPreconnected_of_im_eq_zero Q hN hQ0 hreal)
 
-/-! ### Complex coefficients: geometric substitution
-
-The declarations up to `exists_equiv_of_prod_eq` are copied from
-`RealRooted.Toeplitz.FiveDiagonalTheorem`, where they are private. -/
-
-/-- The geometric substitution `b_k ↦ η^k b_k` of the quartic symbol `Q(z) / z²`, as a
-quartic: the coefficient of `z^j` is `η^(j-2) Q.coeff j`. -/
-private def geomSub (Q : ℂ[X]) (η : ℂ) : ℂ[X] :=
-  ∑ j ∈ Finset.range 5, C (η ^ j * Q.coeff j / η ^ 2) * X ^ j
-
-private theorem coeff_geomSub (Q : ℂ[X]) (η : ℂ) (j : ℕ) :
-    (geomSub Q η).coeff j = if j < 5 then η ^ j * Q.coeff j / η ^ 2 else 0 := by
-  simp only [geomSub, finsetSum_coeff, coeff_C_mul_X_pow, Finset.sum_ite_eq, Finset.mem_range]
-
-private theorem bandedSymbol_geomSub (Q : ℂ[X]) (hN : Q.natDegree ≤ 4) {η : ℂ} (hη : η ≠ 0)
-    (k : ℤ) : bandedSymbol (geomSub Q η) 2 k = η ^ k * bandedSymbol Q 2 k := by
-  unfold bandedSymbol
-  split_ifs with hk
-  · rw [mul_zero]
-  · obtain ⟨j, hj⟩ : ∃ j : ℕ, (j : ℤ) = k + 2 := ⟨(k + 2).toNat, by lia⟩
-    have hkj : k = (j : ℤ) - 2 := by lia
-    rw [show (k + ((2 : ℕ) : ℤ)).toNat = j by lia, coeff_geomSub, hkj, zpow_sub₀ hη,
-      zpow_natCast]
-    split_ifs with h5
-    · field_simp
-    · rw [coeff_eq_zero_of_natDegree_lt (by lia), mul_zero]
-
-/-- Geometric substitution preserves every section charpoly. -/
-private theorem charpoly_geomSub (Q : ℂ[X]) (hN : Q.natDegree ≤ 4) {η : ℂ} (hη : η ≠ 0)
-    (n : ℕ) : (laurentSection (bandedSymbol (geomSub Q η) 2) n).charpoly =
-      (laurentSection (bandedSymbol Q 2) n).charpoly := by
-  rw [show bandedSymbol (geomSub Q η) 2 = fun k => η ^ k * bandedSymbol Q 2 k from
-    funext (bandedSymbol_geomSub Q hN hη)]
-  exact charpoly_laurentSection_geometric _ n η hη
-
-/-- Geometric substitution preserves the limiting spectrum. -/
-private theorem bandedLimitSet_geomSub (Q : ℂ[X]) (hN : Q.natDegree ≤ 4) {η : ℂ}
-    (hη : η ≠ 0) : bandedLimitSet (geomSub Q η) 2 = bandedLimitSet Q 2 := by
-  simp only [bandedLimitSet, charpoly_geomSub Q hN hη]
-
-private theorem coeff_geomSub_zero (Q : ℂ[X]) (η : ℂ) :
-    (geomSub Q η).coeff 0 = Q.coeff 0 / η ^ 2 := by
-  rw [coeff_geomSub, ite_eq_left (by norm_num), pow_zero, one_mul]
-
-private theorem coeff_geomSub_one (Q : ℂ[X]) {η : ℂ} (hη : η ≠ 0) :
-    (geomSub Q η).coeff 1 = Q.coeff 1 / η := by
-  rw [coeff_geomSub, ite_eq_left (by norm_num)]
-  field_simp
-
-private theorem coeff_geomSub_two (Q : ℂ[X]) {η : ℂ} (hη : η ≠ 0) :
-    (geomSub Q η).coeff 2 = Q.coeff 2 := by
-  rw [coeff_geomSub, ite_eq_left (by norm_num)]
-  field_simp
-
-private theorem coeff_geomSub_three (Q : ℂ[X]) {η : ℂ} (hη : η ≠ 0) :
-    (geomSub Q η).coeff 3 = η * Q.coeff 3 := by
-  rw [coeff_geomSub, ite_eq_left (by norm_num)]
-  field_simp
-
-private theorem coeff_geomSub_four (Q : ℂ[X]) {η : ℂ} (hη : η ≠ 0) :
-    (geomSub Q η).coeff 4 = η ^ 2 * Q.coeff 4 := by
-  rw [coeff_geomSub, ite_eq_left (by norm_num)]
-  field_simp
-
-private theorem natDegree_geomSub (Q : ℂ[X]) (hN : Q.natDegree = 4) {η : ℂ} (hη : η ≠ 0) :
-    (geomSub Q η).natDegree = 4 := by
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    rw [← hN]
-    exact leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
-  refine natDegree_eq_of_le_of_coeff_ne_zero ?_ ?_
-  · rw [natDegree_le_iff_coeff_eq_zero]
-    intro j hj
-    rw [coeff_geomSub, ite_eq_right (by lia)]
-  · rw [coeff_geomSub_four Q hη]
-    exact mul_ne_zero (pow_ne_zero 2 hη) hq4
-
-/-! ### Complex coefficients: conjugate-reciprocal pairing -/
-
-private def E1 (v : Fin 4 → ℂ) : ℂ := v 0 + v 1 + v 2 + v 3
-
-private def E2 (v : Fin 4 → ℂ) : ℂ :=
-  v 0 * v 1 + v 0 * v 2 + v 0 * v 3 + v 1 * v 2 + v 1 * v 3 + v 2 * v 3
-
-private def E3 (v : Fin 4 → ℂ) : ℂ :=
-  v 0 * v 1 * v 2 + v 0 * v 1 * v 3 + v 0 * v 2 * v 3 + v 1 * v 2 * v 3
-
-private def E4 (v : Fin 4 → ℂ) : ℂ := v 0 * v 1 * v 2 * v 3
-
-private theorem prod_four (v : Fin 4 → ℂ) :
-    ∏ i, (X - C (v i)) =
-      X ^ 4 - C (E1 v) * X ^ 3 + C (E2 v) * X ^ 2 - C (E3 v) * X + C (E4 v) := by
-  simp only [Fin.prod_univ_four, E1, E2, E3, E4, map_add, map_mul]
-  ring
-
-/-- Vieta's formulas for a factorization of `Q - t X²` with four roots. -/
-private theorem coeff_of_factor (Q : ℂ[X]) (t a : ℂ) (w : Fin 4 → ℂ)
-    (hf : Q - C t * X ^ 2 = C a * ∏ i, (X - C (w i))) :
-    Q.coeff 0 = a * E4 w ∧ Q.coeff 1 = -(a * E3 w) ∧ Q.coeff 2 - t = a * E2 w ∧
-      Q.coeff 3 = -(a * E1 w) ∧ Q.coeff 4 = a := by
-  rw [prod_four] at hf
-  have h0 := congrArg (fun p => p.coeff 0) hf
-  have h1 := congrArg (fun p => p.coeff 1) hf
-  have h2 := congrArg (fun p => p.coeff 2) hf
-  have h3 := congrArg (fun p => p.coeff 3) hf
-  have h4 := congrArg (fun p => p.coeff 4) hf
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · simpa [coeff_X, coeff_C, coeff_X_pow] using h0
-  · simpa [coeff_X, coeff_C, coeff_X_pow] using h1
-  · simpa [coeff_X, coeff_C, coeff_X_pow] using h2
-  · simpa [coeff_X, coeff_C, coeff_X_pow] using h3
-  · simpa [coeff_X, coeff_C, coeff_X_pow] using h4
-
-private theorem prod_div_eq (c : ℂ) (ω w : Fin 4 → ℂ) (hω : ∀ i, ω i ≠ 0)
-    (h1 : c * E3 ω = E4 ω * E1 w) (h2 : c ^ 2 * E2 ω = E4 ω * E2 w)
-    (h3 : c ^ 3 * E1 ω = E4 ω * E3 w) (h4 : c ^ 4 = E4 ω * E4 w) :
-    ∏ i, (X - C (c / ω i)) = ∏ i, (X - C (w i)) := by
-  have h0 := hω 0
-  have h1' := hω 1
-  have h2' := hω 2
-  have h3' := hω 3
-  have hE : E4 ω ≠ 0 := by simp [E4, h0, h1', h2', h3']
-  have e1 : E1 (fun i => c / ω i) = E1 w := by
-    apply mul_left_cancel₀ hE
-    rw [← h1]
-    simp only [E1, E3, E4]
-    field_simp
-    ring
-  have e2 : E2 (fun i => c / ω i) = E2 w := by
-    apply mul_left_cancel₀ hE
-    rw [← h2]
-    simp only [E2, E4]
-    field_simp
-    ring
-  have e3 : E3 (fun i => c / ω i) = E3 w := by
-    apply mul_left_cancel₀ hE
-    rw [← h3]
-    simp only [E1, E3, E4]
-    field_simp
-    ring
-  have e4 : E4 (fun i => c / ω i) = E4 w := by
-    apply mul_left_cancel₀ hE
-    rw [← h4]
-    simp only [E4]
-    field_simp
-  rw [prod_four, prod_four, e1, e2, e3, e4]
-
-/-- Two root labellings of the same polynomial differ by a permutation. -/
-private theorem exists_equiv_of_prod_eq {N : ℕ} {a : ℂ} (ha : a ≠ 0) (v w : Fin N → ℂ)
-    (h : C a * ∏ i, (X - C (v i)) = C a * ∏ i, (X - C (w i))) :
-    ∃ e : Fin N ≃ Fin N, ∀ i, v (e i) = w i := by
-  classical
-  have hroots (u : Fin N → ℂ) : (C a * ∏ i, (X - C (u i))).roots = Finset.univ.val.map u := by
-    have hm := roots_multiset_prod_X_sub_C (Finset.univ.val.map u)
-    simp only [Multiset.map_map, Function.comp_def] at hm
-    rw [roots_C_mul _ ha, Finset.prod_eq_multiset_prod]
-    exact hm
-  have hm := congrArg roots h
-  rw [hroots, hroots] at hm
-  have hc (c : ℂ) : Fintype.card {i // w i = c} = Fintype.card {i // v i = c} := by
-    have hcount := congrArg (Multiset.count c) hm
-    rw [Multiset.count_map, Multiset.count_map] at hcount
-    rw [Fintype.card_subtype, Fintype.card_subtype]
-    simpa [Finset.card, Finset.filter_val, eq_comm] using hcount.symm
-  exact ⟨Equiv.ofFiberEquiv fun c => Fintype.equivOfCardEq (hc c), Equiv.ofFiberEquiv_map _⟩
-
-/-- In the form `c z² + a z + b₀ + σ a z⁻¹ + conj c z⁻²` with real `a`, `b₀` and `σ = ±1`, the
-roots of `P - t X²` are paired by `z ↦ σ / conj z` at every real `t`. This generalizes the
-private `pairing_of_antiHermitian` of `RealRooted.Toeplitz.FiveDiagonalTheorem` (`σ = -1`). -/
-private theorem pairing_of_conj (P : ℂ[X]) (hN : P.natDegree = 4) {σ : ℝ} (hσ : σ ^ 2 = 1)
-    (h04 : P.coeff 0 = conj (P.coeff 4)) (h13 : P.coeff 1 = σ * P.coeff 3)
-    (h3 : conj (P.coeff 3) = P.coeff 3) (h2 : conj (P.coeff 2) = P.coeff 2) {t : ℂ}
-    (ht : conj t = t) (w : Fin 4 → ℂ)
-    (hf : P - C t * X ^ 2 = C P.leadingCoeff * ∏ i, (X - C (w i))) :
-    ∃ e : Fin 4 ≃ Fin 4, ∀ i, ‖w (e i)‖ * ‖w i‖ = 1 ^ 2 := by
-  set c := P.leadingCoeff with hc
-  have hc4 : c = P.coeff 4 := by rw [hc, leadingCoeff, hN]
-  have hc0 : c ≠ 0 := leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
-  have hcc : conj c ≠ 0 := (_root_.map_ne_zero _).2 hc0
-  have hσ' : (σ : ℂ) ^ 2 = 1 := by exact_mod_cast hσ
-  obtain ⟨c0, c1, c2, c3, -⟩ := coeff_of_factor P t c w hf
-  rw [h04, ← hc4] at c0
-  rw [h13] at c1
-  set α := P.coeff 3
-  set β := P.coeff 2
-  have hE1 : E1 (fun i => conj (w i)) = conj (E1 w) := by simp only [E1, map_add]
-  have hE2 : E2 (fun i => conj (w i)) = conj (E2 w) := by simp only [E2, map_add, map_mul]
-  have hE3 : E3 (fun i => conj (w i)) = conj (E3 w) := by simp only [E3, map_add, map_mul]
-  have hE4 : E4 (fun i => conj (w i)) = conj (E4 w) := by simp only [E4, map_mul]
-  have r4 : conj c * E4 (fun i => conj (w i)) = c := by
-    have := congrArg conj c0
-    simp only [map_mul, Complex.conj_conj] at this
-    rw [hE4]
-    exact this.symm
-  have r3 : conj c * E3 (fun i => conj (w i)) = -(σ * α) := by
-    have := congrArg conj c1
-    simp only [map_neg, map_mul, h3, Complex.conj_ofReal] at this
-    rw [hE3]
-    linear_combination this
-  have r1 : conj c * E1 (fun i => conj (w i)) = -α := by
-    have := congrArg conj c3
-    simp only [map_neg, map_mul, h3] at this
-    rw [hE1]
-    linear_combination this
-  have r2 : conj c * E2 (fun i => conj (w i)) = β - t := by
-    have := congrArg conj c2
-    simp only [map_sub, map_mul, h2, ht] at this
-    rw [hE2]
-    linear_combination -this
-  have hw0 (i : Fin 4) : conj (w i) ≠ 0 := by
-    have hprod : ∏ j, w j ≠ 0 := by
-      rw [Fin.prod_univ_four, show w 0 * w 1 * w 2 * w 3 = E4 w from rfl]
-      intro h0
-      rw [h0, mul_zero] at c0
-      exact hcc c0
-    exact (_root_.map_ne_zero _).2 (Finset.prod_ne_zero_iff.1 hprod i (Finset.mem_univ i))
-  have hcc' : c * conj c ≠ 0 := mul_ne_zero hc0 hcc
-  have hp := prod_div_eq (σ : ℂ) (fun i => conj (w i)) w hw0
-    (mul_left_cancel₀ hcc' (by
-      linear_combination (c * σ) * r3 - c * E1 w * r4 - c * c3 - c * α * hσ'))
-    (mul_left_cancel₀ hcc' (by
-      linear_combination c * σ ^ 2 * r2 - c * E2 w * r4 + c * c2 + c * (β - t) * hσ'))
-    (mul_left_cancel₀ hcc' (by
-      linear_combination c * σ ^ 3 * r1 - c * E3 w * r4 - c * c1 - c * σ * α * hσ'))
-    (mul_left_cancel₀ hcc' (by
-      linear_combination -c * E4 w * r4 + c * c0 + c * conj c * (σ ^ 2 + 1) * hσ'))
-  obtain ⟨e, he⟩ := exists_equiv_of_prod_eq hc0 (fun i => (σ : ℂ) / conj (w i)) w (by rw [hp])
-  have hσn : ‖(σ : ℂ)‖ = 1 := by
-    rw [Complex.norm_real, Real.norm_eq_abs, ← abs_one, ← sq_eq_sq_iff_abs_eq_abs, hσ, one_pow]
-  refine ⟨e, fun i => ?_⟩
-  rw [← he i, norm_div, hσn, Complex.norm_conj, one_pow]
-  field_simp [norm_ne_zero_iff.2 ((_root_.map_ne_zero _).1 (hw0 (e i)))]
+/-! ### Complex coefficients: the Hermitian form -/
 
 /-- **The Hermitian form: `Λ` is the image of the unit circle.** In the form
 `c z² + a z + b₀ + a z⁻¹ + conj c z⁻²` with real `a`, `b₀`, a real limiting spectrum is the
@@ -1492,9 +742,7 @@ private theorem bandedLimitSet_eq_range_of_hermitian (P : ℂ[X]) (hN : P.natDeg
     (hreal : ∀ t ∈ bandedLimitSet P 2, t.im = 0) :
     bandedLimitSet P 2 = Set.range fun θ : ℝ =>
       P.eval (Complex.exp (θ * Complex.I)) / Complex.exp (θ * Complex.I) ^ 2 := by
-  have hc0 : P.coeff 4 ≠ 0 := by
-    rw [← hN]
-    exact leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
+  have hc0 : P.coeff 4 ≠ 0 := coeff_four_ne_zero hN
   have hP0 : P.coeff 0 ≠ 0 := by rw [h04]; exact (_root_.map_ne_zero _).2 hc0
   have h13' : P.coeff 1 = ((1 : ℝ) : ℂ) * P.coeff 3 := by rw [h13]; push_cast; ring
   ext t
@@ -1545,57 +793,6 @@ private theorem bandedLimitSet_eq_range_of_hermitian (P : ℂ[X]) (hN : P.natDeg
     exact (mem_bandedLimitSet_two_iff P hN hP0 t w hf hmono).2
       ((central_tie_iff_of_norm_pairing w hmono one_pos e he).2 ⟨j, by rw [hj, hz1]⟩)
 
-/-- **The anti-Hermitian form: a real `Λ` is a single point.** In the form
-`c z² + a z + b₀ - a z⁻¹ + conj c z⁻²` with real `a ≠ 0` and real `b₀`, every real point of
-`Λ` equals `b₀ + c + conj c`: a real tie puts a root on the unit circle, and such a root is
-`±1`. This is the argument of the private `false_of_antiHermitian` of
-`RealRooted.Toeplitz.FiveDiagonalTheorem`. -/
-private theorem subsingleton_of_antiHermitian (P : ℂ[X]) (hN : P.natDegree = 4)
-    (h04 : P.coeff 0 = conj (P.coeff 4)) (h13 : P.coeff 1 = -P.coeff 3)
-    (h3 : conj (P.coeff 3) = P.coeff 3) (h3ne : P.coeff 3 ≠ 0)
-    (h2 : conj (P.coeff 2) = P.coeff 2) (hreal : ∀ t ∈ bandedLimitSet P 2, t.im = 0) :
-    (bandedLimitSet P 2).Subsingleton := by
-  have hc0 : P.coeff 4 ≠ 0 := by
-    rw [← hN]
-    exact leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
-  have hP0 : P.coeff 0 ≠ 0 := by rw [h04]; exact (_root_.map_ne_zero _).2 hc0
-  have h13' : P.coeff 1 = ((-1 : ℝ) : ℂ) * P.coeff 3 := by rw [h13]; push_cast; ring
-  have key (t : ℂ) (ht : t ∈ bandedLimitSet P 2) :
-      t = P.coeff 2 + P.coeff 4 + conj (P.coeff 4) := by
-    have htc : conj t = t := Complex.conj_eq_iff_im.2 (hreal t ht)
-    obtain ⟨w, hf, hmono⟩ := exists_sorted_roots_banded (r := 2) (s := 2) P hN two_pos t
-    have htie := (mem_bandedLimitSet_two_iff P hN hP0 t w hf hmono).1 ht
-    obtain ⟨e, he⟩ := pairing_of_conj P hN (by norm_num) h04 h13' h3 h2 htc w hf
-    obtain ⟨i, hi⟩ := (central_tie_iff_of_norm_pairing w hmono one_pos e he).1 htie
-    set z := w i
-    have hroot : P.eval z = t * z ^ 2 := by
-      have h := congrArg (eval z) hf
-      simp only [eval_sub, eval_mul, eval_C, eval_pow, eval_X, eval_prod] at h
-      rw [Finset.prod_eq_zero (Finset.mem_univ i) (by simp [z]), mul_zero, sub_eq_zero] at h
-      exact h
-    rw [eval_eq_sum_range, hN] at hroot
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero, mul_one,
-      pow_one, h04, h13] at hroot
-    have hz1 : z * conj z = 1 := by
-      rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hi]
-      norm_num
-    set c := P.coeff 4
-    set α := P.coeff 3
-    set β := P.coeff 2
-    have F : conj c * conj z ^ 2 - α * conj z + β + α * z + c * z ^ 2 = t := by
-      linear_combination conj z ^ 2 * hroot +
-        (α * conj z - (β + α * z + c * z ^ 2 - t) * (1 + z * conj z)) * hz1
-    have F' := congrArg conj F
-    simp only [map_add, map_sub, map_mul, map_pow, Complex.conj_conj, h3, h2, htc] at F'
-    have hzr : conj z = z := by
-      have h' : 2 * α * (z - conj z) = 0 := by linear_combination F - F'
-      have := (mul_eq_zero.1 h').resolve_left (mul_ne_zero two_ne_zero h3ne)
-      linear_combination -this
-    rw [hzr] at F hz1
-    linear_combination -F + (conj c + c) * hz1
-  intro t ht t' ht'
-  rw [key t ht, key t' ht']
-
 /-! ### Theorem 1 for complex quartics -/
 
 /-- **Ullman's connectedness for complex five-diagonal symbols.** If the complex quartic `Q`
@@ -1606,69 +803,14 @@ anti-Hermitian (then `Λ` is at most a point). -/
 theorem isPreconnected_bandedLimitSet_of_im_eq_zero (Q : ℂ[X]) (hN : Q.natDegree = 4)
     (hQ0 : Q.coeff 0 ≠ 0) (hreal : ∀ t ∈ bandedLimitSet Q 2, t.im = 0) :
     IsPreconnected (bandedLimitSet Q 2) := by
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    rw [← hN]
-    exact leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
-  obtain ⟨hb0, hp, hq, hR⟩ := im_coeff_eq_zero_of_bandedLimitSet Q hN hQ0 hreal
-  rcases real_or_conj_of_im_eq_zero hQ0 hq4 hp hq hR with
-    ⟨η, hη, h0, h1, h3, h4⟩ | ⟨η, c, a, σ, hη, ha, hσ, h4, h0, h3, h1⟩
-  · -- the substituted symbol is real
-    set P := geomSub Q η
-    have hPN : P.natDegree = 4 := natDegree_geomSub Q hN hη
-    have hcoeff (j : ℕ) : P.coeff j ∈ Set.range Complex.ofRealHom := by
-      refine ⟨(P.coeff j).re, Complex.ext rfl ?_⟩
-      rw [Complex.ofRealHom_eq_coe, Complex.ofReal_im, eq_comm]
-      rcases (by lia : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ 4 < j) with
-        rfl | rfl | rfl | rfl | rfl | hj
-      · rw [coeff_geomSub_zero]
-        exact h0
-      · rw [coeff_geomSub_one Q hη]
-        exact h1
-      · rw [coeff_geomSub_two Q hη]
-        exact hb0
-      · rw [coeff_geomSub_three Q hη]
-        exact h3
-      · rw [coeff_geomSub_four Q hη]
-        exact h4
-      · rw [coeff_eq_zero_of_natDegree_lt (by lia), Complex.zero_im]
-    obtain ⟨Qr, hQr⟩ := (mem_lifts P).1 ((lifts_iff_coeff_lifts P).2 hcoeff)
-    have hQrN : Qr.natDegree = 4 := by
-      rw [← hPN, ← hQr, natDegree_map_eq_of_injective Complex.ofRealHom.injective]
-    have hQr0 : Qr.coeff 0 ≠ 0 := by
-      intro h
-      have := congrArg (fun p => p.coeff 0) hQr
-      simp only [coeff_map, h, map_zero] at this
-      rw [coeff_geomSub_zero] at this
-      exact div_ne_zero hQ0 (pow_ne_zero 2 hη) this.symm
-    have hΛr : bandedLimitSet (Qr.map Complex.ofRealHom) 2 = bandedLimitSet Q 2 := by
-      rw [hQr]
-      exact bandedLimitSet_geomSub Q hN.le hη
-    rw [← hΛr]
-    exact isPreconnected_of_im_eq_zero Qr hQrN hQr0 (hΛr ▸ hreal)
-  · set P := geomSub Q η
-    have hPN : P.natDegree = 4 := natDegree_geomSub Q hN hη
-    have hΛ : bandedLimitSet P 2 = bandedLimitSet Q 2 := bandedLimitSet_geomSub Q hN.le hη
-    have hrealP : ∀ t ∈ bandedLimitSet P 2, t.im = 0 := by rw [hΛ]; exact hreal
-    have hP0 : P.coeff 0 = conj (P.coeff 4) := by
-      rw [coeff_geomSub_zero, coeff_geomSub_four Q hη, h4, h0]
-    have hP2 : conj (P.coeff 2) = P.coeff 2 := by
-      rw [coeff_geomSub_two Q hη]
-      exact Complex.conj_eq_iff_im.2 hb0
-    have hP3 : P.coeff 3 = a := by rw [coeff_geomSub_three Q hη, h3]
-    have hP1 : P.coeff 1 = σ * a := by rw [coeff_geomSub_one Q hη, h1]
-    have hP3c : conj (P.coeff 3) = P.coeff 3 := by rw [hP3, Complex.conj_ofReal]
-    rw [← hΛ]
-    rcases hσ with rfl | rfl
-    · -- Hermitian form: the image of the unit circle
-      rw [bandedLimitSet_eq_range_of_hermitian P hPN hP0 (by rw [hP1, hP3]; push_cast; ring) hP3c
-        hP2 hrealP]
-      refine isPreconnected_range (Continuous.div ((Polynomial.continuous P).comp
-        (by fun_prop)) (by fun_prop) fun θ => pow_ne_zero 2 (Complex.exp_ne_zero _))
-    · -- anti-Hermitian form: at most one point
-      refine (subsingleton_of_antiHermitian P hPN hP0 (by rw [hP1, hP3]; push_cast; ring) hP3c
-        ?_ hP2 hrealP).isPreconnected
-      rw [hP3]
-      exact Complex.ofReal_ne_zero.2 ha.ne'
+  obtain ⟨P, hPN, hΛP, -, ⟨Qr, rfl, hQrN, hQr0⟩ | ⟨h04, h13, h3, h2⟩⟩ :=
+    exists_real_or_hermitian_of_im_eq_zero Q hN hQ0 hreal
+  · rw [← hΛP]
+    exact isPreconnected_of_im_eq_zero Qr hQrN hQr0 (hΛP ▸ hreal)
+  · -- Hermitian form: the image of the unit circle
+    rw [← hΛP, bandedLimitSet_eq_range_of_hermitian P hPN h04 h13 h3 h2 (hΛP ▸ hreal)]
+    exact isPreconnected_range (Continuous.div ((Polynomial.continuous P).comp
+      (by fun_prop)) (by fun_prop) fun θ => pow_ne_zero 2 (Complex.exp_ne_zero _))
 
 /-- **Theorem 1 for complex quartics, unconditional.** Let `Q` be a complex quartic with
 `Q(0) ≠ 0` whose symbol `Q(z) / z²` has real limiting spectrum `Λ`. Then `Λ = [m, M]` with
