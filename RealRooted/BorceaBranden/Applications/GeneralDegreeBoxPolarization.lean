@@ -286,14 +286,11 @@ theorem coeff_sourceCoefficientGeneral
     (u : τ →₀ ℕ) (r : σ →₀ ℕ) :
     (sourceCoefficientGeneral P r).coeff u =
       P.coeff (u.sumElim r) := by
-  classical
   unfold sourceCoefficientGeneral
-  rw [MvPolynomial.coeff_coeff_sumAlgEquiv]
-  have hmap :
-      (u.sumElim r).mapDomain (Equiv.sumComm τ σ) = r.sumElim u := by
-    ext (i | i) <;> simp
-  rw [← hmap, MvPolynomial.coeff_rename_mapDomain
-    (Equiv.sumComm τ σ) (Equiv.sumComm τ σ).injective]
+  rw [MvPolynomial.coeff_coeff_sumAlgEquiv, ← MvPolynomial.coeff_rename_mapDomain
+    (Equiv.sumComm τ σ) (Equiv.sumComm τ σ).injective P (u.sumElim r)]
+  congr 1
+  ext (i | i) <;> simp
 
 /-- Extracting a source coefficient does not increase the degree in any
 output coordinate. -/

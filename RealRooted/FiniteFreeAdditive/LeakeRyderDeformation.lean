@@ -50,14 +50,9 @@ theorem continuous_coeff_pinching (h : ℝ[X]) (i : ℕ) :
   have hlin (i : ℕ) : Continuous (fun μ : ℝ => (X - C μ : ℝ[X]).coeff i) := by
     simp only [coeff_sub, coeff_X, coeff_C]
     split_ifs <;> fun_prop
-  apply continuous_iff_continuousAt.mpr
-  intro μ
-  simp only [pow_two]
-  apply continuousAt_coeff_mul
-  · intro j _
-    exact continuousAt_coeff_mul (fun k _ => (hlin k).continuousAt)
-      (fun k _ => (hlin k).continuousAt)
-  · exact fun j _ => continuousAt_const
+  simp only [pow_two, coeff_mul]
+  exact continuous_finsetSum _ fun x _ =>
+    (continuous_finsetSum _ fun y _ => (hlin _).mul (hlin _)).mul continuous_const
 
 /-- Coefficients remain continuous after convolving a pinching deformation with
 a fixed polynomial. No degree or splitting hypothesis is needed. -/

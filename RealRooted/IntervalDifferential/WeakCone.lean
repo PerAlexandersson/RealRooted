@@ -160,11 +160,8 @@ private theorem continuous_coeff_prod_X_sub_C (σ : ℕ → ℝ → ℝ)
   | cons a L ih =>
     simp only [List.map_cons, List.prod_cons]
     rcases j with _ | j
-    · simp only [mul_comm (X - C _), mul_coeff_zero, coeff_sub, coeff_X_zero, coeff_C_zero,
-        zero_sub]
-      exact (ih 0).mul (hσ a).neg
-    · simp only [mul_comm (X - C _), coeff_mul_X_sub_C]
-      exact (ih j).sub ((ih (j + 1)).mul (hσ a))
+    · simpa using (hσ a).neg.fun_mul (ih 0)
+    · simpa only [Polynomial.coeff_X_sub_C_mul] using (ih j).fun_sub ((hσ a).fun_mul (ih (j + 1)))
 
 private theorem continuous_coeff_perturbPoly (a : ℝ) (l : List ℝ) (pos : ℕ → ℕ) (j : ℕ) :
     Continuous fun δ => (perturbPoly a δ l pos).coeff j := by

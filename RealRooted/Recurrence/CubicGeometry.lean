@@ -69,17 +69,12 @@ theorem radius_cos (θ : ℝ) :
 /-- The negative coordinate decreases strictly on the square-modulus interval. -/
 theorem coordinate_strictAntiOn : StrictAntiOn coordinate (Ioi 1) := by
   intro u hu v hv huv
-  change 1 < u at hu
-  change 1 < v at hv
-  dsimp [coordinate]
-  apply (div_lt_div_iff₀ (by linarith : 0 < v) (by linarith : 0 < u)).mpr
-  have h : 0 < (v - u) * (u * v * (u + v - 3) + 1) := by
-    have hpos : 0 < u * v * (u + v - 3) + 1 := by
-      nlinarith [mul_pos (by linarith : 0 < u - 1) (by linarith : 0 < v - 1),
-        mul_pos (by linarith : 0 < u - 1) (sq_pos_of_pos (by linarith : 0 < v - 1)),
-        mul_pos (by linarith : 0 < v - 1) (sq_pos_of_pos (by linarith : 0 < u - 1))]
-    exact mul_pos (sub_pos.mpr huv) hpos
-  nlinarith
+  have ha : 0 < u - 1 := sub_pos.2 hu
+  have hb : 0 < v - 1 := sub_pos.2 hv
+  have hpos : 0 < u * v * (u + v - 3) + 1 := by
+    nlinarith [mul_pos (mul_pos ha hb) (add_pos ha hb), mul_pos ha hb]
+  rw [coordinate, coordinate, div_lt_div_iff₀ (by linarith) (by linarith)]
+  nlinarith [mul_pos (sub_pos.2 huv) hpos]
 
 /-- All sample coordinates lie in the interval on which the perturbation is bounded. -/
 theorem coordinate_mem {u : ℝ} (hu : u ∈ Ioo 1 4) :

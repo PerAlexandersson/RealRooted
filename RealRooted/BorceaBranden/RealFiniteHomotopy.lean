@@ -108,11 +108,8 @@ theorem complexificationDegreeBoxLinearMap_shiftedBox
       complexifyMv (shiftedBoxOutputReal κ T W) +
         MvPolynomial.C Complex.I *
           complexifyMv (shiftedBoxOutputImag κ T W) := by
-  rw [← complexify_shiftedBox_parts, map_add, map_smul,
-    complexificationDegreeBoxLinearMap_complexify,
-    complexificationDegreeBoxLinearMap_complexify]
-  simp only [shiftedBoxOutputReal, shiftedBoxOutputImag,
-    MvPolynomial.smul_eq_C_mul]
+  simp [← complexify_shiftedBox_parts, complexificationDegreeBoxLinearMap_complexify,
+    shiftedBoxOutputReal, shiftedBoxOutputImag, MvPolynomial.smul_eq_C_mul]
 
 private theorem allCombo_of_stable_parts
     {σ : Type*} [Finite σ]
@@ -354,13 +351,8 @@ theorem complexifyMv_negRightVariablesHom
       MvPolynomial.negRightVariablesHom (complexifyMv P) := by
   induction P using MvPolynomial.induction_on with
   | C a => simp [complexifyMv]
-  | add P Q hP hQ =>
-      unfold complexifyMv at hP hQ ⊢
-      simpa only [map_add] using congrArg₂ (fun x y => x + y) hP hQ
-  | mul_X P i hP =>
-      unfold complexifyMv at hP ⊢
-      rw [map_mul, map_mul, map_mul, hP]
-      cases i <;> simp
+  | add P Q hP hQ => simp_all [complexifyMv]
+  | mul_X P i hP => cases i <;> simp_all [complexifyMv]
 
 /-- The negative-right symbol of the complexification is the complexification
 of the real negative-right symbol. -/

@@ -160,14 +160,8 @@ private theorem realDiagonalOperator_inverse (gamma : ℕ → ℝ)
 private theorem continuous_coeff_comp_X_add_C_complex (p : ℂ[X])
     (i : ℕ) :
     Continuous fun z : ℂ => (p.comp (X + C z)).coeff i := by
-  rw [show (fun z : ℂ => (p.comp (X + C z)).coeff i) =
-      fun z : ℂ => ∑ n ∈ p.support,
-        (C (p.coeff n) * (X + C z) ^ n).coeff i by
-    funext z
-    rw [Polynomial.comp_eq_sum_left, Polynomial.sum_def,
-      Polynomial.finsetSum_coeff]]
-  apply continuous_finsetSum p.support
-  intro n _hn
+  simp_rw [Polynomial.comp_eq_sum_left, Polynomial.sum_def, Polynomial.finsetSum_coeff]
+  refine continuous_finsetSum p.support fun n _ => ?_
   simp only [Polynomial.coeff_C_mul, Polynomial.coeff_X_add_C_pow]
   fun_prop
 

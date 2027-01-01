@@ -108,32 +108,22 @@ then `p` occurs in `a ++ b` exactly when it occurs in `a` or in `b`. -/
 theorem containsPattern_append_iff_of_forall_lt {a b : List α} {p : List β}
     (hab : ∀ x ∈ a, ∀ y ∈ b, x < y) (hp : ¬ p.IsDirectSumWord) :
     (a ++ b).ContainsPattern p ↔ a.ContainsPattern p ∨ b.ContainsPattern p := by
-  constructor
-  · intro h
-    rcases containsPattern_append_cases h with h | h | ⟨s₁, s₂, h₁, h₂, e₁, e₂, hs⟩
-    · exact Or.inl h
-    · exact Or.inr h
-    · exact absurd (isDirectSumWord_of_sameOrderType_append e₁ e₂
-        (fun x hx y hy => hab x (h₁.subset hx) y (h₂.subset hy)) hs) hp
-  · rintro (h | h)
-    · exact containsPattern_of_sublist (List.sublist_append_left a b) h
-    · exact containsPattern_of_sublist (List.sublist_append_right a b) h
+  refine ⟨fun h => ?_, fun h => h.elim (containsPattern_of_sublist (List.sublist_append_left a b))
+    (containsPattern_of_sublist (List.sublist_append_right a b))⟩
+  rcases containsPattern_append_cases h with h | h | ⟨s₁, s₂, h₁, h₂, e₁, e₂, hs⟩
+  exacts [Or.inl h, Or.inr h, absurd (isDirectSumWord_of_sameOrderType_append e₁ e₂
+    (fun x hx y hy => hab x (h₁.subset hx) y (h₂.subset hy)) hs) hp]
 
 /-- If `p` is not a skew sum word and every entry of `a` is above every entry of `b`,
 then `p` occurs in `a ++ b` exactly when it occurs in `a` or in `b`. -/
 theorem containsPattern_append_iff_of_forall_gt {a b : List α} {p : List β}
     (hab : ∀ x ∈ a, ∀ y ∈ b, y < x) (hp : ¬ p.IsSkewSumWord) :
     (a ++ b).ContainsPattern p ↔ a.ContainsPattern p ∨ b.ContainsPattern p := by
-  constructor
-  · intro h
-    rcases containsPattern_append_cases h with h | h | ⟨s₁, s₂, h₁, h₂, e₁, e₂, hs⟩
-    · exact Or.inl h
-    · exact Or.inr h
-    · exact absurd (isSkewSumWord_of_sameOrderType_append e₁ e₂
-        (fun x hx y hy => hab x (h₁.subset hx) y (h₂.subset hy)) hs) hp
-  · rintro (h | h)
-    · exact containsPattern_of_sublist (List.sublist_append_left a b) h
-    · exact containsPattern_of_sublist (List.sublist_append_right a b) h
+  refine ⟨fun h => ?_, fun h => h.elim (containsPattern_of_sublist (List.sublist_append_left a b))
+    (containsPattern_of_sublist (List.sublist_append_right a b))⟩
+  rcases containsPattern_append_cases h with h | h | ⟨s₁, s₂, h₁, h₂, e₁, e₂, hs⟩
+  exacts [Or.inl h, Or.inr h, absurd (isSkewSumWord_of_sameOrderType_append e₁ e₂
+    (fun x hx y hy => hab x (h₁.subset hx) y (h₂.subset hy)) hs) hp]
 
 /-- Order-preserving relabelling of a word does not change which patterns it contains. -/
 theorem containsPattern_map_iff_of_strictMono {γ : Type*} [LT γ]

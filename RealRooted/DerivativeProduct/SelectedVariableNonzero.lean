@@ -55,14 +55,11 @@ private theorem complexificationLinearMap_ne_zero {T : ℝ[X] →ₗ[ℝ] ℝ[X]
     complexificationLinearMap T p ≠ 0 := by
   obtain ⟨f, h, rfl⟩ := exists_eq_hermiteBiehlerPolynomial p
   intro he
-  have heq : complexificationLinearMap T (hermiteBiehlerPolynomial f h) =
-      hermiteBiehlerPolynomial (T f) (T h) := by
-    simp only [hermiteBiehlerPolynomial, ← smul_eq_C_mul, map_add, map_smul,
-      complexificationLinearMap_complexify]
-  rw [heq, hermiteBiehlerPolynomial_eq_zero_iff] at he
-  have hf : f = 0 := hT (by rw [he.1, map_zero])
-  have hh : h = 0 := hT (by rw [he.2, map_zero])
-  exact hp ((hermiteBiehlerPolynomial_eq_zero_iff _ _).mpr ⟨hf, hh⟩)
+  rw [show complexificationLinearMap T (hermiteBiehlerPolynomial f h) =
+      hermiteBiehlerPolynomial (T f) (T h) by
+    simp [hermiteBiehlerPolynomial, ← smul_eq_C_mul, complexificationLinearMap_complexify],
+    hermiteBiehlerPolynomial_eq_zero_iff, map_eq_zero_iff T hT, map_eq_zero_iff T hT] at he
+  exact hp ((hermiteBiehlerPolynomial_eq_zero_iff _ _).mpr he)
 
 private def coordinateEval {σ : Type*} (q : σ) (z : σ → ℂ) :
     MvPolynomial σ ℂ →+* ℂ[X] := by
