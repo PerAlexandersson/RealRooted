@@ -28,16 +28,11 @@ theorem pole_multiplier (c : Parameters) (ht : c.tau ≠ 0)
     (hden : c.b₁ + c.tau * c.a₁ ≠ 0) :
     (c.a₁ + c.b₁ / c.tau) * normalizedExponent c =
       c.a₂ + (c.b₁ + c.b₂) / c.tau := by
-  have hk := mul_inv_cancel₀ hden
-  have hτ := mul_inv_cancel₀ ht
   change (c.a₁ + c.b₁ / c.tau) *
     ((c.b₁ + c.b₂ + c.tau * c.a₂) / (c.b₁ + c.tau * c.a₁)) = _
-  apply mul_right_cancel₀ ht
-  simp only [div_eq_mul_inv]
-  linear_combination
-    (c.b₁ + c.b₂ + c.tau * c.a₂) * hk +
-    (c.b₁ * (c.b₁ + c.b₂ + c.tau * c.a₂) * (c.b₁ + c.tau * c.a₁)⁻¹ -
-      (c.b₁ + c.b₂)) * hτ
+  have hden' : c.b₁ + c.a₁ * c.tau ≠ 0 := by rwa [mul_comm]
+  field_simp
+  ring
 
 /-- Every original-family value at the pole is a scaled rising factorial. -/
 theorem eval_family_pole (c : Parameters) (ht : c.tau ≠ 0)

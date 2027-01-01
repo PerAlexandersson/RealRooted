@@ -598,13 +598,9 @@ private theorem partitionRow_eq_rowLen {N : ℕ}
   by_cases hi : i < (YoungDiagram.ofPartition mu).rowLens.length
   · rw [List.getD_eq_getElem _ _ hi, YoungDiagram.get_rowLens]
   · rw [List.getD_eq_default _ _ (Nat.le_of_not_gt hi)]
-    symm
-    apply Nat.eq_zero_of_not_pos
-    intro hpos
-    exact hi (by
-      rw [YoungDiagram.length_rowLens]
-      exact YoungDiagram.mem_iff_lt_colLen.mp
-        (YoungDiagram.mem_iff_lt_rowLen.mpr hpos))
+    refine (Nat.eq_zero_of_not_pos fun hpos => hi ?_).symm
+    rw [YoungDiagram.length_rowLens]
+    exact YoungDiagram.mem_iff_lt_colLen.mp (YoungDiagram.mem_iff_lt_rowLen.mpr hpos)
 
 private theorem cast_column_weight_eq_sum (q c : ℕ) (hc : c ≤ q) :
     ((c * (2 * q - c - 1) : ℕ) : ℤ) =

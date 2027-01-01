@@ -620,17 +620,13 @@ private theorem count_G (P : ℕ → List ℕ → Prop) (Ext : List ℕ → ℕ 
 private lemma pairs_cons (Q : ℕ → ℕ → Prop) (x : ℕ) (l : List ℕ) :
     (∀ b c, [b, c] <+ x :: l → Q b c) ↔
       (∀ c ∈ l, Q x c) ∧ ∀ b c, [b, c] <+ l → Q b c := by
-  constructor
-  · intro h
-    exact ⟨fun c hc => h x c ((List.singleton_sublist.mpr hc).cons_cons x),
-      fun b c hs => h b c (hs.trans (List.sublist_cons_self x l))⟩
-  · rintro ⟨h1, h2⟩ b c hs
-    rw [List.sublist_cons_iff] at hs
-    rcases hs with hs | ⟨r, hr, hs⟩
-    · exact h2 b c hs
-    · simp only [List.cons.injEq] at hr
-      obtain ⟨rfl, rfl⟩ := hr
-      exact h1 c (List.singleton_sublist.mp hs)
+  refine ⟨fun h => ⟨fun c hc => h x c ((List.singleton_sublist.mpr hc).cons_cons x),
+    fun b c hs => h b c (hs.cons x)⟩, ?_⟩
+  rintro ⟨h1, h2⟩ b c hs
+  rcases List.sublist_cons_iff.1 hs with hs | ⟨r, hr, hs⟩
+  · exact h2 b c hs
+  · obtain ⟨rfl, rfl⟩ := List.cons.inj hr
+    exact h1 c (List.singleton_sublist.mp hs)
 
 private lemma LAvoids_cons (R : ℕ → ℕ → ℕ → Prop) (x : ℕ) (l : List ℕ) :
     LAvoids R (x :: l) ↔ LAvoids R l ∧ ∀ b c, [b, c] <+ l → ¬ R x b c := by

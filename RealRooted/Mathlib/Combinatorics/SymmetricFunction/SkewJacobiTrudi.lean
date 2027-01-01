@@ -125,15 +125,12 @@ private lemma orderEmb_add_le {r K : ℕ} (f : Fin r ↪o Fin K) (d : ℕ) :
     ∀ (w : Fin r) (hwd : (w : ℕ) + d < r),
       (f w : ℕ) + d ≤ (f ⟨(w : ℕ) + d, hwd⟩ : ℕ) := by
   induction d with
-  | zero =>
-    intro w _
-    simp
+  | zero => simp
   | succ d ih =>
     intro w hwd
     have h1 := ih w (by lia)
-    have hlt : (⟨(w : ℕ) + d, by lia⟩ : Fin r) < ⟨(w : ℕ) + (d + 1), hwd⟩ := by simp [Fin.lt_def]
     have h2 : (f ⟨(w : ℕ) + d, by lia⟩ : ℕ) < (f ⟨(w : ℕ) + (d + 1), hwd⟩ : ℕ) :=
-      f.strictMono hlt
+      f.strictMono (by simp [Fin.lt_def])
     lia
 
 private lemma orderEmb_val_ge {r K : ℕ} (f : Fin r ↪o Fin K) (u : Fin r) :

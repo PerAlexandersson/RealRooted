@@ -212,16 +212,10 @@ theorem pairing_nondegenerate
     (hrec : SatisfiesFavardRecurrence P α β)
     (hβ : ∀ n, β (n + 1) ≠ 0) :
     hrec.pairing.Nondegenerate := by
-  have hO : hrec.pairing.iIsOrtho hrec.basis := by
-    intro i j hij
-    simp only [Function.onFun, hrec.basis_apply]
-    rw [pairing_apply_basis]
-    simp [hij]
-  apply (hO.nondegenerate_iff_not_isOrtho_basis_self
-    hrec.pairing hrec.basis).2
-  intro i
-  simpa only [hrec.basis_apply,
-    pairing_apply_basis, ite_eq_left] using favardNormSq_ne_zero hβ i
+  have hO : hrec.pairing.iIsOrtho hrec.basis := fun i j hij => by
+    simpa only [Function.onFun, hrec.basis_apply] using hrec.pairing_iIsOrtho hij
+  exact (hO.nondegenerate_iff_not_isOrtho_basis_self hrec.pairing hrec.basis).2 fun i => by
+    simpa only [hrec.basis_apply, pairing_apply_basis, ite_eq_left] using favardNormSq_ne_zero hβ i
 
 /-- A linear functional that vanishes on all positive-degree members of a
 Favard basis is uniquely determined by its value at `1`. -/

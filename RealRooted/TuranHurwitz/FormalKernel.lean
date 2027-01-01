@@ -85,15 +85,12 @@ theorem parameterDerivative_hyperbolicKernel (d : ℝ) :
     parameterDerivative (hyperbolicKernel d) =
       PowerSeries.C (C d) * sinhSquarePolynomialSeries * hyperbolicKernel (d + 1) := by
   rw [hyperbolicKernel, parameterDerivative,
-    mapDerivation_subst _ _ _ constantCoeff_kernelArgument, derivative_binomialSeries]
-  rw [PowerSeries.subst_mul hasSubst_kernelArgument,
-    subst_C_algebra _ _ hasSubst_kernelArgument]
-  have hexp : -d - 1 = -(d + 1) := by ring
-  rw [hexp]
+    mapDerivation_subst _ _ _ constantCoeff_kernelArgument, derivative_binomialSeries,
+    PowerSeries.subst_mul hasSubst_kernelArgument,
+    subst_C_algebra _ _ hasSubst_kernelArgument, show -d - 1 = -(d + 1) by ring]
   change PowerSeries.C (C (-d)) * hyperbolicKernel (d + 1) *
     parameterDerivative kernelArgument = _
-  rw [parameterDerivative_argument]
-  simp only [map_neg]
+  rw [parameterDerivative_argument, map_neg, map_neg]
   ring
 
 /-- Multiplication by the kernel base lowers the negative exponent by one. -/

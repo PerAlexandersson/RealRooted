@@ -115,16 +115,10 @@ theorem partialProductVector_last_aux (r q : ℕ → ℝ) (m n : ℕ) :
     partialProductVector r q (m + 1) (n + 1) (Fin.last m).castSucc =
       C (n + 1 : ℝ) * partialProductRow r q (m + 1) n := by
   simp only [partialProductVector, Fin.lastCases_castSucc]
-  rw [Fin.sum_univ_castSucc]
-  have hz : (∑ j : Fin (m + 1),
-      C (partialProductMatrix r (m + 1) (n + 1) (Fin.last m) j.castSucc) *
-        partialProductVector r q (m + 1) n j.castSucc) = 0 := by
-    apply sum_eq_zero
-    intro j _
-    have hj : ¬ m < (j : ℕ) := by have := j.isLt; lia
+  rw [Fin.sum_univ_castSucc, sum_eq_zero fun j _ => ?_, zero_add]
+  · simp [partialProductMatrix, partialProductRow]
+  · have hj : ¬ m < (j : ℕ) := by have := j.isLt; lia
     simp [partialProductMatrix, hj]
-  rw [hz, zero_add]
-  simp [partialProductMatrix, partialProductRow]
 
 /-- Consecutive scalar rows interlace in the repository's `StrictInterl` orientation. -/
 theorem partialProductRow_strictInterl_succ {r q : ℕ → ℝ}

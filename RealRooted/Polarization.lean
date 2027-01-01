@@ -265,17 +265,13 @@ most the size of its polarization block. -/
 theorem natDegree_diagonalProjection_le {n : ℕ}
     (q : MvPolynomial.degreeOfLE (Fin n) ℂ (fun _ => 1)) :
     (diagonalProjection n q).natDegree ≤ n := by
-  have hdeg : ∀ i, q.1.degreeOf i ≤ 1 :=
-    (MvPolynomial.mem_degreeOfLE_iff_degreeOf q.1).mp q.2
+  have hdeg := (MvPolynomial.mem_degreeOfLE_iff_degreeOf q.1).mp q.2
   change (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)
     (MvPolynomial.rename (fun _ : Fin n => (0 : Fin 1)) q.1)).natDegree ≤ n
-  calc
-    _ ≤ (MvPolynomial.rename (fun _ : Fin n => (0 : Fin 1)) q.1).totalDegree :=
-      MvPolynomial.natDegree_uniqueAlgEquiv_le_totalDegree _
-    _ ≤ q.1.totalDegree := MvPolynomial.totalDegree_rename_le _ _
-    _ ≤ ∑ i, q.1.degreeOf i := MvPolynomial.totalDegree_le_sum_degreeOf q.1
-    _ ≤ ∑ _ : Fin n, 1 := Finset.sum_le_sum fun i _ => hdeg i
-    _ = n := by simp
+  refine (MvPolynomial.natDegree_uniqueAlgEquiv_le_totalDegree _).trans <|
+    (MvPolynomial.totalDegree_rename_le _ _).trans <|
+      (MvPolynomial.totalDegree_le_sum_degreeOf q.1).trans ?_
+  exact (Finset.sum_le_sum fun i _ => hdeg i).trans_eq (by simp)
 
 /-- Diagonal projection as a linear map from the multiaffine source box to the
 original one-variable degree box. This is the source-side map `Π↓ₙ`. -/

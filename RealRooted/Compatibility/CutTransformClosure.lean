@@ -197,16 +197,11 @@ private theorem pWeights_polys_nonneg {m : ℕ} {P Q : Fin m → ℝ[X]}
     (h : OrderedCutCompatible P Q) (j : Fin m) :
     ∀ ap ∈ cutTransformPWeights P Q j, HasNonnegCoeffs ap.2 := by
   intro ap hap
-  have hmem := cutTransformPWeights_mem P Q j ap hap
-  rcases List.mem_append.mp hmem with hp | hq
-  · simp only [List.mem_ofFn] at hp
-    rcases hp with ⟨i, hi⟩
-    rw [← hi]
-    exact h.p_nonneg i
-  · simp only [List.mem_ofFn] at hq
-    rcases hq with ⟨i, hi⟩
-    rw [← hi]
-    exact h.q_nonneg i
+  rcases List.mem_append.mp (cutTransformPWeights_mem P Q j ap hap) with hp | hq
+  · obtain ⟨i, hi⟩ := List.mem_ofFn.mp hp
+    exact hi ▸ h.p_nonneg i
+  · obtain ⟨i, hi⟩ := List.mem_ofFn.mp hq
+    exact hi ▸ h.q_nonneg i
 
 private theorem qWeights_polys_nonneg {m : ℕ} {P Q : Fin m → ℝ[X]}
     (h : OrderedCutCompatible P Q) (j : Fin m) :
@@ -221,22 +216,17 @@ private theorem qWeights_polys_nonneg {m : ℕ} {P Q : Fin m → ℝ[X]}
   · simp only [List.mem_ofFn] at hq
     rcases hq with ⟨i, hi⟩
     rw [← hi]
-    exact h.q_nonneg i
+    exact hi ▸ h.q_nonneg i
 
 private theorem pWeights_polys_pos {m : ℕ} {P Q : Fin m → ℝ[X]}
     (h : OrderedCutCompatible P Q) (j : Fin m) :
     ∀ ap ∈ cutTransformPWeights P Q j, HasPosLeadingCoeff ap.2 := by
   intro ap hap
-  have hmem := cutTransformPWeights_mem P Q j ap hap
-  rcases List.mem_append.mp hmem with hp | hq
-  · simp only [List.mem_ofFn] at hp
-    rcases hp with ⟨i, hi⟩
-    rw [← hi]
-    exact h.p_pos i
-  · simp only [List.mem_ofFn] at hq
-    rcases hq with ⟨i, hi⟩
-    rw [← hi]
-    exact h.q_pos i
+  rcases List.mem_append.mp (cutTransformPWeights_mem P Q j ap hap) with hp | hq
+  · obtain ⟨i, hi⟩ := List.mem_ofFn.mp hp
+    exact hi ▸ h.p_pos i
+  · obtain ⟨i, hi⟩ := List.mem_ofFn.mp hq
+    exact hi ▸ h.q_pos i
 
 private theorem qWeights_polys_pos {m : ℕ} {P Q : Fin m → ℝ[X]}
     (h : OrderedCutCompatible P Q) (j : Fin m) :
@@ -251,7 +241,7 @@ private theorem qWeights_polys_pos {m : ℕ} {P Q : Fin m → ℝ[X]}
   · simp only [List.mem_ofFn] at hq
     rcases hq with ⟨i, hi⟩
     rw [← hi]
-    exact h.q_pos i
+    exact hi ▸ h.q_pos i
 
 private theorem exists_pos_pWeight {m : ℕ} (P Q : Fin m → ℝ[X])
     (j : Fin m) :

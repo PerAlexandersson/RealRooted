@@ -100,12 +100,9 @@ theorem pinching_difference_midpoint_natDegree
       ((X - C a) * (X - C b) * h -
         (X - C ((a + b) / 2)) ^ 2 * h).leadingCoeff < 0 := by
   rw [pinching_difference_midpoint]
-  have hba : 0 < b - a := sub_pos.mpr hab
-  have hpos : 0 < (b - a) ^ 2 / 4 := by positivity
-  have hc : -((b - a) ^ 2 / 4) < 0 := by linarith
+  have hc : -((b - a) ^ 2 / 4) < 0 := by linarith [pow_pos (sub_pos.mpr hab) 2]
   refine ⟨mul_ne_zero (C_ne_zero.mpr hc.ne) hh.ne_zero, natDegree_C_mul hc.ne, ?_⟩
-  rw [leadingCoeff_mul, leadingCoeff_C]
-  exact mul_neg_of_neg_of_pos hc hh
+  simpa [leadingCoeff_mul] using mul_neg_of_neg_of_pos hc hh
 
 /-- A root between two selected roots interlaces their quadratic factor. -/
 private theorem interlaces_linear_quadratic {a b μ : ℝ} (ha : a ≤ μ) (hb : μ ≤ b) :

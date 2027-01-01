@@ -346,14 +346,9 @@ theorem one_lt_col_of_mem_withoutFirstColumn
     ∀ a ∈ P, 1 < a.2 := by
   rw [mem_nonNestingPlacementsWithoutFirstColumn] at hP
   intro a ha
-  have ha_cell := hP.1.1 ha
-  rw [mem_ferrers_cells] at ha_cell
-  have hcol_ne : a.2 ≠ 1 := by
-    intro hcol
-    exact hP.2 a.1 (by
-      have ha_eq : (a.1, 1) = a := by ext <;> simp [hcol]
-      simpa [ha_eq] using ha)
-  exact lt_of_le_of_ne (Nat.succ_le_of_lt ha_cell.2.1) hcol_ne.symm
+  have ha_cell := mem_ferrers_cells.mp (hP.1.1 ha)
+  refine lt_of_le_of_ne (Nat.succ_le_of_lt ha_cell.2.1) fun hcol => hP.2 a.1 ?_
+  simpa [hcol] using ha
 
 /-- Deleting the first column identifies first-column-free placement slice
 with placements on `partitionSubOne lam`. -/

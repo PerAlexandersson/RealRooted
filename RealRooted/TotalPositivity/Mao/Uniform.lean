@@ -241,14 +241,10 @@ private lemma one_sub_X_mul_deriv_rootDeletionSum_one {n : ℕ} (r : Fin n → �
       Polynomial.C (2 : ℝ) * rootDeletionSum r 2 -
         Polynomial.C ((n : ℝ) - 1) * rootDeletionSum r 1 := by
   cases n with
-  | zero =>
-    rw [rootDeletionSum_of_gt r (by lia : 0 < 1),
-      rootDeletionSum_of_gt r (by lia : 0 < 2)]
-    simp
+  | zero => simp [rootDeletionSum_of_gt]
   | succ m =>
     have h := two_mul_rootDeletionSum_two_eq r
-    have hsub : ((m + 1 - 1 : ℕ) : ℝ) = ((m + 1 : ℕ) : ℝ) - 1 := by simp
-    rw [hsub] at h
+    simp only [Nat.add_sub_cancel, Nat.cast_succ, add_sub_cancel_right] at h ⊢
     linear_combination -h
 
 include hrec in

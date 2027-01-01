@@ -461,10 +461,7 @@ theorem pderiv_binaryRunHomogenizedSource_eq_sum
               (m - 1) *
             (MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr 1)) ^
               (n + 1 - m) := by
-  rw [binaryRunHomogenizedSource_eq_sum, map_sum]
-  apply Finset.sum_congr rfl; intro m hm
-  simp
-  ring
+  simp [binaryRunHomogenizedSource_eq_sum, mul_comm, mul_left_comm, mul_assoc]
 
 theorem degreeOf_binaryRunHomogenizedSource_source_zero_le
     {n : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤ n) (t : ℝ) :

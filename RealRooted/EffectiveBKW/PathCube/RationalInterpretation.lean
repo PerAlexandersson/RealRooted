@@ -114,15 +114,12 @@ theorem phaseAmplitude_eq {t b : ℝ} (hb : 0 < b) (hab : pairReal t b ^ 2 ≤ b
     phaseAmplitude t b =
       (transferNumeratorPolynomial t).eval (pairLambda t b)⁻¹ /
         cofactorValue t b (pairLambda t b)⁻¹ := by
-  have hbC : (b : ℂ) ≠ 0 := by exact_mod_cast hb.ne'
-  have hdC : (scalarD t b : ℂ) ≠ 0 := by exact_mod_cast (scalarD_pos (t := t) hb).ne'
   have hz : pairLambda t b ≠ 0 :=
     norm_pos_iff.mp (by rw [norm_pairLambda hab]; exact Real.sqrt_pos.mpr hb)
   unfold phaseAmplitude
   rw [amplitudeNumerator_eq hb hab, amplitudeDenominator_eq_reciprocal hb hab]
-  have hscale : (b * scalarD t b ^ 2 : ℝ) * pairLambda t b ^ 3 ≠ 0 := by
-    push_cast
-    exact mul_ne_zero (mul_ne_zero hbC (pow_ne_zero _ hdC)) (pow_ne_zero _ hz)
-  exact mul_div_mul_left _ _ hscale
+  exact mul_div_mul_left _ _ (mul_ne_zero
+    (by exact_mod_cast (mul_pos hb (pow_pos (scalarD_pos (t := t) hb) 2)).ne')
+    (pow_ne_zero _ hz))
 
 end RealRooted.EffectiveBKW.PathCube
