@@ -141,14 +141,10 @@ private theorem zigzagRootJSum_eval_nonneg (roots : List ℝ)
   induction roots with
   | nil => simp [zigzagRootJSum]
   | cons r roots ih =>
-    have hr := hroots r (by simp)
-    have htail : ∀ t ∈ roots, -1 < t ∧ t < 1 :=
-      fun t ht => hroots t (List.mem_cons_of_mem r ht)
-    have hrootsum := ih htail
-    simp only [zigzagRootJSum, eval_add, eval_mul, eval_C, eval_pow,
-      eval_sub, eval_X]
-    exact add_nonneg (mul_nonneg (by nlinarith [sq_nonneg r]) (sq_nonneg _))
-      (mul_nonneg (sq_nonneg _) hrootsum)
+    have h1 : 0 ≤ 1 - r ^ 2 := by nlinarith [hroots r (by simp)]
+    have h2 := ih fun t ht => hroots t (List.mem_cons_of_mem r ht)
+    simp only [zigzagRootJSum, eval_add, eval_mul, eval_C, eval_pow, eval_sub, eval_X]
+    positivity
 
 /-- Away from the roots, the same root-sum is strictly positive. -/
 private theorem zigzagRootJSum_eval_pos_of_eval_ne_zero (roots : List ℝ)

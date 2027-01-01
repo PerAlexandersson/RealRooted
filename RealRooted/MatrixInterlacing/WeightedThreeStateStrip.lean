@@ -121,16 +121,10 @@ theorem weightedThreeStateCharacteristicRoot_arg_mem {r v : ℝ}
     (hr : 0 < r) (hv : 0 < v) :
     0 < Complex.arg (1 + r / 2 + v * Complex.I) ∧
       Complex.arg (1 + r / 2 + v * Complex.I) < Real.pi / 2 := by
-  let z : ℂ := 1 + r / 2 + v * Complex.I
-  have hzre : 0 < z.re := by
-    dsimp [z]
-    norm_num
-    linarith
-  have hzim : 0 < z.im := by simpa [z] using hv
-  have hnonneg : 0 ≤ Complex.arg z := Complex.arg_nonneg_iff.mpr hzim.le
-  have hne : Complex.arg z ≠ 0 := by exact fun h => hzim.ne' (Complex.arg_eq_zero_iff.mp h).2
-  exact ⟨lt_of_le_of_ne hnonneg (Ne.symm hne),
-    Complex.arg_lt_pi_div_two_iff.mpr (Or.inl hzre)⟩
+  have hzim : 0 < (1 + r / 2 + v * Complex.I).im := by simpa using hv
+  refine ⟨lt_of_le_of_ne (Complex.arg_nonneg_iff.mpr hzim.le)
+    fun h => hzim.ne' (Complex.arg_eq_zero_iff.mp h.symm).2,
+    Complex.arg_lt_pi_div_two_iff.mpr (Or.inl (by simpa using (by positivity : 0 < 1 + r / 2)))⟩
 
 /-- The residue of the normalized row generating function at a characteristic
 root, as used in RealRooted issue #2089. -/
@@ -266,16 +260,8 @@ theorem weightedThreeStateCharacteristic_pow_add_three {rho s : ℝ} {lambda : �
     (hroot : weightedThreeStateCharacteristic rho s lambda = 0) (n : ℕ) :
     lambda ^ (n + 3) = 3 * lambda ^ (n + 2) +
       (-s - 3) * lambda ^ (n + 1) + (1 - (rho - 1) * s) * lambda ^ n := by
-  have hcubic :
-      lambda ^ 3 = 3 * lambda ^ 2 + (-s - 3) * lambda +
-        (1 - (rho - 1) * s) := by
-    rw [weightedThreeStateCharacteristic] at hroot
-    linear_combination hroot
-  calc
-    lambda ^ (n + 3) = lambda ^ n * lambda ^ 3 := by ring
-    _ = lambda ^ n * (3 * lambda ^ 2 + (-s - 3) * lambda +
-        (1 - (rho - 1) * s)) := by rw [hcubic]
-    _ = _ := by ring
+  rw [weightedThreeStateCharacteristic] at hroot
+  linear_combination lambda ^ n * hroot
 
 /-- The three-mode expression satisfies the normalized row recurrence. -/
 theorem weightedThreeStateExpansion_add_three {rho e r s v : ℝ}
@@ -413,10 +399,7 @@ theorem weightedThreeStateAmplitude_gap_pos {r v e k : ℝ}
         (1 + 9 * r ^ 2 / (4 * v ^ 2)) := by
   rw [weightedThreeStateAmplitude_gap_eq hr hv hk hvk,
     weightedThreeStateAmplitude_gap_closedForm hk]
-  have hfirst : 0 < 2 - 3 * e := by nlinarith
-  have hsecond : 0 ≤ 1 - 2 * e := by nlinarith
-  have hsum : 0 < (2 - 3 * e) + k * (1 - 2 * e) := by positivity
-  exact div_pos (mul_pos (mul_pos (by norm_num) hk) hsum) (by positivity)
+  exact div_pos (by nlinarith [mul_pos hk hk]) (by positivity)
 
 /-- The real mode is strictly dominated by the complex pair for every
 positive row index. -/

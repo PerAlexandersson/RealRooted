@@ -94,15 +94,12 @@ theorem weights_isPF (u : List ℝ) (hu : ∀ a ∈ u, a ∈ Set.Icc (0 : ℝ) 1
   induction u with
   | nil => simpa using RealRooted.IsPFPolynomial.one
   | cons a u ih =>
-    rw [weights_cons]
-    have ha := hu a (by simp)
+    obtain ⟨ha0, ha1⟩ := hu a (by simp)
     refine RealRooted.IsPFPolynomial.mul ?_ (ih fun b hb => hu b (by simp [hb]))
-    by_cases h0 : a = 0
-    · simp [h0, RealRooted.IsPFPolynomial.one]
-    · have h := RealRooted.IsPFPolynomial.C_mul_X_add_C_sub_C
-        (a := a) (d := 1 - a) (u := 0) (lt_of_le_of_ne ha.1 (Ne.symm h0))
-        (sub_nonneg.mpr ha.2) le_rfl
-      simpa [add_comm] using h
+    rcases ha0.eq_or_lt with rfl | h0
+    · simp [RealRooted.IsPFPolynomial.one]
+    · simpa [add_comm] using RealRooted.IsPFPolynomial.C_mul_X_add_C_sub_C
+        (u := 0) h0 (sub_nonneg.mpr ha1) le_rfl
 
 /-- The endpoint weights are nonnegative (`e:bern`). -/
 theorem weights_nonneg (u : List ℝ) (hu : ∀ a ∈ u, a ∈ Set.Icc (0 : ℝ) 1)

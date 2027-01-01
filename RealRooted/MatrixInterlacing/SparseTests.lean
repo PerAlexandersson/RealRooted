@@ -93,16 +93,11 @@ lemma zipWith_mul_oneSupportSeq_sum_eq_get
     (row : List ℝ[X]) (i : Fin row.length) :
     ((row.zipWith (· * ·) (oneSupportSeq row.length i)).sum) = row.get i := by
   induction row with
-  | nil =>
-      grind
+  | nil => exact i.elim0
   | cons a row ih =>
-      cases i using Fin.cases with
-      | zero =>
-          simp [oneSupportSeq, List.ofFn_succ, zipWith_mul_replicate_zero_sum_eq_zero]
-      | succ i =>
-          have hne : ¬ ((0 : Fin (row.length + 1)) = i.succ) :=
-            fun h => Fin.succ_ne_zero i h.symm
-          simpa [oneSupportSeq, List.ofFn_succ, hne] using ih i
+      refine Fin.cases ?_ (fun i ↦ ?_) i
+      · simp [oneSupportSeq, List.ofFn_succ, zipWith_mul_replicate_zero_sum_eq_zero]
+      · simpa [oneSupportSeq, List.ofFn_succ, (Fin.succ_ne_zero i).symm] using ih i
 
 lemma zipWith_mul_oneSupportSeq_sum_eq_get_of_length
     (row : List ℝ[X]) (hrow_len : row.length = n) (i : Fin n) :

@@ -159,16 +159,13 @@ theorem weightedThreeStateRow_hasNonnegCoeffs_halfHeight
     {a b c eta : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hc : 0 < c)
     (heta : eta ≤ a / 2) (n : ℕ) :
     HasNonnegCoeffs (weightedThreeStateRow a b c eta n) := by
-  have hrho : 0 ≤ b / (a * c) := div_nonneg hb (mul_nonneg ha.le hc.le)
-  have he : eta / a ≤ 1 / 2 := by
-    rw [div_le_iff₀ ha]
-    nlinarith
+  have hrho : 0 ≤ b / (a * c) := by positivity
+  have he : eta / a ≤ 1 / 2 := (div_le_iff₀ ha).2 (by linarith)
   rw [weightedThreeStateRow_eq_strip_comp ha.ne' hc.ne' n]
   intro k
   rw [coeff_C_mul, comp_C_mul_X_coeff]
-  exact mul_nonneg (pow_nonneg hc.le n)
-    (mul_nonneg ((weightedStripRow_hasNonnegCoeffs hrho he n) k)
-      (pow_nonneg (div_nonneg ha.le (sq_nonneg c)) k))
+  have := weightedStripRow_hasNonnegCoeffs hrho he n k
+  positivity
 
 /-- Physical rows in the half-height strip have degree `n / 2`. -/
 theorem weightedThreeStateRow_natDegree_halfHeight

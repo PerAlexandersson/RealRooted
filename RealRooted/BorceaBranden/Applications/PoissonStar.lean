@@ -210,18 +210,8 @@ theorem v_star_z {R : Type*} [CommSemiring R] :
 /-- The second degree-one regression: `z star v = zv + z`. -/
 theorem z_star_v {R : Type*} [CommSemiring R] :
     star (z : MvPolynomial Bool R) v = z * v + z := by
-  have hzv : zvMonomial 1 1 (1 : R) = z * v := by
-    rw [zvMonomial]
-    change MvPolynomial.monomial _ 1 =
-      MvPolynomial.monomial (Finsupp.single false 1) 1 *
-        MvPolynomial.monomial (Finsupp.single true 1) 1
-    rw [MvPolynomial.monomial_mul_monomial, one_mul]
   rw [← zvMonomial_z, ← zvMonomial_v, star_zvMonomial]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
-    Nat.choose_zero_right, Nat.descFactorial_zero, Nat.cast_one, one_mul,
-    Nat.choose_one_right, Nat.descFactorial_one, add_zero, Nat.sub_zero,
-    Nat.sub_self, zvMonomial_z, zvMonomial_v]
-  rw [hzv]
+  simp [Finset.sum_range_succ, zvMonomial, add_comm]
 
 private def mulLinear {R : Type*} [CommSemiring R]
     (P : MvPolynomial Bool R) : Module.End R (MvPolynomial Bool R) where

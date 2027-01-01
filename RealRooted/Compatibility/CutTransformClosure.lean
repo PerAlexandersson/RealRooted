@@ -116,13 +116,7 @@ theorem weightedSum_cutTransformQWeights {m : ℕ}
     weightedSum_ofFn]
   unfold cutTransformQ cutPrefix cutStrictSuffix
   rw [Finset.mul_sum]
-  congr 1
-  · apply Fintype.sum_congr
-    intro i
-    by_cases hij : i ≤ j <;> simp [hij]
-  · apply Fintype.sum_congr
-    intro i
-    by_cases hji : j < i <;> simp [hji]
+  congr 1 <;> exact Fintype.sum_congr _ _ fun i => by split_ifs <;> simp [*]
 
 private theorem weightedList_snd_mem {m : ℕ} {A B : Fin m → ℝ[X]}
     {w₁ w₂ : Fin m → ℝ} {ap : ℝ × ℝ[X]}
