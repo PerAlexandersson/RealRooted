@@ -2,13 +2,12 @@ module
 
 import RealRooted.IntervalPreservers.ProperTargetTheorem
 public import RealRooted.IntervalPreservers.Sharpness
-import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots
 
 /-!
 # Closed proper targets in coefficient space
 
-The root-limit argument needs closedness, not compactness. Combining it
-with the proper-target theorem extends the closure criterion used by
+The root-limit argument of `AdmissibleClosed` needs closedness, not compactness.
+Combining it with the proper-target theorem extends the closure criterion used by
 `cor:rayMinimal`.
 -/
 
@@ -20,54 +19,6 @@ namespace RealRooted.IntervalPreservers
 noncomputable section
 
 public section
-
-/-- Bounded-degree coefficient limits retain admissibility in any closed
-real target, allowing degree loss (`thm:ray`, `cor:rayMinimal`). -/
-theorem Admissible.of_tendsto_coeff_closed (J : Set ℝ) (hJ : IsClosed J)
-    (P : ℕ → ℂ[X]) (p : ℂ[X]) (D : ℕ)
-    (hdeg : ∀ k, (P k).natDegree ≤ D) (hpdeg : p.natDegree ≤ D)
-    (hadm : ∀ k, Admissible J (P k))
-    (hlim : ∀ j, Tendsto (fun k => (P k).coeff j) atTop (𝓝 (p.coeff j))) :
-    Admissible J p := by
-  by_cases hp : p = 0
-  · exact Or.inl hp
-  right
-  have heval (z : ℂ) : Tendsto (fun k => (P k).eval z) atTop (𝓝 (p.eval z)) := by
-    have hexpand {q : ℂ[X]} (hq : q.natDegree ≤ D) :=
-      eval_eq_sum_range' (Nat.lt_succ_of_le hq) z
-    simp_rw [hexpand hpdeg, fun k => hexpand (hdeg k)]
-    exact tendsto_finsetSum _ (fun j _ => (hlim j).mul_const _)
-  refine fun z hz => roots_mem_of_tendsto_eval_of_natDegree_le
-    (Complex.isUniformEmbedding_ofReal.isClosedEmbedding.isClosedMap J hJ) hdeg
-    (fun k z hz => (hadm k |>.resolve_left (mem_roots'.mp hz).1) z (mem_roots'.mp hz).2)
-    heval z ((mem_roots hp).mpr hz)
-
-/-- Admissibility on the coefficient closure for a closed target
-(`cor:rayMinimal`). -/
-theorem admissible_on_coefficient_closure_closed (n : ℕ) (J : Set ℝ) (hJ : IsClosed J)
-    (T : degreeLT ℂ (n + 1) →ₗ[ℂ] ℂ[X]) (A : Set (degreeLT ℂ (n + 1)))
-    (hA : ∀ p ∈ A, Admissible J (T p)) (p : degreeLT ℂ (n + 1))
-    (hp : (degreeLTEquiv ℂ (n + 1)) p ∈ closure ((degreeLTEquiv ℂ (n + 1)) '' A)) :
-    Admissible J (T p) := by
-  classical
-  obtain ⟨a, ha, halim⟩ := mem_closure_iff_seq_limit.mp hp
-  have haA (k : ℕ) : (degreeLTEquiv ℂ (n + 1)).symm (a k) ∈ A := by
-    obtain ⟨q, hq, heq⟩ := ha k
-    simpa [← heq] using hq
-  let P (k : ℕ) := T ((degreeLTEquiv ℂ (n + 1)).symm (a k))
-  let D := (Finset.univ : Finset (Fin (n + 1))).sup
-    (fun j => (T (endpointBasis n j)).natDegree)
-  have hbound (q : degreeLT ℂ (n + 1)) : (T q).natDegree ≤ D := map_natDegree_le n T q
-  have hcoeff (l : ℕ) : Tendsto (fun k => (P k).coeff l) atTop (𝓝 ((T p).coeff l)) := by
-    let ψ : (Fin (n + 1) → ℂ) →ₗ[ℂ] ℂ :=
-      (lcoeff ℂ l ∘ₗ T) ∘ₗ (degreeLTEquiv ℂ (n + 1)).symm.toLinearMap
-    have hψ : Continuous ψ := by
-      rw [show (ψ : (Fin (n + 1) → ℂ) → ℂ) = fun x =>
-        ∑ j, x j • ψ fun i => if j = i then 1 else 0 from funext ψ.pi_apply_eq_sum_univ]
-      fun_prop
-    simpa [ψ, P, Function.comp_def] using (hψ.tendsto _).comp halim
-  exact Admissible.of_tendsto_coeff_closed J hJ P (T p) D (fun k => hbound _) (hbound p)
-    (fun k => hA _ (haA k)) hcoeff
 
 /-- The closure criterion for every closed proper real target
 (`thm:minimal`, used by `cor:rayMinimal`). -/

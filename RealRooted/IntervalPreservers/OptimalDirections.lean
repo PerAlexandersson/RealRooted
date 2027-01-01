@@ -8,7 +8,10 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 /-!
 # Injectivity at an extremal input
 
-We implement the two opposite perturbations in `t:main`, §3.
+We implement the two opposite perturbations in `t:main`, §3. The argument is
+carried out once for a real-linear operator with complex outputs and a real
+objective (`ComplexOptimalInput`, `lem:moveZero`); the real slice `OptimalInput`
+is the special case of a complexified real operator and one output coefficient.
 -/
 
 open Polynomial Set RealRooted Filter
@@ -61,6 +64,33 @@ theorem optimalInput_of_tuple {n d : ℕ} (S : ℝ[X] →ₗ[ℝ] ℝ[X])
     obtain ⟨w, rfl, hwi⟩ := exists_tupleInput n a har ha had
   exacts [hL w hwi haz, hQ w hwi haz hmass]
 
+/-- The two maxima on a complex output-zero slice (`lem:moveZero`). The real
+slice `OptimalInput` is the case of a complexified real operator and one output
+coefficient (`OptimalInput.toComplex`). -/
+@[expose] def ComplexOptimalInput (n : ℕ) (U : ℝ[X] →ₗ[ℝ] ℂ[X])
+    (L : ℝ[X] →ₗ[ℝ] ℝ) (p : ℝ[X]) (z : ℂ) : Prop :=
+  (∀ a : ℝ[X], a.Monic → a.natDegree = n → IsRealRootedIn (Icc (0 : ℝ) 1) a →
+    (U a).IsRoot z → L a ≤ L p) ∧
+  ∀ a : ℝ[X], a.Monic → a.natDegree = n → IsRealRootedIn (Icc (0 : ℝ) 1) a →
+    (U a).IsRoot z → L a = L p → coefficientSquares n a ≤ coefficientSquares n p
+
+/-- A real optimal input is a complex optimal input for the complexified operator
+and the objective `(S a).coeff d` (`t:main`). -/
+theorem OptimalInput.toComplex {n d : ℕ} {S : ℝ[X] →ₗ[ℝ] ℝ[X]} {p : ℝ[X]} {z : ℂ}
+    (hopt : OptimalInput n d S p z) :
+    ComplexOptimalInput n (complexify ∘ₗ S) (lcoeff ℝ d ∘ₗ S) p z :=
+  hopt
+
+/-- Evaluation on the lower-degree factor is real linear (`lem:moveZero`). -/
+@[expose] def complexFactorEvaluation (U : ℝ[X] →ₗ[ℝ] ℂ[X]) (q : ℝ[X]) (z : ℂ) (r : ℕ) :
+    degreeLT ℝ r →ₗ[ℝ] ℂ where
+  toFun h := (U (q * h.val)).eval z
+  map_add' a b := by simp [mul_add]
+  map_smul' c h := by
+    change (U (q * (c • h.val))).eval z = c • _
+    rw [mul_smul_comm, U.map_smul]
+    simp
+
 /-- Evaluation on the lower-degree factor is real linear (`t:main`). -/
 @[expose] def factorEvaluation (S : ℝ[X] →ₗ[ℝ] ℝ[X]) (q : ℝ[X]) (z : ℂ) (r : ℕ) :
     degreeLT ℝ r →ₗ[ℝ] ℂ where
@@ -72,19 +102,19 @@ theorem optimalInput_of_tuple {n d : ℕ} (S : ℝ[X] →ₗ[ℝ] ℝ[X])
     simp [complexify]
 
 /-- The extremal input has no nonzero lower-degree direction killed by
-output evaluation (`t:main`, AlexanderssonFormalizations issue 284). -/
-theorem OptimalInput.factorEvaluation_injective {n d : ℕ}
-    {S : ℝ[X] →ₗ[ℝ] ℝ[X]} {p q g : ℝ[X]} {z : ℂ}
-    (hopt : OptimalInput n d S p z) (hpdeg : p.natDegree = n)
-    (hroot : (complexify (S p)).IsRoot z) (heq : p = q * g)
+output evaluation (`lem:moveZero`). -/
+theorem ComplexOptimalInput.complexFactorEvaluation_injective {n : ℕ}
+    {U : ℝ[X] →ₗ[ℝ] ℂ[X]} {p q g : ℝ[X]} {z : ℂ}
+    {L : ℝ[X] →ₗ[ℝ] ℝ} (hopt : ComplexOptimalInput n U L p z) (hpdeg : p.natDegree = n)
+    (hroot : (U p).IsRoot z) (heq : p = q * g)
     (hqm : q.Monic) (hqr : IsRealRootedIn (Icc (0 : ℝ) 1) q)
     (hgm : g.Monic) (hgr : IsRealRootedIn (Ioo (0 : ℝ) 1) g)
     (hgs : HasSimpleRoots g) :
-    Function.Injective (factorEvaluation S q z g.natDegree) := by
+    Function.Injective (complexFactorEvaluation U q z g.natDegree) := by
   intro a b hab
   apply sub_eq_zero.mp
   suffices ∀ h : degreeLT ℝ g.natDegree,
-      factorEvaluation S q z g.natDegree h = 0 → h = 0 by
+      complexFactorEvaluation U q z g.natDegree h = 0 → h = 0 by
     apply this (a - b)
     rw [map_sub, hab, sub_self]
   intro h hh
@@ -104,12 +134,12 @@ theorem OptimalInput.factorEvaluation_injective {n d : ℕ}
   let H := q * h.val
   have hform (t : ℝ) : q * (g + t • h.val) = p + t • H := by
     rw [heq, mul_add, mul_smul_comm]
-  have hroot' (t : ℝ) : (complexify (S (p + t • H))).IsRoot z := by
-    change (complexify (S (p + t • H))).eval z = 0
-    change (complexify (S (q * h.val))).eval z = 0 at hh
-    rw [S.map_add, S.map_smul, complexify.map_add, complexify.map_smul,
+  have hroot' (t : ℝ) : (U (p + t • H)).IsRoot z := by
+    change (U (p + t • H)).eval z = 0
+    change (U (q * h.val)).eval z = 0 at hh
+    rw [U.map_add, U.map_smul,
       Polynomial.eval_add, Polynomial.eval_smul]
-    change (complexify (S p)).eval z + t • (complexify (S (q * h.val))).eval z = 0
+    change (U p).eval z + t • (U (q * h.val)).eval z = 0
     rw [hroot, hh, smul_zero, add_zero]
   have hdegree : q.natDegree + g.natDegree = n := by
     rw [← natDegree_mul hqm.ne_zero hgm.ne_zero, ← heq, hpdeg]
@@ -125,11 +155,10 @@ theorem OptimalInput.factorEvaluation_injective {n d : ℕ}
   have hm := hdata (-ε) hem
   have hLp := hopt.1 _ hp.1 hp.2.1 hp.2.2 (hroot' ε)
   have hLm := hopt.1 _ hm.1 hm.2.1 hm.2.2 (hroot' (-ε))
-  have hmass : (S H).coeff d = 0 := by
-    simp only [map_add, map_smul, coeff_add, AddMonoidAlgebra.coeff_smul_apply,
-      smul_eq_mul] at hLp hLm
+  have hmass : L H = 0 := by
+    simp only [map_add, map_smul, smul_eq_mul] at hLp hLm
     nlinarith
-  have hmass' (t : ℝ) : (S (p + t • H)).coeff d = (S p).coeff d := by
+  have hmass' (t : ℝ) : L (p + t • H) = L p := by
     simp [hmass]
   have hQp := hopt.2 _ hp.1 hp.2.1 hp.2.2 (hroot' ε) (hmass' ε)
   have hQm := hopt.2 _ hm.1 hm.2.1 hm.2.2 (hroot' (-ε)) (hmass' (-ε))
@@ -140,6 +169,32 @@ theorem OptimalInput.factorEvaluation_injective {n d : ℕ}
   exact (hhval ((mul_eq_zero.mp hHzero).resolve_left hqm.ne_zero)).elim
 
 /-- Real dimension bounds the number of distinct interior roots of an
+extremal input by two (`lem:moveZero`). -/
+theorem ComplexOptimalInput.interior_degree_le_two {n : ℕ}
+    {U : ℝ[X] →ₗ[ℝ] ℂ[X]} {p q g : ℝ[X]} {z : ℂ}
+    {L : ℝ[X] →ₗ[ℝ] ℝ} (hopt : ComplexOptimalInput n U L p z) (hpdeg : p.natDegree = n)
+    (hroot : (U p).IsRoot z) (heq : p = q * g)
+    (hqm : q.Monic) (hqr : IsRealRootedIn (Icc (0 : ℝ) 1) q)
+    (hgm : g.Monic) (hgr : IsRealRootedIn (Ioo (0 : ℝ) 1) g)
+    (hgs : HasSimpleRoots g) : g.natDegree ≤ 2 := by
+  have hinj := hopt.complexFactorEvaluation_injective hpdeg hroot heq hqm hqr hgm hgr hgs
+  have hd := LinearMap.finrank_le_finrank_of_injective hinj
+  simpa only [Module.finrank_eq_card_basis (degreeLT.basis ℝ g.natDegree),
+    Fintype.card_fin, Complex.finrank_real_complex] using hd
+
+/-- The extremal input has no nonzero lower-degree direction killed by
+output evaluation (`t:main`, AlexanderssonFormalizations issue 284). -/
+theorem OptimalInput.factorEvaluation_injective {n d : ℕ}
+    {S : ℝ[X] →ₗ[ℝ] ℝ[X]} {p q g : ℝ[X]} {z : ℂ}
+    (hopt : OptimalInput n d S p z) (hpdeg : p.natDegree = n)
+    (hroot : (complexify (S p)).IsRoot z) (heq : p = q * g)
+    (hqm : q.Monic) (hqr : IsRealRootedIn (Icc (0 : ℝ) 1) q)
+    (hgm : g.Monic) (hgr : IsRealRootedIn (Ioo (0 : ℝ) 1) g)
+    (hgs : HasSimpleRoots g) :
+    Function.Injective (factorEvaluation S q z g.natDegree) :=
+  hopt.toComplex.complexFactorEvaluation_injective hpdeg hroot heq hqm hqr hgm hgr hgs
+
+/-- Real dimension bounds the number of distinct interior roots of an
 extremal input by two (`t:main`). -/
 theorem OptimalInput.interior_degree_le_two {n d : ℕ}
     {S : ℝ[X] →ₗ[ℝ] ℝ[X]} {p q g : ℝ[X]} {z : ℂ}
@@ -147,11 +202,8 @@ theorem OptimalInput.interior_degree_le_two {n d : ℕ}
     (hroot : (complexify (S p)).IsRoot z) (heq : p = q * g)
     (hqm : q.Monic) (hqr : IsRealRootedIn (Icc (0 : ℝ) 1) q)
     (hgm : g.Monic) (hgr : IsRealRootedIn (Ioo (0 : ℝ) 1) g)
-    (hgs : HasSimpleRoots g) : g.natDegree ≤ 2 := by
-  have hinj := hopt.factorEvaluation_injective hpdeg hroot heq hqm hqr hgm hgr hgs
-  have hd := LinearMap.finrank_le_finrank_of_injective hinj
-  simpa only [Module.finrank_eq_card_basis (degreeLT.basis ℝ g.natDegree),
-    Fintype.card_fin, Complex.finrank_real_complex] using hd
+    (hgs : HasSimpleRoots g) : g.natDegree ≤ 2 :=
+  hopt.toComplex.interior_degree_le_two hpdeg hroot heq hqm hqr hgm hgr hgs
 
 end
 

@@ -34,15 +34,11 @@ theorem complexAdmissible_real_iff (J : Set ℝ) (p : ℂ[X]) :
 /-- Nonzero scalar removal for arbitrary complex targets (`cor:twoValues`). -/
 theorem ComplexAdmissible.smul {J : Set ℂ} {p : ℂ[X]} (hp : ComplexAdmissible J p) (c : ℂ) :
     ComplexAdmissible J (c • p) := by
-  by_cases hc : c = 0
-  · exact Or.inl (by simp [hc])
-  rcases hp with hz | hr
-  · exact Or.inl (by simp [hz])
-  right
-  intro z hz
-  apply hr z
-  have he : c * p.eval z = 0 := by simpa only [IsRoot.def, eval_smul, smul_eq_mul] using hz
-  exact (mul_eq_zero.mp he).resolve_left hc
+  rcases eq_or_ne c 0 with rfl | hc
+  · exact Or.inl (zero_smul _ _)
+  rcases hp with rfl | hp
+  · exact Or.inl (smul_zero _)
+  · exact Or.inr fun z hz => hp z (by simpa [Polynomial.IsRoot, eval_smul, hc] using hz)
 
 /-- Exact-degree preservation for an arbitrary complex target
 (`cor:twoValues`). -/

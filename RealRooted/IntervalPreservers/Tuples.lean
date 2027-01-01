@@ -75,19 +75,24 @@ theorem continuous_tupleWeights_coeff (n k : ℕ) :
       split_ifs <;> fun_prop) k
   simpa [tupleWeights, weights, List.map_ofFn, List.prod_ofFn] using h
 
-/-- Finite-dimensionality makes each output coefficient continuous in the root
-tuple for an arbitrary linear operator (`l:kernel`, `t:main`). -/
-theorem continuous_map_tupleInput_coeff (n k : ℕ) (S : ℝ[X] →ₗ[ℝ] ℝ[X]) :
-    Continuous (fun u : Fin n → ℝ => (S (tupleInput u)).coeff k) := by
-  have heq (u : Fin n → ℝ) : S (tupleInput u) =
-      ∑ j ∈ range (n + 1), (tupleInput u).coeff j • S (X ^ j) := by
+/-- Bounded input degree makes every real-linear image of the root-tuple input continuous
+in the root tuple, for any topological real vector space of outputs (`l:kernel`, `t:main`). -/
+theorem continuous_linearMap_tupleInput (n : ℕ) {M : Type*} [AddCommGroup M] [Module ℝ M]
+    [TopologicalSpace M] [ContinuousAdd M] [ContinuousSMul ℝ M] (f : ℝ[X] →ₗ[ℝ] M) :
+    Continuous (fun u : Fin n → ℝ => f (tupleInput u)) := by
+  have heq (u : Fin n → ℝ) : f (tupleInput u) =
+      ∑ j ∈ range (n + 1), (tupleInput u).coeff j • f (X ^ j) := by
     conv_lhs => rw [(tupleInput u).as_sum_range_C_mul_X_pow'
       (by simp : (tupleInput u).natDegree < n + 1)]
     simp only [← smul_eq_C_mul, map_sum, map_smul]
-  simp_rw [heq, finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
-  apply continuous_finsetSum
-  intro j _
-  exact (continuous_tupleInput_coeff n j).mul continuous_const
+  simp_rw [heq]
+  exact continuous_finsetSum _ fun j _ => (continuous_tupleInput_coeff n j).smul continuous_const
+
+/-- Finite-dimensionality makes each output coefficient continuous in the root
+tuple for an arbitrary linear operator (`l:kernel`, `t:main`). -/
+theorem continuous_map_tupleInput_coeff (n k : ℕ) (S : ℝ[X] →ₗ[ℝ] ℝ[X]) :
+    Continuous (fun u : Fin n → ℝ => (S (tupleInput u)).coeff k) :=
+  continuous_linearMap_tupleInput n (lcoeff ℝ k ∘ₗ S)
 
 /-- The root parameter cube is compact, including degree zero (`l:kernel`). -/
 theorem isCompact_rootCube (n : ℕ) :

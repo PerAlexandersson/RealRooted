@@ -49,24 +49,27 @@ theorem preservesExactDegree_of_tests (n : ℕ) (J : Set ℝ) (hJ : IsCompact J)
     exact (admissible_complexify_iff J (S q)).mpr (hnorm.exact_degree J hrealtests q hqr hqm hqdeg)
   simpa only [smul_smul, inv_mul_cancel₀ hs, one_smul] using hadm.smul s⁻¹
 
+/-- Preservation of all monic interval-rooted inputs implies the tests, for any
+target (`t:main`, implication 1 → 2). -/
+theorem PreservesExactDegree.passesTests {n : ℕ} {J : Set ℝ}
+    {T : degreeLT ℂ (n + 1) →ₗ[ℂ] ℂ[X]} (h : PreservesExactDegree n J T) :
+    PassesTests n J (extend n T) := by
+  intro i j m hsum t ht
+  let p : degreeLT ℂ (n + 1) := ⟨X ^ i * (X - 1) ^ j * (X - C (t : ℂ)) ^ m,
+    mem_degreeLT.2 (degree_le_natDegree.trans_lt (by rw [test_natDegree, hsum]; norm_cast; lia))⟩
+  rw [← show p.val = X ^ i * (X - 1) ^ j * (X - C (t : ℂ)) ^ m from rfl, extend_coe]
+  apply h p (test_monic i j m (t : ℂ)) ((test_natDegree i j m (t : ℂ)).trans hsum)
+  simpa [complexify, p] using ((admissible_complexify_iff _ _).mpr
+    (Or.inr (real_test_rooted i j m t ht))).resolve_left
+    (by simpa [complexify] using (test_monic i j m (t : ℂ)).ne_zero)
+
 /-- Theorem 1.1 (`t:main`): for any complex-linear bounded-input operator,
 the one-parameter exact-degree tests are equivalent to preservation on
 all monic interval-rooted inputs. Zero outputs and constants are allowed. -/
 theorem complex_theorem_1_1 (n : ℕ) (J : Set ℝ) (hJ : IsCompact J)
     (T : degreeLT ℂ (n + 1) →ₗ[ℂ] ℂ[X]) :
-    PreservesExactDegree n J T ↔ PassesTests n J (extend n T) := by
-  refine ⟨fun h i j m hsum t ht => ?_, preservesExactDegree_of_tests n J hJ T⟩
-  let p : degreeLT ℂ (n + 1) := ⟨X ^ i * (X - 1) ^ j * (X - C (t : ℂ)) ^ m,
-    mem_degreeLT.2 (degree_le_natDegree.trans_lt (by rw [test_natDegree, hsum]; norm_cast; lia))⟩
-  rw [← show p.val = X ^ i * (X - 1) ^ j * (X - C (t : ℂ)) ^ m from rfl, extend_coe]
-  apply h p (test_monic i j m (t : ℂ)) ((test_natDegree i j m (t : ℂ)).trans hsum)
-  have hr : IsRealRootedIn (Icc (0 : ℝ) 1)
-      (X ^ i * (X - 1) ^ j * (X - C t) ^ m) := by
-    have h0 := (IsRealRootedIn.X_sub_C (S := Icc (0 : ℝ) 1) (r := 0) (by simp)).pow i
-    have h1 := (IsRealRootedIn.X_sub_C (S := Icc (0 : ℝ) 1) (r := 1) (by simp)).pow j
-    simpa using (h0.mul h1).mul ((IsRealRootedIn.X_sub_C ht).pow m)
-  simpa [complexify, p] using ((admissible_complexify_iff _ _).mpr (Or.inr hr)).resolve_left
-    (by simpa [complexify] using (test_monic i j m (t : ℂ)).ne_zero)
+    PreservesExactDegree n J T ↔ PassesTests n J (extend n T) :=
+  ⟨PreservesExactDegree.passesTests, preservesExactDegree_of_tests n J hJ T⟩
 
 end
 

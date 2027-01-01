@@ -28,12 +28,9 @@ and supported on the source segment (`thm:interval`). -/
 theorem segmentTest_data (i j m : ℕ) (a b t : ℝ) (hab : a ≤ b) (ht : t ∈ Icc a b) :
     let p : ℂ[X] := (X - C (a : ℂ)) ^ i * (X - C (b : ℂ)) ^ j * (X - C (t : ℂ)) ^ m
     p.Monic ∧ p.natDegree = i + j + m ∧ Admissible (Icc a b) p := by
-  dsimp only
-  have hr := (((IsRealRootedIn.X_sub_C (S := Icc a b) (r := a) ⟨le_rfl, hab⟩).pow i).mul
-    ((IsRealRootedIn.X_sub_C (S := Icc a b) (r := b) ⟨hab, le_rfl⟩).pow j)).mul
-    ((IsRealRootedIn.X_sub_C ht).pow m)
-  refine ⟨by monicity!, by simp [natDegree_mul, X_sub_C_ne_zero], ?_⟩
-  simpa [complexify] using (admissible_complexify_iff (Icc a b) _).mpr (Or.inr hr)
+  refine ⟨segmentTest_monic .., segmentTest_natDegree .., ?_⟩
+  simpa [complexify] using (admissible_complexify_iff (Icc a b) _).mpr
+    (Or.inr (real_segmentTest_rooted i j m a b t hab ht))
 
 /-- Theorem 1.1 on `[a,b]`, allowing arbitrary nonzero complex input
 scalars and every proper real target. Degree zero and zero outputs are

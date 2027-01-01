@@ -24,19 +24,9 @@ without a real-rank or column-positivity assumption (`thm:interval`). -/
 theorem real_exact_degree_of_tests_proper (n : ℕ) (J : Set ℝ) (hJ : J ≠ Set.univ)
     (T : ℝ[X] →ₗ[ℝ] ℝ[X]) (htest : PassesRealTests n J T)
     (p : ℝ[X]) (hrooted : IsRealRootedIn (Icc (0 : ℝ) 1) p) (hmonic : p.Monic)
-    (hdeg : p.natDegree = n) : T p = 0 ∨ IsRealRootedIn J (T p) := by
-  have hCtests : PassesTests n J (extend n (complexOperator n T)) := by
-    intro i j m hsum t ht
-    convert (admissible_complexify_iff J _).mpr (htest i j m hsum t ht) using 2
-    rw [← extend_complexOperator n T _ (by rw [test_natDegree, hsum])]
-    simp [complexify]
-  let p' : degreeLT ℝ (n + 1) := ⟨p, mem_degreeLT.2 (degree_le_natDegree.trans_lt
-    (by rw [hdeg]; norm_cast; lia))⟩
-  have h := (complex_theorem_1_1_proper n J hJ (complexOperator n T)).mpr hCtests
-    (complexifyBounded n p') (hmonic.map _) ((natDegree_map _).trans hdeg)
-    (((admissible_complexify_iff _ _).mpr (Or.inr hrooted)).resolve_left
-      (by simpa [complexify] using hmonic.ne_zero))
-  exact (admissible_complexify_iff J (T p)).mp (complexOperator_apply n T p' ▸ h)
+    (hdeg : p.natDegree = n) : T p = 0 ∨ IsRealRootedIn J (T p) :=
+  real_exact_degree_of_complex n J T (complex_theorem_1_1_proper n J hJ _).mpr htest p hrooted
+    hmonic hdeg
 
 /-- The public real-linear criterion in the exact requested
 `MapsRealRootedIn` shape (`thm:interval`, Alexandersson–Brändén–Shapiro Problem 1.1). -/
@@ -45,19 +35,8 @@ theorem mapsRealRootedIn_iff_tests_proper (T : ℝ[X] →ₗ[ℝ] ℝ[X]) (n : �
     MapsRealRootedIn T n (Icc 0 1) J ↔
       ∀ (i j m : ℕ), i + j + m ≤ n → ∀ t ∈ Icc (0 : ℝ) 1,
         let p := X ^ i * (X - 1) ^ j * (X - C t) ^ m
-        T p = 0 ∨ IsRealRootedIn J (T p) := by
-  refine ⟨fun h i j m hsum t ht => h _ (by rw [test_natDegree]; exact hsum) ?_,
-    fun h p _ hrooted => ?_⟩
-  · have h0 := (IsRealRootedIn.X_sub_C (S := Icc (0 : ℝ) 1) (r := 0) (by simp)).pow i
-    have h1 := (IsRealRootedIn.X_sub_C (S := Icc (0 : ℝ) 1) (r := 1) (by simp)).pow j
-    simpa using (h0.mul h1).mul ((IsRealRootedIn.X_sub_C ht).pow m)
-  · obtain ⟨u, hlen, hu, heq⟩ := exists_input_scaled _ p hrooted
-    have hout := real_exact_degree_of_tests_proper u.length J hJ T
-      (fun i j m hsum t ht => h i j m (by lia) t ht) (input u)
-      (input_rooted _ u hu) (input_monic u) (input_natDegree u)
-    rw [heq, map_smul, smul_eq_C_mul]
-    exact hout.imp (fun h0 => by simp [h0])
-      fun hr => hr.C_mul (leadingCoeff_ne_zero.mpr hrooted.ne_zero)
+        T p = 0 ∨ IsRealRootedIn J (T p) :=
+  mapsRealRootedIn_iff_tests_of_exact T n J fun k => real_exact_degree_of_tests_proper k J hJ T
 
 end
 
