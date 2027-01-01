@@ -25,9 +25,10 @@ interval.  For `P (n + 1) = A n * (P n)' + B n * P n` this propagates:
 * `eval_pos_of_roots_le`, `neg_one_pow_mul_eval_pos_of_roots_ge`: signs beyond the roots.
 * `derivativeRecurrence_roots_le_step`,
   `derivativeRecurrence_roots_ge_step`: one step of the window.
-* `derivativeRecurrence_interlaces_of_windows`,
+* `derivativeRecurrence_interlaces_of_endpoint_windows`,
+  `derivativeRecurrence_interlaces_of_windows`,
   `derivativeRecurrence_interlaces_of_window`: the induction for window
-  predicates that may depend on the row, or not.
+  predicates that may depend on the row and on the new interlacing, or not.
 * `derivativeRecurrence_interlaces_of_roots_mem_Icc`,
   `derivativeRecurrence_interlaces_of_roots_le`: the windows `[L, U]` and
   `(-∞, U]`; `derivativeRecurrence_interlaces_of_roots_mem_Icc_mono`: the windows
@@ -160,20 +161,20 @@ section Sequence
 
 variable {P A B : ℕ → ℝ[X]} {D₀ : ℕ}
 
-/-- Interlacing from root windows `W n` that may depend on the row: `A n ≤ 0` on `W n`, and
-the recurrence moves the roots of each row from `W n` into `W (n + 1)`. -/
-theorem derivativeRecurrence_interlaces_of_windows (W : ℕ → ℝ → Prop)
+/-- Interlacing for a derivative recurrence with a window callback that may use the
+newly proved interlacing relation before placing the next row in its window. -/
+theorem derivativeRecurrence_interlaces_of_endpoint_windows (W : ℕ → ℝ → Prop)
     (hrec : ∀ n, P (n + 1) = A n * (P n).derivative + B n * P n)
     (hdeg : ∀ n, (P n).natDegree = D₀ + n) (hpos : ∀ n, 0 < (P n).leadingCoeff)
     (hA : ∀ n x, W n x → (A n).eval x ≤ 0)
-    (hW : ∀ n, (P n).Splits → (∀ t ∈ (P n).roots, W n t) → ∀ t ∈ (P (n + 1)).roots,
-      W (n + 1) t)
+    (hW : ∀ n, (P n).Splits → (∀ t ∈ (P n).roots, W n t) →
+      Interlaces (P n) (P (n + 1)) → ∀ t ∈ (P (n + 1)).roots, W (n + 1) t)
     (h0 : (P 0).Splits) (hW0 : ∀ t ∈ (P 0).roots, W 0 t)
     (h01 : D₀ = 0 → Interlaces (P 0) (P 1)) :
     ∀ n, Interlaces (P n) (P (n + 1)) := by
-  have hroot : ∀ n, (∀ t ∈ (P n).roots, W n t) →
-      ∀ r, (P n).IsRoot r → (A n).eval r ≤ 0 :=
-    fun n hw r hr => hA n r (hw r ((mem_roots (leadingCoeff_ne_zero.mp (hpos n).ne')).mpr hr))
+  have hroot : ∀ n, (∀ t ∈ (P n).roots, W n t) → ∀ r, (P n).IsRoot r →
+      (A n).eval r ≤ 0 := fun n hw r hr => hA n r (hw r
+        ((mem_roots (leadingCoeff_ne_zero.mp (hpos n).ne')).mpr hr))
   have key : ∀ n, (P n).Splits ∧ (∀ t ∈ (P n).roots, W n t) ∧
       Interlaces (P n) (P (n + 1)) := by
     intro n
@@ -185,10 +186,24 @@ theorem derivativeRecurrence_interlaces_of_windows (W : ℕ → ℝ → Prop)
         · exact derivativeRecurrence_interlaces_step hrec hdeg hpos 0 (hroot 0 hW0) h0 (by lia)
     | succ n ih =>
         obtain ⟨hs, hw, hi⟩ := ih
-        have hw' := hW n hs hw
+        have hw' := hW n hs hw hi
         exact ⟨hi.1.2, hw', derivativeRecurrence_interlaces_step hrec hdeg hpos (n + 1)
           (hroot (n + 1) hw') hi.1.2 (by lia)⟩
   exact fun n => (key n).2.2
+
+/-- Interlacing from root windows `W n` that may depend on the row: `A n ≤ 0` on `W n`, and
+the recurrence moves the roots of each row from `W n` into `W (n + 1)`. -/
+theorem derivativeRecurrence_interlaces_of_windows (W : ℕ → ℝ → Prop)
+    (hrec : ∀ n, P (n + 1) = A n * (P n).derivative + B n * P n)
+    (hdeg : ∀ n, (P n).natDegree = D₀ + n) (hpos : ∀ n, 0 < (P n).leadingCoeff)
+    (hA : ∀ n x, W n x → (A n).eval x ≤ 0)
+    (hW : ∀ n, (P n).Splits → (∀ t ∈ (P n).roots, W n t) → ∀ t ∈ (P (n + 1)).roots,
+      W (n + 1) t)
+    (h0 : (P 0).Splits) (hW0 : ∀ t ∈ (P 0).roots, W 0 t)
+    (h01 : D₀ = 0 → Interlaces (P 0) (P 1)) :
+    ∀ n, Interlaces (P n) (P (n + 1)) :=
+  derivativeRecurrence_interlaces_of_endpoint_windows W hrec hdeg hpos hA
+    (fun n hs hw _ => hW n hs hw) h0 hW0 h01
 
 /-- Interlacing from a root window `W`: `A n ≤ 0` on `W`, and the recurrence keeps
 the roots of every row in `W`. -/

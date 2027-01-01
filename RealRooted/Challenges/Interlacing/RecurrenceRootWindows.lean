@@ -45,7 +45,7 @@ label = "Root intervals that widen with n"
 
 [[theorems]]
 name = "RealRooted.derivativeRecurrence_interlaces_of_endpoint_windows"
-module = "RealRooted.DerivativeRecurrence.EndpointWindow"
+module = "RealRooted.DerivativeRecurrence.RootWindow"
 label = "Interlacing when each new row has its roots in the next interval"
 
 [[theorems]]

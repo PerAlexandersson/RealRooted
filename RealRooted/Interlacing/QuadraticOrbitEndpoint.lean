@@ -604,22 +604,34 @@ private lemma edgeH_deriv_eq {ρ : ℝ} (hρ : 2 < ρ) (x : ℝ) :
   field_simp
   ring
 
-/-- The critical point `a = (ρ - κ w) / 2` and its critical value `τ = κ (w² - 1) / (4 w)`. -/
-private lemma radius_gt_two {ρ : ℝ} (hρ : 2 < ρ) :
-    0 < quadraticOrbitEndpoint ρ ∧
-      (∀ t, 0 ≤ t → t < (quadraticOrbitEndpoint ρ)⁻¹ →
-        Summable fun k => quadraticOrbitLimitMoment ρ k * t ^ k) ∧
-      ∀ t, (quadraticOrbitEndpoint ρ)⁻¹ < t →
-        ¬ Summable fun k => quadraticOrbitLimitMoment ρ k * t ^ k := by
-  obtain ⟨hκ, hκsq, hκρ⟩ := sqrt_facts hρ
+/-- **The first positive critical point of `φ = q H` on `[0, r₋)`.**  With `κ = √(ρ² - 4)`,
+`w = quadraticOrbitEdgeParam ρ` and `a = (ρ - κ w) / 2`: `φ' > 0` on `[0, a)`, `φ'(a) = 0`,
+`φ' < 0` on `(a, r₋)`, `φ a = 1 / b(ρ)` and `H(a) = 1 / (κ w)`.  The sign of
+`φ'(x) = (2 x - ρ) H(x) + 1 = 2 v (F w - F v)`, `v = (ρ - 2 x) / κ`, comes from `F` decreasing. -/
+private lemma critical_data {ρ : ℝ} (hρ : 2 < ρ) :
+    ∃ a, a = (ρ - √(ρ ^ 2 - 4) * quadraticOrbitEdgeParam ρ) / 2 ∧ 0 < a ∧
+      a < (ρ - √(ρ ^ 2 - 4)) / 2 ∧
+      (∀ x ∈ Ico 0 a, 0 < (2 * x - ρ) * edgeH ρ x + 1) ∧
+      (2 * a - ρ) * edgeH ρ a + 1 = 0 ∧
+      (∀ x ∈ Ioo a ((ρ - √(ρ ^ 2 - 4)) / 2), (2 * x - ρ) * edgeH ρ x + 1 < 0) ∧
+      phi ρ (edgeH ρ) a = (quadraticOrbitEndpoint ρ)⁻¹ ∧
+      edgeH ρ a = (√(ρ ^ 2 - 4) * quadraticOrbitEdgeParam ρ)⁻¹ := by
+  obtain ⟨hκ, -, -⟩ := sqrt_facts hρ
   obtain ⟨hw1, -⟩ := quadraticOrbitEdgeParam_spec hρ
   have hwρ := edgeParam_lt hρ
   have hFw := edgeF_edgeParam hρ
   set κ := √(ρ ^ 2 - 4) with hκdef
   set w := quadraticOrbitEdgeParam ρ with hwdef
-  set η := Real.arcosh (ρ / 2) with hηdef
-  have hH := isPrimitive_edgeH hρ
-  rw [← hκdef] at hH
+  have key : ∀ x < (ρ - κ) / 2, 1 < (ρ - 2 * x) / κ ∧ (2 * x - ρ) * edgeH ρ x + 1 =
+      2 * ((ρ - 2 * x) / κ) * (edgeF w - edgeF ((ρ - 2 * x) / κ)) := by
+    intro x hx
+    have hv : 1 < (ρ - 2 * x) / κ := by
+      rw [one_lt_div hκ]
+      linarith
+    refine ⟨hv, ?_⟩
+    rw [edgeH_deriv_eq hρ x, ← hκdef, hFw, edgeF]
+    generalize (ρ - 2 * x) / κ = v at hv ⊢
+    linear_combination -(mul_inv_cancel₀ (mul_ne_zero two_ne_zero (by linarith : (0 : ℝ) < v).ne'))
   set a := (ρ - κ * w) / 2 with hadef
   have hva : (ρ - 2 * a) / κ = w := by
     rw [hadef]
@@ -632,52 +644,47 @@ private lemma radius_gt_two {ρ : ℝ} (hρ : 2 < ρ) :
   have har : a < (ρ - κ) / 2 := by
     rw [hadef]
     nlinarith
-  have hcrit : (2 * a - ρ) * edgeH ρ a + 1 = 0 := by
-    have h := edgeH_deriv_eq hρ a
-    rw [← hκdef, hva, ← hηdef] at h
-    have hL : logRatio w - 2 * η = w⁻¹ := by
-      have h' := hFw
-      rw [edgeF, mul_inv] at h'
-      linarith
-    rw [h, hL, mul_inv_cancel₀ (by linarith), sub_self]
   have hpos : ∀ x ∈ Ico 0 a, 0 < (2 * x - ρ) * edgeH ρ x + 1 := by
     intro x hx
-    have h := edgeH_deriv_eq hρ x
-    rw [← hκdef] at h
-    rw [h]
-    set v := (ρ - 2 * x) / κ with hvdef
-    have hvw : w < v := by
-      rw [hvdef, lt_div_iff₀ hκ]
+    obtain ⟨hv, h⟩ := key x (by linarith [hx.2])
+    have hvw : w < (ρ - 2 * x) / κ := by
+      rw [lt_div_iff₀ hκ]
       linarith [hx.2]
-    have hF := strictAntiOn_edgeF hw1 (hw1.trans hvw) hvw
-    rw [hFw, edgeF] at hF
-    have hv0 : 0 < v := by linarith
-    have h2v : (2 * v)⁻¹ = v⁻¹ / 2 := by
-      rw [mul_inv]
-      ring
-    have hlt : logRatio v - 2 * η < v⁻¹ := by linarith
-    have : v * (logRatio v - 2 * η) < 1 := by
-      calc v * (logRatio v - 2 * η) < v * v⁻¹ := mul_lt_mul_of_pos_left hlt hv0
-        _ = 1 := mul_inv_cancel₀ hv0.ne'
-    linarith
-  have hφ : phi ρ (edgeH ρ) a = (quadraticOrbitEndpoint ρ)⁻¹ := by
-    have hHa : edgeH ρ a = (κ * w)⁻¹ := by
-      have hw0 : w ≠ 0 := by linarith
-      have h2a : 2 * a - ρ = -(κ * w) := by
-        rw [hadef]
-        ring
-      rw [h2a] at hcrit
-      exact eq_inv_of_mul_eq_one_left (by linear_combination -hcrit)
-    have hq := q_eq hρ a
-    rw [← hκdef, hva] at hq
-    rw [quadraticOrbitEndpoint_of_two_lt hρ, ← hκdef, ← hwdef, phi, hHa, hq]
-    have hw0 : w ≠ 0 := by linarith
-    have hw2 : w ^ 2 - 1 ≠ 0 := by nlinarith
-    field_simp
+    have := strictAntiOn_edgeF hw1 hv hvw
+    rw [h]
+    exact mul_pos (by linarith) (by linarith)
+  have hneg : ∀ x ∈ Ioo a ((ρ - κ) / 2), (2 * x - ρ) * edgeH ρ x + 1 < 0 := by
+    intro x hx
+    obtain ⟨hv, h⟩ := key x hx.2
+    have hvw : (ρ - 2 * x) / κ < w := by
+      rw [div_lt_iff₀ hκ]
+      linarith [hx.1]
+    have := strictAntiOn_edgeF hv hw1 hvw
+    rw [h]
+    exact mul_neg_of_pos_of_neg (by linarith) (by linarith)
+  have hcrit : (2 * a - ρ) * edgeH ρ a + 1 = 0 := by
+    rw [(key a har).2, hva, sub_self, mul_zero]
+  have hHa : edgeH ρ a = (κ * w)⁻¹ :=
+    eq_inv_of_mul_eq_one_left (by linear_combination -hcrit + 2 * edgeH ρ a * hadef)
+  have hq := q_eq hρ a
+  rw [← hκdef, hva] at hq
+  refine ⟨a, hadef, ha0, har, hpos, hcrit, hneg, ?_, hHa⟩
+  rw [quadraticOrbitEndpoint_of_two_lt hρ, ← hκdef, ← hwdef, phi, hHa, hq]
+  have hw0 : w ≠ 0 := by linarith
+  have hw2 : w ^ 2 - 1 ≠ 0 := by nlinarith
+  field_simp
+
+private lemma radius_gt_two {ρ : ℝ} (hρ : 2 < ρ) :
+    0 < quadraticOrbitEndpoint ρ ∧
+      (∀ t, 0 ≤ t → t < (quadraticOrbitEndpoint ρ)⁻¹ →
+        Summable fun k => quadraticOrbitLimitMoment ρ k * t ^ k) ∧
+      ∀ t, (quadraticOrbitEndpoint ρ)⁻¹ < t →
+        ¬ Summable fun k => quadraticOrbitLimitMoment ρ k * t ^ k := by
+  obtain ⟨a, -, ha0, har, hpos, hcrit, -, hφ, -⟩ := critical_data hρ
+  have hH := isPrimitive_edgeH hρ
   have hτ := hH.phi_pos ha0 har hpos
-  rw [hφ] at hτ
   obtain ⟨h1, h2⟩ := hH.radius (quadraticOrbitLimitMoment_nonneg hρ.le) ha0 har hpos hcrit
-  rw [hφ] at h1 h2
+  rw [hφ] at hτ h1 h2
   exact ⟨inv_pos.1 hτ, h1, h2⟩
 
 /-! ### The radius of convergence of the moment series -/

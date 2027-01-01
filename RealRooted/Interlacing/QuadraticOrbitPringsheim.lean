@@ -446,20 +446,6 @@ private lemma coeff_X_mul_derivative (f : ℝ⟦X⟧) (n : ℕ) :
     push_cast
     ring
 
-/-- `m_k = (-1) ^ k μ_k`, read off from the polynomial growth along the orbit of `1`. -/
-private lemma quadraticOrbitLimitMoment_eq (ρ : ℝ) (k : ℕ) :
-    quadraticOrbitLimitMoment ρ k = (-1) ^ k * quadraticOrbitLimitNewtonSum ρ k := by
-  have hP : IsQuadraticDifferentialOrbit (fun n => (rhoGammaOperator ρ 0)^[n] 1) ρ 0 :=
-    ⟨rfl, fun n => Function.iterate_succ_apply' _ _ _⟩
-  obtain ⟨Q₁, -, hc₁, hf₁⟩ := hP.exists_newtonSum_eq_eval k
-  obtain ⟨Q₂, -, hc₂, hf₂⟩ := hP.exists_signedNewtonSum_eq_eval k
-  have hQ : Q₂ = Polynomial.C ((-1) ^ k) * Q₁ := by
-    refine Polynomial.eq_of_infinite_eval_eq _ _
-      (Set.infinite_of_injective_forall_mem (f := (Nat.cast : ℕ → ℝ)) Nat.cast_injective
-        fun n => ?_)
-    rw [mem_ofPred_eq, Polynomial.eval_mul, Polynomial.eval_C, ← hf₁, ← hf₂]
-  rw [← hc₁, ← hc₂, hQ, Polynomial.coeff_C_mul]
-
 /-- The generating series `A = ∑ m_k t ^ k` of the limiting moments. -/
 private def momentSeries (ρ : ℝ) : ℝ⟦X⟧ := mk (quadraticOrbitLimitMoment ρ)
 

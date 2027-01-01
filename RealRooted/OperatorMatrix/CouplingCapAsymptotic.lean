@@ -35,16 +35,6 @@ namespace RealRooted.OperatorMatrix
 
 open Filter Topology
 
-private theorem couplingIntervalDistance_of_le {c h : ℝ} (hc : h ≤ c) (hh : 0 ≤ h) :
-    couplingIntervalDistance c h = c - h := by
-  unfold couplingIntervalDistance
-  rw [max_eq_right (show -c ≤ c - h by linarith), max_eq_right (sub_nonneg.2 hc)]
-
-private theorem couplingIntervalDistance_of_nonpos {c h : ℝ} (hc : c ≤ 0) (hh : 0 ≤ h) :
-    couplingIntervalDistance c h = -c := by
-  unfold couplingIntervalDistance
-  rw [max_eq_left (show c - h ≤ -c by linarith), max_eq_right (neg_nonneg.2 hc)]
-
 /-- The expansion (6) of issue #2150: for a nonzero cap slope `δ`, the least coupling equals
 the shifted quadratic `(N δ + C₀ - h 1_{δ > 0})² / (4 h)` plus `eta`, up to `o(1)`. -/
 theorem tendsto_leastCoupling_cap_sub {a b j s δ θ₀ θ₂ : ℝ} (ha : 0 < a) (hb : 0 < b)

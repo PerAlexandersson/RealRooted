@@ -42,17 +42,6 @@ private theorem raySide_of_nonneg_remainder {p h w t e theta : ℝ}
   nlinarith [mul_nonneg (mul_nonneg hw ht.le) he, mul_le_mul_of_nonneg_right hp (sq_nonneg t),
     mul_nonneg h1 (by linarith : 0 ≤ -(2 * p * t + theta * e))]
 
-/-- A positive rescaling of one scalar side of the ray test can be cancelled. -/
-private theorem raySide_of_pos_rescaling {p h w t : ℝ} (ht : 0 < t)
-    (hp : 0 ≤ p * t ∨ (p * t) ^ 2 ≤ 4 * w * t * (h * t)) :
-    0 ≤ p ∨ p ^ 2 ≤ 4 * w * h := by
-  rcases hp with hp | hp
-  · left
-    exact nonneg_of_mul_nonneg_left hp ht
-  · right
-    have hmul : t ^ 2 * p ^ 2 ≤ t ^ 2 * (4 * w * h) := by convert hp using 1 <;> ring
-    exact le_of_mul_le_mul_left hmul (sq_pos_of_pos ht)
-
 /-- If `J = h t + E` and `S = c t + theta E` with `E ≥ 0`,
 `0 ≤ theta ≤ 1`, and `E` vanishing on one positive ray, that ray determines
 the complete coupling criterion. -/

@@ -107,15 +107,23 @@ private lemma natDegree_X_mul_derivative_le {p : ℝ[X]} {m : ℕ} (hp : p.natDe
 private lemma natDegree_linear_le (c : ℝ) : (1 + C c * X).natDegree ≤ 1 := by
   compute_degree
 
-private lemma natDegree_poleProd_le (lam : Fin k → ℝ) : (poleProd lam).natDegree ≤ k := by
+/-- `h = ∏ⱼ (1 + λⱼ X)` has degree at most `k`. -/
+lemma natDegree_poleProd_le (lam : Fin k → ℝ) : (poleProd lam).natDegree ≤ k := by
   unfold poleProd
   refine (natDegree_prod_le _ _).trans ?_
   simpa using Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) ↦ natDegree_linear_le (lam j)
 
-private lemma coeff_poleProd (lam : Fin k → ℝ) : (poleProd lam).coeff k = ∏ j, lam j := by
+/-- The top coefficient of `h = ∏ⱼ (1 + λⱼ X)` is `∏ⱼ λⱼ`. -/
+lemma coeff_poleProd (lam : Fin k → ℝ) : (poleProd lam).coeff k = ∏ j, lam j := by
   have h := coeff_prod_of_natDegree_le (s := Finset.univ) (fun j ↦ 1 + C (lam j) * X) 1
     fun j _ ↦ natDegree_linear_le (lam j)
   simpa [poleProd, coeff_one, coeff_C_mul_X] using h
+
+/-- For positive `λⱼ`, `h = ∏ⱼ (1 + λⱼ X)` has degree exactly `k`. -/
+lemma natDegree_poleProd {lam : Fin k → ℝ} (hlam : ∀ j, 0 < lam j) :
+    (poleProd lam).natDegree = k :=
+  natDegree_eq_of_le_of_coeff_ne_zero (natDegree_poleProd_le lam)
+    (by rw [coeff_poleProd]; exact (Finset.prod_pos fun j _ ↦ hlam j).ne')
 
 private lemma natDegree_quadA_le (θ : ℝ) : (quadA θ).natDegree ≤ 2 := by
   unfold quadA
@@ -472,11 +480,6 @@ theorem tendsto_derivFn_nhdsGT_zero {θ : ℝ} (a lam : Fin k → ℝ) (hθ : 0 
       (((poleProd lam).continuousAt.pow _).mul ((quadA θ).continuousAt.pow _)) hden
   have h0 : derivFn θ a lam n 0 = 0 := by simp [derivFn]
   simpa [h0] using hc.tendsto.mono_left nhdsWithin_le_nhds
-
-private lemma natDegree_poleProd {lam : Fin k → ℝ} (hlam : ∀ j, 0 < lam j) :
-    (poleProd lam).natDegree = k :=
-  natDegree_eq_of_le_of_coeff_ne_zero (natDegree_poleProd_le lam)
-    (by rw [coeff_poleProd]; exact (Finset.prod_pos fun j _ ↦ hlam j).ne')
 
 private lemma natDegree_quadA {θ : ℝ} (hθ2 : θ < 2) : (quadA θ).natDegree = 2 :=
   natDegree_eq_of_le_of_coeff_ne_zero (natDegree_quadA_le θ)

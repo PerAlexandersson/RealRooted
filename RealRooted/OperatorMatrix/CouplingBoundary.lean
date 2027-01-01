@@ -350,25 +350,6 @@ theorem preservesOrderedPFPairUpTo_coupling_iff_of_active {N : ℕ} (hN : 3 ≤ 
 
 /-! ### Both diagonals inactive: the multiplication block -/
 
-/-- Elimination of a positive scalar from a quadratic with nonnegative end coefficients.
-Copied from the private lemma of the same name in `CouplingOperators`. -/
-private theorem quadratic_nonneg_pos_iff {A B C₀ : ℝ} (hA : 0 ≤ A) (hC : 0 ≤ C₀) :
-    (∀ r : ℝ, 0 < r → 0 ≤ A + B * r + C₀ * r ^ 2) ↔
-      0 ≤ B ∨ B ^ 2 ≤ 4 * A * C₀ := by
-  refine ⟨fun h => (le_or_gt 0 B).imp_right fun hB => ?_, ?_⟩
-  · have hd := discrim_le_zero (a := C₀) (b := B) (c := A) fun r => by
-      rcases lt_or_ge 0 r with hr | hr
-      · nlinarith [h r hr]
-      · nlinarith [mul_nonneg hC (sq_nonneg r), mul_nonneg_of_nonpos_of_nonpos hB.le hr]
-    dsimp [discrim] at hd
-    nlinarith
-  · rintro (hB | hB) r hr
-    · positivity
-    · have hd : discrim C₀ B A ≤ 0 := by
-        dsimp [discrim]
-        nlinarith
-      nlinarith [Quadratic.nonneg_of_nonneg_of_discrim_nonpos hC hA hd r]
-
 /-- One side of the multiplication-block test, after taking square roots. -/
 private theorem side_iff_sqrt {p q s : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hs : 0 ≤ s) :
     (0 ≤ p ^ 2 + s ^ 2 - q ^ 2 ∨ (p ^ 2 + s ^ 2 - q ^ 2) ^ 2 ≤ 4 * (p ^ 2 * s ^ 2)) ↔
@@ -413,7 +394,7 @@ private theorem tests_iff_sqrt {a₁ a₂ c₁ c₂ u v : ℝ} (ha₁ : 0 ≤ a�
   have e₁ : (∀ r : ℝ, 0 < r → c₂ * (a₁ * r) ≤ (a₂ + v * r) * (u + c₁ * r)) ↔
       q ≤ p + s := by
     rw [← side_iff_sqrt hp hq hs]
-    have hq' := quadratic_nonneg_pos_iff (B := a₂ * c₁ + u * v - a₁ * c₂)
+    have hq' := forall_pos_quadratic_nonneg_iff (B := a₂ * c₁ + u * v - a₁ * c₂)
       (mul_nonneg ha₂ hu) (mul_nonneg hv hc₁)
     rw [show 4 * (a₂ * u) * (v * c₁) = 4 * (p ^ 2 * s ^ 2) by rw [hp2, hs2]; ring,
       show a₂ * c₁ + u * v - a₁ * c₂ = p ^ 2 + s ^ 2 - q ^ 2 by rw [hp2, hq2, hs2]] at hq'
@@ -424,7 +405,7 @@ private theorem tests_iff_sqrt {a₁ a₂ c₁ c₂ u v : ℝ} (ha₁ : 0 ≤ a�
   have e₂ : (∀ r : ℝ, 0 < r → c₁ * (a₂ * r) ≤ (a₁ + u * r) * (c₂ * r + v)) ↔
       p ≤ q + s := by
     rw [← side_iff_sqrt hq hp hs]
-    have hq' := quadratic_nonneg_pos_iff (B := a₁ * c₂ + u * v - a₂ * c₁)
+    have hq' := forall_pos_quadratic_nonneg_iff (B := a₁ * c₂ + u * v - a₂ * c₁)
       (mul_nonneg ha₁ hv) (mul_nonneg hu hc₂)
     rw [show 4 * (a₁ * v) * (u * c₂) = 4 * (q ^ 2 * s ^ 2) by rw [hq2, hs2]; ring,
       show a₁ * c₂ + u * v - a₂ * c₁ = q ^ 2 + s ^ 2 - p ^ 2 by rw [hp2, hq2, hs2]] at hq'
@@ -465,7 +446,7 @@ theorem inactive_threshold_iff_det_nonneg {a₁ a₂ c₁ c₂ w : ℝ} (ha₁ :
       · simp only [mul_zero, sub_zero, add_zero]
         positivity
       · nlinarith [h t ht]
-  have hq' := quadratic_nonneg_pos_iff (B := w - a₂ * c₁ - a₁ * c₂)
+  have hq' := forall_pos_quadratic_nonneg_iff (B := w - a₂ * c₁ - a₁ * c₂)
     (mul_nonneg ha₂ ha₁) (mul_nonneg hc₂ hc₁)
   rw [show 4 * (a₂ * a₁) * (c₂ * c₁) = 4 * (p ^ 2 * q ^ 2) by rw [hp2, hq2]; ring,
     show w - a₂ * c₁ - a₁ * c₂ = s ^ 2 - p ^ 2 - q ^ 2 by rw [hp2, hq2, hs2],

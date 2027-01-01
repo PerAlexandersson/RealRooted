@@ -250,24 +250,6 @@ theorem couplingS_eq (N : ℕ) (p₁ p₂ : CouplingDiagonal) (t : ℝ) :
   simp only [couplingS, CouplingDiagonal.derivativeWeight, CouplingDiagonal.diagonalEval]
   ring
 
-/-- Elimination of a positive scalar from a quadratic with nonnegative end coefficients. -/
-private theorem quadratic_nonneg_pos_iff {A B C₀ : ℝ} (hA : 0 ≤ A) (hC : 0 ≤ C₀) :
-    (∀ r : ℝ, 0 < r → 0 ≤ A + B * r + C₀ * r ^ 2) ↔
-      0 ≤ B ∨ B ^ 2 ≤ 4 * A * C₀ := by
-  refine ⟨fun h => (le_or_gt 0 B).imp_right fun hB => ?_, ?_⟩
-  · have hd := discrim_le_zero (a := C₀) (b := B) (c := A) fun r => by
-      rcases lt_or_ge 0 r with hr | hr
-      · nlinarith [h r hr]
-      · nlinarith [mul_nonneg hC (sq_nonneg r), mul_nonneg_of_nonpos_of_nonpos hB.le hr]
-    dsimp [discrim] at hd
-    nlinarith
-  · rintro (hB | hB) r hr
-    · positivity
-    · have hd : discrim C₀ B A ≤ 0 := by
-        dsimp [discrim]
-        nlinarith
-      nlinarith [Quadratic.nonneg_of_nonneg_of_discrim_nonpos hC hA hd r]
-
 /-- The square-root-free coupling test is equivalent to the two ray quadratics of the block
 classification. This is scalar quantifier elimination; it does not assume or prove the
 operator-preservation classification. The equivalence includes zero couplings and weights. -/
@@ -288,7 +270,7 @@ theorem couplingRayCriterion_iff_quadratic_nonneg {N : ℕ} {p₁ p₂ : Couplin
         4 * (u * v) * t * couplingJ p₁ p₂ t := by
       simp only [couplingJ]
       ring
-    rw [quadratic_nonneg_pos_iff
+    rw [forall_pos_quadratic_nonneg_iff
       (mul_nonneg (mul_nonneg hu ht.le) (p₂.derivativeWeight_nonneg hp₂ ht.le))
       (mul_nonneg hv (p₁.derivativeWeight_nonneg hp₁ ht.le)), heq]
   refine forall_congr' fun t => imp_congr_right fun ht => ?_

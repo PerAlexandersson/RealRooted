@@ -438,6 +438,11 @@ theorem quadraticOrbitLimitNewtonSum_zero (ρ : ℝ) : quadraticOrbitLimitNewton
 `S_k(n) = ∑_j (-r_j) ^ k = m_k n ^ (k + 1) + O(n ^ k)`. -/
 def quadraticOrbitLimitMoment (ρ : ℝ) (k : ℕ) : ℝ := (-1) ^ k * quadraticOrbitLimitNewtonSum ρ k
 
+/-- The defining formula `m_k = (-1) ^ k μ_k`, available to importers. -/
+theorem quadraticOrbitLimitMoment_eq (ρ : ℝ) (k : ℕ) :
+    quadraticOrbitLimitMoment ρ k = (-1) ^ k * quadraticOrbitLimitNewtonSum ρ k := by
+  rw [quadraticOrbitLimitMoment]
+
 private lemma quadraticOrbitLimitNewtonSum_one (ρ : ℝ) :
     quadraticOrbitLimitNewtonSum ρ 1 = -(ρ / 2) := by
   rw [quadraticOrbitLimitNewtonSum_succ]

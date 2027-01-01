@@ -1,6 +1,7 @@
 module
 
 public import RealRooted.OperatorMatrix.LocalToGlobal
+import RealRooted.Mathlib.Algebra.QuadraticDiscriminant
 
 /-!
 # Exact coupling thresholds for first-order operator blocks
@@ -69,7 +70,20 @@ the boundary coupling formula. -/
 def couplingIntervalDistance (s j : ℝ) : ℝ :=
   max 0 (max (-s) (s - j))
 
-private theorem lower_sqrt_iff_square {q s : ℝ} (hq : 0 ≤ q) :
+/-- The interval distance to the right of the interval `[0, j]`. -/
+theorem couplingIntervalDistance_of_le {c h : ℝ} (hc : h ≤ c) (hh : 0 ≤ h) :
+    couplingIntervalDistance c h = c - h := by
+  unfold couplingIntervalDistance
+  rw [max_eq_right (show -c ≤ c - h by linarith), max_eq_right (sub_nonneg.2 hc)]
+
+/-- The interval distance to the left of the interval `[0, j]`. -/
+theorem couplingIntervalDistance_of_nonpos {c h : ℝ} (hc : c ≤ 0) (hh : 0 ≤ h) :
+    couplingIntervalDistance c h = -c := by
+  unfold couplingIntervalDistance
+  rw [max_eq_left (show c - h ≤ -c by linarith), max_eq_right (neg_nonneg.2 hc)]
+
+/-- `-2 √q ≤ s` is equivalent to the square-root-free `0 ≤ s ∨ s² ≤ 4 q`. -/
+theorem neg_two_mul_sqrt_le_iff {q s : ℝ} (hq : 0 ≤ q) :
     -2 * Real.sqrt q ≤ s ↔ 0 ≤ s ∨ s ^ 2 ≤ 4 * q := by
   have hsqrt : 0 ≤ Real.sqrt q := Real.sqrt_nonneg q
   have hsqrt_sq : (Real.sqrt q) ^ 2 = q := Real.sq_sqrt hq
@@ -83,6 +97,35 @@ private theorem lower_sqrt_iff_square {q s : ℝ} (hq : 0 ≤ q) :
     · nlinarith
     · nlinarith
 
+/-- Elimination of a positive scalar from a quadratic with nonnegative end coefficients. -/
+theorem forall_pos_quadratic_nonneg_iff {A B C₀ : ℝ} (hA : 0 ≤ A) (hC : 0 ≤ C₀) :
+    (∀ r : ℝ, 0 < r → 0 ≤ A + B * r + C₀ * r ^ 2) ↔
+      0 ≤ B ∨ B ^ 2 ≤ 4 * A * C₀ := by
+  refine ⟨fun h => (le_or_gt 0 B).imp_right fun hB => ?_, ?_⟩
+  · have hd := discrim_le_zero (a := C₀) (b := B) (c := A) fun r => by
+      rcases lt_or_ge 0 r with hr | hr
+      · nlinarith [h r hr]
+      · nlinarith [mul_nonneg hC (sq_nonneg r), mul_nonneg_of_nonpos_of_nonpos hB.le hr]
+    dsimp [discrim] at hd
+    nlinarith
+  · rintro (hB | hB) r hr
+    · positivity
+    · have hd : discrim C₀ B A ≤ 0 := by
+        dsimp [discrim]
+        nlinarith
+      nlinarith [Quadratic.nonneg_of_nonneg_of_discrim_nonpos hC hA hd r]
+
+/-- A positive rescaling of one scalar side of the ray test can be cancelled. -/
+theorem raySide_of_pos_rescaling {p h w t : ℝ} (ht : 0 < t)
+    (hp : 0 ≤ p * t ∨ (p * t) ^ 2 ≤ 4 * w * t * (h * t)) :
+    0 ≤ p ∨ p ^ 2 ≤ 4 * w * h := by
+  rcases hp with hp | hp
+  · left
+    exact nonneg_of_mul_nonneg_left hp ht
+  · right
+    have hmul : t ^ 2 * p ^ 2 ≤ t ^ 2 * (4 * w * h) := by convert hp using 1 <;> ring
+    exact le_of_mul_le_mul_left hmul (sq_pos_of_pos ht)
+
 /-- The polynomial ray predicate is exactly the original two-sided radical
 inequality whenever its radicand is nonnegative. -/
 theorem couplingRayCriterion_iff_sqrt_bounds (J S : ℝ → ℝ) (w : ℝ)
@@ -93,7 +136,7 @@ theorem couplingRayCriterion_iff_sqrt_bounds (J S : ℝ → ℝ) (w : ℝ)
           S t ≤ J t + 2 * Real.sqrt (w * t * J t) := by
   have hs (t : ℝ) (ht : 0 < t) (s : ℝ) :
       -2 * Real.sqrt (w * t * J t) ≤ s ↔ 0 ≤ s ∨ s ^ 2 ≤ 4 * w * t * J t := by
-    rw [lower_sqrt_iff_square (hrad t ht)]
+    rw [neg_two_mul_sqrt_le_iff (hrad t ht)]
     simp only [mul_assoc]
   refine forall_congr' fun t => imp_congr_right fun ht => ?_
   rw [← hs t ht, ← sub_nonneg (a := J t) (b := S t), ← hs t ht (J t - S t)]
@@ -116,7 +159,7 @@ private theorem quadraticRaySide_of_middle
     mul_nonneg hw (mul_nonneg (mul_nonneg ht.le (sq_nonneg t)) hj₂)]
 
 /-- Inverting the positive parameter exchanges the constant and quadratic terms. -/
-private theorem QuadraticRaySide.reverse {j₀ j₁ j₂ p₀ p₁ p₂ w : ℝ}
+theorem QuadraticRaySide.reverse {j₀ j₁ j₂ p₀ p₁ p₂ w : ℝ}
     (h : QuadraticRaySide j₀ j₁ j₂ p₀ p₁ p₂ w) :
     QuadraticRaySide j₂ j₁ j₀ p₂ p₁ p₀ w := by
   intro t ht
