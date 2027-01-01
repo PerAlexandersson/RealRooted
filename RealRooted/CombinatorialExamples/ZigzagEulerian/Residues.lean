@@ -277,7 +277,8 @@ private theorem kernel_pair {u s : ℝ} (hu : u ^ 2 < 1) (hs : s ^ 2 < 1)
     (sq_pos_of_ne_zero (sub_ne_zero.mpr hneg)))]
   linarith
 
-private theorem IsStep.two_le_slope (h : IsStep P Q) {s : ℝ} (hs : s ∈ Q.roots) :
+/-- Positivity of this slope gives the interlacing sign at every new root. -/
+theorem IsStep.two_le_slope (h : IsStep P Q) {s : ℝ} (hs : s ∈ Q.roots) :
     2 ≤ slope P Q s := by
   rw [h.slope_eq hs]
   apply le_add_of_le_of_nonneg (by nlinarith [sq_nonneg s])

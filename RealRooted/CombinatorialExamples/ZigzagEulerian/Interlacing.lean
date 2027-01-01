@@ -7,7 +7,7 @@ import RealRooted.CombinatorialExamples.ZigzagEulerian.EulerRatios
 import RealRooted.CombinatorialExamples.ZigzagEulerian.TransitionBounds
 import RealRooted.IntervalDifferential.LinearInsertion
 import RealRooted.IntervalDifferential.MobiusRoots
-import RealRooted.MaWang.ForcingBudget
+import RealRooted.MaWang.StrictSigns.Assembly
 import RealRooted.Interlacing.MobiusTransform
 
 /-!
@@ -187,12 +187,15 @@ private theorem roots_eq_map (h : IsRow (row n)) :
 
 private theorem interlaces_rows (h : IsStep (row n) (row (n + 1))) :
     Interlaces (row n) (row (n + 1)) := by
-  have hh := (strictInterl_isCoprime_iff_eval_mul_derivative_neg (leading_pos n)
-    h.left.splits h.left.nodup (leading_pos (n + 1)) (by simp [natDegree_row])
-    h.degree.le).mpr fun x hx ↦ by
-      have hm := (mem_roots h.left.ne).mpr hx
-      exact root_sign h.left hm (h.weight x hm)
-  exact hh.1.toInterlaces h.degree.symm
+  refine interlaces_of_eval_mul_derivative_pos h.right.splits (leading_pos _)
+    (by rw [h.degree]; lia) fun s hs ↦ ?_
+  have hm := (mem_roots h.right.ne).mpr hs
+  have hp := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 2) (h.two_le_slope hm)
+  rw [slope, mul_div_assoc] at hp
+  have hd := pos_of_mul_pos_right hp (sub_nonneg.mpr (h.right.sq_lt hm).le)
+  rcases div_pos_iff.mp hd with h' | h'
+  · exact mul_pos h'.2 h'.1
+  · exact mul_pos_of_neg_of_neg h'.2 h'.1
 
 private theorem interlaces_swaps (h : IsStep (row n) (row (n + 1))) :
     Interlaces (zigzagEulerianPolynomial (n + 2)) (zigzagEulerianPolynomial (n + 1 + 2)) := by
