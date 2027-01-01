@@ -2,9 +2,9 @@ module
 
 public import RealRooted.Mesh.Basic
 public import RealRooted.NarayanaTransformation.RootGeometry
+import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots
 import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real
 import RealRooted.Mesh.FiniteDifference
-import RealRooted.PFPolynomial.Closure
 
 /-!
 # Coefficientwise limits of polynomials with a mesh bound
@@ -24,27 +24,6 @@ noncomputable section
 
 namespace RealRooted
 
-private theorem natDegree_le_of_tendsto_coeff {q : ℕ → ℝ[X]} {q₀ : ℝ[X]} {N : ℕ}
-    (hdeg : ∀ k, (q k).natDegree ≤ N)
-    (hcoeff : ∀ i, Tendsto (fun k => (q k).coeff i) atTop (𝓝 (q₀.coeff i))) :
-    q₀.natDegree ≤ N := by
-  refine natDegree_le_iff_coeff_eq_zero.mpr fun i hi => ?_
-  have h0 : Tendsto (fun k => (q k).coeff i) atTop (𝓝 0) := by
-    refine tendsto_const_nhds.congr fun k => ?_
-    exact (coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hdeg k) hi)).symm
-  exact tendsto_nhds_unique (hcoeff i) h0
-
-private theorem tendsto_eval_complexify_of_tendsto_coeff {q : ℕ → ℝ[X]} {q₀ : ℝ[X]} {N : ℕ}
-    (hdeg : ∀ k, (q k).natDegree ≤ N)
-    (hcoeff : ∀ i, Tendsto (fun k => (q k).coeff i) atTop (𝓝 (q₀.coeff i))) (z : ℂ) :
-    Tendsto (fun k => (complexify (q k)).eval z) atTop (𝓝 ((complexify q₀).eval z)) := by
-  refine Polynomial.tendsto_eval_of_coeff_tendsto_of_natDegree_le
-    (p := fun k => complexify (q k)) (N := N)
-    (fun k => natDegree_map_le.trans (hdeg k))
-    (natDegree_map_le.trans (natDegree_le_of_tendsto_coeff hdeg hcoeff)) (fun i => ?_) z
-  simp only [complexify, coeff_map, Complex.ofRealHom_eq_coe]
-  exact (Complex.continuous_ofReal.tendsto _).comp (hcoeff i)
-
 /-- A coefficientwise limit of polynomials of uniformly bounded degree with mesh at least `α > 0`
 has mesh at least `α`. -/
 theorem _root_.Polynomial.MeshGE.of_tendsto_coeff {q : ℕ → ℝ[X]} {q₀ : ℝ[X]} {N : ℕ} {α : ℝ}
@@ -56,7 +35,9 @@ theorem _root_.Polynomial.MeshGE.of_tendsto_coeff {q : ℕ → ℝ[X]} {q₀ : �
   obtain ⟨K, hK⟩ := eventually_atTop.1
     ((hcoeff q₀.natDegree).eventually (isOpen_ne.mem_nhds (leadingCoeff_ne_zero.2 hq₀)))
   have hne : ∀ k, q (k + K) ≠ 0 := fun k h => by simpa [h] using hK (k + K) (by lia)
-  have hev := tendsto_eval_complexify_of_tendsto_coeff (fun k => hdeg (k + K))
+  have hev : ∀ z, Tendsto (fun k => (complexify (q (k + K))).eval z) atTop
+      (𝓝 ((complexify q₀).eval z)) := tendsto_eval_map_ofReal_of_tendsto_coeff
+    (fun k => hdeg (k + K)) (natDegree_le_of_tendsto_coeff hdeg hcoeff)
     fun i => (hcoeff i).comp (tendsto_add_atTop_nat K)
   have hcomp (p : ℝ[X]) (z : ℂ) : (complexify (p.comp (X - C α))).eval z =
       (complexify p).eval (z - (α : ℂ)) := by
@@ -75,12 +56,9 @@ has only nonnegative roots. -/
 theorem HasOnlyNonnegRoots.of_tendsto_coeff {q : ℕ → ℝ[X]} {q₀ : ℝ[X]} {N : ℕ}
     (hnn : ∀ k, HasOnlyNonnegRoots (q k)) (hdeg : ∀ k, (q k).natDegree ≤ N)
     (hcoeff : ∀ i, Tendsto (fun k => (q k).coeff i) atTop (𝓝 (q₀.coeff i))) :
-    HasOnlyNonnegRoots q₀ := by
-  have hev := tendsto_eval_complexify_of_tendsto_coeff hdeg hcoeff
-  rcases Polynomial.eq_zero_or_splits_of_tendsto_eval_of_natDegree_le (p := q) (p₀ := q₀)
-    hdeg (fun k => (hnn k).imp_right And.left) hev with h | h
-  · exact Or.inl h
-  · exact HasOnlyNonnegRoots.of_tendsto_eval_of_natDegree_le hnn hdeg hev h
+    HasOnlyNonnegRoots q₀ :=
+  .inr (splits_and_roots_mem_of_tendsto_coeff isClosed_Ici hdeg hcoeff
+    (.of_forall fun k => (hnn k).elim (fun h => by simp [h]) id))
 
 end RealRooted
 

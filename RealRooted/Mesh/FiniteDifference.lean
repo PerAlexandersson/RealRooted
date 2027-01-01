@@ -1,7 +1,7 @@
 module
 
 import RealRooted.HermiteBiehler.Converse.RootGeometry
-import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots
+import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real
 public import RealRooted.Mesh.Basic
 import RealRooted.RootPolynomial
 import RealRooted.CommonInterleaver.RootDesc
@@ -677,24 +677,9 @@ theorem HasOnlyNonnegRoots.of_tendsto_eval_of_natDegree_le
     (heval : ∀ z : ℂ, Filter.Tendsto
       (fun k => (complexify (f k)).eval z) Filter.atTop
         (nhds ((complexify f₀).eval z)))
-    (hf₀s : f₀.Splits) : HasOnlyNonnegRoots f₀ := by
-  let S : Set ℂ := {z | 0 ≤ z.re}
-  have hS : IsClosed S := isClosed_le continuous_const Complex.continuous_re
-  have hdeg' (k : ℕ) : (complexify (f k)).natDegree ≤ N :=
-    Polynomial.natDegree_map_le.trans (hdeg k)
-  have hmap {p : ℝ[X]} (hp : p.Splits) :
-      (complexify p).roots = p.roots.map Complex.ofRealHom :=
-    hp.roots_map_of_injective Complex.ofRealHom.injective
-  have hroots (k : ℕ) (z : ℂ) (hz : z ∈ (complexify (f k)).roots) : z ∈ S := by
-    rcases hf k with hzero | ⟨hs, hnn⟩
-    · simp [complexify, hzero] at hz
-    · obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp (hmap hs ▸ hz)
-      exact_mod_cast hnn r hr
-  have hlimit := Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le
-    hS hdeg' hroots heval
-  refine Or.inr ⟨hf₀s, fun r hr => ?_⟩
-  have hz := hlimit (r : ℂ) (by rw [hmap hf₀s]; exact Multiset.mem_map_of_mem _ hr)
-  simpa [S] using hz
+    (hf₀s : f₀.Splits) : HasOnlyNonnegRoots f₀ :=
+  .inr ⟨hf₀s, (splits_and_roots_mem_of_tendsto_eval isClosed_Ici hdeg
+    (.of_forall fun k => (hf k).elim (fun h => by simp [h]) id) heval).2⟩
 
 /-- The cancelling weight follows by Hurwitz closure of the stable pencils.
 The output degree may drop at `λ = 1`. -/

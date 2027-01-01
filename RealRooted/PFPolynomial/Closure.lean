@@ -69,10 +69,8 @@ theorem Polynomial.tendsto_eval_of_coeff_tendsto_of_natDegree_le
     (hdeg : ∀ k, (p k).natDegree ≤ N) (hdeg₀ : p₀.natDegree ≤ N)
     (hcoeff : ∀ i, Tendsto (fun k => (p k).coeff i) atTop (𝓝 (p₀.coeff i)))
     (z : ℂ) :
-    Tendsto (fun k => (p k).eval z) atTop (𝓝 (p₀.eval z)) := by
-  rw [funext fun k => Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le (hdeg k)) z,
-    Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hdeg₀) z]
-  exact tendsto_finsetSum _ fun i _ => (hcoeff i).mul_const (z ^ i)
+    Tendsto (fun k => (p k).eval z) atTop (𝓝 (p₀.eval z)) :=
+  tendsto_eval_of_tendsto_coeff hdeg hdeg₀ hcoeff z
 
 /-- A nonzero bounded-degree evaluation limit of upper-half-plane-stable-or-zero
 polynomials is upper-half-plane stable. -/
@@ -126,12 +124,9 @@ theorem interl_of_pf_coeff_tendsto_of_natDegree_le
     simp only [hermiteBiehler_coeff]
     exact ((Complex.continuous_ofReal.tendsto _).comp (hqcoeff i)).add
       (tendsto_const_nhds.mul ((Complex.continuous_ofReal.tendsto _).comp (hpcoeff i)))
-  have hH₀deg : (hermiteBiehlerPolynomial q₀ p₀).natDegree ≤ N :=
-    natDegree_le_iff_coeff_eq_zero.mpr fun i hi => tendsto_nhds_unique (hHcoeff i)
-      (tendsto_const_nhds.congr fun k =>
-        (coeff_eq_zero_of_natDegree_lt ((hHdeg k).trans_lt hi)).symm)
   refine isUpperHalfPlaneStable_of_tendsto_eval_of_natDegree_le (fun h => hp₀zero ?_) hHdeg
-    (fun k => ?_) (Polynomial.tendsto_eval_of_coeff_tendsto_of_natDegree_le hHdeg hH₀deg hHcoeff)
+    (fun k => ?_) (tendsto_eval_of_tendsto_coeff hHdeg (natDegree_le_of_tendsto_coeff hHdeg hHcoeff)
+      hHcoeff)
   · ext n
     simpa [hermiteBiehler_coeff] using congrArg (fun r => (r.coeff n).im) h
   rcases hinterl k with h | h | h

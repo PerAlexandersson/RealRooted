@@ -11,8 +11,8 @@ public import RealRooted.AllCombo
 public import RealRooted.Basic.Coefficients
 public import RealRooted.Basic.ProperPosition
 import RealRooted.Interlacing.Multiplicity
-import RealRooted.Mathlib.Algebra.Polynomial.Splits.Complex
 import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots
+import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real
 import RealRooted.ObreschkoffConverse.Converse
 import RealRooted.ObreschkoffConverse.Forward
 import RealRooted.Wronskian.Converse
@@ -32,11 +32,11 @@ nontrivial filter `l` to `f` and `g`.
 * `strictInterl_of_tendsto_coeff`: the same with eventually nonnegative coefficients of `p i`
   and `q i` and nonzero limits instead of the leading-coefficient hypotheses.
 
-The splitting half uses the closed-root-set argument of
-`Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le`, here redone for a general filter.  For
-the interlacing half, `AllComboRealRooted f g` and the converse of Hermite–Kakeya–Obreschkoff
-give one of the two orders, hence the multiplicity bound; the Wronskian `W(f, g)` is a limit of
-nonnegative Wronskians, so the Wronskian converse fixes the order `f ≪ g`.
+The splitting half is `Polynomial.splits_of_tendsto_coeff` from
+`RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real`.  For the interlacing half,
+`AllComboRealRooted f g` and the converse of Hermite–Kakeya–Obreschkoff give one of the two orders,
+hence the multiplicity bound; the Wronskian `W(f, g)` is a limit of nonnegative Wronskians, so the
+Wronskian converse fixes the order `f ≪ g`.
 -/
 
 public section
@@ -49,41 +49,15 @@ namespace RealRooted.BalancedArrays
 
 variable {ι : Type*} {l : Filter ι}
 
-/-! ### Coefficientwise convergence in bounded degree -/
+/-! ### Coefficientwise convergence in bounded degree
 
-/-- Coefficientwise limits of polynomials of degree at most `N` have degree at most `N`. -/
-theorem natDegree_le_of_tendsto_coeff {R : Type*} [Semiring R] [TopologicalSpace R] [T2Space R]
-    [l.NeBot] {p : ι → R[X]} {f : R[X]} {N : ℕ} (hpdeg : ∀ i, (p i).natDegree ≤ N)
-    (hp : ∀ k, Tendsto (fun i => (p i).coeff k) l (𝓝 (f.coeff k))) :
-    f.natDegree ≤ N := by
-  refine natDegree_le_iff_coeff_eq_zero.mpr fun k hk => tendsto_nhds_unique (hp k) ?_
-  exact tendsto_const_nhds.congr fun i =>
-    (coeff_eq_zero_of_natDegree_lt ((hpdeg i).trans_lt hk)).symm
+The general statements live in `RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots` and
+its `Real` submodule; the names below are kept as aliases. -/
 
-/-- In bounded degree, coefficientwise convergence gives convergence of evaluations. -/
-theorem tendsto_eval_of_tendsto_coeff {R : Type*} [CommSemiring R] [TopologicalSpace R]
-    [IsTopologicalSemiring R] {p : ι → R[X]} {f : R[X]} {N : ℕ}
-    (hpdeg : ∀ i, (p i).natDegree ≤ N) (hfdeg : f.natDegree ≤ N)
-    (hp : ∀ k, Tendsto (fun i => (p i).coeff k) l (𝓝 (f.coeff k))) (x : R) :
-    Tendsto (fun i => (p i).eval x) l (𝓝 (f.eval x)) := by
-  have hsum : (fun i => (p i).eval x) =
-      fun i => ∑ k ∈ Finset.range (N + 1), (p i).coeff k * x ^ k :=
-    funext fun i => eval_eq_sum_range' (Nat.lt_succ_of_le (hpdeg i)) x
-  rw [hsum, eval_eq_sum_range' (Nat.lt_succ_of_le hfdeg) x]
-  exact tendsto_finsetSum _ fun k _ => (hp k).mul_const _
-
-/-- Coefficientwise convergence of real polynomials gives convergence of the complexified
-evaluations at every complex point, in bounded degree. -/
-theorem tendsto_eval_map_ofReal_of_tendsto_coeff {p : ι → ℝ[X]} {f : ℝ[X]} {N : ℕ}
-    (hpdeg : ∀ i, (p i).natDegree ≤ N) (hfdeg : f.natDegree ≤ N)
-    (hp : ∀ k, Tendsto (fun i => (p i).coeff k) l (𝓝 (f.coeff k))) (z : ℂ) :
-    Tendsto (fun i => ((p i).map Complex.ofRealHom).eval z) l
-      (𝓝 ((f.map Complex.ofRealHom).eval z)) :=
-  tendsto_eval_of_tendsto_coeff (fun i => natDegree_map_le.trans (hpdeg i))
-    (natDegree_map_le.trans hfdeg)
-    (fun k => by
-      simpa [coeff_map, Function.comp_def] using
-        (Complex.continuous_ofReal.tendsto _).comp (hp k)) z
+alias natDegree_le_of_tendsto_coeff := Polynomial.natDegree_le_of_tendsto_coeff
+alias tendsto_eval_of_tendsto_coeff := Polynomial.tendsto_eval_of_tendsto_coeff
+alias tendsto_eval_map_ofReal_of_tendsto_coeff :=
+  Polynomial.tendsto_eval_map_ofReal_of_tendsto_coeff
 
 /-- Coefficientwise convergence passes to derivatives. -/
 theorem tendsto_coeff_derivative {R : Type*} [Semiring R] [TopologicalSpace R]
@@ -112,44 +86,9 @@ theorem tendsto_eval_wronskian_of_tendsto_coeff [l.NeBot] {p q : ι → ℝ[X]} 
 
 /-! ### Splitting of limits -/
 
-/-- Filter version of `Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le`: roots of a
-pointwise limit of complex polynomials of bounded degree stay in a closed set that eventually
-contains all roots. -/
-theorem roots_mem_of_eventually_of_tendsto_eval [l.NeBot] {S : Set ℂ} (hS : IsClosed S)
-    {p : ι → ℂ[X]} {p₀ : ℂ[X]} {N : ℕ} (hdeg : ∀ i, (p i).natDegree ≤ N)
-    (hroots : ∀ᶠ i in l, ∀ r ∈ (p i).roots, r ∈ S)
-    (heval : ∀ μ : ℂ, Tendsto (fun i => (p i).eval μ) l (𝓝 (p₀.eval μ))) :
-    ∀ μ ∈ p₀.roots, μ ∈ S := by
-  refine fun μ hμ => by_contra fun hμS => ?_
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hS.isOpen_compl μ hμS
-  have hfar : ∀ᶠ i in l, ∀ r ∈ (p i).roots, ε ≤ ‖μ - r‖ :=
-    hroots.mono fun i hi r hr => le_of_not_gt fun hlt =>
-      hball (Metric.mem_ball'.2 (by rwa [dist_eq_norm])) (hi r hr)
-  obtain ⟨hp₀ne, h0⟩ := mem_roots'.mp hμ
-  refine hp₀ne (Polynomial.funext fun t => (norm_eq_zero.mp (tendsto_nhds_unique
-    (heval t).norm (squeeze_zero' (.of_forall fun _ => norm_nonneg _)
-    (hfar.mono fun i hi => norm_eval_le_pow_mul_norm_eval_of_forall_le_norm_sub hε (hdeg i) hi)
-    (by simpa [h0.eq_zero] using (heval μ).norm.const_mul ((1 + ‖t - μ‖ / ε) ^ N))))).trans
-      eval_zero.symm)
-
-/-- **Limits of real-rooted polynomials.** A coefficientwise limit of eventually split real
-polynomials of uniformly bounded degree splits. -/
-theorem splits_of_tendsto_coeff [l.NeBot] {p : ι → ℝ[X]} {f : ℝ[X]} {N : ℕ}
-    (hpdeg : ∀ i, (p i).natDegree ≤ N)
-    (hp : ∀ k, Tendsto (fun i => (p i).coeff k) l (𝓝 (f.coeff k)))
-    (hsplit : ∀ᶠ i in l, (p i).Splits) :
-    f.Splits := by
-  rcases eq_or_ne f 0 with rfl | hf
-  · exact Splits.zero
-  refine splits_of_all_roots_real fun z hz => ?_
-  refine roots_mem_of_eventually_of_tendsto_eval (S := {w : ℂ | w.im = 0})
-    (isClosed_eq Complex.continuous_im continuous_const)
-    (fun i => natDegree_map_le.trans (hpdeg i)) (hsplit.mono fun i h r hr => ?_)
-    (tendsto_eval_map_ofReal_of_tendsto_coeff hpdeg (natDegree_le_of_tendsto_coeff hpdeg hp) hp)
-    z ((mem_roots (Polynomial.map_ne_zero hf)).mpr hz)
-  rw [h.roots_map Complex.ofRealHom, Multiset.mem_map] at hr
-  obtain ⟨s, -, rfl⟩ := hr
-  simp
+alias roots_mem_of_eventually_of_tendsto_eval :=
+  Polynomial.roots_mem_of_eventually_of_tendsto_eval
+alias splits_of_tendsto_coeff := Polynomial.splits_of_tendsto_coeff
 
 /-- `AllComboRealRooted` is closed under coefficientwise limits in bounded degree. -/
 theorem allComboRealRooted_of_tendsto_coeff [l.NeBot] {p q : ι → ℝ[X]} {f g : ℝ[X]} {N : ℕ}

@@ -6,6 +6,7 @@ import RealRooted.IteratedDerivativeShift
 import RealRooted.LaguerreInequalities.SignAlternation
 import RealRooted.PFPolynomial.PreserverClosure
 import RealRooted.RootLocation.Closed
+import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real
 import RealRooted.RootLocation.DerivativeSigns
 import RealRooted.SameDegreeDerivative
 import RealRooted.WagnerX.NonnegativeRoots
@@ -46,19 +47,6 @@ open Polynomial Finset Filter Topology
 namespace RealRooted.GeneratorClassification
 
 /-! ## Approximation by simple roots inside the root set -/
-
-private theorem tendsto_eval_map_of_tendsto_coeff {p : ℕ → ℝ[X]} {p₀ : ℝ[X]} {N : ℕ}
-    (hdeg : ∀ k, (p k).natDegree ≤ N) (hdeg₀ : p₀.natDegree ≤ N)
-    (hp : ∀ i, Tendsto (fun k => (p k).coeff i) atTop (𝓝 (p₀.coeff i))) (z : ℂ) :
-    Tendsto (fun k => ((p k).map Complex.ofRealHom).eval z) atTop
-      (𝓝 ((p₀.map Complex.ofRealHom).eval z)) := by
-  have h : ∀ q : ℝ[X], q.natDegree ≤ N → (q.map Complex.ofRealHom).eval z =
-      ∑ i ∈ Finset.range (N + 1), (q.coeff i : ℂ) * z ^ i := fun q hq => by
-    rw [eval_map, eval₂_eq_sum_range' _ (Nat.lt_succ_of_le hq)]
-    rfl
-  simp only [h _ (hdeg _), h _ hdeg₀]
-  exact tendsto_finsetSum _ fun i _ =>
-    ((Complex.continuous_ofReal.tendsto _).comp (hp i)).mul_const _
 
 /-- Every polynomial rooted in a set without isolated points is a coefficientwise limit of
 polynomials rooted there, of the same degree and leading coefficient, with simple roots. -/
@@ -227,19 +215,12 @@ private theorem splits_euler {N : ℕ} {L : Module.End ℝ ℝ[X]} {γ : ℝ} {q
   obtain ⟨g, hg, hgc⟩ := exists_simple_approx hS hf
   have hgN (k : ℕ) : (g k).natDegree ≤ N := (hg k).2.1 ▸ hfN
   have hglc (k : ℕ) : 0 < (g k).leadingCoeff := (hg k).2.2.1 ▸ hflc
-  have hEg (k : ℕ) : 0 < ((1 + s • L) (g k)).leadingCoeff ∧ ((1 + s • L) (g k)).Splits := by
-    obtain ⟨hd, hlc⟩ := euler_natDegree_leadingCoeff hL (hgN k) (hglc k) (hsl _ (hgN k))
-    refine ⟨hlc, ?_⟩
-    rw [euler_apply hform s (hgN k)] at hd hlc ⊢
-    exact splits_euler_of_simple hs hγ (hg k).1.splits (hglc k) (hg k).2.2.2
-      (fun h2 ρ hρ => hq₂S ρ (hcrit _ (hg k).1 h2 ρ hρ)) hd hlc
-  have hcoeff := tendsto_coeff_linearMap_apply_of_coeff_tendsto (1 + s • L) hgN hgc
-  obtain ⟨hd, hlc⟩ := euler_natDegree_leadingCoeff hL hfN hflc (hsl _ hfN)
-  have hdegk (k : ℕ) : ((1 + s • L) (g k)).natDegree ≤ N :=
-    (natDegree_euler_le hL s (hgN k)).trans (hgN k)
-  exact (IsRealRootedIn.of_tendsto_eval isClosed_univ (leadingCoeff_ne_zero.mp hlc.ne') hdegk
-    (fun k => IsRealRootedIn.univ_iff.mpr ⟨leadingCoeff_ne_zero.mp (hEg k).1.ne', (hEg k).2⟩)
-    (tendsto_eval_map_of_tendsto_coeff hdegk (hd ▸ hfN) hcoeff)).splits
+  refine splits_of_tendsto_coeff (fun k => (natDegree_euler_le hL s (hgN k)).trans (hgN k))
+    (tendsto_coeff_linearMap_apply_of_coeff_tendsto (1 + s • L) hgN hgc) (.of_forall fun k => ?_)
+  obtain ⟨hd, hlc⟩ := euler_natDegree_leadingCoeff hL (hgN k) (hglc k) (hsl _ (hgN k))
+  rw [euler_apply hform s (hgN k)] at hd hlc ⊢
+  exact splits_euler_of_simple hs hγ (hg k).1.splits (hglc k) (hg k).2.2.2
+    (fun h2 ρ hρ => hq₂S ρ (hcrit _ (hg k).1 h2 ρ hρ)) hd hlc
 
 /-! ## The Euler step on the three root sets -/
 
@@ -465,11 +446,9 @@ private theorem rooted_generatorSemigroup_of_step {N : ℕ} {L : Module.End ℝ 
     linarith
   have hlim (i : ℕ) := (tendsto_coeff_euler_generatorSemigroup hL t hfN i).comp
     (tendsto_add_atTop_nat K)
-  exact IsRealRootedIn.of_tendsto_eval hSc hne
+  exact IsRealRootedIn.of_tendsto_coeff hSc hne
     (fun k => (hiter (k + K) (by lia) (k + K + 1)).1)
-    (fun k => (hiter (k + K) (by lia) (k + K + 1)).2.2)
-    (tendsto_eval_map_of_tendsto_coeff (fun k => (hiter (k + K) (by lia) (k + K + 1)).1)
-      (natDegree_generatorSemigroup_le N L t f) hlim)
+    (.of_forall fun k => (hiter (k + K) (by lia) (k + K + 1)).2.2) hlim
 
 /-! ## Sufficiency and the classification at a fixed degree bound -/
 

@@ -282,49 +282,6 @@ theorem affineOrderTwoMap_splits_iff_subset_Icc {β K η s : ℝ} (hK : 0 < K) (
 
 /-! ### At least `n - 2` output roots in the target interval -/
 
-/-- Coefficientwise convergence in bounded degree passes through a basis transform. -/
-private theorem tendsto_coeff_basisTransform (B : ℕ → ℝ[X]) {q : ℕ → ℝ[X]} {p : ℝ[X]} {N : ℕ}
-    (hdeg : ∀ m, (q m).natDegree ≤ N) (hp : p.natDegree ≤ N)
-    (hq : ∀ k, Filter.Tendsto (fun m => (q m).coeff k) Filter.atTop (nhds (p.coeff k)))
-    (j : ℕ) :
-    Filter.Tendsto (fun m => (basisTransform B (q m)).coeff j) Filter.atTop
-      (nhds ((basisTransform B p).coeff j)) := by
-  have hsum (f : ℝ[X]) (hf : f.natDegree ≤ N) : (basisTransform B f).coeff j =
-      ∑ n ∈ Finset.range (N + 1), f.coeff n * (B n).coeff j := by
-    rw [coeff_basisTransform, sum_over_range' _ (fun n => zero_mul _) (N + 1) (by lia)]
-  simp only [hsum _ (hdeg _), hsum p hp]
-  exact tendsto_finsetSum _ fun n _ => (hq n).mul_const _
-
-private theorem tendsto_coeff_linear_pow {r b : ℕ → ℝ} {r₀ b₀ : ℝ}
-    (hr : Filter.Tendsto r Filter.atTop (nhds r₀))
-    (hb : Filter.Tendsto b Filter.atTop (nhds b₀)) (n k : ℕ) :
-    Filter.Tendsto (fun m => ((C (r m) * X + C (b m)) ^ n).coeff k) Filter.atTop
-      (nhds (((C r₀ * X + C b₀) ^ n).coeff k)) := by
-  have hcoeff (r b : ℝ) (f : ℝ[X]) (k : ℕ) :
-      (f * (C r * X + C b)).coeff k = r * (f * X).coeff k + b * f.coeff k := by
-    rw [mul_add, coeff_add, ← mul_assoc, mul_comm f (C r), mul_assoc, coeff_C_mul, coeff_mul_C]
-    ring
-  induction n generalizing k with
-  | zero => exact tendsto_const_nhds
-  | succ n ih =>
-      simp only [pow_succ, hcoeff]
-      rcases k with _ | k
-      · simp only [coeff_mul_X_zero, mul_zero, zero_add]
-        exact hb.mul (ih 0)
-      · simp only [coeff_mul_X]
-        exact (hr.mul (ih k)).add (hb.mul (ih (k + 1)))
-
-private theorem tendsto_coeff_comp_linear {r b : ℕ → ℝ} {r₀ b₀ : ℝ}
-    (hr : Filter.Tendsto r Filter.atTop (nhds r₀))
-    (hb : Filter.Tendsto b Filter.atTop (nhds b₀)) (p : ℝ[X]) (k : ℕ) :
-    Filter.Tendsto (fun m => (p.comp (C (r m) * X + C (b m))).coeff k) Filter.atTop
-      (nhds ((p.comp (C r₀ * X + C b₀)).coeff k)) := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => simpa only [add_comp, coeff_add] using hp.add hq
-  | monomial n a =>
-      simpa only [monomial_comp, coeff_C_mul] using
-        (tendsto_coeff_linear_pow hr hb n k).const_mul a
-
 /-- A monic input with roots in the closed disk is a coefficientwise limit of monic inputs of
 the same degree with roots in the open disk. -/
 private theorem exists_openDisk_approx {β K : ℝ} (hK : 0 < K) {p : ℝ[X]} (hpm : p.Monic)
