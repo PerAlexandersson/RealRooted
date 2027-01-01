@@ -611,17 +611,11 @@ theorem SmallParameterPreserving.subset_zero {c : ℝ} {J : Set ℝ}
 theorem scaledPair_zero_factor {c : ℝ} (hc : (2 * c - 1) ^ 2 = 3 / 2) (r s : ℝ) :
     scaledPair 0 c r s =
       6 * (X * (X + 1)) * (X - C (-(4 * c + 1) / 6)) ^ 2 := by
-  have hconst : 2 * c ^ 2 = 3 * (-(4 * c + 1) / 6) ^ 2 := by nlinarith
-  have hlin : 4 * c + 1 = -6 * (-(4 * c + 1) / 6) := by ring
-  have hform : scaledPair 0 c r s = 2 * (X * (X + 1)) *
-      (3 * X ^ 2 + C (4 * c + 1) * X + C (2 * c ^ 2)) := by
-    apply Polynomial.funext
-    intro x
-    norm_num [scaledPair, kernel]
-    ring
-  rw [hform, hconst, hlin]
-  simp only [map_mul, map_pow, map_neg, C_ofNat]
-  ring
+  apply Polynomial.funext
+  intro x
+  simp only [scaledPair, kernel, eval_add, eval_sub, eval_mul, eval_pow, eval_C, eval_X, eval_one,
+    eval_ofNat]
+  linear_combination (x * (x + 1) / 3) * hc
 
 /-- Boundary source levels must lie above the exact threshold `(1+2√2)/24`. -/
 theorem SmallParameterPreserving.subset_boundary_ray {c : ℝ} {J : Set ℝ}

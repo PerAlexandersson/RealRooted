@@ -56,16 +56,11 @@ theorem row_two (a b : ℝ) : row a b 2 = 1 + C a * X := by
 theorem row_add_three (a b : ℝ) (n : ℕ) :
     row a b (n + 3) = row a b (n + 2) +
       C a * X * row a b (n + 1) + C b * X * row a b n := by
-  have heven : (2 * n + 2) % 2 = 0 := by lia
-  have hodd : (2 * n + 1) % 2 = 1 := by lia
-  have hdivEven : 2 * ((2 * n + 2) / 2) - 3 = 2 * (n + 1) - 3 := by lia
-  have hdivOdd : 2 * ((2 * n + 1) / 2) - 3 = 2 * n - 3 := by lia
   unfold row
-  rw [show 2 * (n + 3) - 3 = (2 * n + 2) + 1 by lia, prefixRows,
-    heven, ite_eq_left rfl, hdivEven]
-  rw [show 2 * n + 2 = (2 * n + 1) + 1 by lia, prefixRows,
-    hodd, ite_eq_right (by decide : (1 : ℕ) ≠ 0), hdivOdd]
-  rw [show 2 * (n + 2) - 3 = 2 * n + 1 by lia]
+  rw [show 2 * (n + 3) - 3 = 2 * n + 2 + 1 by lia, show 2 * (n + 2) - 3 = 2 * n + 1 by lia,
+    prefixRows, prefixRows, show (2 * n + 1) % 2 = 1 by lia, show (2 * n + 2) % 2 = 0 by lia,
+    ite_eq_right one_ne_zero, ite_eq_left rfl, show 2 * ((2 * n + 1) / 2) - 3 = 2 * n - 3 by lia,
+    show 2 * ((2 * n + 2) / 2) - 3 = 2 * (n + 1) - 3 by lia]
   ring
 
 /-- Both parity subsequences satisfy this recurrence for arbitrary real weights. -/

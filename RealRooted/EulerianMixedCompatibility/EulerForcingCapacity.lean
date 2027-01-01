@@ -124,17 +124,14 @@ theorem row_levelCapacity {c : ℕ → ℝ} (hc : ∀ n, 2 ≤ c n) (n : ℕ) :
 theorem row_hasSimpleRoots {c : ℕ → ℝ} (hc : ∀ n, 2 ≤ c n) (n : ℕ) :
     HasSimpleRoots (row c n) := by
   cases n with
-  | zero =>
-    exact hasSimpleRoots_of_natDegree_le_one (row_degree_pos c 0).2.ne_zero
-      (by rw [(row_degree_pos c 0).1]; norm_num)
+  | zero => exact hasSimpleRoots_of_natDegree_le_one (row_degree_pos c 0).2.ne_zero
+              ((row_degree_pos c 0).1.trans_le zero_le_one)
   | succ n =>
     have hcap := row_levelCapacity hc n
     apply hasSimpleRoots_of_splits_add_C_of_splits_sub_C
       (row_degree_pos c (n + 1)).2.ne_zero (v := 1) one_ne_zero
-    · simpa only [map_neg, neg_one_mul, sub_neg_eq_add] using
-        hcap (-1) (by linarith [hc n]) (by norm_num)
-    · simpa only [map_neg, sub_eq_add_neg] using
-        hcap 1 (by linarith [hc n]) le_rfl
+    · simpa using hcap (-1) (by linarith [hc n]) (by norm_num)
+    · simpa [sub_eq_add_neg] using hcap 1 (by linarith [hc n]) le_rfl
 
 /-- Every anchored row has exactly its degree many distinct negative roots. -/
 theorem row_roots {c : ℕ → ℝ} (hc : ∀ n, 2 ≤ c n) (n : ℕ) :

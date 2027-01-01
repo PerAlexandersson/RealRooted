@@ -249,18 +249,12 @@ lemma lt_zero_iff_lt_zero_of_mul_pos {x y : ℝ} (h : 0 < x * y) : x < 0 ↔ y <
 
 lemma rootsIoc_add_rootsIoc {f : ℝ[X]} {a c b : ℝ} (hac : a ≤ c) (hcb : c ≤ b) :
     rootsIoc f a c + rootsIoc f c b = rootsIoc f a b := by
-  have h1 : (f.roots.filter fun r => a < r ∧ r ≤ b).filter (· ≤ c) =
-      f.roots.filter fun r => a < r ∧ r ≤ c := by
-    rw [Multiset.filter_filter]
-    exact Multiset.filter_congr fun r _ =>
-      ⟨fun h => ⟨h.2.1, h.1⟩, fun h => ⟨h.2, h.1, h.2.trans hcb⟩⟩
-  have h2 : (f.roots.filter fun r => a < r ∧ r ≤ b).filter (fun r => ¬ r ≤ c) =
-      f.roots.filter fun r => c < r ∧ r ≤ b := by
-    rw [Multiset.filter_filter]
-    exact Multiset.filter_congr fun r _ =>
-      ⟨fun h => ⟨not_le.mp h.1, h.2.2⟩,
-        fun h => ⟨not_le.mpr h.1, hac.trans_lt h.1, h.2⟩⟩
-  rw [rootsIoc, rootsIoc, rootsIoc, ← h1, ← h2, ← Multiset.card_add, Multiset.filter_add_not]
+  rw [rootsIoc, rootsIoc, rootsIoc, ← Multiset.card_add, Multiset.filter_add_filter,
+    Multiset.filter_eq_nil.mpr fun r _ (h : (a < r ∧ r ≤ c) ∧ c < r ∧ r ≤ b) =>
+      (h.1.2.trans_lt h.2.1).false, add_zero]
+  refine congrArg _ (Multiset.filter_congr fun r _ => ⟨fun h => ?_, fun h => ?_⟩)
+  · exact h.elim (fun h => ⟨h.1, h.2.trans hcb⟩) (fun h => ⟨hac.trans_lt h.1, h.2⟩)
+  · exact (le_or_gt r c).imp (fun hr => ⟨h.1, hr⟩) (fun hr => ⟨hr, h.2⟩)
 
 lemma rootsIoc_eq_rootMultiplicity {f : ℝ[X]} {a b : ℝ} (hab : a < b)
     (hf : ∀ z ∈ Ioo a b, f.eval z ≠ 0) : rootsIoc f a b = f.rootMultiplicity b := by

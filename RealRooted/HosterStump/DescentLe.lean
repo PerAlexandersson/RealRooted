@@ -63,18 +63,11 @@ private theorem desLeCount_succ_aux {n k : ℕ} (hk : k ≤ n + 1) (E : Finset �
 
 private lemma shiftDown_reflectSet {n : ℕ} {T : Finset ℕ} (hT : T ⊆ Finset.range (n + 1)) :
     shiftDown (reflectSet (n + 1) T) = reflectSet n (T.erase n) := by
-  have hT' : T.erase n ⊆ Finset.range n := fun x hx => by
-    have h1 := hT (Finset.mem_erase.mp hx).2
-    have h2 := (Finset.mem_erase.mp hx).1
-    simp only [Finset.mem_range] at h1 ⊢
-    lia
+  have hT' : T.erase n ⊆ Finset.range n :=
+    Finset.subset_insert_iff.1 (by rwa [← Finset.range_add_one])
   ext i
   rw [mem_shiftDown, mem_reflectSet hT, mem_reflectSet hT', Finset.mem_erase]
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨by lia, by lia, by lia⟩
-  · rintro ⟨h1, h2, h3⟩
-    exact ⟨by lia, by lia⟩
+  lia
 
 private lemma zero_mem_reflectSet {n : ℕ} {T : Finset ℕ} (hT : T ⊆ Finset.range (n + 1)) :
     0 ∈ reflectSet (n + 1) T ↔ n ∈ T := by

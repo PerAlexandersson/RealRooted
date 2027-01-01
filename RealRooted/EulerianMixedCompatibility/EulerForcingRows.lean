@@ -55,11 +55,8 @@ theorem row_degree_pos (c : ℕ → ℝ) (n : ℕ) :
   | zero => simp [row, HasPosLeadingCoeff]
   | succ n ih =>
     have he := eulerInsertionStep_degree_pos (c := c n) (d := n) ih.1.le ih.2
-    have hlt : (C (1 - c n) : ℝ[X]).degree <
-        (eulerInsertionStep (c n) n (row c n)).degree := by
-      apply lt_of_le_of_lt degree_C_le
-      rw [degree_eq_natDegree he.2.ne_zero, he.1, ih.1]
-      exact_mod_cast Nat.zero_lt_succ n
+    have hlt : (C (1 - c n) : ℝ[X]).degree < (eulerInsertionStep (c n) n (row c n)).degree :=
+      degree_lt_degree (by rw [natDegree_C, he.1]; lia)
     exact ⟨(natDegree_add_eq_left_of_degree_lt hlt).trans (by lia),
       by simpa only [row, HasPosLeadingCoeff, leadingCoeff_add_of_degree_lt' hlt]
         using he.2⟩

@@ -115,10 +115,7 @@ theorem schurSzegoComp_factorialJensenPolynomial (n : ℕ) (s t : ℝ) :
   by_cases hk : k ≤ n
   · simp only [hk, ite_true]
     rw [Real.rpow_add (by positivity)]
-    have hc : (n.choose k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
-    have hf (u : ℝ) : (k.factorial : ℝ) ^ u ≠ 0 :=
-      (Real.rpow_pos_of_pos (by positivity) u).ne'
-    field_simp [hc, hf]
+    field_simp [(Nat.choose_pos hk).ne']
   · simp only [hk, ite_false]
 
 /-- Coefficients of the real-exponent binomial-power polynomial. -/
