@@ -47,12 +47,9 @@ private lemma jensenPolynomial_truncatedOneStep (d : ℕ) (s : ℝ) :
   rw [jensenPolynomial_eq_diagonalOperator_X_add_one_pow,
     ← diagonalOperator_one_sub_fallingTwo]
   ext k
-  by_cases hk : k ≤ d
-  · simp [truncatedOneStep, hk]
-  · have hcoeff : ((X + 1 : ℝ[X]) ^ d).coeff k = 0 := by
-      rw [coeff_X_add_one_pow, Nat.choose_eq_zero_of_lt (Nat.lt_of_not_le hk)]
-      exact Nat.cast_zero
-    simp only [coeff_diagonalOperator, truncatedOneStep, ite_eq_right hk, hcoeff, mul_zero]
+  rcases le_or_gt k d with hk | hk <;>
+    simp [truncatedOneStep, hk, coeff_diagonalOperator, coeff_X_add_one_pow,
+      Nat.choose_eq_zero_iff]
 
 private theorem jensenPolynomial_truncatedOneStep_eq_factor
     {d : ℕ} (hd : 2 ≤ d) (s : ℝ) :

@@ -63,12 +63,8 @@ theorem isFiniteMultiplierSequence_iff_jensenPolynomial_roots_nonneg
       (jensenPolynomial n gamma = 0 ∨ (jensenPolynomial n gamma).Splits) ∧
         ∀ r ∈ (jensenPolynomial n gamma).roots, 0 ≤ r := by
   rw [← isFiniteMultiplierSequence_alternating_iff, finitePolyaSchur_nonneg hgamma,
-    jensenPolynomial_alternating, IsPFPolynomial, roots_comp_neg_X,
-    comp_neg_X_eq_zero_or_splits_iff]
-  have hnn : HasNonnegCoeffs ((jensenPolynomial n gamma).comp (-X)) := by
-    rw [← jensenPolynomial_alternating]
-    exact hasNonnegCoeffs_jensenPolynomial hgamma
+    IsPFPolynomial, and_iff_right (hasNonnegCoeffs_jensenPolynomial hgamma),
+    jensenPolynomial_alternating, roots_comp_neg_X, comp_neg_X_eq_zero_or_splits_iff]
   simp only [Multiset.forall_mem_map_iff, neg_nonpos]
-  exact ⟨And.right, And.intro hnn⟩
 
 end RealRooted

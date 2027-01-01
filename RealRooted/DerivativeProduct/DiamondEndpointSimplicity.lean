@@ -33,16 +33,13 @@ namespace RealRooted
 theorem isRealRootedIn_betaProduct_self_of_splits {β : ℝ} (hβ : 0 < β)
     {u : ℝ[X]} (hu : u ≠ 0) (hs : (betaProduct β u u).Splits) :
     IsRealRootedIn (Icc (-1) 0) (betaProduct β u u) := by
-  have hcoeff : assocCoeff β⁻¹ 1 = betaCoeff β := by
-    funext k
-    rw [assocCoeff_one_eq_betaCoeff (inv_pos.mpr hβ), inv_inv]
   have heq : assocProduct β⁻¹ (X * (X + 1)) u u = betaProduct β u u := by
-    rw [assocProduct, coeff_two_X_mul_X_add_one, hcoeff]
+    rw [assocProduct, coeff_two_X_mul_X_add_one,
+      funext (assocCoeff_one_eq_betaCoeff (inv_pos.mpr hβ)), inv_inv]
     rfl
-  have h := isRealRootedIn_of_splits_assocProduct_self (inv_pos.mpr hβ)
-    natDegree_X_mul_X_add_one_le (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-    hu (heq ▸ hs)
-  rwa [heq, setOf_eval_X_mul_X_add_one_nonpos] at h
+  rw [← heq, ← setOf_eval_X_mul_X_add_one_nonpos]
+  exact isRealRootedIn_of_splits_assocProduct_self (inv_pos.mpr hβ)
+    natDegree_X_mul_X_add_one_le (coeff_two_X_mul_X_add_one ▸ zero_le_one) hu (heq ▸ hs)
 
 private theorem diamond_endpoint_data {e ε : ℝ}
     (he : e = 0 ∧ ε = 1 ∨ e = -1 ∧ ε = -1) :

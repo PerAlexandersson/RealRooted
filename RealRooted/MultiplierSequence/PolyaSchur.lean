@@ -58,15 +58,10 @@ theorem isPFMultiplierSequence_iff_jensenPolynomial_isPF
     {gamma : ℕ → ℝ} :
     IsPFMultiplierSequence gamma ↔
       ∀ n : ℕ, IsPFPolynomial (jensenPolynomial n gamma) := by
-  constructor
-  · exact isPFPolynomial_jensenPolynomial_of_PFMultiplierSequence
-  · intro hjensen
-    have hnonneg : ∀ k, 0 ≤ gamma k := by
-      intro k
-      have hk := (hjensen k).hasNonnegCoeffs k
-      simpa [coeff_jensenPolynomial] using hk
-    exact ((isMultiplierSequence_iff_jensenPolynomial_isPF hnonneg).2
-      hjensen).toPF hnonneg
+  refine ⟨isPFPolynomial_jensenPolynomial_of_PFMultiplierSequence, fun hjensen => ?_⟩
+  have hnonneg : ∀ k, 0 ≤ gamma k := fun k => by
+    simpa [coeff_jensenPolynomial] using (hjensen k).hasNonnegCoeffs k
+  exact ((isMultiplierSequence_iff_jensenPolynomial_isPF hnonneg).2 hjensen).toPF hnonneg
 
 /-- Forward shifts also preserve the PF multiplier-sequence convention. -/
 theorem IsPFMultiplierSequence.shift {gamma : ℕ → ℝ}

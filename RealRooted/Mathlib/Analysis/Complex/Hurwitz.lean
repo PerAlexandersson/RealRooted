@@ -204,14 +204,9 @@ theorem isLimitOfZeros_of_eventually_zero_imp {F G : ℕ → ℂ → ℂ}
     (himp : ∀ᶠ n in atTop, ∀ z ∈ ball z₀ r, G n z = 0 → F n z = 0) :
     IsLimitOfZeros F z₀ := by
   intro ε hε
-  let ρ := min ε r / 2
-  have hρ : 0 < ρ := by dsimp [ρ]; positivity
-  have hρε : ρ ≤ ε := by dsimp [ρ]; have := min_le_left ε r; linarith
-  have hρr : ρ ≤ r := by dsimp [ρ]; have := min_le_right ε r; linarith
-  filter_upwards [hG ρ hρ, himp] with n hn hzero
-  obtain ⟨z, hz, hGz⟩ := hn
-  exact ⟨z, ball_subset_ball hρε hz,
-    hzero z (ball_subset_ball hρr hz) hGz⟩
+  filter_upwards [hG (min ε r) (lt_min hε hr), himp] with n ⟨z, hz, hGz⟩ hzero
+  exact ⟨z, ball_subset_ball (min_le_left ε r) hz,
+    hzero z (ball_subset_ball (min_le_right ε r) hz) hGz⟩
 
 private theorem isLimitOfZeros_of_auxiliary {F G : ℕ → ℂ → ℂ} {g : ℂ → ℂ}
     {z₀ : ℂ} {r : ℝ} (hr : 0 < r)

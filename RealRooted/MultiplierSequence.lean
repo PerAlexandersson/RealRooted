@@ -213,14 +213,9 @@ theorem jensenPolynomial_normalized_coeff_eq_of_natDegree_le
     jensenPolynomial n (fun k => p.coeff k / (Nat.choose n k : ℝ)) = p := by
   ext k
   rw [coeff_jensenPolynomial]
-  by_cases hk : k ≤ n
-  · have hchoose : (Nat.choose n k : ℝ) ≠ 0 :=
-      Nat.cast_choose_ne_zero (R := ℝ) hk
-    grind
-  · have hklt : n < k := Nat.lt_of_not_le hk
-    have hpcoeff : p.coeff k = 0 :=
-      coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hp hklt)
-    simp [hk, hpcoeff]
+  split_ifs with hk
+  · exact mul_div_cancel₀ _ (Nat.cast_choose_ne_zero hk)
+  · exact (coeff_eq_zero_of_natDegree_lt (hp.trans_lt (not_le.1 hk))).symm
 
 /-- A PF polynomial of degree at most `n`, rebuilt as the Jensen polynomial of
 its binomially normalized coefficient sequence, is PF. -/

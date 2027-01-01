@@ -604,14 +604,10 @@ theorem isUpperHalfPlaneStable_hermiteBiehler_of_rhp_right_zero
     (hrhp : IsRightHalfPlaneStable (complexify (oddEvenPolynomial p 0))) :
     IsUpperHalfPlaneStable (hermiteBiehlerPolynomial 0 p) := fun z hz => by
   obtain ⟨w, hwre, hwsq⟩ := exists_rightHalfPlane_sqrt_of_im_pos hz
-  have hc0 : complexify (0 : ℝ[X]) = 0 := by simp [complexify]
   have h := hrhp w hwre
-  rw [eval_complexify_oddEvenPolynomial, hc0] at h
-  simp only [Polynomial.eval_zero, zero_add] at h
-  rw [hwsq] at h
-  rw [eval_hermiteBiehlerPolynomial, hc0]
-  simp only [Polynomial.eval_zero, zero_add]
-  exact mul_ne_zero Complex.I_ne_zero fun h0 => h (by rw [h0, mul_zero])
+  rw [eval_complexify_oddEvenPolynomial, hwsq] at h
+  rw [eval_hermiteBiehlerPolynomial]
+  simp_all [complexify]
 
 /-- Veronese subsequences preserve Toeplitz total nonnegativity.
 

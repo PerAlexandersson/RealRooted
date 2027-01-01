@@ -127,13 +127,10 @@ theorem isRegular_prod_one_add_C_mul_signedRunSeries
     IsRegular
       (∏ letter : SignedLetter q p,
         (1 + PowerSeries.C X * signedRunSeries weight letter)) := by
-  have hzero (letter : SignedLetter q p) :
-      PowerSeries.constantCoeff (signedRunSeries weight letter) = 0 := by
-    rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
-    exact coeff_signedRunSeries_zero weight letter
+  have hzero := fun l => (PowerSeries.coeff_zero_eq_constantCoeff_apply _).symm.trans
+    (coeff_signedRunSeries_zero weight l)
   apply PowerSeries.isRegular_of_isRegular_constantCoeff
-  rw [map_prod]
-  simpa [hzero] using (isRegular_one : IsRegular (1 : R[X]))
+  simpa [map_prod, hzero] using (isRegular_one : IsRegular (1 : R[X]))
 
 /-! ## Finite supersymmetric specialization -/
 

@@ -148,16 +148,7 @@ theorem isFinitePFMultiplierSequence_zero_iff (A V c : ℝ) :
 theorem isFinitePFMultiplierSequence_one_iff (A V c : ℝ) :
     IsFinitePFMultiplierSequence 1 (weight A V c) ↔ 0 ≤ c ∧ 0 ≤ V + c := by
   rw [isFinitePFMultiplierSequence_iff_visible]
-  simp only [le_refl, true_or, and_true]
-  constructor
-  · intro h
-    exact ⟨by simpa [weight] using h 0 (by norm_num),
-      by simpa [weight] using h 1 le_rfl⟩
-  · rintro ⟨hc, hV⟩ k hk
-    have : k = 0 ∨ k = 1 := by lia
-    rcases this with rfl | rfl
-    · simpa [weight] using hc
-    · simpa [weight] using hV
+  simp [weight, Nat.le_one_iff_eq_zero_or_eq_one, forall_eq_or_imp]
 
 /-- A negative discriminant rejects preservation with an explicit PF input;
 this statement needs no sign assumptions on the weights. -/

@@ -348,15 +348,10 @@ theorem isPFPolynomial_reverse_prod_X_sub_C
     (s : Multiset ℝ) (hs : ∀ r ∈ s, r ≤ 0) :
     IsPFPolynomial ((s.map fun r => X - C r).prod.reverse) := by
   apply IsPFPolynomial.reverse
-  induction s using Multiset.induction_on with
-  | empty =>
-      simpa using IsPFPolynomial.one
-  | cons r s ih =>
-      rw [Multiset.map_cons, Multiset.prod_cons]
-      have hr : IsPFPolynomial (X - C r : ℝ[X]) := by
-        simpa [sub_eq_add_neg] using
-          isPFPolynomial_X_add_C (a := -r) (neg_nonneg.mpr (hs r (by simp)))
-      exact hr.mul (ih fun x hx => hs x (by simp [hx]))
+  refine Multiset.prod_induction _ _ (fun _ _ => IsPFPolynomial.mul) IsPFPolynomial.one
+    fun p hp => ?_
+  obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 hp
+  simpa [sub_eq_add_neg] using isPFPolynomial_X_add_C (a := -r) (neg_nonneg.mpr (hs r hr))
 
 /-- Fixed-left cone closure in the two-summand form used downstream:
 if a polynomial is a common left interleaver for two nonnegative-coefficient

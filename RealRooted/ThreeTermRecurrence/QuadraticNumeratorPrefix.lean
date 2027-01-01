@@ -86,17 +86,14 @@ theorem isSimpleRealRooted_of_prefix_bound {ε : ℝ} (hε : 0 < ε) {m : ℕ}
 /-- The explicit perturbation `1 / N²` has a simple real-rooted prefix of arbitrary length. -/
 theorem isSimpleRealRooted_prefix {N n : ℕ} (hN : 2 ≤ N) (hn : 1 ≤ n) (hnN : n ≤ N) :
     IsSimpleRealRooted (polynomial 1 2 (1 + 1 / (N : ℝ) ^ 2) n) := by
-  have hNpos : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by lia)
+  have hne := (isMonicOfDegree 1 2 (1 + 1 / (N : ℝ) ^ 2) 1).monic.ne_zero
   rcases Nat.eq_or_lt_of_le hn with rfl | hn
-  · refine ⟨(isMonicOfDegree 1 2 (1 + 1 / (N : ℝ) ^ 2) 1).monic.ne_zero,
-      Splits.of_natDegree_le_one (by simp), ?_⟩
-    exact hasSimpleRoots_of_natDegree_le_one
-      (isMonicOfDegree 1 2 (1 + 1 / (N : ℝ) ^ 2) 1).monic.ne_zero (by simp)
-  · apply (isSimpleRealRooted_of_prefix_bound (by positivity) (by lia) ?_).1
+  · exact ⟨hne, Splits.of_natDegree_le_one (by simp),
+      hasSimpleRoots_of_natDegree_le_one hne (by simp)⟩
+  · refine (isSimpleRealRooted_of_prefix_bound (by positivity) (by lia) ?_).1
     have hnpos : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by lia)
-    apply one_div_le_one_div_of_le (by positivity : (0 : ℝ) < n ^ 2)
     have hnNreal : (n : ℝ) ≤ N := by exact_mod_cast hnN
-    nlinarith
+    gcongr
 
 /-- Nonlinear rows in the explicit prefix have all their roots in `(-2, 2)`. -/
 theorem roots_prefix {N n : ℕ} (hN : 2 ≤ N) (hn : 2 ≤ n) (hnN : n ≤ N) :

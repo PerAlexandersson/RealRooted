@@ -259,14 +259,11 @@ theorem kernelSequence_eq_zero_of_top_lt
     (hKstrict : ∀ i j, i.val ≤ j.val → wordMatrix K i j = 0)
     {q : ℕ} (hNq : N < q) :
     kernelSequence G K q = 0 := by
-  apply Matrix.mul_pow_apply_eq_zero_of_lt_add_of_lower_strictLower
-    (wordMatrix G) (wordMatrix K * wordMatrix G)
-    (fun _ _ hij ↦ wordMatrix_apply_eq_zero_of_lt G hij)
-  · intro i j hij
-    exact Matrix.mul_apply_eq_zero_of_le_of_strictLower_lower
-      (wordMatrix K) (wordMatrix G) hKstrict
-      (fun _ _ hab ↦ wordMatrix_apply_eq_zero_of_lt G hab) hij
-  · simpa [kernelSequence] using hNq
+  have hG := fun i j (hij : i < j) ↦ wordMatrix_apply_eq_zero_of_lt G hij
+  refine Matrix.mul_pow_apply_eq_zero_of_lt_add_of_lower_strictLower (wordMatrix G)
+    (wordMatrix K * wordMatrix G) hG (fun i j hij ↦ ?_) (by simpa [kernelSequence] using hNq)
+  exact Matrix.mul_apply_eq_zero_of_le_of_strictLower_lower (wordMatrix K) (wordMatrix G)
+    hKstrict hG hij
 
 /-- If each pass through `K` drops at least `r` levels, the `q`th coefficient
 vanishes once `q * r` exceeds the ambient top level. -/
@@ -275,14 +272,11 @@ theorem kernelSequence_eq_zero_of_mul_drop
     (hKdrop : ∀ i j, i.val < j.val + r → wordMatrix K i j = 0)
     (hNqr : N < q * r) :
     kernelSequence G K q = 0 := by
-  apply Matrix.mul_pow_apply_eq_zero_of_lt_add_mul_of_lower_drop
-    (wordMatrix G) (wordMatrix K * wordMatrix G)
-    (fun _ _ hij ↦ wordMatrix_apply_eq_zero_of_lt G hij)
-  · intro i j hij
-    exact Matrix.mul_apply_eq_zero_of_lt_add_of_drop_lower
-      (wordMatrix K) (wordMatrix G) hKdrop
-      (fun _ _ hab ↦ wordMatrix_apply_eq_zero_of_lt G hab) hij
-  · simpa [kernelSequence] using hNqr
+  have hG := fun i j (hij : i < j) ↦ wordMatrix_apply_eq_zero_of_lt G hij
+  refine Matrix.mul_pow_apply_eq_zero_of_lt_add_mul_of_lower_drop (wordMatrix G)
+    (wordMatrix K * wordMatrix G) hG (fun i j hij ↦ ?_) (by simpa [kernelSequence] using hNqr)
+  exact Matrix.mul_apply_eq_zero_of_lt_add_of_drop_lower (wordMatrix K) (wordMatrix G)
+    hKdrop hG hij
 
 /-- The finite kernel-row polynomial has exactly the repeated-chip coefficient
 sequence, including beyond its defining finite range. -/

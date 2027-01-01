@@ -58,12 +58,9 @@ theorem laguerreCombinationOne_comp_neg_X
       C ((-1 : ℝ) ^ n) *
         (generalizedLaguerre n α -
           C γ * generalizedLaguerre (n - 1) α) := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
-  simp only [Nat.one_add, Nat.succ_sub_one, laguerreCombinationOne,
-    monicLaguerre, add_comp, mul_comp, C_comp,
-    comp_neg_X_comp_neg_X, pow_succ]
-  rw [C_mul, C_neg]
-  norm_num
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  simp only [Nat.add_sub_cancel, laguerreCombinationOne, monicLaguerre, add_comp, mul_comp,
+    C_comp, comp_neg_X_comp_neg_X, pow_succ, C_mul, C_neg, map_one, neg_comp, one_comp]
   ring
 
 /-- A Laguerre raising step preserves coefficientwise nonnegativity when its parameter is

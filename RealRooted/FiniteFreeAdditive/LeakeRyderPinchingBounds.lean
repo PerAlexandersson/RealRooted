@@ -74,13 +74,9 @@ theorem largestRoot_convolution_le_pinching_right
     (hhn : h.natDegree + 2 ≤ n) {a b : ℝ} (hab : a ≤ b) :
     largestRoot (finiteFreeAdditiveConvolution n ((X - C a) * (X - C b) * h) r) ≤
       largestRoot (finiteFreeAdditiveConvolution n ((X - C b) ^ 2 * h) r) := by
-  have hpos : HasPosLeadingCoeff ((X - C b) * h) := by
-    simpa only [HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_X_sub_C, one_mul] using hh
-  have hdeg : ((X - C b) * h).natDegree + 1 ≤ n := by
-    rw [natDegree_mul (X_sub_C_ne_zero b) hh.ne_zero, natDegree_X_sub_C]
-    lia
-  simpa only [pow_two, mul_assoc] using largestRoot_convolution_mul_X_sub_C_mono hpos
-    ((Splits.X_sub_C b).mul hhs) hr hrs hrn hdeg hab
+  simpa only [pow_two, mul_assoc] using largestRoot_convolution_mul_X_sub_C_mono
+    ((hasPosLeadingCoeff_X_sub_C b).mul hh) ((Splits.X_sub_C b).mul hhs) hr hrs hrn
+    (by rwa [natDegree_mul (X_sub_C_ne_zero b) hh.ne_zero, natDegree_X_sub_C, add_comm 1]) hab
 
 /-- Midpoint pinching cannot increase the largest convolution root. This is
 the first inequality of Lemma 4.2, proved by positivity and two root deletions. -/

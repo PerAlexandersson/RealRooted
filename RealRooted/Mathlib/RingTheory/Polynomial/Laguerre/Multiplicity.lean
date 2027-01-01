@@ -35,15 +35,11 @@ theorem isRoot_zero_generalizedLaguerre_iff (n : ℕ) (α : K) :
     (generalizedLaguerre n α).IsRoot 0 ↔
       ∃ m : ℕ, 1 ≤ m ∧ m ≤ n ∧ α = -(m : K) := by
   rw [IsRoot.def, generalizedLaguerre_eval_zero, ascPochhammer_eval_eq_zero_iff]
-  constructor
-  · rintro ⟨k, hk, hα⟩
-    refine ⟨k + 1, by lia, by lia, ?_⟩
-    push_cast
+  refine ⟨fun ⟨k, hk, hα⟩ => ⟨k + 1, by lia, by lia, ?_⟩, ?_⟩
+  · push_cast
     linear_combination hα
   · rintro ⟨m, hm, hmn, rfl⟩
-    refine ⟨m - 1, by lia, ?_⟩
-    rw [Nat.cast_sub hm]
-    ring
+    exact ⟨m - 1, by lia, by simp [Nat.cast_sub hm, sub_eq_neg_add]⟩
 
 variable [CharZero K]
 

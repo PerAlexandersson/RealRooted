@@ -85,7 +85,7 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 2 | `RealRooted.IsInterlacingSeq0Nonneg.filter_ne_zero_of_realRooted` | `RealRooted.InterlacingSequenceBasic` |  |
 | 2 | `RealRooted.IsInterlacingSeq0Nonneg.sublist_of_realRooted_of_ne` | `RealRooted.InterlacingSequenceBasic` |  |
 | 2 | `RealRooted.brandenBasisImageRow_isInterlacingSeqNonneg` | `RealRooted.Transforms.BrandenE.ProperPosition` | Every Brändén basis-image row is an interlacing sequence with nonnegative coefficients. |
-| 2 | `RealRooted.isInterlacingSeq0Nonneg_oneSupportSeq` | `RealRooted.MatrixInterlacing.SparseTests` |  |
+| 2 | `RealRooted.isInterlacingSeq0NonnegRealRooted_oneSupportSeq` | `RealRooted.MatrixInterlacing.SparseTests` | The single-support test sequence lies in the zero-aware real-rooted family. |
 | 2 | `RealRooted.isInterlacingSeqNonneg_affineVector` | `RealRooted.Toeplitz.AffineVector` | **The vector recursion preserves ordered interlacing**: every stage is an interlacing sequence with nonnegative coefficients. |
 | 2 | `RealRooted.isInterlacingSeq_reverseOffsetRow` | `RealRooted.InterlacingSequenceBasic` | Package a family indexed by decreasing offsets as an interlacing sequence. |
 | 2 | `RealRooted.thresholdMatrix_one_preserves_interlacing` | `RealRooted.RowThresholdOne` | Marker-one threshold matrices with any weakly increasing threshold list preserve zero-aware nonnegative interlacing, including repeated thresholds. |
