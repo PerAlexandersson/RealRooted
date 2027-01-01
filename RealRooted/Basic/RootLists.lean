@@ -130,15 +130,10 @@ lemma listInterlaces_all_ge :
       ListInterlaces ss (r :: rs) →
       ∀ s ∈ ss, r ≤ s
   | [], _, _, _ => by simp
-  | [s], [], r, hint => by simp [ListInterlaces] at hint
-  | s :: ss', r₁ :: rs', r, hint => by
-      obtain ⟨hr, hsr₁, htail⟩ := hint
-      intro s' hs'
-      rcases List.mem_cons.mp hs' with rfl | hs''
-      · lia
-      · exact le_trans (le_trans hr hsr₁)
-          (listInterlaces_all_ge ss' rs' r₁ htail s' hs'')
-  | _ :: _ :: _, [], _, hint => by simp [ListInterlaces] at hint
+  | _ :: ss', r₁ :: rs', _, ⟨hr, hsr₁, htail⟩ =>
+      List.forall_mem_cons.2 ⟨hr, fun t ht =>
+        (hr.trans hsr₁).trans (listInterlaces_all_ge ss' rs' r₁ htail t ht)⟩
+  | _ :: _, [], _, hint => by simp [ListInterlaces] at hint
 
 /-- The left-hand list in a `ListInterlaces` relation is sorted. -/
 lemma pairwise_le_of_listInterlaces :

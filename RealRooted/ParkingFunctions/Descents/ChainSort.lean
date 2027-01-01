@@ -160,14 +160,11 @@ theorem map_sortChains_eq_of_forall_not_mem {n : ℕ} : ∀ (L : List (List (Fin
     (∀ l' ∈ L, ∀ i ∈ l, i ∉ l') → l.map (sortChains L f) = l.map f := by
   intro L
   induction L with
-  | nil => intro l f _; rfl
+  | nil => exact fun _ _ _ => rfl
   | cons l' L ih =>
     intro l f hdisj
-    change l.map (sortChains L (sortAlong l' f)) = l.map f
-    rw [ih l (sortAlong l' f) (fun l'' hl'' =>
-      hdisj l'' (List.mem_cons_of_mem _ hl''))]
-    exact map_sortAlong_eq_of_forall_not_mem l' l f
-      (fun i hi => hdisj l' List.mem_cons_self i hi)
+    exact (ih l _ fun l'' hl'' => hdisj l'' (List.mem_cons_of_mem _ hl'')).trans
+      (map_sortAlong_eq_of_forall_not_mem l' l f fun i hi => hdisj l' List.mem_cons_self i hi)
 
 /-- Sorting a nodup pairwise-disjoint family preserves the value permutation
 on every individual chain. -/

@@ -30,17 +30,10 @@ private theorem coefficientPolynomial_three (w : ℝ) : coefficientPolynomial w 
 private theorem lt_three_of_coefficientPolynomial_eq_zero {w p : ℝ}
     (hw : 1 < w) (hroot : coefficientPolynomial w p = 0) :
     p < 3 := by
-  by_contra h
-  rw [not_lt] at h
-  have hexp : coefficientPolynomial w p
-      = (5 * w - 4) + (p - 3) * (w ^ 2 + 4 * w - 1) + w * (p - 3) ^ 2 := by
-    unfold coefficientPolynomial; ring
-  have ht : 0 ≤ p - 3 := by linarith
-  have h1 : (0 : ℝ) < 5 * w - 4 := by linarith
-  have h2 : (0 : ℝ) < w ^ 2 + 4 * w - 1 := by nlinarith
-  have h3 : (0 : ℝ) ≤ w * (p - 3) ^ 2 := by positivity
-  have : 0 < coefficientPolynomial w p := by rw [hexp]; nlinarith [mul_nonneg ht h2.le]
-  linarith [hroot]
+  by_contra! h
+  unfold coefficientPolynomial at hroot
+  nlinarith [mul_nonneg (sub_nonneg.2 h) (by nlinarith : (0 : ℝ) ≤ w ^ 2 + 4 * w - 1),
+    mul_nonneg (by linarith : (0 : ℝ) ≤ w) (sq_nonneg (p - 3))]
 
 private theorem coefficientPolynomial_neg {w a : ℝ} (hw : 1 < w) (ha0 : 0 ≤ a) (ha2 : a ≤ 2) :
     coefficientPolynomial w a < 0 := by

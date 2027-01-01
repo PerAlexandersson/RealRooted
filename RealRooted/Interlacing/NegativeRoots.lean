@@ -130,15 +130,11 @@ lemma listAlternates_left_lt_of_right_lt :
       ListAlternates ss rs →
       (∀ r ∈ rs, r < 0) →
       ∀ s ∈ ss, s < 0
-  | [], [], _, _, _, hs => by simp at hs
-  | s :: ss, r :: rs, halt, hrs_neg, t, ht => by
-      obtain ⟨hsr, hint⟩ := halt
-      rcases List.mem_cons.mp ht with rfl | ht'
-      · exact lt_of_le_of_lt hsr (hrs_neg r (by simp))
-      · exact listInterlaces_left_lt_of_right_lt hint
-          (fun u hu => hrs_neg u (by lia)) t ht'
-  | [], _ :: _, halt, _, _, _ => by simp_all
-  | _ :: _, [], halt, _, _, _ => by cases halt
+  | [], _, _, _ => by simp
+  | _ :: _, r :: _, ⟨hsr, hint⟩, hrs_neg =>
+      List.forall_mem_cons.2 ⟨hsr.trans_lt (hrs_neg r (by simp)),
+        listInterlaces_left_lt_of_right_lt hint hrs_neg⟩
+  | _ :: _, [], halt, _ => by cases halt
 
 /-- In an equal-length alternation, every right-row entry except the last is
 strictly negative when every left-row entry is strictly negative. -/

@@ -227,16 +227,9 @@ run length. -/
 theorem listCollisionNumber_expand {q p : ℕ}
     (data : RunLengthData (SignedLetter q p)) :
     listCollisionNumber data.expand = data.excess := by
-  change adjacentCount
-      (fun left right : SignedLetter q p => left = right) data.expand =
-    data.excess
-  rw [adjacentCount_expand]
-  have hzero : adjacentCount
-      (fun left right : SignedLetter q p => left = right)
-        data.representatives = 0 :=
-    adjacentCount_eq_of_isChain_ne data.representatives (by
-      simpa [representatives] using data.representatives_ne)
-  rw [hzero, Nat.zero_add]
+  rw [listCollisionNumber, adjacentCount_expand, adjacentCount_eq_of_isChain_ne
+    data.representatives (by simpa [representatives] using data.representatives_ne),
+    Nat.zero_add]
   simp [adjacentExcess, excess]
 
 /-- Under signed admissibility, a positive representative contributes

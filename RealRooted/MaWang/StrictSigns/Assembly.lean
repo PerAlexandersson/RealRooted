@@ -120,16 +120,11 @@ private lemma listInterlaces_all_gt_of_lowerBound :
     ∀ {us rs : List ℝ},
       ListInterlaces us rs →
       ∀ {a : ℝ}, (∀ r ∈ rs, a < r) → ∀ u ∈ us, a < u
-  | [], [], _, _, _, _, hu | [], [_], _, _, _, _, hu => by simp at hu
-  | s :: ss, r₁ :: r₂ :: rs, hint, a, hlt, u, hu => by
-      obtain ⟨hr₁s, _, htail⟩ := hint
-      rcases List.mem_cons.mp hu with rfl | hu'
-      · exact lt_of_lt_of_le (hlt r₁ (by simp)) hr₁s
-      · exact listInterlaces_all_gt_of_lowerBound htail
-          (fun r hr => hlt r (by simp [hr])) u hu'
-  | [], _ :: _ :: _, hint, _, _, _, _
-  | _ :: _, [], hint, _, _, _, _
-  | _ :: _, [_], hint, _, _, _, _ => by simp [ListInterlaces] at hint
+  | [], _, _, _, _ => by simp
+  | _ :: _, r₁ :: r₂ :: _, ⟨hr₁s, _, htail⟩, _, hlt =>
+      List.forall_mem_cons.2 ⟨(hlt r₁ (by simp)).trans_le hr₁s,
+        listInterlaces_all_gt_of_lowerBound htail fun r hr => hlt r (by simp [hr])⟩
+  | _ :: _, [], hint, _, _ | _ :: _, [_], hint, _, _ => by simp [ListInterlaces] at hint
 
 /-- If every element of the right-hand list is strictly below `a`, then so is
 every element of the interlacing left-hand list. -/
@@ -137,16 +132,11 @@ private lemma listInterlaces_all_lt_of_upperBound :
     ∀ {us rs : List ℝ},
       ListInterlaces us rs →
       ∀ {a : ℝ}, (∀ r ∈ rs, r < a) → ∀ u ∈ us, u < a
-  | [], [], _, _, _, _, hu | [], [_], _, _, _, _, hu => by simp at hu
-  | s :: ss, r₁ :: r₂ :: rs, hint, a, hlt, u, hu => by
-      obtain ⟨_, hsr₂, htail⟩ := hint
-      rcases List.mem_cons.mp hu with rfl | hu'
-      · exact lt_of_le_of_lt hsr₂ (hlt r₂ (by simp))
-      · exact listInterlaces_all_lt_of_upperBound htail
-          (fun r hr => hlt r (by simp [hr])) u hu'
-  | [], _ :: _ :: _, hint, _, _, _, _
-  | _ :: _, [], hint, _, _, _, _
-  | _ :: _, [_], hint, _, _, _, _ => by simp [ListInterlaces] at hint
+  | [], _, _, _, _ => by simp
+  | _ :: _, _ :: r₂ :: _, ⟨_, hsr₂, htail⟩, _, hlt =>
+      List.forall_mem_cons.2 ⟨hsr₂.trans_lt (hlt r₂ (by simp)),
+        listInterlaces_all_lt_of_upperBound htail fun r hr => hlt r (by simp [hr])⟩
+  | _ :: _, [], hint, _, _ | _ :: _, [_], hint, _, _ => by simp [ListInterlaces] at hint
 
 lemma eval_sign_of_interlaces_root
     {f g : ℝ[X]} {rs ss : List ℝ}

@@ -117,10 +117,7 @@ private theorem linearMap_coeff_subst (T : ℝ[X] →ₗ[ℝ] ℝ[X])
     simp [constantCoeff_map_C, hB]
   rw [PowerSeries.coeff_subst_eq_sum_range_mul _ _ hBmap, map_sum,
     PowerSeries.coeff_subst_eq_sum_range_mul _ _ hBmap]
-  apply sum_congr rfl
-  intro k _
-  rw [← map_pow, PowerSeries.coeff_map, PowerSeries.coeff_mk]
-  rw [mul_comm _ (C _), Polynomial.linearMap_C_mul, mul_comm]
+  simp [← map_pow, Polynomial.linearMap_C_mul, mul_comm]
 
 /-- A linear map commutes with multiplication by a scalar formal series. -/
 private theorem linearMap_coeff_scalar_mul (T : ℝ[X] →ₗ[ℝ] ℝ[X])

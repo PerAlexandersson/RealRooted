@@ -640,12 +640,8 @@ theorem limitingAppellPolynomial_splits_of_coeff_tendsto
     (hcoeff : ∀ i, Tendsto (fun m ↦ (p m).coeff i) atTop
       (nhds ((limitingAppellPolynomial d N).coeff i))) :
     (limitingAppellPolynomial d N).Splits := by
-  apply splits_of_monic_of_coeff_tendsto
-    (limitingAppellPolynomial_monic hd₀ N) hpMonic
-  · intro m
-    rw [hpDegree, limitingAppellPolynomial_natDegree hd₀]
-  · exact hpSplits
-  · exact hcoeff
+  exact splits_of_monic_of_coeff_tendsto (limitingAppellPolynomial_monic hd₀ N) hpMonic
+    (fun m => by rw [hpDegree, limitingAppellPolynomial_natDegree hd₀]) hpSplits hcoeff
 
 /-- A root-preserving degree-triangular monic basis has split limiting Appell
 polynomials for its canonical even differential coefficients. -/

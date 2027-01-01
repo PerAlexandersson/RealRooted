@@ -111,17 +111,10 @@ splits for every size. -/
 theorem map_parkingWeakLeftPeakPolynomialInt_splits (n : ℕ) :
     ((parkingWeakLeftPeakPolynomialInt n).map
       (Int.castRingHom ℝ)).Splits := by
-  let p := (parkingWeakLeftPeakPolynomialInt n).map (Int.castRingHom ℝ)
-  have heq : C (n + 1 : ℝ) * p =
-      (literalWordWeakLeftPeakPolynomialInt n).map (Int.castRingHom ℝ) := by
-    simpa [p, nsmul_eq_mul] using
-      succ_nsmul_map_parkingWeakLeftPeakPolynomialInt_eq_literalWord n
-  have hscaled : (C (n + 1 : ℝ) * p).Splits := by
-    rw [heq]
-    exact map_literalWordWeakLeftPeakPolynomialInt_splits n
-  exact (Polynomial.splits_mul_iff_right
-    (C_ne_zero.mpr (by positivity))
-    (Polynomial.Splits.C (n + 1 : ℝ))).mp hscaled
+  have h := (map_literalWordWeakLeftPeakPolynomialInt_splits n).C_mul ((n + 1 : ℝ)⁻¹)
+  rwa [← succ_nsmul_map_parkingWeakLeftPeakPolynomialInt_eq_literalWord,
+    ← Nat.cast_smul_eq_nsmul ℝ, smul_eq_C_mul, ← mul_assoc, ← C_mul, Nat.cast_add_one,
+    inv_mul_cancel₀ (by positivity), C_1, one_mul] at h
 
 end
 

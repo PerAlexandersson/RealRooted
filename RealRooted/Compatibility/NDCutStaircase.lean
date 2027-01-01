@@ -197,10 +197,6 @@ theorem matPolyAction_ndCutThresholdRows {m : ℕ}
         List.ofFn (cutTransformQ (ndCutP N D) (ndCutQ N D)) := by
   rw [← map_staircaseSum_ndCutThresholds]
   unfold matPolyAction thresholdMatrix ndCutThresholdRows
-  simp only [List.map_map]
-  apply List.map_congr_left
-  intro t _
-  simpa only [Function.comp_apply, length_ndCutStateOrder] using
-    thresholdRow_one_action_eq_staircaseSum (ndCutStateOrder N D) t
+  simp only [List.map_map, Function.comp_def, thresholdRow_one_action_eq_staircaseSum]
 
 end RealRooted

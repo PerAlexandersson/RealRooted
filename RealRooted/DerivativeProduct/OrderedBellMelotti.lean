@@ -275,16 +275,13 @@ private theorem logistic_weight (u x : ℝ) (p : ℕ) :
     |Real.exp u / (1 + Real.exp u) ^ 2| • ((Real.exp u / (1 + Real.exp u)) ^ (x - 1) *
       (1 - Real.exp u / (1 + Real.exp u)) ^ ((p : ℝ) - x)) =
       Real.exp (u * x) * ((1 + Real.exp u)⁻¹) ^ (p + 1) := by
-  have hB : 0 < 1 + Real.exp u := by positivity
+  obtain ⟨L, hL⟩ : ∃ L, 1 + Real.exp u = Real.exp L := ⟨_, (Real.exp_log (by positivity)).symm⟩
   rw [smul_eq_mul, abs_of_pos (by positivity),
-    show 1 - Real.exp u / (1 + Real.exp u) = (1 + Real.exp u)⁻¹ by field_simp; ring]
-  obtain ⟨L, hL⟩ : ∃ L, 1 + Real.exp u = Real.exp L := ⟨_, (Real.exp_log hB).symm⟩
-  rw [hL]
+    show 1 - Real.exp u / (1 + Real.exp u) = (1 + Real.exp u)⁻¹ by field_simp; ring, hL]
   simp only [← Real.exp_sub, ← Real.exp_neg, ← Real.exp_mul, ← Real.exp_nat_mul,
     ← Real.exp_add]
-  congr 1
   push_cast
-  ring
+  ring_nf
 
 /-- The beta integral in logistic coordinates:
 `∫ e^(u x) (1 + e^u)^(-(p + 1)) du = Γ(x) Γ(p + 1 - x) / Γ(p + 1)` for `0 < x < 1`. -/

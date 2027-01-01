@@ -33,17 +33,14 @@ containing both lists. -/
 theorem listInterlaces_map_of_monotoneOn {F : ℝ → ℝ} {s : Set ℝ} (hF : MonotoneOn F s) :
     ∀ {ss rs : List ℝ}, ListInterlaces ss rs → (∀ x ∈ ss, x ∈ s) → (∀ x ∈ rs, x ∈ s) →
       ListInterlaces (ss.map F) (rs.map F)
-  | [], [], _, _, _ => by simp [ListInterlaces]
-  | [], [_], _, _, _ => by simp [ListInterlaces]
-  | x :: ss, r₁ :: r₂ :: rs, h, hss, hrs => by
-      obtain ⟨h₁, h₂, h₃⟩ := h
-      exact ⟨hF (hrs r₁ (by simp)) (hss x (by simp)) h₁,
+  | [], [], _, _, _ | [], [_], _, _, _ => by simp [ListInterlaces]
+  | x :: _, r₁ :: r₂ :: _, ⟨h₁, h₂, h₃⟩, hss, hrs =>
+      ⟨hF (hrs r₁ (by simp)) (hss x (by simp)) h₁,
         hF (hss x (by simp)) (hrs r₂ (by simp)) h₂,
-        listInterlaces_map_of_monotoneOn hF h₃ (fun y hy => hss y (by simp [hy]))
-          (fun y hy => hrs y (by simp_all))⟩
-  | [], _ :: _ :: _, h, _, _ => by simp [ListInterlaces] at h
-  | _ :: _, [], h, _, _ => by simp [ListInterlaces] at h
-  | _ :: _, [_], h, _, _ => by simp [ListInterlaces] at h
+        listInterlaces_map_of_monotoneOn hF h₃ (fun y hy => hss y (List.mem_cons_of_mem _ hy))
+          fun y hy => hrs y (List.mem_cons_of_mem _ hy)⟩
+  | [], _ :: _ :: _, h, _, _ | _ :: _, [], h, _, _ | _ :: _, [_], h, _, _ => by
+    simp [ListInterlaces] at h
 
 /-- Same-degree interlacing of root lists is preserved by a map that is monotone on a set
 containing both lists. -/

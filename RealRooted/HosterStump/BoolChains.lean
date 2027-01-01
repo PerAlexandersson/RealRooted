@@ -143,15 +143,11 @@ private theorem map_preimage_orderEmb {A y : Finset (Fin r)} (hy : y ⊆ A) :
       (A.orderEmbOfFin rfl).toEmbedding = y := by
   ext a
   simp only [Finset.mem_map, Finset.mem_preimage, RelEmbedding.coe_toEmbedding]
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    exact hb
-  · intro ha
-    have : a ∈ Set.range (A.orderEmbOfFin rfl) := by
-      rw [Finset.range_orderEmbOfFin]
-      exact hy ha
-    obtain ⟨b, rfl⟩ := this
-    exact ⟨b, ha, rfl⟩
+  refine ⟨fun ⟨b, hb, h⟩ => h ▸ hb, fun ha => ?_⟩
+  obtain ⟨b, rfl⟩ : a ∈ Set.range (A.orderEmbOfFin rfl) := by
+    rw [Finset.range_orderEmbOfFin]
+    exact hy ha
+  exact ⟨b, ha, rfl⟩
 
 /-- The lower interval of a subset `A` of `Fin r` is the Boolean lattice on `A.card` points. -/
 def boolIic (A : Finset (Fin r)) : Set.Iic A ≃o Finset (Fin A.card) where

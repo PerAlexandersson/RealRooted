@@ -145,13 +145,10 @@ private theorem mapped_cofactor {t b : ℝ} (ht : t < 0) (hb : 0 < b) :
         PowerSeries ℂ) *
       (linearPolynomial (cofactorNegative (cofactorLinear t b) (cofactorConstant t b)) :
         PowerSeries ℂ) := by
-  obtain ⟨_, _, hs, hp⟩ := cofactor_roots_spec (s := cofactorLinear t b)
-    (cofactorConstant_neg ht hb)
-  have hsC := congrArg (fun v : ℝ ↦ (v : ℂ)) hs
-  have hpC := congrArg (fun v : ℝ ↦ (v : ℂ)) hp
-  push_cast at hsC hpC
+  obtain ⟨-, -, h, h'⟩ := cofactor_roots_spec (s := cofactorLinear t b) (cofactorConstant_neg ht hb)
   simp only [linearPolynomial, Polynomial.coe_sub, Polynomial.coe_one, Polynomial.coe_mul,
-    Polynomial.coe_C, Polynomial.coe_X, linear_pair, hsC, hpC]
+    Polynomial.coe_C, Polynomial.coe_X, linear_pair, ← Complex.ofReal_add,
+    ← Complex.ofReal_mul, h, h']
   simp [cofactorSeries, PowerSeries.map_C]
 
 /-- The four raw reciprocal roots factor the actual generating-function denominator. -/
