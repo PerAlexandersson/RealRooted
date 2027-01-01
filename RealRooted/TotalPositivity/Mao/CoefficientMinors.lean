@@ -237,14 +237,11 @@ theorem coeffMinor_mul_eq_sum {s M : ℕ} (F : Fin s → ℝ[X]) (g : ℝ[X])
       ∑ L : Fin s ↪o Fin M,
         coeffMinor F (fun a ↦ (L a).1) *
           ((upperToeplitz g.coeff).submatrix (fun a ↦ (L a).1) K).det := by
-  let K' : Fin s → Fin M := fun j ↦ ⟨K j, hK j⟩
   have hsub : (coeffMatrix (fun i ↦ F i * g)).submatrix id K =
-      ((coeffMatrix (fun i ↦ F i * g)).submatrix id (Fin.val : Fin M → ℕ)).submatrix id K' := by
-    ext i j; rfl
+      ((coeffMatrix (fun i ↦ F i * g)).submatrix id (Fin.val : Fin M → ℕ)).submatrix id
+        fun j ↦ (⟨K j, hK j⟩ : Fin M) := rfl
   rw [coeffMinor_def, hsub, coeffMatrix_mul_fin, det_submatrix_mul_eq_sum]
-  refine Finset.sum_congr rfl fun L _ ↦ ?_
-  rw [coeffMinor_def]
-  congr 1
+  exact Finset.sum_congr rfl fun L _ ↦ congrArg (· * _) (coeffMinor_def _ _).symm
 
 /-- Bounded-degree specialization of Lemma 3.3: if every polynomial in `F` has vanishing
 coefficients from degree `D` onward, then the Cauchy–Binet expansion restricts to order embeddings

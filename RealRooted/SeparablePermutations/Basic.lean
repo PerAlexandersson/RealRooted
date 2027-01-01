@@ -113,17 +113,13 @@ theorem coeff_zero_compressionSourcePolynomial_pos (N : ℕ) :
 theorem coeff_compressionSourcePolynomial_pos {N k : ℕ} (hk : k ≤ N) :
     0 < (compressionSourcePolynomial N).coeff k := by
   induction N generalizing k with
-  | zero =>
-    obtain rfl : k = 0 := by lia
-    exact coeff_zero_compressionSourcePolynomial_pos 0
+  | zero => exact Nat.le_zero.mp hk ▸ coeff_zero_compressionSourcePolynomial_pos 0
   | succ N ih =>
-    cases k with
-    | zero => exact coeff_zero_compressionSourcePolynomial_pos _
-    | succ k =>
-      rw [coeff_compressionSourcePolynomial_succ_succ]
-      have h1 := ih (k := k) (by lia)
-      have h2 := hasNonnegCoeffs_compressionSourcePolynomial N (k + 1)
-      positivity
+    rcases k with _ | k
+    · exact coeff_zero_compressionSourcePolynomial_pos _
+    · rw [coeff_compressionSourcePolynomial_succ_succ]
+      exact add_pos_of_pos_of_nonneg (ih (by lia))
+        (mul_nonneg (by positivity) (hasNonnegCoeffs_compressionSourcePolynomial N (k + 1)))
 
 /-- `B_N` has a positive leading coefficient. -/
 theorem hasPosLeadingCoeff_compressionSourcePolynomial (N : ℕ) :

@@ -305,17 +305,8 @@ lemma listAlternates_of_append_zero_both :
 private lemma coe_orderedInsert_eq_roots_mul_X_sub_C {p : ℝ[X]} (hp : p ≠ 0)
     {ss : List ℝ} (hss : (↑ss : Multiset ℝ) = p.roots) (r : ℝ) :
     (↑(ss.orderedInsert (· ≤ ·) r) : Multiset ℝ) = ((X - C r) * p).roots := by
-  have hinsert :
-      (↑(ss.orderedInsert (· ≤ ·) r) : Multiset ℝ) = ({r} : Multiset ℝ) + ↑ss := by
-    calc
-      (↑(ss.orderedInsert (· ≤ ·) r) : Multiset ℝ) = ↑(r :: ss) :=
-        Multiset.coe_eq_coe.mpr (List.perm_orderedInsert (r := (· ≤ ·)) r ss)
-      _ = ({r} : Multiset ℝ) + ↑ss := by simp
-  have hroots : ({r} : Multiset ℝ) + ↑ss = ((X - C r) * p).roots := by
-    rw [hss]
-    simpa [roots_X_sub_C] using
-      (roots_mul (mul_ne_zero (X_sub_C_ne_zero r) hp)).symm
-  exact hinsert.trans hroots
+  rw [roots_mul (mul_ne_zero (X_sub_C_ne_zero r) hp), roots_X_sub_C, ← hss, Multiset.singleton_add]
+  exact Multiset.coe_eq_coe.mpr (List.perm_orderedInsert (r := (· ≤ ·)) r ss)
 
 /-- Multiplying both polynomials by the same affine factor preserves strict
 interlacing. -/

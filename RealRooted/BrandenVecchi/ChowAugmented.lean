@@ -103,10 +103,7 @@ theorem chowEulerian_succ_eq_chowDerangement_augmentMatrix (A : LowerTriangularM
     rw [Fin.sum_univ_succ, Fin.sum_univ_succ (n := n + 1), Fin.sum_univ_succ (n := n)]
     simp only [Fin.val_zero, Fin.val_succ, augmentMatrix_succ_zero,
       augmentMatrix_succ_succ, chowEulerian_zero, chowDerangement_zero, chowDerangement_one,
-      mul_zero, zero_add]
-    congr 1
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [ih k k.isLt]
+      mul_zero, zero_add, ih _ (Fin.is_lt _)]
 
 /-- Brändén–Vecchi (3.3): `Gₙ[R] = Hₙ₊₁[R']`. -/
 theorem augmentedChowPolynomial_eq_chowPolynomial_augmentMatrix

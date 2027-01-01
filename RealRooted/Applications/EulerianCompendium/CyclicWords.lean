@@ -238,15 +238,12 @@ lemma cdes_eq_succ {m : ℕ} (w : Fin (m + 1) → Bool) :
   rw [cdes, Finset.card_filter, Fin.sum_univ_castSucc, ldes_ofFn]
   congr 1
   · refine Finset.sum_congr rfl fun i _ => ?_
-    have : succMod i.castSucc = i.succ := by
-      ext; simp [succMod, Nat.mod_eq_of_lt (Nat.succ_lt_succ i.isLt)]
-    rw [this]
-  · have : succMod (Fin.last m) = 0 := by ext; simp [succMod]
-    rw [this]
-    have h1 : (List.ofFn w).head? = some (w 0) := by simp [List.head?_eq_getElem?]
-    have h2 : (List.ofFn w).getLast? = some (w (Fin.last m)) := by
-      rw [List.getLast?_eq_getElem?, List.getElem?_ofFn]; simp [Fin.last]
-    simp only [wrap, h1, h2, Option.some.injEq, and_comm]
+    rw [show succMod i.castSucc = i.succ from Fin.ext <| by
+      simp [succMod, Nat.mod_eq_of_lt (Nat.succ_lt_succ i.isLt)]]
+  · rw [show succMod (Fin.last m) = 0 from Fin.ext <| by simp [succMod]]
+    simp only [wrap, List.head?_eq_getElem?, List.getLast?_eq_getElem?, List.length_ofFn,
+      List.getElem?_ofFn]
+    simp [Fin.last, and_comm (a := w 0 = false)]
 
 lemma cdes_eq {m : ℕ} (hm : 0 < m) (w : Fin m → Bool) :
     cdes w = ldes (List.ofFn w) + if wrap (List.ofFn w) then 1 else 0 := by

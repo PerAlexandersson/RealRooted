@@ -55,12 +55,9 @@ theorem betaProduct_kernel_sub_C (β c t : ℝ) (p : ℝ[X]) :
     betaProduct β (kernel c - C t) p = (kernel c - C t) * p +
       C (2 / β) * (X * (X + 1)) * (X + C c) * p.derivative +
         C (1 / (β * (β + 1))) * (X * (X + 1)) ^ 2 * p.derivative.derivative := by
-  have hd : (kernel c - C t).natDegree < 3 := by
-    rw [natDegree_sub_C, (kernel_monic_natDegree c).2]
-    norm_num
+  have hd : (kernel c - C t).natDegree < 3 := by simp [kernel]
   rw [betaProduct, derivProduct_eq_sum_range hd]
-  apply Polynomial.funext
-  intro x
+  refine Polynomial.funext fun x => ?_
   norm_num [Finset.sum_range_succ, Function.iterate_succ_apply, kernel,
     betaCoeff, ascPochhammer_succ_eval, derivative_pow, derivative_mul,
     div_eq_mul_inv, mul_inv_rev]

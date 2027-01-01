@@ -36,16 +36,9 @@ private theorem coe_map_untransformRoot_eq_roots
     {p : ℝ[X]} (hp : HasNonnegCoeffs p) {l : List ℝ}
     (hl : (↑l : Multiset ℝ) = p.roots.map fun r => r / (1 - r)) :
     (↑(l.map untransformRoot) : Multiset ℝ) = p.roots := by
-  calc
-    (↑(l.map untransformRoot) : Multiset ℝ) =
-        (p.roots.map fun r => r / (1 - r)).map untransformRoot := by
-      simpa using congrArg (fun t : Multiset ℝ => t.map untransformRoot) hl
-    _ = p.roots.map (fun r => r) := by
-      rw [Multiset.map_map]
-      refine Multiset.map_congr rfl fun r hr => ?_
-      simp [untransformRoot_transformedRoot
-        (roots_nonpos_of_hasNonnegCoeffs hp r hr)]
-    _ = p.roots := by simp
+  rw [← Multiset.map_coe, hl, Multiset.map_map]
+  exact (Multiset.map_congr rfl fun r hr => untransformRoot_transformedRoot
+    (roots_nonpos_of_hasNonnegCoeffs hp r hr)).trans (Multiset.map_id' _)
 
 private theorem roots_fPolynomial_eq_map_of_natDegree_eq
     {d : ℕ} {p : ℝ[X]} (hdeg : p.natDegree = d) (hne : p ≠ 0)
