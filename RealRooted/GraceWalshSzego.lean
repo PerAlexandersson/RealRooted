@@ -256,14 +256,11 @@ theorem exists_eval_const_eq_of_im_div_pos {n : ℕ} {P : MvPolynomial (Fin n) �
     {ζ : Fin n → ℂ} (hζ : ∀ i, 0 < ((ζ i - b) / a).im) :
     ∃ w : ℂ, 0 < ((w - b) / a).im ∧
       MvPolynomial.eval (fun _ => w) P = MvPolynomial.eval ζ P := by
-  have hζ' : (fun i => (a * ((ζ i - b) / a) + b) / (0 * ((ζ i - b) / a) + 1)) = ζ := by
-    ext i; simp [mul_div_cancel₀ _ ha]
   obtain ⟨u, hu, h⟩ := exists_eval_multiaffineMobius_eq_zero hsym hma a b 0 1 hζ (by simp)
-  rw [hζ'] at h
   rw [eval_multiaffineMobius a b 0 1 (hma.sub (MvPolynomial.IsMultiaffine.C _)) _ (by simp)]
     at h
   refine ⟨a * u + b, by simpa [mul_div_cancel_left₀ _ ha] using hu, ?_⟩
-  simpa [sub_eq_zero] using h
+  simpa [sub_eq_zero, mul_div_cancel₀ _ ha] using h
 
 /-- **Grace–Walsh–Szegő coincidence theorem**, open disks. -/
 theorem exists_eval_const_eq_of_mem_ball {n : ℕ} {P : MvPolynomial (Fin n) ℂ}

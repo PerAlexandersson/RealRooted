@@ -436,15 +436,12 @@ theorem exists_eq_transpose_mul_self_of_posDef_eval {n : Type*}
     [Fintype n] [DecidableEq n] {G : Matrix n n ℝ[X]} (hGsymm : Gᵀ = G)
     (hGdet : IsUnit G.det) (hGpos : ∀ x : ℝ, (G.map (evalRingHom x)).PosDef) :
     ∃ P : Matrix n n ℝ[X], IsUnit P.det ∧ G = Pᵀ * P := by
-  obtain ⟨Q, hQdet, hQ⟩ :=
-    exists_transpose_mul_mul_eq_one_of_posDef_eval hGsymm hGdet hGpos
-  let P := Q⁻¹
-  have hQP : Q * P = 1 := Q.mul_nonsing_inv hQdet
-  refine ⟨P, Q.isUnit_nonsing_inv_det hQdet, ?_⟩
+  obtain ⟨Q, hQdet, hQ⟩ := exists_transpose_mul_mul_eq_one_of_posDef_eval hGsymm hGdet hGpos
+  refine ⟨Q⁻¹, Q.isUnit_nonsing_inv_det hQdet, ?_⟩
   calc
-    G = (Q * P)ᵀ * G * (Q * P) := by rw [hQP]; simp only [transpose_one, one_mul, mul_one]
-    _ = Pᵀ * (Qᵀ * G * Q) * P := by simp only [transpose_mul]; noncomm_ring
-    _ = Pᵀ * P := by rw [hQ]; simp only [mul_one]
+    G = (Q * Q⁻¹)ᵀ * G * (Q * Q⁻¹) := by simp [Q.mul_nonsing_inv hQdet]
+    _ = Q⁻¹ᵀ * (Qᵀ * G * Q) * Q⁻¹ := by simp only [transpose_mul, Matrix.mul_assoc]
+    _ = Q⁻¹ᵀ * Q⁻¹ := by rw [hQ, mul_one]
 
 example :
     let G : Matrix (Fin 2) (Fin 2) ℝ[X] := !![1, X; X, 1 + X ^ 2]

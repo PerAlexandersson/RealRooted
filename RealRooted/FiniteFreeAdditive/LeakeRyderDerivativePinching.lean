@@ -209,12 +209,8 @@ theorem exists_isGreatest_derivative_pinching_largestRoot_eq {h : ℝ[X]}
         largestRoot (derivative ((X - C ν) ^ 2 * h)) =
           largestRoot (derivative ((X - C a) * (X - C b) * h))} μ := by
   have hc := continuous_largestRoot_derivative_pinching hh.ne_zero hhs
-  have hcompact : IsCompact
-      {ν ∈ Icc ((a + b) / 2) b |
-        largestRoot (derivative ((X - C ν) ^ 2 * h)) =
-          largestRoot (derivative ((X - C a) * (X - C b) * h))} :=
-    isCompact_Icc.inter_right (isClosed_eq hc continuous_const)
-  exact hcompact.exists_isGreatest (exists_derivative_pinching_largestRoot_eq hh hhs hab)
+  exact (isCompact_Icc.inter_right (isClosed_eq hc continuous_const)).exists_isGreatest
+    (exists_derivative_pinching_largestRoot_eq hh hhs hab)
 
 /-- Above the midpoint, the derivative of the pinching remainder has positive
 leading coefficient, splits, and has the degree of the common factor. -/

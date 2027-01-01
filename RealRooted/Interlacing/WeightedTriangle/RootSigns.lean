@@ -144,15 +144,9 @@ theorem exists_isRoot_between_of_alternating {N e : ℕ} {x : ℕ → ℝ} (hNe 
     (hx : ∀ i < N, x i < x (i + 1))
     (hsign : ∀ i ≤ N, 0 < (-1 : ℝ) ^ (e - i) * f.eval (x i)) :
     ∃ r : ℕ → ℝ, ∀ i < N, x i < r i ∧ r i < x (i + 1) ∧ f.IsRoot (r i) := by
-  have key : ∀ i, ∃ z, i < N → x i < z ∧ z < x (i + 1) ∧ f.IsRoot z := by
-    intro i
-    by_cases hi : i < N
-    · have hneg := mul_neg_of_neg_one_pow (by lia) (hsign i hi.le) (hsign (i + 1) hi)
-      obtain ⟨z, hz, hz0⟩ := exists_root_Ioo_of_sign_change (hx i hi) hneg
-      exact ⟨z, fun _ => ⟨hz.1, hz.2, IsRoot.def.mpr hz0⟩⟩
-    · exact ⟨0, fun h => absurd h hi⟩
-  choose r hr using key
-  exact ⟨r, hr⟩
+  choose! r hr hr0 using fun i (hi : i < N) => exists_root_Ioo_of_sign_change (hx i hi)
+    (mul_neg_of_neg_one_pow (by lia) (hsign i hi.le) (hsign (i + 1) hi))
+  exact ⟨r, fun i hi => ⟨(hr i hi).1, (hr i hi).2, hr0 i hi⟩⟩
 
 /-- Two increasing enumerations of `d` roots of a nonzero polynomial of degree at most `d`
 agree. -/

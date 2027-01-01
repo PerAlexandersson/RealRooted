@@ -764,14 +764,11 @@ lemma exists_delta_for_all_coeffs_iterateTDeriv_at_zero
     ∃ δ > 0, ∀ ⦃eps : ℝ⦄, ‖eps‖ < δ →
       ∀ i : ℕ, ‖(iterateTDeriv eps n p).coeff i - p.coeff i‖ < ε := by
   obtain ⟨δ, hδ, hclose⟩ := exists_delta_for_coeffs_iterateTDeriv_at_zero n p hε
-  refine ⟨δ, hδ, ?_⟩
-  intro eps heps i
+  refine ⟨δ, hδ, fun eps heps i => ?_⟩
   by_cases hi : i < p.natDegree + 1
   · exact hclose heps i hi
-  · have hdeg_lt : p.natDegree < i := Nat.lt_of_not_ge (by lia)
-    rw [coeff_eq_zero_of_natDegree_lt hdeg_lt,
-      coeff_eq_zero_of_natDegree_lt (by simpa using hdeg_lt), sub_zero, norm_zero]
-    exact hε
+  · have hdeg_lt : p.natDegree < i := by lia
+    simp [coeff_eq_zero_of_natDegree_lt, hdeg_lt, hε]
 
 /-- For sufficiently small positive `eps`, every prescribed real root of a
 monic real-rooted polynomial persists as a nearby real root of the

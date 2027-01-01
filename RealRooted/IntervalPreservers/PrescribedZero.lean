@@ -29,12 +29,8 @@ theorem exists_real_source_input (p : ℂ[X]) (hpm : p.Monic)
   obtain ⟨q, hqm, hqr, heq⟩ :=
     (show Admissible (Icc (0 : ℝ) 1) p from Or.inr hpr).exists_real_monic hpm.ne_zero
   have hpq : p = complexify q := by
-    simpa only [hpm.leadingCoeff, one_smul, complexify, LinearMap.coe_mk,
-      AddHom.coe_mk] using heq
-  refine ⟨q, hqm, hqr, hpq, ?_⟩
-  rw [hpq]
-  change q.natDegree = (q.map Complex.ofRealHom).natDegree
-  simp only [natDegree_map]
+    simpa [hpm.leadingCoeff, complexify] using heq
+  exact ⟨q, hqm, hqr, hpq, ((congrArg natDegree hpq).trans (natDegree_map _)).symm⟩
 
 /-- The prescribed zero is realized by the four-factor family and a
 nonzero output of the same original operator (`lem:moveZero`, part i). -/

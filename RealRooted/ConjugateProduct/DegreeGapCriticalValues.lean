@@ -89,13 +89,10 @@ theorem exists_nonreal_preimage_of_coefficientMagnitudeBound {φ : ℝ[X]}
     (hs : (((φ.map Complex.ofRealHom).derivative.cauchyBound : NNReal) : ℝ) ≤ s)
     {y : ℂ} (hy : coefficientMagnitudeBound (φ.map Complex.ofRealHom) s < ‖y‖) :
     ∃ x : ℂ, x.im ≠ 0 ∧ (φ.map Complex.ofRealHom).eval x = y := by
-  apply (exists_nonreal_preimage_iff (by lia : φ.natDegree ≠ 0) y).mpr
-  by_cases hi : y.im = 0
-  · right
-    refine ⟨hi, fun hlevel => ?_⟩
-    have he : (y.re : ℂ) = y := Complex.ext (by simp) (by simp [hi])
-    rw [← he, Complex.norm_real, Real.norm_eq_abs] at hy
-    exact (not_lt_of_ge (abs_le_coefficientMagnitudeBound_of_mem_realRootedLevels hd hs hlevel)) hy
-  · exact Or.inl hi
+  refine (exists_nonreal_preimage_iff (by lia : φ.natDegree ≠ 0) y).mpr
+    ((eq_or_ne y.im 0).symm.imp_right fun hi => ⟨hi, fun hlevel => ?_⟩)
+  have he : (y.re : ℂ) = y := Complex.ext (by simp) (by simp [hi])
+  rw [← he, Complex.norm_real, Real.norm_eq_abs] at hy
+  exact (not_lt_of_ge (abs_le_coefficientMagnitudeBound_of_mem_realRootedLevels hd hs hlevel)) hy
 
 end Polynomial

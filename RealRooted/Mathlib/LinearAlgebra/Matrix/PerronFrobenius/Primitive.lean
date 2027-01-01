@@ -150,16 +150,12 @@ lemma perron_root_pos_of_primitive
 theorem exists_positive_eigenvector_of_primitive
   (hA_prim : IsPrimitive A) (hA_nonneg : ∀ i j, 0 ≤ A i j) :
   ∃ (r : ℝ) (v : n → ℝ), r > 0 ∧ (∀ i, v i > 0) ∧ A *ᵥ v = r • v := by
-  have : Nonempty (RealRooted.standardSimplex ℝ n) :=
-    ⟨⟨_, RealRooted.inv_card_mem_standardSimplex⟩⟩
   obtain ⟨v, hvS, hvM⟩ := CollatzWielandt.exists_maximizer (A := A)
   let r := collatzWielandtFn A v
   have hr : 0 < r := perron_root_pos_of_primitive hA_prim hA_nonneg hvS hvM
   have h_eig := maximizer_is_eigenvector hA_prim hA_nonneg hvM hvS r rfl
-  exact ⟨r, v, hr,
-    eigenvector_of_primitive_is_positive hA_prim hr h_eig hvS.1
-      (RealRooted.ne_zero_of_mem_standardSimplex hvS),
-    h_eig⟩
+  exact ⟨r, v, hr, eigenvector_of_primitive_is_positive hA_prim hr h_eig hvS.1
+    (RealRooted.ne_zero_of_mem_standardSimplex hvS), h_eig⟩
 
 
 end PerronFrobenius

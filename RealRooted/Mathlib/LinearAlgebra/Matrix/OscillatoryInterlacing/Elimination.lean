@@ -191,12 +191,9 @@ private theorem exists_pos_deleted_minor_of_det_pos {q : ℕ}
     (hdet : 0 < M.det) :
     ∃ j : Fin (q + 1),
       0 < (M.submatrix r.succAbove j.succAbove).det := by
-  by_contra h
-  simp only [not_exists, not_lt] at h
-  have hzero : ∀ j : Fin (q + 1),
-      (M.submatrix r.succAbove j.succAbove).det = 0 :=
-    fun j => le_antisymm (h j) (hminor j)
-  rw [Matrix.det_succ_row M r] at hdet; simp [hzero] at hdet
+  by_contra! h
+  rw [Matrix.det_succ_row M r] at hdet
+  simp [fun j => le_antisymm (h j) (hminor j)] at hdet
 
 /-- Replacing the selected lower row by the adjacent pivot row preserves its order. -/
 private theorem whitney_replaced_rows_strictMono {m q : ℕ}
