@@ -67,13 +67,9 @@ theorem binomial_subst_euler (r : ℝ) (g : PowerSeries A)
         (PowerSeries.binomialSeries ℝ r).subst g * PowerSeries.derivative g := by
   have hsubst := PowerSeries.HasSubst.of_constantCoeff_zero' hg
   rw [derivative_subst_algebra _ _ hsubst, derivative_binomialSeries,
-    PowerSeries.subst_mul hsubst, subst_C_algebra _ _ hsubst]
+    PowerSeries.subst_mul hsubst, subst_C_algebra _ _ hsubst, ← binomial_subst_shift r g hg]
   simp only [Algebra.algebraMap_self, RingHom.id_apply]
-  calc
-    _ = PowerSeries.C (algebraMap ℝ A r) *
-        ((1 + g) * (PowerSeries.binomialSeries ℝ (r - 1)).subst g) *
-          PowerSeries.derivative g := by ring
-    _ = _ := by rw [binomial_subst_shift r g hg]
+  ring
 
 /-- Normalized real binomial powers are multiplicative in their formal unit bases. -/
 theorem binomial_subst_mul [HasUniqueDiv A] (r : ℝ) (g h : PowerSeries A)

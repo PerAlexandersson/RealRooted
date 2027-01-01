@@ -77,13 +77,10 @@ theorem binomialConvolution_derivProductPow (w : ℝ[X]) {θ η : ℝ}
     (hc1 : c 1 = θ⁻¹) (hd1 : d 1 = η⁻¹) (he1 : e 1 = (θ + η)⁻¹) (n : ℕ) :
     binomialConvolution (derivProductPow w c X) (derivProductPow w d X)
       (θ / (θ + η)) (η / (θ + η)) n = derivProductPow w e X n := by
-  apply binomialConvolution_parameter_addition w hθ hη
-    _ _ _ derivProductPow_zero derivProductPow_zero derivProductPow_zero
-  · intro k
-    rw [derivProductPow_succ, derivProduct_X_left hc0, hc1]
-  · intro k
-    rw [derivProductPow_succ, derivProduct_X_left hd0, hd1]
-  · intro k
-    rw [derivProductPow_succ, derivProduct_X_left he0, he1]
+  refine binomialConvolution_parameter_addition w hθ hη _ _ _ derivProductPow_zero
+    derivProductPow_zero derivProductPow_zero ?_ ?_ ?_ n
+  · exact fun _ => by rw [derivProductPow_succ, derivProduct_X_left hc0, hc1]
+  · exact fun _ => by rw [derivProductPow_succ, derivProduct_X_left hd0, hd1]
+  · exact fun _ => by rw [derivProductPow_succ, derivProduct_X_left he0, he1]
 
 end RealRooted

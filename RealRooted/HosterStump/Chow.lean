@@ -305,17 +305,11 @@ theorem chowOfFlagH_dualFlagH_eq_gammaTransform {n : ℕ} {h : ℕ → ℝ}
 theorem augChowOfFlagH_dualFlagH (n : ℕ) (β : Finset ℕ → ℝ) :
     augChowOfFlagH n (dualFlagH n β) = augChowOfFlagH n β := by
   unfold augChowOfFlagH
-  set F : Finset ℕ → ℝ[X] := fun D => C (β D) * X ^ D.card * (X + 1) ^ (n + 1 - 2 * D.card)
-    with hFdef
-  have hF : ∀ S ∈ isolatedSubsets (Finset.range n),
-      C (dualFlagH n β S) * X ^ S.card * (X + 1) ^ (n + 1 - 2 * S.card) =
-        F (reflectSet n S) := by
-    intro S hS
-    have hSr : S ⊆ Finset.range n := (mem_isolatedSubsets.1 hS).1
-    simp only [card_reflectSet hSr, dualFlagH, hFdef]
-  rw [Finset.sum_congr rfl hF]
-  exact sum_isolatedSubsets_reflect (n := n) le_rfl le_rfl
-    (fun i hi => by simp only [Finset.mem_range]; lia) F
+  refine Eq.trans (Finset.sum_congr rfl fun S hS => ?_) (sum_isolatedSubsets_reflect (n := n)
+    le_rfl le_rfl (fun i hi => by simp only [Finset.mem_range]; lia)
+    fun D => C (β D) * X ^ D.card * (X + 1) ^ (n + 1 - 2 * D.card))
+  have hSr : S ⊆ Finset.range n := (mem_isolatedSubsets.1 hS).1
+  simp only [card_reflectSet hSr, dualFlagH]
 
 
 /-! ### Real-rootedness of the `γ`-polynomials -/

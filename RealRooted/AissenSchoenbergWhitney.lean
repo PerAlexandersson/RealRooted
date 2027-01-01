@@ -472,11 +472,8 @@ theorem aissenSchoenbergWhitney_reverse {p : ℝ[X]}
   rcases eq_or_ne p 0 with rfl | hp0
   · convert isPolyaFreqSeq_zero
     exact coeff_zero _
-  · have hp_eq : p = C p.leadingCoeff * (p.roots.map fun r ↦ X - C r).prod :=
-      (C_leadingCoeff_mul_prod_multiset_X_sub_C (Polynomial.splits_iff_card_roots.mp hsplits)).symm
-    rw [hp_eq]
-    have hlc_nonneg : 0 ≤ p.leadingCoeff := (hpnn.pos_leadingCoeff hp0).le
-    exact IsPolyaFreqSeq.const_mul p.leadingCoeff hlc_nonneg
+  · rw [← C_leadingCoeff_mul_prod_multiset_X_sub_C (Polynomial.splits_iff_card_roots.mp hsplits)]
+    exact IsPolyaFreqSeq.const_mul p.leadingCoeff (hpnn.pos_leadingCoeff hp0).le
       (IsPolyaFreqSeq.prod_X_sub_C p.roots hroots)
 
 /-- If every positive affine perturbation `p + C μ * q` splits and both

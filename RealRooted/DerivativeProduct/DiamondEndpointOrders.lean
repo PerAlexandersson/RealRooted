@@ -51,14 +51,10 @@ private theorem betaEndpointCharacter_eq_add_of_vanishing (β e ε : ℝ)
     betaEndpointCharacter β e ε m g =
       g.eval e + ε ^ m * ((derivative^[m]) g).eval e / (ascPochhammer ℝ m).eval β := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
-  rw [betaEndpointCharacter, Finset.sum_range_succ, Finset.sum_range_succ']
-  have hs : ∑ k ∈ range n, (((n + 1).choose (k + 1) : ℝ) * ε ^ (k + 1) *
-      ((derivative^[k + 1]) g).eval e / (ascPochhammer ℝ (k + 1)).eval β) = 0 := by
-    apply Finset.sum_eq_zero
-    intro k hk
-    rw [hz (k + 1) (by lia) (by have := mem_range.mp hk; lia), mul_zero, zero_div]
-  simp only [hs, zero_add, Nat.choose_zero_right, Nat.choose_self, Nat.cast_one,
-    pow_zero, one_mul, Function.iterate_zero, id_eq, ascPochhammer_zero, eval_one, div_one]
+  rw [betaEndpointCharacter, Finset.sum_range_succ, Finset.sum_range_succ',
+    Finset.sum_eq_zero fun k hk ↦ ?_]
+  · simp
+  · rw [hz (k + 1) k.succ_pos (Nat.succ_lt_succ (mem_range.1 hk)), mul_zero, zero_div]
 
 /-- If the kernel is flat through order `m-1`, a source vanishing at its endpoint level
 has zero derivatives below `m`, and its normalized `m`th derivative is evaluation at the

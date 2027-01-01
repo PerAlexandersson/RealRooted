@@ -345,15 +345,11 @@ theorem cauchyDensity_eq_quadraticOrbitLimitDensity {ρ : ℝ} (hρ : 2 < ρ)
     (hmom : ∀ k : ℕ, ∫ x, x ^ k ∂μ = quadraticOrbitLimitMoment ρ k) {y : ℝ} (hy0 : y ≠ 0)
     (hyb : y ≠ quadraticOrbitEndpoint ρ) :
     cauchyDensity μ y = quadraticOrbitLimitDensity ρ y := by
-  rcases lt_or_gt_of_ne hy0 with hy | hy
-  · rw [cauchyDensity_eq_zero_of_notMem_Icc hsupp (fun h => not_le.2 hy h.1),
-      quadraticOrbitLimitDensity, indicator_of_notMem (fun h : y ∈ Ioi 0 => not_lt.2 hy.le h)]
-  rw [quadraticOrbitLimitDensity, indicator_of_mem (show y ∈ Ioi 0 from hy)]
-  rcases lt_or_gt_of_ne hyb with hyb | hyb
-  · exact cauchyDensity_eq_quadraticOrbitLowerRoot hρ hsupp hmom hy hyb
-  · rw [cauchyDensity_eq_zero_of_notMem_Icc hsupp (fun h => not_le.2 hyb h.2),
-      quadraticOrbitLowerRoot_eq_zero hρ (inv_pos.2 hy)
-        (inv_anti₀ (quadraticOrbitEndpoint_pos hρ.le) hyb.le), zero_im, mul_zero]
+  by_cases hm : y ∈ Ioo 0 (quadraticOrbitEndpoint ρ)
+  · rw [quadraticOrbitLimitDensity, indicator_of_mem (mem_Ioi.2 hm.1)]
+    exact cauchyDensity_eq_quadraticOrbitLowerRoot hρ hsupp hmom hm.1 hm.2
+  · rw [cauchyDensity_eq_zero_of_notMem_Icc hsupp fun h => hm ⟨h.1.lt_of_ne' hy0, h.2.lt_of_ne hyb⟩]
+    exact (Function.notMem_support.1 (by rwa [support_quadraticOrbitLimitDensity hρ])).symm
 
 /-- **The limiting root measure has the canonical density (issue #2114, §§3–4).**  For `ρ > 2`,
 every probability measure `μ` on `[0, b(ρ)]` with the limiting moments `m_k` is

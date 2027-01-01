@@ -200,13 +200,9 @@ private theorem appellJacobiKernel_eq_appellKernelCoefficientMatrix_swapped
         C (appellKernelCoefficientMatrix m b c d hc hd a e *
           (shiftedJacobiMonic a (c - 1) (d - 1)).eval z) *
           shiftedJacobiMonic e (c - 1) (d - 1) := by
-  rw [appellJacobiKernel_eq_appellKernelCoefficientMatrix m b hc hd z,
-    Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro a _
-  apply Finset.sum_congr rfl
-  intro e _
-  rw [appellKernelCoefficientMatrix_comm m b c d hc hd]
+  rw [appellJacobiKernel_eq_appellKernelCoefficientMatrix m b hc hd z, Finset.sum_comm]
+  exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun e _ => by
+    rw [appellKernelCoefficientMatrix_comm m b c d hc hd]
 
 private theorem eigenKernelActionLeft_appellKernelCoefficientMatrix
     (m : ℕ) (b : ℝ) {c d : ℝ} (hc : 0 < c) (hd : 0 < d) (r z : ℝ) :

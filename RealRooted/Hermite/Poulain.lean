@@ -50,15 +50,11 @@ theorem applyAsDifferentialOperator_eq_sum_range_right (f g : ℝ[X]) :
     applyAsDifferentialOperator f g =
       (Finset.range (g.natDegree + 1)).sum fun k =>
         C (f.coeff k) * ((derivative^[k]) g) := by
-  let N := max (f.natDegree + 1) (g.natDegree + 1)
-  have hfN : f.natDegree < N :=
-    (Nat.lt_succ_self f.natDegree).trans_le (le_max_left _ _)
-  rw [applyAsDifferentialOperator_eq_sum_range hfN]
-  symm
-  refine Finset.sum_subset (Finset.range_subset_range.mpr (le_max_right _ _)) ?_
-  intro k _ hkg
-  have hgk : g.natDegree < k := by simpa using hkg
-  rw [Polynomial.iterate_derivative_eq_zero hgk]
+  rw [applyAsDifferentialOperator_eq_sum_range
+    (N := max (f.natDegree + 1) (g.natDegree + 1)) (lt_max_of_lt_left (Nat.lt_succ_self _))]
+  refine (Finset.sum_subset (Finset.range_subset_range.mpr (le_max_right _ _))
+    fun k _ hkg => ?_).symm
+  rw [Polynomial.iterate_derivative_eq_zero (by simpa using hkg)]
   simp
 
 /-- The top-degree coefficient of `f(D)g` comes only from the constant term

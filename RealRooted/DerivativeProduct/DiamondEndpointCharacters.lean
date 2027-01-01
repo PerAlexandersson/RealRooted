@@ -173,12 +173,9 @@ theorem betaEndpointCharacter_derivProductPowMap {β e ε : ℝ} (hβ : 0 < β)
   | C a => rw [derivProductPowMap_C, betaEndpointCharacter_C, eval_C]
   | add p q hp hq => rw [map_add, betaEndpointCharacter_add, hp, hq, eval_add]
   | monomial n a ih =>
-    have hx : C a * X ^ (n + 1) = X * (C a * X ^ n) := by ring
-    rw [hx, derivProductPowMap_X_mul]
-    change betaEndpointCharacter β e ε j
-      (betaProduct β g (derivProductPowMap (X * (X + 1)) (betaCoeff β) g (C a * X ^ n))) = _
-    rw [betaEndpointCharacter_mul hβ he, ih]
-    simp only [eval_mul, eval_X]
+    rw [show C a * X ^ (n + 1) = X * (C a * X ^ n) by ring, derivProductPowMap_X_mul]
+    refine (betaEndpointCharacter_mul hβ he j g _).trans ?_
+    simp only [ih, eval_mul, eval_X]
 
 /-- Binomial inversion recovers every normalized endpoint derivative from the characters. -/
 theorem sum_alternating_betaEndpointCharacter (β e ε : ℝ) (m : ℕ) (u : ℝ[X]) :
@@ -224,15 +221,12 @@ theorem betaEndpointCharacter_neg_one_eq_eval {β : ℝ} (hβ : 0 < β)
     (j : ℕ) (u : ℝ[X]) :
     betaEndpointCharacter β (-1) (-1) j u =
       (betaPreimage β u).eval (-β - (j : ℝ)) := by
-  rw [← betaEndpointCharacter_comp_neg_X_sub_one, betaEndpointCharacter_zero_eq_eval]
   have href : betaPreimage β (u.comp (C (-1) * X + C (-1))) =
-      (betaPreimage β u).comp (C (-1) * X + C (-β)) := by
-    apply betaTransform_injective hβ
-    rw [betaTransform_betaPreimage hβ, ← betaTransform_comp_neg_X_sub_C hβ,
-      betaTransform_betaPreimage hβ]
-  rw [href, eval_comp]
-  simp only [eval_add, eval_mul, eval_C, eval_X, neg_mul, one_mul]
-  congr 1
-  ring
+      (betaPreimage β u).comp (C (-1) * X + C (-β)) := betaTransform_injective hβ <| by
+    simp only [betaTransform_betaPreimage hβ, ← betaTransform_comp_neg_X_sub_C hβ]
+  rw [← betaEndpointCharacter_comp_neg_X_sub_one, betaEndpointCharacter_zero_eq_eval, href,
+    eval_comp]
+  simp only [eval_add, eval_mul, eval_C, eval_X]
+  ring_nf
 
 end RealRooted

@@ -76,15 +76,11 @@ theorem betaProduct_kernel_tfae {β : ℝ} (hβ : 0 < β) {g : ℝ[X]} (hg0 : g 
       [∀ n, MapsRealRootedIn (derivProductLinearMap (X * (X + 1)) (betaCoeff β) g) n univ univ,
         MapsRealRootedIn (derivProductLinearMap (X * (X + 1)) (betaCoeff β) g) 1 univ univ,
         IsRealRootedIn (Icc (-1) 0) g] := by
-  tfae_have 1 → 2 := fun h ↦ h 1
-  tfae_have 2 → 3 := fun h ↦ by
-    have := isRealRootedIn_of_splits_derivProduct_affine natDegree_X_mul_X_add_one_le
-      (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one) (betaCoeff_zero β)
-      (betaCoeff_nonneg hβ) (by rw [betaCoeff_one]; exact inv_pos.mpr hβ) hg0
-      (splits_derivProduct_affine_of_mapsRealRootedIn le_rfl h)
-    rwa [setOf_eval_X_mul_X_add_one_nonpos] at this
-  tfae_have 3 → 1 := fun h n p _ hp ↦ Or.inr (betaProduct_isRealRootedIn_univ hβ h hp)
-  tfae_finish
+  have e : assocCoeff β⁻¹ 1 = betaCoeff β :=
+    funext fun k ↦ by rw [assocCoeff_one_eq_betaCoeff (inv_pos.2 hβ), inv_inv]
+  simpa only [coeff_two_X_mul_X_add_one, e, setOf_eval_X_mul_X_add_one_nonpos] using
+    assocProduct_kernel_tfae (inv_pos.2 hβ) natDegree_X_mul_X_add_one_le
+      (zero_le_one.trans_eq coeff_two_X_mul_X_add_one.symm) hg0
 
 end
 

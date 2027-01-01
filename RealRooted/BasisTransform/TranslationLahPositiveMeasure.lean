@@ -278,16 +278,13 @@ private theorem basisTransformSeries_map_mul
     (Q : ℕ → ℝ[X]) (A : PowerSeries ℝ) (F : PowerSeries ℝ[X]) :
     basisTransformSeries Q (A.map C * F) =
       A.map C * basisTransformSeries Q F := by
-  apply PowerSeries.ext
-  intro n
+  refine PowerSeries.ext fun n => ?_
   simp only [basisTransformSeries, PowerSeries.coeff_mk, PowerSeries.coeff_mul,
     PowerSeries.coeff_map]
   rw [basisTransform_finset_sum]
-  apply Finset.sum_congr rfl
-  intro x hx
+  refine Finset.sum_congr rfl fun x _ => ?_
   simpa [Polynomial.smul_eq_C_mul] using
-    basisTransform_smul Q (PowerSeries.coeff x.1 A)
-      (PowerSeries.coeff x.2 F)
+    basisTransform_smul Q (PowerSeries.coeff x.1 A) (PowerSeries.coeff x.2 F)
 
 private theorem basisTransformSeries_exp_subst
     (Q : ℕ → ℝ[X]) (B : PowerSeries ℝ)

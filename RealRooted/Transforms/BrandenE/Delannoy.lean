@@ -349,15 +349,11 @@ private lemma brandenBasisWeightedInput_natDegree_le
     (hkn : ∀ k ∈ s, k ≤ n) :
     (brandenBasisWeightedInput n s a).natDegree ≤ n := by
   rw [brandenBasisWeightedInput]
-  apply Polynomial.natDegree_sum_le_of_forall_le
-  intro k hk
-  exact (natDegree_C_mul_le _ _).trans
-    (Polynomial.natDegree_mul_le.trans (by
-      simp only [natDegree_X_pow]
-      have hpow : ((X + 1 : ℝ[X]) ^ (n - k)).natDegree = n - k := by
-        rw [show (X + 1 : ℝ[X]) = X + C 1 by simp,
-          natDegree_pow_X_add_C]
-      simp_all))
+  refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun k hk => ?_
+  refine (natDegree_C_mul_le _ _).trans (natDegree_mul_le_of_le (natDegree_X_pow_le k)
+    (natDegree_pow_le_of_le _ (by compute_degree))) |>.trans ?_
+  have := hkn k hk
+  lia
 
 private theorem cayleyTransformReal_injective_on_natDegree_le (n : ℕ)
     {p q : ℝ[X]} (hpdeg : p.natDegree ≤ n) (hqdeg : q.natDegree ≤ n)

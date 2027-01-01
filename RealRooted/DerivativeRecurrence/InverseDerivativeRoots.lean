@@ -105,10 +105,7 @@ private lemma aroots_poleProd_pow_re_neg {lam : Fin k → ℝ} (hlam : ∀ j, 0 
   simp only [poleProd, map_prod, map_add, map_one, map_mul, aeval_C, aeval_X,
     Finset.prod_eq_zero_iff, Finset.mem_univ, true_and] at hroot
   obtain ⟨j, hj⟩ := hroot
-  have hre := congrArg Complex.re hj
-  have him := congrArg Complex.im hj
-  simp only [add_re, one_re, mul_re, Complex.coe_algebraMap, ofReal_re, ofReal_im, zero_mul,
-    sub_zero, zero_re, add_im, one_im, mul_im, zero_add, zero_im] at hre him
+  have hre : 1 + lam j * z.re = 0 := by simpa using congrArg Complex.re hj
   nlinarith [hlam j]
 
 /-- The hypotheses of the boundary-sign root count, other than the certificate, hold for

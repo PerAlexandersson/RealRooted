@@ -165,13 +165,9 @@ private theorem card_roots_reflect_Ioi_of_neg {p : K[X]} (hp : p.Splits)
       (N - p.natDegree) +
         (p.roots.filter (fun r => r < a⁻¹)).card := by
   rw [Polynomial.reflect_eq_X_pow_mul_reverse p hN,
-    Polynomial.roots_mul
-      (mul_ne_zero (pow_ne_zero _ Polynomial.X_ne_zero)
-        (reverse_ne_zero_of_coeff_zero_ne h0)),
-    Multiset.filter_add, Multiset.card_add, Polynomial.roots_pow,
-    Polynomial.roots_X, card_roots_reverse_Ioi_of_neg hp h0 ha hneg]
-  rw [Multiset.filter_nsmul, Multiset.filter_singleton, ite_eq_left ha]
-  simp
+    Polynomial.roots_mul (by simpa using reverse_ne_zero_of_coeff_zero_ne h0),
+    Multiset.filter_add, Multiset.card_add, card_roots_reverse_Ioi_of_neg hp h0 ha hneg]
+  simp [Multiset.filter_nsmul, Multiset.filter_singleton, ha]
 
 /-- Complement form of negative-threshold root-count transport under
 reflection. The number of original roots above `r < 0` is the complement in

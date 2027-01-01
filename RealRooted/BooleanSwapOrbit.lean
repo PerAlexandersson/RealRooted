@@ -72,14 +72,8 @@ theorem booleanVariableChoiceSum_hasNonnegCoeffs {σ ι : Type*}
     MvPolynomial.HasNonnegCoeffs
       (booleanVariableChoiceSum fixed s left right : MvPolynomial σ ℝ) := by
   rw [booleanVariableChoiceSum_eq]
-  apply MvPolynomial.HasNonnegCoeffs.mul
-  · unfold MvPolynomial.finsetMonomial
-    apply MvPolynomial.HasNonnegCoeffs.prod
-    exact fun i hi => MvPolynomial.HasNonnegCoeffs.X i
-  · apply MvPolynomial.HasNonnegCoeffs.prod
-    intro i hi
-    exact (MvPolynomial.HasNonnegCoeffs.X (left i)).add
-      (MvPolynomial.HasNonnegCoeffs.X (right i))
+  exact (MvPolynomial.HasNonnegCoeffs.prod fun i _ => .X i).mul
+    (.prod fun i _ => (MvPolynomial.HasNonnegCoeffs.X (left i)).add (.X _))
 
 /-- The independently weighted subset expansion choosing a left or right
 variable from every pair. -/

@@ -143,15 +143,12 @@ private theorem cauchyBinet_tp2 (s : Finset ℕ) (A₁ A₂ B₁ B₂ : ℕ → 
     (hB : ∀ i ∈ s, ∀ j ∈ s, i < j → B₁ j * B₂ i ≤ B₁ i * B₂ j) :
     (∑ i ∈ s, A₁ i * B₂ i) * (∑ i ∈ s, A₂ i * B₁ i) ≤
       (∑ i ∈ s, A₁ i * B₁ i) * (∑ i ∈ s, A₂ i * B₂ i) := by
-  have h := Hoggar.two_mul_det_eq s A₁ A₂ B₁ B₂
-  have : 0 ≤ ∑ i ∈ s, ∑ j ∈ s, (A₁ i * A₂ j - A₁ j * A₂ i) * (B₁ i * B₂ j - B₂ i * B₁ j) := by
-    refine sum_nonneg fun i hi => sum_nonneg fun j hj => ?_
-    rcases lt_trichotomy i j with hij | hij | hij
-    · exact mul_nonneg (by linarith [hA i hi j hj hij]) (by linarith [hB i hi j hj hij])
-    · simp [hij]
-    · exact mul_nonneg_of_nonpos_of_nonpos (by linarith [hA j hj i hi hij])
-        (by linarith [hB j hj i hi hij])
-  linarith
+  rw [← sub_nonneg, ← mul_nonneg_iff_of_pos_left (two_pos : (0 : ℝ) < 2), Hoggar.two_mul_det_eq]
+  refine sum_nonneg fun i hi => sum_nonneg fun j hj => ?_
+  rcases lt_trichotomy i j with hij | rfl | hij
+  · nlinarith [hA i hi j hj hij, hB i hi j hj hij]
+  · simp
+  · nlinarith [hA j hj i hi hij, hB j hj i hi hij]
 
 /-- `TP₂ · RR₂` gives a nonpositive `2 × 2` minor. -/
 theorem cauchyBinet_rr2 (s : Finset ℕ) (A₁ A₂ B₁ B₂ : ℕ → ℝ)
