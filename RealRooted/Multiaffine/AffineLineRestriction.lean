@@ -154,11 +154,8 @@ theorem eval_derivative_sq_sub_realAffineLineRestriction
       ∑ i, ∑ j, (b i * b j) *
         MvPolynomial.eval (fun k => a k + b k * t)
           (MvPolynomial.rayleighDifference P i j) := by
-  have h := congrArg (Polynomial.eval t)
-    (derivative_sq_sub_realAffineLineRestriction a b P)
-  simpa only [Polynomial.eval_sub, Polynomial.eval_pow,
-    Polynomial.eval_mul, eval_realAffineLineRestriction,
-    map_sum, MvPolynomial.eval_mul, MvPolynomial.eval_C] using h
+  simpa [eval_realAffineLineRestriction] using
+    congrArg (Polynomial.eval t) (derivative_sq_sub_realAffineLineRestriction a b P)
 
 /-- The Wronskian between a partial derivative and the original polynomial,
 after affine-line restriction, is a weighted row sum of Rayleigh differences. -/

@@ -125,13 +125,10 @@ private theorem degreeOf_invertVariables_le
   induction s generalizing p with
   | nil => exact hdegree
   | cons j s ih =>
-      apply ih
-      intro i
-      by_cases hij : i = j
-      · subst i
-        exact degreeOf_invertVariableAt_self_le j (d j) (hdegree j)
-      · exact (degreeOf_invertVariableAt_of_ne_le j i hij (d j) (hdegree j)).trans
-          (hdegree i)
+      refine ih _ fun i => ?_
+      rcases eq_or_ne i j with rfl | hij
+      · exact degreeOf_invertVariableAt_self_le i (d i) (hdegree i)
+      · exact (degreeOf_invertVariableAt_of_ne_le j i hij (d j) (hdegree j)).trans (hdegree i)
 
 /-- A finite composition of `invertVariable` in named coordinates preserves stability
 when the corresponding coordinate degree bounds hold. -/

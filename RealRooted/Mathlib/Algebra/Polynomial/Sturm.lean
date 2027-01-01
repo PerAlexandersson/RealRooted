@@ -217,14 +217,11 @@ theorem eval_getLast_signedRemainderSequence_ne_zero {p q : K[X]}
         (signedRemainderSequence_ne_nil p q)).eval x ≠ 0 := by
   by_cases hq : q = 0
   · subst q
-    simp only [signedRemainderSequence_zero_right, List.getLast_singleton]
-    exact fun hp => h x ⟨by simpa [IsRoot] using hp, by simp⟩
-  · have hnext : NoCommonRoot q (-(p % q)) := h.next
-    simpa [signedRemainderSequence_ne_zero_right p hq] using
-      eval_getLast_signedRemainderSequence_ne_zero hnext x
+    exact fun hp => h x ⟨by simpa [IsRoot, signedRemainderSequence_zero_right] using hp, by simp⟩
+  · simpa [signedRemainderSequence_ne_zero_right p hq] using
+      eval_getLast_signedRemainderSequence_ne_zero h.next x
 termination_by q.degree
-decreasing_by
-  simpa only [degree_neg] using degree_mod_lt p hq
+decreasing_by simpa only [degree_neg] using degree_mod_lt p hq
 
 end
 

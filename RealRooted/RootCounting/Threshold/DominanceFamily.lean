@@ -108,16 +108,12 @@ private theorem eval_one_pos_of_coeff_pos {p : ℝ[X]} {N : ℕ}
     (hdegree : p.natDegree = N)
     (hpos : ∀ i, i ≤ N → 0 < p.coeff i) :
     0 < p.eval 1 := by
-  apply eval_pos_of_hasNonnegCoeffs ?_ ?_ one_pos
-  · intro i
-    by_cases hi : i ≤ N
+  refine eval_pos_of_hasNonnegCoeffs (fun i => ?_) (fun hp => ?_) one_pos
+  · rcases le_or_gt i N with hi | hi
     · exact (hpos i hi).le
-    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt]
-      rw [hdegree]
-      lia
-  · intro hp
-    subst p
-    simpa using hpos 0 (Nat.zero_le N)
+    · exact (coeff_eq_zero_of_natDegree_lt (by lia)).ge
+  · subst hp
+    simpa using hpos 0 N.zero_le
 
 private theorem upperDominanceRadius_lt_lowerDominanceRadius_succ
     {p : ℝ[X]} {N j : ℕ} {c : ℝ}

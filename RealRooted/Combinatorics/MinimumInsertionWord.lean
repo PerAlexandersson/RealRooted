@@ -274,12 +274,9 @@ theorem decodeFrom_map_swap (code w : List Nat) (a b : Nat)
   induction code generalizing w a b with
   | nil => simp
   | cons r code ih =>
-      rw [decodeFrom_cons, step_map_swap r a b w ha hb]
-      rw [ih (w := step r w) (a := a + 1) (b := b + 1)
-        (by lia) (by lia)]
-      simp only [List.length_cons]
-      congr 1
-      lia
+      rw [decodeFrom_cons, step_map_swap r a b w ha hb, ih _ (a + 1) (b + 1) (by lia) (by lia)]
+      simp only [List.length_cons, Nat.add_assoc, Nat.add_comm 1]
+      rfl
 
 /-- The exceptional pair is the normal pair with labels `1,2` swapped. -/
 theorem step_exceptional_pair_eq_map_swap (a : Nat) (w : List Nat)

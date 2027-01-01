@@ -797,9 +797,6 @@ private theorem eval_ssc_eq_apo (n : ℕ) (P Q : ℝ[X]) (hQ : Q.natDegree ≤ n
   have hk' : k ≤ n := by simp at hk; lia
   rw [eval_monomial, coeff_Tr r hQ, ite_eq_left (by lia), show n - (n - k) = k by lia,
     Nat.cast_choose ℝ hk']
-  have h1 : (n.factorial : ℝ) ≠ 0 := by positivity
-  have h2 : (k.factorial : ℝ) ≠ 0 := by positivity
-  have h3 : ((n - k).factorial : ℝ) ≠ 0 := by positivity
   field_simp
   rw [mul_assoc (P.coeff k * Q.coeff k), ← mul_pow, neg_one_mul, neg_neg]
 

@@ -228,15 +228,9 @@ theorem eval_appellJacobiKernel (m : ℕ) (b c d r z : ℝ) :
     (appellJacobiKernel m b c d z).eval r =
       appellKernelValue m b c d (r * z) ((1 - r) * (1 - z)) := by
   unfold appellJacobiKernel appellKernelValue
-  rw [eval_finsetSum]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [eval_finsetSum]
-  apply Finset.sum_congr rfl
-  intro j _
-  simp only [eval_mul, eval_C, jacobiBernstein, eval_pow, eval_X, eval_sub,
-    eval_one]
-  rw [mul_pow, mul_pow]
+  simp only [eval_finsetSum, eval_mul, eval_C, jacobiBernstein, eval_pow, eval_X, eval_sub,
+    eval_one, mul_pow]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   ring
 
 /-- A coefficient beyond the finite Appell triangle is zero. -/
@@ -413,14 +407,11 @@ theorem eval_jacobiDifferentialOperator_appellJacobiKernel_eq
       (jacobiDifferentialOperator c (c + d) (appellJacobiKernel m b c d r)).eval z := by
   have hi := iLowering_difference m b c d r z
   have hj := jLowering_difference m b c d r z
-  have hdiag := diagonal_action_difference m b c d r z
   have hres := appellJacobi_chainResidual_eq_zero m b hc hd (r := r) (z := z)
-  unfold appellXOperatorValue at hi hres
-  unfold appellYOperatorValue at hj hres
-  rw [eval_jacobiDifferentialOperator_appellJacobiKernel_split,
-    eval_jacobiDifferentialOperator_appellJacobiKernel_split]
+  simp only [appellXOperatorValue, appellYOperatorValue] at hi hj hres
+  simp only [eval_jacobiDifferentialOperator_appellJacobiKernel_split]
   rw [← sub_eq_zero]
-  linear_combination hi + hj - hdiag - hres
+  linear_combination hi + hj - diagonal_action_difference m b c d r z - hres
 
 /-! ## Degree and boundary of the Appell--Jacobi kernel -/
 

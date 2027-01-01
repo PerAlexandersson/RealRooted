@@ -141,12 +141,8 @@ theorem eval_odeDegreePolynomial_eq_zero_or_degree_le
     {p f : K[X]} (hp : p ≠ 0) (hode : differentialOperator A d p = f) :
     (odeDegreePolynomial A d h).eval (p.natDegree : K) = 0 ∨
       (p.natDegree : ℤ) + h ≤ f.natDegree := by
-  by_cases hm : (p.natDegree : ℤ) + h ≤ f.natDegree
-  · exact Or.inr hm
-  left
-  have hN : (((p.natDegree : ℤ) + h).toNat : ℤ) = p.natDegree + h :=
-    Int.toNat_of_nonneg (by lia)
-  have hc := coeff_differentialOperator_top A d h hA p _ hN
+  refine or_iff_not_imp_right.2 fun hm => ?_
+  have hc := coeff_differentialOperator_top A d h hA p _ (Int.toNat_of_nonneg (by lia))
   rw [hode, coeff_eq_zero_of_natDegree_lt (by lia)] at hc
   exact (mul_eq_zero.mp hc.symm).resolve_right (leadingCoeff_ne_zero.mpr hp)
 

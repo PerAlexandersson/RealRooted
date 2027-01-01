@@ -747,13 +747,10 @@ private lemma exists_delta_for_coeffs_lt_iterateTDeriv_at_zero
       ∃ δ > 0, ∀ ⦃eps : ℝ⦄, ‖eps‖ < δ →
         ∀ i : ℕ, i < m →
           ‖(iterateTDeriv eps n p).coeff i - p.coeff i‖ < ε
-  | 0, ε, hε => by
-      grind
+  | 0, ε, hε => by grind
   | m + 1, ε, hε => by
-      obtain ⟨δtail, hδtail, htail⟩ :=
-        exists_delta_for_coeffs_lt_iterateTDeriv_at_zero n p m hε
-      obtain ⟨δlast, hδlast, hlast⟩ :=
-        exists_delta_for_coeff_iterateTDeriv_at_zero n p m hε
+      obtain ⟨δtail, hδtail, htail⟩ := exists_delta_for_coeffs_lt_iterateTDeriv_at_zero n p m hε
+      obtain ⟨δlast, hδlast, hlast⟩ := exists_delta_for_coeff_iterateTDeriv_at_zero n p m hε
       grind
 
 /-- Uniform finite-range coefficient closeness for `iterateTDeriv eps n p`

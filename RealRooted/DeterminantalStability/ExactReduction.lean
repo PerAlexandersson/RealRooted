@@ -177,17 +177,12 @@ def exactBackSubstitution (Q : MvPolynomial (Option (Fin 2)) ℝ) :
 theorem exactBackSubstitution_exactReduction
     (H : MvPolynomial (Option (Fin 2)) ℝ) :
     exactBackSubstitution (exactReduction H) = MvPolynomial.dehomogenize H := by
-  apply MvPolynomial.funext
-  intro z
-  rw [eval_exactBackSubstitution, eval_exactReduction,
-    MvPolynomial.eval_dehomogenize]
-  apply congrArg (fun f : Option (Fin 2) → ℝ => MvPolynomial.eval f H)
-  funext o
-  cases o with
-  | none => simp [exactReductionMap, exactBackSubstitutionPolynomialMap]
-  | some i =>
-      fin_cases i <;>
-        simp [exactReductionMap, exactBackSubstitutionPolynomialMap] <;> ring
+  refine MvPolynomial.funext fun z => ?_
+  rw [eval_exactBackSubstitution, eval_exactReduction, MvPolynomial.eval_dehomogenize]
+  refine congrArg (fun f : Option (Fin 2) → ℝ => MvPolynomial.eval f H) (funext fun o => ?_)
+  rcases o with _ | i
+  · simp [exactReductionMap, exactBackSubstitutionPolynomialMap]
+  · fin_cases i <;> simp [exactReductionMap, exactBackSubstitutionPolynomialMap] <;> ring
 
 /-- Back-substitution of the normalized reduction is `c⁻¹ p`. -/
 theorem exactBackSubstitution_normalizedExactReduction

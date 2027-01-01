@@ -154,11 +154,8 @@ theorem exists_eulerDerivativeSolution_natDegree_iff [CharZero K]
   rw [ker_eulerDerivativeOperator_one, exists_twoDiagonalSolution_natDegree_iff]
   unfold TwoDiagonalDegree
   congr! 4 with k hkn hk
-  rw [Finset.prod_eq_zero_iff]
-  apply exists_congr
-  intro j
-  have hpos : (j : K) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero j
-  simp [hpos]
+  refine Finset.prod_eq_zero_iff.trans (exists_congr fun j => ?_)
+  simp [Nat.cast_add_one_ne_zero]
 
 open Classical in
 /-- Natural diagonal roots in one residue class, indexed by the section exponent. -/

@@ -283,14 +283,11 @@ private lemma eval_limitPoly_inv (Q : ℝ[X]) (t : ℂ) (ht : t ≠ 1) :
   set x : ℂ := 1 / (1 - t) with hx
   have hx1 : x - 1 = x * t := by rw [hx]; field_simp; ring
   rw [limitPoly, eval_finsetSum, aeval_eq_sum_range, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
-  have hjk : j ≤ Q.natDegree := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
+  refine Finset.sum_congr rfl fun j hj => ?_
   simp only [eval_mul, eval_C, eval_pow, eval_X, eval_sub, eval_one, hx1, mul_pow]
-  rw [Algebra.smul_def, Complex.coe_algebraMap]
-  have : x ^ Q.natDegree = x ^ (Q.natDegree - j) * x ^ j := by
-    rw [← pow_add, Nat.sub_add_cancel hjk]
-  rw [this]; ring
+  rw [Algebra.smul_def, Complex.coe_algebraMap,
+    ← pow_sub_mul_pow x (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))]
+  ring
 
 private theorem complex_root_good (Q : ℝ[X]) (hQ : Q ≠ 0)
     (hT : PreservesMeshOne Q) (t : ℂ) (ht : aeval t Q = 0) :

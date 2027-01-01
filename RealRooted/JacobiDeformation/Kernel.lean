@@ -100,17 +100,14 @@ theorem eval_newtonPolynomial_eq_zero {s : ℝ} {j k : ℕ} (hjk : j < k) :
 theorem eval_newtonPolynomial_pos {s : ℝ} (hs : 0 < s)
     {j k : ℕ} (hkj : k ≤ j) :
     0 < (newtonPolynomial s k).eval (eigenvalue s j) := by
-  cases k with
-  | zero => simp
-  | succ k =>
-      rw [eval_newtonPolynomial]
-      apply mul_pos
-      · rw [descPochhammer_eval_eq_descFactorial]
-        exact_mod_cast Nat.descFactorial_pos.mpr hkj
-      · apply ascPochhammer_pos
-        have hj : 1 ≤ j := by lia
-        have hj' : (1 : ℝ) ≤ j := by exact_mod_cast hj
-        linarith
+  rcases k with _ | k
+  · simp
+  rw [eval_newtonPolynomial]
+  refine mul_pos ?_ (ascPochhammer_pos _ _ ?_)
+  · rw [descPochhammer_eval_eq_descFactorial]
+    exact_mod_cast Nat.descFactorial_pos.mpr hkj
+  · have hj : (1 : ℝ) ≤ j := by exact_mod_cast (by lia : 1 ≤ j)
+    linarith
 
 /-- The kernel weight `w_j(δ)`. -/
 def kernelWeight (m : ℕ) (δ s : ℝ) (j : ℕ) : ℝ :=
@@ -213,16 +210,13 @@ theorem eval_weightNewtonPolynomial_pos {m j : ℕ} {δ s : ℝ}
     (hδ : 0 < δ) (hδ1 : δ < 1) (hs : 0 < s) :
     0 < (weightNewtonPolynomial m δ s).eval (eigenvalue s j) := by
   rw [weightNewtonPolynomial, eval_finsetSum]
-  apply Finset.sum_pos'
-  · intro k hk
-    simp only [mem_range] at hk
-    rw [eval_mul, eval_C]
-    by_cases hkj : k ≤ j
-    · exact (mul_pos (newtonCoefficient_pos (by lia) hδ hδ1 hs)
-        (eval_newtonPolynomial_pos hs hkj)).le
-    · rw [eval_newtonPolynomial_eq_zero (Nat.lt_of_not_ge hkj), mul_zero]
-  · refine ⟨0, mem_range.mpr (Nat.zero_lt_succ m), ?_⟩
-    simp
+  refine Finset.sum_pos' (fun k hk => ?_) ⟨0, mem_range.mpr m.zero_lt_succ, by simp⟩
+  rw [mem_range] at hk
+  rw [eval_mul, eval_C]
+  by_cases hkj : k ≤ j
+  · exact (mul_pos (newtonCoefficient_pos (by lia) hδ hδ1 hs)
+      (eval_newtonPolynomial_pos hs hkj)).le
+  · simp [eval_newtonPolynomial_eq_zero (Nat.lt_of_not_ge hkj)]
 
 /-! ## Normalization of the Jacobi kernel weights -/
 

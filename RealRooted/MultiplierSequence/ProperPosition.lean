@@ -197,17 +197,13 @@ relation for every nonnegative shift. -/
 theorem eulerShift_interl_of_nonneg
     {r : ℝ} (hr : 0 ≤ r) {f g : ℝ[X]} (hfg : StrictInterl f g) :
     Interl (eulerShift r f) (eulerShift r g) := by
-  by_cases hrpos : 0 < r
-  · exact (eulerShift_strictInterl_of_pos hrpos hfg).toInterl
-  · have hrzero : r = 0 := le_antisymm (le_of_not_gt hrpos) hr
-    subst r
-    by_cases hf : eulerShift 0 f = 0
-    · rw [hf]
-      exact interl_zero_left _
+  rcases hr.eq_or_lt with rfl | hrpos
+  · by_cases hf : eulerShift 0 f = 0
+    · exact hf ▸ interl_zero_left _
     by_cases hg : eulerShift 0 g = 0
-    · rw [hg]
-      exact interl_zero_right _
+    · exact hg ▸ interl_zero_right _
     · exact (eulerShift_zero_strictInterl_of_nonzero hf hg hfg).toInterl
+  · exact (eulerShift_strictInterl_of_pos hrpos hfg).toInterl
 
 /-- The alternating multiplier sequence reverses the directed order on the
 linear pair `X + 2`, `X + 1`. -/

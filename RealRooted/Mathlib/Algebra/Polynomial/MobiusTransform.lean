@@ -108,12 +108,9 @@ theorem eval_mobiusTransform {K : Type*} [Field K] (a b c d : K) {p : K[X]}
   rw [mobiusTransform_eq_sum n a b c d hp, eval_finsetSum,
     eval_eq_sum_range' (n := n + 1) (by lia), Finset.mul_sum]
   refine Finset.sum_congr rfl fun k hk => ?_
-  have hk' : k ≤ n := Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
   simp only [eval_mul, eval_C, eval_pow, eval_add, eval_X]
-  rw [show (c * x + d) ^ n = (c * x + d) ^ (n - k) * (c * x + d) ^ k by
-    rw [← pow_add, Nat.sub_add_cancel hk'], div_pow]
-  have hxk : (c * x + d) ^ k ≠ 0 := pow_ne_zero _ hx
-  rw [mul_comm c x] at hxk ⊢
+  rw [← pow_sub_mul_pow (c * x + d) (Finset.mem_range_succ_iff.1 hk), div_pow]
+  rw [mul_comm c x] at hx ⊢
   field_simp
 
 /-- The transform of the monomial `X^k` in degree `n ≥ k`. -/

@@ -359,13 +359,8 @@ theorem eval_left_ne_zero_of_isRoot_add_right_of_no_common
     (hroot : (f + C mu * g).IsRoot x) :
     f.eval x ≠ 0 := by
   intro hfx
-  have hroot_eval : f.eval x + mu * g.eval x = 0 := by
-    simpa [Polynomial.IsRoot.def, eval_add, eval_mul, eval_C] using hroot
-  have hgx_eval : g.eval x = 0 := by
-    have hmul : mu * g.eval x = 0 := by linarith
-    exact (mul_eq_zero.mp hmul).resolve_left hmu.ne'
-  exact hno x (by simpa [Polynomial.IsRoot.def] using hfx)
-    (by simpa [Polynomial.IsRoot.def] using hgx_eval)
+  have hmul : mu * g.eval x = 0 := by simpa [Polynomial.IsRoot.def, hfx] using hroot
+  exact hno x hfx ((mul_eq_zero.mp hmul).resolve_left hmu.ne')
 
 /-- Positive-parameter no-common form of
 `isRoot_add_right_iff_parameter_eq`, with the endpoint nonvanishing inferred
