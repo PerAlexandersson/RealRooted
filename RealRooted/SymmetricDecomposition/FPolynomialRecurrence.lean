@@ -96,12 +96,9 @@ theorem eq_fPolynomial_of_derivRec {P Q a b : ℕ → ℝ[X]}
       (fPolynomial 1 (b n) - C (n : ℝ) * fPolynomial 2 (a n)) * P n)
     (h0 : P 0 = fPolynomial 0 (Q 0)) (n : ℕ) :
     P n = fPolynomial n (Q n) := by
-  induction n with
-  | zero => exact h0
-  | succ n ih =>
-    rw [hP, ih, hQ]
-    exact (fPolynomial_derivativeRecurrence_step (ha n) (hb n) (hQdeg n)
-      (by rw [← hQ]; exact hQdeg (n + 1))).symm
+  refine Nat.rec h0 (fun n ih => ?_) n
+  rw [hP, ih, hQ, fPolynomial_derivativeRecurrence_step (ha n) (hb n) (hQdeg n)
+    (hQ n ▸ hQdeg (n + 1))]
 
 /-- A derivative recurrence with quadratic and linear coefficients increases degree
 by at most one at each step. -/

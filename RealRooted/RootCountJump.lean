@@ -363,13 +363,10 @@ theorem eq_of_isRoot_or_isRoot_Ioc_of_least_of_roots_no_mem_Ioc
     (hgap_g : ∀ r ∈ g.roots, r ≤ c ∨ b < r) :
     ∀ z : ℝ, a < z → z ≤ b → f.IsRoot z ∨ g.IsRoot z → z = c := by
   intro z haz hzb hz
-  rcases hz with hfz | hgz
-  · rcases hgap_f z ((Polynomial.mem_roots hf).mpr hfz) with hle | hlt
-    · exact le_antisymm hle (hleast z haz (Or.inl hfz))
-    · linarith
-  · rcases hgap_g z ((Polynomial.mem_roots hg).mpr hgz) with hle | hlt
-    · exact le_antisymm hle (hleast z haz (Or.inr hgz))
-    · linarith
+  refine le_antisymm ?_ (hleast z haz hz)
+  exact hz.elim
+    (fun h => (hgap_f z ((Polynomial.mem_roots hf).2 h)).resolve_right (not_lt.2 hzb))
+    fun h => (hgap_g z ((Polynomial.mem_roots hg).2 h)).resolve_right (not_lt.2 hzb)
 
 /-- One-step suffix-count transport across a least combined root owned by the
 left polynomial, with the upper endpoint chosen before the next combined root.

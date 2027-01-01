@@ -85,19 +85,15 @@ private theorem strictMonoOn_edgeFunction :
 
 /-- The discriminant factor is negative precisely on the ray to the left of the endpoint. -/
 theorem edgeFunction_neg_iff (t : ℝ) : edgeFunction t < 0 ↔ t < rightEdge := by
-  constructor
-  · intro ht
-    by_contra h
-    have hle : rightEdge ≤ t := le_of_not_gt h
+  refine ⟨fun ht => ?_, fun ht => ?_⟩
+  · by_contra! h
     have hm := strictMonoOn_edgeFunction.monotoneOn
-      rightEdge_mem.1.le (rightEdge_mem.1.le.trans hle) hle
-    rw [edgeFunction_rightEdge] at hm
-    linarith
-  · intro ht
-    by_cases hlo : t ≤ -1 / 10
+      rightEdge_mem.1.le (rightEdge_mem.1.le.trans h) h
+    linarith [edgeFunction_rightEdge]
+  · by_cases hlo : t ≤ -1 / 10
     · exact edgeFunction_neg_of_le hlo
-    · have hm := strictMonoOn_edgeFunction (le_of_not_ge hlo) rightEdge_mem.1.le ht
-      simpa only [edgeFunction_rightEdge] using hm
+    · simpa only [edgeFunction_rightEdge] using
+        strictMonoOn_edgeFunction (le_of_not_ge hlo) rightEdge_mem.1.le ht
 
 /-- The endpoint is the unique real zero of the cubic, including outside its isolating interval. -/
 theorem edgeFunction_eq_zero_iff (t : ℝ) : edgeFunction t = 0 ↔ t = rightEdge := by

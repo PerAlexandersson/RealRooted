@@ -490,16 +490,12 @@ private lemma endpointPositiveDenominatorBase_natDegree (r : ℕ) (hr : 0 < r) :
     (1 - C RatFunc.X * (endpointPositiveBinomial r ^ r - 1) :
       (RatFunc ℝ)[X]).natDegree = r := by
   let A := endpointPositiveBinomial r
-  have hAdeg : A.natDegree = 1 := endpointPositiveBinomial_natDegree r hr
-  have hform : (1 - C RatFunc.X * (A ^ r - 1) : (RatFunc ℝ)[X]) =
-      C (1 + RatFunc.X) - C RatFunc.X * A ^ r := by
-    rw [map_add, map_one]
-    ring
-  rw [hform, natDegree_sub_eq_right_of_natDegree_lt]
-  · rw [natDegree_C_mul RatFunc.X_ne_zero, natDegree_pow, hAdeg]
-    simp
-  · rw [natDegree_C, natDegree_C_mul RatFunc.X_ne_zero, natDegree_pow, hAdeg]
-    simpa using hr
+  have hB : (C RatFunc.X * A ^ r : (RatFunc ℝ)[X]).natDegree = r := by
+    rw [natDegree_C_mul RatFunc.X_ne_zero, natDegree_pow, endpointPositiveBinomial_natDegree r hr,
+      mul_one]
+  rw [mul_sub, mul_one, sub_sub_eq_add_sub, natDegree_sub_eq_right_of_natDegree_lt, hB]
+  rw [hB, ← C_1, ← C_add, natDegree_C]
+  exact hr
 
 /-- The rational function `1+x` is nonzero. -/
 private lemma one_add_ratFuncX_ne_zero : (1 + RatFunc.X : RatFunc ℝ) ≠ 0 := by
@@ -635,11 +631,8 @@ theorem endpointPositiveRational_pureLag_tail
           endpointPositiveRationalSequence r s k
             (n + 1 + k * r - (j + 1)) := by
   have hdeg := endpointPositiveRational_natDegrees r s k hr
-  exact pureLag_tail_of_mul_generatingSeries_eq
-    (endpointPositiveRationalSequence r s k)
-    (endpointPositiveDenominator r k) (endpointPositiveNumerator r s)
-    (k * r) (endpointPositiveDenominator_coeff_zero r k) hdeg.2
-    (by simpa [hdeg.1] using hs)
+  exact pureLag_tail_of_mul_generatingSeries_eq _ _ _ (k * r)
+    (endpointPositiveDenominator_coeff_zero r k) hdeg.2 (by simpa [hdeg.1] using hs)
     (endpointPositiveRationalSequence_generatingFunction r s k) n
 
 /-- If `s < k*r`, the positive-slope denominator recurrence is valid from
@@ -668,11 +661,8 @@ theorem endpointNegativeRational_pureLag_tail
           endpointNegativeRationalSequence r s k
             (n + 1 + k * r - (j + 1)) := by
   have hdeg := endpointNegativeRational_natDegrees r s k hr
-  exact pureLag_tail_of_mul_generatingSeries_eq
-    (endpointNegativeRationalSequence r s k)
-    (endpointNegativeDenominator r k) (endpointNegativeNumerator r s)
-    (k * r) (endpointNegativeDenominator_coeff_zero r k) hdeg.2
-    (by simpa [hdeg.1] using hs)
+  exact pureLag_tail_of_mul_generatingSeries_eq _ _ _ (k * r)
+    (endpointNegativeDenominator_coeff_zero r k) hdeg.2 (by simpa [hdeg.1] using hs)
     (endpointNegativeRationalSequence_generatingFunction r s k) n
 
 /-- If `s < k*r`, the negative-slope denominator recurrence is valid from

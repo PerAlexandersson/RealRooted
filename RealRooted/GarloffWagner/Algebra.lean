@@ -266,16 +266,12 @@ theorem divFactorial_X_mul (p : ℝ[X]) :
     divFactorial (X * p) = antiderivative (divFactorial p) := by
   ext n
   cases n with
-  | zero =>
-      simp [divFactorial]
+  | zero => simp [divFactorial]
   | succ n =>
-      rw [coeff_divFactorial, coeff_X_mul, coeff_antiderivative_succ, coeff_divFactorial]
-      rw [Nat.factorial_succ]
-      have hn : (n + 1 : ℝ) ≠ 0 := by positivity
-      have hfact : (Nat.factorial n : ℝ) ≠ 0 := by positivity
-      field_simp [hn, hfact]
-      norm_num only [Nat.cast_add, Nat.cast_mul]
-      ring_nf
+      rw [coeff_divFactorial, coeff_X_mul, coeff_antiderivative_succ, coeff_divFactorial,
+        Nat.factorial_succ]
+      push_cast
+      field_simp
 
 /-- Lemma 10(f): shifting the right input becomes differentiating the left input. -/
 theorem factorialHadamardProduct_X_mul_right (f g : ℝ[X]) :

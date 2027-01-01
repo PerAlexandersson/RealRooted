@@ -162,14 +162,10 @@ theorem eq_of_ordered_roots {s : ℕ → ℝ} (hf : f ≠ 0) (hdeg : f.natDegree
     {i : ℕ} (hi : i < d) : r i = s i := by
   obtain ⟨hr', -⟩ := roots_eq_image_of_ordered_roots hf hdeg hr hrroot
   obtain ⟨hs', -⟩ := roots_eq_image_of_ordered_roots hf hdeg hs hsroot
-  have himage : (range d).image r = (range d).image s := val_injective (hr'.symm.trans hs')
-  have hcard : ((range d).image r).card = d := by
-    rw [card_image_of_injOn (injOn_range_of_ordered hr), card_range]
-  have hR := orderEmbOfFin_unique hcard (f := fun k : Fin d => r k)
-    (fun k => mem_image_of_mem r (mem_range.mpr k.2)) (fun k l hkl => hr hkl l.2)
-  have hS := orderEmbOfFin_unique hcard (f := fun k : Fin d => s k)
-    (fun k => himage ▸ mem_image_of_mem s (mem_range.mpr k.2)) (fun k l hkl => hs hkl l.2)
-  exact congrFun (hR.trans hS.symm) ⟨i, hi⟩
+  refine congrFun ((StrictMono.range_inj_of_wellFoundedLT (f := fun k : Fin d => r k)
+    (g := fun k : Fin d => s k) (fun k l hkl => hr hkl l.2) fun k l hkl => hs hkl l.2).1 ?_) ⟨i, hi⟩
+  ext x
+  simpa [Fin.exists_iff] using congrArg (x ∈ ·) (hr'.symm.trans hs')
 
 /-- A polynomial vanishing at `0` with positive linear coefficient is negative just left of
 `0`. -/

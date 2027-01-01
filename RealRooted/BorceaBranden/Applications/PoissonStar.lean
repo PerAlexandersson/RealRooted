@@ -478,12 +478,9 @@ private theorem end_eq_on_v_pow {R : Type*} [CommRing R]
   induction b with
   | zero => simpa using h1
   | succ b ih =>
-      have hDeq : A (eulerOp (v ^ b)) = B (eulerOp (v ^ b)) := by
-        rw [← mul_apply_eq_comp, hAD.eq, mul_apply_eq_comp, ih,
-          ← mul_apply_eq_comp, ← hBD.eq, mul_apply_eq_comp]
-      rw [eulerOp_v_pow, A.map_add, B.map_add, A.map_smul,
-        B.map_smul, ih] at hDeq
-      exact add_right_cancel hDeq
+      simpa [eulerOp_v_pow, ih] using
+        (LinearMap.congr_fun hAD.eq (v ^ b)).trans
+          ((congrArg eulerOp ih).trans (LinearMap.congr_fun hBD.eq (v ^ b)).symm)
 
 private theorem end_eq_on_z_pow_v_pow {R : Type*} [CommRing R]
     (A B : Module.End R (MvPolynomial Bool R))

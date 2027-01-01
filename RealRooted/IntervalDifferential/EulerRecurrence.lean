@@ -74,17 +74,14 @@ theorem mk_eulerCoeff_equation (K : ℕ → R) (hK : K 0 = 0) :
 theorem eq_mk_eulerCoeff (K : ℕ → R) (hK : K 0 = 0) (F : PowerSeries R)
     (h0 : constantCoeff F = 1) (hF : X * derivative F = mk K * F) :
     F = mk (eulerCoeff K) := by
-  have he := eulerCoeff_unique K (fun n => coeff n F)
-    (by simpa only [coeff_zero_eq_constantCoeff] using h0) (by
-    intro n hn
-    have hh := congrArg (coeff n) hF
-    rw [coeff_X_mul_derivative, mul_comm (mk K), coeff_mul,
-      Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, sum_range_succ,
-      Nat.sub_self] at hh
-    simp only [coeff_mk, hK, mul_zero, add_zero] at hh
-    simpa [Algebra.smul_def, mul_comm] using hh)
-  ext n
-  simpa using congrFun he n
+  refine PowerSeries.ext fun m => (congrFun (eulerCoeff_unique K (fun n => coeff n F)
+    (by simpa only [coeff_zero_eq_constantCoeff] using h0) fun n hn => ?_) m).trans
+      (coeff_mk m _).symm
+  have hh := congrArg (coeff n) hF
+  rw [coeff_X_mul_derivative, mul_comm (mk K), coeff_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, sum_range_succ, Nat.sub_self] at hh
+  simp only [coeff_mk, hK, mul_zero, add_zero] at hh
+  simpa [Algebra.smul_def, mul_comm] using hh
 
 /-- Adding two Euler kernels convolves their normalized coefficient rows. -/
 theorem eulerCoeff_add (K J : ℕ → R) (hK : K 0 = 0) (hJ : J 0 = 0) (n : ℕ) :

@@ -56,15 +56,11 @@ theorem elementaryMean_mul_le_of_nonneg (t : Multiset ℝ) {a c s : ℕ} (ha : 1
     (hnonneg : ∀ r, 1 ≤ r → r ≤ s → 0 ≤ elementaryMean t r) :
     elementaryMean t (a - 1) * elementaryMean t (c + 1) ≤
       elementaryMean t a * elementaryMean t c := by
-  have hprev : 0 ≤ elementaryMean t (a - 1) := by
-    rcases eq_or_lt_of_le ha with rfl | hgt
-    · simp
-    · exact hnonneg _ (by lia) (by lia)
   exact mul_le_of_logConcave ha (Nat.lt_succ_of_le hac)
     (fun q hq1 hq2 ↦ hnonneg q (by lia) (by lia))
     (fun q hq1 _ ↦ elementaryMean_mul_le_sq t (by lia))
     (fun q hq1 _ hp h0 h1 ↦ elementaryMean_eq_zero_of_adj_eq_zero t (by lia) hp h0 h1 (by lia))
-    (Or.inr (Or.inl hprev))
+    (.inr (.inl (ha.eq_or_lt.elim (fun h ↦ by simp [← h]) fun h ↦ hnonneg _ (by lia) (by lia))))
 
 /-- Cross-product comparison for arbitrary real-rooted parameter combinations. -/
 theorem weightedMean_mul_le_of_nonneg (t : Multiset ℝ) (as : List ℝ) {l k : ℕ}
