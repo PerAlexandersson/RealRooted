@@ -3462,6 +3462,10 @@ public import RealRooted.BinomialConvolutionMatchingGraph
 public import RealRooted.Interlacing.QuadraticOrbitLimitDensity
 public import RealRooted.Interlacing.QuadraticOrbitStripMeasure
 public import RealRooted.DerivativeRecurrence.PowerPerturbation
+public import RealRooted.CombinatorialExamples.ZigzagEulerian.Interlacing
+public import RealRooted.CombinatorialExamples.ZigzagEulerian.Multiplication
+public import RealRooted.CombinatorialExamples.ZigzagEulerian.Residues
+public import RealRooted.CombinatorialExamples.ZigzagEulerian.TransitionBounds
 
 /-!
 # RealRooted production umbrella
