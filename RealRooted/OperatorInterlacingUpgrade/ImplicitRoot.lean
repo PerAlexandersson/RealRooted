@@ -3,7 +3,6 @@ module
 public import RealRooted.CriticalValueContinuation
 import RealRooted.OperatorInterlacingUpgrade.RootOrder
 import RealRooted.WagnerX.NonnegativeRoots
-import RealRooted.Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import RealRooted.GarloffWagner.KreinExpansion
 public import RealRooted.PFPolynomial
 public import RealRooted.RootPolynomial
@@ -26,7 +25,6 @@ For a monomial-chain operator and nonpositive input roots the derivative is nonn
 
 open Polynomial
 open scoped BigOperators
-open scoped ContDiff
 open scoped Topology
 
 noncomputable section
@@ -119,58 +117,12 @@ theorem exists_hasDerivAt_finRootPolynomial_shift
         branch 0 = ρ ∧
           ∀ᶠ s in 𝓝 0,
             (T (finRootPolynomial (Function.update r i (r i + s)))).IsRoot (branch s) := by
-  let p : ℝ[X] := finRootPolynomial r
-  let q : ℝ[X] := p / (X - C (r i))
-  let F : ℝ × ℝ → ℝ := fun z =>
-    (T p).eval z.2 - z.1 * (T q).eval z.2
-  have hglobal : ContDiff ℝ ∞ F := by
-    dsimp [F]
-    exact (((Polynomial.contDiff_aeval (T p) ∞).comp contDiff_snd).sub
-      (contDiff_fst.mul ((Polynomial.contDiff_aeval (T q) ∞).comp contDiff_snd)))
-  have hcont : ContDiffAt ℝ ∞ F (0, ρ) := hglobal.contDiffAt
-  let A : ℝ →L[ℝ] ℝ :=
-    fderiv ℝ F (0, ρ) ∘L ContinuousLinearMap.inr ℝ ℝ ℝ
-  let B : ℝ →L[ℝ] ℝ :=
-    fderiv ℝ F (0, ρ) ∘L ContinuousLinearMap.inl ℝ ℝ ℝ
-  have hfull : HasFDerivAt F (fderiv ℝ F (0, ρ)) (0, ρ) :=
-    (hcont.differentiableAt (by simp)).hasFDerivAt
-  have hA : A = ContinuousLinearMap.toSpanSingleton ℝ
-      ((T p).derivative.eval ρ) := by
-    apply HasFDerivAt.unique
-    · exact hfull.comp ρ (hasFDerivAt_prodMk_right 0 ρ)
-    · convert (T p).hasFDerivAt ρ using 1
-      · funext x
-        simp [F]
-      · apply ContinuousLinearMap.ext
-        intro x
-        simp
-  have hB : B = ContinuousLinearMap.toSpanSingleton ℝ (-(T q).eval ρ) := by
-    refine (hfull.comp 0 (hasFDerivAt_prodMk_left 0 ρ)).unique ?_
-    have hp : HasDerivAt (fun s => F (s, ρ)) (-(T q).eval ρ) 0 := by
-      convert ((hasDerivAt_const 0 ((T p).eval ρ)).sub
-        ((hasDerivAt_id 0).const_mul ((T q).eval ρ))) using 1
-      · funext s; dsimp [F]; ring
-      · ring
-    exact hp.hasFDerivAt
-  have hAinv : A.IsInvertible := by
-    rw [hA]
-    exact ContinuousLinearMap.toSpanSingleton_isInvertible hregular
-  let branch := hcont.implicitFunction (by simp) hAinv
-  refine ⟨branch, ?_, hcont.implicitFunction_apply_self (by simp) hAinv, ?_⟩
-  · have hs := hcont.hasStrictFDerivAt_implicitFunction (by simp) hAinv
-    have hd : HasDerivAt branch ((-(A.inverse ∘L B)) 1) 0 :=
-      hs.hasFDerivAt.hasDerivAt
-    have hreg : (T p).derivative.eval ρ ≠ 0 := hregular
-    rw [neg_apply, ContinuousLinearMap.comp_apply, hB,
-      ContinuousLinearMap.toSpanSingleton_apply, one_smul, hA,
-      ContinuousLinearMap.inverse_toSpanSingleton_apply hreg] at hd
-    simpa [div_eq_mul_inv, mul_comm, p, q] using hd
-  · have hzero : F (0, ρ) = 0 := by simp [F, p, hroot.eq_zero]
-    filter_upwards [hcont.eventually_apply_implicitFunction (by simp) hAinv] with s hs
-    have he : finRootPolynomial (Function.update r i (r i + s)) = p - s • q := by
-      simpa only [p, q, smul_eq_C_mul] using finRootPolynomial_shift_eq_sub_mul_div r i s
-    rw [Polynomial.IsRoot.def, he, map_sub, map_smul, eval_sub, eval_smul]
-    exact hs.trans hzero
+  obtain ⟨branch, hbranch, hbase, hroots⟩ := exists_hasDerivAt_isRoot_add_C_mul
+    (Q := -T (finRootPolynomial r / (X - C (r i)))) hroot hregular
+  refine ⟨branch, by simpa only [eval_neg, neg_neg] using hbranch, hbase, ?_⟩
+  filter_upwards [hroots] with s hs
+  rwa [finRootPolynomial_shift_eq_sub_mul_div, ← smul_eq_C_mul, map_sub, map_smul, smul_eq_C_mul,
+    sub_eq_add_neg, ← mul_neg]
 
 /--
 For a monomial-chain operator, the existing oriented-interlacing theorem

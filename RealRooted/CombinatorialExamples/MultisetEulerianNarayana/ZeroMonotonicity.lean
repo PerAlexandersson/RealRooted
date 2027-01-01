@@ -1,9 +1,7 @@
 module
 
-import Mathlib.Analysis.Calculus.ContDiff.Polynomial
 public import RealRooted.CombinatorialExamples.MultisetEulerianNarayana.GammaOperator
 public import RealRooted.OperatorInterlacingUpgrade.ImplicitRoot
-import RealRooted.Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import RealRooted.MaWang.Weak.DerivativeSign
 import RealRooted.WagnerX.NonnegativeRoots
 
@@ -29,7 +27,6 @@ Both signs are derived from it: for the input roots through the deletion identit
 @[expose] public section
 
 open Polynomial
-open scoped ContDiff
 open scoped Topology
 
 noncomputable section
@@ -195,54 +192,6 @@ theorem exists_hasDerivAt_gammaOperator_input_shift
   refine ⟨branch, hbranch, hquot, hbase, ?_⟩
   filter_upwards [hroots] with s hs
   exact (isRoot_gammaOperator_iff ha _ _).mpr hs
-
-/-- One-variable implicit root of `P + s Q` at a simple root of `P`. -/
-private theorem exists_hasDerivAt_isRoot_add_C_mul {P Q : ℝ[X]} {ρ : ℝ}
-    (hroot : P.IsRoot ρ) (hregular : P.derivative.eval ρ ≠ 0) :
-    ∃ branch : ℝ → ℝ,
-      HasDerivAt branch (-Q.eval ρ / P.derivative.eval ρ) 0 ∧ branch 0 = ρ ∧
-        ∀ᶠ s in 𝓝 0, (P + C s * Q).IsRoot (branch s) := by
-  let F : ℝ × ℝ → ℝ := fun z => P.eval z.2 + z.1 * Q.eval z.2
-  have hcont : ContDiffAt ℝ ∞ F (0, ρ) :=
-    (((Polynomial.contDiff_aeval P ∞).comp contDiff_snd).add
-      (contDiff_fst.mul ((Polynomial.contDiff_aeval Q ∞).comp contDiff_snd))).contDiffAt
-  let A : ℝ →L[ℝ] ℝ :=
-    fderiv ℝ F (0, ρ) ∘L ContinuousLinearMap.inr ℝ ℝ ℝ
-  let B : ℝ →L[ℝ] ℝ :=
-    fderiv ℝ F (0, ρ) ∘L ContinuousLinearMap.inl ℝ ℝ ℝ
-  have hfull : HasFDerivAt F (fderiv ℝ F (0, ρ)) (0, ρ) :=
-    (hcont.differentiableAt (by simp)).hasFDerivAt
-  have hA : A = ContinuousLinearMap.toSpanSingleton ℝ (P.derivative.eval ρ) :=
-    (hfull.comp ρ (hasFDerivAt_prodMk_right 0 ρ)).unique
-      ((P.hasDerivAt ρ).hasFDerivAt.congr_of_eventuallyEq
-        (Filter.Eventually.of_forall fun x => by simp [F]))
-  have hparam : HasDerivAt (fun s => F (s, ρ)) (Q.eval ρ) 0 :=
-    (((hasDerivAt_id 0).mul_const (Q.eval ρ)).const_add (P.eval ρ)).congr_deriv (by simp)
-  have hB : B = ContinuousLinearMap.toSpanSingleton ℝ (Q.eval ρ) :=
-    (hfull.comp (0 : ℝ) (hasFDerivAt_prodMk_left (0 : ℝ) ρ)).unique (by exact hparam.hasFDerivAt)
-  have hAinv : A.IsInvertible := by
-    rw [hA]
-    exact ContinuousLinearMap.toSpanSingleton_isInvertible hregular
-  let branch : ℝ → ℝ := hcont.implicitFunction (by simp) hAinv
-  have hbase : branch 0 = ρ :=
-    hcont.implicitFunction_apply_self (by simp) hAinv
-  have hFzero : F (0, ρ) = 0 := by simpa only [F, zero_mul, add_zero, IsRoot.def] using hroot
-  have hbranch : ∀ᶠ s in 𝓝 0, F (s, branch s) = 0 := by
-    have heq := hcont.eventually_apply_implicitFunction (by simp) hAinv
-    filter_upwards [heq] with s hs
-    exact hs.trans hFzero
-  have hstrict := hcont.hasStrictFDerivAt_implicitFunction (by simp) hAinv
-  have hbranchDeriv : HasDerivAt branch ((-(A.inverse ∘L B)) 1) 0 := by
-    simpa only [branch, A, B] using hstrict.hasFDerivAt.hasDerivAt
-  have hquotient : (-(A.inverse ∘L B)) 1 = -Q.eval ρ / P.derivative.eval ρ := by
-    rw [neg_apply, ContinuousLinearMap.comp_apply, hB,
-      ContinuousLinearMap.toSpanSingleton_apply, one_smul, hA]
-    rw [ContinuousLinearMap.inverse_toSpanSingleton_apply hregular]
-    ring
-  refine ⟨branch, ?_, hbase, ?_⟩
-  · simpa only [hquotient] using hbranchDeriv
-  · filter_upwards [hbranch] with s hs
-    simpa only [F, IsRoot.def, eval_add, eval_mul, eval_C] using hs
 
 /-- **Zhang--Zhao, Proposition 3.4 (parameter).**  Let `p = ∏ (X - r_j)` have distinct negative
 roots (`n ≠ 0`), `a > 0`, and `d = 2n` or `d = 2n + 1` with `n = deg p`.  At a root `ρ` of
