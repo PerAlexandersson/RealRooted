@@ -35,13 +35,10 @@ theorem interlaces_of_scaled_euclid_step {f g h q : ℝ[X]} {c d : ℝ} (hc : 0 
     (hdeg : g.natDegree + 1 = f.natDegree) : Interlaces g f := by
   have hrec' := hrec.C_mul_both (div_pos hd hc).ne' one_ne_zero
   rw [C_1, one_mul] at hrec'
-  have hone : (C c⁻¹ * C c : ℝ[X]) = 1 := by rw [← C_mul, inv_mul_cancel₀ hc.ne', C_1]
-  refine interlaces_of_euclid_step (q := C c⁻¹ * q) hrec' ?_ ?_ hf_pos hdeg
-  · rw [div_eq_inv_mul, C_mul, mul_assoc, ← hstep]
-    linear_combination (-f) * hone
-  · change 0 < _
-    rw [leadingCoeff_mul, leadingCoeff_C]
-    exact mul_pos (div_pos hd hc) hh_pos
+  refine interlaces_of_euclid_step (q := C c⁻¹ * q) hrec' ?_
+    (hasPosLeadingCoeff_C_mul (div_pos hd hc) hh_pos) hf_pos hdeg
+  rw [div_eq_inv_mul, C_mul, mul_assoc, ← hstep, mul_add, ← mul_assoc (C c⁻¹) (C c), ← C_mul,
+    inv_mul_cancel₀ hc.ne', C_1, one_mul, ← mul_assoc, add_sub_cancel_right]
 
 /-- The end of a scaled Euclidean chain: if `g ≠ 0` splits and `c f = (a X + b) g` with `c ≠ 0`
 and `a ≠ 0`, then `g ≪ f`. -/

@@ -67,15 +67,11 @@ theorem intervalQuadraticFactor_hasPosLeadingCoeff (c a b : ℝ) {F : ℝ[X]} (h
     (hF : HasPosLeadingCoeff F) : HasPosLeadingCoeff (intervalQuadraticFactor c a b F) := by
   have hG := intervalLinearFactor_hasPosLeadingCoeff c a hc hF
   have hGG := intervalLinearFactor_hasPosLeadingCoeff c a hc hG
-  have hd := intervalLinearFactor_natDegree c a _ hc hG.ne_zero
-  rw [intervalLinearFactor_natDegree c a F hc hF.ne_zero] at hd
-  have hl : (C (b ^ 2) * F).natDegree <
-      (intervalLinearFactor c a (intervalLinearFactor c a F)).natDegree := by
-    rw [hd]
-    exact (natDegree_C_mul_le _ _).trans_lt (by lia)
-  change 0 < (intervalQuadraticFactor c a b F).leadingCoeff
-  rw [intervalQuadraticFactor, leadingCoeff_add_of_degree_lt' (degree_lt_degree hl)]
-  exact hGG
+  rw [intervalQuadraticFactor]
+  refine hasPosLeadingCoeff_add_of_natDegree_lt_left ((natDegree_C_mul_le _ _).trans_lt ?_) hGG
+  rw [intervalLinearFactor_natDegree c a _ hc hG.ne_zero,
+    intervalLinearFactor_natDegree c a F hc hF.ne_zero]
+  lia
 
 /-- At `a = b = 0` the quadratic insertion `(L - a)² + b²` is `L²`. -/
 theorem intervalQuadraticFactor_four_zero_zero (F : ℝ[X]) :

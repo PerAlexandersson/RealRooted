@@ -103,15 +103,10 @@ theorem isFerrers_ferrersDual {n : ℕ}
     {A : Matrix (Fin n) (Fin n) ℝ} (hA : Matrix.IsFerrers A) :
     Matrix.IsFerrers (ferrersDual A) := by
   rcases hA with ⟨hzeroOne, hcols, hrows⟩
-  refine ⟨?_, ?_, ?_⟩
-  · intro i j
-    rcases hzeroOne j i with hzero | hone <;> simp [ferrersDual, *]
-  · intro j i k hik
-    dsimp only [ferrersDual]
-    linarith [hrows j i k hik]
-  · intro i j k hjk
-    dsimp only [ferrersDual]
-    linarith [hcols i j k hjk]
+  refine ⟨fun i j => ?_, fun j i k hik => ?_, fun i j k hjk => ?_⟩
+  · rcases hzeroOne j i with hzero | hone <;> simp [ferrersDual, *]
+  · simpa only [ferrersDual, sub_le_sub_iff_left] using hrows j i k hik
+  · simpa only [ferrersDual, sub_le_sub_iff_left] using hcols i j k hjk
 
 /-- Exchange the row and column alphabets. -/
 def swapFerrersVariable {n : ℕ} :

@@ -94,13 +94,10 @@ private lemma interl_weightedSum_left (l : List (ℝ × ℝ[X])) (h : ℝ[X])
     (hnn : ∀ ap ∈ l, HasNonnegCoeffs ap.2) :
     Interl h (weightedSum l) := by
   rw [weightedSum_eq_sum_map]
-  apply Interl.sum_left_of_common_left_of_nonneg
-  · intro p hp
-    obtain ⟨ap, hap, rfl⟩ := List.mem_map.mp hp
-    exact (hinterl ap hap).C_mul_right_of_nonneg (hweights ap hap)
-  · intro p hp
-    obtain ⟨ap, hap, rfl⟩ := List.mem_map.mp hp
-    exact hasNonnegCoeffs_C_mul (hweights ap hap) (hnn ap hap)
+  refine Interl.sum_left_of_common_left_of_nonneg _ _
+    (List.forall_mem_map.2 fun ap hap => ?_) (List.forall_mem_map.2 fun ap hap => ?_)
+  · exact (hinterl ap hap).C_mul_right_of_nonneg (hweights ap hap)
+  · exact hasNonnegCoeffs_C_mul (hweights ap hap) (hnn ap hap)
 
 private lemma weightedSum_interl_right (l : List (ℝ × ℝ[X])) (h : ℝ[X])
     (hweights : ∀ ap ∈ l, 0 ≤ ap.1)

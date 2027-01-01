@@ -265,16 +265,11 @@ private lemma interl_hz_affine_add_one_mul_one_add_X
 private lemma interl_hz_mul_one_add_X_self
     {s t : ℝ} (hs : 0 < s) :
     Interl ((C s * X + C t + 1) * (1 + X)) ((C s * X + C t + 1) * (1 + X)) := by
-  have hlin_rr :
-      ((C s * X + C t + 1 : ℝ[X]) ≠ 0 ∧
-        (C s * X + C t + 1 : ℝ[X]).Splits) := by
-    rw [show (C s * X + C t + 1 : ℝ[X]) = C s * X + C (t + 1) by grind]
-    exact isRealRooted_affine_factor (s := s) (t := t + 1) hs
-  have hS_rr : ((1 + X : ℝ[X]) ≠ 0 ∧ (1 + X : ℝ[X]).Splits) := by
-    rw [show (1 + X : ℝ[X]) = C (1 : ℝ) * X + C 1 by grind]
-    exact isRealRooted_affine_factor (s := 1) (t := 1) zero_lt_one
-  exact Interl.refl fun _ =>
-    (isRealRooted_mul hlin_rr.1 hlin_rr.2 hS_rr.1 hS_rr.2).2
+  have h1 := isRealRooted_affine_factor (t := t + 1) hs
+  have h2 := isRealRooted_affine_factor (s := 1) (t := 1) zero_lt_one
+  rw [C_add, C_1, ← add_assoc] at h1
+  rw [C_1, one_mul, add_comm] at h2
+  exact Interl.refl fun _ => (isRealRooted_mul h1.1 h1.2 h2.1 h2.2).2
 
 private lemma interl_hz_mul_one_add_X_XAffineAddOne
     {s t : ℝ} (hs : 0 < s) :

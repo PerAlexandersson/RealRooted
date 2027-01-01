@@ -126,14 +126,10 @@ theorem isCompact_bandedLimitSet (Q : ℂ[X]) (r : ℕ) : IsCompact (bandedLimit
   refine Metric.isCompact_of_isClosed_isBounded (Complex.isClosed_isLimitOfZeros _)
     ((isBounded_closedBall (x := (0 : ℂ)) (r := M)).subset fun t ht => ?_)
   rw [mem_closedBall, dist_zero_right]
-  by_contra hlt
-  push Not at hlt
-  obtain ⟨n, w, hw, hw0⟩ := (ht (‖t‖ - M) (by linarith)).exists
-  have h1 := norm_le_of_eval_charpoly_eq_zero Q r n hw0
-  rw [mem_ball, dist_eq_norm] at hw
-  have h2 := norm_sub_norm_le t w
-  rw [norm_sub_rev] at hw
-  linarith
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  obtain ⟨n, w, hw, hw0⟩ := (ht ε hε).exists
+  rw [mem_ball', dist_eq_norm] at hw
+  linarith [norm_le_of_eval_charpoly_eq_zero Q r n hw0, norm_sub_norm_le t w]
 
 
 /-! ### Root bookkeeping -/

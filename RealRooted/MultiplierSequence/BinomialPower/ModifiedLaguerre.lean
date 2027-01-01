@@ -154,17 +154,12 @@ private theorem continuous_eval_map_modifiedLaguerre (n : ℕ) (z : ℂ) :
 
 private theorem isClosed_setOf_splits_modifiedLaguerre (n : ℕ) :
     IsClosed {s : ℝ | (modifiedLaguerre n s).Splits} := by
-  apply IsSeqClosed.isClosed
-  intro u s hu hlim
+  refine IsSeqClosed.isClosed fun u s hu hlim => ?_
   have hclosed := Polynomial.eq_zero_or_splits_of_tendsto_eval_of_natDegree_le
     (fun j => (natDegree_modifiedLaguerre n (u j)).le)
     (fun j => Or.inr (hu j))
     (fun z => ((continuous_eval_map_modifiedLaguerre n z).tendsto s).comp hlim)
-  rcases hclosed with hz | hsplit
-  · have hc := modifiedLaguerre_eval_zero n s
-    rw [hz, eval_zero] at hc
-    exact (zero_ne_one hc).elim
-  · exact hsplit
+  exact hclosed.resolve_left fun hz => by simpa [hz] using modifiedLaguerre_eval_zero n s
 
 private theorem contDiff_eval_modifiedLaguerre (n : ℕ) :
     ContDiff ℝ 1 (fun z : ℝ × ℝ => (modifiedLaguerre n z.1).eval z.2) := by
