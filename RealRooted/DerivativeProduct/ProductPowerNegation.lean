@@ -40,15 +40,10 @@ theorem derivProductPowMap_realRooted_neg_iff {w g : ℝ[X]} {c : ℕ → ℝ} {
     (∀ p : ℝ[X], IsRealRootedIn ((fun x ↦ -x) ⁻¹' J) p →
       IsRealRootedIn univ (derivProductPowMap w c (-g) p)) ↔
     ∀ p : ℝ[X], IsRealRootedIn J p → IsRealRootedIn univ (derivProductPowMap w c g p) := by
-  constructor
-  · intro h p hp
-    have hi := h _ hp.comp_neg_X
-    rwa [derivProductPowMap_neg, comp_assoc, neg_comp, X_comp, neg_neg, comp_X] at hi
-  · intro h p hp
-    rw [derivProductPowMap_neg]
-    apply h
-    have hi := hp.comp_neg_X
-    exact hi.mono fun x hx ↦ by simpa only [mem_preimage, neg_neg] using hx
+  refine ⟨fun h p hp => ?_, fun h p hp => ?_⟩
+  · simpa [derivProductPowMap_neg, comp_assoc] using h _ hp.comp_neg_X
+  · rw [derivProductPowMap_neg]
+    exact h _ (hp.comp_neg_X.mono fun x hx ↦ by simpa using hx)
 
 /-- Negating the kernel and source preserves each bounded-degree test. -/
 theorem derivProductPowMap_realRooted_neg_degree_iff

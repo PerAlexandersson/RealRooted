@@ -165,13 +165,9 @@ theorem cubicDiscr_neg_of_hessian_neg_at (α β γ δ t : ℝ)
       (β ^ 2 - 3 * α * γ) * t ^ 2 + (β * γ - 9 * α * δ) * t +
           (γ ^ 2 - 3 * β * δ) < 0) :
     cubicDiscr (C α * X ^ 3 + C β * X ^ 2 + C γ * X + C δ) < 0 := by
-  have hdisc :
-      0 < (β * γ - 9 * α * δ) ^ 2 -
-        4 * (β ^ 2 - 3 * α * γ) * (γ ^ 2 - 3 * β * δ) := by
-    linarith [sq_nonneg
-      (2 * (β ^ 2 - 3 * α * γ) * t + (β * γ - 9 * α * δ)),
-      mul_pos hlead (neg_pos.mpr hval)]
-  exact (cubicDiscr_neg_iff_hessianDiscr_pos α β γ δ).mpr hdisc
+  rw [cubicDiscr_neg_iff_hessianDiscr_pos]
+  linarith [sq_nonneg (2 * (β ^ 2 - 3 * α * γ) * t + (β * γ - 9 * α * δ)),
+    mul_pos hlead (neg_pos.mpr hval)]
 
 /-- Expansion of a monic product of three linear factors. -/
 theorem prod_three_X_sub_C_expand (a b c : ℝ) :
@@ -229,7 +225,7 @@ theorem cubicDiscr_monicPencil_affine
   rw [hcoeff, hcoeff]
   convert cubicDiscr_affine_coeffs (1 + s) (-((a + b + c) + s * (p + q + r)))
     ((a * b + b * c + c * a) + s * (p * q + q * r + r * p)) (-(a * b * c + s * (p * q * r)))
-    k t hk using 5 <;> field_simp <;> ring
+    k t hk using 5 <;> field_simp <;> ring_nf
 
 /-- Every real cubic has a real root: a degree-three real polynomial without a
 root would be irreducible, contradicting that irreducible real polynomials have

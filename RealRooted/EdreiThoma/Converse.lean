@@ -95,17 +95,13 @@ private lemma tprod_one_add_ne_zero {c : ℕ → ℂ} (hc : Summable fun i => �
 
 private lemma countable_zeros_tprod {c : ℕ → ℂ} (hc : Summable fun i => ‖c i‖) :
     {z : ℂ | ∏' i, (1 + c i * z) = 0}.Countable := by
-  have hsub : {z : ℂ | ∏' i, (1 + c i * z) = 0} ⊆ ⋃ i, {z : ℂ | 1 + c i * z = 0} := by
-    intro z hz
-    by_contra hn
-    simp only [Set.mem_iUnion, Set.mem_ofPred_eq, not_exists] at hn
-    exact tprod_one_add_ne_zero hc hn hz
-  refine Set.Countable.mono hsub (Set.countable_iUnion fun i => ?_)
-  refine Set.Subsingleton.countable fun x hx y hy => ?_
-  simp only [Set.mem_ofPred_eq] at hx hy
-  have hci : c i ≠ 0 := by rintro h; simp [h] at hx
-  have : c i * x = c i * y := by linear_combination hx - hy
-  exact mul_left_cancel₀ hci this
+  refine Set.Countable.mono (s₂ := ⋃ i, {z : ℂ | 1 + c i * z = 0}) (fun z hz => ?_)
+    (Set.countable_iUnion fun i => ?_)
+  · exact Set.mem_iUnion.2 <| by_contra fun hn =>
+      tprod_one_add_ne_zero hc (fun i h => hn ⟨i, h⟩) hz
+  · refine Set.Subsingleton.countable fun x (hx : 1 + c i * x = 0) y (hy : 1 + c i * y = 0) => ?_
+    have hci : c i ≠ 0 := by rintro h; simp [h] at hx
+    exact mul_left_cancel₀ hci (by linear_combination hx - hy)
 
 private lemma countable_preimage_sq {S : Set ℂ} (hS : S.Countable) :
     {z : ℂ | z ^ 2 ∈ S}.Countable := by

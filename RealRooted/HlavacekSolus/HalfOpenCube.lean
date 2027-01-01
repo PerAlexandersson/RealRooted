@@ -168,14 +168,11 @@ theorem cubeRelativeHPolynomial_ne_zero_and_splits {d l : ℕ}
     cubeRelativeHPolynomial d l ≠ 0 ∧
       (cubeRelativeHPolynomial d l).Splits := by
   rw [cubeRelativeHPolynomial]
-  split_ifs with hld
+  split_ifs
   · exact cubeColoredEulerian_ne_zero_and_splits d l
-  · have hindex : 2 * d - l ≤ d := by lia
-    have hreflect := reflect_isRealRooted
-      (cubeColoredEulerian_ne_zero_and_splits d (2 * d - l))
-      (cubeColoredEulerian_natDegree_le hindex)
-    exact ⟨mul_ne_zero (by simp) hreflect.1,
-      Polynomial.Splits.X.mul hreflect.2⟩
+  · exact (reflect_isRealRooted (cubeColoredEulerian_ne_zero_and_splits d (2 * d - l))
+      (cubeColoredEulerian_natDegree_le (by lia))).imp (mul_ne_zero (by simp))
+      Polynomial.Splits.X.mul
 
 /-- Every member of the admissible cube row is nonzero, real-rooted, and
 coefficientwise nonnegative. -/
