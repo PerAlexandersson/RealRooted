@@ -430,10 +430,7 @@ private lemma eval_cubicNewtonSum_phasePoint {β l c θ u : ℝ} (hl : 0 < l) (h
     (cubicNewtonSum 1 β 1 l n).eval (phasePoint l c u) =
       ((1 + u) / (2 * c)) ^ n * (2 * cos (n * θ) + (-(2 * c * u / (1 + u))) ^ n) := by
   unfold PhaseEq at hE
-  have hu1 : (1 + u) ≠ 0 := by positivity
   subst hc
-  have hc' := hc0.ne'
-  have hl' := hl.ne'
   apply eval_cubicNewtonSum_phase <;> first | (unfold phasePoint; field_simp) | field_simp
   · ring
   · linear_combination (-4) * hE

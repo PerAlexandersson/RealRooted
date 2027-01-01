@@ -102,13 +102,9 @@ theorem eval_reciprocal {σ K : Type*} [Fintype σ] [Field K]
     (z : σ → K) (hz : ∀ i, z i ≠ 0) :
     MvPolynomial.eval z (reciprocal P) =
       (∏ i, z i) * MvPolynomial.eval (fun i => (z i)⁻¹) P := by
-  classical
   rw [reciprocal, MvPolynomial.sum_def, MvPolynomial.eval_sum]
-  conv_rhs => rw [MvPolynomial.as_sum P, MvPolynomial.eval_sum]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro d hd
-  exact eval_reciprocal_monomial d
+  conv_rhs => rw [MvPolynomial.as_sum P, MvPolynomial.eval_sum, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun d hd => eval_reciprocal_monomial d
     (fun i => MvPolynomial.degreeOf_le_iff.mp (hP i) d hd) (P.coeff d) z hz
 
 /-- Positive reciprocation commutes with coefficient maps. -/

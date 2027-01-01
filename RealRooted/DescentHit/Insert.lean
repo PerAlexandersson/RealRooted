@@ -57,14 +57,10 @@ lemma eval_insertPoly_zero (q : ℝ) (N h : ℕ) (P : ℝ[X]) :
   by_cases hq : q = 1
   · subst hq
     simp [insertPoly_one]
-  · have hq' : q - 1 ≠ 0 := sub_ne_zero.2 hq
-    rw [insertPoly_of_ne_one hq]
-    simp only [eval_mul, eval_C, eval_sub, eval_one, eval_X, mul_zero, sub_zero, one_mul]
-    have hc : (P.comp (C q * X)).eval 0 = P.eval 0 := by simp
-    have hg : q ^ h - 1 = (∑ i ∈ Finset.range h, q ^ i) * (q - 1) := (geom_sum_mul q h).symm
-    have he : q ^ h * 1 * P.eval 0 - P.eval 0 = (q ^ h - 1) * P.eval 0 := by ring
-    rw [hc, he, hg]
-    field_simp
+  · rw [insertPoly_of_ne_one hq]
+    simp only [eval_mul, eval_C, eval_sub, eval_one, eval_X, eval_comp, mul_zero, sub_zero]
+    rw [geom_sum_eq hq]
+    ring
 
 /-- The value at a root `r` of `P` (`q ≠ 1`). -/
 lemma eval_insertPoly_of_isRoot (hq : q ≠ 1) {r : ℝ} (hr : P.IsRoot r) :

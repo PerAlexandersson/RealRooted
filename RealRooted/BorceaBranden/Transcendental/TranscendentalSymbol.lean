@@ -157,14 +157,10 @@ theorem eval_rightScaledPolynomial (r : σ → ℝ) (x : τ ⊕ σ → ℂ)
     MvPolynomial.eval x (rightScaledPolynomial r p) =
       MvPolynomial.eval (rightScaledPoint r x) p := by
   unfold rightScaledPolynomial
-  change MvPolynomial.eval x (MvPolynomial.eval₂ MvPolynomial.C _ p) = _
-  rw [MvPolynomial.eval_eval₂]
-  rw [show (MvPolynomial.eval x).comp MvPolynomial.C = RingHom.id ℂ by ext; simp]
+  rw [MvPolynomial.coe_eval₂Hom, MvPolynomial.eval_eval₂, ← MvPolynomial.eval₂_id p]
   congr 1
-  funext i
-  cases i with
-  | inl i => simp [rightScaledPoint]
-  | inr i => simp [rightScaledPoint]
+  · ext; simp
+  · ext (i | i) <;> simp [rightScaledPoint]
 
 /-- Scale the `w^α` coefficient polynomial by `∏ i, r_i^(α_i)`. -/
 def rightScaledFamily (r : σ → ℝ) (P : (σ →₀ ℕ) → MvPolynomial τ ℂ)

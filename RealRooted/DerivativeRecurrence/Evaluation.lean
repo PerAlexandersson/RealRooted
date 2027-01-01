@@ -27,12 +27,8 @@ theorem eval_rhs_eq_sum_zero_order {terms : List (ℕ × ℕ × (ℕ → ℝ[X])
       (terms.map fun t =>
         if t.2.1 = 0 then (t.2.2 n).eval xi * (P (n + t.1)).eval xi else 0).sum := by
   simp only [rhs, eval_listSum, List.map_map]
-  apply congrArg List.sum
-  apply List.map_congr_left
-  intro t ht
-  by_cases ht0 : t.2.1 = 0
-  · simp [ht0]
-  · simp [ht0, hzero t ht ht0]
+  refine congrArg List.sum (List.map_congr_left fun t ht => ?_)
+  by_cases ht0 : t.2.1 = 0 <;> simp [ht0, hzero t ht]
 
 end LinRec
 

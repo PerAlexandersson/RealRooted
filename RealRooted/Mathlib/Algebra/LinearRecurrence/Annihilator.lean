@@ -75,14 +75,11 @@ theorem exists_add_of_isSolution_of_charPoly_eq_mul (E : LinearRecurrence R)
     (hu : E.IsSolution u) :
     ∃ up uq : ℕ → R, u = up + uq ∧
       Polynomial.aeval forwardShift p up = 0 ∧ Polynomial.aeval forwardShift q uq = 0 := by
-  have hann : Polynomial.aeval forwardShift (p * q) u = 0 := by
-    rw [← hchar]
-    exact E.isSolution_iff_aeval_charPoly_eq_zero u |>.mp hu
   have hmem : u ∈ LinearMap.ker (Polynomial.aeval forwardShift (p * q)) :=
-    LinearMap.mem_ker.mpr hann
+    hchar ▸ (E.isSolution_iff_aeval_charPoly_eq_zero u).mp hu
   rw [← Polynomial.sup_ker_aeval_eq_ker_aeval_mul_of_coprime forwardShift hpq] at hmem
-  rcases Submodule.mem_sup.mp hmem with ⟨up, hup, uq, huq, hsum⟩
-  exact ⟨up, uq, hsum.symm, LinearMap.mem_ker.mp hup, LinearMap.mem_ker.mp huq⟩
+  obtain ⟨up, hup, uq, huq, hsum⟩ := Submodule.mem_sup.mp hmem
+  exact ⟨up, uq, hsum.symm, hup, huq⟩
 
 end CommRing
 

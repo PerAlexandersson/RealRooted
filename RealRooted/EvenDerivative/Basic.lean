@@ -116,13 +116,8 @@ private theorem evenDerivativeOperator_sub_natDegree_le (c : ℕ → ℝ) (f : �
   simp only [pow_zero, mul_one, Nat.mul_zero, Function.iterate_zero, id_eq, add_sub_cancel_right]
   refine natDegree_sum_le_of_forall_le _ _ fun k hk => ?_
   have hk' : 2 * (k + 1) ≤ f.natDegree := by simp only [Finset.mem_range] at hk; lia
-  calc (C (c (k + 1)) * X ^ (k + 1) * derivative^[2 * (k + 1)] f).natDegree
-      ≤ (X ^ (k + 1) * derivative^[2 * (k + 1)] f).natDegree := by
-        rw [mul_assoc]; exact natDegree_C_mul_le _ _
-    _ ≤ (k + 1) + (f.natDegree - 2 * (k + 1)) :=
-        (natDegree_mul_le (p := X ^ (k + 1))).trans
-          (by rw [natDegree_X_pow]; exact add_le_add le_rfl (natDegree_iterate_derivative _ _))
-    _ ≤ f.natDegree - 1 := by lia
+  exact natDegree_mul_le.trans ((add_le_add (natDegree_C_mul_X_pow_le _ _)
+    (natDegree_iterate_derivative _ _)).trans (by lia))
 
 private theorem degree_evenDerivativeOperator_sub_lt (hc : c 0 = 1) {f : ℝ[X]} (hf : f ≠ 0) :
     (evenDerivativeOperator c f - f).degree < f.degree := by
