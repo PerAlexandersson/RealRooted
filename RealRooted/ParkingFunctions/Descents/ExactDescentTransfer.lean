@@ -155,14 +155,10 @@ theorem sum_wordDescentSetWeight_words_eq_succ_nsmul_parkingFunctions
       (∑ w : Fin n → Fin (n + 1), weight (wordDescentSet w)) =
         (n + 1) • ∑ w ∈ parkingFunctions n,
           weight (wordDescentSet w) := by
-  cases n with
-  | zero =>
-      intro weight
-      rw [parkingFunctions_zero_eq_singleton]
-      simp [wordDescentSet]
-  | succ n =>
-      simp only [wordDescentSet]
-      exact fun weight => (succ_nsmul_parkingDescentSetWeightSum_eq_wordSum n weight).symm
+  rcases n with _ | n
+  · simp [parkingFunctions_zero_eq_singleton, wordDescentSet]
+  · simp only [wordDescentSet]
+    exact fun weight => (succ_nsmul_parkingDescentSetWeightSum_eq_wordSum n weight).symm
 
 /-- Exact positive-length descent-set cardinality transfer. -/
 theorem succ_mul_card_parkingFunctions_descentSet_eq_card_words

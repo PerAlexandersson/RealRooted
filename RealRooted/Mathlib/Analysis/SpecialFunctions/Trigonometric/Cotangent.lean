@@ -86,13 +86,10 @@ private theorem summableLocallyUniformlyOn_cotTerm_derivative {R : ℝ}
         (integerComplement ∩ ball 0 R)) (integerComplement ∩ ball 0 R) := by
   have hopen : IsOpen (integerComplement ∩ ball (0 : ℂ) R) :=
     isOpen_compl_range_intCast.inter isOpen_ball
-  apply SummableLocallyUniformlyOn_of_locally_bounded hopen
-  intro K hK _
-  refine ⟨_, summable_cotTerm_derivative_bound R hk, ?_⟩
-  intro n z hz
-  have hzU := hK hz
-  rw [iteratedDerivWithin_of_isOpen hopen hzU]
-  exact cotTerm_derivative_norm_le hR₀ hR₁ k n (by simpa using hzU.2) hzU.1
+  refine SummableLocallyUniformlyOn_of_locally_bounded hopen fun K hK _ =>
+    ⟨_, summable_cotTerm_derivative_bound R hk, fun n z hz => ?_⟩
+  rw [iteratedDerivWithin_of_isOpen hopen (hK hz)]
+  exact cotTerm_derivative_norm_le hR₀ hR₁ k n (by simpa using (hK hz).2) (hK hz).1
 
 /-- The iterated cotangent terms remain differentiable on the smaller punctured disk. -/
 private theorem differentiableOn_cotTerm_derivative (R : ℝ) (k n : ℕ) :
@@ -165,7 +162,7 @@ theorem iteratedDeriv_cot_pi_mul_eq_tsum_of_norm_lt_one {k : ℕ} (hk : 1 ≤ k)
     rw [iteratedDerivWithin_fun_add hzU hopen.uniqueDiffOn]
     · rw [iteratedDerivWithin_of_isOpen hopen hzU, iteratedDerivWithin_fun_neg,
         iteratedDerivWithin_one_div k hopen hzU]
-      ring
+      ring_nf
     · simp only [Complex.cot]
       have hc : ContDiff ℂ k (fun w : ℂ => cos (Real.pi * w)) :=
         Complex.contDiff_cos.comp (by fun_prop)
@@ -181,7 +178,7 @@ theorem iteratedDeriv_cot_pi_mul_eq_tsum_of_norm_lt_one {k : ℕ} (hk : 1 ≤ k)
     rw [tsum_of_add_one_of_neg_add_one (by simpa using hpoles.1)
       (by simpa [sub_eq_add_neg] using hpoles.2), hpoles.1.tsum_add hpoles.2]
     push_cast
-    ring
+    ring_nf
   rw [tsum_mul_left, hsub] at hseries
   have hmain : iteratedDeriv k (fun w : ℂ => (Real.pi : ℂ) * cot (Real.pi * w)) z =
       (-1) ^ k * k.factorial * ∑' n : ℤ, (z + n) ^ (-1 - k : ℤ) := by

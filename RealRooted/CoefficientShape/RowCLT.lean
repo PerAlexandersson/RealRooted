@@ -27,12 +27,8 @@ theorem tendsto_standardizedCoeffDistribution_of_succ_eq_mul
     (hvar : Tendsto (fun n => ∑ i ∈ Finset.range n, (L i).coeffVariance) atTop atTop) :
     Tendsto (fun n => (P n).standardizedCoeffDistribution) atTop
       (𝓝 ⟨gaussianReal 0 1, inferInstance⟩) := by
-  apply tendsto_standardizedCoeffDistribution hs hnn
-  have hsum : Tendsto
-      (fun n => (P 0).coeffVariance + ∑ i ∈ Finset.range n, (L i).coeffVariance) atTop atTop :=
-    tendsto_atTop_add_const_left _ _ hvar
-  refine hsum.congr' ?_
-  filter_upwards with n
+  refine tendsto_standardizedCoeffDistribution hs hnn
+    ((tendsto_atTop_add_const_left _ (P 0).coeffVariance hvar).congr fun n => ?_)
   exact (coeffVariance_eq_add_sum_range_of_succ_eq_mul hrec hP hL n).symm
 
 end Polynomial

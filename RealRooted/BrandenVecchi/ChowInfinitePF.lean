@@ -87,14 +87,6 @@ private theorem truncationDenominator_nonneg
   simpa [aswEdreiTruncationDenominator, parameterPrefix] using
     (List.forall_mem_ofFn_iff.mpr fun i : Fin N => hbeta i)
 
-private theorem truncationCoeff_eq_finiteSupersymmetricCoeff
-    (gamma : ℝ) (alpha beta : ℕ → ℝ) (N : ℕ) :
-    aswEdreiTruncationCoeff gamma alpha beta N =
-      finiteSupersymmetricCoeff
-        (aswEdreiTruncationNumerator gamma alpha N)
-        (aswEdreiTruncationDenominator beta N) := by
-  rfl
-
 /-- Each coefficient of a fixed-rank finite Chow approximation converges to
 the corresponding coefficient of the infinite-symbol Chow polynomial. -/
 theorem tendsto_coeff_aswEdreiTruncationChow
@@ -104,13 +96,9 @@ theorem tendsto_coeff_aswEdreiTruncationChow
     Tendsto
       (fun N => (aswEdreiTruncationChow gamma alpha beta N n).coeff d)
       atTop (𝓝 ((aissenSchoenbergWhitneyEdreiChow gamma alpha beta n).coeff d)) := by
-  simpa [aswEdreiTruncationChow, finiteSupersymmetricChow,
-    finiteSupersymmetricToeplitz, aissenSchoenbergWhitneyEdreiChow, aswEdreiToeplitz,
-    truncationCoeff_eq_finiteSupersymmetricCoeff] using
-    tendsto_coeff_chowPolynomial_toeplitz
-      (fun N => aswEdreiTruncationCoeff gamma alpha beta N)
-      (aswEdreiCoeff gamma alpha beta) n
-      (fun k _ => tendsto_aswEdreiTruncationCoeff halpha hbeta hsum k) d
+  exact tendsto_coeff_chowPolynomial_toeplitz
+    (fun N => aswEdreiTruncationCoeff gamma alpha beta N) (aswEdreiCoeff gamma alpha beta) n
+    (fun k _ => tendsto_aswEdreiTruncationCoeff halpha hbeta hsum k) d
 
 /-- Each coefficient of a fixed-rank finite Chow-derangement approximation
 converges to its infinite-symbol counterpart. -/

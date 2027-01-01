@@ -243,12 +243,9 @@ theorem succDegree_even_roots_gt_count_sub_of_no_rightFamily_isRoot
     (hno : ∀ {μ : ℝ}, 0 ≤ μ → ¬ (f + C μ * g).IsRoot x) :
     Even (((f.roots.filter (x < ·)).card : ℤ) -
         (g.roots.filter (x < ·)).card) := by
-  rw [← Int.not_odd_iff_even]
-  intro hodd
-  obtain ⟨μ, hμ, hroot⟩ :=
-    (succDegree_odd_roots_gt_count_sub_iff_exists_pos_isRoot_add_right
-      hf_pos hg_pos hfg hdeg hf_split hxf hxg).mp hodd
-  exact hno hμ.le hroot
+  rw [← Int.not_odd_iff_even, succDegree_odd_roots_gt_count_sub_iff_exists_pos_isRoot_add_right
+    hf_pos hg_pos hfg hdeg hf_split hxf hxg]
+  exact fun ⟨μ, hμ, hroot⟩ => hno hμ.le hroot
 
 /-- Compatible-pair version of
 `succDegree_even_roots_gt_count_sub_of_no_rightFamily_isRoot`. -/

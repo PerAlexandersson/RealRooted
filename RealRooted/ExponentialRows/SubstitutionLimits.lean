@@ -31,11 +31,8 @@ theorem tendsto_coeff_exponentialSubstitution {B : ℕ → PowerSeries ℝ} {B�
     Tendsto (fun n => (exponentialSubstitution (B n) p).coeff k) atTop
       (𝓝 ((exponentialSubstitution B₀ p).coeff k)) := by
   simp only [exponentialSubstitution, basisTransformₗ_apply, coeff_basisTransform,
-    Polynomial.sum_def]
-  apply tendsto_finsetSum
-  intro j _
-  simp only [coeff_exponentialKernelRow (hB _), coeff_exponentialKernelRow hB₀]
-  exact tendsto_const_nhds.mul (tendsto_const_nhds.mul
+    Polynomial.sum_def, coeff_exponentialKernelRow (hB _), coeff_exponentialKernelRow hB₀]
+  exact tendsto_finsetSum _ fun j _ => tendsto_const_nhds.mul (tendsto_const_nhds.mul
     (PowerSeries.WithPiTopology.tendsto_coeff_pow_of_coeff_tendsto hlim k j))
 
 /-- Coefficient limits of PF-preserving exponential substitutions preserve PF inputs. -/

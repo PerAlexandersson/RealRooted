@@ -126,14 +126,10 @@ theorem swapSum_finsetMonomial_eq_X_add_X_mul_of_mem_not_mem
     (hx : x ∈ A) (hy : y ∉ A) :
     swapSum x y (finsetMonomial A : MvPolynomial σ R) =
       (X x + X y) * finsetMonomial (A.erase x) := by
-  have hxErase : x ∉ A.erase x := by simp
-  have hyErase : y ∉ A.erase x := fun hyMem => hy (Finset.mem_of_mem_erase hyMem)
-  have hbase : (finsetMonomial A : MvPolynomial σ R) =
-      X x * finsetMonomial (A.erase x) := by
-    rw [← finsetMonomial_insert hxErase, Finset.insert_erase hx]
   rw [swapSum, rename_swap_finsetMonomial,
     swapFinset_eq_insert_erase_of_mem_not_mem A x y hxy hx hy,
-    finsetMonomial_insert hyErase, hbase, add_mul]
+    finsetMonomial_insert (by simp [hy]), add_mul,
+    ← finsetMonomial_insert (A := A.erase x) (z := x) (by simp), Finset.insert_erase hx]
 
 /-- The corresponding factorization when exactly the right endpoint occurs. -/
 theorem swapSum_finsetMonomial_eq_X_add_X_mul_of_not_mem_mem
@@ -162,13 +158,7 @@ theorem swapSum_finsetMonomial_of_not_mem_not_mem
     (A : Finset σ) (x y : σ) (hx : x ∉ A) (hy : y ∉ A) :
     swapSum x y (finsetMonomial A : MvPolynomial σ R) =
       2 * finsetMonomial (A \ {x, y}) := by
-  have hdiff : A \ ({x, y} : Finset σ) = A := by
-    ext z
-    simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · exact And.left
-    · exact fun hz => ⟨hz, by rintro (rfl | rfl) <;> contradiction⟩
-  rw [hdiff]
+  rw [Finset.sdiff_eq_self_of_disjoint (by simp [Finset.disjoint_insert_right, hx, hy])]
   exact swapSum_finsetMonomial_eq_two_mul_of_swapFinset_eq A x y
     (swapFinset_eq_self_of_not_mem A x y hx hy)
 

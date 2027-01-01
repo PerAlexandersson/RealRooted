@@ -229,12 +229,8 @@ theorem summable_zeros_rpow {ι : Type*} {f : ℂ → ℂ} (hf : Differentiable 
     Summable fun k => ‖z k‖ ^ (-(1 + ε)) := by
   obtain ⟨A, hA⟩ := zero_count_le hf h0 h
   obtain ⟨δ, hδ, hδ1, hδz⟩ := norm_lower_bound hf h0 hz
-  refine summable_rpow_of_count (fun k => ‖z k‖) hδ hδ1 hδz (by linarith) (A := A) ?_
-  intro s r hr
-  classical
-  have hcount : ((s.filter (fun k => ‖z k‖ ≤ r)).card : ℝ) ≤
-      ((∑ᶠ u, divisor f (Metric.closedBall 0 r) u : ℤ) : ℝ) := by
-    exact_mod_cast count_le_divisor hf h0 hz s r
-  exact hcount.trans (hA r hr)
+  refine summable_rpow_of_count (fun k => ‖z k‖) hδ hδ1 hδz (by linarith) (A := A)
+    fun s r hr => le_trans ?_ (hA r hr)
+  exact_mod_cast count_le_divisor hf h0 hz s r
 
 end Differentiable

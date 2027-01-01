@@ -598,11 +598,8 @@ theorem strictMono_shiftedJacobiMonicRoot (n : ℕ) {α β : ℝ}
       (Multiset.coe_nodup.mp (by
         simpa using shiftedJacobiMonic_roots_nodup n hα hβ))
   intro i j hij
-  change ((shiftedJacobiMonic n α β).roots.sort (· ≤ ·)).getD i 0 <
-    ((shiftedJacobiMonic n α β).roots.sort (· ≤ ·)).getD j 0
-  rw [List.getD_eq_getElem _ _ (by simp [hlen]),
-    List.getD_eq_getElem _ _ (by simp [hlen])]
-  exact hstrict.getElem_lt_getElem_of_lt hij
+  simpa [shiftedJacobiMonicRoot, List.getD_eq_getElem?_getD, hlen] using
+    hstrict.getElem_lt_getElem_of_lt (hi := by simp [hlen]) (hj := by simp [hlen]) hij
 
 theorem exists_shiftedJacobiMonicRoot_eq (n : ℕ) {α β r : ℝ}
     (hα : -1 < α) (hβ : -1 < β)

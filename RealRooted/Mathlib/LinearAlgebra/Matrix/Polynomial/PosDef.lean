@@ -318,14 +318,10 @@ private theorem sum_diag_natDegree_lt {n : Type*} [Fintype n]
     (hsame : ∀ i, i ≠ j → G' i i = G i i)
     (hlt : (G' j j).natDegree < 2 * d j) :
     (∑ i, (G' i i).natDegree) < ∑ i, (G i i).natDegree := by
-  apply Finset.sum_lt_sum
-  · intro i _
-    by_cases hij : i = j
-    · subst i
-      rw [hdegree j]
-      exact hlt.le
-    · rw [hsame i hij]
-  · exact ⟨j, Finset.mem_univ j, by rw [hdegree j]; exact hlt⟩
+  refine Finset.sum_lt_sum (fun i _ => ?_) ⟨j, Finset.mem_univ j, by lia [hdegree j]⟩
+  rcases eq_or_ne i j with rfl | hij
+  · lia [hdegree i]
+  · rw [hsame i hij]
 
 /-- Positivity bounds every entry degree by half the degrees of its two diagonal entries. -/
 private theorem posDef_eval_degree_bounds {n : Type*} [Finite n]

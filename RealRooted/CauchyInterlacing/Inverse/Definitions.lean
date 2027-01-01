@@ -213,22 +213,6 @@ private lemma eigenvaluesInc_eq_eigenvalues_equiv {A : Matrix (Fin n) (Fin n) �
         (Fin.cast (Fintype.card_fin n).symm i).rev) := by
   rw [IsHermitian.eigenvaluesInc_def, hA.eigenvalues_apply_equivOfCardEq]
 
-/-- Sum of ascending eigenvalues equals the real part of the trace. -/
-theorem sum_eigenvaluesInc_eq_trace {A : Matrix (Fin n) (Fin n) 𝕜} (hA : A.IsHermitian) :
-    ∑ i : Fin n, hA.eigenvaluesInc (Fin.cast (Fintype.card_fin n).symm i) =
-      RCLike.re A.trace := by
-  have hsum_real : ∑ i : Fin n, hA.eigenvalues i = RCLike.re A.trace := by
-    have htr := congrArg RCLike.re hA.trace_eq_sum_eigenvalues
-    simpa [map_sum] using htr.symm
-  rw [← hsum_real]
-  let e : Fin n ≃ Fin n :=
-    (finCongr (Fintype.card_fin n).symm).trans
-      (Fin.revPerm.trans (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin n)))))
-  calc ∑ i : Fin n, hA.eigenvaluesInc (Fin.cast (Fintype.card_fin n).symm i)
-      = ∑ i : Fin n, hA.eigenvalues (e i) :=
-        Finset.sum_congr rfl fun i _ ↦ eigenvaluesInc_eq_eigenvalues_equiv hA i
-    _ = ∑ i : Fin n, hA.eigenvalues i := Fintype.sum_equiv e _ _ fun _ ↦ rfl
-
 /-- Reindexing the ascending eigenvalues gives the descending ones. -/
 private theorem sum_comp_eigenvaluesInc {A : Matrix (Fin n) (Fin n) 𝕜} (hA : A.IsHermitian)
     (f : ℝ → ℝ) :
@@ -237,6 +221,13 @@ private theorem sum_comp_eigenvaluesInc {A : Matrix (Fin n) (Fin n) 𝕜} (hA : 
   Fintype.sum_equiv ((finCongr (Fintype.card_fin n).symm).trans
     (Fin.revPerm.trans (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin n))))))
     _ _ fun i => congrArg f (eigenvaluesInc_eq_eigenvalues_equiv hA i)
+
+/-- Sum of ascending eigenvalues equals the real part of the trace. -/
+theorem sum_eigenvaluesInc_eq_trace {A : Matrix (Fin n) (Fin n) 𝕜} (hA : A.IsHermitian) :
+    ∑ i : Fin n, hA.eigenvaluesInc (Fin.cast (Fintype.card_fin n).symm i) =
+      RCLike.re A.trace := by
+  have htr := congrArg RCLike.re hA.trace_eq_sum_eigenvalues
+  exact (sum_comp_eigenvaluesInc hA id).trans (by simpa [map_sum] using htr.symm)
 
 /-- Sum of squared ascending eigenvalues equals the real part of the trace of `A * A`. -/
 theorem sum_sq_eigenvaluesInc_eq_trace_sq {A : Matrix (Fin n) (Fin n) 𝕜} (hA : A.IsHermitian) :

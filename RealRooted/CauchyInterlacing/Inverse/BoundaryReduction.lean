@@ -268,14 +268,9 @@ theorem tildeF_insertZero_zero {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : Str
     (q : EuclideanSpace ℝ (Fin n)) :
     tildeF lam (insertZero 0 q) =
       WithLp.toLp 2 (Fin.cons (lam 0) (tildeF (lam ∘ Fin.succ) q).ofLp) := by
-  have hk_ge : ∀ j : Fin n, (0 : Fin (n + 1)).1 ≤ (j : ℕ) →
-      lam 0 ≤ tildeF (lam ∘ (0 : Fin (n + 1)).succAbove) q j := fun j _ ↦ by
-    have hmem : tildeF (lam ∘ Fin.succ) q ∈ polytopeF (lam ∘ Fin.succ) :=
-      tildeF_mem_polytopeF_of_strictMono (hlam.comp Fin.strictMono_succ) q
-    have hlow : (lam ∘ Fin.succ) j ≤ tildeF (lam ∘ Fin.succ) q j := (hmem j).1
-    have h0le : lam 0 ≤ lam j.succ := hlam.monotone (Fin.zero_le j.succ)
-    simpa [Fin.succAbove_zero] using h0le.trans hlow
-  rw [tildeF_insertZero_eq_of_split 0 0 q (fun _ h ↦ absurd h (by simp)) hk_ge]
+  have hmem := tildeF_mem_polytopeF_of_strictMono (hlam.comp Fin.strictMono_succ) q
+  rw [tildeF_insertZero_eq_of_split 0 0 q (fun _ h ↦ absurd h (by simp)) fun j _ ↦ by
+    simpa [Fin.succAbove_zero] using (hlam.monotone (Fin.zero_le j.succ)).trans (hmem j).1]
   ext r
   simp [Fin.insertNth_zero', Fin.succAbove_zero]
 

@@ -268,15 +268,12 @@ theorem tendsto_parameter_div_of_tendsto_geometric_law {β : ℕ → ℝ} {N : �
     (h : Tendsto (fun n => empiricalRootLaw (generalizedGeometricPolynomial (β n) (N n)))
       atTop (𝓝 orderedBellLimitLaw)) :
     Tendsto (fun n => β n / N n) atTop (𝓝 0) := by
-  have hm := tendsto_mean_of_tendsto_law
+  refine (tendsto_geometric_mean_iff hβ hN).1 ?_
+  simpa [neg_div, natDegree_generalizedGeometricPolynomial (hβ _),
+    integral_unitClamp_orderedBellLimitLaw] using tendsto_mean_of_tendsto_law
     (fun n => isRealRootedIn_generalizedGeometricPolynomial (hβ n) (N n))
     ((hN.eventually (eventually_ge_atTop 1)).mono fun n hn => by
-      rw [natDegree_generalizedGeometricPolynomial (hβ n)]
-      lia) h
-  rw [integral_unitClamp_orderedBellLimitLaw] at hm
-  refine (tendsto_geometric_mean_iff hβ hN).1 ?_
-  simp only [natDegree_generalizedGeometricPolynomial (hβ _)] at hm
-  simpa [neg_div] using hm
+      simpa [natDegree_generalizedGeometricPolynomial (hβ n), Nat.one_le_iff_ne_zero] using hn) h
 
 /-- **Equation (8) of issue #2370**, conditional on the ordered Bell root limit: the root
 laws of `G_{β_n,N_n}` converge weakly to the explicit law if and only if `β_n = o(N_n)`. -/

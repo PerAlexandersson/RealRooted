@@ -43,14 +43,10 @@ private theorem summable_prod_linearDeviation
       ∏ i ∈ s, PowerSeries.C (c i) * PowerSeries.X) := by
   rw [PowerSeries.WithPiTopology.summable_iff_summable_coeff]
   intro d
-  have hmajorant : Summable (fun s : Finset ℕ => ∏ i ∈ s, |c i|) :=
-    summable_finsetProd_of_summable_nonneg (fun _ => abs_nonneg _) hc
-  refine hmajorant.of_norm_bounded (fun s => ?_)
+  refine (summable_finsetProd_of_summable_nonneg (fun _ => abs_nonneg _) hc).of_norm_bounded
+    fun s => ?_
   rw [prod_linearDeviation, PowerSeries.coeff_C_mul_X_pow]
-  split
-  · rw [Real.norm_eq_abs, Finset.abs_prod]
-  · simp only [norm_zero]
-    exact Finset.prod_nonneg fun i _ => abs_nonneg (c i)
+  split_ifs <;> simp [Finset.prod_nonneg]
 
 /-- The coefficientwise convergent product of the linear factors
 `1 + c_i X`. -/

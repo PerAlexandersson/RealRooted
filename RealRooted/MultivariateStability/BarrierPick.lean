@@ -41,13 +41,8 @@ private lemma tendsto_im_eval_div_eval {m : ℕ} (P Q : MvPolynomial (Fin m) ℂ
     Filter.Tendsto
       (fun n => (MvPolynomial.eval (U n) P / MvPolynomial.eval (U n) Q).im)
       Filter.atTop (nhds (MvPolynomial.eval U₀ P / MvPolynomial.eval U₀ Q).im) := by
-  have hnum : Filter.Tendsto (fun n => MvPolynomial.eval (U n) P)
-      Filter.atTop (nhds (MvPolynomial.eval U₀ P)) :=
-    (MvPolynomial.continuous_eval P).continuousAt.tendsto.comp hU
-  have hden' : Filter.Tendsto (fun n => MvPolynomial.eval (U n) Q)
-      Filter.atTop (nhds (MvPolynomial.eval U₀ Q)) :=
-    (MvPolynomial.continuous_eval Q).continuousAt.tendsto.comp hU
-  exact Complex.continuous_im.continuousAt.tendsto.comp (hnum.div hden' hden)
+  have h (R : MvPolynomial (Fin m) ℂ) := ((MvPolynomial.continuous_eval R).tendsto U₀).comp hU
+  exact (Complex.continuous_im.tendsto _).comp ((h P).div (h Q) hden)
 
 /-- For `p` real stable and `z` above its roots, restrict `p` and `∂_i p` to the line `z + t e_j`
 (`F` and `G`).  Then `F` has no zeros in the open upper half-plane and `Im (G / F) ≤ 0` there.
