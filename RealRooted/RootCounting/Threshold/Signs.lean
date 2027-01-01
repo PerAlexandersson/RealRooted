@@ -8,6 +8,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Tactic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Polynomial.Splits
+import RealRooted.Mathlib.Algebra.Polynomial.Splits
 
 /-!
 # Signed evaluations from coefficient dominance

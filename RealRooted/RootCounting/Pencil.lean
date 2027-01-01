@@ -6,6 +6,7 @@ import Mathlib.Algebra.Polynomial.Reverse
 public import Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
+import RealRooted.Mathlib.Algebra.Polynomial.Splits
 
 /-!+# Sign comparison for a polynomial pencil and its reflection
 

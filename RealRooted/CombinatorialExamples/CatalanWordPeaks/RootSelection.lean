@@ -10,6 +10,7 @@ import RealRooted.CombinatorialExamples.CatalanWordPeaks.PhaseSigns
 public import RealRooted.CombinatorialExamples.CatalanWordPeaks.Basic
 import RealRooted.CombinatorialExamples.CatalanWordPeaks.PoleEstimates
 import RealRooted.RootCounting.SignChanges
+import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
 import Mathlib.Order.Fin.Tuple
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -138,42 +139,23 @@ private theorem signed_grid_roots {p : ℝ[X]} {m : ℕ} (hp : p ≠ 0)
   obtain ⟨b, hb⟩ := (Set.finite_range q).bddAbove
   obtain ⟨L, hL, hLs⟩ := RealRooted.exists_left_endpoint_sign hdeg hlc (-(max t b))
   have hqL (i : Fin m) : q i < -L := by linarith [hb (Set.mem_range_self i), le_max_right t b]
-  have htL : t < -L := by linarith [le_max_left t b]
-  let y : Fin (m + 1) → ℝ := Fin.snoc q (-L)
-  have hy : StrictMono y := by
-    refine Fin.strictMono_iff_lt_succ.mpr fun i => ?_
-    dsimp only [y]
-    rw [Fin.snoc_castSucc]
-    rcases Fin.eq_castSucc_or_eq_last i.succ with ⟨j, hj⟩ | hj
-    · rw [hj, Fin.snoc_castSucc]
-      exact hq (Fin.lt_def.2 (by
-        have := congrArg Fin.val hj
-        simp only [Fin.val_succ, Fin.val_castSucc] at this
-        lia))
-    · rw [hj, Fin.snoc_last]
-      exact hqL i
-  let x : Fin (m + 2) → ℝ := Fin.cons t y
-  have hx : StrictMono x := Fin.strictMono_cons.mpr ⟨(fun j => by
-    refine Fin.lastCases ?_ (fun j => ?_) j
-    · simpa [y] using htL
-    · simpa [y] using hqt j), hy⟩
-  have hxs (i : Fin (m + 2)) : 0 < (-1 : ℝ) ^ i.val * p.eval (-x i) := by
+  let x : Fin (m + 2) → ℝ := Fin.cons t (Fin.snoc q (-L))
+  have hx : StrictMono x := Fin.strictMono_cons_snoc hq hqt hqL (by linarith [le_max_left t b])
+  have hxs (i : Fin (m + 2)) : 0 < (-1 : ℝ) ^ (0 + i.val) * (p.comp (-X)).eval (x i) := by
     refine Fin.cases ?_ (fun i => ?_) i
     · simpa [x] using hzero
     · refine Fin.lastCases ?_ (fun i => ?_) i
-      · simpa [x, y, hdeg] using hLs
-      · simpa [x, y] using hsign i
+      · simpa [x, hdeg] using hLs
+      · simpa [x] using hsign i
   obtain ⟨r, hr, hb, heq, hs, _⟩ := roots_of_intervals (p := p.comp (-X)) (by simpa using hp)
     (natDegree_comp_le.trans (by simp [hdeg])) (fun i => x i.castSucc) (fun i => x i.succ)
     (fun i => hx i.castSucc_lt_succ)
-    (fun i j hij => hx.monotone (show i.succ ≤ j.castSucc from hij)) (fun i => by
-      have h := mul_pos (hxs i.castSucc) (hxs i.succ)
-      rcases neg_one_pow_eq_or ℝ i.val with e | e <;>
-        simp [pow_succ, e] at h ⊢ <;> nlinarith [h])
+    (fun i j hij => hx.monotone (show i.succ ≤ j.castSucc from hij))
+    (eval_mul_eval_neg_of_alternating hxs)
   have hpP : (p.comp (-X)).comp (-X) = p := by simp [comp_assoc]
   refine ⟨r, hr, fun i => (hx.monotone (Fin.zero_le _)).trans_lt (hb i).1, ?_,
-    hpP ▸ hs.comp_neg_X, fun i => by simpa [x, y] using (hb i.succ).1,
-    fun i => by simpa [x, y] using (hb i.castSucc).2⟩
+    hpP ▸ hs.comp_neg_X, fun i => by simpa [x] using (hb i.succ).1,
+    fun i => by simpa [x] using (hb i.castSucc).2⟩
   rw [← hpP, roots_comp_neg_X, ← heq]
   rw [Multiset.map_coe, List.map_ofFn]
   rfl

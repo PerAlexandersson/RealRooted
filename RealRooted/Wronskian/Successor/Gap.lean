@@ -33,19 +33,8 @@ lemma has_gap_root_of_wronskian_pos_succ_atRoots {n : ℕ}
     obtain ⟨i, rfl⟩ := exists_index_eq_of_mem_roots r hr_mono hr_roots hq hq_deg.le t
       ((mem_roots hq).mpr ht)
     simpa [ht.eq_zero] using hW i
-  have hsign := sign_p_at_root_of_derivative_mul_pos hq_pos hq_deg hpos r hr_mono hr_roots
-  intro k
-  have hleft := hsign k.castSucc
-  rw [show n - k.castSucc.val = n - k.succ.val + 1 by
-    simp only [Fin.val_castSucc, Fin.val_succ]
-    lia] at hleft
-  have hle := (hr_mono k.castSucc_lt_succ).le
-  rcases mul_neg_iff.mp (mul_neg_of_pos_mul_neg_one_pow_succ (hsign k.succ) hleft) with h | h
-  · obtain ⟨x, hx, hx0⟩ := intermediate_value_Ioo' hle p.continuous.continuousOn
-      (Set.mem_Ioo.mpr ⟨h.2, h.1⟩)
-    exact ⟨x, hx0, hx⟩
-  · obtain ⟨x, hx, hx0⟩ := intermediate_value_Ioo hle p.continuous.continuousOn
-      (Set.mem_Ioo.mpr ⟨h.1, h.2⟩)
-    exact ⟨x, hx0, hx⟩
+  exact fun k ↦ (exists_isRoot_Ioo_of_eval_mul_neg (hr_mono k.castSucc_lt_succ)
+    (sign_change_p_of_derivative_mul_pos hq_pos hq_deg hpos r hr_mono hr_roots k)).imp
+    fun _ h ↦ ⟨h.2, h.1⟩
 
 end RealRooted

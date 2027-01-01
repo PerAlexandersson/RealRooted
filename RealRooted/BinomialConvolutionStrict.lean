@@ -92,9 +92,9 @@ theorem PreservesRealRootedUpTo.isCoprime
     have hsource :=
       ObreschkoffConverse.combo_eq_zero_or_realRooted_simple_of_wronskian_eval_ne_zero
         hall (fun t hz => by
-          have hw := hW t
-          simp only [ObreschkoffConverse.wronskianPoly, wronskian, eval_sub, eval_mul] at hz hw
-          linarith)
+          rw [ObreschkoffConverse.wronskianPoly_eq_wronskian, ← wronskian_neg_eq, eval_neg,
+            neg_eq_zero] at hz
+          exact (hW t).ne' hz)
     let a := (T g).derivative.eval r
     let b := -(T f).derivative.eval r
     have ha : a ≠ 0 := hsG.2.2.eval_derivative_ne_zero hr.2

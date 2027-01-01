@@ -14,7 +14,7 @@ import Mathlib.Algebra.Polynomial.Degree.Operations
 import Mathlib.Tactic
 public import RealRooted.Basic.ProperPosition
 public import RealRooted.SimpleRoots
-import RealRooted.MaWang.StrictSigns.RootSigns
+import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
 import Mathlib.Data.List.OfFn
 
 
@@ -146,26 +146,8 @@ theorem roots_of_intervals {p : ℝ[X]} {m : ℕ} (hp : p ≠ 0)
     ∃ r : Fin m → ℝ, StrictMono r ∧
       (∀ i, l i < r i ∧ r i < u i) ∧
       (↑(List.ofFn r) : Multiset ℝ) = p.roots ∧ p.Splits ∧ p.natDegree = m := by
-  classical
-  choose r hr using fun i ↦ MaWang.exists_isRoot_between_of_eval_mul_neg (hwidth i) (hsign i)
-  have hmono : StrictMono r := fun i j hij ↦
-    (hr i).2.1.trans_le (hsep i j hij) |>.trans (hr j).1
-  have hn : (List.ofFn r).Nodup :=
-    List.pairwise_ofFn.mpr (fun _ _ h ↦ (hmono h).ne)
-  have hsub : (↑(List.ofFn r) : Multiset ℝ) ≤ p.roots := by
-    rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr hn)]
-    intro x hx
-    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp (Multiset.mem_coe.mp hx)
-    exact (mem_roots hp).mpr (hr i).2.2
-  have heq : (↑(List.ofFn r) : Multiset ℝ) = p.roots := by
-    apply Multiset.eq_of_le_of_card_le hsub
-    exact (card_roots' p).trans (by simpa only [Multiset.coe_card, List.length_ofFn] using hdeg)
-  have hd : p.natDegree = m := by
-    have hc := Multiset.card_le_card hsub
-    simp only [Multiset.coe_card, List.length_ofFn] at hc
-    exact le_antisymm hdeg (hc.trans (card_roots' p))
-  refine ⟨r, hmono, fun i ↦ ⟨(hr i).1, (hr i).2.1⟩, heq, ?_, hd⟩
-  exact splits_iff_card_roots.mpr (by rw [← heq, Multiset.coe_card, List.length_ofFn, hd])
+  obtain ⟨r, hr, hb, h⟩ := roots_eq_ofFn_of_sign_changes_on_intervals hp hdeg l u hwidth hsep hsign
+  exact ⟨r, hr, fun i ↦ ⟨(hb i).1, (hb i).2.1⟩, h⟩
 
 /-- A complete injective root enumeration gives simple real roots. -/
 theorem hasSimpleRoots_of_root_list {p : ℝ[X]} {m : ℕ} (hp : p ≠ 0)

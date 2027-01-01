@@ -225,10 +225,9 @@ theorem strictInterl_schurSzegoComp_of_roots_neg {n : ℕ} {f g Q : ℝ[X]} (hn 
       coeff_pos_of_roots_neg hQs hQpos hneg (by lia), by exact_mod_cast Nat.pos_of_ne_zero hn]
   by_cases hf0 : f.natDegree = 0
   · simpa [hconst (hadeg.trans hf0)] using (mem_roots hane).2 hr
-  have hWne (t : ℝ) : (ObreschkoffConverse.wronskianPoly f g).eval t ≠ 0 := fun hz => by
-    have := hW (by have := hfg.natDegree_le; lia) t
-    simp only [ObreschkoffConverse.wronskianPoly, wronskian, eval_sub, eval_mul] at hz this
-    linarith
+  have hWne (t : ℝ) : (ObreschkoffConverse.wronskianPoly f g).eval t ≠ 0 := by
+    rw [ObreschkoffConverse.wronskianPoly_eq_wronskian, ← wronskian_neg_eq, eval_neg, neg_ne_zero]
+    exact (hW (by have := hfg.natDegree_le; lia) t).ne'
   have h := hasSimpleRoots_schurSzegoComp_of_roots_neg (hdeg _ _) (hall _ _)
     (((ObreschkoffConverse.combo_eq_zero_or_realRooted_simple_of_wronskian_eval_ne_zero
       hall hWne) _ _).resolve_left

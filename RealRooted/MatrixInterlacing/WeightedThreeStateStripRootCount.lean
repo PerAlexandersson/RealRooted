@@ -99,7 +99,7 @@ theorem weightedStripRow_roots_of_mode_lt {rho e : ℝ} {n : ℕ} (hrho : 0 < rh
       n).symm.trans (hroot i).2.1)).resolve_left
       (pow_ne_zero _ (Real.sqrt_pos.mpr (sub_pos.mpr (hroot i).1.2)).ne')
   let S := Finset.univ.image x
-  obtain ⟨hsplit, hnodup, hcover⟩ := RealRooted.EffectiveBKW.splits_nodup_of_card_roots_ge
+  obtain ⟨hsplit, hnodup, hcover⟩ := Polynomial.splits_nodup_of_natDegree_le_card
     (weightedStripRow_ne_zero rho e n) S
     (fun z hz => by obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hz; exact hxroot i)
     (by rw [Finset.card_image_of_injective _ hx.injective, Finset.card_univ, Fintype.card_fin,

@@ -585,7 +585,7 @@ private theorem splits_of_ordered_negative_gap_signs
     refine Fin.lastCases ?_ (fun j => ?_) i
     · simpa [r] using eval_pos_of_hasNonnegCoeffs hFnn hFpos.ne_zero one_pos
     · simpa only [r, Fin.lastCases_castSucc, Fin.val_castSucc] using hgapSign j
-  refine splits_of_sign_changes_with_left_endpoint (d := n + 1) (by lia) hFpos.ne_zero hFdeg hFpos
+  refine splits_of_sign_changes_with_left_endpoint (d := n + 1) (by lia) hFdeg hFpos
     r (strictMono_lastCases_of_lt hxmono fun i ↦ (hxneg i).trans zero_lt_one) ?_ fun k hk ↦ ?_
   · have h : 0 < F.eval (r ⟨0, by lia⟩) * (-1 : ℝ) ^ n := hs _
     rw [pow_succ]

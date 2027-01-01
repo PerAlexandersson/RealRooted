@@ -5,6 +5,7 @@ public import Mathlib.Basic.Real.Basic
 import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
 import Mathlib.Analysis.Polynomial.Basic
 import Mathlib.Tactic.ComputeDegree
+import RealRooted.Mathlib.Algebra.Polynomial.Splits
 
 /-!
 # Three-term recurrences with one exceptional root

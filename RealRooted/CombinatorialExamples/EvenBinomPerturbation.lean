@@ -182,7 +182,7 @@ theorem isSimpleRealRooted_evenBinomPolyReal_add
       (hgridSign (d - 1 - (k + 1)) (by lia)) hodd
   exact ⟨
     splits_of_sign_changes_with_left_endpoint
-      hd hp0 hpdegree hplead r hr hfirst hsign,
+      hd hpdegree hplead r hr hfirst hsign,
     EulerBidiagonal.hasSimpleRoots_of_sign_changes_with_left_endpoint
       hd hp0 hpdegree hplead r hr hfirst hsign⟩
 

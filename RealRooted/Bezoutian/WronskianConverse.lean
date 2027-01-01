@@ -119,14 +119,29 @@ lemma tendsto_eval_mul_neg_one_pow_atBot {n : ℕ} {p : ℝ[X]}
 lemma mul_neg_of_pos_mul_neg_one_pow_succ {n : ℕ} {a b : ℝ}
     (ha : 0 < a * (-1) ^ n) (hb : 0 < b * (-1) ^ (n + 1)) :
     b * a < 0 := by
-  have h_pow : (-1 : ℝ) ^ (n + 1) = -((-1) ^ n) := by
-    rw [pow_succ]
-    ring
-  have h_sq : ((-1 : ℝ) ^ n) ^ 2 = 1 := by
-    rw [← pow_mul, mul_comm, pow_mul]
-    simp
-  rw [h_pow] at hb
-  nlinarith [hb, ha, h_sq]
+  rw [mul_comm] at ha hb ⊢
+  exact mul_neg_of_neg_one_pow_mul_pos ha hb
+
+/-- A positive-leading polynomial of degree `n + 1` has a root left of `a` when its value at `a`
+has the sign opposite to its far-left sign `(-1) ^ (n + 1)`. -/
+lemma exists_root_lt_of_eval_mul_neg_one_pow_neg {n : ℕ} {p : ℝ[X]}
+    (hp_pos : HasPosLeadingCoeff p) (hp_deg : p.natDegree = n + 1) {a : ℝ}
+    (ha : p.eval a * (-1) ^ (n + 1) < 0) : ∃ x, p.IsRoot x ∧ x < a := by
+  obtain ⟨x, hx₁, hx₂⟩ := ((Filter.eventually_lt_atBot a).and
+    ((tendsto_eval_mul_neg_one_pow_atBot hp_pos hp_deg).eventually_gt_atTop 0)).exists
+  obtain ⟨c, hc, hc0⟩ := exists_isRoot_Ioo_of_eval_mul_neg hx₁ (by
+    rcases neg_one_pow_eq_or ℝ (n + 1) with h | h <;> rw [h] at ha hx₂ <;> nlinarith)
+  exact ⟨c, hc0, hc.2⟩
+
+/-- A positive-leading polynomial of positive degree has a root right of every point where it
+is negative. -/
+lemma exists_root_gt_of_eval_neg {p : ℝ[X]} (hp_pos : HasPosLeadingCoeff p)
+    (hp_deg : 0 < p.natDegree) {a : ℝ} (ha : p.eval a < 0) : ∃ x, p.IsRoot x ∧ a < x := by
+  obtain ⟨x, hx₁, hx₂⟩ := ((Filter.eventually_gt_atTop a).and
+    ((tendsto_atTop_of_leadingCoeff_nonneg (natDegree_pos_iff_degree_pos.mp hp_deg)
+      hp_pos.le).eventually_gt_atTop 0)).exists
+  obtain ⟨c, hc, hc0⟩ := exists_isRoot_Ioo_of_eval_mul_neg hx₁ (mul_neg_of_neg_of_pos ha hx₂)
+  exact ⟨c, hc0, hc.1⟩
 
 lemma exists_index_eq_of_mem_roots {n : ℕ} {p : ℝ[X]} (s : Fin n → ℝ) (hs : StrictMono s)
     (hs_root : ∀ k, p.IsRoot (s k)) (hp_ne : p ≠ 0) (hp_deg : p.natDegree ≤ n)
@@ -197,17 +212,26 @@ lemma sign_p_at_root_of_wronskian_pos {n : ℕ}
   sign_p_at_root_of_derivative_mul_pos hq_pos hq_deg
     (fun t ht ↦ by simpa [ht.eq_zero] using hW t) r hr_mono hr_roots k
 
-lemma sign_change_p_of_wronskian_pos {n : ℕ}
+/-- Consecutive roots of `q` give opposite signs of `p` when `q' p > 0` at the roots of `q`. -/
+lemma sign_change_p_of_derivative_mul_pos {n : ℕ}
     {p q : ℝ[X]} (hq_pos : HasPosLeadingCoeff q) (hq_deg : q.natDegree = n + 1)
-    (hW : ∀ t : ℝ, 0 < q.derivative.eval t * p.eval t - q.eval t * p.derivative.eval t)
+    (hW : ∀ t : ℝ, q.IsRoot t → 0 < q.derivative.eval t * p.eval t)
     (r : Fin (n + 1) → ℝ) (hr_mono : StrictMono r) (hr_roots : ∀ k, q.IsRoot (r k))
-    (k : Fin n) : p.eval (r (Fin.castSucc k)) * p.eval (r (Fin.succ k)) < 0 := by
-  have h := sign_p_at_root_of_wronskian_pos hq_pos hq_deg hW r hr_mono hr_roots
+    (k : Fin n) : p.eval (r k.castSucc) * p.eval (r k.succ) < 0 := by
+  have h := sign_p_at_root_of_derivative_mul_pos hq_pos hq_deg hW r hr_mono hr_roots
   have h' := h k.castSucc
   rw [show n - (k.castSucc : ℕ) = n - (k.succ : ℕ) + 1 by
     simp only [Fin.val_castSucc, Fin.val_succ]
     lia] at h'
   exact mul_neg_of_pos_mul_neg_one_pow_succ (h k.succ) h'
+
+lemma sign_change_p_of_wronskian_pos {n : ℕ}
+    {p q : ℝ[X]} (hq_pos : HasPosLeadingCoeff q) (hq_deg : q.natDegree = n + 1)
+    (hW : ∀ t : ℝ, 0 < q.derivative.eval t * p.eval t - q.eval t * p.derivative.eval t)
+    (r : Fin (n + 1) → ℝ) (hr_mono : StrictMono r) (hr_roots : ∀ k, q.IsRoot (r k))
+    (k : Fin n) : p.eval (r (Fin.castSucc k)) * p.eval (r (Fin.succ k)) < 0 :=
+  sign_change_p_of_derivative_mul_pos hq_pos hq_deg
+    (fun t ht ↦ by simpa [ht.eq_zero] using hW t) r hr_mono hr_roots k
 
 lemma Polynomial.exists_root_between_roots_of_wronskian_pos {n : ℕ}
     {p q : ℝ[X]} (hp_pos : HasPosLeadingCoeff p) (hq_pos : HasPosLeadingCoeff q)
@@ -217,22 +241,12 @@ lemma Polynomial.exists_root_between_roots_of_wronskian_pos {n : ℕ}
     (r : Fin (n + 1) → ℝ) (hr_mono : StrictMono r) (hr_roots : ∀ k, q.IsRoot (r k)) :
     (∃ x, p.IsRoot x ∧ x < r 0) ∧
     (∀ k : Fin n, ∃ x, p.IsRoot x ∧ r k.castSucc < x ∧ x < r k.succ) := by
-  have ivt {a b : ℝ} (hab : a ≤ b) (h : p.eval a * p.eval b < 0) :
-      ∃ c, p.IsRoot c ∧ a < c ∧ c < b := by
-    rcases mul_neg_iff.mp h with h | h
-    · obtain ⟨c, hc, hc0⟩ := intermediate_value_Ioo' hab p.continuous.continuousOn
-        (Set.mem_Ioo.mpr ⟨h.2, h.1⟩)
-      exact ⟨c, hc0, hc⟩
-    · obtain ⟨c, hc, hc0⟩ := intermediate_value_Ioo hab p.continuous.continuousOn
-        (Set.mem_Ioo.mpr ⟨h.1, h.2⟩)
-      exact ⟨c, hc0, hc⟩
-  refine ⟨?_, fun k ↦ ivt (hr_mono.monotone k.castSucc_le_succ)
-    (sign_change_p_of_wronskian_pos hq_pos hq_deg hW r hr_mono hr_roots k)⟩
-  obtain ⟨x, hx₁, hx₂⟩ := ((Filter.eventually_lt_atBot (r 0)).and
-    ((tendsto_eval_mul_neg_one_pow_atBot hp_pos hp_deg).eventually_gt_atTop 0)).exists
-  exact (ivt hx₁.le (mul_neg_of_pos_mul_neg_one_pow_succ
-    (sign_p_at_root_of_wronskian_pos hq_pos hq_deg hW r hr_mono hr_roots 0) hx₂)).imp
-    fun _ h ↦ ⟨h.1, h.2.2⟩
+  have h0 := sign_p_at_root_of_wronskian_pos hq_pos hq_deg hW r hr_mono hr_roots 0
+  refine ⟨exists_root_lt_of_eval_mul_neg_one_pow_neg hp_pos hp_deg
+    (by simpa [pow_succ] using h0),
+    fun k ↦ (exists_isRoot_Ioo_of_eval_mul_neg (hr_mono k.castSucc_lt_succ)
+      (sign_change_p_of_wronskian_pos hq_pos hq_deg hW r hr_mono hr_roots k)).imp
+      fun _ h ↦ ⟨h.2, h.1⟩⟩
 
 lemma sign_p_at_root_of_wronskian_pos' {n : ℕ}
     {p q : ℝ[X]} (hq_pos : HasPosLeadingCoeff q)
@@ -255,13 +269,11 @@ lemma sign_change_p_of_wronskian_pos' {n : ℕ}
     (r : Fin n → ℝ) (hr_mono : StrictMono r) (hr_roots : ∀ k, q.IsRoot (r k))
     (k : Fin n) (hk : k.val + 1 < n) :
     p.eval (r k) * p.eval (r ⟨k.val + 1, hk⟩) < 0 := by
-  have hk₀ : 0 < p.eval (r k) * (-1) ^ (n - k.val) :=
-    sign_p_at_root_of_wronskian_pos' hq_pos hq_deg hW r hr_mono hr_roots k
-  have hk₁ : 0 < p.eval (r ⟨k.val + 1, hk⟩) * (-1) ^ (n - (k.val + 1)) :=
-    sign_p_at_root_of_wronskian_pos' hq_pos hq_deg hW r hr_mono hr_roots ⟨k.val + 1, hk⟩
-  have : n - k.val = (n - (k.val + 1)) + 1 := by lia
-  rw [this] at hk₀
-  exact mul_neg_of_pos_mul_neg_one_pow_succ hk₁ hk₀
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+  have h := sign_change_p_of_derivative_mul_pos (p := -p) hq_pos hq_deg
+    (fun t ht ↦ by simpa [ht.eq_zero, mul_comm] using hW t) r hr_mono hr_roots ⟨k, by lia⟩
+  rw [eval_neg, eval_neg, neg_mul_neg] at h
+  exact h
 
 lemma exists_root_between_consecutive_of_wronskian_pos {n : ℕ}
     {p q : ℝ[X]} (hq_pos : HasPosLeadingCoeff q)
@@ -269,13 +281,10 @@ lemma exists_root_between_consecutive_of_wronskian_pos {n : ℕ}
     (hW : ∀ t : ℝ, 0 < p.derivative.eval t * q.eval t - p.eval t * q.derivative.eval t)
     (r : Fin n → ℝ) (hr_mono : StrictMono r) (hr_roots : ∀ k, q.IsRoot (r k))
     (k : Fin n) (hk : k.val + 1 < n) :
-    ∃ x, p.IsRoot x ∧ r k < x ∧ x < r ⟨k.val + 1, hk⟩ := by
-  have hlt : r k < r ⟨k.val + 1, hk⟩ := hr_mono (Nat.lt_succ_self k.val)
-  obtain ⟨c, hc, hc0⟩ := (mul_neg_iff.mp
-    (sign_change_p_of_wronskian_pos' hq_pos hq_deg hW r hr_mono hr_roots k hk)).elim
-    (fun h => intermediate_value_Ioo' hlt.le p.continuous.continuousOn ⟨h.2, h.1⟩)
-    fun h => intermediate_value_Ioo hlt.le p.continuous.continuousOn ⟨h.1, h.2⟩
-  exact ⟨c, hc0, hc⟩
+    ∃ x, p.IsRoot x ∧ r k < x ∧ x < r ⟨k.val + 1, hk⟩ :=
+  (exists_isRoot_Ioo_of_eval_mul_neg (hr_mono (Nat.lt_succ_self k.val))
+    (sign_change_p_of_wronskian_pos' hq_pos hq_deg hW r hr_mono hr_roots k hk)).imp
+    fun _ h ↦ ⟨h.2, h.1⟩
 
 lemma exists_root_below_min_of_wronskian_pos {n : ℕ} (hn : n ≠ 0)
     {p q : ℝ[X]} (hp_pos : HasPosLeadingCoeff p) (hq_pos : HasPosLeadingCoeff q)
@@ -283,13 +292,9 @@ lemma exists_root_below_min_of_wronskian_pos {n : ℕ} (hn : n ≠ 0)
     (hW : ∀ t : ℝ, 0 < p.derivative.eval t * q.eval t - p.eval t * q.derivative.eval t)
     (r : Fin n → ℝ) (hr_mono : StrictMono r) (hr_roots : ∀ k, q.IsRoot (r k)) :
     ∃ x, p.IsRoot x ∧ x < r ⟨0, Nat.pos_of_ne_zero hn⟩ := by
-  obtain ⟨x, hx₁, hx₂⟩ := ((Filter.eventually_lt_atBot (r ⟨0, Nat.pos_of_ne_zero hn⟩)).and
-    ((tendsto_eval_mul_neg_one_pow_atBot hp_pos hp_deg).eventually_gt_atTop 0)).exists
-  obtain ⟨c, hc, hc0⟩ := (mul_neg_iff.mp (mul_neg_of_pos_mul_neg_one_pow_succ
-    (sign_p_at_root_of_wronskian_pos' hq_pos hq_deg hW r hr_mono hr_roots _) hx₂)).elim
-    (fun h => intermediate_value_Ioo' hx₁.le p.continuous.continuousOn ⟨h.2, h.1⟩)
-    fun h => intermediate_value_Ioo hx₁.le p.continuous.continuousOn ⟨h.1, h.2⟩
-  exact ⟨c, hc0, hc.2⟩
+  have h0 := sign_p_at_root_of_wronskian_pos' hq_pos hq_deg hW r hr_mono hr_roots
+    ⟨0, Nat.pos_of_ne_zero hn⟩
+  exact exists_root_lt_of_eval_mul_neg_one_pow_neg hp_pos hp_deg (by simpa [pow_succ] using h0)
 
 lemma exists_root_above_max_of_wronskian_pos {n : ℕ} (hn : n ≠ 0)
     {p q : ℝ[X]} (hp_pos : HasPosLeadingCoeff p) (hq_pos : HasPosLeadingCoeff q)
@@ -301,13 +306,7 @@ lemma exists_root_above_max_of_wronskian_pos {n : ℕ} (hn : n ≠ 0)
   have hsign : 0 < p.eval (r k) * (-1) ^ (n - (n - 1)) :=
     sign_p_at_root_of_wronskian_pos' hq_pos hq_deg hW r hr_mono hr_roots k
   rw [show n - (n - 1) = 1 by lia, pow_one] at hsign
-  obtain ⟨x, hx₁, hx₂⟩ := ((Filter.eventually_gt_atTop (r k)).and
-    ((tendsto_atTop_of_leadingCoeff_nonneg
-      (natDegree_pos_iff_degree_pos.mp (by lia : 0 < p.natDegree))
-      hp_pos.le).eventually_gt_atTop 0)).exists
-  obtain ⟨c, hc, hc0⟩ := intermediate_value_Ioo hx₁.le p.continuous.continuousOn
-    ⟨by linarith, hx₂⟩
-  exact ⟨c, hc0, hc.1⟩
+  exact exists_root_gt_of_eval_neg hp_pos (by lia) (by linarith)
 
 lemma apply_lt_of_card_lt_le {m : ℕ} {t : Fin m → ℝ} (ht : StrictMono t) {c : ℝ}
     {k : Fin m} (h_card : k.val + 1 ≤ (Finset.univ.filter (fun i ↦ t i < c)).card) :
