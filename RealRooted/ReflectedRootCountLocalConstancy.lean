@@ -1,40 +1,19 @@
 module
 
-import RealRooted.DegreeDropReversal
-import RealRooted.Linear
-import RealRooted.PositiveParameterLocalLowerCount
-import Mathlib.Tactic.ReduceModChar
-import Mathlib.Tactic.Polynomial.Basic
-import Mathlib.Tactic.NormNum.RealSqrt
-import Mathlib.Tactic.NormNum.Prime
-import Mathlib.Tactic.NormNum.Parity
-import Mathlib.Tactic.NormNum.Ordinal
-import Mathlib.Tactic.NormNum.NatSqrt
-import Mathlib.Tactic.NormNum.NatLog
-import Mathlib.Tactic.NormNum.NatFib
-import Mathlib.Tactic.NormNum.ModEq
-import Mathlib.Tactic.NormNum.LegendreSymbol
-import Mathlib.Tactic.NormNum.IsSquare
-import Mathlib.Tactic.NormNum.IsCoprime
-import Mathlib.Tactic.NormNum.Irrational
-import Mathlib.Tactic.Measurability.Init
-import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
-import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
-import Mathlib.Tactic.Inclusion.Extension.Core.Core
-import Mathlib.Tactic.Echelon.Zsqrtd
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-import Mathlib.Tactic.ENatToNat
-import Mathlib.Tactic.Basify
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Polynomial.Splits
+import RealRooted.RootContinuity
+import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Tactic
 
 /-!
 # Root-count local constancy through degree drops
 
-Reflection at a common degree bound turns a possible leading-degree drop into
-zero-root padding.  When the original affine family is nonzero at the left
-endpoint of a positive interval, the reflected family therefore has constant
-degree, so the existing analytic local-constancy theorem applies.
+Along a split affine family `f + C η * g`, `η ∈ [0, μ]`, whose members never vanish at the
+endpoints of a bounded open interval, the number of roots in that interval is constant, even
+if the degree of the family drops.  This is the Rouché disc count
+`Polynomial.card_roots_filter_Ioo_eq_of_preconnectedSpace`: a disc count does not see roots
+escaping to infinity, so no reflection or constant-degree normalization is needed.
 -/
 
 public section
@@ -42,40 +21,6 @@ public section
 open Polynomial
 
 namespace RealRooted
-
-open DegreeDropReversal
-
-/-- Root counts in `(0, b)` are constant along a split affine family when the
-family stays nonzero at both interval endpoints, even if its degree drops. -/
-theorem rightFamily_card_roots_Ioo_zero_eq_zero_param_of_degree_bound
-    {f g : ℝ[X]} {b μ : ℝ} (hb : 0 < b) (hμ : 0 < μ) {N : ℕ}
-    (hN : ∀ η ∈ Set.Icc (0 : ℝ) μ, (f + C η * g).natDegree ≤ N)
-    (hzero : ∀ η ∈ Set.Icc (0 : ℝ) μ, (f + C η * g).coeff 0 ≠ 0)
-    (hsplit : ∀ η ∈ Set.Icc (0 : ℝ) μ, (f + C η * g).Splits)
-    (hbroot : ∀ η ∈ Set.Icc (0 : ℝ) μ, ¬ (f + C η * g).IsRoot b) :
-    ((f + C μ * g).roots.filter (fun r ↦ 0 < r ∧ r < b)).card =
-      (f.roots.filter (fun r ↦ 0 < r ∧ r < b)).card := by
-  have hzero_mem : (0 : ℝ) ∈ Set.Icc (0 : ℝ) μ := ⟨le_rfl, hμ.le⟩
-  have hμ_mem : μ ∈ Set.Icc (0 : ℝ) μ := ⟨hμ.le, le_rfl⟩
-  have hfN : f.natDegree ≤ N := by simpa using hN 0 hzero_mem
-  have hfzero : f.coeff 0 ≠ 0 := by simpa using hzero 0 hzero_mem
-  have hcount := rightFamily_card_roots_gt_eq_zero_param_of_constant_degree
-    (f := reflect N f) (g := reflect N g) (x := b⁻¹) (hμ_pos := hμ)
-    (fun η hη => by
-      rw [← reflect_add_C_mul, natDegree_reflect_eq_of_coeff_zero_ne (hN η hη) (hzero η hη)]
-      simp [natDegree_reflect_eq_of_coeff_zero_ne hfN hfzero])
-    (fun η hη => by
-      rw [← reflect_add_C_mul]
-      exact Polynomial.Splits.reflect (hsplit η hη) (hN η hη))
-    (fun η hη => by
-      rw [← reflect_add_C_mul]
-      exact (isRoot_reflect_inv_iff hb.ne' (hN η hη)).not.mpr (hbroot η hη))
-  have h1 := card_roots_reflect_Ioi (hsplit μ hμ_mem) (hzero μ hμ_mem) (hN μ hμ_mem)
-    (a := b⁻¹) (inv_pos.mpr hb)
-  have h2 := card_roots_reflect_Ioi (p := f) (by simpa using hsplit 0 hzero_mem) hfzero hfN
-    (a := b⁻¹) (inv_pos.mpr hb)
-  exact Eq.trans (by simpa [reflect_add_C_mul] using h1.symm)
-    (hcount.trans (by simpa using h2))
 
 /-- Root counts in any bounded open interval are constant along a split affine
 family whose interval endpoints stay root-free, even if its degree drops. -/
@@ -87,24 +32,26 @@ theorem rightFamily_card_roots_Ioo_eq_zero_param_of_degree_bound
     (hbroot : ∀ η ∈ Set.Icc (0 : ℝ) μ, ¬ (f + C η * g).IsRoot b) :
     ((f + C μ * g).roots.filter (fun r ↦ a < r ∧ r < b)).card =
       (f.roots.filter (fun r ↦ a < r ∧ r < b)).card := by
-  let f' := f.comp (X + C a)
-  let g' := g.comp (X + C a)
-  have hfamily_comp (eta : ℝ) :
-      f' + C eta * g' = (f + C eta * g).comp (X + C a) := by
-    simp [f', g', Polynomial.add_comp, Polynomial.mul_comp]
-  have hshifted := rightFamily_card_roots_Ioo_zero_eq_zero_param_of_degree_bound
-    (f := f') (g := g') (b := b - a) (sub_pos.mpr hab) hμ
-    (fun eta h => by rw [hfamily_comp, Polynomial.natDegree_comp]; simpa using hN eta h)
-    (fun eta h => by
-      rw [hfamily_comp]
-      simpa [Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_comp] using haroot eta h)
-    (fun eta h => by rw [hfamily_comp]; exact (hsplit eta h).comp_X_add_C a)
-    fun eta h hroot => hbroot eta h (by
-      rw [hfamily_comp] at hroot
-      simpa [Polynomial.eval_comp] using hroot)
-  rw [← card_roots_comp_X_add_C_Ioo (f + C μ * g) a b, ← hfamily_comp,
-    ← card_roots_comp_X_add_C_Ioo f a b]
-  exact hshifted
+  have := isPreconnected_iff_preconnectedSpace.1 (isPreconnected_Icc (a := (0 : ℝ)) (b := μ))
+  simpa using card_roots_filter_Ioo_eq_of_preconnectedSpace
+    (p := fun η : Set.Icc (0 : ℝ) μ => f + C (η : ℝ) * g) (fun η => hN η η.2)
+    (fun k => by simpa using (by fun_prop : Continuous fun η : Set.Icc (0 : ℝ) μ =>
+      f.coeff k + η * g.coeff k))
+    (fun η => hsplit η η.2) hab.le (fun η => haroot η η.2) (fun η => hbroot η η.2)
+    ⟨μ, hμ.le, le_rfl⟩ ⟨0, le_rfl, hμ.le⟩
+
+/-- Root counts in `(0, b)` are constant along a split affine family when the
+family stays nonzero at both interval endpoints, even if its degree drops. -/
+theorem rightFamily_card_roots_Ioo_zero_eq_zero_param_of_degree_bound
+    {f g : ℝ[X]} {b μ : ℝ} (hb : 0 < b) (hμ : 0 < μ) {N : ℕ}
+    (hN : ∀ η ∈ Set.Icc (0 : ℝ) μ, (f + C η * g).natDegree ≤ N)
+    (hzero : ∀ η ∈ Set.Icc (0 : ℝ) μ, (f + C η * g).coeff 0 ≠ 0)
+    (hsplit : ∀ η ∈ Set.Icc (0 : ℝ) μ, (f + C η * g).Splits)
+    (hbroot : ∀ η ∈ Set.Icc (0 : ℝ) μ, ¬ (f + C η * g).IsRoot b) :
+    ((f + C μ * g).roots.filter (fun r ↦ 0 < r ∧ r < b)).card =
+      (f.roots.filter (fun r ↦ 0 < r ∧ r < b)).card :=
+  rightFamily_card_roots_Ioo_eq_zero_param_of_degree_bound hb hμ hN
+    (fun η hη h => hzero η hη (by rwa [coeff_zero_eq_eval_zero])) hsplit hbroot
 
 /-- Root counts in a bounded open interval are constant along a split affine
 family whose endpoints stay root-free, with the common degree bound inferred

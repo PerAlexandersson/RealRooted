@@ -1,6 +1,6 @@
 module
 
-import RealRooted.RootContinuity
+import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real
 import RealRooted.RootContinuity.SimplePerturbation
 public import Mathlib.Topology.Connected.Clopen
 public import Mathlib.FieldTheory.Separable
@@ -18,8 +18,8 @@ The set of parameters where the polynomial splits is clopen:
 
 * **Open.** Squarefreeness gives simple roots, so
   `RealRooted.eventually_splits_of_continuous_coeff` supplies a neighborhood of split fibres.
-* **Closed.** A coefficientwise limit of monic split polynomials of a fixed degree splits
-  (`RealRooted.splits_of_monic_of_coeff_approx`).
+* **Closed.** A coefficientwise limit of split polynomials of bounded degree splits
+  (`Polynomial.splits_of_tendsto_coeff`).
 
 The main statements are `RealRooted.splits_of_isPreconnected` and its unit-interval form
 `RealRooted.splits_of_path`.
@@ -30,35 +30,6 @@ public section
 open Polynomial Set
 
 namespace RealRooted
-
-/-- The monic case of `RealRooted.splits_of_isPreconnected`. -/
-private theorem splits_of_isPreconnected_of_monic {T : Type*} [TopologicalSpace T]
-    {s : Set T} (hs : IsPreconnected s) {P : T → ℝ[X]} {d : ℕ}
-    (hcoeff : ∀ k : ℕ, ContinuousOn (fun t => (P t).coeff k) s)
-    (hdeg : ∀ t ∈ s, (P t).natDegree = d) (hmonic : ∀ t ∈ s, (P t).Monic)
-    (hsqfree : ∀ t ∈ s, Squarefree (P t)) {a b : T} (ha : a ∈ s) (hb : b ∈ s)
-    (hsplits : (P a).Splits) :
-    (P b).Splits := by
-  have : PreconnectedSpace s := isPreconnected_iff_preconnectedSpace.mp hs
-  have hcoeffC (k : ℕ) : Continuous fun u : s => (P u).coeff k := (hcoeff k).domRestrict
-  refine eq_univ_iff_forall.mp (IsClopen.eq_univ (s := {u : s | (P u).Splits}) ⟨?_, ?_⟩
-    ⟨⟨a, ha⟩, hsplits⟩) ⟨b, hb⟩
-  · refine isClosed_of_closure_subset fun u₀ hu₀ => ?_
-    refine splits_of_monic_of_coeff_approx (hmonic _ u₀.2) fun ε hε => ?_
-    obtain ⟨u, huV, huS⟩ := mem_closure_iff_nhds.mp hu₀ _
-      ((Filter.eventually_all_finset (Finset.range (d + 1))).2 fun k _ =>
-        (hcoeffC k).continuousAt.eventually (Metric.ball_mem_nhds _ hε))
-    refine ⟨P u, hmonic _ u.2, by rw [hdeg _ u.2, hdeg _ u₀.2], huS, fun i => ?_⟩
-    by_cases hi : i ≤ d
-    · exact huV i (Finset.mem_range.mpr (by lia))
-    · rw [coeff_eq_zero_of_natDegree_lt (by rw [hdeg _ u.2]; lia),
-        coeff_eq_zero_of_natDegree_lt (by rw [hdeg _ u₀.2]; lia), sub_zero, norm_zero]
-      exact hε
-  · refine isOpen_iff_mem_nhds.2 fun u hu => eventually_splits_of_continuous_coeff
-      (fun v : s => P v) (.of_forall fun v => (hdeg _ v.2).le) (hdeg _ u.2) hu
-      (HasSimpleRoots.of_roots_nodup (hmonic _ u.2).ne_zero
-        (nodup_roots (PerfectField.separable_iff_squarefree.mpr (hsqfree _ u.2))))
-      fun k => (hcoeffC k).continuousAt
 
 /-- **Real-rootedness transports along a squarefree family of constant degree.**
 
@@ -71,25 +42,19 @@ theorem splits_of_isPreconnected {T : Type*} [TopologicalSpace T]
     (hdeg : ∀ t ∈ s, (P t).natDegree = d) (hsqfree : ∀ t ∈ s, Squarefree (P t))
     {a b : T} (ha : a ∈ s) (hb : b ∈ s) (hsplits : (P a).Splits) :
     (P b).Splits := by
-  rcases eq_or_ne d 0 with rfl | hd
-  · exact Splits.of_natDegree_eq_zero (hdeg b hb)
-  have hlc : ∀ t ∈ s, (P t).coeff d ≠ 0 := fun t ht =>
-    hdeg t ht ▸ leadingCoeff_ne_zero.mpr fun h => hd (by simp [← hdeg t ht, h])
-  set Q : T → ℝ[X] := fun t => C ((P t).coeff d)⁻¹ * P t with hQ
-  have hPQ : ∀ t ∈ s, P t = C ((P t).coeff d) * Q t := fun t ht => by
-    rw [hQ, ← mul_assoc, ← C_mul, mul_inv_cancel₀ (hlc t ht), C_1, one_mul]
-  have hQdeg : ∀ t ∈ s, (Q t).natDegree = d := fun t ht => by
-    rw [hQ, natDegree_C_mul (inv_ne_zero (hlc t ht)), hdeg t ht]
-  have hQb := splits_of_isPreconnected_of_monic hs
-    (fun k => by
-      simp only [hQ, coeff_C_mul]
-      exact ((hcoeff d).inv₀ hlc).mul (hcoeff k))
-    hQdeg
-    (fun t ht => by
-      rw [Monic, ← coeff_natDegree, hQdeg t ht, hQ, coeff_C_mul, inv_mul_cancel₀ (hlc t ht)])
-    (fun t ht => (hsqfree t ht).squarefree_of_dvd (Dvd.intro_left _ (hPQ t ht).symm))
-    ha hb (hsplits.C_mul _)
-  exact hPQ b hb ▸ hQb.C_mul _
+  have : PreconnectedSpace s := isPreconnected_iff_preconnectedSpace.mp hs
+  have hcoeffC (k : ℕ) : Continuous fun u : s => (P u).coeff k := (hcoeff k).domRestrict
+  refine eq_univ_iff_forall.mp (IsClopen.eq_univ (s := {u : s | (P u).Splits}) ⟨?_, ?_⟩
+    ⟨⟨a, ha⟩, hsplits⟩) ⟨b, hb⟩
+  · refine isClosed_of_closure_subset fun u₀ hu₀ => ?_
+    have := mem_closure_iff_nhdsWithin_neBot.1 hu₀
+    exact splits_of_tendsto_coeff (fun v : s => (hdeg _ v.2).le)
+      (fun k => ((hcoeffC k).tendsto u₀).mono_left nhdsWithin_le_nhds) self_mem_nhdsWithin
+  · refine isOpen_iff_mem_nhds.2 fun u hu => eventually_splits_of_continuous_coeff
+      (fun v : s => P v) (.of_forall fun v => (hdeg _ v.2).le) (hdeg _ u.2) hu
+      (HasSimpleRoots.of_roots_nodup (hsqfree _ u.2).ne_zero
+        (nodup_roots (PerfectField.separable_iff_squarefree.mpr (hsqfree _ u.2))))
+      fun k => (hcoeffC k).continuousAt
 
 /-- **Real-rootedness transports along a squarefree path of constant degree.**
 
