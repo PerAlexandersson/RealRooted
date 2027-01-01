@@ -9,6 +9,7 @@ import RealRooted.Multiaffine.AffineLineRestriction
 public import Mathlib.Data.Multiset.Sort
 import RealRooted.ReciprocalShift.ProperPosition
 import RealRooted.EulerOperator.Polar
+import RealRooted.EulerOperator.Polar.ProperPosition
 import RealRooted.WagnerX.NonnegativeRoots
 
 /-!
@@ -161,17 +162,6 @@ theorem multisetPolynomial_roots_nonpos (bounds : Multiset ℕ) :
     ∀ r ∈ (multisetPolynomial bounds).roots, r ≤ 0 :=
   (multisetPolynomial_isPFPolynomial bounds).roots_nonpos
 
-/-- Reflect the Euler derivative comparison to obtain the weak polar comparison. -/
-private theorem interl_polarTheta_self {p : ℝ[X]} (hp : IsPFPolynomial p)
-    {h : ℕ} (hd : p.natDegree ≤ h) : Interl (polarTheta h p) p := by
-  have hq := hp.reciprocalShift hd
-  have hqd : (reciprocalShift h p).natDegree ≤ h := natDegree_reflect_le.trans (max_le le_rfl hd)
-  rw [polarTheta_eq_reciprocalShift_theta_reciprocalShift h p hd]
-  simpa only [reciprocalShift, reflect_reflect] using reciprocalShift_reverses_interl hq
-    (theta_preserves_pf hq) hqd ((natDegree_theta_le _).trans hqd)
-    (interl_mul_X_of_interl hq.derivative_interl_self hq.hasNonnegCoeffs.derivative
-      hq.hasNonnegCoeffs)
-
 /-- A degree-bounded PF input precedes its nonnegative binomial step. -/
 theorem interl_binomialStep {p : ℝ[X]} (hp : IsPFPolynomial p)
     {h : ℕ} (hd : p.natDegree ≤ h) {a : ℝ} (ha : 0 ≤ a) :
@@ -182,7 +172,7 @@ theorem interl_binomialStep {p : ℝ[X]} (hp : IsPFPolynomial p)
       (Interl.C_mul_right_of_nonneg hp.interl_self ha)
       (interl_mul_X_of_interl hp.derivative_interl_self hnn.derivative hnn)
       (hasNonnegCoeffs_C_mul ha hnn) hnn.derivative.X_mul)
-    (interl_mul_X_of_interl (interl_polarTheta_self hp hd) (hnn.polarTheta hd) hnn)
+    (interl_mul_X_of_interl (hp.interl_polarTheta_self hd) (hnn.polarTheta hd) hnn)
     ((hasNonnegCoeffs_C_mul ha hnn).add hnn.derivative.X_mul) (hnn.polarTheta hd).X_mul
   convert hsum using 1
   simp only [binomialStep, theta, polarTheta]

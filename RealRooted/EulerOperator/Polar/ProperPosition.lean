@@ -1,9 +1,10 @@
 module
 
-public import RealRooted.EulerOperator.Polar
+import RealRooted.EulerOperator.Polar
 import RealRooted.ReciprocalShift.ProperPosition
 public import RealRooted.EulerOperator
 import RealRooted.ObreschkoffConverse.Derivative
+import RealRooted.WagnerX.NonnegativeRoots
 
 /-!
 # Interlacing for the polar-theta operator
@@ -45,5 +46,19 @@ theorem Interl.polarTheta {N : ℕ} {p q : ℝ[X]}
     · exact (reciprocalShift_reverses_strictInterl
         (IsPFPolynomial.reciprocalShift hq hqd).derivative
         (IsPFPolynomial.reciprocalShift hp hpd).derivative (hdd hqd) (hdd hpd) hS).toInterl
+
+/-- A degree-bounded PF polynomial is weakly preceded by its polar-theta image: reflect the
+Euler comparison `Interl q (theta q)` through the reciprocal shift. -/
+theorem IsPFPolynomial.interl_polarTheta_self {N : ℕ} {q : ℝ[X]} (hq : IsPFPolynomial q)
+    (hqN : q.natDegree ≤ N) : Interl (polarTheta N q) q := by
+  have hr := hq.reciprocalShift hqN
+  have hrN : (RealRooted.reciprocalShift N q).natDegree ≤ N :=
+    Polynomial.natDegree_reflect_le.trans (max_le le_rfl hqN)
+  rw [polarTheta_eq_reciprocalShift_theta_reciprocalShift N q hqN]
+  simpa only [RealRooted.reciprocalShift, Polynomial.reflect_reflect] using
+    reciprocalShift_reverses_interl hr (theta_preserves_pf hr) hrN
+      ((natDegree_theta_le _).trans hrN)
+      (interl_mul_X_of_interl hr.derivative_interl_self hr.hasNonnegCoeffs.derivative
+        hr.hasNonnegCoeffs)
 
 end RealRooted

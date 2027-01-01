@@ -6,6 +6,7 @@ public import RealRooted.EulerOperator
 import RealRooted.OperatorMatrix.Directed
 import RealRooted.ReciprocalShift.ProperPosition
 import RealRooted.EulerOperator.Polar
+import RealRooted.EulerOperator.Polar.ProperPosition
 import RealRooted.Mathlib.Algebra.QuadraticDiscriminant
 
 /-!
@@ -98,19 +99,6 @@ theorem CouplingDiagonal.eval_linearMap_neg (p : CouplingDiagonal) (N : ℕ) (q 
     diagonalEval, derivativeWeight]
   ring
 
-/-- Reflection of the Euler comparison supplies the zero-aware polar comparison. -/
-private theorem polar_interl_self {N : ℕ} {q : ℝ[X]} (hq : IsPFPolynomial q)
-    (hqN : q.natDegree ≤ N) : Interl (polarTheta N q) q := by
-  have hr : IsPFPolynomial (reciprocalShift N q) := hq.reciprocalShift hqN
-  have hrN : (reciprocalShift N q).natDegree ≤ N :=
-    natDegree_reflect_le.trans (max_le le_rfl hqN)
-  have h := reciprocalShift_reverses_interl hr (theta_preserves_pf hr) hrN
-    ((natDegree_theta_le _).trans hrN) hr.interl_theta
-  change Interl (reciprocalShift N (theta (reciprocalShift N q)))
-    (reciprocalShift N (reciprocalShift N q)) at h
-  rw [← polarTheta_eq_reciprocalShift_theta_reciprocalShift N q hqN] at h
-  simpa only [reciprocalShift, reflect_reflect] using h
-
 /-- A nonnegative coupling diagonal lies between its input and its `X` multiple in directed
 proper position. Neither comparison requires a nonzero derivative weight. -/
 theorem CouplingDiagonal.interl_linearMap {p : CouplingDiagonal} (hp : p.Nonneg)
@@ -118,7 +106,7 @@ theorem CouplingDiagonal.interl_linearMap {p : CouplingDiagonal} (hp : p.Nonneg)
     Interl q (p.linearMap N q) ∧ Interl (p.linearMap N q) (X * q) := by
   have hpolar := polarTheta_preserves_pf hq hqN
   have hqp : Interl q (X * polarTheta N q) :=
-    (interl_iff_interl_X_mul hpolar hq).mp (polar_interl_self hq hqN)
+    (interl_iff_interl_X_mul hpolar hq).mp (hq.interl_polarTheta_self hqN)
   have hqX : Interl q (X * q) := (interl_iff_interl_X_mul hq hq).mp hq.interl_self
   have h₁ := hasNonnegCoeffs_C_mul hp.1 hq.hasNonnegCoeffs
   have h₂ := hasNonnegCoeffs_C_mul hp.2.1 (theta_preserves_pf hq).hasNonnegCoeffs
@@ -139,7 +127,7 @@ theorem CouplingDiagonal.interl_linearMap {p : CouplingDiagonal} (hp : p.Nonneg)
           (hqX.C_mul_left_of_nonneg hp.1)
           (hq.interl_theta_X_mul.C_mul_left_of_nonneg hp.2.1) h₁ h₂)
         (hq.X_mul.interl_self.C_mul_left_of_nonneg hp.2.2.1) (h₁.add h₂) h₃)
-      ((polar_interl_self hq hqN).mul_X_both.C_mul_left_of_nonneg hp.2.2.2)
+      ((hq.interl_polarTheta_self hqN).mul_X_both.C_mul_left_of_nonneg hp.2.2.2)
       ((h₁.add h₂).add h₃) h₄
 
 /-- Every nonnegative coupling diagonal preserves PF polynomials through its cap. -/
