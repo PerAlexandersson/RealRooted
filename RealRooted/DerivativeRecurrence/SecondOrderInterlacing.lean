@@ -215,12 +215,9 @@ theorem isSturmSeq_affine_lag_second_order_derivative_of_nonneg_lag
       (C a * X + C (-a) * X ^ 2) * (P (n + 1)).derivative +
         (C 1 + C ((a + 1) + a * (n : ℝ)) * X) * P (n + 1) +
         (C c * X) * P n) (n : ℕ) :
-    IsSturmSeq ((List.range (n + 1)).reverse.map P) := by
-  induction n with
-  | zero => simp [IsSturmSeq]
-  | succ n ih =>
-      have hinter := (affine_lag_second_order_derivative_certificate_of_nonneg_lag
-        P a c ha hc h0 h1 hrec n).interlaces_succ
-      simpa [IsSturmSeq, List.range_succ] using And.intro hinter ih
+    IsSturmSeq ((List.range (n + 1)).reverse.map P) :=
+  isSturmSeq_reverse_range_map (fun n ↦
+    (affine_lag_second_order_derivative_certificate_of_nonneg_lag
+      P a c ha hc h0 h1 hrec n).interlaces_succ) n
 
 end RealRooted

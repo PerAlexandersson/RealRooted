@@ -1,7 +1,8 @@
 module
 
 import RealRooted.DerivativeProduct.DiamondPairs
-import RealRooted.DerivativeProduct.DiamondEndpoints
+import RealRooted.DerivativeProduct.BetaPairs
+import RealRooted.DerivativeProduct.BetaDegree
 public import RealRooted.Basic.ProperPosition
 public import RealRooted.Basic.Coefficients
 public import RealRooted.RootLocation.Basic
@@ -16,7 +17,10 @@ import Mathlib.Tactic
 /-!
 # Finite diamond products and root counts
 
-The two-pair theorem iterates over finite products and powers. Simultaneously moving one
+The generalized diamond product `betaProductList β` of a finite list preserves interval
+roots, positive leading coefficients and degrees, and for `0 < β ≤ 1` the two-pair theorem
+iterates over finite products (issue #2369, Theorem 3). The diamond product is the case
+`β = 1`; the two-pair theorem also iterates over diamond powers. Simultaneously moving one
 root to zero in each factor gives the finite root-count bound of issue #2368, Theorem 4.
 -/
 
@@ -31,48 +35,99 @@ noncomputable def diamondProductList : List ℝ[X] → ℝ[X]
   | [] => 1
   | f :: fs => betaProduct 1 f (diamondProductList fs)
 
+/-- The generalized diamond product of a finite list, with empty product one. -/
+noncomputable def betaProductList (β : ℝ) : List ℝ[X] → ℝ[X]
+  | [] => 1
+  | f :: fs => betaProduct β f (betaProductList β fs)
+
+/-- Finite generalized diamond products of interval kernels remain interval-rooted. -/
+theorem isRealRootedIn_betaProductList {β : ℝ} (hβ : 0 < β) {fs : List ℝ[X]}
+    (hf : ∀ f ∈ fs, IsRealRootedIn (Icc (-1 : ℝ) 0) f) :
+    IsRealRootedIn (Icc (-1 : ℝ) 0) (betaProductList β fs) := by
+  induction fs with
+  | nil => exact IsRealRootedIn.one
+  | cons f fs ih =>
+    exact betaProduct_isRealRootedIn_Icc hβ (hf f (by simp))
+      (ih (fun g hg => hf g (List.mem_cons_of_mem _ hg)))
+
+/-- Positive leading coefficients are preserved in finite generalized diamond products. -/
+theorem hasPosLeadingCoeff_betaProductList {β : ℝ} (hβ : 0 < β) {fs : List ℝ[X]}
+    (hf : ∀ f ∈ fs, HasPosLeadingCoeff f) : HasPosLeadingCoeff (betaProductList β fs) := by
+  induction fs with
+  | nil => change 0 < (1 : ℝ[X]).leadingCoeff; norm_num
+  | cons f fs ih =>
+    exact (hf f (by simp)).betaProduct hβ
+      (ih (fun g hg => hf g (List.mem_cons_of_mem _ hg)))
+
+/-- A finite generalized diamond product of nonzero inputs is nonzero. -/
+theorem betaProductList_ne_zero {β : ℝ} (hβ : 0 < β) {fs : List ℝ[X]}
+    (hf : ∀ f ∈ fs, f ≠ 0) : betaProductList β fs ≠ 0 := by
+  induction fs with
+  | nil => exact one_ne_zero
+  | cons f fs ih =>
+    exact betaProduct_ne_zero hβ (hf f (by simp))
+      (ih (fun g hg => hf g (List.mem_cons_of_mem _ hg)))
+
+/-- Degrees add in finite generalized diamond products. -/
+theorem natDegree_betaProductList {β : ℝ} (hβ : 0 < β) {fs : List ℝ[X]}
+    (hf : ∀ f ∈ fs, f ≠ 0) : (betaProductList β fs).natDegree = (fs.map natDegree).sum := by
+  induction fs with
+  | nil => simp [betaProductList]
+  | cons f fs ih =>
+    have ht : ∀ g ∈ fs, g ≠ 0 := fun g hg => hf g (List.mem_cons_of_mem _ hg)
+    simp only [betaProductList,
+      natDegree_betaProduct hβ (hf f (by simp)) (betaProductList_ne_zero hβ ht),
+      List.map_cons, List.sum_cons, ih ht]
+
+/-- The two-pair theorem iterates over any finite number of factors for `0 < β ≤ 1`. -/
+theorem strictInterl_betaProductList {β : ℝ} (hβ : 0 < β) (hβ1 : β ≤ 1)
+    {fs hs : List ℝ[X]}
+    (hpair : List.Forall₂ (fun f h => StrictInterl f h ∧ f.natDegree = h.natDegree) fs hs)
+    (hf : ∀ f ∈ fs, IsRealRootedIn (Icc (-1 : ℝ) 0) f)
+    (hh : ∀ h ∈ hs, IsRealRootedIn (Icc (-1 : ℝ) 0) h)
+    (hfpos : ∀ f ∈ fs, HasPosLeadingCoeff f) (hhpos : ∀ h ∈ hs, HasPosLeadingCoeff h) :
+    StrictInterl (betaProductList β fs) (betaProductList β hs) := by
+  induction hpair with
+  | nil => exact StrictInterl.refl one_ne_zero Splits.one
+  | @cons f h fs hs hfh hpair ih =>
+    simp only [List.forall_mem_cons] at hf hh hfpos hhpos
+    refine hfh.1.betaProduct_of_two_pairs hβ hβ1 (ih hf.2 hh.2 hfpos.2 hhpos.2) hfh.2 ?_ hf.1 hh.1
+      (isRealRootedIn_betaProductList hβ hf.2) (isRealRootedIn_betaProductList hβ hh.2) hfpos.1
+      hhpos.1 (hasPosLeadingCoeff_betaProductList hβ hfpos.2)
+      (hasPosLeadingCoeff_betaProductList hβ hhpos.2)
+    rw [natDegree_betaProductList hβ fun g hg => (hf.2 g hg).ne_zero,
+      natDegree_betaProductList hβ fun g hg => (hh.2 g hg).ne_zero]
+    exact congrArg List.sum (List.forall₂_eq_eq_eq ▸ List.forall₂_map_left_iff.2
+      (List.forall₂_map_right_iff.2 (hpair.imp fun _ _ hp => hp.2)))
+
+/-- At parameter one, the finite generalized product is the finite diamond product. -/
+theorem betaProductList_one (fs : List ℝ[X]) : betaProductList 1 fs = diamondProductList fs := by
+  induction fs with
+  | nil => rfl
+  | cons f fs ih => simp only [betaProductList, diamondProductList, ih]
+
 /-- A finite diamond product of interval kernels is again an interval kernel. -/
 theorem isRealRootedIn_diamondProductList {fs : List ℝ[X]}
     (hf : ∀ f ∈ fs, IsRealRootedIn (Icc (-1 : ℝ) 0) f) :
     IsRealRootedIn (Icc (-1 : ℝ) 0) (diamondProductList fs) := by
-  induction fs with
-  | nil => exact IsRealRootedIn.one
-  | cons f fs ih =>
-    exact betaProduct_isRealRootedIn_Icc one_pos (hf f (by simp))
-      (ih (fun g hg => hf g (List.mem_cons_of_mem _ hg)))
+  simpa only [betaProductList_one] using isRealRootedIn_betaProductList one_pos hf
 
 /-- Positive leading coefficients are preserved by finite diamond products. -/
 theorem hasPosLeadingCoeff_diamondProductList {fs : List ℝ[X]}
     (hf : ∀ f ∈ fs, HasPosLeadingCoeff f) :
     HasPosLeadingCoeff (diamondProductList fs) := by
-  induction fs with
-  | nil =>
-    change 0 < (1 : ℝ[X]).leadingCoeff
-    norm_num
-  | cons f fs ih =>
-    exact (hf f (by simp)).betaProduct_one
-      (ih (fun g hg => hf g (List.mem_cons_of_mem _ hg)))
+  simpa only [betaProductList_one] using hasPosLeadingCoeff_betaProductList one_pos hf
 
 /-- A finite diamond product of nonzero polynomials is nonzero. -/
 theorem diamondProductList_ne_zero {fs : List ℝ[X]} (hf : ∀ f ∈ fs, f ≠ 0) :
     diamondProductList fs ≠ 0 := by
-  induction fs with
-  | nil => exact one_ne_zero
-  | cons f fs ih =>
-    exact betaProduct_one_ne_zero (hf f (by simp))
-      (ih (fun g hg => hf g (List.mem_cons_of_mem _ hg)))
+  simpa only [betaProductList_one] using betaProductList_ne_zero one_pos hf
 
 /-- Degrees add in a finite diamond product of nonzero polynomials. -/
 theorem natDegree_diamondProductList {fs : List ℝ[X]}
     (hf : ∀ f ∈ fs, f ≠ 0) :
     (diamondProductList fs).natDegree = (fs.map natDegree).sum := by
-  induction fs with
-  | nil => simp [diamondProductList]
-  | cons f fs ih =>
-    have ht : ∀ g ∈ fs, g ≠ 0 := fun g hg => hf g (List.mem_cons_of_mem _ hg)
-    have hne := diamondProductList_ne_zero ht
-    simp only [diamondProductList, natDegree_betaProduct_one (hf f (by simp)) hne,
-      List.map_cons, List.sum_cons, ih ht]
+  simpa only [betaProductList_one] using natDegree_betaProductList one_pos hf
 
 /-- Finite diamond products preserve equal-degree interlacing in every factor. -/
 theorem strictInterl_diamondProductList {fs hs : List ℝ[X]}
@@ -80,21 +135,9 @@ theorem strictInterl_diamondProductList {fs hs : List ℝ[X]}
     (hf : ∀ f ∈ fs, IsRealRootedIn (Icc (-1 : ℝ) 0) f ∧ HasPosLeadingCoeff f)
     (hh : ∀ h ∈ hs, IsRealRootedIn (Icc (-1 : ℝ) 0) h ∧ HasPosLeadingCoeff h) :
     StrictInterl (diamondProductList fs) (diamondProductList hs) := by
-  induction hpair with
-  | nil => exact StrictInterl.refl one_ne_zero Splits.one
-  | @cons f h fs hs hfh hpair ih =>
-    obtain ⟨hf0, hft⟩ := List.forall_mem_cons.1 hf
-    obtain ⟨hh0, hht⟩ := List.forall_mem_cons.1 hh
-    exact hfh.1.betaProduct_one_of_two_pairs (ih hft hht) hfh.2
-      (by rw [natDegree_diamondProductList fun g hg => (hft g hg).1.ne_zero,
-            natDegree_diamondProductList fun g hg => (hht g hg).1.ne_zero]
-          congr 1
-          rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-          exact hpair.imp fun _ _ hp => hp.2) hf0.1 hh0.1
-      (isRealRootedIn_diamondProductList fun g hg => (hft g hg).1)
-      (isRealRootedIn_diamondProductList fun g hg => (hht g hg).1) hf0.2 hh0.2
-      (hasPosLeadingCoeff_diamondProductList fun g hg => (hft g hg).2)
-      (hasPosLeadingCoeff_diamondProductList fun g hg => (hht g hg).2)
+  simpa only [betaProductList_one] using strictInterl_betaProductList one_pos le_rfl hpair
+    (fun f hf' => (hf f hf').1) (fun h hh' => (hh h hh').1) (fun f hf' => (hf f hf').2)
+    (fun h hh' => (hh h hh').2)
 
 /-- Every diamond power preserves equal-degree interval interlacing, including the zeroth
 power and constant kernels. -/

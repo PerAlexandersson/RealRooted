@@ -313,15 +313,14 @@ private theorem coeff_one_lower_bound_of_bernOp_iterate
   obtain ⟨e1, e2, e3⟩ := hs' y hy
   exact ⟨e1, e2, e3.trans (by rw [div_lt_one hn0, Nat.cast_sub (by lia)]; simp)⟩
 
-/-- The linear coefficients of the normalized eigen-expansions converge to that of `G_m`. -/
-private theorem tendsto_coeff_one_eigen_combo
+/-- The normalized eigen-expansions converge to `G_m` under every linear functional. -/
+theorem tendsto_linearMap_eigen_combo (φ : ℝ[X] →ₗ[ℝ] ℝ)
     (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) (a : ℕ → ℝ) (ham1 : a m = 1) :
-    Filter.Tendsto (fun r : ℕ => (∑ d ∈ Finset.Icc 2 m,
-      (a d * (mu n m / mu n d) ^ r) • eigPoly n d).coeff 1) Filter.atTop
-      (nhds ((eigPoly n m).coeff 1)) := by
+    Filter.Tendsto (fun r : ℕ => φ (∑ d ∈ Finset.Icc 2 m,
+      (a d * (mu n m / mu n d) ^ r) • eigPoly n d)) Filter.atTop (nhds (φ (eigPoly n m))) := by
   have key : ∀ d ∈ Finset.Icc 2 m, Filter.Tendsto
-      (fun r : ℕ => (a d * (mu n m / mu n d) ^ r) * (eigPoly n d).coeff 1) Filter.atTop
-      (nhds (if d = m then a d * (eigPoly n d).coeff 1 else 0)) := by
+      (fun r : ℕ => (a d * (mu n m / mu n d) ^ r) * φ (eigPoly n d)) Filter.atTop
+      (nhds (if d = m then a d * φ (eigPoly n d) else 0)) := by
     intro d hd
     obtain ⟨hd2, hdm⟩ := Finset.mem_Icc.1 hd
     rcases hdm.eq_or_lt with rfl | hd'
@@ -330,9 +329,9 @@ private theorem tendsto_coeff_one_eigen_combo
       have := ((tendsto_pow_atTop_nhds_zero_of_lt_one
         (div_nonneg (mu_pos n m hmn).le h0.le)
         ((div_lt_one h0).2 (mu_lt_of_lt n d m (by lia) hd' hmn))).const_mul (a d)).mul_const
-        ((eigPoly n d).coeff 1)
+        (φ (eigPoly n d))
       simpa [hd'.ne] using this
-  simpa [Finset.sum_ite_eq', ham1, hm, finsetSum_coeff] using tendsto_finsetSum _ key
+  simpa [Finset.sum_ite_eq', ham1, hm] using tendsto_finsetSum _ key
 
 /-- **Simple root at `0`.** The eigenpolynomial `G_m` (`2 ≤ m ≤ n`) has a simple zero at `0`:
 its linear coefficient does not vanish.  (Proved by a variation-diminishing argument.) -/
@@ -354,7 +353,9 @@ theorem eigPoly_coeff_one_ne_zero (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) :
   have hn : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by lia)
   apply abs_pos.mp
   refine lt_of_lt_of_le (show 0 < (1 / (n : ℝ)) ^ (m - 2) by positivity) ?_
-  apply ge_of_tendsto (tendsto_coeff_one_eigen_combo n m hm hmn a ham1).abs
+  have hlim := tendsto_linearMap_eigen_combo (lcoeff ℝ 1) n m hm hmn a ham1
+  simp only [lcoeff_apply] at hlim
+  apply ge_of_tendsto hlim.abs
   refine Filter.Eventually.of_forall fun r => ?_
   let P := ∑ d ∈ Finset.Icc 2 m, (a d * (mu n m / mu n d) ^ r) • eigPoly n d
   have hdeg (d : ℕ) (hd : d ∈ Finset.Icc 2 m) : (eigPoly n d).natDegree = d :=

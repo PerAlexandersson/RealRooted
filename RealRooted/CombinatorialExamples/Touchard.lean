@@ -123,18 +123,8 @@ def touchardPrefix : Nat → List ℝ[X]
     touchardPrefix (n + 1) = touchard (n + 1) :: touchardPrefix n := rfl
 
 theorem isSturmSeq_touchardPrefix :
-    ∀ n : Nat, IsSturmSeq (touchardPrefix n) := by
-  intro n
-  induction n with
-  | zero =>
-      simp [touchardPrefix, IsSturmSeq]
-  | succ n ih =>
-      cases n with
-      | zero =>
-          simpa [touchardPrefix, IsSturmSeq] using interlaces_touchard_zero_one
-      | succ k =>
-          simpa [touchardPrefix, IsSturmSeq] using
-            And.intro (interlaces_touchard_succ (k + 1)) ih
+    ∀ n : Nat, IsSturmSeq (touchardPrefix n) :=
+  isSturmSeq_of_interlaces_succ interlaces_touchard_succ rfl fun _ ↦ rfl
 
 /-- The Touchard polynomials are the colored set-partition polynomials with
 parameters `c = 0` and `m = 1`. -/

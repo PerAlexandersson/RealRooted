@@ -216,16 +216,8 @@ def narayanaPrefix : Nat → List ℝ[X]
     narayanaPrefix (n + 1) = narayana (n + 2) :: narayanaPrefix n := rfl
 
 /-- Sturm-sequence package for the original Narayana polynomials. -/
-theorem isSturmSeq_narayanaPrefix (n : Nat) : IsSturmSeq (narayanaPrefix n) := by
-  induction n with
-  | zero =>
-      simp [narayanaPrefix, IsSturmSeq]
-  | succ n ih =>
-      cases n with
-      | zero =>
-          simpa [narayanaPrefix, IsSturmSeq] using interlaces_narayana_succ 1 (by lia)
-      | succ n =>
-          simpa [narayanaPrefix, IsSturmSeq] using
-            And.intro (interlaces_narayana_succ (n + 2) (by lia)) ih
+theorem isSturmSeq_narayanaPrefix (n : Nat) : IsSturmSeq (narayanaPrefix n) :=
+  isSturmSeq_of_interlaces_succ (L := narayanaPrefix)
+    (fun n ↦ interlaces_narayana_succ (n + 1) n.succ_ne_zero) rfl (fun _ ↦ rfl) n
 
 end RealRooted

@@ -138,12 +138,8 @@ positive-index neighbors may share the root zero. -/
 theorem generalizedLaguerre_isSturmSeq (n : ℕ) {α : ℝ} (hα : -1 ≤ α) :
     IsSturmSeq
       ((List.range (n + 1)).reverse.map
-        (fun k => generalizedLaguerre k α)) := by
-  induction n with
-  | zero => simp [IsSturmSeq]
-  | succ n ih =>
-      have hinter := generalizedLaguerre_interlaces_succ n hα
-      simpa [IsSturmSeq, List.range_succ] using And.intro hinter ih
+        (fun k => generalizedLaguerre k α)) :=
+  isSturmSeq_reverse_range_map (fun k ↦ generalizedLaguerre_interlaces_succ k hα) n
 
 /-- The reversed finite prefix is, in particular, a generalized Sturm
 sequence. -/

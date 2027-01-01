@@ -109,8 +109,8 @@ private theorem exists_negative_root_list_of_endpoint_sign
       ((mem_roots hf_pos.ne_zero).mpr hrmax_root) hrmax_count
   have hF_rmax : F.eval rmax < 0 := by nlinarith [hsign rmax hrmax_root]
   have hrmax_neg : rmax < 0 := hf_neg rmax ((mem_roots hf_pos.ne_zero).mpr hrmax_root)
-  obtain ⟨u, hrmax_u, hu_zero, hu_root⟩ :=
-    MaWang.exists_isRoot_between_of_eval_mul_neg hrmax_neg (by nlinarith)
+  obtain ⟨u, ⟨hrmax_u, hu_zero⟩, hu_root⟩ :=
+    exists_isRoot_Ioo_of_eval_mul_neg hrmax_neg (by nlinarith)
   have hinner_lt_u : ∀ r ∈ inner, r < u := by
     intro r hr
     exact lt_of_le_of_lt

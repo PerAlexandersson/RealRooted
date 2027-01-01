@@ -305,37 +305,19 @@ theorem isRealRooted_reducedPeak (n : ℕ) :
         simp only [motzkinRow, natDegree_motzkin]
         lia
 
-private theorem generalized_prefix {P : ℕ → ℝ[X]}
-    (h : ∀ n, StrictInterl (P n) (P (n + 1))) (n : ℕ) :
-    IsGeneralizedSturmSeq ((List.range (n + 1)).reverse.map P) := by
-  induction n with
-  | zero => simp [IsGeneralizedSturmSeq]
-  | succ n ih =>
-      cases n with
-      | zero => simpa [List.range_succ, IsGeneralizedSturmSeq] using h 0
-      | succ n =>
-          simpa [List.range_succ, IsGeneralizedSturmSeq] using And.intro (h (n + 1)) ih
-
 /-- Every finite reversed prefix of the Abelian nesting family is a generalized Sturm sequence. -/
 theorem isGeneralizedSturmSeq_abelianNesting (n : ℕ) :
     IsGeneralizedSturmSeq ((List.range (n + 1)).reverse.map abelianNesting) :=
-  generalized_prefix strictInterl_abelianNesting_succ n
+  isGeneralizedSturmSeq_reverse_range_map strictInterl_abelianNesting_succ n
 
 /-- Every finite reversed prefix of the Abelian peak family is a generalized Sturm sequence. -/
 theorem isGeneralizedSturmSeq_abelianPeak (n : ℕ) :
     IsGeneralizedSturmSeq ((List.range (n + 1)).reverse.map abelianPeak) :=
-  generalized_prefix strictInterl_abelianPeak_succ n
+  isGeneralizedSturmSeq_reverse_range_map strictInterl_abelianPeak_succ n
 
 /-- Every finite reversed prefix of the 2-nested peak family is a Sturm sequence. -/
 theorem isSturmSeq_nestedPeak (n : ℕ) :
-    IsSturmSeq ((List.range (n + 1)).reverse.map nestedPeak) := by
-  induction n with
-  | zero => simp [IsSturmSeq]
-  | succ n ih =>
-      cases n with
-      | zero => simpa [List.range_succ, IsSturmSeq] using interlaces_nestedPeak_succ 0
-      | succ n =>
-          simpa [List.range_succ, IsSturmSeq] using
-            And.intro (interlaces_nestedPeak_succ (n + 1)) ih
+    IsSturmSeq ((List.range (n + 1)).reverse.map nestedPeak) :=
+  isSturmSeq_reverse_range_map interlaces_nestedPeak_succ n
 
 end RealRooted.UnitIntervalPeaks

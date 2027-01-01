@@ -6,8 +6,7 @@ public import RealRooted.BorceaBranden.Applications.UnivariatePoissonStar
 public import RealRooted.DerivativeProduct.Associative
 public import RealRooted.RootLocation.Basic
 import RealRooted.BorceaBranden.Applications.PoissonStarTransport
-import RealRooted.DerivativeProduct.DiamondInterlacing
-import RealRooted.DerivativeProduct.DiamondRecurrence
+import RealRooted.DerivativeProduct.BetaDegree
 
 /-!
 # Fixed-factor root monotonicity for Poisson and diamond products
@@ -41,13 +40,7 @@ No positivity or simplicity assumption on the source roots is required. -/
 theorem RootwiseLE.betaProduct_one {p f h : ℝ[X]} (hfh : RootwiseLE f h)
     (hp : IsRealRootedIn (Icc (-1 : ℝ) 0) p) (hf : f ≠ 0) (hh : h ≠ 0)
     (hfs : f.Splits) (hhs : h.Splits) :
-    RootwiseLE (betaProduct 1 p f) (betaProduct 1 p h) := by
-  apply hfh.map_of_degree hf hh hfs hhs rfl
-    (n := p.natDegree + f.natDegree)
-  · intro q hq hqd
-    rw [natDegree_betaProduct_one hp.ne_zero hq, hqd]
-  · intro q r _ _ hqr
-    exact hqr.betaProduct_one hp
-  · exact fun a q => betaProduct_C_mul_right 1 a p q
+    RootwiseLE (betaProduct 1 p f) (betaProduct 1 p h) :=
+  hfh.betaProduct one_pos hp hf hh hfs hhs
 
 end RealRooted

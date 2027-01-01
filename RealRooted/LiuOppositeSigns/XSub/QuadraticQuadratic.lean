@@ -185,8 +185,8 @@ private lemma splits_of_two_sign_changes_of_cubic {p : ℝ[X]} {a b c d : ℝ}
     (hab_sign : p.eval a * p.eval b < 0) (hcd_sign : p.eval c * p.eval d < 0)
     (hzero : p.eval 0 ≤ 0) (htop : Tendsto (fun x => p.eval x) atTop atTop) :
     p.Splits := by
-  obtain ⟨r₁, _, hr₁b, hr₁_root⟩ := exists_isRoot_between_of_eval_mul_neg hab hab_sign
-  obtain ⟨r₂, cr₂, hr₂d, hr₂_root⟩ := exists_isRoot_between_of_eval_mul_neg hcd hcd_sign
+  obtain ⟨r₁, ⟨_, hr₁b⟩, hr₁_root⟩ := exists_isRoot_Ioo_of_eval_mul_neg hab hab_sign
+  obtain ⟨r₂, ⟨cr₂, hr₂d⟩, hr₂_root⟩ := exists_isRoot_Ioo_of_eval_mul_neg hcd hcd_sign
   obtain ⟨rR, hrR_ge, hrR_root⟩ :=
     exists_isRoot_ge_of_eval_nonpos_of_tendsto_atTop_atTop hzero htop
   exact splits_of_three_ordered_roots_of_natDegree_le hp_ne hdeg

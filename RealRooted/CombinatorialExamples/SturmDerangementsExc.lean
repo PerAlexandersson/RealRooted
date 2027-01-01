@@ -421,17 +421,9 @@ def sturmDerangementsExcPrefix : Nat → List ℝ[X]
 /-- Every finite descending prefix of the nonzero derangement excedance sequence
 is a Sturm sequence. -/
 theorem isSturmSeq_sturmDerangementsExcPrefix :
-    ∀ n : Nat, IsSturmSeq (sturmDerangementsExcPrefix n) := by
-  intro n
-  induction n with
-  | zero =>
-      simp [sturmDerangementsExcPrefix, IsSturmSeq]
-  | succ n ih =>
-      cases n with
-      | zero =>
-          simp [sturmDerangementsExcPrefix, IsSturmSeq]
-      | succ n =>
-          simpa [sturmDerangementsExcPrefix, IsSturmSeq] using
-            And.intro (interlaces_sturmDerangementsExc_succ (n := n + 2) (by lia)) ih
+    ∀ n : Nat, IsSturmSeq (sturmDerangementsExcPrefix n)
+  | 0 => trivial
+  | n + 1 => isSturmSeq_of_interlaces_succ (L := fun n ↦ sturmDerangementsExcPrefix (n + 1))
+      (fun n ↦ interlaces_sturmDerangementsExc_succ (n := n + 2) (by lia)) rfl (fun _ ↦ rfl) n
 
 end RealRooted

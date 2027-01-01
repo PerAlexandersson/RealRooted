@@ -195,16 +195,9 @@ def sizePrefix (m k : ℕ) : ℕ → List ℝ[X]
 /-- Every fixed-rank finite prefix is a generalized Sturm sequence.
 The terminology allows equal consecutive degrees, as in Wang–Zhang. -/
 theorem sizePrefix_isGeneralizedSturmSeq {m k : ℕ} (hm : 0 < m) (hk : 0 < k) (r : ℕ) :
-    IsGeneralizedSturmSeq (sizePrefix m k r) := by
-  induction r with
-  | zero => trivial
-  | succ r ih =>
-    cases r with
-    | zero =>
-      exact ⟨polynomial_strictInterl_succ hm hk le_rfl, trivial⟩
-    | succ r =>
-      exact ⟨by simpa only [Nat.add_assoc] using
-        polynomial_strictInterl_succ hm hk (by lia : k ≤ k + (r + 1)), ih⟩
+    IsGeneralizedSturmSeq (sizePrefix m k r) :=
+  isGeneralizedSturmSeq_of_strictInterl_succ (L := sizePrefix m k)
+    (fun r ↦ polynomial_strictInterl_succ (n := k + r) hm hk (by lia)) rfl (fun _ ↦ rfl) r
 
 /-- The binomial core is a scalar multiple of the existing binary-run basis image. -/
 theorem binomialCore_eq_binaryRunPolynomial {n k : ℕ} (hk : 0 < k) (hkn : k ≤ n) :

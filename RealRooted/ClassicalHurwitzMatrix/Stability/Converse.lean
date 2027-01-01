@@ -88,7 +88,7 @@ theorem strictlyHurwitzStable_of_hurwitzLeadingPrincipal_det_pos
   let c := routhCoefficient odd even
   let q := routhReducedPolynomial c odd even
   have hreconstruct : oddEvenPolynomial odd even = p :=
-    oddEvenPolynomial_contract_divX_contract p
+    oddEvenPolynomial_oddPart_evenPart p
   have hevenZero : 0 < even.coeff 0 := by
     simpa [even, Polynomial.coeff_contract] using hconstant
   have hoddZero : 0 < odd.coeff 0 := by
@@ -132,7 +132,7 @@ theorem hurwitzLeadingPrincipal_det_pos_of_strictlyStable {p : ℝ[X]}
   · intro n hn
     simp [show n = 0 by lia]
   · obtain ⟨hodd, heven, hshape⟩ := h.canonicalParityData hlead hdegree
-    rw [← oddEvenPolynomial_contract_divX_contract p] at h ⊢
+    rw [← oddEvenPolynomial_oddPart_evenPart p] at h ⊢
     exact hurwitzLeadingPrincipal_oddEvenPolynomial_det_pos_of_strictlyStable h hodd heven hshape
 
 /-- The strict Routh--Hurwitz criterion in the constant-term-first matrix

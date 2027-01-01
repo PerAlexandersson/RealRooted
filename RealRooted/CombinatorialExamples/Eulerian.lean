@@ -183,18 +183,7 @@ def eulerianTildePrefix : Nat → List ℝ[X]
       eulerianTilde (n + 1) :: eulerianTildePrefix n := rfl
 
 theorem isSturmSeq_eulerianTildePrefix :
-    ∀ n : Nat, IsSturmSeq (eulerianTildePrefix n) := by
-  intro n
-  induction n with
-  | zero =>
-      simp [eulerianTildePrefix, IsSturmSeq]
-  | succ n ih =>
-      cases n with
-      | zero =>
-          simpa [eulerianTildePrefix, IsSturmSeq] using
-            interlaces_eulerianTilde_succ 0
-      | succ n =>
-          simpa [eulerianTildePrefix, IsSturmSeq] using
-            And.intro (interlaces_eulerianTilde_succ (n + 1)) ih
+    ∀ n : Nat, IsSturmSeq (eulerianTildePrefix n) :=
+  isSturmSeq_of_interlaces_succ interlaces_eulerianTilde_succ rfl fun _ ↦ rfl
 
 end RealRooted

@@ -170,18 +170,7 @@ def stirlingPermutationsPrefix : Nat → List ℝ[X]
       stirlingPermutations (n + 1) :: stirlingPermutationsPrefix n := rfl
 
 theorem isSturmSeq_stirlingPermutationsPrefix :
-    ∀ n : Nat, IsSturmSeq (stirlingPermutationsPrefix n) := by
-  intro n
-  induction n with
-  | zero =>
-      simp [stirlingPermutationsPrefix, IsSturmSeq]
-  | succ n ih =>
-      cases n with
-      | zero =>
-          simpa [stirlingPermutationsPrefix, IsSturmSeq] using
-            interlaces_stirlingPermutations_zero_one
-      | succ k =>
-          simpa [stirlingPermutationsPrefix, IsSturmSeq] using
-            And.intro (interlaces_stirlingPermutations_succ (k + 1)) ih
+    ∀ n : Nat, IsSturmSeq (stirlingPermutationsPrefix n) :=
+  isSturmSeq_of_interlaces_succ interlaces_stirlingPermutations_succ rfl fun _ ↦ rfl
 
 end RealRooted

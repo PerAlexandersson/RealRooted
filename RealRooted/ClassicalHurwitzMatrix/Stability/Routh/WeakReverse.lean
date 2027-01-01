@@ -32,7 +32,8 @@ private theorem routhApproxSource_eq (c : ℝ) (u : ℝ[X]) :
         (C c * Polynomial.contract 2 u +
           X * Polynomial.contract 2 u.divX) =
       X * u + C c * (Polynomial.contract 2 u).comp (X ^ 2) := by
-  have hu := oddEvenPolynomial_contract_divX_contract u
+  have hu : oddEvenPolynomial (Polynomial.contract 2 u.divX) (Polynomial.contract 2 u) = u :=
+    oddEvenPolynomial_oddPart_evenPart u
   unfold oddEvenPolynomial at hu ⊢
   simp only [Polynomial.add_comp, Polynomial.mul_comp, Polynomial.C_comp,
     Polynomial.X_comp]
@@ -60,10 +61,10 @@ private theorem routhApproxSource_degree_leadingCoeff (c : ℝ) {u : ℝ[X]}
 private theorem eval_complexify_contract_two (u : ℝ[X]) (z : ℂ) :
     (complexify (Polynomial.contract 2 u)).eval (z ^ 2) =
       ((complexify u).eval z + (complexify u).eval (-z)) / 2 := by
-  have hpos := congrArg (fun p : ℝ[X] => (complexify p).eval z)
-    (oddEvenPolynomial_contract_divX_contract u)
-  have hneg := congrArg (fun p : ℝ[X] => (complexify p).eval (-z))
-    (oddEvenPolynomial_contract_divX_contract u)
+  have hu : oddEvenPolynomial (Polynomial.contract 2 u.divX) (Polynomial.contract 2 u) = u :=
+    oddEvenPolynomial_oddPart_evenPart u
+  have hpos := congrArg (fun p : ℝ[X] => (complexify p).eval z) hu
+  have hneg := congrArg (fun p : ℝ[X] => (complexify p).eval (-z)) hu
   simp only [eval_complexify_oddEvenPolynomial] at hpos hneg
   simp only [neg_sq, neg_mul] at hneg
   linear_combination (hpos + hneg) / 2
@@ -76,8 +77,9 @@ private theorem eval_complexify_routhApproxSource (c : ℝ) (u : ℝ[X])
       z * (complexify u).eval z +
         (c / 2 : ℂ) * ((complexify u).eval z + (complexify u).eval (-z)) := by
   have hcontract := eval_complexify_contract_two u z
-  have hu := congrArg (fun p : ℝ[X] => (complexify p).eval z)
-    (oddEvenPolynomial_contract_divX_contract u)
+  have hu₀ : oddEvenPolynomial (Polynomial.contract 2 u.divX) (Polynomial.contract 2 u) = u :=
+    oddEvenPolynomial_oddPart_evenPart u
+  have hu := congrArg (fun p : ℝ[X] => (complexify p).eval z) hu₀
   simp only [eval_complexify_oddEvenPolynomial] at hu
   rw [eval_complexify_oddEvenPolynomial]
   simp only [complexify, Polynomial.map_add, Polynomial.map_mul, map_C, map_X, eval_add, eval_mul,
@@ -110,7 +112,7 @@ private theorem routhApprox_stability_degree_leadingCoeff {q : ℝ[X]} {c : ℝ}
     simp [Polynomial.coeff_divX]
   have hreduced (k : ℕ) : routhReducedPolynomial c (oe k) (ee k) = qe k := by
     rw [routhReducedPolynomial, hred]
-    exact oddEvenPolynomial_contract_divX_contract (qe k)
+    exact oddEvenPolynomial_oddPart_evenPart (qe k)
   refine ⟨fun k ↦ ?_, fun k ↦ ?_⟩
   · obtain ⟨hrelead, hoelead, hshape⟩ := (hqestable k).canonicalParityData
       (hqlead.comp_X_add_C (ε k)) (by rw [hqedegree]; exact hqdegree)

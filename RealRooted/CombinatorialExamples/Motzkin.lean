@@ -305,18 +305,8 @@ def motzkinPrefix : Nat → List ℝ[X]
     motzkinPrefix (n + 1) = motzkin (n + 1) :: motzkinPrefix n := rfl
 
 theorem isGeneralizedSturmSeq_motzkinPrefix :
-    ∀ n : Nat, IsGeneralizedSturmSeq (motzkinPrefix n) := by
-  intro n
-  induction n with
-  | zero =>
-      simp [motzkinPrefix, IsGeneralizedSturmSeq]
-  | succ n ih =>
-      cases n with
-      | zero =>
-          simpa [motzkinPrefix, IsGeneralizedSturmSeq] using strictInterl_motzkin_zero_one
-      | succ n =>
-          simpa [motzkinPrefix, IsGeneralizedSturmSeq] using
-            And.intro (strictInterl_motzkin_succ (n + 1)) ih
+    ∀ n : Nat, IsGeneralizedSturmSeq (motzkinPrefix n) :=
+  isGeneralizedSturmSeq_of_strictInterl_succ strictInterl_motzkin_succ rfl fun _ ↦ rfl
 
 end
 end RealRooted

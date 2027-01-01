@@ -2,6 +2,7 @@ module
 
 import RealRooted.DerivativeProduct.BetaRootSums
 import RealRooted.DerivativeProduct.Diamond
+import RealRooted.DerivativeProduct.BetaDegree
 public import RealRooted.Transforms.BrandenE.Inverse
 public import RealRooted.DerivativeProduct.ProductPower
 public import RealRooted.RootLocation.Basic
@@ -41,16 +42,12 @@ theorem leadingCoeff_brandenE {p : ℝ[X]} (hp : p ≠ 0) :
 /-- A diamond product of nonzero polynomials is nonzero, without root hypotheses. -/
 theorem betaProduct_one_ne_zero {f g : ℝ[X]} (hf : f ≠ 0) (hg : g ≠ 0) :
     betaProduct 1 f g ≠ 0 :=
-  derivProduct_ne_zero natDegree_X_mul_X_add_one_le
-    (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-    (betaCoeff_zero 1) (betaCoeff_nonneg one_pos) hf hg
+  betaProduct_ne_zero one_pos hf hg
 
 /-- The degree of a nonzero diamond product is the sum of the input degrees. -/
 theorem natDegree_betaProduct_one {f g : ℝ[X]} (hf : f ≠ 0) (hg : g ≠ 0) :
     (betaProduct 1 f g).natDegree = f.natDegree + g.natDegree :=
-  natDegree_derivProduct natDegree_X_mul_X_add_one_le
-    (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-    (betaCoeff_zero 1) (betaCoeff_nonneg one_pos) hf hg
+  natDegree_betaProduct one_pos hf hg
 
 /-- Left diamond multiplication by a nonzero kernel is injective. -/
 theorem betaProduct_one_injective {g : ℝ[X]} (hg : g ≠ 0) :

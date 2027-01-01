@@ -260,20 +260,8 @@ def singletonFreeSetPartitionsPrefix : Nat → List ℝ[X]
       singletonFreeSetPartitions (n + 3) :: singletonFreeSetPartitionsPrefix n := rfl
 
 theorem isGeneralizedSturmSeq_singletonFreeSetPartitionsPrefix :
-    ∀ n : Nat, IsGeneralizedSturmSeq (singletonFreeSetPartitionsPrefix n) := by
-  intro n
-  induction n with
-  | zero =>
-      simp [singletonFreeSetPartitionsPrefix, IsGeneralizedSturmSeq]
-  | succ n ih =>
-      cases n with
-      | zero =>
-          simp [singletonFreeSetPartitionsPrefix, IsGeneralizedSturmSeq,
-            strictInterl_singletonFreeSetPartitions_two_three]
-      | succ n =>
-          simpa [singletonFreeSetPartitionsPrefix, IsGeneralizedSturmSeq] using
-            And.intro
-              (strictInterl_singletonFreeSetPartitions_succ (n := n + 3) (by lia))
-              ih
+    ∀ n : Nat, IsGeneralizedSturmSeq (singletonFreeSetPartitionsPrefix n) :=
+  isGeneralizedSturmSeq_of_strictInterl_succ
+    (fun n ↦ strictInterl_singletonFreeSetPartitions_succ (n + 2) (by lia)) rfl fun _ ↦ rfl
 
 end RealRooted

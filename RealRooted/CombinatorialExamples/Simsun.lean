@@ -172,17 +172,7 @@ def simsunPrefix : Nat → List ℝ[X]
     simsunPrefix (n + 1) = simsun (n + 1) :: simsunPrefix n := rfl
 
 theorem isGeneralizedSturmSeq_simsunPrefix :
-    ∀ n : Nat, IsGeneralizedSturmSeq (simsunPrefix n) := by
-  intro n
-  induction n with
-  | zero =>
-      simp [simsunPrefix, IsGeneralizedSturmSeq]
-  | succ n ih =>
-      cases n with
-      | zero =>
-          simpa [simsunPrefix, IsGeneralizedSturmSeq] using interlaces_simsun_zero_one
-      | succ n =>
-          simpa [simsunPrefix, IsGeneralizedSturmSeq] using
-            And.intro (strictInterl_simsun_succ (n + 1)) ih
+    ∀ n : Nat, IsGeneralizedSturmSeq (simsunPrefix n) :=
+  isGeneralizedSturmSeq_of_strictInterl_succ strictInterl_simsun_succ rfl fun _ ↦ rfl
 
 end RealRooted

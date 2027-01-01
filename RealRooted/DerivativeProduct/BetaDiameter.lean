@@ -34,12 +34,6 @@ open Polynomial Set
 
 namespace RealRooted
 
-/-- At parameter one, the finite generalized product is the finite diamond product. -/
-theorem betaProductList_one (fs : List ℝ[X]) : betaProductList 1 fs = diamondProductList fs := by
-  induction fs with
-  | nil => rfl
-  | cons f fs ih => simp only [betaProductList, diamondProductList, ih]
-
 private theorem rootwiseLE_of_separated_roots {f g : ℝ[X]}
     (hc : f.roots.card = g.roots.card)
     (h : ∀ x ∈ f.roots, ∀ y ∈ g.roots, x ≤ y) : RootwiseLE f g := by

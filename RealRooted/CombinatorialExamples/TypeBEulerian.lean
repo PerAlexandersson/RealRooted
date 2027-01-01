@@ -168,18 +168,8 @@ def typeBEulerianPrefix : Nat → List ℝ[X]
   | n + 1 => typeBEulerian (n + 1) :: typeBEulerianPrefix n
 
 theorem isSturmSeq_typeBEulerianPrefix :
-    ∀ n : Nat, IsSturmSeq (typeBEulerianPrefix n) := by
-  intro n
-  induction n with
-  | zero =>
-      simp [typeBEulerianPrefix, IsSturmSeq]
-  | succ n ih =>
-      cases n with
-      | zero =>
-          simpa [typeBEulerianPrefix, IsSturmSeq] using interlaces_typeBEulerian_zero_one
-      | succ k =>
-          simpa [typeBEulerianPrefix, IsSturmSeq] using
-            And.intro (interlaces_typeBEulerian_succ (k + 1)) ih
+    ∀ n : Nat, IsSturmSeq (typeBEulerianPrefix n) :=
+  isSturmSeq_of_interlaces_succ interlaces_typeBEulerian_succ rfl fun _ ↦ rfl
 
 /-- The type `B` Eulerian polynomials are the generalized Eulerian
 polynomials at parameter two. -/

@@ -48,7 +48,7 @@ theorem strictInterl_betaProduct_one_affine_mul_X_mul {u v : ℝ[X]} {a b : ℝ}
     (hupos : HasPosLeadingCoeff u) (hvpos : HasPosLeadingCoeff v)
     (ha : a ∈ Icc (0 : ℝ) 1) (hb : b ∈ Icc (0 : ℝ) 1) :
     StrictInterl (betaProduct 1 ((X + C a) * u) ((X + C b) * v))
-      (betaProduct 1 (X * u) (X * v)) := by
-  exact strictInterl_betaProduct_affine_mul_X_mul zero_lt_one le_rfl hu hv hupos hvpos ha hb
+      (betaProduct 1 (X * u) (X * v)) :=
+  strictInterl_betaProduct_affine_mul_X_mul zero_lt_one le_rfl hu hv hupos hvpos ha hb
 
 end RealRooted

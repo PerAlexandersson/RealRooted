@@ -42,7 +42,7 @@ theorem isHurwitzStable_of_classicalHurwitzMatrix_isTotallyNonneg_of_coeff_one_e
   intro z hz hroot
   have hqroot : (complexify q).IsRoot (z ^ 2) := by
     rw [← show oddEvenPolynomial 0 q = p by
-      simpa [q, hoddContract] using oddEvenPolynomial_contract_divX_contract p] at hroot
+      rw [← hoddContract]; exact oddEvenPolynomial_oddPart_evenPart p] at hroot
     simpa [Polynomial.IsRoot] using hroot
   obtain ⟨r, hr⟩ : z ^ 2 ∈ Complex.ofRealHom.range :=
     hqASW.1.mem_range_of_isRoot hqne hqroot

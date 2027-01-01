@@ -104,7 +104,7 @@ theorem hurwitz_isTotallyNonneg_of_strictlyStable {p : ℝ[X]}
   · rw [Polynomial.eq_C_of_natDegree_eq_zero hdegree] at hlead ⊢
     exact hurwitz_C_isTotallyNonneg _ (by simpa using hlead.le)
   · obtain ⟨hodd, heven, hshape⟩ := h.canonicalParityData hlead hdegree
-    rw [← oddEvenPolynomial_contract_divX_contract p] at h ⊢
+    rw [← oddEvenPolynomial_oddPart_evenPart p] at h ⊢
     exact hurwitz_oddEvenPolynomial_isTotallyNonneg_of_strictlyStable h hodd heven hshape
 
 end Matrix

@@ -335,12 +335,8 @@ theorem exists_last_comparison_root
     (_hrs_eq : r ∈ q.roots) (_hr_last : ∀ x ∈ q.roots, x ≤ r)
     (hr_neg : r < 0) (hzero : 0 < (generalComparison κ a b v q).eval 0)
     (hneg : (generalComparison κ a b v q).eval r < 0) :
-    ∃ σ, r < σ ∧ σ < 0 ∧ (generalComparison κ a b v q).IsRoot σ := by
-  obtain ⟨σ, hleft, hright, hroot⟩ :=
-    MaWang.exists_isRoot_between_of_eval_mul_neg
-      (p := generalComparison κ a b v q) (a := r) (b := 0) (by linarith)
-      (mul_neg_of_neg_of_pos hneg hzero)
-  exact ⟨σ, hleft, hright, hroot⟩
+    ∃ σ, r < σ ∧ σ < 0 ∧ (generalComparison κ a b v q).IsRoot σ :=
+  MaWang.exists_isRoot_between_of_eval_mul_neg hr_neg (mul_neg_of_neg_of_pos hneg hzero)
 
 private theorem listInterlaces_append_endpoint
     {ss rs : List ℝ} {σ : ℝ}

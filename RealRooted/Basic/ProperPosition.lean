@@ -427,6 +427,48 @@ lemma IsSturmSeq.toGeneralizedSturmSeq {ps : List ℝ[X]} (h : IsSturmSeq ps) :
     IsGeneralizedSturmSeq ps := by
   induction ps with grind [IsGeneralizedSturmSeq, eq_def, Interlaces.toStrictInterl]
 
+/-- If consecutive terms of `P` interlace, then the descending lists
+`L n = [P n, ..., P 0]`, given by `L 0 = [P 0]` and `L (n + 1) = P (n + 1) :: L n`,
+are Sturm sequences. -/
+theorem isSturmSeq_of_interlaces_succ {P : ℕ → ℝ[X]} {L : ℕ → List ℝ[X]}
+    (h : ∀ n, Interlaces (P n) (P (n + 1))) (h0 : L 0 = [P 0])
+    (hs : ∀ n, L (n + 1) = P (n + 1) :: L n) (n : ℕ) : IsSturmSeq (L n) := by
+  induction n with
+  | zero => rw [h0]; trivial
+  | succ n ih =>
+    rw [hs]
+    cases n with
+    | zero => rw [h0]; exact ⟨h 0, trivial⟩
+    | succ n => rw [hs] at ih ⊢; exact ⟨h (n + 1), ih⟩
+
+/-- The generalized Sturm version of `isSturmSeq_of_interlaces_succ`. -/
+theorem isGeneralizedSturmSeq_of_strictInterl_succ {P : ℕ → ℝ[X]} {L : ℕ → List ℝ[X]}
+    (h : ∀ n, StrictInterl (P n) (P (n + 1))) (h0 : L 0 = [P 0])
+    (hs : ∀ n, L (n + 1) = P (n + 1) :: L n) (n : ℕ) : IsGeneralizedSturmSeq (L n) := by
+  induction n with
+  | zero => rw [h0]; trivial
+  | succ n ih =>
+    rw [hs]
+    cases n with
+    | zero => rw [h0]; exact ⟨h 0, trivial⟩
+    | succ n => rw [hs] at ih ⊢; exact ⟨h (n + 1), ih⟩
+
+/-- Reversed finite prefixes of a sequence with interlacing consecutive terms are Sturm
+sequences. -/
+theorem isSturmSeq_reverse_range_map {P : ℕ → ℝ[X]}
+    (h : ∀ n, Interlaces (P n) (P (n + 1))) (n : ℕ) :
+    IsSturmSeq ((List.range (n + 1)).reverse.map P) :=
+  isSturmSeq_of_interlaces_succ (L := fun n ↦ (List.range (n + 1)).reverse.map P) h (by simp)
+    (fun _ ↦ by simp [List.range_succ]) n
+
+/-- Reversed finite prefixes of a sequence whose consecutive terms are in strict proper
+position are generalized Sturm sequences. -/
+theorem isGeneralizedSturmSeq_reverse_range_map {P : ℕ → ℝ[X]}
+    (h : ∀ n, StrictInterl (P n) (P (n + 1))) (n : ℕ) :
+    IsGeneralizedSturmSeq ((List.range (n + 1)).reverse.map P) :=
+  isGeneralizedSturmSeq_of_strictInterl_succ (L := fun n ↦ (List.range (n + 1)).reverse.map P) h
+    (by simp) (fun _ ↦ by simp [List.range_succ]) n
+
 -- ============================================================
 -- Basic lemmas
 -- ============================================================

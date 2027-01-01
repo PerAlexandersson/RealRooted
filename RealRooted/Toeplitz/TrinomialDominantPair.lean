@@ -6,8 +6,7 @@ public import Mathlib.Analysis.Complex.Norm
 import RealRooted.Toeplitz.TrinomialRoots
 import RealRooted.ConjugateProduct.DegreeGapRouche
 import RealRooted.Mathlib.Analysis.Complex.Polynomial.SchurCohn
-import TauCeti.Analysis.Complex.ContinuousLog.Rouche
-import TauCeti.Analysis.Complex.ZeroMultiplicity
+import RealRooted.RootContinuity
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Topology.Order.LeftRightNhds
 import Mathlib.Tactic.LinearCombination
@@ -126,13 +125,7 @@ theorem le_countP_roots_norm_le {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (hℓk : ℓ < 
     rw [roots_X_pow, Multiset.countP_nsmul, Multiset.countP_eq_card.2 (by simp [hr0]),
       Multiset.card_singleton, mul_one]
   have h1' : (q.roots.countP fun z => ‖z‖ < r) = ℓ := h1.trans hX
-  have hq0 : q ≠ 0 := fun h => hℓ (by
-    rw [h, roots_zero, Multiset.countP_zero] at h1'
-    exact h1'.symm)
-  have hzm (f : ℂ[X]) (hf : f ≠ 0) :
-      TauCeti.IsZeroMultiplicity (fun z => f.eval z) (fun z => f.roots.count z) := by
-    simpa only [count_roots] using TauCeti.isZeroMultiplicity_eval_rootMultiplicity hf
-  have h2 := (hzm p hp0).countP_dist_lt_eq_of_norm_sub_lt (hzm q hq0) (c := 0) (r := R)
+  have h2 := countP_roots_dist_lt_eq_of_norm_sub_lt (p := p) (q := q) (c := 0) hR0.le
     fun w hw => by
       have hwR : ‖w‖ = R := by simpa using hw
       have hdiff : q.eval w - p.eval w = b * δ * w ^ ℓ := by

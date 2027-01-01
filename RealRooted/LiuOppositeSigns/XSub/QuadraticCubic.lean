@@ -464,17 +464,17 @@ lemma xSubQuadraticCubicSplits_of_left_root_zero
         nlinarith [mul_pos hmu (mul_pos_of_neg_of_neg (sub_neg.2 had) (sub_neg.2 hae))]
       have hPd : 0 < P.eval d := by
         rw [hev]; nlinarith [mul_pos (mul_self_pos.2 hd0.ne) (sub_pos.2 had)]
-      obtain ⟨r, h1, h2, h3⟩ := exists_isRoot_between_of_eval_mul_neg (p := P) had
+      obtain ⟨r, ⟨h1, h2⟩, h3⟩ := exists_isRoot_Ioo_of_eval_mul_neg (p := P) had
         (mul_neg_of_neg_of_pos hPa hPd)
       exact ⟨r, by linarith, by linarith, h3⟩
     · have hPd : P.eval d < 0 := by
         rw [hev]; nlinarith [mul_pos (mul_self_pos.2 hd0.ne) (sub_pos.2 hda)]
       have hPa : 0 < P.eval a := by
         rw [hev]; nlinarith [mul_pos (mul_pos hmu (sub_pos.2 hda)) (sub_pos.2 hae)]
-      obtain ⟨r, h1, h2, h3⟩ := exists_isRoot_between_of_eval_mul_neg (p := P) hda
+      obtain ⟨r, ⟨h1, h2⟩, h3⟩ := exists_isRoot_Ioo_of_eval_mul_neg (p := P) hda
         (mul_neg_of_neg_of_pos hPd hPa)
       exact ⟨r, by linarith, by linarith, h3⟩
-  obtain ⟨r₂, h4, h5, h6⟩ := exists_isRoot_between_of_eval_mul_neg he0
+  obtain ⟨r₂, ⟨h4, h5⟩, h6⟩ := exists_isRoot_Ioo_of_eval_mul_neg he0
     (mul_neg_of_pos_of_neg hP_e hP_0)
   exact xSubQuadraticCubic_splits_of_two_ordered_roots_and_eval_neg
     hP_c hP_0 h1 (h2.trans h4) h5 h3 h6
