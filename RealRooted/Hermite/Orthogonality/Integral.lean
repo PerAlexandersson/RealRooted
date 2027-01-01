@@ -168,16 +168,9 @@ theorem hermiteGaussianFunctional_eq_smul_favardFunctional :
     hermiteGaussianFunctional =
       Real.sqrt (2 * Real.pi) •
         hermiteReal_satisfiesFavardRecurrence.functional := by
-  calc
-    hermiteGaussianFunctional =
-        hermiteGaussianFunctional 1 •
-          hermiteReal_satisfiesFavardRecurrence.functional :=
-      hermiteReal_satisfiesFavardRecurrence.linearMap_eq_smul_functional
-        hermiteGaussianFunctional
-        (fun _ hn => hermiteGaussianFunctional_hermiteReal hn)
-    _ = Real.sqrt (2 * Real.pi) •
-        hermiteReal_satisfiesFavardRecurrence.functional := by
-      rw [hermiteGaussianFunctional_one]
+  rw [← hermiteGaussianFunctional_one]
+  exact hermiteReal_satisfiesFavardRecurrence.linearMap_eq_smul_functional
+    hermiteGaussianFunctional fun _ hn ↦ hermiteGaussianFunctional_hermiteReal hn
 
 /-- The symmetric bilinear pairing induced by the unnormalized Gaussian
 functional. -/
@@ -237,17 +230,12 @@ theorem hermiteReal_integral_normSq (n : ℕ) :
 /-- The Gaussian integral of a nonzero polynomial square is positive. -/
 theorem hermiteGaussian_integral_mul_self_pos {p : ℝ[X]} (hp : p ≠ 0) :
     0 < ∫ x : ℝ, (p.eval x) ^ 2 * hermiteGaussianWeight x := by
-  rw [show
-    (∫ x : ℝ, (p.eval x) ^ 2 * hermiteGaussianWeight x) =
-      hermiteGaussianPairing p p by
-    rw [hermiteGaussianPairing_apply]
-    apply integral_congr_ae
-    filter_upwards with x
-    simp [hermiteGaussianIntegrand, pow_two]]
-  rw [hermiteGaussianPairing_apply_eq_favardPairing]
-  apply mul_pos
-  · exact Real.sqrt_pos.2 (mul_pos (by norm_num) Real.pi_pos)
-  · simpa [SatisfiesFavardRecurrence.pairing_apply] using
-      hermiteReal_favardFunctional_mul_self_pos hp
+  have h : (∫ x : ℝ, (p.eval x) ^ 2 * hermiteGaussianWeight x) =
+      hermiteGaussianPairing p p := by
+    simp [hermiteGaussianIntegrand, pow_two]
+  rw [h, hermiteGaussianPairing_apply_eq_favardPairing]
+  exact mul_pos (Real.sqrt_pos.2 (by positivity))
+    (by simpa [SatisfiesFavardRecurrence.pairing_apply] using
+      hermiteReal_favardFunctional_mul_self_pos hp)
 
 end RealRooted

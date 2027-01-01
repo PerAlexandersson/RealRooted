@@ -134,13 +134,10 @@ theorem insertionRow_splits_degree_raising {A q : PowerSeries ℝ} {a b : ℝ}
     (n : ℕ) (hrow : (insertionRow (affineBlockWeights A (PowerSeries.X ^ 2 * q)) n).Splits) :
     (insertionRow (affineBlockWeights A (PowerSeries.X ^ 2 *
       (PowerSeries.C a * q + PowerSeries.C (b / 2) * PowerSeries.X ^ 2 * q ^ 2))) n).Splits := by
-  have hB : PowerSeries.constantCoeff (PowerSeries.X ^ 2 * q) = 0 := by simp
   have hBnn (r : ℕ) : 0 ≤ PowerSeries.coeff r (PowerSeries.X ^ 2 * q) := by
     rw [PowerSeries.coeff_X_pow_mul']
-    split_ifs
-    · exact hq _
-    · exact le_rfl
-  have H := insertionRow_splits_quadratic_subst hA hB ha hb hAnn hBnn n hrow
+    exact ite_nonneg (hq _) le_rfl
+  have H := insertionRow_splits_quadratic_subst hA (by simp) ha hb hAnn hBnn n hrow
   convert H using 2; ring
 
 /-- Polynomial marked-block form of the degree-raising closure. In particular,

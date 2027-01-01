@@ -571,15 +571,11 @@ theorem hasTranslationLahEGF_nil :
 theorem hasTranslationLahEGF_translation (a : ℝ) :
     HasTranslationLahEGF
       (raySemigroupBasis a 0 1) 0 [(0, a)] := by
-  unfold HasTranslationLahEGF
-  rw [polynomialRowEGF_raySemigroupBasis_translation,
-    translationLahPrefactorSeries_cons,
-    translationLahPrefactorSeries_nil,
-    translationLahSubstitutionSeries_zero]
-  simp only [one_mul, PowerSeries.map_X]
-  rw [← PowerSeries.smul_eq_C_mul, ← PowerSeries.rescale_eq_subst,
-    ← PowerSeries.rescale_map]
-  rw [← PowerSeries.smul_eq_C_mul, ← PowerSeries.rescale_eq_subst]
+  simp only [HasTranslationLahEGF, polynomialRowEGF_raySemigroupBasis_translation,
+    translationLahPrefactorSeries_cons, translationLahPrefactorSeries_nil,
+    translationLahSubstitutionSeries_zero, one_mul, PowerSeries.map_X]
+  rw [← PowerSeries.smul_eq_C_mul, ← PowerSeries.rescale_eq_subst, ← PowerSeries.rescale_map,
+    ← PowerSeries.smul_eq_C_mul, ← PowerSeries.rescale_eq_subst]
   simpa [add_comm] using
     (PowerSeries.exp_mul_exp_eq_exp_add (C a) X).symm
 

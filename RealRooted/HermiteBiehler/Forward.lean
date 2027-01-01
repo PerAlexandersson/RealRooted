@@ -114,13 +114,8 @@ private theorem im_ratio_deg1_deg0 (f g : ℝ[X]) (z : ℂ) (hz : 0 < z.im)
   rw [eval_complexify_eq_prod hgs, eval_complexify_eq_prod hfs, hfr, hgr]
   simp only [Multiset.map_singleton, Multiset.prod_singleton, Multiset.map_zero,
     Multiset.prod_zero, mul_one]
-  have h_div : (g.leadingCoeff : ℂ) / ((f.leadingCoeff : ℂ) * (z - (s : ℂ)))
-      = ((g.leadingCoeff / f.leadingCoeff : ℝ) : ℂ) * (1 / (z - (s : ℂ))) := by
-    have : (f.leadingCoeff : ℂ) ≠ 0 := by simp [hlf.ne']
-    push_cast; field_simp
-  rw [h_div]
-  refine im_real_mul_nonpos _ _ ?_ (le_of_lt (inv_sub_real_im_neg s hz))
-  exact le_of_lt (div_pos hlg hlf)
+  rw [div_mul_eq_div_div, ← Complex.ofReal_div, div_eq_mul_one_div]
+  exact im_real_mul_nonpos _ _ (div_pos hlg hlf).le (inv_sub_real_im_neg s hz).le
 
 private theorem strictInterl_roots_deg1 (f g : ℝ[X]) (hpq : StrictInterl g f)
     (hd : f.natDegree = 1) :

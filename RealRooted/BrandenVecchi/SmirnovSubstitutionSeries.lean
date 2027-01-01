@@ -209,13 +209,9 @@ theorem hasSum_smirnovSubstitutionFixed [TopologicalSpace A]
     HasSum (smirnovSubstitutionFixed t weight)
       (smirnovSubstitutionSeries t weight) := by
   rw [PowerSeries.WithPiTopology.hasSum_iff_hasSum_coeff]
-  intro n
-  simpa using
-    (hasSum_sum_of_ne_finset_zero
-      (s := Finset.range (n + 1))
-      (fun k hk ↦
-        coeff_smirnovSubstitutionFixed_eq_zero_of_lt t weight hweight
-          (Nat.le_of_not_gt (by simpa using hk))))
+  exact fun n ↦ by
+    simpa using hasSum_sum_of_ne_finset_zero (s := Finset.range (n + 1)) fun k hk ↦
+      coeff_smirnovSubstitutionFixed_eq_zero_of_lt t weight hweight (by simpa using hk)
 
 /-- The coefficientwise total series agrees with the topological sum of its
 fixed-length pieces in the discrete coefficient topology. -/
