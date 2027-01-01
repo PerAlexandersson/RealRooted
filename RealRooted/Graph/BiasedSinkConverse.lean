@@ -59,15 +59,13 @@ private theorem frozenSinkWeight_outside (H : Finset V) (O : Orientation G) {v :
     (hv : v ∉ H) :
     biasedSinkWeight G (frozenOrientationLaw G H O) v =
       if v ∈ frozenOutsideSinks G H O then 1 else 0 := by
-  rw [biasedSinkWeight_eq_prod_ite]
   have heq (u : V) :
       (if h : G.Adj u v then (frozenOrientationLaw G H O).prob ⟨(u, v), h⟩ else 1) =
         if G.Adj u v → u ∉ H ∧ O.Directed u v then (1 : ℝ) else 0 := by
     by_cases hu : u ∈ H <;> by_cases hadj : G.Adj u v <;>
       by_cases hd : O.Directed u v <;> simp [frozenOrientationLaw, hv, hu, hadj, hd]
-  simp_rw [heq]
-  rw [Fintype.prod_boole]
-  simp only [frozenOutsideSinks, mem_filter, mem_univ, true_and, hv, not_false_eq_true, true_and]
+  simp only [biasedSinkWeight_eq_prod_ite, heq, Fintype.prod_boole, frozenOutsideSinks, mem_filter,
+    mem_univ, true_and, hv, not_false_eq_true]
 
 private theorem frozenOutsideSinks_disjoint (H : Finset V) (O : Orientation G) :
     Disjoint H (frozenOutsideSinks G H O) := by

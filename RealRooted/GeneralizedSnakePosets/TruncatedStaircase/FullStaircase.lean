@@ -435,11 +435,8 @@ theorem fullStaircaseReflectedPairRows_orderedSubsetPairFullStaircasePlacement
     (hAB : (A, B) ∈ Finset.orderedKSubsetPairs n k) :
     fullStaircaseReflectedPairRows n
       (orderedSubsetPairFullStaircasePlacement n (A, B)) = A := by
-  classical
-  rw [Finset.mem_orderedKSubsetPairs] at hAB
-  rcases hAB with ⟨_hA, hAcard, _hB, hBcard, _hle⟩
-  rw [fullStaircaseReflectedPairRows_eq_image_fst,
-    orderedSubsetPairFullStaircasePlacement]
+  obtain ⟨_, hAcard, _, hBcard, _⟩ := Finset.mem_orderedKSubsetPairs.mp hAB
+  rw [fullStaircaseReflectedPairRows_eq_image_fst, orderedSubsetPairFullStaircasePlacement]
   ext a
   simp only [Finset.mem_image, List.mem_toFinset]
   rw [← List.mem_map, List.map_fst_zip (by simp [hAcard, hBcard]), Finset.mem_sort]

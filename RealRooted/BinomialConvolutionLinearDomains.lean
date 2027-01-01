@@ -108,14 +108,10 @@ theorem forall_splits_iff {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 ≤ A) (J : Se
     (∀ p : ℝ[X], IsRealRootedIn J p →
       (derivProductPowMap (C A * X ^ 2 + C B * X + C D) (assocCoeff θ⁻¹ A) X p).Splits) ↔
       J ⊆ {r | 4 * θ * (A * r ^ 2 + B * r + D) ≤ B ^ 2 - 4 * A * D} := by
-  rcases hA.eq_or_lt with hA | hA
-  · subst A
-    by_cases hB : B = 0
-    · subst B
-      simpa only [map_zero, zero_mul, mul_zero, zero_add, sub_zero, zero_pow two_ne_zero] using
-        forall_splits_constant_iff (D := D) hθ J
-    · simpa only [map_zero, zero_mul, mul_zero, zero_add, sub_zero] using
-        forall_splits_linear_iff (D := D) hθ hB J
+  rcases hA.eq_or_lt with rfl | hA
+  · rcases eq_or_ne B 0 with rfl | hB
+    · simpa using forall_splits_constant_iff (D := D) hθ J
+    · simpa using forall_splits_linear_iff (D := D) hθ hB J
   · exact forall_splits_quadratic_iff hθ hA J
 
 /-- The exact general source domain with nonzero real-rooted outputs, written

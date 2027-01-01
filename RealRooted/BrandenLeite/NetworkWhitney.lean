@@ -44,10 +44,7 @@ theorem firstColumnRatio_networkMatrix
   unfold firstColumnRatio networkMatrix
   rw [networkPathSum_succ_zero]
   by_cases hzero : networkPathSum weights n 0 = 0
-  · have hweight : weights n 0 = 0 :=
-      networkPathSum_zero_implies_weight_zero_of_normalized weights hnormalized n hzero
-    rw [hweight, hzero]
-    simp
+  · simp [hzero, networkPathSum_zero_implies_weight_zero_of_normalized weights hnormalized n hzero]
   · exact mul_div_cancel_right₀ _ hzero
 
 /-- One Whitney reduction of a normalized literal-network path matrix is the

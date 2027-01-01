@@ -68,14 +68,11 @@ private theorem finiteFreeAdditiveConvolution_X_pow_right
     (d : ℕ) {p : ℝ[X]} (hpd : p.natDegree ≤ d) :
     finiteFreeAdditiveConvolution d p (X ^ d) = p := by
   rw [finiteFreeAdditiveConvolution_comm,
-    finiteFreeAdditiveConvolution_eq_sum_iterate_derivative d (X ^ d) hpd]
-  rw [Finset.sum_eq_single 0]
-  · have hfac : (d.factorial : ℝ) ≠ 0 := by positivity
-    simp [hfac]
+    finiteFreeAdditiveConvolution_eq_sum_iterate_derivative d (X ^ d) hpd,
+    Finset.sum_eq_single 0]
+  · simp [d.factorial_ne_zero]
   · intro i hi hi0
-    have hi_le : i ≤ d := by simpa using hi
-    have hne : d - i ≠ d := by lia
-    simp [coeff_X_pow, hne]
+    simp [coeff_X_pow, (Nat.sub_lt_self hi0.bot_lt (Finset.mem_range_succ_iff.mp hi)).ne]
   · simp
 
 private theorem finiteFreeAdditiveConvolution_pow_X_sub_C_right

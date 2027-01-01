@@ -374,16 +374,9 @@ lemma eval_neg_quadratic_nonpos_of_discrim_nonpos
 lemma eval_neg_expanded_quadratic_nonpos_of_discrim_nonpos
     {a b c r : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (hdisc : b ^ 2 ≤ 4 * c * a) :
     (C (-a) + C b * X + C (-c) * X ^ 2 : ℝ[X]).eval r ≤ 0 := by
-  have hdisc' : (-b) ^ 2 ≤ 4 * c * a := by linarith
-  have htail : (-(C c * X ^ 2 + C (-b) * X + C a) : ℝ[X]).eval r ≤ 0 :=
-    eval_neg_quadratic_nonpos_of_discrim_nonpos hc ha hdisc'
-  simpa [
-    Polynomial.eval_add,
-    Polynomial.eval_mul,
-    Polynomial.eval_pow,
-    Polynomial.eval_neg,
-    Polynomial.eval_C,
-    Polynomial.eval_X] using htail
+  have htail := eval_neg_quadratic_nonpos_of_discrim_nonpos (b := -b) (r := r) hc ha
+    (by linarith)
+  simpa using htail
 
 lemma eval_quadratic_nonpos_of_nonpos_of_nonpos_of_discrim_nonpos
     {a b c r : ℝ} (ha : a ≤ 0) (hc : c ≤ 0) (hdisc : b ^ 2 ≤ 4 * a * c) :
