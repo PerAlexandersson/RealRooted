@@ -33,20 +33,7 @@ lemma tendsto_eval_eigen_combo (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n)
     Filter.Tendsto (fun r : ℕ => (∑ d ∈ Finset.Icc 2 m,
       (a d * (mu n m / mu n d) ^ r) • eigPoly n d).eval y) Filter.atTop
       (nhds ((eigPoly n m).eval y)) := by
-  have key : ∀ d ∈ Finset.Icc 2 m, Filter.Tendsto
-      (fun r : ℕ => (a d * (mu n m / mu n d) ^ r) * (eigPoly n d).eval y) Filter.atTop
-      (nhds (if d = m then a d * (eigPoly n d).eval y else 0)) := by
-    intro d hd
-    obtain ⟨hd2, hdm⟩ := Finset.mem_Icc.1 hd
-    rcases hdm.eq_or_lt with rfl | hd'
-    · simp [(mu_pos n d hmn).ne']
-    · have h0 := mu_pos n d (by lia)
-      have := ((tendsto_pow_atTop_nhds_zero_of_lt_one
-        (div_nonneg (mu_pos n m hmn).le h0.le)
-        ((div_lt_one h0).2 (mu_lt_of_lt n d m (by lia) hd' hmn))).const_mul (a d)).mul_const
-        ((eigPoly n d).eval y)
-      simpa [hd'.ne] using this
-  simpa [Finset.sum_ite_eq', ham1, hm, eval_finsetSum] using tendsto_finsetSum _ key
+  simpa only [leval_apply] using tendsto_linearMap_eigen_combo (leval y) n m hm hmn a ham1
 
 /-- Every monic preimage with the Bernstein root bound factors over the prescribed interval. -/
 private theorem bernOp_preimage_factorization

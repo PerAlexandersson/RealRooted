@@ -90,6 +90,44 @@ lemma interlaces_reverse_of_roots_neg {g f : ℝ[X]} (h : Interlaces g f)
     · exact hg t (by rw [← hgsr]; exact ht)
     · exact hf t (by rw [← hfr]; exact ht)
 
+/-- One step of `eq_reflect_of_secondOrderDerivativeRecurrence`: for `r` of degree at most `N`,
+the operator `A₂ D² + A₁ D + A₀` (with `A i` of degree at most `i + 1`) applied to
+`reflect N r` is the reflection at `N + 1` of the reflected operator applied to `r`. -/
+theorem reflect_secondOrderDerivative_step {A₂ A₁ A₀ r : ℝ[X]} {N : ℕ}
+    (hA₂ : A₂.natDegree ≤ 3) (hA₁ : A₁.natDegree ≤ 2) (hA₀ : A₀.natDegree ≤ 1)
+    (hr : r.natDegree ≤ N) :
+    A₂ * derivative (derivative (reflect N r)) + A₁ * derivative (reflect N r) +
+        A₀ * reflect N r =
+      reflect (N + 1) (X ^ 2 * reflect 3 A₂ * derivative (derivative r) +
+        -(X * (C (2 * (N : ℝ) - 2) * reflect 3 A₂ + reflect 2 A₁)) * derivative r +
+        (C ((N : ℝ) * ((N : ℝ) - 1)) * reflect 3 A₂ + C (N : ℝ) * reflect 2 A₁ +
+          reflect 1 A₀) * r) := by
+  have hθ := natDegree_X_mul_C_mul_sub_X_mul_derivative_le hr
+  have hθθ := natDegree_X_mul_C_mul_sub_X_mul_derivative_le hθ
+  have e1 : X * (C (N : ℝ) * r - X * derivative r) =
+      X ^ 1 * (C (N : ℝ) * r - X * derivative r) := by ring
+  have e2 : X * (C (N : ℝ) * (X * (C (N : ℝ) * r - X * derivative r)) -
+      X * derivative (X * (C (N : ℝ) * r - X * derivative r))) =
+      X ^ 2 * (C ((N : ℝ) * ((N : ℝ) - 1)) * r - C (2 * (N : ℝ) - 2) * X * derivative r +
+        X ^ 2 * derivative (derivative r)) := by
+    simp only [derivative_mul, derivative_X, derivative_C, derivative_sub, C_mul, C_sub,
+      C_ofNat, C_1]
+    ring
+  rw [derivative_reflect r hr, derivative_reflect _ hθ,
+    mul_reflect_eq_reflect_mul (k := 3) hA₂ hθθ, mul_reflect_eq_reflect_mul (k := 2) hA₁ hθ,
+    mul_reflect_eq_reflect_mul (k := 1) hA₀ hr, e2, e1,
+    show 3 + N = (N + 1) + 2 by lia, show 2 + N = (N + 1) + 1 by lia, add_comm 1 N,
+    reflect_add_mul_X_pow_mul, reflect_add_mul_X_pow_mul, ← reflect_add, ← reflect_add]
+  · congr 1
+    simp only [C_mul, C_sub, C_ofNat, C_1]
+    ring
+  · rw [← e1, show N + 1 + 1 = 2 + N by lia]
+    exact natDegree_mul_le.trans
+      (add_le_add (natDegree_reflect_le.trans (max_le le_rfl hA₁)) hθ)
+  · rw [← e2, show N + 1 + 2 = 3 + N by lia]
+    exact natDegree_mul_le.trans
+      (add_le_add (natDegree_reflect_le.trans (max_le le_rfl hA₂)) hθθ)
+
 /-- Reversed rows of a second-order derivative recurrence.  If `P (n + 1) = A₂ P'' + A₁ P' + A₀ P`
 with `A i` of degree at most `i + 1`, and `R` satisfies the reflected recurrence (with
 `N = D₀ + n`), then `P n = reflect (D₀ + n) (R n)` for all `n`. -/
@@ -113,36 +151,9 @@ theorem eq_reflect_of_secondOrderDerivativeRecurrence
   induction n with
   | zero => simpa using h0
   | succ n ih =>
-    have hr := hRdeg n
-    set N := D₀ + n with hN
-    set r := R n
-    have hθ := natDegree_X_mul_C_mul_sub_X_mul_derivative_le hr
-    have hθθ := natDegree_X_mul_C_mul_sub_X_mul_derivative_le hθ
-    have e1 : X * (C (N : ℝ) * r - X * derivative r) =
-        X ^ 1 * (C (N : ℝ) * r - X * derivative r) := by ring
-    have e2 : X * (C (N : ℝ) * (X * (C (N : ℝ) * r - X * derivative r)) -
-        X * derivative (X * (C (N : ℝ) * r - X * derivative r))) =
-        X ^ 2 * (C ((N : ℝ) * ((N : ℝ) - 1)) * r - C (2 * (N : ℝ) - 2) * X * derivative r +
-          X ^ 2 * derivative (derivative r)) := by
-      simp only [derivative_mul, derivative_X, derivative_C, derivative_sub, C_mul, C_sub,
-        C_ofNat, C_1]
-      ring
-    rw [hP, ih, derivative_reflect r hr, derivative_reflect _ hθ,
-      mul_reflect_eq_reflect_mul (k := 3) (hA₂ n) hθθ,
-      mul_reflect_eq_reflect_mul (k := 2) (hA₁ n) hθ,
-      mul_reflect_eq_reflect_mul (k := 1) (hA₀ n) hr, e2, e1,
-      show 3 + N = (N + 1) + 2 by lia, show 2 + N = (N + 1) + 1 by lia, add_comm 1 N,
-      reflect_add_mul_X_pow_mul, reflect_add_mul_X_pow_mul, ← reflect_add, ← reflect_add,
-      show D₀ + (n + 1) = N + 1 by lia, hR, hB₂, hB₁, hB₀]
-    · congr 1
-      simp only [C_mul, C_sub, C_ofNat, C_1]
-      ring
-    · rw [← e1, show N + 1 + 1 = 2 + N by lia]
-      exact natDegree_mul_le.trans
-        (add_le_add (natDegree_reflect_le.trans (max_le le_rfl (hA₁ n))) hθ)
-    · rw [← e2, show N + 1 + 2 = 3 + N by lia]
-      exact natDegree_mul_le.trans
-        (add_le_add (natDegree_reflect_le.trans (max_le le_rfl (hA₂ n))) hθθ)
+    rw [hP, ih, reflect_secondOrderDerivative_step (hA₂ n) (hA₁ n) (hA₀ n) (hRdeg n), hR, hB₂,
+      hB₁, hB₀]
+    rfl
 
 /-- Reflection transports a recurrence of any finite order and any natural degree slope.
 The summand indexed by `i < k` has lag `k - i`, hence reflection bound `c * (k - i)`.
