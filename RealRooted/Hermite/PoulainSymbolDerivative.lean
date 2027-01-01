@@ -66,14 +66,11 @@ private theorem symbolDerivativeOperator_eq_sum (ψ : ℝ[X]) (α : ℝ) (p : �
         (X * C (ψ.coeff j) + C α * C (ψ.derivative.coeff j)) *
           (derivative^[j.val]) p := by
   rw [symbolDerivativeOperator,
+    applyAsDifferentialOperator_eq_sum_range (N := ψ.natDegree + 1) (Nat.lt_succ_self _) p,
     applyAsDifferentialOperator_eq_sum_range (N := ψ.natDegree + 1)
-      (Nat.lt_succ_self _) p,
-    applyAsDifferentialOperator_eq_sum_range (N := ψ.natDegree + 1)
-      (by have := natDegree_derivative_le ψ; lia) p]
-  rw [Fin.sum_univ_eq_sum_range (fun j =>
-    (X * C (ψ.coeff j) + C α * C (ψ.derivative.coeff j)) *
-      (derivative^[j]) p) (ψ.natDegree + 1)]
-  simp only [add_mul, Finset.sum_add_distrib, ← Finset.mul_sum, mul_assoc]
+      (by have := natDegree_derivative_le ψ; lia) p,
+    Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, Finset.sum_range]
+  exact Finset.sum_congr rfl fun j _ => by ring
 
 /-- `X ψ(D) + α ψ'(D)` preserves real-rootedness up to zero for every
 nonzero real-rooted symbol `ψ` and every nonnegative real parameter `α`. -/

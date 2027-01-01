@@ -272,33 +272,19 @@ theorem tailExchangeAt_tailExchangeAt (i : ℕ) (A B : Finset ℕ) :
 theorem tailExchangeAt_fst_filter_le_of_le {j i : ℕ} (hji : j ≤ i) (A B : Finset ℕ) :
     (tailExchangeAt i A B).1.filter (fun x => x ≤ j) = A.filter fun x => x ≤ j := by
   ext x
-  constructor
-  · intro hx
-    rw [mem_filter, mem_tailExchangeAt_fst] at hx
-    rw [mem_filter]
-    rcases hx.1 with ⟨hxA, _hxi⟩ | ⟨_hxB, hix⟩
-    · exact ⟨hxA, hx.2⟩
-    · exact False.elim ((not_lt_of_ge (le_trans hx.2 hji)) hix)
-  · intro hx
-    rw [mem_filter] at hx
-    rw [mem_filter, mem_tailExchangeAt_fst]
-    exact ⟨Or.inl ⟨hx.1, le_trans hx.2 hji⟩, hx.2⟩
+  simp only [mem_filter, mem_tailExchangeAt_fst]
+  by_cases hx : x ≤ j
+  · simp [hx, hx.trans hji]
+  · simp [hx]
 
 /-- Prefixes at or before the exchange threshold are unchanged in the second component. -/
 theorem tailExchangeAt_snd_filter_le_of_le {j i : ℕ} (hji : j ≤ i) (A B : Finset ℕ) :
     (tailExchangeAt i A B).2.filter (fun x => x ≤ j) = B.filter fun x => x ≤ j := by
   ext x
-  constructor
-  · intro hx
-    rw [mem_filter, mem_tailExchangeAt_snd] at hx
-    rw [mem_filter]
-    rcases hx.1 with ⟨hxB, _hxi⟩ | ⟨_hxA, hix⟩
-    · exact ⟨hxB, hx.2⟩
-    · exact False.elim ((not_lt_of_ge (le_trans hx.2 hji)) hix)
-  · intro hx
-    rw [mem_filter] at hx
-    rw [mem_filter, mem_tailExchangeAt_snd]
-    exact ⟨Or.inl ⟨hx.1, le_trans hx.2 hji⟩, hx.2⟩
+  simp only [mem_filter, mem_tailExchangeAt_snd]
+  by_cases hx : x ≤ j
+  · simp [hx, hx.trans hji]
+  · simp [hx]
 
 /-- Tail exchange at the first violating threshold still leaves a prefix violation. -/
 theorem not_prefixDominates_tailExchangeAt_firstPrefixViolation {A B : Finset ℕ}

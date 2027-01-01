@@ -178,15 +178,11 @@ private theorem summable_bound (k : ℕ) {r : ℝ} (hr0 : 0 < r) (hr : r < 1) :
   have hs : Summable (fun m : ℕ => (m : ℝ) ^ (k + 1) * r ^ m) :=
     summable_pow_mul_geometric_of_norm_lt_one (k + 1)
       (by rwa [Real.norm_eq_abs, abs_of_pos hr0])
-  refine (hs.mul_left r⁻¹).congr ?_
-  intro m
-  match m with
-  | 0 => simp
-  | (j + 1) =>
-      simp only [Nat.add_sub_cancel]
-      rw [pow_succ]
-      field_simp
-      ring
+  refine (hs.mul_left r⁻¹).congr fun m => ?_
+  rcases m with _ | j
+  · simp
+  · simp only [Nat.add_sub_cancel, pow_succ]
+    field_simp
 
 /-- Term-by-term differentiation of the power sum on any disc of radius `r < 1`. -/
 theorem hasDerivAt_eulerianPowerSum (k : ℕ) {r : ℝ} (hr0 : 0 < r) (hr : r < 1) {q : ℂ}

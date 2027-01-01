@@ -73,14 +73,10 @@ theorem sum_coeff_mul_choose (n : ℕ) (f : ℕ → ℝ) (i : ℕ) (hi : i ≤ n
   have h := congrArg (fun p : ℝ[X] => p.coeff i)
     (sum_coeff_mul_X_pow_mul_one_add_X_pow n f)
   generalize (∑ j ∈ range (n + 1), C (f j) * X ^ j * (1 - X : ℝ[X]) ^ (n - j)) = g at h ⊢
-  simp only [finsetSum_coeff, mul_assoc, coeff_C_mul] at h
-  have h2 : ∀ k ∈ range (n + 1), g.coeff k * (X ^ k * (1 + X : ℝ[X]) ^ (n - k)).coeff i =
-      g.coeff k * (Nat.choose (n - k) (n - i) : ℝ) := fun k hk => by
-    rw [coeff_X_pow_mul_one_add_X_pow n k i (Nat.lt_succ_iff.mp (mem_range.mp hk)) hi]
-  rw [sum_congr rfl h2] at h
-  simp only [coeff_X_pow, mul_ite, mul_one, mul_zero, sum_ite_eq, mem_range,
-    Nat.lt_succ_iff, hi, ↓reduceIte] at h
-  exact h
+  simp only [finsetSum_coeff, mul_assoc, coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero,
+    sum_ite_eq, mem_range, Nat.lt_succ_iff, hi, ↓reduceIte] at h
+  refine Eq.trans (sum_congr rfl fun k hk => ?_) h
+  rw [coeff_X_pow_mul_one_add_X_pow n k i (Nat.lt_succ_iff.mp (mem_range.mp hk)) hi]
 
 /-- Hoster--Stump (F4): the `f`-vector of a graded poset of rank `n` in terms of its
 `h`-vector, `f_i = ∑ k ≤ n, h_k * C(n - k, n - i)` for `i ≤ n`. -/

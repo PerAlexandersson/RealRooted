@@ -102,15 +102,10 @@ theorem support_subsingleton_of_eval {n : ℕ} {q : Fin n → ℝ[X]}
     Set.Subsingleton {j | q j ≠ 0} := by
   intro i hi j hj
   by_contra hij
-  have hprod : q i * q j = 0 := by
-    apply Polynomial.funext
-    intro x
-    rw [eval_mul, eval_zero]
-    by_contra hne
-    have hiEval : (q i).eval x ≠ 0 := fun h ↦ hne (by simp [h])
-    have hjEval : (q j).eval x ≠ 0 := fun h ↦ hne (by simp [h])
-    exact hij (hpoint x hiEval hjEval)
-  exact (mul_ne_zero hi hj) hprod
+  refine mul_ne_zero hi hj (Polynomial.funext fun x => ?_)
+  rw [eval_mul, eval_zero]
+  by_contra hne
+  exact hij (hpoint x (left_ne_zero_of_mul hne) (right_ne_zero_of_mul hne))
 
 /-- With globally subsingleton coefficient support, the finite-difference operator preserves
 real-rootedness exactly when its unique possible nonzero coefficient is real-rooted. -/

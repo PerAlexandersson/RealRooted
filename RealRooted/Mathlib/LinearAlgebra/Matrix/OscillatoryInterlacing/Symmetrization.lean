@@ -96,15 +96,11 @@ private theorem symmetrizeTridiagonal_trailing_charpoly {N : ℕ}
     (hd : ∀ i, tridiagonalScale T i ≠ 0) :
     ((symmetrizeTridiagonal T).submatrix Fin.succ Fin.succ).charpoly =
       (T.submatrix Fin.succ Fin.succ).charpoly := by
-  let d : Fin N → ℝ := fun i ↦ tridiagonalScale T i.succ
-  let D := Matrix.diagonal d
-  let Dinv := Matrix.diagonal (fun i ↦ (d i)⁻¹)
-  have hmatrix : (symmetrizeTridiagonal T).submatrix Fin.succ Fin.succ =
-      Dinv * T.submatrix Fin.succ Fin.succ * D := by
-    ext i j
-    simp [D, Dinv, d, symmetrizeTridiagonal_apply]
-  rw [hmatrix]
-  exact charpoly_diagonal_conjugate _ d fun i ↦ hd i.succ
+  rw [← charpoly_diagonal_conjugate (T.submatrix Fin.succ Fin.succ)
+    (fun i ↦ tridiagonalScale T i.succ) fun i ↦ hd i.succ]
+  congr 1
+  ext i j
+  simp [symmetrizeTridiagonal_apply]
 
 private theorem symmetrizeTridiagonal_adjacent {N : ℕ}
     (T : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)
