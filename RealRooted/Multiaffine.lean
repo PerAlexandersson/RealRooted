@@ -373,16 +373,9 @@ theorem degreeOf_specializeZero_le
     {S σ : Type*} [CommRing S]
     (p : MvPolynomial σ S) (i j : σ) :
     (MvPolynomial.specializeZero i p).degreeOf j ≤ p.degreeOf j := by
-  classical
-  refine (MvPolynomial.degreeOf_sum_le j
-    (p.support.filter fun d => d i = 0)
-    fun d => MvPolynomial.monomial d (p.coeff d)).trans ?_
-  apply Finset.sup_le
-  intro d hd
-  rw [Finset.mem_filter] at hd
-  have hc : p.coeff d ≠ 0 := by simpa [Finsupp.mem_support_iff] using hd.1
-  rw [MvPolynomial.degreeOf_monomial_eq _ j hc]
-  exact MvPolynomial.degreeOf_le_iff.mp le_rfl d hd.1
+  refine MvPolynomial.degreeOf_le_iff.mpr fun d hd => MvPolynomial.monomial_le_degreeOf j ?_
+  rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_specializeZero] at hd
+  exact MvPolynomial.mem_support_iff.2 (ite_ne_right_iff.mp hd).2
 
 /-- Zero-specializing a coordinate removes it without introducing any new
 variables. -/

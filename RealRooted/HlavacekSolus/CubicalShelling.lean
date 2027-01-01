@@ -304,16 +304,11 @@ private lemma cubeColoredEulerian_reflect_pred_strictInterl_last
     {d : ℕ} (hd : 0 < d) :
     StrictInterl ((cubeColoredEulerian d (d - 1)).reflect d)
       (cubeColoredEulerian d d) := by
-  have hW := polynomialValueEulerNumerator_cube_midpoint_monic hd
-  have hscaled := (hW.C_mul_left (by positivity : (2 ^ d : ℝ) ≠ 0)).C_mul_right
-    (by positivity : (2 ^ d : ℝ) ≠ 0)
-  have hreflect := cubeColoredEulerian_reflect (show d - 1 ≤ d by lia)
-  have hlast := cubeColoredEulerian_eq_C_mul_monic (show d ≤ d by lia)
-  rw [show d - (d - 1) = 1 by lia] at hreflect
-  simp only [pow_one] at hreflect
-  simp only [cubeMonicSource, Nat.sub_self, pow_zero, mul_one] at hlast
-  rw [hreflect, hlast]
-  simpa only [C_pow] using hscaled
+  have hscaled := ((polynomialValueEulerNumerator_cube_midpoint_monic hd).C_mul_left
+    (by positivity : (2 ^ d : ℝ) ≠ 0)).C_mul_right (by positivity : (2 ^ d : ℝ) ≠ 0)
+  rw [cubeColoredEulerian_reflect (show d - 1 ≤ d by lia),
+    cubeColoredEulerian_eq_C_mul_monic (show d ≤ d by lia)]
+  simpa [cubeMonicSource, C_pow, show d - (d - 1) = 1 by lia] using hscaled
 
 private lemma cubeColoredEulerian_last_strictInterl_X_reflect_pred
     {d : ℕ} (hd : 0 < d) :

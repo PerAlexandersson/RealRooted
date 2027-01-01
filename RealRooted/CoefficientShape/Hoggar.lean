@@ -158,16 +158,9 @@ private theorem conv_ne_zero_iff {a b : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) (hb
     (n : ℕ) :
     conv a b n ≠ 0 ↔ ∃ x y, x + y = n ∧ a x ≠ 0 ∧ b y ≠ 0 := by
   unfold conv natCauchyConvolution
-  constructor
-  · intro h
-    obtain ⟨k, hk, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
-    have hk' := Finset.mem_range.1 hk
-    exact ⟨k, n - k, by lia, left_ne_zero_of_mul hne, right_ne_zero_of_mul hne⟩
-  · rintro ⟨x, y, rfl, hx, hy⟩
-    refine (Finset.sum_pos' (fun k _ => mul_nonneg (ha k) (hb _))
-      ⟨x, Finset.mem_range.2 (by lia), ?_⟩).ne'
-    rw [Nat.add_sub_cancel_left]
-    exact mul_pos ((ha x).lt_of_ne hx.symm) ((hb y).lt_of_ne hy.symm)
+  rw [← Finset.Nat.sum_antidiagonal_eq_sum_range_succ fun i j ↦ a i * b j, Ne,
+    Finset.sum_eq_zero_iff_of_nonneg fun p _ ↦ mul_nonneg (ha _) (hb _)]
+  simp [Prod.forall]
 
 private theorem exists_pair_of_le {a b : ℕ → ℝ}
     (hA : ∀ x y z, a x ≠ 0 → a z ≠ 0 → x ≤ y → y ≤ z → a y ≠ 0)

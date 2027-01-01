@@ -385,9 +385,6 @@ theorem cubicTransitionFamily_residue_recurrence (α γ w : ℝ) (j n : ℕ) :
         (q ^ 3 - 3 * p * q * u + 3 * u ^ 2) *
           cubicTransitionFamily α γ w (3 * (n + 1) + j) +
         u ^ 3 * cubicTransitionFamily α γ w (3 * n + j) := by
-  dsimp only
-  apply cubicRecurrence_residue_three
-  intro k
-  simpa only [mul_assoc] using cubicTransitionFamily_recurrence α γ w k
+  exact cubicRecurrence_residue_three _ _ _ _ (cubicTransitionFamily_recurrence α γ w) j n
 
 end RealRooted

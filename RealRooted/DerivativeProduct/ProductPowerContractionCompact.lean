@@ -42,14 +42,9 @@ private theorem continuous_coeff_source_product {n : ℕ} (s : Finset (Fin n)) (
   induction s using Finset.induction_on generalizing j with
   | empty => simpa only [Finset.prod_empty] using continuous_const
   | @insert i s hi ih =>
-    simp only [Finset.prod_insert hi]
-    cases j with
-    | zero =>
-      simp only [mul_coeff_zero, coeff_sub, coeff_X_zero, coeff_C_zero, zero_sub]
-      exact (continuous_apply i).neg.mul (ih 0)
-    | succ j =>
-      simp only [coeff_X_sub_C_mul]
-      exact (ih j).sub ((continuous_apply i).mul (ih (j + 1)))
+    rcases j with _ | j <;>
+      simp only [Finset.prod_insert hi, sub_mul, coeff_sub, coeff_X_mul, coeff_C_mul,
+        coeff_X_mul_zero, zero_sub] <;> fun_prop
 
 private theorem source_product_data {n : ℕ} (r : Fin n → ℝ) :
     (∏ i, (X - C (r i) : ℝ[X])).Monic ∧

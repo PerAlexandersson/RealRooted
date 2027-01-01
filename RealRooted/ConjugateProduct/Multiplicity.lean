@@ -61,13 +61,8 @@ private theorem count_conjugateProducts_row {f : ℂ[X]} {a : ℂ} (ha : a ∈ f
     (f.roots.map fun b => a * conj b).count (↑(f.rootRadius ^ 2) : ℂ) =
       if ‖a‖ = f.rootRadius then f.roots.count a else 0 := by
   classical
-  rw [Multiset.count_map]
-  have he :
-      f.roots.filter (fun b => (↑(f.rootRadius ^ 2) : ℂ) = a * conj b) =
-        f.roots.filter (fun b => a = b ∧ ‖a‖ = f.rootRadius) := by
-    apply Multiset.filter_congr
-    exact fun b hb => eq_comm.trans (mul_conj_eq_sq_rootRadius_iff ha hb)
-  rw [he]
+  rw [Multiset.count_map, Multiset.filter_congr (q := fun b => a = b ∧ ‖a‖ = f.rootRadius)
+    fun b hb => eq_comm.trans (mul_conj_eq_sq_rootRadius_iff ha hb)]
   split_ifs with h
   · simp only [h, and_true, Multiset.filter_eq, Multiset.card_replicate]
   · simp only [h, and_false, Multiset.filter_false, Multiset.card_zero]

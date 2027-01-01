@@ -331,10 +331,7 @@ theorem dehomogenize_rename_option_join
   | add P Q hP hQ => simp [hP, hQ]
   | mul_X P i hP =>
       rw [map_mul, map_mul, map_mul, hP]
-      cases i with
-      | none => simp [MvPolynomial.dehomogenize]
-      | some i =>
-          cases i <;> simp [MvPolynomial.dehomogenize]
+      rcases i with _ | _ | i <;> simp [MvPolynomial.dehomogenize]
 
 /-- The homogeneous derivative step used when the target rank is even. The
 outer `none` is the homogenizing variable and `some none` is the new ordinary

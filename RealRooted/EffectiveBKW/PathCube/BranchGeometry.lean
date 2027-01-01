@@ -118,16 +118,10 @@ theorem continuousOn_branch_ratio (h : branch.check = true) :
     ContinuousOn (fun t ↦ pairReal t (branch.y t) / Real.sqrt (branch.y t))
       (Icc branch.lo.val branch.hi.val) := by
   have hb := (Branch.check_sound h).1
-  have ha : ContinuousOn (fun t ↦ scalarA t (branch.y t))
-      (Icc branch.lo.val branch.hi.val) := by
-    dsimp [scalarA, scalarS, scalarC]
-    fun_prop
-  have hd : ContinuousOn (fun t ↦ scalarD t (branch.y t))
-      (Icc branch.lo.val branch.hi.val) := by
-    dsimp [scalarD, scalarPi]
-    fun_prop
-  exact (ha.div hd (fun t ht ↦ (scalarD_pos (t := t) (branch_pos_of_check h ht)).ne')).div
-    hb.sqrt (fun t ht ↦ (Real.sqrt_pos.mpr (branch_pos_of_check h ht)).ne')
+  have ha : ContinuousOn (fun t ↦ pairReal t (branch.y t)) (Icc branch.lo.val branch.hi.val) := by
+    refine ContinuousOn.div ?_ ?_ fun t ht ↦ (scalarD_pos (branch_pos_of_check h ht)).ne' <;>
+      dsimp [scalarA, scalarS, scalarC, scalarD, scalarPi] <;> fun_prop
+  exact ha.div hb.sqrt fun t ht ↦ (Real.sqrt_pos.mpr (branch_pos_of_check h ht)).ne'
 
 /-- A checked branch has a collision interval with a strictly nonreal pair inside.
 The endpoints are selected by first and last level crossings of the normalized real part. -/

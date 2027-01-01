@@ -198,15 +198,10 @@ theorem curvature_bracket_pos_iff_rootSum {f : ℝ[X]} (hsp : f.Splits) (weight 
     0 < f.derivative.eval s *
         (weight * f.derivative.eval s + s * (derivative (derivative f)).eval s) ↔
       0 < weight + 2 * ((f.roots.erase s).map (fun t => s / (s - t))).sum := by
-  have heq : f.derivative.eval s *
-        (weight * f.derivative.eval s + s * (derivative (derivative f)).eval s) =
-      f.derivative.eval s ^ 2 *
-        (weight + 2 * ((f.roots.erase s).map (fun t => s / (s - t))).sum) := by
-    rw [mul_derivative_derivative_eval_root_of_splits hsp hs hd]
-    ring
-  rw [heq]
   have hsq : 0 < f.derivative.eval s ^ 2 := by positivity
-  exact ⟨fun h => pos_of_mul_pos_right h hsq.le, fun h => mul_pos hsq h⟩
+  refine Iff.trans ?_ (mul_pos_iff_of_pos_left hsq)
+  rw [mul_derivative_derivative_eval_root_of_splits hsp hs hd]
+  exact iff_of_eq (congrArg _ (by ring))
 
 /-! ### Pairing roots through interlacing -/
 

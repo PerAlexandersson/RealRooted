@@ -40,15 +40,12 @@ private theorem cosine_bounds {n j : ℕ} (hj : 1 ≤ j) (hn : 4 * j < n) :
       Real.cos ((j : ℝ) * Real.pi / n) < 1 ∧
         1 / 2 < Real.cos ((j : ℝ) * Real.pi / n) ^ 2 := by
   have hθ := angle_bounds hj hn
-  have hc : 0 < Real.cos ((j : ℝ) * Real.pi / n) :=
-    Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith [Real.pi_pos]⟩
-  have hc1 : Real.cos ((j : ℝ) * Real.pi / n) < 1 := by
-    simpa only [Real.cos_zero] using Real.cos_lt_cos_of_nonneg_of_le_pi
-      (le_refl (0 : ℝ)) (by linarith [Real.pi_pos]) hθ.1
   have hc2 : 0 < Real.cos (2 * ((j : ℝ) * Real.pi / n)) :=
     Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith⟩
   rw [Real.cos_two_mul] at hc2
-  exact ⟨hc, hc1, by linarith⟩
+  refine ⟨Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith [Real.pi_pos]⟩, ?_, by linarith⟩
+  simpa only [Real.cos_zero] using Real.cos_lt_cos_of_nonneg_of_le_pi (le_refl (0 : ℝ))
+    (by linarith [Real.pi_pos]) hθ.1
 
 private noncomputable def nodePoint (n j : ℕ) : ℝ :=
   if h : 1 ≤ j ∧ 4 * j < n then

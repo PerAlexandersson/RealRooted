@@ -106,15 +106,9 @@ private theorem degreeOf_binaryRunSourcePolarization_block_le_one
     (P : MvPolynomial (τ ⊕ Fin 2) ℂ) (i : Fin 2) (j : Fin n) :
     (binaryRunSourcePolarization n P).degreeOf
         (Sum.inr (binaryRunSourceEquiv n ⟨i, j⟩)) ≤ 1 := by
-  change (MvPolynomial.rename
-    (Equiv.sumCongr (Equiv.refl τ) (binaryRunSourceEquiv n))
-      (sourceBlockwisePolarizationGeneral (fun _ : Fin 2 => n) P)).degreeOf
-        ((Equiv.sumCongr (Equiv.refl τ) (binaryRunSourceEquiv n))
-          (Sum.inr ⟨i, j⟩)) ≤ 1
-  rw [MvPolynomial.degreeOf_rename_of_injective
-    (Equiv.sumCongr (Equiv.refl τ) (binaryRunSourceEquiv n)).injective]
-  exact degreeOf_sourceBlockwisePolarizationGeneral_inr_le_one
-    (fun _ : Fin 2 => n) P ⟨i, j⟩
+  exact (MvPolynomial.degreeOf_rename_of_injective
+    (Equiv.sumCongr (Equiv.refl τ) (binaryRunSourceEquiv n)).injective (Sum.inr ⟨i, j⟩)).trans_le
+    (degreeOf_sourceBlockwisePolarizationGeneral_inr_le_one (fun _ : Fin 2 => n) P ⟨i, j⟩)
 
 theorem degreeOf_binaryRunSourcePolarization_source_le_one
     {τ : Type*} (n : ℕ)

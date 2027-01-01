@@ -277,13 +277,10 @@ theorem deleteClosedNeighborSupport_eq_sdiff_neighborOutsideCliqueOn_of_clique
     (hk : k ∈ K) :
     deleteClosedNeighborSupport G S k =
       (S \ K) \ neighborOutsideCliqueOn G S K k := by
-  have hkw : ∀ w ∈ K, w = k ∨ G.Adj k w := fun w hw ↦
-    (eq_or_ne w k).imp id fun hne ↦
-      hK (Finset.mem_coe.mpr hk) (Finset.mem_coe.mpr hw) (Ne.symm hne)
   ext w
   simp only [deleteClosedNeighborSupport, neighborOutsideCliqueOn, neighborSetOn,
     Finset.mem_filter, Finset.mem_sdiff, Finset.mem_erase]
-  grind
+  grind [Set.Pairwise]
 
 /-- If `v` is adjacent to a clique vertex `x`, then removing `v` from the
 ambient support does not change the support left after deleting the closed
