@@ -271,15 +271,12 @@ theorem shiftedBinomialNumerator_succ (n : ℕ) (α b : ℝ) :
       C ((n : ℝ) + 1)⁻¹ * orderNumeratorStep ((n : ℝ) + 1 + α) (2 * n + 1)
         (orderNumeratorStep b (2 * n) (shiftedBinomialNumerator n α b)) := by
   have hs := shiftedBinomialSource_ne_zero n α b
-  have hbs : (X + C b) * shiftedBinomialSource n α b ≠ 0 := mul_ne_zero (X_add_C_ne_zero b) hs
-  have hdeg : ((X + C b) * shiftedBinomialSource n α b).natDegree = 2 * n + 1 := by
-    rw [natDegree_mul (X_add_C_ne_zero b) hs, natDegree_X_add_C, natDegree_shiftedBinomialSource]
-    ring
   rw [shiftedBinomialNumerator, shiftedBinomialSource_succ,
     polynomialValueEulerNumerator_C_mul (by positivity),
-    polynomialValueEulerNumerator_X_add_C_mul _ hbs, hdeg,
-    polynomialValueEulerNumerator_X_add_C_mul _ hs, natDegree_shiftedBinomialSource,
-    shiftedBinomialNumerator]
+    polynomialValueEulerNumerator_X_add_C_mul _ (mul_ne_zero (X_add_C_ne_zero b) hs),
+    natDegree_mul (X_add_C_ne_zero b) hs, natDegree_X_add_C, natDegree_shiftedBinomialSource,
+    add_comm 1 (2 * n), polynomialValueEulerNumerator_X_add_C_mul _ hs,
+    natDegree_shiftedBinomialSource, shiftedBinomialNumerator]
 
 /-- Formula (12) of issue #2397 for the rank one numerator. -/
 theorem shiftedBinomialNumerator_one (α b : ℝ) :

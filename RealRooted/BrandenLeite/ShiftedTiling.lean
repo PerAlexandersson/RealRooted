@@ -160,12 +160,10 @@ theorem shiftedRationalRodRow_roots_lt_neg
     (hbackground : PowerSeries.coeff n (rationalBackgroundSeries ys) ≠ 0) :
     ∀ x ∈ (shiftedRationalRodRow ys c r xs γ n).roots, x < -γ := by
   intro x hx
-  rw [shiftedRationalRodRow, roots_comp_X_add_C] at hx
-  rcases Multiset.mem_map.mp hx with ⟨y, hy, rfl⟩
-  have hpf := (rationalRodRows_pf_and_interl hys hc hr hxs).1 n
-  have hcoeff : (rationalRodRow ys c r xs n).coeff 0 ≠ 0 := by
-    rwa [coeff_zero_rationalRodRow ys c hr xs n]
-  have hyneg := hpf.roots_neg_of_coeff_zero_ne hcoeff y hy
+  rw [shiftedRationalRodRow, roots_comp_X_add_C, Multiset.mem_map] at hx
+  obtain ⟨y, hy, rfl⟩ := hx
+  have := ((rationalRodRows_pf_and_interl hys hc hr hxs).1 n).roots_neg_of_coeff_zero_ne
+    (by rwa [coeff_zero_rationalRodRow ys c hr xs n]) y hy
   linarith
 
 /-- Translation of the exact causal rational-denominator recurrence. -/

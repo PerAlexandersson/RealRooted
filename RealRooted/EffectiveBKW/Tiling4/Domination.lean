@@ -171,16 +171,13 @@ theorem realCondition_realRoot_pos {t : ℝ} (ht : t < 0) :
     0 < realCondition t (realRoot t) := by
   have hu := scaledRoot_mem ht
   have hn := parameter_numerator_neg hu (by rwa [parameter_scaledRoot ht])
-  suffices h : 0 < realCondition (parameter (scaledRoot t))
-      (parameter (scaledRoot t) * scaledRoot t) by
-    simpa only [parameter_scaledRoot ht, mul_scaledRoot ht.ne] using h
-  rw [real_factor hu]
-  have hq : 0 < 3 * scaledRoot t ^ 2 + 2 * scaledRoot t + 1 := by
-    nlinarith [sq_nonneg (3 * scaledRoot t + 1)]
-  apply div_pos_of_neg_of_neg (mul_neg_of_neg_of_pos hn hq)
-  exact mul_neg_of_neg_of_pos ((show Odd (3 : ℕ) by decide).pow_neg_iff.mpr
-    (sub_neg.mpr hu.2))
-    (sq_pos_of_ne_zero (by linarith [hu.1]))
+  have key := real_factor hu
+  rw [parameter_scaledRoot ht, mul_scaledRoot ht.ne] at key
+  rw [key]
+  exact div_pos_of_neg_of_neg
+    (mul_neg_of_neg_of_pos hn (by nlinarith [sq_nonneg (3 * scaledRoot t + 1)]))
+    (mul_neg_of_neg_of_pos (Odd.pow_neg (by decide) (sub_neg.mpr hu.2))
+      (sq_pos_of_ne_zero (by linarith [hu.1])))
 
 /-- Strict amplitude domination holds on the entire negative parameter ray. -/
 theorem dominationCondition_realRoot_pos {t : ℝ} (ht : t < 0) :

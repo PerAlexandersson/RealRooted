@@ -722,11 +722,8 @@ theorem signedSmirnovSubstitutionCoeff_eq_sum_expansionFiber
         signedExpansionIndexSummand weight index := by
   classical
   unfold signedSmirnovSubstitutionCoeff
-  simp_rw [coeff_signedTupleSkeletonRunSeries, Finset.mul_sum]
-  rw [signedSmirnovExpansionFiber, Finset.sum_sigma]
-  apply Finset.sum_congr rfl
-  intro k _
-  rw [Finset.sum_sigma]
+  simp_rw [coeff_signedTupleSkeletonRunSeries, Finset.mul_sum, signedSmirnovExpansionFiber,
+    Finset.sum_sigma]
   rfl
 
 /-- The literal signed-word enumerator is the finite global

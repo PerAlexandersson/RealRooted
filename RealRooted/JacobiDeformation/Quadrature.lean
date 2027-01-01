@@ -74,14 +74,11 @@ theorem shiftedJacobiInner_quasiJacobiPolynomial_eq_zero
     (hα : -1 < α) (hβ : -1 < β) (g : ℝ[X])
     (hg : g.natDegree ≤ q - 2) :
     shiftedJacobiInner α β (quasiJacobiPolynomial q α β τ) g = 0 := by
-  have hgq : g.natDegree < q := by lia
-  have hgprev : g.natDegree < q - 1 := by lia
-  rw [shiftedJacobiInner_comm, quasiJacobiPolynomial,
-    shiftedJacobiInner_sub_right, shiftedJacobiInner_C_mul_right,
-    shiftedJacobiInner_comm α β g (shiftedJacobiMonic q α β),
-    shiftedJacobiMonicInner_eq_zero hα hβ g hgq,
+  rw [shiftedJacobiInner_comm, quasiJacobiPolynomial, shiftedJacobiInner_sub_right,
+    shiftedJacobiInner_C_mul_right, shiftedJacobiInner_comm α β g (shiftedJacobiMonic q α β),
     shiftedJacobiInner_comm α β g (shiftedJacobiMonic (q - 1) α β),
-    shiftedJacobiMonicInner_eq_zero hα hβ g hgprev]
+    shiftedJacobiMonicInner_eq_zero hα hβ g (n := q) (by lia),
+    shiftedJacobiMonicInner_eq_zero hα hβ g (n := q - 1) (by lia)]
   ring
 
 /-- Exact quadrature at any explicit simple enumeration of the roots of a

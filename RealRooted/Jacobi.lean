@@ -183,15 +183,9 @@ theorem shiftedJacobi_isRoot_le_one (n : ℕ) {α β r : ℝ}
     (hα : -1 < α) (hβ : -1 < β)
     (hr : (shiftedJacobi n α β).IsRoot r) :
     r ≤ 1 := by
-  have hsign : (-1 : ℝ) ^ n ≠ 0 := pow_ne_zero n (by norm_num)
-  have heval := congrArg (fun p : ℝ[X] => p.eval r)
-    (Polynomial.shiftedJacobi_reflection n α β)
+  have heval := congrArg (Polynomial.eval r) (Polynomial.shiftedJacobi_reflection n α β)
   have hswap : (shiftedJacobi n β α).IsRoot (1 - r) := by
-    rw [Polynomial.IsRoot.def]
-    rw [Polynomial.IsRoot.def] at hr
-    simp only [eval_mul, eval_C, eval_comp, eval_sub, eval_one, eval_X] at heval
-    rw [hr] at heval
-    exact (mul_eq_zero.mp heval.symm).resolve_left hsign
+    simpa [Polynomial.IsRoot.def, hr.eq_zero] using heval.symm
   linarith [shiftedJacobi_isRoot_nonneg n hβ hα hswap]
 
 /-- Every real root of a shifted Jacobi polynomial lies in the open unit

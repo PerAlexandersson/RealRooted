@@ -174,16 +174,12 @@ theorem shiftedJacobiMonic_strictInterl_alpha_add_one (n : ℕ) {α β : ℝ}
     (hα : -1 < α) (hβ : -1 < β) :
     StrictInterl (shiftedJacobiMonic n α β)
       (shiftedJacobiMonic n (α + 1) β) := by
-  have hbeta := shiftedJacobiMonic_strictInterl_beta_add_one
-    n (α := β) (β := α) hβ hα
-  have hreflected := hbeta.comp_one_sub_X_of_natDegree_eq (by
-    rw [natDegree_shiftedJacobiMonic n (by linarith) hα,
-      natDegree_shiftedJacobiMonic n hβ (by linarith)])
   have hsign : (-1 : ℝ) ^ n ≠ 0 := pow_ne_zero n (by norm_num)
-  have hscaled := (hreflected.C_mul_left hsign).C_mul_right hsign
-  rw [← shiftedJacobiMonic_reflection n α β,
-    ← shiftedJacobiMonic_reflection n (α + 1) β] at hscaled
-  exact hscaled
+  rw [shiftedJacobiMonic_reflection n α β, shiftedJacobiMonic_reflection n (α + 1) β]
+  refine ((shiftedJacobiMonic_strictInterl_beta_add_one n (α := β) (β := α) hβ hα
+    |>.comp_one_sub_X_of_natDegree_eq ?_).C_mul_left hsign).C_mul_right hsign
+  rw [natDegree_shiftedJacobiMonic n (by linarith) hα,
+    natDegree_shiftedJacobiMonic n hβ (by linarith)]
 
 /-- Consecutive first-parameter shifts of a monic shifted Jacobi polynomial
 have no common root. -/
