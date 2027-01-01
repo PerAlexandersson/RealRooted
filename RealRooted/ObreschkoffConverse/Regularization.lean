@@ -141,11 +141,8 @@ lemma ObreschkoffConverse.combo_eq_zero_or_realRooted_simple_of_wronskian_eval_n
       C α * f + C β * g = 0 ∨
         (((C α * f + C β * g) ≠ 0 ∧ (C α * f + C β * g).Splits) ∧
           HasSimpleRoots (C α * f + C β * g)) := by
-  intro α β
-  by_cases hcombo0 : C α * f + C β * g = 0
-  · simp_all
-  · exact Or.inr ⟨⟨hcombo0, hall α β⟩,
-      hasSimpleRoots_combo_of_wronskian_eval_ne_zero hcombo0 hW_ne⟩
+  exact fun α β => (eq_or_ne _ 0).imp_right fun h =>
+    ⟨⟨h, hall α β⟩, hasSimpleRoots_combo_of_wronskian_eval_ne_zero h hW_ne⟩
 
 /-- If the Wronskian vanishes at `x`, then inside the same `AllComboRealRooted`
 plane we can choose a special basis `(p, q)` such that:

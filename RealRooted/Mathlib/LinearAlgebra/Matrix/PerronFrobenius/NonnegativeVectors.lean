@@ -94,16 +94,9 @@ lemma Pi.exists_pos_of_nonneg_of_ne_zero {v : n → ℝ} (h_nonneg : ∀ i, 0 �
 lemma Pi.exists_pos_maximal_of_nonneg_of_ne_zero [Finite n] [Nonempty n] {v : n → ℝ}
     (h_nonneg : ∀ i, 0 ≤ v i) (h_ne_zero : v ≠ 0) :
     ∃ i, 0 < v i ∧ ∀ j, v j ≤ v i := by
-  let _ : Fintype n := Fintype.ofFinite n
-  obtain ⟨i, -, hi_max⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty v
-  obtain ⟨j, hj_pos⟩ := Pi.exists_pos_of_nonneg_of_ne_zero h_nonneg h_ne_zero
-  refine ⟨i, ?_, ?_⟩
-  · refine lt_of_lt_of_le hj_pos ?_
-    rw [← hi_max]
-    exact Finset.le_sup' v (Finset.mem_univ j)
-  · intro j
-    rw [← hi_max]
-    exact Finset.le_sup' v (Finset.mem_univ j)
+  obtain ⟨i, hi⟩ := Finite.exists_max v
+  obtain ⟨j, hj⟩ := Pi.exists_pos_of_nonneg_of_ne_zero h_nonneg h_ne_zero
+  exact ⟨i, hj.trans_le (hi j), hi⟩
 
 /-- The uniform vector lies in the standard simplex. -/
 lemma RealRooted.inv_card_mem_standardSimplex [Fintype n] [Nonempty n] :

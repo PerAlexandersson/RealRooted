@@ -78,29 +78,15 @@ theorem MvPolynomial.IsRayleigh.mvRealStableOrZero_of_isMultiaffine
     (hP : P.IsRayleigh) (hma : P.IsMultiaffine) :
     MvRealStableOrZero P := by
   obtain ⟨n, f, hf, Q, rfl⟩ := MvPolynomial.exists_fin_rename P
-  have hQrayleigh : Q.IsRayleigh := hP.of_rename hf
-  have hQma : Q.IsMultiaffine := hma.of_rename hf
-  rcases
-      MvPolynomial.IsRayleigh.mvRealStableOrZero_of_isMultiaffine_finite
-        hQrayleigh hQma with hzero | hstable
-  · left
-    simp [hzero]
-  · exact (hstable.rename f).orZero
+  exact (MvPolynomial.IsRayleigh.mvRealStableOrZero_of_isMultiaffine_finite
+    (hP.of_rename hf) (hma.of_rename hf)).rename f
 
 /-- Multiaffine real stability is equivalent to nontrivial Rayleighness. -/
 theorem MvPolynomial.IsMultiaffine.mvRealStable_iff_isRayleigh_and_ne_zero
     {σ : Type*} {P : MvPolynomial σ ℝ} (hma : P.IsMultiaffine) :
     MvRealStable P ↔ P.IsRayleigh ∧ P ≠ 0 := by
-  constructor
-  · intro hstable
-    exact
-      ⟨MvRealStable.isRayleigh_of_isMultiaffine hstable hma,
-        hstable.ne_zero⟩
-  · rintro ⟨hP, hP0⟩
-    rcases MvPolynomial.IsRayleigh.mvRealStableOrZero_of_isMultiaffine
-        hP hma with hzero | hstable
-    · exact (hP0 hzero).elim
-    · exact hstable
+  refine ⟨fun h => ⟨h.isRayleigh_of_isMultiaffine hma, h.ne_zero⟩, fun ⟨hP, hP0⟩ => ?_⟩
+  exact (MvPolynomial.IsRayleigh.mvRealStableOrZero_of_isMultiaffine hP hma).resolve_left hP0
 
 end
 

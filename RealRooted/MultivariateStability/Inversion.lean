@@ -79,15 +79,11 @@ theorem MvUpperHalfPlaneStable.invertVariable {τ : Type*} {P : MvPolynomial (Op
     {d : ℕ} (hd : P.degreeOf none ≤ d) (hP : MvUpperHalfPlaneStable P) :
     MvUpperHalfPlaneStable (invertVariable d P) := by
   intro z hz
-  have hznone : 0 < (z none).im := hz none
-  have hz0 : z none ≠ 0 := by
-    intro h
-    simp [h] at hznone
+  have hz0 : z none ≠ 0 := fun h => by simpa [h] using hz none
   rw [eval_invertVariable hd z hz0]
-  refine mul_ne_zero (pow_ne_zero _ hz0) (hP _ fun o => ?_)
-  cases o with
-  | none => exact im_neg_inv_pos hznone
-  | some t => exact hz (some t)
+  exact mul_ne_zero (pow_ne_zero _ hz0) (hP _ fun
+    | none => im_neg_inv_pos (hz none)
+    | some t => hz (some t))
 
 /-- Inversion commutes with coefficient ring homomorphisms. -/
 theorem map_invertVariable {R S τ : Type*} [CommRing R] [CommRing S] (f : R →+* S) (d : ℕ)

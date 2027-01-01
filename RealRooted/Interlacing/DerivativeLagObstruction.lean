@@ -61,12 +61,9 @@ theorem StrictInterl.eval_mul_derivative_pos_of_not_isRoot
     (hg : HasPosLeadingCoeff g) (hf : HasPosLeadingCoeff f)
     {r : ℝ} (hr : f.IsRoot r) (hgr : ¬g.IsRoot r) :
     0 < g.eval r * f.derivative.eval r := by
-  have hm : f.rootMultiplicity r = 1 := by
-    have hpos := (rootMultiplicity_pos hgf.2.1.1).mpr hr
-    have hle : f.rootMultiplicity r ≤ 1 := by
-      by_contra h
-      exact hgr (hgf.isRoot_of_one_lt_rootMultiplicity (by lia))
-    lia
+  have hm : f.rootMultiplicity r = 1 :=
+    le_antisymm (not_lt.1 fun h => hgr (hgf.isRoot_of_one_lt_rootMultiplicity h))
+      ((rootMultiplicity_pos hgf.2.1.1).mpr hr)
   exact lt_of_le_of_ne (hgf.eval_mul_eval_derivative_nonneg hg hf hr)
     (Ne.symm (mul_ne_zero hgr (eval_derivative_ne_zero_of_rootMultiplicity_eq_one hr hm)))
 

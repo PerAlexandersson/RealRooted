@@ -227,16 +227,11 @@ theorem StrictInterl.roots_le_of_right {f g : ℝ[X]} {c : ℝ}
 theorem StrictInterl.roots_sum_le_of_sameDegree {f g : ℝ[X]}
     (h : StrictInterl f g) (hdeg : f.natDegree = g.natDegree) :
     f.roots.sum ≤ g.roots.sum := by
-  rcases h with ⟨hf, hg, ss, rs, _, _, hss_eq, hrs_eq, hshape⟩
-  have hss_len := hf.2.length_eq_natDegree_of_coe_eq_roots hss_eq
-  have hrs_len := hg.2.length_eq_natDegree_of_coe_eq_roots hrs_eq
-  have hsum_ss : ss.sum = f.roots.sum := by rw [← Multiset.sum_coe, hss_eq]
-  have hsum_rs : rs.sum = g.roots.sum := by rw [← Multiset.sum_coe, hrs_eq]
-  rcases hshape with ⟨hlen, _⟩ | ⟨_, halt⟩
+  obtain ⟨hf, hg, ss, rs, -, -, hss_eq, hrs_eq, ⟨hlen, -⟩ | ⟨-, halt⟩⟩ := h
   · exfalso
-    lia
-  · have hle : ss.sum ≤ rs.sum := listAlternates_sum_le halt
-    linarith
+    lia [hf.2.length_eq_natDegree_of_coe_eq_roots hss_eq,
+      hg.2.length_eq_natDegree_of_coe_eq_roots hrs_eq]
+  · simpa [← hss_eq, ← hrs_eq] using listAlternates_sum_le halt
 
 /-- For monic polynomials in same-degree proper position, the next
 coefficients are ordered opposite to the root sums. -/
@@ -390,13 +385,10 @@ lemma StrictInterl.exists_listAlternates_of_natDegree_eq {f g : ℝ[X]}
       ss.Pairwise (· ≤ ·) ∧ rs.Pairwise (· ≤ ·) ∧
         (↑ss : Multiset ℝ) = f.roots ∧
         (↑rs : Multiset ℝ) = g.roots ∧ ListAlternates ss rs := by
-  rcases h with ⟨hf, hg, ss, rs, hss, hrs, hssRoots, hrsRoots, hshape⟩
-  refine ⟨ss, rs, hss, hrs, hssRoots, hrsRoots, ?_⟩
-  rcases hshape with hdiff | hsame
-  · have hssLength := hf.2.length_eq_natDegree_of_coe_eq_roots hssRoots
-    have hrsLength := hg.2.length_eq_natDegree_of_coe_eq_roots hrsRoots
-    lia
-  · exact hsame.2
+  obtain ⟨hf, hg, ss, rs, hss, hrs, hssRoots, hrsRoots, hshape⟩ := h
+  refine ⟨ss, rs, hss, hrs, hssRoots, hrsRoots, (hshape.resolve_left fun _ => ?_).2⟩
+  lia [hf.2.length_eq_natDegree_of_coe_eq_roots hssRoots,
+    hg.2.length_eq_natDegree_of_coe_eq_roots hrsRoots]
 
 /-- A nonzero real-rooted polynomial is in same-degree proper position with
 itself. -/

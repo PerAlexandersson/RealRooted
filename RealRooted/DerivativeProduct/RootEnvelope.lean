@@ -49,17 +49,14 @@ theorem rootwiseLE_X_sub_C_pow {p : ℝ[X]} (hp : p.Splits) {a : ℝ}
 /-- A pure power at `a` precedes a split polynomial with all roots at least `a`. -/
 theorem X_sub_C_pow_rootwiseLE {p : ℝ[X]} (hp : p.Splits) {a : ℝ}
     (ha : ∀ r ∈ p.roots, a ≤ r) : RootwiseLE ((X - C a) ^ p.natDegree) p := by
-  apply List.forall₂_iff_get.mpr
-  constructor
-  · simp [roots_pow, roots_X_sub_C, ← hp.natDegree_eq_card_roots]
-  · intro i hi hj
-    have hl := List.get_mem (((X - C a) ^ p.natDegree).roots.sort (· ≤ ·)) ⟨i, hi⟩
-    have hr := List.get_mem (p.roots.sort (· ≤ ·)) ⟨i, hj⟩
-    simp only [Multiset.mem_sort] at hl hr
-    simp only [roots_pow, roots_X_sub_C, Multiset.nsmul_singleton,
-      Multiset.mem_replicate] at hl
-    rw [hl.2]
-    exact ha _ hr
+  refine List.forall₂_iff_get.mpr
+    ⟨by simp [roots_pow, roots_X_sub_C, ← hp.natDegree_eq_card_roots], fun i hi hj => ?_⟩
+  have hl := List.get_mem (((X - C a) ^ p.natDegree).roots.sort (· ≤ ·)) ⟨i, hi⟩
+  have hr := List.get_mem (p.roots.sort (· ≤ ·)) ⟨i, hj⟩
+  simp only [Multiset.mem_sort, roots_pow, roots_X_sub_C, Multiset.nsmul_singleton,
+    Multiset.mem_replicate] at hl hr
+  rw [hl.2]
+  exact ha _ hr
 
 /-- Every diamond product is bracketed coordinatewise by the two endpoint products. -/
 theorem rootwiseLE_betaProduct_one_endpoints {f g : ℝ[X]}

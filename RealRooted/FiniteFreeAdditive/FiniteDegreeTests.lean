@@ -112,16 +112,12 @@ through degree `N` exactly when its image of `X ^ N` is PF. -/
 theorem PreservesPFUpTo.iff_finiteDifferentialTest
     (N : ℕ) (h : ℝ[X]) :
     PreservesPFUpTo N h ↔ IsPFPolynomial (finiteDifferentialTest N h) := by
-  constructor
-  · exact fun hpres => hpres (isPFPolynomial_X_pow N) (by simp)
-  · intro hF p hp hpdeg
-    apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
-    · exact applyAsDifferentialOperator_hasNonnegCoeffs_of_test
-        hF hp.hasNonnegCoeffs hpdeg
-    · rw [← finiteFreeAdditiveConvolution_finiteDifferentialTest N h p hpdeg]
-      exact Or.inr <| splits_finiteFreeAdditiveConvolution N
-        hF.splits hp.splits
-        (natDegree_finiteDifferentialTest_le N h) hpdeg
+  refine ⟨fun hpres => hpres (isPFPolynomial_X_pow N) (by simp), fun hF p hp hpdeg => ?_⟩
+  refine .of_nonnegCoeffs_eq_zero_or_splits
+    (applyAsDifferentialOperator_hasNonnegCoeffs_of_test hF hp.hasNonnegCoeffs hpdeg) ?_
+  rw [← finiteFreeAdditiveConvolution_finiteDifferentialTest N h p hpdeg]
+  exact .inr <| splits_finiteFreeAdditiveConvolution N hF.splits hp.splits
+    (natDegree_finiteDifferentialTest_le N h) hpdeg
 
 /-- Ordered preservation through degree `N` forces the two monomial-test
 images to be PF and ordered. -/

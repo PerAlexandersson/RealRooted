@@ -29,15 +29,12 @@ theorem RootwiseLE.orderedRoot_le {p q : ℝ[X]} {n : ℕ} (h : RootwiseLE p q)
     (hp : p.Splits) (hq : q.Splits) (hpdeg : p.natDegree = n)
     (hqdeg : q.natDegree = n) (i : Fin n) :
     orderedRoot p n i ≤ orderedRoot q n i := by
-  have hpLen : (p.roots.sort (· ≤ ·)).length = n := by
-    simp [Polynomial.splits_iff_card_roots.mp hp, hpdeg]
-  have hqLen : (q.roots.sort (· ≤ ·)).length = n := by
-    simp [Polynomial.splits_iff_card_roots.mp hq, hqdeg]
-  unfold RootwiseLE at h
-  unfold orderedRoot
-  rw [List.getD_eq_getElem _ _ (hpLen.trans_gt i.isLt),
-    List.getD_eq_getElem _ _ (hqLen.trans_gt i.isLt)]
-  exact h.get (hpLen.trans_gt i.isLt) (hqLen.trans_gt i.isLt)
+  have hlen {r : ℝ[X]} (hr : r.Splits) (hd : r.natDegree = n) :
+      (r.roots.sort (· ≤ ·)).length = n := by simp [splits_iff_card_roots.mp hr, hd]
+  have hpL := (hlen hp hpdeg).trans_gt i.isLt
+  have hqL := (hlen hq hqdeg).trans_gt i.isLt
+  rw [orderedRoot, orderedRoot, List.getD_eq_getElem _ _ hpL, List.getD_eq_getElem _ _ hqL]
+  exact List.Forall₂.get h hpL hqL
 
 /-- Positive rescaling of the variable divides every ordered root by the scale. -/
 theorem orderedRoot_comp_C_mul_X {p : ℝ[X]} {n : ℕ} {a : ℝ} (ha : 0 < a)

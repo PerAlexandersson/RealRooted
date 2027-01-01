@@ -305,13 +305,9 @@ private theorem TI_three (w b : ℝ) :
   nlinarith [h, Real.cos_three_mul (ang w b)]
 
 private theorem Tk_three (w : ℝ) : Tk w 3 = Real.pi / 4 * (1 - par w ^ 2) := by
-  have h : ∀ b : ℝ, TI w 3 b =
-      (1:ℝ) * (Real.cos b ^ 2) + (-(4 * par w ^ 2)) * (Real.sin b ^ 2 * Real.cos b ^ 2)
-        + 0 * (1:ℝ) := by
-    intro b
-    rw [TI_three]
-    ring
-  rw [Tk, intervalIntegral.integral_congr (fun b _ => h b),
+  rw [Tk, intervalIntegral.integral_congr (g := fun b => (1 : ℝ) * Real.cos b ^ 2 +
+      -(4 * par w ^ 2) * (Real.sin b ^ 2 * Real.cos b ^ 2) + 0 * (1 : ℝ))
+      fun b _ => (TI_three w b).trans (by ring),
     int_lin3 (show Continuous (fun b : ℝ => Real.cos b ^ 2) from Real.continuous_cos.pow 2)
       (show Continuous (fun b : ℝ => Real.sin b ^ 2 * Real.cos b ^ 2) from
         (Real.continuous_sin.pow 2).mul (Real.continuous_cos.pow 2)) continuous_const,

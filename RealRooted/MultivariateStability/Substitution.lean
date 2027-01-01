@@ -27,11 +27,8 @@ theorem MvUpperHalfPlaneStable.bind₁_of_im_eval_pos
       0 < (MvPolynomial.eval z (f i)).im) :
     MvUpperHalfPlaneStable (MvPolynomial.bind₁ f P) := by
   intro z hz hzero
-  unfold MvPolynomial.eval at hzero
-  rw [MvPolynomial.eval₂Hom_bind₁] at hzero
-  apply hP (fun i => MvPolynomial.eval z (f i))
-  · exact fun i => hf i z hz
-  · exact hzero
+  exact hP (fun i => MvPolynomial.eval z (f i)) (fun i => hf i z hz)
+    (by rwa [MvPolynomial.eval, MvPolynomial.eval₂Hom_bind₁] at hzero)
 
 end
 

@@ -319,17 +319,13 @@ theorem LadderScalarRecurrence.of_ladderL (u v : ℝ) : LadderScalarRecurrence u
 /-- Three seeds and the scalar recurrence determine the weighted ladder. -/
 theorem LadderScalarRecurrence.eq_ladderL {F : ℕ → ℝ[X]} (h : LadderScalarRecurrence u v F)
     (n : ℕ) : F n = ladderL u v n := by
-  have key : ∀ n, F n = ladderL u v n ∧ F (n + 1) = ladderL u v (n + 1) ∧
-      F (n + 2) = ladderL u v (n + 2) := by
-    intro n
-    induction n with
-    | zero =>
-      exact ⟨by simp [h.F_zero], by simp [h.F_one, ladderL_one], by rw [h.F_two, ladderL_two]⟩
-    | succ n ih =>
-      obtain ⟨h0, h1, h2⟩ := ih
-      refine ⟨h1, h2, ?_⟩
-      rw [h.F_add_three, ladderL_add_three, h0, h1, h2]
-  exact (key n).1
+  refine Nat.strong_induction_on n fun n ih => ?_
+  rcases n with _ | _ | _ | n
+  · simp [h.F_zero]
+  · simp [h.F_one, ladderL_one]
+  · rw [h.F_two, ladderL_two]
+  · rw [h.F_add_three, ladderL_add_three, ih n (by lia), ih (n + 1) (by lia),
+      ih (n + 2) (by lia)]
 
 /-- Real-rootedness of the scalar recurrence: every `Fₙ` splits when `u, v > 0`. -/
 theorem LadderScalarRecurrence.splits {F : ℕ → ℝ[X]} (h : LadderScalarRecurrence u v F)

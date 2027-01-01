@@ -404,13 +404,10 @@ theorem MvUpperHalfPlaneStable.homogeneousFactorDerivative
     (htop : (MvPolynomial.optionEquivLeft ℂ σ Q).coeff d =
       MvPolynomial.C c) (hc : c ≠ 0) :
     MvUpperHalfPlaneStable (homogeneousFactorDerivative Q) := by
-  apply MvUpperHalfPlaneStable.pderiv_none_of_top_coeff_C
-    (P := RealRooted.homogeneousAdjoinFactor Q) (m := d + 1) (c := c)
-    hstable.homogeneousAdjoinFactor (by lia) hc
-  · exact (MvPolynomial.degreeOf_le_totalDegree
-      (RealRooted.homogeneousAdjoinFactor Q) none).trans
-        (homogeneousAdjoinFactor_isHomogeneous hhom).totalDegree_le
-  · exact homogeneousAdjoinFactor_top_coeff hhom htop
+  exact MvUpperHalfPlaneStable.pderiv_none_of_top_coeff_C hstable.homogeneousAdjoinFactor
+    (by lia) hc ((MvPolynomial.degreeOf_le_totalDegree _ none).trans
+      (homogeneousAdjoinFactor_isHomogeneous hhom).totalDegree_le)
+    (homogeneousAdjoinFactor_top_coeff hhom htop)
 
 theorem homogeneousEvenStep_isHomogeneous
     {σ : Type*} {Q : MvPolynomial (Option σ) ℂ} {d : ℕ}

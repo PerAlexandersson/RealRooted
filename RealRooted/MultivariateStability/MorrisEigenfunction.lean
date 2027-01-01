@@ -103,8 +103,6 @@ theorem MvRealStable.of_normalizedMorrisDExp_tendsto {q N : ℕ}
           lambda hlambda n).coeff m)
         atTop (𝓝 (P.coeff m))) (hP : P ≠ 0) : MvRealStable P :=
   MvRealStable.of_coeff_tendsto_of_totalDegree_le
-    (P := fun n : ℕ => RealRooted.LiuZhang.normalizedMorrisDExp lambda hlambda n)
-    (N := N)
     (fun _ => MvRealStable.normalizedMorrisDExp lambda hlambda (by positivity))
     (fun n => totalDegree_normalizedMorrisDExp_le lambda hlambda n) hPdeg hcoeff hP
 

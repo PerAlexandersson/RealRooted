@@ -37,12 +37,9 @@ theorem MvUpperHalfPlaneStable.invertVariableAt
     MvUpperHalfPlaneStable (invertVariableAt d i p) := by
   unfold RealRooted.BorceaBranden.invertVariableAt
   apply MvUpperHalfPlaneStable.rename
-  exact MvUpperHalfPlaneStable.invertVariable
-    (by
-      have hrename := MvPolynomial.degreeOf_rename_of_injective
-        (Equiv.optionSubtypeNe i).symm.injective i (p := p)
-      simpa using hrename.trans_le hdegree)
-    hp.rename
+  refine MvUpperHalfPlaneStable.invertVariable ?_ hp.rename
+  simpa using (MvPolynomial.degreeOf_rename_of_injective
+    (Equiv.optionSubtypeNe i).symm.injective i (p := p)).trans_le hdegree
 
 private theorem coeff_invertVariable_of_degree
     {υ : Type*} {p : MvPolynomial (Option υ) ℂ} (d : ℕ)
