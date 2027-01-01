@@ -291,12 +291,7 @@ theorem dehomogenize_ordinaryHomogenization_of_totalDegree_le
   simp only [dehomogenize, map_mul, map_pow, aeval_X, Option.elim, one_pow,
     one_mul, aeval_rename]
   rw [← map_sum, sum_homogeneousComponent_range_of_totalDegree_le p hdeg]
-  change aeval X p = p
-  have h : aeval X = AlgHom.id R (MvPolynomial σ R) := by
-    apply algHom_ext
-    simp
-  rw [h]
-  rfl
+  exact aeval_X_left_apply p
 
 /-- Away from zero in the distinguished coordinate, ordinary homogenization
 is the usual scaled evaluation of the source polynomial. -/

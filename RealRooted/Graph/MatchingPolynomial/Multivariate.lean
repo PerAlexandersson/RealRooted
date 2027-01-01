@@ -86,11 +86,7 @@ theorem commonPhaseRestriction_multivariateMatchingPolynomialByEdges
   simp only [commonPhaseRestriction, multivariateMatchingPolynomialByEdges,
     map_sum, map_prod, MvPolynomial.eval₂Hom_X', prod_mul_distrib,
     prod_const, weightedMatchingPolynomialByEdges]
-  apply Finset.sum_congr
-  · ext M
-    simp
-  · intro M hM
-    rfl
+  exact Finset.sum_congr (Finset.ext fun M => by simp) fun _ _ => rfl
 
 theorem commonPhaseRestriction_weightedMultivariateMatchingPolynomialByEdges
     {V : Type u} [Fintype V]

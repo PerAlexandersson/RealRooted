@@ -39,15 +39,11 @@ theorem complex_exact_degree_of_tests_proper (n : ℕ) (J : Set ℝ) (hJ : J ≠
     (p : ℂ[X]) (hpm : p.Monic) (hpdeg : p.natDegree = n)
     (hproots : ∀ z : ℂ, p.IsRoot z → z ∈ Complex.ofReal '' Icc (0 : ℝ) 1) :
     Admissible J (T p) := by
-  have htests : PassesTests n J (extend n (properRestrictOperator n T)) := by
-    intro i j m hsum t ht
-    rw [proper_extend_restrictOperator n T _ (by rw [test_natDegree, hsum])]
+  refine (complex_theorem_1_1_proper n J hJ (properRestrictOperator n T)).mpr
+    (fun i j m hsum t ht => ?_) ⟨p, mem_degreeLT.2 ?_⟩ hpm hpdeg hproots
+  · rw [proper_extend_restrictOperator n T _ (by rw [test_natDegree, hsum])]
     exact htest i j m hsum t ht
-  let p' : degreeLT ℂ (n + 1) := ⟨p, by
-    rw [mem_degreeLT]
-    exact degree_le_natDegree.trans_lt (by rw [hpdeg]; norm_cast; lia)⟩
-  exact (complex_theorem_1_1_proper n J hJ (properRestrictOperator n T)).mpr htests
-    p' hpm hpdeg hproots
+  · exact degree_le_natDegree.trans_lt (by rw [hpdeg]; norm_cast; lia)
 
 /-- The tests through `n` characterize complex interval-input preservation
 through `n`, allowing arbitrary nonzero input scalars (`thm:interval`). -/

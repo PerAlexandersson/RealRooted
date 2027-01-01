@@ -35,19 +35,12 @@ theorem amplitude_re_pos {t : ℝ} (ht : t < rightEdge) :
 
 /-- The chosen phase is continuous throughout the entire pair ray. -/
 theorem continuousOn_phase (n : ℕ) : ContinuousOn (phase n) (Iio rightEdge) := by
-  have hl := expansion.continuousOn_lam
-  have hA := expansion.continuousOn_amplitude
-  have hθ : ContinuousOn (fun t ↦ Complex.arg (eigenvalue t (realRoot t))) (Iio rightEdge) := by
-    intro t ht
-    apply (Complex.continuousAt_arg (Or.inr ?_)).comp_continuousWithinAt (hl t ht)
-    exact (pairImag_pos (pairImagSq_realRoot_pos ht)).ne'
-  have hδ : ContinuousOn (fun t ↦ Complex.arg (amplitude t (realRoot t))) (Iio rightEdge) := by
-    intro t ht
-    have hc : ContinuousWithinAt (fun u ↦ amplitude u (realRoot u)) (Iio rightEdge) t :=
-      hA t ht
-    exact (Complex.continuousAt_arg (Or.inl (amplitude_re_pos ht))).comp_continuousWithinAt
-      (f := fun u ↦ amplitude u (realRoot u)) hc
-  exact hθ.const_mul (n : ℝ) |>.add hδ
+  refine ContinuousOn.add (ContinuousOn.const_mul (fun t ht ↦ ?_) _) fun t ht ↦ ?_
+  · exact (Complex.continuousAt_arg
+      (Or.inr (pairImag_pos (pairImagSq_realRoot_pos ht)).ne')).comp_continuousWithinAt
+      (expansion.continuousOn_lam t ht)
+  · exact (Complex.continuousAt_arg (Or.inl (amplitude_re_pos ht))).comp_continuousWithinAt
+      (f := fun u ↦ amplitude u (realRoot u)) (expansion.continuousOn_amplitude t ht)
 
 private theorem term_polar (n : ℕ) (t : ℝ) :
     amplitude t (realRoot t) * eigenvalue t (realRoot t) ^ n =

@@ -101,15 +101,12 @@ private theorem compatible_of_split_ray {f g : ℝ[X]} (hf : f.Splits)
     (hray : ∀ c : ℝ, 0 ≤ c → (g + C c * f).Splits) :
     RealRooted.Compatible f g := by
   intro a b ha hb
-  by_cases hzero : C a * f + C b * g = 0
-  · exact Or.inl hzero
-  refine Or.inr ⟨hzero, ?_⟩
-  by_cases hb0 : b = 0
-  · simpa [hb0] using hf.C_mul a
-  have heq : C a * f + C b * g = C b * (g + C (a / b) * f) := by
+  refine (eq_or_ne (C a * f + C b * g) 0).imp_right fun hzero => ⟨hzero, ?_⟩
+  rcases eq_or_ne b 0 with rfl | hb0
+  · simpa using hf.C_mul a
+  rw [show C a * f + C b * g = C b * (g + C (a / b) * f) by
     rw [mul_add, ← mul_assoc, ← map_mul, mul_div_cancel₀ a hb0]
-    ring
-  rw [heq]
+    ring]
   exact (hray (a / b) (div_nonneg ha hb)).C_mul b
 
 /-- Consecutive southeast sections of an invertible TN pencil weakly interlace.

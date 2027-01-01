@@ -1298,12 +1298,8 @@ private theorem coe_blockwisePolarizationDegreeBoxGeneral_eq_sum
         MvPolynomial.C (p.1.coeff r.1) *
           blockwisePolarizationBasis κ r := by
   classical
-  unfold blockwisePolarizationDegreeBoxGeneral
-  rw [Module.Basis.constr_apply_fintype]
-  simp only [Module.Basis.equivFun_apply,
-    MvPolynomial.basisDegreeOfLE_repr_apply,
-    MvPolynomial.smul_eq_C_mul, Submodule.coe_sum,
-    Submodule.coe_smul]
+  simp [blockwisePolarizationDegreeBoxGeneral, Module.Basis.constr_apply_fintype,
+    MvPolynomial.smul_eq_C_mul]
 
 private theorem coe_blockwisePolarizationDegreeBoxGeneral_eq_normalized_sum
     {σ : Type*} [Fintype σ] (κ : σ → ℕ)

@@ -218,15 +218,11 @@ theorem coordinateRestriction_eval_pos_of_aboveRoots {m : ℕ}
     (hp : AboveRoots p z) :
     ∀ t, 0 ≤ t → 0 < (coordinateRestriction z i p).eval t := by
   intro t ht
-  let v : Fin m → ℝ := Function.update 0 i t
-  have hv : ∀ j, 0 ≤ v j := by
-    intro j
-    by_cases hji : j = i <;> simp [v, hji, ht]
-  have harg : z + v = Function.update z i (z i + t) := by
-    funext j
-    by_cases hji : j = i <;> simp [v, hji]
-  rw [eval_coordinateRestriction, ← harg]
-  exact hp v hv
+  rw [eval_coordinateRestriction]
+  convert hp (Function.update 0 i t) fun j ↦ ?_ using 3
+  · ext j
+    by_cases hji : j = i <;> simp [hji]
+  · by_cases hji : j = i <;> simp [hji, ht]
 
 /-- Every root of a coordinate restriction is strictly negative under `AboveRoots`. -/
 theorem coordinateRestriction_roots_lt_zero_of_aboveRoots {m : ℕ}

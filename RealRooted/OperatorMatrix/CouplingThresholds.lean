@@ -215,11 +215,8 @@ theorem couplingRayCriterion_quadratic_iff_distance_of_boundary
         (fun t ↦ j₀ + j₁ * t + j₂ * t ^ 2)
         (fun t ↦ s₀ + s₁ * t + s₂ * t ^ 2) w ↔
       couplingIntervalDistance s₁ j₁ ^ 2 / (4 * j₁) ≤ w := by
-  rw [couplingRayCriterion_quadratic_iff_of_boundary hw hj₀ hj₂ hs₀ hs₀j
-      hs₂ hs₂j hboundary,
-    middle_criterion_iff_distance_sq hw hj₁.le,
-    div_le_iff₀ (by positivity)]
-  simp only [mul_comm, mul_left_comm]
+  rw [couplingRayCriterion_quadratic_iff_of_boundary hw hj₀ hj₂ hs₀ hs₀j hs₂ hs₂j hboundary,
+    middle_criterion_iff_distance_sq hw hj₁.le, div_le_iff₀' (by positivity), mul_right_comm]
 
 /-- If the middle coefficient of `J` vanishes on its boundary, the ray
 criterion has no coupling restriction precisely when `s₁ = 0`. -/

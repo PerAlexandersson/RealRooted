@@ -145,18 +145,12 @@ theorem hasSimpleRoots_modifiedLaguerre_of_mem_Icc (n : ℕ) {s : ℝ}
 
 private theorem continuous_eval_map_modifiedLaguerre (n : ℕ) (z : ℂ) :
     Continuous (fun s : ℝ => ((modifiedLaguerre n s).map Complex.ofRealHom).eval z) := by
-  have heq (s : ℝ) : ((modifiedLaguerre n s).map Complex.ofRealHom).eval z =
-      ∑ k ∈ Finset.range (n + 1),
-        ((modifiedLaguerre n s).coeff k : ℂ) * z ^ k := by
-    rw [eval_map, eval₂_eq_sum_range' Complex.ofRealHom
-      (p := modifiedLaguerre n s) (n := n + 1)
-      (by rw [natDegree_modifiedLaguerre]; lia)]
-    rfl
-  simp_rw [heq]
-  apply continuous_finsetSum
-  intro k _
-  exact (Complex.continuous_ofReal.comp (continuous_coeff_modifiedLaguerre n k)).mul
-    continuous_const
+  refine (continuous_finsetSum (Finset.range (n + 1)) fun k _ ↦
+    (Complex.continuous_ofReal.comp (continuous_coeff_modifiedLaguerre n k)).mul
+      (continuous_const : Continuous fun _ : ℝ ↦ z ^ k)).congr fun s ↦ ?_
+  rw [eval_map, eval₂_eq_sum_range' Complex.ofRealHom (p := modifiedLaguerre n s) (n := n + 1)
+    (by rw [natDegree_modifiedLaguerre]; lia)]
+  rfl
 
 private theorem isClosed_setOf_splits_modifiedLaguerre (n : ℕ) :
     IsClosed {s : ℝ | (modifiedLaguerre n s).Splits} := by

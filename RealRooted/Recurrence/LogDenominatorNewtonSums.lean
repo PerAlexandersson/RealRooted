@@ -261,15 +261,12 @@ theorem cubicNewtonSum_eq_logNewtonSum (a b c d : ℝ) (n : ℕ) :
   set D := cubicNewtonDenom a b c d
   have hD1 : PowerSeries.constantCoeff D = 1 := by simp [D, cubicNewtonDenom]
   have hS : PowerSeries.mk (fun n => cubicNewtonSum a b c d (n + 1)) =
-      -PowerSeries.derivative (PowerSeries.logOf D) := by
-    have hU : IsUnit D := PowerSeries.isUnit_iff_constantCoeff.mpr (by simp [hD1])
-    apply hU.mul_left_cancel
-    rw [cubicNewtonDenom_mul_shift, mul_neg, PowerSeries.mul_derivative_logOf D hD1]
+      -PowerSeries.derivative (PowerSeries.logOf D) :=
+    (PowerSeries.isUnit_iff_constantCoeff.mpr (by simp [hD1]) : IsUnit D).mul_left_cancel (by
+      rw [cubicNewtonDenom_mul_shift, mul_neg, PowerSeries.mul_derivative_logOf D hD1])
   have h := congrArg (PowerSeries.coeff n) hS
   rw [PowerSeries.coeff_mk, map_neg, PowerSeries.coeff_derivative] at h
-  rw [h, logNewtonSum, map_neg]
-  push_cast
-  ring
+  simp [h, logNewtonSum, mul_comm]
 
 /-- **The cubic identity (6) from (7).**  For `r ≥ 1`,
 `∂_x ^ r C_{m+2r} = (m + 2 r) (r - 1)! [t ^ m] ((c + d t) / D) ^ r`, obtained from the general

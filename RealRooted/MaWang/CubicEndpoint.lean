@@ -158,10 +158,7 @@ theorem cubicEndpointSequence_coefficients {P : ℕ → ℝ[X]} {a b kappa c : �
     ∀ n, (P n).natDegree = n ∧ HasPosLeadingCoeff (P n) ∧ HasNonnegCoeffs (P n) := by
   intro n
   induction n with
-  | zero =>
-    rw [h0]
-    exact ⟨natDegree_C c, by simpa [HasPosLeadingCoeff] using hc,
-      by intro j; simp only [coeff_C]; split_ifs <;> positivity⟩
+  | zero => simp [h0, HasPosLeadingCoeff, HasNonnegCoeffs, coeff_C, hc, ite_nonneg, hc.le]
   | succ n ih =>
     rw [hrec n]
     have hd := cubicEndpointStep_natDegree_leadingCoeff (a := a) hb hk.le ih.1 ih.2.1 ih.2.2

@@ -275,15 +275,12 @@ private theorem continuousAt_largestRoot_derivative_pinching_difference {h : ℝ
     (hμ : a + b < 2 * μ) :
     ContinuousAt (fun ν : ℝ =>
       largestRoot (derivative ((X - C a) * (X - C b) * h - (X - C ν) ^ 2 * h))) μ := by
-  have hnear : ∀ᶠ ν in 𝓝 μ, a + b < 2 * ν :=
-    (continuousAt_const.mul continuousAt_id :
-      ContinuousAt (fun ν : ℝ => 2 * ν) μ).tendsto.eventually (eventually_gt_nhds hμ)
-  apply continuousAt_largestRoot (d := h.natDegree) (by lia)
+  have hnear : ∀ᶠ ν in 𝓝 μ, a + b < 2 * ν := (isOpen_lt (by fun_prop) (by fun_prop)).mem_nhds hμ
+  exact continuousAt_largestRoot (d := h.natDegree) (by lia)
     (fun i _ => (continuous_coeff_derivative_pinching_difference h a b i).continuousAt)
-  · filter_upwards [hnear] with ν hν
-    have hprops := derivative_pinching_difference_properties hh hhs hν
-    rw [degree_eq_natDegree hprops.1.ne_zero, hprops.2.2]
-  · exact hnear.mono fun ν hν => (derivative_pinching_difference_properties hh hhs hν).2.1
+    (hnear.mono fun ν hν => (degree_eq_iff_natDegree_eq_of_pos (by lia)).2
+      (derivative_pinching_difference_properties hh hhs hν).2.2)
+    (hnear.mono fun ν hν => (derivative_pinching_difference_properties hh hhs hν).2.1)
 
 /-- At the midpoint the derivative of the remainder loses one degree and has
 negative leading coefficient when the selected roots are distinct. -/

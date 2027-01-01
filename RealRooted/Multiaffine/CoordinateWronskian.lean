@@ -246,14 +246,8 @@ theorem coordinateWronskian_X_mul_right
     coordinateWronskian P (X k * Q) i =
       X k * coordinateWronskian P Q i +
         if i = k then P * Q else 0 := by
-  calc
-    coordinateWronskian P (X k * Q) i = -coordinateWronskian (X k * Q) P i := by
-      linear_combination coordinateWronskian_swap P (X k * Q) i
-    _ = -(X k * coordinateWronskian Q P i - if i = k then Q * P else 0) := by
-      rw [coordinateWronskian_X_mul_left]
-    _ = X k * coordinateWronskian P Q i + if i = k then P * Q else 0 := by
-      rw [coordinateWronskian_swap P Q i]
-      split_ifs <;> ring
+  by_cases hik : i = k <;>
+    simp [coordinateWronskian, pderiv_X, hik, eq_comm] <;> ring
 
 /-- Away from the adjoined coordinate, the coordinate Wronskian of two
 affine extensions is a quadratic whose coefficients are the four endpoint
@@ -442,10 +436,7 @@ theorem coordinateWronskian_sum_X_mul_pderiv_left
         P * pderiv (f i) P := by
   classical
   rw [coordinateWronskian_sum_left]
-  simp_rw [coordinateWronskian_X_mul_pderiv_left]
-  rw [Finset.sum_sub_distrib]
-  congr 1
-  simp [hf.eq_iff]
+  simp [coordinateWronskian_X_mul_pderiv_left, Finset.sum_sub_distrib, hf.eq_iff]
 
 /-- A nonnegative directional derivative has nonnegative coordinate
 Wronskian against a Rayleigh polynomial. -/

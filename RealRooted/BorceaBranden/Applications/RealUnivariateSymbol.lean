@@ -84,14 +84,11 @@ theorem complexFiniteAlgebraicSymbol_complexificationLinearMap
     complexFiniteAlgebraicSymbol d (complexificationLinearMap T) =
       complexifyMv
         (RealRooted.BorceaBranden.finiteAlgebraicSymbol d T) := by
-  classical
   simp only [complexFiniteAlgebraicSymbol,
     RealRooted.BorceaBranden.finiteAlgebraicSymbol, complexifyMv, map_sum]
-  apply Finset.sum_congr rfl
-  intro k _
-  rw [show ((X : ℂ[X]) ^ k) = complexify ((X : ℝ[X]) ^ k) by
-    simp [complexify]]
-  rw [complexificationLinearMap_complexify, complexPolynomialInFirstMv_complexify]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [show ((X : ℂ[X]) ^ k) = complexify ((X : ℝ[X]) ^ k) by simp [complexify],
+    complexificationLinearMap_complexify, complexPolynomialInFirstMv_complexify]
   simp [complexifyMv]
 
 /-- The general degree-box algebraic symbol of a complexified real operator

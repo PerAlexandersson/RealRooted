@@ -127,10 +127,7 @@ private theorem collect_nsmul
       MvPolynomial.C
           (a * b * s ^ 2 * (D : ℂ) ^ 2 * (L : ℂ) * (U : ℂ)) *
         P * Q := by
-  simp only [nsmul_eq_mul]
-  rw [(map_natCast MvPolynomial.C D).symm, (map_natCast MvPolynomial.C L).symm,
-    (map_natCast MvPolynomial.C U).symm]
-  simp only [map_mul, map_pow]
+  simp only [nsmul_eq_mul, ← map_natCast (MvPolynomial.C (σ := sigma)), map_mul, map_pow]
   ring
 
 private theorem rectangularDifferentialTerm_diagonal_collected

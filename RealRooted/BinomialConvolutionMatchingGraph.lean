@@ -105,13 +105,7 @@ private theorem decorated_edge_cases (e : (decoratedCompleteGraph ι).edgeSet) :
   induction e using Sym2.ind with
   | h u v =>
     rw [SimpleGraph.mem_edgeSet] at he
-    rcases u with i | i <;> rcases v with j | j
-    · exact Or.inl ⟨i, j, by simpa using he, rfl⟩
-    · obtain rfl : i = j := by simpa using he
-      exact Or.inr ⟨i, rfl⟩
-    · obtain rfl : i = j := by simpa using he
-      exact Or.inr ⟨i, Sym2.eq_swap⟩
-    · exact absurd he (by simp)
+    rcases u with i | i <;> rcases v with j | j <;> simp_all [and_or_left, exists_or]
 
 /-- The edges of the decorated complete graph spanned by the base vertices in `S` and their
 pendant vertices. -/

@@ -53,11 +53,7 @@ theorem commonPhaseRestriction_multivariateIndepPoly
   simp only [commonPhaseRestriction, multivariateIndepPoly, map_sum, map_prod,
     MvPolynomial.eval₂Hom_X', prod_mul_distrib, prod_const,
     weightedIndepPoly, weightedIndepPolyOn]
-  apply Finset.sum_congr
-  · ext s
-    simp [indepSetsOn]
-  · intro s hs
-    rfl
+  exact Finset.sum_congr (Finset.ext fun s => by simp [indepSetsOn]) fun _ _ => rfl
 
 theorem commonPhaseRestriction_weightedMultivariateIndepPoly
     {V : Type u} [Fintype V] [DecidableEq V]

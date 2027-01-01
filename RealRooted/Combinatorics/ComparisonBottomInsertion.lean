@@ -166,7 +166,7 @@ theorem comparisonBottomMonomial_step_add_two_cons
       else MvPolynomial.X (b + 1) *
         comparisonBottomMonomial (step (r + 1) (b :: w)) := by
   rw [comparisonBottomMonomial, comparisonBottomSupport_step_add_two_cons]
-  split_ifs with hab
+  split_ifs
   · rw [comparisonBottomMonomial]
   · have h := nodup_step (List.nodup_cons.mp hnodup).2 (fun x hx => hpos x (by simp [hx])) hr
     rw [step_succ] at h ⊢
@@ -182,13 +182,10 @@ theorem comparisonBottomMonomial_cons_cons
       if a < b then comparisonBottomMonomial (b :: w)
       else MvPolynomial.X b * comparisonBottomMonomial (b :: w) := by
   rw [comparisonBottomMonomial, comparisonBottomSupport]
-  by_cases hab : a < b
-  · rw [ite_eq_left hab, ite_eq_left hab, comparisonBottomMonomial]
-  · rw [ite_eq_right hab, ite_eq_right hab]
-    have htail : (b :: w).Nodup := (List.nodup_cons.mp hnodup).2
-    rw [MvPolynomial.finsetMonomial_insert
-      (head_not_mem_comparisonBottomSupport htail),
-      comparisonBottomMonomial]
+  split_ifs
+  · rw [comparisonBottomMonomial]
+  · rw [MvPolynomial.finsetMonomial_insert
+      (head_not_mem_comparisonBottomSupport hnodup.of_cons), comparisonBottomMonomial]
 
 /-- The comparison-bottom enumerator over all positive insertion slots. -/
 noncomputable def positiveInsertionPolynomial

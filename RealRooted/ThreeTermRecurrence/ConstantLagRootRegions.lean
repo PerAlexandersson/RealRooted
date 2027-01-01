@@ -146,17 +146,12 @@ theorem forall_constantLagFamily_isRoot_neg_iff
 theorem constantLagFamily_eval_neg_two_mul_sub (b d c x : ℝ) : ∀ n,
     (constantLagFamily b d c n).eval (-2 * d - x) =
       (-1 : ℝ) ^ n * (constantLagFamily b d (-c) n).eval x := by
-  intro n
-  induction n using Nat.twoStepInduction with
-  | zero => simp only [constantLagFamily_zero, eval_one, pow_zero, one_mul]
-  | one =>
-      simp only [constantLagFamily_one, eval_add, eval_X, eval_C, pow_one]
-      ring
-  | more n ih ih_succ =>
-      rw [constantLagFamily_add_two, constantLagFamily_add_two]
-      simp only [eval_sub, eval_mul, eval_add, eval_X, eval_C]
-      rw [ih, ih_succ]
-      ring
+  refine Nat.twoStepInduction (by simp [constantLagFamily_zero]) ?_ fun n ih ih' => ?_
+  · simp only [constantLagFamily_one, eval_add, eval_X, eval_C, pow_one]
+    ring
+  · simp only [constantLagFamily_add_two, eval_sub, eval_mul, eval_add, eval_X, eval_C, ih,
+      ih']
+    ring
 
 /-- The nonpositive-root all-row criterion at center two and unit lag. -/
 theorem forall_shiftedChebyshevFamily_isRoot_nonpos_iff (c : ℝ) :

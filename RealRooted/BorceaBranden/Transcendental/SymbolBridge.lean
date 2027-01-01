@@ -283,13 +283,9 @@ private theorem complementOnList_rightVariableList
       (Finsupp.sumFinsuppEquivProdFinsupp e).1.sumElim
         (β - (Finsupp.sumFinsuppEquivProdFinsupp e).2) := by
   classical
-  ext x
-  cases x with
-  | inl i =>
-      simp [complementOnList, rightVariableList, List.mem_ofFn', Set.mem_range]
-  | inr i =>
-      simp [complementOnList, inr_mem_rightVariableList (τ := τ) i,
-        rightInversionBounds]
+  ext (i | i)
+  · simp [complementOnList, rightVariableList, List.mem_ofFn', Set.mem_range]
+  · simp [complementOnList, inr_mem_rightVariableList (τ := τ) i, rightInversionBounds]
 
 omit [Finite τ] [Fintype σ] in
 private theorem coeff_eq_zero_of_right_degree

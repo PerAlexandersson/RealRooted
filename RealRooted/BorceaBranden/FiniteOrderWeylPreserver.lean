@@ -377,11 +377,8 @@ theorem coordinateDiagonalOperator_eq_zero_of_jensenPolynomial_eq_zero
   ext m
   rw [coeff_coordinateDiagonalOperator]
   by_cases hm : m ∈ p.support
-  · have hmle : m q ≤ d := (MvPolynomial.degreeOf_le_iff.mp hp) m hm
-    rw [(jensenPolynomial_eq_zero_iff.mp hJ) (m q) hmle]
-    simp
-  · have hcoeff : p.coeff m = 0 := Finsupp.notMem_support_iff.mp hm
-    simp [hcoeff]
+  · simp [(jensenPolynomial_eq_zero_iff.mp hJ) (m q) ((MvPolynomial.degreeOf_le_iff.mp hp) m hm)]
+  · simp [Finsupp.notMem_support_iff.mp hm]
 
 private theorem descFactorialTransform_zero_or_invert_bind_stable
     {σ : Type*} [Finite σ] (q : σ) (m n : ℕ)
