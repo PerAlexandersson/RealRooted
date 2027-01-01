@@ -86,18 +86,13 @@ theorem evenTopDescentCount_le {n : ℕ} (π : Equiv.Perm (Fin n)) :
 /-- A descent top cannot be in the final position. -/
 theorem evenTopDescentCount_lt (n : ℕ) (π : Equiv.Perm (Fin (n + 1))) :
     evenTopDescentCount π < n + 1 := by
-  let s : Finset (Fin (n + 1)) := Finset.univ.filter fun j =>
-    ((π j).val + 1) % 2 = 0 ∧
-      ∃ k : Fin (n + 1), j.val + 1 = k.val ∧ π k < π j
-  have hlast : Fin.last n ∉ s := by
-    simp only [s, Finset.mem_filter, Finset.mem_univ, true_and]
-    rintro ⟨_, k, hk, _⟩
-    have hklt := k.isLt
-    simp only [Fin.val_last] at hk
-    lia
-  simpa [evenTopDescentCount, s] using Finset.card_lt_card
-    ((Finset.ssubset_iff_of_subset (Finset.subset_univ _)).2
-      ⟨Fin.last n, Finset.mem_univ _, hlast⟩)
+  unfold evenTopDescentCount
+  refine (Finset.card_lt_univ_of_notMem (x := Fin.last n) ?_).trans_eq (by simp)
+  rw [Finset.mem_filter]
+  rintro ⟨-, -, k, hk, -⟩
+  have := k.isLt
+  rw [Fin.val_last] at hk
+  lia
 
 /-- Every nonempty row has degree strictly below its number of letters. -/
 theorem evenTopDescentPolynomial_natDegree_lt (n : ℕ) :

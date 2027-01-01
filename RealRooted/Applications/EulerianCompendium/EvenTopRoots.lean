@@ -29,17 +29,11 @@ private def evenTopGood (n : ℕ) : Prop :=
 private theorem evenTop_roots_negative (n : ℕ) :
     ∀ r ∈ (evenTopDescentPolynomial n).roots, r < 0 := by
   intro r hr
-  have hnonpos := RealRooted.roots_nonpos_of_hasNonnegCoeffs
-    (evenTopDescentPolynomial_nonneg_coeffs n) r hr
-  have hroot : (evenTopDescentPolynomial n).IsRoot r :=
-    (Polynomial.mem_roots (evenTopDescentPolynomial_ne_zero n)).mp hr
-  have hne : r ≠ 0 := by
-    intro heq
-    subst r
-    have hzero : (evenTopDescentPolynomial n).eval 0 = 0 := by
-      simpa [Polynomial.IsRoot.def] using hroot
-    linarith [evenTopDescentPolynomial_eval_zero_pos n]
-  exact lt_of_le_of_ne hnonpos hne
+  refine lt_of_le_of_ne (RealRooted.roots_nonpos_of_hasNonnegCoeffs
+    (evenTopDescentPolynomial_nonneg_coeffs n) r hr) ?_
+  rintro rfl
+  exact (evenTopDescentPolynomial_eval_zero_pos n).ne'
+    ((Polynomial.mem_roots (evenTopDescentPolynomial_ne_zero n)).mp hr)
 
 private theorem evenTopGood_two : evenTopGood 2 := by
   unfold evenTopGood

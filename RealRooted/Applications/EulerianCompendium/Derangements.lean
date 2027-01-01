@@ -33,18 +33,11 @@ theorem derangementDescentPolynomial_nonneg (n : ℕ) :
 /-- Rotation supplies a derangement as soon as there are at least two letters. -/
 lemma exists_derangement (n : ℕ) (hn : 2 ≤ n) :
     ∃ π : Equiv.Perm (Fin n), ∀ i, π i ≠ i := by
-  cases n with
-  | zero => lia
-  | succ n =>
-    refine ⟨finRotate (n + 1), ?_⟩
-    intro i h
-    have hv := congrArg Fin.val h
-    rw [coe_finRotate] at hv
-    split at hv
-    · subst i
-      simp at hv
-      lia
-    · lia
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  refine ⟨finRotate (n + 2), fun i h => ?_⟩
+  have hv := congrArg Fin.val h
+  rw [coe_finRotate] at hv
+  split_ifs at hv with hi <;> simp [hi] at hv
 
 /-- Evaluation at one counts exactly the fixed-point-free permutations. -/
 theorem derangementDescentPolynomial_eval_one (n : ℕ) :

@@ -146,16 +146,10 @@ theorem eval_rightSlice (z : τ → ℂ) (w : σ → ℂ)
     (p : MvPolynomial (τ ⊕ σ) ℂ) :
     MvPolynomial.eval w (rightSlice z p) =
       MvPolynomial.eval (Sum.elim z w) p := by
-  classical
-  unfold rightSlice
-  rw [MvPolynomial.eval_map]
-  change
-    (((MvPolynomial.eval₂Hom (MvPolynomial.eval z) w).comp
-      ((MvPolynomial.sumAlgEquiv ℂ σ τ).toRingEquiv.toRingHom.comp
-        (MvPolynomial.rename (Equiv.sumComm τ σ)).toRingHom)) p) =
-      MvPolynomial.eval (Sum.elim z w) p
-  congr 1
-  ext (i | i) <;> simp [Equiv.sumComm_apply]
+  induction p using MvPolynomial.induction_on with
+  | C a => simp [rightSlice]
+  | add p q hp hq => simp_all [rightSlice]
+  | mul_X p i hp => rcases i with i | i <;> simp_all [rightSlice]
 
 private theorem exists_eval_bound_of_tendstoLocallyUniformly_tsum
     (p : ℕ → MvPolynomial τ ℂ) (c : (τ →₀ ℕ) → ℂ)

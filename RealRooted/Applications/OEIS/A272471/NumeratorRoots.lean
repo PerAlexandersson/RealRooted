@@ -52,11 +52,8 @@ private theorem eval_zero_add_three (g : ℝ) (n : ℕ) :
     norm_num [polynomial]
     ring
   | succ n ih =>
-    change (polynomial g (n + 4)).eval 0 =
-      (polynomial g (n + 3)).eval 0 + (polynomial g (n + 1)).eval 0 + (1 - g)
-    rw [polynomial]
-    simp only [eval_add, eval_sub, eval_mul, eval_neg, eval_one, eval_ofNat, eval_X,
-      add_zero, neg_mul, one_mul]
+    rw [show n + 1 + 3 = n + 4 from rfl, polynomial]
+    simp only [eval_add, eval_sub, eval_mul, eval_neg, eval_one, eval_ofNat, eval_X]
     linarith
 
 private theorem eval_zero_pos {g : ℝ} (hg1 : g ≤ 1) (n : ℕ) :

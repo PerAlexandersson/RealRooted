@@ -106,17 +106,11 @@ lemma affineDeriv_ne_zero {f : ℝ[X]} (hf : f ≠ 0) (hdeg : 1 ≤ f.natDegree)
 lemma eval_same_sign_of_no_roots {p : ℝ[X]} {a b : ℝ} (hab : a ≤ b)
     (hno_roots : ∀ x, a ≤ x → x ≤ b → p.eval x ≠ 0) :
     0 < p.eval a * p.eval b := by
-  have ha : p.eval a ≠ 0 := hno_roots a le_rfl hab
-  have hb : p.eval b ≠ 0 := hno_roots b hab le_rfl
-  rcases lt_or_gt_of_ne ha with ha | ha <;> rcases lt_or_gt_of_ne hb with hb | hb
-  · exact mul_pos_of_neg_of_neg ha hb
-  · obtain ⟨x, hx, hpx⟩ := intermediate_value_Icc hab p.continuous.continuousOn
-      ⟨ha.le, hb.le⟩
-    exact (hno_roots x hx.1 hx.2 hpx).elim
-  · obtain ⟨x, hx, hpx⟩ := intermediate_value_Icc' hab p.continuous.continuousOn
-      ⟨hb.le, ha.le⟩
-    exact (hno_roots x hx.1 hx.2 hpx).elim
-  · positivity
+  by_contra! h
+  obtain ⟨x, hx, hpx⟩ := intermediate_value_uIcc (a := a) (b := b) p.continuous.continuousOn
+    (Set.mem_uIcc.2 ((mul_nonpos_iff.1 h).symm.imp_right And.symm))
+  rw [Set.uIcc_of_le hab] at hx
+  exact hno_roots x hx.1 hx.2 hpx
 
 /-- **Key sign lemma**: at consecutive roots `r₁ < r₂` of `f` (with no f-roots
     strictly between them), the derivative satisfies `f'(r₁) * f'(r₂) ≤ 0`.

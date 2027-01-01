@@ -151,12 +151,9 @@ theorem eval_mul_step_of_two_mul_eval_X_mul_derivative_add_eq_zero
           (p.eval σ * p.derivative.derivative.eval σ - p.derivative.eval σ ^ 2) +
         (a * b - c ^ 2 / 4 + σ) * p.eval σ ^ 2 := by
   subst c
-  simp only [step, eval_add, eval_mul, eval_C, eval_X, theta, derivative_mul,
+  simp only [step, eval_add, eval_mul, eval_C, eval_X, eval_one, theta, derivative_mul,
     derivative_X]
-  simp only [eval_one]
-  have hsquare := congrArg (fun x : ℝ => x ^ 2) hσ
-  ring_nf at hsquare ⊢
-  nlinarith
+  linear_combination (2 * σ * p.derivative.eval σ + (a + b + 1) * p.eval σ) / 4 * hσ
 
 /-- The strict parameter inequality used in the sign argument for real-rootedness. -/
 private theorem param_gap_neg {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :

@@ -27,12 +27,9 @@ theorem eval_update_eq_of_notMem_vars
     eval (Function.update x k t) P = eval x P := by
   apply eval₂_congr
   intro i d hid hd
-  have hi : i ∈ P.vars :=
-    mem_vars_iff_mem_support i |>.2 ⟨d, mem_support_iff.2 hd, hid⟩
   have hik : i ≠ k := by
-    intro h
-    subst i
-    exact hk hi
+    rintro rfl
+    exact hk ((mem_vars_iff_mem_support i).2 ⟨d, mem_support_iff.2 hd, hid⟩)
   simp [hik]
 
 /-- A global condition on evaluations can be checked after fixing two

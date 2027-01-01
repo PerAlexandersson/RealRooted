@@ -133,12 +133,9 @@ private theorem eval_sub_derivative_neg_one_ne_zero {g : ℝ[X]}
   simp only [Function.iterate_zero, Function.iterate_one, id, add_zero, pow_add, pow_one,
     mul_neg_one] at h0 h1
   have hg0 : g.eval (-1) ≠ 0 := fun h => (hg.mem_of_isRoot h).1.false
-  have hlc := leadingCoeff_ne_zero.mpr hg.ne_zero
-  have hpos : 0 < (-1 : ℝ) ^ g.natDegree * g.leadingCoeff * g.eval (-1) :=
-    lt_of_le_of_ne h0 (Ne.symm (mul_ne_zero
-      (mul_ne_zero (pow_ne_zero _ (by norm_num)) hlc) hg0))
   intro h
-  nlinarith [congrArg (((-1 : ℝ) ^ g.natDegree * g.leadingCoeff) * ·) h]
+  nlinarith [congrArg ((-1 : ℝ) ^ g.natDegree * g.leadingCoeff * ·) h,
+    h0.lt_of_ne (by simp [hg0, hg.ne_zero])]
 
 private theorem eval_derivative_betaProduct_one_ne_zero_at_endpoint {f g : ℝ[X]} {r : ℝ}
     (hf : HasSimpleRoots f) (hg : IsRealRootedIn (Ioo (-1) 0) g) (hfr : f.IsRoot r)

@@ -53,17 +53,11 @@ theorem newton_nonneg {s u v : ℝ} (n : ℕ)
 theorem eventually_not_splits_of_neg {s : ℝ} (hs : s < 0) (u v : ℝ) :
     ∀ᶠ n in atTop, ¬ (polynomial s u v n).Splits := by
   obtain ⟨N, hN⟩ := exists_nat_gt ((u ^ 2 - 2 * v) / (-2 * s))
-  have hbound : u ^ 2 - 2 * v < (N : ℝ) * (-2 * s) :=
-    (div_lt_iff₀ (by linarith : 0 < -2 * s)).1 hN
+  rw [div_lt_iff₀ (by linarith)] at hN
   filter_upwards [eventually_ge_atTop (N + 2)] with n hn hsplit
-  obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le hn
-  have he : 0 ≤ u ^ 2 - 2 * v + 2 * ((N + m : ℕ) + 1 : ℝ) * s := by
-    apply newton_nonneg (N + m)
-    convert hsplit using 1
-    lia
-  have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-  push_cast at he
-  nlinarith
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by lia⟩
+  have hNm : (N : ℝ) ≤ m := by exact_mod_cast (by lia : N ≤ m)
+  nlinarith [newton_nonneg m hsplit, mul_nonneg (sub_nonneg.2 hNm) (neg_nonneg.2 hs.le)]
 
 /-- Zero lag has exactly the quadratic discriminant criterion. -/
 theorem forall_splits_zero_iff (u v : ℝ) :

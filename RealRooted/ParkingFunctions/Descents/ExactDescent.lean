@@ -92,17 +92,8 @@ enumerator. -/
 theorem exactDescentContentEnumerator_univ (n m : ℕ) :
     exactDescentContentEnumerator (Finset.univ : Finset (Fin n)) m =
       MvPolynomial.esymm (Fin m) ℤ (n + 1) := by
-  calc
-    exactDescentContentEnumerator (Finset.univ : Finset (Fin n)) m =
-        Finset.upperZeta Finset.univ
-          (fun T => exactDescentContentEnumerator T m) Finset.univ :=
-      (Finset.upperZeta_self Finset.univ
-        (fun T => exactDescentContentEnumerator T m)).symm
-    _ = hasDescentsAtContentEnumerator Finset.univ m :=
-      (hasDescentsAtContentEnumerator_eq_upperZeta_exactDescent
-        Finset.univ m).symm
-    _ = MvPolynomial.esymm (Fin m) ℤ (n + 1) :=
-      hasDescentsAtContentEnumerator_univ n m
+  rw [← hasDescentsAtContentEnumerator_univ,
+    hasDescentsAtContentEnumerator_eq_upperZeta_exactDescent, Finset.upperZeta_self]
 
 /-- Exact descent-set content enumerators are invariant under alphabet
 renaming. -/
