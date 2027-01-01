@@ -291,16 +291,9 @@ private lemma abs_sub_lt_add_root_bounds
 private lemma abs_inv_mul_lt_of_abs_lt_mul {c c0 x δ : ℝ}
     (hc0 : 0 < c0) (hc : c0 ≤ |c|) (hx : |x| < δ * c0) :
     |c⁻¹ * x| < δ := by
-  have hinv : |c⁻¹| ≤ 1 / c0 := by
-    rw [abs_inv, one_div]
-    exact inv_anti₀ hc0 hc
-  rw [abs_mul]
-  calc
-    |c⁻¹| * |x| ≤ (1 / c0) * |x| :=
-      mul_le_mul_of_nonneg_right hinv (abs_nonneg _)
-    _ < (1 / c0) * (δ * c0) :=
-      mul_lt_mul_of_pos_left hx (one_div_pos.mpr hc0)
-    _ = δ := by field_simp
+  have hδ : 0 < δ := (pos_iff_pos_of_mul_pos ((abs_nonneg x).trans_lt hx)).2 hc0
+  rw [abs_mul, abs_inv, inv_mul_lt_iff₀' (hc0.trans_le hc)]
+  exact hx.trans_le (mul_le_mul_of_nonneg_left hc hδ.le)
 
 /-- A scaled Taylor bound transfers the core near-zero count back to the original roots. -/
 private theorem root_count_le_card_filter_near_of_scaled_taylor_coeff_lt

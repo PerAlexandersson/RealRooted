@@ -50,12 +50,9 @@ private lemma abs_charpolyRev_coeff_two_le {d : ℕ}
   rw [← Matrix.reverse_charpoly, coeff_reverse, Matrix.charpoly_natDegree_eq_dim,
     Fintype.card_fin]
   by_cases hd : 2 ≤ d
-  · rw [revAt_le hd]
-    exact hcoeff ⟨d - 2, by lia⟩
-  · rw [revAt_eq_self_of_lt (by lia), coeff_eq_zero_of_natDegree_lt]
-    · simpa using hC
-    · rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]
-      lia
+  · simpa [revAt_le hd] using hcoeff ⟨d - 2, by lia⟩
+  · have hn : M.charpoly.natDegree < 2 := by simpa [Matrix.charpoly_natDegree_eq_dim] using hd
+    simpa [revAt_eq_self_of_lt (by lia : d < 2), coeff_eq_zero_of_natDegree_lt hn] using hC
 
 private lemma abs_entry_le_of_charpoly_coeff_le {d : ℕ}
     (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.IsSymm) {C : ℝ} (hC : 0 ≤ C)

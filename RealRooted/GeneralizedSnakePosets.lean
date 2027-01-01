@@ -308,16 +308,9 @@ first column. -/
 theorem addFirstColumnPlacement_deleteFirstColumnPlacement
     {P : Finset (ℕ × ℕ)} (hcol : ∀ a ∈ P, 1 < a.2) :
     addFirstColumnPlacement (deleteFirstColumnPlacement P) = P := by
-  classical
-  ext x
-  simp only [addFirstColumnPlacement, deleteFirstColumnPlacement,
-    Finset.mem_image]
-  constructor
-  · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-    simpa [Nat.sub_add_cancel (Nat.le_of_lt (hcol a ha))] using ha
-  · intro hx
-    exact ⟨(x.1, x.2 - 1), ⟨x, hx, rfl⟩,
-      by simp [Nat.sub_add_cancel (Nat.le_of_lt (hcol x hx))]⟩
+  rw [addFirstColumnPlacement, deleteFirstColumnPlacement, Finset.image_image]
+  refine (Finset.image_congr fun a ha => ?_).trans P.image_id
+  simp [Nat.sub_add_cancel (Nat.le_of_lt (hcol a ha))]
 
 private theorem shiftLeft_injOn {P : Finset (ℕ × ℕ)}
     (hcol : ∀ a ∈ P, 1 < a.2) :

@@ -19,13 +19,10 @@ theorem activeMatrix_eq_one_of_constant_height {n : ℕ} {h k : Fin n → ℕ}
       (fun i => (columnIndex k i : ℤ)) r = 1 := by
   have heq (i : Fin n) : (columnIndex h i : ℤ) = columnIndex k i + r := by
     have hi := i.isLt
-    have hhi := hheight i
-    dsimp [columnIndex]
+    simp only [columnIndex, hheight]
     lia
-  have hinj : Function.Injective (fun i => (columnIndex k i : ℤ)) :=
-    Int.ofNat_injective.comp (columnIndex_strictAnti hk).injective
   ext i j
-  simp [activeMatrix, heq, hinj.eq_iff, Matrix.one_apply]
+  simp [activeMatrix, heq, (columnIndex_strictAnti hk).injective.eq_iff, Matrix.one_apply]
 
 /-- The constant-height specialization is the characteristic determinant `det(M + t I)`. -/
 theorem elementarySubstitution_eq_det_add_X_one {ι : Type*} {n : ℕ}

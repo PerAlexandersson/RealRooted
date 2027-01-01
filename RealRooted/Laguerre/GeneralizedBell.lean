@@ -235,12 +235,9 @@ private theorem aeval_eq_laguerreRaisingSteps_of_monic_splits
     (s : ℝ) (p : ℝ[X]) :
     (aeval (laguerreRaisingEndomorphism s) Q : Module.End ℝ ℝ[X]) p =
       laguerreRaisingSteps (Q.roots.toList.map fun r ↦ s - r) p := by
-  have hfactor : Q = (Q.roots.toList.map fun r ↦ X - C r).prod := by
-    calc
-      Q = (Q.roots.map fun r ↦ X - C r).prod :=
-        hQsplits.eq_prod_roots_of_monic hQmonic
-      _ = (Q.roots.toList.map fun r ↦ X - C r).prod :=
-        (Multiset.prod_map_toList Q.roots fun r ↦ X - C r).symm
+  have hfactor : Q = (Q.roots.toList.map fun r ↦ X - C r).prod :=
+    (hQsplits.eq_prod_roots_of_monic hQmonic).trans
+      (Multiset.prod_map_toList Q.roots fun r ↦ X - C r).symm
   conv_lhs => rw [hfactor]
   exact aeval_prod_X_sub_C_eq_laguerreRaisingSteps Q.roots.toList s p
 

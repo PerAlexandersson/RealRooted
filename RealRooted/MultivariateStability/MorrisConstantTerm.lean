@@ -87,16 +87,11 @@ of the explicitly constructed rational-coefficient polynomial. -/
 theorem algebraMap_morrisConstantTermPolynomial (m q : ℕ) :
     algebraMap (MvPolynomial (Fin q) ℚ) (FractionRing (MvPolynomial (Fin q) ℚ))
         (morrisConstantTermPolynomial m q) = morrisConstantTerm m q := by
-  let A := MvPolynomial (Fin q) ℚ
-  let K := FractionRing A
-  have h := eval₂_morrisConstantTermPolynomial
-    ((algebraMap A K).comp MvPolynomial.C) m q
-    (fun r => algebraMap A K (MvPolynomial.X r))
-  have heval := MvPolynomial.eval₂_comp_left (algebraMap A K)
-    (MvPolynomial.C : ℚ →+* A) (MvPolynomial.X : Fin q → A)
-    (morrisConstantTermPolynomial m q)
-  rw [MvPolynomial.eval₂_eta] at heval
-  exact heval.trans h
+  refine Eq.trans ?_ (eval₂_morrisConstantTermPolynomial
+    ((algebraMap (MvPolynomial (Fin q) ℚ) (FractionRing (MvPolynomial (Fin q) ℚ))).comp
+      MvPolynomial.C) m q fun r => algebraMap _ _ (MvPolynomial.X r))
+  exact (congrArg _ (MvPolynomial.eval₂_eta _).symm).trans
+    (MvPolynomial.eval₂_comp_left _ MvPolynomial.C MvPolynomial.X _)
 
 /-- The rational integrand uses an invertible, nonzero Vandermonde. -/
 theorem morrisVandermonde_ne_zero (K : Type*) [Field K] (m : ℕ) :

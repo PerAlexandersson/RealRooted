@@ -144,14 +144,11 @@ theorem abs_intervalIntegral_le_of_forall_Ioo {a t C : ℝ} (hat : a < t) {f : �
     |∫ τ in a..t, f τ| ≤ C := by
   have hf' : IntegrableOn f (uIcc a t) := by
     rw [uIcc_of_le hat.le, integrableOn_Icc_iff_integrableOn_Ioc]; exact hf
-  have hc := intervalIntegral.continuousOn_primitive_interval_left hf' a left_mem_uIcc
-  rw [uIcc_of_le hat.le] at hc
-  have hc' : ContinuousWithinAt (fun x => ∫ τ in x..t, f τ) (Ioi a) a :=
-    hc.mono_of_mem_nhdsWithin (Filter.mem_of_superset (Ioo_mem_nhdsGT hat) Ioo_subset_Icc_self)
-  have ht := (continuous_abs.continuousAt.tendsto).comp hc'.tendsto
-  refine le_of_tendsto ht ?_
-  filter_upwards [Ioo_mem_nhdsGT hat] with x hx
-  exact h x hx
+  have hc := ((intervalIntegral.continuousOn_primitive_interval_left hf').continuousWithinAt
+    left_mem_uIcc).mono (Ioo_subset_Icc_self.trans Icc_subset_uIcc)
+  have := left_nhdsWithin_Ioo_neBot hat
+  refine le_of_tendsto (continuous_abs.continuousAt.tendsto.comp hc.tendsto) ?_
+  exact eventually_nhdsWithin_of_forall h
 
 
 private lemma endpoint_rpow_bound {z ψ : ℝ} (hz : 0 < z) (hψ : 0 < ψ) (h2z : 0 < 2 * z - ψ) :

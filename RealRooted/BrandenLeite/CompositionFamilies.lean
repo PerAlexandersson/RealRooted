@@ -436,13 +436,9 @@ theorem a207327Row_eq_sub_sum (n : ℕ) :
         ∑ j ∈ Finset.range n,
           PowerSeries.coeff (j + 1) a207327DenominatorSeries *
             a207327Row (n - (j + 1)) := by
-  apply eq_sub_sum_of_finite_denominator_numerator
+  exact eq_sub_sum_of_finite_denominator_numerator
     (D := fun j => PowerSeries.coeff j a207327DenominatorSeries)
-    (E := fun j =>
-      C (PowerSeries.coeff j (1 - PowerSeries.X : PowerSeries ℝ)))
-  · rw [PowerSeries.coeff_zero_eq_constantCoeff]
-    exact constantCoeff_a207327DenominatorSeries
-  · exact a207327Row_finite_denominator
+    (by simp) a207327Row_finite_denominator n
 
 /-- The numerator/denominator recurrence determines the A207327 rows
 uniquely. -/

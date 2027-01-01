@@ -292,17 +292,13 @@ theorem a127893_eq_reciprocalShift (n : ℕ) :
 /-- Positive-index A206294 rows are `X` times the preceding A127893 row. -/
 theorem a206294_succ_eq_X_mul_a127893 (n : ℕ) :
     a206294 (n + 1) = X * a127893 n := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      rcases n with _ | _ | _ | n
-      · simp only [a206294, a127893, mul_one]
-      · rw [a206294, a127893]
-        ring
-      · rw [a206294, a127893]
-        ring
-      · rw [show a206294 (n + 3 + 1) = a206294 (n + 4) by rfl, a206294,
-          ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia), a127893]
-        ring
+  refine Nat.strong_induction_on n fun n ih => ?_
+  obtain hn | hn := lt_or_ge n 3
+  · interval_cases n <;> simp only [a206294, a127893] <;> ring
+  · obtain ⟨n, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by lia⟩
+    rw [show a206294 (n + 3 + 1) = a206294 (n + 4) by rfl, a206294, ih (n + 2) (by lia),
+      ih (n + 1) (by lia), ih n (by lia), a127893]
+    ring
 
 /-- A206294 is the padded reflected subsequence at indices `3n - 1`. -/
 theorem a206294_eq_reciprocalShift (n : ℕ) :

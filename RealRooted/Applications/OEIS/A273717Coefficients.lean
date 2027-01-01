@@ -232,13 +232,10 @@ private lemma a273717Term_expand3 (m k j : ℤ) (hkm : k ≤ m) :
     a273717Term m (k - 1) j =
       4 * ((m : ℝ) + 1 - k) * ((j : ℝ) + 1) * ((k : ℝ) - j) *
         A273717Pat m k j := by
-  rw [a273717Term, A273717Pat,
-    show m - (k - 1) = m - k + 1 from by ring,
-    show m - 2 * (k - 1) - j = m - 2 * k - j + 2 from by ring,
-    show k - 1 - j = k - j - 1 from by ring,
+  rw [a273717Term, A273717Pat, show m - (k - 1) = m - k + 1 from by ring,
+    show m - 2 * (k - 1) - j = m - 2 * k - j + 2 from by ring, A273717pow_two,
     a273717Factorial_shift (by lia : (0:ℤ) ≤ m - k), a273717ReciprocalFactorial_shift j,
-    a273717ReciprocalFactorial_shift (k - j - 1), show k - j - 1 + 1 = k - j from by ring,
-    A273717pow_two]
+    a273717ReciprocalFactorial_shift (k - 1 - j), show k - 1 - j + 1 = k - j from by ring]
   push_cast
   ring
 

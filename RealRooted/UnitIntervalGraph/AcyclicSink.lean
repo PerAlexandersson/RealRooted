@@ -824,13 +824,9 @@ theorem acyclicSinkPolynomial_eq_closedForm
   have hactual :=
     acyclicSinkPolynomial_take_comp_X_add_one hq a n (le_refl n)
   rw [a.take_self, ← a.weightedIndepPoly_eq_prefix (weight a q)] at hactual
-  have hclosed := acyclicSinkClosedForm_comp_X_add_one a q
-  have heq :
-      (Graph.acyclicSinkPolynomial a.graph q).comp (X + 1) =
-        (acyclicSinkClosedForm a q).comp (X + 1) :=
-    hactual.trans hclosed.symm
-  have hinverse := congrArg (fun p : ℝ[X] ↦ p.comp (X - 1)) heq
-  simpa [Polynomial.comp_assoc] using hinverse
+  have h := congrArg (fun p : ℝ[X] ↦ p.comp (X - 1))
+    (hactual.trans (acyclicSinkClosedForm_comp_X_add_one a q).symm)
+  simpa [Polynomial.comp_assoc] using h
 
 /-- The weighted-independence closed form splits for every q ≥ 0. -/
 theorem acyclicSinkClosedForm_splits
