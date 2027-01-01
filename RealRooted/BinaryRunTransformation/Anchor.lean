@@ -501,16 +501,11 @@ theorem contDiff_rescaledBinaryRunDeformation_eval_prod
     (n : ℕ) (p : ℝ[X]) :
     ContDiff ℝ ∞ (fun z : ℝ × ℝ ↦
       (rescaledBinaryRunDeformation n p z.1).eval z.2) := by
-  rw [show (fun z : ℝ × ℝ ↦
-      (rescaledBinaryRunDeformation n p z.1).eval z.2) =
-      fun z ↦ ∑ k ∈ Finset.range ((n + 1) / 2 + 1),
-        (∑ m ∈ Finset.range (n + 1),
-          p.coeff m * (binaryRunPolynomial n m).coeff k *
-            z.1 ^ (m - k)) * z.2 ^ k by
-    funext z
-    rw [rescaledBinaryRunDeformation, Polynomial.eval_finsetSum]
-    simp only [eval_monomial, Finset.sum_mul]]
-  fun_prop
+  convert ContDiff.sum (s := Finset.range ((n + 1) / 2 + 1)) fun k _ =>
+    ((contDiff_coeff_rescaledBinaryRunDeformation n p k).comp contDiff_fst).mul
+      (contDiff_snd.pow k) using 1
+  ext z
+  exact eval_eq_sum_range' (Nat.lt_succ_of_le (natDegree_rescaledBinaryRunDeformation_le n p _)) _
 
 /-- Rescaling back by `X ↦ tX` recovers the ordinary binary-run deformation.
 This identity is valid at `t = 0`; invertibility is only needed in the reverse

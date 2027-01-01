@@ -205,14 +205,11 @@ theorem comp_C_mul_X_add_C_iff {a : ℝ} (b : ℝ) (ha : a ≠ 0) :
       IsRealRootedIn S p := by
   refine ⟨fun h => ?_, fun h => h.comp_C_mul_X_add_C b ha⟩
   have hmap := map_roots_comp_C_mul_X_add_C p a b (IsUnit.mk0 a ha)
-  have hp : p ≠ 0 := by
-    rintro rfl
-    exact h.1 (by simp)
+  have hp : p ≠ 0 := fun hp0 => h.1 (by simp [hp0])
   refine ⟨hp, splits_iff_card_roots.2 ?_, fun r hr => ?_⟩
   · rw [← hmap, Multiset.card_map, ← h.splits.natDegree_eq_card_roots, natDegree_comp,
       natDegree_linear ha, mul_one]
-  · rw [← hmap] at hr
-    obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.1 hr
+  · obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.1 (hmap.symm ▸ hr)
     exact h.mem_of_mem_roots hz
 
 /-- Affine substitution `a X + b` with `a > 0` sends polynomials rooted in `[L, U]` to polynomials

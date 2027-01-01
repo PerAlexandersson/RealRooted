@@ -333,13 +333,7 @@ theorem comparisonWord_step_zero {w : List Nat} (hw : IsPositive w) :
   | nil => rfl
   | cons a w =>
       have ha := hw a (by simp)
-      simp only [step, raise, List.map_cons, List.insertIdx_zero,
-        comparisonWord]
-      rw [ite_eq_right (List.cons_ne_nil a w)]
-      change decide (1 < a.succ) :: comparisonWord (raise (a :: w)) =
-        true :: comparisonWord (a :: w)
-      rw [comparisonWord_raise]
-      simp [ha]
+      simpa [step, raise, comparisonWord, ha] using comparisonWord_raise (a :: w)
 
 /-- Insertion past a head recurses on the tail. -/
 theorem step_succ (r a : Nat) (w : List Nat) :

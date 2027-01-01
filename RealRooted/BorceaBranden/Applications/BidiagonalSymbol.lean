@@ -111,14 +111,11 @@ theorem complexFiniteAlgebraicSymbol_complexBidiagonalLinearMap
       complexifyMv
         (RealRooted.BorceaBranden.finiteAlgebraicSymbol d
           (bidiagonalLinearMap alpha beta)) := by
-  classical
   rw [finiteAlgebraicSymbol_bidiagonalLinearMap]
-  simp only [complexFiniteAlgebraicSymbol, affineBidiagonalSymbol,
-    complexifyMv, map_sum]
-  apply Finset.sum_congr rfl
-  intro k _
-  simp [complexPolynomialInFirstMv, complexBidiagonalLinearMap,
-    Polynomial.X_pow_eq_monomial, complexDiagonalOperator_monomial, pow_succ]
+  simp only [complexFiniteAlgebraicSymbol, affineBidiagonalSymbol, complexifyMv, map_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  simp [complexPolynomialInFirstMv, complexBidiagonalLinearMap, Polynomial.X_pow_eq_monomial,
+    complexDiagonalOperator_monomial, pow_succ]
 
 /-- Borcea--Branden, Theorem 1.1, symbol identification for the complexified
 bidiagonal operator. The equality uses the affine, not homogeneous, finite

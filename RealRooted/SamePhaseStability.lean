@@ -104,15 +104,11 @@ theorem commonPhaseRestriction_coordinateScale {sigma : Type*}
     commonPhaseRestriction wt (coordinateScale a P) =
       commonPhaseRestriction (fun i => a i * wt i) P := by
   unfold coordinateScale commonPhaseRestriction
-  change MvPolynomial.eval₂Hom Polynomial.C
-      (fun i => Polynomial.C (wt i) * Polynomial.X)
-      (MvPolynomial.bind₁
-        (fun i => MvPolynomial.C (a i) * MvPolynomial.X i) P) = _
+  change MvPolynomial.eval₂Hom _ _
+    (MvPolynomial.bind₁ (fun i => MvPolynomial.C (a i) * MvPolynomial.X i) P) = _
   rw [MvPolynomial.eval₂Hom_bind₁]
-  apply MvPolynomial.eval₂Hom_congr rfl ?_ rfl
-  funext i
-  simp
-  ring
+  refine MvPolynomial.eval₂Hom_congr rfl (funext fun i => ?_) rfl
+  simp [mul_assoc]
 
 /-- Nonnegative coordinate scaling preserves same-phase stability, including
 zero scaling factors. -/

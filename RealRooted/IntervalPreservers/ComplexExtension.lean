@@ -69,15 +69,9 @@ theorem complexExtension_rank_le_three (T : ℝ[X] →ₗ[ℝ] ℝ[X])
     Module.rank ℂ (complexExtension T).range ≤ 3 := by
   have hsub : (complexExtension T).range ≤ degreeLT ℂ 3 := by
     rintro q ⟨p, rfl⟩
-    rw [mem_degreeLT]
-    exact degree_le_natDegree.trans_lt (by
-      exact_mod_cast Nat.lt_succ_of_le (complexExtension_degree_le T 2 hT p))
-  calc
-    Module.rank ℂ (complexExtension T).range ≤ Module.rank ℂ (degreeLT ℂ 3) :=
-      Submodule.rank_mono hsub
-    _ = 3 := by
-      rw [← Module.finrank_eq_rank, Module.finrank_eq_card_basis (degreeLT.basis ℂ 3)]
-      simp
+    exact mem_degreeLT.2 ((degree_le_of_natDegree_le
+      (complexExtension_degree_le T 2 hT p)).trans_lt (by norm_num))
+  exact (Submodule.rank_mono hsub).trans_eq (by simp [rank_eq_card_basis (degreeLT.basis ℂ 3)])
 
 /-- A nonsplitting real output fails admissibility for every real target (`t:sharp`). -/
 theorem not_admissible_complexify_of_not_splits (J : Set ℝ) (p : ℝ[X]) (hp : ¬ p.Splits) :

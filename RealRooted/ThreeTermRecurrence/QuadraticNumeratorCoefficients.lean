@@ -32,18 +32,14 @@ namespace RealRooted.QuadraticNumerator
 /-- Translation of the unperturbed unit-lag family is the existing shifted Chebyshev family. -/
 theorem comp_shift_two (n : ℕ) :
     (polynomial 1 0 0 n).comp (X + C 2) = constantLagFamily 1 2 0 n := by
-  apply eq_constantLagFamily_of_recurrence 1 2 0
-    (P := fun n => (polynomial 1 0 0 n).comp (X + C 2))
-  · simp
-  · simp
-  · intro m
-    have hrec : polynomial 1 0 0 (m + 2) =
-        X * polynomial 1 0 0 (m + 1) - polynomial 1 0 0 m := by
-      cases m with
-      | zero => simp [polynomial_two]; ring
-      | succ m => simp [polynomial_add_three]
-    rw [hrec]
-    simp
+  refine eq_constantLagFamily_of_recurrence 1 2 0
+    (P := fun n => (polynomial 1 0 0 n).comp (X + C 2)) (by simp) (by simp) (fun m => ?_) n
+  have hrec : polynomial 1 0 0 (m + 2) =
+      X * polynomial 1 0 0 (m + 1) - polynomial 1 0 0 m := by
+    cases m with
+    | zero => simp [polynomial_two]; ring
+    | succ m => simp [polynomial_add_three]
+  simp [hrec]
 
 /-- The nonnegative integral coefficient formula for `H_n(x + 2)`. -/
 theorem coeff_comp_shift_two (n k : ℕ) :

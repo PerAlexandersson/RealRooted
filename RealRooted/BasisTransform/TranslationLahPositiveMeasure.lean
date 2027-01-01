@@ -464,13 +464,9 @@ private theorem coeff_mul_exp_subst_translationLahSubstitutionSeries
     PowerSeries.coeff n (B.map C * F) =
       (PowerSeries.coeff n F).derivative := by
   dsimp only
-  have h := congrArg (PowerSeries.coeff n)
-    (basisTransformSeries_derivative_exp_subst
-      (translationLahSubstitutionSeries b)
-      (constantCoeff_translationLahSubstitutionSeries b))
-  simp only [basisTransformSeries, PowerSeries.coeff_mk] at h
-  rw [basisTransform_derivative_monomials] at h
-  exact h.symm
+  simpa [basisTransformSeries, basisTransform_derivative_monomials] using
+    (congrArg (PowerSeries.coeff n) (basisTransformSeries_derivative_exp_subst
+      (translationLahSubstitutionSeries b) (constantCoeff_translationLahSubstitutionSeries b))).symm
 
 private theorem coeff_succ_exp_subst_translationLahSubstitutionSeries
     (b : ℝ) (n : ℕ) :
