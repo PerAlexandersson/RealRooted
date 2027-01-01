@@ -6,6 +6,7 @@ Authors: Per Alexandersson
 module
 
 import RealRooted.CenteredEulerian.ChangeBasis
+import TauCeti.RingTheory.PowerSeries.Rescale
 public import RealRooted.CenteredEulerian.Basis
 
 /-!
@@ -114,10 +115,7 @@ lemma derivative_rescale (c : ℝ) (f : ℝ⟦X⟧) : D (rescale c f) = C c * re
   simp only [coeff_derivative, coeff_rescale, coeff_C_mul]
   ring
 
-lemma rescale_C' (c a : ℝ) : rescale c (C a) = C a := by
-  ext n
-  simp only [coeff_rescale, coeff_C]
-  split_ifs with h <;> simp [h]
+lemma rescale_C' (c a : ℝ) : rescale c (C a) = C a := rescale_C c a
 
 lemma coeff_gSeries (c : ℝ) (n : ℕ) : coeff n (gSeries c) = (polynomial n).eval c := by
   rw [gSeries, coeff_qS_mul_subst_fS, eval_polynomial]

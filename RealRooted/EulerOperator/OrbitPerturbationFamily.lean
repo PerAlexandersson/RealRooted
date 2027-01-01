@@ -100,8 +100,6 @@ theorem orbitPerturbationRow_package {α r : ℝ} (hαhalf : 1 / 2 ≤ α) (hrha
   have hrpos : 0 < r := by linarith
   have hloc : (fun x : ℝ ↦ 2 * x + 1) ⁻¹' Ioo (-1 : ℝ) 1 = Ioo (-1 : ℝ) 0 := by
     ext x; simp only [mem_preimage, mem_Ioo]; grind
-  have hcomp : ∀ f : ℝ[X], f.comp (C 2 * X + C 1) = (f.comp (C 2 * X)).comp (X + C (1 / 2)) := by
-    intro f; rw [comp_assoc]; congr 1; simp [mul_add, ← C_mul]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rw [orbitPerturbationRow_zero α r]
     refine ⟨natDegree_one, IsRealRootedIn.one,
@@ -120,9 +118,7 @@ theorem orbitPerturbationRow_package {α r : ℝ} (hαhalf : 1 / 2 ≤ α) (hrha
     rw [← hloc]
     exact hroot.comp_C_mul_X_add_C 1 two_ne_zero
   · exact (hsimple.comp_C_mul_X_add_C two_ne_zero).C_mul hrpos.ne'
-  · rw [hcomp, hcomp]
-    exact (((hint.comp_C_mul_X two_pos).comp_X_add_C _).C_mul_left hrpos.ne').C_mul_right
-      hrpos.ne'
+  · exact ((hint.comp_C_mul_X_add_C two_pos 1).C_mul_left hrpos.ne').C_mul_right hrpos.ne'
 
 /-- **A θ-recurrence family with interlacing rows** (RealRooted #2513, Theorem 1).  Let `s ≥ 1`
 and `κ ≥ s + 4`, and let `Q` satisfy `Q 0 = 1`, `Q 1 = 2 u + 1`, `Q 2 = κ u² + κ u + 1` and

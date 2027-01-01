@@ -8,7 +8,8 @@ import Mathlib.Tactic
 
 Nonnegative alternating weights on a monotone predecessor map give split rows.  Eliminating the
 intermediate rows gives the recurrence `P (n + 3) = P (n + 2) + a X P (n + 1) + b X P n` and the
-order-three recurrences of its two parity subsequences.
+order-three recurrences of its two parity subsequences, whose adjacent rows are in strict proper
+position.
 
 Ported from `sqrt-of-2/real-rooted-oeis-proofs` at `1a8b6a7`, file
 `ProofsOeis/Tactic/RowAlternatingDelay.lean`.
@@ -32,13 +33,20 @@ decreasing_by
   · lia
   · lia
 
-/-- Nonnegative weights give splitting for every prefix, including zero weights. -/
-theorem prefix_splits (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (n : ℕ) :
-    (prefixRows a b n).Splits := by
-  exact splits_of_variableDelay_recurrence (prefixRows a b)
+/-- Nonnegative weights put prefix `i` and prefix `n` in strict proper position whenever `i`
+lies between the delay `2 ((n - 1) / 2) - 3` of `n` and `n`. -/
+theorem prefix_strictInterl (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) {i n : ℕ}
+    (hi : 2 * ((n - 1) / 2) - 3 ≤ i) (hin : i ≤ n) :
+    StrictInterl (prefixRows a b i) (prefixRows a b n) :=
+  strictInterl_of_variableDelay_recurrence (prefixRows a b)
     (fun j => 2 * ((j - 1) / 2) - 3) (fun j => if (j - 1) % 2 = 0 then a else b)
     (fun _ hij => by lia) (fun j hj => by lia) (fun j => by split <;> assumption)
-    (by simp only [prefixRows]) (fun j => by simp only [Nat.add_sub_cancel, prefixRows]) n
+    (by simp only [prefixRows]) (fun j => by simp only [Nat.add_sub_cancel, prefixRows]) hi hin
+
+/-- Nonnegative weights give splitting for every prefix, including zero weights. -/
+theorem prefix_splits (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (n : ℕ) :
+    (prefixRows a b n).Splits :=
+  (prefix_strictInterl a b ha hb (by lia) le_rfl).2.1.2
 
 /-- The odd prefix lengths include two empty initial windows. -/
 def row (a b : ℝ) (n : ℕ) : ℝ[X] := prefixRows a b (2 * n - 3)
@@ -104,5 +112,20 @@ theorem splits_of_parity_recurrence (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
       (C b * X) ^ 2 * P n) (n : ℕ) : (P n).Splits := by
   rw [eq_parity_rows a b start hzero hone htwo hrec]
   exact prefix_splits a b ha hb _
+
+/-- Adjacent rows of a shifted parity subsequence are in strict proper position: they are the
+prefixes `2 m - 3` and `2 m + 1`, and the delay of the later one is the earlier one.
+
+Ported from real-rooted-oeis-proofs (`ProofsOeis/Tactic/RowAlternatingDelay.lean`). -/
+theorem strictInterl_of_parity_recurrence (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (start : ℕ) {P : ℕ → ℝ[X]}
+    (hzero : P 0 = row a b start)
+    (hone : P 1 = row a b (start + 2))
+    (htwo : P 2 = row a b (start + 4))
+    (hrec : ∀ n, P (n + 3) = (1 + 2 * C a * X) * P (n + 2) +
+      (2 * C b * X - (C a * X) ^ 2) * P (n + 1) +
+      (C b * X) ^ 2 * P n) (n : ℕ) : StrictInterl (P n) (P (n + 1)) := by
+  rw [eq_parity_rows a b start hzero hone htwo hrec, eq_parity_rows a b start hzero hone htwo hrec]
+  exact prefix_strictInterl a b ha hb (by lia) (by lia)
 
 end RealRooted.AlternatingDelay

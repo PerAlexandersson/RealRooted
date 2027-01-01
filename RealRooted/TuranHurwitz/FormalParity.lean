@@ -1,6 +1,7 @@
 module
 
 public import RealRooted.TuranHurwitz.FormalFlow
+import TauCeti.RingTheory.PowerSeries.Rescale
 import Mathlib.Tactic.Ring
 
 /-!
@@ -16,10 +17,8 @@ namespace RealRooted.TuranHurwitz
 
 /-- Rescaling fixes constant series. -/
 theorem rescale_constantSeries {A : Type*} [CommSemiring A] (a r : A) :
-    PowerSeries.rescale a (PowerSeries.C r) = PowerSeries.C r := by
-  apply PowerSeries.ext
-  intro n
-  cases n <;> simp [PowerSeries.coeff_rescale, PowerSeries.coeff_C]
+    PowerSeries.rescale a (PowerSeries.C r) = PowerSeries.C r :=
+  PowerSeries.rescale_C a r
 
 /-- Rescaling fixes the constant coefficient over an arbitrary semiring. -/
 theorem constantCoeff_rescale_series {A : Type*} [CommSemiring A] (a : A) (f : PowerSeries A) :

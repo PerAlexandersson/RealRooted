@@ -129,13 +129,7 @@ Ported from real-rooted-oeis-proofs (`ProofsOeis/Tactic/RowCatalanPathRatio.lean
 theorem catalan_step (q : ℕ) :
     ((q : ℝ) + 2) * catalan (q + 1) =
       2 * (2 * (q : ℝ) + 1) * catalan q := by
-  have h := Nat.succ_mul_centralBinom_succ q
-  rw [← succ_mul_catalan_eq_centralBinom q,
-    ← succ_mul_catalan_eq_centralBinom (q + 1)] at h
-  have hreal := congrArg (fun x : ℕ => (x : ℝ)) h
-  push_cast at hreal
-  apply mul_left_cancel₀ (show (q : ℝ) + 1 ≠ 0 by positivity)
-  linear_combination hreal
+  exact_mod_cast ParkingFunctions.ToricContribution.catalan_succ_mul q
 
 private theorem choose_step (k t : ℕ) :
     ((k + t + 1).choose (k + 1) : ℝ) * ((k : ℝ) + 1) * (k + t + 2) =

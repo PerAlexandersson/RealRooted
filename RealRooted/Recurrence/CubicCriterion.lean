@@ -15,7 +15,8 @@ import Mathlib.Tactic
 The full criterion of the unpublished manuscript `A361357: Noncrossing
 caterpillars by diameter`, incorporating the referee's precise strict margins.
 It applies to arbitrary polynomial seeds and arbitrary polynomial perturbations
-bounded on `[-27/4,0]`. No coefficient-positivity assumption is imposed.
+bounded on `[-27/4,0]`. No coefficient-positivity assumption is imposed. The main form
+`roots_add_of_margin` also allows a negative characteristic amplitude.
 -/
 
 @[expose] public section
@@ -41,42 +42,45 @@ private theorem growthBound_le_radius_pow {θ : ℝ} {n : ℕ} (hθ : θ ∈ Ioo
   · exact four_le_radius_pow hθ hn hsample
   · exact last_interval_le_radius_pow hθ hn (lt_of_not_ge h₂)
 
-private theorem margin_mono {a L M : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1)
-    (hL : 0 < L) (hLM : L ≤ M) :
-    (1 - a) * L - a / L ^ 2 ≤ (1 - a) * M - a / M ^ 2 := by
-  have hM : 0 < M := hL.trans_le hLM
-  have h₁ := mul_le_mul_of_nonneg_left hLM (sub_nonneg.mpr ha')
-  have h₂ : a / M ^ 2 ≤ a / L ^ 2 :=
-    div_le_div_of_nonneg_left ha (sq_pos_of_pos hL) (pow_le_pow_left₀ hL.le hLM 2)
+private theorem margin_mono {a L M : ℝ} (ha : a ≤ 1) (hL : 0 < L) (hLM : L ≤ M) :
+    (1 - a) * L - |a| / L ^ 2 ≤ (1 - a) * M - |a| / M ^ 2 := by
+  have h₁ := mul_le_mul_of_nonneg_left hLM (sub_nonneg.mpr ha)
+  have h₂ : |a| / M ^ 2 ≤ |a| / L ^ 2 :=
+    div_le_div_of_nonneg_left (abs_nonneg a) (sq_pos_of_pos hL) (pow_le_pow_left₀ hL.le hLM 2)
   linarith
 
 private theorem signed_eval_gt (P : ℕ → ℝ[X]) (hzero : P 0 = 1)
     (hrec : ∀ j, P (j + 3) = (X + 3) * P (j + 2) - 3 * P (j + 1) + P j)
     {c : ℝ}
-    (hA : ∀ u ∈ Ioo (1 : ℝ) 4,
-      0 ≤ amplitude P u ∧ amplitude P u ≤ 1 ∧
-      c < (1 - amplitude P u) * growthBound u - amplitude P u / growthBound u ^ 2)
+    (hA : ∀ u ∈ Ioo (1 : ℝ) 4, amplitude P u ≤ 1 ∧
+      c < (1 - amplitude P u) * growthBound u - |amplitude P u| / growthBound u ^ 2)
     {n k : ℕ} (hn : 4 ≤ n) (hk : 0 < k) {θ : ℝ} (hθ : θ ∈ Ioo 0 π)
     (hsample : (n : ℝ) * θ = k * π) :
     c < (-1 : ℝ) ^ k * (P n).eval (coordinate (parameter θ)) := by
-  obtain ⟨ha, ha', hmargin⟩ := hA _ (parameter_mem hθ)
-  have hm := margin_mono ha ha' (growthBound_pos _) (growthBound_le_radius_pow hθ hn (by
+  obtain ⟨ha, hmargin⟩ := hA _ (parameter_mem hθ)
+  have hm := margin_mono ha (growthBound_pos _) (growthBound_le_radius_pow hθ hn (by
     nlinarith [pi_pos, (Nat.one_le_cast.mpr hk : (1 : ℝ) ≤ k)]))
+  have hupper := div_le_div_of_nonneg_right (le_abs_self (amplitude P (parameter θ)))
+    (sq_nonneg (radius θ ^ n))
+  have hlower := div_le_div_of_nonneg_right (neg_abs_le (amplitude P (parameter θ)))
+    (sq_nonneg (radius θ ^ n))
+  rw [neg_div] at hlower
   rw [eval_at_sample P hzero hrec hθ hsample]
-  rcases neg_one_pow_eq_or ℝ k with h | h <;> rw [h] <;>
-    nlinarith [div_nonneg ha (sq_nonneg (radius θ ^ n))]
+  rcases neg_one_pow_eq_or ℝ k with h | h <;> rw [h] <;> linarith
 
-/-- **Cubic perturbation criterion.** Suppose `P₀ = 1` and
-`Pⱼ₊₃ = (X + 3)Pⱼ₊₂ - 3Pⱼ₊₁ + Pⱼ`. If the real characteristic amplitude lies in
-`[0,1]` and its three modulus margins exceed `c`, then every bounded polynomial
-perturbation of a degree-`n` row (`n ≥ 4`) with positive leading coefficient and
-positive value at zero has exactly `n` distinct negative roots. -/
-theorem roots_add_of_bounded (P : ℕ → ℝ[X]) (hzero : P 0 = 1)
+/-- **Cubic perturbation criterion, signed amplitude.** Suppose `P₀ = 1` and
+`Pⱼ₊₃ = (X + 3)Pⱼ₊₂ - 3Pⱼ₊₁ + Pⱼ`. If the real characteristic amplitude is at most `1` and
+its three modulus margins, measured with `|amplitude|`, exceed `c`, then every bounded
+polynomial perturbation of a degree-`n` row (`n ≥ 4`) with positive leading coefficient and
+positive value at zero has exactly `n` distinct negative roots. A negative amplitude only
+enlarges the leading oscillation, so no lower bound on the amplitude is needed.
+
+Ported from real-rooted-oeis-proofs (`ProofsOeis/Tactic/RowCubicCriterion.lean`). -/
+theorem roots_add_of_margin (P : ℕ → ℝ[X]) (hzero : P 0 = 1)
     (hrec : ∀ j, P (j + 3) = (X + 3) * P (j + 2) - 3 * P (j + 1) + P j)
     {c : ℝ} (hc : 0 ≤ c)
-    (hA : ∀ u ∈ Ioo (1 : ℝ) 4,
-      0 ≤ amplitude P u ∧ amplitude P u ≤ 1 ∧
-      c < (1 - amplitude P u) * growthBound u - amplitude P u / growthBound u ^ 2)
+    (hA : ∀ u ∈ Ioo (1 : ℝ) 4, amplitude P u ≤ 1 ∧
+      c < (1 - amplitude P u) * growthBound u - |amplitude P u| / growthBound u ^ 2)
     {n : ℕ} (hn : 4 ≤ n) (H : ℝ[X])
     (hH : ∀ t ∈ Icc (-(27 / 4) : ℝ) 0, |H.eval t| ≤ c)
     (hdegree : (P n + H).natDegree = n) (hlc : 0 < (P n + H).leadingCoeff)
@@ -122,5 +126,26 @@ theorem roots_add_of_bounded (P : ℕ → ℝ[X]) (hzero : P 0 = 1)
       · rcases neg_one_pow_eq_or ℝ (i : ℕ) with h | h <;> rw [h] <;> nlinarith
     simp only [eval_add, mul_add]
     linarith [hp, hsH]
+
+/-- **Cubic perturbation criterion.** Suppose `P₀ = 1` and
+`Pⱼ₊₃ = (X + 3)Pⱼ₊₂ - 3Pⱼ₊₁ + Pⱼ`. If the real characteristic amplitude lies in
+`[0,1]` and its three modulus margins exceed `c`, then every bounded polynomial
+perturbation of a degree-`n` row (`n ≥ 4`) with positive leading coefficient and
+positive value at zero has exactly `n` distinct negative roots. -/
+theorem roots_add_of_bounded (P : ℕ → ℝ[X]) (hzero : P 0 = 1)
+    (hrec : ∀ j, P (j + 3) = (X + 3) * P (j + 2) - 3 * P (j + 1) + P j)
+    {c : ℝ} (hc : 0 ≤ c)
+    (hA : ∀ u ∈ Ioo (1 : ℝ) 4,
+      0 ≤ amplitude P u ∧ amplitude P u ≤ 1 ∧
+      c < (1 - amplitude P u) * growthBound u - amplitude P u / growthBound u ^ 2)
+    {n : ℕ} (hn : 4 ≤ n) (H : ℝ[X])
+    (hH : ∀ t ∈ Icc (-(27 / 4) : ℝ) 0, |H.eval t| ≤ c)
+    (hdegree : (P n + H).natDegree = n) (hlc : 0 < (P n + H).leadingCoeff)
+    (hpos : 0 < (P n + H).eval 0) :
+    (P n + H).Splits ∧ (P n + H).roots.Nodup ∧
+      ∀ z ∈ (P n + H).roots, z < 0 :=
+  roots_add_of_margin P hzero hrec hc (fun u hu => by
+    obtain ⟨h₀, h₁, h₂⟩ := hA u hu
+    exact ⟨h₁, by rwa [abs_of_nonneg h₀]⟩) hn H hH hdegree hlc hpos
 
 end RealRooted.CubicRecurrence
