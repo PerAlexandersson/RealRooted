@@ -49,15 +49,12 @@ theorem IsPFPolynomial.coeff_pos_of_coeff_zero_pos
 private theorem finiteAlgebraicSymbol_diagonalLinearMap (N : ℕ) (gamma : ℕ → ℝ) :
     BorceaBranden.finiteAlgebraicSymbol N (diagonalLinearMap gamma) =
       (jensenPolynomial N gamma).homogenize N := by
-  rw [Polynomial.homogenize_eq_sum_range_C_mul_X_pow (natDegree_jensenPolynomial_le N gamma)]
+  rw [homogenize_eq_sum_range_C_mul_X_pow (natDegree_jensenPolynomial_le N gamma)]
   unfold BorceaBranden.finiteAlgebraicSymbol
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hkN : k ≤ N := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-  simp only [diagonalLinearMap_apply, Polynomial.X_pow_eq_monomial,
-    diagonalOperator_monomial, mul_one, BorceaBranden.polynomialInFirstMv,
-    Polynomial.eval₂_monomial, coeff_jensenPolynomial, hkN, ↓reduceIte,
-    MvPolynomial.C_mul]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  simp only [diagonalLinearMap_apply, X_pow_eq_monomial, diagonalOperator_monomial, mul_one,
+    BorceaBranden.polynomialInFirstMv, eval₂_monomial, coeff_jensenPolynomial,
+    Finset.mem_range_succ_iff.mp hk, ↓reduceIte, MvPolynomial.C_mul]
   ring
 
 private theorem diagonalOperator_eq_zero_of_jensenPolynomial_eq_zero

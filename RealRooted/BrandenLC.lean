@@ -868,15 +868,12 @@ private lemma exists_upper_sqrt (z : ℂ) (hz : ¬ (z.im = 0 ∧ z.re ≤ 0)) :
     ∃ s : ℂ, 0 < s.im ∧ z = -s ^ 2 := by
   obtain ⟨s₀, hs₀⟩ := IsAlgClosed.exists_pow_nat_eq (-z) (n := 2) (by norm_num)
   have hz' : z = -s₀ ^ 2 := by rw [hs₀, neg_neg]
-  rcases lt_trichotomy s₀.im 0 with h | h | h
-  · exact ⟨-s₀, by simpa using h, by rw [hz', neg_sq]⟩
-  · exfalso
-    apply hz
-    rw [hz']
-    simp only [sq, Complex.neg_im, Complex.mul_im, h, mul_zero, zero_mul, add_zero, neg_zero,
-      Complex.neg_re, Complex.mul_re, sub_zero, true_and, Left.neg_nonpos_iff]
-    exact mul_self_nonneg _
+  rcases lt_or_ge 0 s₀.im with h | h
   · exact ⟨s₀, h, hz'⟩
+  refine ⟨-s₀, lt_of_le_of_ne (by simpa using h) fun h0 => hz ?_, by rw [hz', neg_sq]⟩
+  have him : s₀.im = 0 := by simpa using h0.symm
+  rw [hz']
+  exact ⟨by simp [sq, him], by simpa [sq, him] using mul_self_nonneg s₀.re⟩
 
 private lemma roots_map_logConcavityTransform (p : ℝ[X]) (hp0 : p ≠ 0)
     (hs : p.Splits) (hr : ∀ r ∈ p.roots, r ≤ 0) (z : ℂ)

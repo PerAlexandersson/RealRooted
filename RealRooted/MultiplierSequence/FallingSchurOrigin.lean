@@ -34,15 +34,12 @@ theorem fallingSchur_X_pow_mul (f : ℝ[X]) (n m : ℕ) :
     fallingSchur n (X ^ m * f) =
       C (n.descFactorial m : ℝ) * (X ^ m * fallingSchur (n - m) f) := by
   ext k
-  rw [coeff_fallingSchur_eq_descFactorial, coeff_C_mul]
-  simp only [coeff_X_pow_mul']
-  by_cases hk : m ≤ k
-  · rw [ite_eq_left hk, ite_eq_left hk, coeff_fallingSchur_eq_descFactorial]
-    have hmul : ((n - m).descFactorial (k - m) : ℝ) * n.descFactorial m =
-        n.descFactorial k := by exact_mod_cast Nat.descFactorial_mul_descFactorial hk
-    rw [← hmul]
+  simp only [coeff_fallingSchur_eq_descFactorial, coeff_C_mul, coeff_X_pow_mul']
+  split_ifs with hk
+  · rw [← Nat.descFactorial_mul_descFactorial hk]
+    push_cast
     ring
-  · rw [ite_eq_right hk, ite_eq_right hk, mul_zero, mul_zero]
+  · simp
 
 /-- A nonzero input is killed exactly by caps below its origin multiplicity. -/
 theorem fallingSchur_eq_zero_iff {f : ℝ[X]} (hf : f ≠ 0) (n : ℕ) :

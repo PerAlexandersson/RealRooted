@@ -29,14 +29,11 @@ theorem exists_roots_triple_of_splits_natDegree_three {f : ℝ[X]}
     ∃ a b c : ℝ, a ≤ b ∧ b ≤ c ∧ f.roots = {a, b, c} ∧
       f = C f.leadingCoeff * ((X - C a) * (X - C b) * (X - C c)) := by
   obtain ⟨a, b, c, hrs⟩ := List.length_eq_three.mp (hf.length_sort_roots.trans hdeg)
-  have hsorted := Multiset.pairwise_sort f.roots (· ≤ ·)
-  rw [hrs] at hsorted
-  refine ⟨a, b, c, ?_, ?_, ?_, ?_⟩
-  · grind
-  · simp_all
-  · rw [← Multiset.sort_eq f.roots (· ≤ ·), hrs]
-    rfl
-  · simpa [hrs, mul_assoc] using hf.eq_C_mul_prod_sort_roots
+  have hsorted := hrs ▸ Multiset.pairwise_sort f.roots (· ≤ ·)
+  have hroots : f.roots = {a, b, c} := by
+    simpa [hrs, ← Multiset.cons_coe] using (f.roots.sort_eq (· ≤ ·)).symm
+  exact ⟨a, b, c, by grind, by simp_all, hroots,
+    by simpa [hrs, mul_assoc] using hf.eq_C_mul_prod_sort_roots⟩
 
 /-- Evaluation of the monic cubic root pencil `F + sG`. -/
 theorem eval_monicCubicPencil (a b c p q r s x : ℝ) :

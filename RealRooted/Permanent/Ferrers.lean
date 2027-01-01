@@ -362,12 +362,9 @@ private theorem ferrersZeroWeight_eq_card {n : ℕ}
     ferrersZeroWeight A =
       ((Finset.univ.filter
         (fun i => A i (Fin.last n) = 0)).card : ℝ) := by
-  rw [Finset.card_filter, Nat.cast_sum, Fin.sum_univ_castSucc,
-    ferrersZeroWeight, add_comm]
-  congr 1
-  · refine Finset.sum_congr rfl fun i _ => ?_
-    rcases hA.1 i.castSucc (Fin.last n) with h | h <;> simp [h]
-  · simp [hcorner]
+  rw [Finset.natCast_card_filter, Fin.sum_univ_castSucc, ferrersZeroWeight, add_comm]
+  refine congr_arg₂ _ (Finset.sum_congr rfl fun i _ => ?_) (by simp [hcorner])
+  rcases hA.1 i.castSucc (Fin.last n) with h | h <;> simp [h]
 
 /-- The zero terms in the last column form the scalar half of the Ferrers
 deletion recurrence. Its formal permutation bijection

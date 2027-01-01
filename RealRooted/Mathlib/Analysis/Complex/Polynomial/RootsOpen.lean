@@ -31,14 +31,10 @@ half-plane, `‖z - r‖` grows at least linearly in `1 + ‖z‖`. -/
 private lemma factor_bound {r z : ℂ} (hr : 0 < r.im) (hz : z.im ≤ 0) :
     r.im / (2 * (1 + ‖r‖)) * (1 + ‖z‖) ≤ ‖z - r‖ := by
   have h1 : r.im ≤ ‖z - r‖ := by
-    have h := Complex.abs_im_le_norm (z - r)
-    rw [Complex.sub_im, abs_sub_comm] at h
-    exact le_trans (by rw [abs_of_pos (by linarith)]; linarith) h
-  have h2 : ‖z‖ - ‖r‖ ≤ ‖z - r‖ := norm_sub_norm_le z r
-  have h3 : r.im ≤ ‖r‖ :=
-    le_trans (le_abs_self _) (Complex.abs_im_le_norm r)
-  have hp : 0 < 2 * (1 + ‖r‖) := by positivity
-  rw [div_mul_eq_mul_div, div_le_iff₀ hp]
+    linarith [Complex.abs_im_le_norm (z - r), neg_le_abs (z - r).im, Complex.sub_im z r]
+  have h2 := norm_sub_norm_le z r
+  have h3 := Complex.im_le_norm r
+  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
   have := norm_nonneg z
   rcases le_total ‖z‖ (2 * ‖r‖ + 1) with h | h <;> nlinarith
 

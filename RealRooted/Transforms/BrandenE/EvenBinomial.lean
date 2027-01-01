@@ -90,10 +90,7 @@ theorem fPolynomial_generalizedEulerian_two (n : ℕ) :
   induction n with
   | zero =>
       rw [show generalizedEulerian 2 0 = 1 by rfl]
-      have hE : brandenE (1 : ℝ[X]) = 1 := by
-        rw [show (1 : ℝ[X]) = X ^ 0 by simp, brandenE_X_pow]
-        rfl
-      simpa [fPolynomial] using hE.symm
+      simpa [fPolynomial] using (brandenE_X_pow (R := ℝ) 0).symm
   | succ n ih =>
       rw [fPolynomial_generalizedEulerian_two_succ, ih, pow_succ']
       exact (brandenE_one_add_C_mul_X 2 ((1 + C 2 * X) ^ n)).symm

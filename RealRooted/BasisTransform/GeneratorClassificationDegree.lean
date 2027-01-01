@@ -41,13 +41,10 @@ theorem finiteEndomorphismLog_mem_degreeLT
     {n : ℕ} (hn : n ≤ N) {p : ℝ[X]} (hp : p ∈ degreeLT ℝ (n + 1)) :
     finiteEndomorphismLog N T p ∈ degreeLT ℝ n := by
   rw [finiteEndomorphismLog_apply]
-  apply Submodule.sum_mem
-  intro j hj
+  refine Submodule.sum_mem _ fun j hj => ?_
   rw [← smul_eq_C_mul]
-  apply Submodule.smul_mem
-  have hjpos := (mem_Icc.mp hj).1
   have h := sub_one_pow_succ_mem_degreeLT T N hT hn hp (j - 1)
-  simpa only [Nat.sub_add_cancel hjpos] using h
+  exact Submodule.smul_mem _ _ (by simpa only [Nat.sub_add_cancel (mem_Icc.mp hj).1] using h)
 
 private theorem finiteEndomorphismLog_pow_succ_mem_degreeLT
     (T : Module.End ℝ ℝ[X]) (N : ℕ)

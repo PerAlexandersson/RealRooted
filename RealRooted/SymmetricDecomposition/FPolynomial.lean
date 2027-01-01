@@ -151,30 +151,20 @@ lemma fPolynomial_X_mul_succ (d : ℕ) (p : ℝ[X]) :
 lemma fPolynomial_pad_by_X_add_one_pow {m d : ℕ} {p : ℝ[X]}
     (hm : p.natDegree ≤ m) (hmd : m ≤ d) :
     fPolynomial d p = (X + 1) ^ (d - m) * fPolynomial m p := by
-  have hpad : ∀ n : ℕ, fPolynomial (m + n) p = (X + 1) ^ n * fPolynomial m p := by
-    intro n
-    induction n with
-    | zero =>
-        lia
-    | succ n ih =>
-        have hm' : p.natDegree ≤ m + n := le_trans hm (Nat.le_add_right _ _)
-        rw [show m + n.succ = (m + n) + 1 by lia, fPolynomial_succ_of_natDegree_le hm', ih]
-        grind
-  grind
+  induction d, hmd using Nat.le_induction with
+  | base => simp
+  | succ d hmd ih =>
+    rw [fPolynomial_succ_of_natDegree_le (hm.trans hmd), ih, Nat.sub_add_comm hmd, pow_succ']
+    ring
 
 lemma fPolynomial_X_sub_C_mul_succ (d : ℕ) (r : ℝ) {p : ℝ[X]}
     (hp : p.natDegree ≤ d) :
     fPolynomial (d + 1) ((X - C r) * p) =
       (C (1 - r) * X - C r) * fPolynomial d p := by
   have hmul : (X - C r) * p = X * p + C (-r) * p := by grind
-  calc
-    fPolynomial (d + 1) ((X - C r) * p)
-      = fPolynomial (d + 1) (X * p + C (-r) * p) := by lia
-    _ = X * fPolynomial d p + C (-r) * fPolynomial (d + 1) p := by
-          rw [fPolynomial_add, fPolynomial_X_mul_succ, fPolynomial_C_mul]
-    _ = X * fPolynomial d p + C (-r) * ((X + 1) * fPolynomial d p) := by
-          rw [fPolynomial_succ_of_natDegree_le hp]
-    _ = (C (1 - r) * X - C r) * fPolynomial d p := by grind
+  rw [hmul, fPolynomial_add, fPolynomial_X_mul_succ, fPolynomial_C_mul,
+    fPolynomial_succ_of_natDegree_le hp]
+  grind
 
 /-- Forward Möbius root transform `r ↦ r / (1-r)`. -/
 def transformedRoot (r : ℝ) : ℝ := r / (1 - r)
