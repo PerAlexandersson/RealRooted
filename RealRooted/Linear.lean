@@ -152,16 +152,11 @@ lemma isCoprime_of_no_common_real_root_of_isRealRooted {f g : ℝ[X]}
     (hf_ne : f ≠ 0) (hf_splits : f.Splits)
     (hno : ∀ r : ℝ, f.IsRoot r → ¬ g.IsRoot r) :
     IsCoprime f g := by
-  apply EuclideanDomain.isCoprime_of_dvd
-  · lia
-  · intro z hz_nonunit hz0 hzf hzg
-    have hz_notunit : ¬ IsUnit z := by simp_all
-    have hz_rr : z ≠ 0 ∧ z.Splits :=
-      ⟨hz0, hf_splits.of_dvd hf_ne hzf⟩
-    obtain ⟨r, hzr⟩ : ∃ r : ℝ, z.IsRoot r := by
-      simpa [Polynomial.IsRoot.def] using hz_rr.2.exists_eval_eq_zero
-        (degree_pos_of_ne_zero_of_nonunit hz_rr.1 hz_notunit).ne'
-    exact hno r (hzr.dvd hzf) (hzr.dvd hzg)
+  refine EuclideanDomain.isCoprime_of_dvd (by lia) fun z hz hz0 hzf hzg => ?_
+  obtain ⟨r, hzr⟩ : ∃ r : ℝ, z.IsRoot r := by
+    simpa [Polynomial.IsRoot.def] using (hf_splits.of_dvd hf_ne hzf).exists_eval_eq_zero
+      (degree_pos_of_ne_zero_of_nonunit hz0 hz).ne'
+  exact hno r (hzr.dvd hzf) (hzr.dvd hzg)
 
 /-- For nonzero interlacing polynomials, coprimeness is equivalent to having no
 common real root. -/

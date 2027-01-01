@@ -245,13 +245,10 @@ theorem isLeast_isRoot_matchingDerivativeMap {a b R h : ℝ} (ha : 0 < a) (hb : 
     IsLeast {x | ∃ p : ℝ[X], p.natDegree = n ∧ IsRealRootedIn (Icc (-R) 0) p ∧
         (matchingDerivativeMap a b p).IsRoot x}
       (-(1 / a) * ((√(2 * b / a) * h + √(2 * b / a * h ^ 2 + 4 * R)) / 2) ^ 2) := by
-  refine ⟨⟨(X + C R) ^ n, by rw [(monic_X_add_C R).natDegree_pow, natDegree_X_add_C,
-    mul_one], ⟨pow_ne_zero _ (X_add_C_ne_zero R), (Splits.X_add_C R).pow _, fun s hs => ?_⟩,
-    isRoot_matchingDerivativeMap_X_add_C_pow ha hb hR hroot⟩, ?_⟩
-  · rw [roots_pow, roots_X_add_C, Multiset.mem_nsmul, Multiset.mem_singleton] at hs
-    rw [hs.2]
-    exact ⟨le_rfl, neg_nonpos.mpr hR⟩
-  · rintro x ⟨p, hn, hp, hx⟩
-    exact le_of_isRoot_matchingDerivativeMap ha hb hR hp (hn ▸ hmax) hx
+  refine ⟨⟨(X + C R) ^ n, by simp, ⟨pow_ne_zero _ (X_add_C_ne_zero R), (Splits.X_add_C R).pow _,
+    fun s hs => ?_⟩, isRoot_matchingDerivativeMap_X_add_C_pow ha hb hR hroot⟩,
+    fun x ⟨p, hn, hp, hx⟩ => le_of_isRoot_matchingDerivativeMap ha hb hR hp (hn ▸ hmax) hx⟩
+  rw [roots_pow, roots_X_add_C, Multiset.mem_nsmul, Multiset.mem_singleton] at hs
+  exact ⟨hs.2.ge, hs.2.trans_le (neg_nonpos.2 hR)⟩
 
 end RealRooted

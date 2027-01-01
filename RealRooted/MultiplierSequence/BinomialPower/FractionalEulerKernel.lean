@@ -88,16 +88,7 @@ private theorem integrableOn_fractionalEulerKernel_Ioi_one {s : ℝ} (hs : 1 < s
 proof of Kabluchko–Marynych (2026), arXiv:2611.40129, Lemma 2.1. -/
 theorem integrableOn_fractionalEulerKernel {s : ℝ} (hs : 1 < s) (hs2 : s < 2) :
     IntegrableOn (fractionalEulerKernel s) (Ioi 0) := by
-  have heq : Ioc (0 : ℝ) 1 ∪ Ioi 1 = Ioi 0 := by
-    ext x
-    simp only [mem_union, mem_Ioc, mem_Ioi]
-    constructor
-    · rintro (h | h) <;> linarith
-    · intro h
-      rcases le_or_gt x 1 with hx | hx
-      · exact Or.inl ⟨h, hx⟩
-      · exact Or.inr hx
-  rw [← heq]
+  rw [← Ioc_union_Ioi_eq_Ioi zero_le_one]
   exact (integrableOn_fractionalEulerKernel_Ioc hs2).union
     (integrableOn_fractionalEulerKernel_Ioi_one hs)
 

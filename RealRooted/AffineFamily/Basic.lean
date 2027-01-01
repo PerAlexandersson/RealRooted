@@ -58,18 +58,8 @@ lemma ne_zero_of_self_2x2 (p : ℝ[X])
 
 lemma isRealRooted_of_self_2x2 (p : ℝ[X])
     (hdiag : Has2x2InterlacingProperty p p p p) : (p ≠ 0 ∧ p.Splits) := by
-  have hself :
-      StrictInterl
-        (((C (1 : ℝ) * X + C (1 : ℝ)) * p) + p)
-        (((C (1 : ℝ) * X + C (1 : ℝ)) * p) + p) :=
-    hdiag 1 1 zero_lt_one zero_lt_one
-  have hcombo_rr :
-      ((((C (1 : ℝ) * X + C (1 : ℝ)) * p) + p) ≠ 0 ∧
-        (((C (1 : ℝ) * X + C (1 : ℝ)) * p) + p).Splits) :=
-    hself.1
-  have hp0 : p ≠ 0 := ne_zero_of_self_2x2 p hdiag
-  have hdiv : p ∣ (((C (1 : ℝ) * X + C (1 : ℝ)) * p) + p) := by simp
-  exact isRealRooted_of_dvd hcombo_rr.1 hcombo_rr.2 hp0 hdiv
+  have hcombo := (hdiag 1 1 zero_lt_one zero_lt_one).1
+  exact isRealRooted_of_dvd hcombo.1 hcombo.2 (ne_zero_of_self_2x2 p hdiag) (by simp)
 
 theorem isRealRooted_affine_combo_of_strictInterl_nonneg {f g : ℝ[X]}
     (h : StrictInterl f g) (hfnn : HasNonnegCoeffs f) (hgnn : HasNonnegCoeffs g)

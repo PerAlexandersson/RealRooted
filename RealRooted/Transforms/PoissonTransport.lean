@@ -112,13 +112,10 @@ theorem isPFPolynomial_of_starC_recurrence
     (hrec : ∀ n,
       P (start + n + 1) = starC (c n) (F n) (P (start + n)))
     (n : ℕ) : IsPFPolynomial (P n) := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      by_cases hn : n ≤ start
-      · exact hinit n hn
-      · obtain ⟨m, rfl⟩ : ∃ m, n = start + m + 1 := ⟨n - start - 1, by lia⟩
-        rw [hrec m]
-        exact IsPFPolynomial.preservesPF (hc m) (hF m) _ (ih (start + m) (by lia))
+  refine Nat.strong_induction_on n fun n ih => ?_
+  refine (le_or_gt n start).elim (hinit n) fun hn => ?_
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_lt hn
+  exact hrec m ▸ IsPFPolynomial.preservesPF (hc m) (hF m) _ (ih (start + m) (by lia))
 
 /-- PF closure for finite differential recurrences with checked Poisson
 coefficient identities at every relative index. This applies to an existing

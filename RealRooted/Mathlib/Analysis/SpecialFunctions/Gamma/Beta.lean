@@ -47,13 +47,8 @@ theorem intervalIntegrable_rpow_mul_one_sub_rpow
   have hcomplex := Complex.betaIntegral_convergent
     (u := ((a + 1 : ℝ) : ℂ)) (v := ((b + 1 : ℝ) : ℂ))
     (by norm_num; linarith) (by norm_num; linarith)
-  have hre : IntervalIntegrable
-      (fun x : ℝ =>
-        ((x : ℂ) ^ (((a + 1 : ℝ) : ℂ) - 1) *
-          (1 - (x : ℂ)) ^ (((b + 1 : ℝ) : ℂ) - 1)).re)
-      volume 0 1 :=
-    ⟨hcomplex.1.re, hcomplex.2.re⟩
-  exact hre.congr_uIoo fun x hx => (betaWeight_eq_re_betaIntegrand hx).symm
+  exact (show IntervalIntegrable _ volume 0 1 from ⟨hcomplex.1.re, hcomplex.2.re⟩).congr_uIoo
+    fun x hx => (betaWeight_eq_re_betaIntegrand hx).symm
 
 /-- The classical real beta integral in Gamma-function form. -/
 theorem integral_rpow_mul_one_sub_rpow_zero_one

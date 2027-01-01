@@ -259,17 +259,14 @@ private theorem continuous_invw : Continuous (fun b : ℝ => 1 / (1 + 4 * Real.c
 private theorem int_cos_sq_div :
     (∫ b in (0:ℝ)..(Real.pi / 2), Real.cos b ^ 2 / (1 + 4 * Real.cos b ^ 2)) =
       (Real.pi / 2 - reciprocalIntegral) / 4 := by
-  have key : ∀ b : ℝ, Real.cos b ^ 2 / (1 + 4 * Real.cos b ^ 2) =
-      (1/4 : ℝ) * 1 + (-(1/4) : ℝ) * (1 / (1 + 4 * Real.cos b ^ 2)) + 0 * (1:ℝ) := by
-    intro b
-    have hd := (one_add_four_cos_sq_pos b).ne'
-    field_simp
+  have key (b : ℝ) : Real.cos b ^ 2 / (1 + 4 * Real.cos b ^ 2) =
+      (1 - 1 / (1 + 4 * Real.cos b ^ 2)) / 4 := by
+    field_simp [(one_add_four_cos_sq_pos b).ne']
     ring
-  rw [intervalIntegral.integral_congr (g := fun b => (1/4 : ℝ) * 1 +
-      (-(1/4) : ℝ) * (1 / (1 + 4 * Real.cos b ^ 2)) + 0 * (1:ℝ)) (fun b _ => key b),
-    int_lin3 continuous_const continuous_invw continuous_const]
+  simp_rw [key, intervalIntegral.integral_div]
+  rw [intervalIntegral.integral_sub intervalIntegrable_const
+    (continuous_invw.intervalIntegrable _ _)]
   simp [reciprocalIntegral]
-  ring
 
 private theorem continuous_cos_sq_div :
     Continuous (fun b : ℝ => Real.cos b ^ 2 / (1 + 4 * Real.cos b ^ 2)) :=

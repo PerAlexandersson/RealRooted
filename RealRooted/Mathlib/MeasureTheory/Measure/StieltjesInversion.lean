@@ -125,15 +125,11 @@ theorem measure_singleton_eq_zero_of_tendsto [IsFiniteMeasure μ] {x : ℝ} {L :
 private lemma integral_poisson {ε : ℝ} (hε : 0 < ε) (t a b : ℝ) :
     ∫ x in a..b, ε * ((x - t) ^ 2 + ε ^ 2)⁻¹ =
       Real.arctan ((b - t) / ε) - Real.arctan ((a - t) / ε) := by
-  have hpos : ∀ x : ℝ, 0 < (x - t) ^ 2 + ε ^ 2 := fun x => by positivity
-  have hc : Continuous fun x : ℝ => ε * ((x - t) ^ 2 + ε ^ 2)⁻¹ :=
-    continuous_const.mul (Continuous.inv₀ (by fun_prop) fun x => (hpos x).ne')
+  have hpos (x : ℝ) : (x - t) ^ 2 + ε ^ 2 ≠ 0 := by positivity
   refine intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun x => Real.arctan ((x - t) / ε))
-    (fun x _ => ?_) (hc.intervalIntegrable _ _)
-  have h : HasDerivAt (fun x => Real.arctan ((x - t) / ε)) _ x :=
-    (((hasDerivAt_id' x).sub_const t).div_const ε).arctan
-  refine h.congr_deriv ?_
-  have := (hpos x).ne'
+    (fun x _ => ?_) (Continuous.intervalIntegrable (by fun_prop (disch := exact hpos)) _ _)
+  refine (((hasDerivAt_id' x).sub_const t).div_const ε).arctan.congr_deriv ?_
+  have := hpos x
   field_simp
   ring
 

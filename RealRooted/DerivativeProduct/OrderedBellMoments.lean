@@ -188,17 +188,10 @@ private theorem one_sub_X_mul_inv_kernel :
 private theorem inv_kernel_sub_X_mul :
     orderedBellLogKernel⁻¹ - PowerSeries.X * d⁄dX orderedBellLogKernel⁻¹ =
       orderedBellLogKernel⁻¹ * ((1 - PowerSeries.X) * orderedBellLogKernel)⁻¹ := by
-  have eG : ((1 - PowerSeries.X) * orderedBellLogKernel)⁻¹ *
-      ((1 - PowerSeries.X) * orderedBellLogKernel) = 1 :=
-    PowerSeries.inv_mul_cancel _ (by
-      rw [constantCoeff_one_sub_X_mul_orderedBellLogKernel]; exact one_ne_zero)
-  linear_combination PowerSeries.mk 1 * one_sub_X_mul_inv_kernel +
-    PowerSeries.mk 1 * orderedBellLogKernel⁻¹ * (((1 - PowerSeries.X) *
-      orderedBellLogKernel)⁻¹ * (1 - PowerSeries.X) * inv_kernel_mul -
-      orderedBellLogKernel⁻¹ * eG) -
-    (orderedBellLogKernel⁻¹ - PowerSeries.X * d⁄dX orderedBellLogKernel⁻¹ -
-      orderedBellLogKernel⁻¹ * ((1 - PowerSeries.X) * orderedBellLogKernel)⁻¹) *
-      (PowerSeries.mk_one_mul_one_sub_eq_one (S := ℝ))
+  rw [PowerSeries.eq_mul_inv_iff_mul_eq
+    (by simp [constantCoeff_one_sub_X_mul_orderedBellLogKernel])]
+  linear_combination orderedBellLogKernel * one_sub_X_mul_inv_kernel +
+    orderedBellLogKernel⁻¹ * inv_kernel_mul
 
 /-- The model power series `n! h ^ (n + 1)` of the reversal. -/
 private def reversalModel (n : ℕ) : ℝ⟦X⟧ :=

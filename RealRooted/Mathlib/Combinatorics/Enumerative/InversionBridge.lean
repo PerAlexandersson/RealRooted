@@ -86,16 +86,9 @@ private theorem inversionCount_cons {α : Type*} [LinearOrder α] (a : α) (l : 
     (a :: l).inversionCount =
       (l.filter (fun x => x < a)).length + l.inversionCount := by
   unfold inversionCount
-  calc
-    (a :: l).inversionSet.card =
-        ((a :: l).inversionSet.filter (fun p => p.1 = 0)).card +
-          ((a :: l).inversionSet.filter (fun p => ¬p.1 = 0)).card := by
-      symm
-      exact Finset.card_filter_add_card_filter_not _
-    _ = _ := by
-      rw [inversionSet_cons_head_card, inversionSet_cons_tail_card]
-      exact congrArg (fun n => n + l.inversionSet.card)
-        (card_filter_get l (fun x => decide (x < a)))
+  rw [← card_filter_add_card_filter_not (s := (a :: l).inversionSet) (fun p => p.1 = 0),
+    inversionSet_cons_head_card, inversionSet_cons_tail_card,
+    card_filter_get l (fun x => decide (x < a))]
 
 end List
 

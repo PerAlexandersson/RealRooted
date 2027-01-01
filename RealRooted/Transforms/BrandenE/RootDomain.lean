@@ -93,15 +93,12 @@ private theorem isRealRootedIn_Icc_neg_one_zero_quadratic {b c : ℝ} (hb : 0 �
     IsRealRootedIn (Icc (-1) 0) (C 2 * X ^ 2 + C b * X + C c) := by
   refine ⟨quadratic_two_ne_zero b c, quadraticPoly_splits_of_le two_pos (by linarith), ?_⟩
   intro x hx
-  have h0 : 2 * x ^ 2 + b * x + c = 0 := by
-    have := (mem_roots (quadratic_two_ne_zero b c)).1 hx
-    rwa [IsRoot.def, eval_quadratic_two] at this
+  rw [mem_roots (quadratic_two_ne_zero b c), IsRoot.def, eval_quadratic_two] at hx
   constructor
-  · by_contra hx'
-    have hx1 : x + 1 < 0 := by linarith [not_le.mp hx']
-    nlinarith [mul_pos_of_neg_of_neg hx1 (show 2 * x - 2 + b < 0 by linarith [not_le.mp hx'])]
-  · by_contra hx'
-    nlinarith [not_le.mp hx']
+  · by_contra! hx'
+    nlinarith [mul_pos_of_neg_of_neg (by linarith : x + 1 < 0) (by linarith : 2 * x - 2 + b < 0)]
+  · by_contra! hx'
+    nlinarith
 
 /-- The numerical constraints on a root `r ∈ [L, U]` used below, from `4 r ^ 2 + 4 r ≤ 1`. -/
 private theorem pair_disc {r s : ℝ} (hr : 4 * r ^ 2 + 4 * r ≤ 1) (hs : 4 * s ^ 2 + 4 * s ≤ 1) :

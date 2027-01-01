@@ -171,13 +171,9 @@ theorem isInterlacingSeq0Nonneg_gustafssonSolusAction_of_has2x2 {m n : ℕ}
     (fs : List ℝ[X]) (hfs_len : fs.length = n)
     (hfs : IsInterlacingSeqNonneg fs) :
     IsInterlacingSeq0Nonneg (gustafssonSolusAction phi dropPivot fs) := by
-  exact
-    IsInterlacingSeq0Nonneg.matPolyAction_of_rowThreshold
-      (G := gustafssonSolusMatrix phi dropPivot)
-      (hG_rect := gustafssonSolusMatrix_rect phi dropPivot)
-      (hG_threshold := hasRowThresholdLinearStructure_gustafssonSolusMatrix hphi)
-      (hG_affine := h2x2)
-      fs hfs_len hfs
+  exact IsInterlacingSeq0Nonneg.matPolyAction_of_rowThreshold (gustafssonSolusMatrix phi dropPivot)
+    (gustafssonSolusMatrix_rect phi dropPivot)
+    (hasRowThresholdLinearStructure_gustafssonSolusMatrix hphi) h2x2 fs hfs_len hfs
 
 /-- A concrete Gustafsson--Solus entry is the generic threshold entry with
 marker `0` when the pivot is dropped and marker `1` otherwise. -/

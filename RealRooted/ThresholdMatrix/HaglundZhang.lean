@@ -256,17 +256,11 @@ private lemma interl_hz_affine_add_X_middleQuadratic
 private lemma interl_hz_affine_add_one_mul_one_add_X
     {s t : ℝ} (hs : 0 < s) :
     Interl (C s * X + C t + 1) ((C s * X + C t + 1) * (1 + X)) := by
-  have hd_rr :
-      ((C s * X + C t + 1 : ℝ[X]) ≠ 0 ∧
-        (C s * X + C t + 1 : ℝ[X]).Splits) := by
-    rw [show (C s * X + C t + 1 : ℝ[X]) = C s * X + C (t + 1) by grind]
-    exact isRealRooted_affine_factor (s := s) (t := t + 1) hs
-  have hbase : StrictInterl (1 : ℝ[X]) (1 + X) := by
-    have hdeg : (1 + X : ℝ[X]).natDegree = 1 := by
-      simp [show (1 + X : ℝ[X]) = X + C (1 : ℝ) by grind]
-    exact (interlaces_one_linear (p := (1 + X : ℝ[X])) hdeg).toStrictInterl
-  have hmul := hbase.mul_common_factor hd_rr.1 hd_rr.2
-  simpa using hmul.toInterl
+  have hd_rr := isRealRooted_affine_factor (t := t + 1) hs
+  have hbase : StrictInterl (1 : ℝ[X]) (1 + X) :=
+    (interlaces_one_linear (p := (1 + X : ℝ[X])) (by compute_degree!)).toStrictInterl
+  have hmul := (hbase.mul_common_factor hd_rr.1 hd_rr.2).toInterl
+  simpa [add_assoc, mul_comm (1 + X : ℝ[X])] using hmul
 
 private lemma interl_hz_mul_one_add_X_self
     {s t : ℝ} (hs : 0 < s) :

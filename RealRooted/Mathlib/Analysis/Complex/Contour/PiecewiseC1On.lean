@@ -252,12 +252,8 @@ private theorem intervalIntegrable_deriv_of_contDiffOn {c d : ℝ} (hcd : c ≤ 
   · exact IntervalIntegrable.refl
   have hdw : ContinuousOn (derivWithin γ (Icc c d)) (Icc c d) :=
     hC1.continuousOn_derivWithin (uniqueDiffOn_Icc hlt) le_rfl
-  have hint : IntervalIntegrable (derivWithin γ (Icc c d)) volume c d :=
-    (hdw.mono (uIcc_of_le hcd).le).intervalIntegrable
-  rw [intervalIntegrable_iff] at hint ⊢
-  refine hint.congr ?_
-  rw [uIoc_of_le hcd, ← Measure.restrict_congr_set Ioo_ae_eq_Ioc]
-  filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
+  refine (hdw.mono (uIcc_of_le hcd).le).intervalIntegrable.congr_uIoo fun x hx => ?_
+  rw [uIoo_of_le hcd] at hx
   exact derivWithin_of_mem_nhds (Icc_mem_nhds hx.1 hx.2)
 
 /-- **Generic breakpoint-gluing induction.** An invariant `Q` that holds on every closed,

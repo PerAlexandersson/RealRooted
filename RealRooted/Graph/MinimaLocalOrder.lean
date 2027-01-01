@@ -146,18 +146,13 @@ theorem card_neighbor_filter_eq [DecidableRel G.Adj] (S : Finset G.edgeSet) (v :
 omit [Fintype V] in
 theorem isMatchingEdgeFinset_iff_card_le_one (S : Finset G.edgeSet) :
     IsMatchingEdgeFinset G S ↔ ∀ v, (S.filter (fun e => v ∈ e.1)).card ≤ 1 := by
+  simp only [Finset.card_le_one, Finset.mem_filter]
   constructor
-  · intro h v
-    by_contra hc
-    obtain ⟨e1, h1, e2, h2, hne⟩ :=
-      (Finset.one_lt_card (s := S.filter (fun e => v ∈ e.1))).1 (by lia)
-    simp only [Finset.mem_filter] at h1 h2
-    exact h h1.1 h2.1 hne ⟨v, h1.2, h2.2⟩
-  · rintro h e1 h1 e2 h2 hne ⟨v, hv1, hv2⟩
-    have : 1 < (S.filter (fun e => v ∈ e.1)).card :=
-      Finset.one_lt_card.2 ⟨e1, Finset.mem_filter.2 ⟨h1, hv1⟩,
-        e2, Finset.mem_filter.2 ⟨h2, hv2⟩, hne⟩
-    exact absurd (h v) (by lia)
+  · rintro h v e₁ ⟨h₁, hv₁⟩ e₂ ⟨h₂, hv₂⟩
+    by_contra hne
+    exact h h₁ h₂ hne ⟨v, hv₁, hv₂⟩
+  · rintro h e₁ h₁ e₂ h₂ hne ⟨v, hv₁, hv₂⟩
+    exact hne (h v e₁ ⟨h₁, hv₁⟩ e₂ ⟨h₂, hv₂⟩)
 
 theorem prod_minimaEdgeWeight_eq (S : Finset G.edgeSet) :
     ∏ e ∈ S, minimaEdgeWeight G e =

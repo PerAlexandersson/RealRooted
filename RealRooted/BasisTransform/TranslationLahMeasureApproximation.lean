@@ -31,16 +31,12 @@ private theorem integral_pow_simpleFunc (ν : Measure ℝ) [IsFiniteMeasure ν]
     (f : SimpleFunc ℝ ℝ) (j : ℕ) :
     (∫ x, f x ^ j ∂ν) = ∑ u ∈ f.range, ν.real (f ⁻¹' {u}) * u ^ j := by
   classical
-  have hf : (fun x => f x ^ j) = fun x =>
-      ∑ u ∈ f.range, (f ⁻¹' {u}).indicator (fun _ => u ^ j) x := by
-    funext x
-    simp only [Set.indicator_apply, Set.mem_preimage, Set.mem_singleton_iff]
-    simp [eq_comm]
-  rw [hf, integral_finsetSum]
-  · apply sum_congr rfl
-    intro u hu
-    rw [integral_indicator_const _ (f.measurableSet_fiber u), smul_eq_mul]
-  · exact fun u hu => (integrable_const _).indicator (f.measurableSet_fiber u)
+  rw [show (fun x => f x ^ j) = fun x =>
+      ∑ u ∈ f.range, (f ⁻¹' {u}).indicator (fun _ => u ^ j) x from
+    funext fun x => by simp [Set.indicator_apply, eq_comm], integral_finsetSum]
+  · exact sum_congr rfl fun u _ => by
+      rw [integral_indicator_const _ (f.measurableSet_fiber u), smul_eq_mul]
+  · exact fun u _ => (integrable_const _).indicator (f.measurableSet_fiber u)
 
 /-- Any finite positive measure supported on `[0, β]` is a moment limit of
 reachable finite translation--Lah atom lists, with total Lah time exactly `β`. -/
