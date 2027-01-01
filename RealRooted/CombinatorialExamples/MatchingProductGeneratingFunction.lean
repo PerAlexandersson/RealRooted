@@ -2,13 +2,7 @@ module
 
 public import RealRooted.CombinatorialExamples.MatchingProduct
 public import Mathlib.RingTheory.PowerSeries.Basic
-import RealRooted.Mathlib.RingTheory.PowerSeries.LagrangeInversion
-import Mathlib.RingTheory.PowerSeries.Inverse
-import Mathlib.RingTheory.PowerSeries.Derivative
-import Mathlib.RingTheory.PowerSeries.Substitution
-import Mathlib.Algebra.Polynomial.BigOperators
-import Mathlib.Algebra.Polynomial.Coeff
-import Mathlib.Algebra.Polynomial.Eval.Defs
+import RealRooted.PowerSeries.Narayana.GeneratingFunction
 import Mathlib.Tactic
 
 /-!
@@ -32,82 +26,37 @@ variable {K : Type*} [Field K] [CharZero K]
 def kernel : PowerSeries (Polynomial K) :=
   (1 + X) * (1 + C Polynomial.X * X)
 
+omit [CharZero K] in
+/-- A solution of the Narayana quadratic is the Narayana Lagrange series divided by `X`. -/
+private theorem X_mul_eq_series {G : PowerSeries (Polynomial K)}
+    (hG : G = (1 + X * G) * (1 + C Polynomial.X * X * G)) : X * G = NarayanaSeries.series :=
+  NarayanaSeries.eq_series_of_eq (by linear_combination X * hG)
+
 /-- Lagrange inversion for any solution of the Narayana quadratic. -/
 theorem coeff_mul_succ_of_quadratic {G : PowerSeries (Polynomial K)}
     (hG : G = (1 + X * G) * (1 + C Polynomial.X * X * G)) (m : ℕ) :
     (m + 1 : Polynomial K) * coeff m G = coeff m (kernel ^ (m + 1)) := by
-  have hS0 : constantCoeff (X * G) = 0 := by simp
-  have hS : HasSubst (X * G) := HasSubst.of_constantCoeff_zero' hS0
-  have hσc : substAlgHom (R := Polynomial K) hS (C Polynomial.X) = C Polynomial.X :=
-    (congrFun (coe_substAlgHom hS) _).trans (subst_C _)
-  have hk : substAlgHom (R := Polynomial K) hS kernel = G := by
-    simp only [kernel, map_mul, map_add, map_one, substAlgHom_X hS, hσc]
-    linear_combination -hG
-  obtain ⟨ρ, hρ⟩ : ∃ ρ : PowerSeries (Polynomial K), ρ * kernel = 1 :=
-    (isUnit_iff_constantCoeff.mpr (by simp [kernel])).exists_left_inv
-  have hsubst : subst (X * G) (X * ρ) = X := by
-    have h1 := congrArg (substAlgHom (R := Polynomial K) hS) hρ
-    rw [map_mul, hk, map_one] at h1
-    rw [← coe_substAlgHom hS, map_mul, substAlgHom_X hS]
-    linear_combination X * h1
-  simpa only [subst_X hS, derivative_X, one_mul, coeff_succ_X_mul, Nat.cast_add, Nat.cast_one]
-    using succ_mul_coeff_succ_subst ρ kernel (X * G) X hρ hS0 hsubst m
-
-omit [CharZero K] in
-private theorem kernel_pow (p : ℕ) :
-    kernel ^ p = ∑ j ∈ Finset.range (p + 1),
-      C (Polynomial.X ^ j * (p.choose j : Polynomial K)) * X ^ j * (1 + X) ^ p := by
-  have he : (1 + C Polynomial.X * X : PowerSeries (Polynomial K)) ^ p =
-      ∑ j ∈ Finset.range (p + 1),
-        (C Polynomial.X * X) ^ j * 1 ^ (p - j) * (p.choose j : PowerSeries (Polynomial K)) := by
-    rw [add_comm, add_pow]
-  rw [kernel, mul_pow, he, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  simp only [one_pow, mul_one, mul_pow, map_mul, map_pow, map_natCast]
-  ring
-
-omit [CharZero K] in
-private theorem coeff_one_add_X_pow (a r : ℕ) :
-    coeff r ((1 + X : PowerSeries (Polynomial K)) ^ a) = (a.choose r : Polynomial K) := by
-  have h : (1 + X : PowerSeries (Polynomial K)) ^ a =
-      (((1 + Polynomial.X : Polynomial (Polynomial K)) ^ a :
-        Polynomial (Polynomial K)) : PowerSeries (Polynomial K)) := by
-    simp only [Polynomial.coe_pow, Polynomial.coe_add, Polynomial.coe_one, Polynomial.coe_X]
-  rw [h, Polynomial.coeff_coe, Polynomial.coeff_one_add_X_pow]
+  have h := NarayanaSeries.succ_mul_coeff_series (A := K) m
+  rwa [← X_mul_eq_series hG, coeff_succ_X_mul] at h
 
 omit [CharZero K] in
 /-- The two coefficients in the Lagrange kernel are binomial coefficients. -/
 theorem coeff_coeff_kernel_pow (p m k : ℕ) :
     (coeff m (kernel ^ p)).coeff k =
-      if k ≤ m then (p.choose k : K) * (p.choose (m - k) : K) else 0 := by
-  classical
-  rw [kernel_pow, map_sum, Polynomial.finsetSum_coeff]
-  simp only [mul_assoc, coeff_C_mul, coeff_X_pow_mul', coeff_one_add_X_pow]
-  rw [Finset.sum_eq_single k]
-  · by_cases h : k ≤ m <;> simp [h, Polynomial.coeff_X_pow_mul']
-  · intro x _ hx
-    split_ifs
-    · rw [← Nat.cast_mul, Polynomial.coeff_X_pow_mul', Polynomial.coeff_natCast_ite]
-      split_ifs <;> first | rfl | exact Nat.cast_zero | (exfalso; lia)
-    · simp
-  · intro hk
-    rw [Finset.mem_range] at hk
-    simp [Nat.choose_eq_zero_of_lt (by lia : p < k)]
+      if k ≤ m then (p.choose k : K) * (p.choose (m - k) : K) else 0 :=
+  NarayanaSeries.coeff_coeff_kernel_pow p m k
 
 /-- The coefficient formula for the unique quadratic Narayana series. -/
 theorem coeff_coeff_of_quadratic {G : PowerSeries (Polynomial K)}
     (hG : G = (1 + X * G) * (1 + C Polynomial.X * X * G)) (m k : ℕ) :
     (coeff m G).coeff k =
       (m.choose k : K) * ((m + 1).choose k : K) / (k + 1) := by
-  have h := congrArg (fun p : Polynomial K => p.coeff k)
-    (coeff_mul_succ_of_quadratic hG m)
-  rw [← Nat.cast_one, ← Nat.cast_add, Polynomial.coeff_natCast_mul,
-    coeff_coeff_kernel_pow] at h
+  have h := NarayanaSeries.succ_mul_coeff_coeff_series (A := K) m k
+  rw [← X_mul_eq_series hG, coeff_succ_X_mul] at h
   by_cases hk : k ≤ m
-  · rw [ite_eq_left hk, Nat.choose_symm_of_eq_add (show m + 1 = (m - k) + (k + 1) by lia)] at h
+  · rw [ite_eq_left hk] at h
     have hb := congrArg (Nat.cast (R := K)) (Nat.add_one_mul_choose_eq m k)
-    push_cast at h hb
+    push_cast at hb
     rw [eq_div_iff (by exact_mod_cast k.succ_ne_zero)]
     refine mul_left_cancel₀ (by exact_mod_cast m.succ_ne_zero : (m : K) + 1 ≠ 0) ?_
     linear_combination ((k : K) + 1) * h - ((m + 1).choose k : K) * hb
@@ -117,25 +66,14 @@ theorem coeff_coeff_of_quadratic {G : PowerSeries (Polynomial K)}
 /-- The Narayana quadratic has exactly one formal-series solution. -/
 theorem existsUnique_quadratic : ∃! G : PowerSeries (Polynomial K),
     G = (1 + X * G) * (1 + C Polynomial.X * X * G) := by
-  let T : PowerSeries (Polynomial K) → PowerSeries (Polynomial K) :=
-    fun S => X * (1 + S) * (1 + C Polynomial.X * S)
-  obtain ⟨S, hS0, hST⟩ := exists_constantCoeff_eq_zero_apply_eq_self T
-    (fun a _ => by simp [T])
-    (fun a b j _ _ hab => by
-      have heq : T a - T b =
-          (a - b) * X * (1 + C Polynomial.X + C Polynomial.X * (a + b)) := by
-        simp only [T]
-        ring
-      rw [heq, pow_succ]
-      exact dvd_mul_of_dvd_left (mul_dvd_mul hab (dvd_refl X)) _)
-  obtain ⟨G, rfl⟩ := X_dvd_iff.mpr hS0
-  have hG : G = (1 + X * G) * (1 + C Polynomial.X * X * G) := by
-    refine mul_left_cancel₀ (X_ne_zero (R := Polynomial K)) (hST.symm.trans ?_)
-    simp only [T]
-    ring
-  refine ⟨G, hG, fun H hH => ?_⟩
+  obtain ⟨G, hG⟩ := X_dvd_iff.mpr (NarayanaSeries.constantCoeff_series (A := K))
+  have h := NarayanaSeries.series_eq (A := K)
+  rw [hG] at h
+  have hG' : G = (1 + X * G) * (1 + C Polynomial.X * X * G) :=
+    mul_left_cancel₀ (X_ne_zero (R := Polynomial K)) (by linear_combination h)
+  refine ⟨G, hG', fun H hH => ?_⟩
   ext m k
-  rw [coeff_coeff_of_quadratic hH, coeff_coeff_of_quadratic hG]
+  rw [coeff_coeff_of_quadratic hH, coeff_coeff_of_quadratic hG']
 
 /-- Coefficient extraction `[t^n] G(t, x t^r)` for a bivariate Narayana series. -/
 def diagonal (G : PowerSeries (Polynomial ℝ)) (r n : ℕ) : Polynomial ℝ :=

@@ -6,6 +6,7 @@ public import RealRooted.Applications.OEIS.A273717Coefficients
 public import RealRooted.MultiplierSequence.Cubic
 public import RealRooted.CombinatorialExamples.PathPowerClique
 public import RealRooted.MultiplierSequence.CubicPath
+import RealRooted.Applications.OEIS.A273717.Identification
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Tactic
 
@@ -14,11 +15,12 @@ import Mathlib.Tactic
 
 The native row of semiperimeter `m + 2` is the cubic multiplier at `w = 1/2`
 applied to the scaled path polynomial with coefficients
-`2^(m-2k) choose(m-k,k)`. We retain the first coefficient telescope and replace
-the entire tail identification and parity assembly by the general finite multiplier theorem.
+`2^(m-2k) choose(m-k,k)`. The factorial coefficient sum comes from the Catalan
+generating function (`A273717_coeff_eq_Pc`), and the general finite multiplier theorem
+replaces the tail identification and parity assembly.
 
 Source: the unpublished A273717 short-proof report and its referee report;
-the native recurrence and first telescope are from `ProofsOeis/A273717.lean`
+the native recurrence and the factorial coefficient sum are from `ProofsOeis/A273717.lean`
 in `sqrt-of-2/real-rooted-oeis-proofs` at `9686881`.
 -/
 

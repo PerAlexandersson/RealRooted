@@ -15,8 +15,9 @@ import Mathlib.Tactic
 # Identification with the native A273717 coefficient formula
 
 We convert the direct Catalan coefficient formula to the existing extended
-factorial convention, then apply two-seed recurrence uniqueness. The old
-factorial telescope is not used in either identification.
+factorial convention, then apply two-seed recurrence uniqueness. This gives
+`A273717_coeff_eq_Pc`, the agreement of the native rows with the factorial
+coefficient sum, without a factorial telescope.
 -/
 
 public noncomputable section
@@ -88,3 +89,12 @@ theorem native_coeff_eq_a273717Coeff (n k : ℕ) :
   rw [native_eq_coeff_generatingFunction, coeff_generatingFunction_eq_a273717Coeff]
 
 end RealRooted.A273717
+
+namespace RealRooted.Applications.OEIS
+
+/-- The native recurrence agrees with its factorial coefficient sum. -/
+lemma A273717_coeff_eq_Pc : ∀ (m k : ℕ),
+    (A273717 m).coeff k = a273717Coeff m (k : ℤ) :=
+  RealRooted.A273717.native_coeff_eq_a273717Coeff
+
+end RealRooted.Applications.OEIS
