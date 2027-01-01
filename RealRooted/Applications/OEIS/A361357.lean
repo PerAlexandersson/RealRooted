@@ -232,7 +232,7 @@ def factor (n : ℕ) : ℝ[X] :=
 theorem row_add_two {n : ℕ} (hn : 1 ≤ n) : row (n + 2) = X ^ 2 * factor n := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
   simp only [row, factor, Nat.cast_add, Nat.cast_one, add_comp, ofNat_comp]
-  ring
+  ring_nf
 
 /-- The factor left after the double zero has degree `n`, is nonzero at zero,
 and has exactly `n` distinct negative roots. -/
@@ -267,16 +267,11 @@ theorem row_roots {n : ℕ} (hn : 1 ≤ n) :
     (row (n + 2)).roots = {0, 0} + (factor n).roots ∧
       (factor n).roots.card = n ∧ (factor n).roots.Nodup ∧
         ∀ z ∈ (factor n).roots, z < 0 := by
-  obtain ⟨_, heval, hsplit, hnodup, hnegative⟩ := factor_roots hn
-  have hf : factor n ≠ 0 := by
-    intro h
-    rw [h, eval_zero] at heval
-    have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    linarith
-  refine ⟨?_, ?_, hnodup, hnegative⟩
-  · rw [row_add_two hn, roots_mul (mul_ne_zero (pow_ne_zero 2 X_ne_zero) hf), roots_X_pow]
-    rfl
-  · rw [splits_iff_card_roots.mp hsplit, (factor_roots hn).1]
+  obtain ⟨hdeg, -, hsplit, hnodup, hnegative⟩ := factor_roots hn
+  have hf : factor n ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by lia)
+  refine ⟨?_, (splits_iff_card_roots.mp hsplit).trans hdeg, hnodup, hnegative⟩
+  rw [row_add_two hn, roots_mul (mul_ne_zero (pow_ne_zero 2 X_ne_zero) hf), roots_X_pow]
+  rfl
 
 /-- The first row of degree two consists precisely of the double zero at the origin. -/
 theorem row_two_roots : (row 2).roots = {0, 0} := by

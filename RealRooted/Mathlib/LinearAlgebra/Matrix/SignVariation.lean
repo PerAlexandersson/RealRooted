@@ -389,14 +389,10 @@ theorem signVariations_eq_of_nodalInsertions
     l'.signVariations = l.signVariations := by
   induction h with
   | refl => rfl
-  | tail h huv ih =>
+  | tail _ huv ih =>
       cases huv with
       | insert l₁ l₂ a b z ha hb hab =>
-          calc
-            (l₁ ++ [a, z, b] ++ l₂).signVariations =
-                (l₁ ++ [a, b] ++ l₂).signVariations :=
-              signVariations_insert_between_opposite l₁ l₂ a b z ha hb hab
-            _ = l.signVariations := ih
+          exact (signVariations_insert_between_opposite l₁ l₂ a b z ha hb hab).trans ih
 
 /-- Repeated interior nodal insertions and two arbitrary endpoint insertions increase sign
 variations by at most two. -/
@@ -405,15 +401,11 @@ theorem signVariations_endpoints_le_add_two_of_nodalInsertions
     (h : Relation.ReflTransGen NodalInsertion l l')
     (a b : SignType) :
     ((a :: l') ++ [b]).signVariations ≤ l.signVariations + 2 := by
-  calc
-    ((a :: l') ++ [b]).signVariations ≤
-        (l' ++ [b]).signVariations + 1 := by
-      simpa only [List.cons_append] using
-        signVariations_cons_le_succ a (l' ++ [b])
-    _ ≤ (l'.signVariations + 1) + 1 :=
-      Nat.add_le_add_right
-        (signVariations_append_singleton_signType_le_succ l' b) 1
-    _ = l.signVariations + 2 := by rw [signVariations_eq_of_nodalInsertions h]
+  rw [List.cons_append]
+  have h₁ := signVariations_cons_le_succ a (l' ++ [b])
+  have h₂ := signVariations_append_singleton_signType_le_succ l' b
+  have h₃ := signVariations_eq_of_nodalInsertions h
+  lia
 
 end List
 
@@ -967,16 +959,10 @@ lemma signVariations_eq_length_sub_one {R : Type*} [Zero R] [LinearOrder R]
     {n : ℕ} (x : Fin n → R) (hnonzero : ∀ i, x i ≠ 0)
     (hchain : (List.ofFn (SignType.sign ∘ x)).IsChain (· ≠ ·)) :
     signVariations x = n - 1 := by
-  rw [signVariations, List.signVariations, List.map_ofFn]
-  have hfilter : (List.ofFn (SignType.sign ∘ x)).filter (· ≠ 0) =
-      List.ofFn (SignType.sign ∘ x) := by
-    rw [List.filter_eq_self]
-    intro s hs
-    simp only [List.mem_ofFn] at hs
-    obtain ⟨i, rfl⟩ := hs
-    simp [Function.comp_apply, hnonzero i]
-  rw [hfilter, List.destutter_of_isChain _ _ hchain]
-  simp
+  rw [signVariations, List.signVariations, List.map_ofFn, List.filter_eq_self.mpr ?_,
+    List.destutter_of_isChain _ _ hchain]
+  · simp
+  · simp [hnonzero]
 
 lemma sign_alternating (n : ℕ) {ε : ℝ} (hε : 0 < ε) (i : Fin n) :
     SignType.sign ((-1 : ℝ) ^ (i : ℕ) * ε) =

@@ -67,19 +67,11 @@ theorem parameter_lt {c₁ c₂ k₁ k₂ : ℝ} (hc₂ : 0 < c₂) (hc : c₂ <
 
 /-- The shared factor scale increases strictly with the parameter. -/
 theorem scale_lt {k₁ k₂ : ℝ} (hk₁ : 1 < k₁) (h : k₁ < k₂) : scale k₁ < scale k₂ := by
-  have hm₁ : 0 < 2 * k₁ + 1 := by linarith
-  have hm₂ : 0 < 2 * k₂ + 1 := by linarith
   have hk₁0 : 0 < k₁ := by linarith
   have hk₂0 : 0 < k₂ := by linarith
   dsimp [scale]
-  rw [div_lt_div_iff₀ hm₁ hm₂]
-  have hid : (k₂ * (k₂ + 1) - 1) * (2 * k₁ + 1) -
-      (k₁ * (k₁ + 1) - 1) * (2 * k₂ + 1) =
-        (k₂ - k₁) * (2 * k₁ * k₂ + k₁ + k₂ + 3) := by ring
-  have hp : 0 < (k₂ - k₁) * (2 * k₁ * k₂ + k₁ + k₂ + 3) := by
-    have hd : 0 < k₂ - k₁ := sub_pos.mpr h
-    positivity
-  linarith
+  rw [div_lt_div_iff₀ (by linarith) (by linarith)]
+  nlinarith [mul_pos (sub_pos.mpr h) (by positivity : 0 < 2 * k₁ * k₂ + k₁ + k₂ + 3)]
 
 /-- The negative evaluation coordinate decreases strictly with the parameter. -/
 theorem coordinate_lt {k₁ k₂ : ℝ} (hk₁ : 1 < k₁) (h : k₁ < k₂) :

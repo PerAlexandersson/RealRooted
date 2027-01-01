@@ -115,17 +115,10 @@ namespace RealRooted.ThreeTermRecurrence
 private theorem root_sum_product {p q lam nu : ℝ}
     (hLam : lam ^ 2 = p * lam + q) (hNu : nu ^ 2 = p * nu + q)
     (hDistinct : lam ≠ nu) : lam + nu = p ∧ lam * nu = -q := by
-  have hfactor : (lam - nu) * (lam + nu - p) = 0 := by
-    calc
-      (lam - nu) * (lam + nu - p) =
-          (lam ^ 2 - p * lam - q) - (nu ^ 2 - p * nu - q) := by ring
-      _ = 0 := by rw [hLam, hNu]; ring
-  have hsum := sub_eq_zero.mp
-    ((mul_eq_zero.mp hfactor).resolve_left (sub_ne_zero.mpr hDistinct))
-  refine ⟨hsum, ?_⟩
-  calc
-    lam * nu = lam * (p - lam) := by linear_combination lam * hsum
-    _ = -q := by nlinarith [hLam]
+  have hsum : lam + nu = p := by
+    have h : (lam - nu) * (lam + nu - p) = 0 := by linear_combination hLam - hNu
+    exact sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hDistinct))
+  exact ⟨hsum, by linear_combination lam * hsum - hLam⟩
 
 private theorem add_modes_eq_factor {lam nu : ℝ} (hlam : lam ≠ 0)
     (A B : ℝ) (n : ℕ) :

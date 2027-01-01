@@ -98,16 +98,10 @@ private theorem shiftAction_pow_word {p : Polynomial K[X]} (h : ℕ)
     (f : ℕ → K[X]) (hf : LinearRecurrence.shiftAction p f = 0)
     (w : RecurrenceWord) (hw : w.indexOrder + w.derivativeOrder < h) :
     LinearRecurrence.shiftAction (p ^ h) (w.apply f) = 0 := by
-  have hbase : LinearRecurrence.shiftAction (p ^ 1) f = 0 := by simpa using hf
-  have hd := shiftAction_pow_iterate_derivative 1 w.derivativeOrder f hbase
-  have hs := shiftAction_pow_forwardShift (1 + w.derivativeOrder) w.shiftOrder
-    ((sequenceDerivative ^ w.derivativeOrder) f) hd
-  have hi := shiftAction_pow_iterate_index (1 + w.derivativeOrder) w.indexOrder
-    ((LinearRecurrence.forwardShift ^ w.shiftOrder)
-      ((sequenceDerivative ^ w.derivativeOrder) f)) hs
-  apply shiftAction_pow_le (p := p) (a := 1 + w.derivativeOrder + w.indexOrder)
-    (b := h) (by lia)
-  exact hi
+  have hd := shiftAction_pow_iterate_derivative 1 w.derivativeOrder f (by simpa using hf)
+  have hs := shiftAction_pow_forwardShift (1 + w.derivativeOrder) w.shiftOrder _ hd
+  exact shiftAction_pow_le (p := p) (a := 1 + w.derivativeOrder + w.indexOrder) (b := h) (by lia)
+    (shiftAction_pow_iterate_index (1 + w.derivativeOrder) w.indexOrder _ hs)
 
 /-- Every filtered operator of weight below `h` sends a sequence annihilated by `p(S)`
 to a sequence annihilated by `p(S)^h`. -/

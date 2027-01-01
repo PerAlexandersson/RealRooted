@@ -300,15 +300,12 @@ private theorem totalDegree_iteratedPDerivAt_add_le {σ : Type*}
 private theorem shiftRemainder_totalDegree_le {σ : Type*}
     (q : σ) (n : ℕ) (P : MvPolynomial σ ℝ) :
     (shiftRemainder q n P).totalDegree ≤ P.totalDegree - 1 := by
-  classical
   unfold shiftRemainder
-  apply MvPolynomial.totalDegree_finsetSum_le
-  intro j hj
-  refine (MvPolynomial.totalDegree_mul _ _).trans ?_
+  refine MvPolynomial.totalDegree_finsetSum_le fun j _ =>
+    (MvPolynomial.totalDegree_mul _ _).trans ?_
   by_cases hD : iteratedPDerivAt q (j + 1) P = 0
-  · simp only [hD, MvPolynomial.totalDegree_C,
-      MvPolynomial.totalDegree_zero, add_zero, zero_le]
-  · have hdegree := totalDegree_iteratedPDerivAt_add_le q (j + 1) hD
+  · simp only [hD, MvPolynomial.totalDegree_C, MvPolynomial.totalDegree_zero, add_zero, zero_le]
+  · have := totalDegree_iteratedPDerivAt_add_le q (j + 1) hD
     simp only [MvPolynomial.totalDegree_C, zero_add]
     lia
 

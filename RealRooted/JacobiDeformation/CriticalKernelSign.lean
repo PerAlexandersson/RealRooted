@@ -160,13 +160,10 @@ theorem shiftedJacobiMonic_prev_two_roots_force_three
     (hz : (shiftedJacobiMonic (m - 1) α β).IsRoot z) (hrz : r ≠ z) :
     3 ≤ m := by
   by_contra h
-  have hm2 : m = 2 := by lia
-  subst m
-  have hsum : α + β + 2 ≠ 0 := by linarith
-  rw [shiftedJacobiMonic_one α β hsum, Polynomial.IsRoot.def] at hr hz
+  obtain rfl : m = 2 := by lia
+  rw [shiftedJacobiMonic_one α β (by linarith), Polynomial.IsRoot.def] at hr hz
   simp only [eval_sub, eval_X, eval_C] at hr hz
-  apply hrz
-  linarith
+  exact hrz (by linarith)
 
 /-- At a root of `p_(n+2)`, the Favard recurrence gives the next Jacobi
 evaluation in terms of `p_(n+1)`. -/

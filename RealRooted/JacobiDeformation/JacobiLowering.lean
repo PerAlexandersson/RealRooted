@@ -102,11 +102,8 @@ theorem shiftedJacobiMonic_lowering (n : ℕ) {α β : ℝ}
           shiftedJacobiMonic n α β +
         C ((2 * n + (α + β + 2) - 1) * shiftedJacobiSubdiag n α β) *
           shiftedJacobiMonic (n - 1) α β := by
-  cases n with
-  | zero => exact (hn rfl).elim
-  | succ m =>
-      convert shiftedJacobiMonic_lowering_succ m hα hβ using 1;
-        norm_num [Nat.cast_succ]
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hn
+  simpa [Nat.cast_succ] using shiftedJacobiMonic_lowering_succ m hα hβ
 
 /-- The lower coefficient in `shiftedJacobiMonic_lowering` is positive. -/
 theorem shiftedJacobiMonic_lowering_subdiag_pos (n : ℕ) {α β : ℝ}

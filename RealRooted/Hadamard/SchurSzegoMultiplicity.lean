@@ -65,13 +65,10 @@ theorem schurSzegoComp_X_sub_C_pow {n : ℕ} {a : ℝ} (ha : a ≠ 0) {g : ℝ[X
   rw [coeff_schurSzegoComp_eq_div, coeff_C_mul, comp_C_mul_X_coeff, sub_eq_add_neg, ← C_neg,
     coeff_X_add_C_pow]
   rcases le_or_gt k n with hk | hk
-  · have hc : (n.choose k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
-    have hpow : (-a) ^ n = (-a) ^ (n - k) * (-a) ^ k := by rw [← pow_add, Nat.sub_add_cancel hk]
-    have hak : (-a) ^ k ≠ 0 := pow_ne_zero _ (neg_ne_zero.mpr ha)
-    rw [hpow, neg_inv, inv_pow]
-    field_simp
-  · rw [coeff_eq_zero_of_natDegree_lt (by lia)]
-    simp
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk
+    rw [Nat.add_sub_cancel_left, pow_add, neg_inv, inv_pow]
+    field_simp [ha, (Nat.choose_pos hk).ne']
+  · simp [coeff_eq_zero_of_natDegree_lt (by lia : g.natDegree < k)]
 
 /-- Composition with the basis polynomial `(X - a) ^ (n - j) * X ^ j` is a nonzero multiple
 of `X ^ j * g⁽ʲ⁾(-X / a)`. -/

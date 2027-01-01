@@ -150,14 +150,11 @@ theorem shiftedJacobiMoment_succ
     {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) (k : ℕ) :
     (α + k + 1) * shiftedJacobiMoment α β k =
       (α + β + k + 2) * shiftedJacobiMoment α β (k + 1) := by
-  have hk : 0 ≤ (k : ℝ) := by positivity
-  have hnum : 0 < α + (k : ℝ) + 1 := by linarith
-  have hden : 0 < α + β + (k : ℝ) + 2 := by linarith
-  have hnum' : α + ((k + 1 : ℕ) : ℝ) + 1 =
-      (α + (k : ℝ) + 1) + 1 := by push_cast; ring
-  have hden' : α + β + ((k + 1 : ℕ) : ℝ) + 2 =
-      (α + β + (k : ℝ) + 2) + 1 := by push_cast; ring
-  rw [shiftedJacobiMoment, shiftedJacobiMoment, hnum', hden',
+  have hnum : 0 < α + (k : ℝ) + 1 := by linarith [(k.cast_nonneg : (0 : ℝ) ≤ k)]
+  have hden : 0 < α + β + (k : ℝ) + 2 := by linarith [(k.cast_nonneg : (0 : ℝ) ≤ k)]
+  rw [shiftedJacobiMoment, shiftedJacobiMoment, Nat.cast_succ,
+    show α + (k + 1) + 1 = (α + k + 1) + 1 by ring,
+    show α + β + (k + 1) + 2 = (α + β + k + 2) + 1 by ring,
     Real.Gamma_add_one hnum.ne', Real.Gamma_add_one hden.ne']
   field_simp [(Real.Gamma_pos_of_pos hden).ne', hden.ne']
 
@@ -253,13 +250,10 @@ theorem shiftedJacobiMoment_beta_one
     {α : ℝ} (hα : -1 < α) (k : ℕ) :
     shiftedJacobiMoment α 1 k =
       (((α + k + 1) * (α + k + 2))⁻¹ : ℝ) := by
-  have hk : 0 ≤ (k : ℝ) := by positivity
-  have harg : 0 < α + (k : ℝ) + 1 := by linarith
+  have harg : 0 < α + (k : ℝ) + 1 := by linarith [(k.cast_nonneg : (0 : ℝ) ≤ k)]
   have harg' : 0 < α + (k : ℝ) + 2 := by linarith
-  rw [shiftedJacobiMoment,
-    show α + 1 + (k : ℝ) + 2 = (α + (k : ℝ) + 2) + 1 by ring,
-    Real.Gamma_add_one harg'.ne',
-    show α + (k : ℝ) + 2 = (α + (k : ℝ) + 1) + 1 by ring,
+  rw [shiftedJacobiMoment, show α + 1 + (k : ℝ) + 2 = (α + k + 2) + 1 by ring,
+    Real.Gamma_add_one harg'.ne', show α + (k : ℝ) + 2 = (α + k + 1) + 1 by ring,
     Real.Gamma_add_one harg.ne']
   norm_num
   field_simp [(Real.Gamma_pos_of_pos harg).ne', harg.ne', harg'.ne']

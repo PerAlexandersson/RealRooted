@@ -67,12 +67,9 @@ theorem roots_positiveEuler {b : ℝ} (hb : 0 < b) (N : ℕ) {x : ℂ} {p : ℂ[
   | zero => exact hp
   | succ N ih =>
       have hN := add_pos_of_pos_of_nonneg hb (Nat.cast_nonneg N)
-      have heval : (positiveEuler b N p).eval 0 ≠ 0 := by rwa [eval_zero_positiveEuler hb]
-      intro z hz
-      rw [positiveEuler, roots_C_mul _
-        (Complex.ofReal_ne_zero.mpr (inv_ne_zero hN.ne'))] at hz
-      apply eulerStep_roots_mem_convex (convex_twoRaySector x) (zero_mem_twoRaySector x)
-        heval ih hN z
+      refine fun z hz => eulerStep_roots_mem_convex (convex_twoRaySector x)
+        (zero_mem_twoRaySector x) (by rwa [eval_zero_positiveEuler hb]) ih hN z ?_
+      rw [positiveEuler, roots_C_mul _ (Complex.ofReal_ne_zero.mpr (inv_ne_zero hN.ne'))] at hz
       simpa only [RealRooted.eulerShift, add_comm] using hz
 
 /-- Derivatives of a normalized Euler image retain nonzero paired coefficients. -/

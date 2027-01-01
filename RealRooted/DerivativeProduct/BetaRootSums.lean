@@ -174,14 +174,11 @@ theorem roots_sum_betaProduct {β : ℝ} (hβ : 0 < β) {f g : ℝ[X]}
     (β + f.natDegree + g.natDegree - 1) * (betaProduct β f g).roots.sum =
       (β + f.natDegree - 1) * f.roots.sum +
         (β + g.natDegree - 1) * g.roots.sum - f.natDegree * g.natDegree := by
-  have hout := betaProduct_isRealRootedIn_Icc hβ hf hg
-  rw [hout.splits.sum_roots_eq_neg_nextCoeff_div_leadingCoeff
-      (leadingCoeff_ne_zero.mpr hout.ne_zero),
-    hf.splits.sum_roots_eq_neg_nextCoeff_div_leadingCoeff (leadingCoeff_ne_zero.mpr hf.ne_zero),
-    hg.splits.sum_roots_eq_neg_nextCoeff_div_leadingCoeff (leadingCoeff_ne_zero.mpr hg.ne_zero)]
-  have he := nextCoeff_div_leadingCoeff_betaProduct hβ hf.ne_zero hg.ne_zero
-  simp only [neg_div] at ⊢
-  linarith
+  have key {h : ℝ[X]} (hh : IsRealRootedIn (Icc (-1 : ℝ) 0) h) :=
+    hh.splits.sum_roots_eq_neg_nextCoeff_div_leadingCoeff (leadingCoeff_ne_zero.mpr hh.ne_zero)
+  rw [key (betaProduct_isRealRootedIn_Icc hβ hf hg), key hf, key hg]
+  simp only [neg_div]
+  linarith [nextCoeff_div_leadingCoeff_betaProduct hβ hf.ne_zero hg.ne_zero]
 
 /-- The two-factor root sum in the divided form of equation (13), with positive total degree. -/
 theorem roots_sum_betaProduct_eq_div {β : ℝ} (hβ : 0 < β) {f g : ℝ[X]}

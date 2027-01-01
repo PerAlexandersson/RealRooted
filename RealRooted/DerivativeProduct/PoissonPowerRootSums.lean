@@ -49,16 +49,13 @@ theorem roots_sum_diamondPow {g : ℝ[X]} (hg : IsRealRootedIn (Icc (-1 : ℝ) 0
     (hd : g.natDegree ≠ 0) {n : ℕ} (hn : n ≠ 0) :
     (derivProductPow (X * (X + 1)) (betaCoeff 1) g n).roots.sum =
       g.roots.sum - g.natDegree * ((n : ℝ) - 1) / 2 := by
-  have hf : ∀ f ∈ List.replicate n g, IsRealRootedIn (Icc (-1 : ℝ) 0) f := by
-    exact fun f hf => (List.eq_of_mem_replicate hf) ▸ hg
-  have h := roots_sum_diamondProductList hf
-  rw [degreePairSum_replicate] at h
-  simp only [List.map_replicate, List.sum_replicate, nsmul_eq_mul, Nat.cast_mul, Nat.cast_id] at h
-  rw [diamondPow_eq_list]
-  have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast hn
-  have hdR : (g.natDegree : ℝ) ≠ 0 := by exact_mod_cast hd
-  apply (mul_left_cancel₀ (mul_ne_zero hnR hdR))
-  nlinarith [h]
+  have hf : ∀ f ∈ List.replicate n g, IsRealRootedIn (Icc (-1 : ℝ) 0) f :=
+    fun f hf => (List.eq_of_mem_replicate hf) ▸ hg
+  rw [diamondPow_eq_list, roots_sum_diamondProductList_eq_div hf (by simp [hd, hn]),
+    degreePairSum_replicate]
+  simp only [List.map_replicate, List.sum_replicate, nsmul_eq_mul, Nat.cast_id,
+    Nat.cast_mul]
+  field_simp [hn, hd]
 
 namespace Poisson
 

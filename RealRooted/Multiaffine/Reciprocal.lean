@@ -211,15 +211,12 @@ theorem signedMultiaffineReciprocal_C_mul
     (hP : MvPolynomial.IsMultiaffine P) (c : ℂ) :
     signedMultiaffineReciprocal (MvPolynomial.C c * P) =
       MvPolynomial.C c * signedMultiaffineReciprocal P := by
-  let s : sigma → Set ℂ := fun _ => {z | z ≠ 0}
-  apply MvPolynomial.funext_set s
-  · exact fun _ => setOf_ne_zero_infinite
-  · intro z hz
-    have hz0 : ∀ i, z i ≠ 0 := fun i => hz i (Set.mem_univ i)
-    rw [eval_signedMultiaffineReciprocal (hP.C_mul c) z hz0]
-    simp only [MvPolynomial.eval_mul, MvPolynomial.eval_C]
-    rw [eval_signedMultiaffineReciprocal hP z hz0]
-    ring
+  refine MvPolynomial.funext_set (fun _ => {z | z ≠ 0}) (fun _ => setOf_ne_zero_infinite)
+    fun z hz => ?_
+  have hz0 : ∀ i, z i ≠ 0 := fun i => hz i (Set.mem_univ i)
+  simp only [eval_signedMultiaffineReciprocal (hP.C_mul c) z hz0,
+    eval_signedMultiaffineReciprocal hP z hz0, MvPolynomial.eval_mul, MvPolynomial.eval_C]
+  ring
 
 /-- Signed multiaffine reciprocation preserves upper-half-plane stability. -/
 theorem MvUpperHalfPlaneStable.signedMultiaffineReciprocal

@@ -207,15 +207,10 @@ private theorem qWeights_polys_nonneg {m : ℕ} {P Q : Fin m → ℝ[X]}
     (h : OrderedCutCompatible P Q) (j : Fin m) :
     ∀ ap ∈ cutTransformQWeights P Q j, HasNonnegCoeffs ap.2 := by
   intro ap hap
-  have hmem := cutTransformQWeights_mem P Q j ap hap
-  rcases List.mem_append.mp hmem with hp | hq
-  · simp only [List.mem_ofFn] at hp
-    rcases hp with ⟨i, hi⟩
-    rw [← hi]
-    exact (h.p_nonneg i).X_mul
-  · simp only [List.mem_ofFn] at hq
-    rcases hq with ⟨i, hi⟩
-    rw [← hi]
+  rcases List.mem_append.mp (cutTransformQWeights_mem P Q j ap hap) with hp | hq
+  · obtain ⟨i, hi⟩ := List.mem_ofFn.mp hp
+    exact hi ▸ (h.p_nonneg i).X_mul
+  · obtain ⟨i, hi⟩ := List.mem_ofFn.mp hq
     exact hi ▸ h.q_nonneg i
 
 private theorem pWeights_polys_pos {m : ℕ} {P Q : Fin m → ℝ[X]}
@@ -232,15 +227,10 @@ private theorem qWeights_polys_pos {m : ℕ} {P Q : Fin m → ℝ[X]}
     (h : OrderedCutCompatible P Q) (j : Fin m) :
     ∀ ap ∈ cutTransformQWeights P Q j, HasPosLeadingCoeff ap.2 := by
   intro ap hap
-  have hmem := cutTransformQWeights_mem P Q j ap hap
-  rcases List.mem_append.mp hmem with hp | hq
-  · simp only [List.mem_ofFn] at hp
-    rcases hp with ⟨i, hi⟩
-    rw [← hi]
-    exact (h.p_pos i).X_mul
-  · simp only [List.mem_ofFn] at hq
-    rcases hq with ⟨i, hi⟩
-    rw [← hi]
+  rcases List.mem_append.mp (cutTransformQWeights_mem P Q j ap hap) with hp | hq
+  · obtain ⟨i, hi⟩ := List.mem_ofFn.mp hp
+    exact hi ▸ (h.p_pos i).X_mul
+  · obtain ⟨i, hi⟩ := List.mem_ofFn.mp hq
     exact hi ▸ h.q_pos i
 
 private theorem exists_pos_pWeight {m : ℕ} (P Q : Fin m → ℝ[X])

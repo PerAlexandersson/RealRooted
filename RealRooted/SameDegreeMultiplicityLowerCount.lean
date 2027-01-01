@@ -58,18 +58,7 @@ Shifting the variable by `a` shifts every root of `p` by `-a`.
 -/
 lemma roots_taylor (a : ℝ) (p : ℝ[X]) :
     (taylor a p).roots = p.roots.map (fun r => r - a) := by
-  classical
-  refine Multiset.ext.mpr fun x => ?_
-  have hmul : rootMultiplicity x (taylor a p) = rootMultiplicity (x + a) p := by
-    rw [taylor_apply,
-      rootMultiplicity_eq_rootMultiplicity (p := p.comp (X + C a)) (t := x),
-      rootMultiplicity_eq_rootMultiplicity (p := p) (t := x + a)]
-    congr 1
-    rw [comp_assoc, add_comp, X_comp, C_comp, add_assoc, ← C_add]
-  rw [count_roots, Multiset.count_map, hmul, ← count_roots,
-    Multiset.count_eq_card_filter_eq]
-  exact congrArg Multiset.card
-    (Multiset.filter_congr fun r _ => eq_sub_iff_add_eq.symm)
+  simpa [taylor_apply] using roots_comp_C_mul_X_add_C p 1 a isUnit_one
 
 /-- The number of roots of `p` within `ρ` of `a` equals the number of roots of
 the shifted polynomial `taylor a p` within `ρ` of `0`. -/

@@ -85,17 +85,13 @@ private theorem nodePoint_lt {n i j : ℕ} (hij : i < j) (hj : 4 * j < n) :
 private theorem signed_eval_nodePoint_pos {g : ℝ} (hg0 : 0 ≤ g) (hg1 : g ≤ 1)
     (n j : ℕ) (hj : 4 * j < n) :
     0 < (-1 : ℝ) ^ j * (polynomial g n).eval (nodePoint n j) := by
-  by_cases hj0 : j = 0
-  · subst j
-    simpa only [nodePoint_zero, pow_zero, one_mul, ← coeff_zero_eq_eval_zero] using
-      polynomial_coeff_zero_pos hg1 n
-  · obtain ⟨k, hk, hrel, heq⟩ := nodePoint_spec (by lia) hj
-    have hθ := angle_bounds (by lia : 1 ≤ j) hj
+  rcases Nat.eq_zero_or_pos j with rfl | hj0
+  · simpa [nodePoint_zero, ← coeff_zero_eq_eval_zero] using polynomial_coeff_zero_pos hg1 n
+  · obtain ⟨k, hk, hrel, heq⟩ := nodePoint_spec hj0 hj
+    have hθ := angle_bounds hj0 hj
     rw [heq]
-    apply eval_sign_pos_of_parameter hg0 hg1 hk (cosine_bounds (by lia) hj).1 hrel
-      hθ.1 (by linarith [Real.pi_pos]) (by lia : 4 ≤ n)
-    have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by lia)
-    field_simp
+    exact eval_sign_pos_of_parameter hg0 hg1 hk (cosine_bounds hj0 hj).1 hrel hθ.1
+      (by linarith [Real.pi_pos]) (by lia) (mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr (by lia)))
 
 private theorem polynomial_splits_nodup {g : ℝ} (hg0 : 0 ≤ g) (hg1 : g ≤ 1) (n : ℕ) :
     (polynomial g n).Splits ∧ (polynomial g n).roots.Nodup := by

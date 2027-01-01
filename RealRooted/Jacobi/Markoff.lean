@@ -463,14 +463,11 @@ theorem shiftedJacobiMonic_derivative_eval_ne_zero (n : ℕ) {α β r : ℝ}
     (hr : (shiftedJacobiMonic n α β).IsRoot r) :
     (shiftedJacobiMonic n α β).derivative.eval r ≠ 0 := by
   intro hder
-  let p := shiftedJacobiMonic n α β
-  have hp_ne : p ≠ 0 := shiftedJacobiMonic_ne_zero n hα hβ
-  have hmult : 1 < p.rootMultiplicity r :=
-    (Polynomial.one_lt_rootMultiplicity_iff_isRoot hp_ne).mpr ⟨hr, by
-      simpa only [Polynomial.IsRoot.def, p] using hder⟩
   have hcount := (Multiset.nodup_iff_count_le_one.mp
     (shiftedJacobiMonic_roots_nodup n hα hβ)) r
   rw [Polynomial.count_roots] at hcount
+  have := (Polynomial.one_lt_rootMultiplicity_iff_isRoot
+    (shiftedJacobiMonic_ne_zero n hα hβ)).mpr ⟨hr, hder⟩
   lia
 
 /-- Every root of a monic shifted Jacobi polynomial lies in the open unit
