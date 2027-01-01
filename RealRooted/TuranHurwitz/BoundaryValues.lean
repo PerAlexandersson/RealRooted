@@ -51,16 +51,13 @@ theorem eval_family_pole (c : Parameters) (ht : c.tau ≠ 0)
 theorem aeval_family_turan_pole_ne_zero {c : Parameters} (hc : c.Admissible)
     (ha : 0 < c.a₁) (ht : 0 < c.tau) (m n : ℕ) :
     Polynomial.aeval (((1 / c.tau - c.lam : ℝ)) : ℂ) (turan m n (family c)) ≠ 0 := by
-  have hden : 0 < c.b₁ + c.tau * c.a₁ :=
-    add_pos_of_nonneg_of_pos hc.b₁_nonneg (mul_pos ht ha)
-  have hs : 0 < c.a₁ + c.b₁ / c.tau :=
-    add_pos_of_pos_of_nonneg ha (div_nonneg hc.b₁_nonneg ht.le)
+  have hb := hc.b₁_nonneg
+  have hden : 0 < c.b₁ + c.tau * c.a₁ := by positivity
   apply aeval_turan_ne_zero_of_rising_values _ _ ((c.a₁ + c.b₁ / c.tau : ℝ) : ℂ)
-    (normalizedExponent_pos hc hden) (Complex.ofReal_ne_zero.mpr hs.ne')
+    (normalizedExponent_pos hc hden) (Complex.ofReal_ne_zero.mpr (by positivity))
   intro j
   rw [aeval_ofReal_eq, eval_family_pole c ht.ne' hden.ne']
-  push_cast
-  rfl
+  simp
 
 /-- Multiplication by the shifted variable cancels the predecessor in a differentiated power. -/
 theorem shiftedVariable_mul_derivative_pow (c : Parameters) (j : ℕ) :

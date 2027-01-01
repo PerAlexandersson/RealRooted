@@ -31,13 +31,8 @@ theorem amplitude_zero_le (hpos : ∀ i, 0 < g i) (hsm : StrictMono g)
       ∏ j ∈ Ico (2 * k + 2) n, (1 + (g (k + 1) - g k) / (g j - g (k + 1)))
         ≤ 1 + (g (k + 1) - g k) / g k) :
     ∀ k, k < n → amplitude g n 0 ≤ amplitude g n k := by
-  intro k
-  induction k with
-  | zero => intro _; exact le_refl _
-  | succ m ih =>
-      intro hm
-      exact le_trans (ih (by lia))
-        (amplitude_le_amplitude_of_convex_tail g hpos hsm hconv n m (by lia) (htail m (by lia)))
+  refine Nat.rec (fun _ => le_rfl) (fun m ih hm => (ih (by lia)).trans ?_)
+  exact amplitude_le_amplitude_of_convex_tail g hpos hsm hconv n m (by lia) (htail m (by lia))
 
 end
 

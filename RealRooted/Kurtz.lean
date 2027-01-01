@@ -230,16 +230,11 @@ lemma add_mul_sq_sqrt_div_lt_mul {u v w : ℝ} (hu : 0 < u) (hw : 0 < w) (hv : 0
 lemma add_mul_self_lt_mul_self_of_add_mul_sq_lt {u v w x : ℝ} {k : ℕ} (hk₁ : 1 ≤ k)
     (hx : 0 < x) (hlt : u + w * x ^ 2 < v * x) :
     u * x ^ (k - 1) + w * x ^ (k + 1) < v * x ^ k := by
-  have hxk_pred : 0 < x ^ (k - 1) := pow_pos hx _
-  have hlhs : u * x ^ (k - 1) + w * x ^ (k + 1) = (u + w * x ^ 2) * x ^ (k - 1) := by
-    have : x ^ (k + 1) = x ^ 2 * x ^ (k - 1) := by rw [show k + 1 = 2 + (k - 1) by lia, pow_add]
-    rw [this]
-    ring
-  have hrhs : v * x ^ k = (v * x) * x ^ (k - 1) := by
-    rw [show x ^ k = x ^ (k - 1) * x by rw [← pow_succ, Nat.sub_add_cancel hk₁]]
-    ring
-  rw [hlhs, hrhs]
-  nlinarith [hlt, hxk_pred]
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
+  rw [Nat.add_sub_cancel]
+  calc u * x ^ j + w * x ^ (j + 1 + 1) = (u + w * x ^ 2) * x ^ j := by ring
+    _ < v * x * x ^ j := mul_lt_mul_of_pos_right hlt (pow_pos hx j)
+    _ = v * x ^ (j + 1) := by ring
 
 lemma div_lt_div_of_mul_lt_sq {u v w : ℝ} (hv : 0 < v) (hw : 0 < w) (h : u * w < v ^ 2) :
     u / v < v / w := by

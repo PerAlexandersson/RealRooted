@@ -333,14 +333,8 @@ theorem aswEdreiTruncationCoeff_isPolyaFreqSeq
     (halpha : ∀ i, 0 ≤ alpha i) (hbeta : ∀ i, 0 ≤ beta i) (N : ℕ) :
     IsPolyaFreqSeq (aswEdreiTruncationCoeff gamma alpha beta N) := by
   apply finiteSupersymmetricCoeff_isPolyaFreqSeq
-  · intro x hx
-    simp only [List.mem_append, List.mem_replicate] at hx
-    rcases hx with ⟨_, rfl⟩ | hx
-    · exact mul_nonneg hgamma (inv_nonneg.mpr (Nat.cast_nonneg N))
-    · simpa [parameterPrefix] using
-        (List.forall_mem_ofFn_iff.mpr fun i : Fin N => halpha i) x hx
-  · simpa [parameterPrefix] using
-      (List.forall_mem_ofFn_iff.mpr fun i : Fin N => hbeta i)
+  · simp [parameterPrefix, or_imp, forall_and, hgamma, halpha, mul_nonneg]
+  · simp [parameterPrefix, hbeta]
 
 /-- The infinite ASW--Edrei coefficient sequence is Pólya-frequency, obtained
 as the checked coefficientwise limit of the finite PF approximations. -/

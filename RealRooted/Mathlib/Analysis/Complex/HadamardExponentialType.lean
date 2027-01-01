@@ -324,16 +324,9 @@ private theorem lower_bound_prod {z : ℕ → ℂ} (hz : ∀ k, z k ≠ 0) {A : 
 private lemma analyticOrderAt_one_sub_div {ι : Type*} (z : ι → ℂ)
     (hz : ∀ i, z i ≠ 0) (i : ι) {w : ℂ} (hzi : z i = w) :
     analyticOrderAt (fun x => 1 - x / z i) w = 1 := by
-  have hq : AnalyticAt ℂ (fun _ : ℂ => -(z i)⁻¹) w := analyticAt_const
-  have hq_ne : (-(z i)⁻¹ : ℂ) ≠ 0 := by simp [hz i]
-  have heq : ∀ x : ℂ, 1 - x / z i = (x - w) * (-(z i)⁻¹) := by
-    intro x
-    rw [← hzi]
-    field_simp [hz i]
-    ring
-  have ha : AnalyticAt ℂ (fun x => 1 - x / z i) w := by fun_prop
-  exact (ha.analyticOrderAt_eq_natCast (n := 1)).2
-    ⟨fun _ => -(z i)⁻¹, hq, hq_ne, Eventually.of_forall fun x => by simp [heq]⟩
+  subst hzi
+  have ha : AnalyticAt ℂ (fun x => 1 - x / z i) (z i) := by fun_prop
+  refine ha.analyticOrderAt_eq_one_of_zero_deriv_ne_zero ?_ ?_ <;> simp [hz i]
 
 /-! ### Finite products -/
 

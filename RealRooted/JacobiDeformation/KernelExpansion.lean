@@ -117,11 +117,8 @@ private theorem appellKernelSummand_eq_truncated
         (truncatedJacobiBernstein m i j).eval r *
         (truncatedJacobiBernstein m i j).eval z := by
   by_cases hij : i + j ≤ m
-  · rw [truncatedJacobiBernstein, ite_eq_left hij]
-    simp only [jacobiBernstein, eval_mul, eval_pow, eval_X, eval_sub, eval_one]
-    ring
-  · rw [appellKernelCoefficient, ite_eq_right hij]
-    ring
+  · simp [truncatedJacobiBernstein, jacobiBernstein, hij, mul_assoc, mul_comm, mul_left_comm]
+  · simp [appellKernelCoefficient, hij]
 
 private theorem sum_comm_four {α β γ ε : Type*}
     (sα : Finset α) (sβ : Finset β) (sγ : Finset γ) (sε : Finset ε)

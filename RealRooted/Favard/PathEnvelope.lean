@@ -108,13 +108,10 @@ theorem abs_chebHat_even_le (m : ℕ) {x : K} (hx : |x| ≤ 1) :
   rw [chebHat, chebHat_eval_one, abs_div, abs_of_pos (by positivity : (0 : K) < 2 ^ _)]
   push_cast at h ⊢
   have h4 : (2 : K) ^ (2 * m) = 4 ^ m := by rw [pow_mul]; norm_num
-  rw [h4, div_le_iff₀ (by positivity)]
-  calc |(Chebyshev.U K (2 * (m : ℤ))).eval x| ≤ 1 + 2 * m * x ^ 2 := h
-    _ = ((1 / 4) ^ m * (1 - x ^ 2) + (2 * m + 1) / 4 ^ m * x ^ 2) * 4 ^ m := by
-      have h1 : (1 / 4 : K) ^ m * 4 ^ m = 1 := by rw [← mul_pow]; norm_num
-      have h2 : (2 * m + 1) / 4 ^ m * 4 ^ m = (2 * m + 1 : K) :=
-        div_mul_cancel₀ _ (by positivity)
-      linear_combination -(1 - x ^ 2) * h1 - x ^ 2 * h2
+  rw [h4, one_div_pow, div_le_iff₀ (by positivity)]
+  refine h.trans_eq ?_
+  field_simp
+  ring
 
 theorem quarter_pow_le_chebHat_even (m : ℕ) : (1 / 4 : K) ^ m ≤ chebHat (2 * m) 1 := by
   rw [chebHat_eval_one]

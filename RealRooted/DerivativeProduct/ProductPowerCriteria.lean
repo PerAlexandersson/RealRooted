@@ -85,13 +85,10 @@ theorem assocProduct_self_splits_iff (ha : 0 < a) (hw : w.natDegree ≤ 2) (hA :
     (hq : q ≠ 0) :
     (assocProduct a w q q).Splits ↔ ∀ p : ℝ[X], IsRealRootedIn univ p →
       IsRealRootedIn univ (assocProduct a w q (assocProduct a w q p)) := by
-  constructor
-  · intro hs p hp
-    rw [← assocProduct_assoc ha.le hw hA]
-    exact assocProduct_isRealRootedIn_univ ha hw hA
+  refine ⟨fun hs p hp => ?_, fun h => ?_⟩
+  · exact assocProduct_assoc ha.le hw hA q q p ▸ assocProduct_isRealRootedIn_univ ha hw hA
       (isRealRootedIn_of_splits_assocProduct_self ha hw hA hq hs) hp
-  · intro h
-    have h1 : assocProduct a w q 1 = q :=
+  · have h1 : assocProduct a w q 1 = q :=
       derivProduct_one_right_of_zero_eq_one (assocCoeff_zero _ _) q
     simpa only [h1] using (h 1 IsRealRootedIn.one).splits
 

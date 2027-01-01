@@ -327,12 +327,7 @@ private lemma IsQuadraticDifferentialOrbit.revSeries_succ_eq_mul
     revSeries (P (n + 1)) (n + 1) =
       revSeries (P n) n * ratioSeries ρ γ (newtonSeries (P n)) := by
   have hθ := hP.euler_revSeries n
-  have hθθ : euler (euler (revSeries (P n) n)) =
-      (PowerSeries.C (n : ℝ) - newtonSeries (P n)) ^ 2 * revSeries (P n) n -
-        euler (newtonSeries (P n)) * revSeries (P n) n := by
-    rw [hθ, euler_mul, euler_C_sub, hθ]
-    ring
-  rw [hP.revSeries_succ n, hθθ, hθ]
+  rw [hP.revSeries_succ n, hθ, euler_mul, euler_C_sub, hθ]
   simp only [ratioSeries, map_mul, map_sub, map_one, map_ofNat, map_natCast]
   ring
 

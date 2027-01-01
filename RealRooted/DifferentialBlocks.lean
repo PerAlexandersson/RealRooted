@@ -63,10 +63,7 @@ private theorem applyMonomialDifferentialAlong_pderiv_comm
   induction l generalizing P with
   | nil => rfl
   | cons j l ih =>
-      change applyMonomialDifferentialAlong l d
-          (iteratedPDerivAt j (d j) (MvPolynomial.pderiv i P)) = _
-      rw [← pderiv_iteratedPDerivAt_comm i j (d j) P, ih]
-      rfl
+    exact (congrArg _ (pderiv_iteratedPDerivAt_comm i j (d j) P).symm).trans (ih _)
 
 private theorem applyMonomialDifferentialAlong_iterated_comm
     {R sigma : Type*} [CommSemiring R]

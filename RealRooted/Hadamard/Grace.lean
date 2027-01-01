@@ -30,13 +30,10 @@ theorem apolarEval_apolarTwist (n : Nat) (z : ℂ) (g : ℂ[X]) (w : ℂ) :
       ∑ i ∈ Finset.range (n + 1),
         (Nat.choose n i : ℂ) * g.coeff i * (-z) ^ i * w ^ (n - i) := by
   unfold apolarEval
-  rw [← Finset.sum_range_reflect
-    (fun i ↦ (Nat.choose n i : ℂ) * g.coeff i * (-z) ^ i * w ^ (n - i)) (n + 1)]
-  refine Finset.sum_congr rfl fun j hj ↦ ?_
+  refine Eq.trans (Finset.sum_congr rfl fun j hj ↦ ?_) (Finset.sum_range_reflect _ (n + 1))
   have hj' : j ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-  rw [coeff_apolarTwist, ite_eq_left hj']
-  rw [show n + 1 - 1 - j = n - j by simp, show n - (n - j) = j by lia,
-    neg_pow, Nat.choose_symm hj']
+  rw [coeff_apolarTwist, ite_eq_left hj', show n + 1 - 1 - j = n - j by simp,
+    show n - (n - j) = j by lia, neg_pow, Nat.choose_symm hj']
   ring
 
 theorem apolarEval_apolarTwist_eq_mul (n : Nat) (z : ℂ) (g : ℂ[X]) {w : ℂ}

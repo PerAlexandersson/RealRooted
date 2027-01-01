@@ -98,10 +98,7 @@ theorem algebraicSymbol_coordinateDiagonalOperatorDegreeBox_eq_sum
           _root_.MvPolynomial.rename (Sum.inl : σ → σ ⊕ σ)
             (_root_.MvPolynomial.monomial m.1 ((gamma (m.1 q) : ℂ))) *
           _root_.MvPolynomial.rightComplementMonomial κ m.1 := by
-  rw [_root_.MvPolynomial.algebraicSymbol_eq_sum]
-  apply Fintype.sum_congr
-  intro m
-  rw [coordinateDiagonalOperatorDegreeBox_basis]
+  simp only [_root_.MvPolynomial.algebraicSymbol_eq_sum, coordinateDiagonalOperatorDegreeBox_basis]
 
 /-- The padded homogeneous Jensen symbol in a selected coordinate. -/
 def coordinateJensenSymbol {σ : Type*} (d : ℕ) (gamma : ℕ → ℝ) (q : σ) :

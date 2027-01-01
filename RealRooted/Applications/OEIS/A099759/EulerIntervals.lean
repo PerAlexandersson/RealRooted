@@ -83,14 +83,8 @@ theorem amplitudeBudget_growth {n : ℕ} (hn : 8 ≤ n) {t : ℝ}
     (amplitudeBudget (n + 1) t) ^ 2 ≤ (3 / 2 : ℝ) * (amplitudeBudget n t) ^ 2 := by
   have ht0 : 0 < t := (amplitudeDomain_nonempty hn).1.trans_le ht.1
   have hn' : (8 : ℝ) ≤ n := by exact_mod_cast hn
-  have hD : 37 ≤ amplitudeBudget n t := by
-    dsimp only [amplitudeBudget]
-    linarith [inv_pos.mpr ht0]
-  have he : amplitudeBudget (n + 1) t = amplitudeBudget n t + 4 := by
-    simp only [amplitudeBudget, Nat.cast_add, Nat.cast_one]
-    ring
-  rw [he]
-  nlinarith [sq_nonneg (amplitudeBudget n t - 37)]
+  simp only [amplitudeBudget, Nat.cast_add, Nat.cast_one]
+  nlinarith [sq_nonneg (4 * (n : ℝ) + 5 + t⁻¹ - 37), inv_pos.mpr ht0]
 
 /-- The amplitude alternative extends across the newly admitted part of the interval. -/
 theorem amplitudeBound_extend {n : ℕ} (hn : 8 ≤ n)

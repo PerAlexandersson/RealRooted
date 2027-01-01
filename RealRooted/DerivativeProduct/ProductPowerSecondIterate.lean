@@ -147,15 +147,10 @@ theorem assocProductAt_assocProductAt {σ : Type*} (i : σ) {a : ℝ} (ha : 0 �
     (hw : w.natDegree ≤ 2) (hA : 0 ≤ w.coeff 2) (f g : ℝ[X]) (p : MvPolynomial σ ℂ) :
     assocProductAt i a w f (assocProductAt i a w g p) =
       assocProductAt i a w (assocProduct a w f g) p := by
-  have hL : derivProductLinearMap w (assocCoeff a (w.coeff 2)) f ∘ₗ
-      derivProductLinearMap w (assocCoeff a (w.coeff 2)) g =
-        derivProductLinearMap w (assocCoeff a (w.coeff 2)) (assocProduct a w f g) :=
-    LinearMap.ext fun h => by
-      simp only [LinearMap.comp_apply, derivProductLinearMap_apply]
-      exact (assocProduct_assoc ha hw hA f g h).symm
   refine eq_of_forall_coordinateEval_eq i fun z => ?_
-  simp only [assocProductAt, coordinateEval_derivProductAt, complexificationLinearMap_apply_apply,
-    hL]
+  simp only [assocProductAt, coordinateEval_derivProductAt, complexificationLinearMap_apply_apply]
+  congr 2
+  exact LinearMap.ext fun h => (assocProduct_assoc ha hw hA f g h).symm
 
 /-! ### Stability of the second iterate -/
 

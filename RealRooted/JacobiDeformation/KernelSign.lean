@@ -54,10 +54,7 @@ theorem aeval_newtonPolynomial_eq_spectralInitialRoots {N : ℕ}
       (spectralInitialRoots (increasingEigenvalues A hA) k |>.map
         fun r => A - r • 1).prod := by
   rw [newtonPolynomial_eq_rootsProduct, Matrix.aeval_rootsProduct]
-  congr 2
-  unfold spectralInitialRoots
-  exact congrArg List.ofFn <| funext fun i =>
-    (hspectrum ⟨i, i.isLt.trans k.isLt⟩).symm
+  simp [spectralInitialRoots, hspectrum]
 
 /-- Every in-range Jacobi Newton factor product is entrywise nonnegative for
 an entrywise nonnegative Hermitian matrix with the stated simple spectrum. -/

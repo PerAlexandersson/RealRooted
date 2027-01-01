@@ -347,14 +347,10 @@ private theorem affine_initial_not_locally_zero {A B : ℂ → ℂ} {z₀ : ℂ}
     (hE0 : (0 : ℂ) ^ 2 - A 0 * 0 - B 0 ≠ 0) :
     ¬∀ᶠ z in 𝓝 z₀, z ^ 2 - A z * z - B z = 0 := by
   intro hzero
-  let E : ℂ → ℂ := fun z => z ^ 2 - A z * z - B z
-  have hE : AnalyticOnNhd ℂ E Set.univ := by
-    intro z _
-    dsimp [E]
-    fun_prop (disch := assumption)
-  have hglobal := hE.eqOn_zero_of_preconnected_of_eventuallyEq_zero
-    isPreconnected_univ (Set.mem_univ z₀) hzero
-  exact hE0 (hglobal (Set.mem_univ 0))
+  have hE : AnalyticOnNhd ℂ (fun z => z ^ 2 - A z * z - B z) Set.univ :=
+    fun z _ => by fun_prop (disch := assumption)
+  exact hE0 (hE.eqOn_zero_of_preconnected_of_eventuallyEq_zero
+    isPreconnected_univ (Set.mem_univ z₀) hzero (Set.mem_univ 0))
 
 /-- Positive affine data with `ad > bc` produces a nonreal point with positive ratio. -/
 private theorem exists_affine_nonreal_positive_ratio {a b c d : ℝ}
