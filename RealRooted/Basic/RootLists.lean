@@ -358,16 +358,11 @@ each entry of `rs.dropLast` is bounded by the corresponding entry of `ss`. -/
 lemma listInterlaces_dropLast_forall₂_le :
     ∀ {ss rs : List ℝ}, ListInterlaces ss rs → ss.length + 1 = rs.length →
       List.Forall₂ (· ≤ ·) rs.dropLast ss
-  | [], [], _, hlen => by simp at hlen
   | [], [_], _, _ => by simp
-  | [], _ :: _ :: _, h, _ => by simp [ListInterlaces] at h
-  | _ :: _, [], h, _ => by simp [ListInterlaces] at h
-  | _ :: _, [_], h, _ => by simp [ListInterlaces] at h
-  | s :: ss', r₁ :: r₂ :: rs', h, hlen => by
-      obtain ⟨hr₁s, _, htail⟩ := h
-      have hlen' : ss'.length + 1 = (r₂ :: rs').length := by simpa using hlen
-      have ih := listInterlaces_dropLast_forall₂_le htail hlen'
-      simpa [List.dropLast] using List.Forall₂.cons hr₁s ih
+  | s :: ss', r₁ :: r₂ :: rs', ⟨hr₁s, _, htail⟩, hlen =>
+      .cons hr₁s (listInterlaces_dropLast_forall₂_le htail (by simpa using hlen))
+  | [], [], _, hlen => by simp at hlen
+  | [], _ :: _ :: _, h, _ | _ :: _, [], h, _ | _ :: _, [_], h, _ => by simp [ListInterlaces] at h
 
 /-- Upper-threshold count of `ss` is at most that of `rs` in a differ-by-one
 interlacing. -/

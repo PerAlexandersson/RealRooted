@@ -111,16 +111,10 @@ theorem lateSuccessorLeft_eq (m : ℕ) (R : ℝ) (h : ℝ[X]) :
 theorem lateSuccessorRight_eq (m : ℕ) (R : ℝ) (h : ℝ[X]) :
     lateSuccessorRight m R h =
       (C R + C 2 * X) * diagonalOperator (fun k => (lateWeight m k : ℝ)) h := by
-  simp only [lateSuccessorRight, lateSuccessorWeights, Matrix.cons_val_zero,
-    Matrix.cons_val_one, latePreviousWeight_succ, Int.cast_mul, Int.cast_ofNat]
-  ext k
-  cases k with
-  | zero =>
-      simp only [coeff_bidiagonalOperator_zero, add_mul, mul_assoc, coeff_add, coeff_C_mul,
-        coeff_X_mul_zero, add_zero, mul_zero, coeff_diagonalOperator]
-  | succ k =>
-      simp only [coeff_bidiagonalOperator_succ, add_mul, mul_assoc, coeff_add, coeff_C_mul,
-        coeff_X_mul, coeff_diagonalOperator]
+  ext (_ | k) <;> simp only [lateSuccessorRight, lateSuccessorWeights, Matrix.cons_val_zero,
+    Matrix.cons_val_one, latePreviousWeight_succ, Int.cast_mul, Int.cast_ofNat,
+    coeff_bidiagonalOperator_zero, coeff_bidiagonalOperator_succ, add_mul, mul_assoc, coeff_add,
+    coeff_C_mul, coeff_X_mul_zero, coeff_X_mul, add_zero, mul_zero, coeff_diagonalOperator]
 
 /-- The successor coordinates raise the input degree by at most one. -/
 theorem lateSuccessor_natDegree_le (m : ℕ) (R : ℝ) (h : ℝ[X]) :

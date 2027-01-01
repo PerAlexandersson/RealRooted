@@ -31,15 +31,12 @@ lemma listInterlaces_rs_all_ge :
     ∀ (ss rs : List ℝ) (r : ℝ),
     ListInterlaces ss (r :: rs) →
     ∀ r' ∈ rs, r ≤ r'
-  | [], [], _, _ => by simp
-  | [], _ :: _, _, hint => by simp [ListInterlaces] at hint
-  | s :: ss', r₂ :: rs', r, hint => by
-    obtain ⟨hr, hsr₂, htail⟩ := hint
-    intro r' hr'
+  | s :: ss', r₂ :: rs', r, ⟨hr, hsr₂, htail⟩ => fun r' hr' => by
     rcases List.mem_cons.mp hr' with rfl | hr''
     · grind
     · exact le_trans (le_trans hr hsr₂) (listInterlaces_rs_all_ge ss' rs' r₂ htail r' hr'')
-  | _ :: _, [], _, hint => by simp
+  | [], [], _, _ | _ :: _, [], _, _ => by simp
+  | [], _ :: _, _, hint => by simp [ListInterlaces] at hint
 
 /-- The tail factors in a differ-by-one interlacing layout are all
 nonnegative when paired against two ordered right-hand points. -/
@@ -199,14 +196,9 @@ private lemma listInterlaces_of_listAlternates_append_right
     (hlen : qs.length + 1 = ss.length)
     (halt : ListAlternates ss (qs ++ [uR])) :
     ListInterlaces qs ss := by
-  have hint0 :
-      ListInterlaces (qs.map (· - uR)) (ss.map (· - uR)) :=
-    listInterlaces_of_listAlternates_append_zero
-      (qs.map (· - uR)) (ss.map (· - uR)) (by simpa using hlen)
-      (by simpa [List.map_append] using listAlternates_map_sub_const halt uR)
-  have hfun : ((fun x : ℝ => x + uR) ∘ fun x => x - uR) = fun x => x := by grind
-  simpa [List.map_map, Function.comp, hfun] using
-    listInterlaces_map_sub_const hint0 (-uR)
+  have hint0 := listInterlaces_of_listAlternates_append_zero (qs.map (· - uR)) (ss.map (· - uR))
+    (by simpa using hlen) (by simpa [List.map_append] using listAlternates_map_sub_const halt uR)
+  simpa [List.map_map, Function.comp_def] using listInterlaces_map_sub_const hint0 (-uR)
 
 /-- In the same-degree `StrictInterl` case, removing a rightmost root of the right-hand
 polynomial turns the quotient into an honest differ-by-1 interlacer for the
@@ -257,13 +249,10 @@ lemma listAlternates_append_zero_both :
     ListAlternates ss rs →
     (∀ r ∈ rs, r ≤ 0) →
     ListAlternates (ss ++ [0]) (rs ++ [0])
+  | s :: ss', r :: rs', hlen, ⟨hsr, htail⟩, hrs =>
+      ⟨hsr, listInterlaces_append_zero_both ss' (r :: rs') (by simp_all) htail hrs⟩
   | [], [], _, _, _ => by simp [ListAlternates, ListInterlaces]
-  | s :: ss', r :: rs', hlen, halt, hrs => by
-      obtain ⟨hsr, htail⟩ := halt
-      simp only [ListAlternates, List.cons_append, hsr, true_and]
-      exact listInterlaces_append_zero_both ss' (r :: rs') (by simp_all) htail hrs
-  | [], _ :: _, hlen, _, _ => by simp at hlen
-  | _ :: _, [], hlen, _, _ => by simp at hlen
+  | [], _ :: _, hlen, _, _ | _ :: _, [], hlen, _, _ => by simp at hlen
 
 lemma listInterlaces_of_append_zero_both :
     ∀ (ss rs : List ℝ),
@@ -271,13 +260,9 @@ lemma listInterlaces_of_append_zero_both :
     ListInterlaces (ss ++ [0]) (rs ++ [0]) →
     ListInterlaces ss rs
   | [], [r], _, _ => by simp [ListInterlaces]
-  | _ :: _, [_], hlen, _ => by simp at hlen
-  | s :: ss', r₁ :: r₂ :: rs', hlen, hint => by
-      simp only [List.cons_append, ListInterlaces] at hint ⊢
-      refine ⟨hint.1, hint.2.1, ?_⟩
-      exact listInterlaces_of_append_zero_both ss' (r₂ :: rs') (by simp_all) hint.2.2
-  | [], _ :: _ :: _, hlen, _ => by simp at hlen
-  | _ :: _, [], hlen, _ => by simp at hlen
+  | s :: ss', r₁ :: r₂ :: rs', hlen, ⟨h₁, h₂, htail⟩ =>
+      ⟨h₁, h₂, listInterlaces_of_append_zero_both ss' (r₂ :: rs') (by simp_all) htail⟩
+  | _ :: _, [_], hlen, _ | [], _ :: _ :: _, hlen, _ | _ :: _, [], hlen, _ => by simp at hlen
 
 lemma listInterlaces_right_of_listAlternates_append_zero :
     ∀ (ss rs : List ℝ),

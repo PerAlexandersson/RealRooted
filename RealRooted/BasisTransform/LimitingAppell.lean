@@ -508,15 +508,10 @@ theorem limitingAppellCoefficient_nonneg
     {d : ℕ → ℝ} (hd₀ : d 0 = 1)
     (hsplits : ∀ N, (limitingAppellPolynomial d N).Splits) (j : ℕ) :
     0 ≤ d j := by
-  have heq := esymm_roots_limitingAppellSquarePolynomial hd₀ (le_refl j)
-    (hsplits (2 * j))
-  have hroots := limitingAppellSquarePolynomial_splits_and_roots_nonneg
-    (hsplits (2 * j))
+  have hroots := limitingAppellSquarePolynomial_splits_and_roots_nonneg (hsplits (2 * j))
   have hnonneg := Multiset.esymm_nonneg_of_forall_nonneg hroots.2 j
-  rw [heq] at hnonneg
-  have hdesc : (0 : ℝ) < (2 * j).descFactorial (2 * j) := by
-    exact_mod_cast Nat.descFactorial_pos.mpr le_rfl
-  exact nonneg_of_mul_nonneg_left (by simpa [mul_comm] using hnonneg) hdesc
+  rw [esymm_roots_limitingAppellSquarePolynomial hd₀ le_rfl (hsplits (2 * j))] at hnonneg
+  exact nonneg_of_mul_nonneg_right hnonneg (by exact_mod_cast Nat.descFactorial_pos.mpr le_rfl)
 
 /-- If every limiting Appell polynomial splits, then
 `d_j ≤ d_1 ^ j / j!` for every `j`. -/

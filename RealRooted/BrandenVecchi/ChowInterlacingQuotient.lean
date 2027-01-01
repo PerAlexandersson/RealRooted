@@ -55,15 +55,11 @@ private lemma listAlternates_right_le_of_left_lt_of_mem
     {ss rs : List ℝ} {c : ℝ} (halt : ListAlternates ss rs)
     (hleft : ∀ s ∈ ss, s < c) (hc : c ∈ rs) :
     ∀ r ∈ rs, r ≤ c := by
-  cases ss with
-  | nil =>
-      cases rs <;> simp [ListAlternates] at halt hc
-  | cons s ss =>
-      cases rs with
-      | nil => simp at hc
-      | cons r rs =>
-          exact listInterlaces_right_le_of_left_lt_of_mem halt.2
-            (fun x hx => hleft x (by simp [hx])) hc
+  rcases ss with _ | ⟨s, ss⟩
+  · cases rs <;> simp [ListAlternates] at halt hc
+  rcases rs with _ | ⟨r, rs⟩
+  · simp at hc
+  exact listInterlaces_right_le_of_left_lt_of_mem halt.2 (fun x hx => hleft x (by simp [hx])) hc
 
 /-- If the roots of the left member of a strictly interlacing pair lie strictly
 below a root `c` of the right member, then `c` is an upper bound for all roots
