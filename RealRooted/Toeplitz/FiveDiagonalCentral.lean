@@ -1,6 +1,7 @@
 module
 
 public import RealRooted.Toeplitz.FiveDiagonalCrossing
+import RealRooted.Toeplitz.BandedCollisionTie
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -67,68 +68,7 @@ open Polynomial Filter Topology Metric ComplexConjugate
 
 namespace RealRooted.Toeplitz
 
-/-- Two root labellings of the same polynomial differ by a permutation. Copied from
-`RealRooted.Toeplitz.BandedCollisionTie`, where it is private. -/
-private theorem exists_equiv_of_prod_eq {N : ℕ} {a : ℂ} (ha : a ≠ 0) (v w : Fin N → ℂ)
-    (h : C a * ∏ i, (X - C (v i)) = C a * ∏ i, (X - C (w i))) :
-    ∃ e : Fin N ≃ Fin N, ∀ i, v (e i) = w i := by
-  classical
-  have hroots (u : Fin N → ℂ) : (C a * ∏ i, (X - C (u i))).roots = Finset.univ.val.map u := by
-    have hm := roots_multiset_prod_X_sub_C (Finset.univ.val.map u)
-    simp only [Multiset.map_map, Function.comp_def] at hm
-    rw [roots_C_mul _ ha, Finset.prod_eq_multiset_prod]
-    exact hm
-  have hm := congrArg roots h
-  rw [hroots, hroots] at hm
-  have hc (c : ℂ) : Fintype.card {i // w i = c} = Fintype.card {i // v i = c} := by
-    have hcount := congrArg (Multiset.count c) hm
-    rw [Multiset.count_map, Multiset.count_map] at hcount
-    rw [Fintype.card_subtype, Fintype.card_subtype]
-    simpa [Finset.card, Finset.filter_val, eq_comm] using hcount.symm
-  exact ⟨Equiv.ofFiberEquiv fun c => Fintype.equivOfCardEq (hc c), Equiv.ofFiberEquiv_map _⟩
-
-/-- Four pairwise distinct entries give an injective vector. Copied from
-`RealRooted.Toeplitz.FiveDiagonalCrossing`, where it is private. -/
-private theorem injective_vec4 {α : Type*} {a b c d : α} (h01 : a ≠ b) (h02 : a ≠ c) (h03 : a ≠ d)
-    (h12 : b ≠ c) (h13 : b ≠ d) (h23 : c ≠ d) : Function.Injective ![a, b, c, d] := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all
-
-/-- Vieta's formulas (constant and cubic coefficients) for an explicit factorization of
-`Q - t X²`. -/
-private theorem coeff_of_factor4 (P : ℂ[X]) (t a w0 w1 w2 w3 : ℂ)
-    (hf : P - C t * X ^ 2 = C a * ((X - C w0) * (X - C w1) * (X - C w2) * (X - C w3))) :
-    P.coeff 0 = a * (w0 * w1 * w2 * w3) ∧
-      P.coeff 1 = -(a * (w0 * w1 * w2 + w0 * w1 * w3 + w0 * w2 * w3 + w1 * w2 * w3)) ∧
-      P.coeff 3 = -(a * (w0 + w1 + w2 + w3)) := by
-  have hexp : (X - C w0) * (X - C w1) * (X - C w2) * (X - C w3) =
-      X ^ 4 - C (w0 + w1 + w2 + w3) * X ^ 3 +
-        C (w0 * w1 + w0 * w2 + w0 * w3 + w1 * w2 + w1 * w3 + w2 * w3) * X ^ 2 -
-        C (w0 * w1 * w2 + w0 * w1 * w3 + w0 * w2 * w3 + w1 * w2 * w3) * X +
-        C (w0 * w1 * w2 * w3) := by
-    simp only [map_add, map_mul]
-    ring
-  rw [hexp] at hf
-  generalize w0 + w1 + w2 + w3 = e1 at hf ⊢
-  generalize w0 * w1 + w0 * w2 + w0 * w3 + w1 * w2 + w1 * w3 + w2 * w3 = e2 at hf
-  generalize w0 * w1 * w2 + w0 * w1 * w3 + w0 * w2 * w3 + w1 * w2 * w3 = e3 at hf ⊢
-  generalize w0 * w1 * w2 * w3 = e4 at hf ⊢
-  have h0 := congrArg (fun p => p.coeff 0) hf
-  have h1 := congrArg (fun p => p.coeff 1) hf
-  have h3 := congrArg (fun p => p.coeff 3) hf
-  exact ⟨by simpa [coeff_X, coeff_C, coeff_X_pow] using h0,
-    by simpa [coeff_X, coeff_C, coeff_X_pow] using h1,
-    by simpa [coeff_X, coeff_C, coeff_X_pow] using h3⟩
-
-/-- The derivative of an explicit factorization of `Q - t X²`. -/
-private theorem eval_derivative_of_factor4 (P : ℂ[X]) (t a w0 w1 w2 w3 z : ℂ)
-    (hf : P - C t * X ^ 2 = C a * ((X - C w0) * (X - C w1) * (X - C w2) * (X - C w3))) :
-    P.derivative.eval z - 2 * t * z =
-      a * ((z - w1) * (z - w2) * (z - w3) + (z - w0) * (z - w2) * (z - w3) +
-        (z - w0) * (z - w1) * (z - w3) + (z - w0) * (z - w1) * (z - w2)) := by
-  have := congrArg (fun p => (derivative p).eval z) hf
-  simp [derivative_mul] at this
-  linear_combination this
+open Quartic
 
 /-- **Two roots below a level, two above.** If `Q - t X²` factors with two roots of modulus
 below `m` and two above, then `t` is not in the limiting spectrum. Repeated roots are
@@ -269,37 +209,49 @@ private theorem exists_cube_root_branch (P : ℂ[X]) {x R s q σ : ℝ}
     rw [← h₁, ← h₂]
     exact congrArg φ h
 
-/-- **Lemma 7, triple real root.** Let `Q` be a real quartic with `Q(0) ≠ 0`, and suppose that
-at a real parameter `x` the roots of `Q - x X²` are `R, R, R, s` with `R, s` real and
-`|s| ≠ |R|`. Then real parameters arbitrarily close to `x` lie outside the limiting spectrum,
-so `x` is not an interior point of it.
+/-- A filter statement on `𝓝[≠] 0` holds at some `τ` on a prescribed side of `0`. -/
+private theorem exists_mul_neg_of_eventually {p : ℝ → Prop} (h : ∀ᶠ τ in 𝓝[≠] (0 : ℝ), p τ)
+    {k : ℝ} (hk : k ≠ 0) : ∃ τ, p τ ∧ τ * k < 0 := by
+  have hlt : 𝓝[<] (0 : ℝ) ≤ 𝓝[≠] 0 :=
+    nhdsWithin_mono _ fun y hy => ne_of_lt (show y < 0 from hy)
+  have hgt : 𝓝[>] (0 : ℝ) ≤ 𝓝[≠] 0 :=
+    nhdsWithin_mono _ fun y hy => ne_of_gt (show 0 < y from hy)
+  rcases lt_or_gt_of_ne hk with hneg | hpos
+  · obtain ⟨τ, h1, h2⟩ := ((h.filter_mono hgt).and self_mem_nhdsWithin).exists
+    exact ⟨τ, h1, mul_neg_of_pos_of_neg h2 hneg⟩
+  · obtain ⟨τ, h1, h2⟩ := ((h.filter_mono hlt).and self_mem_nhdsWithin).exists
+    exact ⟨τ, h1, mul_neg_of_neg_of_pos h2 hpos⟩
+
+/-- **Lemma 7, triple root: the nearby roots.** Let `Q` be a real quartic with `Q(0) ≠ 0`, and
+suppose that at a real parameter `x` the roots of `Q - x X²` are `R, R, R, s` with `R, s` real
+and `|s| ≠ |R|`; put `d = ||s| - |R||`. For every `ε > 0` and every side `κ ≠ 0` there is a real
+parameter `t` with `|t - x| < ε` at which the roots of `Q - t X²` are `v, S, u, conj u` with
+`Im u > 0`. The moduli of `v` and `u` lie within `d / 2` of `|R|`, on the side of `κ` and on
+the opposite side respectively, and `‖S‖` lies within `d / 2` of `|s|`.
 
 The three roots near `R` are `g(τ ω)` for the cube roots of unity `ω`, at the parameter
 `x + σ τ³`, where `g` is the local inverse of a cube root of `σ (Q(z) - x z²) / z²`
 (`exists_cube_root_branch`). The real root moves away from `R` at the rate `τ`, with the
-opposite sign to the conjugate pair. On the side where the real root moves towards `s`
-(in modulus), two roots lie strictly below `|R|` and two strictly above. -/
-theorem exists_not_mem_bandedLimitSet_of_triple_root (Q : ℝ[X]) (hN : Q.natDegree = 4)
+opposite sign to the conjugate pair, so the sign of `τ` selects the side. The pair is nonreal
+because `Im (g (τ ω))` has derivative `c⁻¹ Im ω ≠ 0`. -/
+theorem exists_factor_of_triple_root (Q : ℝ[X]) (hN : Q.natDegree = 4)
     (hQ0 : Q.coeff 0 ≠ 0) (x R s : ℝ)
     (hf : Q.map Complex.ofRealHom - C (x : ℂ) * X ^ 2 =
       C (Q.map Complex.ofRealHom).leadingCoeff *
         ((X - C (R : ℂ)) * (X - C (R : ℂ)) * (X - C (R : ℂ)) * (X - C (s : ℂ))))
-    (hs : |s| ≠ |R|) :
-    ∀ ε > 0, ∃ t : ℝ, |t - x| < ε ∧
-      (t : ℂ) ∉ bandedLimitSet (Q.map Complex.ofRealHom) 2 := by
-  intro ε hε
+    (hs : |s| ≠ |R|) {ε : ℝ} (hε : 0 < ε) {κ : ℝ} (hκ : κ ≠ 0) :
+    ∃ t : ℝ, |t - x| < ε ∧ ∃ v S u : ℂ,
+      Q.map Complex.ofRealHom - C (t : ℂ) * X ^ 2 =
+        C (Q.map Complex.ofRealHom).leadingCoeff *
+          ((X - C v) * (X - C S) * (X - C u) * (X - C (conj u))) ∧
+      0 < u.im ∧ 0 < κ * (‖v‖ - |R|) ∧ κ * (‖u‖ - |R|) < 0 ∧
+      2 * |(‖v‖ - |R|)| < |(|s| - |R|)| ∧ 2 * |(‖u‖ - |R|)| < |(|s| - |R|)| ∧
+      2 * |(‖S‖ - |s|)| < |(|s| - |R|)| := by
   set P := Q.map Complex.ofRealHom with hP
-  have hQne : Q ≠ 0 := by rintro rfl; simp at hN
   have hPN : P.natDegree = 4 := by rw [hP, natDegree_map]; exact hN
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    have := leadingCoeff_ne_zero.2 hQne
-    rwa [leadingCoeff, hN] at this
-  have ha4 : P.leadingCoeff = (Q.coeff 4 : ℂ) := by
-    rw [hP, leadingCoeff_map, leadingCoeff, hN]
-    rfl
-  have hP0 : P.coeff 0 ≠ 0 := by
-    rw [hP, coeff_map, Complex.ofRealHom_eq_coe]
-    exact_mod_cast hQ0
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
+  have ha4 : P.leadingCoeff = (Q.coeff 4 : ℂ) := leadingCoeff_map_ofReal hN
+  have hP0 : P.coeff 0 ≠ 0 := coeff_map_ofReal_ne_zero hQ0
   obtain ⟨c0, -, -⟩ := coeff_of_factor4 P x _ _ _ _ _ hf
   have hev (z : ℂ) : P.eval z - x * z ^ 2 =
       (Q.coeff 4 : ℂ) * ((z - R) * (z - R) * (z - R) * (z - s)) := by
@@ -368,41 +320,41 @@ theorem exists_not_mem_bandedLimitSet_of_triple_root (Q : ℝ[X]) (hN : Q.natDeg
     simpa using (by fun_prop : Continuous fun τ : ℝ => (τ : ℂ) * ν).tendsto 0
   have e1 (ν : ℂ) : ∀ᶠ τ : ℝ in 𝓝 0, (τ : ℂ) * ν ∈ V := (hlin ν).eventually hV
   have e2 : ∀ᶠ τ : ℝ in 𝓝 0, ((x + σ * τ ^ 3 : ℝ) : ℂ) ∈ U := hT.eventually hU
-  have e3 : ∀ᶠ τ : ℝ in 𝓝 0, |σ * τ ^ 3| < ε := by
-    have : Continuous (fun τ : ℝ => |σ * τ ^ 3|) := by fun_prop
-    exact (this.tendsto 0).eventually (gt_mem_nhds (by simpa using hε))
+  have e3 : ∀ᶠ τ : ℝ in 𝓝 0, |σ * τ ^ 3| < ε :=
+    ((by fun_prop : Continuous fun τ : ℝ => |σ * τ ^ 3|).tendsto 0).eventually
+      (gt_mem_nhds (by simpa using hε))
   have e4 : ∀ᶠ τ : ℝ in 𝓝 0, |‖S ((x + σ * τ ^ 3 : ℝ) : ℂ)‖ - (|s|)| < gap / 2 := by
     have h := ((hSc.continuousAt hU).tendsto.comp hT).norm
     rw [Function.comp_def, hSx, Complex.norm_real, Real.norm_eq_abs] at h
     filter_upwards [h.eventually (Metric.ball_mem_nhds _ (half_pos hgap0))] with τ hτ
     rwa [Real.dist_eq] at hτ
-  have e5 : ∀ᶠ τ : ℝ in 𝓝 0, |‖g ((τ : ℂ) * 1)‖ - (|R|)| < gap / 2 := by
-    have h := (hgd.continuousAt.tendsto.comp (hlin 1)).norm
+  have e5 (ν : ℂ) : ∀ᶠ τ : ℝ in 𝓝 0, |(‖g ((τ : ℂ) * ν)‖ - |R|)| < gap / 2 := by
+    have h := (hgd.continuousAt.tendsto.comp (hlin ν)).norm
     rw [Function.comp_def, hg0, Complex.norm_real, Real.norm_eq_abs] at h
     filter_upwards [h.eventually (Metric.ball_mem_nhds _ (half_pos hgap0))] with τ hτ
     rwa [Real.dist_eq] at hτ
-  have hall := ((((e1 1).and ((e1 ω).and (e1 (conj ω)))).and (e2.and (e3.and (e4.and e5)))
-    ).filter_mono nhdsWithin_le_nhds).and ((hsign 1 (by norm_num)).and ((hsign ω
-      (by rw [hωre]; norm_num)).and (hsign (conj ω) (by rw [hω're]; norm_num))))
-  -- choose the side on which the real root moves towards `s` in modulus
-  obtain ⟨τ, hτG, hτ⟩ : ∃ τ : ℝ, ((((τ : ℂ) * 1 ∈ V ∧ (τ : ℂ) * ω ∈ V ∧ (τ : ℂ) * conj ω ∈ V) ∧
-      ((x + σ * τ ^ 3 : ℝ) : ℂ) ∈ U ∧ |σ * τ ^ 3| < ε ∧
-      |‖S ((x + σ * τ ^ 3 : ℝ) : ℂ)‖ - (|s|)| < gap / 2 ∧ |‖g ((τ : ℂ) * 1)‖ - (|R|)| < gap / 2) ∧
-      (0 < (‖g ((τ : ℂ) * 1)‖ ^ 2 - R ^ 2) * (τ * (2 * (R / c * (1 : ℂ).re))) ∧
-      0 < (‖g ((τ : ℂ) * ω)‖ ^ 2 - R ^ 2) * (τ * (2 * (R / c * ω.re))) ∧
-      0 < (‖g ((τ : ℂ) * conj ω)‖ ^ 2 - R ^ 2) * (τ * (2 * (R / c * (conj ω).re))))) ∧
-      0 < τ * (R * (|s| - |R|)) := by
-    have hlt : 𝓝[<] (0 : ℝ) ≤ 𝓝[≠] 0 :=
-      nhdsWithin_mono _ fun y hy => ne_of_lt (show y < 0 from hy)
-    have hgt : 𝓝[>] (0 : ℝ) ≤ 𝓝[≠] 0 :=
-      nhdsWithin_mono _ fun y hy => ne_of_gt (show 0 < y from hy)
-    rcases lt_or_gt_of_ne (mul_ne_zero hR0 (sub_ne_zero.2 hs)) with hneg | hpos
-    · obtain ⟨τ, h1, h2⟩ := ((hall.filter_mono hlt).and self_mem_nhdsWithin).exists
-      exact ⟨τ, h1, mul_pos_of_neg_of_neg h2 hneg⟩
-    · obtain ⟨τ, h1, h2⟩ := ((hall.filter_mono hgt).and self_mem_nhdsWithin).exists
-      exact ⟨τ, h1, mul_pos h2 hpos⟩
-  obtain ⟨⟨⟨hV1, hVω, hVω'⟩, hTU, hTε, hSgap, hggap⟩, hs1, hsω, hsω'⟩ := hτG
+  -- the pair leaves the real axis
+  have hD0 : c⁻¹ * (r / 2) ≠ 0 := mul_ne_zero (inv_ne_zero hc.ne') (div_ne_zero hr0 two_ne_zero)
+  have hdIm : HasDerivAt (fun τ : ℝ => (g ((τ : ℂ) * ω)).im) (c⁻¹ * (r / 2)) 0 := by
+    have h1 : HasDerivAt (fun ζ : ℂ => g (ζ * ω)) ((c : ℂ)⁻¹ * (1 * ω)) 0 :=
+      HasDerivAt.comp_of_eq (0 : ℂ) hgd ((hasDerivAt_id' (0 : ℂ)).mul_const ω) (by simp)
+    have h2 : HasDerivAt (fun τ : ℝ => g (τ * ω)) ((c : ℂ)⁻¹ * (1 * ω)) 0 :=
+      HasDerivAt.comp_ofReal (e := fun ζ : ℂ => g (ζ * ω)) (by simpa using h1)
+    have h3 := Complex.imCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) h2
+    have h4 : HasDerivAt (fun τ : ℝ => (g ((τ : ℂ) * ω)).im) ((c : ℂ)⁻¹ * (1 * ω)).im 0 := h3
+    rwa [one_mul, ← Complex.ofReal_inv, Complex.im_ofReal_mul, hωim] at h4
+  have e7 := eventually_mul_pos_of_hasDerivAt hdIm hD0
+  have hall := ((((e1 1).and ((e1 ω).and (e1 (conj ω)))).and (e2.and (e3.and (e4.and
+    ((e5 1).and ((e5 ω).and (e5 (conj ω)))))))).filter_mono nhdsWithin_le_nhds).and
+      ((hsign 1 (by norm_num)).and ((hsign ω (by rw [hωre]; norm_num)).and
+        ((hsign (conj ω) (by rw [hω're]; norm_num)).and e7)))
+  -- the side `τ R κ > 0`
+  obtain ⟨τ, ⟨⟨⟨hV1, hVω, hVω'⟩, hTU, hTε, hSgap, hggap, hgωgap, hgω'gap⟩, hs1, hsω, hsω', him⟩,
+    hτ⟩ := exists_mul_neg_of_eventually hall (neg_ne_zero.2 (mul_ne_zero hR0 hκ))
   have hτ0 : τ ≠ 0 := by rintro rfl; simp at hτ
+  have hIm : (g ((τ : ℂ) * ω)).im ≠ 0 := fun h => by
+    rw [h, Complex.ofReal_zero, zero_mul, hg0, Complex.ofReal_im, sub_zero, zero_mul] at him
+    exact lt_irrefl _ him
   set t : ℝ := x + σ * τ ^ 3 with ht
   refine ⟨t, by rwa [ht, add_sub_cancel_left], ?_⟩
   -- the four roots at the parameter `t`
@@ -418,6 +370,7 @@ theorem exists_not_mem_bandedLimitSet_of_triple_root (Q : ℝ[X]) (hN : Q.natDeg
     hω'1 (mul_left_cancel₀ hτ' (hinj hV1 hVω' h)).symm
   have hz12 : g (τ * ω) ≠ g (τ * conj ω) := fun h =>
     hωω' (mul_left_cancel₀ hτ' (hinj hVω hVω' h))
+  -- the moduli on the chosen side
   have hsq {z : ℂ} : ‖z‖ < |R| ↔ ‖z‖ ^ 2 < R ^ 2 := by
     rw [← sq_abs R, sq_lt_sq₀ (norm_nonneg _) (abs_nonneg _)]
   have hsq' {z : ℂ} : |R| < ‖z‖ ↔ R ^ 2 < ‖z‖ ^ 2 := by
@@ -429,45 +382,93 @@ theorem exists_not_mem_bandedLimitSet_of_triple_root (Q : ℝ[X]) (hN : Q.natDeg
       mul_pos_iff_of_pos_left hc2] at h
     exact ⟨fun hk => hsq'.2 (by linarith [(pos_iff_pos_of_mul_pos h).2 hk]),
       fun hk => hsq.2 (by linarith [(neg_iff_neg_of_mul_pos h).2 hk])⟩
+  have hτR : 0 < τ * R * κ := by
+    have := neg_pos.2 hτ
+    rwa [mul_neg, neg_neg, ← mul_assoc] at this
+  obtain ⟨hv, hu⟩ : 0 < κ * (‖g (τ * 1)‖ - |R|) ∧ κ * (‖g (τ * ω)‖ - |R|) < 0 := by
+    rcases lt_or_gt_of_ne hκ with hneg | hpos
+    · have hν := (neg_iff_neg_of_mul_pos hτR).2 hneg
+      have h0 := (key _ _ hs1).2 (by simpa using hν)
+      have h1 := (key _ _ hsω).1 (by rw [hωre]; linarith)
+      exact ⟨mul_pos_of_neg_of_neg hneg (by linarith), mul_neg_of_neg_of_pos hneg (by linarith)⟩
+    · have hν := (pos_iff_pos_of_mul_pos hτR).2 hpos
+      have h0 := (key _ _ hs1).1 (by simpa using hν)
+      have h1 := (key _ _ hsω).2 (by rw [hωre]; linarith)
+      exact ⟨mul_pos hpos (by linarith), mul_neg_of_pos_of_neg hpos (by linarith)⟩
+  -- the factorization at `t`
+  have hne {z : ℂ} (hz : |(‖z‖ - |R|)| < gap / 2) : ‖z‖ ≠ ‖S t‖ := fun h => by
+    rw [h] at hz
+    have h1 := abs_sub_le (|s|) (‖S t‖) (|R|)
+    rw [← hgap, abs_sub_comm (|s|)] at h1
+    linarith
+  have hne' {z : ℂ} (hz : |(‖z‖ - |R|)| < gap / 2) : z ≠ S t := fun h => hne hz (by rw [h])
+  have hlc : P.leadingCoeff ≠ 0 := by rw [ha4]; exact_mod_cast hq4
+  have hfac := eq_prod_of_roots P hPN t ![g (τ * ω), g (τ * conj ω), g (τ * 1), S t]
+    (injective_vec4 hz12 hz01.symm (hne' hgωgap) hz02.symm (hne' hgω'gap) (hne' hggap)) (by
+      intro i
+      fin_cases i
+      · exact hroot ω hω3 hVω
+      · exact hroot (conj ω) hω'3 hVω'
+      · exact hroot 1 (one_pow 3) hV1
+      · exact hSr t hTU)
+  rw [Fin.prod_univ_four] at hfac
+  simp only [Matrix.cons_val] at hfac
+  have hconj : P.eval (conj (g (τ * ω))) = (t : ℂ) * conj (g (τ * ω)) ^ 2 := by
+    rw [hP, eval_conj, ← hP, hroot ω hω3 hVω, map_mul, map_pow, Complex.conj_ofReal]
+  have hcj : conj (g (τ * ω)) = g (τ * conj ω) := by
+    rcases eq_of_factor4 hlc hfac hconj with h | h | h | h
+    · exact absurd (Complex.conj_eq_iff_im.1 h) hIm
+    · exact h
+    · rw [← Complex.norm_conj (g (τ * ω)), h] at hu
+      linarith
+    · exact absurd (by rw [← h, Complex.norm_conj]) (hne hgωgap)
+  obtain ⟨u, hu0, hun, hpair⟩ : ∃ u : ℂ, 0 < u.im ∧ ‖u‖ = ‖g (τ * ω)‖ ∧
+      (X - C u) * (X - C (conj u)) = (X - C (g (τ * ω))) * (X - C (conj (g (τ * ω)))) := by
+    rcases lt_or_gt_of_ne hIm with hneg | hpos
+    · exact ⟨conj (g (τ * ω)), by rw [Complex.conj_im]; linarith, Complex.norm_conj _,
+        by rw [Complex.conj_conj, mul_comm]⟩
+    · exact ⟨g (τ * ω), hpos, rfl, rfl⟩
+  refine ⟨g (τ * 1), S t, u, ?_, hu0, hv, hun ▸ hu, by linarith, by rw [hun]; linarith,
+    by linarith⟩
+  rw [hfac, ← hcj, mul_assoc _ (X - C u), hpair]
+  ring
+
+/-- **Lemma 7, triple real root.** Let `Q` be a real quartic with `Q(0) ≠ 0`, and suppose that
+at a real parameter `x` the roots of `Q - x X²` are `R, R, R, s` with `R, s` real and
+`|s| ≠ |R|`. Then real parameters arbitrarily close to `x` lie outside the limiting spectrum,
+so `x` is not an interior point of it: on the side where the real root near `R` moves towards
+`s` in modulus (`exists_factor_of_triple_root`), two roots lie strictly below `|R|` and two
+strictly above. -/
+theorem exists_not_mem_bandedLimitSet_of_triple_root (Q : ℝ[X]) (hN : Q.natDegree = 4)
+    (hQ0 : Q.coeff 0 ≠ 0) (x R s : ℝ)
+    (hf : Q.map Complex.ofRealHom - C (x : ℂ) * X ^ 2 =
+      C (Q.map Complex.ofRealHom).leadingCoeff *
+        ((X - C (R : ℂ)) * (X - C (R : ℂ)) * (X - C (R : ℂ)) * (X - C (s : ℂ))))
+    (hs : |s| ≠ |R|) :
+    ∀ ε > 0, ∃ t : ℝ, |t - x| < ε ∧
+      (t : ℂ) ∉ bandedLimitSet (Q.map Complex.ofRealHom) 2 := by
+  intro ε hε
+  obtain ⟨t, ht, v, S, u, hfac, -, hv, hu, -, -, hSs⟩ :=
+    exists_factor_of_triple_root Q hN hQ0 x R s hf hs hε (sub_ne_zero.2 hs)
+  refine ⟨t, ht, ?_⟩
+  have hPN : (Q.map Complex.ofRealHom).natDegree = 4 := by rw [natDegree_map]; exact hN
+  have hP0 : (Q.map Complex.ofRealHom).coeff 0 ≠ 0 := coeff_map_ofReal_ne_zero hQ0
   rcases lt_or_gt_of_ne hs with hlt | hgt
-  · -- `|s| < |R|`: the real root and `S` lie below `|R|`, the pair above
-    have hν : τ * R < 0 := by nlinarith
-    have h0 := (key _ _ hs1).2 (by simpa using hν)
-    have h1 := (key _ _ hsω).1 (by rw [hωre]; linarith)
-    have h2 := (key _ _ hsω').1 (by rw [hω're]; linarith)
-    have hgapv : gap = |R| - |s| := by rw [hgap, abs_of_neg (by linarith)]; ring
-    have hS : ‖S t‖ < |R| := by linarith [(abs_lt.1 hSgap).2]
-    have h0S : g (τ * 1) ≠ S t := fun h => by
-      linarith [(abs_lt.1 hSgap).2, (abs_lt.1 hggap).1, congrArg norm h]
-    have hfac := eq_prod_of_roots P hPN t ![g (τ * 1), S t, g (τ * ω), g (τ * conj ω)]
-      (injective_vec4 h0S hz01 hz02 (fun h => by rw [h] at hS; linarith)
-        (fun h => by rw [h] at hS; linarith) hz12) (by
-          intro i
-          fin_cases i
-          · exact hroot 1 (one_pow 3) hV1
-          · exact hSr t hTU
-          · exact hroot ω hω3 hVω
-          · exact hroot (conj ω) hω'3 hVω')
-    exact not_mem_bandedLimitSet_of_two_lt P hPN hP0 t _ hfac (m := |R|) h0 hS h1 h2
-  · -- `|R| < |s|`: the pair lies below `|R|`, the real root and `S` above
-    have hν : 0 < τ * R := by nlinarith
-    have h0 := (key _ _ hs1).1 (by simpa using hν)
-    have h1 := (key _ _ hsω).2 (by rw [hωre]; linarith)
-    have h2 := (key _ _ hsω').2 (by rw [hω're]; linarith)
-    have hgapv : gap = |s| - |R| := by rw [hgap, abs_of_pos (by linarith)]
-    have hS : |R| < ‖S t‖ := by linarith [(abs_lt.1 hSgap).1]
-    have h0S : g (τ * 1) ≠ S t := fun h => by
-      linarith [(abs_lt.1 hSgap).1, (abs_lt.1 hggap).2, congrArg norm h]
-    have hfac := eq_prod_of_roots P hPN t ![g (τ * ω), g (τ * conj ω), g (τ * 1), S t]
-      (injective_vec4 hz12 hz01.symm (fun h => by rw [h] at h1; linarith) hz02.symm
-        (fun h => by rw [h] at h2; linarith) h0S) (by
-          intro i
-          fin_cases i
-          · exact hroot ω hω3 hVω
-          · exact hroot (conj ω) hω'3 hVω'
-          · exact hroot 1 (one_pow 3) hV1
-          · exact hSr t hTU)
-    exact not_mem_bandedLimitSet_of_two_lt P hPN hP0 t _ hfac (m := |R|) h1 h2 h0 hS
+  · -- `‖v‖, ‖S‖ < |R| < ‖u‖ = ‖conj u‖`
+    rw [abs_of_neg (sub_neg.2 hlt)] at hSs
+    have h0 : ‖v‖ < |R| := by nlinarith
+    have h1 : ‖S‖ < |R| := by linarith [le_abs_self (‖S‖ - |s|)]
+    have h2 : |R| < ‖u‖ := by nlinarith
+    exact not_mem_bandedLimitSet_of_two_lt _ hPN hP0 t ![v, S, u, conj u]
+      (by rw [hfac, Fin.prod_univ_four]; rfl) (m := |R|) h0 h1 h2 (by simpa using h2)
+  · -- `‖u‖ = ‖conj u‖ < |R| < ‖v‖, ‖S‖`
+    rw [abs_of_pos (sub_pos.2 hgt)] at hSs
+    have h0 : ‖u‖ < |R| := by nlinarith
+    have h2 : |R| < ‖v‖ := by nlinarith
+    have h3 : |R| < ‖S‖ := by linarith [neg_abs_le (‖S‖ - |s|)]
+    exact not_mem_bandedLimitSet_of_two_lt _ hPN hP0 t ![u, conj u, v, S]
+      (by rw [hfac, Fin.prod_univ_four]; simp only [Matrix.cons_val]; ring) (m := |R|) h0
+      (by simpa using h0) h2 h3
 
 /-- **Lemma 7, double root with equal outer moduli.** If `Q - x X²` has the roots
 `R, R, s₁, s₂` with `‖s₁‖ = ‖s₂‖ ≠ ‖R‖`, then `x` is not in the limiting spectrum: the sorted
@@ -492,8 +493,7 @@ private theorem exists_conj_equiv (Q : ℝ[X]) (hN : Q.natDegree = 4) (x : ℝ) 
       C (Q.map Complex.ofRealHom).leadingCoeff * ∏ i, (X - C (w i))) :
     ∃ e : Fin 4 ≃ Fin 4, ∀ i, w (e i) = conj (w i) := by
   have hq4 : Q.coeff 4 ≠ 0 := hN ▸ leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
-  have ha4 : (Q.map Complex.ofRealHom).leadingCoeff = (Q.coeff 4 : ℂ) := by
-    simp [leadingCoeff, hN]
+  have ha4 : (Q.map Complex.ofRealHom).leadingCoeff = (Q.coeff 4 : ℂ) := leadingCoeff_map_ofReal hN
   have h := congrArg (Polynomial.map (starRingEnd ℂ)) hf
   simp only [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_C,
     Polynomial.map_X, Polynomial.map_prod, Polynomial.map_map, Complex.conj_ofReal, ha4,
@@ -514,10 +514,7 @@ private theorem exists_im_ne_zero_of_three_roots (Q : ℝ[X]) (hN : Q.natDegree 
   obtain ⟨v, rfl⟩ : ∃ v' : ℝ, v = v' := ⟨v.re, Complex.ext (by simp) (by simp [hvim])⟩
   obtain ⟨B, rfl⟩ : ∃ B' : ℝ, B = B' := ⟨B.re, Complex.ext (by simp) (by simp [hBim])⟩
   simp only [Complex.norm_real, Real.norm_eq_abs] at huv hBv
-  have hPconj (z : ℂ) : P.eval (conj z) = conj (P.eval z) := by
-    change (Q.map (algebraMap ℝ ℂ)).eval (conj z) = conj ((Q.map (algebraMap ℝ ℂ)).eval z)
-    rw [eval_map_algebraMap, eval_map_algebraMap]
-    exact aeval_conj Q z
+  have hPconj (z : ℂ) : P.eval (conj z) = conj (P.eval z) := eval_conj Q z
   have hcu : P.eval (conj u) = x * conj u ^ 2 := by
     rw [hPconj, hu, map_mul, map_pow, Complex.conj_ofReal]
   have hcu' : u ≠ conj u := fun h => huim (Complex.conj_eq_iff_im.1 h.symm)
@@ -545,9 +542,7 @@ private theorem three_equal_moduli (Q : ℝ[X]) (hN : Q.natDegree = 4) (hQ0 : Q.
       ∀ ε > 0, ∃ t : ℝ, |t - x| < ε ∧
         (t : ℂ) ∉ bandedLimitSet (Q.map Complex.ofRealHom) 2 := by
   set P := Q.map Complex.ofRealHom with hP
-  have hP0 : P.coeff 0 ≠ 0 := by
-    rw [hP, coeff_map, Complex.ofRealHom_eq_coe]
-    exact_mod_cast hQ0
+  have hP0 : P.coeff 0 ≠ 0 := coeff_map_ofReal_ne_zero hQ0
   have hf4 : P - C (x : ℂ) * X ^ 2 = C P.leadingCoeff *
       ((X - C (w 0)) * (X - C (w 1)) * (X - C (w 2)) * (X - C (w 3))) := by
     rw [hf, Fin.prod_univ_four]
@@ -692,9 +687,7 @@ theorem central_pair_of_mem_interior (Q : ℝ[X]) (hN : Q.natDegree = 4) (hQ0 : 
     (w 1).im ≠ 0 ∧ w 2 = conj (w 1) ∧ ‖w 0‖ < ‖w 1‖ ∧ ‖w 2‖ < ‖w 3‖ := by
   set P := Q.map Complex.ofRealHom with hP
   have hPN : P.natDegree = 4 := by rw [hP, natDegree_map]; exact hN
-  have hP0 : P.coeff 0 ≠ 0 := by
-    rw [hP, coeff_map, Complex.ofRealHom_eq_coe]
-    exact_mod_cast hQ0
+  have hP0 : P.coeff 0 ≠ 0 := coeff_map_ofReal_ne_zero hQ0
   have hnot (h : ∀ ε > 0, ∃ t : ℝ, |t - x| < ε ∧ (t : ℂ) ∉ bandedLimitSet P 2) : False := by
     obtain ⟨t, ht, hnt⟩ := h ε hε
     exact hnt (hx t ht)
@@ -955,14 +948,6 @@ private theorem exists_im_ne_zero_norm_eq_one {F g : ℂ → ℂ} {x : ℝ} {k :
       linarith [hφ0]
     exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).1 h1
 
-/-- Roots of `P - t X²` are nonzero when `P(0) ≠ 0`. -/
-private theorem ne_zero_of_eval_eq {P : ℂ[X]} (hP0 : P.coeff 0 ≠ 0) {t z : ℂ}
-    (h : P.eval z = t * z ^ 2) : z ≠ 0 := by
-  rintro rfl
-  apply hP0
-  rw [coeff_zero_eq_eval_zero, h]
-  ring
-
 /-- The root branches of `exists_root_branches` are analytic: near every point of their domain
 the roots stay simple, so the branches are complex differentiable on a neighbourhood. -/
 private theorem exists_analytic_root_branches (P : ℂ[X]) (hN : P.natDegree = 4)
@@ -1028,14 +1013,7 @@ theorem im_logDeriv_ne_zero_of_mem_interior (Q : ℝ[X]) (hN : Q.natDegree = 4)
   intro hlam
   set P := Q.map Complex.ofRealHom with hP
   have hPN : P.natDegree = 4 := by rw [hP, natDegree_map]; exact hN
-  have hP0 : P.coeff 0 ≠ 0 := by
-    rw [hP, coeff_map, Complex.ofRealHom_eq_coe]
-    exact_mod_cast hQ0
-  have hconjP (p : ℝ[X]) (z : ℂ) : (p.map Complex.ofRealHom).eval (conj z) =
-      conj ((p.map Complex.ofRealHom).eval z) := by
-    change (p.map (algebraMap ℝ ℂ)).eval (conj z) = conj ((p.map (algebraMap ℝ ℂ)).eval z)
-    rw [eval_map_algebraMap, eval_map_algebraMap]
-    exact aeval_conj p z
+  have hP0 : P.coeff 0 ≠ 0 := coeff_map_ofReal_ne_zero hQ0
   have hPd : P.derivative = Q.derivative.map Complex.ofRealHom := by
     rw [hP, derivative_map]
   have htie : ‖w 1‖ = ‖w 2‖ := by rw [hw2, Complex.norm_conj]
@@ -1071,7 +1049,7 @@ theorem im_logDeriv_ne_zero_of_mem_interior (Q : ℝ[X]) (hN : Q.natDegree = 4)
       rw [Complex.conj_ofReal]
       exact hzca 1
     · filter_upwards [hconjB] with t ht
-      rw [hP, hconjP, ← hP, hzr _ ht 1, map_mul, map_pow, Complex.conj_conj]
+      rw [hP, eval_conj, ← hP, hzr _ ht 1, map_mul, map_pow, Complex.conj_conj]
   -- persistent gaps
   have hgap : ∀ᶠ t in 𝓝 (x : ℂ), ‖z 0 t‖ < ‖z 1 t‖ ∧ ‖z 2 t‖ < ‖z 3 t‖ ∧ z 2 t ≠ 0 := by
     refine ((hzca 0).norm.eventually_lt (hzca 1).norm (by rw [hz0, hz0]; exact hlow)).and
@@ -1087,7 +1065,7 @@ theorem im_logDeriv_ne_zero_of_mem_interior (Q : ℝ[X]) (hN : Q.natDegree = 4)
   set μ₁ := P.derivative.eval (w 1) - 2 * x * w 1 with hμ₁
   set μ₂ := P.derivative.eval (w 2) - 2 * x * w 2 with hμ₂
   have hμconj : μ₂ = conj μ₁ := by
-    rw [hμ₂, hμ₁, hw2, hPd, hconjP, map_sub, map_mul, map_mul, Complex.conj_ofReal,
+    rw [hμ₂, hμ₁, hw2, hPd, eval_conj, map_sub, map_mul, map_mul, Complex.conj_ofReal,
       map_ofNat]
   have hμ₁0 : μ₁ ≠ 0 := by
     have hf4 : P - C (x : ℂ) * X ^ 2 = C P.leadingCoeff *

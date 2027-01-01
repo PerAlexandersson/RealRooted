@@ -59,18 +59,6 @@ namespace RealRooted.Toeplitz
 
 /-! ### Finite sections of powers -/
 
-/-- The nonzero coefficients of the banded symbol `Q(z) / z^r` sit in `[-r, deg Q - r]`. -/
-private theorem mem_Icc_of_bandedSymbol_ne_zero (Q : ℂ[X]) (r : ℕ) {m : ℤ}
-    (hm : bandedSymbol Q r m ≠ 0) :
-    m ∈ Finset.Icc (-(r : ℤ)) ((Q.natDegree : ℤ) - r) := by
-  unfold bandedSymbol at hm
-  split_ifs at hm with h
-  · exact absurd rfl hm
-  · rw [Finset.mem_Icc]
-    refine ⟨by lia, ?_⟩
-    by_contra h'
-    exact hm (coeff_eq_zero_of_natDegree_lt (by lia))
-
 /-- Laurent coefficients multiply by convolution: `[z^m] (P / z^s) (R / z^r)`. -/
 private theorem bandedSymbol_mul (P R : ℂ[X]) (s r : ℕ) (m : ℤ) :
     bandedSymbol (P * R) (s + r) m =

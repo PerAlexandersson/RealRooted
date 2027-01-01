@@ -59,7 +59,8 @@ nearby real parameters, so the endpoint would be interior to `Λ ∩ ℝ`.
 The assembly inverts `θ` (continuity of the inverse from strict monotonicity) and feeds the
 resulting root parametrization to `splits_charpoly_bandedSymbol_of_schurParam`. Ullman's
 connectedness theorem, which identifies `(α, β)` with the interior of `Λ`, enters here as a
-hypothesis; for real `Λ` it is discharged in `FiveDiagonalUllman`.
+hypothesis; for real `Λ` it is discharged in `FiveDiagonalUllman`, which also uses the
+`Quartic.ConjFactor` configuration and its local branches (`Quartic.local_branches`).
 -/
 
 public section
@@ -70,10 +71,12 @@ open Polynomial Filter Topology Metric ComplexConjugate
 
 namespace RealRooted.Toeplitz
 
+open Quartic
+
 /-! ### Compactness of the limiting spectrum -/
 
 /-- The nonzero coefficients of the banded symbol `Q(z) / z^r` sit in `[-r, deg Q - r]`. -/
-private theorem mem_Icc_of_bandedSymbol_ne_zero (Q : ℂ[X]) (r : ℕ) {m : ℤ}
+theorem mem_Icc_of_bandedSymbol_ne_zero (Q : ℂ[X]) (r : ℕ) {m : ℤ}
     (hm : bandedSymbol Q r m ≠ 0) :
     m ∈ Finset.Icc (-(r : ℤ)) ((Q.natDegree : ℤ) - r) := by
   unfold bandedSymbol at hm
@@ -134,46 +137,11 @@ theorem isCompact_bandedLimitSet (Q : ℂ[X]) (r : ℕ) : IsCompact (bandedLimit
 
 /-! ### Root bookkeeping -/
 
-/-- Four distinct entries give an injective vector. Copied from
-`RealRooted.Toeplitz.FiveDiagonalCrossing`, where it is private. -/
-private theorem injective_vec4 {α : Type*} {a b c d : α} (h01 : a ≠ b) (h02 : a ≠ c) (h03 : a ≠ d)
-    (h12 : b ≠ c) (h13 : b ≠ d) (h23 : c ≠ d) : Function.Injective ![a, b, c, d] := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all
-
-/-- A root of `Q - t X²` appears in any factorization. Copied from
-`RealRooted.Toeplitz.FiveDiagonalCrossing`, where it is private. -/
-private theorem exists_eq_of_isRoot (Q : ℂ[X]) (t : ℂ) {a : ℂ} (ha : a ≠ 0) (w : Fin 4 → ℂ)
-    (hf : Q - C t * X ^ 2 = C a * ∏ i, (X - C (w i))) (z : ℂ) (hz : Q.eval z = t * z ^ 2) :
-    ∃ j, w j = z := by
-  have h := congrArg (eval z) hf
-  simp only [eval_sub, eval_mul, eval_C, eval_pow, eval_X, hz, sub_self, eval_prod] at h
-  obtain ⟨j, -, hj⟩ := Finset.prod_eq_zero_iff.1 ((mul_eq_zero.1 h.symm).resolve_left ha)
-  exact ⟨j, (sub_eq_zero.1 hj).symm⟩
-
-/-- Roots of `P - t X²` are nonzero when `P(0) ≠ 0`. Copied from
-`RealRooted.Toeplitz.FiveDiagonalCentral`, where it is private. -/
-private theorem ne_zero_of_eval_eq {P : ℂ[X]} (hP0 : P.coeff 0 ≠ 0) {t z : ℂ}
-    (h : P.eval z = t * z ^ 2) : z ≠ 0 := by
-  rintro rfl
-  apply hP0
-  rw [coeff_zero_eq_eval_zero, h]
-  ring
-
-/-- Real polynomials commute with complex conjugation. -/
-private theorem eval_conj (Q : ℝ[X]) (z : ℂ) :
-    (Q.map Complex.ofRealHom).eval (conj z) = conj ((Q.map Complex.ofRealHom).eval z) := by
-  change (Q.map (algebraMap ℝ ℂ)).eval (conj z) = conj ((Q.map (algebraMap ℝ ℂ)).eval z)
-  rw [eval_map_algebraMap, eval_map_algebraMap]
-  exact aeval_conj Q z
-
 /-- Cauchy-type bound for the roots of `P - t X²`, for a quartic `P`. -/
 private theorem norm_le_of_eval_eq (P : ℂ[X]) (hN : P.natDegree = 4) {T : ℝ} {t z : ℂ}
     (ht : ‖t‖ ≤ T) (h : P.eval z = t * z ^ 2) :
     ‖z‖ ≤ max 1 ((T + ‖P.coeff 0‖ + ‖P.coeff 1‖ + ‖P.coeff 2‖ + ‖P.coeff 3‖) / ‖P.coeff 4‖) := by
-  have h4 : P.coeff 4 ≠ 0 := by
-    rw [← hN]
-    exact leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
+  have h4 : P.coeff 4 ≠ 0 := coeff_four_ne_zero hN
   rcases le_or_gt ‖z‖ 1 with hz | hz
   · exact le_max_of_le_left hz
   refine le_max_of_le_right ?_
@@ -197,31 +165,26 @@ private theorem norm_le_of_eval_eq (P : ℂ[X]) (hN : P.natDegree = 4) {T : ℝ}
     mul_le_mul_of_nonneg_left (hy 1 (by norm_num)) (norm_nonneg (P.coeff 1)),
     mul_le_mul_of_nonneg_left (hy 2 (by norm_num)) (norm_nonneg (P.coeff 2))]
 
+namespace Quartic
+
 /-- The configuration of Lemma 7 at a real parameter `t`: the roots of `P - t X²` are two
 real roots `a`, `c` and a conjugate pair `u`, `conj u` with `Im u > 0`, and
 `|a| < |u| < |c|`. -/
-private def ConjFactor (P : ℂ[X]) (t a c u : ℂ) : Prop :=
+@[expose] def ConjFactor (P : ℂ[X]) (t a c u : ℂ) : Prop :=
   P - C t * X ^ 2 = C P.leadingCoeff * ((X - C a) * (X - C c) * (X - C u) * (X - C (conj u))) ∧
     a.im = 0 ∧ c.im = 0 ∧ 0 < u.im ∧ ‖a‖ < ‖u‖ ∧ ‖u‖ < ‖c‖
-
-/-- The roots of `P - t X²` in a `ConjFactor` configuration. -/
-private theorem eq_of_conjFactor {P : ℂ[X]} (hP : P.leadingCoeff ≠ 0) {t a c u z : ℂ}
-    (h : ConjFactor P t a c u) (hz : P.eval z = t * z ^ 2) :
-    z = a ∨ z = c ∨ z = u ∨ z = conj u := by
-  have h0 := congrArg (eval z) h.1
-  simpa [hz, hP, sub_eq_zero, or_assoc] using h0.symm
 
 /-- In a `ConjFactor` configuration, `u` is the only root in the upper half plane. -/
 private theorem eq_of_conjFactor_of_im_pos {P : ℂ[X]} (hP : P.leadingCoeff ≠ 0) {t a c u z : ℂ}
     (h : ConjFactor P t a c u) (hz : P.eval z = t * z ^ 2) (hzi : 0 < z.im) : z = u := by
-  rcases eq_of_conjFactor hP h hz with rfl | rfl | rfl | rfl
+  rcases eq_of_factor4 hP h.1 hz with rfl | rfl | rfl | rfl
   · linarith [h.2.1]
   · linarith [h.2.2.1]
   · rfl
   · linarith [h.2.2.2.1, Complex.conj_im u]
 
 /-- The sorted root vector of a `ConjFactor` configuration. -/
-private theorem sorted_of_conjFactor {P : ℂ[X]} {t a c u : ℂ} (h : ConjFactor P t a c u) :
+theorem sorted_of_conjFactor {P : ℂ[X]} {t a c u : ℂ} (h : ConjFactor P t a c u) :
     P - C t * X ^ 2 = C P.leadingCoeff * ∏ i, (X - C ((![a, u, conj u, c] : Fin 4 → ℂ) i)) ∧
       Monotone fun i => ‖(![a, u, conj u, c] : Fin 4 → ℂ) i‖ := by
   obtain ⟨hf, -, -, -, hau, huc⟩ := h
@@ -232,19 +195,15 @@ private theorem sorted_of_conjFactor {P : ℂ[X]} {t a c u : ℂ} (h : ConjFacto
   · fin_cases i <;> simp [hau.le, huc.le]
 
 /-- A `ConjFactor` configuration is a central tie, so the parameter lies in `Λ`. -/
-private theorem mem_of_conjFactor {P : ℂ[X]} (hPN : P.natDegree = 4) (hP0 : P.coeff 0 ≠ 0)
+theorem mem_of_conjFactor {P : ℂ[X]} (hPN : P.natDegree = 4) (hP0 : P.coeff 0 ≠ 0)
     {t a c u : ℂ} (h : ConjFactor P t a c u) : t ∈ bandedLimitSet P 2 := by
   obtain ⟨hf, hmono⟩ := sorted_of_conjFactor h
   exact (mem_bandedLimitSet_two_iff P hPN hP0 t _ hf hmono).2 (by simp)
 
-
 /-- The four entries of a `ConjFactor` configuration are roots. -/
 private theorem eval_of_conjFactor {P : ℂ[X]} {t a c u z : ℂ} (h : ConjFactor P t a c u)
-    (hz : z = a ∨ z = c ∨ z = u) : P.eval z = t * z ^ 2 := by
-  have h0 := congrArg (eval z) h.1
-  simp only [eval_sub, eval_mul, eval_C, eval_pow, eval_X] at h0
-  rcases hz with rfl | rfl | rfl <;> simp only [sub_self, mul_zero, zero_mul] at h0 <;>
-    linear_combination h0
+    (hz : z = a ∨ z = c ∨ z = u) : P.eval z = t * z ^ 2 :=
+  eval_of_factor4 h.1 (hz.imp_right (Or.imp_right Or.inl))
 
 /-- A `ConjFactor` configuration is determined by the parameter. -/
 private theorem conjFactor_unique {P : ℂ[X]} (hP : P.leadingCoeff ≠ 0) {t a c u a' c' u' : ℂ}
@@ -253,14 +212,14 @@ private theorem conjFactor_unique {P : ℂ[X]} (hP : P.leadingCoeff ≠ 0) {t a 
     (eval_of_conjFactor h' (Or.inr (Or.inr rfl))) h'.2.2.2.1
   refine ⟨hu, ?_⟩
   have hgt : ‖u‖ < ‖c'‖ := hu ▸ h'.2.2.2.2.2
-  rcases eq_of_conjFactor hP h (eval_of_conjFactor h' (Or.inr (Or.inl rfl))) with e | e | e | e <;>
-    simp only [e, Complex.norm_conj] at hgt ⊢ <;> linarith [h.2.2.2.2.1]
+  rcases eq_of_factor4 hP h.1 (eval_of_conjFactor h' (Or.inr (Or.inl rfl))) with
+    e | e | e | e <;> simp only [e, Complex.norm_conj] at hgt ⊢ <;> linarith [h.2.2.2.2.1]
 
 /-- **Local branches at a `ConjFactor` configuration.** Near a real parameter `x` where the
 roots of `P - x X²` are `a, c, u, conj u` as in `ConjFactor`, there are continuous root branches
 `G 0`, `G 1`, `G 3` through `a`, `u`, `c`, the branch through `u` has the implicit derivative,
 and the configuration persists at all nearby real parameters. -/
-private theorem local_branches (P : ℂ[X]) (hPN : P.natDegree = 4) (hP0 : P.coeff 0 ≠ 0)
+theorem local_branches (P : ℂ[X]) (hPN : P.natDegree = 4) (hP0 : P.coeff 0 ≠ 0)
     (hPc : ∀ z, P.eval (conj z) = conj (P.eval z)) (x : ℝ) {a c u : ℂ}
     (h : ConjFactor P x a c u) :
     ∃ G : Fin 4 → ℂ → ℂ, (∀ i, ContinuousAt (G i) x) ∧ G 0 x = a ∧ G 1 x = u ∧ G 3 x = c ∧
@@ -323,6 +282,8 @@ private theorem local_branches (P : ℂ[X]) (hPN : P.natDegree = 4) (hP0 : P.coe
   · exact Complex.conj_eq_iff_im.1 (by simpa using hcj' 0)
   · exact Complex.conj_eq_iff_im.1 (by simpa using hcj' 3)
 
+
+end Quartic
 
 /-- `ConjFactor` form of Lemma 7 at an interior point of `Λ ∩ ℝ`. -/
 private theorem conjFactor_of_mem_interior (Q : ℝ[X]) (hN : Q.natDegree = 4)
@@ -406,9 +367,7 @@ private theorem hasDerivAt_arg (Q : ℝ[X]) (hN : Q.natDegree = 4)
   have hPN : P.natDegree = 4 := by rw [hP, natDegree_map]; exact hN
   have hlc : P.leadingCoeff ≠ 0 :=
     leadingCoeff_ne_zero.2 (ne_zero_of_natDegree_gt (n := 0) (by rw [hPN]; norm_num))
-  have hP0 : P.coeff 0 ≠ 0 := by
-    rw [hP, coeff_map, Complex.ofRealHom_eq_coe]
-    exact_mod_cast hQ0
+  have hP0 : P.coeff 0 ≠ 0 := coeff_map_ofReal_ne_zero hQ0
   have hε : 0 < min (x - α) (β - x) := lt_min (by linarith [hx.1]) (by linarith [hx.2])
   have hxI : ∀ t : ℝ, |t - x| < min (x - α) (β - x) → (t : ℂ) ∈ bandedLimitSet P 2 :=
     fun t ht => hI t ⟨by linarith [abs_lt.1 (ht.trans_le (min_le_left _ _))],
@@ -492,9 +451,7 @@ private theorem false_of_tendsto_endpoint (Q : ℝ[X]) (hN : Q.natDegree = 4)
     (harg : Tendsto (fun n => Complex.arg (u n)) atTop (𝓝 L)) : False := by
   set P := Q.map Complex.ofRealHom with hP
   have hPN : P.natDegree = 4 := by rw [hP, natDegree_map]; exact hN
-  have hP0 : P.coeff 0 ≠ 0 := by
-    rw [hP, coeff_map, Complex.ofRealHom_eq_coe]
-    exact_mod_cast hQ0
+  have hP0 : P.coeff 0 ≠ 0 := coeff_map_ofReal_ne_zero hQ0
   -- the roots stay bounded
   obtain ⟨T, hT⟩ := isBounded_iff_forall_norm_le.1 (isBounded_range_of_tendsto s hs)
   set K := max 1 ((T + ‖P.coeff 0‖ + ‖P.coeff 1‖ + ‖P.coeff 2‖ + ‖P.coeff 3‖) / ‖P.coeff 4‖)
@@ -766,12 +723,8 @@ theorem splits_charpoly_bandedSymbol_of_mem_Ioo (Q : ℝ[X]) (hN : Q.natDegree =
       ∀ z ∈ (laurentSection (bandedSymbol Q 2) n).charpoly.roots, α < z ∧ z < β := by
   set P := Q.map Complex.ofRealHom with hP
   have hPN : P.natDegree = 4 := by rw [hP, natDegree_map]; exact hN
-  have hP0 : P.coeff 0 ≠ 0 := by
-    rw [hP, coeff_map, Complex.ofRealHom_eq_coe]
-    exact_mod_cast hQ0
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    rw [← hN]
-    exact leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
+  have hP0 : P.coeff 0 ≠ 0 := coeff_map_ofReal_ne_zero hQ0
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
   have hlc4 : P.leadingCoeff = ((Q.coeff 4 : ℝ) : ℂ) := by
     rw [hP, leadingCoeff_map, leadingCoeff, hN]
     rfl

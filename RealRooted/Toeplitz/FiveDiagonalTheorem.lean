@@ -43,6 +43,8 @@ put `p = b₁ b₋₁`, `q = b₂ b₋₂`, `u = b₂ b₋₁²`, `v = b₋₂ b
 * `splits_charpoly_of_symmetrizable`: **Theorem 1, symmetrizable case**, unconditionally.
 * `splits_charpoly_of_isPreconnected`: **Theorem 1 for real quartics, both cases**, with the
   connectedness of `Λ` as an explicit hypothesis (discharged in `FiveDiagonalUllman`).
+* `exists_real_or_hermitian_of_im_eq_zero`: a quartic with real `Λ` has the same limiting
+  set and sections as a real or a Hermitian quartic (the anti-Hermitian case is excluded).
 * `im_roots_charpoly_of_isPreconnected`: **Theorem 1 for complex quartics**, reality of all
   finite spectra, with the same connectedness hypothesis.
 * `bandedLimitSet_eq_Icc_of_mem_interior`: **Ullman's theorem for this family, reduced to one
@@ -59,9 +61,9 @@ parameter the roots are paired by `z ↦ -1 / conj z`, so a real tie forces a ro
 circle, which must be `±1`. Hence a real `Λ` would be the single point `b₀ + c + conj c`,
 contradicting `not_forall_eq_bandedLimitSet`.
 
-The private helpers `E1`–`E4`, `prod_four`, `coeff_of_factor`, `prod_div_eq` and
-`exists_equiv_of_prod_eq` are copied from `RealRooted.Toeplitz.FiveDiagonalLimit`, where they
-are private.
+The three-way split is `exists_real_or_hermitian_of_im_eq_zero`, shared with
+`FiveDiagonalUllman` and `FiveDiagonalHermitian`. The geometric substitution `Quartic.geomSub`
+and the root pairing `Quartic.pairing_of_conj` are public for the same reason.
 
 ## Deviation from the manuscript
 
@@ -81,6 +83,8 @@ noncomputable section
 open Polynomial Filter Topology Metric ComplexConjugate
 
 namespace RealRooted.Toeplitz
+
+open Quartic
 
 /-! ### Moments of the centered symbol -/
 
@@ -406,9 +410,7 @@ theorem not_forall_eq_bandedLimitSet (Q : ℂ[X]) (hN : Q.natDegree = 4) (hQ0 : 
   have h4 := hmom (by norm_num : 0 < 4)
   rw [bandedMoment_centered_two Q hN.le] at h2
   rw [bandedMoment_centered_four Q hN.le] at h4
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    rw [← hN]
-    exact leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
   refine mul_ne_zero hq4 hQ0 (pow_eq_zero_iff two_ne_zero |>.1 ?_)
   linear_combination
     (Q.coeff 4 * Q.coeff 0 / 2 + (Q.coeff 3 * Q.coeff 1 + Q.coeff 4 * Q.coeff 0) / 4) * h2 - h4 / 12
@@ -489,9 +491,7 @@ theorem splits_charpoly_of_isPreconnected (Q : ℝ[X]) (hN : Q.natDegree = 4)
     exact ⟨m, M, hmM, hΛ, fun n => ⟨(h n).1, (h n).2.1, (h n).2.2,
       fun hns => absurd ⟨ρ, hρ, h0, h1⟩ hns⟩⟩
   · have hPN : (Q.map Complex.ofRealHom).natDegree = 4 := by rw [natDegree_map]; exact hN
-    have hP0 : (Q.map Complex.ofRealHom).coeff 0 ≠ 0 := by
-      rw [coeff_map, Complex.ofRealHom_eq_coe]
-      exact_mod_cast hQ0
+    have hP0 : (Q.map Complex.ofRealHom).coeff 0 ≠ 0 := coeff_map_ofReal_ne_zero hQ0
     obtain ⟨m, M, hmM, hΛ⟩ := exists_Icc_of_isPreconnected _ hPN hP0 hreal hconn
     refine ⟨m, M, hmM, hΛ, fun n => ?_⟩
     obtain ⟨h1, h2, h3, h4⟩ := splits_charpoly_of_bandedLimitSet_eq_Icc Q hN hQ0 hsym hmM hΛ n
@@ -600,12 +600,14 @@ theorem bandedLimitSet_eq_Icc_of_mem_interior (Q : ℝ[X]) (hN : Q.natDegree = 4
 
 /-! ### Complex coefficients: geometric substitution -/
 
+namespace Quartic
+
 /-- The geometric substitution `b_k ↦ η^k b_k` of the quartic symbol `Q(z) / z²`, as a
 quartic: the coefficient of `z^j` is `η^(j-2) Q.coeff j`. -/
-private def geomSub (Q : ℂ[X]) (η : ℂ) : ℂ[X] :=
+def geomSub (Q : ℂ[X]) (η : ℂ) : ℂ[X] :=
   ∑ j ∈ Finset.range 5, C (η ^ j * Q.coeff j / η ^ 2) * X ^ j
 
-private theorem coeff_geomSub (Q : ℂ[X]) (η : ℂ) (j : ℕ) :
+theorem coeff_geomSub (Q : ℂ[X]) (η : ℂ) (j : ℕ) :
     (geomSub Q η).coeff j = if j < 5 then η ^ j * Q.coeff j / η ^ 2 else 0 := by
   simp only [geomSub, finsetSum_coeff, coeff_C_mul_X_pow, Finset.sum_ite_eq, Finset.mem_range]
 
@@ -623,7 +625,7 @@ private theorem bandedSymbol_geomSub (Q : ℂ[X]) (hN : Q.natDegree ≤ 4) {η :
     · rw [coeff_eq_zero_of_natDegree_lt (by lia), mul_zero]
 
 /-- Geometric substitution preserves every section charpoly. -/
-private theorem charpoly_geomSub (Q : ℂ[X]) (hN : Q.natDegree ≤ 4) {η : ℂ} (hη : η ≠ 0)
+theorem charpoly_geomSub (Q : ℂ[X]) (hN : Q.natDegree ≤ 4) {η : ℂ} (hη : η ≠ 0)
     (n : ℕ) : (laurentSection (bandedSymbol (geomSub Q η) 2) n).charpoly =
       (laurentSection (bandedSymbol Q 2) n).charpoly := by
   rw [show bandedSymbol (geomSub Q η) 2 = fun k => η ^ k * bandedSymbol Q 2 k from
@@ -631,39 +633,37 @@ private theorem charpoly_geomSub (Q : ℂ[X]) (hN : Q.natDegree ≤ 4) {η : ℂ
   exact charpoly_laurentSection_geometric _ n η hη
 
 /-- Geometric substitution preserves the limiting spectrum. -/
-private theorem bandedLimitSet_geomSub (Q : ℂ[X]) (hN : Q.natDegree ≤ 4) {η : ℂ}
+theorem bandedLimitSet_geomSub (Q : ℂ[X]) (hN : Q.natDegree ≤ 4) {η : ℂ}
     (hη : η ≠ 0) : bandedLimitSet (geomSub Q η) 2 = bandedLimitSet Q 2 := by
   simp only [bandedLimitSet, charpoly_geomSub Q hN hη]
 
-private theorem coeff_geomSub_zero (Q : ℂ[X]) (η : ℂ) :
+theorem coeff_geomSub_zero (Q : ℂ[X]) (η : ℂ) :
     (geomSub Q η).coeff 0 = Q.coeff 0 / η ^ 2 := by
   rw [coeff_geomSub, ite_eq_left (by norm_num), pow_zero, one_mul]
 
-private theorem coeff_geomSub_one (Q : ℂ[X]) {η : ℂ} (hη : η ≠ 0) :
+theorem coeff_geomSub_one (Q : ℂ[X]) {η : ℂ} (hη : η ≠ 0) :
     (geomSub Q η).coeff 1 = Q.coeff 1 / η := by
   rw [coeff_geomSub, ite_eq_left (by norm_num)]
   field_simp
 
-private theorem coeff_geomSub_two (Q : ℂ[X]) {η : ℂ} (hη : η ≠ 0) :
+theorem coeff_geomSub_two (Q : ℂ[X]) {η : ℂ} (hη : η ≠ 0) :
     (geomSub Q η).coeff 2 = Q.coeff 2 := by
   rw [coeff_geomSub, ite_eq_left (by norm_num)]
   field_simp
 
-private theorem coeff_geomSub_three (Q : ℂ[X]) {η : ℂ} (hη : η ≠ 0) :
+theorem coeff_geomSub_three (Q : ℂ[X]) {η : ℂ} (hη : η ≠ 0) :
     (geomSub Q η).coeff 3 = η * Q.coeff 3 := by
   rw [coeff_geomSub, ite_eq_left (by norm_num)]
   field_simp
 
-private theorem coeff_geomSub_four (Q : ℂ[X]) {η : ℂ} (hη : η ≠ 0) :
+theorem coeff_geomSub_four (Q : ℂ[X]) {η : ℂ} (hη : η ≠ 0) :
     (geomSub Q η).coeff 4 = η ^ 2 * Q.coeff 4 := by
   rw [coeff_geomSub, ite_eq_left (by norm_num)]
   field_simp
 
-private theorem natDegree_geomSub (Q : ℂ[X]) (hN : Q.natDegree = 4) {η : ℂ} (hη : η ≠ 0) :
+theorem natDegree_geomSub (Q : ℂ[X]) (hN : Q.natDegree = 4) {η : ℂ} (hη : η ≠ 0) :
     (geomSub Q η).natDegree = 4 := by
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    rw [← hN]
-    exact leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
   refine natDegree_eq_of_le_of_coeff_ne_zero ?_ ?_
   · rw [natDegree_le_iff_coeff_eq_zero]
     intro j hj
@@ -672,6 +672,72 @@ private theorem natDegree_geomSub (Q : ℂ[X]) (hN : Q.natDegree = 4) {η : ℂ}
     exact mul_ne_zero (pow_ne_zero 2 hη) hq4
 
 /-! ### Complex coefficients: the Hermitian and anti-Hermitian forms -/
+
+/-- In the form `c z² + a z + b₀ + σ a z⁻¹ + conj c z⁻²` with real `a`, `b₀` and `σ = ±1`, the
+roots of `P - t X²` are paired by `z ↦ σ / conj z` at every real `t`. -/
+theorem pairing_of_conj (P : ℂ[X]) (hN : P.natDegree = 4) {σ : ℝ} (hσ : σ ^ 2 = 1)
+    (h04 : P.coeff 0 = conj (P.coeff 4)) (h13 : P.coeff 1 = σ * P.coeff 3)
+    (h3 : conj (P.coeff 3) = P.coeff 3) (h2 : conj (P.coeff 2) = P.coeff 2) {t : ℂ}
+    (ht : conj t = t) (w : Fin 4 → ℂ)
+    (hf : P - C t * X ^ 2 = C P.leadingCoeff * ∏ i, (X - C (w i))) :
+    ∃ e : Fin 4 ≃ Fin 4, ∀ i, ‖w (e i)‖ * ‖w i‖ = 1 ^ 2 := by
+  set c := P.leadingCoeff with hc
+  have hc4 : c = P.coeff 4 := by rw [hc, leadingCoeff, hN]
+  have hc0 : c ≠ 0 := leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
+  have hcc : conj c ≠ 0 := (_root_.map_ne_zero _).2 hc0
+  have hσ' : (σ : ℂ) ^ 2 = 1 := by exact_mod_cast hσ
+  obtain ⟨c0, c1, c2, c3, -⟩ := coeff_of_factor P t c w hf
+  rw [h04, ← hc4] at c0
+  rw [h13] at c1
+  set α := P.coeff 3
+  set β := P.coeff 2
+  have hE1 : E1 (fun i => conj (w i)) = conj (E1 w) := by simp only [E1, map_add]
+  have hE2 : E2 (fun i => conj (w i)) = conj (E2 w) := by simp only [E2, map_add, map_mul]
+  have hE3 : E3 (fun i => conj (w i)) = conj (E3 w) := by simp only [E3, map_add, map_mul]
+  have hE4 : E4 (fun i => conj (w i)) = conj (E4 w) := by simp only [E4, map_mul]
+  have r4 : conj c * E4 (fun i => conj (w i)) = c := by
+    have := congrArg conj c0
+    simp only [map_mul, Complex.conj_conj] at this
+    rw [hE4]
+    exact this.symm
+  have r3 : conj c * E3 (fun i => conj (w i)) = -(σ * α) := by
+    have := congrArg conj c1
+    simp only [map_neg, map_mul, h3, Complex.conj_ofReal] at this
+    rw [hE3]
+    linear_combination this
+  have r1 : conj c * E1 (fun i => conj (w i)) = -α := by
+    have := congrArg conj c3
+    simp only [map_neg, map_mul, h3] at this
+    rw [hE1]
+    linear_combination this
+  have r2 : conj c * E2 (fun i => conj (w i)) = β - t := by
+    have := congrArg conj c2
+    simp only [map_sub, map_mul, h2, ht] at this
+    rw [hE2]
+    linear_combination -this
+  have hw0 (i : Fin 4) : conj (w i) ≠ 0 := by
+    have hprod : ∏ j, w j ≠ 0 := by
+      rw [Fin.prod_univ_four, show w 0 * w 1 * w 2 * w 3 = E4 w from rfl]
+      intro h0
+      rw [h0, mul_zero] at c0
+      exact hcc c0
+    exact (_root_.map_ne_zero _).2 (Finset.prod_ne_zero_iff.1 hprod i (Finset.mem_univ i))
+  have hcc' : c * conj c ≠ 0 := mul_ne_zero hc0 hcc
+  obtain ⟨e, he⟩ := exists_norm_pairing (σ : ℂ) (fun i => conj (w i)) w hw0
+    (fun i => Complex.norm_conj _)
+    (mul_left_cancel₀ hcc' (by
+      linear_combination (c * σ) * r3 - c * E1 w * r4 - c * c3 - c * α * hσ'))
+    (mul_left_cancel₀ hcc' (by
+      linear_combination c * σ ^ 2 * r2 - c * E2 w * r4 + c * c2 + c * (β - t) * hσ'))
+    (mul_left_cancel₀ hcc' (by
+      linear_combination c * σ ^ 3 * r1 - c * E3 w * r4 - c * c1 - c * σ * α * hσ'))
+    (mul_left_cancel₀ hcc' (by
+      linear_combination -c * E4 w * r4 + c * c0 + c * conj c * (σ ^ 2 + 1) * hσ'))
+  refine ⟨e, fun i => ?_⟩
+  rw [he, Complex.norm_real, Real.norm_eq_abs, one_pow, ← abs_one, ← sq_eq_sq_iff_abs_eq_abs, hσ,
+    one_pow]
+
+end Quartic
 
 /-- In the form `c z² + a z + b₀ + a z⁻¹ + conj c z⁻²` with real `a`, `b₀`, every section is
 Hermitian, hence has real spectrum. -/
@@ -696,152 +762,6 @@ private theorem im_roots_of_hermitian (P : ℂ[X]) (hN : P.natDegree = 4)
   obtain ⟨i, -, rfl⟩ := Multiset.mem_map.1 hz
   simp
 
-private def E1 (v : Fin 4 → ℂ) : ℂ := v 0 + v 1 + v 2 + v 3
-
-private def E2 (v : Fin 4 → ℂ) : ℂ :=
-  v 0 * v 1 + v 0 * v 2 + v 0 * v 3 + v 1 * v 2 + v 1 * v 3 + v 2 * v 3
-
-private def E3 (v : Fin 4 → ℂ) : ℂ :=
-  v 0 * v 1 * v 2 + v 0 * v 1 * v 3 + v 0 * v 2 * v 3 + v 1 * v 2 * v 3
-
-private def E4 (v : Fin 4 → ℂ) : ℂ := v 0 * v 1 * v 2 * v 3
-
-private theorem prod_four (v : Fin 4 → ℂ) :
-    ∏ i, (X - C (v i)) =
-      X ^ 4 - C (E1 v) * X ^ 3 + C (E2 v) * X ^ 2 - C (E3 v) * X + C (E4 v) := by
-  simp only [Fin.prod_univ_four, E1, E2, E3, E4, map_add, map_mul]
-  ring
-
-/-- Vieta's formulas for a factorization of `Q - t X²` with four roots. -/
-private theorem coeff_of_factor (Q : ℂ[X]) (t a : ℂ) (w : Fin 4 → ℂ)
-    (hf : Q - C t * X ^ 2 = C a * ∏ i, (X - C (w i))) :
-    Q.coeff 0 = a * E4 w ∧ Q.coeff 1 = -(a * E3 w) ∧ Q.coeff 2 - t = a * E2 w ∧
-      Q.coeff 3 = -(a * E1 w) ∧ Q.coeff 4 = a := by
-  rw [prod_four] at hf
-  have h0 := congrArg (fun p => p.coeff 0) hf
-  have h1 := congrArg (fun p => p.coeff 1) hf
-  have h2 := congrArg (fun p => p.coeff 2) hf
-  have h3 := congrArg (fun p => p.coeff 3) hf
-  have h4 := congrArg (fun p => p.coeff 4) hf
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · simpa [coeff_X, coeff_C, coeff_X_pow] using h0
-  · simpa [coeff_X, coeff_C, coeff_X_pow] using h1
-  · simpa [coeff_X, coeff_C, coeff_X_pow] using h2
-  · simpa [coeff_X, coeff_C, coeff_X_pow] using h3
-  · simpa [coeff_X, coeff_C, coeff_X_pow] using h4
-
-private theorem prod_div_eq (c : ℂ) (ω w : Fin 4 → ℂ) (hω : ∀ i, ω i ≠ 0)
-    (h1 : c * E3 ω = E4 ω * E1 w) (h2 : c ^ 2 * E2 ω = E4 ω * E2 w)
-    (h3 : c ^ 3 * E1 ω = E4 ω * E3 w) (h4 : c ^ 4 = E4 ω * E4 w) :
-    ∏ i, (X - C (c / ω i)) = ∏ i, (X - C (w i)) := by
-  have h0 := hω 0
-  have h1' := hω 1
-  have h2' := hω 2
-  have h3' := hω 3
-  have hE : E4 ω ≠ 0 := by simp [E4, h0, h1', h2', h3']
-  have e1 : E1 (fun i => c / ω i) = E1 w := by
-    apply mul_left_cancel₀ hE
-    rw [← h1]
-    simp only [E1, E3, E4]
-    field_simp
-    ring
-  have e2 : E2 (fun i => c / ω i) = E2 w := by
-    apply mul_left_cancel₀ hE
-    rw [← h2]
-    simp only [E2, E4]
-    field_simp
-    ring
-  have e3 : E3 (fun i => c / ω i) = E3 w := by
-    apply mul_left_cancel₀ hE
-    rw [← h3]
-    simp only [E1, E3, E4]
-    field_simp
-    ring
-  have e4 : E4 (fun i => c / ω i) = E4 w := by
-    apply mul_left_cancel₀ hE
-    rw [← h4]
-    simp only [E4]
-    field_simp
-  rw [prod_four, prod_four, e1, e2, e3, e4]
-
-/-- Two root labellings of the same polynomial differ by a permutation. -/
-private theorem exists_equiv_of_prod_eq {N : ℕ} {a : ℂ} (ha : a ≠ 0) (v w : Fin N → ℂ)
-    (h : C a * ∏ i, (X - C (v i)) = C a * ∏ i, (X - C (w i))) :
-    ∃ e : Fin N ≃ Fin N, ∀ i, v (e i) = w i := by
-  classical
-  have hroots (u : Fin N → ℂ) : (C a * ∏ i, (X - C (u i))).roots = Finset.univ.val.map u := by
-    have hm := roots_multiset_prod_X_sub_C (Finset.univ.val.map u)
-    simp only [Multiset.map_map, Function.comp_def] at hm
-    rw [roots_C_mul _ ha, Finset.prod_eq_multiset_prod]
-    exact hm
-  have hm := congrArg roots h
-  rw [hroots, hroots] at hm
-  have hc (c : ℂ) : Fintype.card {i // w i = c} = Fintype.card {i // v i = c} := by
-    have hcount := congrArg (Multiset.count c) hm
-    rw [Multiset.count_map, Multiset.count_map] at hcount
-    rw [Fintype.card_subtype, Fintype.card_subtype]
-    simpa [Finset.card, Finset.filter_val, eq_comm] using hcount.symm
-  exact ⟨Equiv.ofFiberEquiv fun c => Fintype.equivOfCardEq (hc c), Equiv.ofFiberEquiv_map _⟩
-
-/-- In the form `c z² + a z + b₀ - a z⁻¹ + conj c z⁻²` with real `a`, `b₀`, the roots of
-`P - t X²` are paired by `z ↦ -1 / conj z` at every real `t`. -/
-private theorem pairing_of_antiHermitian (P : ℂ[X]) (hN : P.natDegree = 4)
-    (h04 : P.coeff 0 = conj (P.coeff 4)) (h13 : P.coeff 1 = -P.coeff 3)
-    (h3 : conj (P.coeff 3) = P.coeff 3) (h2 : conj (P.coeff 2) = P.coeff 2) {t : ℂ}
-    (ht : conj t = t) (w : Fin 4 → ℂ)
-    (hf : P - C t * X ^ 2 = C P.leadingCoeff * ∏ i, (X - C (w i))) :
-    ∃ e : Fin 4 ≃ Fin 4, ∀ i, ‖w (e i)‖ * ‖w i‖ = 1 ^ 2 := by
-  set c := P.leadingCoeff with hc
-  have hc4 : c = P.coeff 4 := by rw [hc, leadingCoeff, hN]
-  have hc0 : c ≠ 0 := leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
-  have hcc : conj c ≠ 0 := (_root_.map_ne_zero _).2 hc0
-  obtain ⟨c0, c1, c2, c3, -⟩ := coeff_of_factor P t c w hf
-  rw [h04, ← hc4] at c0
-  rw [h13] at c1
-  set α := P.coeff 3
-  set β := P.coeff 2
-  have hE1 : E1 (fun i => conj (w i)) = conj (E1 w) := by simp only [E1, map_add]
-  have hE2 : E2 (fun i => conj (w i)) = conj (E2 w) := by simp only [E2, map_add, map_mul]
-  have hE3 : E3 (fun i => conj (w i)) = conj (E3 w) := by simp only [E3, map_add, map_mul]
-  have hE4 : E4 (fun i => conj (w i)) = conj (E4 w) := by simp only [E4, map_mul]
-  have r4 : conj c * E4 (fun i => conj (w i)) = c := by
-    have := congrArg conj c0
-    simp only [map_mul, Complex.conj_conj] at this
-    rw [hE4]
-    exact this.symm
-  have r3 : conj c * E3 (fun i => conj (w i)) = α := by
-    have := congrArg conj c1
-    simp only [map_neg, map_mul, h3] at this
-    rw [hE3]
-    linear_combination this
-  have r1 : conj c * E1 (fun i => conj (w i)) = -α := by
-    have := congrArg conj c3
-    simp only [map_neg, map_mul, h3] at this
-    rw [hE1]
-    linear_combination this
-  have r2 : conj c * E2 (fun i => conj (w i)) = β - t := by
-    have := congrArg conj c2
-    simp only [map_sub, map_mul, h2, ht] at this
-    rw [hE2]
-    linear_combination -this
-  have hw0 (i : Fin 4) : conj (w i) ≠ 0 := by
-    have hprod : ∏ j, w j ≠ 0 := by
-      rw [Fin.prod_univ_four, show w 0 * w 1 * w 2 * w 3 = E4 w from rfl]
-      intro h0
-      rw [h0, mul_zero] at c0
-      exact hcc c0
-    exact (_root_.map_ne_zero _).2 (Finset.prod_ne_zero_iff.1 hprod i (Finset.mem_univ i))
-  have hcc' : c * conj c ≠ 0 := mul_ne_zero hc0 hcc
-  have hp := prod_div_eq (-1) (fun i => conj (w i)) w hw0
-    (mul_left_cancel₀ hcc' (by linear_combination (-c) * r3 - c * E1 w * r4 - c * c3))
-    (mul_left_cancel₀ hcc' (by linear_combination c * r2 - c * E2 w * r4 + c * c2))
-    (mul_left_cancel₀ hcc' (by linear_combination (-c) * r1 - c * E3 w * r4 - c * c1))
-    (mul_left_cancel₀ hcc' (by linear_combination (-c * E4 w) * r4 + c * c0))
-  obtain ⟨e, he⟩ := exists_equiv_of_prod_eq hc0 (fun i => -1 / conj (w i)) w (by rw [hp])
-  refine ⟨e, fun i => ?_⟩
-  rw [← he i, norm_div, norm_neg, norm_one, Complex.norm_conj, one_pow]
-  field_simp [norm_ne_zero_iff.2 ((_root_.map_ne_zero _).1 (hw0 (e i)))]
-
 /-- **The anti-Hermitian form has a nonreal limiting point.** For the form
 `c z² + a z + b₀ - a z⁻¹ + conj c z⁻²` with real `a ≠ 0` and real `b₀`, a real limiting
 spectrum would lie in `{b₀ + c + conj c}`: at a real tie some root lies on the unit circle,
@@ -851,16 +771,15 @@ private theorem false_of_antiHermitian (P : ℂ[X]) (hN : P.natDegree = 4)
     (h3 : conj (P.coeff 3) = P.coeff 3) (h3ne : P.coeff 3 ≠ 0)
     (h2 : conj (P.coeff 2) = P.coeff 2) (hreal : ∀ t ∈ bandedLimitSet P 2, t.im = 0) :
     False := by
-  have hc0 : P.coeff 4 ≠ 0 := by
-    rw [← hN]
-    exact leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
+  have hc0 : P.coeff 4 ≠ 0 := coeff_four_ne_zero hN
   have hP0 : P.coeff 0 ≠ 0 := by rw [h04]; exact (_root_.map_ne_zero _).2 hc0
   refine not_forall_eq_bandedLimitSet P hN hP0 (P.coeff 2 + P.coeff 4 + conj (P.coeff 4))
     fun t ht => ?_
   have htc : conj t = t := Complex.conj_eq_iff_im.2 (hreal t ht)
   obtain ⟨w, hf, hmono⟩ := exists_sorted_roots_banded (r := 2) (s := 2) P hN two_pos t
   have htie := (mem_bandedLimitSet_two_iff P hN hP0 t w hf hmono).1 ht
-  obtain ⟨e, he⟩ := pairing_of_antiHermitian P hN h04 h13 h3 h2 htc w hf
+  obtain ⟨e, he⟩ := pairing_of_conj P hN (σ := -1) (by norm_num) h04 (by rw [h13]; push_cast; ring)
+    h3 h2 htc w hf
   obtain ⟨i, hi⟩ := (central_tie_iff_of_norm_pairing w hmono one_pos e he).1 htie
   set z := w i
   have hroot : P.eval z = t * z ^ 2 := by
@@ -889,6 +808,69 @@ private theorem false_of_antiHermitian (P : ℂ[X]) (hN : P.natDegree = 4)
   rw [hzr] at F hz1
   linear_combination -F + (conj c + c) * hz1
 
+/-- **Step 2 of the manuscript: real or Hermitian form.** Let `Q` be a complex quartic with
+`Q(0) ≠ 0` whose symbol `Q(z) / z²` has real limiting spectrum. Then a geometric substitution
+`P` of `Q` (`Quartic.geomSub`), which has the same section charpolys and the same limiting
+spectrum, either has real coefficients or has the Hermitian form
+`c z² + a z + b₀ + a z⁻¹ + conj c z⁻²` with real `a`, `b₀`. By the moment reduction
+(`real_or_conj_of_im_eq_zero`) the only other possibility is the anti-Hermitian form, which
+is excluded by `false_of_antiHermitian`. -/
+theorem exists_real_or_hermitian_of_im_eq_zero (Q : ℂ[X]) (hN : Q.natDegree = 4)
+    (hQ0 : Q.coeff 0 ≠ 0) (hreal : ∀ t ∈ bandedLimitSet Q 2, t.im = 0) :
+    ∃ P : ℂ[X], P.natDegree = 4 ∧ bandedLimitSet P 2 = bandedLimitSet Q 2 ∧
+      (∀ n, (laurentSection (bandedSymbol P 2) n).charpoly =
+        (laurentSection (bandedSymbol Q 2) n).charpoly) ∧
+      ((∃ Qr : ℝ[X], Qr.map Complex.ofRealHom = P ∧ Qr.natDegree = 4 ∧ Qr.coeff 0 ≠ 0) ∨
+        (P.coeff 0 = conj (P.coeff 4) ∧ P.coeff 1 = P.coeff 3 ∧
+          conj (P.coeff 3) = P.coeff 3 ∧ conj (P.coeff 2) = P.coeff 2)) := by
+  have hq4 : Q.coeff 4 ≠ 0 := coeff_four_ne_zero hN
+  obtain ⟨hb0, hp, hq, hR⟩ := im_coeff_eq_zero_of_bandedLimitSet Q hN hQ0 hreal
+  obtain ⟨η, hη, hform⟩ : ∃ η : ℂ, η ≠ 0 ∧ (((Q.coeff 0 / η ^ 2).im = 0 ∧ (Q.coeff 1 / η).im = 0 ∧
+      (η * Q.coeff 3).im = 0 ∧ (η ^ 2 * Q.coeff 4).im = 0) ∨
+      ∃ c : ℂ, ∃ a σ : ℝ, 0 < a ∧ (σ = 1 ∨ σ = -1) ∧ η ^ 2 * Q.coeff 4 = c ∧
+        Q.coeff 0 / η ^ 2 = conj c ∧ η * Q.coeff 3 = a ∧ Q.coeff 1 / η = σ * a) := by
+    rcases real_or_conj_of_im_eq_zero hQ0 hq4 hp hq hR with
+      ⟨η, hη, h⟩ | ⟨η, c, a, σ, hη, h⟩
+    · exact ⟨η, hη, Or.inl h⟩
+    · exact ⟨η, hη, Or.inr ⟨c, a, σ, h⟩⟩
+  set P := geomSub Q η
+  have hPN : P.natDegree = 4 := natDegree_geomSub Q hN hη
+  have hΛP : bandedLimitSet P 2 = bandedLimitSet Q 2 := bandedLimitSet_geomSub Q hN.le hη
+  refine ⟨P, hPN, hΛP, charpoly_geomSub Q hN.le hη, ?_⟩
+  rcases hform with ⟨h0, h1, h3, h4⟩ | ⟨c, a, σ, ha, hσ, h4, h0, h3, h1⟩
+  · -- the substituted symbol is real
+    left
+    have hcoeff (j : ℕ) : P.coeff j ∈ Set.range Complex.ofRealHom := by
+      refine ⟨(P.coeff j).re, Complex.ext rfl ?_⟩
+      rw [Complex.ofRealHom_eq_coe, Complex.ofReal_im, eq_comm]
+      rcases (by lia : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ 4 < j) with
+        rfl | rfl | rfl | rfl | rfl | hj
+      · rwa [coeff_geomSub_zero]
+      · rwa [coeff_geomSub_one Q hη]
+      · rwa [coeff_geomSub_two Q hη]
+      · rwa [coeff_geomSub_three Q hη]
+      · rwa [coeff_geomSub_four Q hη]
+      · rw [coeff_eq_zero_of_natDegree_lt (by lia), Complex.zero_im]
+    obtain ⟨Qr, hQr⟩ := (mem_lifts P).1 ((lifts_iff_coeff_lifts P).2 hcoeff)
+    refine ⟨Qr, hQr, ?_, fun h => ?_⟩
+    · rw [← hPN, ← hQr, natDegree_map_eq_of_injective Complex.ofRealHom.injective]
+    · have := congrArg (fun p => p.coeff 0) hQr
+      simp only [coeff_map, h, map_zero] at this
+      rw [coeff_geomSub_zero] at this
+      exact div_ne_zero hQ0 (pow_ne_zero 2 hη) this.symm
+  · have hP0 : P.coeff 0 = conj (P.coeff 4) := by
+      rw [coeff_geomSub_zero, coeff_geomSub_four Q hη, h4, h0]
+    have hP2 : conj (P.coeff 2) = P.coeff 2 := by
+      rw [coeff_geomSub_two Q hη]
+      exact Complex.conj_eq_iff_im.2 hb0
+    have hP3 : P.coeff 3 = a := by rw [coeff_geomSub_three Q hη, h3]
+    have hP1 : P.coeff 1 = σ * a := by rw [coeff_geomSub_one Q hη, h1]
+    have hP3c : conj (P.coeff 3) = P.coeff 3 := by rw [hP3, Complex.conj_ofReal]
+    rcases hσ with rfl | rfl
+    · exact Or.inr ⟨hP0, by rw [hP1, hP3]; push_cast; ring, hP3c, hP2⟩
+    · exact (false_of_antiHermitian P hPN hP0 (by rw [hP1, hP3]; push_cast; ring) hP3c
+        (by rw [hP3]; exact Complex.ofReal_ne_zero.2 ha.ne') hP2 (hΛP ▸ hreal)).elim
+
 /-! ### Theorem 1 for complex quartics -/
 
 /-- **Theorem 1 for complex quartics, assuming connectedness of `Λ`.** Let `Q` be a complex
@@ -897,87 +879,23 @@ quartic with `Q(0) ≠ 0` whose symbol `Q(z) / z²` has real and connected limit
 every finite section has real spectrum. The proof follows Step 2 of the manuscript: the trace
 moments force `b₀, p, q, R` real; a geometric substitution then makes the symbol real (handled
 by `splits_charpoly_of_isPreconnected`), Hermitian, or anti-Hermitian, and the last case
-contradicts the reality of `Λ` (`false_of_antiHermitian`). -/
+contradicts the reality of `Λ` (`exists_real_or_hermitian_of_im_eq_zero`). -/
 theorem im_roots_charpoly_of_isPreconnected (Q : ℂ[X]) (hN : Q.natDegree = 4)
     (hQ0 : Q.coeff 0 ≠ 0) (hreal : ∀ t ∈ bandedLimitSet Q 2, t.im = 0)
     (hconn : IsPreconnected (bandedLimitSet Q 2)) :
     ∃ m M : ℝ, m < M ∧ bandedLimitSet Q 2 = Complex.ofReal '' Set.Icc m M ∧
       ∀ n, ∀ z ∈ (laurentSection (bandedSymbol Q 2) n).charpoly.roots, z.im = 0 := by
   obtain ⟨m, M, hmM, hΛ⟩ := exists_Icc_of_isPreconnected Q hN hQ0 hreal hconn
-  refine ⟨m, M, hmM, hΛ, fun n => ?_⟩
-  have hq4 : Q.coeff 4 ≠ 0 := by
-    rw [← hN]
-    exact leadingCoeff_ne_zero.2 (by rintro rfl; simp at hN)
-  obtain ⟨hb0, hp, hq, hR⟩ := im_coeff_eq_zero_of_bandedLimitSet Q hN hQ0 hreal
-  rcases real_or_conj_of_im_eq_zero hQ0 hq4 hp hq hR with
-    ⟨η, hη, h0, h1, h3, h4⟩ | ⟨η, c, a, σ, hη, ha, hσ, h4, h0, h3, h1⟩
-  · -- the substituted symbol is real
-    set P := geomSub Q η
-    have hPN : P.natDegree = 4 := natDegree_geomSub Q hN hη
-    have hcoeff (j : ℕ) : P.coeff j ∈ Set.range Complex.ofRealHom := by
-      refine ⟨(P.coeff j).re, Complex.ext rfl ?_⟩
-      rw [Complex.ofRealHom_eq_coe, Complex.ofReal_im, eq_comm]
-      rcases (by lia : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ 4 < j) with
-        rfl | rfl | rfl | rfl | rfl | hj
-      · rw [coeff_geomSub_zero]
-        exact h0
-      · rw [coeff_geomSub_one Q hη]
-        exact h1
-      · rw [coeff_geomSub_two Q hη]
-        exact hb0
-      · rw [coeff_geomSub_three Q hη]
-        exact h3
-      · rw [coeff_geomSub_four Q hη]
-        exact h4
-      · rw [coeff_eq_zero_of_natDegree_lt (by lia), Complex.zero_im]
-    obtain ⟨Qr, hQr⟩ := (mem_lifts P).1 ((lifts_iff_coeff_lifts P).2 hcoeff)
-    have hQrN : Qr.natDegree = 4 := by
-      rw [← hPN, ← hQr, natDegree_map_eq_of_injective Complex.ofRealHom.injective]
-    have hQr0 : Qr.coeff 0 ≠ 0 := by
-      intro h
-      have := congrArg (fun p => p.coeff 0) hQr
-      simp only [coeff_map, h, map_zero] at this
-      rw [coeff_geomSub_zero] at this
-      exact div_ne_zero hQ0 (pow_ne_zero 2 hη) this.symm
-    have hΛr : bandedLimitSet (Qr.map Complex.ofRealHom) 2 = bandedLimitSet Q 2 := by
-      rw [hQr]
-      exact bandedLimitSet_geomSub Q hN.le hη
-    obtain ⟨mr, Mr, -, -, hsplit⟩ := splits_charpoly_of_isPreconnected Qr hQrN hQr0
-      (hΛr ▸ hreal) (hΛr ▸ hconn)
-    have hcp : (laurentSection (bandedSymbol Q 2) n).charpoly =
-        (laurentSection (bandedSymbol Qr 2) n).charpoly.map Complex.ofRealHom := by
-      rw [← Matrix.charpoly_map, ← laurentSection_bandedSymbol_map, hQr,
-        charpoly_geomSub Q hN.le hη]
-    intro z hz
-    rw [hcp, (hsplit n).2.1.roots_map] at hz
+  refine ⟨m, M, hmM, hΛ, fun n z hz => ?_⟩
+  obtain ⟨P, hPN, hΛP, hcp, ⟨Qr, rfl, hQrN, hQr0⟩ | ⟨h04, h13, h3, h2⟩⟩ :=
+    exists_real_or_hermitian_of_im_eq_zero Q hN hQ0 hreal
+  · obtain ⟨_, _, -, -, hsplit⟩ := splits_charpoly_of_isPreconnected Qr hQrN hQr0
+      (hΛP ▸ hreal) (hΛP ▸ hconn)
+    rw [← hcp, laurentSection_bandedSymbol_map, Matrix.charpoly_map,
+      (hsplit n).2.1.roots_map] at hz
     obtain ⟨x, -, rfl⟩ := Multiset.mem_map.1 hz
     exact Complex.ofReal_im x
-  · have hP0 : (geomSub Q η).coeff 0 = conj ((geomSub Q η).coeff 4) := by
-      rw [coeff_geomSub_zero, coeff_geomSub_four Q hη, h4, h0]
-    have hP2 : conj ((geomSub Q η).coeff 2) = (geomSub Q η).coeff 2 := by
-      rw [coeff_geomSub_two Q hη]
-      exact Complex.conj_eq_iff_im.2 hb0
-    have hP3 : (geomSub Q η).coeff 3 = a := by rw [coeff_geomSub_three Q hη, h3]
-    have hP1 : (geomSub Q η).coeff 1 = σ * a := by rw [coeff_geomSub_one Q hη, h1]
-    rcases hσ with rfl | rfl
-    · -- Hermitian form
-      intro z hz
-      rw [← charpoly_geomSub Q hN.le hη] at hz
-      refine im_roots_of_hermitian (geomSub Q η) (natDegree_geomSub Q hN hη) hP0 ?_ hP2 n z hz
-      rw [hP1, hP3, Complex.conj_ofReal]
-      push_cast
-      ring
-    · -- anti-Hermitian form: impossible
-      exfalso
-      refine false_of_antiHermitian (geomSub Q η) (natDegree_geomSub Q hN hη) hP0 ?_ ?_ ?_ hP2
-        ?_
-      · rw [hP1, hP3]
-        push_cast
-        ring
-      · rw [hP3, Complex.conj_ofReal]
-      · rw [hP3]
-        exact Complex.ofReal_ne_zero.2 ha.ne'
-      · rw [bandedLimitSet_geomSub Q hN.le hη]
-        exact hreal
+  · rw [← hcp] at hz
+    exact im_roots_of_hermitian P hPN h04 (by rw [h13, h3]) h2 n z hz
 
 end RealRooted.Toeplitz
