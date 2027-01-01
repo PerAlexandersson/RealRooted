@@ -30,25 +30,6 @@ structure LagTwoEulerPairCertificate (P : ℕ → ℝ[X]) (n : ℕ) : Prop where
   adjacent : StrictInterl (P n) (P (n + 1))
   auxiliary : StrictInterl (lagTwoEulerCore n (P n)) (P (n + 1))
 
-private theorem simpleNegRooted_linear {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
-    SimpleNegRooted (C u + C v * X) 1 := by
-  have hdegree : (C u + C v * X : ℝ[X]).natDegree = 1 := by
-    compute_degree!
-    exact hv.ne'
-  have hne : (C u + C v * X : ℝ[X]) ≠ 0 := by
-    intro hzero
-    have := congrArg (fun p : ℝ[X] ↦ p.coeff 0) hzero
-    simp_all
-  have hnonneg : HasNonnegCoeffs (C u + C v * X : ℝ[X]) := by
-    exact (hasNonnegCoeffs_C hu.le).add
-      (hasNonnegCoeffs_C_mul hv.le hasNonnegCoeffs_X)
-  exact ⟨hdegree, by
-      rw [HasPosLeadingCoeff, leadingCoeff, hdegree]
-      simpa using hv,
-    hnonneg, by simpa using hu,
-    Splits.of_natDegree_le_one hdegree.le,
-    hasSimpleRoots_of_natDegree_le_one hne hdegree.le⟩
-
 private theorem lagTwoEuler_base
     {P : ℕ → ℝ[X]} {w u v : ℝ}
     (hw : 0 < w) (hu : 0 < u) (hv : 0 < v)
@@ -58,8 +39,9 @@ private theorem lagTwoEuler_base
     rw [hzero]
     simpa using SimpleNegRooted.one.C_mul hw
   have hP1 : SimpleNegRooted (P 1) 1 := by
-    rw [hone]
-    exact simpleNegRooted_linear hu hv
+    rw [hone, show C u + C v * X = C v * (X + C (u / v)) by
+      rw [mul_add, ← C_mul, mul_div_cancel₀ _ hv.ne', add_comm]]
+    exact (SimpleNegRooted.X_add_C (div_pos hu hv)).C_mul hv
   have hadj : StrictInterl (P 0) (P 1) :=
     StrictInterl.of_degree_zero_right_of_degree_one
       hP0.pos.ne_zero hP0.splits hP1.pos.ne_zero hP1.splits

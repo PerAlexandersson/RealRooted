@@ -9,11 +9,14 @@ import RealRooted.ObreschkoffConverse.Converse
 import RealRooted.Linear
 import RealRooted.Mathlib.Algebra.Polynomial.Degree.Operations
 public import RealRooted.Basic.Coefficients
+public import RealRooted.RootLocation.Basic
 
 /-!
 # Linear maps preserving interlacing of negative-rooted pairs
 
-`IsNegativeSimple p`: `p` has positive leading coefficient and simple, strictly negative roots.
+`IsNegativeSimple p`: `p` has positive leading coefficient and simple, strictly negative roots;
+equivalently `IsRealRootedIn (Set.Iio 0) p` with simple roots and positive leading coefficient
+(`isNegativeSimple_iff_isRealRootedIn`).
 A linear map `T : ℝ[X] →ₗ[ℝ] ℝ[X]` that
 * maps negative-simple polynomials to negative-simple polynomials of one higher degree
   (`MapsNegativeSimpleBySucc`), and
@@ -40,6 +43,14 @@ namespace RealRooted
 def IsNegativeSimple (p : ℝ[X]) : Prop :=
   p ≠ 0 ∧ p.Splits ∧ HasSimpleRoots p ∧ HasPosLeadingCoeff p ∧
     ∀ r ∈ p.roots, r < 0
+
+/-- Negative-simplicity in terms of root location: rooted in `(-∞, 0)`, with simple roots and a
+positive leading coefficient. -/
+theorem isNegativeSimple_iff_isRealRootedIn {p : ℝ[X]} :
+    IsNegativeSimple p ↔
+      IsRealRootedIn (Set.Iio 0) p ∧ HasSimpleRoots p ∧ HasPosLeadingCoeff p :=
+  ⟨fun ⟨h0, hs, hsimple, hpos, hneg⟩ => ⟨⟨h0, hs, hneg⟩, hsimple, hpos⟩,
+    fun ⟨⟨h0, hs, hneg⟩, hsimple, hpos⟩ => ⟨h0, hs, hsimple, hpos, hneg⟩⟩
 
 /-- H1: `T` raises every negative-simple input by one degree. -/
 def MapsNegativeSimpleBySucc (T : ℝ[X] →ₗ[ℝ] ℝ[X]) : Prop :=

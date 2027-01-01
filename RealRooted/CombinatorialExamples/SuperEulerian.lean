@@ -7,6 +7,7 @@ public import RealRooted.EulerOperator
 public import RealRooted.EulerOperator.Darboux.NegativeRoots
 import RealRooted.EulerOperator.Pencil
 import RealRooted.EulerOperator.Polar.Pencil
+import RealRooted.EulerianTriangles.LagTwoOperators
 import RealRooted.GammaTransform.Preservation
 import RealRooted.Hadamard.Consequences
 import RealRooted.Interlacing.OuterDifference
@@ -187,54 +188,18 @@ each of its ordered zeros lies strictly to the right of the corresponding zero o
 theorem SimpleNegRooted.thetaPlusOne {g : ℝ[X]} {d : ℕ} (hg : SimpleNegRooted g d) :
     SimpleNegRooted (RealRooted.thetaPlusOne g) d ∧
       ∀ i : Fin d, orderedRoot g d i < orderedRoot (RealRooted.thetaPlusOne g) d i := by
-  have hg0 : g ≠ 0 := hg.pos.ne_zero
-  have hpf : IsPFPolynomial g := IsPFPolynomial.of_realRooted_nonneg hg.nonneg hg.splits
-  have hpfΘ : IsPFPolynomial (RealRooted.thetaPlusOne g) := thetaPlusOne_preserves_pf hpf
-  have hint := strictInterl_self_thetaPlusOne_of_nonneg hg0 hg.splits hg.nonneg
-  have hno : ∀ r, g.IsRoot r → ¬ (RealRooted.thetaPlusOne g).IsRoot r := by
-    intro r hr hΘ
-    have hrneg : r < 0 := hg.isRoot_neg hr
-    have heval : (RealRooted.thetaPlusOne g).eval r = r * g.derivative.eval r := by
-      simp [RealRooted.thetaPlusOne, theta, hr.eq_zero]
-    rw [IsRoot, heval] at hΘ
-    exact hg.simple.eval_derivative_ne_zero hr ((mul_eq_zero.mp hΘ).resolve_left hrneg.ne)
-  have hdeg : (RealRooted.thetaPlusOne g).natDegree = d :=
-    (natDegree_thetaPlusOne_of_ne_zero hg0).trans hg.natDegree_eq
-  have hΘ0 : (RealRooted.thetaPlusOne g).coeff 0 ≠ 0 := by
-    simpa [coeff_thetaPlusOne] using hg.coeff_zero_pos.ne'
-  refine ⟨⟨hdeg, hpfΘ.hasNonnegCoeffs.pos_leadingCoeff fun h => hΘ0 (by simp [h]),
-    hpfΘ.hasNonnegCoeffs, ?_, hint.2.1.2,
-    (hint.hasSimpleRoots_of_no_common_root fun r hr => hno r hr.1 hr.2).2⟩,
-    orderedRoot_lt_of_strictInterl hint hg.natDegree_eq hdeg hno⟩
-  simpa [coeff_thetaPlusOne] using hg.coeff_zero_pos
+  obtain ⟨h, hint, hno⟩ := hg.strictInterl_thetaPlusOne
+  exact ⟨h, orderedRoot_lt_of_strictInterl hint hg.natDegree_eq h.natDegree_eq hno⟩
 
 /-- **Root movement for `N - θ`.**  If `g` has simple negative zeros and degree `d < N`, so does
 `(N - θ) g`, and each of its ordered zeros lies strictly to the left of the corresponding zero
 of `g`. -/
-theorem SimpleNegRooted.polarTheta {g : ℝ[X]} {d N : ℕ} (hd : 0 < d) (hN : d < N)
+theorem SimpleNegRooted.polarTheta {g : ℝ[X]} {d N : ℕ} (hN : d < N)
     (hg : SimpleNegRooted g d) :
     SimpleNegRooted (RealRooted.polarTheta N g) d ∧
       ∀ i : Fin d, orderedRoot (RealRooted.polarTheta N g) d i < orderedRoot g d i := by
-  have hpf : IsPFPolynomial g := IsPFPolynomial.of_realRooted_nonneg hg.nonneg hg.splits
-  have hdegle : g.natDegree ≤ N := by rw [hg.natDegree_eq]; lia
-  have hint : StrictInterl (RealRooted.polarTheta N g) g := strictInterl_polarTheta_self hpf hdegle
-    ((by lia : 1 ≤ N).trans (le_natDegree_of_ne_zero (p := reciprocalShift N g) (n := N)
-      (by simpa using hg.coeff_zero_pos.ne')))
-  have hno : ∀ r, (RealRooted.polarTheta N g).IsRoot r → ¬ g.IsRoot r := fun r hΘ hr =>
-    hg.simple.eval_derivative_ne_zero hr (Or.resolve_left
-      (by simpa [RealRooted.polarTheta, theta, hr.eq_zero] using hΘ) (hg.isRoot_neg hr).ne)
-  have hdeg : (RealRooted.polarTheta N g).natDegree = d := by
-    have h1 := le_natDegree_of_ne_zero (p := RealRooted.polarTheta N g) (n := d) (by
-      rw [coeff_polarTheta]
-      exact mul_ne_zero (sub_ne_zero.mpr (by exact_mod_cast hN.ne')) (hg.natDegree_eq ▸ hg.pos.ne'))
-    have h2 := hg.natDegree_eq ▸ hint.natDegree_eq_or_eq_succ
-    lia
-  have hP0 : 0 < (RealRooted.polarTheta N g).coeff 0 := by
-    simpa [coeff_polarTheta] using mul_pos (by exact_mod_cast (by lia : 0 < N)) hg.coeff_zero_pos
-  have hnn := (polarTheta_preserves_pf hpf hdegle).hasNonnegCoeffs
-  exact ⟨⟨hdeg, hnn.pos_leadingCoeff fun h => hP0.ne' (by simp [h]), hnn, hP0, hint.1.2,
-    (hint.hasSimpleRoots_of_no_common_root fun r hr => hno r hr.1 hr.2).1⟩,
-    orderedRoot_lt_of_strictInterl hint hdeg hg.natDegree_eq hno⟩
+  obtain ⟨h, hint, hno⟩ := hg.strictInterl_polarTheta hN
+  exact ⟨h, orderedRoot_lt_of_strictInterl hint h.natDegree_eq hg.natDegree_eq hno⟩
 
 /-- The `k`-fold iterate of `θ + 1` keeps simple negative zeros and moves every ordered zero to
 the right. -/
@@ -259,7 +224,7 @@ theorem SimpleNegRooted.orderedRoot_lt_iterateThetaPlusOne {E : ℝ[X]} {d : ℕ
 
 /-- The `k`-fold iterate of `N - θ` keeps simple negative zeros and moves every ordered zero to
 the left. -/
-theorem SimpleNegRooted.iteratePolarTheta {E : ℝ[X]} {d N : ℕ} (hd : 0 < d) (hN : d < N)
+theorem SimpleNegRooted.iteratePolarTheta {E : ℝ[X]} {d N : ℕ} (hN : d < N)
     (hE : SimpleNegRooted E d) (k : ℕ) :
     SimpleNegRooted ((RealRooted.polarTheta N)^[k] E) d ∧
       ∀ i : Fin d, orderedRoot ((RealRooted.polarTheta N)^[k] E) d i ≤ orderedRoot E d i := by
@@ -268,15 +233,15 @@ theorem SimpleNegRooted.iteratePolarTheta {E : ℝ[X]} {d N : ℕ} (hd : 0 < d) 
   | succ k ih =>
       rw [Function.iterate_succ_apply']
       obtain ⟨h1, h2⟩ := ih
-      exact ⟨(h1.polarTheta hd hN).1, fun i => ((h1.polarTheta hd hN).2 i).le.trans (h2 i)⟩
+      exact ⟨(h1.polarTheta hN).1, fun i => ((h1.polarTheta hN).2 i).le.trans (h2 i)⟩
 
 /-- The `(k+1)`-fold iterate of `N - θ` moves every ordered zero strictly to the left. -/
-theorem SimpleNegRooted.orderedRoot_iteratePolarTheta_lt {E : ℝ[X]} {d N : ℕ} (hd : 0 < d)
-    (hN : d < N) (hE : SimpleNegRooted E d) (k : ℕ) (i : Fin d) :
+theorem SimpleNegRooted.orderedRoot_iteratePolarTheta_lt {E : ℝ[X]} {d N : ℕ} (hN : d < N)
+    (hE : SimpleNegRooted E d) (k : ℕ) (i : Fin d) :
     orderedRoot ((RealRooted.polarTheta N)^[k + 1] E) d i < orderedRoot E d i := by
   rw [Function.iterate_succ_apply']
-  obtain ⟨h1, h2⟩ := hE.iteratePolarTheta hd hN k
-  exact lt_of_lt_of_le ((h1.polarTheta hd hN).2 i) (h2 i)
+  obtain ⟨h1, h2⟩ := hE.iteratePolarTheta hN k
+  exact lt_of_lt_of_le ((h1.polarTheta hN).2 i) (h2 i)
 
 /-- Ordered-root chain criterion for the absence of common zeros: if the ordered zeros of `V`,
 `E`, `U` satisfy `v_i < e_i < u_i` and `u_i ≤ v_{i+1}`, then `E` and `U` have no common zero. -/
@@ -872,14 +837,14 @@ private lemma strictInterl_superEulerian_step {l m : ℕ}
   have hE0 : superEulerian (l + 1) (m + 1) ≠ 0 := superEulerian_succ_ne_zero _ m
   refine ⟨(interl_superEulerian_succ (Nat.succ_ne_zero l) (m + 1)).toStrictInterl_of_ne hE0
     (superEulerian_succ_ne_zero _ (m + 1)), ?_⟩
-  rcases Nat.eq_zero_or_pos m with rfl | hm
+  rcases Nat.eq_zero_or_pos m with rfl | -
   · intro r hr
     simp [superEulerian_one] at hr
   set E := superEulerian (l + 1) (m + 1) with hEdef
   set U := iterateThetaPlusOne (l + 1) E with hUdef
   set V := (polarTheta (m + 1))^[l + 1] E with hVdef
   have hU : SimpleNegRooted U m := (hE.iterateThetaPlusOne (l + 1)).1
-  have hV : SimpleNegRooted V m := (hE.iteratePolarTheta hm (Nat.lt_succ_self m) (l + 1)).1
+  have hV : SimpleNegRooted V m := (hE.iteratePolarTheta (Nat.lt_succ_self m) (l + 1)).1
   have hEU : StrictInterl E U :=
     (interl_superEulerian_iterateThetaPlusOne l m).toStrictInterl_of_ne hE0 hU.pos.ne_zero
   have hVU : StrictInterl V U :=
@@ -892,7 +857,7 @@ private lemma strictInterl_superEulerian_step {l m : ℕ}
   have hno : ∀ r, E.IsRoot r → ¬ U.IsRoot r :=
     not_isRoot_of_orderedRoot_chain hE0 hU.pos.ne_zero hEcard hUcard
       (hE.orderedRoot_lt_iterateThetaPlusOne l)
-      (hE.orderedRoot_iteratePolarTheta_lt hm (Nat.lt_succ_self m) l)
+      (hE.orderedRoot_iteratePolarTheta_lt (Nat.lt_succ_self m) l)
       ((strictInterl_iff_orderedRoot_bounds hV.pos.ne_zero hV.splits hU.pos.ne_zero hU.splits
         hV.natDegree_eq hU.natDegree_eq).mp hVU).2
   have hrs : reciprocalShift (m + 1) U = X * V :=

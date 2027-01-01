@@ -145,76 +145,53 @@ theorem HasNonnegCoeffs.lagTwoEulerCore_nonneg {d : ℕ} {p : ℝ[X]}
   (hp.thetaPlusOne).polarTheta
     ((natDegree_thetaPlusOne_le p).trans (hpdeg.trans (Nat.le_succ d)))
 
-private theorem simpleNegRooted_thetaPlusOne {d : ℕ} {p : ℝ[X]}
+/-- `θ + 1` keeps simple negative roots in the same degree, and its input strictly interlaces
+the image, with no common root.  This is the case `σ = 1` of `SimpleNegRooted.eulerShift`. -/
+theorem SimpleNegRooted.strictInterl_thetaPlusOne {d : ℕ} {p : ℝ[X]}
     (hp : SimpleNegRooted p d) :
-    SimpleNegRooted (thetaPlusOne p) d := by
-  have hthetaPF : IsPFPolynomial (thetaPlusOne p) :=
-    thetaPlusOne_preserves_pf (IsPFPolynomial.of_realRooted_nonneg hp.nonneg hp.splits)
-  have hdegree : (thetaPlusOne p).natDegree = d :=
-    natDegree_eq_of_le_of_coeff_ne_zero ((natDegree_thetaPlusOne_le p).trans_eq hp.natDegree_eq) (by
-      rw [coeff_thetaPlusOne, ← hp.natDegree_eq, coeff_natDegree]
-      exact mul_ne_zero (by positivity) (leadingCoeff_ne_zero.mpr hp.pos.ne_zero))
-  have hXpSimple : HasSimpleRoots (X * p) :=
-    hp.simple.X_mul fun hroot => hp.coeff_zero_pos.ne' (by
-      rwa [Polynomial.IsRoot.def, ← coeff_zero_eq_eval_zero] at hroot)
-  have hder : StrictInterl (thetaPlusOne p) (X * p) := by
-    rw [thetaPlusOne_eq_derivative_X_mul]
-    apply (derivative_interlaces_of_natDegree_ne_zero
-      (Splits.X.mul hp.splits) ?_).toStrictInterl
-    rw [natDegree_mul X_ne_zero hp.pos.ne_zero, natDegree_X, hp.natDegree_eq]
-    lia
-  have hsimple : HasSimpleRoots (thetaPlusOne p) :=
-    (hder.hasSimpleRoots_of_no_common_root fun r hr => by
-      have hne := hXpSimple.eval_derivative_ne_zero hr.2
-      rw [← thetaPlusOne_eq_derivative_X_mul] at hne
-      exact hne hr.1.eq_zero).1
-  refine ⟨hdegree,
-    hthetaPF.hasNonnegCoeffs.pos_leadingCoeff hsimple.ne_zero,
-    hthetaPF.hasNonnegCoeffs, ?_, hder.1.2, hsimple⟩
-  simpa [coeff_thetaPlusOne] using hp.coeff_zero_pos
+    SimpleNegRooted (thetaPlusOne p) d ∧ StrictInterl p (thetaPlusOne p) ∧
+      ∀ r, p.IsRoot r → ¬ (thetaPlusOne p).IsRoot r := by
+  rw [show thetaPlusOne p = RealRooted.eulerShift 1 p by
+    simp [thetaPlusOne, theta, RealRooted.eulerShift, add_comm]]
+  exact hp.eulerShift one_pos
 
-private theorem simpleNegRooted_polarTheta_succ {d : ℕ} {p : ℝ[X]}
-    (hd : 0 < d) (hp : SimpleNegRooted p d) :
-    SimpleNegRooted (polarTheta (d + 1) p) d := by
-  have hpf := IsPFPolynomial.of_realRooted_nonneg hp.nonneg hp.splits
-  have hpolarPF : IsPFPolynomial (polarTheta (d + 1) p) :=
-    polarTheta_preserves_pf hpf (by rw [hp.natDegree_eq]; lia)
-  have hinter : StrictInterl (polarTheta (d + 1) p) p :=
-    strictInterl_polarTheta_self hpf (by rw [hp.natDegree_eq]; lia)
-      ((by lia : 1 ≤ d + 1).trans
-        (le_natDegree_of_ne_zero (n := d + 1) (by simpa using hp.coeff_zero_pos.ne')))
-  have hno : ∀ r, ¬ ((polarTheta (d + 1) p).IsRoot r ∧ p.IsRoot r) := by
-    rintro r ⟨h1, h2⟩
-    have h3 := h1.eq_zero
-    simp [polarTheta, theta, h2.eq_zero] at h3
-    exact hp.simple.eval_derivative_ne_zero h2 (h3.resolve_left (hp.isRoot_neg h2).ne)
-  have hsimple : HasSimpleRoots (polarTheta (d + 1) p) :=
-    (hinter.hasSimpleRoots_of_no_common_root hno).1
-  have htop : p.coeff d ≠ 0 := by
-    have := leadingCoeff_ne_zero.mpr hp.pos.ne_zero
-    rwa [leadingCoeff, hp.natDegree_eq] at this
-  refine ⟨?_, hpolarPF.hasNonnegCoeffs.pos_leadingCoeff hsimple.ne_zero,
-    hpolarPF.hasNonnegCoeffs, ?_, hinter.1.2, hsimple⟩
-  · apply natDegree_eq_of_le_of_coeff_ne_zero
-    · rw [natDegree_le_iff_coeff_eq_zero]
-      intro k hk
-      rw [coeff_polarTheta, coeff_eq_zero_of_natDegree_lt (hp.natDegree_eq ▸ hk), mul_zero]
-    · rw [coeff_polarTheta]
-      exact mul_ne_zero (by simp) htop
-  · rw [coeff_polarTheta]
-    simpa using mul_pos (show (0 : ℝ) < d + 1 by positivity) hp.coeff_zero_pos
+/-- For `d < N`, `N - θ` keeps simple negative roots in degree `d`, and the image strictly
+interlaces the input, with no common root. -/
+theorem SimpleNegRooted.strictInterl_polarTheta {d N : ℕ} {p : ℝ[X]} (hN : d < N)
+    (hp : SimpleNegRooted p d) :
+    SimpleNegRooted (polarTheta N p) d ∧ StrictInterl (polarTheta N p) p ∧
+      ∀ r, (polarTheta N p).IsRoot r → ¬ p.IsRoot r := by
+  have hpf : IsPFPolynomial p := IsPFPolynomial.of_realRooted_nonneg hp.nonneg hp.splits
+  have hdegle : p.natDegree ≤ N := by rw [hp.natDegree_eq]; lia
+  have hint : StrictInterl (polarTheta N p) p := strictInterl_polarTheta_self hpf hdegle
+    ((by lia : 1 ≤ N).trans (le_natDegree_of_ne_zero (p := reciprocalShift N p) (n := N)
+      (by simpa using hp.coeff_zero_pos.ne')))
+  have hno : ∀ r, (polarTheta N p).IsRoot r → ¬ p.IsRoot r := fun r hΘ hr =>
+    hp.simple.eval_derivative_ne_zero hr (Or.resolve_left
+      (by simpa [polarTheta, theta, hr.eq_zero] using hΘ) (hp.isRoot_neg hr).ne)
+  have hdeg : (polarTheta N p).natDegree = d := by
+    have h1 := le_natDegree_of_ne_zero (p := polarTheta N p) (n := d) (by
+      rw [coeff_polarTheta]
+      exact mul_ne_zero (sub_ne_zero.mpr (by exact_mod_cast hN.ne')) (hp.natDegree_eq ▸ hp.pos.ne'))
+    have h2 := hp.natDegree_eq ▸ hint.natDegree_eq_or_eq_succ
+    lia
+  have hP0 : 0 < (polarTheta N p).coeff 0 := by
+    simpa [coeff_polarTheta] using mul_pos (by exact_mod_cast (by lia : 0 < N)) hp.coeff_zero_pos
+  have hnn := (polarTheta_preserves_pf hpf hdegle).hasNonnegCoeffs
+  exact ⟨⟨hdeg, hnn.pos_leadingCoeff fun h => hP0.ne' (by simp [h]), hnn, hP0, hint.1.2,
+    (hint.hasSimpleRoots_of_no_common_root fun r hr => hno r hr.1 hr.2).1⟩, hint, hno⟩
 
 /-- The auxiliary operator preserves simple negative roots. -/
 protected theorem SimpleNegRooted.lagTwoEulerCore {d : ℕ} {p : ℝ[X]}
     (hp : SimpleNegRooted p d) :
     SimpleNegRooted (lagTwoEulerCore d p) d := by
-  have htheta := simpleNegRooted_thetaPlusOne hp
+  have htheta := hp.strictInterl_thetaPlusOne.1
   cases d with
   | zero =>
       have hder : (thetaPlusOne p).derivative = 0 := derivative_eq_zero.mpr htheta.natDegree_eq
       simpa [RealRooted.lagTwoEulerCore, polarTheta, theta, hder] using htheta
   | succ d =>
-      exact simpleNegRooted_polarTheta_succ (by lia) htheta
+      exact (htheta.strictInterl_polarTheta (Nat.lt_add_one _)).1
 
 /-- Applying the auxiliary operators at adjacent degrees preserves a strict
 pair of simple negative-rooted polynomials. -/
@@ -222,8 +199,8 @@ theorem StrictInterl.lagTwoEulerCore_adjacent {d : ℕ} {p q : ℝ[X]}
     (hp : SimpleNegRooted p d) (hq : SimpleNegRooted q (d + 1))
     (hpq : StrictInterl p q) :
     StrictInterl (lagTwoEulerCore d p) (lagTwoEulerCore (d + 1) q) := by
-  have hpTheta := simpleNegRooted_thetaPlusOne hp
-  have hqTheta := simpleNegRooted_thetaPlusOne hq
+  have hpTheta := hp.strictInterl_thetaPlusOne.1
+  have hqTheta := hq.strictInterl_thetaPlusOne.1
   exact strictInterl_polarTheta_adjacent
     (thetaPlusOne_preserves_pf (.of_realRooted_nonneg hp.nonneg hp.splits))
     (thetaPlusOne_preserves_pf (.of_realRooted_nonneg hq.nonneg hq.splits))
@@ -406,8 +383,8 @@ theorem SimpleNegRooted.lagTwoEulerCore_strictInterl_step
     let D := d + 1
     have hD : 0 < D := Nat.succ_pos d
     have hq := hp.lagTwoEulerCore
-    have ht := simpleNegRooted_thetaPlusOne hp
-    have hp' := simpleNegRooted_polarTheta_succ hD hp
+    have ht := hp.strictInterl_thetaPlusOne.1
+    have hp' := (hp.strictInterl_polarTheta (Nat.lt_add_one D)).1
     obtain ⟨hh, hhq⟩ := lagTwoEulerBridge_package hD hp
     have hR : StrictInterl (RealRooted.lagTwoEulerCore D p) (thetaPlusOne p) := by
       apply strictInterl_polarTheta_self (IsPFPolynomial.of_realRooted_nonneg ht.nonneg ht.splits)

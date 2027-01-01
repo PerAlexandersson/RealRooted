@@ -3,6 +3,7 @@ module
 public import RealRooted.Applications.BipartiteClusteringLimit
 public import Mathlib.Analysis.Asymptotics.Defs
 import Mathlib.Algebra.Polynomial.Bivariate
+import RealRooted.Applications.BipartiteClusteringHermite
 
 /-!
 # The `O(m^{-d-1})` root expansion for bipartite block models
