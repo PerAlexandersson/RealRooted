@@ -336,14 +336,9 @@ theorem bivariateFactorialFunctional_pow_eq_zero {B : ℝ[X][X]}
     bivariateFactorialFunctional m n (B ^ k) = 0 := by
   have hB' : PowerSeries.constantCoeff (B : PowerSeries ℝ[X]) = 0 := by
     rwa [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_coe]
-  have hc : PowerSeries.coeff n
-      (PowerSeries.exp ℝ[X] * ((B ^ k : ℝ[X][X]) : PowerSeries ℝ[X])) = 0 := by
-    rw [Polynomial.coe_pow, PowerSeries.coeff_mul]
-    apply Finset.sum_eq_zero
-    intro j hj
-    have hjn : j.2 ≤ n := by have := Finset.mem_antidiagonal.mp hj; lia
-    rw [PowerSeries.coeff_pow_eq_zero_of_lt _ hB' (hjn.trans_lt hnk), mul_zero]
-  rw [bivariateFactorialFunctional_eq_factorial_coeff, hc, map_zero, mul_zero]
+  rw [bivariateFactorialFunctional_eq_factorial_coeff, Polynomial.coe_pow,
+    PowerSeries.X_pow_dvd_iff.mp ((pow_dvd_pow_of_dvd (PowerSeries.X_dvd_iff.mpr hB') k).mul_left _)
+      n hnk, map_zero, mul_zero]
 
 /-- The EGF coefficient formula holds for every block count; the finite cut-off
 is justified by the hypothesis that pieces use right vertices. -/

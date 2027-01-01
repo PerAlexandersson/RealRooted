@@ -64,15 +64,9 @@ theorem card_support_eq_degree_of_le_one
     {sigma : Type*} (d : sigma →₀ ℕ) (hd : ∀ i, d i ≤ 1) :
     d.support.card = d.degree := by
   classical
-  rw [Finsupp.degree_apply]
-  calc
-    d.support.card = ∑ i ∈ d.support, 1 := by simp
-    _ = ∑ i ∈ d.support, d i := by
-      apply Finset.sum_congr rfl
-      intro i hi
-      have hpos : 0 < d i := Finsupp.mem_support_iff.mp hi |>.bot_lt
-      have hone : d i = 1 := Nat.le_antisymm (hd i) hpos
-      simp [hone]
+  rw [Finsupp.degree_apply, Finset.card_eq_sum_ones]
+  exact Finset.sum_congr rfl fun i hi ↦
+    (Nat.le_antisymm (hd i) (Finsupp.mem_support_iff.mp hi).bot_lt).symm
 
 @[simp]
 theorem degree_degreeOneExponentEquivFinset_symm

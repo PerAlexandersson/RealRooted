@@ -56,13 +56,10 @@ theorem coe_exp_smul_log_monicTriangularRestriction_apply
     (t : ℝ) (p : degreeLT ℝ (N + 1)) :
     (IsNilpotent.exp (t • IsNilpotent.log (monicTriangularRestriction N T hT)) p : ℝ[X]) =
       finiteEndomorphismPower N t T p := by
-  have hpow : (t • IsNilpotent.log (monicTriangularRestriction N T hT)) ^ (N + 1) = 0 := by
-    rw [_root_.smul_pow, log_monicTriangularRestriction_pow_eq_zero, smul_zero]
-  rw [IsNilpotent.exp_eq_sum hpow, finiteEndomorphismPower_apply]
-  simp only [LinearMap.sum_apply, LinearMap.smul_apply, _root_.smul_pow,
-    ← Rat.cast_smul_eq_qsmul ℝ, Submodule.coe_sum, Submodule.coe_smul,
-    coe_log_monicTriangularRestriction_pow_apply, Rat.cast_inv, Rat.cast_natCast,
-    smul_smul, smul_eq_C_mul, div_eq_mul_inv, mul_comm]
+  rw [IsNilpotent.exp_eq_sum (k := N + 1) ?_, finiteEndomorphismPower_apply]
+  · simp [_root_.smul_pow, ← Rat.cast_smul_eq_qsmul ℝ, coe_log_monicTriangularRestriction_pow_apply,
+      smul_smul, smul_eq_C_mul, div_eq_mul_inv, mul_comm]
+  · rw [_root_.smul_pow, log_monicTriangularRestriction_pow_eq_zero, smul_zero]
 
 /-- Every finite real power of a monic triangular map preserves the finite degree space. -/
 theorem finiteEndomorphismPower_mem_degreeLT

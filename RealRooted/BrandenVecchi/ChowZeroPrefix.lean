@@ -103,13 +103,8 @@ theorem chowPolynomial_scaledZeroPrefix_eq_zero_of_lt
   let A : LowerTriangularMatrix ℝ := toeplitz (scaledZeroPrefix C N a)
   change chowPolynomial A n = 0
   rw [chowPolynomial_eq]
-  apply Finset.sum_eq_zero
-  intro k hk
-  have hentry : A n k = 0 := by
-    dsimp [A]
-    exact toeplitz_scaledZeroPrefix_eq_zero_of_row_lt C N a hn k
-  rw [hentry]
-  simp
+  refine Finset.sum_eq_zero fun k _ => ?_
+  simp [show A n k = 0 from toeplitz_scaledZeroPrefix_eq_zero_of_row_lt C N a hn k]
 
 /-- At the prefix rank, the Chow polynomial is exactly the first shifted
 coefficient. -/

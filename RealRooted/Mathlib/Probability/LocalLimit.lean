@@ -442,15 +442,12 @@ private lemma bernoulli_mul_le_of_pow_mul_le {A m c e : ℝ} {k : ℕ}
     (hm : 0 < m) (hc : 0 ≤ c) (he : 0 ≤ e) (hgap : m * (1 + e) ≤ A)
     (hpow : A ^ k * c ≤ m ^ (k + 1)) : (1 + k * e) * c ≤ m := by
   have hr : 1 + e ≤ A / m := (le_div_iff₀ hm).mpr (by nlinarith only [hgap])
-  have hp : (A / m) ^ k * c ≤ m := by
-    rw [div_pow, div_mul_eq_mul_div, div_le_iff₀ (pow_pos hm k)]
-    simpa only [pow_succ, mul_comm] using hpow
   calc
-    _ ≤ (1 + e) ^ k * c :=
-      mul_le_mul_of_nonneg_right (one_add_mul_le_pow (by linarith) k) hc
-    _ ≤ (A / m) ^ k * c :=
-      mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by linarith) hr k) hc
-    _ ≤ m := hp
+    _ ≤ (1 + e) ^ k * c := mul_le_mul_of_nonneg_right (one_add_mul_le_pow (by linarith) k) hc
+    _ ≤ (A / m) ^ k * c := by gcongr
+    _ ≤ m := by
+      rw [div_pow, div_mul_eq_mul_div, div_le_iff₀ (pow_pos hm k)]
+      simpa only [pow_succ, mul_comm] using hpow
 
 private theorem upper_det {b : ℤ → ℝ} {μ σ η c ε : ℝ} (hnn : ∀ j, 0 ≤ b j)
     (hlc : ∀ j, b (j - 1) * b (j + 1) ≤ b j ^ 2)

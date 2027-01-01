@@ -166,13 +166,10 @@ theorem basisTransform_touchard_linear_mul_quadratic (a b w : ℝ) :
       X ^ 3 + C (3 + a + 2 * b) * X ^ 2 +
         C (1 + a + 2 * b + b ^ 2 + w + 2 * a * b) * X +
           C (a * (b ^ 2 + w)) := by
-  rw [basisTransform_touchard_mul_X_add_C, Polynomial.basisTransform_add]
-  rw [show (X + C b) ^ 2 = (X + C b) * (X + C b) by ring, basisTransform_touchard_mul_X_add_C]
-  rw [basisTransform_touchard_X_add_C]
-  simp only [Polynomial.basisTransform_C, touchard_zero, mul_one,
-    derivative_add, derivative_X, derivative_C, add_zero]
-  norm_num [map_add, map_mul, map_pow]
-  simp only [map_ofNat]
+  rw [basisTransform_touchard_mul_X_add_C, Polynomial.basisTransform_add, pow_two (X + C b),
+    basisTransform_touchard_mul_X_add_C, basisTransform_touchard_X_add_C]
+  simp only [derivative_X, derivative_C, add_zero, mul_one, basisTransform_C,
+    touchard_zero, derivative_mul, one_mul, map_add, map_mul, map_one, map_pow, map_ofNat]
   ring
 
 /-- A monic cubic with coefficients `A,B,C` is PF exactly when the coefficients and cubic

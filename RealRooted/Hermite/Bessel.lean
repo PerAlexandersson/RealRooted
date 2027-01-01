@@ -91,16 +91,11 @@ real polynomial to a real-rooted polynomial, as a finite Bessel operator.
 The original approximation proof was found by Aristotle (Harmonic). -/
 theorem besselDifferentialTransform_splits {p : ℝ[X]} (hp : p.Splits) :
     (besselDifferentialTransform p).Splits := by
-  have heq : besselDifferentialTransform p = besselOperator 1 0 p := by
-    ext j
-    rw [besselDifferentialTransform, finsetSum_coeff, coeff_besselOperator]
-    simp only [coeff_C_mul, coeff_iterate_derivative, nsmul_eq_mul, add_zero,
-      pow_two, mul_assoc]
-    apply Finset.sum_subset (range_subset_range.mpr (by lia))
-    intro k _ hk
-    simp only [mem_range] at hk
-    rw [coeff_eq_zero_of_natDegree_lt (by lia), mul_zero, mul_zero]
-  rw [heq]
-  exact besselOperator_splits (by norm_num) 0 hp
+  convert besselOperator_splits (lambda := 1) (by norm_num) 0 hp using 2
+  ext j
+  rw [besselDifferentialTransform, finsetSum_coeff, coeff_besselOperator]
+  simp only [coeff_C_mul, coeff_iterate_derivative, nsmul_eq_mul, add_zero, pow_two, mul_assoc]
+  refine Finset.sum_subset (range_subset_range.mpr (by lia)) fun k _ hk ↦ ?_
+  rw [coeff_eq_zero_of_natDegree_lt (by rw [mem_range, not_lt] at hk; lia), mul_zero, mul_zero]
 
 end RealRooted.HermitePoulain

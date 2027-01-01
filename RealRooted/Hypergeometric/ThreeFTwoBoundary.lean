@@ -24,15 +24,10 @@ namespace RealRooted.Hypergeometric
 theorem branchedWeight_diag_pos {a c b d : ℝ}
     (ha : 0 < a) (hc : 0 < c) (hb : 0 < b) (hd : 0 < d) (i : ℕ) :
     0 < branchedWeight a c b d (3 * i + 2) := by
-  obtain ⟨m, he | ho⟩ := Nat.even_or_odd' i
-  · subst i
-    cases m with
-    | zero => simpa [branchedWeight] using div_pos (mul_pos ha hc) (mul_pos hb hd)
-    | succ m =>
-        norm_num [branchedWeight, Nat.mul_add, Nat.add_div, Nat.add_mod, ← Nat.mul_assoc]
-        positivity
-  · subst i
-    norm_num [branchedWeight, Nat.mul_add, Nat.add_div, Nat.add_mod, ← Nat.mul_assoc]
+  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' i
+  · cases m <;> norm_num [branchedWeight, Nat.mul_add, Nat.add_div, Nat.add_mod,
+      ← Nat.mul_assoc] <;> positivity
+  · norm_num [branchedWeight, Nat.mul_add, Nat.add_div, Nat.add_mod, ← Nat.mul_assoc]
     positivity
 
 /-- Every weight from index nine onward is positive throughout the weak range. -/

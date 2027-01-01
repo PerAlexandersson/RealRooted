@@ -35,14 +35,11 @@ private theorem choose_product_div (d j k : ℕ) :
     (Nat.choose (d + j) (j + k) : ℝ) * Nat.choose (d + j) k =
       (Nat.choose (d + j) j : ℝ) * narayanaTransformCoeff j d k := by
   have h := Nat.choose_mul (n := d + j) (by lia : j ≤ j + k)
-  rw [Nat.add_sub_cancel, Nat.add_sub_cancel_left,
-    Nat.choose_symm_of_eq_add (show j + k = j + k from rfl)] at h
-  have hden : (Nat.choose (j + k) k : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.choose_ne_zero (by lia : k ≤ j + k)
-  have hreal : (Nat.choose (d + j) (j + k) : ℝ) * Nat.choose (j + k) k =
-      (Nat.choose (d + j) j : ℝ) * Nat.choose d k := by exact_mod_cast h
-  rw [narayanaTransformCoeff, ← mul_div_assoc]
-  apply (eq_div_iff hden).2
+  rw [Nat.add_sub_cancel, Nat.add_sub_cancel_left, Nat.choose_symm_add] at h
+  have hreal := congrArg (Nat.cast : ℕ → ℝ) h
+  push_cast at hreal
+  rw [narayanaTransformCoeff, ← mul_div_assoc,
+    eq_div_iff (mod_cast Nat.choose_ne_zero (by lia : k ≤ j + k))]
   linear_combination (Nat.choose (d + j) k : ℝ) * hreal
 
 /-- The `j`th binomial section is a monomial times a generalized Narayana

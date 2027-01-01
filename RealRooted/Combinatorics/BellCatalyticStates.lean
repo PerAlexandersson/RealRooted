@@ -122,16 +122,9 @@ interpreted by truncated natural-number subtraction. -/
 theorem bellPascalState_succ (j k i : ℕ) :
     bellPascalState j k (i + 1) =
       bellPascalState j k i + bellPascalState j (k - 1) i := by
-  rw [bellPascalState, bellPascalState, bellPascalState]
-  simp only [map_natCast]
-  rw [sum_choose_succ_mul (R := ℝ[X])
-    (fun r _ => thresholdBell j (k - r)) i]
-  congr 1
-  apply sum_congr rfl
-  intro r _
-  congr 2
-  simp only [Nat.sub_sub]
-  rw [Nat.add_comm]
+  simp only [bellPascalState, map_natCast]
+  rw [sum_choose_succ_mul (R := ℝ[X]) (fun r _ => thresholdBell j (k - r)) i]
+  simp only [Nat.sub_sub, Nat.add_comm 1]
 
 /-- Active/remainder interlacing implies the associated catalytic endpoint comparison. -/
 theorem bellCatalyticEndpoints_interl_of_active_remainder

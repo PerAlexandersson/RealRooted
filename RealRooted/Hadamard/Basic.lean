@@ -235,14 +235,9 @@ theorem choose_three_mul_normalized_coeff_eq_descFactorial_coeff
     (Nat.choose 3 k : ℝ) * (p.coeff k / (Nat.choose n k : ℝ)) =
       ((6 : ℝ) / Nat.factorial n) *
         (((n - k).descFactorial (n - 3) : ℝ) * p.coeff k) := by
-  calc
-    (Nat.choose 3 k : ℝ) * (p.coeff k / (Nat.choose n k : ℝ)) =
-        ((Nat.choose 3 k : ℝ) / (Nat.choose n k : ℝ)) * p.coeff k := by ring
-    _ = ((6 : ℝ) * ((n - k).descFactorial (n - 3) : ℝ) / Nat.factorial n) *
-        p.coeff k := by
-      rw [choose_three_div_choose_eq_six_mul_descFactorial_div_factorial hn hk]
-    _ = ((6 : ℝ) / Nat.factorial n) *
-        (((n - k).descFactorial (n - 3) : ℝ) * p.coeff k) := by ring
+  rw [mul_div_assoc', mul_div_right_comm,
+    choose_three_div_choose_eq_six_mul_descFactorial_div_factorial hn hk]
+  ring
 
 /-- Coefficient form of the level-`n` degree-three Jensen section, written with
 the descending-factorial coefficient that appears after reflecting and

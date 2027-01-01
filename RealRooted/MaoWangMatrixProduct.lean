@@ -61,15 +61,8 @@ theorem basisTransform_rowPolynomial
     (P : ℕ → ℝ[X]) (M : LowerTriangularMatrix ℝ) (i : ℕ) :
     basisTransform P (rowPolynomial M i) =
       ∑ k ∈ Finset.range (i + 1), C (M i k) * P k := by
-  classical
-  unfold rowPolynomial
-  let s := Finset.range (i + 1)
-  change basisTransform P (∑ k ∈ s, C (M i k) * X ^ k) =
-    ∑ k ∈ s, C (M i k) * P k
-  rw [basisTransform_finset_sum]
-  apply Finset.sum_congr rfl
-  intro k _
-  rw [basisTransform_C_mul_X_pow]
+  rw [rowPolynomial, basisTransform_finset_sum]
+  exact Finset.sum_congr rfl fun k _ ↦ basisTransform_C_mul_X_pow P _ k
 
 theorem coeff_basisTransform_rowPolynomial
     (P : ℕ → ℝ[X]) (M : LowerTriangularMatrix ℝ) (i j : ℕ) :

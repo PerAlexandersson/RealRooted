@@ -197,12 +197,9 @@ theorem blocks_separated {α : Type*} (data : RunLengthData α) :
   have hruns : data.runs.IsChain fun left right => left.1 ≠ right.1 :=
     (List.isChain_map Prod.fst).mp data.representatives_ne
   exact hruns.imp_of_mem_imp fun left right hleft hright hne => by
-    have hleft_pos := data.lengths_pos left hleft
-    have hright_pos := data.lengths_pos right hright
-    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hleft_pos.ne'
-    obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero hright_pos.ne'
-    refine ⟨by simp [hm], by simp [hn], ?_⟩
-    simpa [hm, hn] using hne
+    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (data.lengths_pos left hleft).ne'
+    obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (data.lengths_pos right hright).ne'
+    exact ⟨by simp [hm], by simp [hn], by simpa [hm, hn] using hne⟩
 
 /-- Splitting an expanded canonical encoding into maximal equality runs
 recovers its encoded blocks. -/

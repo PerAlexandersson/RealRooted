@@ -122,12 +122,9 @@ theorem character_level_not_mem_of_starC_self_tests {κ : ℝ} (hκ : 0 < κ)
     (hmne : ((derivative^[m]) g).eval 0 ≠ 0) {J : Set ℝ}
     (ht : ∀ r ∈ J, (starC κ (g - C r) (g - C r)).Splits) :
     g.eval 0 + κ ^ m * ((derivative^[m]) g).eval 0 ∉ J := by
-  let δ := κ ^ m * ((derivative^[m]) g).eval 0
-  have hδ : δ ≠ 0 := mul_ne_zero (pow_ne_zero m hκ.ne') hmne
   intro hb
   have h := sq_sub_eval_le_sq_sub_character_of_self_tests hκ hg hm hz (ht _ hb)
-  change (g.eval 0 - (g.eval 0 + δ)) ^ 2 ≤
-    (g.eval 0 + δ - (g.eval 0 + δ)) ^ 2 at h
+  have hδ : κ ^ m * ((derivative^[m]) g).eval 0 ≠ 0 := mul_ne_zero (pow_ne_zero m hκ.ne') hmne
   nlinarith [sq_pos_of_ne_zero hδ]
 
 /-- Exact Poisson endpoint order under square tests, including singleton source sets.

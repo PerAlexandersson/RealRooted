@@ -78,15 +78,9 @@ theorem terminalXPairMixReal_zero_closed (m : ℕ) (j : Fin m) :
 private theorem base_cross {m : ℕ} {i j : Fin m} (hij : i ≤ j) :
     ((i.val + 1 : ℕ) : ℝ) * (m - (j.val + 1) : ℕ) ≤
       ((j.val + 1 : ℕ) : ℝ) * (m - (i.val + 1) : ℕ) := by
-  have hi : i.val + 1 ≤ m := Nat.succ_le_iff.mpr i.isLt
-  have hj : j.val + 1 ≤ m := Nat.succ_le_iff.mpr j.isLt
-  rw [Nat.cast_sub hi, Nat.cast_sub hj]
-  have hij_real : (i.val : ℝ) ≤ j.val := by exact_mod_cast hij
-  have hm_nonneg : 0 ≤ (m : ℝ) := by positivity
-  norm_num [Nat.cast_add, Nat.cast_one] at ⊢
-  have hproduct :
-      0 ≤ ((j.val : ℝ) - i.val) * (m : ℝ) :=
-    mul_nonneg (sub_nonneg.mpr hij_real) hm_nonneg
+  have h := mul_nonneg (sub_nonneg.2 (Nat.cast_le (α := ℝ).2 hij)) (Nat.cast_nonneg (α := ℝ) m)
+  rw [Nat.cast_sub i.isLt, Nat.cast_sub j.isLt]
+  push_cast
   linarith
 
 /-- The rank-zero weak-left-peak P/Q family satisfies all ten ordered cut

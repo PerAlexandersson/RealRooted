@@ -536,12 +536,9 @@ private lemma cert_turning {θ : ℝ} {a lam : Fin k → ℝ} (hk : 0 < k) (hθ2
   | zero => simpa using certIm_zero_neg (θ := θ) hk ha hlam hr
   | succ n ih =>
     obtain ⟨q', -, hq⟩ := certIm_rec θ a lam n r
-    rw [hq, h0]
-    have hc : 0 < 2 * (2 * (n : ℝ) + 1) * (2 - θ) * r ^ 2 := by
-      have : 0 < 2 - θ := by linarith
-      positivity
-    rw [pow_succ]
-    nlinarith
+    rw [hq, h0, pow_succ]
+    have : 0 < 2 - θ := by linarith
+    nlinarith [show 0 < 2 * (2 * (n : ℝ) + 1) * (2 - θ) * r ^ 2 by positivity]
 
 /-- The large branch `θ < (2 - θ) r ^ 2`: here `γⱼ = 1 / (r ^ 2 + λⱼ⁻²)` and
 `p = 2 / (2 - θ)`; the condition `cⱼ ≤ p` is `1 - θ / 2 ≤ λⱼ²`. -/

@@ -27,15 +27,12 @@ theorem chudnovskySeymour_compatiblePairHasCommonLeftInterleaver
     ⦃f g : ℝ[X]⦄ (hf : HasPosLeadingCoeff f) (hg : HasPosLeadingCoeff g)
     (h : Compatible f g) :
     ∃ k : ℝ[X], StrictInterl k f ∧ StrictInterl k g := by
-  have hclose : f.natDegree ≤ g.natDegree + 1 ∧ g.natDegree ≤ f.natDegree + 1 :=
-    h.natDegree_close hf hg
-  by_cases hdeg : f.natDegree ≤ g.natDegree
+  rcases le_total f.natDegree g.natDegree with hdeg | hdeg
   · obtain ⟨k, hfk, hgk⟩ := chudnovskySeymour_compatiblePairHasCommonInterleaver hf hg h
-    exact pairHasCommonLeftInterleaver_of_commonInterleaver hfk hgk hdeg hclose.2
-  · obtain ⟨k, hgk, hfk⟩ :=
-      chudnovskySeymour_compatiblePairHasCommonInterleaver hg hf h.comm
-    exact (pairHasCommonLeftInterleaver_of_commonInterleaver
-      hgk hfk (le_of_not_ge hdeg) hclose.1).imp fun _ hk => hk.symm
+    exact pairHasCommonLeftInterleaver_of_commonInterleaver hfk hgk hdeg (h.natDegree_close hf hg).2
+  · obtain ⟨k, hgk, hfk⟩ := chudnovskySeymour_compatiblePairHasCommonInterleaver hg hf h.comm
+    exact (pairHasCommonLeftInterleaver_of_commonInterleaver hgk hfk hdeg
+      (h.natDegree_close hf hg).1).imp fun _ hk => hk.symm
 
 /-- **Chudnovsky--Seymour**, four-way form: for a finite family of real-rooted
 polynomials with positive leading coefficients, pairwise compatibility,
