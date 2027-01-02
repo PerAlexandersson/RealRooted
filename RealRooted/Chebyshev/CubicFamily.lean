@@ -1,6 +1,6 @@
 module
 
-public import RealRooted.Chebyshev.CubicBase
+public import RealRooted.Applications.OEIS.A339000.Base
 public import RealRooted.Chebyshev.CubicMeasure
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import RealRooted.Mathlib.RingTheory.PowerSeries.Sqrt
@@ -37,8 +37,8 @@ Main results (issue #2297):
 * `polynomial_one_eq`: at `c = 1` the family is the A339000 row family.
 
 The parameter-free rows `A339000.sqrtRow` and `A339000.polynomial` live in
-`RealRooted.Chebyshev.CubicBase`; `RealRooted.Chebyshev.CubicIntegral` derives the A339000
-integral representation from the results here at `c = 1`.
+`RealRooted.Applications.OEIS.A339000.Base`; `RealRooted.Chebyshev.CubicIntegral` derives
+the A339000 integral representation from the results here at `c = 1`.
 
 See https://github.com/PerAlexandersson/RealRooted/issues/2297.
 -/
