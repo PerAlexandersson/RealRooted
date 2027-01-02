@@ -1,6 +1,6 @@
 module
 
-public import RealRooted.Chebyshev.CubicBase
+public import RealRooted.Applications.OEIS.A339000.Base
 public import RealRooted.Chebyshev.CubicTransform
 import RealRooted.Chebyshev.CubicFamily
 import Mathlib.Tactic
@@ -10,7 +10,7 @@ import Mathlib.Tactic
 
 The numerator recurrence describes the formal square root with constant term one.
 The rows, their algebraic recurrence interface and the substitution `point` are in
-`RealRooted.Chebyshev.CubicBase`. Here we identify the rows with the Chebyshev moment
+`RealRooted.Applications.OEIS.A339000.Base`. Here we identify the rows with the Chebyshev moment
 model; no oscillation estimates enter this identification. Every result is the case
 `c = 1` of the parameter family `RealRooted.CubicFamily`, transported along
 `CubicFamily.polynomial_one_eq` and `CubicFamily.point_one_eq`.

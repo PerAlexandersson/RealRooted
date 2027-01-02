@@ -1,7 +1,7 @@
 module
 
 public import RealRooted.Applications.OEIS.A339000Measure
-public import RealRooted.Chebyshev.CubicBase
+public import RealRooted.Applications.OEIS.A339000.Base
 public import RealRooted.Chebyshev.CubicMeasure
 public import RealRooted.Chebyshev.CubicTransform
 import RealRooted.Chebyshev.CubicFamily

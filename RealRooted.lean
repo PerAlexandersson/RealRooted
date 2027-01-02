@@ -2874,7 +2874,6 @@ public import RealRooted.Challenges.Preservers.AssociativeSourceCommuters
 public import RealRooted.Challenges.Preservers.AssociativeSourceProducts
 public import RealRooted.Challenges.Preservers.DiamondProducts
 public import RealRooted.Challenges.Preservers.PoissonPowerMaps
-public import RealRooted.Chebyshev.CubicBase
 public import RealRooted.Chebyshev.CubicIntegral
 public import RealRooted.Chebyshev.CubicMeasure
 public import RealRooted.Chebyshev.CubicTransform
@@ -3554,3 +3553,15 @@ public import RealRooted.BinomialConvolutionMatchingGraph
 public import RealRooted.Interlacing.QuadraticOrbitLimitDensity
 public import RealRooted.Interlacing.QuadraticOrbitStripMeasure
 public import RealRooted.DerivativeRecurrence.PowerPerturbation
+public import RealRooted.Challenges.Combinatorial.OEISEulerianRows
+public import RealRooted.Challenges.Combinatorial.OEISGeneratingFunctionRows
+public import RealRooted.Challenges.Combinatorial.OEISHypergeometricRows
+public import RealRooted.Challenges.Combinatorial.OEISNarayanaRows
+public import RealRooted.Challenges.Graphs.OEISGraphPolynomialRows
+public import RealRooted.Challenges.Interlacing.OEISHigherOrderRecurrences
+public import RealRooted.Challenges.PolyaFrequency.Malo
+public import RealRooted.Challenges.Preservers.IntervalPreservers
+public import RealRooted.Challenges.Stability.HigherLorentzian
+public import RealRooted.Challenges.Stability.MorrisConstantTerm
+public import RealRooted.Challenges.Stability.TuranHurwitz
+public import RealRooted.Applications.OEIS.A339000.Base
